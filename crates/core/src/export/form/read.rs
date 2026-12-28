@@ -17,7 +17,7 @@ const BOLD: u16 = 600;
 /// How many levels of heading the kinds of file know.
 const LEVELS: u8 = 6;
 /// The marks that a design says how to set.
-const MARKS: [&str; 10] = ["em", "strong", "smallcaps", "underline", "strike", "sup", "sub", "code", "refmark", "lead"];
+const MARKS: [&str; 9] = ["em", "strong", "smallcaps", "underline", "strike", "sup", "sub", "code", "lead"];
 
 /// What reads a design: it and what it needs to know of the document.
 struct Reading<'a> {
@@ -168,7 +168,6 @@ impl Reading<'_> {
         };
         let uncounted =
             all.counted == Some(false) || self.told.iter().any(|t| t.numbers.as_ref().is_some_and(|n| !n.counted));
-        let lines = &self.design.lines;
         Page {
             width: of.width,
             height: of.height,
@@ -190,7 +189,6 @@ impl Reading<'_> {
                 }),
             numbers,
             uncounted,
-            lines: lines.pages.then_some((lines.every.max(1), lines.side)),
         }
     }
 
@@ -605,18 +603,9 @@ impl Form {
                 && told.iter().all(|t| t.number.is_some() == t.printed)
         };
         let notes = design.foot();
-        let verse = Verse {
-            every: design.lines.every.max(1),
-            side: design.lines.side,
-            annotations: None,
-            numbers_gap: 12.0,
-            annotations_gap: None,
-            number: r.beside(&text, &{
-                let mut said = r.said(TEXT, 0);
-                design.lay(&mut said, "line-number");
-                said
-            }),
-            margin: r.beside(&text, &{
+        let annotations = Annotations {
+            gap: ANNOTATIONS_GAP,
+            set: r.beside(&text, &{
                 let mut said = r.said(TEXT, 0);
                 design.lay(&mut said, "line-margin");
                 said
@@ -651,7 +640,7 @@ impl Form {
             kinds: r.kinds(),
             texts: r.texts(from_parts.chain(used).chain(bylines).chain(["keywords"])),
             marks: MARKS.into_iter().map(|mark| (mark.to_owned(), r.words(mark))).collect(),
-            verse,
+            annotations,
             notes: Notes {
                 at_end: notes.at == NotePlace::End,
                 title: Sign::words(&notes.title, language),

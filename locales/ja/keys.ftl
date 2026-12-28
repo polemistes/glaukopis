@@ -105,7 +105,6 @@ keys-writing-table = 表
 keys-writing-formula = 行内の数式
 keys-writing-equation = 別行立ての数式
 keys-writing-crossref = 相互参照
-keys-writing-refmark = 文中番号
 keys-writing-spelling = 次のスペルミス
 keys-writing-spelling-back = 前のスペルミス
 keys-writing-undo = 元に戻す

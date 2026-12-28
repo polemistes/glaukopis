@@ -36,7 +36,6 @@ import {
   readBasedKinds,
   readBody,
   readTitle,
-  refForm,
   type SetOff,
   type TargetWords,
 } from '$lib/project/model/text';
@@ -481,10 +480,10 @@ export function searchProject(
       let pointers: Map<string, Pointed> | null = null;
       const labels: Labels = {
         citation: (items, mode) => citationText(items, mode, lookup, citation),
-        crossref: (target, form) =>
+        crossref: (target, { form }) =>
           pointerText(
             (pointers ??= pointersOf(project, said, tree)).get(target),
-            refForm(form),
+            form,
             said.pointer,
           ),
       };

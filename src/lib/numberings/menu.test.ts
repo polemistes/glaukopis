@@ -1,0 +1,245 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Numbering, NumberSaid } from '$lib/api/numberings';
+import { t } from '$lib/i18n';
+import type { Project } from '$lib/project/model/project.svelte';
+import { linemark, paragraph } from '$lib/project/model/text';
+import { PROJECT } from '$lib/project/model/types';
+import type { MenuItem } from '$lib/ui/menu.svelte';
+import { numberingItem, numberMenu } from './menu';
+import { lines, projectOf, shown, verse, words } from './testing';
+
+const asked = vi.hoisted(() => ({ numbering: vi.fn(), anew: vi.fn() }));
+vi.mock('./asking.svelte', () => ({ askNumbering: asked.numbering, askNewNumbering: asked.anew }));
+beforeEach(() => vi.clearAllMocks());
+
+const L: Numbering = { id: 'L', name: 'Verse', numbers: 'lines' };
+
+const label = (item: MenuItem) => ('label' in item ? item.label : '-');
+const itemOf = (menu: MenuItem[], ...names: string[]): MenuItem => {
+  const [first, ...rest] = names;
+  const found = menu.find((item) => label(item) === first);
+  if (!found) throw new Error(`no ${first} among ${menu.map(label).join()}`);
+  return rest.length && found.kind === 'submenu' ? itemOf(found.items, ...rest) : found;
+};
+const press = (menu: MenuItem[], ...names: string[]) => {
+  const item = itemOf(menu, ...names);
+  if (item.kind === 'separator' || item.kind === 'heading' || item.kind === 'submenu') return;
+  item.action();
+};
+/** The items as they stand: ticked, not, or grey. */
+const stands = (menu: MenuItem[]) =>
+  menu.flatMap((item) => {
+    if (item.kind === 'separator' || item.kind === 'heading') return [];
+    const tick = 'checked' in item ? (item.checked ? '+' : '-') : '';
+    return [`${tick}${item.label}${item.disabled ? ' (grey)' : ''}`];
+  });
+
+/** The menu of some lines of the first element, by how manieth they are. */
+const menuOf = (p: Project, id: string, ...which: number[]) => {
+  const numbers = shown(p, id).filter((_, n) => which.includes(n));
+  return numberMenu({
+    project: p,
+    at: PROJECT,
+    numbers: numbers.map((number) => ({ element: id, number })),
+  });
+};
+
+describe('the menu of a number', () => {
+  it('has what can be done with it, ticked where it is so', () => {
+    const { p, ids } = projectOf([verse('a', 'b')]);
+    p.addNumberings(PROJECT, [L]);
+    expect(stands(menuOf(p, ids[0], 1))).toEqual([
+      '-Part of the one before',
+      '+Numbered',
+      '-Shown',
+      'Position',
+      '-Begin again here',
+      'As counted (grey)',
+      'Settings…',
+    ]);
+    // Nothing is before the first, of which it could be a part, and the count begins at it.
+    expect(stands(menuOf(p, ids[0], 0))).toContain('-Part of the one before (grey)');
+    expect(stands(menuOf(p, ids[0], 0))).toContain('+Begin again here (grey)');
+    press(menuOf(p, ids[0], 1), 'Settings…');
+    expect(asked.numbering).toHaveBeenCalledWith({
+      project: p,
+      at: PROJECT,
+      element: PROJECT,
+      id: 'L',
+    });
+  });
+
+  it('says each thing by hand, and says it no more where it would be so without', () => {
+    const { p, ids } = projectOf([verse('a', 'b', 'c')]);
+    p.addNumberings(PROJECT, [L]);
+    const [id] = ids;
+    const said = () => p.numberSaid({ element: id, ...shown(p, id)[1].spot }, L);
+    const twice = (...names: string[]) => {
+      const out: (NumberSaid | null)[] = [];
+      for (let n = 0; n < 2; n++) {
+        press(menuOf(p, id, 1), ...names);
+        out.push(said());
+      }
+      return out;
+    };
+    expect(twice('Part of the one before')).toEqual([{ joined: true }, null]);
+    expect(twice('Numbered')).toEqual([{ counted: false }, null]);
+    expect(twice('Shown')).toEqual([{ shown: true }, null]);
+    expect(twice('Begin again here')).toEqual([{ again: true }, null]);
+    press(menuOf(p, id, 1), 'Position', 'Above');
+    expect(said()).toEqual({ position: 'above' });
+    expect(stands((itemOf(menuOf(p, id, 1), 'Position') as { items: MenuItem[] }).items)).toEqual([
+      '-Left margin',
+      '-Right margin',
+      '-Inner margin',
+      '-Outer margin',
+      '-In the text',
+      '+Above',
+    ]);
+    press(menuOf(p, id, 1), 'Position', 'Left margin');
+    expect(said()).toBeNull();
+  });
+
+  it('is of all that is selected at once, as one step', () => {
+    const { p, ids } = projectOf([verse('a', 'b', 'c', 'd')]);
+    p.addNumberings(PROJECT, [L]);
+    press(menuOf(p, ids[0], 1, 2), 'Part of the one before');
+    expect(lines(p)).toEqual(['1', '1!', '1!', '2']);
+    expect(stands(menuOf(p, ids[0], 1, 2))[0]).toBe('+Part of the one before');
+    expect(stands(menuOf(p, ids[0], 1, 3))[0]).toBe('-Part of the one before');
+    press(menuOf(p, ids[0], 1, 2, 3), 'Numbered');
+    expect(lines(p)).toEqual(['1', '-', '-', '-']);
+    press(menuOf(p, ids[0], 1, 2, 3), 'As counted');
+    expect(lines(p)).toEqual(['1', '2', '3', '4']);
+    p.undo();
+    p.undo();
+    expect(lines(p)).toEqual(['1', '1!', '1!', '2']);
+    p.undo();
+    expect(lines(p)).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('numbers a line that is not counted, and has nothing to show or begin at one', () => {
+    const { p, ids } = projectOf([verse('a', '', 'c')]);
+    p.addNumberings(PROJECT, [L]);
+    const menu = menuOf(p, ids[0], 1);
+    expect(stands(menu).slice(1, 5)).toEqual([
+      '-Numbered',
+      '-Shown (grey)',
+      'Position',
+      '-Begin again here (grey)',
+    ]);
+    press(menu, 'Numbered');
+    expect(lines(p)).toEqual(['1', '2!', '3']);
+  });
+
+  it('has a menu for each numbering where there are several', () => {
+    const { p, ids } = projectOf([verse('a', 'b')]);
+    p.addNumberings(PROJECT, [L, { id: 'S', name: 'Stanza', numbers: 'paragraphs' }]);
+    const menu = menuOf(p, ids[0], 0, 1);
+    expect(menu.map(label)).toEqual(['Verse', 'Stanza']);
+    press(menu, 'Stanza', 'Shown');
+    expect(
+      p.numberSaid({ element: ids[0], steps: [{ block: 0 }], at: 0 }, { ...L, id: 'S' }),
+    ).toEqual({
+      shown: false,
+    });
+  });
+
+  it('takes a number at a place away where it is to be none', () => {
+    const place = { kind: 'place' as const, numbering: 'P' };
+    const { p, ids } = projectOf([paragraph([words('a'), place, words('b'), place])]);
+    p.addNumberings(PROJECT, [{ id: 'P', numbers: 'places' }]);
+    press(menuOf(p, ids[0], 0, 1), 'Remove');
+    expect(shown(p, ids[0])).toEqual([]);
+    p.undo();
+    expect(shown(p, ids[0]).length).toBe(2);
+  });
+
+  it('of the name of an element has the settings alone', () => {
+    const { p, ids } = projectOf([], [verse('a')]);
+    p.setPrinted(ids, true);
+    p.addNumberings(PROJECT, [{ ...L, kinds: { heading: true } }]);
+    const [name] = shown(p, ids[0]);
+    expect(name.spot.steps).toEqual(['name']);
+    expect(stands(menuOf(p, ids[0], 0))).toEqual(['Settings…']);
+  });
+});
+
+describe('Numbering, in the menu of some paragraphs', () => {
+  const at = (element: string, ...blocks: number[]) =>
+    blocks.map((block) => ({ element, steps: [{ block }] }));
+  const itemsOf = (p: Project, paragraphs: ReturnType<typeof at>) =>
+    (
+      numberingItem({ project: p, at: PROJECT, paragraphs, kinds: ['line'] }) as {
+        items: MenuItem[];
+      }
+    ).items;
+
+  it('has those that reach them, ticked where they hold, and turns them on and off there alone', () => {
+    const { p, ids } = projectOf([verse('a'), paragraph([words('b')]), verse('c')]);
+    p.addNumberings(PROJECT, [
+      { ...L, kinds: { text: false } },
+      { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true },
+    ]);
+    const [id] = ids;
+    const held = () =>
+      p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
+    expect(stands(itemsOf(p, at(id, 0, 2)))).toEqual(['+Verse', '-Chosen', 'New…']);
+    // Where it holds for some and not for others, it is not ticked, and is turned on for the others.
+    expect(stands(itemsOf(p, at(id, 0, 1)))[0]).toBe('-Verse');
+    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    expect(held()).toEqual([undefined, { L: true }, undefined]);
+    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    expect(held()).toEqual([{ L: false }, undefined, undefined]);
+    press(itemsOf(p, at(id, 2)), 'Chosen');
+    expect(held()[2]).toEqual({ C: true });
+    p.undo();
+    expect(held()).toEqual([{ L: false }, undefined, undefined]);
+  });
+
+  it('leaves the speakers among the lines of a verse as they are, but where nothing else is selected', () => {
+    const { p, ids } = projectOf([paragraph([words('Nurse')], 'speaker'), verse('a')]);
+    const [id] = ids;
+    p.addNumberings(PROJECT, [{ ...L, chosen: true }]);
+    const held = () =>
+      p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
+    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    expect(held()).toEqual([undefined, { L: true }]);
+    expect(stands(itemsOf(p, at(id, 0, 1)))[0]).toBe('+Verse');
+    press(itemsOf(p, at(id, 0)), 'Verse');
+    expect(held()).toEqual([{ L: true }, { L: true }]);
+    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    expect(held()).toEqual([undefined, undefined]);
+    press(itemsOf(p, at(id, 0, 1)), t('number-new-numbering'));
+    expect(asked.anew).toHaveBeenCalledWith(
+      expect.objectContaining({ paragraphs: at(id, 1), kinds: ['line'] }),
+    );
+  });
+
+  it('has one that is turned off for the element in grey, and asks for a new one', () => {
+    const { p, ids } = projectOf([verse('a')]);
+    p.addNumberings(PROJECT, [L]);
+    p.turnNumbering(ids[0], 'L', false);
+    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['-Verse (grey)', 'New…']);
+    press(itemsOf(p, at(ids[0], 0)), t('number-new-numbering'));
+    expect(asked.anew).toHaveBeenCalledWith({
+      project: p,
+      at: PROJECT,
+      element: ids[0],
+      paragraphs: at(ids[0], 0),
+      kinds: ['line'],
+    });
+    expect(
+      numberingItem({ project: p, at: PROJECT, paragraphs: at(ids[0], 9), kinds: [] }),
+    ).toBeNull();
+  });
+});
+
+it('a mark that says something else of the line is kept when the number is as counted', () => {
+  const { p, ids } = projectOf([
+    verse([linemark({ margin: 'x', numbers: { L: { number: '7' } } }), words('a')]),
+  ]);
+  p.addNumberings(PROJECT, [L]);
+  press(menuOf(p, ids[0], 0), 'As counted');
+  expect(p.blocksOf(ids[0])[0]).toMatchObject({ content: [{ kind: 'linemark', margin: 'x' }, {}] });
+});

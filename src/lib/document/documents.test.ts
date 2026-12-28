@@ -129,15 +129,5 @@ describe('a type of its own for an element', () => {
     const fromTop = await documentRequest(p, 'wrath', PROJECT);
     expect(fromTop.template?.id).toBe('plain');
     expect(fromTop.style).toBe('chicago');
-
-    // Whether the lines are numbered is said of the document that is made, under all that its pages say.
-    p.setDocument(chapter, { lineNumbers: true });
-    expect((await documentRequest(p, 'wrath', PROJECT)).changes).toBeUndefined();
-    expect((await documentRequest(p, 'wrath', chapter)).changes).toEqual([
-      { 'lines/pages': true, 'lines/every': 1 },
-    ]);
-    p.sayDesign(chapter, { 'lines/every': 5 });
-    const { changes } = await documentRequest(p, 'wrath', chapter);
-    expect(changes?.at(-1)).toEqual({ 'lines/every': 5 });
   });
 });

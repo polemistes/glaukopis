@@ -1,5 +1,5 @@
 // Two texts kept in step all through (typesetting anew, step 21, sketch 27).
-// A document of a speech and its translation, both with inline numbers, is
+// A document of a speech and its translation, both with numbers at places, is
 // opened from Org; the two elements are given to boxes on the two pages that
 // face each other, by the hook, as `pages-through.mjs` lays pages. The box of
 // the translation taken, the panel has In step with; pressed, the texts it can
@@ -28,14 +28,14 @@ function check(name, ok, detail = '') {
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-in-step-'));
 const folder = join(desk, 'The speech');
 mkdirSync(folder);
-const said = (labels, words) => labels.map((label) => `{#${label}} ${words.repeat(4)}`).join(' ');
+const said = (labels, words) => labels.map((label) => `{@place ${label}} ${words.repeat(4)}`).join(' ');
 const greek = 'ὅτι μὲν ὑμεῖς, ὦ ἄνδρες Ἀθηναῖοι, πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων, οὐκ οἶδα. ';
 const english = 'How you, men of Athens, have been affected by my accusers, I do not know. ';
 const element = (id, title, paragraphs) =>
   `** ${title}\n:PROPERTIES:\n:ID:           ${id}\n:END:\n\n${paragraphs.join('\n\n')}\n`;
 writeFileSync(
   join(folder, 'project.org'),
-  `#+TITLE: The speech\n#+LANGUAGE: en-GB\n\n* The speech\n:PROPERTIES:\n:ID:           project\n:END:\n\n` +
+  `#+TITLE: The speech\n#+LANGUAGE: en-GB\n\n* The speech\n:PROPERTIES:\n:ID:           project\n:END:\n:NUMBERINGS:\n- place :: id=P name=Place numbers=places\n:END:\n\n` +
     element('speech', 'The speech', [
       said(['17a', '17b'], greek),
       said(['17c'], greek),
@@ -137,7 +137,7 @@ try {
   await app.click('[data-in-step-text="speech"]');
   await app.waitFor('[data-in-step-way]', 4000);
   const ways = await app.exec(`return [...document.querySelectorAll('[data-in-step-way]')].map((e) => e.dataset.inStepWay + ': ' + e.querySelector('.name').textContent.trim())`);
-  check('the speech chosen, the three ways are there, in their order', ways.join(' | ') === 'numbers: Where both have the same inline number | paragraphs: Paragraph by paragraph | evenly: Evenly between the ties', ways.join(' | '));
+  check('the speech chosen, the three ways are there, in their order', ways.join(' | ') === 'numbers: Where both have the same number | paragraphs: Paragraph by paragraph | evenly: Evenly between the ties', ways.join(' | '));
   check('and none is on until it is chosen', (await checked(app)).length === 0);
   const pair = await app.exec(`return document.querySelector('[data-in-step-pair]')?.textContent.trim()`);
   check('over them the two texts', pair === 'The translation and The speech', pair);
@@ -149,7 +149,7 @@ try {
   check('the core finds what the two have', core?.numbers === 5 && core.paragraphs?.[0] === 2 && core.paragraphs[1] === 4 && core.byHand === 0, JSON.stringify(core));
   check(
     'each way says under it what it found, as the core found it',
-    told?.numbers === `${core?.numbers} inline numbers in both` && told?.paragraphs === `${core?.paragraphs[0]} paragraphs and ${core?.paragraphs[1]}` && told?.evenly === 'No ties made by hand',
+    told?.numbers === `${core?.numbers} numbers in both` && told?.paragraphs === `${core?.paragraphs[0]} paragraphs and ${core?.paragraphs[1]}` && told?.evenly === 'No ties made by hand',
     JSON.stringify(told),
   );
   await app.screenshot('in-step-27-ways.png');
@@ -194,7 +194,7 @@ try {
   const listed = await app.exec(
     `return [...document.querySelectorAll('[data-in-step-told]')].map((li) => li.querySelector('.what').textContent.replace(/\\s+/g, ' ').trim())`,
   );
-  check('the page lists the two once: In step with The speech, and how', listed.length === 1 && /^In step with The speech The translation: same inline numbers$/.test(listed[0]), JSON.stringify(listed));
+  check('the page lists the two once: In step with The speech, and how', listed.length === 1 && /^In step with The speech The translation: same numbers$/.test(listed[0]), JSON.stringify(listed));
   await app.screenshot('in-step-listed.png');
   await app.click('[data-in-step-told] [data-told-let-go]');
   await until('the two let go', async () => !(await app.exists('[data-in-step-told]')), 6000).catch(() => {});

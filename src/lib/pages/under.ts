@@ -99,10 +99,10 @@ interface Turned {
   turn?: number;
 }
 
-type Point = [x: number, y: number];
+export type Point = [x: number, y: number];
 
 /** A point as it would be were a thing not turned about its middle: what is in the thing is told of so. */
-function straight(p: Point, at: Turned): Point {
+export function straight(p: Point, at: Turned): Point {
   if (!at.turn) return p;
   const a = (-at.turn * Math.PI) / 180;
   const [mx, my] = [at.x + at.width / 2, at.y + at.height / 2];
@@ -110,11 +110,16 @@ function straight(p: Point, at: Turned): Point {
   return [mx + dx * Math.cos(a) - dy * Math.sin(a), my + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
+/** Where a point of a thing that is told of so is seen, turned with that. */
+export const turnedWith = (p: Point, at: Turned): Point =>
+  at.turn ? straight(p, { ...at, turn: -at.turn }) : p;
+
 export const inside = ([x, y]: Point, at: Rect) =>
   x >= at.x && x <= at.x + at.width && y >= at.y && y <= at.y + at.height;
 
 /** How far a number lies outside a stretch; nought within it. */
-const off = (n: number, from: number, length: number) => Math.max(0, from - n, n - (from + length));
+export const off = (n: number, from: number, length: number) =>
+  Math.max(0, from - n, n - (from + length));
 
 /**
  * The line of a text at a point: the one that stands at its height, or

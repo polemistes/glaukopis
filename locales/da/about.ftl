@@ -75,8 +75,6 @@ about-contributor-name = Navn på bidragyder { $number }
 about-contributor-affiliation = Tilhørsforhold for bidragyder { $number }
 about-contributor-email = E-mail for bidragyder { $number }
 about-contributor-orcid = ORCID for bidragyder { $number }
-# Under the details: whether every line of the printed page is numbered in the margin.
-about-page-lines = Nummerer hver linje på den trykte side
 
 # The last among the reference styles, which opens the search for more.
 about-style-more = Flere stile…

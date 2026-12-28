@@ -1,6 +1,6 @@
-// Every document kept as Org: a document with verse (numbered, with a
-// speaker), a quotation, a list, a note, a citation of a work of the
-// library and a comment, pasted as what Glaukopis copies; its folder holds
+// Every document kept as Org: a document with verse (with a
+// speaker, and with a number that was typed at a line), a quotation, a list, a note, a citation of a work of the
+// library, a number at a place and a comment, pasted as what Glaukopis copies; its folder holds
 // project.org and references.bib once it is saved, each line as the Org
 // form has it; what is copied of the text is as it is seen, not Org, and
 // its HTML has the quotation and the list as such; and the folder, opened
@@ -40,12 +40,12 @@ function projectFolders(data) {
     });
 }
 
-/** Everything the script checks, as Glaukopis copies it, with a citation of the work with this id. */
+/** Everything the script checks, as Glaukopis copies it, with a citation of the work with this id, and what is said of its two numberings. */
 const pastedHtml = (work) =>
   [
-    '<p data-pm-slice="0 0 []" data-kind="speaker" data-numbering="counted" data-every="5">Nurse</p>',
-    '<p data-kind="line" data-numbering="counted" data-every="5">If only the Argo had never flown<br>through the dark Clashing Rocks</p>',
-    '<p data-kind="quote">Sing, goddess, the wrath of Achilles.</p>',
+    '<p data-pm-slice="0 0 []" data-kind="speaker">Nurse</p>',
+    `<p data-kind="line" data-numberings='${JSON.stringify({ n1: true })}'><span class="linemark" data-numbers='${JSON.stringify({ n1: { number: '312' } })}'></span>If only the Argo had never flown<br>through the dark Clashing Rocks</p>`,
+    '<p data-kind="quote"><span data-numbering="n2" class="place-number"></span>Sing, goddess, the wrath of Achilles.</p>',
     '<p data-kind="item">The ship</p>',
     '<p data-kind="item">The fleece</p>',
     `<p>As Nagy says <span data-citation='${JSON.stringify([{ id: work, locator: '73' }])}' data-mode="normal">x</span>, the gods came first.<span data-footnote><span>So Nagy, who is not alone.</span></span></p>`,
@@ -115,6 +115,9 @@ try {
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
+
+  // --- Two numberings of the document: of its lines, and of places in it ---
+  await app.addNumberings({ id: 'n1', numbers: 'lines', every: 5 }, { id: 'n2', name: 'Verse', numbers: 'places' });
   const body = await app.exec(
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return s.querySelector('.body');`,
@@ -156,8 +159,8 @@ try {
       (await app.exists('.text-view .section .body .footnote')),
   );
   check(
-    'the verse is numbered',
-    await app.exec(`return !!document.querySelector('.text-view .section .body p[data-numbering="counted"]')`),
+    'a number is said at a line of the verse, and one stands at a place',
+    await app.exec(`return !!document.querySelector('.text-view .section .body p[data-numberings] .linemark[data-numbers]') && !!document.querySelector('.text-view .section .body p span[data-numbering]')`),
   );
   await app.screenshot('org-1-pasted');
 
@@ -221,8 +224,13 @@ try {
   check('the document is the first headline, its elements under it', has('* Medea') && has('** The prologue') && has('** Nurse'));
   check('an element has its id and its kind', /:KIND:\s+Character/.test(org) && /:ID:\s+project/.test(org));
   check('the kinds of the document stand under its headline', org.includes(':ELEMENT_KINDS:\n- Character ::'));
-  check('the verse is numbered, with its speaker', has('#+ATTR_GLAUKOPIS: :numbering counted :every 5') && has('#+BEGIN_VERSE') && has('@ Nurse'));
-  check('the quotation', has('#+BEGIN_QUOTE') && has('Sing, goddess, the wrath of Achilles.'));
+  check(
+    'the numberings of the document stand under its headline, each by its name or by what it numbers',
+    org.includes(':NUMBERINGS:\n- lines :: id=n1 numbers=lines every=5\n- verse :: id=n2 name=Verse numbers=places\n:END:'),
+    (org.match(/:NUMBERINGS:\n[^]*?:END:/) ?? [''])[0],
+  );
+  check('the verse, with its speaker, and what is said of its number', has('#+BEGIN_VERSE') && has('@ Nurse') && has('#+ATTR_GLAUKOPIS: :numberings lines') && has('If only the Argo had never flown {:lines 312}'));
+  check('the quotation, with a number where it stands', has('#+BEGIN_QUOTE') && has('{@verse}Sing, goddess, the wrath of Achilles.'));
   check('the list', has('- The ship') && has('- The fleece'));
   check(
     'the citation by its key, and the note',

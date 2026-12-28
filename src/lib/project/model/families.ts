@@ -11,7 +11,6 @@
  * document's business, which the writer never sees or steers.
  */
 
-import type { Numbering } from '$lib/api/text';
 /**
  * How the document sets paragraphs of a kind that stand together: lines of
  * verse as a line block, quoted paragraphs as a block quote, items as a
@@ -19,8 +18,6 @@ import type { Numbering } from '$lib/api/text';
  * description list; each a paragraph of its own where nothing groups them.
  */
 export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none';
-
-export const NUMBERINGS: readonly Numbering[] = ['none', 'counted', 'given'];
 
 export interface KindFacts {
   /** `words` for a kind of words only; otherwise how the document groups paragraphs of it. */

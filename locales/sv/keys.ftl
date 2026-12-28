@@ -105,7 +105,6 @@ keys-writing-table = En tabell
 keys-writing-formula = En formel i raden
 keys-writing-equation = En ekvation
 keys-writing-crossref = En korshänvisning
-keys-writing-refmark = Ett nummer i raden
 keys-writing-spelling = Nästa felstavade ord
 keys-writing-spelling-back = Det felstavade ordet före
 keys-writing-undo = Ångra

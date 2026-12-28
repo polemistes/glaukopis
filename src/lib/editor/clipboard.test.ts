@@ -12,7 +12,7 @@ import {
 } from './clipboard';
 import { citationLabel } from './base/references.svelte';
 import { citationWritten } from '$lib/references/written';
-import { bodySchema, titleSchema } from '$lib/project/model/schema';
+import { bodySchema, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { titlePlugins } from './plugins';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */
@@ -249,7 +249,7 @@ describe('what is copied', () => {
     const pointer = nodes.crossref.create({ target: 'f', form: 'number' });
     const text = bodySchema.node('doc', null, [p(null, 'as ', pointer, ' shows')]);
     const slice = new Slice(text.content, 0, 0);
-    const pointed = (target: string, form: string) => `Figure 3 (${target}, ${form})`;
+    const pointed = (target: string, { form }: Pointing) => `Figure 3 (${target}, ${form})`;
     const holder = document.createElement('div');
     const { html } = copiedOf(slice, { language: 'en', pointed });
     holder.innerHTML = html;

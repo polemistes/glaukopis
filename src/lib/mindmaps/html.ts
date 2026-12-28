@@ -40,7 +40,7 @@ const text = (
 /**
  * The text with what a mind map cannot hold turned into words: citations
  * into what they read as, notes into their words in square brackets where
- * they stand, a reference mark into its label, a field into what it is called. Words that point to a
+ * they stand, a field into what it is called. The numbers of a text are left out. Words that point to a
  * figure or a part have nothing to point to, and are counted.
  */
 export function spoken(blocks: Block[], cite: Cite, left: LeftOut): Block[] {
@@ -51,14 +51,13 @@ export function spoken(blocks: Block[], cite: Cite, left: LeftOut): Block[] {
           return [text(cite(i.items, i.mode))];
         case 'footnote':
           return [text(' ['), ...line(i.content), text(']')];
-        case 'refmark':
-          return [text(`${i.label} `)];
         case 'field':
           return [text(fieldName(i), i.marks)];
         case 'crossref':
           leave(left, 'references');
           return [];
         case 'linemark':
+        case 'place':
           return [];
         default:
           return [i];

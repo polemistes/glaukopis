@@ -24,24 +24,6 @@ editor-speaker = Taler
 editor-speaker-hint = Hvem som taler: på en egen linje, eller som ord i en linje
 editor-direction = Sceneanvisning
 editor-direction-hint = Det som gjøres på scenen: på en egen linje, eller som ord i en linje
-editor-line-numbers-from = Nummerer fra
-editor-line-numbers-every = Vis et nummer hver
-editor-line-numbers-number = Et helt tall trengs.
-editor-line-number = Linjenummer
-editor-line-number-placeholder = Automatisk
-editor-line-number-held = Talt, men skrives ikke ut. Trykk for å gi den et eget nummer.
-# Hvordan linjene i en strekning nummereres: se ADR 0041.
-editor-numbering = Nummerering
-editor-numbering-none = Ikke nummerert
-editor-numbering-counted = Telt fra det første nummeret som er gitt
-editor-numbering-given = Bare numrene som er gitt
-editor-line-numbers-every-layout = Som dokumenttypen: hver { $every }
-editor-line-numbers-side = Marg
-editor-side-layout = Som dokumenttypen ({ $side })
-editor-side-left = Venstre
-editor-side-right = Høyre
-# Over et nummer i margen av teksten, som åpner et felt for det når det trykkes.
-editor-line-number-press = Linjenummer
 
 ## Klammen til venstre for avsnitt av ett slag som står sammen (et løp), med
 ## navnet på slaget; menyen dens sier det som sies om dem.
@@ -160,8 +142,6 @@ editor-table-file = Tabell fra en fil …
 editor-formula = Formel
 editor-pointer = Kryssreferanse …
 editor-target = Mål for kryssreferanse
-editor-refmark-title = Tall i linjen
-editor-refmark-label = Merke
 # Det et bilde som ble limt inn uten eget navn, heter i bildelageret.
 editor-pasted-picture = bilde
 
@@ -246,29 +226,10 @@ editor-enter-key = Enter-tasten
 editor-enter-paragraph = Avsnittsskift
 editor-enter-line = Linjeskift
 editor-image = Bilde
-editor-inline-number = Tall i linjen …
 # Et navn eller tall som følger det det sier: en meny med dem som finnes.
 editor-field = Felt
 
 ## Nummereringen av linjer, i to vinduer, og siden merknadene står på (trinn 2 av bidragsyterne og linjene)
-# Tittelen på vinduet, og punktet i tekstens høyreklikkmeny som åpner det.
-editor-numbering-from-here = Linjenummerering herfra
-editor-numbering-from-here-item = Linjenummerering herfra …
-editor-numbering-of-line = Nummereringen av denne linjen
-editor-numbering-of-line-item = Nummereringen av denne linjen …
-# I menyen til klammen om et løp.
-editor-run-numbering = Linjenummerering …
-# Tell linjene av: alle slag, eller ett slag avsnitt.
-editor-numbering-only = Tell linjene av
-editor-numbering-every-kind = Alle slag
-editor-line-counted = Telles
-editor-line-shown = Vis nummer
-editor-line-shown-others = Som de andre
-editor-line-shown-always = Alltid
-editor-line-shown-never = Aldri
-# Navngitt etter margen merknaden havner i.
-editor-line-annotation-right = Merknad i høyremargen
-editor-line-annotation-left = Merknad i venstremargen
 
 ## Hvor en linje begynner, og trinnet (trinn 4 av bidragsyterne og linjene)
 # I høyreklikkmenyen i teksten, med en hake mens linjen markøren står i, gjør det.

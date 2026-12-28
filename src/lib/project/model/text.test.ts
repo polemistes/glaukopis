@@ -61,26 +61,22 @@ function el(
 }
 
 describe('the shape texts are written in', () => {
-  it('reads paragraphs of a kind with their stretch settings, line marks and breaks', () => {
+  it('reads paragraphs of a kind with the numberings turned on and off for them, line marks and breaks', () => {
     const fragment = body(
       el('paragraph', {}, ['Plain.']),
       el('paragraph', { kind: 'text', indent: 0 }, ['Also plain.']),
+      el('paragraph', { kind: 'speaker', indent: 0, numberings: { L: true } }, ['Nurse']),
       el(
         'paragraph',
-        { kind: 'speaker', indent: 0, numbering: 'counted', every: 5, side: 'right' },
-        ['Nurse'],
-      ),
-      el(
-        'paragraph',
-        { kind: 'line', indent: 1, numbering: 'counted', every: 5, side: 'right', new: true },
+        { kind: 'line', indent: 1, numberings: { L: true }, new: true },
         el('linemark', { number: '45', margin: 'ia.', indent: 2 }),
         ['If only'],
         el('hard_break', {}),
-        el('linemark', { counted: false, hidden: true }),
+        el('linemark', { numbers: { L: { counted: false } } }),
         ['the Argo'],
       ),
       el('pagebreak', { what: 'column' }),
-      el('paragraph', { kind: 'quote', indent: 0, numbering: 'given' }, ['Sing.']),
+      el('paragraph', { kind: 'quote', indent: 0, numberings: { L: false } }, ['Sing.']),
       el('pagebreak', { what: 'page' }),
     );
     expect(readBody(fragment)).toEqual([
@@ -88,23 +84,21 @@ describe('the shape texts are written in', () => {
       paragraph([t('Also plain.')]),
       paragraph([t('Nurse')], 'speaker', {
         indent: 0,
-        numbering: 'counted',
-        every: 5,
-        side: 'right',
+        numberings: { L: true },
       }),
       paragraph(
         [
           linemark({ number: '45', margin: 'ia.', indent: 2 }),
           t('If only'),
           { kind: 'break' },
-          linemark({ counted: false, hidden: true }),
+          linemark({ numbers: { L: { counted: false } } }),
           t('the Argo'),
         ],
         'line',
-        { indent: 1, numbering: 'counted', every: 5, side: 'right', new: true },
+        { indent: 1, numberings: { L: true }, new: true },
       ),
       pagebreak('column'),
-      paragraph([t('Sing.')], 'quote', { indent: 0, numbering: 'given' }),
+      paragraph([t('Sing.')], 'quote', { indent: 0, numberings: { L: false } }),
       pagebreak('page'),
     ]);
     // A line mark is no word, and a break no text.
@@ -188,11 +182,7 @@ describe('the shapes texts were written in before', () => {
 
   it('what an old paragraph said of its line is a line mark at its start', () => {
     const fragment = body(
-      el('paragraph', { kind: 'line', indent: 0, number: '45', counted: true, margin: 'ia.' }, [
-        'If only',
-      ]),
-      el('paragraph', { kind: 'line', indent: 0, counted: false }, ['the Argo']),
-      el('paragraph', { kind: 'line', indent: 0, counted: true, hidden: true }, ['had never']),
+      el('paragraph', { kind: 'line', indent: 0, number: '45', margin: 'ia.' }, ['If only']),
       // A mark of the new shape holds over what the paragraph said.
       el('paragraph', { kind: 'verse', indent: 0, number: '9' }, el('linemark', { number: '50' }), [
         'flown',
@@ -200,8 +190,6 @@ describe('the shapes texts were written in before', () => {
     );
     expect(readBody(fragment)).toEqual([
       paragraph([linemark({ number: '45', margin: 'ia.' }), t('If only')], 'line'),
-      paragraph([linemark({ counted: false }), t('the Argo')], 'line'),
-      paragraph([linemark({ hidden: true }), t('had never')], 'line'),
       // The old id of a kind names the kind it is now.
       paragraph([linemark({ number: '50' }), t('flown')], 'line'),
     ]);
@@ -267,9 +255,11 @@ describe('what a text says of itself', () => {
     expect(bodyFacts([pagebreak()]).words).toBe(0);
   });
 
-  it('nor is one of a break that is a paragraph, which prints its sign, or of a reference mark', () => {
+  it('nor is one of a break that is a paragraph, which prints its sign, or of a number at a place', () => {
     expect(bodyFacts([paragraph([], 'break')]).empty).toBe(false);
-    expect(bodyFacts([paragraph([{ kind: 'refmark', label: '3:16' }])]).empty).toBe(false);
+    expect(
+      bodyFacts([paragraph([{ kind: 'place', numbering: 'V', said: { number: '3:16' } }])]).empty,
+    ).toBe(false);
     expect(bodyFacts([paragraph([], 'break')]).words).toBe(0);
     expect(bodyFacts([paragraph([], 'quote')]).empty).toBe(true);
   });

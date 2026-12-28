@@ -14,13 +14,15 @@
  * whole, in which are what the notes are called and the kinds of paragraph in hand with
  * their keys, with all that the document says otherwise laid in by the core and
  * with its row of pages, those laid by hand among them, without what is said
- * within one element or follows the text; the elements in *Boxes* that its
+ * within one element or follows the text; the numberings of its topmost element
+ * that the writer ticks, which its design has from then on; the elements in *Boxes* that its
  * boxes show, with the images in them; the writer's own kinds of paragraph and
  * of words; and the fonts it carries that the design, an option of its choices or those kinds name, by
  * their hashes.
  */
 
 import type { OwnKind } from '$lib/api/documents';
+import type { Numbering } from '$lib/api/numberings';
 import type { Choice, ChoiceOption, ContentsItem, GeneratedPart } from '$lib/api/templates';
 import type { Design, DesignChanges } from '$lib/api/pages';
 import {
@@ -62,6 +64,8 @@ export interface OfDocument {
   /** What the document says of its own pages alone, which the type has not: it keeps that. */
   kept: DesignChanges;
   kinds: OwnKind[];
+  /** The numberings of its topmost element, which its design has not. */
+  numberings: readonly Numbering[];
   /** The files of the fonts it carries that the design or the kinds name, by their hashes. */
   fonts: string[];
 }
@@ -139,6 +143,45 @@ function contentsOf(order: PartsOfType, had: readonly ContentsItem[]): ContentsI
   return notes ? [...items, { part: 'notes' }] : items;
 }
 
+/** A numbering that a type of one's own may be saved with, and whether it holds in the document. */
+export interface NumberingOffered {
+  of: Numbering;
+  holds: boolean;
+}
+
+/** The numberings a document can be saved as a type with: those that its type has, as the document has them, and those of its topmost element. */
+export function numberingsForType(project: Project, at: string): NumberingOffered[] {
+  const node = project.node(at);
+  const own = node?.numberings ?? [];
+  const typed = documents.shownAt(project, at)?.numberings ?? [];
+  return [...typed.filter(({ id }) => !own.some((of) => of.id === id)), ...own].map((of) => ({
+    of,
+    holds: !node?.numberingsOff.includes(of.id),
+  }));
+}
+
+/** The numberings that a design has, by their ids. */
+const inDesign = ({ numberings }: Design): [string, Record<string, unknown>][] =>
+  Object.entries(record(numberings) ? numberings : {}).filter(
+    (one): one is [string, Record<string, unknown>] => record(one[1]),
+  );
+
+/**
+ * The numberings of a type as its design has them, each by its id: those that the design had and those of the element, all of
+ * them or those named. `order` is how they stand, since what has them by their ids keeps no order.
+ */
+function numberingsOfType(
+  { design, numberings }: Pick<OfDocument, 'design' | 'numberings'>,
+  taken?: readonly string[],
+): Record<string, unknown> {
+  const own = numberings.map(({ id, ...of }): [string, object] => [id, of]);
+  return Object.fromEntries(
+    [...new Map<string, object>([...inDesign(design), ...own])]
+      .filter(([id]) => !taken || taken.includes(id))
+      .map(([id, of], nth) => [id, { ...of, order: nth + 1 }]),
+  );
+}
+
 /** A name as a type is called by it: without spaces at its ends, and one between words. */
 export const typeName = (name: string) => name.replace(/\s+/g, ' ').trim();
 
@@ -154,6 +197,7 @@ export function ownTypeOf(
   id = '',
   parts?: PartsOfType,
   description = '',
+  numberings?: readonly string[],
 ): Template {
   const {
     source: _source,
@@ -165,10 +209,13 @@ export function ownTypeOf(
     kindKeys: _keys,
     ...type
   } = of.type;
-  const design = parts
-    ? { ...of.design, others: parts.filter((part) => part !== 'body') }
-    : of.design;
-  const lines = of.design.lines as { pages?: unknown } | undefined;
+  const { numberings: _numberings, ...rest } = of.design;
+  const taken = numberingsOfType(of, numberings);
+  const design = {
+    ...rest,
+    ...(parts ? { others: parts.filter((part) => part !== 'body') } : {}),
+    ...(Object.keys(taken).length ? { numberings: taken } : {}),
+  };
   const basedOn = of.type.group === 'own' ? of.type.basedOn : of.type.id;
   return {
     ...type,
@@ -178,8 +225,6 @@ export function ownTypeOf(
     description: description.trim(),
     ...(basedOn ? { basedOn } : {}),
     style: of.style,
-    // As the design has them, which says them whole: for what reads it of the type.
-    ...(lines?.pages === true ? { lineNumbers: true } : { lineNumbers: false }),
     ...(of.bibliography ? { called: { bibliography: of.bibliography } } : {}),
     // Its contents have all of its parts.
     ...(parts ? { contents: contentsOf(parts, of.type.contents), kinds: [] } : {}),
@@ -294,8 +339,9 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   const { design, changes } = designOf(project, at);
   const made = await templatesDesignForType(design ?? null, changes ?? []);
   const kinds = kindsOf(project);
+  const numberings = structuredClone(project.node(at)?.numberings ?? []);
   const named = new Set<string>();
-  textsIn([made.design, optionDesigns(type.choices)], named);
+  textsIn([made.design, optionDesigns(type.choices), numberings], named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
   const of = elementsForType(project, at, type, made.design);
   const bibliography = bibliographyOf(project, at, type);
@@ -306,6 +352,7 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
     ...(bibliography ? { bibliography } : {}),
     kept: { ...made.kept, ...of.kept },
     kinds,
+    numberings,
     fonts,
   };
 }
@@ -325,7 +372,8 @@ export function ownTypeNamed(name: string) {
  * it: one step of undo. Its pages are the same as before, and nothing it said
  * otherwise than its design is said twice: the design it held, with all that
  * was said otherwise laid in, is the type's now, and the element says nothing
- * otherwise but what is of its own pages alone (`kept`). What was said by the
+ * otherwise but what is of its own pages alone (`kept`). So its numberings that the
+ * type has are the type's, and no more its own. What was said by the
  * elements over it stays with them, for the rest of their document. Gives the
  * id of the type.
  */
@@ -336,9 +384,10 @@ export async function saveOwnType(
   replacing?: string,
   parts?: PartsOfType,
   description?: string,
+  numberings?: readonly string[],
 ): Promise<string> {
   const of = await documentAsType(project, at);
-  const made = ownTypeOf(of, name, replacing, parts, description);
+  const made = ownTypeOf(of, name, replacing, parts, description, numberings);
   const saved = await templatesSaveOwn(made);
   await documents.reload();
   const type = await documents.templateOf(saved.id);
@@ -348,6 +397,13 @@ export async function saveOwnType(
     project.setDocument(at, { template: saved.id });
     project.letDesignGo(at);
     project.sayDesign(at, of.kept);
+    const isLeft = (id: string) => !!numberings && !numberings.includes(id);
+    project.handNumberings(
+      at,
+      of.numberings.flatMap(({ id }) => (isLeft(id) ? [] : [id])),
+    );
+    // One that the type had before and has no more is not said to be off.
+    for (const [id] of inDesign(of.design)) if (isLeft(id)) project.turnNumbering(at, id, true);
     // Its options go on showing what they show, also what stands elsewhere than in Boxes.
     const choices = savedChoices(of.type.choices ?? []);
     const held = { ...type, ...(choices.length ? { choices } : {}) };

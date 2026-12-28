@@ -273,11 +273,7 @@ impl Section {
         if self.what != What::First {
             let _ = write!(s, "<w:type w:val=\"{}\"/>", xml(&self.begins));
         }
-        let p = &f.page;
         s.push_str(&page(f));
-        if let Some((every, _)) = p.lines {
-            let _ = write!(s, "<w:lnNumType w:countBy=\"{every}\" w:restart=\"newPage\"/>");
-        }
         let PageNumbering { numbers: form, from, .. } = self.numbers;
         if form != Numbers::Arabic || from.is_some() {
             let format = match form {

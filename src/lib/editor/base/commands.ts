@@ -21,7 +21,7 @@ import {
 import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { captionSide, renamed, type BasedKind } from '$lib/project/model/families';
-import type { InlineField, RefForm } from '$lib/api/text';
+import type { InlineField } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { beginAs } from './begins';
 import {
@@ -36,7 +36,7 @@ import {
 import { FIELD, keepsMarks } from './field-marks';
 import { inParagraph } from './in-paragraph';
 import { catalogueKindOf, specOf } from './kinds';
-import { bodySchema } from '$lib/project/model/schema';
+import { bodySchema, type Pointing } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { type FigureOf, widthFor } from '$lib/project/model/picture-width';
 
@@ -687,7 +687,7 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
 }
 
 /** Words that point to something that stands in the document, where the cursor is, with the marks that words written there would have. */
-export function insertCrossRef(target: string, form: RefForm = 'full'): Command {
+export function insertCrossRef(target: string, by: Pointing = { form: 'full' }): Command {
   return inParagraph((state, dispatch) => {
     const type = state.schema.nodes.crossref;
     if (!type || !target) return false;
@@ -695,7 +695,7 @@ export function insertCrossRef(target: string, form: RefForm = 'full'): Command 
     if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
     if (!$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
     if (dispatch)
-      dispatch(state.tr.replaceSelectionWith(type.create({ target, form })).scrollIntoView());
+      dispatch(state.tr.replaceSelectionWith(type.create({ target, ...by })).scrollIntoView());
     return true;
   });
 }

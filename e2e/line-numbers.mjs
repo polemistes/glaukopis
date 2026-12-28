@@ -1,26 +1,15 @@
-// Marks on lines, and reference marks. Ten
-// lines of verse in two stanzas are numbered from 1, every 5 as the layout
-// says, through Line numbering from here: the count begins from 1, which
-// is a setting of the stretch, not a number on a line, and is not shown,
-// since it does not fall on every fifth. Through Numbering of this line, the
-// third is given 1234, which is shown at once, as a number given by hand is;
-// the fifth is not counted; the tenth's number is never shown; the sixth
-// has an annotation; and the seventh is given the label 7a in its place in
-// the margin, which is shown and counted on from. Then a paragraph with
-// reference marks: one by its key, one from the Insert menu, whose label is
-// proposed from the one before, and one changed by pressing it. Search
-// finds words across a mark, and spelling passes over it. The paragraph
-// gains two lines, and the second of its three is given 9. The PDF is made
-// without remark, and its pages have beside each line the number the text
-// shows there, the annotation across from them and the marks raised; a
-// document handed to the pages as it is has a number said to be shown always,
-// counts on from a label and holds back a hidden number; and a verse with a
-// quotation among its lines, counting the lines of verse only, passes over
-// the quotation.
+// The numbers along a text, in an editor and at rest. Ten lines of verse in two stanzas have a numbering of
+// their lines, every fifth printed: the count goes on across the stanzas. The third is pressed where it shows
+// none, and given 1234, from which the count goes on; Escape leaves a number as it was. The menu of a number
+// has what can be done with it: a line is not counted, two that are selected are counted as one, and what was
+// changed is let go again. A number is dragged to another line, and what it passes has none. A line has words
+// beside it, by Annotation. Numbering, in the menu of the text, turns the numbering off for a stanza, and one
+// more numbering, which holds only where it is turned on, on for it. At rest the numbers stand where they
+// stood, those that are not printed are there to be pointed at, and one is pressed without the text getting an
+// editor. What was changed is seen by a line under it, with the signs of formatting. And the pages have
+// beside each line the number that the text shows there.
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -57,82 +46,32 @@ async function toLine(i) {
   await sleep(200);
 }
 
-/** Presses the right button in the middle of the words of the line of verse given, counted through every paragraph, as a right-click there does. */
-async function rightClickLine(i) {
-  await app.exec(
-    `const lines = [];
-     for (const p of document.querySelectorAll(arguments[0] + ' > p')) {
-       let line = [];
-       lines.push(line);
-       const walker = document.createTreeWalker(p, NodeFilter.SHOW_ALL);
-       let node;
-       while ((node = walker.nextNode())) {
-         if (node.nodeType === 1 && node.classList.contains('hard-break')) lines.push((line = []));
-         if (node.nodeType === 3 && !node.parentElement.closest('.run-line, .line-number, .line-margin')) line.push(node);
-       }
-     }
-     const last = lines[arguments[1]].at(-1);
-     const range = document.createRange();
-     range.selectNodeContents(last);
-     const box = range.getBoundingClientRect();
-     const x = box.left + box.width / 2, y = box.top + box.height / 2;
-     const common = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: window };
-     const send = (event) => document.elementFromPoint(x, y)?.dispatchEvent(event);
-     send(new PointerEvent('pointerdown', { ...common, button: 2, buttons: 2, pointerType: 'mouse', isPrimary: true }));
-     send(new MouseEvent('mousedown', { ...common, button: 2, buttons: 2 }));
-     send(new MouseEvent('contextmenu', { ...common, button: 2, buttons: 2 }));
-     send(new PointerEvent('pointerup', { ...common, button: 2, buttons: 0, pointerType: 'mouse', isPrimary: true }));
-     send(new MouseEvent('mouseup', { ...common, button: 2, buttons: 0 }));`,
-    prose,
-    i,
-  );
-}
+/** The numbers of the lines, one after the other: "-" where none is printed, "!" where something was changed by hand. */
+const numbers = (n = 0) => app.numbersAlong(prose, n);
 
-/** Writes into a field of the dialog that is open, in place of what it holds. */
-async function fill(selector, words) {
-  await app.exec(`const i = document.querySelector(arguments[0]); i.focus(); i.select();`, selector);
-  await sleep(80);
-  if (words) await app.keys(words);
-  else await app.press('Backspace');
-}
-
-/** Opens Line numbering from here, from the paragraph the cursor is in. */
-async function numberingWindow() {
-  await app.lineNumberingFromHere();
-  await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
-  await sleep(200);
-}
-
-/** Opens Numbering of this line, for the line the cursor is in. */
-async function lineWindow() {
-  await app.numberingOfThisLine();
-  await app.waitForText('dialog[open] h2', 'Numbering of this line', 3000);
-  await sleep(200);
-}
-
-/** Chooses in a chooser of the window that is open, found by the mark around it. */
-async function chooseIn(mark, value) {
-  await app.exec(
-    `const s = document.querySelector('dialog[open] [' + arguments[0] + '] select'); s.value = arguments[1];
-     s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));`,
-    mark,
-    value,
-  );
-  await sleep(150);
-}
-
-/** Applies the window that is open, and waits for it to go. */
-async function apply() {
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(300);
-}
-
-/** The numbers the lines show in the margin, line by line: "-" where none, "!" where given by hand, "(n)" where held back. */
-const shownNumbers = () =>
+/** The number of a line, by how manieth it is, as it is drawn. */
+const numberOf = (nth, n = 0) =>
   app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p span.line-number')).map((w) =>
-       w.classList.contains('blank') ? '-' : 'held' in w.dataset ? '(' + w.dataset.label + ')' : w.dataset.label + ('given' in w.dataset ? '!' : '')).join(' ')`,
+    `return Array.from(document.querySelectorAll(arguments[0] + ' .line-number')).filter((el) => el.dataset.number === String(arguments[2]))[arguments[1]]`,
+    prose,
+    nth,
+    n,
+  );
+
+/** Asks for the menu of the number of a line, and goes through it by these names. */
+async function menuOf(nth, ...names) {
+  await app.rightClick(await numberOf(nth));
+  await app.waitFor('.menu', 3000);
+  await sleep(150);
+  await app.chooseInMenu(...names);
+}
+
+/** Where the numbers and the first words of the lines stand, from the left of the text and from its top. */
+const places = () =>
+  app.exec(
+    `const root = document.querySelector(arguments[0]).getBoundingClientRect();
+     return Array.from(document.querySelectorAll(arguments[0] + ' .line-number:not([data-unshown])')).map((el) => {
+       const r = el.getBoundingClientRect(); return [el.dataset.n, Math.round(r.right - root.left), Math.round(r.top - root.top)]; });`,
     prose,
   );
 
@@ -199,235 +138,158 @@ try {
     (await app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-kind="line"]')).map((p) => p.querySelectorAll('.hard-break').length + 1).join(',')`, prose)) === '5,5',
   );
 
-  // --- Numbered, every 5 as the layout says, from 1: the count begins from 1, which is not shown ---
-  await toLine(0);
-  await numberingWindow();
-  await chooseIn('data-numbering', 'counted');
+  // --- A numbering of the lines, every fifth printed ---
+  await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines' });
+  check('every fifth line has its number, across the stanzas', (await numbers()) === '- - - - 5 - - - - 10', await numbers());
   check(
-    'the window fills in the number to count from, and has no hints',
-    (await app.exec(`return document.querySelector('dialog[open] input[data-number-from]')?.value ?? null`)) === '1' &&
-      !(await app.exists('dialog[open] .hint, dialog[open] small, dialog[open] .field .message:not(.error)')),
+    'they stand in the margin, outside the text and inside the bracket',
+    await app.exec(
+      `const p = document.querySelectorAll(arguments[0] + ' > p')[0]; const n = p.querySelector('.line-number:not([data-unshown])').getBoundingClientRect();
+       return n.right < p.getBoundingClientRect().left && p.querySelector('.run-line').getBoundingClientRect().left < n.left;`,
+      prose,
+    ),
   );
-  await apply();
   check(
-    'the lines are numbered from 1 every 5, across the stanzas; the 1 the count begins from stands on no line',
-    (await shownNumbers()) === '- - - - 5 - - - - 10',
-    await shownNumbers(),
+    'the bracket says that the verse is numbered',
+    (await app.exec(`return document.querySelector(arguments[0] + ' .run-label')?.textContent.trim()`, prose)) === 'Verse · numbered',
   );
 
-  // --- The third line is given 1234 in its window: shown at once, and the count goes on from it ---
-  await toLine(2);
-  await lineWindow();
-  check(
-    'the window of the line says the words of the line the cursor is in',
-    (await app.exec(`return document.querySelector('dialog[open] .words')?.textContent ?? ''`)) ===
-      'to the land of Colchis,',
-  );
-  await fill('dialog[open] input[data-line-number]', '1234');
-  await apply();
-  check(
-    'a number given by hand is shown, though it does not fall on every fifth, and the count goes on from it',
-    (await shownNumbers()) === '- - 1234! 1235 - - - - 1240 -',
-    await shownNumbers(),
-  );
-  await lineWindow();
-  check(
-    'its window says the number is shown as the others are, and offers always and never',
-    (await app.exec(`return document.querySelector('dialog[open] [data-shown] select')?.value ?? null`)) === 'others',
-  );
-  await app.clickText('dialog[open] footer button', 'Cancel');
-  await app.waitGone('dialog[open]', 3000);
+  // --- A number typed where none is printed, and one left as it was ---
+  const third = await numberOf(2);
+  await app.hover(third);
+  await sleep(150);
+  await app.screenshot('line-numbers-0-pointed-at');
+  await app.typeNumber(prose, 2, '1234');
+  check('a number that is typed is printed, and the count goes on from it', (await numbers()) === '- - 1234! 1235 - - - - 1240 -', await numbers());
+  await app.click(await numberOf(3));
+  await app.waitFor('[data-number-field]', 3000);
+  check('the field holds the number', (await app.exec(`return document.querySelector('[data-number-field]').value`)) === '1235');
+  await app.screenshot('line-numbers-1-field');
+  await app.keys('9');
+  await app.press('Escape');
+  await app.waitGone('[data-number-field]', 3000);
+  await sleep(200);
+  check('Escape leaves it as it was, and the text has the cursor again', (await numbers()) === '- - 1234! 1235 - - - - 1240 -' && (await app.exec(`return document.activeElement === document.querySelector(arguments[0])`, prose)));
+  await app.typeNumber(prose, 2, '');
+  check('with nothing in the field it is counted as before', (await numbers()) === '- - - - 5 - - - - 10', await numbers());
+  await app.typeNumber(prose, 2, '1234');
 
-  // --- A right press on a later line of the paragraph speaks of that line, the cursor going there ---
-  await toLine(0);
-  await rightClickLine(3);
+  // --- The menu of a number, and that of the lines that are selected ---
+  // Nothing is selected: else it is for all that is.
+  await toLine(4);
+  await app.rightClick(await numberOf(4));
   await app.waitFor('.menu', 3000);
   await sleep(150);
-  await app.clickText('.menu [role^="menuitem"]', 'Numbering of this line…');
-  await app.waitForText('dialog[open] h2', 'Numbering of this line', 3000);
-  await sleep(200);
+  const items = await app.inMenu();
   check(
-    'the window opened by a right press on the fourth line of the paragraph is of that line, though the cursor stood on the first',
-    (await app.exec(`return document.querySelector('dialog[open] .words')?.textContent ?? ''`)) ===
-      'nor the pine been felled',
-    await app.exec(`return document.querySelector('dialog[open] .words')?.textContent ?? ''`),
+    'the menu of a number has what can be done with it',
+    items.join(' | ') === 'Part of the one before | +Numbered | Shown | Position | Begin again here | As counted (off) | Settings…',
+    items.join(' | '),
   );
-  await app.clickText('dialog[open] footer button', 'Cancel');
-  await app.waitGone('dialog[open]', 3000);
-
-  // --- The fifth line is not counted ---
-  await toLine(4);
-  await lineWindow();
-  await app.click('dialog[open] input[data-counted]');
-  await sleep(100);
-  check('a line not counted is not asked whether its number is shown', !(await app.exists('dialog[open] [data-shown]')));
-  await apply();
-  check(
-    'a line not counted is passed over by the count',
-    (await shownNumbers()) === '- - 1234! 1235 - - - - - 1240',
-    await shownNumbers(),
-  );
-
-  // --- The tenth line is counted, its number never shown: in parentheses where one writes ---
-  await toLine(9);
-  await lineWindow();
-  await chooseIn('data-shown', 'never');
-  await apply();
-  const held = await app.exec(
-    `const w = Array.from(document.querySelectorAll(arguments[0] + ' > p span.line-number')).pop(); return { held: w.classList.contains('held') && 'held' in w.dataset, seen: w.textContent, before: getComputedStyle(w, '::before').content, after: getComputedStyle(w, '::after').content };`,
+  await app.screenshot('line-numbers-2-menu');
+  await app.chooseInMenu('Numbered');
+  check('a line that is not numbered is passed over by the count', (await numbers()) === '- - 1234! 1235 -! - - - - 1240', await numbers());
+  await menuOf(4, 'As counted');
+  check('and is counted again', (await numbers()) === '- - 1234! 1235 - - - - 1240 -', await numbers());
+  // The fourth and the fifth, from the words of the one to those of the other.
+  await app.exec(
+    `const p = document.querySelectorAll(arguments[0] + ' > p')[0]; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const all = []; let n;
+     while ((n = w.nextNode())) if (!n.parentElement.closest('.run-line, .line-number, .line-margin')) all.push(n);
+     const [first, last] = all.slice(-2); getSelection().setBaseAndExtent(first, 2, last, 3);`,
     prose,
   );
-  check(
-    'a line whose number is never shown shows it in parentheses',
-    (await shownNumbers()) === '- - 1234! 1235 - - - - - (1240)' && held.held && /\(/.test(held.before + held.seen) && /\)/.test(held.after + held.seen),
-    `${await shownNumbers()} ${JSON.stringify(held)}`,
-  );
+  await sleep(200);
+  await app.textMenu('These numbers', 'Part of the one before');
+  check('two lines that are selected are part of the one before, in one step', (await numbers()) === '- - 1234! -! -! 1235 - - - -', await numbers());
+  await app.keys(['Control', 'z']);
+  await sleep(300);
+  check('which is undone as one', (await numbers()) === '- - 1234! 1235 - - - - 1240 -', await numbers());
 
-  // --- The sixth line has an annotation, across from the numbers ---
+  // --- A number dragged two lines down ---
+  await app.drag(await numberOf(2), await numberOf(4));
+  await sleep(400);
+  check('a number that is dragged down leaves what it passes without one', (await numbers()) === '- - -! -! 1234! 1235 - - - -', await numbers());
+  await app.keys(['Control', 'z']);
+  await sleep(300);
+  check('and is taken back in one step', (await numbers()) === '- - 1234! 1235 - - - - 1240 -', await numbers());
+
+  // --- Words beside a line ---
   await toLine(5);
-  await lineWindow();
-  check(
-    'the field of the annotation is named by the margin it goes to',
-    (await app.exec(`return Array.from(document.querySelectorAll('dialog[open] label')).map((l) => l.textContent.trim())`)).includes(
-      'Annotation in the right margin',
-    ),
-  );
-  await fill('dialog[open] input[data-annotation]', 'ia. trim.');
-  await app.screenshot('line-numbers-0-window');
-  await apply();
-  const margin = await app.exec(
-    `const p = document.querySelectorAll(arguments[0] + ' > p')[1]; const w = p.querySelector('span.line-margin'); const box = w?.getBoundingClientRect();
-     return { margins: p.hasAttribute('data-margins'), words: w?.textContent ?? null, seen: !!box && box.width > 0 };`,
-    prose,
-  );
-  check(
-    'the words in the margin are shown beside their line',
-    margin.margins && margin.words === 'ia. trim.' && margin.seen,
-    JSON.stringify(margin),
-  );
-
-  // --- A label given in place: the seventh line's place in the margin is pressed ---
-  const seventh = await app.exec(`return document.querySelectorAll(arguments[0] + ' > p span.line-number')[6];`, prose);
-  await app.hover(`${prose} > p:nth-of-type(2)`);
-  await sleep(150);
-  await app.click(seventh).catch(() => app.exec(`arguments[0].click();`, seventh));
-  const field = await app.waitFor(`${prose} .line-number.editing > input.line-number-field`, 3000).then(
-    () => true,
-    () => false,
-  );
-  check('pressed, the place of a number opens a field for it', field);
-  await app.keys('7a');
-  await app.press('Enter');
-  await sleep(300);
-  check(
-    'Enter gives the line the label, which is shown, and the count goes on from its digits',
-    (await shownNumbers()) === '- - 1234! 1235 - - 7a! - - (10)' && !(await app.exists('.line-number.editing')),
-    await shownNumbers(),
-  );
-  const given = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' span.linemark')).map((m) =>
-       (m.getAttribute('data-number') ?? '') + (m.hasAttribute('data-shown') ? '+' : '') + (m.hasAttribute('data-uncounted') ? '~' : '') + (m.hasAttribute('data-hidden') ? '()' : '') + (m.getAttribute('data-margin') ? '|' + m.getAttribute('data-margin') : '')).join(',')`,
-    prose,
-  );
-  check('what was given stays on its lines, as their marks', given === '1234,~,|ia. trim.,7a,()', given);
-  await app.screenshot('line-numbers-1-verse');
-
-  // --- Out of the verse, a paragraph with reference marks ---
-  await toLine(9);
-  await app.press('Enter');
-  await app.press('Enter');
+  await app.textMenu('Annotation…');
+  await app.waitForText('dialog[open] h2', 'Annotation', 3000);
   await sleep(200);
-  await app.keys(['Control', 'Alt', 'k']);
-  await app.waitForText('dialog[open] h2', 'Inline number', 3000);
-  await sleep(150);
   check(
-    'the first mark has no label proposed',
-    (await app.exec(`return document.querySelector('dialog[open] input').value`)) === '',
+    'the window of an annotation has the words of the line, and names the margin that it stands in',
+    (await app.exec(`return document.querySelector('dialog[open] .words')?.textContent`)) === 'of Pelion, nor the heroes' &&
+      (await app.exec(`return Array.from(document.querySelectorAll('dialog[open] label')).map((l) => l.textContent.trim()).join()`)).includes('Right margin'),
   );
-  await app.keys('1:1');
-  await app.press('Enter');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(200);
-  await app.keys('In the beginning God created the heaven. ');
-  await app.click('.pane-bar [data-insert]');
-  await app.waitFor('.menu');
-  await app.clickText('.menu [role^="menuitem"]', 'Inline number');
-  await app.waitForText('dialog[open] h2', 'Inline number', 3000);
-  await sleep(150);
-  const proposed = await app.exec(`return document.querySelector('dialog[open] input').value`);
-  check('the next label is proposed from the one before', proposed === '1:2', proposed);
-  await app.press('Enter');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(200);
-  await app.keys('And the earth was without form.');
-  await sleep(300);
-  const marks = () => app.exec(`return Array.from(document.querySelectorAll('.text-view .body .refmark')).map((m) => m.textContent)`);
-  check('the marks stand in the text', (await marks()).join(' ') === '1:1 1:2', (await marks()).join(' '));
-
-  // Pressed, a mark's label is changed.
-  await app.click('.text-view .body .refmark');
-  await app.waitForText('dialog[open] h2', 'Inline number', 3000);
-  await sleep(150);
-  await fill('dialog[open] input', '1:1a');
-  await app.press('Enter');
+  await app.exec(`document.querySelector('dialog[open] input[data-annotation]').focus()`);
+  await app.keys('ia. trim.');
+  await app.clickText('dialog[open] footer button', 'Apply');
   await app.waitGone('dialog[open]', 3000);
   await sleep(300);
-  check('a mark pressed has its label changed', (await marks()).join(' ') === '1:1a 1:2', (await marks()).join(' '));
   check(
-    'spelling passes over the marks',
-    (await app.exec(`return Array.from(document.querySelectorAll('.text-view .refmark .misspelt, .text-view .misspelt')).map((m) => m.textContent)`)).every(
-      (w) => !/1:/.test(w),
-    ),
-  );
-
-  // --- Search finds words across a mark ---
-  await app.keys(['Control', 'f']);
-  await app.waitFor('.search-bar input', 3000);
-  await sleep(150);
-  await app.keys('heaven. And');
-  await sleep(800);
-  const said = await app.exec(`return document.querySelector('.search-bar .said')?.textContent.trim() ?? null`);
-  check('search finds words on either side of a mark', /\b1\b/.test(said ?? '') && !/^0|no /i.test(said ?? ''), said);
-  await app.screenshot('line-numbers-2-marks');
-  await app.press('Escape');
-  await sleep(200);
-
-  // --- A number given by hand on a later line of a text paragraph, as a play's lines are often written ---
-  const lineOf = (words) =>
-    app.exec(
-      `const lines = [];
-       for (const p of document.querySelectorAll(arguments[0] + ' > p')) {
-         let line = '';
-         lines.push(line);
-         const walker = document.createTreeWalker(p, NodeFilter.SHOW_ALL);
-         let node;
-         while ((node = walker.nextNode())) {
-           if (node.nodeType === 1 && node.classList.contains('hard-break')) lines.push('');
-           if (node.nodeType === 3 && !node.parentElement.closest('.run-line, .line-number, .line-margin')) lines[lines.length - 1] += node.data;
-         }
-       }
-       return lines.findIndex((l) => l.includes(arguments[1]));`,
+    'the words stand beside their line, across from the numbers',
+    await app.exec(
+      `const w = document.querySelector(arguments[0] + ' .line-margin'); const p = w.closest('p').getBoundingClientRect(); const r = w.getBoundingClientRect();
+       return w.textContent === 'ia. trim.' && r.width > 0 && r.left > p.right;`,
       prose,
-      words,
-    );
-  await toLine(await lineOf('without form'));
-  await app.keys(['Shift', 'Enter']);
-  await app.keys('And darkness was upon the face of the deep.');
-  await app.keys(['Shift', 'Enter']);
-  await app.keys('And the spirit moved upon the waters.');
-  await sleep(300);
-  await toLine(await lineOf('And darkness'));
-  await numberingWindow();
-  await chooseIn('data-numbering', 'counted');
-  await apply();
-  await lineWindow();
-  await fill('dialog[open] input[data-line-number]', '9');
-  await apply();
-  const nine = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' span.linemark')).some((m) => m.getAttribute('data-number') === '9')`,
-    prose,
+    ),
   );
-  check('the second line of the text paragraph is given 9', nine);
+
+  // --- What holds for one stanza alone ---
+  await app.addNumberings({ id: 'other', name: 'Other lines', numbers: 'lines', chosen: true, every: 1, position: 'right' });
+  await toLine(7);
+  await app.textMenu('Numbering', 'Other lines');
+  check('one that is turned on for a stanza numbers its lines alone', (await numbers(1)) === '1 2 3 4 5', await numbers(1));
+  await toLine(7);
+  await app.textMenu('Numbering', 'Verse lines');
+  check('and one that is turned off for it numbers the other', (await numbers()) === '- - 1234! 1235 -', await numbers());
+  await toLine(7);
+  await app.textMenuAtCursor();
+  await app.chooseInMenu('Numbering');
+  const held = await app.inMenu();
+  check('which of them hold is ticked', held.includes('Verse lines') && held.includes('+Other lines') && held.includes('New…'), held.join(' | '));
+  await app.screenshot('line-numbers-3-numbering');
+  await app.closeMenu();
+  await toLine(7);
+  await app.textMenu('Numbering', 'Verse lines');
+  await toLine(7);
+  await app.textMenu('Numbering', 'Other lines');
+  check('and all is as it was', (await numbers()) === '- - 1234! 1235 - - - - 1240 -' && (await numbers(1)) === '', `${await numbers()}; ${await numbers(1)}`);
+
+  // --- What was changed by hand, with the signs of formatting ---
+  const underlined = () =>
+    app.exec(`return getComputedStyle(document.querySelector(arguments[0] + ' .line-number[data-set]'), '::before').textDecorationLine`, prose);
+  await app.exec(`document.documentElement.dataset.marks = 'off'`);
+  const without = await underlined();
+  await app.exec(`document.documentElement.dataset.marks = 'on'`);
+  check('what was changed by hand has a line under it, with the signs of formatting alone', without === 'none' && (await underlined()) === 'underline', `${without}, ${await underlined()}`);
+  await app.exec(`document.documentElement.dataset.marks = 'off'`);
+
+  // --- At rest ---
+  const written = await places();
+  await app.view('diagram');
+  await sleep(500);
+  await app.view('text');
+  await sleep(900);
+  check('come back to, the text has no editor', await app.exists(`${prose}.static`));
+  const rested = await places();
+  check(
+    'and its numbers stand where they stood',
+    written.length === rested.length && written.every(([n, x, y], i) => rested[i][0] === n && Math.abs(rested[i][1] - x) <= 1 && Math.abs(rested[i][2] - y) <= 1),
+    `${JSON.stringify(written)}, at rest ${JSON.stringify(rested)}`,
+  );
+  await app.hover(`${prose} > p`);
+  await sleep(200);
+  check('those that are not printed are there when the pointer comes', (await numbers()) === '- - 1234! 1235 - - - - 1240 -', await numbers());
+  await app.typeNumber(prose, 6, '7a');
+  check(
+    'a number is typed there too, and the text has no editor for it',
+    (await numbers()) === '- - 1234! 1235 - - 7a! - - 10' && (await app.exists(`${prose}.static`)),
+    await numbers(),
+  );
+  await app.screenshot('line-numbers-4-at-rest');
 
   // --- The document made a file ---
   const { warnings } = await app.exportAs('pdf');
@@ -464,136 +326,14 @@ try {
         });
     });
   };
-  // In the text, what is held back stands in parentheses, and what was given by hand has its sign.
-  const inText = (await shownNumbers()).replace(/\(.*?\)/g, '-').replace(/!/g, '').split(' ');
+  const inText = (await numbers()).replace(/!/g, '').split(' ');
   const onPage = (await beside()).filter((line) => line.words !== 'The nurse');
-  const numbers = onPage.map((line) => line.number);
   check(
     'the pages have beside each line the number that the text shows there',
-    onPage.length === 13 && numbers.join(' ') === inText.join(' '),
+    onPage.length === 10 && onPage.map((line) => line.number).join(' ') === inText.join(' '),
     `in the text ${inText.join(' ')} | on the page ${onPage.map((line) => `${line.number} ${line.words.slice(0, 16)}`).join(', ')}`,
   );
   check('the annotation beside its line', onPage.filter((line) => line.aside).map((line) => `${line.words}: ${line.aside}`).join() === 'of Pelion, nor the heroes: ia. trim.', JSON.stringify(onPage.filter((line) => line.aside)));
-  const set = (await app.piecesOnPages()).flatMap((page) => page.pieces);
-  const text = set.find((piece) => piece.words.includes('In the beginning'));
-  const marksSet = set.filter((piece) => /^1:\d/.test(piece.words.trim()));
-  check(
-    'and the marks, small and raised',
-    marksSet.map((piece) => piece.words.trim()).join(' ') === '1:1a 1:2' && marksSet.every((piece) => piece.size < text.size * 0.8 && piece.bottom < text.bottom - 2),
-    JSON.stringify(marksSet),
-  );
-
-  // --- A document handed to the pages as it is: what can be said of a line, each once ---
-  const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
-  const file = join(out, 'genesis.pdf');
-  const made = await app
-    .execAsync(
-      `const invoke = window.__TAURI_INTERNALS__.invoke;
-       const t = (text) => ({ kind: 'text', text, marks: {} });
-       const document = {
-         title: [t('Genesis')], authors: [], keywords: [], references: [], language: 'en-US',
-         sections: [{ level: 1, heading: [t('Genesis')], element: null, stamp: 'one', blocks: [
-           { kind: 'paragraph', name: 'line', indent: 0, numbering: 'counted', content: [
-             { kind: 'linemark', number: '567', shown: true }, t('one'), { kind: 'break' },
-             { kind: 'linemark', number: '567a' }, t('two'), { kind: 'break' },
-             { kind: 'linemark', counted: false }, t('three'), { kind: 'break' },
-             { kind: 'linemark', margin: 'lyr.' }, t('four'), { kind: 'break' },
-             t('five'), { kind: 'break' },
-             { kind: 'linemark', hidden: true }, t('six'), { kind: 'break' },
-             { kind: 'linemark', indent: 1 }, t('seven'),
-           ] },
-         ] }],
-       };
-       await invoke('pages_make', { request: { key: 'marks', document, style: 'chicago-author-date' } });
-       await invoke('pages_pdf', { key: 'marks', path: arguments[0] });
-       await invoke('pages_stop', { key: 'marks' });
-       return {};`,
-      file,
-    )
-    .catch((e) => ({ error: String(e.message ?? e) }));
-  check('a document is handed to the pages', !made?.error, JSON.stringify(made).slice(0, 300));
-  if (!made?.error) {
-    const lines = (await beside(file)).filter((line) => line.words !== 'Genesis');
-    check(
-      'they show a number said to be shown always, count on from a label, and hold back a hidden number',
-      lines.map((line) => `${line.number} ${line.words}`).join(', ') === '567 one, 567a two, - three, - four, - five, - six, - seven',
-      lines.map((line) => `${line.number} ${line.words}`).join(', '),
-    );
-    check(
-      'the fourth line has its annotation, and the seventh is set in',
-      lines[3]?.aside === 'lyr.' && lines[6]?.left > lines[0]?.left + 5 && lines[5]?.left === lines[0]?.left,
-      JSON.stringify(lines),
-    );
-  }
-  rmSync(out, { recursive: true, force: true });
-
-  // --- Count the lines of one kind: a verse with a quotation among its lines ---
-  await toLine(await lineOf('upon the waters'));
-  await app.press('Enter');
-  await app.keys('Sing, goddess,');
-  await app.keys(['Shift', 'Enter']);
-  await app.keys('the wrath of Achilles');
-  await app.press('Enter');
-  await app.keys('A quoted line');
-  await app.press('Enter');
-  await app.keys('son of Peleus');
-  await sleep(200);
-  const last = async (n) => {
-    await app.exec(
-      `const ps = document.querySelectorAll(arguments[0] + ' > p'); const p = ps[ps.length - arguments[1]];
-       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let node, end = null;
-       while ((node = walker.nextNode())) if (!node.parentElement.closest('.run-line, .line-number, .line-margin')) end = node;
-       getSelection().collapse(end, end.data.length);`,
-      prose,
-      n,
-    );
-    await sleep(200);
-  };
-  for (const [n, kind] of [[3, 'Verse'], [1, 'Verse']]) {
-    await last(n);
-    await app.click('.pane-bar [data-paragraph-kind]');
-    await app.clickText('[role^="menuitem"]', 'More…');
-    await sleep(200);
-    await app.clickText('[role^="menuitem"]', kind);
-    await sleep(300);
-  }
-  await last(2);
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role^="menuitem"]', 'Quotation');
-  await sleep(300);
-  // The three selected, from the start of the first to the end of the last.
-  await app.exec(
-    `const ps = Array.from(document.querySelectorAll(arguments[0] + ' > p')).slice(-3);
-     const texts = (p) => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const out = []; let n;
-       while ((n = w.nextNode())) if (!n.parentElement.closest('.run-line, .line-number, .line-margin')) out.push(n); return out; };
-     const first = texts(ps[0])[0]; const end = texts(ps[2]).pop();
-     getSelection().setBaseAndExtent(first, 0, end, end.data.length);`,
-    prose,
-  );
-  await sleep(300);
-  await numberingWindow();
-  await chooseIn('data-numbering', 'counted');
-  const offered = await app.exec(
-    `return Array.from(document.querySelectorAll('dialog[open] [data-only] option')).map((o) => o.value + ':' + o.textContent.trim())`,
-  );
-  check(
-    'Count the lines of offers every kind, and the kinds counted among the paragraphs',
-    offered.join(' | ') === ':Every kind | line:Verse | quote:Quotation',
-    offered.join(' | '),
-  );
-  // The new paragraphs were written in the numbered stretch of the text: the count is filled in as it stands there.
-  const from = await app.exec(`return document.querySelector('dialog[open] input[data-number-from]')?.value ?? null`);
-  check('the number to count from is the one the first line has now', from === '11', from);
-  await chooseIn('data-only', 'line');
-  await fill('dialog[open] input[data-every]', '1');
-  await apply();
-  const lastNumbers = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).slice(-3).map((p) =>
-       Array.from(p.querySelectorAll('span.line-number')).map((w) => w.classList.contains('blank') ? '-' : w.dataset.label).join(' ')).join(' | ')`,
-    prose,
-  );
-  check('counting the lines of verse only, the quotation is passed over', lastNumbers === '11 12 | - | 13', lastNumbers);
-  await app.screenshot('line-numbers-4-only');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

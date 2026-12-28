@@ -3,17 +3,14 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withinLines } from './changes';
-import { redrawShape } from '../numbers';
+import { redrawShape } from '../lines-shown';
 import { bodySchema } from '$lib/project/model/schema';
 import { editorOf, shapeOf, text, type } from '../testing';
 
 const views: EditorView[] = [];
 
 function at(blocks: string[], own: { id: string; basedOn: string; name?: string }[] = []) {
-  const v = editorOf(blocks, {
-    passageKinds: () => own,
-    numbers: () => ({ every: 1, side: 'left', annotations: null, step: 17 }),
-  });
+  const v = editorOf(blocks, { passageKinds: () => own });
   views.push(v);
   return v;
 }
@@ -25,8 +22,8 @@ afterEach(() => {
 
 /**
  * What is drawn over a text, paragraph by paragraph: the kind of its run,
- * whether it begins it, whether it is current, the label, the numbers in the
- * margin and the words there.
+ * whether it begins it, whether it is current, the label, and the
+ * words in the margin.
  */
 function drawn(v: EditorView): string[] {
   return [...v.dom.querySelectorAll(':scope > p')].map((p) => {
@@ -35,10 +32,6 @@ function drawn(v: EditorView): string[] {
       p.hasAttribute('data-run-first') ? 'first' : '',
       p.hasAttribute('data-current') ? 'current' : '',
       p.querySelector('.run-label')?.textContent ?? '',
-      p.getAttribute('data-n') ?? '',
-      [...p.querySelectorAll('.line-number')]
-        .map((el) => (el as HTMLElement).dataset.label ?? '#')
-        .join(' '),
       [...p.querySelectorAll('.line-margin')].map((el) => el.textContent).join(' '),
     ];
     return parts.join('|');
@@ -55,8 +48,8 @@ function drawnAnew(v: EditorView, own: { id: string; basedOn: string; name?: str
 
 const VERSE = [
   'text: Sing, goddess, the wrath|',
-  'line #counted: {n=1,m=the proem}Of Peleus’ son / Achilles, / the accursed wrath',
-  'line #counted: which brought / countless sorrows',
+  'line: {m=the proem}Of Peleus’ son / Achilles, / the accursed wrath',
+  'line: which brought / countless sorrows',
   'quote: upon the Achaeans',
   'quote: and sent down to Hades',
   'text: many valiant souls',
@@ -91,8 +84,8 @@ describe('what is drawn over a text, on every change', () => {
   it('is what a new editor of the same text draws, after writing and moving of every kind', () => {
     const v = at(VERSE);
     const same = () => expect(drawn(v)).toEqual(drawnAnew(v));
-    expect(drawn(v)[1]).toBe('line|first||Verse · numbered|1|1 2 3|the proem');
-    expect(drawn(v)[2]).toBe('line||||4|4 5|');
+    expect(drawn(v)[1]).toBe('line|first||Verse|the proem');
+    expect(drawn(v)[2]).toBe('line||||');
     same();
     type(v, ' and more');
     same();
@@ -112,11 +105,10 @@ describe('what is drawn over a text, on every change', () => {
     same();
     type(v, 'x');
     same();
-    // A line of the verse emptied, and written in again: its number goes, and comes back.
+    // A line of the verse emptied, and written in again.
     const second = v.state.doc.child(0).nodeSize + v.state.doc.child(1).nodeSize + 1;
     const line = v.state.doc.child(2).child(0);
     v.dispatch(v.state.tr.delete(second, second + line.nodeSize));
-    expect(drawn(v)[2]).toMatch(/\|# 4\|$/);
     same();
     v.dispatch(v.state.tr.insertText('again', second));
     same();

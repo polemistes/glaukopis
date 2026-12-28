@@ -19,7 +19,7 @@ import { changedRanges } from './changes';
 export const FIELD = 'field';
 
 /** What stands in a line, is no words, and has marks as they do. */
-const SAY_MARKS: readonly string[] = [FIELD, 'crossref', 'citation', 'math', 'refmark'];
+const SAY_MARKS: readonly string[] = [FIELD, 'crossref', 'citation', 'math', 'place'];
 
 const saysMarks = (node: Node) => SAY_MARKS.includes(node.type.name);
 
@@ -67,6 +67,8 @@ function counting(is: (leaf: Node) => boolean): (node: Node) => number {
 
 /** How many fields stand in a node. */
 export const fieldsIn = counting((leaf) => leaf.type.name === FIELD);
+/** How many numbers at places, notes and all: a text that has none is told at once. */
+export const placesHeld = counting((leaf) => leaf.type.name === 'place');
 /** How many that say their marks themselves. */
 const saidIn = counting(saysMarks);
 

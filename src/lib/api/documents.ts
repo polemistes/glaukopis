@@ -2,6 +2,7 @@
 
 import type { Block, Inline } from './text';
 import { call } from './backend';
+import type { Numbering } from './numberings';
 import type { FontFamily, PagesRequest } from './pages';
 import type { Contributor } from './people';
 import type { Template } from './templates';
@@ -103,6 +104,10 @@ export interface ExportSection {
   /** Where the first of them is, and its own subtitle: said by the fields in it, and in the headers of its pages. */
   affiliation?: string;
   subtitle?: string;
+  /** The numberings of the elements that hold in it, by their keys among those of the document (`ExportDocument.numberings`). */
+  numbered?: string[];
+  /** The ids of the numberings of the document type that do not hold in it. */
+  numbersOff?: string[];
 }
 
 /**
@@ -138,6 +143,9 @@ export interface ExportPart {
   sections: ExportSection[];
   /** Whether the element says its name is printed, which wins over its kind. */
   printed?: boolean;
+  /** Which numberings hold in it, as of a section. */
+  numbered?: string[];
+  numbersOff?: string[];
 }
 
 /**
@@ -183,6 +191,13 @@ export interface ExportDocument {
   references: ExportReference[];
   /** The kinds of paragraph and of words that are the writer's own, which the project carries. */
   kinds?: OwnKind[];
+  /** The numberings of its elements that hold in it, the outermost first, each with a key of its own: a copy of one has the same id. */
+  numberings?: NumberingHanded[];
+}
+
+/** A numbering as it is handed over with a document. */
+export interface NumberingHanded extends Numbering {
+  key: string;
 }
 
 /** A document to be made a file of, in the design that its pages are made by, and with all that is said of them. */
@@ -214,6 +229,8 @@ export interface LeanSection {
   authors?: string[];
   affiliation?: string;
   subtitle?: string;
+  numbered?: string[];
+  numbersOff?: string[];
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */

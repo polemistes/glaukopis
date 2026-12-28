@@ -85,7 +85,7 @@ export type DocPart =
   { kind: 'text'; doc: PMNode } | PicturePart | { kind: 'file'; hash: string; name: string };
 
 /** What a text can hold that is no word, and is not nothing. */
-const NO_WORDS = new Set(['figure', 'math', 'equation', 'citation', 'refmark']);
+const NO_WORDS = new Set(['figure', 'math', 'equation', 'citation', 'place']);
 
 /** The captions that stand after a figure among the parts of a document. */
 function captionsOf(parent: PMNode, at: number): PMNode[] {

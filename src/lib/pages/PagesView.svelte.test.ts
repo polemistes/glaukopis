@@ -179,6 +179,7 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
   documents: {
     choice: () => ({ style: 'harvard', template: 'plain' }),
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
+    shownAt: () => undefined,
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
@@ -1444,6 +1445,9 @@ describe('the panel beside the pages', () => {
       expect(actions(target)).toEqual([
         ['paste', false],
         ['field', false],
+        ['insertNumber', false],
+        ['placeNumbers', false],
+        ['annotation', false],
         ['tie', false],
         ['untie', false],
         ['pageEnds', false],

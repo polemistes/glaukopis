@@ -3,12 +3,13 @@
   words about it, which stand where types are chosen, the
   levels it has, the other parts that come with it, each with a check, those
   the document has checked and in the order they stand, those its type has and
-  it has not unchecked, and what its pages are. Whoever chooses the type has
+  it has not unchecked, the numberings of its text, those that hold checked, and what its pages are. Whoever chooses the type has
   these parts under Other parts with Add. Nothing is asked of requirements.
 -->
 <script lang="ts">
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
+  import { namesOf } from '$lib/numberings/names';
   import { levelsAt } from '../levels';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -16,7 +17,7 @@
   import TextField from '$lib/ui/TextField.svelte';
   import { pagesBrought } from '../brings';
   import { documents } from '../documents.svelte';
-  import { partsForType, type PartsOfType } from '../own-types';
+  import { numberingsForType, partsForType, type PartsOfType } from '../own-types';
 
   interface Props {
     project: Project;
@@ -27,7 +28,12 @@
     /** What is written about it to begin with. */
     description?: string;
     /** Saves it: what is said where it cannot be, else nothing, and the dialog closes. */
-    ondone: (name: string, parts: PartsOfType, description: string) => Promise<string | null>;
+    ondone: (
+      name: string,
+      parts: PartsOfType,
+      description: string,
+      numberings: readonly string[],
+    ) => Promise<string | null>;
     onclose: () => void;
   }
 
@@ -47,6 +53,12 @@
   let checked = $state<Record<string, boolean>>(
     Object.fromEntries(offered.parts.map((part) => [part.id, part.has])),
   );
+  // svelte-ignore state_referenced_locally
+  const numberings = numberingsForType(project, at);
+  const called = namesOf(numberings.map(({ of }) => of));
+  let taken = $state<Record<string, boolean>>(
+    Object.fromEntries(numberings.map(({ of, holds }) => [of.id, holds])),
+  );
   const pages = $derived(pagesBrought(documents.shownAt(project, at)?.pages));
 
   async function done() {
@@ -54,7 +66,8 @@
     busy = true;
     try {
       const parts = offered.order.filter((id) => id === 'body' || checked[id]);
-      error = await ondone(value, parts, about);
+      const numbered = numberings.flatMap(({ of }) => (taken[of.id] ? [of.id] : []));
+      error = await ondone(value, parts, about, numbered);
       if (error === null) onclose();
     } finally {
       busy = false;
@@ -94,6 +107,19 @@
             <label data-type-part={part.id}>
               <input type="checkbox" bind:checked={checked[part.id]} />
               {part.called}
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
+    {#if numberings.length}
+      <section>
+        <h3>{t('numberings-title')}</h3>
+        <div class="parts">
+          {#each numberings as { of } (of.id)}
+            <label data-type-numbering={of.id}>
+              <input type="checkbox" bind:checked={taken[of.id]} />
+              {called.get(of.id)}
             </label>
           {/each}
         </div>

@@ -1,7 +1,7 @@
 // What one meets as one writes. An undo and a redo go to the place of what was
 // undone, also where that is out of view or in another text: by the keys, by the
 // buttons and from a panel, in the text, on the pages and in the diagram. Then
-// how what is written stands: a citation, a formula and an inline number in the
+// how what is written stands: a citation and a formula in the
 // marks of the words about them, a caption in a preface, and the signs of lists,
 // in the text as on the pages.
 //
@@ -45,7 +45,7 @@ writeFileSync(
       'within',
       'chapter',
       'The signs',
-      `Plainwords [cite:@roland], $x + 1$ and {#3:16}.\n\n/Slantwords [cite:@roland], $x + 1$ and {#3:16}./\n\n*Boldwords [cite:@roland], $x + 1$ and {#3:16}.*\n\n_Underwords [cite:@roland], $x + 1$ and {#3:16}._ and +strokewords [cite:@roland], $x + 1$ and {#3:16}.+\n\n#+NAME: fig:two\n[[file:pictures/${image}.jpg]]\n\nLastwords.`,
+      `Plainwords [cite:@roland] and then what comes after that, $x + 1$.\n\n/Slantwords [cite:@roland] and $x + 1$./\n\n*Boldwords [cite:@roland] and $x + 1$.*\n\n_Underwords [cite:@roland] and $x + 1$._ and +strokewords [cite:@roland] and $x + 1$.+\n\n#+NAME: fig:two\n[[file:pictures/${image}.jpg]]\n\nLastwords.`,
     ),
     named('alone', 'chapter', 'An image alone', `#+NAME: fig:three\n[[file:pictures/${image}.jpg]]`),
   ].join('\n')}`,
@@ -194,10 +194,10 @@ try {
   const looks = await app.exec(
     `const at = (word) => [...document.querySelectorAll('.text-view .body p')].find((p) => p.textContent.startsWith(word));
      const of = (word, what) => getComputedStyle(at(word).querySelector(what));
-     return { slant: ['.citation', '.refmark'].map((w) => of('Slantwords', w).fontStyle), bold: ['.citation', '.refmark', 'math'].map((w) => Number(of('Boldwords', w).fontWeight) >= 600), under: ['.citation', '.refmark', '.math'].map((w) => !!at('Underwords').querySelector('u ' + w)) };`,
+     return { slant: ['.citation'].map((w) => of('Slantwords', w).fontStyle), bold: ['.citation', 'math'].map((w) => Number(of('Boldwords', w).fontWeight) >= 600), under: ['.citation', '.math'].map((w) => !!at('Underwords').querySelector('u ' + w)) };`,
   );
   check(
-    'a citation, an inline number and a formula are in the marks of the words about them',
+    'a citation and a formula are in the marks of the words about them',
     looks.slant.every((one) => one === 'italic') && looks.bold.every(Boolean) && looks.under.every(Boolean),
     JSON.stringify(looks),
   );

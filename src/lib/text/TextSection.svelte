@@ -39,12 +39,16 @@
   import { pressedOn } from '$lib/editor/pressed';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { continued } from '$lib/editor/continued';
-  import { measuresOf, numbersLayoutOf } from '$lib/editor/numbers';
+  import { linesShown, measuresOf } from '$lib/editor/lines-shown';
   import { holderOf } from '$lib/editor/project-holder';
   import { editorUi } from '$lib/editor/base/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
+  import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+  import { numbersDrawn } from '$lib/numberings/drawn.svelte';
+  import { isOfName } from '$lib/numberings/numbers';
+  import { besideText } from '$lib/numberings/standing';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
@@ -179,29 +183,26 @@
   const design = $derived(active ? undefined : numbering.shown(project, documentAt));
   /** What the program prints in it, where it is a half title, a title block or a contents. */
   const made = $derived(node.as ? numbering.of(project, documentAt).made.get(node.id) : undefined);
-  // Each by itself, so that the text is not made anew where something else of the design is another.
-  const every = $derived(numbersLayoutOf(design).every);
-  const side = $derived(numbersLayoutOf(design).side);
-  const annotations = $derived(numbersLayoutOf(design).annotations);
-  const kinds = $derived(numbersLayoutOf(design).kinds);
-  const html = $derived.by(() => {
-    if (active) return '';
-    // The text as the model read it when the element last changed: it
-    // depends on the element's record, which is made anew whenever the text
-    // changes, and is not read a second time here. The kinds of the writer's
-    // own say which of their paragraphs a numbering counts.
-    const own = project.passageKinds;
-    return body
-      ? blocksHtml(project.blocksOf(node.id), language, own, { every, side, annotations, kinds })
-      : '';
-  });
+  // By itself, so that the text is not made anew where something else of the design is another.
+  const kinds = $derived(linesShown(design).kinds);
+  // The text as the model read it when the element last changed: it
+  // depends on the element's record, which is made anew whenever the text
+  // changes, and is not read a second time here.
+  const blocks = $derived(active ? [] : project.blocksOf(node.id));
+  const html = $derived(
+    active || !body ? '' : blocksHtml(blocks, language, project.passageKinds, kinds),
+  );
+  /** The numbers along it, told anew only where they are others: they are put in where the text stands, which is not made anew for them. */
+  const along = $derived(numbersOfTexts(project, documentAt).texts.get(node.id));
+  const numbered = $derived(active ? undefined : along);
+  /** The numbers that its name has in them, where names are counted: before it, or over it. */
+  const ofName = $derived(along?.numbers.filter((one) => isOfName(one) && one.printed) ?? []);
+  const beside = $derived(besideText(numbered, linesShown(design).annotations));
   /** Whether the cursor is in its text. */
   let writing = $state(false);
-  /** Whether the text was left for a box it asked for, a work to cite or a label: it stays open while the box does. */
+  /** Whether the text was left for a box it asked for, a work to cite or something to refer to: it stays open while the box does. */
   let lent = $state(false);
-  const asking = $derived(
-    !!(editorUi.picking || editorUi.citation || editorUi.pointing || editorUi.marking),
-  );
+  const asking = $derived(!!(editorUi.picking || editorUi.citation || editorUi.pointing));
   /**
    * An empty text takes no room, so that a name follows the name before it
    * closely: it opens when the cursor goes into it, by a press under the
@@ -273,8 +274,9 @@
       return;
     }
     if (active) return;
-    // A misspelt word has its menu where it stands.
-    if (event.button === 2 && drawnWordAt(event.clientX, event.clientY)) return;
+    // A misspelt word has its menu where it stands, and so has a number at a place.
+    const isPlace = !!(event.target as Element).closest('.place-number');
+    if (event.button === 2 && (isPlace || drawnWordAt(event.clientX, event.clientY))) return;
     // A citation that was found is gone through where it is pressed, as a citation is changed.
     if (part === 'body' && event.button === 0 && pressedFound(event.target, at)) {
       event.preventDefault();
@@ -410,7 +412,13 @@
             )}</span
           >
         {/if}
+        {#each ofName.filter((one) => one.position === 'above') as one (one.n)}
+          <div class="of-name" aria-hidden="true">{one.printed}</div>
+        {/each}
         <div class="named">
+          {#each ofName.filter((one) => one.position !== 'above') as one (one.n)}
+            <span class="of-name" aria-hidden="true">{one.printed}</span>
+          {/each}
           {#if headingNumber}<span class="number" aria-hidden="true">{headingNumber}</span>{/if}
           {#if active && title}
             <RichText
@@ -508,8 +516,19 @@
           <div
             class="prose body static"
             lang={language ?? ''}
-            style={measuresOf(design)}
+            style="{measuresOf(design)}; {beside.style}"
+            data-number-sides={beside.sides}
+            data-outmost={beside.outmost}
+            data-annotations={beside.annotations}
             use:hydrate={{ html, project, element: node.id, at: documentAt }}
+            use:numbersDrawn={{
+              html,
+              blocks,
+              numbered,
+              project,
+              at: documentAt,
+              element: node.id,
+            }}
             use:continued={{ html, own: project.passageKinds }}
             use:spellingMarks={{
               project,
@@ -722,7 +741,7 @@
     min-width: 0;
   }
   /* Folded, the name is as wide as its words, and the mark stands after them. */
-  .folded .named > :global(:not(.number, .more)) {
+  .folded .named > :global(:not(.number, .of-name, .more)) {
     flex: 0 1 auto;
     min-width: 0;
   }
@@ -743,6 +762,15 @@
   .named > .more:hover {
     background: var(--paper-hover);
     color: var(--ink);
+  }
+  /* A number that a numbering of the text gives the name, as small as those along the text. */
+  .of-name {
+    flex: none;
+    color: var(--ink-4);
+    font-family: var(--font-text);
+    font-size: calc(var(--text-size, 17px) * 0.8);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
   }
   .number {
     flex: none;

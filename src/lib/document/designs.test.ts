@@ -79,13 +79,12 @@ describe('how the pages of a document are asked for', () => {
 
   it('has nothing of what a typeset element in it says of its own pages, but for a box that shows it', () => {
     const { p, part, tides } = book();
-    p.setDocument(part, { template: 'article', lineNumbers: true });
+    p.setDocument(part, { template: 'article' });
     p.holdType(part, type('article', 8), true);
     sayDesignIn(p, part, size(9));
     sayDesignIn(p, part, size({ by: 2 }), tides);
     sayDesignIn(p, PROJECT, size(7), part);
-    const lines = { 'lines/pages': true, 'lines/every': 1 };
-    const own = { design: { styles: { text: { size: 8 } } }, changes: [lines, size(9)] };
+    const own = { design: { styles: { text: { size: 8 } } }, changes: [size(9)] };
     // By itself it is as it says of its own pages, and what holds within it in the book is not of those.
     expect(asked(p, part)).toEqual({ ...own, within: { [tides]: size({ by: 2 }) } });
     // In the book it is as the book is, with what is said within it there.
@@ -93,14 +92,6 @@ describe('how the pages of a document are asked for', () => {
       design: { styles: { text: { size: 10 } } },
       within: { [part]: size(7), [tides]: size({ by: 2 }) },
       types: { [part]: own },
-    });
-    // What the book says of its lines is of its own text, and not of one in a box.
-    p.setDocument(part, { lineNumbers: undefined });
-    p.setDocument(PROJECT, { lineNumbers: true });
-    expect(asked(p, part).changes).toEqual([lines, size(9)]);
-    expect(asked(p, PROJECT)).toMatchObject({
-      changes: [lines],
-      types: { [part]: { changes: [size(9)] } },
     });
   });
 

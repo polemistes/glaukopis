@@ -1,10 +1,9 @@
 // Verse and texts side by side: a poem typed as one types any
 // text, Shift+Enter for a line and Enter for a stanza, made Verse from the
 // kind menu; a speaker before it; Tab indenting one line; the lines
-// numbered through the speaker and across the stanza from Line numbering
-// from here; Enter on an empty paragraph of verse leaving it for text; a
+// numbered past the speaker and across the stanza; Enter on an empty paragraph of verse leaving it for text; a
 // line shared by two speakers, the second half set to begin where the first
-// ended from the right-click menu, counted until its window says it is not;
+// ended from the right-click menu, and counted with it as one line;
 // an original and its translation side by side; a script whose parts are
 // chosen from the kind menu, Enter keeping the kind; and the
 // document made a PDF, without remark, the second half beginning past the first.
@@ -174,40 +173,10 @@ try {
   );
   check('Tab indents one line of verse by its mark, not the paragraph', indent === '1|', indent);
 
-  // --- Numbered through the speaker and across the stanza, every 2, from 1 ---
-  await cursorAfter('Nurse');
-  await app.lineNumberingFromHere();
-  await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
-  await sleep(200);
-  const numbering = await app.exec(`return document.querySelector('dialog[open] [data-numbering] select').value`);
-  check('the dialog proposes to count the lines', numbering === 'counted', numbering);
-  await app.exec(
-    `const i = document.querySelector('dialog[open] input[data-number-from], dialog[open] [data-number-from] input'); i.focus(); i.select();`,
-  );
-  await app.keys('1');
-  await app.exec(
-    `const i = Array.from(document.querySelectorAll('dialog[open] input')).find((i) => i.placeholder && /5/.test(i.placeholder)); i.focus(); i.select();`,
-  );
-  await app.keys('2');
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(300);
-  const numbers = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p span.line-number')).map((w) =>
-       w.classList.contains('blank') ? '-' : w.dataset.label + ('given' in w.dataset ? '!' : '')).join(' ')`,
-    prose,
-  );
-  check(
-    'every line has its place for a number; the speaker is not counted, the count runs across the stanza',
-    numbers === '- - 2 - 4 -',
-    numbers,
-  );
-  const ns = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) => (p.getAttribute('data-n') ?? '-') + (p.hasAttribute('data-n-set') ? '!' : '') + ':' + (p.getAttribute('data-numbering') ?? '')).join(' ')`,
-    prose,
-  );
-  // The 1 given does not fall on every second number: the page shows none on that line.
-  check('the stretch is numbered on each paragraph', ns === '-:counted -:counted 4:counted', ns);
+  // --- A numbering of the lines of verse, every second printed ---
+  await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines', every: 2, kinds: { text: false } });
+  const numbers = await app.numbersAlong(prose);
+  check('the speaker is not counted, and the count runs across the stanza', numbers === '- 2 - 4 -', numbers);
   check(
     'the bracket says the verse is numbered',
     (await app.exec(`return document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.textContent.trim()`, prose)) ===
@@ -303,43 +272,19 @@ try {
   await sleep(600);
   const back = await wordsAt('It is.');
   check('and taken back, it stands where it stood', !!back && Math.abs(back.left - second.left) <= 1, JSON.stringify(back));
-  // Numbered: the second half is counted until its window says otherwise.
-  await cursorAfter('Is it you, my sister?');
-  await app.lineNumberingFromHere();
-  await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
-  await app.exec(
-    `const s = document.querySelector('dialog[open] [data-numbering] select'); s.value = 'counted';
-     s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));`,
-  );
-  await sleep(150);
-  await app.exec(`const i = document.querySelector('dialog[open] input[data-every]'); i.focus(); i.select();`);
-  await app.keys('1');
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(300);
-  const sharedNumbers = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).slice(-3).map((p) =>
-         Array.from(p.querySelectorAll('span.line-number')).map((w) => w.classList.contains('blank') ? '-' : w.dataset.label).join(' ')).join(' | ')`,
-      prose,
-    );
-  check('the second half is counted as any line is', (await sharedNumbers()) === '1 | - | 2 3', await sharedNumbers());
+  // Numbered: the second half is counted with the first as one line.
+  const sharedNumbers = async () => (await app.numbersAlong(prose)).split(' ').slice(-3).join(' ');
+  check('the second half is counted as any line is', (await sharedNumbers()) === '6 - 8', await sharedNumbers());
   await cursorAfter('It is.');
-  await app.numberingOfThisLine();
-  await app.waitForText('dialog[open] h2', 'Numbering of this line', 3000);
-  await app.click('dialog[open] input[data-counted]');
-  await sleep(100);
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(300);
+  await app.textMenu('This number', 'Part of the one before');
   check(
-    'said not to be counted in its window, it is passed over, and the next line counts on',
-    (await sharedNumbers()) === '1 | - | - 2',
+    'said to be part of the one before it is counted with that, and the next line counts on',
+    (await sharedNumbers()) === '6 -! -',
     await sharedNumbers(),
   );
   check(
     'and it still begins where the line before ended',
-    (await app.exec(`return document.querySelectorAll(arguments[0] + ' > p span.linemark[data-continues][data-uncounted]').length`, prose)) === 1,
+    (await app.exec(`return document.querySelectorAll(arguments[0] + ' > p span.linemark[data-continues][data-numbers]').length`, prose)) === 1,
   );
   await app.screenshot('verse-1b-shared');
   // The numbers at the right, and the last line set in: at rest, when the text is come back to, all stands where it stood while it was written in.

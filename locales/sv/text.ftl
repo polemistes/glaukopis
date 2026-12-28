@@ -15,7 +15,6 @@ text-selection-holds = Det markerade innehåller { $things } och gjordes inte ti
 text-holds-citation = en källhänvisning
 text-holds-footnote = en not
 text-holds-math = en formel
-text-holds-refmark = ett nummer i raden
 text-holds-crossref = en korshänvisning
 text-holds-linemark = ett nummer eller ord i marginalen
 text-holds-other = något som ett namn inte kan rymma

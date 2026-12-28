@@ -27,6 +27,7 @@ import {
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
+import { pointingOf, type Pointing } from '$lib/project/model/schema';
 import { citationLabel } from './base/references.svelte';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
 
@@ -262,8 +263,17 @@ export function pastedInName(pasted: Slice): Slice {
   return new Slice(Fragment.from(first.copy(Fragment.from(words))), 1, 1);
 }
 
+/** The same without the numbers at places in it: nothing in a note is counted. */
+function withoutPlaces(fragment: Fragment): Fragment {
+  const nodes = fragment.content.filter((node) => node.type.name !== 'place');
+  return Fragment.from(
+    nodes.map((node) => (node.isLeaf ? node : node.copy(withoutPlaces(node.content)))),
+  );
+}
+
 /** What is pasted into a note, which has no paragraphs: a break stands where one ended. */
-export function pastedInNote(slice: Slice): Slice {
+export function pastedInNote(pasted: Slice): Slice {
+  const slice = new Slice(withoutPlaces(pasted.content), pasted.openStart, pasted.openEnd);
   const lines = paragraphsIn(slice);
   while (lines.length && !lines[0].content.size) lines.shift();
   while (lines.length && !lines.at(-1)!.content.size) lines.pop();
@@ -301,13 +311,13 @@ export function loneCitation(slice: Slice): { items: CiteItem[]; mode: CiteMode 
  * What is copied is seen with, beside itself: the language of the text, in
  * which its citations are worded; the kinds of paragraph of the writer's
  * own, by what they are based on; the words of what points to a figure,
- * a table or a part, and what a field says or is called, which only the
+ * a table or a part, and what a field says or is called and the number at a place, which only the
  * document that is shown knows.
  */
 export interface Seen {
   language: string | null | undefined;
   own?: readonly BasedKind[];
-  pointed?: (target: string, form: string) => string;
+  pointed?: (target: string, by: Pointing) => string;
   field?: (field: Node) => string;
   /** What the text shows of the design of its document: how its kinds look, and its tables. */
   design?: DesignShown;
@@ -333,6 +343,9 @@ const CLOSE_AFTER: Record<string, readonly string[]> = {
 
 /** How far a point is set in for each step deeper than the first. */
 const STEP = '    ';
+
+/** How a cross-reference in a text points. */
+const pointingIn = ({ attrs }: Node): Pointing => pointingOf(attrs.form, attrs.numbering);
 
 /**
  * Words as they are seen: a citation as it is shown, a formula as it was
@@ -361,7 +374,7 @@ function wordsSeen(fragment: Fragment, seen: Seen, oneLine = false): string {
         out += String(child.attrs.tex ?? '');
         break;
       case 'crossref':
-        out += seen.pointed?.(String(child.attrs.target), String(child.attrs.form)) ?? '';
+        out += seen.pointed?.(String(child.attrs.target), pointingIn(child)) ?? '';
         break;
       case 'field':
         out += seen.field?.(child) ?? '';
@@ -603,7 +616,7 @@ function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): D
 export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
   const base = DOMSerializer.fromSchema(schema);
   const nodes = { ...base.nodes };
-  const { citation, field, crossref, figure, paragraph } = nodes;
+  const { citation, field, crossref, place, figure, paragraph } = nodes;
   /** What is written of a node, with its words in it. */
   const saying = (written: DOMOutputSpec, words: string) =>
     [...(written as [string, object]), words] as DOMOutputSpec;
@@ -612,9 +625,10 @@ export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
   if (field) nodes.field = (node) => saying(field(node), seen().field?.(node) ?? '');
   if (crossref)
     nodes.crossref = (node) => {
-      const { target, form } = node.attrs as { target: string; form: string };
-      return saying(crossref(node), seen().pointed?.(target, form) ?? '');
+      const says = seen().pointed?.(String(node.attrs.target), pointingIn(node));
+      return saying(crossref(node), says ?? '');
     };
+  if (place) nodes.place = (node) => saying(place(node), seen().field?.(node) ?? '');
   // What has no letter is nothing to the web view, which puts no HTML on the clipboard where all of it is so: an image
   // that was copied or cut by itself was then gone. A space in it is read back as nothing.
   if (figure) nodes.figure = (node) => saying(figure(node), '\u00a0');

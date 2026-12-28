@@ -10,6 +10,7 @@ import { fromStep } from '$lib/document/design-paths';
 import { nameTold } from '$lib/fonts/design-names';
 import { levelsAt, type Levels } from '$lib/document/levels';
 import { t } from '$lib/i18n';
+import { settingName as numberingSetting } from '$lib/numberings/names';
 import type { Project } from '$lib/project/model/project.svelte';
 import { BY_BOX } from './adjusting';
 import { GROUPS, settingName, type Kind } from './everything/groups';
@@ -110,8 +111,9 @@ function told(
     }
     case 'notes':
     case 'contents':
-    case 'lines':
       return pair(t(`adjust-group-${part}`), nameIn('document', `${part}/${name}`));
+    case 'numberings':
+      return pair(t('numberings-title'), rest.length ? numberingSetting(rest[0]) : null);
     case 'uses':
       return pair(
         usedBy(project, levels, name),

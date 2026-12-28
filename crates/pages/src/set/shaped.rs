@@ -193,7 +193,11 @@ impl Maker<'_> {
                 | Stands::Panel { .. }
                 | Stands::Rule { .. }
                 | Stands::Scaled { .. } => Some(put.y),
-                Stands::Whole { .. } | Stands::Sign | Stands::Initial { .. } | Stands::Aside { .. } => None,
+                Stands::Whole { .. }
+                | Stands::Sign
+                | Stands::Initial { .. }
+                | Stands::Aside { .. }
+                | Stands::Numbers(_) => None,
             };
             piece.filled.things.iter().filter_map(top).map(|y| piece.on_page((0.0, y)).1)
         });
@@ -309,7 +313,7 @@ pub(super) fn notes_of(filled: &Filled) -> Owed {
         if let Of::Note { item, nth } = put.of
             && !notes.iter().any(|note| (note.item, note.nth) == (item, nth))
         {
-            notes.push(Called { item, nth, line: None });
+            notes.push(Called { item, nth });
         }
     }
     Owed { notes, ..Owed::default() }

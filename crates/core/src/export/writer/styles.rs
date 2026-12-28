@@ -100,8 +100,6 @@ pub struct Style {
     indents: bool,
     /// Its lines are as high as what is in them.
     pub loose: bool,
-    /// Its lines are counted where those of a page are.
-    counted: bool,
 }
 
 impl Style {
@@ -116,7 +114,6 @@ impl Style {
             stops: Vec::new(),
             indents: true,
             loose: false,
-            counted: true,
         }
     }
 
@@ -131,11 +128,6 @@ impl Style {
     fn stopping(self, stops: Vec<Stop>) -> Style {
         Style { stops, ..self }
     }
-
-    fn uncounted(self) -> Style {
-        Style { counted: false, ..self }
-    }
-
     fn parent(&self) -> &str {
         self.under.as_deref().unwrap_or(self.parent)
     }
@@ -215,9 +207,6 @@ impl Style {
         }
         if set.ground.is_some() || set.border.is_some() {
             let _ = write!(s, " fo:padding=\"{}\"", pt(set.inset));
-        }
-        if !self.counted {
-            s.push_str(" text:number-lines=\"false\" text:line-number=\"0\"");
         }
         s
     }
@@ -345,9 +334,9 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
     // The names. All rest on one style, which has their font.
     let first = &f.heading(1).set;
     let names = Set { font: first.font.clone(), hyphenate: first.hyphenate, with_next: true, ..flat.clone() };
-    out.push(Style::new("Heading", names).then("First paragraph").uncounted());
+    out.push(Style::new("Heading", names).then("First paragraph"));
     for name in &f.names {
-        let style = Style::new(name.word.clone(), name.set.clone()).then("First paragraph").uncounted();
+        let style = Style::new(name.word.clone(), name.set.clone()).then("First paragraph");
         let under = (!name.usual).then(|| format!("Heading {}", name.level));
         out.push(Style { parent: "Heading", under, outline: Some(name.level), ..style });
     }
@@ -363,7 +352,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         ("Date", "Text body", &page.date),
         ("Half Title", "Text body", &page.half_title),
     ] {
-        out.push(Style::new(name, set.clone()).then(next).uncounted());
+        out.push(Style::new(name, set.clone()).then(next));
     }
     let mut seen: HashSet<String> = out.iter().map(|style| style.name.to_lowercase()).collect();
     for text in f.texts.values().filter(|text| !text.word.is_empty()) {
@@ -403,7 +392,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
     }
 
     // The notes and the bibliography.
-    out.push(Style::new("Footnote", f.notes.foot.clone()).uncounted());
+    out.push(Style::new("Footnote", f.notes.foot.clone()));
     out.push(Style::new("Endnotes", f.notes.end.clone()));
     let mut works = f.bibliography.set.clone();
     if works.before == 0.0 && works.after == 0.0 {
@@ -422,7 +411,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
                 Stand::Right => Align::End,
             };
             let set = Set { before, after, align, with_next: !hung.caption_over, ..flat.clone() };
-            s.push(Style { loose: true, ..Style::new(format!("{what}{side}"), set).uncounted() });
+            s.push(Style { loose: true, ..Style::new(format!("{what}{side}"), set) });
         }
         for (side, to) in [("", hung.caption.align), (" Left", Align::Start), (" Right", Align::End)] {
             let set =
@@ -430,7 +419,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
             // The kind *Table caption* has the name of one of them, and is there already.
             let name = format!("{what} Caption{side}");
             if s.iter().all(|one| !one.name.eq_ignore_ascii_case(&name)) {
-                s.push(Style::new(name, set).uncounted());
+                s.push(Style::new(name, set));
             }
         }
     };
@@ -442,7 +431,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         Stand::Right => Align::End,
     };
     let formula = Set { first: 0.0, sign: String::new(), ..f.equation.clone() };
-    out.push(Style { loose: true, ..Style::new(EQUATION, Set { align, ..formula.clone() }).uncounted() });
+    out.push(Style { loose: true, ..Style::new(EQUATION, Set { align, ..formula.clone() }) });
     // What is between two paragraphs of a cell is said where there are two: the last has nothing under it.
     let cell = |set: &Set| Set { between: None, ..set.clone() };
     let wide = f.page.text_width();
@@ -450,12 +439,11 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         loose: true,
         ..Style::new(NUMBERED_EQUATION, Set { align: Align::Start, ..formula })
             .stopping(vec![Stop::new(wide / 2.0, "center"), Stop::new(wide, "right")])
-            .uncounted()
     });
-    out.push(Style::new("Table Contents", cell(&f.ruled.cell)).uncounted());
-    out.push(Style::new("Table Heading", cell(&f.ruled.head_cell)).on("Table Contents").uncounted());
+    out.push(Style::new("Table Contents", cell(&f.ruled.cell)));
+    out.push(Style::new("Table Heading", cell(&f.ruled.head_cell)).on("Table Contents"));
     let nothing = Set { size: 1.0, line: 1.0, ..flat.clone() };
-    out.push(Style::new(ANCHOR, nothing).uncounted());
+    out.push(Style::new(ANCHOR, nothing));
 
     // The contents, whose numbers of pages stand at the side. Writer lets no tab in a list go past where the
     // lines end, and goes first to where the other lines begin, where those stand further in than the first: so
@@ -463,7 +451,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
     let entry = |name: String, set: &Set, fill: &str| {
         let set = Set { start: set.start + set.first, first: 0.0, end: 0.0, ..set.clone() };
         let stop = Stop { fill: fill.to_owned(), ..Stop::new(wide - set.start, "right") };
-        Style::new(name, set).stopping(vec![stop]).uncounted()
+        Style::new(name, set).stopping(vec![stop])
     };
     for level in 1..=10usize {
         let at = level.min(f.contents.len()) - 1;
@@ -485,7 +473,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
             ..margin.set.clone()
         };
         let stops = vec![Stop::new(wide / 2.0, "center"), Stop::new(wide, "right")];
-        out.push(Style::new(name, set).stopping(stops).uncounted());
+        out.push(Style::new(name, set).stopping(stops));
     }
     out
 }
@@ -501,12 +489,9 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
         ("Strikeout", mark("strike")),
         ("Superscript", mark("sup")),
         ("Subscript", mark("sub")),
-        // A number that is raised already is not raised twice: the converter writes the mark as raised words.
-        ("Reference Mark", Set { raise: 0.0, size: 0.0, ..mark("refmark") }),
         ("Figure Label", f.figures.label.clone()),
         ("Table Label", f.tables.label.clone()),
-        ("Verse Number", f.verse.number.clone()),
-        ("Verse Margin", f.verse.margin.clone()),
+        ("Verse Margin", f.annotations.set.clone()),
         ("Footnote anchor", f.notes.call.clone()),
         ("Numbering Symbols", Set::default()),
         ("Bullet Symbols", Set::default()),
@@ -751,22 +736,6 @@ pub fn room_as_sign(room: f64, size: f64) -> char {
     }
 }
 
-/// Every so many lines of a page with their number, where the design says so; and none where it does not.
-fn lines(f: &Form) -> String {
-    let (every, side) = match f.page.lines {
-        Some((every, crate::document::Side::Left)) => (every, "left"),
-        Some((every, crate::document::Side::Right)) => (every, "right"),
-        None => (5, "left"),
-    };
-    format!(
-        "<text:linenumbering-configuration text:number-lines=\"{}\" text:style-name=\"Verse_20_Number\" text:offset=\"{}\" \
-         style:num-format=\"1\" text:number-position=\"{side}\" text:increment=\"{every}\" text:count-empty-lines=\"false\" \
-         text:restart-on-page=\"true\"/>",
-        f.page.lines.is_some(),
-        pt(f.verse.numbers_gap),
-    )
-}
-
 /// Declares every font that the styles name, which must be done before one is named.
 fn declare_fonts(s: &mut String, code: &str) {
     let mut named: Vec<String> = Vec::new();
@@ -842,16 +811,11 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
         );
         replace(&mut s, "style:style", name, &style);
     }
-    for (open, tag, new) in [
-        ("<text:notes-configuration text:note-class=\"footnote\"", "text:notes-configuration", notes(f, p)),
-        ("<text:linenumbering-configuration", "text:linenumbering-configuration", lines(f)),
-    ] {
-        match span(&s, open, tag) {
-            Some((from, to)) => s.replace_range(from..to, &new),
-            None => {
-                if let Some(at) = s.find("</office:styles>") {
-                    s.insert_str(at, &new);
-                }
+    match span(&s, "<text:notes-configuration text:note-class=\"footnote\"", "text:notes-configuration") {
+        Some((from, to)) => s.replace_range(from..to, &notes(f, p)),
+        None => {
+            if let Some(at) = s.find("</office:styles>") {
+                s.insert_str(at, &notes(f, p));
             }
         }
     }

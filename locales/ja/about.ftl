@@ -71,8 +71,6 @@ about-contributor-name = { $number }人目の名前
 about-contributor-affiliation = { $number }人目の所属
 about-contributor-email = { $number }人目のメールアドレス
 about-contributor-orcid = { $number }人目のORCID
-# 詳細の下：印刷されるページのすべての行に、余白で番号を振るかどうか。
-about-page-lines = 印刷されるページのすべての行に番号を振る
 
 # 引用スタイルの最後の項目。ほかのスタイルの検索を開く。
 about-style-more = その他のスタイル…

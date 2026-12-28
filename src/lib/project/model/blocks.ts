@@ -17,6 +17,7 @@ import * as Y from 'yjs';
 import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, formOfSaid, raiseForm } from './form';
 import { figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
+import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { newId } from '$lib/util/id';
 import { blocksText, indentOf } from './text';
 import type {
@@ -178,13 +179,21 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
             element('crossref', {
               target: i.target,
               form: i.form,
+              numbering: i.form === 'numbering' ? i.numbering : null,
               marks: marksSaid(i.marks, known),
             }),
           );
         break;
-      case 'refmark':
-        if (line !== 'name' && i.label.trim())
-          out.push(element('refmark', { label: i.label.trim(), marks: marksSaid(i.marks, known) }));
+      case 'place':
+        // A number stands in the text, and in no note.
+        if (line === 'text' && i.numbering)
+          out.push(
+            element('place', {
+              numbering: i.numbering,
+              said: numberSaidIn(i.said),
+              marks: marksSaid(i.marks, known),
+            }),
+          );
         break;
       case 'field':
         out.push(fieldElement(i, known));
@@ -231,33 +240,25 @@ function lineMarkElement(m: InlineLineMark): Y.XmlElement {
   const indent = indentOf(m.indent);
   return element('linemark', {
     number: m.number?.trim() || null,
-    counted: m.counted === false ? false : null,
-    hidden: m.hidden ? true : null,
-    shown: m.shown && !m.hidden ? true : null,
     margin: m.margin?.trim() || null,
     indent: indent > 0 ? indent : null,
     continues: m.continues ? true : null,
+    numbers: numbersSaidIn(m.numbers),
   });
 }
 
 /**
- * A paragraph as the editors write one: its kind and indent always; how its
- * stretch is numbered, every how many, the side, the number a count begins
- * from, whether it begins a new run, whether a point to tick is ticked and what stands for a caption in a
+ * A paragraph as the editors write one: its kind and indent always; which
+ * numberings are turned on and off for it, whether it begins a new run, whether a point to tick is ticked and what stands for a caption in a
  * list only where said.
  */
 function paragraphElement(p: ParagraphBlock): Y.XmlElement {
-  const every = Math.round(Number(p.every));
   return element(
     'paragraph',
     {
       kind: p.name || 'text',
       indent: indentOf(p.indent),
-      numbering: p.numbering === 'counted' || p.numbering === 'given' ? p.numbering : null,
-      every: p.every != null && Number.isFinite(every) && every > 0 ? every : null,
-      side: p.side === 'left' || p.side === 'right' ? p.side : null,
-      only: p.only?.trim() || null,
-      from: p.numbering === 'counted' ? p.from?.trim() || null : null,
+      numberings: numberingsHeldIn(p.numberings),
       new: p.new ? true : null,
       done: p.done ? true : null,
       short: p.short?.trim() || null,

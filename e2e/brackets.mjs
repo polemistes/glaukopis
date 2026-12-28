@@ -1,16 +1,15 @@
 // The bracket of a run, measured: its segments, one beside each paragraph,
 // are to stand in one line, outside the numbers where the run is numbered
-// at the left. Three cases. Six paragraphs of prose, the third and the
-// fourth numbered: the bracket of text follows the numbered stretch, so
+// at the left. Three cases, with a numbering that holds where it is turned on. Six
+// paragraphs of prose, for the third and the
+// fourth of which it is turned on: text has a bracket where a numbering is turned on for it alone, so
 // that those two have it and no others. A verse of four lines with a
 // speaker between, numbered, and a fifth line added after it with Enter:
 // one offset for all its segments. And a verse of three paragraphs of which
 // the last two are numbered: the bracket stands outside the numbers along
 // the whole run, the paragraph that is not numbered too.
 //
-// The window of the numbers is opened from the right-click menu of the
-// text, by either of its names (it is being split in two), and set to
-// count from the first number given; nothing else of it is touched.
+// It is turned on in Numbering, in the right-click menu of the text.
 
 import { App, sleep } from './harness.mjs';
 
@@ -81,51 +80,10 @@ async function chooseKind(name, more = false) {
   await sleep(300);
 }
 
-/**
- * Numbers the lines of what is selected, or of what the cursor is in, from
- * the right-click menu of the text: counted from the first number given,
- * the rest as the window proposes.
- */
+/** Turns the numbering on for the lines of what is selected, from the right-click menu of the text. */
 async function numberHere() {
-  const at = await app.exec(
-    `const s = getSelection();
-     const range = s.getRangeAt(0);
-     const r = range.getClientRects()[0] ?? range.getBoundingClientRect();
-     return { x: Math.round(r.left + 2), y: Math.round((r.top + r.bottom) / 2) };`,
-  );
-  await app.exec(
-    `const x = arguments[0], y = arguments[1];
-     const common = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, view: window };
-     const send = (event) => document.elementFromPoint(x, y)?.dispatchEvent(event);
-     send(new PointerEvent('pointerdown', { ...common, button: 2, buttons: 2, pointerType: 'mouse', isPrimary: true }));
-     send(new MouseEvent('mousedown', { ...common, button: 2, buttons: 2 }));
-     send(new MouseEvent('contextmenu', { ...common, button: 2, buttons: 2 }));
-     send(new PointerEvent('pointerup', { ...common, button: 2, buttons: 0, pointerType: 'mouse', isPrimary: true }));
-     send(new MouseEvent('mouseup', { ...common, button: 2, buttons: 0 }));`,
-    at.x,
-    at.y,
-  );
-  await app.waitFor('.menu', 3000);
-  await sleep(150);
-  await app.exec(
-    `const names = ['Line numbering from here…', 'Number these lines…'];
-     const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
-       .find((i) => names.includes((i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim()));
-     if (!item) throw new Error('no item for the numbering of lines in the menu of the text');
-     item.click();`,
-  );
-  await app.waitFor('dialog[open]', 3000);
+  await app.textMenu('Numbering', 'Lines of these');
   await sleep(200);
-  await app.exec(
-    `const s = Array.from(document.querySelectorAll('dialog[open] select')).find((s) => Array.from(s.options).some((o) => o.value === 'counted'));
-     s.value = 'counted';
-     s.dispatchEvent(new Event('input', { bubbles: true }));
-     s.dispatchEvent(new Event('change', { bubbles: true }));`,
-  );
-  await sleep(150);
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(400);
 }
 
 /**
@@ -143,9 +101,9 @@ const drawn = () =>
        kind: p.getAttribute('data-kind') ?? 'text',
        run: p.getAttribute('data-run'),
        first: p.hasAttribute('data-run-first'),
-       numbers: p.getAttribute('data-numbers'),
+       numbers: !!p.querySelector('.line-number'),
        line: at(p.querySelector(':scope > .run-line')),
-       number: at(p.querySelector('.line-number:not(.blank)')),
+       number: at(p.querySelector('.line-number:not([data-unshown])')),
      }));`,
     prose,
   );
@@ -200,6 +158,8 @@ try {
   await app.waitFor(`${prose}[contenteditable="true"]`);
   await sleep(200);
 
+  await app.addNumberings({ id: 'here', name: 'Lines of these', numbers: 'lines', chosen: true, every: 1 });
+
   // --- Six paragraphs of prose, the third and the fourth numbered ---
   const prosaic = [
     'The first paragraph of prose.',
@@ -222,10 +182,10 @@ try {
   check(
     'the third and fourth of six paragraphs of prose are numbered',
     text.map((p) => (p.numbers ? '#' : '-')).join('') === '--##--',
-    text.map((p) => p.numbers ?? '-').join(' '),
+    text.map((p) => p.numbers).join(' '),
   );
   check(
-    'the bracket of the text follows the numbered stretch: the two numbered paragraphs have it, the others not',
+    'text has a bracket where a numbering is turned on for it alone: those two paragraphs have it, the others not',
     text.map((p) => (p.line === null ? '-' : '|')).join('') === '--||--' &&
       text.map((p) => p.run ?? '-').join(' ') === '- - text text - -' &&
       text[2].first &&
@@ -257,7 +217,7 @@ try {
   await chooseKind('Verse', true);
   await toEndOf(7);
   await chooseKind('Speaker');
-  await toEndOf(6);
+  await selectParagraphs(6, 8);
   await numberHere();
   await toEndOf(8);
   await app.press('Enter');
@@ -268,7 +228,7 @@ try {
   console.log(`verse: segments at ${offsets(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`);
   check(
     'the verse with its speaker and the line added after is one run, numbered',
-    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line# line@line# line@line#',
+    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line line@line# line@line#',
     verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' '),
   );
   check(

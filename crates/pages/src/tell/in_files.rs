@@ -80,6 +80,8 @@ pub struct InTexts {
     /// What the program prints in the elements that are a half title, a title block or a contents, line by line, by
     /// their ids.
     pub made: HashMap<String, Vec<MadeLine>>,
+    /// The elements that have a name which is not printed, by their ids: those are not counted by a numbering of names.
+    pub unprinted: Vec<String>,
 }
 
 /// A line that the program makes, as it is printed, but for the number of a page.
@@ -107,6 +109,8 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
     let mut row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
     print_names(&mut row, &within);
+    let is_unprinted = |of: &&Stretch| of.name.is_some() && of.heading.is_none();
+    let unprinted = row.iter().filter(is_unprinted).filter_map(|of| of.element.map(str::to_owned)).collect();
     let (mut read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
     let fields = std::mem::take(&mut read.fields);
     let made = made_in(&read, &row);
@@ -151,7 +155,7 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
             notes_anew,
         }
     });
-    (all.collect(), InTexts { things, fields, made })
+    (all.collect(), InTexts { things, fields, made, unprinted })
 }
 
 /// What is made in the elements that say who and what the document is and what is in it, for these to be seen where the

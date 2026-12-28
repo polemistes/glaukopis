@@ -678,69 +678,29 @@ impl<'a> Reading<'a> {
         }
     }
 
-    /// What stands beside the lines of a paragraph, their numbers and the words in the margin: Pandoc has them at
-    /// the head and the end of the lines, among the words. At the left they are set before the text, and the
-    /// lines begin under each other; at the right they stand at the end of the line.
+    /// The words in the margin beside the lines of a paragraph: Pandoc has them at the end of the lines, among the
+    /// words, and they are set at the end of the line.
     fn beside(&mut self, node: &Node<'a, '_>, set: &Set, par: &mut Par) {
         let aside = |n: &Node| is(n, "span") && style_of(n).is_some_and(|s| s.starts_with("Verse_20_"));
         if !node.children().any(|n| aside(&n)) {
             return;
         }
         let children: Vec<Node<'a, '_>> = node.children().filter(|n| !is(n, "bookmark")).collect();
-        let lines: Vec<&[Node<'a, '_>]> = children.split(|n| is(n, "line-break")).collect();
-        let heads = |line: &[Node<'a, '_>]| line.iter().take_while(|n| aside(n)).count();
-        let tails = |line: &[Node<'a, '_>]| line.iter().rev().take_while(|n| aside(n)).count();
-        let mut longest = 0;
-        let mut right = false;
-        for line in &lines {
-            let (head, tail) = (heads(line), if heads(line) == line.len() { 0 } else { tails(line) });
-            let long =
-                |of: &[Node]| of.iter().map(|n| words_in(n).trim_matches('\u{a0}').chars().count()).sum::<usize>();
-            longest = longest.max(long(&line[..head]));
-            right |= tail > 0;
-            for span in line[..head].iter().chain(&line[line.len() - tail..]) {
-                for text in span.descendants().filter(|n| n.is_text()) {
-                    let (from, to) = range(&text);
-                    let words = &self.xml[from..to];
-                    let trimmed = words.trim_matches('\u{a0}');
-                    if trimmed.len() != words.len() {
-                        self.edits.push(Edit { from, to, new: trimmed.to_owned() });
-                    }
+        for line in children.split(|n| is(n, "line-break")) {
+            let from = line.iter().rposition(|n| !aside(n)).map_or(0, |last| last + 1);
+            let Some(first) = line.get(from) else { continue };
+            for text in line[from..].iter().flat_map(|span| span.descendants()).filter(|n| n.is_text()) {
+                let (from, to) = range(&text);
+                let words = &self.xml[from..to];
+                let trimmed = words.trim_matches('\u{a0}');
+                if trimmed.len() != words.len() {
+                    self.edits.push(Edit { from, to, new: trimmed.to_owned() });
                 }
             }
-            if tail > 0 {
-                let at = line[line.len() - tail].range().start;
-                self.edit((at, at), "<text:tab/>");
-            }
+            let at = first.range().start;
+            self.edit((at, at), "<text:tab/>");
         }
-        if longest > 0 {
-            let room = longest as f64 * 0.5 * self.f.verse.number.size.max(set.size * 0.8) + self.f.verse.numbers_gap;
-            let many = lines.len() > 1;
-            for line in &lines {
-                let head = heads(line);
-                let at = match line.get(head).or(line.last()) {
-                    Some(node) if head < line.len() => node.range().start,
-                    Some(node) => node.range().end,
-                    None => continue,
-                };
-                if head > 0 || many {
-                    self.edit((at, at), "<text:tab/>");
-                }
-            }
-            if many {
-                par.properties.insert("fo:margin-left", pt(set.start - room));
-                par.properties.insert("fo:text-indent", pt(0.0));
-                par.stops.push(Stop::new(room, "left"));
-            } else {
-                let first = if par.properties.contains_key("fo:text-indent") { 0.0 } else { set.first };
-                par.properties.insert("fo:text-indent", pt(first - room));
-                par.stops.push(Stop::new(first, "left"));
-            }
-        }
-        if right {
-            let shifted = if longest > 0 && lines.len() > 1 { par.stops[0].at } else { 0.0 };
-            par.stops.push(Stop::new(self.f.page.text_width() - set.start + shifted, "right"));
-        }
+        par.stops.push(Stop::new(self.f.page.text_width() - set.start, "right"));
     }
 
     /// What is stressed in text that leans stands upright, as it does on the pages.

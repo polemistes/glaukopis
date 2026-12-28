@@ -42,7 +42,6 @@
   import Languages from '@lucide/svelte/icons/languages';
   import Link2 from '@lucide/svelte/icons/link-2';
   import MessageSquare from '@lucide/svelte/icons/message-square';
-  import Milestone from '@lucide/svelte/icons/milestone';
   import Pilcrow from '@lucide/svelte/icons/pilcrow';
   import Plus from '@lucide/svelte/icons/plus';
   import Quote from '@lucide/svelte/icons/quote';
@@ -94,7 +93,7 @@
   import { newPassageKind } from './own-kinds.svelte';
   import { targetsAt, toggleTarget } from './base/targets';
   import { editorUi, hooksOf } from './base/ui.svelte';
-  import { askRefMark } from './refmarks';
+  import { numberItems } from './numbers-put';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';
   import { changeOwn, iconOf, lookItems, nameOf, paragraphKinds, run } from './kind-menu';
@@ -388,13 +387,7 @@
           disabled: !insertField({ says: 'title' })(view.state),
           items: fieldItems(view),
         },
-        {
-          label: t('editor-inline-number'),
-          icon: Milestone,
-          shortcut: keysFor('writing-refmark'),
-          disabled: name,
-          action: () => void askRefMark(view),
-        },
+        ...numberItems(view),
         {
           label: t('editor-parallel'),
           icon: Columns2,

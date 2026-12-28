@@ -15,12 +15,14 @@ import type {
   Accepted,
   History,
   Moment,
+  NumberingChange,
   Person,
   Place,
   PutBack,
   Reference,
   Version,
 } from '$lib/history/types';
+import { hold } from '$lib/project/model/changing/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import {
@@ -72,7 +74,12 @@ function canonical(value: unknown): string {
  * the keys of its records is not that in which a copy received them.
  */
 export function stateOf(c: Change): string {
-  if (c.change) return canonical([c.change.kind, c.change.after ?? null, c.change.before ?? null]);
+  if (c.change) {
+    const { kind, after, before, numbering, order } = c.change;
+    const { is, held } = numbering ?? {};
+    const more = numbering || order ? [is ?? null, held ?? null, order ?? null] : [];
+    return canonical([kind, after ?? null, before ?? null, ...more]);
+  }
   if (c.object) return canonical([c.object.status, c.object.after ?? null]);
   return '';
 }
@@ -504,7 +511,10 @@ export class Review {
     if (!change || !this.history) return false;
     // An element deleted is brought back from the history, not from here.
     if (change.change)
-      return ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind);
+      return (
+        ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind) ||
+        !!(change.change.numbering || change.change.order)
+      );
     if (change.object) return true;
     // A cell of a row that stands is no more put in alone than taken out: its table is taken back.
     return !change.stretches.some((s) => s.passage.withTable);
@@ -525,6 +535,13 @@ export class Review {
       this.project.checkpoint();
       this.#rejectElement(change);
       this.project.checkpoint();
+      // The numbers of a numbering that was taken away stand in the text again.
+      const back =
+        change.change.numbering?.was && stretches.length ? await this.#reference() : null;
+      if (back)
+        accepted = await this.#putBack(stretches[0].passage.place, stretches, () =>
+          history.revert(stretches, back.reference),
+        );
     } else {
       const found = await this.#reference();
       if (!found) return;
@@ -566,7 +583,29 @@ export class Review {
       case 'included':
         project.setExcluded(e.element, true);
         break;
+      default:
+        if (e.order) project.orderNumberings(e.element, e.order);
+        else if (e.numbering) this.#rejectNumbering(e.element, e.kind, e.numbering);
     }
+  }
+
+  /** Has a numbering be what it was, and where it is turned on and off. */
+  #rejectNumbering(element: string, kind: string, change: NumberingChange) {
+    const { project } = this;
+    const { id, was, is, index = 0, off = [], held = [] } = change;
+    if (kind === 'numbering-off' || kind === 'numbering-on')
+      project.turnNumbering(element, id, kind === 'numbering-off');
+    else if (is && !was) project.removeNumbering(element, id);
+    else if (was) project.putNumbering(element, was, index);
+    for (const one of off) project.turnNumbering(one, id, false);
+    const paragraphs = held.flatMap(({ block, was }) =>
+      linesOf(project.doc, block)
+        .slice(0, 1)
+        .map((paragraph) => ({ paragraph, on: was })),
+    );
+    project.transact(() => {
+      for (const { paragraph, on } of paragraphs) hold(paragraph, id, on);
+    });
   }
 
   // ---- the history of a change ----

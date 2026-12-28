@@ -131,7 +131,6 @@ export function cleanType(value: unknown): Template | null {
       ...(record(given.source) ? { source: given.source } : {}),
       ...(typeof given.basedOn === 'string' && given.basedOn ? { basedOn: given.basedOn } : {}),
       ...(typeof given.style === 'string' && given.style ? { style: given.style } : {}),
-      ...(given.lineNumbers === true ? { lineNumbers: true } : {}),
       ...(record(given.called) ? { called: given.called } : {}),
       contents: Array.isArray(given.contents)
         ? given.contents.filter((c) => c && typeof c === 'object')

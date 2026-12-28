@@ -410,6 +410,20 @@ export const shapedImport: imported.Imported = {
   "keywords": [],
   "kind": "PDF",
   "language": null,
+  "numberings": [
+    {
+      "id": "lines-right",
+      "name": "Lines",
+      "numbers": "places",
+      "position": "right"
+    },
+    {
+      "id": "pages",
+      "name": "Pages",
+      "numbers": "places",
+      "position": "text"
+    }
+  ],
   "pictures": [],
   "remarks": [],
   "sections": [
@@ -418,8 +432,11 @@ export const shapedImport: imported.Imported = {
         {
           "content": [
             {
-              "kind": "refmark",
-              "label": "1"
+              "kind": "place",
+              "numbering": "pages",
+              "said": {
+                "number": "1"
+              }
             },
             {
               "kind": "text",
@@ -488,8 +505,11 @@ export const shapedImport: imported.Imported = {
         {
           "content": [
             {
-              "kind": "refmark",
-              "label": "2"
+              "kind": "place",
+              "numbering": "pages",
+              "said": {
+                "number": "2"
+              }
             },
             {
               "kind": "text",
@@ -516,8 +536,11 @@ export const shapedImport: imported.Imported = {
               "kind": "break"
             },
             {
-              "kind": "linemark",
-              "number": "4"
+              "kind": "place",
+              "numbering": "lines-right",
+              "said": {
+                "number": "4"
+              }
             },
             {
               "kind": "text",
@@ -552,8 +575,11 @@ export const shapedImport: imported.Imported = {
               "kind": "break"
             },
             {
-              "kind": "linemark",
-              "number": "8"
+              "kind": "place",
+              "numbering": "lines-right",
+              "said": {
+                "number": "8"
+              }
             },
             {
               "kind": "text",
@@ -563,9 +589,7 @@ export const shapedImport: imported.Imported = {
           ],
           "indent": 0,
           "kind": "paragraph",
-          "name": "text",
-          "numbering": "given",
-          "side": "right"
+          "name": "text"
         },
         {
           "content": [
@@ -594,8 +618,11 @@ export const shapedImport: imported.Imported = {
         {
           "content": [
             {
-              "kind": "refmark",
-              "label": "3"
+              "kind": "place",
+              "numbering": "pages",
+              "said": {
+                "number": "3"
+              }
             },
             {
               "kind": "text",
@@ -648,8 +675,11 @@ export const shapedImport: imported.Imported = {
         {
           "content": [
             {
-              "kind": "refmark",
-              "label": "4"
+              "kind": "place",
+              "numbering": "pages",
+              "said": {
+                "number": "4"
+              }
             },
             {
               "kind": "text",
@@ -1232,6 +1262,39 @@ export const designShown: design.DesignShown = {
     "sides": false,
     "top": true
   },
+  "numberings": [
+    {
+      "again": {
+        "at": "chapters"
+      },
+      "begin": "3",
+      "chosen": true,
+      "distance": 12.5,
+      "empty": true,
+      "every": 10.0,
+      "first": "always",
+      "form": "1",
+      "fromParagraph": true,
+      "id": "lines",
+      "kinds": {
+        "note": true,
+        "text": false
+      },
+      "look": {
+        "italic": true
+      },
+      "name": "Verse",
+      "numbers": "lines",
+      "position": "outer",
+      "refers": "%n",
+      "step": 2.0,
+      "text": "%{chapters}.%n"
+    },
+    {
+      "id": "chapters",
+      "numbers": "passages"
+    }
+  ],
   "pages": {
     "font": "Libertinus Serif",
     "height": 297.0,
@@ -1322,9 +1385,7 @@ export const designShown: design.DesignShown = {
   "verse": {
     "acrossGap": 12.0,
     "besideGap": 42.5,
-    "every": 5,
-    "numbersGap": 12.0,
-    "side": "left"
+    "numbersGap": 12.0
   }
 };
 
@@ -1359,7 +1420,8 @@ export const designNumbers: design.DesignNumbers = {
       "number": "",
       "whole": ""
     }
-  }
+  },
+  "unprinted": []
 };
 
 export const styles: documents.StyleSummary[] = [
@@ -5177,21 +5239,16 @@ export const designForType: templates.DesignForType = {
     "firstLeft": false,
     "fonts": {},
     "levels": [],
-    "lines": {
-      "every": 5,
-      "pages": false,
-      "side": "left"
-    },
     "notes": {
       "after": 5.0,
       "again": 0,
       "at": "foot",
       "before": 7.0,
+      "calledBy": null,
       "ends": 0,
       "line": 56.0,
       "lineColour": "@text",
       "lineWidth": 0.4,
-      "lines": false,
       "most": 0.75,
       "title": "@notes",
       "together": false
@@ -7920,6 +7977,47 @@ export const pageMaps: pages.PageMap[] = [
                 "y": 80.5
               }
             ],
+            "numbers": [
+              {
+                "at": 5,
+                "begins": true,
+                "height": 12.0,
+                "joined": true,
+                "key": "/lines",
+                "label": "5",
+                "line": 0,
+                "numbering": "lines",
+                "position": "outer",
+                "printed": "5",
+                "set": true,
+                "usually": {
+                  "begins": false,
+                  "counted": true,
+                  "shown": false
+                },
+                "width": 6.5,
+                "x": 52.0,
+                "y": 80.5
+              },
+              {
+                "at": 5,
+                "height": 12.0,
+                "key": "/lines",
+                "label": null,
+                "line": 0,
+                "numbering": "lines",
+                "position": "above",
+                "printed": null,
+                "usually": {
+                  "begins": false,
+                  "counted": true,
+                  "shown": false
+                },
+                "width": 6.5,
+                "x": 52.0,
+                "y": 80.5
+              }
+            ],
             "place": {
               "element": "e1",
               "steps": [
@@ -9904,19 +10002,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "order": "document"
     }
   },
-  "lines": {
-    "options": {
-      "side": [
-        "left",
-        "right"
-      ]
-    },
-    "usual": {
-      "every": 5,
-      "pages": false,
-      "side": "left"
-    }
-  },
   "notes": {
     "options": {
       "at": [
@@ -9929,11 +10014,11 @@ export const pagesKnown: pages.SettingsKnown = {
       "again": 0,
       "at": "foot",
       "before": 7.0,
+      "calledBy": null,
       "ends": 0,
       "line": 56.0,
       "lineColour": "@text",
       "lineWidth": 0.4,
-      "lines": false,
       "most": 0.75,
       "title": "@notes",
       "together": false

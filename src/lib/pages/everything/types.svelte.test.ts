@@ -163,7 +163,7 @@ function told(asked: AllAsked): AllTold {
     const design = engine.design();
     const whole = ['levels', 'others', 'colours', 'fonts', 'single'];
     return together(
-      ...(['notes', 'contents', 'lines', 'spine', 'captions'] as const).map((set) => under(set)),
+      ...(['notes', 'contents', 'spine', 'captions'] as const).map((set) => under(set)),
       under('uses', 'uses', 'uses/all'),
       {
         look: {
@@ -427,8 +427,9 @@ function asByHand(design: Said): { design: Said; lacks: string[] } {
     const isPlain = name in (plainDesign().styles as Said);
     if (level && !isPlain && !/^\d+$/.test(level) && !has.includes(level)) delete out.styles[name];
   }
-  // Which parts a type has is chosen as it is saved.
+  // Which parts and which numberings a type has is chosen as it is saved: those that the topmost element has are its.
   delete out.others;
+  delete out.numberings;
   return { design: out, lacks };
 }
 
@@ -849,7 +850,6 @@ const BESIDE: Record<string, string> = {
   design: 'all that is said of the pages, above',
   elements: 'what boxes contain (`boxes/Contains.svelte`), in *Boxes*',
   style: 'the reference style, in Document properties',
-  lineNumbers: 'line numbers, of the document (`lines/pages`)',
   called: 'the names in the document that is saved',
   contents: 'the parts that are checked as it is saved',
   kinds: 'the same',
@@ -962,7 +962,6 @@ describe('a type made by hand and saved', () => {
       expect(saved).toMatchObject({
         style: type.style,
         requirements: type.requirements,
-        lineNumbers: false,
         outputs: type.outputs,
         description: 'By hand',
         ...(type.called ? { called: type.called } : {}),

@@ -20,6 +20,7 @@ use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
+use super::along;
 use super::filling::{GoesOn, Pouring};
 use super::flow::{Flow, Rest};
 use super::numbered::{self, Numbered};
@@ -27,7 +28,7 @@ use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox};
 use super::running::Running;
 use crate::read::design::{Design, TEXT};
 use crate::read::fields::Late;
-use crate::read::reading::{Carried, Item, Lane, Note, Read, Text, What};
+use crate::read::reading::{Above, Carried, Item, Lane, Note, Read, Text, What};
 use crate::read::ready::Ready;
 use crate::read::shapes::Outline;
 use crate::read::sheet::{BoxDesign, PageDesign};
@@ -103,7 +104,7 @@ impl Same {
         };
         let sheet = Sheet { name: "".into(), page, left: self.left, boxes: Vec::new(), insets: Arc::default() };
         let loads = [Rest::start(0)];
-        let how = Pouring { on: GoesOn::Not, pass: false, lines: None, apart: [0.0; 2] };
+        let how = Pouring { on: GoesOn::Not, pass: false, apart: [0.0; 2] };
         let (of, _) = maker.carried(&sheet, &there_, &loads, how, &self.away);
         let of = of.placed(&flow, self.left);
         drop(maker);
@@ -146,8 +147,16 @@ impl Same {
         for outline in self.away.iter() {
             format!("{outline:?}").hash(h);
         }
+        let mut before = None;
         for n in self.items(flow) {
             flow.keys[n].hash(h);
+            // The numbers along the text of each element in it.
+            let element = flow.read.items[n].place.element.as_deref();
+            if before.replace(element) != Some(element)
+                && let Some(numbered) = running.along.text(element)
+            {
+                along::seen(flow, running, numbered.all_numbers(), h);
+            }
             each_text(&flow.read.items[n], &mut |text| {
                 // One that is not printed there may have the words of one that is.
                 comes_to_nothing(&text.ready, &|late| running.says(flow, late, "")).hash(h);
@@ -303,7 +312,10 @@ impl Filled<'_> {
             }
             ready = Arc::new(with);
         }
-        Some(Text { ready, sign, ..text.clone() })
+        // The numbers over its lines stand with the same letters.
+        let at = |of: &Above| Above { at: ready.place(text.ready.source(of.at)), ..*of };
+        let above = text.above.iter().map(at).collect();
+        Some(Text { ready, sign, above, ..text.clone() })
     }
 
     /// Some words with what the page says in them.
@@ -385,9 +397,9 @@ pub(super) fn alone<'a>(read: &'a Read, own: &dyn Fn(&Item) -> bool, says: &'a d
         _ => None,
     });
     let carried = carried.into_iter().collect();
-    let asides = crate::read::reading::Asides { lines: None, notes: false, ..read.asides.clone() };
+    let (asides, numbered) = (read.asides.clone(), read.numbered.clone());
     let (about, pictures) = (read.about.clone(), read.pictures.clone());
-    Read { asides, about, pictures, elements, items, carried, notes: filled.out, ..Read::default() }
+    Read { asides, numbered, about, pictures, elements, items, carried, notes: filled.out, ..Read::default() }
 }
 
 /// The elements that boxes show and that say the number of the page, by their ids.

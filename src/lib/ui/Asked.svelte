@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * What is waited for, over the pages, as after *Tie* that a word in another text is pressed: in a few
-   * words, with a way out. It stands there whether or not the panel beside the pages is shown.
+   * What is waited for, over a view, as after *Tie* on the pages that a word in another text is pressed: in a few
+   * words, with a way out.
    */
   import X from '@lucide/svelte/icons/x';
 
   interface Props {
     /** What is waited for, by which the scripts know it. */
-    id: 'tie' | 'go-on' | 'colour';
+    id: string;
     words: string;
     /** What the way out is called. */
     out: string;

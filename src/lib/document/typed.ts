@@ -52,7 +52,7 @@ export function typeOf(id: string): Template {
     for (const element of TYPES[one].elements ?? [])
       if (!elements.has(element.id)) elements.set(element.id, element);
   const keys = [
-    ...['style', 'lineNumbers', 'called', 'contents', 'kinds', 'passageKinds', 'kindKeys'],
+    ...['style', 'called', 'contents', 'kinds', 'passageKinds', 'kindKeys'],
     ...['requirements', 'outputs', 'choices'],
   ] as (keyof Template)[];
   const from = keys.flatMap((key) => {

@@ -128,7 +128,16 @@ export function kindRenamed(path: string, kind: (id: string) => string): string 
   );
 }
 
-/** A design, or a piece of one, with the kinds of the writer's own named so, also those that keys give. */
+/** Which kinds of paragraph a numbering counts, with those of the writer's own named so. */
+export const ticksRenamed = <T>(ticks: T, kind: (id: string) => string): T =>
+  record(ticks)
+    ? (Object.fromEntries(Object.entries(ticks).map(([id, on]) => [kind(id), on])) as T)
+    : ticks;
+/** A numbering with them named so. */
+export const numberingRenamed = <T>(of: T, kind: (id: string) => string): T =>
+  record(of) && 'kinds' in of ? { ...of, kinds: ticksRenamed(of.kinds, kind) } : of;
+
+/** A design, or a piece of one, with the kinds of the writer's own named so, also those that keys give and that numberings count. */
 export function kindsRenamed<T extends object>(design: T, kind: (id: string) => string): T {
   const out = { ...design } as Record<string, unknown>;
   for (const under of ['styles', 'kinds'])
@@ -142,6 +151,10 @@ export function kindsRenamed<T extends object>(design: T, kind: (id: string) => 
   if (record(out.keys))
     out.keys = Object.fromEntries(
       Object.entries(out.keys).map(([digit, of]) => [digit, keyRenamed(of, kind)]),
+    );
+  if (record(out.numberings))
+    out.numberings = Object.fromEntries(
+      Object.entries(out.numberings).map(([id, of]) => [id, numberingRenamed(of, kind)]),
     );
   return out as T;
 }
@@ -530,7 +543,12 @@ export const designChanges = {
           kind,
         );
         const now = pointed(value, point, path.endsWith('/carries'));
-        n.set(under + there, path.startsWith('keys/') ? keyRenamed(now, kind) : now);
+        const named = /^numberings\/[^/]+\/kinds$/.test(path)
+          ? ticksRenamed(now, kind)
+          : path.startsWith('keys/')
+            ? keyRenamed(now, kind)
+            : now;
+        n.set(under + there, named);
       }
     for (const one of said.adjusted ?? []) {
       const now = pointed(one.said, point);

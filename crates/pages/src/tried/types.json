@@ -758,16 +758,12 @@
           "kind": "caption-number",
           "text": "@table {count}. "
         }
-      },
-      "lines": {
-        "every": 1,
-        "pages": true,
-        "side": "left"
       }
     },
     "choices": "manuscript",
     "designs": [
-      "manuscript"
+      "manuscript",
+      "mind"
     ],
     "style": "chicago-notes-bibliography"
   },
@@ -807,16 +803,12 @@
           "kind": "caption-number",
           "text": "@table {count}. "
         }
-      },
-      "lines": {
-        "every": 1,
-        "pages": true,
-        "side": "left"
       }
     },
     "choices": "manuscript",
     "designs": [
-      "manuscript"
+      "manuscript",
+      "nature"
     ],
     "style": "nature"
   },
@@ -921,16 +913,12 @@
           "kind": "caption-number",
           "text": "@table {count}. "
         }
-      },
-      "lines": {
-        "every": 1,
-        "pages": true,
-        "side": "left"
       }
     },
     "choices": "manuscript",
     "designs": [
-      "manuscript"
+      "manuscript",
+      "plos-one"
     ],
     "style": "plos"
   },

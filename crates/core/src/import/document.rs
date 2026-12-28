@@ -68,6 +68,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::document::numberings::Numbering;
 use crate::document::{self, Block, Cell, CiteItem, CiteMode, Contributor as Author, Inline, Stand, Table};
 use crate::error::{Error, IoContext, Result};
 use crate::files::figures::Image;
@@ -295,6 +296,9 @@ pub struct Imported {
     /// BCP 47: en-GB, nb, de, el.
     pub language: Option<String>,
     pub sections: Vec<Section>,
+    /// The numberings of the places in its text, for the element that is made of it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numberings: Vec<Numbering>,
     /// The styles that recur beside the body, where the shape of the pages
     /// was kept: paragraphs of style `n` are named `style:n`
     /// until the writer says what each is.

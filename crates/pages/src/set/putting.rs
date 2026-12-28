@@ -4,13 +4,14 @@
 
 use super::blocks::{Kind, Paragraph, Single};
 use super::figure::Wall;
-use super::flow::{Aside, Flow, Of, Put, Row, Space, Stands};
+use super::flow::{Aside, Flow, Numbers, Of, Put, Row, Space, Stands};
 use super::lines::{Line, Measured, Room, Want};
+use super::source;
 use crate::read::letters;
 use crate::read::reading::{Beside, What};
 use crate::read::ready::Ready;
 use crate::read::settings::{Align, Look};
-use glaukopis_document::Side;
+use glaukopis_document::numberings::NumberPosition;
 
 /// Between words in the margin and the edge of the page.
 const EDGE: f64 = 12.0;
@@ -93,9 +94,8 @@ impl Flow {
     pub(crate) fn aside_look(&self, what: Aside) -> &std::sync::Arc<Look> {
         let asides = &self.read.asides;
         match what {
-            Aside::Number => &asides.number,
+            Aside::Number(n) => asides.numbers.get(n).unwrap_or(&asides.text),
             Aside::Margin => &asides.margin,
-            Aside::Note => &asides.note,
             Aside::Broken(item) => self.broken(item).map_or(&asides.text, |broken| &broken.look),
         }
     }
@@ -123,65 +123,61 @@ impl Flow {
         (set, lines)
     }
 
-    /// Puts what stands beside a line where it stands: its number on the one
-    /// side, what the writer put in the margin on the other, and before a
-    /// note the number of the line it is to.
+    /// Where the numbers of a line stand, where a numbering may have any there: what the text has of the width, and the
+    /// paragraph in it.
+    fn numbers(&self, of: Of, line: &Line, column: (f64, f64), paragraph: (f64, f64), on: bool) -> Option<Stands> {
+        source::as_read(self, of).filter(|text| text.numbered)?;
+        let up = self.block(of).under_numbers(line);
+        let (from, next, first, last) = (line.start, line.next, line.start == 0, line.end_of_paragraph);
+        // An initial has the letters before the first line.
+        let first = first || self.initial(of).is_some_and(|initial| line.start <= initial.rest);
+        Some(Stands::Numbers(Numbers { column, paragraph, from, next, first, last, on, up, at_left: false }))
+    }
+
+    /// How high the line is that the numbers of a numbering have over the lines of a text, with the room under them.
+    pub(crate) fn height_above(&self, of: Of, n: usize) -> Option<f64> {
+        source::as_read(self, of)?.above.iter().find(|above| above.n == n).map(|above| above.height)
+    }
+
+    /// Puts what stands beside a line where it stands: where its numbers are to be, and what the writer put in the margin
+    /// across from them.
     fn put_asides(&self, row: &Row, line: &Line, space: &Space, beneath: &mut Beneath, out: &mut Vec<Put>) {
+        let look = self.look(row.of);
+        let pad = &self.block(row.of).pad;
+        let (before, after) = (look.indent_start + pad.start, look.indent_end + pad.end);
+        let paragraph = (row.x + before, (row.width - before - after).max(0.0));
+        if let Some(what) = self.numbers(row.of, line, row.column, paragraph, row.on) {
+            out.push(Put { of: row.of, x: 0.0, y: row.y, what });
+        }
+        let Of::Item(item) = row.of else { return };
+        let What::Text(text) = &self.read.items[item].what else { return };
         let (from, whole) = row.column;
-        let mut beside = |words: String, what: Aside, side: Side| {
-            let set = self.aside(&words, what);
+        let first = row.from_start && row.nth == 0;
+        let here =
+            |b: &&Beside| (first && b.at < line.start) || (line.start..line.next.max(line.start + 1)).contains(&b.at);
+        for of in text.beside.iter().filter(here) {
+            let is_left = match of.side {
+                NumberPosition::Inner => !space.at_left,
+                NumberPosition::Outer => space.at_left,
+                side => side == NumberPosition::Left,
+            };
+            let set = self.aside(&of.margin, Aside::Margin);
             let look = &set.set.ready.look;
-            let (at, room) = (usize::from(side == Side::Right), look.sign_room);
+            let (at, room) = (usize::from(!is_left), look.sign_room);
             // Words that are longer than the margin is wide stand on more lines than one.
             let margin = space.margins[at] - room - EDGE;
-            let many = what == Aside::Margin && set.width > margin && margin > look.size * NARROW;
+            let many = set.width > margin && margin > look.size * NARROW;
             let width = if many { margin } else { set.width };
-            let align = if side == Side::Left { Align::End } else { Align::Start };
-            let x = if side == Side::Left { from - room - width } else { from + whole + room };
-            let (mut y, width) = (row.y, many.then_some(width));
-            if what == Aside::Margin {
-                // Under those of the lines before it.
-                let reach = letters::reach(look);
-                y = y.max(beneath[at] + reach.0);
-                let lines = width.map_or(1, |width| self.aside_in(&words, what, width, align).1.len());
-                beneath[at] = y + (lines.max(1) - 1) as f64 * look.line_spacing + reach.1;
-            }
-            out.push(Put { of: row.of, x, y, what: Stands::Aside { words, what, width, align } });
-        };
-        match row.of {
-            Of::Item(item) => {
-                let first = row.from_start && row.nth == 0;
-                let numbered = self.lines_counted(item).zip(row.number.filter(|_| !row.again));
-                if let Some(((_, side), number)) = numbered.filter(|((every, _), n)| n % *every as usize == 0) {
-                    beside(number.to_string(), Aside::Number, side);
-                }
-                let What::Text(text) = &self.read.items[item].what else { return };
-                let here = |b: &&Beside| {
-                    (first && b.at < line.start) || (line.start..line.next.max(line.start + 1)).contains(&b.at)
-                };
-                for of in text.beside.iter().filter(here) {
-                    if let Some(number) = of.number.as_ref().filter(|_| numbered.is_none()) {
-                        beside(number.clone(), Aside::Number, of.side);
-                    }
-                    if let Some(margin) = &of.margin {
-                        beside(margin.clone(), Aside::Margin, of.side.other());
-                    }
-                }
-            }
-            Of::Note { .. } => {
-                if let Some(number) = row.number {
-                    let (words, what) = (number.to_string(), Aside::Note);
-                    let look = self.look(row.of);
-                    let x = if row.on {
-                        row.x + line.room.x - self.aside(&words, what).width - look.sign_room
-                    } else {
-                        row.x + look.indent_start + self.block(row.of).pad.start
-                    };
-                    let what = Stands::Aside { words, what, width: None, align: Align::Start };
-                    out.push(Put { of: row.of, x, y: row.y, what });
-                }
-            }
-            Of::Picture { .. } | Of::Caption { .. } | Of::Kept { .. } | Of::Cell { .. } => {}
+            let align = if is_left { Align::End } else { Align::Start };
+            let x = if is_left { from - room - width } else { from + whole + room };
+            let width = many.then_some(width);
+            // Under those of the lines before it.
+            let reach = letters::reach(look);
+            let y = row.y.max(beneath[at] + reach.0);
+            let lines = width.map_or(1, |width| self.aside_in(&of.margin, Aside::Margin, width, align).1.len());
+            beneath[at] = y + (lines.max(1) - 1) as f64 * look.line_spacing + reach.1;
+            let words = of.margin.clone();
+            out.push(Put { of: row.of, x, y, what: Stands::Aside { words, what: Aside::Margin, width, align } });
         }
     }
 
@@ -234,7 +230,20 @@ impl Flow {
                     return;
                 }
                 let top = row.y - if part.is_some() { hung.height } else { row.up };
-                out.extend(hung.things.into_iter().map(|of| Put { x: row.x + of.x, y: top + of.y, ..of }));
+                for of in hung.things {
+                    let (x, y) = (row.x + of.x, top + of.y);
+                    // What stands beside the lines of a caption or a cell stands beside the column that the thing is in.
+                    let column = (row.column.0 - x, row.column.1);
+                    let what = match of.what {
+                        Stands::Numbers(line) => Stands::Numbers(Numbers { column, ..line }),
+                        what => what,
+                    };
+                    if let (Of::Cell { .. }, Stands::Line(line)) = (of.of, &what) {
+                        let numbers = self.numbers(of.of, line, column, (0.0, line.room.width), false);
+                        out.extend(numbers.map(|what| Put { of: of.of, x, y, what }));
+                    }
+                    out.push(Put { of: of.of, x, y, what });
+                }
             }
             Kind::Break(_) | Kind::Opening(_) | Kind::Nothing => {}
         }

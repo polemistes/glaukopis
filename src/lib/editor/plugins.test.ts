@@ -292,9 +292,9 @@ describe('a sign typed after the mark of a line', () => {
     typeIn(q, '> Sing');
     expect(shapeOf(q)).toEqual(['quote: {n=12}Sing|']);
     q.destroy();
-    const i = editorOf(['text: {-}|']);
+    const i = editorOf(['text: {-L}|']);
     typeIn(i, '- Point');
-    expect(shapeOf(i)).toEqual(['item: {-}Point|']);
+    expect(shapeOf(i)).toEqual(['item: {-L}Point|']);
     i.destroy();
     const n = editorOf(['text: {m=A}|']);
     typeIn(n, '7. Seventh');

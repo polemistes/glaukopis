@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Block, Inline } from '$lib/api/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
-import { br, everything, mark, p, t, trapBlocks, TRAPS } from './fixtures';
+import type { Numbering } from '$lib/api/numberings';
+import { br, everything, mark, p, place, t, trapBlocks, TRAPS } from './fixtures';
 import { normalInlines } from './inline';
 import { readProperties, writeProperties } from './properties';
 import { readBlocks, readProject } from './read';
@@ -55,6 +56,97 @@ function written(blocks: Block[], options: Parameters<typeof writeBlocks>[1] = {
 
 const lines = (...ls: string[]) => `${ls.join('\n')}\n`;
 
+describe('the numberings of a text as Org', () => {
+  const numberings: Numbering[] = [
+    { id: 'x1', name: 'Verse', numbers: 'places', again: { at: 'x2' }, refers: '%{x2}:%n' },
+    { id: 'x2', name: 'Chapter', numbers: 'places' },
+    { id: 'x3', numbers: 'lines', every: 5, kinds: { k2: true, quote: false } },
+    { id: 'x4', name: 'Lines', numbers: 'lines', text: '[%n]' },
+  ];
+
+  it('are called by their names in the text, or by what they number, and by the id of one that is nowhere', () => {
+    const on = { numberings: { x3: true, lines: false } };
+    const text = written(
+      [
+        p([place('x2', { number: '3' }), place('x1'), t('In the '), place('x1'), t('beginning')]),
+        p(
+          [
+            mark({ numbers: { x3: { number: '312' }, x4: { shown: false } }, indent: 1 }),
+            ...[t('Sing, goddess'), br, t('the wrath')],
+          ],
+          'line',
+          on,
+        ),
+        p([t('of Achilles')], 'line', on),
+        p([t('see '), { kind: 'crossref', target: 'a', form: 'numbering', numbering: 'x1' }]),
+      ],
+      { numberings },
+    );
+    expect(text).toBe(
+      lines(
+        '{@chapter 3}{@verse}In the {@verse}beginning',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings "lines -id:lines"',
+        '#+BEGIN_VERSE',
+        '  Sing, goddess {:lines 312 :lines-2 not-shown}',
+        'the wrath',
+        '',
+        'of Achilles',
+        '#+END_VERSE',
+        '',
+        'see [[id:a][@verse]]',
+      ),
+    );
+  });
+
+  it('stand in a drawer of the element, with those that are turned off among its properties', () => {
+    const project = everything();
+    const [top, under] = project.elements;
+    const one = {
+      ...{ ...project, comments: [], links: [], paragraphKinds: own },
+      elements: [
+        { ...top, blocks: [], numberings },
+        { ...under, blocks: [], numberingsOff: ['x1', 'of-type'] },
+      ],
+    };
+    const text = writeProject(one);
+    expect(text).toContain(
+      lines(
+        ':NUMBERINGS:',
+        '- verse :: id=x1 name=Verse numbers=places refers=%{chapter}:%n again=@chapter',
+        '- chapter :: id=x2 name=Chapter numbers=places',
+        '- lines :: id=x3 numbers=lines every=5 kinds="letter -quote"',
+        '- lines-2 :: id=x4 name=Lines numbers=lines text="[%n]"',
+        ':END:',
+      ),
+    );
+    expect(text).toMatch(/^:NUMBERINGS_OFF: +verse of-type$/m);
+    expect(readProject(text, one.references).elements).toEqual(normalProject(one).elements);
+  });
+
+  it('are read as one writes them by hand, and what does not read stays the words it is', () => {
+    const read = readProject(
+      lines(
+        '* Poems',
+        ':NUMBERINGS:',
+        '- verse :: numbers=places again=page',
+        '- nothing :: every=5',
+        ':END:',
+        '{@verse 17}One {@verse } two {@verse 1 2} three {@} {:verse} four {:verse again shown}',
+      ),
+    );
+    const [, poems] = read.elements;
+    expect(poems.numberings).toEqual([{ id: 'verse', numbers: 'places', again: 'page' }]);
+    expect(poems.blocks).toEqual([
+      p([
+        mark({ numbers: { verse: { again: true, shown: true } } }),
+        ...[place('verse', { number: '17' }), t('One '), place('verse')],
+        t(' two {@verse 1 2} three {@} {:verse} four'),
+      ]),
+    ]);
+  });
+});
+
 describe('the Org form of a project', () => {
   it('reads back the project that uses everything as it was', () => {
     const project = everything();
@@ -93,16 +185,16 @@ describe('the Org form of a project', () => {
       lines(
         '** The /prologue/ of [Medea]{sc}^{2} :noexport:',
         ':PROPERTIES:',
-        ':ID:           scene1',
-        ':KIND:         Scene',
-        ':STATUS:       draft',
-        ':WHEN:         {"start":{"at":"431 BC","approx":true,"margin":"5 years"},"end":{"after":"scene2"}}',
-        ':AS:           chapter',
-        ':ORIGIN:       old1',
-        ':POS:          120,-40',
-        ':COLLAPSED:    t',
-        ':LINKS:        [[id:kinds][answers]]{to teal} [[id:blocks]]{both}',
-        ':TITLE:        ""',
+        ':ID:          scene1',
+        ':KIND:        Scene',
+        ':STATUS:      draft',
+        ':WHEN:        {"start":{"at":"431 BC","approx":true,"margin":"5 years"},"end":{"after":"scene2"}}',
+        ':AS:          chapter',
+        ':ORIGIN:      old1',
+        ':POS:         120,-40',
+        ':COLLAPSED:   t',
+        ':LINKS:       [[id:kinds][answers]]{to teal} [[id:blocks]]{both}',
+        ':TITLE:       ""',
       ),
     );
     expect(text).toContain(
@@ -113,7 +205,6 @@ describe('the Org form of a project', () => {
         ':CONTRIBUTORS: [{"name":"Eva Moe","called":"Foreword by"}]\n',
     );
     expect(text).toContain(':IDENTIFIERS:  isbn=978-3-16-148410-0 doi="10.1000/xyz 1"\n');
-    expect(text).toContain(':LINE_NUMBERS: t\n');
     expect(text).toContain(':TEMPLATE:     play\n:STYLE:        apa\n');
     expect(text).toContain(
       ':COMPOSITION:  {"requirements":{"words":8000,"keywords":null,"anonymous":true}}\n',
@@ -200,10 +291,9 @@ describe('the Org form of a text', () => {
   });
 
   it('writes verse with speakers, directions, a stanza gap and what is said of its lines', () => {
-    const S = { numbering: 'counted' as const, every: 5, side: 'right' as const };
     expect(
       written([
-        p([t('Nurse')], 'speaker', S),
+        p([t('Nurse')], 'speaker'),
         p(
           [
             mark({ number: '1' }),
@@ -212,60 +302,30 @@ describe('the Org form of a text', () => {
             mark({ indent: 1, number: '1234' }),
             t('to the land of Colchis,'),
             br,
-            mark({ counted: false }),
             t('nor the pine been felled'),
             br,
-            mark({ hidden: true }),
             t('in the glens of Pelion.'),
           ],
           'line',
-          S,
         ),
-        p([t('She weeps.')], 'direction', S),
-        p(
-          [
-            mark({ margin: 'ia. trim.', number: '45', counted: false }),
-            t('had taken oars in hand'),
-          ],
-          'line',
-          S,
-        ),
-        p([t('A second stanza.')], 'line', S),
+        p([t('She weeps.')], 'direction'),
+        p([mark({ margin: 'ia. trim.', number: '45' }), t('had taken oars in hand')], 'line'),
+        p([t('A second stanza.')], 'line'),
       ]),
     ).toBe(
       lines(
-        '#+ATTR_GLAUKOPIS: :numbering counted :every 5 :side right',
         '#+BEGIN_VERSE',
         '@ Nurse',
         'If only the Argo had never flown {1}',
         '  to the land of Colchis, {1234}',
-        'nor the pine been felled {-}',
-        'in the glens of Pelion. {~}',
+        'nor the pine been felled',
+        'in the glens of Pelion.',
         '> She weeps.',
-        'had taken oars in hand {45 - | ia. trim.}',
+        'had taken oars in hand {45 | ia. trim.}',
         '',
         'A second stanza.',
         '#+END_VERSE',
       ),
-    );
-  });
-
-  it('wraps a stretch of more than one block, and says the settings of one block before it', () => {
-    const S = { numbering: 'given' as const, every: 2, side: 'left' as const };
-    expect(written([p([t('Prose')], 'text', S), p([t('Verse')], 'line', S)])).toBe(
-      lines(
-        '#+ATTR_GLAUKOPIS: :numbering given :every 2 :side left',
-        '#+BEGIN_numbered',
-        'Prose',
-        '',
-        '#+BEGIN_VERSE',
-        'Verse',
-        '#+END_VERSE',
-        '#+END_numbered',
-      ),
-    );
-    expect(written([p([t('Alone')], 'text', { numbering: 'counted' })])).toBe(
-      lines('#+ATTR_GLAUKOPIS: :numbering counted', 'Alone'),
     );
   });
 
@@ -394,7 +454,7 @@ describe('the Org form of a text', () => {
     ]);
   });
 
-  it('writes citations as org-cite, notes, formulas, reference marks and cross-references', () => {
+  it('writes citations as org-cite, notes, formulas and cross-references', () => {
     const refs = [
       { id: 'r1', key: 'nagy1979' },
       { id: 'r2', key: 'west2001' },
@@ -437,8 +497,7 @@ describe('the Org form of a text', () => {
       t(' '),
       { kind: 'math', tex: 'e^{i\\pi}' },
       t(' in the line '),
-      { kind: 'refmark', label: '1:1' },
-      t(' See '),
+      t('See '),
       { kind: 'crossref', target: 'hull', form: 'full' },
       t(', figure '),
       { kind: 'crossref', target: 'hull', form: 'number' },
@@ -454,7 +513,7 @@ describe('the Org form of a text', () => {
     ];
     expect(written([p(content)], { references: refs, targets })).toBe(
       lines(
-        '[cite:see @nagy1979 73 for the phrase; @west2001] [cite/t:@nagy1979] [cite:-@nagy1979 ch. 3] [cite:@west2001 l. 45] [fn::So Nagy, who is not alone.][fn::@end So Nagy.][fn::@foot At the foot.] $e^{i\\pi}$ in the line {#1:1} See [[fig:hull]], figure [[fig:hull][n]], [[tab:crew][name]], [[eq:euler]] and [[id:4KP9IEtvBUMv][name]] on page [[fig:hull][page]].',
+        '[cite:see @nagy1979 73 for the phrase; @west2001] [cite/t:@nagy1979] [cite:-@nagy1979 ch. 3] [cite:@west2001 l. 45] [fn::So Nagy, who is not alone.][fn::@end So Nagy.][fn::@foot At the foot.] $e^{i\\pi}$ in the line See [[fig:hull]], figure [[fig:hull][n]], [[tab:crew][name]], [[eq:euler]] and [[id:4KP9IEtvBUMv][name]] on page [[fig:hull][page]].',
       ),
     );
     // A locator of pages that the record writes with its word reads back as pages.
@@ -481,11 +540,11 @@ describe('the Org form of a text', () => {
           mark({ number: '12', indent: 2, margin: 'note' }),
           t('Prose'),
           br,
-          mark({ hidden: true }),
+          mark({ continues: true }),
           t('more'),
         ]),
       ]),
-    ).toBe(lines('Prose {12 > 2 | note} \\\\', 'more {~}'));
+    ).toBe(lines('Prose {12 > 2 | note} \\\\', 'more {^}'));
   });
 
   it('writes speakers and directions on lines of their own, and every other kind as a block of its name', () => {
@@ -594,6 +653,13 @@ describe('the Org form of a text', () => {
         '#+END_COMMENT',
       ),
     );
+  });
+
+  it('keeps the empty lines of code, which may be counted', () => {
+    const code = [p([t('a')], 'code'), p([], 'code'), p([t('    b')], 'code')];
+    const org = lines('#+BEGIN_SRC', 'a', '', '    b', '#+END_SRC');
+    expect(writeBlocks(code)).toBe(org);
+    expect(readBlocks(org)).toEqual(code);
   });
 
   it('escapes a code line that looks like a headline after its indentation, as Org does', () => {
@@ -1141,6 +1207,7 @@ describe('reading an Org file written by hand', () => {
     const [line] = writeProperties(element, {
       kindName: (id) => id,
       links: [{ from: 'kinds', to: 'x', label, arrow: 'to' }],
+      numberingWord: (id) => id,
     }).filter((l) => l.startsWith(':LINKS:'));
     expect(line).toBe(String.raw`:LINKS:  [[id:x][one \[two\]\nthree \\n four \\]]{to}`);
     expect(readProperties([line]).links).toEqual([{ to: 'x', label, arrow: 'to' }]);

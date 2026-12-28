@@ -21,22 +21,6 @@ editor-speaker = Vorbitor
 editor-speaker-hint = Cine vorbește: pe un rând separat sau ca cuvinte în rând
 editor-direction = Indicație scenică
 editor-direction-hint = Ce se face pe scenă: pe un rând separat sau ca cuvinte în rând
-editor-line-numbers-from = Numerotează de la
-editor-line-numbers-every = Arată un număr la fiecare
-editor-line-numbers-number = Este nevoie de un număr întreg.
-editor-line-number = Numărul sau eticheta lui
-editor-line-number-placeholder = Numărat ca celelalte
-editor-line-number-held = Numărat și nearătat în document. Apăsați ca să-i dați un număr al lui.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Numerotare
-editor-numbering-none = Nenumerotate
-editor-numbering-counted = Numărate de la primul număr dat
-editor-numbering-given = Numai numerele date
-editor-line-numbers-side = Partea numerelor
-editor-side-left = Stânga
-editor-side-right = Dreapta
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Numărul acestui rând: apăsați ca să-l schimbați
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -142,8 +126,6 @@ editor-table = Tabel…
 editor-table-file = Tabel dintr-un fișier…
 editor-formula = Formulă
 editor-pointer = Trimitere…
-editor-refmark-title = Reper
-editor-refmark-label = Etichetă
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = imagine
 

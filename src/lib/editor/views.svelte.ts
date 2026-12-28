@@ -29,7 +29,6 @@ import {
 } from './base/ui.svelte';
 import { pressedFound } from '$lib/sides/found.svelte';
 import { copiedHtml, pastedInNote, pastedTextSlice, seenText } from './clipboard';
-import { refMarkKey, RefMarkView } from './refmarks';
 import { insertHardSpace, insertTab, spaces } from './spaces';
 import { toggleGround } from './ground';
 import { letGoSelected, tellSelected } from './base/selected';
@@ -252,7 +251,6 @@ export class FootnoteView implements NodeView {
           citation: (n, v, getPos) => new CitationView(n, v, getPos),
           math: (n, v, getPos) => new FormulaView(n, v, getPos),
           crossref: (n, v, getPos) => new CrossRefView(n, v, getPos),
-          refmark: (n, v, getPos) => new RefMarkView(n, v, getPos),
           field: (n, v, getPos) => new FieldView(n, v, getPos),
         },
         attributes: { spellcheck: 'false' },
@@ -409,7 +407,6 @@ export class FootnoteView implements NodeView {
       'Mod-,': toggle('sub'),
       'Shift-Mod-k': toggle('smallcaps'),
       'Mod-Alt-m': insertMath,
-      'Mod-Alt-k': refMarkKey,
       'Ctrl-Tab': insertTab,
       'Mod-Alt-r': (_s, _d, v) => {
         if (v && hooks?.point) hooks.point(v);
@@ -475,7 +472,6 @@ export class FootnoteView implements NodeView {
         citation: (node, v, getPos) => new CitationView(node, v, getPos),
         math: (node, v, getPos) => new FormulaView(node, v, getPos),
         crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
-        refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
         field: (node, v, getPos) => new FieldView(node, v, getPos),
       },
       dispatchTransaction: (tr) => {

@@ -12,75 +12,33 @@ const br: Inline = { kind: 'break' };
 const BR = '<span class="hard-break"><br></span>';
 
 describe('a text as HTML', () => {
-  it('draws a numbered stanza with a speaker: its lines parted, a number before each line that shows one', () => {
-    const stretch: Pick<ParagraphBlock, 'indent' | 'numbering' | 'every' | 'side' | 'from'> = {
-      indent: 0,
-      numbering: 'counted',
-      every: 2,
-      side: 'right',
-      from: '1',
-    };
+  it('draws a stanza: its lines parted, with what is said of each before it, and no numbers, which come where it is shown', () => {
     const html = blocksHtml([
-      paragraph([t('Nurse')], 'speaker', stretch),
+      paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: false } }),
       paragraph(
         [
           t('If only the Argo'),
           br,
+          linemark({ margin: 'ia.', numbers: { L: { number: '7' } } }),
           t('had never flown'),
           br,
-          linemark({ counted: false, margin: 'ia.' }),
+          linemark({ indent: 2 }),
+          { kind: 'place', numbering: 'P', said: { number: '17a' } },
           t('through the dark'),
-          br,
-          t('Clashing Rocks'),
         ],
         'line',
-        stretch,
       ),
     ]);
     expect(html).toBe(
-      '<p data-kind="speaker" data-numbering="counted" data-every="2" data-side="right" data-from="1" data-numbers="right">Nurse</p>' +
-        '<p data-kind="line" data-numbering="counted" data-every="2" data-side="right" data-from="1" data-numbers="right" data-margins data-annotations="left">' +
-        'If only the Argo' +
+      '<p data-kind="speaker" data-numberings="{&quot;L&quot;:false}">Nurse</p>' +
+        '<p data-kind="line" data-margins>If only the Argo' +
         BR +
-        '<span class="line-number" data-n="2"></span>had never flown' +
+        '<span class="line-margin" data-words="ia."></span>' +
+        '<span class="linemark" data-margin="ia." data-numbers="{&quot;L&quot;:{&quot;number&quot;:&quot;7&quot;}}"></span>had never flown' +
         BR +
-        '<span class="line-margin" data-words="ia."></span><span class="linemark" data-uncounted data-margin="ia."></span>through the dark' +
-        BR +
-        'Clashing Rocks</p>',
+        '<span class="linemark" data-indent="2" style="--indent: 2"></span>' +
+        '<span class="place-number" data-numbering="P" data-as="away" data-words="17a"></span>through the dark</p>',
     );
-  });
-
-  it('has the numbers where the document says that they stand, as often as it says, and lines set in as far as they are', () => {
-    const lines = [t('one'), br, linemark({ indent: 2 }), t('two'), br, t('three')];
-    const stretch = { indent: 0, numbering: 'counted' as const, from: '1' };
-    const said = { every: 3, side: 'right' as const, annotations: null };
-    const html = blocksHtml([paragraph(lines, 'line', stretch)], null, [], said);
-    expect(html).toBe(
-      '<p data-kind="line" data-numbering="counted" data-from="1" data-numbers="right">one' +
-        BR +
-        '<span class="linemark" data-indent="2" style="--indent: 2"></span>two' +
-        BR +
-        '<span class="line-number" data-n="3"></span>three</p>',
-    );
-  });
-
-  it('counts every fifth where the stretch does not say, across paragraphs, and shows no hidden number', () => {
-    const stretch = { indent: 0, numbering: 'counted' as const, from: '1' };
-    const lines = (n: number): Inline[] =>
-      Array.from({ length: n }, (_, i) => [br, t(`l${i}`)])
-        .flat()
-        .slice(1);
-    const html = blocksHtml([
-      paragraph(lines(3), 'line', stretch),
-      paragraph([t('aside')], 'direction', stretch),
-      paragraph([...lines(2), br, linemark({ hidden: true }), t('held')], 'line', stretch),
-      paragraph([t('after')], 'line', 0),
-    ]);
-    // The count begins from 1, which does not divide by five and stands on no page.
-    expect(html.match(/data-n="[^"]*"/g)).toEqual(['data-n="5"']);
-    expect(html).toContain('<span class="line-number" data-n="5"></span>l1');
-    expect(html).toContain(`${BR}<span class="linemark" data-hidden></span>held</p>`);
-    expect(html).toContain('<p data-kind="line">after</p>');
   });
 
   it('draws breaks, and lists nested by their indent, an item given a number keeping it', () => {
@@ -163,18 +121,18 @@ describe('a text as HTML', () => {
     );
   });
 
-  it('draws a citation, a formula and an inline number among them as they are too', () => {
+  it('draws a citation, a formula and a number at a place among them as they are too', () => {
     const marks = { strong: true } as const;
     const root = document.createElement('div');
     root.innerHTML = blocksHtml([
       paragraph([
         { kind: 'citation', items: [{ id: 'x' }], mode: 'normal', marks },
         { kind: 'math', tex: 'a^2', marks },
-        { kind: 'refmark', label: '3:16', marks },
+        { kind: 'place', numbering: 'V', said: { number: '3:16' }, marks },
       ]),
     ]);
     const bold = [...root.querySelectorAll('strong > span')].map((one) => one.classList[0]);
-    expect(bold).toEqual(['citation', 'math', 'refmark']);
+    expect(bold).toEqual(['citation', 'math', 'place-number']);
   });
 
   it('draws words that are made a target as one, though some of them are in italics', () => {

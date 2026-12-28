@@ -11,13 +11,15 @@ reads it.
 | `changing/` | The changes, by what they change. `Project` has them all as its own |
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
-| `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, how lines are numbered, and the parts of a table |
+| `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
+| `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them |
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
 | `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table |
 | `outline.ts` | As much of a text as its numbers go by, for asking the core for them |
 | `labels.ts`, `note-numbers.ts`, `points.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
 | `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
+| `in-lines.ts` | The numbers at places in a text, and the words that are made a target, each with where it stands |
 | `naming.ts` | An element that was just made and the name it is given, as one step of undo |
 | `undone.ts` | Where an undo or a redo changed something, told to whoever asks by `Project.onUndone`: the text, the diagram and the pages each go there while they have the focus |
 | `renewed.ts` | The places that comments and adjustments are kept at, where an undo or the editor has written their text anew |
@@ -60,6 +62,9 @@ reads it.
   something that was copied with it points to the copy: within a project by `changing/copied.ts`, to another by
   `projects/portable.ts`. Within a project it is made of the id in the original, so that it is the same when the copy
   takes the text of that again.
+- **Moving a text changes none of its numbers.** One that is joined to another, or parted from the element it stood in, has the
+  numberings that it had, and gives none to any other text (`changing/numberings-moved.ts`). Under an element that a numbering
+  does not reach, what is said of that stays in the text and says nothing.
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 

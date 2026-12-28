@@ -141,6 +141,8 @@ export class Pages {
 
   /** The stamps of the texts that were sent, and are kept where the pages are made. */
   #sent: ReadonlySet<string> = new Set();
+  /** The stamps of all texts as these pages have them, by their elements. */
+  #texts: ReadonlyMap<string, string | null> = new Map();
   /** What the pages that are shown were made from; nothing where they are to be made whatever the document says. */
   #from: string | null = null;
   /** Rises with every making. */
@@ -277,6 +279,7 @@ export class Pages {
       const ask = () => pagesAsked(this.#key, project, at, style, this.#sent, writes);
       let asked = ask();
       const { document, ...said } = asked;
+      const texts = new Map([...project.nodes.keys()].map((id) => [id, project.stampOf(id)]));
       const from = `${JSON.stringify(said)}\n${untrack(() => carriedHere(project))}\n${[...this.#came].join(' ')}\n${documentMark(document)}`;
       this.#reading = performance.now() - began;
       // Much that changes in a project changes nothing in the document.
@@ -303,6 +306,7 @@ export class Pages {
         asked.document.sections.map((s) => s.stamp).filter((s) => !s.startsWith('?')),
       );
       this.#from = from;
+      this.#texts = texts;
       this.#made++;
       for (const n of this.#near) {
         const stamp = this.pages[n - 1]?.stamp;
@@ -474,6 +478,10 @@ export class Pages {
   mapNow(page: number): PageMap | undefined {
     return this.#maps.get(page);
   }
+
+  /** Whether the text of an element is as these pages have it, so that what they tell of a place in it is so. */
+  isAsMade = (element: string): boolean =>
+    this.#texts.has(element) && this.#texts.get(element) === this.#project.stampOf(element);
 
   /** A page as what is dragged on it meets it. Of the page that faces it nothing is seen where they do not stand beside each other (`beside`). */
   paper(page: number, beside: boolean): Paper | undefined {

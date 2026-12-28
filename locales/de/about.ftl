@@ -75,8 +75,6 @@ about-contributor-name = Name von Person { $number }
 about-contributor-affiliation = Institution von Person { $number }
 about-contributor-email = E-Mail von Person { $number }
 about-contributor-orcid = ORCID von Person { $number }
-# Under the details: whether every line of the printed page is numbered in the margin.
-about-page-lines = Jede Zeile der gedruckten Seite nummerieren
 
 # The last among the reference styles, which opens the search for more.
 about-style-more = Mehr Stile…

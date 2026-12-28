@@ -4,8 +4,10 @@
 
 use std::collections::BTreeMap;
 
-use crate::document::{Block, Inline, Numbering, Side};
+use crate::document::numberings::{NumberPosition, NumberSaid, Numbering, Numbers};
+use crate::document::{Block, Inline, Side, walk};
 use crate::import::document::{Section, StyleFoundView};
+use crate::tr;
 
 use super::rules;
 use super::schemes;
@@ -292,36 +294,71 @@ fn block_of(piece: Shaped) -> Block {
             block
         }
         Shaped::Kept { lines, side, style } => {
-            let numbered = lines.iter().any(|(_, n)| n.is_some());
+            let numbering = numbering_at(side);
             let mut content = Vec::new();
             for (i, (line, number)) in lines.into_iter().enumerate() {
                 if i > 0 {
                     content.push(Inline::Break);
                 }
-                if let Some(number) = number {
-                    content.push(Inline::LineMark {
-                        number: Some(number),
-                        counted: true,
-                        hidden: false,
-                        shown: false,
-                        margin: None,
-                        indent: 0,
-                        continues: false,
-                    });
-                }
+                content.extend(number.map(|number| place_of(numbering, number)));
                 content.extend(line);
             }
             let mut block = Block::paragraph(content);
-            if let Block::Paragraph { name, numbering, side: on, .. } = &mut block {
+            if let Block::Paragraph { name, .. } = &mut block {
                 *name = kind_name(style);
-                if numbered {
-                    *numbering = Numbering::Given;
-                    *on = side;
-                }
             }
             block
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// The numbers found beside the lines, and where each page begins
+// ---------------------------------------------------------------------------
+
+/// The ids of the numberings of what is read: of the numbers found in the left margin and in the right, and of the places
+/// where a page begins.
+const LINES_LEFT: &str = "lines";
+const LINES_RIGHT: &str = "lines-right";
+const PAGES: &str = "pages";
+
+fn numbering_at(side: Option<Side>) -> &'static str {
+    if side == Some(Side::Right) { LINES_RIGHT } else { LINES_LEFT }
+}
+
+/// A number that was found, at the place of a numbering.
+fn place_of(numbering: &str, number: String) -> Inline {
+    let said = NumberSaid { number: Some(number), ..NumberSaid::default() };
+    Inline::Place { numbering: numbering.into(), said, marks: BTreeMap::new() }
+}
+
+/// The mark that a page of this label begins there.
+fn page_mark(label: String) -> Inline {
+    place_of(PAGES, label)
+}
+
+/// The numberings of the places in what was read, for the element that is made of it.
+pub fn numberings(sections: &[Section]) -> Vec<Numbering> {
+    let mut found: Vec<&str> = Vec::new();
+    for section in sections {
+        walk(&section.blocks, &mut |_| {}, &mut |line| {
+            let places = line
+                .iter()
+                .filter_map(|i| if let Inline::Place { numbering, .. } = i { Some(numbering) } else { None });
+            found.extend(places.map(String::as_str));
+        });
+    }
+    let all = [
+        (LINES_LEFT, NumberPosition::Left, tr!("ocr-numbers-of-lines")),
+        (LINES_RIGHT, NumberPosition::Right, tr!("ocr-numbers-of-lines")),
+        (PAGES, NumberPosition::Text, tr!("ocr-numbers-of-pages")),
+    ];
+    let of = |(id, position, name)| Numbering {
+        name: Some(name),
+        position: Some(position),
+        ..Numbering::new(id, Numbers::Places)
+    };
+    all.into_iter().filter(|(id, ..)| found.contains(id)).map(of).collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -364,7 +401,7 @@ fn goes_on(before: &[Inline], after: &[Inline], after_indent: bool) -> bool {
 /// The document's pieces, page after page, as its structure: what stands
 /// before the first heading (a section of level 0), and a section for each
 /// heading at its level, the least of them made 1. Where `marks`, a
-/// reference mark with the page's label stands where each page begins. A
+/// number with the page's label stands where each page begins. A
 /// paragraph of the body that goes on over a page's edge is one paragraph,
 /// what stood between its halves after it; lines kept of one style on both
 /// sides of an edge are one block. The title is left out: it names the
@@ -374,7 +411,7 @@ pub fn structure(pages: Vec<(String, Vec<Shaped>)>, marks: bool) -> Vec<Section>
     for (k, (label, pieces)) in pages.into_iter().enumerate() {
         let mut pieces: Vec<Shaped> =
             pieces.into_iter().filter(|p| !matches!(p, Shaped::Heading { level: 0, .. })).collect();
-        let mark = marks.then(|| Inline::refmark(label.clone()));
+        let mark = marks.then(|| page_mark(label.clone()));
         if k > 0 {
             join_across(&mut row, &mut pieces, mark.as_ref());
         }
@@ -389,7 +426,8 @@ pub fn structure(pages: Vec<(String, Vec<Shaped>)>, marks: bool) -> Vec<Section>
 
 /// Whether the row's last piece holds the mark of this page within it.
 fn row_holds_mark(row: &[Item], label: &str) -> bool {
-    let has = |content: &[Inline]| content.iter().any(|i| matches!(i, Inline::RefMark { label: l, .. } if l == label));
+    let mark = page_mark(label.to_owned());
+    let has = |content: &[Inline]| content.contains(&mark);
     row.iter().rev().take(8).any(|item| match item {
         Item::Piece(Shaped::Paragraph { content, .. }) => has(content),
         Item::Piece(Shaped::Kept { lines, .. }) => lines.iter().any(|(l, _)| has(l)),
@@ -472,7 +510,7 @@ fn cut(row: Vec<Item>) -> Vec<Section> {
     let mut waiting: Vec<Inline> = Vec::new();
     for item in row {
         match item {
-            Item::Page(label) => waiting.push(Inline::refmark(label)),
+            Item::Page(label) => waiting.push(page_mark(label)),
             Item::Piece(Shaped::Heading { level, content }) => {
                 out.push(Section { level: level + 1 - least, heading: content, ..Default::default() })
             }
@@ -583,7 +621,7 @@ mod tests {
             .iter()
             .map(|i| match i {
                 Inline::Text { text, .. } => text.clone(),
-                Inline::RefMark { label, .. } => format!("[{label}]"),
+                Inline::Place { said, .. } => format!("[{}]", said.number.as_deref().unwrap_or_default()),
                 Inline::Break => " / ".into(),
                 _ => String::new(),
             })
@@ -745,7 +783,7 @@ mod tests {
     }
 
     #[test]
-    fn kept_lines_with_numbers_become_one_numbered_paragraph() {
+    fn kept_lines_with_numbers_become_one_paragraph_with_a_number_at_the_place_of_each() {
         let pieces = vec![
             Shaped::Heading { level: 1, content: vec![text_inline("Act One".into(), Marks::default())] },
             Shaped::Kept {
@@ -760,10 +798,10 @@ mod tests {
         let sections = sections("12".into(), pieces);
         assert_eq!(sections.len(), 2);
         assert_eq!((sections[0].level, sections[1].level), (1, 2));
-        let Block::Paragraph { name, numbering, side, content, .. } = &sections[1].blocks[0] else { panic!() };
-        assert_eq!((name.as_str(), *numbering, *side), ("style:2", Numbering::Given, Some(Side::Right)));
-        assert!(content.iter().any(|i| matches!(i, Inline::Break)));
-        assert!(content.iter().any(|i| matches!(i, Inline::LineMark { number: Some(n), .. } if n == "5")));
+        let Block::Paragraph { name, content, .. } = &sections[1].blocks[0] else { panic!() };
+        assert_eq!((name.as_str(), shown(content).as_str()), ("style:2", "first / [5]second"));
+        let numberings: Vec<_> = numberings(&sections).into_iter().map(|of| (of.id, of.position)).collect();
+        assert_eq!(numberings, [(LINES_RIGHT.to_owned(), Some(NumberPosition::Right))]);
     }
 
     #[test]

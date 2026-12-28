@@ -12,7 +12,7 @@ use crate::read::reading_tests::{book, of, read_in, section, with_number};
 use crate::read::settings::Begins;
 use crate::tell::drawing;
 use glaukopis_document::fixtures::{captioned, cite, count, kind, lines, mark, marked, para, sample, text};
-use glaukopis_document::{Block, BreakKind, Document, Inline, Numbering};
+use glaukopis_document::{Block, BreakKind, Document, Inline};
 
 /// The plain design with more said over it.
 pub(crate) fn with(more: Value) -> Design {
@@ -155,10 +155,8 @@ fn after_on_its_line(flow: &Flow, (a, over): (Of, Line), (b, under): (Of, Line))
     let (before, begins) = (reach_of(flow, a, &over), reach_of(flow, b, &under));
     let sign = flow.sign(b).filter(|_| under.start == 0).map_or(0.0, |sign| sign.width + flow.look(b).sign_room);
     let apart = if flow.is_backwards(a, b) { before.0 - begins.1 } else { begins.0 - sign - before.1 };
-    // The number of the line that a note is to stands before it.
-    let number = if flow.read.asides.notes { 20.0 } else { 0.0 };
     let more = apart - flow.look(a).run_room;
-    over.end_of_paragraph && under.start == 0 && more > -3.0 && more < 3.0 + number
+    over.end_of_paragraph && under.start == 0 && more > -3.0 && more < 3.0
 }
 
 /// Holds what is to hold of all pages: every letter is on one of them and no
@@ -772,8 +770,8 @@ fn a_document_to_look_at() {
         kind("item", vec![]).indented(1),
         kind("todo", vec![text("Done.")]).ticked(true),
         kind("speaker", vec![text("Agamemnon")]),
-        lines("line", vec![(None, "Who goes there in the dark?")]).numbered(Numbering::Counted, Some(1), None),
-        lines("line", vec![(Some(mark().continues().margin("sic").done()), "A friend.")]).numbered(Numbering::Counted, Some(1), None),
+        lines("line", vec![(None, "Who goes there in the dark?")]),
+        lines("line", vec![(Some(mark().continues().margin("sic").done()), "A friend.")]),
         kind("break", vec![]),
         prose(70, 3),
         kind("code", vec![text("if owl:\n    fly()")]),

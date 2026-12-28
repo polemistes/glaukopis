@@ -137,7 +137,7 @@ ocr-shape-hint = Headings, lines kept as lines, numbers in the margin, and the r
 ocr-structure = Elements
 ocr-structure-headings = By its headings
 ocr-page-marks = Mark where each page begins
-ocr-page-marks-hint = A reference mark with the page's number, where it began.
+ocr-page-marks-hint = The page's number, where it began.
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
 ocr-made-title = Structure
 ocr-made-headings = { $count ->

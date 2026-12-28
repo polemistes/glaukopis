@@ -55,7 +55,6 @@ adjust-group-language = Language
 adjust-group-notes = All notes
 adjust-group-contents = Contents
 adjust-group-entry = The entry
-adjust-group-lines = Line numbers
 adjust-group-name = Name
 adjust-group-whole = Dividing
 adjust-group-sizes = Size
@@ -633,8 +632,11 @@ adjust-again-page = Page
 adjust-each-level = Level { $level }
 adjust-notes-title = Endnotes heading
     .also = heading
-adjust-notes-lines = Called by line numbers
-    .also = critical apparatus, lemma
+# What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
+# called, in one of the numberings of the document, by the name of that.
+adjust-notes-called-by = Called by
+    .also = line numbers, critical apparatus, lemma
+adjust-notes-called-numbers = Note numbers
 adjust-notes-together = One after another
     .also = run together, run-on
 adjust-notes-before = Room over them
@@ -672,9 +674,6 @@ adjust-contents-between = Between authors and name
     .also = comma, colon
 # All the elements that the contents has, and not those of one level or other part only.
 adjust-contents-all = All
-adjust-lines-every = Every so many lines
-adjust-lines-side = Side
-adjust-lines-pages = From 1 on each page
 
 ## The document, and which pages an element has.
 

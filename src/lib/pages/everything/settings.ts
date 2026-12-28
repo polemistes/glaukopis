@@ -451,7 +451,8 @@ const WHOLE = [
   choice('notesEnds', [], { names: ['notes/ends'] }),
   choice('notesAgain', [], { names: ['notes/again'] }),
   of('words', 'notesTitle', { names: ['notes/title'] }),
-  on('notesLines', { names: ['notes/lines'] }),
+  // One of the numberings of the document, by its id: those there are are found when it is chosen.
+  choice('notesCalledBy', [], { names: ['notes/calledBy'], none: 'adjust-notes-called-numbers' }),
   on('notesTogether', { names: ['notes/together'] }),
   length('notesBefore', { names: ['notes/before'] }),
   length('notesLine', { names: ['notes/line'], step: 5 * MM }),
@@ -510,16 +511,6 @@ const DESIGN = [
     { names: ['contents/authors'] },
   ),
   of('words', 'contentsBetween', { names: ['contents/between'] }),
-  count('linesEvery', { names: ['lines/every'], least: 1 }),
-  choice(
-    'linesSide',
-    [
-      ['left', 'adjust-left'],
-      ['right', 'adjust-right'],
-    ],
-    { names: ['lines/side'] },
-  ),
-  on('linesPages', { names: ['lines/pages'] }),
 ] as const;
 
 /** What a caption of an image, a table and an equation begins with, which what is added gets (`document/captions.ts`). */

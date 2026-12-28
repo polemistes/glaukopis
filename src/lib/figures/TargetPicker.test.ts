@@ -49,8 +49,8 @@ function setUp(form?: 'page') {
       request: {
         anchor,
         at: PROJECT,
-        form,
-        onpick: (one, by) => picked.push([one.id, by]),
+        by: form && { form },
+        onpick: (one, by) => picked.push([one.id, by.numbering ?? by.form]),
       },
       onclose: () => {},
     },
@@ -72,6 +72,8 @@ function setUp(form?: 'page') {
 
 /** The core tells the numbers: here every count is the first of its label. */
 vi.mock('$lib/api/design', () => ({
+  // Its document type has no numbering, and it is not told how it looks.
+  designShown: () => new Promise(() => {}),
   designNumbers: async ({ document }: NumbersAsked) => {
     const line = document.sections.flatMap((s) => s.blocks);
     const things = line.flatMap((b) => {
@@ -173,6 +175,34 @@ describe('choosing what the text points to', () => {
     expect([byPage.checked, byPage.disabled]).toEqual([true, true]);
     words.click();
     expect(picked).toEqual([['moon', 'page']]);
+  });
+
+  it('points to words by the number that a numbering gives them, where one is chosen', async () => {
+    const { project, tides, picked } = setUp();
+    writeBody(project.fragment(tides, 'body')!, [
+      paragraph([
+        { kind: 'text', text: 'Drawn by', marks: {} },
+        { kind: 'break' },
+        { kind: 'text', text: 'the moon', marks: { target: { id: 'moon' } } },
+      ]),
+    ]);
+    project.addNumberings(PROJECT, [{ id: 'L', name: 'Line', numbers: 'lines' }]);
+    await new Promise((done) => setTimeout(done, 200));
+    flushSync();
+    const words = document.querySelector<HTMLElement>('[data-kind="words"]')!;
+    words.dispatchEvent(new PointerEvent('pointerenter'));
+    flushSync();
+    const by = document.querySelector<HTMLSelectElement>('[data-by-numbering]')!;
+    expect([...by.options].map((one) => one.textContent)).toEqual(['Its page number', 'Line: 2']);
+    words.click();
+    by.value = 'L';
+    by.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    words.click();
+    expect(picked).toEqual([
+      ['moon', 'page'],
+      ['moon', 'L'],
+    ]);
   });
 
   it('keeps to the page where what is replaced did, and is taken by Enter from there too', () => {

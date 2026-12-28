@@ -50,7 +50,8 @@ function named(project: Project): Set<string> | null {
     const held = node.get(HELD_TYPE) as HeldType | undefined;
     // An option of a choice that is not taken now may be so again.
     textsIn([held?.design, optionDesigns(held?.type.choices)], out);
-    for (const [key, value] of node) if (isOfPages(key)) textsIn(value, out);
+    for (const [key, value] of node)
+      if (isOfPages(key) || key === 'numberings') textsIn(value, out);
   }
   return out;
 }

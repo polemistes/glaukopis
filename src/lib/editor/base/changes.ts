@@ -1,6 +1,6 @@
 /**
  * What a change of the text touched, for the plugins that draw over the
- * text (the brackets of runs, the numbers of lines) and keep it in shape
+ * text (the brackets of runs, the numbers along it) and keep it in shape
  * (the line marks): so that a keystroke is answered by mapping what was
  * drawn, or by looking at the paragraph written in, and not by going
  * through the whole text again.

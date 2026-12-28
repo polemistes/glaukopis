@@ -122,8 +122,8 @@ function newRound() {
 const ATOMS =
   'span.citation, span.math, span.crossref, span.doc-field, span.footnote, span.hard-break, br';
 
-/** What stands in drawn text and is not read at all: a reference mark, the number of a line, a line mark. */
-const PASSED = 'span.refmark, span.line-number, span.line-margin, span.linemark';
+/** What stands in drawn text and is not read at all: a number at a place or of a line, a line mark. */
+const PASSED = 'span.place-number, span.line-number, span.line-margin, span.linemark';
 
 /**
  * Where a place of a passage is in drawn text: text is found by counting its
@@ -149,7 +149,7 @@ function drawnPoint(
         }
         at += length;
       } else if (child instanceof Element) {
-        // A reference mark, or the number of a line, is no part of the passage: it is passed over.
+        // A number is no part of the passage: it is passed over.
         if (child.matches(PASSED)) continue;
         if (child.matches(ATOMS)) {
           const piece = atoms[k++];

@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::Deserialize;
 
+use glaukopis_core::document::numberings::{NumberingHanded, sound_list};
 use glaukopis_core::document::{
     Block, CarriedReference, Contributor, Document, Inline, Made, OwnKind, Part, Placed, Section,
 };
@@ -53,6 +54,11 @@ pub struct LeanSection {
     pub affiliation: Option<String>,
     #[serde(default)]
     pub subtitle: Option<String>,
+    /// The numberings that hold in it, by their keys, and those of the document type that do not, by their ids.
+    #[serde(default)]
+    pub numbered: Vec<String>,
+    #[serde(default)]
+    pub numbers_off: Vec<String>,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -85,6 +91,9 @@ pub struct LeanDocument {
     pub references: Vec<CarriedReference>,
     /// The kinds of paragraph and of words that are the writer's own.
     pub kinds: Vec<OwnKind>,
+    /// The numberings of its elements.
+    #[serde(deserialize_with = "sound_list")]
+    pub numberings: Vec<NumberingHanded>,
 }
 
 /// What is kept for a key: the texts that were sent, by their stamps, and
@@ -144,6 +153,8 @@ impl Sent {
                 authors: section.authors,
                 affiliation: section.affiliation,
                 subtitle: section.subtitle,
+                numbered: section.numbered,
+                numbers_off: section.numbers_off,
                 bounds: Default::default(),
                 there: Default::default(),
             })
@@ -176,6 +187,7 @@ impl Sent {
             order: document.order,
             references: document.references,
             kinds: document.kinds,
+            numberings: document.numberings,
         };
         Ok((whole, kept.stop.clone()))
     }
@@ -209,13 +221,17 @@ mod tests {
             authors: vec!["Anna Grey".into()],
             affiliation: Some("Oslo".into()),
             subtitle: Some("A tale".into()),
+            numbered: vec!["a/verse".into()],
+            numbers_off: vec!["lines".into()],
             bounds: Default::default(),
             there: Default::default(),
         };
         let mut said = serde_json::to_value(&section).unwrap();
         said["stamp"] = "1".into();
-        let document = serde_json::from_value(serde_json::json!({ "sections": [said] })).unwrap();
-        let (whole, _) = Sent::new().whole("pages", document).unwrap();
+        let numbering = serde_json::json!({"key": "a/verse", "id": "verse", "numbers": "lines"});
+        let document = serde_json::json!({ "sections": [said], "numberings": [numbering] });
+        let (whole, _) = Sent::new().whole("pages", serde_json::from_value(document).unwrap()).unwrap();
         assert_eq!(whole.sections, [section]);
+        assert_eq!(whole.numberings[0].key, "a/verse");
     }
 }

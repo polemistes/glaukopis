@@ -13,11 +13,13 @@ use super::ready::{THING, To};
 use crate::answers_tests::answered;
 use crate::set::flow_tests::with;
 use glaukopis_document::fixtures::{
-    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text, with_marks,
+    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, placed, reference, sample, text,
+    with_marks,
 };
+use glaukopis_document::numberings::NumberPosition;
 use glaukopis_document::parts::entry_of;
 use glaukopis_document::{
-    Block, Cell as Written, Document, Inline, Numbering, OwnKind, Part, Placed, RefForm, Section, Side, Table as Rows,
+    Block, Cell as Written, Document, Inline, OwnKind, Part, Placed, RefForm, Section, Table as Rows,
 };
 
 pub(crate) fn resources() -> PathBuf {
@@ -440,6 +442,17 @@ pub(crate) fn in_parts(more: Value) -> Design {
 pub(crate) fn over(design: &mut Design, more: Value) {
     let all = laid_over(&serde_json::to_value(&*design).unwrap(), &more);
     *design = serde_json::from_value(all).unwrap();
+}
+
+/// Gives a design a numbering with this id.
+pub(crate) fn number_by(design: &mut Design, id: &str, said: Value) {
+    design.numberings.insert(id.into(), said.as_object().cloned().unwrap());
+}
+
+/// Has the notes at the foot called by the lines of the page they are to, every so many of which has its number beside it.
+pub(crate) fn call_by_lines(design: &mut Design, every: u32) {
+    number_by(design, "lines", json!({"numbers": "page-lines", "every": every, "again": "page"}));
+    design.notes.called_by = Some("lines".into());
 }
 
 /// A picture whose caption counts.
@@ -975,14 +988,10 @@ fn things_have_their_captions_and_are_called_by_the_counts_in_them() {
 }
 
 #[test]
-fn lines_of_verse_have_their_numbers_and_begin_where_they_should() {
+fn lines_of_verse_have_the_words_beside_them_and_begin_where_they_should() {
     let doc = of(vec![
-        lines("line", vec![(None, "Sing, goddess, the wrath"), (None, "of Achilles son of Peleus,")])
-            .numbered(Numbering::Counted, Some(2), Some(Side::Right))
-            .counting_from("1"),
-        lines("line", vec![(Some(mark().indent(1).margin("sic").done()), "the ruinous wrath"), (None, "that")])
-            .numbered(Numbering::Counted, Some(2), Some(Side::Right))
-            .counting_from("1"),
+        lines("line", vec![(None, "Sing, goddess, the wrath"), (None, "of Achilles son of Peleus,")]),
+        lines("line", vec![(Some(mark().indent(1).margin("sic").done()), "the ruinous wrath"), (None, "that")]),
         kind("speaker", vec![text("Agamemnon")]),
         lines("line", vec![(None, "Who goes?")]),
         kind("speaker", vec![text("Odysseus")]),
@@ -992,15 +1001,16 @@ fn lines_of_verse_have_their_numbers_and_begin_where_they_should() {
     let texts: Vec<&Text> =
         read.items.iter().filter_map(|i| if let What::Text(t) = &i.what { Some(t) } else { None }).collect();
     assert_eq!(texts[1].ready.text, "Sing, goddess, the wrath\nof Achilles son of Peleus,");
-    let beside = |t: &Text| {
-        let words = |b: &Beside| (t.ready.text[b.at..].chars().take(3).collect(), b.number.clone(), b.margin.clone());
-        t.beside.iter().map(words).collect::<Vec<(String, Option<String>, Option<String>)>>()
-    };
-    assert_eq!(beside(texts[1]), [("of ".into(), Some("2".into()), None)]);
-    assert_eq!(texts[1].beside[0].side, Side::Right);
-    let third = beside(texts[2]);
-    assert_eq!(third.len(), 2);
-    assert_eq!((third[0].1.as_deref(), third[0].2.as_deref(), third[1].1.as_deref()), (None, Some("sic"), Some("4")));
+    assert!(texts[1].beside.is_empty() && !texts[1].numbered);
+    let [Beside { at: 0, margin, side: NumberPosition::Right }] = &texts[2].beside[..] else { panic!() };
+    assert_eq!(margin, "sic");
+    // They stand across from the numbers of the text.
+    let mut design = Design::plain();
+    number_by(&mut design, "l", json!({"numbers": "lines", "position": "outer"}));
+    let numbered = read_in(&doc, &design, "chicago-author-date");
+    let mut beside =
+        numbered.items.iter().filter_map(|i| if let What::Text(t) = &i.what { Some(&t.beside) } else { None });
+    assert_eq!(beside.find(|all| !all.is_empty()).unwrap()[0].side, NumberPosition::Inner);
     // The third line is set in by a step, the last by as much as the line before it and an em.
     let inset = |t: &Text| t.ready.things.get(&0).map_or(0.0, |thing| thing.frame.width().to_pt());
     assert_eq!(inset(texts[2]), texts[2].ready.look.indent_step);
@@ -1158,7 +1168,7 @@ fn citations_are_what_the_style_makes_of_them() {
 /// What stands among words and is none has the marks that they have, and a title that the style has in italics stands
 /// upright in a citation that is in italics itself.
 #[test]
-fn a_citation_a_formula_and_an_inline_number_have_the_marks_of_the_words_about_them() {
+fn a_citation_a_formula_and_a_number_in_the_text_have_the_marks_of_the_words_about_them() {
     let marks = |names: &[&str]| names.iter().map(|name| ((*name).to_owned(), Value::Bool(true))).collect();
     let mut doc = sample();
     doc.references.push(reference("r3", "x", "@book{x, title={Greeks}, date={1951}}"));
@@ -1170,12 +1180,16 @@ fn a_citation_a_formula_and_an_inline_number_have_the_marks_of_the_words_about_t
             text(" and "),
             marked(Inline::math("x_1")),
             text(" at "),
-            marked(Inline::refmark("3:16")),
+            marked(placed("v", "3:16")),
             text("."),
         ])
     };
     doc.sections[1].blocks = vec![with(&[]), with(&["em"]), with(&["strong", "underline"])];
-    let read = read_plain(&doc);
+    let mut design = Design::plain();
+    number_by(&mut design, "v", json!({"numbers": "places"}));
+    // Sections with no ids are one text to what is counted.
+    doc.sections.iter_mut().enumerate().for_each(|(n, section)| section.element = Some(format!("e{n}")));
+    let read = read_in(&doc, &design, "chicago-author-date");
     let looks: Vec<_> = (read.items.iter())
         .filter_map(|item| if let What::Text(t) = &item.what { Some(&t.ready) } else { None })
         .filter(|ready| ready.text.starts_with("See (Greeks"))
@@ -1319,7 +1333,7 @@ pub(crate) fn book(name: &str, language: &str) -> Option<Document> {
                                     place: None,
                                 },
                                 "i" => marked(said, &["em"]),
-                                _ => Inline::refmark(said),
+                                _ => placed("v", said),
                             });
                             words
                         }
@@ -1347,9 +1361,11 @@ fn a_real_book_is_read_whole_and_every_letter_of_it_leads_back() {
         [("gibbon.txt", "en", 1_000_000), ("greek.txt", "grc", 20_000), ("english.txt", "en", 20_000)]
     {
         let Some(doc) = book(name, language) else { return };
-        let design = Design::plain();
+        let mut design = Design::plain();
+        // The numbers in the one of the texts are of this.
+        number_by(&mut design, "v", json!({"numbers": "places"}));
         let begun = std::time::Instant::now();
-        let read = read_plain(&doc);
+        let read = read_in(&doc, &design, "chicago-author-date");
         eprintln!("{name}: read in {:?}, {} things and {} notes", begun.elapsed(), read.items.len(), read.notes.len());
         let written: usize = doc.sections.iter().map(|s| s.blocks.len() + usize::from(s.heading.is_some())).sum();
         assert_eq!(read.items.len(), written);

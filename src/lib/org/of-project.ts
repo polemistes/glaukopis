@@ -17,12 +17,16 @@ import { cleanHeldType, HELD_TYPE } from '$lib/project/model/changing/held-types
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import { family } from '$lib/project/model/changing/passage-kinds';
 import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
+import { FORM, raiseForm } from '$lib/project/model/form';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { citedRecords } from '$lib/project/model/rewrite-refs';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import { PROJECT, type Note, type RefRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
+import { takenName } from './blocks';
+import { byWords, wordsFor, writeNumberings } from './numberings';
+import { ownSlugs } from './properties';
 import type { OrgElement, OrgLink, OrgProject, OrgThread } from './types';
 import { writeBlocks } from './write';
 
@@ -73,6 +77,8 @@ export function orgOf(project: Project): OrgProject {
       ...(Object.keys(n.about).length ? { about: n.about } : {}),
       ...(n.heldType ? { heldType: n.heldType } : {}),
       ...(pages ? { pages } : {}),
+      ...(n.numberings.length ? { numberings: n.numberings } : {}),
+      ...(n.numberingsOff.length ? { numberingsOff: n.numberingsOff } : {}),
     });
   }
 
@@ -226,6 +232,9 @@ export function intoProject(org: OrgProject, project: Project) {
         );
       }
       if (e.about && Object.keys(e.about).length) n.set('about', structuredClone(e.about));
+      if (e.numberings?.length || e.numberingsOff?.length) raiseForm(project.doc, FORM);
+      if (e.numberings?.length) n.set('numberings', structuredClone(e.numberings));
+      if (e.numberingsOff?.length) n.set('numberingsOff', [...e.numberingsOff]);
       project.yNodes.set(id, n);
       writeName(title, e.name);
       writeBody(body, e.blocks);
@@ -384,21 +393,29 @@ export function findWords(
 /**
  * The Org form of an element's text, for a difference: its name as a
  * headline and its text under it; with `under`, and so of every element
- * under it, each at its depth below it. Nothing of what is said of them.
+ * under it, each at its depth below it. Nothing of what is said of them, but
+ * the numberings that belong to them or are turned off for them, by which the text is numbered.
  */
 export function branchText(project: Project, at: string, under = true): string {
   if (!project.node(at)) return '';
   const tree = project.tree(at);
   const top = tree.depth.get(at) ?? 0;
+  const numberings = [...project.nodes.values()].flatMap((node) => node.numberings);
   const options = {
     paragraphKinds: project.passageKinds,
     references: [...project.refs.values()],
+    numberings,
   };
+  const words = wordsFor(numberings);
+  const kinds = byWords(ownSlugs(project.passageKinds, takenName));
   const out: string[] = [];
   for (const id of under ? tree.sequence : [at]) {
     const depth = (tree.depth.get(id) ?? top) - top;
     const name = (project.node(id)?.title ?? '').replace(/\s+/g, ' ').trim();
     out.push(`${'*'.repeat(depth + 1)} ${name}`.trimEnd());
+    const { numberings: own = [], numberingsOff: off = [] } = project.node(id) ?? {};
+    if (off.length) out.push(`:NUMBERINGS_OFF: ${off.map(words.wordOf).join(' ')}`);
+    out.push(...writeNumberings(own, words, kinds));
     const body = writeBlocks(project.blocksOf(id), options);
     if (body) out.push('', body.replace(/\n$/, ''));
     out.push('');

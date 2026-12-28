@@ -66,7 +66,7 @@ afterEach(() => {
 
 describe('the kind of a paragraph', () => {
   it('is a label: made of every kind from every kind, nothing but the kind changes', () => {
-    const v = at(['text: {n=12,m=ia.}Sing, goddess / the wrath', 'text #counted/5: of Achilles']);
+    const v = at(['text: {n=12,m=ia.}Sing, goddess / the wrath', 'text #L: of Achilles']);
     v.dispatch(
       v.state.tr.setSelection(TextSelection.create(v.state.doc, 2, v.state.doc.content.size - 1)),
     );
@@ -96,9 +96,8 @@ describe('the kind of a paragraph', () => {
       expect(setKind(kind)(v.state, v.dispatch, v), kind).toBe(true);
       expect(kindsIn(v.state), kind).toEqual([kind]);
       expect(content(), kind).toBe(before);
-      // The numbering of the second stays as it was.
-      expect(v.state.doc.child(1).attrs.numbering, kind).toBe('counted');
-      expect(v.state.doc.child(1).attrs.every, kind).toBe(5);
+      // What is turned on for the second stays as it was.
+      expect(v.state.doc.child(1).attrs.numberings, kind).toEqual({ L: true });
     }
     expect(v.state.doc.childCount).toBe(2);
     // The old ids are understood.
@@ -140,19 +139,16 @@ describe('the kind of a paragraph', () => {
   });
 
   it('is drawn as a paragraph with its kind and its settings, and read back', () => {
-    const v = at(['speaker>1 #given/2 right new: {n=5,-,m=ia.,i=2}Nurse']);
+    const v = at(['speaker>1 #L,-S new: {n=5,m=ia.,i=2,L=7}Nurse']);
     const p = v.dom.querySelector('p')!;
     expect(p.getAttribute('data-kind')).toBe('speaker');
     expect(p.getAttribute('data-indent')).toBe('1');
     expect(p.getAttribute('style')).toContain('--indent: 1');
-    expect(p.getAttribute('data-numbering')).toBe('given');
-    expect(p.getAttribute('data-every')).toBe('2');
-    expect(p.getAttribute('data-side')).toBe('right');
+    expect(p.getAttribute('data-numberings')).toBe('{"L":true,"S":false}');
     expect(p.hasAttribute('data-new')).toBe(true);
     const mark = p.querySelector<HTMLElement>('span.linemark')!;
     expect(mark.getAttribute('data-number')).toBe('5');
-    expect(mark.hasAttribute('data-uncounted')).toBe(true);
-    expect(mark.hasAttribute('data-hidden')).toBe(false);
+    expect(mark.getAttribute('data-numbers')).toBe('{"L":{"number":"7"}}');
     expect(mark.getAttribute('data-margin')).toBe('ia.');
     expect(mark.getAttribute('data-indent')).toBe('2');
     expect(mark.textContent).toBe('');
@@ -164,11 +160,7 @@ describe('the kind of a paragraph', () => {
     expect(parsed).toEqual({
       kind: 'speaker',
       indent: 1,
-      numbering: 'given',
-      every: 2,
-      side: 'right',
-      only: null,
-      from: null,
+      numberings: { L: true, S: false },
       new: true,
       done: null,
       short: null,
@@ -187,12 +179,10 @@ describe('the kind of a paragraph', () => {
     const markAttrs = bodySchema.nodes.linemark.spec.parseDOM![0].getAttrs!(mark);
     expect(markAttrs).toEqual({
       number: '5',
-      counted: false,
-      hidden: null,
-      shown: null,
       margin: 'ia.',
       indent: 2,
       continues: null,
+      numbers: { L: { number: '7' } },
     });
     // Text says nothing of what it does not have.
     const w = at(['text: Plain']);
@@ -265,19 +255,19 @@ describe('the keys, the same in every kind', () => {
   });
 
   it('Enter in verse makes a new stanza of the same kind, indent and numbering, the mark staying with its line', () => {
-    const v = at(['line>1 #counted/5 new: {n=1}Sing, goddess / |{n=2,i=1}the wrath']);
+    const v = at(['line>1 #L new: {n=1}Sing, goddess / |{n=2,i=1}the wrath']);
     // The cursor is put after the mark of its line.
-    expect(shapeOf(v)).toEqual(['line>1 #counted/5 new: {n=1}Sing, goddess / {n=2,i=1}|the wrath']);
+    expect(shapeOf(v)).toEqual(['line>1 #L new: {n=1}Sing, goddess / {n=2,i=1}|the wrath']);
     press(v, 'Enter');
     // The line break became the break between the stanzas; the second is no new run.
     expect(shapeOf(v)).toEqual([
-      'line>1 #counted/5 new: {n=1}Sing, goddess',
-      'line>1 #counted/5: {n=2,i=1}|the wrath',
+      'line>1 #L new: {n=1}Sing, goddess',
+      'line>1 #L: {n=2,i=1}|the wrath',
     ]);
     // At the end of the last line, a new stanza, empty.
     v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)));
     press(v, 'Enter');
-    expect(shapeOf(v)[2]).toBe('line>1 #counted/5: |');
+    expect(shapeOf(v)[2]).toBe('line>1 #L: |');
     // Enter on it again: the paragraph is text, which is how one leaves the verse, and its numbering with it.
     press(v, 'Enter');
     expect(shapeOf(v)[2]).toBe('text: |');
@@ -286,10 +276,10 @@ describe('the keys, the same in every kind', () => {
     expect(shapeOf(v)).toHaveLength(4);
   });
 
-  it('an empty paragraph of a kind made text in the middle of a stretch stays in it', () => {
-    const v = at(['line #counted: one', 'line #counted: |', 'line #counted: three']);
+  it('an empty paragraph of a kind made text between two of the same numberings keeps them', () => {
+    const v = at(['line #L: one', 'line #L: |', 'line #L: three']);
     press(v, 'Enter');
-    expect(shapeOf(v)[1]).toBe('text #counted: |');
+    expect(shapeOf(v)[1]).toBe('text #L: |');
   });
 
   it('Shift+Enter at the start of a line leaves its mark with it', () => {
@@ -302,7 +292,7 @@ describe('the keys, the same in every kind', () => {
     const v = at(['line: Sing / {n=5}|goddess', 'quote: the wrath']);
     press(v, 'Backspace');
     expect(shapeOf(v)).toEqual(['line: Sing|goddess', 'quote: the wrath']);
-    const w = at(['quote: Sing', 'line #counted: {n=5}|goddess']);
+    const w = at(['quote: Sing', 'line #L: {n=5}|goddess']);
     press(w, 'Backspace');
     expect(shapeOf(w)).toEqual(['quote: Sing|goddess']);
     const x = at(['item>1: One', 'text: |Two']);

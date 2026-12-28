@@ -2,9 +2,8 @@
 // together are seen as one run, with a bracket and a label that names the
 // kind while the cursor is in it; the label's menu, which begins a new run
 // at a paragraph, joins it again and makes a run text, its line breaks
-// kept; the numbers in the margin, set from the Numbers menu and edited in
-// place, the label then saying "numbered"; the Numbers menu's switch for
-// the lines of the page; page and column breaks from Insert, seen in the
+// kept; the numbers in the margin, of a numbering of the lines, one of them
+// typed in its place, the label then saying "numbered"; page and column breaks from Insert, seen in the
 // text and in what the document is exported as, where the page break begins
 // a page.
 
@@ -53,13 +52,8 @@ const shape = () =>
     prose,
   );
 
-/** The numbers the lines show in the margin, line by line: "-" where none, "!" where given by hand. */
-const shownNumbers = () =>
-  app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p span.line-number')).map((w) =>
-       w.classList.contains('blank') ? '-' : w.dataset.label + ('given' in w.dataset ? '!' : '')).join(' ')`,
-    prose,
-  );
+/** The numbers of the lines, one after the other: "-" where none is printed, "!" where something was changed by hand. */
+const shownNumbers = () => app.numbersAlong(prose);
 
 /** The labels of the runs, in their order. */
 const labels = () =>
@@ -162,47 +156,19 @@ try {
   );
   await app.screenshot('runs-1-bracket');
 
-  // --- Numbers in place: counted from 1, then a number given in the margin ---
+  // --- A numbering of the lines, and one of the numbers typed in its place ---
   await toLine(0);
-  await app.lineNumberingFromHere();
-  await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
-  await sleep(200);
-  await app.exec(
-    `const s = document.querySelector('dialog[open] [data-numbering] select'); s.value = 'counted';
-     s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));`,
-  );
-  await sleep(150);
-  check(
-    'the window fills in the number to count from',
-    (await app.exec(`return document.querySelector('dialog[open] input[data-number-from]')?.value ?? null`)) === '1',
-  );
-  await app.clickText('dialog[open] footer button', 'Apply');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(300);
+  await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines' });
   check('the verse is counted from 1, every 5', (await shownNumbers()) === '- - - - 5 -', await shownNumbers());
   check('the label says the run is numbered', (await labels()).join(' | ') === 'Verse · numbered', (await labels()).join(' | '));
-
-  // The third line is given 44 in its place in the margin: the count goes on from it.
-  const third = await app.exec(`return document.querySelectorAll(arguments[0] + ' > p span.line-number')[2];`, prose);
-  await app.hover(`${prose} > p:nth-of-type(2)`);
-  await sleep(150);
-  await app.click(third).catch(() => app.exec(`arguments[0].click();`, third));
-  const field = await app.waitFor(`${prose} .line-number.editing > input.line-number-field`, 3000).then(
-    () => true,
-    () => false,
-  );
-  check('pressed, the place of a number opens a field for it', field);
-  await app.screenshot('runs-2-number-field');
-  await app.keys('44');
-  await app.press('Enter');
-  await sleep(300);
+  await app.typeNumber(prose, 2, '44');
   const given = await app.exec(
-    `return document.querySelectorAll(arguments[0] + ' > p')[1].querySelector('span.linemark')?.getAttribute('data-number') ?? null`,
+    `return document.querySelectorAll(arguments[0] + ' > p')[1].querySelector('span.linemark')?.getAttribute('data-numbers') ?? null`,
     prose,
   );
   check(
     'Enter gives the line the number, and the count goes on from it',
-    given === '44' && (await shownNumbers()) === '- - 44! 45 - -' && !(await app.exists('.line-number.editing')),
+    /"number":"44"/.test(given) && (await shownNumbers()) === '- - 44! 45 - -',
     `${given}; ${await shownNumbers()}`,
   );
   await app.screenshot('runs-3-numbered');
@@ -213,11 +179,11 @@ try {
   const items = await menuItems();
   check(
     'the label opens the menu of the run',
-    ['Line numbering…', 'Language', 'Select these paragraphs', 'Make it text', 'Begin a new run here', 'Join with the run before (off)'].every((w) => items.includes(w)),
+    ['Numbering', 'Language', 'Select these paragraphs', 'Make it text', 'Begin a new passage here', 'Join with the passage before (off)'].every((w) => items.includes(w)),
     items.join(' | '),
   );
   await app.screenshot('runs-4-menu');
-  await choose('Begin a new run here');
+  await choose('Begin a new passage here');
   check(
     'a new run begins at the second stanza, the numbers as they were',
     (await shape()) === 'line@line*:2 line@line*:2 line@line:2' &&
@@ -230,62 +196,43 @@ try {
 
   // Joined again from the second run's menu, then begun anew.
   await runMenu(1);
-  await choose('Join with the run before');
+  await choose('Join with the passage before');
   check('joined with the run before, the verse is one run again', (await shape()) === 'line@line*:2 line@line:2 line@line:2', await shape());
   await toLine(2);
   await runMenu();
-  await choose('Begin a new run here');
+  await choose('Begin a new passage here');
 
   // The second run is made text: the kind is all that changes.
   await toLine(3);
   await runMenu(1);
   await choose('Make it text');
   check(
-    'made text, the second run keeps its line breaks and its numbers',
-    (await shape()) === 'line@line*:2 text@text*:2 text@text:2' &&
-      (await labels()).join(' | ') === 'Verse · numbered | Text · numbered' &&
+    'made text, the second run keeps its line breaks and its numbers, and has no bracket',
+    (await shape()) === 'line@line*:2 text:2 text:2' &&
+      (await labels()).join(' | ') === 'Verse · numbered' &&
       (await shownNumbers()) === '- - 44! 45 - -',
     `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
   );
 
-  // --- Numbers belong where they are done: these lines in the right-click menu of the text, an inline number in Insert ---
+  // --- Numbers belong where they are done: those of the lines in the right-click menu of the text, one at a place in Insert ---
   // (The lines of the page are numbered in the properties of the document.)
   await toLine(0);
   check('the bar has no menu of numbers', !(await app.exists('.pane-bar .tools button.lines')));
   await app.click('.pane-bar [data-insert]');
   await app.waitFor('.menu', 3000);
   const insertItems = await menuItems();
-  check('Insert offers an inline number', insertItems.some((w) => w.startsWith('Inline number')), insertItems.join(' | '));
+  check('Insert offers a number', insertItems.some((w) => w.startsWith('Number')), insertItems.join(' | '));
   await app.press('Escape');
   await app.waitGone('.menu', 3000);
   await toLine(0);
   await app.textMenuAtCursor();
   const textItems = await menuItems();
   check(
-    'the right-click menu of a paragraph offers the numbering from here and that of the line',
-    textItems.includes('Line numbering from here…') && textItems.includes('Numbering of this line…'),
+    'the right-click menu of a paragraph offers its numberings, the number of the line and an annotation',
+    ['Numbering', 'This number', 'Annotation…'].every((w) => textItems.includes(w)),
     textItems.join(' | '),
   );
-  await app.clickText('.menu [role^="menuitem"]', 'Line numbering from here…');
-  await app.waitForText('dialog[open] h2', 'Line numbering from here', 3000);
-  check('no hints in the window', !(await app.exists('dialog[open] .hint, dialog[open] small, dialog[open] .field .message:not(.error)')));
-  await app.press('Escape');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(200);
-  await app.numberingOfThisLine();
-  await app.waitForText('dialog[open] h2', 'Numbering of this line', 3000);
-  const lineRows = await app.exec(
-    `return Array.from(document.querySelectorAll('dialog[open] label')).map((l) => l.textContent.trim())`,
-  );
-  check(
-    'the window of a line asks its number, whether it is counted and shown, and its annotation',
-    ['Line number', 'Counted', 'Show number', 'Annotation in the right margin'].every((w) => lineRows.includes(w)),
-    lineRows.join(' | '),
-  );
-  check('no hints in the window of a line', !(await app.exists('dialog[open] .hint, dialog[open] small, dialog[open] .field .message:not(.error)')));
-  await app.press('Escape');
-  await app.waitGone('dialog[open]', 3000);
-  await sleep(200);
+  await app.closeMenu();
 
   // --- A page break and a column break, from Insert ---
   await toLine(5);

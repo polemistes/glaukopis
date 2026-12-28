@@ -8,6 +8,7 @@ import { updateYFragment, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirro
 import type { Node } from 'prosemirror-model';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
+import type { Numbering } from '$lib/api/numberings';
 import { ProjectHistory } from '$lib/history/history.svelte';
 import { writeRecords, type HistoryRecord } from '$lib/history/records';
 import { Project, type Persistence } from '$lib/project/model/project.svelte';
@@ -51,6 +52,14 @@ const note = (text: string): Json => ({ type: 'footnote', content: [words(text)]
 const citation = (locator: string): Json => ({
   type: 'citation',
   attrs: { items: [{ id: 'nagy1979', locator }], mode: 'normal' },
+});
+const place = (numbering: string, said?: object): Json => ({
+  type: 'place',
+  attrs: { numbering, ...(said ? { said } : {}) },
+});
+const lineMark = (numbers: object, more: object = {}): Json => ({
+  type: 'linemark',
+  attrs: { numbers, ...more },
 });
 const math = (tex: string): Json => ({ type: 'math', attrs: { tex } });
 const cell = (text: string): Json => ({
@@ -213,6 +222,12 @@ const DOINGS: Record<string, Doing | Doing[]> = {
   'a formula changed': (t) => {
     t[1].content![5] = math('b^2');
   },
+  'a number put at a place': (t) => putIn(t[0], 'stands here.', place('V', { number: '3' })),
+  'numbers put at two places of a sentence': [
+    (t) => putIn(t[0], 'A second ', place('V')),
+    (t) => putIn(t[0], 'longer ', place('V', { shown: true })),
+  ],
+  'a number typed at a line': (t) => void t[7].content!.unshift(lineMark({ L: { number: '312' } })),
   'a new line put in': (t) => putIn(t[7], 'says a little. ', { type: 'hard_break' }),
   'a paragraph put in': (t) => void t.splice(1, 0, para(['Something new. It has two sentences.'])),
   'a paragraph with a note put in': (t) =>
@@ -632,6 +647,135 @@ describe('a change that is taken back', () => {
     expect(set.a.fragment(PROJECT, 'title')!.toArray()).toHaveLength(1);
     expect(set.a.name).toBe('Wrath');
     set.close();
+  });
+});
+
+describe('a change of a numbering', () => {
+  const V: Numbering = { id: 'V', name: 'Verse', numbers: 'places' };
+  const L: Numbering = { id: 'L', numbers: 'lines', every: 5 };
+  const NUMBERED: Json[] = [
+    para([place('V', { number: '16' }), 'In the ', place('V'), 'beginning was the word.']),
+    para(
+      [
+        lineMark({ L: { number: '312' }, V: { shown: false } }, { indent: 2 }),
+        'Sing, goddess',
+        { type: 'hard_break' },
+        lineMark({ L: { counted: false } }),
+        'the wrath',
+      ],
+      { kind: 'line', numberings: { L: true } },
+    ),
+  ];
+  const numbered = async () => {
+    const set = await setUp(NUMBERED);
+    set.a.addNumberings(PROJECT, [V, L]);
+    set.a.turnNumbering(set.part, 'L', false);
+    await set.flush();
+    const { review } = set;
+    review.choose({ kind: 'session', moment: await review.history!.now(), by: ['bo'] });
+    await review.refresh();
+    /** All that is said of numberings, in the elements and in the text. */
+    const all = () => ({
+      own: set.a.node(PROJECT)!.numberings,
+      off: set.a.node(set.part)!.numberingsOff,
+      text: set.text(),
+    });
+    const bo = async (does: (b: Project) => void) => {
+      does(set.b);
+      await set.flush();
+      await review.refresh();
+      return review.changes.map(({ change, by, stretches }) => {
+        const { kind, numbering } = change ?? {};
+        return [kind, numbering?.id, by.join(), stretches.length].join(' ');
+      });
+    };
+    return { ...set, all, bo };
+  };
+
+  it('is one of each numbering that was changed, turned on or off, or put in another order', async () => {
+    const { a, b, all, bo, part, review, close } = await numbered();
+    const before = all();
+    expect(
+      await bo(() => b.changeNumbering(PROJECT, 'L', { every: 1, position: 'right' })),
+    ).toEqual(['numbering L bo 0']);
+    await review.reject();
+    expect(all()).toEqual(before);
+    expect(await bo(() => b.orderNumberings(PROJECT, ['L', 'V']))).toEqual(['numberings  bo 0']);
+    await review.reject();
+    expect(all()).toEqual(before);
+    const turned = () => {
+      b.turnNumbering(part, 'L', true);
+      b.turnNumbering(part, 'V', false);
+      const paragraphs = [0, 1].map((block) => ({ element: PROJECT, steps: [{ block }] }));
+      b.holdNumbering(paragraphs, 'L', false);
+    };
+    expect(await bo(turned)).toEqual([
+      'numbering-held L bo 0',
+      'numbering-on L bo 0',
+      'numbering-off V bo 0',
+    ]);
+    for (let n = 0; n < 3; n++) {
+      await review.reject(review.changes[0]);
+      await review.refresh();
+    }
+    expect(review.changes).toEqual([]);
+    expect(all()).toEqual(before);
+    // One that was accepted is asked about again where it is changed once more.
+    await bo(() => b.changeNumbering(PROJECT, 'L', { every: 1 }));
+    await review.accept();
+    await review.refresh();
+    expect(review.changes).toEqual([]);
+    expect(await bo(() => b.changeNumbering(PROJECT, 'L', { every: 2 }))).toEqual([
+      'numbering L bo 0',
+    ]);
+    expect(a.node(PROJECT)!.numberings[1].every).toBe(2);
+    close();
+  });
+
+  it('is by the one who changed it, though another changed the next to it since', async () => {
+    const { a, b, bo, review, close } = await numbered();
+    review.setOwn(true);
+    await bo(() => b.changeNumbering(PROJECT, 'V', { every: 2 }));
+    expect(await bo(() => a.changeNumbering(PROJECT, 'L', { every: 2 }))).toEqual([
+      'numbering V bo 0',
+      'numbering L ann 0',
+    ]);
+    close();
+  });
+
+  it('is one with its numbers in the text, where it is added or taken away', async () => {
+    const { a, b, all, bo, review, close } = await numbered();
+    const before = all();
+    for (const [id, stretches] of [
+      ['V', 3],
+      ['L', 2],
+    ] as const) {
+      expect(await bo(() => b.removeNumbering(PROJECT, id))).toEqual([
+        `numbering ${id} bo ${stretches}`,
+      ]);
+      await review.reject();
+      await review.refresh();
+      expect(review.changes).toEqual([]);
+      expect(all()).toEqual(before);
+    }
+    await bo(() => b.removeNumbering(PROJECT, 'V'));
+    await review.accept();
+    await review.refresh();
+    expect(review.changes).toEqual([]);
+
+    const now = all();
+    const add = () => {
+      b.addNumberings(PROJECT, [{ ...V, id: 'P' }]);
+      for (const at of [15, 0]) b.putPlace({ element: PROJECT, steps: [{ block: 0 }], at }, 'P');
+    };
+    expect((await bo(add))[0]).toMatch(/^numbering P bo [12]$/);
+    expect(review.changes).toHaveLength(1);
+    await review.reject();
+    await review.refresh();
+    expect(review.changes).toEqual([]);
+    expect(a.node(PROJECT)!.numberings).toEqual(now.own);
+    expect(JSON.stringify(all().text)).not.toContain('"P"');
+    close();
   });
 });
 

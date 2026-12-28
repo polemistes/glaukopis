@@ -46,6 +46,7 @@ const seen = {
   language: 'nb',
   design,
   image: () => ({ src: 'data:image/png;base64,AAAA', ratio: 2 }),
+  field: (one: Node) => (one.type.name === 'place' ? '3:16' : ''),
 };
 
 /** The HTML that is copied of some blocks, as elements. */
@@ -77,7 +78,7 @@ const everything = [
     w('polis', ['kind', { name: 'foreign', lang: 'grc' }]),
     w('ord', ['kind', { name: 'mention' }]),
     w('lit', ['kind', { name: 'highlight' }]),
-    nodes.refmark.create({ label: '3:16' }),
+    nodes.place.create({ numbering: 'V' }),
     nodes.footnote.create({ place: 'end' }, [w('A note, '), w('and more', 'em')]),
   ),
   p({ kind: 'quote' }, 'Sing, goddess.'),
@@ -132,7 +133,7 @@ describe('what is copied, to another program', () => {
     expect(lookOf('[data-kind="foreign"] > [data-look]')).toBe('font-style: italic;');
     expect(at('[data-kind="mention"]').textContent).toBe('«ord»');
     expect(lookOf('[data-kind="highlight"] > [data-look]')).toMatch(/^background-color: #/);
-    expect(at('[data-refmark] > sup').textContent).toBe('3:16');
+    expect(at('.place-number > sup').textContent).toBe('3:16');
     expect(holder.innerHTML).not.toContain('--');
   });
 

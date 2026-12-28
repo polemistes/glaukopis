@@ -8,7 +8,8 @@
   import History from '@lucide/svelte/icons/history';
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import X from '@lucide/svelte/icons/x';
-  import type { Piece, Version } from '$lib/history/types';
+  import { documents } from '$lib/document/documents.svelte';
+  import type { ElementChange, Piece, Version } from '$lib/history/types';
   import { languages, t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -18,7 +19,10 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { changed, changedBy, type Change } from './grouping';
+  import { nameOf, settingName } from '$lib/numberings/names';
+  import { numberingsReaching } from '$lib/project/model/numberings-reach';
+  import { saysSame } from '$lib/project/model/numberings-read';
+  import { changed, changedBy, isOfNumbers, type Change } from './grouping';
   import { colour, type Review } from './review.svelte';
   import { sameChoice, type Choice } from './source';
   import { branchText } from '$lib/org/of-project';
@@ -98,6 +102,32 @@
     openMenu(anchor, items, { side: 'bottom', align: 'start' });
   }
 
+  /** What a change of the numberings of an element is; nothing of another. */
+  function numberingKind({ element, kind, numbering, order }: ElementChange): string | null {
+    if (order) return t('review-numbering-ordered');
+    if (!numbering) return null;
+    const { id, was, is } = numbering;
+    const said = is ?? was;
+    const ofType = documents.shownAt(project, element)?.numberings;
+    const reached = said ? [] : numberingsReaching(project, element, ofType);
+    const of = said ?? reached.find((one) => one.of.id === id)?.of;
+    const how =
+      kind === 'numbering' ? (!was ? 'added' : is ? 'changed' : 'removed') : kind.slice(10);
+    return t(`review-numbering-${how}`, { name: of ? nameOf(of) : '?' });
+  }
+
+  /** Which settings of a numbering were changed. */
+  function settingsChanged({ numbering }: ElementChange): string {
+    const { was, is } = numbering ?? {};
+    if (!was || !is) return '';
+    const said = (of: object) => new Map(Object.entries(of));
+    const [then, now] = [said(was), said(is)];
+    const names = [...new Set([...then.keys(), ...now.keys()])]
+      .filter((key) => !saysSame(then.get(key), now.get(key)))
+      .flatMap((key) => settingName(key) ?? []);
+    return [...new Set(names)].join(', ');
+  }
+
   /** What a change is, in words. */
   function kindOf(c: Change): string {
     if (c.change) {
@@ -121,12 +151,15 @@
         case 'included':
           return t('review-element-included');
         default:
-          return t('review-element-other');
+          return numberingKind(c.change) ?? t('review-element-other');
       }
     }
     if (c.kind === 'object') {
       const piece = c.stretches[0]?.pieces.find((p) => p.object && changed(p));
-      const kind = c.object?.kind ?? piece?.object?.kind ?? 'other';
+      const said = c.object?.kind ?? piece?.object?.kind ?? 'other';
+      // What is said of a line may be of its number alone.
+      const isNumber = said === 'linemark' && !!piece && isOfNumbers(piece);
+      const kind = isNumber ? 'place' : said;
       const status = c.object?.status ?? piece?.status;
       const what = t('review-kind-object', { what: kind });
       return status === 'removed'
@@ -420,6 +453,9 @@
                 <div class="where">{place(c)}</div>
                 {#if c.change}
                   <p class="element-words">{named(c.element)}</p>
+                  {#if settingsChanged(c.change)}
+                    <p class="quiet">{settingsChanged(c.change)}</p>
+                  {/if}
                   {#if c.change.kind === 'moved'}
                     {#if c.change.before?.parent}<p class="quiet">
                         {t('review-was-under', { element: named(c.change.before.parent) })}
@@ -448,7 +484,7 @@
                     </div>
                   {/each}
                 {/if}
-                {#each isParted(c) ? [] : c.stretches as s, i (i)}
+                {#each isParted(c) || c.change?.numbering ? [] : c.stretches as s, i (i)}
                   {#if c.kind === 'changed' || c.kind === 'moved' || s.pieces.some((p) => p.status === 'removed' || p.objectBefore)}
                     <div class="side">
                       <span class="label">{t('review-was')}</span>

@@ -109,7 +109,7 @@ export type PointedKind = 'figure' | 'table' | 'equation' | 'count' | 'part' | '
 
 /** So many letters there are of what is said of something, at the most, where it is only named by that. */
 const IN_SHORT = 40;
-function inShort(words: string): string {
+export function inShort(words: string): string {
   const all = words.trim().replace(/\s+/g, ' ');
   if (all.length <= IN_SHORT) return all;
   return `${all.slice(0, IN_SHORT).replace(/\s+\S*$/, '')}…`;
@@ -127,8 +127,12 @@ export function pointerText(
 ): string {
   if (!pointed) return '';
   const { kind, number, called, words } = pointed;
-  // Words in a text have neither a number nor a name, and nothing is said of them but their page.
-  if (kind === 'words') return on.pageOfWords.replace('{}', () => inShort(words) || '…');
+  // Words in a text have neither a number nor a name, and nothing is said of them but their page; and where they are
+  // pointed to by a numbering, which is not counted here, they stand for the number themselves.
+  if (kind === 'words') {
+    const named = inShort(words) || '…';
+    return form === 'numbering' ? named : on.pageOfWords.replace('{}', () => named);
+  }
   if (form === 'page') {
     // Whose page it is, so that one can tell it from the others: a part by its name, and what has no
     // number by what is said of it.

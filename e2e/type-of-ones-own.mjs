@@ -126,9 +126,24 @@ try {
   // ---- its lines numbered ----
   await app.press('Escape');
   await until('nothing to be taken', () => app.panel.nothing());
-  await open('lines');
-  await say('linesPages', null);
-  check('the lines of every page are numbered', (await row('linesPages')) === true);
+  await app.openAbout('Numbering');
+  await app.click('dialog[open] [data-numbering-new]');
+  await app.waitFor('dialog[open] [data-numbering-setting="numbers"]');
+  await app.documentChoose('Number', 'page-lines');
+  await app.click('dialog[open] [data-numbering-setting="every"] input');
+  await app.keys(['Control', 'a']);
+  await app.keys('1');
+  await app.press('Enter');
+  await sleep(300);
+  const numbered = await app.exec(
+    `const row = document.querySelector('dialog[open] [data-numbering]');
+     return [row?.querySelector('.name span')?.textContent, ...[...row.querySelectorAll('[data-numbering-setting] :is(input, select)')].map((f) => f.value)].join()`,
+  );
+  check('the lines of every page are numbered', numbered === 'Lines on the page,page-lines,1,left', numbered);
+  await app.screenshot('own-type-1-numbering.png');
+  await app.closeAbout();
+  await sleep(800);
+  await drawn(app);
 
   // ---- a choice of its own: the top margin, as it is and wider ----
   await app.panel.group('choices');
@@ -236,7 +251,6 @@ try {
   await drawn(app);
   await app.screenshot('own-type-2-as-the-journal-asks.png');
   const asked = await pagesAre();
-  const before = await stamps(app);
   check('the pages are what the journal asks for, and no longer those of the manuscript', asked !== plain);
 
   // ---- saved as a type of one's own ----
@@ -245,6 +259,8 @@ try {
   await naming(NAME);
   await app.click('[data-type-naming] [data-type-description]');
   await app.keys('What the journal asks for');
+  const taken = await app.exec(`return [...document.querySelectorAll('[data-type-numbering]')].map((l) => [l.textContent.trim(), l.querySelector('input').checked].join(' ')).join()`);
+  check('the numbering of its lines is ticked, to go with it', taken === 'Lines on the page true', taken);
   await app.screenshot('own-type-3-name.png');
   await app.clickText('dialog[open] footer button', 'Save');
   await app.waitGone('[data-type-naming]', 15000);
@@ -257,7 +273,8 @@ try {
   await app.closeChooser();
   await sleep(1500);
   await drawn(app);
-  check('and the pages of the document are as they were, stamp for stamp', (await stamps(app)) === before);
+  // The numbering of the lines is the type's now, and so the pages are told of anew, though they look as they did.
+  check('and the pages of the document are as they were', (await pagesAre()) === asked);
   check('and the same', (await pagesAre()) === asked);
   check('the style is still its own', (await app.styleChosen()) === 'northern-studies');
 

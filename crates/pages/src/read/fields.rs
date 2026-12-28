@@ -62,12 +62,29 @@ pub enum Late {
     /// text; by its number in [`Read::notes`](super::reading::Read::notes).
     Call(usize),
     Sign(usize),
+    /// The number of a numbering at a place in the text, as it is printed there, and what a cross-reference to a letter says
+    /// by one: of what is counted when the pages are made ([`Numbered::on_pages`]).
+    ///
+    /// [`Numbered::on_pages`]: glaukopis_document::numberings::Numbered::on_pages
+    Numbered(Arc<NumberOf>),
+    Refers(Arc<NumberOf>),
+}
+
+/// Which number of a numbering is meant.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NumberOf {
+    /// The paragraph, and the letter there: by which the number is told, or of what words point to.
+    pub place: Place,
+    pub at: u32,
+    /// The numbering, by its number among those of the document.
+    pub n: usize,
 }
 
 impl Late {
-    /// It says what a field of the writer's would: not the number of a note, which goes with the words that call it.
+    /// It says what a field of the writer's would: not the number of a note, which goes with the words that call it, and not
+    /// that of a numbering, which goes with those it is of.
     pub fn is_field(&self) -> bool {
-        !matches!(self, Late::Call(_) | Late::Sign(_))
+        !matches!(self, Late::Call(_) | Late::Sign(_) | Late::Numbered(_))
     }
 }
 

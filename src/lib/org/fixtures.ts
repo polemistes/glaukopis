@@ -4,6 +4,7 @@
  * look like signs.
  */
 
+import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Template } from '$lib/api/templates';
 import type { Block, Inline, InlineLineMark, ParagraphBlock, TableCell } from '$lib/api/text';
 import type { OrgElement, OrgProject } from './types';
@@ -16,25 +17,23 @@ export const mark = (said: Omit<InlineLineMark, 'kind'>): InlineLineMark => ({
   kind: 'linemark',
   ...said,
 });
+/** A number of a numbering at a place. */
+export const place = (numbering: string, said?: NumberSaid, marks?: Marks): Inline => ({
+  ...{ kind: 'place', numbering },
+  ...(said ? { said } : {}),
+  ...(marks ? { marks } : {}),
+});
 
 export function p(
   content: Inline[],
   name = 'text',
-  more: Partial<
-    Pick<
-      ParagraphBlock,
-      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'new' | 'done' | 'short'
-    >
-  > = {},
+  more: Partial<Pick<ParagraphBlock, 'indent' | 'numberings' | 'new' | 'done' | 'short'>> = {},
 ): ParagraphBlock {
   return {
     kind: 'paragraph',
     name,
     indent: more.indent ?? 0,
-    ...(more.numbering ? { numbering: more.numbering } : {}),
-    ...(more.every ? { every: more.every } : {}),
-    ...(more.side ? { side: more.side } : {}),
-    ...(more.only ? { only: more.only } : {}),
+    ...(more.numberings ? { numberings: more.numberings } : {}),
     ...(more.new ? { new: true as const } : {}),
     ...(more.done ? { done: true as const } : {}),
     ...(more.short ? { short: more.short } : {}),
@@ -82,6 +81,9 @@ export const TRAPS: string[] = [
   '$x$ and $5 and 5$ and \\(y\\)',
   '{#1:1} and {45} and {-} and {| words} and {~}',
   '{{{title}}} and {{{count(i,x)}}} and [[count:x]]',
+  '{@verse} and {@verse 17a shown} and [[id:x][@verse]] and {:lines 312 not-shown}',
+  'not-shown',
+  ':lines',
   '\\[ x \\]',
   '\\begin{equation} x \\end{equation}',
   '\\]',
@@ -140,16 +142,16 @@ export function trapBlocks(): Block[] {
     ...TRAPS.map((s) => p([t('a '), t(s, { smallcaps: true }), t(' b')])),
     ...TRAPS.map((s) => p([mark({ margin: s }), t(s)], 'line')),
     ...TRAPS.map((s) => p([mark({ number: s })], 'line')),
+    ...TRAPS.map((s) => p([mark({ numbers: { L: { number: s } } }), t('a')], 'line')),
+    ...TRAPS.map((s) => p([t('a'), place('V', { number: s, shown: true }), t('b')])),
     // Words at the end of a line of verse that read as what is said of it.
     p([t('If only the Argo {45}'), br, t('{-}'), br, t('and {| words}')], 'line'),
   ];
 }
 
-const S = { numbering: 'counted' as const, every: 5, side: 'right' as const };
-
-/** The verse, with everything said of its lines, numbered through speakers and stanzas. */
+/** The verse, with everything said of its lines, and speakers among the stanzas. */
 const verse: Block[] = [
-  p([t('Nurse, '), t('τροφός', lang('grc'))], 'speaker', S),
+  p([t('Nurse, '), t('τροφός', lang('grc'))], 'speaker'),
   p(
     [
       mark({ number: '1' }),
@@ -163,16 +165,14 @@ const verse: Block[] = [
       mark({ number: '1234', indent: 1 }),
       t('to the land of Colchis,'),
       br,
-      mark({ counted: false }),
       t('nor the pine been felled'),
       br,
-      mark({ hidden: true, indent: 2 }),
+      mark({ indent: 2 }),
       t('in the glens of Pelion.'),
     ],
     'line',
-    S,
   ),
-  p([t('She weeps.')], 'direction', S),
+  p([t('She weeps.')], 'direction'),
   p(
     [
       mark({ margin: 'ia. trim.' }),
@@ -180,8 +180,6 @@ const verse: Block[] = [
       br,
       mark({
         number: '567a',
-        counted: false,
-        hidden: true,
         margin: 'a {braced} margin',
         indent: 3,
       }),
@@ -192,7 +190,6 @@ const verse: Block[] = [
       t('after an empty line'),
     ],
     'line',
-    S,
   ),
   p(
     [
@@ -202,20 +199,15 @@ const verse: Block[] = [
       t('aside', { kind: { name: 'direction', lang: '' } }),
     ],
     'line',
-    S,
   ),
-  p([t('Chorus')], 'speaker', S),
-  p([t('Medea'), br, t('and Jason')], 'speaker', S),
-  p([t('after two speakers')], 'line', S),
-  p([t('Prose in the stretch, counted.')], 'text', S),
-  p([t('A quotation in the stretch.')], 'quote', S),
-  p([t('Off stage.')], 'direction', S),
-  // A stretch numbered only by the numbers given, on the left: one block.
-  p([mark({ number: 'A' }), t('Given'), br, t('only')], 'line', {
-    numbering: 'given',
-    side: 'left',
-  }),
-  p([t('So it goes.')], 'line', { numbering: 'given', side: 'left' }),
+  p([t('Chorus')], 'speaker'),
+  p([t('Medea'), br, t('and Jason')], 'speaker'),
+  p([t('after two speakers')], 'line'),
+  p([t('Prose after it.')], 'text'),
+  p([t('A quotation.')], 'quote'),
+  p([t('Off stage.')], 'direction'),
+  p([mark({ number: 'A' }), t('Given'), br, t('only')], 'line'),
+  p([t('So it goes.')], 'line'),
   // A new run of verse.
   p([t('First run')], 'line'),
   p([t('Second run')], 'line', { new: true }),
@@ -224,7 +216,6 @@ const verse: Block[] = [
   p([t('Only this is German', lang('de'))], 'line'),
   // A speaker who begins a new run.
   p([t('Jason')], 'speaker', { new: true }),
-  p([t('Every how many, with no numbering')], 'text', { every: 3 }),
 ];
 
 /** Every kind of paragraph and of words, every mark, every citation and note. */
@@ -345,9 +336,7 @@ const kinds: Block[] = [
     { kind: 'math', tex: 'e^{i\\pi} + 1 = 0' },
     t(' and '),
     { kind: 'math', tex: 'a$b' },
-    t('x, a reference mark '),
-    { kind: 'refmark', label: '3:16' },
-    t(' and cross-references '),
+    t('x, and cross-references '),
     { kind: 'crossref', target: 'hull', form: 'full' },
     t(', '),
     { kind: 'crossref', target: 'hull', form: 'number' },
@@ -370,9 +359,7 @@ const kinds: Block[] = [
     t(' in italics', { em: true }),
     t(', '),
     { kind: 'math', tex: 'a^2', marks: { strong: true } },
-    t(' and ', { underline: true }),
-    { kind: 'refmark', label: '3:16', marks: { underline: true, strike: true } },
-    t('.'),
+    t('.', { underline: true }),
   ]),
   p([
     t('Law '),
@@ -439,8 +426,108 @@ const kinds: Block[] = [
   p([t('code with '), t('bold', { strong: true }), br, t('and two lines')], 'code'),
   p([], 'break'),
   p([t('A draft that goes into no document.')], 'draft'),
-  p([t('Numbered items')], 'item', { numbering: 'counted', every: 1 }),
-  p([t('in a stretch')], 'item', { numbering: 'counted', every: 1 }),
+];
+
+/** Numberings with every setting there is, some of which name another, and two that have no name or the same. */
+const numberings: Numbering[] = [
+  { ...{ id: 'n-chapter', name: 'Chapter' }, numbers: 'places' },
+  {
+    ...{ id: 'n-verse', name: 'Verse', numbers: 'places', position: 'outer', form: 'a' },
+    ...{ text: ' [%n] ', refers: '%{n-chapter}:%n of 100%% in %{gone}', begin: '1094a', step: -5 },
+    ...{ again: { at: 'n-chapter' }, first: 'never', distance: 0, fromParagraph: true },
+    look: { size: 0.8, colour: '#336699', strong: true, features: ['onum'] },
+  },
+  {
+    ...{ id: 'n-lines', numbers: 'lines', every: 3, position: 'right', chosen: true },
+    kinds: {
+      'own-letter': true,
+      quote: false,
+      heading: true,
+      table: true,
+      'a kind that is gone': false,
+    },
+    ...{ empty: true, again: 'passage', first: 'always' },
+  },
+  { id: 'n-lines2', numbers: 'lines', again: 'element' },
+  {
+    ...{ id: 'n "§', name: '§', numbers: 'passages' },
+    ...{ position: 'above', text: 'Listing %n' },
+  },
+  { ...{ id: 'n-page', name: 'Lines', numbers: 'page-lines' }, again: 'page' },
+];
+
+/** What a text says of numberings: at places, of its lines, and by which are turned on and off for a paragraph. */
+const numbered: Block[] = [
+  p([
+    ...[
+      place('n-chapter'),
+      place('n-verse', { number: '16b' }),
+      t('Un'),
+      place('n-verse'),
+      t('til '),
+    ],
+    ...[place('n-verse', { number: '*' }), t('here ', { em: true })],
+    ...[place('n-verse', { shown: false }, { em: true }), t(' and', { em: true })],
+    ...[t(' there '), place('n-page', { position: 'inner', number: 'left' })],
+  ]),
+  p([
+    t('It ends in one '),
+    place('n-verse', { again: true }),
+    br,
+    place('n-verse'),
+    t('and begins'),
+  ]),
+  p(
+    [
+      mark({ numbers: { 'n-lines': { number: '312' }, 'n-lines2': { counted: false } } }),
+      ...[t('Sing, '), place('n-verse'), t('goddess'), br],
+      mark({ numbers: { 'n-lines': { joined: true, shown: true } }, margin: 'ia.', indent: 2 }),
+      ...[t('the wrath'), br],
+      mark({ numbers: { lines: { again: false, counted: true, shown: false, position: 'text' } } }),
+      ...[t('of Achilles')],
+    ],
+    'line',
+    { numberings: { 'n-lines': true, 'n-lines2': false } },
+  ),
+  p([t('A second stanza')], 'line', { numberings: { 'n-lines': true, 'n-lines2': false } }),
+  p([t('So it goes')], 'quote', { numberings: { lines: false } }),
+  p([t('and goes')], 'quote'),
+  p([t('A list')], 'item', { numberings: { 'n "§': true } }),
+  p([mark({ number: '5', numbers: { 'n-lines': { number: '7-9' } } }), t('of points')], 'numbered'),
+  p([t('return x;')], 'code', { numberings: { 'n-lines': true } }),
+  p([t('and more')], 'code', { numberings: { 'n-lines': true } }),
+  p([t('and none')], 'code', { new: true, numberings: { 'n-lines': true } }),
+  p([t('of these')], 'code'),
+  p([], 'break', { numberings: { 'n-lines': false } }),
+  p([t('Nurse')], 'speaker', { numberings: { 'n-lines': true } }),
+  p([t('The mast')], 'caption', { numberings: { 'n-lines': true } }),
+  {
+    ...{ kind: 'table', id: 'numbered-table', width: 0 },
+    rows: [
+      [
+        cell([p([place('n-verse', { number: 'a|b' }), t('In a table')])]),
+        cell([p([t('and '), place('n-verse')])]),
+      ],
+      [
+        cell([p([mark({ numbers: { 'n-lines': { number: '9' } } }), t('of lines')])]),
+        cell([p([t('or not')], 'text', { numberings: { 'n-lines': false } })]),
+      ],
+    ],
+  },
+  {
+    kind: 'parallel',
+    left: [p([place('n-chapter', { number: '3' }), t('Μῆνιν ἄειδε')], 'line')],
+    right: [
+      p([mark({ numbers: { 'n-lines2': { number: '4-6' } } }), t('Sing')], 'line', {
+        numberings: { 'n-lines2': true },
+      }),
+    ],
+  },
+  p([
+    ...[t('See '), { kind: 'crossref', target: 'wrath', form: 'numbering', numbering: 'n-verse' }],
+    ...[t(' and '), { kind: 'crossref', target: 'wrath', form: 'numbering', numbering: 'lines' }],
+    ...([t('.')] satisfies Inline[]),
+  ] as Inline[]),
 ];
 
 const figureFull: Block = {
@@ -661,7 +748,6 @@ export function everything(): OrgProject {
           style: 'apa',
           language: 'en-GB',
           identifiers: { isbn: '978-3-16-148410-0', doi: '10.1000/xyz 1' },
-          lineNumbers: true,
           anonymous: true,
           composition: {
             requirements: { words: 8000, keywords: null, anonymous: true },
@@ -707,7 +793,6 @@ export function everything(): OrgProject {
         collapsed: true,
         document: {
           title: '',
-          lineNumbers: false,
           anonymous: false,
           contributors: [{ name: 'Smith; Jones / Co', role: 'translator' }],
           keywords: ['a; b'],
@@ -734,40 +819,36 @@ export function everything(): OrgProject {
       element({ id: 'traps2', depth: 2, name: [t('[#A] * star :a:b:')] }),
       element({ id: 'traps3', depth: 2, name: [t('COMMENT this')] }),
       element({ id: 'empty', depth: 1, name: [] }),
-      // The numbering of lines: a stretch that counts the lines of one kind
-      // only, of the catalogue and of the writer's own, with a quotation
-      // passed over; and lines whose numbers are always shown.
+      // Lines that begin where the one before ended, in verse and in prose.
       element({
-        id: 'counted-lines',
+        id: 'continued-lines',
         depth: 1,
-        name: [t('Counted lines')],
+        name: [t('Continued lines')],
         blocks: [
           p(
-            [
-              mark({ number: '41' }),
-              t('Counted'),
-              br,
-              mark({ shown: true }),
-              t('always shown'),
-              br,
-              mark({ continues: true, indent: 1 }),
-              t('and where it ended'),
-            ],
+            [t('A line'), br, mark({ continues: true, indent: 1 }), t('and where it ended')],
             'line',
-            {
-              numbering: 'counted',
-              only: 'line',
-            },
           ),
-          p([t('A quotation passed over')], 'quote', { numbering: 'counted', only: 'line' }),
-          p([t('and on')], 'line', { numbering: 'counted', only: 'line' }),
-          p([mark({ number: '7', shown: true }), t('Dear friend,')], 'own-letter', {
-            numbering: 'counted',
-            every: 1,
-            only: 'own-letter',
-          }),
           p([mark({ continues: true }), t('A line of prose that begins where one ended')]),
         ],
+      }),
+      // What is said of a numbering before the element that has it, and one of a document type, which no element has.
+      element({
+        ...{ id: 'before', depth: 1, name: [t('Before')], numberingsOff: ['lines', 'n-lines'] },
+        blocks: [p([place('n-verse'), t('Out of reach of the one it is of')])],
+      }),
+      element({
+        ...{ id: 'numbered', depth: 1, name: [t('Numbered')], numberings, blocks: numbered },
+      }),
+      element({
+        ...{ id: 'numbered-under', depth: 2, name: [t('Under it')], numberingsOff: ['n-verse'] },
+        blocks: [p([place('n-chapter'), t('Reached')])],
+      }),
+      // A copy, which has a numbering with the id of the original’s, and another name.
+      element({
+        ...{ id: 'numbered-copy', depth: 1, name: [t('Copied')] },
+        numberings: [{ id: 'n-verse', name: 'Line', numbers: 'places' }],
+        blocks: [p([place('n-verse'), t('Counted by its own')])],
       }),
     ],
     elementKinds: [

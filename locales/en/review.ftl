@@ -43,6 +43,7 @@ review-kind-object = { $what ->
     [math] Formula
     [footnote] Note
     [crossref] Cross-reference
+    [place] Number
    *[other] Something that is not text
 }
 review-kind-put-in = { $what } put in
@@ -57,6 +58,15 @@ review-element-printed-usual = Name printed as the document says
 review-element-excluded = No longer printed
 review-element-included = Printed again
 review-element-other = Element changed
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Numbering “{ $name }” added
+review-numbering-removed = Numbering “{ $name }” deleted
+review-numbering-changed = Numbering “{ $name }” changed
+# For an element and what is under it.
+review-numbering-off = Numbering “{ $name }” turned off
+review-numbering-on = Numbering “{ $name }” turned on
+review-numbering-held = Numbering “{ $name }” turned on or off for paragraphs
+review-numbering-ordered = Numberings in another order
 # Where a change is: the name of the element.
 review-in = In “{ $element }”
 review-moved-from = From “{ $element }”

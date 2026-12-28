@@ -10,6 +10,7 @@ import type { Block, Inline } from '$lib/api/text';
 import { headlineSign } from './escape';
 import { bodyLines, takenName, targetsOf, textContext, type TextContext } from './blocks';
 import { writeLine } from './inline';
+import { byWords, wordsFor, writeNumberings, type Words } from './numberings';
 import {
   ownSlugs,
   writeComments,
@@ -62,6 +63,7 @@ function elementLines(
   ctx: TextContext,
   first: boolean,
   slugs: Map<string, string>,
+  numberings: Words,
 ): string[] {
   const named = new Map<string, number>();
   for (const k of p.elementKinds) named.set(k.name, (named.get(k.name) ?? 0) + 1);
@@ -75,12 +77,17 @@ function elementLines(
   const head = `${'*'.repeat(Math.max(0, e.depth) + 1)}${words ? ` ${words}` : ''}${e.excluded ? ' :noexport:' : ''}`;
   const out = [
     head,
-    ...writeProperties(e, { kindName, links: p.links.filter((l) => l.from === e.id) }),
+    ...writeProperties(e, {
+      kindName,
+      links: p.links.filter((l) => l.from === e.id),
+      numberingWord: numberings.wordOf,
+    }),
   ];
   if (first) {
     if (p.elementKinds.length) out.push(...writeElementKinds(p.elementKinds));
     if (p.paragraphKinds.length) out.push(...writeParagraphKinds(p.paragraphKinds, slugs));
   }
+  out.push(...writeNumberings(e.numberings ?? [], numberings, byWords(slugs)));
   out.push(...writeComments(p.comments.filter((c) => c.element === e.id)));
   if (e.heldType) out.push('', ...writeHeldType(e.heldType));
   if (e.pages) out.push('', ...writePages(e.pages));
@@ -99,9 +106,11 @@ export function writeProject(p: OrgProject): string {
   const targets = new Map<string, PointedAs>();
   for (const e of p.elements) targetsOf(e.blocks, targets);
   const unsure = unsureWords();
+  const numberings = wordsFor(p.elements.flatMap((e) => e.numberings ?? []));
   const ctx = textContext({
     paragraphKinds: p.paragraphKinds,
     slugs,
+    numberings,
     references: p.references,
     targets,
     unsure: unsure.add,
@@ -110,7 +119,7 @@ export function writeProject(p: OrgProject): string {
   if (p.language) out.push(`#+LANGUAGE: ${p.language}`);
   out.push('#+BIBLIOGRAPHY: references.bib');
   for (const [n, e] of p.elements.entries())
-    out.push('', ...elementLines(e, p, ctx, n === 0, slugs));
+    out.push('', ...elementLines(e, p, ctx, n === 0, slugs, numberings));
   unsure.tell('project');
   return `${out.join('\n')}\n`;
 }
@@ -122,6 +131,7 @@ export function writeBlocks(blocks: Block[], options: OrgTextOptions = {}): stri
     paragraphKinds: options.paragraphKinds ?? [],
     references: options.references ?? [],
     targets: options.targets ?? targetsOf(blocks),
+    numberings: wordsFor(options.numberings ?? []),
     unsure: unsure.add,
   });
   const lines = bodyLines(blocks, ctx);

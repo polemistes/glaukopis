@@ -40,18 +40,6 @@ export function sayDesignIn(project: Project, at: string, changes: DesignChanges
   else project.sayWithin(element, changes);
 }
 
-/**
- * What Document properties says of the lines, as a change of a design: every
- * line of the pages has its number, or none has. It lies under all that is
- * said on the pages themselves.
- */
-const linesSaid = (lineNumbers: boolean | undefined): DesignChanges =>
-  lineNumbers === undefined
-    ? {}
-    : lineNumbers
-      ? { 'lines/pages': true, 'lines/every': 1 }
-      : { 'lines/pages': false };
-
 /** As much of a document as says which elements it is made of, whatever is sent of their texts. */
 type Elements = {
   parts: { element?: string | null; sections: { element?: string | null }[] }[];
@@ -69,17 +57,14 @@ function* elementsOf(document: Elements): Generator<string> {
   for (const { element } of all) if (element) yield element;
 }
 
-/** What a typeset element holds of a design, and says of its own pages, with what is said of their lines under that. */
-function ofOwnPages(
-  project: Project,
-  holder: TypeHolder,
-  lineNumbers: boolean | undefined,
-): Pick<DesignAsked, 'design' | 'changes'> {
+/** What a typeset element holds of a design, and says of its own pages. */
+function ofOwnPages(project: Project, holder: TypeHolder): Pick<DesignAsked, 'design' | 'changes'> {
   const design = heldBy(project, holder)?.design;
-  const changes = [linesSaid(lineNumbers), project.designSaid(holder.holder)].filter(
-    (said) => Object.keys(said).length,
-  );
-  return { ...(design ? { design } : {}), ...(changes.length ? { changes } : {}) };
+  const said = project.designSaid(holder.holder);
+  return {
+    ...(design ? { design } : {}),
+    ...(Object.keys(said).length ? { changes: [said] } : {}),
+  };
 }
 
 /**
@@ -90,8 +75,7 @@ function ofOwnPages(
  * one. What it reads is followed, where it is read in an effect.
  */
 export function designOf(project: Project, at: string): Pick<DesignAsked, 'design' | 'changes'> {
-  const holder = holderOf(project, at);
-  return ofOwnPages(project, holder, project.documentOf(holder.holder).settings.lineNumbers);
+  return ofOwnPages(project, holderOf(project, at));
 }
 
 /**
@@ -163,14 +147,9 @@ export function designAt(project: Project, at: string, document: Elements): Desi
       const all = [...said, within[id] ?? {}].reduce(laidOver);
       if (Object.keys(all).length) within[id] = all;
     }
-    // One that a box shows is set by its own type there. Of its lines only what it says itself: what the
-    // document it stands in says of its own is of its own text.
+    // One that a box shows is set by its own type there.
     for (const id of typeset.filter((id) => there.has(id)).sort())
-      types[id] = ofOwnPages(
-        project,
-        holderOf(project, id),
-        project.node(id)?.document.lineNumbers,
-      );
+      types[id] = ofOwnPages(project, holderOf(project, id));
   }
   return {
     ...designOf(project, at),

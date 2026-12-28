@@ -55,6 +55,8 @@ pub const FOLLOW: &[&str] = &[
     "newVersions",
     // What the images Glaukopis cuts out are kept as: the writer's to say once, for every computer.
     "snippetImages",
+    // The numberings of a text that the writer saved under names, to be added in any document.
+    "savedNumberings",
     // How text is read from scans, apart from what is installed.
     "ocrDpi",
     "ocrLayout",

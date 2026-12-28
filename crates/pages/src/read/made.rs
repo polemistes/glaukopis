@@ -203,6 +203,8 @@ impl<'a> Reader<'a> {
             _ => 0,
         };
         let place = place.to(Step::Made(nth));
+        let numbered = self.out.numbered.may_number(place.element.as_deref(), &place.steps);
+        let text = Text { numbered, ..text };
         items.push(Item { kind: kind.to_owned(), ..self.item(place, style, What::Text(text)) });
     }
 
@@ -735,7 +737,7 @@ impl<'a> Reader<'a> {
 }
 
 pub(super) fn text_of(ready: Ready) -> Text {
-    Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None }
+    Text::of(ready.done())
 }
 
 /// Puts words after others that a field which came to nothing stood between:

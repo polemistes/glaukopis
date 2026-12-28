@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = Lines
+ocr-numbers-of-pages = Pages
 ocr-no-headings = No heading was found: the pages are the elements.
 ocr-kind-picture = Image
 

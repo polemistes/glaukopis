@@ -22,9 +22,9 @@ pub use nearer::{DesignHeld, NearerSaid, laid};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
+use crate::document::Inline;
 pub use crate::document::Stand;
 use crate::document::kinds::Family;
-use crate::document::{Inline, Side};
 pub(crate) use glaukopis_pages::{Align, Begins, Caps};
 use glaukopis_pages::{Flat, Listed, Written};
 
@@ -166,8 +166,6 @@ pub struct Page {
     pub uncounted: bool,
     /// How else the pages are numbered from some element on, each way once, and whether their numbers are shown.
     pub numberings: Vec<(Numbers, bool)>,
-    /// Every so many lines of a page have their number, and at which side; none where they are not counted.
-    pub lines: Option<(u32, Side)>,
 }
 
 impl Page {
@@ -305,38 +303,16 @@ pub struct Kind {
     pub own: bool,
 }
 
-/// The numbers of lines that the text counts itself, where that does not say otherwise.
+/// The words that the writer put in the margin beside lines, at the right of the text: how far from that they stand, and
+/// how they look.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Verse {
-    pub every: u32,
-    pub side: Side,
-    /// The side the words in the margin stand at; none for the other side than the numbers.
-    pub annotations: Option<Side>,
-    /// How far the numbers and the words in the margin stand from the text.
-    pub numbers_gap: f64,
-    pub annotations_gap: Option<f64>,
-    pub number: Set,
-    pub margin: Set,
+pub struct Annotations {
+    pub gap: f64,
+    pub set: Set,
 }
 
-/// How far what stands in the margin is from the text on the numbers' side, where nothing is said: outside them.
-pub const BESIDE_NUMBERS: f64 = 42.5;
-
-impl Verse {
-    /// The side the words in the margin stand at where lines are numbered at `numbers`.
-    pub fn annotations_beside(&self, numbers: Side) -> Side {
-        self.annotations.unwrap_or(numbers.other())
-    }
-
-    /// How far they stand from the text there.
-    pub fn annotations_gap(&self, numbers: Side) -> f64 {
-        self.annotations_gap.unwrap_or(if self.annotations_beside(numbers) == numbers {
-            BESIDE_NUMBERS
-        } else {
-            self.numbers_gap
-        })
-    }
-}
+/// How far they are from the text.
+pub const ANNOTATIONS_GAP: f64 = 12.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Notes {
@@ -543,7 +519,7 @@ pub struct Form {
     pub texts: BTreeMap<String, TextStyle>,
     /// How marked words are set, by their mark: `em`, `strong`, `code`, `sup`…
     pub marks: BTreeMap<String, Set>,
-    pub verse: Verse,
+    pub annotations: Annotations,
     pub notes: Notes,
     pub bibliography: Bibliography,
     pub figures: Hung,

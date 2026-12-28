@@ -10,11 +10,15 @@ import type { RectLike } from '$lib/ui/floating';
 import type { Captioned } from '$lib/project/model/captions';
 import type { Stands } from '$lib/ui/panel';
 import type { Pointed } from '$lib/project/model/labels';
-import type { RefForm, CiteItem, CiteMode, Inline } from '$lib/api/text';
+import type { Pointing } from '$lib/project/model/schema';
+import type { CiteItem, CiteMode, Inline } from '$lib/api/text';
 import type { Cited } from '$lib/api/documents';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { ShownKind } from '$lib/api/design';
 import type { Side } from '$lib/api/text';
+import type { Step } from '$lib/api/pages';
+import type { NumberAt, Reaching } from '$lib/project/model/numberings';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 export interface PickRequest {
   anchor: RectLike;
@@ -33,8 +37,8 @@ export interface TargetRequest {
   /** The element in view, whose document it is. */
   at: string;
   /** How what is replaced points, where something is. */
-  form?: RefForm;
-  onpick: (target: Pointed, form: RefForm) => void;
+  by?: Pointing;
+  onpick: (target: Pointed, by: Pointing) => void;
   oncancel?: () => void;
 }
 
@@ -50,17 +54,6 @@ export interface CitationRequest {
   /** Copies the citation as it is said now, as the reference style of its document writes it; where it is not given, nothing offers it. */
   oncopy?: (items: CiteItem[], mode: CiteMode) => void;
   onclose: () => void;
-}
-
-/** A request for the label of a reference mark: of a new one, or of one that stands in the text. */
-export interface RefMarkRequest {
-  anchor: RectLike;
-  /** What the field begins with. */
-  label: string;
-  /** Whether the mark stands in the text already, and so can be taken away: by an empty label. */
-  editing: boolean;
-  onset: (label: string) => void;
-  oncancel?: () => void;
 }
 
 /** A request for the words that go with a field in the text: what they are, and what the field is called. */
@@ -90,7 +83,6 @@ class EditorUi {
   picking = $state.raw<PickRequest | null>(null);
   citation = $state.raw<CitationRequest | null>(null);
   pointing = $state.raw<TargetRequest | null>(null);
-  marking = $state.raw<RefMarkRequest | null>(null);
   wording = $state.raw<FieldWordsRequest | null>(null);
   selection = $state.raw<ActiveSelection | null>(null);
   /** True while the pointer is held down in an editor: the bar waits for the selection to be made. */
@@ -116,17 +108,6 @@ class EditorUi {
     const p = this.pointing;
     this.pointing = null;
     if (cancelled) p?.oncancel?.();
-  }
-
-  markRef(request: RefMarkRequest) {
-    this.marking?.oncancel?.();
-    this.marking = request;
-  }
-
-  closeMarking(cancelled = true) {
-    const m = this.marking;
-    this.marking = null;
-    if (cancelled) m?.oncancel?.();
   }
 
   wordField(request: FieldWordsRequest) {
@@ -155,7 +136,6 @@ class EditorUi {
     this.closePicker();
     this.closeTargets();
     this.closeCitation();
-    this.closeMarking();
     this.closeWording();
     this.selection = null;
   }
@@ -335,10 +315,12 @@ export interface EditorHooks {
    * away or not in view. Not there where the text stands by itself, as in a box of the diagram.
    */
   goTo?: (element: string, id: string) => void;
-  /** Asks how the lines are numbered from the paragraph the cursor is in, in *Line numbering from here*. */
-  askNumbering?: (view: EditorView) => void;
-  /** Asks what is said of the line the cursor is in, in *Numbering of this line*. */
-  askLine?: (view: EditorView) => void;
+  /** The numbers along the text, as they are now; nothing where its texts have none. */
+  numbered?: () => NumbersAlong | undefined;
+  /** *Numbering* in the menu of some paragraphs of the text, each by the way to it, with their kinds; nothing where there are no numberings. */
+  numberingItem?: (paragraphs: readonly { steps: Step[] }[], kinds: string[]) => MenuItem | null;
+  /** Asks for the words beside the line the cursor is in, in *Annotation*. */
+  askAnnotation?: (view: EditorView) => void;
   /** Asks for the language of what is selected, by its tag; `tag` is the one it has now. */
   askLanguage?: (view: EditorView, tag: string | null) => void;
   /** The language of the document whose text the editor holds, as a tag; nothing where it is not known. */
@@ -352,8 +334,8 @@ export interface EditorHooks {
   shared?: () => boolean;
   /** Copies a citation of the text as the reference style of its document writes it. */
   copyCitation?: (said: Cited) => void;
-  /** What the document's layout says of the numbers of a stretch that does not say: every how many, on which side, and where the annotations stand. */
-  numbers?: () => NumbersLayout;
+  /** What the design of the document says of its lines and paragraphs, as much as is drawn of it. */
+  lines?: () => LinesShown;
   /**
    * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit: those
    * that the document of the element written in says, with text for 0
@@ -372,16 +354,17 @@ export type KeyAction =
   | 'tab'
   | 'shift-tab';
 
-/**
- * How the design shows the numbers of a stretch that does not say: every
- * how many, and on which side; on which side the annotations stand,
- * nothing for across from the numbers; and the step of an indent, in
- * points, by which lines and paragraphs are set in.
- */
-export interface NumbersLayout {
-  every: number;
-  side: Side;
+/** The numbers along a text: the numberings that hold in it, each with its number in the document, and all that they count there. */
+export interface NumbersAlong {
+  reaching: readonly Reaching[];
+  numbers: readonly NumberAt[];
+}
+
+/** What an editor draws of what the design says of lines and paragraphs. */
+export interface LinesShown {
+  /** The margin in which the words beside a line stand; nothing for across from the numbers. */
   annotations: Side | null;
+  /** The step of an indent, in points, by which lines and paragraphs are set in. */
   step: number;
   /** How each kind of paragraph is set, by its id: what stands before the points of a list is of its kind. */
   kinds?: Readonly<Record<string, ShownKind>>;

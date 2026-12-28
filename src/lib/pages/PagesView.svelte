@@ -39,8 +39,15 @@
     type KindOf,
   } from '$lib/api/pages';
   import { sayDesignIn } from '$lib/document/designs';
+  import { documents } from '$lib/document/documents.svelte';
+  import AnnotationDialog from '$lib/editor/AnnotationDialog.svelte';
+  import { annotateLine, annotationAsked, type AnnotationAsked } from '$lib/editor/annotations';
+  import { linesShown } from '$lib/editor/lines-shown';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/api/pages';
+  import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+  import { putting } from '$lib/numberings/putting.svelte';
+  import { besideText } from '$lib/numberings/standing';
   import { RECORD } from '$lib/project/model/origins';
   import { isMade } from '$lib/project/model/spots';
   import { sideWidth } from '$lib/sides/layout';
@@ -59,7 +66,7 @@
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
-  import Asked from './Asked.svelte';
+  import Asked from '$lib/ui/Asked.svelte';
   import { Doing } from './doing/doing.svelte';
   import { outsideOf, takeOutside, watchPastes } from './doing/outside';
   import { rightClick } from './doing/right-click';
@@ -99,6 +106,8 @@
   import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
   import { numbersUi, tellNumbers } from './numbers/asked.svelte';
   import PageNumbersPopover from './numbers/PageNumbersPopover.svelte';
+  import Numbers from './numberings/Numbers.svelte';
+  import { NumbersOnPages } from './numberings/on-pages.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { newForBox } from '$lib/document/boxes';
   import { elementWith, type PictureOf } from './adding/picture';
@@ -710,10 +719,14 @@
   function onpointermove(event: PointerEvent, n: number) {
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
+    const point = pointAt(event, n);
     // While words are marked, boxes drawn round or something is moved, nothing that a click would take is outlined.
-    if (writing.dragging || round.frame || movesPage || moving.dragging || points.dragging)
+    const moves = writing.dragging || round.frame || movesPage || moving.dragging;
+    if (moves || points.dragging || numbers.dragging) {
       taking.out();
-    else void taking.over(pointAt(event, n));
+      numbers.out();
+    } else if (numbers.over(event, point) || isPlacedAt(point)) taking.out();
+    else void taking.over(point);
   }
 
   // ---- writing on the pages (`writing/`) ----
@@ -809,6 +822,51 @@
     };
   });
 
+  // ---- the numbers along the texts (`numberings/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const numbers = new NumbersOnPages(pages, writing, project, at, {
+    inWindow: (n, x, y) => {
+      // It is another place as they are scrolled: what follows it is told.
+      void [scrolled, scrolledLeft];
+      const box = sheet?.getBoundingClientRect();
+      return {
+        x: (box?.left ?? 0) + laid.lefts[n - 1] + x * scale,
+        y: (box?.top ?? 0) + laid.tops[n - 1] + y * scale,
+      };
+    },
+    pointAt: onPages,
+    scale: () => scale,
+    scroller: () => scroller,
+    near: () => near.near,
+    isBusy: () =>
+      !!adjusting.picking || !!tying.waiting || !!goingOn.from || !!drawing.added || points.on,
+  });
+  numbers.follow();
+
+  /** The words beside the line that the cursor is on, while they are asked for. */
+  let annotating = $state.raw<(AnnotationAsked & { side: 'left' | 'right' }) | null>(null);
+  function annotate() {
+    const of = writing.paragraphs;
+    const asked = of && annotationAsked(of.view.state);
+    if (!asked) return;
+    const text = numbersOfTexts(project, at).texts.get(of.element);
+    const { annotations } = linesShown(documents.shownAt(project, at));
+    annotating = { ...asked, side: besideText(text, annotations).annotations };
+  }
+
+  /** Whether a press puts the next number there, while *Place numbers* is on: in a text. */
+  function isPlacedAt({ page, x, y }: Point): boolean {
+    const map = putting.isOn(project) ? pages.mapNow(page) : undefined;
+    return !!map && !!under(map, x, y)?.thing?.lines;
+  }
+
+  /** While *Place numbers* is on, the next is put at the letter that is pressed; else it is a press as any other. */
+  async function placeOrPress(point: Point, count: number) {
+    if (await numbers.place(point)) toPages();
+    else void press(point, count);
+  }
+
   // ---- several boxes taken by drawing round them ----
 
   const round = new DrawnRound(pages, taking, {
@@ -891,7 +949,8 @@
     if (adjusting.picking) return;
     const point = pointAt(event, n);
     const map = pages.mapNow(point.page);
-    if (!map) return;
+    if (!map || numbers.press(event, point)) return;
+    if (isPlacedAt(point)) return;
     const taken = taking.follows ? [] : taking.all.filter((way) => stepOf(way) !== 'page');
     const would = taking.wouldTake(point);
     const box = would && stepOf(would) === 'box' ? boxOf(would) : undefined;
@@ -949,8 +1008,10 @@
     const point = pointAt(event, n);
     if (adjusting.picking) return void pick(point);
     if (ended && holds(ended, point)) return;
+    if (numbers.click(event, point)) return;
     if (event.shiftKey) void pressMore(point);
     else if (event.ctrlKey || event.metaKey) void followAt(point);
+    else if (putting.isOn(project)) void placeOrPress(point, event.detail);
     else void press(point, event.detail);
   }
 
@@ -1384,6 +1445,8 @@
       else void pages.map(n).then((map) => map && doing.lent.takeAllOn());
     },
     add,
+    numbers,
+    annotate,
     write: (element) => void writeIn(element),
     // The menu is that of the text also where a small sign of it is.
     press: (point) => press(point, 1, false),
@@ -1586,6 +1649,7 @@
                 class:left={facing && atLeft(n, pages.sides)}
                 class:right={facing && !atLeft(n, pages.sides)}
                 class:text={taking.inText}
+                class:number={numbers.pointed?.page === n}
                 class:picking={adjusting.picking}
                 role="img"
                 aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
@@ -1596,7 +1660,10 @@
                 style:height="{laid.heights[i]}px"
                 onpointerdown={(event) => onpointerdown(event, n)}
                 onpointermove={(event) => onpointermove(event, n)}
-                onpointerleave={() => taking.out()}
+                onpointerleave={() => {
+                  taking.out();
+                  numbers.out();
+                }}
                 onclick={(event) => onclick(event, n)}
                 oncontextmenu={(event) => void rightClick(doing, event, pointAt(event, n))}
               >
@@ -1622,6 +1689,10 @@
                 {#if writing.on}
                   {@const map = mapOf(n)}
                   {#if map}<Written {writing} {map} size={pages.pages[i]} {scale} />{/if}
+                {/if}
+                {#if numbers.pointed?.page === n || numbers.showsChanged}
+                  {@const map = numbers.maps.get(n) ?? mapOf(n)}
+                  {#if map}<Numbers {numbers} {map} size={pages.pages[i]} />{/if}
                 {/if}
                 {#if taking.all.length || taking.next || round.boxes.length}
                   {@const next = taking.next ? [taking.next] : round.boxes}
@@ -1856,6 +1927,18 @@
   {#if choosing.shown}
     <ChoosingTypes {choosing} />
   {/if}
+  {#if annotating}
+    <AnnotationDialog
+      asked={annotating}
+      side={annotating.side}
+      onclose={() => (annotating = null)}
+      onset={(words) =>
+        writing.with((view) => {
+          annotateLine(words)(view.state, view.dispatch);
+          view.focus();
+        })}
+    />
+  {/if}
 </div>
 
 <style>
@@ -1930,6 +2013,13 @@
   }
   .page.picking {
     cursor: crosshair;
+  }
+  /* While numbers are placed, a press in a text puts one there. */
+  :global(:root[data-putting]) .page {
+    cursor: crosshair;
+  }
+  .page.number {
+    cursor: pointer;
   }
   .page {
     contain: layout paint style;

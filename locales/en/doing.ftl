@@ -72,6 +72,18 @@ doing-captions = Add captions
 # Puts in something that the program fills in, as the number of the page.
 doing-field = Field
     .also = page number, title, insert, continued
+# Puts the next number of a numbering where the cursor is: one of the places in the text that a numbering numbers.
+doing-insert-number = Insert number
+    .also = numbering, place, count
+# A switch: while it is on, each press in a text puts the next number there.
+doing-place-numbers = Place numbers
+    .also = number, numbering, insert, count
+# Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
+doing-like-this = Make numbers of all like this…
+    .also = number, numbering, convert, find
+# Words beside the line that the cursor is on, in the margin.
+doing-annotation = Annotation…
+    .also = margin, note, words, beside
 # Shows in the text, beside the pages, what stands here.
 doing-go-to-text = Go to the text
     .also = show, open, edit, text view

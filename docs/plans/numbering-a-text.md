@@ -1,7 +1,10 @@
 # Numbering a text
 
-A plan, written 2026-12-27 from what the owner said. **It is being built, on their word of the same day**, on the branch `modular`. It was made from
-the beginning, without regard to how lines are numbered in the program today, and takes the place of that. Afterwards the two
+A plan, written 2026-12-27 from what the owner said. **It is built, on their word of the same day**, on the branch `modular`, and
+waits for them to try it. How it is now is said by the `README.md` of each part and by the guide, and where they differ from this
+file, they hold.
+
+It was made from the beginning, without regard to how lines are numbered in the program today, and takes the place of that. Afterwards the two
 were compared, and what was to be kept of the old is in here.
 
 An element can have numbers along its text. Three things hold for all of it:
@@ -236,6 +239,37 @@ that is wrong, and not a new function that is lacking.
 | Two of ten poems numbered, and the others not | One that is turned on for these two alone |
 | An original and its translation side by side, the original alone numbered | *Lines*, turned off for the other side |
 | Two canonical systems at once | Two numberings of *Places*, one in each margin |
+
+## Settled while it was built
+
+The owner was away, and had said that what did not fit was to be made to fit.
+
+- **What cannot be counted:** notes, as well as headers and footers. A line of a note is no line of the text, and nothing can be said of it
+  by hand. What stands in tables is counted where *Tables* is ticked among the kinds, and the names of elements where *Headings* is. The
+  number of a heading cannot be changed by hand.
+- **The ticks begin as each kind says itself**, which is how it was: speakers, stage directions, captions and draft notes are not ticked.
+- **A draft note is nowhere**, and parts no passage.
+- **What only a box on the pages shows** is a text of its own. The numberings of the elements over it, and of the document type, do
+  not reach it, so that no header is given numbers.
+- **In the text, a number is small and raised from the start**, as the inline number was, and in a margin as large as the numbers of
+  lines were. *Format* is laid over that.
+- **Lines on the page stand in a margin alone.** In the text or above, they would change the lines that they count.
+- **The document is given the numbering** that *Insert › Number* makes where there is none, so that the numbers go on in the next element.
+- **Plain text is no passage from the start** in a numbering of *Passages*: *Text* is not ticked there.
+- **A number at a place has *Remove* in its menu**, and not *Numbered*, since it is there only as it was put.
+- **A line of a kind that is not counted**, as a speaker, is numbered by *Numbering* in the right-click menu. It has no number to point at.
+- **In the right-click menu of the text** what is done with a number is called *This number*, as an element has a *Number* there already. The
+  bracket parts and joins *passages*, and no longer *runs*.
+- **A numbering of a document type** is changed in the element that is typeset, and turned off anywhere under it.
+- **The list *Numbering* is a section of its own** in Document properties. What is changed there holds at once, and *Cancel* does not take it back.
+- **A numbering that prints or begins again at one that only the pages count** is told by the pages alone as well.
+- **What the program makes itself**, as a contents or a bibliography, is counted by lines on the page as text is. The notes at the end of the
+  text are, where *Notes at the end* is ticked among the kinds, as *Mind*, *PLOS ONE* and *Nature* have it. What stands in a box has no lines of
+  the page but by a numbering of its own.
+- **Where a scan or a PDF is read**, the element that is made has a numbering for the pages where each begins, and one for the lines that had a number
+  in the margin.
+- **Documents with the numbering of before are not opened**, and nothing is written in them.
+- **What only the pages know is not shown where one writes:** lines on the page, and a count that begins again on each page.
 
 ## How it is built
 

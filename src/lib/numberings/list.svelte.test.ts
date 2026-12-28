@@ -1,0 +1,350 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { DesignSaid, DesignShown } from '$lib/api/design';
+import type { Numbering } from '$lib/api/numberings';
+import type { Design } from '$lib/api/pages';
+import type { Template } from '$lib/api/templates';
+
+// The list is mounted and pressed, so with the browser's Svelte: the tests
+// otherwise run with the server's, in which nothing is followed.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+/** What the core tells of the numberings of a design: those that it has, with what the document says of them otherwise. */
+vi.mock('$lib/api/design', async (original) => ({
+  ...(await original<object>()),
+  designShown: async ({ design, changes }: DesignSaid): Promise<Partial<DesignShown>> => {
+    const all = structuredClone((design?.numberings ?? {}) as Record<string, object>);
+    for (const said of changes ?? [])
+      for (const [path, value] of Object.entries(said)) {
+        const [of, id, name] = path.split('/');
+        if (of === 'numberings') Object.assign(all[id], { [name]: value });
+      }
+    return { numberings: Object.entries(all).map(([id, of]) => ({ id, ...of }) as Numbering) };
+  },
+}));
+vi.mock('$lib/api/documents', async (original) => ({
+  ...(await original<object>()),
+  fontsList: async () => [],
+}));
+
+const { flushSync, mount, unmount } = await import('svelte');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { newForBox } = await import('$lib/document/boxes');
+const { confirmations } = await import('$lib/ui/confirm.svelte');
+const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
+const { settings } = await import('$lib/state/settings.svelte');
+const { askNewNumbering, askNumbering } = await import('./asking.svelte');
+const { default: NumberingHost } = await import('./NumberingHost.svelte');
+const { default: NumberingList } = await import('./NumberingList.svelte');
+
+// The browser's, which jsdom does not have.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+
+type Shown = InstanceType<typeof Project>;
+const shown: Record<string, unknown>[] = [];
+afterEach(() => {
+  closeMenu();
+  for (const one of shown.splice(0)) void unmount(one);
+  document.body.replaceChildren();
+  settings.set('savedNumberings', []);
+});
+
+/** What was done has been told, by the project and by the core. */
+const settled = async () => {
+  await new Promise((done) => setTimeout(done, 20));
+  flushSync();
+};
+const all = (css: string) => [...document.querySelectorAll<HTMLElement>(css)];
+const one = <T extends HTMLElement = HTMLElement>(css: string) => document.querySelector<T>(css)!;
+const press = async (css: string) => {
+  one(css).click();
+  await settled();
+};
+const say = async (setting: string, value: string) => {
+  const field = one<HTMLInputElement>(`[data-numbering-setting="${setting}"] :is(input, select)`);
+  field.value = value;
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+  await settled();
+};
+/** Chooses in the menu that is open, by the words of a line, or of one in what opens from it. */
+const choose = async (...words: string[]) => {
+  let items = menuState.current!.items;
+  for (const [n, label] of words.entries()) {
+    const item = items.find((one) => 'label' in one && one.label === label)!;
+    if (n < words.length - 1) items = (item as { items: typeof items }).items;
+    else (item as { action: () => void }).action();
+  }
+  closeMenu();
+  await settled();
+};
+
+async function list(project: Shown, element = PROJECT) {
+  shown.push(mount(NumberingList, { target: document.body, props: { project, element } }));
+  await settled();
+}
+function sea() {
+  const project = new Project(null);
+  project.begin('The sea');
+  const chapter = project.addChild(PROJECT, { title: 'Winds' })!;
+  project.undoManager.clear();
+  return { project, chapter };
+}
+const own = (project: Shown, id = PROJECT) =>
+  project.node(id)!.numberings.map(({ id: _id, ...of }) => of);
+const rows = () => all('[data-numbering] .name').map((el) => el.textContent!.trim());
+
+describe('the list of the numberings of an element', () => {
+  it('adds one by one press, open to be changed, each change being a step of undo', async () => {
+    const { project } = sea();
+    await list(project);
+    await press('[data-numbering-new]');
+    expect(own(project)).toEqual([{ numbers: 'lines' }]);
+    expect(rows()).toEqual(['Lines Left margin']);
+    const told = (name: string) =>
+      one<HTMLInputElement>(`[data-numbering-setting="${name}"] :is(input, select)`)?.value;
+    expect(['numbers', 'every', 'position'].map(told)).toEqual(['lines', '5', 'left']);
+    await say('every', '10');
+    await say('position', 'right');
+    expect(own(project)).toEqual([{ numbers: 'lines', every: 10, position: 'right' }]);
+    project.undo();
+    await settled();
+    expect(own(project)).toEqual([{ numbers: 'lines', every: 10 }]);
+    // What cannot be read is marked, and is not kept.
+    await say('every', 'often');
+    expect(one('.invalid').getAttribute('aria-invalid')).toBe('true');
+    expect(own(project)).toEqual([{ numbers: 'lines', every: 10 }]);
+    project.undo();
+    project.undo();
+    await settled();
+    expect([own(project), rows()]).toEqual([[], []]);
+  });
+
+  it('shows of the others only what has something to say', async () => {
+    const { project, chapter } = sea();
+    project.addNumbering(PROJECT, { numbers: 'lines' }, 'l');
+    await list(project);
+    await press('[data-numbering-open]');
+    await press('[data-numbering-more]');
+    const settingsShown = () =>
+      all('[data-numbering-setting]').map((el) => el.dataset.numberingSetting);
+    // No element is over the topmost one, and there is no other numbering.
+    expect(settingsShown()).toEqual([
+      ...['numbers', 'every', 'position', 'name', 'chosen', 'kinds', 'empty', 'form', 'text'],
+      ...['refers', 'begin', 'step', 'again', 'first', 'distance', 'font', 'size', 'colour'],
+      'style',
+    ]);
+    expect(all('[data-numbering-put]')).toHaveLength(0);
+    await say('numbers', 'places');
+    expect(settingsShown()).not.toContain('kinds');
+    await say('position', 'above');
+    expect(settingsShown()).toEqual(expect.arrayContaining(['align', 'after']));
+    expect(settingsShown()).not.toContain('distance');
+    for (const mounted of shown.splice(0)) void unmount(mounted);
+    project.addNumbering(chapter, { numbers: 'lines' }, 'c');
+    await list(project, chapter);
+    await press('[data-numbering="c"] [data-numbering-open]');
+    await press('[data-numbering-more]');
+    expect(settingsShown()).toContain('belongs');
+    await say('belongs', PROJECT);
+    expect([own(project, chapter), own(project).length]).toEqual([[], 2]);
+  });
+
+  it('has the number of another put into the text by its name, which follows when that is called something else', async () => {
+    const { project } = sea();
+    project.addNumbering(PROJECT, { numbers: 'places', name: 'Chapter' }, 'c');
+    project.addNumbering(PROJECT, { numbers: 'places', name: 'Verse' }, 'v');
+    await list(project);
+    await press('[data-numbering="v"] [data-numbering-open]');
+    await press('[data-numbering-more]');
+    await press('[data-numbering-setting="refers"] [data-numbering-put]');
+    await choose('Chapter');
+    const field = () => one<HTMLInputElement>('[data-numbering-setting="refers"] input').value;
+    expect(field()).toBe('%n%{Chapter}');
+    await say('refers', '%{chapter}:%n');
+    expect(project.node(PROJECT)!.numberings[1].refers).toBe('%{c}:%n');
+    project.changeNumbering(PROJECT, 'c', { name: 'Book' });
+    await settled();
+    expect(field()).toBe('%{Book}:%n');
+    await say('refers', '%{Chapter}:%n');
+    expect(all('[data-numbering-setting="refers"] .invalid')).toHaveLength(1);
+    expect(project.node(PROJECT)!.numberings[1].refers).toBe('%{c}:%n');
+  });
+
+  it('has them put in another order and taken away, and those from over it turned off alone', async () => {
+    const { project, chapter } = sea();
+    project.addNumbering(PROJECT, { numbers: 'places', name: 'Chapter' }, 'c');
+    project.addNumbering(PROJECT, { numbers: 'lines' }, 'l');
+    await list(project);
+    await press('[data-numbering="l"] [data-numbering-menu]');
+    await choose('Move up');
+    expect(rows()).toEqual(['Lines Left margin', 'Chapter Places · In the text']);
+    await press('[data-numbering="c"] [data-numbering-menu]');
+    await choose('Remove');
+    expect(rows()).toEqual(['Lines Left margin']);
+    for (const mounted of shown.splice(0)) void unmount(mounted);
+
+    await list(project, chapter);
+    expect(all('h4').map((el) => el.textContent)).toEqual(['From The sea']);
+    expect(all('[data-numbering-open], [data-numbering-menu]')).toHaveLength(0);
+    await press('[data-numbering="l"] input');
+    expect(project.node(chapter)!.numberingsOff).toEqual(['l']);
+    const under = project.addChild(chapter, { title: 'Storms' })!;
+    for (const mounted of shown.splice(0)) void unmount(mounted);
+    // Turned off over it, it is turned on again there.
+    await list(project, under);
+    expect(one<HTMLInputElement>('[data-numbering="l"] input')).toMatchObject({
+      ...{ checked: false, disabled: true },
+    });
+  });
+
+  it('has in an element that only a box shows nothing from over Boxes, which does not reach it', async () => {
+    const { project } = sea();
+    project.addNumbering(PROJECT, { numbers: 'lines' }, 'l');
+    const header = newForBox(project, PROJECT, { name: 'The header' });
+    await list(project, header);
+    expect(rows()).toEqual([]);
+    await press('[data-numbering-new]');
+    await press('[data-numbering-more]');
+    expect(all('[data-numbering-setting="belongs"]')).toHaveLength(0);
+  });
+
+  it('saves them under a name, and adds them where they are chosen', async () => {
+    const { project, chapter } = sea();
+    project.addNumbering(PROJECT, { numbers: 'places', name: 'Chapter' }, 'c');
+    project.addNumbering(PROJECT, { numbers: 'places', again: { at: 'c' } }, 'v');
+    await list(project);
+    const name = async (words: string) => {
+      const field = one<HTMLInputElement>('[data-numberings-naming] input');
+      field.value = words;
+      field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      flushSync();
+      one<HTMLFormElement>('[data-numberings-naming]').requestSubmit();
+      await settled();
+    };
+    await press('[data-numberings-saved]');
+    await choose('Save as…');
+    await name('Verses');
+    expect(all('[data-numberings-naming]')).toHaveLength(0);
+    // The same name again asks whether it is to be replaced.
+    await press('[data-numberings-saved]');
+    await choose('Save as…');
+    await name('verses');
+    expect(confirmations.current?.title).toBe('Replace “Verses”?');
+    confirmations.answer('cancel');
+    await settled();
+    expect(all('[data-numberings-naming]')).toHaveLength(1);
+    for (const mounted of shown.splice(0)) void unmount(mounted);
+
+    await list(project, chapter);
+    await press('[data-numberings-saved]');
+    await choose('Verses');
+    const [first, second] = project.node(chapter)!.numberings;
+    expect(first.id).not.toBe('c');
+    expect(second.again).toEqual({ at: first.id });
+    await press('[data-numberings-saved]');
+    await choose('Delete', 'Verses');
+    confirmations.answer('confirm');
+    await settled();
+    expect(settings.value.savedNumberings).toEqual([]);
+    expect(own(project, chapter)).toHaveLength(2);
+  });
+
+  it('has those of the document type, which the document says otherwise and lets be as they were', async () => {
+    const { project, chapter } = sea();
+    const type = {
+      id: 'mind',
+      name: 'Mind',
+      group: 'journal',
+      contents: [],
+    } as unknown as Template;
+    const design = {
+      numberings: { t: { numbers: 'page-lines', every: 1, chosen: true } },
+    } as unknown as Design;
+    project.setDocument(PROJECT, { template: 'mind' });
+    project.holdType(PROJECT, { type, design }, true);
+    await list(project);
+    await settled();
+    expect(rows()).toEqual(['Lines on the page Left margin']);
+    expect(one('h4').textContent).toBe('From the document type');
+    await press('[data-numbering-open]');
+    await say('every', '5');
+    // What it is without a word is said, since the type says another.
+    expect(project.designSaid(PROJECT)).toEqual({ 'numberings/t/every': null });
+    await say('every', '10');
+    expect(project.designSaid(PROJECT)).toEqual({ 'numberings/t/every': 10 });
+    await press('[data-numbering-more]');
+    await say('chosen', 'everywhere');
+    expect(project.designSaid(PROJECT)['numberings/t/chosen']).toBe(false);
+    await press('[data-numbering-as-type]');
+    expect(project.designSaid(PROJECT)).toEqual({});
+    await press('[data-numbering] input');
+    expect(project.node(PROJECT)!.numberingsOff).toEqual(['t']);
+    for (const mounted of shown.splice(0)) void unmount(mounted);
+    // In an element of the document it is turned on and off alone.
+    await list(project, chapter);
+    expect(all('[data-numbering-open]')).toHaveLength(0);
+  });
+});
+
+describe('the settings of a numbering, asked for anywhere', () => {
+  async function host() {
+    shown.push(mount(NumberingHost, { target: document.body, props: {} }));
+    await settled();
+  }
+
+  it('hold as they are changed, and close as the numbering is taken away', async () => {
+    const { project, chapter } = sea();
+    project.addNumbering(PROJECT, { numbers: 'lines' }, 'l');
+    await host();
+    askNumbering({ project, at: PROJECT, element: chapter, id: 'l' });
+    await settled();
+    expect(one('.subtitle').textContent).toBe('Lines');
+    await say('every', '1');
+    expect(own(project)).toEqual([{ numbers: 'lines', every: 1 }]);
+    await press('[data-numbering-remove]');
+    expect([own(project), all('dialog').length]).toEqual([[], 0]);
+  });
+
+  it('are those of a new one, which is there once it is added, and holds for some paragraphs alone', async () => {
+    const { project, chapter } = sea();
+    const poem = project.addChild(chapter, { title: 'A song', body: 'One.\n\nTwo.' })!;
+    project.undoManager.clear();
+    await host();
+    askNewNumbering({
+      ...{ project, at: PROJECT, element: poem, kinds: ['text'] },
+      paragraphs: [{ element: poem, steps: [{ block: 0 }] }],
+    });
+    await settled();
+    await say('every', '1');
+    await press('[data-numbering-more]');
+    await say('belongs', PROJECT);
+    expect(own(project)).toEqual([]);
+    await press('[data-numbering-add]');
+    const [of] = project.node(PROJECT)!.numberings;
+    expect(of).toMatchObject({ numbers: 'lines', every: 1, chosen: true, again: 'passage' });
+    const held = project
+      .blocksOf(poem)
+      .map((block) => (block.kind === 'paragraph' ? block.numberings : null));
+    expect(held).toEqual([{ [of.id]: true }, undefined]);
+    project.undo();
+    expect(own(project)).toEqual([]);
+    expect(all('dialog')).toHaveLength(0);
+  });
+});

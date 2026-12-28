@@ -343,7 +343,7 @@ function placedIn(found: string, text: string): (at: number) => number {
  * note, a break within the line is put in instead.
  *
  * Only the words that were found are replaced. What stands among them that
- * the search reads past, as a reference mark, stands among those that are
+ * the search reads past, as a number at a place, stands among those that are
  * put in (`placedIn`); the mark of a line goes with its line, and away with
  * the break that the line began after. It throws where this cannot stand, or
  * where something would be lost by it: what was found is then left as it is.
@@ -377,7 +377,7 @@ function putIn(doc: Node, from: number, to: number, words: string): ReplaceStep 
   const place = placedIn(was.text, text);
   for (const { node, at } of was.among)
     if (node.type.name !== 'linemark') among.push({ node, at: place(at) });
-  // The mark of a line first, where a reference mark begins the line.
+  // The mark of a line first, where a number at a place begins the line.
   among.sort((a, b) => a.at - b.at);
 
   /** What is put in from one place of it to another, within a paragraph. */

@@ -22,22 +22,6 @@ editor-speaker = Sprecher
 editor-speaker-hint = Wer spricht: in einer eigenen Zeile oder als Wörter in einer Zeile
 editor-direction = Regieanweisung
 editor-direction-hint = Was auf der Bühne geschieht: in einer eigenen Zeile oder als Wörter in einer Zeile
-editor-line-numbers-from = Nummerieren ab
-editor-line-numbers-every = Eine Nummer zeigen alle
-editor-line-numbers-number = Eine ganze Zahl ist gefragt.
-editor-line-number = Ihre Nummer oder Bezeichnung
-editor-line-number-placeholder = Gezählt wie die anderen
-editor-line-number-held = Gezählt und im Dokument nicht gezeigt. Klicken, um ihr eine eigene Nummer zu geben.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Nummerierung
-editor-numbering-none = Nicht nummeriert
-editor-numbering-counted = Ab der ersten angegebenen Nummer gezählt
-editor-numbering-given = Nur die angegebenen Nummern
-editor-line-numbers-side = Seite der Nummern
-editor-side-left = Links
-editor-side-right = Rechts
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Die Nummer dieser Zeile: klicken, um sie zu ändern
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -144,8 +128,6 @@ editor-table = Tabelle…
 editor-table-file = Tabelle aus einer Datei…
 editor-formula = Formel
 editor-pointer = Verweis…
-editor-refmark-title = Nummer in der Zeile
-editor-refmark-label = Bezeichnung
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = Bild
 
@@ -231,27 +213,8 @@ editor-enter-key = Eingabetaste
 editor-enter-paragraph = Absatzumbruch
 editor-enter-line = Zeilenumbruch
 editor-image = Bild
-editor-inline-number = Nummer in der Zeile…
 
 ## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
-# The title of the window, and the item of the text's right-click menu that opens it.
-editor-numbering-from-here = Zeilennummerierung ab hier
-editor-numbering-from-here-item = Zeilennummerierung ab hier…
-editor-numbering-of-line = Nummerierung dieser Zeile
-editor-numbering-of-line-item = Nummerierung dieser Zeile…
-# In the menu of a run's bracket.
-editor-run-numbering = Zeilennummerierung…
-# Count the lines of: every kind, or one kind of paragraph.
-editor-numbering-only = Art der gezählten Zeilen
-editor-numbering-every-kind = Jede Art
-editor-line-counted = Gezählt
-editor-line-shown = Ihre Nummer wird gezeigt
-editor-line-shown-others = Wie bei den anderen
-editor-line-shown-always = Immer
-editor-line-shown-never = Nie
-# Named by the margin the annotation goes to.
-editor-line-annotation-right = Randbemerkung rechts
-editor-line-annotation-left = Randbemerkung links
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

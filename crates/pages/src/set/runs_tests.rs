@@ -10,16 +10,16 @@ use super::flow::{Flow, Of, Stands};
 use super::flow_tests::*;
 use super::lines::Line;
 use super::paging::Page;
-use crate::page_tests::nothing_is_lost;
+use crate::page_tests::{nothing_is_lost, numbers_beside};
 use crate::read::adjusting_tests::{adjusted, made};
 use crate::read::design::Design;
 use crate::read::letters;
 use crate::read::reading::Step;
-use crate::read::reading_tests::{of, read_in, section};
+use crate::read::reading_tests::{call_by_lines, number_by, of, read_in, section};
 use crate::read::settings::Look;
 use crate::tell::map_tests::{look_at_maps, maps_are_right};
 use glaukopis_document::fixtures::{captioned, kind, lines, para, text};
-use glaukopis_document::{Block, Cell, Document, Inline, Numbering, Table};
+use glaukopis_document::{Block, Cell, Document, Inline, Table};
 
 /// Headings that the text after them is run into.
 fn heading(more: Value) -> Value {
@@ -366,28 +366,26 @@ fn a_line_that_two_texts_stand_on_is_counted_once() {
     // A speaker stands on the line of what is said.
     let styles = json!({"speaker": {"runIn": true, "runRoom": 6, "before": 4, "after": 0}, "line": {"between": 0}});
     let mut design = small(240.0, 420.0, styles.clone());
-    (design.lines.pages, design.lines.every) = (true, 1);
+    number_by(
+        &mut design,
+        "l",
+        json!({"numbers": "page-lines", "every": 1, "again": "page", "kinds": {"speaker": true}}),
+    );
     let said = |who: &str, n: usize| [kind("speaker", vec![text(who)]), prose(30, n)];
     let doc = of((0..6).flat_map(|n| said(["Agamemnon", "A watchman"][n % 2], n)).collect());
     let book = looked(&doc, &design, "run-in-speakers");
     let page = &book.pages[0];
-    let numbers: Vec<(f64, String)> = put(page)
-        .iter()
-        .filter_map(|p| match &p.what {
-            Stands::Aside { words, .. } => Some((p.y, words.clone())),
-            _ => None,
-        })
-        .collect();
+    let along = numbers_beside(&book.flow, &book.running[0], put(page));
+    let numbers: Vec<(f64, String)> = along.into_iter().map(|(words, _, y)| (y, words)).collect();
     let mut heights: Vec<f64> =
         lines_of(page).iter().filter(|l| !book.flow.read.items[l.0].opens).map(|l| l.1).collect();
     heights.dedup();
     let counted: Vec<(f64, String)> = heights.iter().enumerate().map(|(n, y)| (*y, (n + 1).to_string())).collect();
     assert_eq!(numbers, counted);
-    assert_eq!(column(page).filled.lines, heights.len());
     // The lines of a poem go on from it as well, each of the others at its side.
     let verse =
         lines("line", vec![(None, "Who goes there in the dark of the night?"), (None, "A friend of the house.")]);
-    let doc = of(vec![kind("speaker", vec![text("Agamemnon")]), verse.numbered(Numbering::Counted, Some(1), None)]);
+    let doc = of(vec![kind("speaker", vec![text("Agamemnon")]), verse]);
     let book = looked(&doc, &small(340.0, 420.0, styles), "run-in-verse");
     let all = lines_of(&book.pages[0]);
     let at_side = book.flow.look(Of::Item(all[3].0)).indent_start;
@@ -513,19 +511,19 @@ fn notes_after_one_another_keep_their_signs_and_their_ground() {
         signs.iter().zip(&firsts).all(|((x, width), first)| (x + width + 3.0 - first).abs() < 0.01),
         "{signs:?} {firsts:?}"
     );
-    // Called by the lines they are to, each has the number of that before it.
+    // Called by the lines they are to, each has the number of that for its sign.
     let mut design = together(260.0, 420.0, json!({}));
-    (design.notes.lines, design.lines.pages) = (true, true);
+    call_by_lines(&mut design, 5);
     let book = looked(&of(vec![notes(20)]), &design, "notes-together-lines");
     let page = &book.pages[0];
-    let numbers = put(page).iter().filter(|p| matches!((&p.what, p.of), (Stands::Aside { .. }, Of::Note { .. })));
-    let numbers: Vec<f64> = numbers.map(|p| p.x).collect();
-    let firsts: Vec<f64> = notes_of(page).iter().filter(|l| l.2.start == 0).map(|l| l.2.room.x).collect();
-    assert!(heights(page).1 >= 2 && numbers.len() == 4);
-    assert!(
-        numbers.iter().zip(&firsts).all(|(x, first)| x + 4.0 < *first && x + 24.0 > *first),
-        "{numbers:?} {firsts:?}"
-    );
+    let firsts: Vec<(Of, Line)> =
+        notes_of(page).into_iter().filter(|l| l.2.start == 0).map(|(of, _, line)| (of, line)).collect();
+    assert!(heights(page).1 >= 2 && firsts.len() == 4);
+    for (of, line) in firsts {
+        let (said, line) = book.running[0].put_in(&book.flow, of, &line, "text").unwrap();
+        let words = &said.ready.text[line.start..line.end];
+        assert!(words.starts_with(|c: char| c.is_ascii_digit() && c != '0'), "{words}");
+    }
 }
 
 #[test]

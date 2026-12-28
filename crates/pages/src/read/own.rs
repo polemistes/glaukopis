@@ -16,7 +16,7 @@ use std::collections::HashMap;
 
 use super::adjusting::Nearer;
 use super::carried::{Pages, Settled, Taken};
-use super::design::{Design, DownTo, LineNumbers};
+use super::design::{Design, DownTo};
 use super::order::{ByTree, Stretch, settle_levels};
 use super::within::Within;
 
@@ -39,7 +39,8 @@ fn without_levels(design: &Design) -> Design {
         own.notes.again = DownTo::default();
     }
     own.notes.ends = DownTo::default();
-    own.lines = LineNumbers { pages: false, ..own.lines };
+    // Those of the document type do not reach it (`Numbered::of`).
+    own.numberings.clear();
     own
 }
 

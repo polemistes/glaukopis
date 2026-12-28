@@ -498,7 +498,7 @@ impl Converter<'_> {
                         out.extend(self.marked_formula(tex.trim(), marks));
                     }
                 }
-                Inline::CrossRef { target, form, marks } => out.extend(self.wrap(self.pointer(target, *form), marks)),
+                Inline::CrossRef { target, form, marks, .. } => out.extend(self.wrap(self.pointer(target, *form), marks)),
                 Inline::Footnote { content, place } => {
                     let inner = self.inlines(content);
                     if !inner.is_empty() {
@@ -513,17 +513,10 @@ impl Converter<'_> {
                     }
                 }
                 Inline::Break => out.push(json!({"t": "LineBreak"})),
-                Inline::RefMark { label, marks } => {
-                    let mut mark = Vec::new();
-                    self.refmark(label.trim(), &mut mark);
-                    if !mark.is_empty() {
-                        out.extend(self.wrap(mark, marks));
-                    }
-                }
                 // What is said of a line stands beside it, where the paragraph is written.
                 Inline::LineMark { .. } => {}
                 // Not written yet (`docs/plans/the-rest-of-the-program.md`).
-                Inline::Field { .. } => {}
+                Inline::Field { .. } | Inline::Place { .. } => {}
             }
         }
         if self.is_markdown() { joined(out) } else { out }
@@ -532,21 +525,6 @@ impl Converter<'_> {
     /// Whether it is for Markdown, which has the words, and of how they are set only what its own signs say.
     fn is_markdown(&self) -> bool {
         self.extras.flavour == Flavour::Plain && !self.extras.classes
-    }
-
-    /// A reference mark, raised: in Word and Writer in a
-    /// character style of its own that can be changed there.
-    fn refmark(&self, label: &str, out: &mut Vec<Value>) {
-        if label.is_empty() {
-            return;
-        }
-        let mut words = Vec::new();
-        tokens(label, &mut words);
-        let styles = match self.extras.flavour {
-            Flavour::Docx | Flavour::Odt => json!([["custom-style", "Reference Mark"]]),
-            _ => json!([]),
-        };
-        out.push(json!({"t": "Span", "c": [["", ["refmark"], styles], [{"t": "Superscript", "c": words}]]}));
     }
 
     /// A paragraph that follows a figure or an equation: it begins as the
@@ -1357,24 +1335,6 @@ mod tests {
         c.extras.flavour = Flavour::Docx;
         let tab = json!({"t":"RawInline","c":["openxml", "<w:r><w:tab/></w:r>"]});
         assert_eq!(Value::Array(c.inlines(&list)), json!([soup, tab, price]));
-    }
-
-    #[test]
-    fn reference_marks_are_set_as_the_format_says() {
-        let keys = HashMap::new();
-        let mut c = converter(&keys);
-        let mark = |label: &str| Inline::refmark(label);
-        let line = [text("earth. "), mark("2"), text("And"), mark(" ")];
-        // Raised, in a span that a page of the web or an e-book can style.
-        assert_eq!(
-            Value::Array(c.inlines(&line)),
-            json!([{"t":"Str","c":"earth."},{"t":"Space"},
-                {"t":"Span","c":[["",["refmark"],[]],[{"t":"Superscript","c":[{"t":"Str","c":"2"}]}]]},
-                {"t":"Str","c":"And"}])
-        );
-        // In Word and Writer, by a character style of its own.
-        c.extras.flavour = Flavour::Docx;
-        assert_eq!(c.inlines(&line)[2]["c"][0][2], json!([["custom-style", "Reference Mark"]]));
     }
 
     #[test]

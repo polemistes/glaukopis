@@ -8,16 +8,16 @@ import { Fragment, type Node, type Schema } from 'prosemirror-model';
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { documents } from '$lib/document/documents.svelte';
 import { fieldsOf } from '$lib/figures/field-view.svelte';
-import { numbering, pointerText } from '$lib/figures/numbering.svelte';
+import { pointerText } from '$lib/figures/pointing';
+import { numbersPrinted } from '$lib/numberings/places';
 import type { Project } from '$lib/project/model/project.svelte';
-import { bodySchema, titleSchema } from '$lib/project/model/schema';
-import { refForm } from '$lib/project/model/text';
+import { bodySchema, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { fieldsMarked } from './base/field-marks';
 import type { Seen } from './clipboard';
 
 /**
  * The name or the text of an element as an editor would hold it, in the document of `at`; `fields` is given what the
- * fields in it say there. Nothing where it is not there, or cannot be read.
+ * fields in it say there, and the numbers at places. Nothing where it is not there, or cannot be read.
  */
 export function textRead(
   project: Project,
@@ -31,8 +31,13 @@ export function textRead(
   try {
     const schema = which === 'title' ? titleSchema : bodySchema;
     const text = fieldsMarked(yXmlFragmentToProseMirrorRootNode(fragment, schema));
-    if (which === 'body')
-      for (const [field, says] of fieldsOf(project, at, element, text)) fields.set(field, says);
+    if (which === 'body') {
+      const said = [
+        ...fieldsOf(project, at, element, text),
+        ...numbersPrinted(text, { project, at, element }),
+      ];
+      for (const [field, says] of said) fields.set(field, says);
+    }
     return text;
   } catch (error) {
     console.warn('a text could not be read to be copied', error);
@@ -50,10 +55,10 @@ export function seenIn(project: Project, at: string): Seen {
 }
 
 /** How what points elsewhere reads in the text of a document. */
-export function pointedAt(project: Project, at: string): (target: string, form: string) => string {
-  const numbers = numbering.of(project, at);
-  return (target, form) => pointerText(numbers.byId.get(target), refForm(form));
-}
+export const pointedAt =
+  (project: Project, at: string) =>
+  (target: string, by: Pointing): string =>
+    pointerText({ project, at }, target, by);
 
 /** The inline content of a line as the schema of a text has it: what it does not know is left out, and the words stay. */
 export function inSchema(schema: Schema, content: Fragment): Fragment {

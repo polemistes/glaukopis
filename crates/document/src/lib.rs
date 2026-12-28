@@ -7,7 +7,7 @@
 //! sections of blocks. The shapes are those of `src/lib/api/text.ts`.
 //!
 //! Beside it is what whoever makes something of a document needs to know of it: the
-//! kinds of paragraph and of parts there are, the numbers of its lines, and
+//! kinds of paragraph and of parts there are, the numbers along its texts, and
 //! the works it carries, as BibLaTeX writes them (`bib/`).
 
 pub mod abbreviations;
@@ -18,10 +18,12 @@ pub mod breaks;
 pub mod fixtures;
 pub mod grounds;
 pub mod kinds;
+mod lines;
 mod links;
-mod numbers;
+pub mod numberings;
 pub mod parts;
 mod people;
+mod steps;
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -31,9 +33,11 @@ use serde::{Deserialize, Serialize};
 
 use bib::names::Person;
 pub use kinds::OwnKind;
+pub use lines::{Line, Mark, lines_of};
 pub use links::safe_href;
-pub use numbers::{Counted, Line, Mark, Shown, Stretch, lines_of, numbers, stretch_numbers, stretches};
+use numberings::{NumberSaid, NumberingHanded, NumberingsHeld, NumbersSaid};
 pub use people::{affiliation_lines, joined, role_lines};
+pub use steps::{Step, walk_ways};
 
 /// A word the document prints, in the language of the document; in English
 /// where documents have no words in that language.
@@ -94,6 +98,9 @@ pub enum Inline {
         target: String,
         #[serde(default)]
         form: RefForm,
+        /// Of [`RefForm::Numbering`]: the id of the numbering, the one that is meant where the target stands.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        numbering: Option<String>,
         /// The marks it has, as words have them.
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         marks: BTreeMap<String, serde_json::Value>,
@@ -105,11 +112,15 @@ pub enum Inline {
         place: Option<NotePlace>,
     },
     Break,
-    /// A reference mark: a verse of the Bible, a page of Stephanus, a
-    /// number of Bekker. No part of the words; the design says how it is
-    /// set.
-    RefMark {
-        label: String,
+    /// A number of a numbering that the writer put at a place in the text
+    /// (`numberings.rs`), or, of one that numbers the lines of the page, what
+    /// was said of the line that the place comes to stand in. No part of the
+    /// words.
+    Place {
+        /// The id of the numbering.
+        numbering: String,
+        #[serde(default, deserialize_with = "numberings::sound", skip_serializing_if = "NumberSaid::is_nothing")]
+        said: NumberSaid,
         /// The marks it has, as words have them.
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         marks: BTreeMap<String, serde_json::Value>,
@@ -141,31 +152,25 @@ pub enum Inline {
         #[serde(default, skip_serializing_if = "String::is_empty")]
         after: String,
     },
-    /// What the writer said of one line by hand, where lines are numbered:
-    /// it stands at the start of the line, first in its paragraph or right
-    /// after a line break. A number or label given by hand, from which the
-    /// count goes on; `counted: false` for a line the count passes over;
-    /// `hidden` for one that is counted and never shows its number, `shown`
-    /// for one that always does; words in the margin, the annotation; the
-    /// line's indent, for verse; and `continues` for a line that begins
-    /// where the line before ended, as the second part of a line shared by
-    /// two speakers. No part of the words.
+    /// What the writer said of one line by hand: it stands at the start of
+    /// the line, first in its paragraph or right after a line break. What is
+    /// said of its number in each numbering of the text, by their ids
+    /// (`numberings.rs`); the number that a point of a list was given; words
+    /// in the margin, the annotation; the line's indent, for verse; and
+    /// `continues` for a line that begins where the line before ended, as the
+    /// second part of a line shared by two speakers. No part of the words.
     #[serde(rename = "linemark")]
     LineMark {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         number: Option<String>,
-        #[serde(default = "yes", skip_serializing_if = "is_true")]
-        counted: bool,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        hidden: bool,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        shown: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         margin: Option<String>,
         #[serde(default, skip_serializing_if = "is_zero")]
         indent: u32,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         continues: bool,
+        #[serde(default, deserialize_with = "numberings::sound_each", skip_serializing_if = "BTreeMap::is_empty")]
+        numbers: NumbersSaid,
     },
 }
 
@@ -180,14 +185,14 @@ impl Inline {
         Inline::Math { tex: tex.into(), marks: BTreeMap::new() }
     }
 
-    /// A reference mark, with no marks.
-    pub fn refmark(label: impl Into<String>) -> Inline {
-        Inline::RefMark { label: label.into(), marks: BTreeMap::new() }
+    /// A number of the numbering with this id, of which nothing is said.
+    pub fn place(numbering: impl Into<String>) -> Inline {
+        Inline::Place { numbering: numbering.into(), said: NumberSaid::default(), marks: BTreeMap::new() }
     }
 
     /// Words that point to what has this id, with no marks.
     pub fn refers(target: &str, form: RefForm) -> Inline {
-        Inline::CrossRef { target: target.into(), form, marks: BTreeMap::new() }
+        Inline::CrossRef { target: target.into(), form, numbering: None, marks: BTreeMap::new() }
     }
 
     /// A field that says this, and nothing more said of it.
@@ -260,6 +265,8 @@ pub enum RefForm {
     /// By the number of the page it stands on. Where a document has no pages
     /// of ours, as in Word, it is called as in full.
     Page,
+    /// By the number that a numbering of the text gives the place.
+    Numbering,
 }
 
 /// Where a note stands.
@@ -288,11 +295,8 @@ pub enum Block {
     /// a list, the heading of a scene, or a kind of the writer's own. `name`
     /// is the id of the kind (`kinds.rs`), `text` where nothing is
     /// said. A paragraph is lines, parted by line breaks; what is said of
-    /// one line by hand stands in a line mark at its start. `numbering`,
-    /// `every`, `side` and `only` are the settings of the stretch it stands
-    /// in: consecutive paragraphs with the same settings are numbered
-    /// together, whatever their kinds. `new` begins a new run of its kind,
-    /// where two runs of one kind stand together. `done` is said of a
+    /// one line by hand stands in a line mark at its start. `new` begins a
+    /// new run of its kind, where two runs of one kind stand together. `done` is said of a
     /// point to tick that is ticked, and nothing where it is not.
     Paragraph {
         #[serde(default = "text_kind")]
@@ -300,23 +304,9 @@ pub enum Block {
         /// Steps of indentation, of an item of a list or any paragraph indented.
         #[serde(default)]
         indent: u32,
-        #[serde(default, skip_serializing_if = "Numbering::is_none")]
-        numbering: Numbering,
-        /// Every how many the numbers are shown; nothing for the design's.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        every: Option<u32>,
-        /// The side the numbers stand on; nothing for the design's.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        side: Option<Side>,
-        /// The one kind whose lines are counted, by its id; nothing for
-        /// every kind that is counted.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        only: Option<String>,
-        /// The number the count of the stretch begins from, taken up at its
-        /// first counted line; nothing where the count begins at the first
-        /// number given by hand.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        from: Option<String>,
+        /// Which numberings are turned on or off for it alone, by their ids.
+        #[serde(default, deserialize_with = "numberings::sound_each", skip_serializing_if = "BTreeMap::is_empty")]
+        numberings: NumberingsHeld,
         /// Begins a new run of its kind.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         new: bool,
@@ -493,14 +483,6 @@ fn full_width() -> u8 {
     100
 }
 
-fn yes() -> bool {
-    true
-}
-
-fn is_true(b: &bool) -> bool {
-    *b
-}
-
 fn is_zero(n: &u32) -> bool {
     *n == 0
 }
@@ -514,47 +496,13 @@ pub enum BreakKind {
     Column,
 }
 
-/// How a stretch numbers its lines: not at all, counted from the first
-/// number given by hand, or only by the numbers given.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Numbering {
-    #[default]
-    None,
-    Counted,
-    Given,
-}
-
-impl Numbering {
-    pub fn is_none(&self) -> bool {
-        *self == Numbering::None
-    }
-}
-
-/// The side of the text the numbers of a stretch stand on.
+/// A side of the text.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Side {
     #[default]
     Left,
     Right,
-}
-
-impl Side {
-    /// The other side: where the words in the margin stand.
-    pub fn other(self) -> Side {
-        match self {
-            Side::Left => Side::Right,
-            Side::Right => Side::Left,
-        }
-    }
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Side::Left => "left",
-            Side::Right => "right",
-        }
-    }
 }
 
 /// Where something that stands by itself stands: a figure, a table, an equation.
@@ -577,16 +525,12 @@ impl Block {
         Block::of_kind("text", content)
     }
 
-    /// A paragraph of a kind, not numbered.
+    /// A paragraph of a kind.
     pub fn of_kind(name: &str, content: Vec<Inline>) -> Block {
         Block::Paragraph {
             name: name.to_owned(),
             indent: 0,
-            numbering: Numbering::None,
-            every: None,
-            side: None,
-            only: None,
-            from: None,
+            numberings: NumberingsHeld::new(),
             new: false,
             done: false,
             short: None,
@@ -594,33 +538,7 @@ impl Block {
         }
     }
 
-    /// The same paragraph, numbered as said; any other block as it is.
-    pub fn numbered(mut self, how: Numbering, step: Option<u32>, on: Option<Side>) -> Block {
-        if let Block::Paragraph { numbering, every, side, .. } = &mut self {
-            *numbering = how;
-            *every = step;
-            *side = on;
-        }
-        self
-    }
-
-    /// The same paragraph, counting the lines of one kind only.
-    pub fn counting_only(mut self, kind: &str) -> Block {
-        if let Block::Paragraph { only, .. } = &mut self {
-            *only = Some(kind.to_owned());
-        }
-        self
-    }
-
-    /// The same paragraph, its stretch counting from the number given.
-    pub fn counting_from(mut self, number: &str) -> Block {
-        if let Block::Paragraph { from, .. } = &mut self {
-            *from = Some(number.to_owned());
-        }
-        self
-    }
-
-    /// The same paragraph, indented so many steps.
+    /// The same paragraph, indented so many steps; any other block as it is.
     pub fn indented(mut self, steps: u32) -> Block {
         if let Block::Paragraph { indent, .. } = &mut self {
             *indent = steps;
@@ -697,6 +615,13 @@ pub struct Section {
     pub affiliation: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subtitle: Option<String>,
+    /// The numberings of the elements that hold in it, the outermost first, by
+    /// their keys among those of the document ([`Document::numberings`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbered: Vec<String>,
+    /// The ids of the numberings of the document type that do not hold in it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbers_off: Vec<String>,
     /// Where what a part made deeper down is about begins and ends, and
     /// which of them this section is: given as the document is prepared,
     /// never sent.
@@ -790,6 +715,11 @@ pub struct Part {
     /// The name of the element, which is the heading where the kind prints one.
     pub title: Vec<Inline>,
     pub sections: Vec<Section>,
+    /// Which numberings hold in its name, as of a section, where it has no text of its own that says it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbered: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbers_off: Vec<String>,
     /// What holds where it stands, as of a section.
     #[serde(skip)]
     pub there: usize,
@@ -926,6 +856,9 @@ pub struct Document {
     /// the project carries, with what each is based on and how it differs.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<OwnKind>,
+    /// The numberings of its elements that hold in it, the outermost first.
+    #[serde(deserialize_with = "numberings::sound_list", skip_serializing_if = "Vec::is_empty")]
+    pub numberings: Vec<NumberingHanded>,
 }
 
 /// The identifiers by which one who has a document finds who wrote it.
@@ -1262,9 +1195,9 @@ mod tests {
                  {"kind":"citation","items":[{"id":"r1","locator":"45","label":"chapter","suppressAuthor":true}],"mode":"intext"},
                  {"kind":"footnote","content":[{"kind":"text","text":"n","marks":{}}]},
                  {"kind":"break"}]},
-               {"kind":"paragraph","name":"speaker","numbering":"counted","every":5,"side":"right","content":[{"kind":"text","text":"Nurse","marks":{}}]},
-               {"kind":"paragraph","name":"line","indent":0,"numbering":"counted","every":5,"side":"right","new":true,"content":[
-                 {"kind":"linemark","number":"45","counted":false,"hidden":true,"margin":"ia.","indent":1},
+               {"kind":"paragraph","name":"speaker","content":[{"kind":"text","text":"Nurse","marks":{}}]},
+               {"kind":"paragraph","name":"line","indent":0,"new":true,"content":[
+                 {"kind":"linemark","number":"45","margin":"ia.","indent":1},
                  {"kind":"text","text":"If only","marks":{}},
                  {"kind":"break"},
                  {"kind":"linemark"},
@@ -1292,43 +1225,24 @@ mod tests {
             },
             other => panic!("{other:?}"),
         }
-        let Block::Paragraph { name, indent, numbering, new, .. } = &doc.sections[0].blocks[0] else { panic!() };
-        assert_eq!(
-            (name.as_str(), *indent, *numbering, *new),
-            ("text", 0, Numbering::None, false),
-            "a paragraph is text unless it says otherwise"
-        );
-        let Block::Paragraph { name, numbering, every, side, .. } = &doc.sections[0].blocks[1] else { panic!() };
-        assert_eq!(
-            (name.as_str(), *numbering, *every, *side),
-            ("speaker", Numbering::Counted, Some(5), Some(Side::Right))
-        );
+        let Block::Paragraph { name, indent, new, .. } = &doc.sections[0].blocks[0] else { panic!() };
+        let is = (name.as_str(), *indent, *new);
+        assert_eq!(is, ("text", 0, false), "a paragraph is text unless it says otherwise");
         let Block::Paragraph { name, new, content, .. } = &doc.sections[0].blocks[2] else { panic!() };
         assert_eq!((name.as_str(), *new), ("line", true));
         assert_eq!(
             content[0],
             Inline::LineMark {
                 number: Some("45".into()),
-                counted: false,
-                hidden: true,
-                shown: false,
                 margin: Some("ia.".into()),
                 indent: 1,
-                continues: false
+                continues: false,
+                numbers: Default::default(),
             }
         );
         assert_eq!(
             content[3],
-            Inline::LineMark {
-                number: None,
-                counted: true,
-                hidden: false,
-                shown: false,
-                margin: None,
-                indent: 0,
-                continues: false
-            },
-            "a mark that says nothing is counted"
+            Inline::LineMark { number: None, margin: None, indent: 0, continues: false, numbers: Default::default() }
         );
         assert_eq!(doc.sections[0].blocks[3], Block::Break { what: BreakKind::Column });
         // Written again, each says what it says and nothing more, as it was sent.
@@ -1337,7 +1251,7 @@ mod tests {
         let json = serde_json::to_string(&doc.sections[0].blocks[2]).unwrap();
         assert!(
             json.starts_with(
-                r#"{"kind":"paragraph","name":"line","indent":0,"numbering":"counted","every":5,"side":"right","new":true,"content":[{"kind":"linemark","number":"45","counted":false,"hidden":true,"margin":"ia.","indent":1},"#
+                r#"{"kind":"paragraph","name":"line","indent":0,"new":true,"content":[{"kind":"linemark","number":"45","margin":"ia.","indent":1},"#
             ),
             "{json}"
         );

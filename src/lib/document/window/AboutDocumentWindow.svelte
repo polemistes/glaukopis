@@ -3,15 +3,15 @@
    * Document properties, called Properties for an element in the document:
    * what an element's document says of itself, one
    * window per element (as it stands since 2026-10-23): the
-   * details that stand on its first page and in the metadata of its files,
-   * with whether the lines of its pages are numbered; its type, what you are
-   * writing, which is its template; its reference style; its language; and
+   * details that stand on its first page and in the metadata of its files;
+   * its type, what you are writing, which is its template; the numberings of
+   * its text; its reference style; its language; and
    * the checklist of what is required of it, with what the document requires
    * otherwise than its type. What the element does not set it takes from the
    * elements over it: that is shown, and left for it to set its
    * own.
    *
-   * The type, the style, the language and what is required are written as
+   * The type, the numberings, the style, the language and what is required are written as
    * they are chosen, each a step of undo of its own; the details are written together when the window is
    * saved, by a press beside it too, and where something in it leads out of it: only *Cancel*, the cross and Escape
    * let go of them.
@@ -33,7 +33,8 @@
   import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
   import Requirements from './Requirements.svelte';
-  import { documents, templateUsedCached, typeAtCached } from '../documents.svelte';
+  import { documents, templateUsedCached } from '../documents.svelte';
+  import NumberingList from '$lib/numberings/NumberingList.svelte';
   import ReferenceStyle from '$lib/styles/ReferenceStyle.svelte';
 
   interface Props {
@@ -68,8 +69,6 @@
   const template = $derived(templateUsedCached(project, at) ?? null);
   /** About how many letters its lines have: what the checklist judges the quotations by. Nothing until it has been told. */
   const letters = $derived(documents.shownAt(project, at)?.letters);
-  /** Whether the lines are numbered where no element says so. */
-  const typeNumbers = $derived(typeAtCached(project, at)?.lineNumbers ?? false);
 
   /**
    * The name of the element over this one that a setting is taken from;
@@ -141,12 +140,6 @@
   const inheritedContributors = $derived(
     (inherited.settings.contributors ?? []).map((c) => c.name).join(', '),
   );
-  /** Whether the lines of the pages are numbered: as the element says, else as those over it, else as its layout. */
-  const linesNumbered = $derived(
-    draft.lineNumbers ?? inherited.settings.lineNumbers ?? typeNumbers,
-  );
-  /** Where the numbering of the lines comes from while the element says nothing of its own: an element over it, or the design. */
-  const linesFrom = $derived(draft.lineNumbers === undefined ? from('lineNumbers') : null);
   /** Whether the document is anonymized, as the window has it: as the element says, else as those over it. */
   const anonymized = $derived(draft.anonymous ?? inherited.settings.anonymous ?? false);
   const anonymizedFrom = $derived(draft.anonymous === undefined ? from('anonymous') : null);
@@ -225,8 +218,7 @@
 
   /** Keeps the details, where any was changed, and closes. */
   function save() {
-    if (written() !== opened)
-      write({ ...details(), lineNumbers: draft.lineNumbers, anonymous: draft.anonymous });
+    if (written() !== opened) write({ ...details(), anonymous: draft.anonymous });
     onclose();
   }
 
@@ -491,22 +483,13 @@
                 >{t('documents-inherited-from', { name: identifiersFrom })}</small
               >{/if}
           </div>
-
-          <div class="field">
-            <label class="check" data-line-numbers>
-              <input
-                type="checkbox"
-                checked={linesNumbered}
-                onchange={(e) => (draft.lineNumbers = e.currentTarget.checked)}
-              />
-              <span>{t('about-page-lines')}</span>
-            </label>
-            {#if linesFrom}<small>{t('documents-inherited-from', { name: linesFrom })}</small>{/if}
-          </div>
         </div>
       {:else if section === 'type'}
         <h3>{t('about-section-type')}</h3>
         <DocumentType {project} {at} ondone={save} />
+      {:else if section === 'numbering'}
+        <h3>{t('about-section-numbering')}</h3>
+        <NumberingList {project} element={at} />
       {:else if section === 'style'}
         <h3>{t('about-section-style')}</h3>
         <ReferenceStyle {project} {at} />

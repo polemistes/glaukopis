@@ -22,6 +22,7 @@ the changes, and what is decided of each.
   nothing beside them: what is not looked at is not accepted.
 - What is taken out in one place and put in at another is one change where it is the same words: a paragraph
   moved, divided or joined (`grouping.ts`). An object brought back where it stood is none.
+- A numbering added or taken away is one change with its numbers in the text, and those are taken back with it.
 - The changes are worked out a while after something was written, and never at every key.
 - A review closes when the other side takes the focus: the pane follows the active side.
 

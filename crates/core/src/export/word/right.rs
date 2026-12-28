@@ -1,7 +1,7 @@
 //! What Pandoc wrote for Word, set right in the text itself: every
 //! paragraph in the style it is to have, the tables and the equations where
-//! they stand, the lines of verse each by itself with its number in the
-//! margin, and a page begun by the paragraph that stands first on it.
+//! they stand, the lines of verse each by itself with what stands beside it in
+//! the margin, and a page begun by the paragraph that stands first on it.
 
 use std::collections::{HashMap, HashSet};
 
@@ -10,7 +10,7 @@ use roxmltree::{Document, Node};
 use super::edits::{Edits, child, inner, is, run_style, say, style, value, words};
 use super::styles::{indents, is_fixed, jc, number_of};
 use super::{W, style_id, twips};
-use crate::export::form::{Align, Form, Set};
+use crate::export::form::{Align, Annotations, Form, Set};
 use crate::export::package::xml;
 
 const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
@@ -295,9 +295,9 @@ fn set_paragraph(
         return;
     }
     if let Some(at) = known.indents.get(is_now.as_str()).or(known.indents.get(had)).filter(|_| table.is_none()) {
-        // Where the first line is said to begin otherwise already, it does so beside its number too.
+        // Where the first line is said to begin otherwise already, it does so with words beside it too.
         let at = if said.iter().any(|(tag, _)| *tag == "ind") { (at.0, at.1, 0.0) } else { *at };
-        hang_number(p, at, text, known, &mut said, edits);
+        hang_aside(p, at, known, &mut said, edits);
     }
     say(edits, p, text, &said);
 }
@@ -360,138 +360,51 @@ fn set_number(p: Node, style: Option<&str>, room: f64, edits: &mut Edits) {
 
 // ---- lines, and what stands beside them
 
-/// What stands beside a line and is taken out of it: its number, and what the writer put in the margin.
-#[derive(Default)]
-struct Aside {
-    /// At the left, and at the right: each the words, the style they have, and how far from the text they stand.
-    sides: [Vec<(String, &'static str, f64)>; 2],
+/// The style of the words that the writer put in the margin beside a line.
+const MARGIN: &str = "VerseMargin";
+
+/// A run is of the words beside its line.
+fn is_aside(run: Node) -> bool {
+    run_style(run) == Some(MARGIN)
 }
 
-/// The style of a run that stands beside its line.
-fn aside(run: Node) -> Option<&'static str> {
-    match run_style(run) {
-        Some("VerseNumber") => Some("VerseNumber"),
-        Some("VerseMargin") => Some("VerseMargin"),
-        _ => None,
-    }
+/// Takes the words beside a line out of its runs, at the end of which they stand; none where there are none.
+fn aside_in(runs: &mut Vec<Node>) -> Option<String> {
+    let from = runs.iter().rposition(|run| !is_aside(*run)).map_or(0, |last| last + 1);
+    let said: String = runs.drain(from..).map(words).collect();
+    let said = said.trim_matches(['\u{a0}', ' ']);
+    (!said.is_empty()).then(|| said.to_owned())
 }
 
-impl Aside {
-    /// Takes what stands beside a line out of its runs, at the head and at the end.
-    fn taken(runs: &mut Vec<Node>, f: &Form) -> Aside {
-        let mut out = Aside::default();
-        // Where the lines of the pages are numbered, as here, the text has no numbers of its own beside them.
-        let numbered = f.page.lines.is_some();
-        for (side, beside) in out.sides.iter_mut().enumerate() {
-            loop {
-                let run = if side == 0 { runs.first() } else { runs.last() };
-                let Some((run, style)) = run.and_then(|run| Some((*run, aside(*run)?))) else { break };
-                let said = words(run).trim_matches(['\u{a0}', ' ']).to_owned();
-                if side == 0 {
-                    runs.remove(0);
-                } else {
-                    runs.pop();
-                }
-                if numbered && style == "VerseNumber" {
-                    continue;
-                }
-                let same = beside.last_mut().filter(|(_, of, _)| *of == style);
-                match same {
-                    Some((before, ..)) if side == 0 => *before = format!("{before} {said}").trim().to_owned(),
-                    Some((before, ..)) => *before = format!("{said} {before}").trim().to_owned(),
-                    None => {
-                        let numbers =
-                            if side == 0 { crate::document::Side::Left } else { crate::document::Side::Right };
-                        let gap = if style == "VerseNumber" {
-                            f.verse.numbers_gap
-                        } else {
-                            f.verse.annotations_gap(numbers.other()).max(f.verse.numbers_gap)
-                        };
-                        beside.push((said, style, gap));
-                    }
-                }
-            }
-        }
-        out
-    }
-
-    fn is_empty(&self) -> bool {
-        self.sides.iter().all(Vec::is_empty)
-    }
-
-    /// What is said of the paragraph so that they stand in the margins, by tabs, and what is
-    /// written before its words and after them. The text begins `start` in, and its first line `first` further.
-    fn hung(&self, start: f64, first: f64, end: f64, f: &Form) -> (Vec<(&'static str, String)>, String, String) {
-        let size = |style: &str| {
-            let set = if style == "VerseNumber" { &f.verse.number } else { &f.verse.margin };
-            if set.size > 0.0 { set.size } else { f.text.set.size }
-        };
-        let wide = |(words, style, gap): &(String, &'static str, f64)| {
-            gap + words.chars().count() as f64 * size(style) * 0.6 + 4.0
-        };
-        let run = |(words, style, _): &(String, &'static str, f64)| {
-            format!(
-                "<w:r><w:rPr><w:rStyle w:val=\"{style}\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>",
-                xml(words)
-            )
-        };
-        let tab = "<w:r><w:tab/></w:r>";
-        let place = |align: &str, at: f64| format!("<w:tab w:val=\"{align}\" w:pos=\"{}\"/>", twips(at));
-        let text_width = f.page.text_width();
-        let [left, right] = &self.sides;
-        let out_left = left.iter().map(wide).fold(0.0, f64::max);
-        let out_right = right.iter().map(wide).fold(0.0, f64::max);
-        let (mut tabs, mut head, mut tail) = (String::new(), String::new(), String::new());
-        if !left.is_empty() {
-            // The outermost stands first in the line.
-            let mut left: Vec<_> = left.iter().collect();
-            left.sort_by(|a, b| b.2.total_cmp(&a.2));
-            for of in left {
-                tabs.push_str(&place("right", -of.2));
-                head.push_str(&format!("{tab}{}", run(of)));
-            }
-            tabs.push_str(&place("left", start + first));
-            head.push_str(tab);
-        }
-        let mut right: Vec<_> = right.iter().collect();
-        right.sort_by(|a, b| a.2.total_cmp(&b.2));
-        for of in right {
-            tabs.push_str(&place("left", text_width + of.2));
-            tail.push_str(&format!("{tab}{}", run(of)));
-        }
-        let first = if out_left > 0.0 { -(start + out_left) } else { first };
-        let end = if out_right > 0.0 { -out_right } else { end };
-        let said = vec![("tabs", format!("<w:tabs>{tabs}</w:tabs>")), ("ind", indents(start, end, first))];
-        (said, head, tail)
-    }
+/// What is said of a paragraph so that such words stand in the margin, by a tab, and what is written after its own words.
+/// The text begins `start` in, and its first line `first` further.
+fn hung(said: &str, (start, end, first): (f64, f64, f64), f: &Form) -> (Vec<(&'static str, String)>, String) {
+    let Annotations { set, gap } = &f.annotations;
+    let size = if set.size > 0.0 { set.size } else { f.text.set.size };
+    let wide = gap + said.chars().count() as f64 * size * 0.6 + 4.0;
+    let tabs = format!("<w:tabs><w:tab w:val=\"left\" w:pos=\"{}\"/></w:tabs>", twips(f.page.text_width() + gap));
+    let run = format!(
+        "<w:r><w:tab/></w:r><w:r><w:rPr><w:rStyle w:val=\"{MARGIN}\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>",
+        xml(said)
+    );
+    // The paragraph goes over the margin, where its last line has them.
+    let end = if wide > 0.0 { -wide } else { end };
+    (vec![("tabs", tabs), ("ind", indents(start, end, first))], run)
 }
 
-/// The number of a paragraph of prose stands in the margin, where no other line in it has one.
-fn hang_number(
-    p: Node,
-    (start, end, first): (f64, f64, f64),
-    text: &str,
-    known: &Known,
-    said: &mut Vec<(&str, String)>,
-    edits: &mut Edits,
-) {
+/// The words beside a paragraph of prose stand in the margin, where no other line in it has any.
+fn hang_aside(p: Node, room: (f64, f64, f64), known: &Known, said: &mut Vec<(&str, String)>, edits: &mut Edits) {
     let mut runs: Vec<Node> = p.children().filter(|n| n.is_element() && !is(*n, "pPr")).collect();
     let all = runs.clone();
-    let beside = Aside::taken(&mut runs, known.f);
-    if runs.len() == all.len() || runs.iter().any(|run| aside(*run).is_some()) {
+    let beside = aside_in(&mut runs);
+    if runs.len() == all.len() || runs.iter().any(|run| is_aside(*run)) {
         return;
     }
-    for run in all.iter().filter(|run| !runs.iter().any(|kept| kept.id() == run.id())) {
-        edits.remove(*run);
-    }
-    if beside.is_empty() {
-        return;
-    }
-    let (hung, head, tail) = beside.hung(start, first, end, known.f);
+    all[runs.len()..].iter().for_each(|run| edits.remove(*run));
+    let Some(beside) = beside else { return };
+    let (hung, tail) = hung(&beside, room, known.f);
     said.retain(|(tag, _)| *tag != "ind");
     said.extend(hung);
-    let at = child(p, "pPr").map_or_else(|| inner(p, text), |of| of.range().end);
-    edits.insert(at, head);
     edits.insert(p.range().end - "</w:p>".len(), tail);
 }
 
@@ -517,7 +430,7 @@ fn verse(p: Node, said: &[(&str, String)], within: bool, text: &str, known: &Kno
         .iter()
         .map(|runs| {
             let of = runs.iter().find_map(speaker)?;
-            let beside = |run: &Node| aside(*run).is_some() || spaces(run);
+            let beside = |run: &Node| is_aside(*run) || spaces(run);
             runs.iter().all(|run| beside(run) || speaker(run).is_some_and(|other| other.0 == of.0)).then_some(of)
         })
         .collect();
@@ -531,8 +444,8 @@ fn verse(p: Node, said: &[(&str, String)], within: bool, text: &str, known: &Kno
             continue;
         }
         let mut of: Vec<(&str, String)> = if n == 0 { said.to_vec() } else { Vec::new() };
-        // Within a table there is no margin: there they stand at the head of the line, or at its end, as they are.
-        let beside = if within { Aside::default() } else { Aside::taken(&mut runs, known.f) };
+        // Within a table there is no margin: there they stand at the end of the line, as they are.
+        let beside = if within { None } else { aside_in(&mut runs) };
         let speaks = speaks[n];
         let (style, set) = speaks.map_or((line.as_str(), *set), |(id, set)| (id.as_str(), *set));
         of.push(("pStyle", format!("<w:pStyle w:val=\"{style}\"/>")));
@@ -546,11 +459,11 @@ fn verse(p: Node, said: &[(&str, String)], within: bool, text: &str, known: &Kno
         } else if let Some(room) = known.apart(over, style, goes_on[n].then(|| of_line(n + 1))) {
             of.push(("spacing", room));
         }
-        let (mut head, mut tail) = (String::new(), String::new());
-        if !beside.is_empty() {
-            let hung = beside.hung(set.start, set.first, set.end, known.f);
+        let mut tail = String::new();
+        if let Some(beside) = beside {
+            let hung = hung(&beside, (set.start, set.end, set.first), known.f);
             of.extend(hung.0);
-            (head, tail) = (hung.1, hung.2);
+            tail = hung.1;
         }
         let words: String = runs
             .iter()
@@ -563,7 +476,7 @@ fn verse(p: Node, said: &[(&str, String)], within: bool, text: &str, known: &Kno
                 }
             })
             .collect();
-        out.push_str(&paragraph(&of, &format!("{head}{words}{tail}")));
+        out.push_str(&paragraph(&of, &format!("{words}{tail}")));
         apart = false;
     }
     if out.is_empty() { text[p.range()].to_owned() } else { out }

@@ -64,7 +64,7 @@ const PIECE = 8;
 
 /** What is not text, whose words are not checked. */
 const NOT_WORDS =
-  '.citation, .math, [data-math], .crossref, .doc-field, .refmark, .line-number, .line-margin, .linemark, .found, .footnote, .equation, code, svg';
+  '.citation, .math, [data-math], .crossref, .doc-field, .place-number, .line-number, .line-margin, .linemark, .found, .footnote, .equation, code, svg';
 
 /** Elements that are blocks, between which words do not run on. */
 const BLOCKS = new Set([
@@ -284,10 +284,18 @@ function markAll(el: HTMLElement, s: Shown) {
   }
 }
 
+const isOfNumbers = ({ type, addedNodes, removedNodes }: MutationRecord): boolean =>
+  type === 'childList' &&
+  [...addedNodes, ...removedNodes].every(
+    (node) => node instanceof Element && node.matches('.line-number'),
+  );
+
 /** For an element whose name or text is drawn without an editor. */
 export function spellingMarks(el: HTMLElement, drawn: Drawn) {
   // Put in anew, or filled in afterwards, as formulas are: looked at again.
-  const changes = new MutationObserver(() => {
+  const changes = new MutationObserver((all) => {
+    // The numbers beside the lines are no words, and may be put in anew with every line that is written elsewhere.
+    if (all.every(isOfNumbers)) return;
     s.stale = true;
     if (s.visible) want(el);
   });

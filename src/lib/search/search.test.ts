@@ -157,8 +157,14 @@ describe('the passages of a text', () => {
     },
   );
 
-  it('pass over reference marks, read from the blocks, from the project and from an editor', () => {
-    const marked = [p(t('For God so '), { kind: 'refmark', label: '3:16' }, t('loved the world'))];
+  it('pass over numbers at places, read from the blocks, from the project and from an editor', () => {
+    const marked = [
+      p(
+        t('For God so '),
+        { kind: 'place', numbering: 'V', said: { number: '3:16' } },
+        t('loved the world'),
+      ),
+    ];
     expect(bodyPassages(marked)[0].text).toBe('For God so loved the world');
     const { pr, elements } = project(marked);
     const fragment = pr.fragment(elements[0], 'body')!;
@@ -181,11 +187,11 @@ describe('the passages of a text', () => {
           linemark({ number: '1' }),
           t('If only the'),
           { kind: 'break' },
-          linemark({ counted: false, margin: 'ia.' }),
+          linemark({ margin: 'ia.' }),
           t('Argo had flown'),
         ],
         'line',
-        { indent: 0, numbering: 'counted' },
+        { indent: 0, numberings: { L: true } },
       ),
     ];
     const text = 'If only the\nArgo had flown';
@@ -204,11 +210,11 @@ describe('the passages of a text', () => {
           linemark({ number: '1' }),
           t('Ah the'),
           { kind: 'break' },
-          linemark({ counted: false, margin: 'ia.' }),
+          linemark({ margin: 'ia.' }),
           t('Ah had flown'),
         ],
         'line',
-        { indent: 0, numbering: 'counted' },
+        { indent: 0, numberings: { L: true } },
       ),
     ]);
   });
@@ -555,8 +561,8 @@ describe('replacing', () => {
     );
   });
 
-  it('keeps a reference mark that stands among the words, before the same words as it did', () => {
-    const verse: Inline = { kind: 'refmark', label: '3:16' };
+  it('keeps a number that stands among the words, before the same words as it did', () => {
+    const verse: Inline = { kind: 'place', numbering: 'V', said: { number: '3:16' } };
     const after = (content: Inline[], words: string, by: string) => {
       const { pr, elements } = project([p(...content)]);
       const texts = new Texts(pr);

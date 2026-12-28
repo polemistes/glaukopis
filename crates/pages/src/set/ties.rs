@@ -6,7 +6,7 @@
 //! `src/lib/project/model/changing/designs.ts`). A half at a word ties that
 //! word to the word of the other half; a half with no place keeps the two
 //! elements in step all through, by the ways that are chosen for them: where
-//! both have the same inline number, paragraph by paragraph, and evenly
+//! both have the same number at a place, paragraph by paragraph, and evenly
 //! between the ties there are, each having come as great a part of its way as
 //! the other. Nothing else ties two texts.
 //!
@@ -129,7 +129,7 @@ pub struct Ties {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Found {
-    /// How many inline numbers both have, in the same order.
+    /// How many numbers at places in the text both have, in the same order.
     pub numbers: usize,
     /// How many paragraphs each has.
     pub paragraphs: [usize; 2],
@@ -142,7 +142,7 @@ fn element(read: &Read, id: &str) -> Option<usize> {
     read.elements.iter().position(|e| e.id.as_deref() == Some(id))
 }
 
-/// The inline numbers of some things, with their places, in their order.
+/// The numbers at places in some things, with where they stand, in their order.
 fn marks(read: &Read, of: Range<usize>) -> Vec<(&str, At)> {
     let mut out = Vec::new();
     for item in of {
@@ -153,7 +153,7 @@ fn marks(read: &Read, of: Range<usize>) -> Vec<(&str, At)> {
     out
 }
 
-/// The places where those of one have the same inline numbers as those of the other: as many as there can be in the
+/// The places where those of one have the same numbers as those of the other: as many as there can be in the
 /// order of both. So where the numbers begin again in every chapter, one that the other lacks is not taken for that of
 /// a later chapter, by which fewer would be the same.
 fn same_numbers(read: &Read, a: Range<usize>, b: Range<usize>) -> Vec<(At, At)> {

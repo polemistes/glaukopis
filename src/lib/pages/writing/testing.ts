@@ -25,19 +25,25 @@ const [WIDE, LINES] = [20, 6];
 const [LEFT, TOP] = [50, 40];
 
 const wordsOf = (content: readonly Inline[]) =>
-  content.map((one) => (one.kind === 'text' ? one.text : '#')).join('');
+  content
+    .map((one) => (one.kind === 'text' ? one.text : one.kind === 'break' ? '\n' : '#'))
+    .join('');
 
-/** A text in lines, each from one letter to another. */
+/** A text in lines, each from one letter to another, those that the writer broke among them. */
 function broken(text: string): [from: number, to: number][] {
   const out: [number, number][] = [];
   let from = 0;
-  while (text.length - from > WIDE) {
-    const space = text.lastIndexOf(' ', from + WIDE);
-    const to = space > from ? space : from + WIDE;
-    out.push([from, to]);
-    from = space > from ? to + 1 : to;
+  for (const line of text.split('\n')) {
+    const end = from + line.length;
+    while (end - from > WIDE) {
+      const space = text.lastIndexOf(' ', from + WIDE);
+      const to = space > from ? space : from + WIDE;
+      out.push([from, to]);
+      from = space > from ? to + 1 : to;
+    }
+    out.push([from, end]);
+    from = end + 1;
   }
-  out.push([from, text.length]);
   return out;
 }
 

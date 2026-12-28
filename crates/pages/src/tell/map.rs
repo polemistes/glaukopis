@@ -25,7 +25,8 @@ use crate::read::behind;
 use crate::read::cells::{self, Own, Parts};
 use crate::read::colour;
 use crate::read::counting::Sign;
-use crate::read::design::{Design, ENTRY_AUTHORS, step_of};
+use crate::read::design::{Design, ENTRY_AUTHORS, NUMBER_MARGIN, NUMBER_TEXT, step_of};
+use crate::read::letters::reach;
 use crate::read::made::AUTHORS;
 use crate::read::reading::{Cargo, Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
@@ -33,16 +34,18 @@ use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
 use crate::read::shapes::{Shape, turned};
 use crate::read::sheet::{BOXES, BoxDesign, By, Carries, LEFT, Rect, Waits};
 use crate::read::syllables::rules_of;
+use crate::set::along;
 use crate::set::blocks::is_hung;
 use crate::set::book::Book;
-use crate::set::flow::{Aside, CellAt, Flow, Of, Put, Stands};
+use crate::set::flow::{Aside, CellAt, Flow, Numbers, Of, Put, Stands};
 use crate::set::leads::{Where, lead_of};
 use crate::set::lines::{Line, Measured, Placed};
 use crate::set::paging::{Holds, Page, PageBox, Piece};
 use crate::set::quarter;
 use crate::set::running::Running;
 use crate::set::same::{self, Set};
-use crate::set::source::{At, Kind, Source, Spot, all_put, source_of, texts_of};
+use crate::set::source::{At, Kind, Source, Spot, all_put, as_read, source_of, texts_of};
+use glaukopis_document::numberings::{NumberAt, NumberPosition, Usually};
 
 /// Some letters of a line that stand together: from where on the page and how
 /// wide, and the first place in the writer's text that they came from and the
@@ -104,6 +107,39 @@ pub struct MapSign {
     pub on: Vec<(u32, u32, u32)>,
 }
 
+/// A number of a numbering at a text, where it stands on the page. One that is counted and not printed is there too, and so
+/// is a line that the numbering holds for and does not count, each with the room that a number would have in the margin.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MapNumber {
+    /// The id of the numbering, and what tells that from every other of the document (`Numbered::key`).
+    pub numbering: String,
+    pub key: String,
+    /// The letter of the text that something is said of it at: that with which its line begins, or its place.
+    pub at: u32,
+    /// Nothing where it is not counted.
+    pub label: Option<String>,
+    /// What is printed; nothing where it is not.
+    pub printed: Option<String>,
+    pub position: NumberPosition,
+    /// Something is said of it by hand.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub set: bool,
+    /// It is counted as one with the one before.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub joined: bool,
+    /// The count begins at it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub begins: bool,
+    /// How it would be where nothing was said of just that by hand.
+    pub usually: Usually,
+    /// The line here that it stands at, by its number.
+    pub line: u32,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
 fn one() -> u32 {
     1
 }
@@ -150,6 +186,9 @@ pub struct MapThing {
     /// table, as things of their own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cells: Option<Vec<MapCell>>,
+    /// The numbers of numberings at it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub numbers: Vec<MapNumber>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -694,7 +733,9 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
 /// the letter that it came from. What is said of it is said of all signs of the style.
 fn look_of_sign(book: &Book, Asked { kind, style, spot, .. }: &Asked) -> Option<LookTold> {
     let flow = &book.flow;
-    if !["lead", "note-call", ENTRY_AUTHORS].contains(&style.as_str()) && !style.ends_with("-sign") {
+    if !["lead", "note-call", ENTRY_AUTHORS, NUMBER_TEXT, NUMBER_MARGIN].contains(&style.as_str())
+        && !style.ends_with("-sign")
+    {
         return None;
     }
     let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
@@ -709,9 +750,18 @@ fn look_of_sign(book: &Book, Asked { kind, style, spot, .. }: &Asked) -> Option<
             came == Came::Nothing || from == spot.at
         };
         let sign = ready.signs.iter().find(|sign| sign.style == *style && is_it(&sign.range));
-        // The number of the line that a note is to is none of its text.
-        let by_line = || (*kind == Kind::Note && style == "note-sign").then_some(&flow.read.asides.note);
-        let look = sign.map(|sign| &sign.look).or_else(by_line)?;
+        // A number in a margin is none of its text.
+        let in_margin = || {
+            let steps = &spot.place.steps;
+            let numbers = book.running.first()?.along.numbers(spot.place.element.as_deref(), steps);
+            let one = numbers.iter().find(|one| one.at == spot.at || (one.from..=one.upto).contains(&spot.at))?;
+            Some(flow.aside_look(Aside::Number(one.n)))
+        };
+        let look = match sign {
+            Some(sign) => &sign.look,
+            None if style == NUMBER_MARGIN => in_margin()?,
+            None => return None,
+        };
         let path = Some(format!("styles/{}", step_of(style)));
         let mut told = LookTold { look: said_of(&**look), path, ..LookTold::default() };
         tell_names(book, of, &mut told);
@@ -783,7 +833,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         };
         let Some(Source { text, made, .. }) = source_of(flow, of).filter(is_it) else { continue };
         if style == MARGIN {
-            let words = text.beside.iter().find_map(|beside| beside.margin.as_ref())?;
+            let words = text.beside.first().map(|beside| &beside.margin)?;
             return Some(told(&flow.aside(words, Aside::Margin).set.ready.look, path(MARGIN)));
         }
         let ready = &text.ready;
@@ -1196,14 +1246,15 @@ pub(super) struct Standing<'a> {
     sign: Option<MapWord>,
     initial: Vec<Placed>,
     cells: Option<Vec<MapCell>>,
+    numbers: Vec<MapNumber>,
 }
 
 impl<'a> Standing<'a> {
     fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
         let (lines, initial) = (Vec::new(), Vec::new());
         let (rooms, turn, scale) = (Vec::new(), 0.0, 1.0);
-        let (room, signs, sign, cells) = (None, Vec::new(), None, None);
-        Standing { of, kind, place, style, room, rooms, turn, scale, lines, signs, sign, initial, cells }
+        let (room, signs, sign, cells, numbers) = (None, Vec::new(), None, None, Vec::new());
+        Standing { of, kind, place, style, room, rooms, turn, scale, lines, signs, sign, initial, cells, numbers }
     }
 
     /// Some words of a line, by their numbers there, are a small sign of it.
@@ -1234,6 +1285,9 @@ impl<'a> Standing<'a> {
         for cell in self.cells.iter_mut().flatten() {
             (cell.x, cell.y) = (near(cell.x + x), near(cell.y + y));
         }
+        for number in &mut self.numbers {
+            (number.x, number.y) = (near(number.x + x), near(number.y + y));
+        }
     }
 
     /// Puts it on the page from a corner on, where it is so much smaller than it is said to be.
@@ -1256,15 +1310,19 @@ impl<'a> Standing<'a> {
             (cell.x, cell.y) = (across(cell.x), down(cell.y));
             (cell.width, cell.height) = (long(cell.width), long(cell.height));
         }
+        for number in &mut self.numbers {
+            (number.x, number.y) = (across(number.x), down(number.y));
+            (number.width, number.height) = (long(number.width), long(number.height));
+        }
     }
 
     pub(super) fn told(self) -> Option<MapThing> {
-        let Standing { kind, place, style, room, turn, scale, lines, signs, cells, .. } = self;
+        let Standing { kind, place, style, room, turn, scale, lines, signs, cells, numbers, .. } = self;
         let Rect { x, y, width, height } = room?;
         let lines = matches!(kind, Kind::Text | Kind::Note).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
         let style = style.to_owned();
-        Some(MapThing { kind, place, style, x, y, width, height, turn, scale, lines, signs, cells })
+        Some(MapThing { kind, place, style, x, y, width, height, turn, scale, lines, signs, cells, numbers })
     }
 }
 
@@ -1345,28 +1403,8 @@ fn thing<'a>(
         Stands::Aside { words, what, width, align } => {
             let Some(source) = source_of(flow, of) else { return };
             match what {
-                // The number of a line is the program's, and so are the words at a break between boxes.
-                Aside::Number | Aside::Broken(_) => {}
-                // That of the line that a note is to stands before it as its sign does.
-                Aside::Note => {
-                    let wide = flow.aside(words, *what).width;
-                    let standing = text(of, &source, out);
-                    let there = standing.lines.iter().position(|line| (line.base - y).abs() < 0.02);
-                    let Some(nth) = there else { return };
-                    // It comes before all other words of the line.
-                    for (line, from, to) in standing.signs.iter_mut().flat_map(|sign| &mut sign.on) {
-                        let by = u32::from(*line == nth as u32);
-                        (*from, *to) = (*from + by, *to + by);
-                    }
-                    standing.signed("note-sign", (0, 0), (nth, 0..1));
-                    let line = &mut standing.lines[nth];
-                    line.words.insert(0, (near(x), near(wide), 0, 0));
-                    let right = (line.x + line.width).max(x + wide);
-                    line.x = near(line.x.min(x));
-                    line.width = near(right - line.x);
-                    let room = Rect { x, y: line.y, width: wide, height: line.height };
-                    standing.takes(room);
-                }
+                // The words at a break between boxes are the program's, and a number is told with its line.
+                Aside::Number(_) | Aside::Broken(_) => {}
                 // What the writer put in the margin leads to the line that it stands beside.
                 Aside::Margin => {
                     let Some(line) = out.iter().rev().find(|there| there.of == of).and_then(|there| there.lines.last())
@@ -1394,6 +1432,14 @@ fn thing<'a>(
                 }
             }
         }
+        // The letters are told of one line, without what stands at that.
+        Stands::Numbers(line) if !each => {
+            let Some(standing) = out.iter_mut().rev().find(|there| there.of == of && there.style != MARGIN) else {
+                return;
+            };
+            numbers_at(flow, running, (put, line), (x, y), standing);
+        }
+        Stands::Numbers(_) => {}
         Stands::Table { width, height, cells, .. } => {
             let Some((Item { place, style, .. }, grid)) = flow.shown(of).zip(flow.grid_of(of)) else { return };
             let mut standing = Standing::new(of, Kind::Table, place.clone(), style);
@@ -1415,6 +1461,71 @@ fn thing<'a>(
         }
         // A table made smaller to fit is a piece of its own by the time a page is mapped (`Piece::scaled`).
         Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. } | Stands::Scaled { .. } => {}
+    }
+}
+
+/// Tells of the numbers that the last line of a text has: in it, beside it and over it.
+fn numbers_at(
+    flow: &Flow,
+    running: &Running,
+    (put, line): (&Put, &Numbers),
+    (x, y): (f64, f64),
+    standing: &mut Standing,
+) {
+    let Some(nth) = standing.lines.len().checked_sub(1) else { return };
+    let along = &running.along;
+    let told = |one: &NumberAt, room: Rect| {
+        let NumberAt { n, at, number, .. } = one;
+        MapNumber {
+            numbering: along.numberings()[*n].id.clone(),
+            key: along.key(*n).to_owned(),
+            at: *at,
+            label: number.label.clone(),
+            printed: number.printed.clone(),
+            position: along::position(along, one),
+            set: number.set,
+            joined: number.joined,
+            begins: number.begins,
+            usually: number.usually,
+            line: nth as u32,
+            x: near(room.x),
+            y: near(room.y),
+            width: near(room.width),
+            height: near(room.height),
+        }
+    };
+    let room_of = |n: usize, x: f64, y: f64, width: f64| {
+        let (up, down) = reach(flow.aside_look(Aside::Number(n)));
+        Rect { x, y: y - up, width, height: up + down }
+    };
+    // Those in the text are small signs of it, in the order that they stand in.
+    if let Some(text) = as_read(flow, put.of) {
+        let here = standing.signs.iter().filter(|sign| sign.style == NUMBER_TEXT);
+        let mut here: Vec<(u32, u32)> =
+            here.flat_map(|sign| &sign.on).filter(|on| on.0 == nth as u32).map(|on| (on.1, on.2)).collect();
+        here.sort_unstable();
+        let words = &standing.lines[nth].words;
+        let within = text.ready.numbers.iter().filter(|of| (line.from..line.next).contains(&of.range.start));
+        let numbers = along.numbers(standing.place.element.as_deref(), &standing.place.steps);
+        let mut in_text = Vec::new();
+        for (of, (from, to)) in within.zip(here) {
+            let Some(one) = numbers.iter().find(|one| (one.n, one.at) == (of.n, of.at)) else { continue };
+            let Some((first, last)) = words.get(from as usize).zip(words.get((to as usize).max(1) - 1)) else {
+                continue;
+            };
+            let (from, to) = (first.0.min(last.0), (first.0 + first.1).max(last.0 + last.1));
+            // As high as its own letters, and raised as they are.
+            let sign = text.ready.signs.iter().find(|sign| sign.style == NUMBER_TEXT && sign.range == of.range);
+            let Some(look) = sign.map(|sign| &sign.look) else { continue };
+            let (up, down) = reach(look);
+            let base = y - look.raise * look.size;
+            in_text.push(told(one, Rect { x: from, y: base - up, width: to - from, height: up + down }));
+        }
+        standing.numbers.extend(in_text);
+    }
+    for of in along::placed(flow, running, put) {
+        let (left, base) = (x - put.x + of.x, y - put.y + of.y);
+        standing.numbers.push(told(of.one, room_of(of.one.n, left, base, of.width)));
     }
 }
 
@@ -1510,6 +1621,8 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<(MapWord, Range<usize>)
         start: usize,
         end: usize,
     }
+    // So is the number of a numbering, whatever comes after it.
+    let ends_number = |at: usize| ready.numbers.iter().any(|number| number.range.end == at);
     // The number of a note is a word by itself, also after words that were made of the same citation.
     let begins_sign = |at: usize| ready.signs.iter().any(|sign| !sign.range.is_empty() && sign.range.start == at);
     // Where the things printed in the line were written: a word never reaches over one, as a full stop that a note
@@ -1535,6 +1648,7 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<(MapWord, Range<usize>)
             !ready.text[word.end.min(of.start)..of.start].contains(char::is_whitespace)
                 && (word.thing == thing || (came == Came::Nothing && word.thing.is_none()))
                 && (thing.is_none() || !begins_sign(of.start))
+                && !ends_number(of.start)
                 && !(word.is_word && begins.binary_search(&of.start).is_ok())
                 && (thing.is_some() || !things.iter().any(|&at| at < word.from.max(from) && at >= word.to.min(to)))
         });

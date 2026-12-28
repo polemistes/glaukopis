@@ -5,9 +5,9 @@ use super::*;
 /// A document with something of everything in it, in the design of a type:
 /// the files that are looked at, and measured.
 pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
+    use crate::document::Cell;
     use crate::document::Placed;
     use crate::document::fixtures::{mark, reference, text};
-    use crate::document::{Cell, Numbering};
     use crate::files::figures::fixtures::{PNG, SVG};
     use crate::templates::Templates;
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
@@ -57,7 +57,6 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         ),
         (None, "from the day the two first stood apart."),
     ];
-    let numbered = |block: Block| block.numbered(Numbering::Counted, Some(5), None).counting_from("1");
     let mut table = poems("t-poems");
     table.rows.push(vec![
         Cell { content: vec![kind("text", "Hymns")], ..Cell::default() },
@@ -81,13 +80,13 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         kind("numbered", "Counted second."),
         kind("numbered", "Counted within.").indented(1),
         para(1).indented(1),
-        numbered(kind("speaker", "Chorus")),
+        kind("speaker", "Chorus"),
     ];
-    kinds.push(numbered(crate::document::fixtures::lines("line", verse)));
-    kinds.push(numbered(crate::document::fixtures::lines(
+    kinds.push(crate::document::fixtures::lines("line", verse));
+    kinds.push(crate::document::fixtures::lines(
         "line",
         vec![(None, "A second stanza begins"), (None, "and is soon at its end.")],
-    )));
+    ));
     kinds.extend([
         kind("direction", "They go out."),
         kind("headword", "menis"),
@@ -344,9 +343,9 @@ fn names_kinds_and_texts_are_set_by_their_classes() {
     assert!(rule(&h, "span.gk-kind-foreign").contains("font-style: italic"), "{h}");
     assert!(rule(&h, "li ul").contains("list-style-type: \"–\\2002\""), "{h}");
     assert!(rule(&h, "ol ol").contains("list-style-type: lower-alpha"), "{h}");
-    // The numbers of lines hang before them, and take no room from the words.
-    assert!(h.contains("<span class=\"verse-number gk-left\""), "{h}");
-    assert!(h.contains(".verse-number.gk-left { display: inline-block;"), "{h}");
+    // The words in the margin stand at the end of their lines, and take no room from those.
+    assert!(h.contains("<span class=\"verse-margin gk-right\""), "{h}");
+    assert!(h.contains(".verse-margin.gk-right { float: right;"), "{h}");
 }
 
 #[test]
@@ -433,7 +432,7 @@ fn kinds_of_words_on_the_web() {
     assert!(!h.contains("Zzdraftzz"));
 }
 
-/// A citation, a formula and an inline number have the marks of the words about them, and a title that the style has in
+/// A citation and a formula have the marks of the words about them, and a title that the style has in
 /// italics stands upright in a citation that is in italics itself.
 #[test]
 fn what_stands_among_marked_words_is_marked_as_they_are() {
@@ -451,7 +450,6 @@ fn what_stands_among_marked_words_is_marked_as_they_are() {
         text(", bold "),
         strong(cite_of("r9")),
         strong(Inline::math("x")),
-        strong(Inline::refmark("3:16")),
         text("."),
     ])];
     let h = page(&s, &r);
@@ -460,13 +458,12 @@ fn what_stands_among_marked_words_is_marked_as_they_are() {
     assert!(line.contains(">(<em>Greeks</em> 1951)</span>"), "{line}");
     assert!(line.contains("<em>(</em>Greeks<em> 1951)</em>"), "{line}");
     assert!(line.contains("<strong><span class=\"citation\""), "{line}");
-    assert!(line.contains("<strong><span class=\"refmark\">"), "{line}");
     assert!(!line.contains("gk-cited"), "{line}");
     let md = s.work.join("marked.md");
     export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
     let said = fs::read_to_string(&md).unwrap();
     // What stands together is in one pair of signs.
-    assert!(said.contains("*[@greeks]*") && said.contains("**[@greeks]$x$[^3:16^]{.refmark}**"), "{said}");
+    assert!(said.contains("*[@greeks]*") && said.contains("**[@greeks]$x$**"), "{said}");
     // Word takes nothing from the words about a formula, and LaTeX no bold: the formula says it itself. A citation
     // among words that are code is still one.
     r.document.sections[1].blocks.push(Block::paragraph(vec![

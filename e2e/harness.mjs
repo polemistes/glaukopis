@@ -1247,7 +1247,7 @@ export class App {
     if (item) await this.clickText('.menu [role^="menuitem"]', item);
   }
 
-  /** Chooses in Insert: "Citation", "Note", "Comment", "Image", "Table…", "Inline number…" … */
+  /** Chooses in Insert: "Citation", "Note", "Comment", "Image", "Table…", "Number" … */
   async insert(item) {
     await this.barMenu('data-insert', item);
   }
@@ -1314,16 +1314,69 @@ export class App {
     if (item) await this.clickText('.menu [role^="menuitem"]', item);
   }
 
-  /** Opens Line numbering from here, by its item in the right-click menu of the text where the cursor is. */
-  async lineNumberingFromHere() {
-    await this.textMenuAtCursor();
-    await this.clickText('.menu [role^="menuitem"]', 'Line numbering from here…');
+  /** Gives the element in view numberings, as they are kept (`src/lib/api/numberings.ts`), without the window that makes them. */
+  async addNumberings(...numberings) {
+    await this.exec(`window.__glaukopisNumberings(arguments[0]);`, numberings);
+    await sleep(300);
   }
 
-  /** Opens Numbering of this line, by its item in the right-click menu of the text where the cursor is. */
-  async numberingOfThisLine() {
+  /** Goes through the menu that is open and the menus within it by the names of their items, and does the last. */
+  async chooseInMenu(...names) {
+    for (const name of names) {
+      await this.exec(
+        `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
+           .filter((i) => i.offsetParent !== null)
+           .reverse()
+           .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
+         if (!item) throw new Error('no ' + arguments[0] + ' in the menu');
+         item.click();`,
+        name,
+      );
+      await sleep(200);
+    }
+    await sleep(200);
+  }
+
+  /** The items of the menu that is open and of those within it, each as it is named: `+` before one that is ticked, and `(off)` after one that is grey. */
+  async inMenu() {
+    return this.exec(
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).filter((i) => i.offsetParent !== null).map((i) =>
+         (i.getAttribute('aria-checked') === 'true' ? '+' : '') + (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() +
+         (i.disabled || i.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))`,
+    );
+  }
+
+  /** Goes through the right-click menu of the text where the cursor is: Numbering, Verse. */
+  async textMenu(...names) {
     await this.textMenuAtCursor();
-    await this.clickText('.menu [role^="menuitem"]', 'Numbering of this line…');
+    await this.chooseInMenu(...names);
+  }
+
+  /**
+   * The numbers along a text, line by line as they stand in it: `-` for one that is not printed, and `!` after one of which
+   * something is said by hand. Of one numbering, where it is named by its number in the document.
+   */
+  async numbersAlong(prose, n = null) {
+    return this.exec(
+      `return Array.from(document.querySelectorAll(arguments[0] + ' .line-number'))
+         .filter((el) => arguments[1] === null || el.dataset.number === String(arguments[1]))
+         .map(({ dataset: d }) => ('unshown' in d ? '-' : d.n) + ('set' in d ? '!' : '')).join(' ')`,
+      prose,
+      n,
+    );
+  }
+
+  /** Types another number in the place of the one that stands so manieth along a text, by pressing it. */
+  async typeNumber(prose, nth, words) {
+    const number = await this.exec(`return document.querySelectorAll(arguments[0] + ' .line-number')[arguments[1]]`, prose, nth);
+    await this.click(number);
+    await this.waitFor('[data-number-field]', 3000);
+    await sleep(100);
+    if (words) await this.keys(words);
+    else await this.press('Backspace');
+    await this.press('Enter');
+    await this.waitGone('[data-number-field]', 3000);
+    await sleep(300);
   }
 
   /** Opens the right-click menu of the text where the cursor is, as a right press there does. */
@@ -1374,7 +1427,8 @@ export class App {
       at.y,
     );
     await this.waitFor('.menu', 3000);
-    await sleep(150);
+    // The pointer rests on some item of it, which is taken for pointed at a moment later, and closes a menu that another opened.
+    await sleep(450);
   }
 
   /** Opens the window of the sharing of the document of the side that has the focus, by Share… in its menu in the list. */
@@ -1398,8 +1452,12 @@ export class App {
   /** Closes the menu that is open by Escape, given to the menu where the text took the cursor from it. */
   async closeMenu() {
     if (!(await this.exists('.menu'))) return;
-    await this.exec(`document.querySelector('.menu')?.focus()`);
-    await this.press('Escape');
+    // A menu within a menu is closed by itself first.
+    for (let open = 0; open < 3 && (await this.exists('.menu')); open++) {
+      await this.exec(`[...document.querySelectorAll('.menu')].at(-1)?.focus()`);
+      await this.press('Escape');
+      await sleep(150);
+    }
     await this.waitGone('.menu', 3000);
     await sleep(150);
   }
@@ -1711,7 +1769,7 @@ export class App {
     if (section) await this.documentSection(section);
   }
 
-  /** Turns to a part of Document properties: "Details", "Document type", "Reference style", "Language", "Checklist". */
+  /** Turns to a part of Document properties: "Details", "Document type", "Numbering", "Reference style", "Language", "Checklist". */
   async documentSection(section) {
     await this.clickText('dialog[open] .window nav button', section);
     await this.waitForText('dialog[open] .window .settings h3', section, 3000);

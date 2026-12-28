@@ -32,13 +32,12 @@ function fresh() {
     plain: type('plain'),
     manuscript: type('manuscript', {
       source: { name: 'x', url: '', checked: '', confidence: '', notes: '' },
-      lineNumbers: true,
       choices: [{ id: 'page', options: [{ id: 'a4', design: {} }] }],
     }),
   };
   core.designs = {
     plain: { styles: { text: { size: 10 } } },
-    manuscript: { styles: { text: { size: 12 } }, lines: { pages: true } },
+    manuscript: { styles: { text: { size: 12 } }, single: true },
   };
   core.saved = [];
   core.fonts = [];
@@ -159,7 +158,7 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     expect(of.style).toBe('my-journal');
     expect(of.design).toEqual({
       styles: { text: { size: 11, font: 'EB Garamond' } },
-      lines: { pages: true },
+      single: true,
       pages: { 'page-a': { own: true } },
       uses: {},
     });
@@ -174,7 +173,6 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
       group: 'own',
       basedOn: 'manuscript',
       style: 'my-journal',
-      lineNumbers: true,
       contents: core.types.manuscript.contents,
       kinds: ['abstract'],
       // Which kinds are in hand, and their keys, its design says.
@@ -206,6 +204,32 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     p.undo();
     expect(p.node(PROJECT)!.heldType?.type.id).toBe('manuscript');
     expect(designOf(p, PROJECT)).toEqual(before);
+  });
+
+  it('takes along the numberings that are ticked, which are then the type’s with all that is said of them', async () => {
+    const { p } = await aManuscript();
+    p.sayDesign(PROJECT, { 'numberings/t': { numbers: 'page-lines' } });
+    p.addNumbering(PROJECT, { numbers: 'places', look: { font: 'EB Garamond' } }, 'c');
+    p.addNumbering(PROJECT, { numbers: 'lines', again: { at: 'c' } }, 'l');
+    p.addNumbering(PROJECT, { numbers: 'paragraphs' }, 'q');
+    p.turnNumbering(PROJECT, 't', false);
+    const part = p.addChild(PROJECT, { title: 'One', body: 'Its text.' })!;
+    p.turnNumbering(part, 'l', false);
+    expect((await documentAsType(p, PROJECT)).fonts).toEqual([HASH]);
+    const id = await saveOwnType(p, PROJECT, 'Verses', undefined, undefined, '', ['c', 'l']);
+    // They keep their ids, by which the texts say something of them, and stand in their order.
+    expect(core.types[id].design!.numberings).toEqual({
+      c: { numbers: 'places', look: { font: 'EB Garamond' }, order: 1 },
+      l: { numbers: 'lines', again: { at: 'c' }, order: 2 },
+    });
+    const top = p.node(PROJECT)!;
+    expect([top.numberings.map((of) => of.id), top.numberingsOff]).toEqual([['q'], []]);
+    expect(p.node(part)!.numberingsOff).toEqual(['l']);
+    // Without a word of which, it has all of them.
+    expect(ownTypeOf(await documentAsType(p, PROJECT), 'All').design!.numberings).toHaveProperty(
+      'q.order',
+      3,
+    );
   });
 
   it('given to another document carries its kinds and its fonts', async () => {

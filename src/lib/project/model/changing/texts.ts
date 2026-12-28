@@ -13,6 +13,7 @@ import { PROJECT, type Thread } from '../types';
 import type { Tree } from '../tree';
 import { blockElements } from '../blocks';
 import { moveSaid, saidInText } from '../things-said';
+import { joinNumberings } from './numberings-moved';
 import { sharedBlocks } from '../spots';
 import { paragraph, readTitle } from '../text';
 
@@ -199,6 +200,7 @@ export const textChanges = {
       const start = target.length;
       if (parts.length) target.insert(start, parts);
       if (said) moveSaid(this, from, into, said, sharedBlocks(target, start + before).length);
+      if (moved) joinNumberings(this, from, into, target.toArray().slice(start + before));
       moveThreads(threads, into, target, start + before);
       if (parts.length || options.named) this.joinSources(into, from);
       if (source.length) source.delete(0, source.length);

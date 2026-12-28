@@ -104,7 +104,6 @@ keys-writing-table = En tabell
 keys-writing-formula = Formel i linjen
 keys-writing-equation = En ligning
 keys-writing-crossref = En kryssreferanse
-keys-writing-refmark = Et tall i linjen
 keys-writing-spelling = Neste stavefeil
 keys-writing-spelling-back = Forrige stavefeil
 keys-writing-undo = Angre

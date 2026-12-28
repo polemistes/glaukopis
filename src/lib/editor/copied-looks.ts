@@ -182,7 +182,8 @@ export function showToOthers(
     el.prepend(aside(doc, open));
     el.append(aside(doc, close));
   });
-  each('span[data-refmark]', (el) => {
+  each('span.place-number[data-numbering]', (el) => {
+    if (!el.firstChild) return;
     const sup = doc.createElement('sup');
     sup.append(...el.childNodes);
     el.append(sup);

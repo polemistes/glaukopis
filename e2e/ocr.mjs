@@ -833,14 +833,14 @@ try {
     JSON.stringify(shaped.map((s) => [s.level, s.name])),
   );
   const pageMarks = () =>
-    app.exec(`return Array.from(document.querySelectorAll('.text-view .refmark')).map((m) => m.dataset.refmark)`);
+    app.exec(`return Array.from(document.querySelectorAll('.text-view .place-number[data-numbering="pages"]')).map((m) => m.dataset.words)`);
   check('a mark stands where each page begins', JSON.stringify(await pageMarks()) === '["1","2","3","4"]', JSON.stringify(await pageMarks()));
   check(
     'the running head is left out',
     !shaped.some((s) => /A Book of Tests/.test(s.text)),
   );
   const marks = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .linemark')).map((m) => m.dataset.number)`,
+    `return Array.from(document.querySelectorAll('.text-view .line-number:not([data-unshown])')).map((m) => m.dataset.n)`,
   );
   check('the lines are kept, with the numbers that stood in the margin', JSON.stringify(marks) === '["4","8"]', JSON.stringify(marks));
   const footKinds = await app.exec(
@@ -920,7 +920,7 @@ try {
   check('what stood before the first heading is the document’s own', /Anna Lind/.test(tree[0]?.text ?? ''), tree[0]?.text);
   const beginnings = await app.exec(
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading .prose.title')?.textContent.trim() === 'Beginnings');
-     return Array.from(s.querySelectorAll('.prose.body p')).map((p) => p.querySelectorAll('.refmark').length)`,
+     return Array.from(s.querySelectorAll('.prose.body p')).map((p) => p.querySelectorAll('.place-number').length)`,
   );
   check(
     'the paragraph that runs over the edge of the page is one, with the mark of the page within it',

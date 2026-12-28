@@ -10,20 +10,20 @@
  * breaks; and what is not text: figures, formulas, tables, rows and texts
  * side by side. Old shapes are not read well, only without
  * falling over: a `passage` is read as the paragraphs it holds, standing
- * where it stands, and the number, count and margin an old paragraph kept
+ * where it stands, and the number and the margin an old paragraph kept
  * become a line mark at its start. Nothing here reads the words of the
  * interface: it runs in the thread of the search as well.
  */
 
 import * as Y from 'yjs';
-import { figureWidth, flow, saysOf, stand, tableWidth } from './schema';
-import type { CiteItem, Numbering, Side } from '$lib/api/text';
-import { baseOf, factsOf, isDraft, NUMBERINGS, renamed, type BasedKind } from './families';
+import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
+import type { CiteItem } from '$lib/api/text';
+import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
+import { baseOf, factsOf, isDraft, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
   InlineText,
-  RefForm,
   InlineLineMark,
   Inline,
   ParagraphBlock,
@@ -31,10 +31,6 @@ import type {
   Block,
   TableCell,
 } from '$lib/api/text';
-
-export function refForm(value: unknown): RefForm {
-  return value === 'number' || value === 'name' || value === 'page' ? value : 'full';
-}
 
 /**
  * Something that stands in a text and may have a number in the
@@ -69,23 +65,14 @@ export interface TargetWords {
 export function paragraph(
   content: Inline[],
   name = 'text',
-  more:
-    | Pick<
-        ParagraphBlock,
-        'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done' | 'short'
-      >
-    | number = 0,
+  more: Pick<ParagraphBlock, 'indent' | 'numberings' | 'new' | 'done' | 'short'> | number = 0,
 ): ParagraphBlock {
   const said = typeof more === 'number' ? { indent: more } : more;
   return {
     kind: 'paragraph',
     name,
     indent: said.indent ?? 0,
-    ...(said.numbering && said.numbering !== 'none' ? { numbering: said.numbering } : {}),
-    ...(said.every ? { every: said.every } : {}),
-    ...(said.side ? { side: said.side } : {}),
-    ...(said.only ? { only: said.only } : {}),
-    ...(said.from ? { from: said.from } : {}),
+    ...(said.numberings ? { numberings: said.numberings } : {}),
     ...(said.new ? { new: true as const } : {}),
     ...(said.done ? { done: true as const } : {}),
     ...(said.short ? { short: said.short } : {}),
@@ -98,18 +85,16 @@ export function linemark(said: Omit<InlineLineMark, 'kind'> = {}): InlineLineMar
   return {
     kind: 'linemark',
     ...(said.number?.trim() ? { number: said.number.trim() } : {}),
-    ...(said.counted === false ? { counted: false as const } : {}),
-    ...(said.hidden ? { hidden: true as const } : {}),
-    ...(said.shown && !said.hidden ? { shown: true as const } : {}),
     ...(said.margin?.trim() ? { margin: said.margin.trim() } : {}),
     ...(said.indent ? { indent: said.indent } : {}),
     ...(said.continues ? { continues: true as const } : {}),
+    ...(said.numbers ? { numbers: said.numbers } : {}),
   };
 }
 
 /** Whether a line mark says anything. */
 export const saysAnything = (m: InlineLineMark): boolean =>
-  !!(m.number || m.counted === false || m.hidden || m.shown || m.margin || m.indent || m.continues);
+  !!(m.number || m.margin || m.indent || m.continues || m.numbers);
 
 /** A break of the page or of the column. */
 export function pagebreak(what: BreakBlock['what'] = 'page'): BreakBlock {
@@ -119,22 +104,6 @@ export function pagebreak(what: BreakBlock['what'] = 'page'): BreakBlock {
 /** Steps of indentation as they are kept: none to eight. */
 export function indentOf(value: unknown): number {
   return Math.max(0, Math.min(8, Math.round(Number(value)) || 0));
-}
-
-export function numberingOf(value: unknown): Numbering {
-  return NUMBERINGS.find((n) => n === value) ?? 'none';
-}
-
-export function sideOf(value: unknown): Side | null {
-  return value === 'left' || value === 'right' ? value : null;
-}
-
-/** Every how many a number is shown, where the passage says so; nothing for the design's. */
-export function everyOf(value: unknown): number | null {
-  const n = Math.round(Number(value));
-  return Number.isFinite(n) && n > 0 && value !== null && value !== undefined && value !== ''
-    ? n
-    : null;
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -240,14 +209,16 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
             out.push({
               kind: 'crossref',
               target,
-              form: refForm(child.getAttribute('form')),
+              ...pointingOf(child.getAttribute('form'), child.getAttribute('numbering')),
               ...marksSaid(child),
             });
           break;
         }
-        case 'refmark': {
-          const label = text(child.getAttribute('label') as unknown).trim();
-          if (label) out.push({ kind: 'refmark', label, ...marksSaid(child) });
+        case 'place': {
+          const numbering = text(child.getAttribute('numbering') as unknown);
+          const said = numberSaidIn(child.getAttribute('said') as unknown);
+          if (numbering)
+            out.push({ kind: 'place', numbering, ...(said ? { said } : {}), ...marksSaid(child) });
           break;
         }
         case 'field': {
@@ -273,9 +244,6 @@ const elementsOf = (parent: Y.XmlElement | Y.XmlFragment): Y.XmlElement[] =>
 function saidOf(el: Y.XmlElement): Omit<InlineLineMark, 'kind' | 'indent'> {
   return {
     number: text(el.getAttribute('number') as unknown),
-    ...((el.getAttribute('counted') as unknown) === false ? { counted: false as const } : {}),
-    ...((el.getAttribute('hidden') as unknown) === true ? { hidden: true as const } : {}),
-    ...((el.getAttribute('shown') as unknown) === true ? { shown: true as const } : {}),
     ...((el.getAttribute('continues') as unknown) === true ? { continues: true as const } : {}),
     margin: text(el.getAttribute('margin') as unknown),
   };
@@ -283,14 +251,17 @@ function saidOf(el: Y.XmlElement): Omit<InlineLineMark, 'kind' | 'indent'> {
 
 /** A line mark from the element y-prosemirror keeps it in. */
 function lineMarkOf(el: Y.XmlElement): InlineLineMark {
-  return linemark({ ...saidOf(el), indent: indentOf(el.getAttribute('indent') as unknown) });
+  return linemark({
+    ...saidOf(el),
+    indent: indentOf(el.getAttribute('indent') as unknown),
+    numbers: numbersSaidIn(el.getAttribute('numbers') as unknown) ?? undefined,
+  });
 }
 
 /**
  * A paragraph from an element that holds inline content, with what is said
- * of it: its kind, its indent, and the settings of the stretch it stands in.
- * A paragraph of the shape before kept a number, whether it was counted,
- * whether its number was hidden and its margin words on itself: those
+ * of it: its kind, its indent, and which numberings are turned on and off for it.
+ * A paragraph of the shape before kept a number and its margin words on itself: those
  * become a line mark at its start, where it has none.
  */
 function paragraphOf(el: Y.XmlElement): ParagraphBlock {
@@ -300,12 +271,7 @@ function paragraphOf(el: Y.XmlElement): ParagraphBlock {
   if (saysAnything(old) && content[0]?.kind !== 'linemark') content.unshift(old);
   return paragraph(content, name, {
     indent: indentOf(el.getAttribute('indent') as unknown),
-    numbering: numberingOf(el.getAttribute('numbering') as unknown),
-    every: everyOf(el.getAttribute('every') as unknown) ?? undefined,
-    side: sideOf(el.getAttribute('side') as unknown) ?? undefined,
-    only: text(el.getAttribute('only') as unknown).trim() || undefined,
-    // The number the count begins from (0067's addendum): without it the core counts nothing.
-    from: text(el.getAttribute('from') as unknown).trim() || undefined,
+    numberings: numberingsHeldIn(el.getAttribute('numberings') as unknown) ?? undefined,
     new: (el.getAttribute('new') as unknown) === true ? true : undefined,
     done: (el.getAttribute('done') as unknown) === true ? true : undefined,
     short: text(el.getAttribute('short') as unknown).trim() || undefined,
@@ -733,7 +699,7 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
   let inNote = false;
   /** What the notes say. */
   let noted = '';
-  /** Figures, formulas, tables, fields, reference marks and breaks: what is part of a document without being words. */
+  /** Figures, formulas, tables, fields, numbers at places and breaks: what is part of a document without being words. */
   let set = 0;
   const setOff: SetOff[] = [];
   const targets = new Map<string, TargetWords>();
@@ -775,7 +741,7 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
             before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
             ...(draft ? { draft: true as const } : {}),
           });
-      } else if (i.kind === 'refmark') {
+      } else if (i.kind === 'place') {
         set++;
         targeted(i.marks, '');
       } else if (i.kind === 'citation') {

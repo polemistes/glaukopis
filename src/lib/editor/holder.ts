@@ -5,7 +5,7 @@
  * nothing else of where its text is kept.
  *
  * What is asked by an element is asked for the text of that element: the
- * language its document is written in, the design that numbers its lines,
+ * language its document is written in, its design, the numbers along it,
  * the comments on it. A holder whose texts belong to no element is asked
  * with none, and answers what holds for every text it has.
  */
@@ -17,11 +17,15 @@ import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
 import type { DesignShown } from '$lib/api/design';
 import type { Cited } from '$lib/api/documents';
+import type { Step } from '$lib/api/pages';
 import type { Inline } from '$lib/api/text';
+import type { NumbersShown } from '$lib/numberings/pressing';
 import type { DragPayload } from '$lib/ui/drag.svelte';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Captioned } from '$lib/project/model/captions';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { Written } from '$lib/references/written';
+import type { NumbersAlong } from './base/ui.svelte';
 import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
 
 /** Where what is pasted came from, as much as the clipboard says. */
@@ -80,6 +84,20 @@ export interface TextHolder {
   topOf(element: string): string;
   /** Whether something that is pointed to by this id, an image or words that are a target, stands in the text of another element than this; not where its texts have none. */
   isElsewhere?(element: string, id: string): boolean;
+  /**
+   * The numbers along the text of an element, counted in the document of another; told anew only where they are others. Not there
+   * where a holder's texts have none.
+   */
+  numbersAlong?(element: string, at: string): NumbersAlong | undefined;
+  /** Has the numbers that are drawn within an element of the window be pressed, dragged and asked for their menu. The function returned ends it. */
+  numbersPressed?(root: HTMLElement, shown: () => Omit<NumbersShown, 'project'>): () => void;
+  /** *Numbering* in the menu of some paragraphs of the text of an element, with their kinds. */
+  numberingItem?(
+    element: string,
+    at: string,
+    paragraphs: readonly { steps: Step[] }[],
+    kinds: string[],
+  ): MenuItem | null;
   /** The threads of comments on an element. */
   threadsOf(element: string): readonly Thread[];
   /** A citation as the reference style of the document of an element writes it, alone. */

@@ -12,6 +12,9 @@ import { kindKeysOf } from './base/kinds';
 import { showPictures } from '$lib/figures/images.svelte';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
+import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+import { numberingItem } from '$lib/numberings/menu';
+import { numbersPressed } from '$lib/numberings/pressing';
 import { citationWrittenIn } from '$lib/references/copying';
 import { documents } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -68,6 +71,15 @@ function made(project: Project): TextHolder {
         if (other !== element && [...set, ...targets].some((one) => one.id === id)) return true;
       return false;
     },
+    numbersAlong: (element, at) => numbersOfTexts(project, at).texts.get(element),
+    numbersPressed: (root, shown) => numbersPressed(root, () => ({ project, ...shown() })),
+    numberingItem: (element, at, paragraphs, kinds) =>
+      numberingItem({
+        project,
+        at,
+        paragraphs: paragraphs.map(({ steps }) => ({ element, steps })),
+        kinds,
+      }),
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),
     // An image of a text of a project is one of the library's images.

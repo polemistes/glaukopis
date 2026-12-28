@@ -21,6 +21,7 @@ use crate::read::ready::{Ready, To};
 use crate::read::settings::Look;
 use crate::read::shapes::{Shape, turned};
 use crate::read::sheet::Rect;
+use crate::set::along;
 use crate::set::flow::{Aside, Flow, Put, Stands};
 use crate::set::leads::Where;
 use crate::set::lines::SetLine;
@@ -247,11 +248,11 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
             let aside = flow.aside(words, *what);
             let set = aside.set.set(&aside.line);
             set.onto(frame, x, y);
-            // The number of the line that a note is to leads to that, as the sign of one would.
-            if let (Some(leads), Aside::Note, Some(note)) = (with.leads, what, flow.note(put.of)) {
-                let mut ready = (*aside.set.ready).clone();
-                ready.links = vec![(0..ready.text.len(), To::Call(note))];
-                press(leads, &ready, &set, aside.set.reach(&aside.line), (x, y), frame);
+        }
+        Stands::Numbers(_) => {
+            for of in along::placed(flow, running, put).iter().filter(|of| of.one.number.printed.is_some()) {
+                let aside = flow.aside(of.words(), Aside::Number(of.one.n));
+                aside.set.set(&aside.line).onto(frame, x - put.x + of.x, y - put.y + of.y);
             }
         }
         Stands::Aside { words, what, width: Some(width), align } => {

@@ -2,28 +2,27 @@
  * The bracket of a run: paragraphs of one kind standing
  * together, with the speakers and directions among them, are seen as one,
  * by a thin line at their left and a small label at its head with the name
- * of the kind, and "numbered" where the run lies in a numbered stretch.
+ * of the kind, and "numbered" where a numbering holds for it.
  * Nothing is stored: the run is found anew from the kinds of the
- * paragraphs (`base/shape.ts`). Text has a bracket only where it is numbered,
- * one beside each numbered stretch, and not along all the text standing
- * together; speakers and directions of their own have none.
+ * paragraphs (`base/shape.ts`). Text has a bracket only where a numbering is
+ * turned on for it alone, one beside those that stand together with the same turned on, and not
+ * along all the text standing together; speakers and directions of their own have none.
  *
  * The label is seen while the cursor is in the run or the pointer rests on
- * it, and pressed for the menu of the run: how its lines are numbered, its
+ * it, and pressed for the menu of the run: which numberings hold for it, its
  * language, selecting it, making it text, and where a run begins.
  *
  * The line and the label are widgets at the start of the run's paragraphs,
  * so that they take no room from the text and are no part of it; the
  * paragraphs of a run are marked `data-run` with its kind, the first
  * `data-run-first`, and those of the run the cursor is in `data-current`.
- * Where any paragraph of a run is numbered, all of them are marked
- * `data-run-numbers` with the side the numbers stand on, so that the whole
- * bracket stands outside the numbers at the left, not only its segments
+ * Where the numbers of any paragraph of a run stand at the left, all of them are marked
+ * `data-run-numbers`, so that the whole
+ * bracket stands outside the numbers, not only its segments
  * beside the paragraphs that are numbered: it would jump where they end.
  */
 
 import Globe from '@lucide/svelte/icons/globe';
-import Hash from '@lucide/svelte/icons/hash';
 import Merge from '@lucide/svelte/icons/merge';
 import Pilcrow from '@lucide/svelte/icons/pilcrow';
 import SplitSquareVertical from '@lucide/svelte/icons/split-square-vertical';
@@ -38,38 +37,59 @@ import {
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import type { Node } from 'prosemirror-model';
+import type { Numbering, NumberingsHeld } from '$lib/api/numberings';
 import type { BasedKind } from '$lib/project/model/families';
-import type { Side } from '$lib/api/text';
+import { holdsFor, isOfPages, positionOf } from '$lib/project/model/numberings';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
 import { withinLines } from './base/changes';
-import type { NumbersLayout } from './base/ui.svelte';
-import {
-  eachHolder,
-  kindOfNode,
-  numberedNode,
-  numberedStretches,
-  runsIn,
-  type Run,
-} from './base/shape';
+import { spotAt } from './base/places';
+import { eachHolder, kindOfNode, runsIn, type Placed, type Run } from './base/shape';
 import { hooksOf } from './base/ui.svelte';
 
 export const bracketsKey = new PluginKey<Drawn>('run-brackets');
 
+/** The numberings that are turned on for a paragraph alone, of those that reach it, as one word; empty where none is. */
+function turnedOn(node: Node, reaching: readonly Numbering[]): string {
+  const held = (node.attrs.numberings ?? {}) as NumberingsHeld;
+  return reaching
+    .filter(({ id }) => held[id])
+    .map(({ id }) => id)
+    .join(' ');
+}
+
+/** Those of some paragraphs standing together that a numbering is turned on for alone, parted where another is. */
+function turnedOnIn(paragraphs: readonly Placed[], reaching: readonly Numbering[]): Placed[][] {
+  const out: Placed[][] = [];
+  let last = '';
+  for (const p of paragraphs) {
+    const on = turnedOn(p.node, reaching);
+    if (on && on === last) out[out.length - 1].push(p);
+    else if (on) out.push([p]);
+    last = on;
+  }
+  return out;
+}
+
 /**
  * What is drawn with a bracket among the children of a node whose content
- * begins at `start`: every run of a kind, whole; of a run of text, each
- * numbered stretch within it, since text is bracketed only where it is
- * numbered. Runs of speakers and directions alone have none.
+ * begins at `start`: every run of a kind, whole; of a run of text, that for which
+ * a numbering is turned on alone. Runs of speakers and directions alone have none.
+ * `reaching` are the numberings that hold where the text stands.
  */
-export function bracketsIn(parent: Node, start: number, own: readonly BasedKind[] = []): Run[] {
+export function bracketsIn(
+  parent: Node,
+  start: number,
+  own: readonly BasedKind[] = [],
+  reaching: readonly Numbering[] = [],
+): Run[] {
   const out: Run[] = [];
   for (const run of runsIn(parent, start, own)) {
     if (run.among) continue;
     if (run.kind !== 'text') out.push(run);
     else
-      for (const paragraphs of numberedStretches(run.paragraphs))
+      for (const paragraphs of turnedOnIn(run.paragraphs, reaching))
         out.push({ kind: run.kind, paragraphs, among: false });
   }
   return out;
@@ -77,8 +97,8 @@ export function bracketsIn(parent: Node, start: number, own: readonly BasedKind[
 
 /**
  * The run whose first paragraph begins at `pos`, where there is one: as
- * its bracket is drawn, where one is, so that the menu of the bracket of a
- * numbered stretch of text is of that stretch, and not of all the text
+ * its bracket is drawn, where one is, so that the menu of the bracket of
+ * text is of what the bracket stands beside, and not of all the text
  * standing together.
  */
 export function runFrom(
@@ -89,8 +109,9 @@ export function runFrom(
   if (pos < 0 || pos >= state.doc.content.size) return null;
   const $pos = state.doc.resolve(pos);
   const first = (runs: Run[]) => runs.find((r) => r.paragraphs[0].pos === pos);
+  const reaching = bracketsKey.getState(state)?.reaching;
   return (
-    first(bracketsIn($pos.parent, $pos.start(), own)) ??
+    first(bracketsIn($pos.parent, $pos.start(), own, reaching)) ??
     first(runsIn($pos.parent, $pos.start(), own)) ??
     null
   );
@@ -241,10 +262,9 @@ export function languageOverRun(
 }
 
 /**
- * Opens the menu of the run that begins at `pos`, beside `anchor`. What
- * numbers the run and what asks for another language are the editor's
- * dialogs, reached through its hooks; the numbering is asked from the
- * run's first paragraph, so that the whole run is meant.
+ * Opens the menu of the run that begins at `pos`, beside `anchor`. The
+ * numberings that reach it, and what asks for another language, are come to through the
+ * hooks of the editor.
  */
 export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
   const { state } = view;
@@ -260,21 +280,12 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
     view.focus();
   };
   const current = runLanguage(state, pos, own);
-  /** The cursor to the start of the run's first paragraph, from which a numbering is set on the run. */
-  const toFirst = () => {
-    if (view.isDestroyed) return;
-    view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos + 1))));
-  };
+  const numbering = hooks?.numberingItem?.(
+    run.paragraphs.map((p) => ({ steps: spotAt(state.doc, p.pos + 1, 'body').steps })),
+    [run.kind],
+  );
   const items: MenuItem[] = [
-    {
-      label: t('editor-run-numbering'),
-      icon: Hash,
-      disabled: !hooks?.askNumbering,
-      action: () => {
-        toFirst();
-        hooks?.askNumbering?.(view);
-      },
-    },
+    ...(numbering ? [numbering] : []),
     {
       kind: 'submenu',
       label: t('editor-language'),
@@ -362,52 +373,63 @@ interface Drawn {
   current: string;
   /** All that is drawn: the runs, and `data-current` on the paragraphs of the run the cursor is in. */
   shown: DecorationSet;
+  /** The numberings that hold where the text stands, by which it was drawn. */
+  reaching: readonly Numbering[];
 }
 
 /**
- * The side the numbers of a run stand on, where any of its paragraphs is
- * numbered: the left where any of them stands at the left, by its own
- * setting or the design's, so that the bracket stands outside them along
- * the whole run; else the right. Nothing where none is numbered.
+ * Whether any paragraph of a run is numbered, and whether any of the numbers stand at the left where one writes,
+ * by what is said of the numberings that hold for them.
  */
-function numbersSide(run: Run, layout: Pick<NumbersLayout, 'side'>): Side | null {
-  let side: Side | null = null;
-  for (const { node } of run.paragraphs) {
-    if (!numberedNode(node)) continue;
-    const own = node.attrs.side === 'left' || node.attrs.side === 'right' ? node.attrs.side : null;
-    if ((own ?? layout.side) === 'left') return 'left';
-    side = 'right';
-  }
-  return side;
+function numberedIn(
+  run: Run,
+  own: readonly BasedKind[],
+  reaching: readonly Numbering[],
+  inTable: boolean,
+): { is: boolean; atLeft: boolean } {
+  const holding = reaching.filter(
+    (of) =>
+      of.numbers !== 'places' &&
+      run.paragraphs.some(({ node }) => {
+        const numberings = (node.attrs.numberings ?? undefined) as NumberingsHeld | undefined;
+        return holdsFor(of, { name: kindOfNode(node), numberings }, inTable, own);
+      }),
+  );
+  const atLeft = holding.some((of) => {
+    const position = positionOf(of);
+    return !isOfPages(of) && position !== 'right' && position !== 'outer';
+  });
+  return { is: holding.length > 0, atLeft };
 }
 
 /**
  * The brackets of every run: on each paragraph its run's kind, on the
  * first that it is the first, the line beside each with the label on the
- * first, and on each the side of the numbers where the run is numbered;
+ * first, and on each that numbers stand at the left of the run, where any do;
  * and where the text of each run begins and ends. `name` gives the words
- * for a kind: of the catalogue, or a kind of the writer's own; `layout`
- * what the document's layout says of the numbers.
+ * for a kind: of the catalogue, or a kind of the writer's own; `reaching`
+ * are the numberings that hold where the text stands.
  */
 function brackets(
   state: EditorState,
   own: readonly BasedKind[],
   name: (kind: string) => string,
-  layout: Pick<NumbersLayout, 'side'>,
-): Pick<Drawn, 'runs' | 'spans'> {
+  reaching: readonly Numbering[],
+): Pick<Drawn, 'runs' | 'spans' | 'reaching'> {
   const list: Decoration[] = [];
   const spans: Drawn['spans'] = [];
   eachHolder(state.doc, (parent, start) => {
-    for (const run of bracketsIn(parent, start, own)) {
+    const inTable = parent.type.name === 'table_cell' || parent.type.name === 'table_header';
+    for (const run of bracketsIn(parent, start, own, reaching)) {
       spans.push(spanOf(run));
-      const side = numbersSide(run, layout);
-      const words = side ? `${name(run.kind)} · ${t('editor-bracket-numbered')}` : name(run.kind);
+      const { is, atLeft } = numberedIn(run, own, reaching, inTable);
+      const words = is ? `${name(run.kind)} · ${t('editor-bracket-numbered')}` : name(run.kind);
       run.paragraphs.forEach(({ node, pos }, i) => {
         list.push(
           Decoration.node(pos, pos + node.nodeSize, {
             'data-run': run.kind,
             ...(i === 0 ? { 'data-run-first': '' } : {}),
-            ...(side ? { 'data-run-numbers': side } : {}),
+            ...(atLeft ? { 'data-run-numbers': '' } : {}),
           }),
         );
         const head = i === 0 ? { words, kind: run.kind } : null;
@@ -422,7 +444,7 @@ function brackets(
       });
     }
   });
-  return { runs: DecorationSet.create(state.doc, list), spans };
+  return { runs: DecorationSet.create(state.doc, list), spans, reaching };
 }
 
 /** The indices of the runs the selection is in, or touches. */
@@ -442,7 +464,7 @@ function currentOf(state: EditorState, spans: Drawn['spans']): number[] {
  */
 function withCurrent(
   state: EditorState,
-  drawn: Pick<Drawn, 'runs' | 'spans'>,
+  drawn: Pick<Drawn, 'runs' | 'spans' | 'reaching'>,
   before?: { current: string; shown: DecorationSet },
 ): Drawn {
   const indices = currentOf(state, drawn.spans);
@@ -467,8 +489,7 @@ function withCurrent(
 /**
  * Draws the brackets of the runs: their lines and labels, and which run the
  * cursor is in. `own` gives the kinds of the writer's own, `name` the
- * words for a kind, and `layout` what the document's layout says of the
- * numbers, for the side they stand on where a paragraph does not say.
+ * words for a kind, and `reaching` the numberings that hold where the text stands.
  *
  * A run is found from the kinds of paragraphs and from what stands between
  * them, and from nothing within their lines: a change that only writes in
@@ -483,19 +504,20 @@ function withCurrent(
 export function runBrackets(
   own: () => readonly BasedKind[] = () => [],
   name: (kind: string) => string = (kind) => kind,
-  layout: () => Pick<NumbersLayout, 'side'> = () => ({ side: 'left' }),
+  reaching: () => readonly Numbering[] = () => [],
 ): Plugin<Drawn> {
   return new Plugin<Drawn>({
     key: bracketsKey,
     state: {
-      init: (_config, state) => withCurrent(state, brackets(state, own(), name, layout())),
+      init: (_config, state) => withCurrent(state, brackets(state, own(), name, reaching())),
       apply: (tr, drawn, _old, state) => {
         if (tr.getMeta(bracketsKey) || (tr.docChanged && !withinLines(tr)))
-          return withCurrent(state, brackets(state, own(), name, layout()));
+          return withCurrent(state, brackets(state, own(), name, reaching()));
         if (tr.docChanged)
           return withCurrent(
             state,
             {
+              reaching: drawn.reaching,
               runs: drawn.runs.map(tr.mapping, tr.doc),
               spans: drawn.spans.map(({ from, to }) => ({
                 from: tr.mapping.map(from, -1),

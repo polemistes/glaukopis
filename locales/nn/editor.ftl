@@ -22,22 +22,6 @@ editor-speaker = Talar
 editor-speaker-hint = Kven som talar: på ei eiga linje, eller som ord inne i ei linje
 editor-direction = Sceneanvising
 editor-direction-hint = Det som blir gjort på scenen: på ei eiga linje, eller som ord inne i ei linje
-editor-line-numbers-from = Nummerer frå
-editor-line-numbers-every = Vis eit nummer kvar
-editor-line-numbers-number = Det trengst eit heilt tal.
-editor-line-number = Nummeret eller merket
-editor-line-number-placeholder = Talt som dei andre
-editor-line-number-held = Talt, og ikkje vist i dokumentet. Trykk for å gi den eit eige nummer.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Nummerering
-editor-numbering-none = Ikkje nummerert
-editor-numbering-counted = Talt frå det første nummeret som er gitt
-editor-numbering-given = Berre numra som er gitt
-editor-line-numbers-side = Numra på
-editor-side-left = Venstre
-editor-side-right = Høgre
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Nummeret på denne linja: trykk for å endre det
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -144,8 +128,6 @@ editor-table = Tabell …
 editor-table-file = Tabell frå ei fil …
 editor-formula = Formel
 editor-pointer = Kryssreferanse …
-editor-refmark-title = Tal i linja
-editor-refmark-label = Merke
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = bilete
 
@@ -231,27 +213,8 @@ editor-enter-key = Enter-tasten
 editor-enter-paragraph = Avsnittsskift
 editor-enter-line = Linjeskift
 editor-image = Bilete
-editor-inline-number = Tal i linja …
 
 ## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
-# The title of the window, and the item of the text's right-click menu that opens it.
-editor-numbering-from-here = Linjenummerering herifrå
-editor-numbering-from-here-item = Linjenummerering herifrå …
-editor-numbering-of-line = Nummereringa av denne linja
-editor-numbering-of-line-item = Nummereringa av denne linja …
-# In the menu of a run's bracket.
-editor-run-numbering = Linjenummerering …
-# Count the lines of: every kind, or one kind of paragraph.
-editor-numbering-only = Tel linjene av
-editor-numbering-every-kind = Alle slag
-editor-line-counted = Blir talt
-editor-line-shown = Nummeret blir vist
-editor-line-shown-others = Som dei andre
-editor-line-shown-always = Alltid
-editor-line-shown-never = Aldri
-# Named by the margin the annotation goes to.
-editor-line-annotation-right = Merknad i høgremargen
-editor-line-annotation-left = Merknad i venstremargen
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

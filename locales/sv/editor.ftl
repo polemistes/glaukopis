@@ -22,22 +22,6 @@ editor-speaker = Talare
 editor-speaker-hint = Vem som talar: på en egen rad, eller som ord inne i en rad
 editor-direction = Scenanvisning
 editor-direction-hint = Vad som görs på scenen: på en egen rad, eller som ord inne i en rad
-editor-line-numbers-from = Numrera från
-editor-line-numbers-every = Visa ett nummer var
-editor-line-numbers-number = Ett helt tal behövs.
-editor-line-number = Dess nummer eller beteckning
-editor-line-number-placeholder = Räknas som de andra
-editor-line-number-held = Räknas, och visas inte i dokumentet. Tryck för att ge den ett eget nummer.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Numrering
-editor-numbering-none = Inte numrerade
-editor-numbering-counted = Räknade från det första nummer som anges
-editor-numbering-given = Bara de nummer som anges
-editor-line-numbers-side = Numren till
-editor-side-left = Vänster
-editor-side-right = Höger
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Den här radens nummer: tryck för att ändra det
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -144,8 +128,6 @@ editor-table = Tabell…
 editor-table-file = Tabell från en fil…
 editor-formula = Formel
 editor-pointer = Korshänvisning…
-editor-refmark-title = Nummer i raden
-editor-refmark-label = Beteckning
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = bild
 
@@ -231,27 +213,8 @@ editor-enter-key = Returtangenten
 editor-enter-paragraph = Styckebrytning
 editor-enter-line = Radbrytning
 editor-image = Bild
-editor-inline-number = Nummer i raden…
 
 ## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
-# The title of the window, and the item of the text's right-click menu that opens it.
-editor-numbering-from-here = Radnumrering härifrån
-editor-numbering-from-here-item = Radnumrering härifrån…
-editor-numbering-of-line = Numrering av den här raden
-editor-numbering-of-line-item = Numrering av den här raden…
-# In the menu of a run's bracket.
-editor-run-numbering = Radnumrering…
-# Count the lines of: every kind, or one kind of paragraph.
-editor-numbering-only = Räkna raderna i
-editor-numbering-every-kind = Varje slag
-editor-line-counted = Räknas
-editor-line-shown = Dess nummer visas
-editor-line-shown-others = Som de andras
-editor-line-shown-always = Alltid
-editor-line-shown-never = Aldrig
-# Named by the margin the annotation goes to.
-editor-line-annotation-right = Anmärkning i högermarginalen
-editor-line-annotation-left = Anmärkning i vänstermarginalen
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

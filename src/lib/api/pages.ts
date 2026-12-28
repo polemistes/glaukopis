@@ -11,6 +11,7 @@
 import { call } from './backend';
 import type { LeanDocument } from './documents';
 import type { KindFamily } from './documents';
+import type { NumberPosition } from './numberings';
 
 /** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
 export type Step =
@@ -661,6 +662,41 @@ export interface MapSign {
 }
 
 /**
+ * A number of a numbering at a text (`api/numberings.ts`), where it stands on the page. One that is counted and not printed
+ * is there too, and so is a line that the numbering holds for and does not count, each with the room that a number would have:
+ * in a margin, the left one where its position is in the text or above, since nothing is to be pointed at among the words.
+ */
+export interface MapNumber {
+  /** The id of the numbering. */
+  numbering: string;
+  /** What tells it from every other of the document, as it was handed over (`NumberingHanded.key`): of one of the document type, `/` and its id. */
+  key: string;
+  /** The letter of the text that something is said of it at: that with which its line begins, or its place. */
+  at: number;
+  /** Nothing where it is not counted. */
+  label: string | null;
+  /** What is printed; nothing where it is not. */
+  printed: string | null;
+  position: NumberPosition;
+  /** Something is said of it by hand. */
+  set?: true;
+  /** It is counted as one with the one before. */
+  joined?: true;
+  /**
+   * Of a numbering that the pages alone count, that of the lines of the page and one that begins again on each: whether the
+   * count begins at it, and how it would be where nothing was said of just that by hand. Of any other the window knows it.
+   */
+  begins?: true;
+  usually?: { counted: boolean; shown: boolean; begins: boolean };
+  /** The line here that it stands at, by its number. */
+  line: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
  * What stands in a box. A table comes before what is in it: the paragraphs of
  * its cells are things of their own, each with its place, in which the steps
  * of the table come first and then that of its cell. A caption is a text as
@@ -689,6 +725,8 @@ export interface MapThing {
   signs?: MapSign[];
   /** Of a table: those of its cells that stand here, what is printed again at the head of a page among them. */
   cells?: MapCell[];
+  /** The numbers of numberings at it, where there are any. */
+  numbers?: MapNumber[];
 }
 
 /** A place in the room of what is cut to a shape, in parts of its width and its height. */
@@ -1084,7 +1122,7 @@ export const pagesDesigns = (key: string) => call<DesignShown[]>('pages_designs'
  * (`crates/pages/src/set/ties.rs`, `Found`), told before a way is chosen.
  */
 export interface InStepFound {
-  /** How many inline numbers both have, in the same order. */
+  /** How many numbers at places in the text both have, in the same order. */
   numbers: number;
   /** How many paragraphs each has, in the order they were asked of. */
   paragraphs: [number, number];
@@ -1177,7 +1215,6 @@ export type SettingsKnown = Record<
   | 'box'
   | 'notes'
   | 'contents'
-  | 'lines'
   | 'uses'
   | 'spine'
   | 'captions'

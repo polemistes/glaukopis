@@ -134,13 +134,13 @@ describe('the marks of a field', () => {
     );
   });
 
-  it('a citation, a formula and an inline number have too, and keep them where what they say is changed', () => {
+  it('a citation, a formula and a number at a place have too, and keep them where what they say is changed', () => {
     const items = [{ id: 'nagy' }];
     const text = textOf(
       words('As '),
       { kind: 'citation', items, mode: 'normal' },
       { kind: 'math', tex: 'a^2' },
-      { kind: 'refmark', label: '3:16' },
+      { kind: 'place', numbering: 'V', said: { number: '3:16' } },
       words('.'),
     );
     const view = open(text);
@@ -156,7 +156,7 @@ describe('the marks of a field', () => {
     expect(things()).toEqual([
       { kind: 'citation', items, mode: 'normal', marks },
       { kind: 'math', tex: 'a^2', marks },
-      { kind: 'refmark', label: '3:16', marks },
+      { kind: 'place', numbering: 'V', said: { number: '3:16' }, marks },
     ]);
     updateCitation(4, [{ id: 'west' }], 'intext')(view.state, view.dispatch);
     expect(things()).toEqual([

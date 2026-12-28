@@ -10,6 +10,7 @@ fields.
 | `numbering.svelte.ts` | The number and the name of each heading, figure, table, formula and count, and what fields say |
 | `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says; how one stands in an editor, and its menu |
 | `counted.ts` | The number of a count where one writes, in square brackets that are no text |
+| `pointing.ts` | What a cross-reference says, and the ways in which it can point to something |
 | `math.svelte.ts`, `FormulaPanel.svelte`, `breaking.ts` | Formulas |
 | `FigurePanel.svelte`, `images.svelte.ts`, `row.ts` | Images, and several beside each other |
 | `thing-menu.ts` | The menu of a right click on an image or an equation |
@@ -37,8 +38,9 @@ fields.
   to what it says here (`fieldShown`), and are not asked for with it.
 - An image, a table and an equation have no text and no number: these are in the caption beside it, which
   is a paragraph (`project/model/captions.ts`). What refers to one is told by the count in that.
-- Words in a text are pointed to by the mark they carry (`editor/base/targets.ts`), and shown by their page alone. The
-  core is not asked about them: they have no number.
+- Words in a text are pointed to by the mark they carry (`editor/base/targets.ts`), and shown by their page, or by the number that
+  a numbering of the text gives the place (`numberings/`), which is counted here. The core is not asked about them.
+- **All that shows a cross-reference shows it by `pointing.ts`**: the text, what is copied and what is searched.
 - A cross-reference says the same in the text as on the pages. One document with something of every kind to refer to
   holds the two to each other: `cross-references.test.ts` writes it, and the core's test reads it
   (`tests/cross-references/`).

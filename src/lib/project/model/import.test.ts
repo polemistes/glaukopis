@@ -163,6 +163,19 @@ describe('a document made into a branch', () => {
     expect(out.subtitle).toBe('A study');
   });
 
+  it('has the numberings of the numbers that stood in it, all in the same step', () => {
+    const project = new Project(null);
+    project.begin('A project');
+    const numbered = p({ kind: 'place', numbering: 'pages', said: { number: '7' } }, t('Sing'));
+    const pages = { id: 'pages', numbers: 'places' as const, name: 'Pages' };
+    const read = imported([section(1, 'Song', numbered)], { numberings: [pages] });
+    const made = makeImported(project, PROJECT, read)!;
+    expect(project.node(made.top)?.numberings).toEqual([pages]);
+    expect(project.blocksOf(made.elements[1])).toEqual([numbered]);
+    project.undo();
+    expect(project.node(made.top)).toBeUndefined();
+  });
+
   it('is made under the element in view', () => {
     const project = begun();
     const chapter = project.addChild(PROJECT, { title: 'Chapter' })!;

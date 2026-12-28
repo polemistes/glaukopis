@@ -254,6 +254,15 @@ export function applyEdits(project: Project, edits: Edit[]): Done {
           done.count++;
           continue;
         }
+        if (edit.kind === 'said') {
+          const node = project.yNodes.get(edit.element);
+          if (!node) continue;
+          for (const [key, value] of Object.entries(edit.values))
+            if (value === null) node.delete(key);
+            else node.set(key, structuredClone(value));
+          done.count++;
+          continue;
+        }
         if (edit.kind === 'remove') {
           if (!project.yNodes.has(edit.element)) continue;
           project.yNodes.delete(edit.element);

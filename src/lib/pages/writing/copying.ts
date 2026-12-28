@@ -9,6 +9,7 @@ import { Slice, type Node } from 'prosemirror-model';
 import * as Y from 'yjs';
 import type { Block } from '$lib/api/text';
 import { copiedOf } from '$lib/editor/clipboard';
+import { countedAnew } from '$lib/editor/numbered';
 import { pointedAt, seenIn, textRead } from '$lib/editor/copied-texts';
 import { imagesIn } from '$lib/figures/copied-images';
 import { writeBody } from '$lib/project/model/blocks';
@@ -78,7 +79,9 @@ export async function copiedFrom(
   const pointed = pointedAt(project, at);
   const field = (one: Node) => fields.get(one) ?? '';
   const image = await imagesIn(slice.content.content);
-  return copiedOf(slice, { ...seenIn(project, at), pointed, field, headings, image });
+  return copiedOf(countedAnew(slice), {
+    ...{ ...seenIn(project, at), pointed, field, headings, image },
+  });
 }
 
 /** Some blocks of a text, as words and as HTML, as a copy from the text is made. */
@@ -91,5 +94,5 @@ export async function blocksCopied(
   writeBody(body, [...blocks]);
   const doc = yXmlFragmentToProseMirrorRootNode(body, bodySchema);
   const image = await imagesIn(doc.content.content);
-  return copiedOf(new Slice(doc.content, 0, 0), { ...seenIn(project, at), image });
+  return copiedOf(countedAnew(new Slice(doc.content, 0, 0)), { ...seenIn(project, at), image });
 }

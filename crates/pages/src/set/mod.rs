@@ -1,5 +1,8 @@
 //! What sets: pages made of what was read, and nothing else. It does not use what tells of them.
 
+pub(crate) mod along;
+#[cfg(test)]
+mod along_tests;
 mod around;
 pub(crate) mod blocks;
 pub(crate) mod book;

@@ -33,6 +33,7 @@ import {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyType = Y.AbstractType<any>;
+import { saysSame } from '$lib/project/model/numberings-read';
 import { PROJECT } from '$lib/project/model/types';
 import {
   branchOf,
@@ -158,6 +159,8 @@ export type Edit =
     }
   /** An element put back under what it stood under, where it stood. */
   | { kind: 'place'; element: string; parent: string; order: string }
+  /** What is said of an element that stands, under some keys: each as given, or nothing. */
+  | { kind: 'said'; element: string; values: Record<string, unknown> }
   /** An element that was not there, taken away. */
   | { kind: 'remove'; element: string };
 
@@ -700,6 +703,13 @@ export class Engine {
         }
         for (const part of ['title', 'body'] as const)
           edits.push({ kind: 'fragment', element: id, part, node: fragments[part] });
+        // The numberings that it had, which its text names.
+        const values = Object.fromEntries(
+          (['numberings', 'numberingsOff'] as const)
+            .map((key) => [key, valueAt(node, key, then) ?? null] as const)
+            .filter(([key, value]) => !saysSame(value, valueAt(node, key, NOW) ?? null)),
+        );
+        if (Object.keys(values).length) edits.push({ kind: 'said', element: id, values });
         if (!element && parent !== null) {
           const order = valueAt(node, 'order', then);
           const parentNow = treeNow.parent.get(id) ?? PROJECT;

@@ -22,6 +22,7 @@
   import { applyOwn, clearOwn, isDark } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
+  import NumberField from '$lib/numberings/NumberField.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { followAsked, takeAsked } from './asked';
@@ -208,6 +209,7 @@
 <NameHost />
 <!-- The menus of the row of tools over a text. -->
 <MenuHost />
+<NumberField />
 
 <style>
   .phone {

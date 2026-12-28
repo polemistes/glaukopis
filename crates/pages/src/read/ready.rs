@@ -232,6 +232,15 @@ pub struct SmallSign {
     pub look: Arc<Look>,
 }
 
+/// A number of a numbering that stands in the text before what it is of: where, the letter by which it is told, and the
+/// numbering, by its number among those of the document.
+#[derive(Debug, Clone)]
+pub struct NumberIn {
+    pub range: Range<usize>,
+    pub at: u32,
+    pub n: usize,
+}
+
 #[derive(Debug, Clone)]
 pub struct Ready {
     pub look: Arc<Look>,
@@ -242,8 +251,11 @@ pub struct Ready {
     pub things: BTreeMap<usize, Thing>,
     /// The notes referred to, each with where its sign begins.
     pub notes: Vec<(usize, usize)>,
-    /// The marks of reference in it, what each says and where it stands.
+    /// The places in it that have a number of a numbering: what a cross-reference to each says, and where it stands. In no
+    /// key, since ties have one of their own.
     pub marks: Vec<(String, usize)>,
+    /// The numbers of numberings that stand in it.
+    pub numbers: Vec<NumberIn>,
     /// What stands in it that words elsewhere may lead to, each with where it begins: its counts, and the words that
     /// are made a target. In no key, as what words lead to is in none.
     pub stands: Vec<(To, usize)>,
@@ -275,6 +287,7 @@ impl Ready {
             things: BTreeMap::new(),
             notes: Vec::new(),
             marks: Vec::new(),
+            numbers: Vec::new(),
             stands: Vec::new(),
             links: Vec::new(),
             fields: Vec::new(),
@@ -555,6 +568,7 @@ impl Ready {
             things: self.things.iter().map(|(at, thing)| (to(*at), thing.clone())).collect(),
             notes: self.notes.iter().map(|(note, at)| (*note, to(*at))).collect(),
             marks: Vec::new(),
+            numbers: self.numbers.iter().map(|of| NumberIn { range: moved(&of.range), ..*of }).collect(),
             stands: self.stands.iter().map(|(of, at)| (of.clone(), to(*at))).collect(),
             links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
             fields: Vec::new(),

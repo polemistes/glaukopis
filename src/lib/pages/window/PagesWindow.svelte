@@ -25,9 +25,13 @@
   import { followChanges } from '$lib/state/changes.svelte';
   import { readAgain } from '$lib/opened/read-again';
   import { asItCloses, beforeClose } from '$lib/ui/closing';
+  import EditorHost from '$lib/editor/EditorHost.svelte';
+  import NumberField from '$lib/numberings/NumberField.svelte';
+  import NumberingHost from '$lib/numberings/NumberingHost.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { panes } from '$lib/sides/panes.svelte';
+  import { paneParts } from '$lib/sides/sides.svelte';
   import { windowPlace } from '$lib/state/window-place';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -56,6 +60,10 @@
 
   // The panel beside the pages is here as it is in the main window, which keeps it.
   panes.take(untrack(() => settings.value.arrangement));
+  // The signs of formatting are shown in both windows or in none.
+  $effect(() => {
+    panes.marks = paneParts(settings.value.arrangement).marks;
+  });
 
   // ---- what is shown ----
 
@@ -277,6 +285,9 @@
   </div>
 </div>
 
+<EditorHost {project} />
+<NumberingHost />
+<NumberField />
 <MenuHost />
 <Toaster />
 

@@ -8,12 +8,12 @@ use super::page_tests::{in_box, made, made_of, nothing_is_lost, pieces};
 use super::types_tests::{by_type, every_type, of_type};
 use crate::read::design::Design;
 use crate::read::reading::What;
-use crate::read::reading_tests::{leads_back, of, printed, read_in, read_plain, read_whole, tree};
+use crate::read::reading_tests::{leads_back, number_by, of, printed, read_in, read_whole, tree};
 use crate::set::flow::Of;
 use crate::set::flow_tests::{lines_of, prose, set, with};
 use crate::set::paging::Holds;
-use glaukopis_document::fixtures::{cite, para, sample, text};
-use glaukopis_document::{Block, BreakKind, Contributor, Document, Inline, Section};
+use glaukopis_document::fixtures::{cite, para, placed, sample, text};
+use glaukopis_document::{Block, BreakKind, Contributor, Document, Section};
 
 /// A short document with a title, in which the elements of a tree have some words each.
 fn titled(written: &str) -> Document {
@@ -80,15 +80,17 @@ fn a_break_of_the_column_begins_the_next_column_of_the_same_page() {
 }
 
 #[test]
-fn a_reference_mark_is_small_and_raised_in_its_line() {
-    let doc = of(vec![para(vec![text("Sing, "), Inline::refmark("1a"), text("goddess")])]);
-    let read = read_plain(&doc);
+fn a_number_in_the_text_is_small_and_raised_in_its_line() {
+    let doc = of(vec![para(vec![text("Sing, "), placed("v", "1a"), text("goddess")])]);
+    let mut design = Design::plain();
+    number_by(&mut design, "v", json!({"numbers": "places"}));
+    let read = read_in(&doc, &design, "chicago-author-date");
     let ready = read.items.iter().find_map(|item| match &item.what {
         What::Text(of) if of.ready.text.contains("goddess") => Some(&of.ready),
         _ => None,
     });
     let ready = ready.unwrap();
-    let mark = ready.text.find("1a").expect("the mark is printed");
+    let mark = ready.text.find("1a").expect("the number is printed");
     let look = &ready.pieces.iter().find(|piece| piece.range.contains(&mark)).unwrap().look;
     assert!(look.raise > 0.0 && look.size < ready.look.size, "{look:?}");
 }

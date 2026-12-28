@@ -26,7 +26,7 @@ const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'design', 'choices',
+  'id', 'name', 'group', 'source', 'basedOn', 'style', 'called', 'design', 'choices',
   'elements', 'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
@@ -183,7 +183,6 @@ for (const file of files) {
   if (template.style !== undefined && !STYLES.has(template.style)) {
     fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);
   }
-  if (template.lineNumbers !== undefined && typeof template.lineNumbers !== 'boolean') fault(file, 'lineNumbers is not true or false');
   for (const [part, words] of Object.entries(template.called ?? {})) {
     if (!['bibliography', 'notes'].includes(part) || !isWord(words)) fault(file, `called names no part that the program makes: ${part}`);
   }

@@ -25,7 +25,9 @@ sides show it.
 ## What must be kept
 
 - **Only the elements that were written in last have an editor.** The others are drawn as HTML
-  (`figures/html.ts`, `figures/hydrate.svelte.ts`), and must look the same.
+  (`figures/html.ts`, `figures/hydrate.svelte.ts`), with the numbers along them (`numberings/drawn.svelte.ts`), and must look the same.
+- The menu of a text that was only drawn is asked for as its editor is made and has nothing in it: which line was
+  pressed is told by what was drawn (`takePressed`).
 - What another part marks in the text (a search, a review, spelling, comments) is marked both in an
   editor and in the drawn text.
 - What is pressed stays under the pointer, and the cursor comes to its letter: also as the drawn text

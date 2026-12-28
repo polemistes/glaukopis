@@ -16,7 +16,7 @@
 use std::ops::Range;
 
 use super::down::Laid;
-use super::flow::{Aside, Called, Filled, First, Flow, Of, Owed, Put, Row, Space, Stands, State};
+use super::flow::{Called, Filled, First, Flow, Of, Owed, Put, Row, Space, Stands, State};
 use super::lines::{Bounds, Carry, Line};
 use super::runs::Opened;
 use crate::read::design::Notes;
@@ -182,9 +182,6 @@ impl Flow {
     fn add(&self, foot: &mut Foot, called: Called, from: (usize, Carry), space: &Space, notes: &Notes) {
         let of = Of::Note { item: called.item, nth: called.nth };
         let block = self.block(of);
-        // Where notes are called by the line they are to, its number stands before the first of their own.
-        let number = called.line.filter(|_| self.read.asides.notes && from.0 == 0);
-        let before = number.map_or(0.0, |n| self.aside(&n.to_string(), Aside::Note).width + block.look.sign_room);
         // It keeps to the sides of the text that calls it.
         let (x, width) = self.inset(called.item, space.notes.unwrap_or((0.0, space.width)), space);
         // On a line of another a sign that stands apart has its room there too.
@@ -193,11 +190,11 @@ impl Flow {
         let last = all.clone().next().filter(|_| notes.together && from.0 == 0);
         let on = last.and_then(|last| {
             let there: Vec<&Row> = all.take_while(|row| on_one(row, last)).collect();
-            Some((*last, self.note_beside(&there, of, before + sign)?))
+            Some((*last, self.note_beside(&there, of, sign)?))
         });
         let rooms: Vec<(f64, f64)> = on.iter().map(|(_, on)| on.room).chain([(0.0, width)]).collect();
-        let usual = First::at(self.first_indent(of) + before);
-        let first = on.as_ref().map_or(usual, |(_, on)| First { beside: on.beside, ..First::at(before + sign) });
+        let usual = First::at(self.first_indent(of));
+        let first = on.as_ref().map_or(usual, |(_, on)| First { beside: on.beside, ..First::at(sign) });
         let lines = self.lines_in(of, from, &rooms, Bounds::default(), first);
         let mut y = 0.0;
         let mut joined = false;
@@ -232,7 +229,6 @@ impl Flow {
                 down,
                 bottom: y + up + deep + block.pad.foot,
                 line: Some(*line),
-                number: number.filter(|_| nth == 0),
                 column: (x, width),
                 on: on.is_some(),
                 ..Row::of(of)
@@ -299,7 +295,7 @@ impl Flow {
     /// False where they, or those before it, then have no room to begin in.
     pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: &[usize], space: &Space, notes: &Notes) -> bool {
         for &nth in called {
-            let called = Called { item: row.of.item(), nth, line: row.number };
+            let called = Called { item: row.of.item(), nth };
             self.add(foot, called, Default::default(), space, notes);
         }
         let count = foot.notes.len();

@@ -105,7 +105,6 @@ keys-writing-table = Un tableau
 keys-writing-formula = Une formule dans la ligne
 keys-writing-equation = Une équation
 keys-writing-crossref = Un renvoi
-keys-writing-refmark = Un numéro dans la ligne
 keys-writing-spelling = Le mot mal orthographié suivant
 keys-writing-spelling-back = Le mot mal orthographié précédent
 keys-writing-undo = Annuler

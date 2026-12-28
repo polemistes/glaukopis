@@ -1,0 +1,145 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Block, Inline } from '$lib/api/text';
+
+// The window is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
+const { flushSync, mount, unmount } = await import('svelte');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { paragraph } = await import('$lib/project/model/text');
+const { PROJECT } = await import('$lib/project/model/types');
+const { foundIn, likeAt } = await import('./typed');
+const { default: LikeThisDialog } = await import('./LikeThisDialog.svelte');
+
+let done = () => {};
+afterEach(() => done());
+
+/** The window for the number that the first text begins with, over a project with these texts, each of one paragraph. */
+function asked(...texts: string[]) {
+  const project = new Project(null);
+  project.begin('A project');
+  const ids = texts.map((text, n) => {
+    const id = project.addChild(PROJECT, { title: `Chapter ${n + 1}` })!;
+    writeBody(project.fragment(id, 'body')!, [paragraph([{ kind: 'text', text, marks: {} }])]);
+    return id;
+  });
+  project.undoManager.clear();
+  const line: Inline[] = [{ kind: 'text', text: texts[0], marks: {} }];
+  const like = likeAt(line, 0, texts[0].indexOf(' '))!;
+  const typed = { element: ids[0], steps: [{ block: 0 }], ...foundIn(line, like)[0] };
+  const open = () => {
+    const onclose = vi.fn();
+    const window = mount(LikeThisDialog, {
+      target: document.body,
+      props: { asked: { project, at: PROJECT, element: ids[0], like, typed }, onclose },
+    });
+    flushSync();
+    done = () => {
+      void unmount(window);
+      document.body.innerHTML = '';
+    };
+    return onclose;
+  };
+  return { project, ids, open };
+}
+
+/** The rows, each with whether it is ticked, what was typed, and which number it becomes. */
+const rows = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-like-row]')].map((row) => [
+    row.querySelector('input')!.checked,
+    row.querySelector('.typed')!.textContent,
+    row.querySelector('[data-like-becomes]')!.textContent,
+  ]);
+const press = (what: string) => {
+  document.querySelector<HTMLElement>(what)!.click();
+  flushSync();
+};
+const choose = (what: string, value: string) => {
+  const select = document.querySelector<HTMLSelectElement>(what)!;
+  select.value = value;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  flushSync();
+};
+const textOf = (project: InstanceType<typeof Project>, id: string) =>
+  project
+    .blocksOf(id)
+    .flatMap((b) => (b as Extract<Block, { kind: 'paragraph' }>).content)
+    .map((i) =>
+      i.kind === 'text' ? i.text : i.kind === 'place' ? `{${i.said?.number ?? ''}}` : '',
+    )
+    .join('');
+
+describe('Make numbers of all like this', () => {
+  it('has all that were found with what each becomes, and those that do not follow are not ticked', () => {
+    const { project, ids, open } = asked('[1] a [2] b [1814] c [4] d', '[5] e');
+    project.addNumberings(PROJECT, [{ id: 'V', numbers: 'places' }]);
+    const onclose = open();
+    expect(rows()).toEqual([
+      [true, '[1]', '1'],
+      [true, '[2]', '2'],
+      [false, '[1814]', ''],
+      [true, '[4]', '4'],
+      [true, '[5]', '5'],
+    ]);
+    press('[data-like-none]');
+    expect(rows().map(([ticked]) => ticked)).toEqual([false, false, false, false, false]);
+    expect(document.querySelector<HTMLButtonElement>('[data-like-make]')!.disabled).toBe(true);
+    press('[data-like-all]');
+    press('[data-like-row]:nth-of-type(3) input');
+    expect(rows()[2]).toEqual([false, '[1814]', '']);
+    press('[data-like-make]');
+    expect(onclose).toHaveBeenCalled();
+    expect(ids.map((id) => textOf(project, id))).toEqual(['{}a {}b [1814] c {4}d', '{}e']);
+    // All of it is undone at once.
+    project.undo();
+    expect(ids.map((id) => textOf(project, id))).toEqual(['[1] a [2] b [1814] c [4] d', '[5] e']);
+  });
+
+  it('makes a new numbering with the signs that they had, of the element that is chosen', () => {
+    const { project, ids, open } = asked('[1] a', '[2] b');
+    open();
+    // At first it is of the element of the text alone.
+    expect(rows()).toEqual([[true, '[1]', '1']]);
+    choose('[data-like-belongs]', PROJECT);
+    expect(rows()).toHaveLength(2);
+    press('[data-like-make]');
+    expect(project.node(PROJECT)!.numberings).toMatchObject([{ numbers: 'places', text: '[%n]' }]);
+    expect(ids.map((id) => textOf(project, id))).toEqual(['{}a', '{}b']);
+    project.undo();
+    expect(project.node(PROJECT)!.numberings).toEqual([]);
+    expect(textOf(project, ids[1])).toBe('[2] b');
+  });
+
+  it('gives a line the number that stood in it, in a numbering of lines', () => {
+    const { project, ids, open } = asked('(7) a');
+    project.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines' }]);
+    open();
+    choose('[data-like-numbering]', `${PROJECT}/L`);
+    expect(rows()).toEqual([[true, '(7)', '7']]);
+    press('[data-like-make]');
+    expect(project.blocksOf(ids[0])).toMatchObject([
+      { content: [{ kind: 'linemark', numbers: { L: { number: '7' } } }, { text: 'a' }] },
+    ]);
+  });
+});

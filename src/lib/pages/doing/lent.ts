@@ -8,6 +8,7 @@ import type { Adds } from '../adding/adding';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Rect } from '../drawn-boxes';
 import type { Moving } from '../moving/moving.svelte';
+import type { NumbersOnPages } from '../numberings/on-pages.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
 import type { EditingPoints } from '../shapes/points.svelte';
@@ -41,6 +42,10 @@ export interface Lent {
   takeAllOn: () => void;
   /** What moves boxes, as far as it is done by a key or a button (`moving/moving.svelte.ts`). */
   moving: Pick<Moving, 'boxes' | 'nudge' | 'centre' | 'canCentre'>;
+  /** The numbers along the texts, as they stand on the pages. */
+  numbers: Pick<NumbersOnPages, 'menu' | 'selected'>;
+  /** Asks for the words beside the line that the cursor is on. */
+  annotate: () => void;
   /** Something is to be drawn on a page. */
   add: (what: Adds) => void;
   /** The points of the shape that is taken, as they are changed on the page. */

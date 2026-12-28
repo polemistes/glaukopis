@@ -78,7 +78,10 @@ export class Doing {
   asked(id: ActionId, on: On = this.on): MenuItem[] {
     const { icon, asks } = actionOf(id);
     if (!asks || !this.can(id, on)) return [];
-    return asks(this.lent, on).map(({ name, run }) => ({ label: name, icon, action: run }));
+    return asks(this.lent, on).map(({ name, on, run }) => ({
+      ...{ label: name, icon, action: run },
+      ...(on === undefined ? {} : { checked: on }),
+    }));
   }
 
   /** The same as entries of a menu; one that is asked how to do is those ways, under its name. */

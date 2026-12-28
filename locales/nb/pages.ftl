@@ -224,12 +224,10 @@ pages-style-lead = Første ord
 pages-style-endnote = Sluttnote
 pages-style-notes-title = Overskrift over notene
 pages-style-notes-name = Overskrift blant notene
-pages-style-line-number = Linjenummer
 pages-style-running = Topp- og bunntekst
 pages-style-continued = Fortsettelse
 pages-style-note-call = Notenummer i teksten
 pages-style-todo-done = Gjøremål, ferdig
-pages-style-refmark = Tall i linjen
 
 # $length: et tall slik språket skriver det.
 pages-mm = { $length } mm

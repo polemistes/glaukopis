@@ -47,6 +47,8 @@ describe('the styles of a document', () => {
     expect(of('text')).toEqual([1, 'paragraph', 'Text']);
     expect(of('strong')).toEqual([1, 'words', 'Bold']);
     expect(of('term')).toEqual([1, 'words', 'Term']);
+    expect(of('number-margin')).toEqual([1, 'words', 'Number in the margin']);
+    expect(of('number-text')).toEqual([1, 'words', 'Number in the text']);
     expect(of(cry)).toEqual([1, 'words', 'Cry']);
     expect(of('Pull quote')).toEqual([1, 'paragraph', 'Pull quote']);
     // None is called as another.

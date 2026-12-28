@@ -174,14 +174,14 @@ describe('the texts that a text can be in step with', () => {
 describe('what is told of two texts in step', () => {
   it('is what each way found, the paragraphs of the box first', () => {
     const found = { numbers: 125, paragraphs: [73, 39] as [number, number], byHand: 3 };
-    expect(foundTold('numbers', found)).toBe('125 inline numbers in both');
+    expect(foundTold('numbers', found)).toBe('125 numbers in both');
     expect(foundTold('paragraphs', found)).toBe('73 paragraphs and 39');
     expect(foundTold('evenly', found)).toBe('3 ties made by hand');
     const none = { numbers: 0, paragraphs: [1, 0] as [number, number], byHand: 1 };
-    expect(foundTold('numbers', none)).toBe('No inline numbers in both');
+    expect(foundTold('numbers', none)).toBe('No numbers in both');
     expect(foundTold('paragraphs', none)).toBe('One paragraph and 0');
     expect(foundTold('evenly', none)).toBe('One tie made by hand');
-    expect(waysTold(['numbers', 'evenly'])).toBe('same inline numbers, evenly between the ties');
+    expect(waysTold(['numbers', 'evenly'])).toBe('same numbers, evenly between the ties');
   });
 
   it('is each pair with a box on the page once, of the element whose box comes first', () => {

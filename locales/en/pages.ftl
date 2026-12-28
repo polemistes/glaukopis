@@ -242,13 +242,14 @@ pages-style-lead = First words
 pages-style-endnote = Endnote
 pages-style-notes-title = Heading over the notes
 pages-style-notes-name = Heading among the notes
-pages-style-line-number = Line number
 pages-style-running = Header and footer
 # The line that a box prints itself where its text goes on on another page, or comes from one: "Continued on page 5".
 pages-style-continued = Continued
 pages-style-note-call = Note number in the text
 pages-style-todo-done = To do, done
-pages-style-refmark = Inline number
+# How the numbers of numberings look, in a margin and above, and in the text.
+pages-style-number-margin = Number in the margin
+pages-style-number-text = Number in the text
 # The authors of an element as they stand in its entry in a contents.
 pages-style-entry-authors = Authors in the contents
 
@@ -445,17 +446,17 @@ pages-in-step-pair = { $one } and { $other }
 pages-in-step-back = Other texts
 # There is no other text in the document that this one can be kept in step with.
 pages-in-step-none = No other text has a box.
-# The first way: the two texts stand on the same pages where they have the same inline number.
-pages-in-step-numbers = Where both have the same inline number
+# The first way: the two texts stand on the same pages where they have the same number at a place in the text.
+pages-in-step-numbers = Where both have the same number
 # The second way: the first paragraph of one with the first of the other, and so on.
 pages-in-step-paragraphs = Paragraph by paragraph
 # The third way: between the ties there are, each text comes as great a part of its way as the other.
 pages-in-step-evenly = Evenly between the ties
-# What the first way found: how many inline numbers both texts have.
+# What the first way found: how many numbers both texts have.
 pages-in-step-found-numbers = { $count ->
-    [0] No inline numbers in both
-    [one] One inline number in both
-   *[other] { $count } inline numbers in both
+    [0] No numbers in both
+    [one] One number in both
+   *[other] { $count } numbers in both
   }
 # What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
 pages-in-step-found-paragraphs = { $one ->
@@ -468,8 +469,8 @@ pages-in-step-found-by-hand = { $count ->
     [one] One tie made by hand
    *[other] { $count } ties made by hand
   }
-# The ways in a few words, where it is told how two texts are in step: "same inline numbers, paragraph by paragraph".
-pages-in-step-short-numbers = same inline numbers
+# The ways in a few words, where it is told how two texts are in step: "same numbers, paragraph by paragraph".
+pages-in-step-short-numbers = same numbers
 pages-in-step-short-paragraphs = paragraph by paragraph
 pages-in-step-short-evenly = evenly between the ties
 # Told of a page among what was adjusted: the text whose box comes first there, and the ways it is in step by.

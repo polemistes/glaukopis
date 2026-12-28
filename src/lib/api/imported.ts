@@ -1,5 +1,6 @@
 /** Documents that are brought in, to become maps. Mirrors `commands/reading.rs`. */
 
+import type { Numbering } from './numberings';
 import type { Block, Inline } from './text';
 import type { Contributor } from './people';
 import { fileEnding } from '$lib/util/file-name';
@@ -48,6 +49,8 @@ export interface Imported {
   keywords: string[];
   language: string | null;
   sections: ImportedSection[];
+  /** The numberings of the places in its text, for the element that is made of it. */
+  numberings?: Numbering[];
   /**
    * The styles that recur beside the body, where the shape of the pages was
    * kept: paragraphs of style `n` are named `style:n` until the writer says

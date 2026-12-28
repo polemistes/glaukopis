@@ -246,21 +246,19 @@ describe('a text that is written in', () => {
     Reflect.deleteProperty(document, 'caretRangeFromPoint');
   });
 
-  it('goes on after a citation, a mark, a field or a cross-reference as what was opened of it is closed', async () => {
+  it('goes on after a citation, a field or a cross-reference as what was opened of it is closed', async () => {
     const { editorUi } = await import('./base/ui.svelte');
     const { menuState } = await import('$lib/ui/menu.svelte');
     const { openSelected } = await import('./plugins');
     const { view } = editor(['r1']);
     view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
-    const { citation, crossref, doc, field, paragraph, refmark } = view.state.schema.nodes;
+    const { citation, crossref, doc, field, paragraph } = view.state.schema.nodes;
     const close = {
       citation: () => editorUi.closeCitation(),
-      refmark: () => editorUi.closeMarking(),
       menu: () => menuState.close(),
     };
     for (const [thing, closed] of [
       [citation.create({ items: [{ id: 'r1' }] }), close.citation],
-      [refmark.create({ label: '3:16' }), close.refmark],
       [field.create({ says: 'title' }), close.menu],
       [crossref.create({ target: 'owl' }), close.menu],
     ] as const) {

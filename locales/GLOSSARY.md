@@ -42,6 +42,14 @@ language would use, not a transliteration of the English.
   text with headings; "text mode".
 - **passage** — a stretch of the text: a paragraph or a run of paragraphs
   that is spoken of as one, as in "the passage selected".
+- **numbering** — what gives a text its numbers along it, of its passages,
+  its paragraphs, its lines, the lines of its pages or places in it (the owner,
+  2026-12-27). An element has as many as one wants, in its *Numbering*. It is
+  *turned off* where it is not to hold; a number is *shown* or not, and a line
+  is *numbered* or not. It is never named for a kind of text, as for verse. In
+  Bokmål *nummerering*.
+- **saved numberings** — the numberings of an element kept under a name, to be
+  added in any document. In Bokmål *lagrede nummereringer*.
 - **kind** — what a paragraph or some words *are*, as against how they look:
   a paragraph has a kind (text, quotation, verse, list, dialogue…), and a run
   of words may have a kind (foreign words, the title of a work, a term, a

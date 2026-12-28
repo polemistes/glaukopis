@@ -13,15 +13,15 @@ use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::adjusted;
 use crate::read::design::Design;
 use crate::read::reading_tests::{read_whole, section};
-use glaukopis_document::fixtures::para;
-use glaukopis_document::{Block, Document, Inline};
+use glaukopis_document::fixtures::{para, placed};
+use glaukopis_document::{Block, Document};
 
-/// Paragraphs, each with an inline number at its beginning where they are `marked`, and some longer than others.
+/// Paragraphs, each with a number at its beginning where they are `marked`, and some longer than others.
 fn written(count: usize, longer: usize, seed: usize, marked: bool) -> Vec<Block> {
     let one = |n: usize| {
         let Block::Paragraph { mut content, .. } = prose((20 + n * 37 % 90) * longer / 10, n + seed) else { panic!() };
         if marked {
-            content.insert(0, Inline::refmark(format!("{n}")));
+            content.insert(0, placed("v", &n.to_string()));
         }
         para(content)
     };
@@ -55,6 +55,7 @@ fn facing(boxes: &[&str]) -> Design {
         Value::Object(out)
     };
     design(json!({
+        "numberings": {"v": {"numbers": "places"}},
         "pages": {"cover": {"width": 300, "height": 420, "boxes": {"text": null}}, "spread": {
             "width": 300, "height": 420, "top": 30, "foot": 30, "inner": 30, "outer": 30,
             "boxes": one_of(right, left), "left": {"boxes": one_of(left, right)}

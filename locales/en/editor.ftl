@@ -24,34 +24,16 @@ editor-speaker = Speaker
 editor-speaker-hint = Who speaks: on a line of its own, or as words within a line
 editor-direction = Stage direction
 editor-direction-hint = What is done on the stage: on a line of its own, or as words within a line
-editor-line-numbers-from = Number from
-editor-line-numbers-every = Show a number every
-editor-line-numbers-number = A whole number is wanted.
-editor-line-number = Line number
-editor-line-number-placeholder = Automatic
-editor-line-number-held = Counted, and not printed. Press to give it a number of its own.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Numbering
-editor-numbering-none = Not numbered
-editor-numbering-counted = Counted from the first number given
-editor-numbering-given = Only the numbers given
-editor-line-numbers-every-layout = As the document type: every { $every }
-editor-line-numbers-side = Margin
-editor-side-layout = As the document type ({ $side })
-editor-side-left = Left
-editor-side-right = Right
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Line number
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-# After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
+# After the name of the kind, where a numbering holds for the run: "Verse · numbered".
 editor-bracket-numbered = numbered
 editor-run-label-hint = { $kind }
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
-editor-run-begin = Begin a new run here
-editor-run-join = Join with the run before
+editor-run-begin = Begin a new passage here
+editor-run-join = Join with the passage before
 editor-kinds-text = Text
 editor-kinds-quotation = Quotation
 editor-kinds-verse = Verse
@@ -161,8 +143,32 @@ editor-table-file = Table from a file…
 editor-formula = Formula
 editor-pointer = Cross-reference…
 editor-target = Cross-reference target
-editor-refmark-title = Inline number
-editor-refmark-label = Number
+# Puts the next number of a numbering at the cursor: one of the places in the text that a numbering numbers.
+editor-number = Number
+# Turned on, each press in the text puts the next number there.
+editor-place-numbers = Place numbers
+# Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
+editor-numbers-like-this = Make numbers of all like this…
+# The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
+editor-like-title = Make numbers of all like this
+editor-like-numbering = Numbering
+editor-like-new = New
+editor-like-belongs = Belongs to
+editor-like-found = { $count ->
+    [one] One found
+   *[other] { $count } found
+}
+# Ticks all that were found, or none of them.
+editor-like-all = All
+editor-like-none = None
+# Beside a number that does not come after those before it, as a year among the numbers of verses.
+editor-like-not-in-order = Not in order
+editor-like-make = { $count ->
+    [one] Make one number
+   *[other] Make { $count } numbers
+}
+# Seen while Place numbers is on: the name of the numbering, and the number that the next press puts.
+editor-placing = { $name }: { $number }
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
 
@@ -249,29 +255,17 @@ editor-enter-key = Enter key
 editor-enter-paragraph = Paragraph break
 editor-enter-line = Line break
 editor-image = Image
-editor-inline-number = Inline number…
 # A name or a number that follows what it says: a menu of those there are.
 editor-field = Field
 
-## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
-# The title of the window, and the item of the text's right-click menu that opens it.
-editor-numbering-from-here = Line numbering from here
-editor-numbering-from-here-item = Line numbering from here…
-editor-numbering-of-line = Numbering of this line
-editor-numbering-of-line-item = Numbering of this line…
-# In the menu of a run's bracket.
-editor-run-numbering = Line numbering…
-# Count the lines of: every kind, or one kind of paragraph.
-editor-numbering-only = Count the lines of
-editor-numbering-every-kind = Every kind
-editor-line-counted = Counted
-editor-line-shown = Show number
-editor-line-shown-others = As the others are
-editor-line-shown-always = Always
-editor-line-shown-never = Never
-# Named by the margin the annotation goes to.
-editor-line-annotation-right = Annotation in the right margin
-editor-line-annotation-left = Annotation in the left margin
+## The words beside a line, in the margin across from the numbers
+
+editor-annotation = Annotation
+# In the right-click menu of the text.
+editor-annotation-item = Annotation…
+# Its field, named by the margin that it stands in.
+editor-annotation-right = Right margin
+editor-annotation-left = Left margin
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.

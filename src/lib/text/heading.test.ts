@@ -363,7 +363,7 @@ describe('a paragraph that holds what a name cannot', () => {
         'C',
         s.nodes.math.create({ tex: 'x^2' }),
         'D',
-        s.nodes.refmark.create({ label: '3:16' }),
+        s.nodes.place.create({ numbering: 'V' }),
         'E',
         s.nodes.crossref.create({ target: 'fig' }),
         'F',
@@ -375,7 +375,7 @@ describe('a paragraph that holds what a name cannot', () => {
       'citation',
       'footnote',
       'math',
-      'refmark',
+      'place',
       'crossref',
     ]);
   });

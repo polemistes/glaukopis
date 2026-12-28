@@ -19,6 +19,14 @@ import { HEADLINE_WORDS, headlineSign, slug, trimLine } from './escape';
 import { keptAsDraft, readBody, textContext, type TextContext } from './blocks';
 import { readLine } from './inline';
 import {
+  byWords,
+  numberingsOf,
+  readNumberingLines,
+  wordsFor,
+  wordsIn,
+  type NumberingLine,
+} from './numberings';
+import {
   readComments,
   readElementKinds,
   readParagraphKinds,
@@ -166,12 +174,15 @@ function readWhole(
   };
   const ownSlugs = new Map<string, string>();
   let ctx: TextContext | null = null;
+  /** What the file calls its numberings by: known once the drawers of all the elements are read. */
+  let numberings = wordsFor([]);
   const context = () =>
     (ctx ??= textContext({
       paragraphKinds: project.paragraphKinds,
       slugs: ownSlugs,
       references,
       citeId,
+      numberings,
       targets: new Map(),
       make: (name, isWords) => {
         const id = `own-${slug(name)}`;
@@ -201,12 +212,23 @@ function readWhole(
   }
 
   let made = 0;
+  /** The elements as their headlines and their drawers say them, each with the lines of its text, and what is of it still to be read. */
+  const heads: {
+    element: OrgElement;
+    name: string;
+    kept: string[][];
+    links: Omit<OrgLink, 'from'>[];
+    kindName: string | null;
+    commentLines: string[][];
+    numberings: NumberingLine[];
+    off: string[];
+    body: string[];
+  }[] = [];
   for (const section of sections) {
     const head = readHeadline(section.title, words);
     const element = blankElement('', synthetic ? section.stars : section.stars - 1);
     element.excluded = head.excluded;
     const kept: string[][] = head.kept.length ? [head.kept] : [];
-    const threads: OrgThread[] = [];
     const links: Omit<OrgLink, 'from'>[] = [];
     let kindName: string | null = null;
     const ls = section.lines;
@@ -214,6 +236,8 @@ function readWhole(
     if (ls[i] !== undefined && /^\s*(SCHEDULED|DEADLINE|CLOSED):/.test(ls[i]))
       kept.push([ls[i++].trim()]);
     const commentLines: string[][] = [];
+    const lines: NumberingLine[] = [];
+    let off: string[] = [];
     for (;;) {
       while (i < ls.length && !trimLine(ls[i])) i++;
       if (i >= ls.length) break;
@@ -236,6 +260,7 @@ function readWhole(
           element.given = got.given;
           element.newTextsIn = got.newTextsIn;
           element.origin = got.origin;
+          off = got.numberingsOff;
           element.pos = got.pos;
           element.collapsed = got.collapsed;
           element.document = got.document;
@@ -251,6 +276,7 @@ function readWhole(
           for (const [id, s] of got.slugs) ownSlugs.set(id, s);
           ctx = null;
         } else if (name === 'COMMENTS') commentLines.push(inner);
+        else if (name === 'NUMBERINGS') lines.push(...readNumberingLines(inner));
         else kept.push(ls.slice(i, end + 1).map((l) => l.trim()));
         i = end + 1;
         continue;
@@ -286,9 +312,23 @@ function readWhole(
       break;
     }
     if (!element.id) element.id = `org-${++made}`;
+    heads.push({
+      ...{ element, name: head.name, kept, links, kindName, commentLines },
+      ...{ numberings: lines, off, body: ls.slice(i) },
+    });
+  }
+
+  numberings = wordsIn(heads.flatMap((head) => head.numberings));
+  ctx = null;
+  const kinds = byWords(ownSlugs);
+  for (const { element, name, kept, links, kindName, commentLines, ...head } of heads) {
+    const threads: OrgThread[] = [];
+    const own = numberingsOf(head.numberings, numberings, kinds);
+    if (own.length) element.numberings = own;
+    if (head.off.length) element.numberingsOff = head.off.map(numberings.idOf);
     const c = context();
-    element.name = readLine(head.name, c.reading);
-    const body: Block[] = readBody(ls.slice(i), c);
+    element.name = readLine(name, c.reading);
+    const body: Block[] = readBody(head.body, c);
     element.blocks = [...kept.map(keptAsDraft), ...body];
     // A file of an earlier version names a part of the catalogue as a kind: it is what the element is set as.
     const part =
@@ -357,6 +397,7 @@ export function readBlocks(text: string, options: OrgTextOptions = {}): Block[] 
     paragraphKinds: options.paragraphKinds ?? [],
     references: options.references ?? [],
     targets: options.targets ?? new Map(),
+    numberings: wordsFor(options.numberings ?? []),
   });
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   try {

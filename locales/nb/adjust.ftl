@@ -55,7 +55,6 @@ adjust-group-language = Språk
 adjust-group-notes = Alle noter
 adjust-group-contents = Innholdsfortegnelse
 adjust-group-entry = Oppføringen
-adjust-group-lines = Linjenummer
 adjust-group-name = Navn
 adjust-group-whole = Deling
 adjust-group-sizes = Størrelse
@@ -582,8 +581,6 @@ adjust-again-page = Side
 adjust-each-level = Nivå { $level }
 adjust-notes-title = Overskrift over sluttnoter
     .also = overskrift
-adjust-notes-lines = Vises til med linjenummer
-    .also = kritisk apparat, lemma
 adjust-notes-together = Etter hverandre
     .also = løpende
 adjust-notes-before = Luft over
@@ -613,9 +610,6 @@ adjust-contents-of = Bare
 adjust-contents-label = Etikett
 # Alle elementene innholdsfortegnelsen har, og ikke bare de på ett nivå eller av én annen del.
 adjust-contents-all = Alle
-adjust-lines-every = Hver så mange linjer
-adjust-lines-side = Side
-adjust-lines-pages = Fra 1 på hver side
 
 ## Dokumentet, og hvilke sider et element har.
 

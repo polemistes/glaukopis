@@ -14,7 +14,6 @@ text-selection-holds = Det merkede inneholder { $things } og ble ikke gjort til 
 text-holds-citation = en kildehenvisning
 text-holds-footnote = en note
 text-holds-math = en formel
-text-holds-refmark = et tall i linjen
 text-holds-crossref = en kryssreferanse
 text-holds-field = et felt
 text-holds-linemark = et tall eller ord i margen

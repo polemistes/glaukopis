@@ -6,7 +6,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
 - **Asked by a function, shown by a host.** `openMenu`, `confirm`, `ask`, `notify`, `startDrag` can
   be called from anywhere. Their hosts stand once in `App.svelte` and in each window that has its
   own page.
-- `settings/` is a form of settings as data: rows, each with a field.
+- `settings/` is a form of settings as data: rows, each with a field. `ColourSelect.svelte` is the colour in one, also for a form that
+  makes its rows itself.
 - `closing.ts` is what is to be done before the window closes: what must not be lost first, then the
   rest.
 - **About the window without the pointer**, followed once in each window: `window-parts.ts` goes from part to

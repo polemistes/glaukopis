@@ -18,13 +18,19 @@ pub fn field(says: Says) -> Inline {
     Inline::field(says)
 }
 
+/// A number at a place, of the numbering with this id, with what was typed there.
+pub fn placed(numbering: &str, number: &str) -> Inline {
+    let said = NumberSaid { number: Some(number.into()), ..Default::default() };
+    Inline::Place { numbering: numbering.into(), said, marks: BTreeMap::new() }
+}
+
 /// The same field, with these marks; anything else as it is.
 pub fn with_marks(mut field: Inline, with: BTreeMap<String, serde_json::Value>) -> Inline {
     if let Inline::Field { marks, .. }
     | Inline::CrossRef { marks, .. }
     | Inline::Citation { marks, .. }
     | Inline::Math { marks, .. }
-    | Inline::RefMark { marks, .. } = &mut field
+    | Inline::Place { marks, .. } = &mut field
     {
         *marks = with;
     }
@@ -131,12 +137,10 @@ pub fn mark() -> LineMarkSaid {
 #[derive(Default)]
 pub struct LineMarkSaid {
     pub number: Option<&'static str>,
-    pub uncounted: bool,
-    pub hidden: bool,
-    pub shown: bool,
     pub margin: Option<&'static str>,
     pub indent: u32,
     pub continues: bool,
+    pub numbers: NumbersSaid,
 }
 
 impl LineMarkSaid {
@@ -149,14 +153,10 @@ impl LineMarkSaid {
     pub fn indent(self, indent: u32) -> Self {
         LineMarkSaid { indent, ..self }
     }
-    pub fn hidden(self) -> Self {
-        LineMarkSaid { hidden: true, ..self }
-    }
-    pub fn uncounted(self) -> Self {
-        LineMarkSaid { uncounted: true, ..self }
-    }
-    pub fn shown(self) -> Self {
-        LineMarkSaid { shown: true, ..self }
+    /// What is said of its number in the numbering with this id.
+    pub fn numbered(mut self, id: &str, said: serde_json::Value) -> Self {
+        self.numbers.insert(id.into(), serde_json::from_value(said).unwrap());
+        self
     }
     pub fn continues(self) -> Self {
         LineMarkSaid { continues: true, ..self }
@@ -164,12 +164,10 @@ impl LineMarkSaid {
     pub fn done(self) -> Inline {
         Inline::LineMark {
             number: self.number.map(Into::into),
-            counted: !self.uncounted,
-            hidden: self.hidden,
-            shown: self.shown,
             margin: self.margin.map(Into::into),
             indent: self.indent,
             continues: self.continues,
+            numbers: self.numbers,
         }
     }
 }

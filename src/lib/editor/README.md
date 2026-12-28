@@ -9,13 +9,17 @@ caption, a note and the text of a snippet are all written in it.
 | `views.svelte.ts` | How citations and notes stand in the text. Figures, formulas and tables have theirs in `figures/` and `tables/` |
 | `WritingTools.svelte` | The row of tools over the text |
 | `ParagraphKind.svelte`, `kind-menu.ts` | The kind of a paragraph, and the menu in which it is given another: in that row, and beside the pages |
-| `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, the words that go with a field, a language, a line |
+| `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, the words that go with a field, all that is like a number that was typed; and what is said while numbers are placed |
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts`, `copied-looks.ts` | What is copied and pasted, and how what is copied looks to other programs |
 | `copied-texts.ts` | The texts of a project read for a copy that no editor makes |
 | `point-numbers.ts` | What stands before the points of lists, as the design of the document has it for their kind (`project/model/points.ts`) |
-| `brackets.ts`, `numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
+| `numbered.ts` | The numbers along a text (`numberings/`), as they stand where one writes, and which of them and which paragraphs are selected |
+| `annotations.ts`, `AnnotationDialog.svelte` | The words beside a line in the margin |
+| `lines-shown.ts` | What of the design of the document its lines are drawn with, here and where the text is drawn without an editor |
+| `place-numbers.svelte.ts`, `numbers-put.ts` | The numbers at places in the text; and *Number*, *Place numbers* and *Make numbers of all like this…*, as items of a menu and a key |
+| `brackets.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
 | `undo.ts` | Undo by the project's own history: a step remembers where the cursor was before it and after it, and it is put there again. And where the cursor is when what was selected is taken away |
 
@@ -27,6 +31,9 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
 - **Nothing works in proportion to the whole text at a keystroke.** A plugin that draws over the
   text maps what it drew, and looks only at the paragraph that was changed
   (`editor/base/changes.ts`). `large` measures it.
+- **The numbers along a text are told to the editor** (`followNumbers`), as they are counted for the whole document. After a change that may
+  have taken some of them with it that is done before anything is seen; else where they come out as others.
+- A copy of a line has nothing with it of what was said by hand of its number, and one that is cut has.
 - The holder answers for what is outside the text. Two hold texts now: a project
   (`project-holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
 - What the cursor passes on its way is selected and not opened (`passing` in
@@ -50,4 +57,4 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
 
 Beside the files. `testing.ts` writes a text in one line for each block. Scripts: `enter-key`,
 `verse`, `line-numbers`, `brackets`, `runs`, `kinds-of-passage`, `highlight`, `language-of-passage`,
-`todo`, `dragging`, `paste`, `pointers`, `notes-placed`, `copied-as-seen`, `large`.
+`todo`, `dragging`, `paste`, `places`, `pointers`, `notes-placed`, `copied-as-seen`, `large`.

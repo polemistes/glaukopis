@@ -2,6 +2,7 @@ import type { HeldType } from './changing/held-types';
 import type { About } from './sources';
 import type { KindFamily } from '$lib/api/documents';
 import type { CompositionChanges } from './composition';
+import type { Numbering } from '$lib/api/numberings';
 import type { When } from './solve';
 import type { PlacedNotes, SetOff, TargetWords } from './text';
 import type { Role, Contributor } from '$lib/api/people';
@@ -47,8 +48,6 @@ export interface DocumentSettings {
   language?: string;
   /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
   identifiers?: Record<string, string>;
-  /** Whether every line of the page is numbered, over what the design says. */
-  lineNumbers?: boolean;
   /**
    * Whether everything made of the document is without its contributors.
    * The document itself keeps them. What holds is what holds
@@ -232,6 +231,10 @@ export interface NodeRecord {
   heldType: HeldType | null;
   /** How it is shown as a timeline, when it is the element in view. */
   timeline: TimelineSettings;
+  /** Its numberings, in their order: each holds for its text and for all that is under it. */
+  numberings: readonly Numbering[];
+  /** The numberings from over it, or of the document type, that are turned off for it and all that is under it, by their ids. */
+  numberingsOff: string[];
 
   // Read from the content.
   title: string;

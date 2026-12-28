@@ -123,10 +123,10 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the seventh in this version, in which an image can stand in the cell of a table and a caption have a shorter one', () => {
+  it('is the eighth in this version, in which a text can have numberings', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs.
-    expect(FORM).toBe(7);
+    expect(FORM).toBe(8);
   });
 
   it('is said by the document before the first ground of words is put into one of its texts', () => {
@@ -230,7 +230,7 @@ describe('the form of the texts', () => {
   });
 });
 
-describe('captions as an earlier version wrote them', () => {
+describe('captions and numbers as an earlier version wrote them', () => {
   /** A document with one text, in which these things stand. */
   const withText = (...things: Y.XmlElement[]) => {
     const doc = new Y.Doc();
@@ -256,6 +256,28 @@ describe('captions as an earlier version wrote them', () => {
     expect(holdsOldShape(withText(element('row', element('equation'), said())))).toBe(true);
     const old = element('tabular', element('table_caption'), element('table'));
     expect(holdsOldShape(withText(element('paragraph'), old))).toBe(true);
+  });
+
+  it('are known by what a paragraph and a line said of their numbers, and by an inline number', () => {
+    const said = (name: string, attrs: Record<string, unknown>, ...parts: Y.XmlElement[]) => {
+      const el = element(name, ...parts);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value as string);
+      return el;
+    };
+    const now = said(
+      'paragraph',
+      { kind: 'line', numberings: { L: true } },
+      said('linemark', { number: '5', margin: 'ia.', numbers: { L: { shown: true } } }),
+      said('place', { numbering: 'P' }),
+    );
+    expect(holdsOldShape(withText(now))).toBe(false);
+    expect(holdsOldShape(withText(said('paragraph', { numbering: 'counted' })))).toBe(true);
+    for (const old of [
+      said('linemark', { counted: false }),
+      said('linemark', { shown: true }),
+      said('refmark', { label: '3:16' }),
+    ])
+      expect(holdsOldShape(withText(element('paragraph', old)))).toBe(true);
   });
 
   it('are not opened, and nothing is written of them', () => {

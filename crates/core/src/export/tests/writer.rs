@@ -4,7 +4,7 @@ use super::*;
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, text};
 use std::collections::BTreeMap;
 
-use crate::document::{Numbering, Placed, Role};
+use crate::document::{Placed, Role};
 use crate::templates::brought;
 
 /// The design of a type that comes with the program.
@@ -149,8 +149,8 @@ fn whole(s: &Setup, design: &str) -> Request {
             "What it is not",
             vec![
                 para(vec![text(LONG)]),
-                kind("speaker", vec![text("Nurse")]).numbered(Numbering::Counted, Some(2), None).counting_from("1"),
-                verse.numbered(Numbering::Counted, Some(2), None).counting_from("1"),
+                kind("speaker", vec![text("Nurse")]),
+                verse,
                 para(vec![
                     text("After the verse, where "),
                     Inline::math("x_i \\leq \\frac{\\alpha}{2}"),
@@ -232,7 +232,7 @@ fn made(s: &Setup, r: &Request) -> PathBuf {
     path
 }
 
-/// What is rarer, in a textbook with notes at its end, tables with every line, and its lines counted by the page.
+/// What is rarer, in a textbook with notes at its end and tables with every line.
 fn rest(s: &Setup) -> Request {
     use crate::document::Made;
     use crate::files::figures::fixtures::PNG;
@@ -240,7 +240,6 @@ fn rest(s: &Setup) -> Request {
     r.key = "writer-rest".into();
     r.says(json!({
         "notes": {"at": "end"},
-        "lines": {"pages": true, "every": 5},
         "styles": {
             "table": {"lines": "top head foot rows columns sides", "headGround": "#e8f0f2", "otherGround": "#f6f6f0"},
             "em": {"italic": true}
@@ -262,14 +261,10 @@ fn rest(s: &Setup) -> Request {
             vec![text("The text goes round this")],
         )
     };
-    let verse = |side: crate::document::Side| {
-        lines(
-            "line",
-            vec![(None, "One line"), (Some(mark().margin("at its side").done()), "two lines"), (None, "three")],
-        )
-        .numbered(Numbering::Counted, Some(1), Some(side))
-        .counting_from("1")
-    };
+    let verse = lines(
+        "line",
+        vec![(None, "One line"), (Some(mark().margin("at its side").done()), "two lines"), (None, "three")],
+    );
     let texts = |words: &str| vec![para(vec![text(words)])];
     let d = &mut r.document;
     let mut parts = section(1, "The first", texts("A part."));
@@ -303,9 +298,8 @@ fn rest(s: &Setup) -> Request {
                     text(LONG),
                     Inline::Footnote { content: vec![text("At the foot.")], place: Some(NotePlace::Foot) },
                 ]),
-                verse(crate::document::Side::Left),
-                verse(crate::document::Side::Right),
-                para(vec![text(LONG)]).numbered(Numbering::Counted, Some(1), None).counting_from("1"),
+                verse,
+                para(vec![text(LONG)]),
                 Block::Table(many),
                 Block::Break { what: crate::document::BreakKind::Page },
                 para(vec![text("After a break of the page. "), text(LONG)]),
@@ -685,16 +679,13 @@ fn verse_formulas_lists_and_captions_in_writer() {
     let path = made(&s, &whole(&s, "textbook"));
     let read = Read::of(&path);
     let c = &read.content;
-    // The lines of the verse are those of one paragraph, all beginning at one place, with the numbers before it.
+    // The lines of the verse are those of one paragraph, all beginning at one place.
     let (_, verse) = read.paragraph("If only the hull");
     assert_eq!(verse["parent-style-name"], "Line");
-    let room = points(&verse, "position");
-    assert!(near(points(&verse, "margin-left") + room, 28.0), "{verse:?}");
     let from = at(c, "If only the hull");
     let lines: Vec<&str> = c[from..from + c[from..].find("</text:p>").unwrap()].split("<text:line-break").collect();
     assert_eq!(lines.len(), 5);
-    assert!(at(lines[1], "\"Verse_20_Number\">2<") < at(lines[1], "<text:tab/>"), "{}", lines[1]);
-    assert!(at(lines[2], "<text:tab/>") < at(lines[2], "nor the pine"), "{}", lines[2]);
+    assert!(!lines[1].contains("<text:tab/>"), "{}", lines[1]);
     assert!(at(lines[3], "best of men<text:tab/>") < at(lines[3], "Verse_20_Margin"), "{}", lines[3]);
 
     // A formula in a line is not cut off, and the number of one by itself stands at the side and not in it.
@@ -795,11 +786,6 @@ fn the_notes_and_the_tables_of_writer_are_as_the_design_says() {
     // Between two paragraphs of a cell, and not under the last.
     let room = r.form().ruled.cell.between.unwrap();
     assert!(room > 0.0 && near(points(&read.paragraph("twice").1, "margin-top"), room));
-
-    // Every line of a page is counted, but not the names.
-    assert!(read.styles.contains("text:number-lines=\"true\""), "{}", read.styles);
-    assert_eq!(read.style("paragraph", "Heading_20_2")["number-lines"], "false");
-    assert!(!read.style("paragraph", "Text_20_body").contains_key("number-lines"));
 
     // A contents of what is under a chapter: its entries are as those of the other, with the page of each.
     let from = at(c, "#gk-made-1\"");

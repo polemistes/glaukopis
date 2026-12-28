@@ -27,6 +27,7 @@ import { atEnd, makeNode } from './elements';
 import { holdsNothing, isEmptyParagraph, moveThreads, nameAsParagraph, threadsOn } from './texts';
 import { sharedBlocks } from '../spots';
 import { moveSaid, saidInText, type SaidInText } from '../things-said';
+import { joinNumberings } from './numberings-moved';
 
 /** The picture an element's text is. */
 export interface ElementPicture {
@@ -292,8 +293,8 @@ export const thingChanges = {
     this.transact(() => {
       const into = this.fragment(first, 'body')!;
       const parts: (Y.XmlElement | Y.XmlText)[] = [];
-      // What was adjusted in each text on the pages, and where among the parts that text begins.
-      const adjusted: { id: string; at: number; said: SaidInText }[] = [];
+      // What was adjusted in each text on the pages, and where among the parts that text begins, and how many it has.
+      const adjusted: { id: string; at: number; long: number; said: SaidInText }[] = [];
       // The comments on each of the others, and on its text.
       const commented: { at: number; threads: ReturnType<typeof threadsOn> }[] = [];
       for (const id of others) {
@@ -307,15 +308,18 @@ export const thingChanges = {
           threads: threadsOn(this, id, holds ? text : null, true),
         });
         if (holds) {
-          adjusted.push({ id, at: parts.length, said: saidInText(this, id) });
+          adjusted.push({ id, at: parts.length, long: text.length, said: saidInText(this, id) });
           parts.push(...text.toArray().map((c) => (c as Y.XmlElement | Y.XmlText).clone()));
         }
       }
       if (parts.length && holdsNothing(into)) into.delete(0, into.length);
       const before = into.length;
       if (parts.length) into.insert(before, parts);
-      for (const { id, at, said } of adjusted)
+      for (const { id, at, said, long } of adjusted) {
         moveSaid(this, id, first, said, sharedBlocks(into, before + at).length);
+        const moved = into.toArray().slice(before + at, before + at + long);
+        joinNumberings(this, id, first, moved);
+      }
       for (const { at, threads } of commented) moveThreads(threads, first, into, before + at);
       const tags = [...new Set(nodes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b));
       if (tags.length) keep.set('tags', tags);

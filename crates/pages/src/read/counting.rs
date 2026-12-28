@@ -23,6 +23,7 @@ use std::sync::Arc;
 use serde::Serialize;
 
 use glaukopis_base::{i18n, roman};
+use glaukopis_document::numberings::IN_LETTERS;
 
 /// So deep are elements counted in a document that has no levels.
 const DEEP: usize = 6;
@@ -260,11 +261,13 @@ fn word(name: &str, language: Option<&str>) -> String {
     said.unwrap_or_else(|| format!("@{name}"))
 }
 
-/// A number in a form.
-fn number(form: char, n: u32) -> String {
+/// A number in a form. One that is too large for letters is in figures, whatever its form.
+fn number(form: char, n: impl Into<u64>) -> String {
+    let n: u64 = n.into();
     match form {
-        'i' => roman::of(n),
-        'I' => roman::of(n).to_uppercase(),
+        'i' | 'I' | 'a' | 'A' if n > IN_LETTERS as u64 => n.to_string(),
+        'i' => roman::of(n as u32),
+        'I' => roman::of(n as u32).to_uppercase(),
         // a … z, aa, bb …
         'a' | 'A' if n > 0 => {
             let letter = char::from(form as u8 + ((n - 1) % 26) as u8);
@@ -315,8 +318,8 @@ mod tests {
     #[test]
     fn a_number_is_written_in_its_form_as_the_window_writes_it() {
         let said = include_str!("../../../../tests/number-forms.json");
-        let said: Vec<(String, u32, String)> = serde_json::from_str(said).unwrap();
-        said.iter().for_each(|(form, n, comes_to)| assert_eq!(&written(form, &[*n]), comes_to));
+        let said: Vec<(char, u64, String)> = serde_json::from_str(said).unwrap();
+        said.iter().for_each(|(form, n, comes_to)| assert_eq!(&number(*form, *n), comes_to));
     }
 
     #[test]

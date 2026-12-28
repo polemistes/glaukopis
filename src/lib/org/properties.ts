@@ -334,6 +334,8 @@ export interface DrawerWriting {
   kindName: (id: string) => string;
   /** The associations that go from the element. */
   links: OrgLink[];
+  /** The word that a numbering is called by (`numberings.ts`). */
+  numberingWord: (id: string) => string;
 }
 
 /** The lines of an element's drawer of properties. */
@@ -353,6 +355,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ['GIVEN', e.given ? propertyText(e.given) : undefined],
     ['NEW_TEXTS_IN', e.newTextsIn ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
+    ['NUMBERINGS_OFF', e.numberingsOff?.map(w.numberingWord).join(' ') || undefined],
     ['POS', e.pos ? `${Math.round(e.pos.x)},${Math.round(e.pos.y)}` : undefined],
     ['COLLAPSED', e.collapsed ? 't' : undefined],
     [
@@ -387,7 +390,6 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
         ? writeKv(Object.entries(d.identifiers))
         : undefined,
     ],
-    ['LINE_NUMBERS', d.lineNumbers === undefined ? undefined : d.lineNumbers ? 't' : 'nil'],
     ['ANONYMOUS', d.anonymous === undefined ? undefined : d.anonymous ? 't' : 'nil'],
     ['PRINT', d.print && Object.keys(d.print).length ? JSON.stringify(d.print) : undefined],
     [
@@ -421,6 +423,8 @@ export interface ReadProperties {
   given: string | null;
   newTextsIn: string | null;
   origin: string | null;
+  /** The numberings that are turned off for it, by the words that the file calls them by. */
+  numberingsOff: string[];
   pos: Position | null;
   collapsed: boolean;
   links: Omit<OrgLink, 'from'>[];
@@ -444,6 +448,7 @@ export function readProperties(lines: string[]): ReadProperties {
     given: null,
     newTextsIn: null,
     origin: null,
+    numberingsOff: [],
     pos: null,
     collapsed: false,
     links: [],
@@ -504,6 +509,9 @@ export function readProperties(lines: string[]): ReadProperties {
       case 'ORIGIN':
         out.origin = v || null;
         break;
+      case 'NUMBERINGS_OFF':
+        out.numberingsOff = v.split(/\s+/).filter(Boolean);
+        break;
       case 'POS': {
         const p = /^(-?[\d.]+)\s*,\s*(-?[\d.]+)$/.exec(v);
         if (p) out.pos = { x: Number(p[1]), y: Number(p[2]) };
@@ -563,11 +571,6 @@ export function readProperties(lines: string[]): ReadProperties {
         const ids: Record<string, string> = {};
         for (const [k, val] of readKv(raw)) if (typeof val === 'string') ids[k] = val;
         d.identifiers = ids;
-        break;
-      }
-      case 'LINE_NUMBERS': {
-        const b = bool(v);
-        if (b !== undefined) d.lineNumbers = b;
         break;
       }
       case 'ANONYMOUS': {
@@ -634,13 +637,13 @@ export function readProperties(lines: string[]): ReadProperties {
 // ---- the kinds of the project ----
 
 /** A line of a drawer of kinds: `- Name :: key=value …`, the name as JSON where it would not read back. */
-function kindLine(name: string, said: [string, Value | null | undefined][]): string {
+export function kindLine(name: string, said: [string, Value | null | undefined][]): string {
   const named = /^\s|\s$|::|^"|\n/.test(name) || !name ? JSON.stringify(name) : name;
   const rest = writeKv(said);
   return rest ? `- ${named} :: ${rest}` : `- ${named} ::`;
 }
 
-function readKindLine(line: string): { name: string; said: Map<string, unknown> } | null {
+export function readKindLine(line: string): { name: string; said: Map<string, unknown> } | null {
   const m = /^\s*-\s+(.*)$/.exec(line);
   if (!m) return null;
   let rest = m[1];

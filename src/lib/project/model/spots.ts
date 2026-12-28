@@ -40,14 +40,18 @@ function counted<N>(r: Reading<N>, node: N): boolean {
       return full(r.said(node, 'tex'));
     case 'crossref':
       return typeof r.said(node, 'target') === 'string' && r.said(node, 'target') !== '';
-    case 'refmark':
-      return full(r.said(node, 'label'));
+    case 'place':
+      return full(r.said(node, 'numbering'));
     case 'field':
       return saysOf(r.said(node, 'says')) !== null;
     default:
       return true;
   }
 }
+
+/** How much something in a line counts for in the places of it: its letters, one, or nothing. */
+export const longOf = <N>(r: Reading<N>, node: N): number =>
+  r.name(node) === 'text' ? r.letters(node) : counted(r, node) ? 1 : 0;
 
 /** The blocks that a part of a text holds, each as the core counts them; or the first so many of what it holds. */
 function blocks<N>(r: Reading<N>, parent: N, first = Infinity): N[] {
@@ -199,7 +203,7 @@ export function far<N>(
   let before = 0;
   for (const node of r.within(text)) {
     if (stands(node)) return before + (counted(r, node) ? so : 0);
-    before += r.name(node) === 'text' ? r.letters(node) : counted(r, node) ? 1 : 0;
+    before += longOf(r, node);
   }
   return null;
 }
@@ -209,7 +213,7 @@ export function lengthOf<N>(r: Reading<N>, text: N, first = Infinity): number {
   return r
     .within(text)
     .slice(0, first)
-    .reduce((sum, n) => sum + (r.name(n) === 'text' ? r.letters(n) : counted(r, n) ? 1 : 0), 0);
+    .reduce((sum, n) => sum + longOf(r, n), 0);
 }
 
 // ---- in the shared document ----

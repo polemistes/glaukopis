@@ -40,6 +40,7 @@ import type {
   ExportSection,
   LeanDocument,
   LeanSection,
+  NumberingHanded,
   OwnKind,
   OutlineDocument,
 } from '$lib/api/documents';
@@ -47,6 +48,7 @@ import { partOf, type PartSpec } from './parts';
 import { ownKindsOf } from './changing/passage-kinds';
 import type { InBoxes } from './changing/in-boxes';
 import type { Project } from './project.svelte';
+import { holding, keyOf, numberingsReaching } from './numberings-reach';
 import { outlineAsked } from './outline';
 import { isLeftOut, isOfText, isWithoutText, standsIn, type Standing } from './standing';
 import { readTitle } from './text';
@@ -367,7 +369,32 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
   const given = new Map<string, string>();
   for (const [name, of] of project.givenIn(id)) given.set(of, name);
 
+  const numberings = new Map<string, NumberingHanded>();
+  /** The top of the text that only a box shows, where what is walked is of one. */
+  let inBoxOf: string | null = null;
+  /** Which numberings hold in the text of an element: its own and those over it, and not of the document type. */
+  const numbered = (id: string): Pick<ExportSection, 'numbered' | 'numbersOff'> => {
+    const reached = numberingsReaching(project, id, [], inBoxOf);
+    const keys = holding(reached).map((one) => {
+      const key = keyOf(one);
+      if (!numberings.has(key)) numberings.set(key, { ...one.of, key });
+      return key;
+    });
+    const off = new Set(
+      project.pathTo(id).flatMap((one) => {
+        const node = project.node(one);
+        // One of the same id takes the place of that of the type.
+        return node ? [...node.numberingsOff, ...node.numberings.map((of) => of.id)] : [];
+      }),
+    );
+    return {
+      ...(keys.length ? { numbered: keys } : {}),
+      ...(off.size ? { numbersOff: [...off] } : {}),
+    };
+  };
+
   const add = (placed: Placed, inBox: boolean) => {
+    if (inBox && placed.root) inBoxOf = placed.id;
     // The text ends before the first that only a box shows.
     if (inBox && list !== boxed) {
       endRun();
@@ -388,6 +415,8 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
           title: read.name(placed.id),
           sections: [],
           ...(placed.said !== undefined ? { printed: placed.said } : {}),
+          // Its name may be numbered, and stands in no section.
+          ...numbered(placed.id),
         };
         parts.push(part);
         partLists.push({ sections: part.sections, depths: [], where: new Map() });
@@ -408,6 +437,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
             element: placed.id,
             ...(calls ? { given: calls } : {}),
             ...own,
+            ...numbered(placed.id),
           },
           placed.depth,
         );
@@ -425,6 +455,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
       ...ownDetails(project, placed.id),
+      ...numbered(placed.id),
     };
     push(section, placed.depth);
     if (placed.made)
@@ -484,6 +515,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
     order,
     references,
     kinds,
+    ...(numberings.size ? { numberings: [...numberings.values()] } : {}),
   };
 }
 
@@ -518,6 +550,8 @@ export function leanDocument(
       ...(section.authors ? { authors: section.authors } : {}),
       ...(section.affiliation ? { affiliation: section.affiliation } : {}),
       ...(section.subtitle ? { subtitle: section.subtitle } : {}),
+      ...(section.numbered ? { numbered: section.numbered } : {}),
+      ...(section.numbersOff ? { numbersOff: section.numbersOff } : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };
@@ -541,7 +575,7 @@ export function documentMark(document: LeanDocument): string {
   const { sections, boxed = [], ...head } = document;
   const parts = [...sections, ...boxed].map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.given ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}/${s.authors || s.subtitle ? JSON.stringify([s.authors, s.affiliation, s.subtitle]) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.given ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}/${s.authors || s.subtitle ? JSON.stringify([s.authors, s.affiliation, s.subtitle]) : ''}/${s.numbered ?? ''}/${s.numbersOff ?? ''}`,
   );
   return `${JSON.stringify(head)}\n${sections.length}\n${parts.join('\n')}`;
 }

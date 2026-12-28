@@ -12,6 +12,7 @@ its head what it does; that is not repeated here.
 - [The doors](#the-doors)
 - [From a click to what is taken](#from-a-click-to-what-is-taken)
 - [Writing on the pages](#writing-on-the-pages)
+- [The numbers along the texts](#the-numbers-along-the-texts)
 - [What can be done with it](#what-can-be-done-with-it)
 - [The panel beside the pages](#the-panel-beside-the-pages)
 - [What a box contains](#what-a-box-contains)
@@ -113,7 +114,7 @@ that (`doing/right-click.ts`). Escape lets go of what is taken, and of a text fi
 ## What is moved
 
 A press on the page (`onpointerdown` in `PagesView.svelte`) may begin a drag, and what it is of is known at once, in
-this order: what is taken, one or several; an image of a text, which leaves it for a place of its own (`placing.ts`); another box
+this order: a number along a text; what is taken, one or several; an image of a text, which leaves it for a place of its own (`placing.ts`); another box
 than those that the rest stands on; words to be marked, in the text; else a frame that takes the boxes it
 touches. A press that is let go of within `STILL` is a click and nothing else.
 
@@ -179,6 +180,35 @@ text is: what opens beside a place in it asks `seenAt`, a hook of the editor (`e
 - **In a box that shows no text** (`Writing.into`) the cursor goes to the end of what flows there, where that ends before
   the box. Else a field waits for the first letters, which are put in the element that the box contains, or in one that is
   made of them where new texts go (`writtenInBox` in `writing/made.ts`).
+
+## The numbers along the texts
+
+The numbers that the numberings of a document give its texts (`src/lib/numberings/`, whose README has what they are) are worked
+with on the pages as in the text: with the same field, menu, drag and changes, and nothing done in a second way. What is of the pages
+is in `numberings/`.
+
+- **The map tells them** (`MapThing.numbers`): each at the text that it is of, with the line that it stands at, also one that is counted and
+  not printed and a line that is counted by none, with the room that a number would have there. `asNumber` (`on-page.ts`) makes of
+  one what the menu, the field and the drag take: the number that the window counts at that place itself, with all that it knows of
+  it (`numbersOfTexts`), or, of a numbering that the pages alone count, what the map says. While a text is another than the pages have
+  (`Pages.isAsMade`) none of its numbers is one, since it may stand elsewhere there, and a click on one waits for the new pages.
+- **A number is asked for before anything else** at a press, a click, a right click and as the pointer moves (`NumbersOnPages`), by the map of
+  the one page there. What it takes from what else a page is pressed for is small (`numberAt`): one that is printed takes no more
+  than itself, and nothing where a box lies in front of it; the room of one that is not printed is beside its line
+  in the margin, where no box is. There a click is for the number, which is shown in grey as it is pointed at; but **a drag from it draws round
+  boxes**, as from all of the margin: only a number that is printed is dragged. With Shift or Ctrl a press is for what lies there, and
+  so is one on an edge or a handle. Nothing is taken by a number, and what is taken stays so.
+- **The field goes along with its number** as the pages are scrolled, made larger or made anew, and is left once it is out of view.
+- **A drag** lands on the line of the same numbering that begins last over the pointer, in the column that it is in (`landingOn`), on whichever
+  page the pages are scrolled to; near the top and the foot of the view they scroll by themselves. A number at a place lands on a letter, or beside the
+  text where the line there begins; which letter the engine is asked for as it is let go of. Of a numbering that the pages alone count, `dropNumber` is given all its lines from the
+  page where the drag began to that where it ended, whose maps are asked for then: no others are changed by it.
+- **While *Place numbers* is on** a click in a text puts the next number at the letter there (`NumbersOnPages.place`), and nothing is marked by a drag.
+- **What is said of a number is seen at once**: `Project.pagesChanged` rises with it, and with what is said of a numbering.
+- `Numbers.svelte` draws the one that is pointed at, and a thin line under each that was changed by hand, for as long as the signs of
+  formatting are shown (`panes.marks`). For that the maps of the pages in view are asked for, but only of a document that has a numbering.
+- **How the numbers of a document look** is said of two styles, `number-margin` and `number-text`, which are always among *Styles*. *Format* of one
+  numbering lies over that, in its settings.
 
 ## What can be done with it
 
@@ -407,6 +437,7 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `PanelState` | What of the panel is open |
 | `EditingPoints` | The points of a shape while they are changed |
 | `Writing` | The cursor, what is marked, and the editor that is written in |
+| `NumbersOnPages` | The number that is pointed at, and what the pointer does with one |
 | `Drawing` | What is being added, from the menu *Add* |
 | `GoingOn` | The box that a text goes on from, while another is asked for. It draws one as `Drawing` does, which it is made of |
 | `Through` | What is dragged onto the pages, and the boxes a text runs through |
@@ -463,7 +494,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `drawn-round.svelte.ts` | Several boxes taken by drawing round them |
 | `adjusting.ts`, `adjusting.svelte.ts` | Where what is said of it can hold, how it is said, and the changes |
 | `Marked.svelte`, `Folds.svelte` | What is marked on a page; where it is folded |
-| `Asked.svelte` | What is waited for, over the pages: another word that one is tied to, or a box that a text goes on in |
+| `ui/Asked.svelte` | What is waited for, over the pages: another word that one is tied to, or a box that a text goes on in |
 | `Edges.svelte`, `dragging.ts` | A length changed by dragging an edge |
 | `snapping.ts`, `HeldLines.svelte` | What is dragged or drawn takes hold of the edges and the middles near it; the thin lines that show which |
 | `drawn-boxes.ts` | A box drawn on a page: how it is kept, carried to another page, and taken away |
@@ -489,6 +520,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `all/` | All pages, small, with the page in the middle kept there; which pages are moved together, and where to; the arrows from page to page |
 | `row/` | The row of pages: which hang together, which can be deleted (all but those that a text needs) and moved, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
+| `numberings/` | The numbers along the texts: which is at a point, pressed, dragged, and marked where they were changed; `testing.ts` puts them into the maps of a test |
 | `numbers/` | The numbers of pages: at the box of one, and in *Page numbers…* of an element, in both as the page has them, whoever said so |
 | `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |
 | `kinds/` | What is said of a kind of paragraph besides how it looks: the group *Paragraph kind*, where a kind or a paragraph of it is taken; the dialog of a kind has the same rows |
@@ -591,6 +623,7 @@ The tests of a file stand beside it. All of them take some half a minute:
 | `everything/types.svelte.test.ts` | That the writer could make every document type that comes with Glaukopis: what they say, path by path, is said from a plain document by what the window calls; and the novel and the poster are made whole, saved and compared. What nothing says yet stands there by name (`LACKING`) |
 | `doing/doing.svelte.test.ts` | The table: each action with each thing that has it, done and undone in a project; what is copied, and what is dragged |
 | `writing/writing.svelte.test.ts` | Writing in the view, with a small engine that sets lines of twenty letters (`writing/testing.ts`) |
+| `numberings/on-pages.svelte.test.ts` | The numbers along the texts in the view, with the same engine: pressed, dragged from page to page, placed, and their menu |
 | `adjusting.svelte.test.ts` | What each change writes in the project, and that it is undone |
 | `PagesView.svelte.test.ts` | The view and the panel in a browser made for tests, with an engine that answers from a list |
 
@@ -598,7 +631,7 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 `fields/testing.ts` (a field mounted as the panel has it).
 
 What the real program does is tried by the scripts of `e2e/`: those called `pages*.mjs`;
-`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `boxes-put` (images put on the pages), `magazine-by-hand` and
+`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `reach` (where what is said holds, and several boxes), `poster-boxes`, `boxes-put` (images put on the pages), `magazine-by-hand`, `numbers-on-pages` (the numbers along a text) and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
 and `choosing-a-type`, `new-document` and `type-of-ones-own`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has

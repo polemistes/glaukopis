@@ -21,22 +21,6 @@ editor-speaker = Mówiący
 editor-speaker-hint = Kto mówi: w osobnym wersie albo jako słowa w obrębie wersu
 editor-direction = Didaskalia
 editor-direction-hint = Co dzieje się na scenie: w osobnym wersie albo jako słowa w obrębie wersu
-editor-line-numbers-from = Numeruj od
-editor-line-numbers-every = Pokazuj numer co
-editor-line-numbers-number = Potrzebna jest liczba całkowita.
-editor-line-number = Jego numer lub etykieta
-editor-line-number-placeholder = Liczony jak pozostałe
-editor-line-number-held = Liczony, ale niepokazywany w dokumencie. Naciśnij, by nadać mu własny numer.
-# How the lines of a stretch are numbered: see ADR 0041.
-editor-numbering = Numeracja
-editor-numbering-none = Bez numeracji
-editor-numbering-counted = Liczona od pierwszego podanego numeru
-editor-numbering-given = Tylko podane numery
-editor-line-numbers-side = Strona numerów
-editor-side-left = Lewa
-editor-side-right = Prawa
-# Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = Numer tego wiersza: naciśnij, by go zmienić
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -143,8 +127,6 @@ editor-table = Tabela…
 editor-table-file = Tabela z pliku…
 editor-formula = Wzór
 editor-pointer = Odsyłacz…
-editor-refmark-title = Znacznik miejsca
-editor-refmark-label = Etykieta
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = obraz
 

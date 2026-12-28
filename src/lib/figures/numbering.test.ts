@@ -488,13 +488,15 @@ describe('what is pointed to by', () => {
     expect(v.state.doc.firstChild!.lastChild!.attrs).toEqual({
       target: 'f1',
       form: 'full',
+      numbering: null,
       marks: null,
     });
     expect(insertCrossRef('')(v.state, v.dispatch)).toBe(false);
-    expect(insertCrossRef('q1', 'page')(v.state, v.dispatch)).toBe(true);
+    expect(insertCrossRef('q1', { form: 'page' })(v.state, v.dispatch)).toBe(true);
     expect(v.state.selection.$from.nodeBefore?.attrs).toEqual({
       target: 'q1',
       form: 'page',
+      numbering: null,
       marks: null,
     });
   });

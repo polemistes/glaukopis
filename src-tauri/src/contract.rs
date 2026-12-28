@@ -848,9 +848,28 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let pages_drawn = vec![glaukopis_core::pages::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
+        use glaukopis_core::document::numberings::{NumberPosition, Usually};
         use glaukopis_core::pages::{
-            EmptyBox, Handle, MapBox, MapCell, MapKind, MapLine, MapPanel, MapSign, MapThing, Margins, Node, PageMap,
-            Run, Shape,
+            EmptyBox, Handle, MapBox, MapCell, MapKind, MapLine, MapNumber, MapPanel, MapSign, MapThing, Margins, Node,
+            PageMap, Run, Shape,
+        };
+        // One that is printed, with something said of it, and one that is not counted.
+        let number = |printed: Option<&str>| MapNumber {
+            numbering: "lines".into(),
+            key: "/lines".into(),
+            at: 5,
+            label: printed.map(str::to_owned),
+            printed: printed.map(str::to_owned),
+            position: if printed.is_some() { NumberPosition::Outer } else { NumberPosition::Above },
+            set: printed.is_some(),
+            joined: printed.is_some(),
+            begins: printed.is_some(),
+            usually: Usually { counted: true, shown: false, begins: false },
+            line: 0,
+            x: 52.0,
+            y: 80.5,
+            width: 6.5,
+            height: 12.0,
         };
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
         let line = MapLine {
@@ -891,6 +910,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 };
                 vec![cell(1), cell(2)]
             }),
+            numbers: if kind == MapKind::Text { vec![number(Some("5")), number(None)] } else { Vec::new() },
         };
         let things = vec![
             thing(MapKind::Text, 0.0, Some(vec![line.clone()])),
@@ -1602,7 +1622,15 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("project", "projects.ProjectInfo", &project);
     put("folder", "projects.Folder", &folder);
     put("tools", "documents.ToolsInfo", &tools);
-    let shown = glaukopis_core::export::form::window::shown(serde_json::from_value(serde_json::json!({})).unwrap());
+    // A numbering that says all that can be said of one, and one that says nothing.
+    let of_type = serde_json::json!({"changes": [{
+        "numberings/lines": {"order": 0, "name": "Verse", "numbers": "lines", "every": 10, "position": "outer", "chosen": true,
+            "kinds": {"text": false, "note": true}, "empty": true, "form": "1", "text": "%{chapters}.%n", "refers": "%n",
+            "begin": "3", "step": 2, "again": {"at": "chapters"}, "first": "always", "distance": 12.5,
+            "fromParagraph": true, "look": {"italic": true}},
+        "numberings/chapters": {"order": 1, "numbers": "passages"},
+    }]});
+    let shown = glaukopis_core::export::form::window::shown(serde_json::from_value(of_type).unwrap());
     put("designShown", "design.DesignShown", &shown);
     let numbers = serde_json::json!({"document": {"sections": [{"element": "e", "level": 1, "heading":
         [{"kind": "text", "text": "x"}], "blocks": [{"kind": "figure", "id": "f", "file": ""}]},

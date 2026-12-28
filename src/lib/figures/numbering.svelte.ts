@@ -27,6 +27,7 @@ import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { askedId, numberedId, outlineDocument, walkPrinted } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
+import { tellUnprinted } from '$lib/numberings/unprinted.svelte';
 import { boxedOver } from '$lib/project/model/standing';
 import { levelsAt } from '$lib/document/levels';
 import { partOf } from '$lib/project/model/parts';
@@ -473,6 +474,7 @@ class Followed {
       // Another was asked for since, and is told of in its turn.
       if (as !== this.#asked) return;
       this.#said = said;
+      tellUnprinted(project, this.#at, said.unprinted ?? []);
       this.#divided = divided;
       this.#tellings++;
       this.#changed();

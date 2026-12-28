@@ -30,8 +30,9 @@ use crate::read::ready::InFonts;
 use crate::read::settings::{Look, key_of};
 use crate::read::shapes::{Node, Run, Shape};
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
+use crate::set::along;
 use crate::set::book::Book;
-use crate::set::flow::{Flow, Of, Put, Stands};
+use crate::set::flow::{Flow, Numbers, Of, Put, Stands};
 use crate::set::keeping::Why;
 use crate::set::lines::{Line, SAME_ROOM};
 use crate::set::numbered::{self, By, LEVELS, first_level};
@@ -40,6 +41,7 @@ use crate::set::running::Running;
 use crate::set::same::{self, Set};
 use crate::set::source::{self, Spot};
 use glaukopis_base::tr;
+use glaukopis_document::numberings::NumberPosition;
 
 /// What is known of a page before it is drawn. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -611,10 +613,10 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         }
     });
     let asides = &book.flow.read.asides;
-    let mut looks = vec![&asides.number, &asides.margin, &asides.note];
-    let counted = asides.lines.is_some() || book.flow.read.carried.iter().any(|carried| carried.lines.is_some());
-    looks.retain(|_| counted || asides.notes);
-    for look in looks {
+    // Of the numbers in a margin and over a line, which are not among what is measured.
+    let numbered = &book.flow.read.numbered;
+    let in_text = |n: usize| numbered.numberings()[n].position() == NumberPosition::Text;
+    for (_, look) in asides.numbers.iter().enumerate().filter(|(n, _)| !in_text(*n)) {
         all.of(&look.font).asked = true;
     }
     let (mut used, mut said) = (Vec::new(), Vec::new());
@@ -796,11 +798,14 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
     for piece in holds.pieces() {
         let filled = &piece.filled;
         numbers(&[piece.corner().0, piece.corner().1, piece.scale()], h);
-        filled.things.len().hash(h);
-        filled.things.iter().for_each(|put| {
+        // Where a number could stand and none is printed there is nothing to see.
+        let has_one = |put: &Put| along::along(flow, running, put).iter().any(|one| one.number.printed.is_some());
+        let is_seen = |put: &&Put| !matches!(put.what, Stands::Numbers(_)) || has_one(put);
+        let things = filled.things.iter().filter(is_seen).map(|put| {
             filled.is_turned(put).hash(h);
             thing(flow, running, put, name, h);
         });
+        things.count().hash(h);
     }
 }
 
@@ -863,6 +868,12 @@ fn thing(flow: &Flow, running: &Running, put: &Put, name: &str, h: &mut DefaultH
         Stands::Aside { words, what, width, align } => {
             let look = flow.aside_look(*what);
             (6u8, words, key_of(look), width.map(f64::to_bits), *align as u8).hash(h);
+        }
+        Stands::Numbers(line) => {
+            let Numbers { column, paragraph, from: _, next: _, first: _, last: _, on: _, up, at_left } = line;
+            (11u8, at_left).hash(h);
+            along::seen(flow, running, along::along(flow, running, put), h);
+            numbers(&[column.0, column.1, paragraph.0, paragraph.1, *up], h);
         }
         Stands::Rule { width, height, colour } => {
             (7u8, colour).hash(h);

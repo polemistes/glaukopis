@@ -154,15 +154,15 @@ fn a_document_that_looks_otherwise_has_other_pages() {
     let first = make(work.path(), &wanted).unwrap();
     wanted.changes[0].insert("styles/text/size".into(), 14.into());
     wanted.changes[0].insert("pages/text/boxes/number".into(), serde_json::Value::Null);
-    wanted.changes[0].insert("lines/every".into(), "often".into());
+    wanted.changes[0].insert("notes/most".into(), "often".into());
     let then = make(work.path(), &wanted).unwrap();
     assert!(then.pages.len() > first.pages.len());
     assert!(then.pages.iter().all(|page| page.label.is_empty()), "they have no number now");
     let [Trouble::Said { words }] = &then.trouble[..] else { panic!("{:?}", then.trouble) };
-    assert!(words.contains("lines/every"), "{words}");
+    assert!(words.contains("notes/most"), "{words}");
     // A design that is none: it looks plain, with what is changed.
     wanted.design = Some(json!({"styles": 7}));
-    wanted.changes[0].remove("lines/every");
+    wanted.changes[0].remove("notes/most");
     let plain = make(work.path(), &wanted).unwrap();
     assert_eq!((stamps(&plain), plain.trouble.len()), (stamps(&then), 1));
 }
@@ -501,10 +501,13 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
     assert_eq!(said(true), (false, false, true));
 }
 
-/// A paragraph with the inline numbers given, each before some words.
+/// A paragraph with these numbers of a numbering of places, each before some words.
 fn numbered(labels: &[&str]) -> Block {
-    let content =
-        labels.iter().flat_map(|label| [Inline::refmark(*label), text("Some words that the number stands at. ")]);
+    let place = |label: &str| {
+        let said = serde_json::from_value(json!({"number": label})).unwrap();
+        Inline::Place { numbering: "v".into(), said, marks: Default::default() }
+    };
+    let content = labels.iter().flat_map(|label| [place(label), text("Some words that the number stands at. ")]);
     Block::paragraph(content.collect())
 }
 
@@ -525,6 +528,7 @@ fn what_each_way_of_keeping_two_texts_in_step_finds_is_told_of_the_document_as_i
     let translation = section("translation", vec![numbered(&["17a", "17c"]), numbered(&["17d", "18a"])]);
     let document = Document { language: Some("en".into()), sections: vec![speech, translation], ..Default::default() };
     let mut wanted = wanted(document);
+    wanted.changes[0].insert("numberings/v".into(), json!({"numbers": "places"}));
     // A word of one tied to a word of the other by hand.
     let half = |id: &str, element: &str, with: &str| Adjusted {
         id: id.into(),
@@ -541,7 +545,7 @@ fn what_each_way_of_keeping_two_texts_in_step_finds_is_told_of_the_document_as_i
     make(work, &wanted).unwrap();
 
     let found = |a: &str, b: &str| pages::in_step(work, "side 1", a, b).unwrap();
-    // Of the inline numbers, those that both have in the same order; the paragraphs of each in the order asked.
+    // Of the numbers, those that both have in the same order; the paragraphs of each in the order asked.
     assert_eq!(found("speech", "translation"), Some(InStep { numbers: 3, paragraphs: [3, 2], by_hand: 1 }));
     assert_eq!(found("translation", "speech"), Some(InStep { numbers: 3, paragraphs: [2, 3], by_hand: 1 }));
     assert_eq!(found("speech", "gone"), None);

@@ -40,11 +40,11 @@ const target = (m: Marked): Target => ({
   id: m.found.id,
 });
 
-/** Prose with a reference mark before what was found, and verse with line marks around it. */
+/** Prose with a number at a place before what was found, and verse with line marks around it. */
 const TEXT: Block[] = [
   p(
     t('For God so '),
-    { kind: 'refmark', label: '3:16' },
+    { kind: 'place', numbering: 'V', said: { number: '3:16' } },
     t('loved the world '),
     t('(Nagy 1979)', { found: zotero('a1b2c3d4e5f6') }),
     t('.'),
@@ -55,15 +55,15 @@ const TEXT: Block[] = [
       t('If only the Argo '),
       t('(Page 1955)', { found: zotero('b1b2c3d4e5f6', 'WXYZ6789') }),
       { kind: 'break' },
-      linemark({ counted: false, margin: 'ia.' }),
+      linemark({ margin: 'ia.' }),
       t('had never flown'),
     ],
     'line',
-    { indent: 0, numbering: 'counted' },
+    { indent: 0, numberings: { L: true } },
   ),
 ];
 
-describe('a citation that was found, in a line with a reference mark or a line mark', () => {
+describe('a citation that was found, in a line with a number at a place or a line mark', () => {
   it('is in a passage read alike by the found and by every reader of the search', () => {
     const { pr, at, elements } = project(TEXT);
     const fragment = pr.fragment(elements[0], 'body')!;
@@ -100,9 +100,9 @@ describe('a citation that was found, in a line with a reference mark or a line m
     const { pr, at, elements } = project([
       p(
         t('So '),
-        { kind: 'refmark', label: '3:16' },
+        { kind: 'place', numbering: 'V', said: { number: '3:16' } },
         t('(Nagy 1979)', { found: zotero('a1b2c3d4e5f6') }),
-        { kind: 'refmark', label: '3:17' },
+        { kind: 'place', numbering: 'V', said: { number: '3:17' } },
         t(' and more.'),
       ),
     ]);
@@ -111,6 +111,6 @@ describe('a citation that was found, in a line with a reference mark or a line m
     expect(makeCitation(pr, target(m), [{ id: 'r1' }], 'normal')).toEqual({ done: true });
     const [line] = readBody(pr.fragment(elements[0], 'body')!);
     const kinds = line.kind === 'paragraph' ? line.content.map((i) => i.kind) : [];
-    expect(kinds).toEqual(['text', 'refmark', 'citation', 'refmark', 'text']);
+    expect(kinds).toEqual(['text', 'place', 'citation', 'place', 'text']);
   });
 });

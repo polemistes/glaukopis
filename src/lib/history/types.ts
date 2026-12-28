@@ -12,6 +12,8 @@
  * here is said in the report of the one who changes it.
  */
 
+import type { Numbering } from '$lib/api/numberings';
+
 /** Someone who writes in a project: an installation of the application. */
 export interface Person {
   /** Made once, kept in the settings: the same wherever the project is. */
@@ -164,13 +166,53 @@ export interface ObjectChange {
 /** An element changed as an element: not its name or text, which are passages. */
 export interface ElementChange {
   element: string;
-  kind: 'added' | 'removed' | 'moved' | 'printed' | 'excluded' | 'included' | string;
+  kind:
+    | 'added'
+    | 'removed'
+    | 'moved'
+    | 'printed'
+    | 'excluded'
+    | 'included'
+    /** One of its numberings was added, changed or taken away. */
+    | 'numbering'
+    /** Its numberings were put in another order. */
+    | 'numberings'
+    /** A numbering was turned off for it, or on again, or for some of its paragraphs alone. */
+    | 'numbering-off'
+    | 'numbering-on'
+    | 'numbering-held'
+    | string;
   /** Of a change of whether its name is printed: what it said before. */
   was?: boolean | null;
+  /** The numbering that a change of one is of. */
+  numbering?: NumberingChange;
+  /** Of numberings put in another order: the ids of those that it has still, as they stood. */
+  order?: string[];
   /** Under what it stood, and after what, then and now; of what is added or removed, one of them. */
   before?: { parent: string | null; after: string | null };
   after?: { parent: string | null; after: string | null };
   by: string | null;
+}
+
+/** A numbering that was changed, or turned on or off (`numberings.ts`). */
+export interface NumberingChange {
+  id: string;
+  /** Of one that belongs to the element: what it was and what it is, nothing where it had none of that id or has none. */
+  was?: Numbering | null;
+  is?: Numbering | null;
+  /** Where it stood among the numberings of the element; below nought where it was not there. */
+  index?: number;
+  /** Of one that is gone: the elements that it was turned off for. */
+  off?: string[];
+  /** The paragraphs that it is turned on or off for otherwise than it was. */
+  held?: NumberingHeld[];
+}
+
+/** What was said of a numbering for a paragraph alone, by its block, and what is: nothing where nothing was. */
+export interface NumberingHeld {
+  block: string;
+  was: boolean | null;
+  is: boolean | null;
 }
 
 /**

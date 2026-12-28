@@ -6,6 +6,7 @@
  */
 
 import { call } from './backend';
+import type { Numbering } from './numberings';
 import type { OutlineDocument, OwnKind } from './documents';
 import type { Design, DesignChanges, PagesRequest } from './pages';
 import type { TemplatePages } from './templates';
@@ -46,10 +47,8 @@ export interface ShownThings {
   around: boolean;
 }
 
-/** The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise. */
+/** How far from the text its numbers in a margin stand where it is shown without its pages, and the writer's words there. */
 export interface ShownVerse {
-  every: number;
-  side: 'left' | 'right';
   /** The side the words in the margin stand at; nothing for the other side than the numbers. */
   annotations?: 'left' | 'right';
   /** How far from the text the numbers stand, and the words: across from the numbers, and at their side. */
@@ -85,6 +84,8 @@ export interface DesignShown {
   styles: string[];
   /** How each kind of paragraph and of words is set, by its id, where that is otherwise than the running text. */
   kinds: Record<string, ShownKind>;
+  /** The numberings of the document type, in their order. */
+  numberings?: Numbering[];
 }
 
 /**
@@ -107,6 +108,8 @@ export interface DesignNumbers {
   things: Record<string, Written>;
   /** What every other field says, by its id; one that only the pages can tell of is not there. */
   fields: Record<string, string>;
+  /** The elements that have a name which is not printed, by their ids. */
+  unprinted?: string[];
   /** What every element is that is of a level or an other part, by the id of that: `chapter`. */
   is: Record<string, string>;
   notes: NotesCounted;

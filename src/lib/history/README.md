@@ -7,7 +7,8 @@ The history of a document that keeps all that was ever written in it, when the w
 The work is done in a worker (`engine.worker.ts`, `engine.ts`): reading moments (`moments.ts`), what
 changed between two (`reading.ts`), who wrote it. What was only written anew in the same words, as the
 rest of a paragraph is where a note is put in or taken out, is told apart in `written-anew.ts`. How a change is
-taken back is worked out in `taking-back.ts`. `types.ts` is what the engine answers with, and what a
+taken back is worked out in `taking-back.ts`. What changed of the numberings of an element, and where they are turned on
+and off, is told in `numberings.ts`: of one that is gone with all that went with it, so that it can come back so. `types.ts` is what the engine answers with, and what a
 review stands on. `history.svelte.ts` is the window's side of it, and `applying.ts` does what was
 asked in the document that is worked in.
 

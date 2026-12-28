@@ -550,6 +550,35 @@ describe('bringing back', () => {
     expect(copy.getMap('nodes').has(priam)).toBe(false);
     expect(copy.getMap('nodes').has(hector)).toBe(true);
   });
+
+  it('a text with the numberings that it had, and where they were turned off', async () => {
+    const { a, b, ann, at, root, flush } = await two();
+    const scene = a.addChild(root, { title: 'Scene' })!;
+    paragraph(a, scene, 'Sing, goddess.');
+    const verse = a.addNumbering(root, { name: 'Verse', numbers: 'places' })!;
+    const lines = a.addNumbering(root, { numbers: 'lines' })!;
+    a.putPlace({ element: scene, steps: [{ block: 0 }], at: 6 }, verse, { number: '3' });
+    a.turnNumbering(scene, lines, false);
+    await flush();
+    const engine = engineOf(ann, 'ann', a);
+    const then = engine.records.length - 1;
+    const all = () => ({
+      blocks: a.blocksOf(scene),
+      own: a.node(root)!.numberings,
+      off: a.node(scene)!.numberingsOff,
+    });
+    const before = structuredClone(all());
+    b.removeNumbering(root, verse);
+    b.changeNumbering(root, lines, { every: 1 });
+    b.turnNumbering(scene, lines, true);
+    await flush();
+    expect(all()).not.toEqual(before);
+    applyEdits(a, engine.bringBack(at, null, then));
+    expect(all()).toEqual(before);
+    // What is as it was is not written again.
+    await flush();
+    expect(engine.bringBack(at, null, then).filter((edit) => edit.kind === 'said')).toEqual([]);
+  });
 });
 
 describe('a project written as maps', () => {

@@ -62,7 +62,7 @@
     "speaker": {"based": "line", "caps": "small", "before": 7, "after": 2, "withNext": true},
     "line-after-speaker": {"between": 2},
     "direction": {"based": "line", "italic": true, "before": 3, "after": 3},
-    "line-number": {"scale": 0.8, "figures": "lining"},
+    "number-margin": {"scale": 0.8, "figures": "lining"},
     "line-margin": {"scale": 0.8},
     "scene": {
       "align": "start",
@@ -246,7 +246,7 @@
     "foreign": {"italic": true},
     "title": {"italic": true},
     "term": {"italic": true},
-    "refmark": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400, "caps": "none"}
+    "number-text": {"scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400, "caps": "none"}
   },
   "pages": {"text": {"boxes": {"number": {"carries": {"element": "page-number"}, "same": true, "textStyle": "running", "foot": -40, "style": {"align": "middle"}}}}},
   "parts": {
@@ -262,7 +262,6 @@
     "keywords": {"named": false},
     "epigraph": {"named": false, "text": "own-page"}
   },
-  "lines": {"every": 5, "side": "left"},
   "notes": {"again": 0, "at": "foot", "ends": 0, "title": "@notes", "before": 7, "line": 56, "lineWidth": 0.4, "after": 5, "most": 0.75},
   "others": [
     "cover",

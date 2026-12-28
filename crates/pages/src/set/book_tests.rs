@@ -18,7 +18,9 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::order::Is;
 use crate::read::reading::{Read, Step};
-use crate::read::reading_tests::{in_parts, read_in, read_whole, section, shows, tree, with_boxed, with_number};
+use crate::read::reading_tests::{
+    call_by_lines, in_parts, number_by, read_in, read_whole, section, shows, tree, with_boxed, with_number,
+};
 use crate::tell::drawing::svg;
 use crate::tell::map;
 use crate::tell::map_tests::maps_are_right;
@@ -26,7 +28,7 @@ use crate::tell::told::{Trouble, stamp_of, told};
 use crate::types_tests::{boxed_image, image_of};
 use crate::whole_tests::works;
 use glaukopis_base::testing::side_by_side;
-use glaukopis_document::fixtures::{captioned, cite, count, field, field_of, kind, loose, para, text};
+use glaukopis_document::fixtures::{captioned, cite, count, field, field_of, kind, loose, mark, para, text};
 use glaukopis_document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Says, Section};
 
 /// Numbers that are the same each time.
@@ -123,6 +125,120 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
             let Block::Paragraph { content, .. } = blocks[block].clone() else { unreachable!() };
             blocks[block] = kind(["quote", "text", "caption"][at % 3], content);
             "another kind"
+        }
+    }
+}
+
+/// The numberings that a document is given here, by their ids.
+const NUMBERINGS: [&str; 3] = ["a", "b", "c"];
+
+/// Gives a document some numberings by a throw, of anything, in any place, and beginning again anywhere: of the type of
+/// document, or of some of its elements. Says whether any stands in the text, where a number that comes to be another
+/// may have the lines after it fall otherwise.
+fn number(doc: &mut Document, design: &mut Design, dice: &mut Dice) -> bool {
+    let mut in_text = false;
+    let many = dice.next(4);
+    for (nth, id) in NUMBERINGS.into_iter().enumerate().take(many) {
+        let before = nth.checked_sub(1).map(|nth| NUMBERINGS[nth]);
+        let again = match (dice.next(6), before) {
+            (0, _) => json!("page"),
+            (1, _) => json!("element"),
+            (2, _) => json!("passage"),
+            (3, Some(before)) => json!({ "at": before }),
+            _ => json!("never"),
+        };
+        let position = ["left", "right", "inner", "outer", "text", "above"][dice.next(6)];
+        let kinds = ["quote", "note", "heading", "item", "table"].map(|of| (of.to_owned(), json!(dice.next(2) == 0)));
+        let kinds: serde_json::Map<_, _> = kinds.into_iter().collect();
+        let mut said = json!({
+            "order": nth,
+            "numbers": (["passages", "paragraphs", "lines", "page-lines", "page-lines", "places"][dice.next(6)]),
+            "every": ([1, 2, 5][dice.next(3)]),
+            "position": position,
+            "again": again,
+            "kinds": kinds,
+            "distance": 3 + dice.next(12),
+            "fromParagraph": dice.next(2) == 0,
+        });
+        if let Some(before) = before.filter(|_| dice.next(2) == 0) {
+            said["text"] = format!("%{{{before}}}.%n").into();
+        }
+        if dice.next(3) == 0 {
+            said["first"] = ["always", "never"][dice.next(2)].into();
+        }
+        in_text |= position == "text";
+        if dice.next(3) == 0 {
+            said["id"] = id.into();
+            said["key"] = format!("of-{id}").into();
+            doc.numberings.push(serde_json::from_value(said).unwrap());
+            doc.sections.iter_mut().filter(|_| dice.next(3) > 0).for_each(|of| of.numbered.push(format!("of-{id}")));
+        } else {
+            number_by(design, id, said);
+        }
+        if dice.next(3) == 0 {
+            design.notes.called_by = Some(id.into());
+        }
+    }
+    in_text
+}
+
+/// Says something of the numbers of a text, as one does who numbers it: at a line, at a place that is put in, of a
+/// paragraph, or of an element. Says what was done.
+fn change_numbers(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    let (section, block) = somewhere(doc, dice);
+    let id = NUMBERINGS[dice.next(3)];
+    let said = match dice.next(7) {
+        0 => json!({"counted": dice.next(2) == 0}),
+        1 => json!({"shown": dice.next(2) == 0}),
+        2 => json!({"number": (["7", "12b", "iv", "?"][dice.next(4)])}),
+        3 => json!({"again": true}),
+        4 => json!({"joined": true}),
+        5 => json!({"position": (["left", "text", "above", "outer"][dice.next(4)])}),
+        _ => json!({}),
+    };
+    let of = &mut doc.sections[section];
+    let turned = |all: &mut Vec<String>, id: String| match all.iter().position(|one| *one == id) {
+        Some(at) => drop(all.remove(at)),
+        None => all.push(id),
+    };
+    match dice.next(8) {
+        0 if doc.numberings.iter().any(|one| one.of.id == id) => {
+            turned(&mut of.numbered, format!("of-{id}"));
+            return "a numbering turned on or off in an element";
+        }
+        1 => {
+            turned(&mut of.numbers_off, id.into());
+            return "a numbering of the type turned on or off in an element";
+        }
+        _ => {}
+    }
+    let Block::Paragraph { content, numberings, .. } = &mut of.blocks[block] else { unreachable!() };
+    match dice.next(5) {
+        0 => {
+            if numberings.remove(id).is_none() {
+                numberings.insert(id.into(), dice.next(2) == 0);
+            }
+            "a numbering turned on or off for a paragraph"
+        }
+        1 | 2 => {
+            let long = |of: &Inline| matches!(of, Inline::Text { text, .. } if text.len() > 20);
+            let n = content.iter().position(long).unwrap();
+            let Inline::Text { text: words, .. } = content[n].clone() else { unreachable!() };
+            let spaces: Vec<usize> = words.match_indices(' ').map(|of| of.0 + 1).collect();
+            let at = spaces[dice.next(spaces.len())];
+            let mut place = Inline::place(id);
+            if let Inline::Place { said: of, .. } = &mut place {
+                *of = serde_json::from_value(said).unwrap();
+            }
+            content.splice(n..=n, [text(&words[..at]), place, text(&words[at..])]);
+            "a number put at a place"
+        }
+        _ => {
+            if matches!(content.first(), Some(Inline::LineMark { .. })) {
+                content.remove(0);
+            }
+            content.insert(0, mark().numbered(id, said).done());
+            "something said of the number of a line"
         }
     }
 }
@@ -583,7 +699,7 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"width": 560, "boxes": {"text": {"columns": 2}, "aside": aside, "terms": terms}}));
             design.pages.insert("opening".into(), page(json!({"boxes": {"aside": null}})));
             // The notes are called by the lines, through both columns.
-            (design.notes.lines, design.lines.pages) = (true, true);
+            call_by_lines(&mut design, 5);
         }
         2 => {
             let left = json!({"boxes": {"text": {"carries": "text"}, "other": null}});
@@ -676,7 +792,7 @@ fn with_boxes(which: usize) -> Design {
             design.styles.get_mut("figure").unwrap().extend(page(json!({"height": 60, "showY": 0, "enlarged": 1.3})));
             say(&mut design, json!({"width": 560, "boxes": {"text": {"columns": 2}, "aside": aside, "terms": terms}}));
             design.pages.insert("opening".into(), page(json!({"top": 60})));
-            design.notes.lines = true;
+            call_by_lines(&mut design, 5);
         }
         11 => {
             // Pictures stand sideways round what is on every page, and tables are kept together, of which the pages
@@ -921,7 +1037,7 @@ fn with_boxes(which: usize) -> Design {
             let boxes = json!({"text": {"columns": 2}, "notes": notes, "beside": beside, "aside": aside});
             say(&mut design, json!({"width": 560, "boxes": boxes}));
             design.pages.insert("opening".into(), page(json!({"boxes": {"notes": null}})));
-            (design.notes.lines, design.lines.pages) = (true, true);
+            call_by_lines(&mut design, 5);
         }
     }
     let then = match which {
@@ -1254,6 +1370,10 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         on_one_line(&mut design, which + turn);
         noted_by_page(&mut design, which + turn);
         let mut doc = book_for(which, 6);
+        // Throws of their own, so that the other changes are those they were.
+        let mut numbers = Dice(dice.0 ^ 0x7777);
+        let in_text = number(&mut doc, &mut design, &mut numbers);
+        let is_numbered = !design.numberings.is_empty() || !doc.numberings.is_empty();
         let mut book = Book::new(read_held(&doc, &design), design.clone());
         let (mut again, mut all, mut begun, mut smaller) = (0, 0, (0, 0), 0);
         let mut gone = Vec::new();
@@ -1262,6 +1382,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
+            let numbered = if numbers.next(3) == 0 { change_numbers(&mut doc, &mut numbers) } else { "" };
             let what = match dice.next(if (12..16).contains(&which) || which == 17 || which > 19 { 11 } else { 8 }) {
                 8.. => change_named(&mut doc, &mut dice, &mut gone),
                 0 | 1 => change_parts(&mut doc, &mut dice),
@@ -1272,7 +1393,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 _ => change(&mut doc, &mut dice),
             };
             if alone {
-                eprintln!("{n}: {what}");
+                eprintln!("{n}: {what}, {numbered}");
             }
             // The files of the pictures that the design holds are gone for a while.
             let away = which == 16 && (40..45).contains(&n);
@@ -1332,7 +1453,8 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // tenth begin in a column that is as narrow, and only what a throw puts in a wider one is run in;
         // and of the few slides of the twentieth a throw may leave none that has room after its name.
         assert!([4, 9, 15, 19].contains(&which) || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
-        assert!(*twice > 60, "{twice}");
+        // A number that comes to be another is on most of the pages after it.
+        assert!(is_numbered || *twice > 60, "{twice}");
         eprintln!("{which}: {smaller} were made smaller until they had room");
         // In these a throw may have made one long that is made smaller where it ends; how it is, is held in `fitted_tests.rs`.
         assert!(smaller == 0 || [12, 13, 19].contains(&which), "{smaller}");
@@ -1342,6 +1464,8 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // The slides of the twentieth, whose text no page after the first of each has a box for, are so few that a
         // change in one is much of them.
         let most = match which {
+            // The lines after a number in the text may fall otherwise where that comes to be another.
+            _ if in_text => 1.0,
             14 => 0.85,
             2 | 4 | 5 | 12 | 13 | 15 | 17 | 19..=21 | 23 => 0.75,
             // About half at the most, as the throws fall.
@@ -1605,12 +1729,16 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         let (mut doc, mut design) = divided(which);
         on_one_line(&mut design, which + turn);
         noted_by_page(&mut design, which + turn);
+        // Throws of their own, so that the other changes are those they were.
+        let mut numbers = Dice(dice.0 ^ 0x7777);
+        let in_text = number(&mut doc, &mut design, &mut numbers);
         let mut book = made(&doc, &design);
         let mut drawn = Dice(dice.0 ^ 0x5555);
         let mut stamps = Stamps::default();
         let (mut again, mut all) = (0, 0);
         for n in 0..CHANGES {
             stamps.hold(&book, &mut drawn);
+            let numbered = if numbers.next(3) == 0 { change_numbers(&mut doc, &mut numbers) } else { "" };
             let what = match dice.next(8) {
                 0..=2 => change_elements(&mut doc, &mut dice),
                 3 => change_pictures(&mut doc, &mut dice),
@@ -1618,7 +1746,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
                 _ => change(&mut doc, &mut dice),
             };
             if alone {
-                eprintln!("{n}: {what}");
+                eprintln!("{n}: {what}, {numbered}");
             }
             let read = read_in(&doc, &design, STYLE);
             // Not every type numbers all of them.
@@ -1649,7 +1777,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         }
         eprintln!("divided {which}: {again} of {all} pages were made");
         // Of a document of one page that page is made again for nearly every change: there is nothing to keep.
-        assert!(again * 4 < all * 3 || all <= CHANGES, "{which}: {again} of {all}");
+        assert!(in_text || again * 4 < all * 3 || all <= CHANGES, "{which}: {again} of {all}");
     });
 }
 
@@ -1977,6 +2105,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         };
         on_one_line(&mut design, which + turn);
         noted_by_page(&mut design, which + turn);
+        // Throws of their own, so that the other changes are those they were.
+        let mut numbers = Dice(dice.0 ^ 0x7777);
+        number(&mut doc, &mut design, &mut numbers);
         let mut nearer = Nearer::default();
         let read = |doc: &Document, nearer: &Nearer| {
             read_whole(doc, &design, nearer, STYLE, Some(own_pictures().0.path().into()))
@@ -1987,6 +2118,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         let (mut again, mut all) = (0, 0);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
+            let numbered = if numbers.next(3) == 0 { change_numbers(&mut doc, &mut numbers) } else { "" };
             let what = match dice.next(6) {
                 0 => change(&mut doc, &mut dice).to_owned(),
                 4 => change_leads(&mut doc, &mut dice).to_owned(),
@@ -1995,7 +2127,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
                 _ => adjust(&mut nearer, &book, &mut dice, n),
             };
             if alone {
-                eprintln!("{n}: {what}");
+                eprintln!("{n}: {what}, {numbered}");
             }
             let read = read(&doc, &nearer);
             let fresh = Book::new(read.clone(), design.clone());

@@ -5,7 +5,7 @@
  * the line before, as it is drawn, and an em, so that the line's words
  * begin past where those of the line before end. The line before is the
  * nearest above with words in it, speakers and directions passed over
- * (`lineBefore` in `numbers.ts`). Where nothing can be measured, the mark
+ * (`lineBefore`). Where nothing can be measured, the mark
  * keeps the width app.css gives it.
  *
  * A text that is shown and not written in, as the elements that the cursor is not in, has the same
@@ -18,11 +18,74 @@
  */
 
 import type { Node } from 'prosemirror-model';
-import { Plugin, PluginKey } from 'prosemirror-state';
+import { Plugin, PluginKey, type Command, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { BasedKind } from '$lib/project/model/families';
 import { changedRanges } from './base/changes';
-import { lineBefore } from './numbers';
+import { cursorLine, lineAtPos } from './base/keys';
+import { amongOthers } from './base/kinds';
+import { kindOfNode, linesOfNode, markLine } from './base/shape';
+
+/**
+ * Where the nearest line above the line that begins at `linePos` ends, of
+ * those that have words in them, in the same text: in the same paragraph,
+ * else in the paragraphs before, passing over blank lines, paragraphs of
+ * speakers and of stage directions, and what is not a paragraph. Nothing
+ * where there is none: the line is the first of its text.
+ */
+export function lineBefore(
+  doc: Node,
+  linePos: number,
+  own: readonly BasedKind[] = [],
+): number | null {
+  const found = lineAtPos(doc, linePos);
+  if (!found) return null;
+  for (let i = found.line.index - 1; i >= 0; i--)
+    if (!found.lines[i].blank) return found.lines[i].end;
+  const $p = doc.resolve(found.pos);
+  const parent = $p.parent;
+  let pos = found.pos;
+  for (let i = $p.index() - 1; i >= 0; i--) {
+    const node = parent.child(i);
+    pos -= node.nodeSize;
+    if (node.type.name !== 'paragraph' || amongOthers(kindOfNode(node), own)) continue;
+    const lines = linesOfNode(node, pos);
+    for (let j = lines.length - 1; j >= 0; j--) if (!lines[j].blank) return lines[j].end;
+  }
+  return null;
+}
+
+/** Whether the line the cursor is in begins where the line before ended, and whether it can: whether there is a line before. */
+export function continuesAt(
+  state: EditorState,
+  own: readonly BasedKind[] = [],
+): { on: boolean; can: boolean } | null {
+  const found = cursorLine(state);
+  if (!found) return null;
+  return {
+    on: found.line.mark?.attrs.continues === true,
+    can: lineBefore(state.doc, found.line.start, own) !== null,
+  };
+}
+
+/**
+ * Has the line the cursor is in begin where the line before ended, or no
+ * more: nothing else of the line changes, and its count is what its
+ * numberings say. Not the first line of a text, which has no line before.
+ */
+export function continueLine(on: boolean, own: readonly BasedKind[] = []): Command {
+  return (state, dispatch) => {
+    const found = cursorLine(state);
+    if (!found) return false;
+    if (on && lineBefore(state.doc, found.line.start, own) === null) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      markLine(tr, found.line, { continues: on ? true : null });
+      if (tr.docChanged) dispatch(tr);
+    }
+    return true;
+  };
+}
 
 const key = new PluginKey<number[]>('continues');
 

@@ -5,8 +5,8 @@ describe('what is said where a paragraph holds what a name cannot', () => {
   it('names each thing, joined as the language joins a list', () => {
     expect(thingsHeld(['citation'])).toBe('a citation');
     expect(thingsHeld(['citation', 'footnote'])).toBe('a citation and a note');
-    expect(thingsHeld(['math', 'refmark', 'crossref', 'linemark'])).toBe(
-      'a formula, an inline number, a cross-reference, and a number or words in the margin',
+    expect(thingsHeld(['math', 'place', 'crossref', 'linemark'])).toBe(
+      'a formula, a number, a cross-reference, and a number set by hand or an annotation',
     );
   });
 

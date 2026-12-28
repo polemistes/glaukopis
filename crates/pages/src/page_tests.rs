@@ -7,17 +7,20 @@ use crate::read::adjusting::{Here, NumbersAt, NumbersHold, NumbersSaid, Pin};
 use crate::read::design::{Design, PageNumbers};
 use crate::read::reading::{Read, Step, What};
 use crate::read::reading_tests::{
-    IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, shows, tree, with_boxed,
+    IN_PARTS, book, call_by_lines, in_parts, number_by, of, read_in, read_with_pictures, section, shows, tree,
+    with_boxed,
 };
+use crate::set::along;
 use crate::set::book::Book;
 use crate::set::flow::*;
 use crate::set::flow_tests::{chapter, look_at, prose, with};
+use crate::set::lines::Line;
 use crate::set::paging::{Holds, Page, PageBox, Piece, pages};
 use crate::set::running::{self, Running};
 use crate::set::same::Set;
 use crate::tell::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use crate::tell::told::Trouble;
-use glaukopis_document::fixtures::{captioned, kind, para, text};
+use glaukopis_document::fixtures::{captioned, kind, para, placed, text};
 use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
 pub(super) const STYLE: &str = "chicago-author-date";
@@ -832,7 +835,7 @@ fn what_an_element_has_no_text_left_for_gets_the_pages_it_was_to_stand_on() {
     assert!(in_box(&flow, &pages[3], "text").starts_with("Second"));
 }
 
-/// Two texts of one another, paragraph by paragraph or by marks of reference.
+/// Two texts of one another, paragraph by paragraph or by the numbers of a numbering `v`.
 fn two_texts(count: usize, marks: bool) -> (Vec<Block>, Vec<Block>) {
     let of = |longer: usize, seed: usize| {
         let one = |n: usize| {
@@ -840,7 +843,7 @@ fn two_texts(count: usize, marks: bool) -> (Vec<Block>, Vec<Block>) {
                 panic!()
             };
             if marks {
-                content.insert(0, Inline::refmark(format!("§{n}")));
+                content.insert(0, placed("v", &format!("§{n}")));
             }
             para(content)
         };
@@ -1029,16 +1032,23 @@ fn asides(piece: &Piece) -> Vec<(String, Aside, f64, f64)> {
     piece.filled.things.iter().filter_map(aside).collect()
 }
 
+/// The numbers of numberings that are printed beside the lines among what is put in a column, or over them, each with where
+/// it stands there.
+pub(crate) fn numbers_beside(flow: &Flow, running: &Running, things: &[Put]) -> Vec<(String, f64, f64)> {
+    let all = things.iter().flat_map(|put| along::placed(flow, running, put));
+    all.filter(|of| of.one.number.printed.is_some()).map(|of| (of.words().to_owned(), of.x, of.y)).collect()
+}
+
 #[test]
 fn notes_are_called_by_the_line_they_are_to() {
     let mut d = design(json!({"pages": {"text": {"boxes": {"text": {"columns": 2}}, "width": 520}}}));
-    d.notes.lines = true;
-    (d.lines.pages, d.lines.every) = (true, 5);
+    call_by_lines(&mut d, 5);
     let doc = of((0..12).map(|n| crate::set::feet_tests::noted(40 + n * 5, n, &[(9, 6), (30, 12)])).collect());
     let (flow, pages) = made(&doc, &d);
+    let running = running::of(&flow, &pages, &d);
     assert!(pages.len() > 2);
     let mut notes = 0;
-    for page in &pages {
+    for (page, running) in pages.iter().zip(&running) {
         // The lines of the page, through both columns, without the name of the element.
         let mut count = 0;
         for piece in page.text() {
@@ -1051,24 +1061,22 @@ fn notes_are_called_by_the_line_they_are_to() {
                     lines.push((count, put.y, item, line.next));
                 }
             }
-            let there = asides(piece);
-            for (words, _, x, y) in there.iter().filter(|a| a.1 == Aside::Number) {
+            let there = numbers_beside(&flow, running, &piece.filled.things);
+            for (words, x, y) in &there {
                 let line = lines.iter().find(|l| (l.1 - y).abs() < 0.01).unwrap();
                 assert_eq!(words, &line.0.to_string());
                 assert!(line.0 % 5 == 0 && *x < -2.0, "{x}");
             }
-            assert_eq!(
-                there.iter().filter(|a| a.1 == Aside::Number).count(),
-                lines.iter().filter(|l| l.0 % 5 == 0).count()
-            );
+            assert_eq!(there.len(), lines.iter().filter(|l| l.0 % 5 == 0).count());
             for put in &piece.filled.things {
-                let (Of::Note { item, nth }, Stands::Aside { words, what: Aside::Note, .. }) = (put.of, &put.what)
-                else {
+                let (Of::Note { item, nth }, Stands::Line(first @ Line { start: 0, .. })) = (put.of, &put.what) else {
                     continue;
                 };
                 let called = flow.calls(item)[nth].at;
                 let line = lines.iter().find(|l| l.2 == item && l.3 > called).unwrap();
-                assert_eq!(words, &line.0.to_string());
+                let (said, first) = running.put_in(&flow, put.of, first, "text").unwrap();
+                let words = &said.ready.text[first.start..first.end];
+                assert!(words.starts_with(&format!("{}\u{a0}", line.0)), "{words}");
                 notes += 1;
             }
         }
@@ -1081,7 +1089,8 @@ fn notes_are_called_by_the_line_they_are_to() {
 #[test]
 fn a_note_that_a_paragraph_ends_with_is_there_where_notes_are_called_by_their_lines() {
     let mut d = design(json!({}));
-    d.notes.lines = true;
+    number_by(&mut d, "l", json!({"numbers": "page-lines", "kinds": {"caption": true}}));
+    d.notes.called_by = Some("l".into());
     let said = vec![text("What is said of it, "), crate::set::feet_tests::note(6, 3)];
     let (_, pages) = made(&of(vec![kind("caption", said), prose(10, 1)]), &d);
     let things = pages[0].text().flat_map(|piece| &piece.filled.things);
@@ -1092,7 +1101,6 @@ fn a_note_that_a_paragraph_ends_with_is_there_where_notes_are_called_by_their_li
 #[test]
 fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
     use glaukopis_document::fixtures::{lines, mark};
-    use glaukopis_document::{Numbering, Side};
     let verse = lines(
         "line",
         vec![
@@ -1101,14 +1109,17 @@ fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
             (None, "the ruinous"),
         ],
     );
-    let verse = verse.numbered(Numbering::Counted, Some(2), Some(Side::Right)).counting_from("1");
-    let (_, pages) = made(&of(vec![verse]), &design(json!({})));
+    let mut d = design(json!({}));
+    number_by(&mut d, "l", json!({"numbers": "lines", "every": 2, "position": "right"}));
+    let (flow, pages) = made(&of(vec![verse]), &d);
+    let running = running::of(&flow, &pages, &d);
     let piece = pages[0].text().next().unwrap();
     let there = asides(piece);
-    let what: Vec<(&str, Aside)> = there.iter().map(|a| (a.0.as_str(), a.1)).collect();
-    assert_eq!(what, [("2", Aside::Number), ("sic", Aside::Margin)]);
+    let numbers = numbers_beside(&flow, &running[0], &piece.filled.things);
+    let ([(sic, Aside::Margin, x, y)], [(two, at, base)]) = (&there[..], &numbers[..]) else { panic!("{there:?}") };
+    assert_eq!((sic.as_str(), two.as_str()), ("sic", "2"));
     // The number at the right of the box and the word at its left, both at the second line.
-    assert!(there[0].2 > 220.0 && there[1].2 < 0.0 && there[0].3 == there[1].3);
+    assert!(*at > 220.0 && *x < 0.0 && y == base);
 }
 
 /// Puts the file of a picture into a folder as the library keeps it.
@@ -1280,13 +1291,13 @@ pub(super) mod tried {
     }
 
     /// Page 2: two texts on pages that face each other, each an element of its own in a box of its own, tied by their
-    /// inline numbers and at a word by hand, with notes that name the lines.
+    /// numbers in the text and at a word by hand, with notes that name the lines.
     #[test]
     fn two_texts_on_facing_pages() {
-        // The same inline numbers at every third paragraph of both, where the texts have none of their own, as
+        // The same numbers at every third paragraph of both, where the texts have none of their own, as
         // where the books are missing.
         let numbered = |blocks: Vec<Block>| {
-            let has = |block: &Block| matches!(block, Block::Paragraph { content, .. } if content.iter().any(|i| matches!(i, Inline::RefMark { .. })));
+            let has = |block: &Block| matches!(block, Block::Paragraph { content, .. } if content.iter().any(|i| matches!(i, Inline::Place { .. })));
             if blocks.iter().any(has) {
                 return blocks;
             }
@@ -1295,7 +1306,7 @@ pub(super) mod tried {
                 match block {
                     Block::Paragraph { mut content, .. } if n % 3 == 0 => {
                         let label = format!("{}{}", 17 + n / 12, ["a", "b", "c", "d"][n / 3 % 4]);
-                        content.insert(0, Inline::refmark(label));
+                        content.insert(0, placed("v", &label));
                         out.push(para(content));
                     }
                     block => out.push(block),
@@ -1321,7 +1332,7 @@ pub(super) mod tried {
             }
             one
         };
-        // A word tied by hand where the inline numbers agree: in the books the thirty-first paragraph of the Greek and the
+        // A word tied by hand where the numbers agree: in the books the thirty-first paragraph of the Greek and the
         // twenty-second of the English; where they are not here, those of one number, which answer each other one by one.
         // Ties that do not agree cannot all hold, and one is let be.
         let english = if crate::read::reading_tests::book("greek.txt", "grc").is_some() { 21 } else { 30 };
@@ -1335,7 +1346,7 @@ pub(super) mod tried {
         assert_eq!(read.halves.len(), 4);
         let (flow, pages) = show_read(&doc, &design, "two-texts", read);
         assert!(pages.len() > 10);
-        // Every place that is tied, by hand or where both have the same inline number, stands on the two pages that face
+        // Every place that is tied, by hand or where both have the same number, stands on the two pages that face
         // each other in both, but on the first, which faces none.
         let opening =
             |(item, at): (usize, usize)| pages.iter().find(|page| page.has(item, at)).map(|page| page.number / 2);

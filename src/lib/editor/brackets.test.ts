@@ -1,6 +1,7 @@
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { Numbering } from '$lib/api/numberings';
 import {
   beginRun,
   canBeginRun,
@@ -13,13 +14,21 @@ import {
   selectRun,
 } from './brackets';
 import { runsIn } from './base/shape';
-import { LAYOUT_NUMBERS } from './numbers';
 import { editorOf, shapeOf, text } from './testing';
 
 const views: EditorView[] = [];
 
-function at(blocks: string[], own: { id: string; basedOn: string; name?: string }[] = []) {
-  const v = editorOf(blocks, { passageKinds: () => own });
+/** An editor in a text that these numberings reach. */
+function at(
+  blocks: string[],
+  own: { id: string; basedOn: string; name?: string }[] = [],
+  numberings: Numbering[] = [],
+) {
+  const reaching = numberings.map((of, n) => ({ n, of }));
+  const v = editorOf(blocks, {
+    passageKinds: () => own,
+    numbered: () => ({ reaching, numbers: [] }),
+  });
   views.push(v);
   return v;
 }
@@ -102,16 +111,9 @@ describe('runs', () => {
 describe('the bracket of a run', () => {
   it('is drawn beside the paragraphs of a kind, named by it, and not beside text, unless it is numbered', () => {
     const v = at(
-      [
-        'text: a',
-        'speaker: Nurse',
-        'line: b',
-        'line: c',
-        'text #counted: d',
-        'text #counted: e',
-        'k1: f',
-      ],
+      ['text: a', 'speaker: Nurse', 'line: b', 'line: c', 'text #L: d', 'text #L: e', 'k1: f'],
       [{ id: 'k1', basedOn: 'text', name: 'Letter' }],
+      [{ id: 'L', numbers: 'lines', chosen: true }],
     );
     expect(brackets(v)).toEqual(['Verse: Nurse b c', 'Text · numbered: d e', 'Letter: f']);
     const first = v.dom.querySelectorAll(':scope > p')[1];
@@ -133,37 +135,28 @@ describe('the bracket of a run', () => {
 });
 
 describe('the bracket beside numbered lines', () => {
-  /** The paragraphs as drawn: the side their bracket keeps clear of the numbers on, `-` where it keeps none, and `|` where they have a segment of a bracket. */
+  const L: Numbering = { id: 'L', numbers: 'lines', chosen: true };
+  const S: Numbering = { id: 'S', numbers: 'paragraphs', chosen: true };
+  /** Of each paragraph as drawn: `<` where its bracket keeps clear of numbers at the left, and `|` where it has a segment of one. */
   const sides = (v: EditorView) =>
     [...v.dom.querySelectorAll(':scope > p')]
       .map(
         (p) =>
-          `${p.getAttribute('data-run-numbers') ?? '-'}${p.querySelector(':scope > .run-line') ? '|' : ''}`,
+          `${p.hasAttribute('data-run-numbers') ? '<' : '-'}${p.querySelector(':scope > .run-line') ? '|' : ''}`,
       )
       .join(' ');
 
-  it('of text follows the numbered stretch, not all the text standing together', () => {
-    const v = at([
-      'text: a',
-      'text: b',
-      'text #counted: c',
-      'text #counted: d',
-      'text: e',
-      'text: f',
-    ]);
+  it('of text is beside what a numbering is turned on for alone, and not beside all the text standing together', () => {
+    const v = at(['text: a', 'text: b', 'text #L: c', 'text #L: d', 'text #-L: e'], [], [L]);
     expect(brackets(v)).toEqual(['Text · numbered: c d']);
-    expect(sides(v)).toBe('- - left| left| - -');
+    expect(sides(v)).toBe('- - <| <| -');
     expect(v.dom.querySelectorAll(':scope > p')[2].hasAttribute('data-run-first')).toBe(true);
+    // One that holds for all text gives it none, and neither does one that reaches it no more.
+    expect(brackets(at(['text: a', 'text #S: b'], [], [{ ...L, chosen: undefined }]))).toEqual([]);
   });
 
-  it('of text is one for each stretch numbered alike', () => {
-    const v = at([
-      'text #counted: a',
-      'text #counted: b',
-      'text #given: c',
-      'text: d',
-      'text #given: e',
-    ]);
+  it('of text is one for each that has the same turned on', () => {
+    const v = at(['text #L: a', 'text #L: b', 'text #L,S: c', 'text: d', 'text #S: e'], [], [L, S]);
     expect(brackets(v)).toEqual([
       'Text · numbered: a b',
       'Text · numbered: c',
@@ -172,23 +165,23 @@ describe('the bracket beside numbered lines', () => {
   });
 
   it('of a kind stands outside the numbers along the whole run, beside what is not numbered too', () => {
-    const v = at(['line: a', 'speaker: Chorus', 'line #counted: b', 'line #counted: c', 'text: d']);
-    expect(brackets(v)).toEqual(['Verse · numbered: a Chorus b c']);
-    expect(sides(v)).toBe('left| left| left| left| -');
+    const v = at(['line: a', 'speaker: Chorus', 'line #L: b', 'text: d'], [], [L]);
+    expect(brackets(v)).toEqual(['Verse · numbered: a Chorus b']);
+    expect(sides(v)).toBe('<| <| <| -');
   });
 
-  it('keeps clear of the numbers at the left where any of the run stands there, and stays in where they stand at the right', () => {
-    expect(sides(at(['line #counted right: a', 'line #counted: b']))).toBe('left| left|');
-    expect(sides(at(['line #counted right: a', 'line: b']))).toBe('right| right|');
-    const v = editorOf(['line: a', 'line #counted: b'], {
-      numbers: () => ({ ...LAYOUT_NUMBERS, side: 'right' }),
-    });
-    views.push(v);
-    expect(sides(v)).toBe('right| right|');
+  it('stays in where the numbers stand at the right, or are known on the pages alone', () => {
+    const verse = ['line #L: a'];
+    expect(sides(at(verse, [], [{ ...L, position: 'right' }]))).toBe('-|');
+    const ofPages = at(verse, [], [{ ...L, numbers: 'page-lines' }]);
+    expect(brackets(ofPages)).toEqual(['Verse · numbered: a']);
+    expect(sides(ofPages)).toBe('-|');
+    // A numbering of places is no numbering of the lines.
+    expect(brackets(at(['line: a'], [], [{ id: 'P', numbers: 'places' }]))).toEqual(['Verse: a']);
   });
 
-  it('of numbered text has the menu of that stretch: selecting it selects those paragraphs alone', () => {
-    const v = at(['text: x', 'text #counted: Arma virumque', 'text #counted: cano|', 'text: y']);
+  it('of numbered text has the menu of what it is beside: selecting it selects those paragraphs alone', () => {
+    const v = at(['text: x', 'text #L: Arma virumque', 'text #L: cano|', 'text: y'], [], [L]);
     const first = v.state.doc.child(0).nodeSize;
     expect(runFrom(v.state, first)?.paragraphs.map((p) => p.node.textContent)).toEqual([
       'Arma virumque',
@@ -205,11 +198,11 @@ describe('the bracket beside numbered lines', () => {
 
 describe('the menu of a run', () => {
   it('makes it text: the kind and nothing else, its lines, indents and speakers as they were', () => {
-    const v = at(['speaker: Nurse', 'line>1 #counted: {n=1}a / {i=2}b', 'line: c|', 'quote: q']);
+    const v = at(['speaker: Nurse', 'line>1 #L: {n=1}a / {i=2}b', 'line: c|', 'quote: q']);
     expect(runToText(0)(v.state, v.dispatch)).toBe(true);
     expect(shapeOf(v)).toEqual([
       'speaker: Nurse',
-      'text>1 #counted: {n=1}a / {i=2}b',
+      'text>1 #L: {n=1}a / {i=2}b',
       'text: c|',
       'quote: q',
     ]);

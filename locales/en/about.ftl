@@ -14,6 +14,8 @@ about-sections = Parts of the window
 ## The parts of the window, as they stand down its left.
 
 about-section-details = Details
+# The numberings of the text: of its lines, its paragraphs and so on.
+about-section-numbering = Numbering
 about-section-language = Language
 about-section-checklist = Checklist
 
@@ -85,8 +87,6 @@ about-contributor-name = Name of contributor { $number }
 about-contributor-affiliation = Affiliation of contributor { $number }
 about-contributor-email = E-mail of contributor { $number }
 about-contributor-orcid = ORCID of contributor { $number }
-# Under the details: whether every line of the printed page is numbered in the margin.
-about-page-lines = Line numbers
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymize
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.

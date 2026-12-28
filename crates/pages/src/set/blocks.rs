@@ -17,12 +17,12 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::table::Grid;
 use crate::read::picture::Shown;
-use crate::read::reading::{self, Item, Text, What};
+use crate::read::reading::{self, Above, Item, Text, What};
 use crate::read::ready::{InFonts, Ready, THING, Thing};
 use crate::read::settings::{Align, Begins, Look, Pad, key_of};
 use crate::read::standing::{CaptionAt, OwnWidth, Standing};
 use crate::read::{formula, letters};
-use glaukopis_document::{BreakKind, Side, Stand};
+use glaukopis_document::{BreakKind, Stand};
 
 /// An image in a cell is made no narrower than this for the words in other columns.
 const IMAGE: f64 = 24.0;
@@ -170,6 +170,19 @@ pub struct Paragraph {
     pub text: Measured,
     pub sign: Option<Single>,
     pub initial: Option<Initial>,
+    /// The numbers that stand on lines of their own over its lines.
+    pub above: Vec<Above>,
+}
+
+impl Paragraph {
+    /// How much room over a line the numbers have that stand there: those of one numbering are on one line.
+    fn above(&self, line: &Line) -> f64 {
+        let is_there = |of: &&Above| line.start <= of.at && (of.at < line.next || line.end_of_paragraph);
+        let mut there: Vec<&Above> = self.above.iter().filter(is_there).collect();
+        there.sort_by_key(|of| of.n);
+        there.dedup_by_key(|of| of.n);
+        there.iter().map(|of| of.height).sum()
+    }
 }
 
 /// A few words on one line.
@@ -221,8 +234,11 @@ impl Job<'_> {
         let text = |text: &Text, h: &mut DefaultHasher| {
             (0u8, text.ready.key, text.sign.as_ref().map(|s| s.key)).hash(h);
             for beside in &text.beside {
-                (beside.at, &beside.number, beside.side == Side::Left, &beside.margin).hash(h);
+                (beside.at, beside.side, &beside.margin).hash(h);
             }
+            // Which numbers there are is known when the pages are made; that there may be some has its place on them.
+            text.numbered.hash(h);
+            text.above.iter().for_each(|of| (of.at, of.n, of.height.to_bits()).hash(h));
             if let Some(broken) = &text.broken {
                 (key_of(&broken.look), &broken.under, &broken.over, broken.after, broken.on).hash(h);
             }
@@ -402,7 +418,8 @@ impl Block {
     fn text(text: &Text, kept: &Kept) -> Block {
         let initial = Initial::of(&text.ready).filter(|_| text.sign.is_none());
         let sign = text.sign.clone().map(Single::of);
-        let paragraph = Paragraph { text: Measured::with(text.ready.clone(), kept), sign, initial };
+        let (measured, above) = (Measured::with(text.ready.clone(), kept), text.above.clone());
+        let paragraph = Paragraph { text: measured, sign, initial, above };
         Block::with(text.ready.look.clone(), Kind::Text(Box::new(paragraph)))
     }
 
@@ -430,7 +447,7 @@ impl Block {
         self.kept.iter().for_each(|kept| kept.texts(each));
         match &self.kind {
             Kind::Text(paragraph) => {
-                let Paragraph { text, sign, initial } = &**paragraph;
+                let Paragraph { text, sign, initial, .. } = &**paragraph;
                 each(text);
                 sign.iter().chain(initial.as_ref().map(|initial| &initial.letters)).for_each(|of| each(&of.set));
             }
@@ -514,9 +531,17 @@ impl Block {
     pub fn top(&self, line: Option<&Line>) -> f64 {
         match (&self.kind, line) {
             (Kind::Whole { frame, .. }, _) => frame.ascent().to_pt(),
-            (Kind::Text(paragraph), Some(line)) => paragraph.text.reach(line).0.max(self.reach.0),
+            (Kind::Text(paragraph), Some(line)) => {
+                paragraph.text.reach(line).0.max(self.reach.0) + paragraph.above(line)
+            }
             _ => self.reach.0,
         }
+    }
+
+    /// How far over where a line stands the numbers begin that stand above it.
+    pub fn under_numbers(&self, line: &Line) -> f64 {
+        let Kind::Text(paragraph) = &self.kind else { return 0.0 };
+        self.takes(Some(line)).0 - paragraph.above(line) - line.over(&paragraph.text.ready).unwrap_or(0.0).max(0.0)
     }
 
     /// What a line takes over where it stands and under that, and how deep its
@@ -537,7 +562,8 @@ impl Block {
                     true => band,
                     false => band.max(reach + over.min(1.0)),
                 };
-                let band = apart(self.band.0, up, over) + line.over(&paragraph.text.ready).unwrap_or(0.0);
+                let more = line.over(&paragraph.text.ready).unwrap_or(0.0) + paragraph.above(line);
+                let band = apart(self.band.0, up, over) + more;
                 (band.max(0.0), apart(self.band.1, down, under), down)
             }
             _ => (self.band.0, self.band.1, self.reach.1),

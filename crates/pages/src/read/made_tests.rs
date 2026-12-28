@@ -213,7 +213,7 @@ fn a_name_in_a_contents_has_its_marks_and_no_notes() {
             text("On the "),
             marked("Iliad", &["em"]),
             note(vec![text("Not here.")]),
-            Inline::refmark("a"),
+            Inline::place("v"),
             text(","),
             Inline::Break,
             text("and after"),

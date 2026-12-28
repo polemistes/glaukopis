@@ -10,6 +10,7 @@ import { eachField, FIELD, fieldsIn } from '$lib/editor/base/field-marks';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { anchorOf, editorUi, OPEN } from '$lib/editor/base/ui.svelte';
 import { t } from '$lib/i18n';
+import { numbersPrinted } from '$lib/numberings/places';
 import { askOf } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -115,7 +116,7 @@ function shownIn(view: EditorView, field: Node, pos: number | undefined) {
   return fieldShown(asked, within, nth, of && project ? { project, at: of.at } : null);
 }
 
-/** What each field in what is selected in an editor says there: for what is copied. */
+/** What each field in what is selected in an editor says there, and the number at each place: for what is copied. */
 export function fieldsShown(view: EditorView): (field: Node) => string {
   const shown = new Map<Node, string>();
   untrack(() => {
@@ -123,8 +124,15 @@ export function fieldsShown(view: EditorView): (field: Node) => string {
     eachField(doc, selection.from, selection.to, (field, pos) =>
       shown.set(field, shownIn(view, field, pos).text),
     );
+    const project = currentProject();
+    const of = documentOf(view);
+    if (project && of) {
+      const text = { project, at: of.at, element: of.element };
+      for (const [place, number] of numbersPrinted(doc, text)) shown.set(place, number);
+    }
   });
-  return (field) => shown.get(field) ?? fieldShown(askedOf(field), undefined).text;
+  return (one) =>
+    shown.get(one) ?? (one.type.name === FIELD ? fieldShown(askedOf(one), undefined).text : '');
 }
 
 /** What each field in the text of an element says in the document of `at`, by the text as an editor would hold it: for what is copied without one. */

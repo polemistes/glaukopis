@@ -24,7 +24,7 @@ order, from top to bottom, and `parts.test.ts` fails on what goes the other way.
 | The views | `home`, `print`, `library`, `files/view`, `surfaces`, `mindmaps`, `diagram`, `text`, `document/window`, `timeline`, `project`, `chat`, `documents`, `pages`, `viewer` |
 | What the views are made with | `pictures`, `notebook`, `sync`, `surfaces/model`, `ocr`, `found`, `editor` |
 | What is open, and what is known of it | `review`, `opened`, `history`, `words`, `spelling`, `languages`, `search` |
-| What stands in a text | `tables`, `figures`, `references/shown`, `editor/base` |
+| What stands in a text | `tables`, `figures`, `references/shown`, `numberings`, `editor/base` |
 | What is done, and what is asked of the sides | `files/tools`, `comments`, `sharing`, `styles`, `projects/changes`, `sides` |
 | The stores | `references`, `projects`, `document`, `files` |
 | What a project is | `org`, `project/model` |

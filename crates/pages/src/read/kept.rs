@@ -21,14 +21,11 @@ use super::cells::TABLE;
 use super::reading::{Item, Place, Reader, Set, Stands, Step};
 use super::shapes::Around;
 use super::standing::FIGURE;
+use glaukopis_document::Block;
 use glaukopis_document::kinds::{self, is_draft};
-use glaukopis_document::{Block, Shown, Side};
 
 /// The style of captions, on which all that are one are based.
 const CAPTION: &str = "caption";
-
-/// The numbers of the lines of each paragraph of a text, and the side they stand on.
-pub(super) type LineNumbers = [(Vec<Option<Shown>>, Side)];
 
 /// Which paragraphs of a text go along with which thing in it.
 #[derive(Debug, Default)]
@@ -181,14 +178,13 @@ impl Reader<'_> {
         list: &[Block],
         which: std::ops::Range<usize>,
         (within, step): (&Place, fn(u32) -> Step),
-        shown: &LineNumbers,
     ) -> Vec<Item> {
         // What goes along after an equation begins right after it.
         let equation = which.start > 0 && matches!(list[which.start - 1], Block::Equation { .. });
         let read = |n: usize| {
             let place = within.to(step(n as u32));
             let style = equation.then(|| self.after_equation(&list[n])).flatten();
-            self.one_paragraph(&list[n], place, &shown[n], Set::default(), (style, String::new()))
+            self.one_paragraph(&list[n], place, Set::default(), (style, String::new()))
         };
         which.filter_map(read).collect()
     }

@@ -477,8 +477,8 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 - **Insert** puts in what is not typed: a **Citation**, a **Note**, a
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
-  **Cross-reference**, a **Cross-reference target**, a **Field**, an **Inline number**, two texts side by
-  side, a **Tab**, a page break and a column break, and a **Part** of the document.
+  **Cross-reference**, a **Cross-reference target**, a **Field**, a **Number** (see *Numbering a text*), two texts
+  side by side, a **Tab**, a page break and a column break, and a **Part** of the document.
 
 **Insert** › **Part** adds a part of the document, such as an abstract or a
 bibliography, as an element of its own. First come the parts the document
@@ -505,6 +505,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
 | Add a part of the document, after the element that the cursor is in the text or the name of | **Insert** › **Part** |
 | Put in a page number, the name of the chapter, or a number that counts | **Insert** › **Field** (see *Fields*) |
+| Put in the number of a verse, of a page of an old edition, or of anything else at a place in the text | **Insert** › **Number**, or **Ctrl+Alt+K** (see *Numbers in the text*) |
 | Write a formula in the line | **Insert**, or **Ctrl+Alt+M** |
 | Write an equation on a line of its own | **Insert**, or **Ctrl+Alt+E** |
 | Set words in italics or bold | **Italic** or **Bold**, or **Ctrl+I**, **Ctrl+B** |
@@ -553,8 +554,8 @@ text, followed by the paragraphs below. A selection over more than one
 paragraph takes what is selected of the first for the name, and every
 paragraph after it whole for the text; one that begins at the very end of a
 paragraph or of a line and goes on into the next begins with the next.
-**What is not words**, a citation, a note, a formula, an inline number, a
-cross-reference, a field, or a number or words set in the margin of the line, cannot
+**What is not words**, a citation, a note, a formula, a number that was put in, a
+cross-reference, a field, or an annotation beside the line, cannot
 stand in a name: where the paragraph, its line or what is selected holds
 any, nothing is made, and a message says what it holds. Take it out, or
 select the words without it, and press again. For an **empty element**, press **Enter** for an empty line,
@@ -942,97 +943,14 @@ LaTeX and on a page of the web the words of the line before are measured
 in the type of the document; Word and Writer, which measure nothing, get
 two spaces that do not break for each of its characters, as their
 typesetters want it. A line before that runs over more than one line of
-the page is measured as it ends. Which part of a shared line is counted is
-yours to say: some editions count the first, some the last. Setting a line
-in changes nothing of its count; **Counted** in **Numbering of this line…**
-does (see below).
+the page is measured as it ends. Where the lines are numbered (see *Numbering a text*), **Part of the
+one before** counts the two as one.
 
-Numbers belong to what they number. **Line numbering from here…** and
-**Numbering of this line…**, in the right-click menu of the text, number the
-lines you write, the right press putting the cursor on the line it is pressed
-on, unless it is pressed within a selection; **Inline number…**, under
-**Insert**, marks a place in prose (see *Inline numbers*); and **Number every
-line of the printed page**, in *Document properties* under **Details**,
-numbers every line of the printed page in the margin, for the element and all
-under it, whatever the document type says.
-
-**Line numbering from here…** numbers the lines from the paragraph the
-cursor is in: that paragraph and those after it in the numbered stretch it
-stands in, or, where it is not numbered yet, those after it of its kind
-standing together, with the speakers and directions among them: a verse
-with its speakers, a run of quoted paragraphs, the paragraphs of prose.
-Where paragraphs are selected, it numbers those. The paragraphs before the
-cursor keep their numbering. Numbered paragraphs are a **numbered
-stretch**, and one count runs through all of it, whatever the kinds of its
-paragraphs: through speakers and directions, which are not counted, across
-stanzas, through prose, in which a paragraph is one line. A stretch is what
-its paragraphs say: paragraphs numbered alike, standing together, are
-counted as one; numbered otherwise from the middle, a stretch is parted
-there, and the second part goes on from the number it had. **Line
-numbering…** in the menu of a bracket does the same for the whole run it is
-beside (see *Kinds of paragraph and of words*).
-
-In its window, **Numbering** is one of three: **Not numbered**; **Counted from the
-first number given**, which counts the lines; or **Only the numbers given**, which shows the numbers
-you gave and counts nothing. **Number from** is where the count begins: it is
-filled in with the number the first counted line from here has now, and 1
-where nothing is counted yet; write 45 for lines that begin at line 45. It is
-a setting of the numbering, not a number written on a line, and is shown as
-the others are. **Show a number every** and the side the numbers stand on are
-the document type's unless you say otherwise here: every fifth line, at the
-left, in those that come with Glaukopis. **Count the lines of** is **Every
-kind** that is counted, or one kind only, chosen among the kinds of the
-paragraphs from here: with *Verse*, a quotation among the lines is passed over
-as a speaker is, and shows only a number you gave it. An empty line is never
-counted. The numbers stand in the margin, in the text and on the pages; in
-Word and Writer they stand at the head of their lines, small.
-
-Which numbers are shown: of the counted lines, those that fall on every
-so many. Counted from 1 or from 41, every fifth shown, the first line shows
-nothing, and 5 or 45 is the first number shown. A number you give a line
-yourself, in its window or in the margin, is always shown, in the text and
-on the pages, since you put it there to be seen, and the count goes on
-from it. *Every so many* is counted by the numbers of the edition, not by
-the lines on the page: with numbers every five, the lines numbered 1235 and
-1240 show theirs, whatever lines were passed over between them.
-
-**Numbering of this line…** says what is to be said of the line the cursor
-is in, for editions whose numbers do not follow the lines as they are set,
-as those of Greek drama do not:
-
-- **Line number**: *1234*, *567a*, *1094a1*. The count goes on from
-  its last number: after *1234* comes 1235, after *1094a1* comes *1094a2*,
-  and after *11b* comes 12. A label without a number, such as *\**, leaves
-  the count as it was. Where you write, a number you gave stands as dark as
-  the text, so that you see which numbers you gave.
-- **Counted**: on, unless you say otherwise. Off, the count passes over the
-  line, as over the part of a line shared between two speakers that your
-  edition does not count: some count the first part, some the last. A line
-  not counted shows only a label of its own.
-- **Show number**: **As the others are**, **Always** or **Never**.
-  Never: the count goes on through the line, but no number stands beside it
-  on the pages, even where one would fall, as where a number would crowd
-  a short line; where you write, the number it holds back stands faint in
-  parentheses. Always: its number stands beside it where the count would not
-  show it.
-- **Annotation in the right margin**, or **in the left margin**, across from
-  the numbers: a note of the metre, the number another edition gives, anything
-  to stand beside the line. It is not counted. In Word and Writer it stands at
-  the end or the head of its line, small.
-
-In a speaker's paragraph, or in one of a kind the stretch does not count,
-only the annotation is asked.
-
-What is said of a line stays with the line: Enter or Shift+Enter at its
-start moves it down with the line, and Backspace that joins the line to the
-one before takes it away.
-
-The numbers in the margin are edited in place: press one, and a field opens
-where it stood, with the number the line was given, or empty where it is
-counted; Enter gives the line what you wrote, an empty field takes its
-number away, and Escape leaves it as it was. Where the pointer rests on a
-numbered paragraph, a faint **#** marks the place for a number at each line
-that shows none. Lines that are not numbered show nothing to press.
+**Annotation…**, in the right-click menu of the text, puts words in the margin beside the line the cursor
+is in: a note of the metre, the number another edition gives, anything that is to stand there. Any line can
+have them. They stand across from the numbers where the text has any, and else in the right margin, and go with the
+line when it is moved. An empty field takes them away. In Word and Writer they stand at the end or the head
+of the line, small.
 
 A **screenplay** is written with the kinds of paragraph under *Script*:
 **scene heading**, **action**, **character**, **dialogue**, **parenthetical**
@@ -1105,20 +1023,19 @@ written and no kind is chosen.
 Where you write, paragraphs of one kind standing together are shown by a
 thin line at their left, their **bracket**; speakers and directions among
 them do not part them, nor have a bracket of their own. Text has none,
-unless its lines are numbered. While the cursor is among them, or the
+unless a numbering is turned on for it alone. While the cursor is among them, or the
 pointer rests on the first, the head of the bracket names their kind:
 *Quotation*, *Verse*, *Code*, the name of a kind of your own, and
-*· numbered* after it where their lines are numbered. What is said of them
-is said there: press the name for its menu. **Line numbering…** numbers
-their lines, from the first of them (see *Lines and paragraphs, verse, and
-texts side by side*);
+*· numbered* after it where a numbering holds for them. What is said of them
+is said there: press the name for its menu. **Numbering** has the
+numberings that they can have, and **New…** (see *Numbered passages*);
 **Language** gives them all a language of its own, as *Language of the
 selection* in the menu of spelling gives one to what is selected; **Select these paragraphs** selects
 them; **Make it text** makes the paragraphs of the kind text, and changes
-nothing else, so that a poem keeps its lines; **Begin a new run here** makes
+nothing else, so that a poem keeps its lines; **Begin a new passage here** makes
 the paragraph the cursor is in begin a bracket of its own, though the one
 before is of the same kind, as for two quotations one after the other, which
-the document then sets apart too; **Join with the run before** makes them
+the document then sets apart too; **Join with the passage before** makes them
 one again.
 
 The menu shows first the kinds written together with those where the
@@ -1161,8 +1078,8 @@ paragraphs: **Italic** (**Ctrl+I**) and **Bold** (**Ctrl+B**), each a button
 of its own in the bar, and, in the menu **Marks**, **Small capitals**,
 **Underlined** (**Ctrl+U**), **Superscript**, **Subscript**, **Struck
 through** and **Code in the line**. They are only looks. What stands among the
-words has them too, in the text, on the pages and in the files: a citation, a formula, an inline
-number, a cross-reference. In a citation that is in italics a title that the reference style has in
+words has them too, in the text, on the pages and in the files: a citation, a formula, a number that
+was put in, a cross-reference. In a citation that is in italics a title that the reference style has in
 italics is upright, as is the custom. A formula in a file for Word or Writer can be bold and underlined,
 and has none of the others.
 
@@ -1321,7 +1238,8 @@ The cross-reference then says what the document calls the thing:
 **A place in the text** can be referred to when its words are made a target: select them, and choose
 **Insert › Cross-reference target**. They then stand under **Places in the text** when you choose what
 to refer to. The cross-reference is the number of the page that they begin on, and reads *page of
-“the wrath of Achilles”* where you write. The words can be in the text, in a note, in a caption or in a table,
+“the wrath of Achilles”* where you write; or it is the number that a numbering gives them, as that of a line or a verse (see
+*Cross-references to a number*). The words can be in the text, in a note, in a caption or in a table,
 and the same words belong to one target. They are the target wherever they come to stand, also when they
 are cut and pasted elsewhere; a copy of them is none, but in a copy of an element they are a target of their own.
 To take the target away, put the cursor in the
@@ -1396,20 +1314,315 @@ A field is set in bold, in italics or as a kind of words
 as the words about it are. It is no word: spelling, search and the count of words
 pass over it. Copied to another program it is what it shows.
 
-### Inline numbers
+## Numbering a text
 
-Some texts are cited by numbers of their own that run through the prose:
-the verses of the Bible (*3:16*), the pages of Stephanus in Plato (*327a*),
-the numbers of Bekker in Aristotle. Put one in with **Inline number…**,
-under **Insert**, or **Ctrl+Alt+K**, and write the number, which may hold
-letters; the window proposes the one
-that follows the mark before it, *3:17* after *3:16* and *327b* after
-*327a*. Press a mark to change its number, or to take it away.
+For a number at every fifth line in the left margin, open **Document properties**
+(**Ctrl+Shift+D**), choose **Numbering**, and press **+ numbering**. The numbers are there at once,
+in the text and on the pages.
 
-A mark is no part of the words: spelling, search and the count of words pass
-over it, so that *so loved* is found in *so ¹⁶loved*. Where you write it is
-small and raised, and so it is printed, in the line. In Word and Writer the
-character style *Reference Mark* can be changed.
+What you have added is a **numbering**. It stands in the list by its name. Press the name for its
+settings: each takes effect as you change it. **Number**, **Show every** and **Position** are seen
+at once, and the rest is under **More**. You can add as many numberings as you want, and none of
+them changes the others. The dots at the right of one have **Remove**, which takes it away with all
+that was said of it in the texts.
+
+The numbers of chapters, images, notes and lists are other things: see *Levels and other parts*,
+*Captions*, *Notes* and *Kinds of paragraph and of words*.
+
+### What can be numbered
+
+| **Number** | What it numbers |
+| --- | --- |
+| **Lines** | Each line as you have broken it, with a line break or a new paragraph. One that is too long for the page and goes on below is still one line, and so is a paragraph of prose |
+| **Lines on the page** | Each line as it falls on the finished page. The numbers move when the text or the page changes |
+| **Paragraphs** | Each paragraph, at its first line |
+| **Passages** | The paragraphs that stand together under one bracket, as one, at the first line of them (see *Numbered passages*) |
+| **Places** | The places where you put a number yourself, also in the middle of a line (see *Numbers in the text*) |
+
+**Show every** says how often a number is seen: at every fifth line, and at each of the others,
+until you write something else. It goes by the numbers and not by the lines: with 5, a count that
+begins at 41 shows 45 first.
+
+**Position** says where it stands: **Left margin**, **Right margin**, **Inner margin**, which is at
+the spine, **Outer margin**, **In the text**, before the words, or **Above** them, on a line of its
+own. *Lines on the page* stand in a margin alone. Where you write, the inner margin is at the left
+and the outer at the right.
+
+Speakers, stage directions, attributions and captions are not counted, nor are headings, tables and
+empty lines. All of them can be: under **More**, check them in **Kinds of paragraph**, or check
+**Count empty lines**. Notes, draft notes, headers and footers have no numbers.
+
+Two texts side by side are counted each by itself, and the text around them by itself.
+
+*Lines on the page*, and a count that begins again on each page, are seen on the pages alone.
+
+### Where a numbering holds
+
+A numbering holds for the element that it was added to and for everything under it, and the count
+goes on from one element to the next. For the whole document add it in **Document properties**, and
+for a chapter in **Properties…** in the right-click menu of the chapter.
+
+To turn it off further down, open **Properties…** of an element there. The numbering stands in the
+list under **From** and the name of the element that has it. Uncheck it, and it is off for this
+element and everything under it.
+
+**Belongs to**, under **More**, gives a numbering to an element over the one that has it.
+
+What stands in a box of its own on the pages, as a header, has only the numberings of its own
+element.
+
+### Numbered passages
+
+Poems, code or anything else can be numbered here and there among other text. A **passage** is the
+paragraphs that stand under one bracket (see *Kinds of paragraph and of words*). In the menu of the
+bracket, **Begin a new passage here** parts a passage in two, and **Join with the passage before** makes two
+into one.
+
+**One passage.** Press the name of its bracket, or select the paragraphs and right-click, and choose
+**Numbering** › **New…**. The new numbering is for these paragraphs alone, and begins again in each
+passage. Choose the settings, and press **Add**. What you go on to write among the paragraphs is
+numbered too.
+
+**A few more.** Open the same menu at another passage, and choose the numbering by its name. It is
+checked where it holds; chosen once more, it is turned off there. It is in the menu of all text
+under the element that it belongs to: for passages in several chapters, choose the document at
+**Belongs to**.
+
+**All of a kind**, as all the poems in a book. Make the numbering with **New…** at one of them,
+choose **Everywhere** at **Holds** and the document at **Belongs to**. It then holds for all
+paragraphs of the kinds that are checked in **Kinds of paragraph**, which here is **Verse**. A poem
+that you write later is numbered as you write it, and how they all look is changed in one place.
+
+The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs
+that are selected, as for one of two texts side by side. Check one for a paragraph of a kind that is
+not counted, as a speaker, and that is counted too.
+
+**A count that goes on** from the passage before, as in code that is parted by a paragraph of text:
+right-click the number of the first line, and uncheck **Begin again here**. At any other line you
+can check it, and the count begins again there.
+
+**Numbers for the passages themselves**, as *Listing 3*, are a numbering of **Passages**. The
+paragraphs of text between them are no passages, unless you check **Text** in **Kinds of paragraph**. The
+numbers of their lines can begin again at each of them (see *Several numberings together*).
+
+### Changing a number
+
+**Press a number**, write another, and press **Enter**. The count goes on from there. Leave the
+field empty, and the number is again as it is counted; **Escape** leaves it as it was. On the pages
+it is done in the same way.
+
+**A line that shows no number** shows it in grey when you point at the margin beside it, and there
+you can press it. An empty line, or another that is not counted, has a **#** there.
+
+You can write anything, and it is printed as you wrote it:
+
+| You write | The next is |
+| --- | --- |
+| 312 | 313 |
+| 45a | 46, but 45b in *Places* |
+| 1094a1 | 1094a2 |
+| 0567 | 0568 |
+| 4-6 | 7 |
+| 10b-12 | 13 |
+| Something without a number, such as \* | The one that this line would have had |
+
+A number that you wrote is seen whatever **Show every** says.
+
+**Drag a number** to another line, and the count goes on from there. Dragged down, the lines that it
+passes have no number. Dragged up, the numbers that it passes are skipped. A number in *Places*
+stands where you let go of it. **Escape**, while you drag, leaves it where it was.
+
+**Right-click a number** for what else can be done with it. **This number**, right under **Numbering** in
+the right-click menu of the text, has the same for the line the cursor is in, or for all that are
+selected; with several numberings, each has a menu there, by its name.
+
+- **Part of the one before** counts the line together with the one before it, as one: the second
+  half of a line that two speakers share, or a paragraph that belongs with the one before. For three
+  lines that stand for 4-6 together, write *4-6* at the first and check this for the two others.
+  *Lines on the page* do not have it.
+- **Numbered**, unchecked, leaves the line without a number, and it is not counted. A number in
+  *Places* has **Remove** in its stead.
+- **Shown** says whether the number is printed. It is counted all the same.
+- **Position** is that of this number alone.
+- **Begin again here** has the count begin again at the line, or go on through it.
+- **As counted** takes away all that you have changed at the line.
+- **Settings…** opens the settings of the numbering.
+
+What you have changed has a thin line under its number while **Formatting marks** are shown, on the screen
+only. It belongs to the line, and goes with it when you write something before it, or cut it and
+paste it elsewhere. A copy of the line is counted as any other. In *Lines on the page* it belongs to
+the word that the line began with, and the number is that of the line where the word now stands.
+
+The number of a heading cannot be changed by hand.
+
+### Numbers in the text
+
+The verses of the Bible and the pages of an old edition have their numbers where you put them, also
+in the middle of a line.
+
+**Insert** › **Number**, or **Ctrl+Alt+K**, puts the next number at the cursor. On the pages it is
+**Insert number**. The first is 1.
+Press it and write *16*, or *327a*, and the next that you put in is 17, or 327b.
+
+The numbers are a numbering of *Places*, which the document is given with the first of them, so that they
+go on in the next chapter. Where they are to begin again in each, say so at **Begin again** in its
+settings. Where there are several of these numberings, you choose
+one by its name.
+
+A number is taken away with **Backspace**, as a letter is, and is moved by dragging. It is no part
+of the words: spelling, search and the count of words pass over it, so that *so loved* is found in
+*so ¹⁶loved*. It cannot stand in a note or in a name. Where you write, one that is not printed, or
+that stands in a margin, is seen as a small dot at its place. A copy of a text has the numbers that
+you put in it.
+
+**Place numbers**, under **Insert**, is for going through a text with an edition beside it. Press
+the letter that each number is to stand before, and the next number is put there. Where it is wrong,
+write the right one at once, and it takes its place; **Backspace** takes away what you wrote, and
+then the number. At the foot of the window stand the name of the numbering and the next number.
+**Escape**, or the **×** there, ends it.
+
+**Numbers that are typed already**, such as *[16]* or a raised *16*, can be made into these. Select
+one of them, with the signs around it that belong to it. **Insert** › **Number** makes a number of
+that one. **Make numbers of all like this…**, under **Insert** and in the right-click menu, finds
+all that have the same signs around them and the same look, and lists them:
+
+- Each stands with some words around it, and at the right the number that it becomes.
+- Those that do not follow the others, as a year among the verses, have **Not in order** beside them
+  and are not checked. Check and uncheck as you want; **All** and **None** do it for the whole list.
+- **Numbering** says which numbering they are to be in. **New** makes one of *Places*, with the same
+  signs around its numbers. In a numbering of lines or paragraphs, the line or the paragraph that
+  each stands in gets the number.
+
+Press **Make 214 numbers**, or as many as are checked. What you had typed goes out of the text, and
+**Ctrl+Z** takes all of it back at once. Where you select a sign without a number, as a stroke or a
+star, each one that is found gets the next number.
+
+### Several numberings together
+
+Give each numbering a **Name**, under **More**, so that you can tell them apart. One can then follow
+another:
+
+- **Begin again** has **At each “Chapter”** among its choices, and so for every other numbering by
+  its name. The count begins again at each number of that one.
+- **Text** and **In cross-references** can have the number of another numbering in them. The plus
+  beside the field puts it in, by its name: `%{Chapter}:%n` is *3:16*. The name there follows when
+  you call the numbering something else.
+
+For chapters and verses, make one numbering of *Places* that is called *Chapter* and one that is
+called *Verse*. For *Verse*, choose **At each “Chapter”** at **Begin again**; **Never shown** at
+**First number**, so that no 1 stands beside the number of the chapter; and write `%{Chapter}:%n` in
+**In cross-references**. In the text, put in the chapter first and then the verse, at the same
+place.
+
+Where numberings of one element have the same margin, each has a column of its own where you write,
+the first in the list nearest the text; on the pages each stands as far out as its **Distance**
+says. **Move up** and **Move down**, by the dots at the right of a numbering in the list, put them
+in another order.
+
+### How the numbers look
+
+**Text** is what is printed, with `%n` where the number stands: `[%n]` is *[3]*, and `Stanza %n` is
+*Stanza 3*. For the sign % itself, write `%%`.
+
+**Format**, last under **More**, has the **Font**, the **Size**, in per cent of the text or in
+points, the **Colour**, and under **Style** bold, italic, small capitals and raised. Numbers that
+stand **Above** have **Alignment** and **Space below** as well. At first the numbers in a margin are
+a little smaller than the text, and those in the text are small and raised. **Format** is seen on
+the pages; where you write, the numbers look the same whatever you choose.
+
+How all numbers of a document look, where the numbering says nothing else, is said under **Styles**,
+in the panel beside the pages when nothing is selected: *Number in the margin*, which those that
+stand above have too, and *Number in the text*.
+
+### The settings of a numbering
+
+A setting that would do nothing is not there, such as **Belongs to** where no element is over this
+one.
+
+| Setting | What it does |
+| --- | --- |
+| **Number** | What has a number: *Passages*, *Paragraphs*, *Lines*, *Lines on the page*, *Places* |
+| **Show every** | How often a number is seen. With 5 it is seen where it can be divided by 5 |
+| **Position** | Where the numbers stand |
+| **Name** | What the numbering is called in the list, in the menus and by the other numberings. Without a name it is called by what it numbers |
+| **Belongs to** | The element that it holds for, with all that is under it |
+| **Holds** | **Everywhere**, or **Where it is turned on**: only for the paragraphs that you turn it on for |
+| **Kinds of paragraph** | Which kinds are counted. **Headings** and **Tables** stand last among them, and for *Lines on the page* **Notes at the end** |
+| **Count empty lines** | Empty lines are counted too |
+| **Form** | *1, 2, 3*; *a, b, c*; *A, B, C*; *i, ii, iii*; *I, II, III* |
+| **Text** | What is printed, with `%n` for the number |
+| **In cross-references** | The same for a cross-reference to the number |
+| **Begin with** | The first number: *41*, *1094a*, *0567* |
+| **Step** | How much each number is more than the one before |
+| **Begin again** | Where the count begins again: **Never**, **On each page**, **In each element**, **In each passage**, or at each number of another numbering |
+| **First number** | Whether the number is seen where the count begins: **As the others**, **Always shown**, **Never shown** |
+| **Distance** | The space between the number and the text, measured **From the column** or **From the paragraph**; the two differ where a paragraph is set in |
+| **Format** | How the numbers look |
+
+### Cross-references to a number
+
+Where a text says *see line 24*, the number can follow the line. Select some words in the line, and
+choose **Insert** › **Cross-reference target**. Then put the cursor where the number is to stand,
+choose **Insert** › **Cross-reference…**, find the words under **Places in the text**, choose the
+numbering by its name at **Shown as**, and press **Enter**. Press the cross-reference to have it by
+another numbering, or by the page.
+
+It is the number of the line, the paragraph or the passage that the words begin in, also where that
+is not shown. In *Places* it is the last number before the words, or at them. A range is printed
+whole, *4-6*. What is printed is what **In cross-references** says: with `%{Chapter}:%n` it is
+*3:16*. Other words, as *line*, you write yourself.
+
+Where there is no such number any more, the cross-reference is **?** in red in the text and **[?]**
+on the page. The number of a line on the page is known on the pages alone: in the text it reads
+*Lines on the page at “the wrath of Achilles”*.
+
+### Notes called by the numbers
+
+In a critical apparatus the notes at the foot of the page have no signs in the text: each begins
+with the number of the line that it is about. Select a note on the pages, and choose the numbering
+by its name at **Called by**, under **All notes** in the panel. What stands before the note is what
+**In cross-references** says. A note that is called from a place without a number has its sign, as
+other notes have. **Note numbers** gives all of them their signs again.
+
+### Saved numberings, and those of a document type
+
+**Saved numberings**, under the list, keeps the numberings of the element under a name, with **Save
+as…**. Choose the name there in another element, in any document, and that is given the same
+numberings. They are its own from then on: what is changed there does not change those that are
+saved, nor the other way. What you have changed at single numbers is not saved with them. The same
+menu has **Rename**, **Replace**, which puts the numberings of this element in the place of those
+that were saved, and **Delete**. They follow you to your other computers.
+
+**A document type** can have numberings: *Mind*, *Nature* and *PLOS ONE* number the lines on the
+page. They stand in the list under **From the document type**. What you change of one in **Document
+properties** holds for this document, until you press **As in the document type**, and in any
+element you can uncheck it. A document type of your own takes along the numberings that you check
+when you save it (see *What you are writing*).
+
+### What one wants, and how it is made
+
+| What one wants | How it is made |
+| --- | --- |
+| Every fifth line in the margin | *Lines*, and nothing else |
+| Every line of the printed page, from 1 on each page | *Lines on the page*, **Show every** 1, **Begin again** *On each page* |
+| A line that two speakers share, counted as one | *Lines*, with **Part of the one before** checked for the second half |
+| A translation where three lines stand for 4-6 | *Lines*, with *4-6* written at the first and **Part of the one before** checked for the two others |
+| *Stanza 1* over each stanza, and its lines counted from 1 | Two numberings. *Paragraphs*, called *Stanza*, with only *Verse* in **Kinds of paragraph**, **Text** `Stanza %n`, **Position** *Above*. *Lines*, **Begin again** *At each “Stanza”* |
+| Paragraphs as *[1]*, and those of another kind under them as *(a)* | Two of *Paragraphs*. The first, called *Paragraph*, without that kind in **Kinds of paragraph**, **Text** `[%n]`. The second with only that kind, **Form** *a, b, c*, **Text** `(%n)`, **Begin again** *At each “Paragraph”* |
+| Chapters and verses, referred to as *3:16* | Two of *Places* (see *Several numberings together*) |
+| The pages of an old edition and their sections, with *17*, *b*, *c* in the margin, referred to as *17b* | Two of *Places*, both in the margin. The first called *Page*. The second with **Form** *a, b, c*, **Begin again** *At each “Page”*, **First number** *Never shown*, **In cross-references** `%{Page}%n` |
+| The columns of an old edition, *1094a*, and every fifth of its lines, referred to as *1094a5* | Two of *Places*. The first called *Column*, **Begin with** *1094a*. The second with **Begin with** *5*, **Step** 5, **Begin again** *At each “Column”*, **In cross-references** `%{Column}%n` |
+| Poems here and there in a book of prose, each from 1 | *Lines* that belong to the document, with only *Verse* in **Kinds of paragraph**, **Begin again** *In each passage* |
+| Code in many chapters, with a number at every line, the empty ones too | The same with only *Code*, **Show every** 1, and **Count empty lines** checked |
+| Code that goes on after a paragraph of text | As above, with **Begin again here** unchecked at its first line |
+| *Listing 3* over each piece of code, and *Listing 3, line 12* in a cross-reference | Two numberings, both with only *Code* in **Kinds of paragraph**. *Passages*, called *Listing*, **Text** `Listing %n`, **Position** *Above*. *Lines*, **Begin again** *At each “Listing”*, **In cross-references** `Listing %{Listing}, line %n` |
+| Poems of several stanzas, with a number for each poem | *Passages*, with only *Verse* in **Kinds of paragraph** |
+| Two of ten poems numbered, and the others not | **Numbering** › **New…** at the first of the two, and the same numbering chosen at the other |
+| An original and its translation side by side, the original alone numbered | *Lines*, turned off in the menu **Numbering** for the paragraphs of the translation |
+| The numbers of two editions at once | Two of *Places*, one in each margin |
+
+The numbers are on the pages, in print and in the PDF. Word, Writer, LaTeX, web pages and e-books
+are made without them.
 
 ## The pages
 
@@ -1614,6 +1827,8 @@ The arrows, **Home** and **End** go by the lines as they stand on the pages: fro
 page **Down** goes to the first of the next, and past the end of one text the cursor goes on in the
 next. **PageUp** and **PageDown** go as far as you see. **Escape** leaves the text.
 
+The numbers along a text (see *Numbering a text*) are pressed, dragged and right-clicked on the pages as in the text.
+
 **Mark words** by dragging over them, through lines, columns and pages, or with **Shift** and the
 keys, or **Shift** and a click. Two quick clicks mark a word, and three a paragraph. What you write
 comes in the place of what is marked. **Ctrl+C** copies it as it is in the text: a word divided at
@@ -1735,7 +1950,9 @@ where the font has one width, as all that come with Glaukopis have.
   after one another. **Restart numbering in** has the levels of the document, such as
   *Chapter*, and **Page** for notes at the foot of the page or in the margin: each is then
   counted on the page where it is called. The text has no pages, and goes on counting them
-  through the document there; so does a reference style that says *see note 5*.
+  through the document there; so does a reference style that says *see note 5*. **Called by** has the notes at the
+  foot of the page without signs in the text, each beginning with the number of the line, say, that it is called from (see
+  *Notes called by the numbers*).
 - **A small sign** has its font, its size, its weight, its colour and the rest of how letters look:
   the number of a note, that number in the text, the bullet or the number of a point in a list, the
   authors in a contents, and the
@@ -2453,8 +2670,9 @@ boxes contain, and the text that runs on the page. Choose one, and there are
 three ways, each chosen by itself. None is on until you check it, and each
 says first what it found in the two texts, so that you can judge:
 
-- **Where both have the same inline number**: the places of the same inline
-  number stand together, *125 inline numbers in both*.
+- **Where both have the same number**: the places where the two have the same number stand
+  together, *125 numbers in both*. The numbers are those of *Places* (see *Numbers in the text*), and are compared as a
+  cross-reference says them, *3:16*, so that verse 16 of one chapter is not taken for that of another.
 - **Paragraph by paragraph**: the first paragraph of one with the first of
   the other, and so on, *73 paragraphs and 39*.
 - **Evenly between the ties**: between the places that are tied, each text
@@ -3299,7 +3517,8 @@ stand where types are chosen, and lists what the type is to
 have: the levels of the document, and under **Parts that come with it** its other
 parts, each with a check, in the order they stand; those that the document's type
 has and the document has not are there unchecked. Who chooses the type has the
-checked parts under *Other parts* in **Levels**, with **Add**. It saves besides
+checked parts under *Other parts* in **Levels**, with **Add**. Under **Numbering** are the numberings of the document, each with a
+check: those that are checked are the type's from then on. It saves besides
 what the document requires, its reference style, its pages as they are with all
 you have changed on them for the whole document, those you have laid one by one too, its
 choices, what each level does, what its captions begin with, what its bibliography and its
@@ -3383,8 +3602,8 @@ element in the document, in the diagram and in the text, opens it for that eleme
 as for the language of a part or the author of a chapter. Of an element the window, and
 the button, are called **Properties**. A document type
 chosen for an element has it be typeset by itself. Down its left
-stand its parts: **Details**, **Document type** (see *What you are writing*),
-**Reference style**, **Language** and **Checklist**. The type, the reference
+stand its parts: **Details**, **Document type** (see *What you are writing*), **Numbering**,
+**Reference style**, **Language** and **Checklist**. The type, the numberings, the reference
 style, the language and what the checklist asks for take effect as they are
 chosen, each a step of undo; the details are kept with **Save**, by a press beside the window, and as you go from the
 window by something in it, as a double click on a document type or an element that is named there.
@@ -3406,11 +3625,7 @@ otherwise taken from the nearest element over it that does, up to the top of
 the document: under such a setting the window says **From** which element it
 comes, and the field shows the inherited value in grey, until you write your
 own. The title and the subtitle are never taken from above: they are each
-element's own. **Line numbers**, last among the
-details, numbers every line of the page in the margin, as some journals ask
-for review. It is seen on the pages, in the PDF and in Word, Writer and LaTeX;
-it holds for a document made from this element, and from those under it that do
-not say otherwise. Everything else is written in the tree.
+element's own. Everything else is written in the tree.
 
 **Anonymize**, under the contributors, is for a text that is to be read
 without the reader knowing who wrote it, as a journal's reviewers do. Nothing
@@ -3439,6 +3654,10 @@ captions, tables, the words about a citation, the keywords and the other details
 boxes on the pages show, as a header. The works you cite are passed over, your own too. The
 checklist says the same of a document that is anonymized; nothing is said when
 you export or print.
+
+**Numbering** has the numberings of the text of this element and of everything under it, of its lines, its
+paragraphs and so on, with those of the elements over it and of the document type, which can be turned off here. **Saved
+numberings**, under the list, keeps them for other documents. All of it is told of in *Numbering a text*.
 
 **Language** is the language of the text of this element, and of everything
 under it that is given no other, for a part written in another language than
@@ -3687,10 +3906,8 @@ foreign words and a passage in another language carry their language, a
 mention stands in the quotation marks of the language of the text, code is
 kept letter for letter, a highlight has its colour behind the words, and a
 break prints the sign the document type gives it; a draft note goes into none
-of them. The numbers of the lines you number do not stand in the margin of
-Word, which numbers lines only by the section: they stand at the head of their
-lines, small, and the annotation of a line at its other end. Reference marks
-are raised in the line everywhere.
+of them. The numbers of a numbering (see *Numbering a text*) are in none of them. The annotation of a line
+stands in Word and Writer at the end or the head of the line, small.
 
 The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two
 things on the way: every citation and the bibliography, in the reference
@@ -5827,10 +6044,10 @@ reads text in images, in four places.
   the pages kept (below), the PDF becomes elements **by its headings**:
   the headings of the text are elements under it, each level under the one
   above, holding what follows each; what stands before the first heading,
-  an author or a date, is the own text of the element made for it; and a mark with
+  an author or a date, is the own text of the element made for it; and
   the page's number as it is printed (*xiv*, *23*) stands where each page
   began, so that what you quote can still be found on its page, unless
-  **Mark where each page begins** is turned off. **By its pages** makes an
+  **Mark where each page begins** is turned off. These numbers are a numbering of *Places* (see *Numbering a text*). **By its pages** makes an
   element of each page instead, named by its number, with the headings
   under it, as an edition cited by its pages may want; it is what is made
   where no heading is found. Each choice there makes the elements anew from
@@ -6009,9 +6226,8 @@ text a PDF has and for what Tesseract reads, and kept in the elements made:
   text with a break at the end of each line. What they are is yours to say,
   by giving the paragraph a kind.
 - *Numbers in the margin* beside lines, or at the end of lines in one column
-  with them, become the numbers given to those lines, on the side they stood,
-  and the paragraph is numbered by **Only the numbers given** (see *Lines
-  and paragraphs, verse, and texts side by side*). They are taken so only
+  with them, become numbers of a numbering of *Places*, in the margin where they stood, each at the
+  beginning of its line (see *Numbering a text*). They are taken so only
   where they count upward down the page, so that the figures of a table, a
   year in a sentence or a number a note cites stay in the text.
 - *Paragraphs* are joined from their lines as above. *Italic*, **bold** and
@@ -6155,7 +6371,7 @@ To replace, write what replaces in the second field. **Replace**, or
 **Replace all** replaces all that is found. What is put in has the marks of
 what it replaces: a word in italics stays in italics. Only text is replaced:
 citations, formulas and cross-references are not, and the option to search
-them is not there while you replace. An inline number that stands among the
+them is not there while you replace. A number that was put in among the
 words that are found stays, before the same words as it did. All that one **Replace all** did is
 taken back at once, by **Undo** or by **Ctrl+Z** in the text. With a
 regular expression, `$1` in what replaces stands for what its first group
@@ -6686,8 +6902,8 @@ From a moment:
   document with.
 - **Bring this element back as it was**, the arrow that comes up beside the
   heading of an element; or **Bring back everything in view as it was**, the arrow at
-  the top. What is brought back is a change of yours like any other: undo
-  takes it back, and the others see it.
+  the top. An element has again the numberings that it had then. What is brought back is a
+  change of yours like any other: undo takes it back, and the others see it.
 - **Open as a document of its own**: a new document, named after the day it
   was, which you can read and write in without touching this one.
 
@@ -6759,9 +6975,11 @@ What is one change:
   An element added with its text is one
   change, and is called by its name.
 - **An image, an equation or a table** put in or taken out, and a citation, a
-  formula or a note put into a sentence where nothing else of it changed. The
+  formula, a number or a note put into a sentence where nothing else of it changed. The
   text of a note, of what is said of an image, and of a cell is gone through
   sentence by sentence.
+- **A numbering** (see *Numbering a text*) added to an element, deleted or changed, turned off or on, or put in another
+  order. One that is added or deleted is one change with the numbers it has in the text.
 
 **Paragraph**, beside **Sentence** at the top of the panel, makes each paragraph that changed
 one change: for a quick look at text much rewritten. **Show as Org** shows the text of
@@ -7038,8 +7256,8 @@ what Glaukopis works from:
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
   `[cite:@key]`, its fields as Org's macros, `{{{title}}}`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its
-  *Properties*) is in a drawer under its headline, and its
-  comments in another. The reference styles the document holds follow
+  *Properties*) is in a drawer under its headline, its numberings in another, and its
+  comments in a third. The reference styles the document holds follow
   the first headline, each in a block of its own.
 - `references.bib`: the works the document cites, by the keys the citations
   use.
@@ -7162,7 +7380,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Enter** | On a surface: expand the cards chosen, or collapse them |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, the references, the files or a surface, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
-| **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
+| **Ctrl+Shift+D** | Document properties: the details, the document type, the numbering, the reference style, the language and the checklist of what is typeset in the side you are in |
 | **Ctrl+Shift+Space** | In the text: a hard space |
 | **Ctrl+Tab** | In the text: a tab |
 | **Ctrl+Shift+R** | The references |
@@ -7198,7 +7416,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+Alt+T** | In the text: a table |
 | **Ctrl+Alt+M**, **Ctrl+Alt+E** | In the text: a formula in the line, an equation |
 | **Ctrl+Alt+R** | In the text: a cross-reference to an image, a table, an equation, a part, a place in the text |
-| **Ctrl+Alt+K** | In the text: an inline number, a verse or a page of an edition |
+| **Ctrl+Alt+K** | In the text: a number, as that of a verse or of a page of an old edition |
 | **Ctrl+F**, **Ctrl+H** | In the text and in the edit box of an element: search; search and replace |
 | **Enter**, **Shift+Enter** | In the search: the next that is found, the one before; **F3** and **Shift+F3** as well |
 | **Ctrl+Shift+F** | Search through everything |

@@ -33,10 +33,11 @@ import {
 } from 'prosemirror-state';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { BasedKind } from '$lib/project/model/families';
+import { saysSame } from '$lib/project/model/numberings-read';
 import { catalogueKindOf } from './kinds';
 import { changedRanges } from './changes';
 import { inParagraph } from './in-paragraph';
-import { kindOfNode, linesOfNode, marksAnything, STRETCH_ATTRS, type LineAt } from './shape';
+import { kindOfNode, linesOfNode, markLine, marksAnything, type LineAt } from './shape';
 
 /** The paragraph a place is in, with where it begins, its lines, and the line the place is in; nothing outside a paragraph. */
 export function lineAtPos(
@@ -88,16 +89,13 @@ export const enterKey: Command = (state, dispatch) => {
   if (!$from.sameParent($to) || $from.parent.type.name !== 'paragraph') return false;
   const paragraph = $from.parent;
   if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== 'text') {
-    // Leaving a list, a verse or a dialogue leaves its numbering too, where
-    // the paragraph is the last of its stretch: what is written after it is
-    // not numbered unless the writer says so.
+    // Leaving a list, a verse or a dialogue leaves what was turned on and off for it too, where
+    // the paragraph is the last that has it so: what is written after it is numbered as other text is.
     const next = $from.node(-1).maybeChild($from.index(-1) + 1);
-    const sameStretch =
+    const goesOn =
       next?.type.name === 'paragraph' &&
-      STRETCH_ATTRS.every((k) => (next.attrs[k] ?? null) === (paragraph.attrs[k] ?? null));
-    const leaves = sameStretch
-      ? {}
-      : { numbering: null, every: null, side: null, only: null, from: null };
+      saysSame(next.attrs.numberings, paragraph.attrs.numberings);
+    const leaves = goesOn ? {} : { numberings: null };
     if (dispatch)
       dispatch(
         state.tr
@@ -286,12 +284,7 @@ export function indentKey(by: 1 | -1, own: () => readonly BasedKind[] = () => []
           const now = Number(line.mark?.attrs.indent) || 0;
           const next = steps(now + by);
           if (next === now) continue;
-          const at = tr.mapping.map(line.start);
-          if (line.mark) {
-            const attrs = { ...line.mark.attrs, indent: next || null };
-            if (marksAnything(attrs)) tr.setNodeMarkup(at, undefined, attrs);
-            else tr.delete(at, at + 1);
-          } else tr.insert(at, mark.create({ indent: next }));
+          markLine(tr, line, { indent: next || null });
         }
         continue;
       }

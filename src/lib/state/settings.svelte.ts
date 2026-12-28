@@ -8,6 +8,7 @@ import {
 import type { FilesLook } from '$lib/api/arrangement';
 import { ALL_COLUMNS, columnsOf } from './file-columns';
 import type { SnippetImages } from '$lib/api/notebook';
+import type { Numbering } from '$lib/api/numberings';
 import type { Person } from '$lib/api/people';
 import { recentEmojisOf } from './emojis';
 import { t } from '$lib/i18n';
@@ -187,6 +188,29 @@ export interface MoreSettings {
    * kept apart from the width of the details; none until it is dragged.
    */
   libraryViewerWidth: number;
+  /** The numberings that the writer saved, to be added in any document (`numberings/sets.ts`). */
+  savedNumberings: NumberingSet[];
+}
+
+/** The numberings of an element, saved under a name. */
+export interface NumberingSet {
+  id: string;
+  name: string;
+  /** With the ids that they had, by which one names another of them. */
+  numberings: Numbering[];
+}
+
+/** The saved numberings, as they were kept: what is not one is left out. What each numbering says is read where a set is added. */
+export function savedNumberingsOf(kept: unknown): NumberingSet[] {
+  return (Array.isArray(kept) ? kept : []).flatMap(
+    (one: Partial<Record<keyof NumberingSet, unknown>> | null) =>
+      typeof one?.id === 'string' &&
+      one.id &&
+      typeof one.name === 'string' &&
+      Array.isArray(one.numberings)
+        ? [{ id: one.id, name: one.name, numberings: one.numberings as Numbering[] }]
+        : [],
+  );
 }
 
 /** The programs chosen for the types of files, as they were kept: what is not one is left out. */
@@ -303,6 +327,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
     typeof kept.libraryViewerWidth === 'number' && Number.isFinite(kept.libraryViewerWidth)
       ? kept.libraryViewerWidth
       : 0,
+  savedNumberings: savedNumberingsOf(kept.savedNumberings),
 });
 
 /**

@@ -270,6 +270,7 @@ pub(super) fn at_the_outer_side(flow: &Flow, left: bool, things: &mut [Put]) {
                 line.at_left = left && (look.align == Align::Outer || look.last_line == Align::Outer);
             }
             Stands::Aside { align, .. } => *align = align.on(left),
+            Stands::Numbers(line) => line.at_left = left,
             _ => {}
         }
     }

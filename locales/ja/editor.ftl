@@ -21,22 +21,6 @@ editor-speaker = 話者
 editor-speaker-hint = 話す人。独立した行に、または行の中の語句として
 editor-direction = ト書き
 editor-direction-hint = 舞台でなされること。独立した行に、または行の中の語句として
-editor-line-numbers-from = 開始番号
-editor-line-numbers-every = 番号を表示する間隔
-editor-line-numbers-number = 整数を入力してください。
-editor-line-number = 番号またはラベル
-editor-line-number-placeholder = ほかの行と同じく数える
-editor-line-number-held = 数に入っていますが、文書には表示されません。押すと独自の番号を付けられます。
-# 範囲の行の番号の振り方：ADR 0041 を参照。
-editor-numbering = 番号付け
-editor-numbering-none = 番号なし
-editor-numbering-counted = 最初に指定した番号から数える
-editor-numbering-given = 指定した番号だけ
-editor-line-numbers-side = 番号の位置
-editor-side-left = 左
-editor-side-right = 右
-# テキストの余白の番号の上に出る。押すと、その番号の入力欄が開く。
-editor-line-number-press = この行の番号：押すと変更できます
 
 ## 同じ種類の段落が並んだもの（まとまり）の左にある括弧線。種類の名前が付き、
 ## そのメニューで、これらの段落について決めることを決める。
@@ -142,8 +126,6 @@ editor-table = 表…
 editor-table-file = ファイルから表…
 editor-formula = 数式
 editor-pointer = 相互参照…
-editor-refmark-title = 文中番号
-editor-refmark-label = ラベル
 # 名前なしで貼り付けた画像が、画像庫で何と呼ばれるか。
 editor-pasted-picture = 画像
 
@@ -228,27 +210,8 @@ editor-enter-key = Enterキー
 editor-enter-paragraph = 段落区切り
 editor-enter-line = 段落内改行
 editor-image = 画像
-editor-inline-number = 文中番号…
 
 ## 二つの窓での行番号と、注記の側（著者等と行の第2段階）
-# 窓の題。それを開く、テキストの右クリックメニューの項目。
-editor-numbering-from-here = ここからの行番号
-editor-numbering-from-here-item = ここからの行番号…
-editor-numbering-of-line = この行の番号
-editor-numbering-of-line-item = この行の番号…
-# まとまりの括弧線のメニューにある。
-editor-run-numbering = 行番号…
-# 数える行：すべての種類、または段落の一つの種類。
-editor-numbering-only = 数える行
-editor-numbering-every-kind = すべての種類
-editor-line-counted = 数に入れる
-editor-line-shown = 番号の表示
-editor-line-shown-others = ほかの行と同じ
-editor-line-shown-always = 常に表示
-editor-line-shown-never = 表示しない
-# 注記が置かれる余白で名付ける。
-editor-line-annotation-right = 右余白の注記
-editor-line-annotation-left = 左余白の注記
 
 ## 行の始まる位置と、字下げの段（著者等と行の第4段階）
 # テキストの右クリックメニューにあり、カーソルのある行がそうなっている間はチェックが付く。

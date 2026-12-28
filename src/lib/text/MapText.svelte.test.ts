@@ -229,3 +229,48 @@ it('puts the cursor in the line that was pressed beside, in either margin, and n
   expect(press('.margin svg', 40, 160)).toBe(9);
   expect(asked).toHaveBeenLastCalledWith({ left: 101, top: 160 });
 });
+
+describe('the menu of a paragraph', () => {
+  const labels = () =>
+    (menuState.current?.items ?? []).flatMap((item) => ('label' in item ? [item.label] : []));
+  const itemsOf = (label: string) => {
+    const item = menuState.current!.items.find((one) => 'label' in one && one.label === label);
+    return item?.kind === 'submenu' ? item.items : [];
+  };
+  const rightPress = async (at: Element) => {
+    const how = { bubbles: true, cancelable: true, button: 2 };
+    const section = at.closest('[data-section]')!;
+    at.dispatchEvent(new MouseEvent('mousedown', how));
+    await tick();
+    flushSync();
+    // The press gives a text that was only drawn its editor, which stands there when the menu is asked for.
+    const under = at.isConnected ? at : section.querySelector('.body .ProseMirror p')!;
+    under.dispatchEvent(new MouseEvent('contextmenu', how));
+  };
+
+  it('has the numberings that reach it, the number of its line, and an annotation, also as the press gives the text its editor', async () => {
+    const { project, id, view } = await written(para('One.'), para('Two.'));
+    project.addNumberings(PROJECT, [{ id: 'P', name: 'Paragraphs', numbers: 'paragraphs' }]);
+    await new Promise((done) => setTimeout(done, 5));
+    flushSync();
+    view.posAtCoords = () => ({ pos: 8, inside: 7 });
+    await rightPress(view.dom.querySelectorAll('p')[1]);
+    expect(labels()).toEqual(expect.arrayContaining(['Numbering', 'This number', 'Annotation…']));
+    expect(itemsOf('Numbering')[0]).toMatchObject({ label: 'Paragraphs', checked: true });
+    menuState.close();
+    // Another text, which is only drawn.
+    const other = project.addChild(PROJECT, { title: 'Two' })!;
+    project.transact(() => writeBody(project.fragment(other, 'body')!, [para('Three.')]));
+    await new Promise((done) => setTimeout(done, 5));
+    flushSync();
+    const drawn = document.querySelector(`[data-section="${other}"] .prose.body.static`)!;
+    expect(drawn.querySelector<HTMLElement>('.line-number')?.dataset.n).toBe('3');
+    await rightPress(drawn.querySelector('p')!);
+    const [joined] = itemsOf('This number');
+    (joined as { action: () => void }).action();
+    expect(project.blocksOf(other)[0]).toMatchObject({
+      content: [{ kind: 'linemark', numbers: { P: { joined: true } } }, {}],
+    });
+    expect(id).not.toBe(other);
+  });
+});

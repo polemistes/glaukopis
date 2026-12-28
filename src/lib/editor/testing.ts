@@ -1,14 +1,14 @@
 /**
  * Texts for the tests of the editor, written out in one line a block:
  *
- *     line>1 #counted/5 right only=line new: {n=12,i=1}Sing, goddess / {-}the wrath|
+ *     line>1 #L,-S new: {n=12,i=1,L=7}Sing, goddess / {-L}the wrath|
  *
- * The kind of the paragraph, its indent after `>`, its numbering after `#`,
- * every how many after `/`, the side, the one kind counted after `only=`, the number counted from after `from=`,
+ * The kind of the paragraph, its indent after `>`, the numberings that are turned on for it after `#`,
+ * those that are turned off with `-`,
  * `new`, and `done` for a point to tick that is ticked; after the colon its content, where ` / ` is a line break,
  * `{…}` a line mark (`n=` its number, `m=` its margin words, `i=` its
- * indent, `-` not counted, `~` hidden, `+` always shown, `^` begins where
- * the line before ended) and `|` the cursor. `pagebreak` and `pagebreak
+ * indent, `^` begins where the line before ended, `L=` the number typed there in the numbering `L`, and
+ * `-L` that it is not counted by that) and `|` the cursor. The numberings have a capital letter for an id. `pagebreak` and `pagebreak
  * column` are breaks. The same
  * form is read and written, so that a text can be compared with what is
  * expected.
@@ -17,6 +17,7 @@
 import type { Node } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
+import type { NumberingsHeld, NumbersSaid } from '$lib/api/numberings';
 import { bodyPlugins } from './plugins';
 import type { EditorHooks } from './base/ui.svelte';
 import { bodySchema } from '$lib/project/model/schema';
@@ -26,15 +27,16 @@ const { doc, paragraph, hard_break, linemark, pagebreak } = bodySchema.nodes;
 /** The attributes of a line mark, as written between braces. */
 function readMark(said: string): Record<string, unknown> {
   const attrs: Record<string, unknown> = {};
+  const numbers: NumbersSaid = {};
   for (const part of said.split(',').map((p) => p.trim())) {
-    if (part === '-') attrs.counted = false;
-    else if (part === '~') attrs.hidden = true;
-    else if (part === '+') attrs.shown = true;
+    if (/^-[A-Z]$/.test(part)) numbers[part[1]] = { counted: false };
+    else if (/^[A-Z]=/.test(part)) numbers[part[0]] = { number: part.slice(2) };
     else if (part === '^') attrs.continues = true;
     else if (part.startsWith('n=')) attrs.number = part.slice(2);
     else if (part.startsWith('m=')) attrs.margin = part.slice(2);
     else if (part.startsWith('i=')) attrs.indent = Number(part.slice(2));
   }
+  if (Object.keys(numbers).length) attrs.numbers = numbers;
   return attrs;
 }
 
@@ -43,17 +45,15 @@ function writeMark(node: Node): string {
   const a = node.attrs;
   const out: string[] = [];
   if (a.number) out.push(`n=${a.number}`);
-  if (a.counted === false) out.push('-');
-  if (a.hidden === true) out.push('~');
-  if (a.shown === true) out.push('+');
   if (a.continues === true) out.push('^');
   if (a.margin) out.push(`m=${a.margin}`);
   if (a.indent) out.push(`i=${a.indent}`);
+  for (const [id, said] of Object.entries((a.numbers ?? {}) as NumbersSaid))
+    out.push(said.counted === false ? `-${id}` : `${id}=${said.number}`);
   return `{${out.join(',')}}`;
 }
 
-const HEAD =
-  /^([\w-]+)(?:>(\d))?(?: #(counted|given))?(?:\/(\d+))?(?: (left|right))?(?: only=([\w-]+))?(?: from=([\w-]+))?( new)?( done)?: ?(.*)$/;
+const HEAD = /^([\w-]+)(?:>(\d))?(?: #([A-Z,-]+))?( new)?( done)?: ?(.*)$/;
 
 /** A text read from its blocks written out, with where the cursor is, if it is said. */
 export function text(...blocks: string[]): { doc: Node; cursor: number | null } {
@@ -69,7 +69,7 @@ export function text(...blocks: string[]): { doc: Node; cursor: number | null } 
     }
     const m = HEAD.exec(block);
     if (!m) throw new Error(`Not a block: ${block}`);
-    const [, kind, indent, numbering, every, side, only, from, isNew, done, content] = m;
+    const [, kind, indent, held, isNew, done, content] = m;
     const inline: Node[] = [];
     let at = pos + 1;
     for (const piece of content.split(/( \/ |\{[^}]*\}|\|)/)) {
@@ -86,11 +86,9 @@ export function text(...blocks: string[]): { doc: Node; cursor: number | null } 
       {
         kind,
         indent: Number(indent ?? 0),
-        numbering: numbering ?? null,
-        every: every ? Number(every) : null,
-        side: side ?? null,
-        only: only ?? null,
-        from: from ?? null,
+        numberings: held
+          ? Object.fromEntries(held.split(',').map((one) => [one.at(-1), one.length === 1]))
+          : null,
         new: isNew ? true : null,
         done: done ? true : null,
       },
@@ -110,11 +108,10 @@ function writeBlock(node: Node, pos: number, cursor: number | null): string {
   const a = node.attrs;
   let head = String(a.kind);
   if (a.indent) head += `>${a.indent}`;
-  if (a.numbering) head += ` #${a.numbering}`;
-  if (a.every) head += `/${a.every}`;
-  if (a.side) head += ` ${a.side}`;
-  if (a.only) head += ` only=${a.only}`;
-  if (a.from) head += ` from=${a.from}`;
+  if (a.numberings)
+    head += ` #${Object.entries(a.numberings as NumberingsHeld)
+      .map(([id, on]) => (on ? id : `-${id}`))
+      .join()}`;
   if (a.new) head += ' new';
   if (a.done) head += ' done';
   if (a.short) head += ` short=${a.short}`;

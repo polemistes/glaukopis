@@ -629,17 +629,11 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
     let level = |set: &Set| Set { raise: 0.0, size: 0.0, ..set.clone() };
     m.words("Verbatim Char", &words(&mark("code")));
     m.words("Section Number", "");
-    // Pandoc raises it.
-    m.words("Reference Mark", &words(&level(&mark("refmark"))));
-    m.words("Verse Number", &words(&f.verse.number));
-    m.words("Verse Margin", &words(&f.verse.margin));
+    m.words("Verse Margin", &words(&f.annotations.set));
     m.words("Hyperlink", "");
     let raised = format!("{}<w:vertAlign w:val=\"superscript\"/>", words(&level(&f.notes.call)));
     if m.is_new("Footnote Reference") {
         m.out.push_str(&character("FootnoteReference", "footnote reference", false, &raised));
-    }
-    if m.is_new("Line Number") {
-        m.out.push_str(&character("LineNumber", "line number", false, &words(&f.verse.number)));
     }
     for colour in highlights {
         let inner = format!("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{}\"/>", hex(colour));

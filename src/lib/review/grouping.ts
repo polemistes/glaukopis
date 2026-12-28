@@ -19,6 +19,8 @@
  *   where nothing else of the sentence changed. The text of a note and of a
  *   cell is gone through sentence by sentence.
  * - Formatting is part of its sentence.
+ * - A numbering that is added to an element or taken away is one, with the numbers of it that were put in the text or
+ *   went out of it, and nothing else, wherever they stand.
  *
  * The review can also go by paragraph: each passage that changed is one.
  */
@@ -31,6 +33,7 @@ import type {
   Piece,
   Place,
 } from '$lib/history/types';
+import { numbersSaidIn, saysSame } from '$lib/project/model/numberings-read';
 import { runsWithin } from '$lib/history/moments';
 import { core, sentences, type Sentence } from './sentences';
 
@@ -581,6 +584,43 @@ function writtenAnew(objects: ObjectChange[]): Set<ObjectChange> {
   return out;
 }
 
+/** What is said of a line, without what is said of its number: in one numbering, or in any. */
+function saidWithout(id: string | null, said: Record<string, unknown> | undefined) {
+  const { numbers, ...others } = said ?? {};
+  const { [id ?? '']: _, ...left } = (id && numbersSaidIn(numbers)) || {};
+  return Object.keys(left).length ? { ...others, numbers: left } : others;
+}
+
+/** Whether a piece that changed is a number along the text and nothing else, of a numbering or of any: one at a place, or what is said of that of a line. */
+export function isOfNumbers(
+  { status, object, objectBefore }: Piece,
+  id: string | null = null,
+): boolean {
+  if (object?.kind === 'place') return !id || object.attrs.numbering === id;
+  if (object?.kind !== 'linemark') return false;
+  const then = status === 'added' ? undefined : (objectBefore ?? object).attrs;
+  const now = status === 'removed' ? undefined : object.attrs;
+  return saysSame(saidWithout(id, then), saidWithout(id, now));
+}
+
+/** Which of the changes of texts go with that of an element: its own words, or the numbers of its numbering; nothing where none do. */
+function withElement({
+  element,
+  kind,
+  numbering,
+}: ElementChange): ((of: Change) => boolean) | null {
+  if (kind === 'added' || kind === 'removed')
+    return (of) => of.element === element && of.kind === kind && of.stretches.every((s) => s.whole);
+  if (kind === 'numbering' && numbering && !numbering.was !== !numbering.is)
+    return ({ stretches }) =>
+      stretches.every(
+        ({ passage, pieces }) =>
+          passage.before === passage.after &&
+          pieces.filter(changed).every((piece) => isOfNumbers(piece, numbering.id)),
+      );
+  return null;
+}
+
 // ---- the whole ----
 
 /** The changes within the element in view, in the order of the text. */
@@ -767,7 +807,7 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
     joined.push(change);
   }
 
-  // Elements, with their name and text where they are new or deleted.
+  // Elements, with their name and text where they are new or deleted; and numberings, with the numbers of one that is new or gone.
   for (const element of changes.elements) {
     const change: Change = {
       key: '',
@@ -777,12 +817,11 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
       change: element,
       by: [element.by],
     };
-    if (element.kind === 'added' || element.kind === 'removed') {
-      const side = element.kind;
+    const goesWith = withElement(element);
+    if (goesWith) {
       for (let i = joined.length - 1; i >= 0; i--) {
         const d = joined[i];
-        if (d.element !== element.element || d.kind !== side) continue;
-        if (!d.stretches.every((s) => s.whole)) continue;
+        if (d.change || d.object || !goesWith(d)) continue;
         change.stretches.unshift(...d.stretches);
         for (const b of d.by) if (!change.by.includes(b)) change.by.push(b);
         joined.splice(i, 1);
@@ -810,7 +849,10 @@ export function group(changes: BranchChanges, options: Options = {}): Change[] {
 
 /** By the block it is in and not by its path, which is another as soon as something is put in above it. */
 function keyOf(c: Change): string {
-  if (c.change) return `element:${c.element}:${c.change.kind}`;
+  if (c.change) {
+    const { kind, numbering } = c.change;
+    return `element:${c.element}:${kind}${numbering ? `:${numbering.id}` : ''}`;
+  }
   if (c.object) return `object:${c.object.block}:${c.object.status}`;
   const last = c.stretches[c.stretches.length - 1];
   const kind = ['moved', 'divided', 'joined'].includes(c.kind) ? c.kind : 'text';

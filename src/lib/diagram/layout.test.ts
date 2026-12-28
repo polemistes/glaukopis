@@ -80,6 +80,8 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       document: {},
       heldType: null,
       timeline: {},
+      numberings: [],
+      numberingsOff: [],
       title: id,
       titleHtml: id,
       empty: true,

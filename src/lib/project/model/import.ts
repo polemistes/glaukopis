@@ -258,6 +258,8 @@ export function makeImported(
           made.nodes.filter((_, n) => parts[n].as === as),
           as,
         );
+  // Of the numbers that stood in it, as those beside the lines of a scan.
+  if (made && imported.numberings?.length) project.addNumberings(made.top, imported.numberings);
   project.checkpoint();
   if (!made) return null;
 

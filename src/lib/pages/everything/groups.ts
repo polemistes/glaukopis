@@ -46,6 +46,8 @@ import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
 import { isList, levelsAt } from '$lib/document/levels';
 import { inLanguage } from '$lib/document/words';
+import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+import { namesOf as namesOfNumberings } from '$lib/numberings/names';
 import { rasterOf } from '../images/raster';
 import { isOpen } from '../shapes/runs';
 import { isPictureBox, stepOf, type Way } from '../ways';
@@ -104,10 +106,9 @@ const SETS = {
   tabs: 'tabs',
   language: 'language',
   notes:
-    'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
+    'notesAt notesEnds notesAgain notesTitle notesCalledBy notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
   contents:
     'contentsHas contentsLists contentsOrder contentsOf contentsLabel contentsAuthors contentsBetween',
-  lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
   caption: 'captionAt captionRoom',
 } as const;
@@ -149,7 +150,6 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', `${FIRST} indentFirst before after based`),
     // The next can go on on its line, as what a speaker says does on that of the name.
     ...TEXT.map((one) => (one[0] === 'place' ? ([...one, 'runIn', 'runRoom'] as const) : one)),
-    set('lines'),
   ],
   heading: [
     group('', `${FIRST} before after number setTogether based`),
@@ -267,7 +267,6 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     ),
     set('notes'),
     set('contents'),
-    set('lines'),
     group('captions', 'captionFigure captionTable captionEquation'),
     group('spine', 'spinePages spinePaper spineThickness spineWidth'),
   ],
@@ -400,6 +399,13 @@ function contentsHas(taken: Taken, about: About): Dial[] {
   }));
 }
 
+/** The numberings that hold somewhere in the document, each by its id with what it is called; and the one that is chosen, where that is gone. */
+function numberingsOf({ project, at }: About, now: unknown): Choice[] {
+  const called = namesOfNumberings(numbersOfTexts(project, at).numberings.map(({ of }) => of));
+  if (typeof now === 'string' && now && !called.has(now)) called.set(now, '?');
+  return [...called].map(([value, label]) => ({ value, label }));
+}
+
 /** How far down something goes: the divisions of the document, or else so deep as elements stand. */
 function depths(about: About, whole: AllTold | null | undefined, none: string): Choice[] {
   const divisions = divisionsOf(about, whole);
@@ -456,6 +462,8 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       const all = depths(about, whole, t('adjust-again-never'));
       return atEnd(told?.look) ? all : [...all, { value: 'page', label: t('adjust-again-page') }];
     }
+    case 'notesCalledBy':
+      return numberingsOf(about, told?.look['notes/calledBy']);
     case 'contentsOf':
       return levelsAndOthers(about);
     // One that has pages of its own begins none of them in a column.
@@ -913,7 +921,7 @@ function numbersIt({ way }: Taken): boolean {
 
 /**
  * Whether a setting is anything to what is taken: only what has a sign can have
- * another, and only lines of verse have numbers of their own.
+ * another.
  */
 function applies(id: string, taken: Taken): boolean {
   const { way, told } = taken;
@@ -921,7 +929,6 @@ function applies(id: string, taken: Taken): boolean {
   if (id === 'signOver' && told && 'parts/together' in told.look) return false;
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
     return numbersIt(taken) || !!told?.look.sign;
-  if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
   // Between the authors and the name stands something only where both are on one line.
   if (id === 'contentsBetween')
     return ['before', 'after'].includes(String(told?.look['contents/authors']));
@@ -1217,8 +1224,6 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return told('contentsLists');
     case 'captions':
       return [told('captionFigure'), told('captionTable')].filter(Boolean).join(', ');
-    case 'lines':
-      return told('linesEvery');
     case 'columns':
       return told('columns');
     case 'grid':

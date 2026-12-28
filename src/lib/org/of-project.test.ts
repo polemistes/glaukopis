@@ -115,7 +115,6 @@ function made(): Project {
           t('through the dark Clashing Rocks'),
         ],
         'line',
-        { numbering: 'counted', every: 5 },
       ),
       p([t('Nurse')], 'speaker'),
       p([t('She weeps for the gods before men.')], 'quote'),
@@ -357,5 +356,22 @@ describe('the Org form of a project as the program has it', () => {
       '* Scene\n\nSing, goddess.\n\n** Nurse\n\nIf only.\n',
     );
     expect(await branchTextOf(then, 'nowhere')).toBe('');
+  });
+
+  it('has the numberings of the elements by the text that they number', async () => {
+    const pr = new Project(null);
+    pr.begin('Medea');
+    const scene = pr.addChild(PROJECT, { title: 'Scene', body: 'Sing, goddess.' })!;
+    const id = pr.addNumbering(PROJECT, { name: 'Verse', numbers: 'places' })!;
+    pr.putPlace({ element: scene, steps: [{ block: 0 }], at: 6 }, id, { number: '7' });
+    const then = Y.encodeStateAsUpdate(pr.doc);
+    pr.changeNumbering(PROJECT, id, { name: 'Chapter' });
+    pr.turnNumbering(scene, id, false);
+    const text = 'Sing, {@verse 7}goddess.';
+    const drawer = `:NUMBERINGS:\n- verse :: id=${id} name=Verse numbers=places\n:END:`;
+    expect(await branchTextOf(then, PROJECT)).toBe(`* Medea\n${drawer}\n\n** Scene\n\n${text}\n`);
+    expect(branchText(pr, scene)).toBe(
+      `* Scene\n:NUMBERINGS_OFF: chapter\n\n${text.replace('verse', 'chapter')}\n`,
+    );
   });
 });

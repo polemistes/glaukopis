@@ -9,9 +9,10 @@
 
 import { CAPTION } from './families';
 import { colourOf } from '$lib/util/colours';
+import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import { SAYS, type CiteItem, type CiteMode, type Says } from '$lib/api/text';
+import { SAYS, type CiteItem, type CiteMode, type InlineCrossRef, type Says } from '$lib/api/text';
 
 /**
  * How a language is named where a passage says it is in one. The interface
@@ -62,6 +63,16 @@ export const LOCATOR_LABELS: [string, string][] = [
   ['number', 'no.'],
   ['sub-verbo', 's.v.'],
 ];
+
+/** How a cross-reference points to what it points to, and by which numbering where it is by the number of one. */
+export type Pointing = Pick<InlineCrossRef, 'form' | 'numbering'>;
+
+/** The same as it is kept: by the number of a numbering only where one is said. */
+export function pointingOf(form: unknown, numbering: unknown): Pointing {
+  if (form === 'numbering' && typeof numbering === 'string' && numbering)
+    return { form, numbering };
+  return { form: form === 'number' || form === 'name' || form === 'page' ? form : 'full' };
+}
 
 const marks: Record<string, MarkSpec> = {
   /**
@@ -354,27 +365,19 @@ function indentAttr(value: unknown): number {
   return Math.max(0, Math.min(8, Math.round(Number(value ?? 0)) || 0));
 }
 
-/** How a stretch is numbered, from what may say it: nothing where it is not numbered. */
-export function numberingAttr(value: unknown): 'counted' | 'given' | null {
-  return value === 'counted' || value === 'given' ? value : null;
-}
+/** Words that are said of something, or nothing where there are none. */
+const wordsAttr = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value.trim() : null;
 
-/** Every how many a number is shown: a whole number from one, or nothing for the design's. */
-export function everyAttr(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const n = Math.round(Number(value));
-  return Number.isFinite(n) && n >= 1 ? n : null;
-}
-
-/** The side the numbers stand on, or nothing for the design's. */
-export function sideAttr(value: unknown): 'left' | 'right' | null {
-  return value === 'left' || value === 'right' ? value : null;
-}
-
-/** The one kind whose lines a stretch counts, by its id, or nothing for every kind. */
-export function onlyAttr(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null;
-}
+/** What is said in a record, as an attribute of what a text is shown and copied as; and read from there. */
+const recordSaid = (value: unknown): string | null => (value ? JSON.stringify(value) : null);
+const recordIn = (el: HTMLElement, name: string): unknown => {
+  try {
+    return JSON.parse(el.getAttribute(name) ?? 'null');
+  } catch {
+    return null;
+  }
+};
 
 const bodyNodes: Record<string, NodeSpec> = {
   doc: { content: 'block+' },
@@ -383,17 +386,11 @@ const bodyNodes: Record<string, NodeSpec> = {
    * `project/model/families.ts`), `text` by default; `indent` its steps in,
    * from none to eight. A paragraph is lines, parted by `hard_break`; what
    * is said of one line by hand stands in a `linemark` at its start.
-   * `numbering`, `every`, `side`, `only` and `from` are the settings of the
-   * numbered stretch it stands in: consecutive paragraphs with the same
-   * settings are numbered together, whatever their kinds
-   * (`project/model/lines.ts`). `numbering` is `counted` or `given`,
-   * nothing where it is not numbered; `every` how often a counted number is
-   * shown and `side` where, nothing for what the design says; `only` the
-   * one kind whose lines are counted, nothing for every kind that is
-   * counted. `new` is true where the paragraph begins a
+   * `new` is true where the paragraph begins a
    * new run of its kind beside another of the same kind. `done` is true
    * where a point to tick is ticked. `short` is what a list of figures or of tables has for a caption
-   * instead of what it says. What is not said
+   * instead of what it says. `numberings` says which numberings are turned on or off for the
+   * paragraph alone, by their ids (`api/numberings.ts`). What is not said
    * is nothing, never false, so that it is not stored.
    */
   paragraph: {
@@ -402,11 +399,7 @@ const bodyNodes: Record<string, NodeSpec> = {
     attrs: {
       kind: { default: 'text' },
       indent: { default: 0 },
-      numbering: { default: null },
-      every: { default: null },
-      side: { default: null },
-      only: { default: null },
-      from: { default: null },
+      numberings: { default: null },
       new: { default: null },
       done: { default: null },
       short: { default: null },
@@ -419,14 +412,10 @@ const bodyNodes: Record<string, NodeSpec> = {
           return {
             kind: el.getAttribute('data-kind') || 'text',
             indent: indentAttr(el.getAttribute('data-indent')),
-            numbering: numberingAttr(el.getAttribute('data-numbering')),
-            every: everyAttr(el.getAttribute('data-every')),
-            side: sideAttr(el.getAttribute('data-side')),
-            only: onlyAttr(el.getAttribute('data-only')),
-            from: onlyAttr(el.getAttribute('data-from')),
+            numberings: numberingsHeldIn(recordIn(el, 'data-numberings')),
             new: el.hasAttribute('data-new') ? true : null,
             done: el.hasAttribute('data-done') ? true : null,
-            short: onlyAttr(el.getAttribute('data-short')),
+            short: wordsAttr(el.getAttribute('data-short')),
           };
         },
       },
@@ -434,38 +423,30 @@ const bodyNodes: Record<string, NodeSpec> = {
       { tag: 'figcaption', attrs: { kind: CAPTION } },
     ],
     toDOM: (node) => {
-      const every = everyAttr(node.attrs.every);
       return [
         'p',
         {
           'data-kind': node.attrs.kind && node.attrs.kind !== 'text' ? node.attrs.kind : null,
           'data-indent': node.attrs.indent ? String(node.attrs.indent) : null,
           style: node.attrs.indent ? `--indent: ${node.attrs.indent}` : null,
-          'data-numbering': numberingAttr(node.attrs.numbering),
-          'data-every': every ? String(every) : null,
-          'data-side': sideAttr(node.attrs.side),
-          'data-only': onlyAttr(node.attrs.only),
-          'data-from': onlyAttr(node.attrs.from),
+          'data-numberings': recordSaid(node.attrs.numberings),
           'data-new': node.attrs.new === true ? '' : null,
           'data-done': node.attrs.done === true ? '' : null,
-          'data-short': onlyAttr(node.attrs.short),
+          'data-short': wordsAttr(node.attrs.short),
         },
         0,
       ];
     },
   },
   /**
-   * What the writer said of one line by hand, where lines are numbered: it
+   * What the writer said of one line by hand: it
    * stands at the start of the line, first in its paragraph or right after
-   * a line break, and shows nothing itself; the numbers in the margin are
-   * drawn by the editor (`editor/numbers.ts`). `number` a number or a label
-   * given by hand ("1234", "567a"), from which the count goes on; `counted`
-   * false for a line the count passes over; `hidden` true for one that is
-   * counted and never shows its number, `shown` true for one that always
-   * does; `margin` words shown in the margin beside it, the annotation;
+   * a line break, and shows nothing itself. `number` the number given to a point of
+   * a numbered list; `margin` words shown in the margin beside it, the annotation;
    * `indent` the line's own steps in, for verse; `continues` true for a
    * line that begins where the line before ended, which the editor sets in
-   * by measuring that line (`editor/continues.ts`). Each is nothing where it
+   * by measuring that line (`editor/continues.ts`); `numbers` what is said of
+   * its number in each of the numberings along the text, by their ids (`editor/numbered.ts` draws them). Each is nothing where it
    * is not said. A mark that says nothing is taken away.
    */
   linemark: {
@@ -475,12 +456,10 @@ const bodyNodes: Record<string, NodeSpec> = {
     selectable: false,
     attrs: {
       number: { default: null },
-      counted: { default: null },
-      hidden: { default: null },
-      shown: { default: null },
       margin: { default: null },
       indent: { default: null },
       continues: { default: null },
+      numbers: { default: null },
     },
     parseDOM: [
       {
@@ -489,12 +468,10 @@ const bodyNodes: Record<string, NodeSpec> = {
           const el = node as HTMLElement;
           return {
             number: el.getAttribute('data-number') || null,
-            counted: el.hasAttribute('data-uncounted') ? false : null,
-            hidden: el.hasAttribute('data-hidden') ? true : null,
-            shown: el.hasAttribute('data-shown') && !el.hasAttribute('data-hidden') ? true : null,
             margin: el.getAttribute('data-margin') || null,
             indent: indentAttr(el.getAttribute('data-indent')) || null,
             continues: el.hasAttribute('data-continues') ? true : null,
+            numbers: numbersSaidIn(recordIn(el, 'data-numbers')),
           };
         },
       },
@@ -504,12 +481,10 @@ const bodyNodes: Record<string, NodeSpec> = {
       {
         class: 'linemark',
         'data-number': node.attrs.number || null,
-        'data-uncounted': node.attrs.counted === false ? '' : null,
-        'data-hidden': node.attrs.hidden === true ? '' : null,
-        'data-shown': node.attrs.shown === true ? '' : null,
         'data-margin': node.attrs.margin || null,
         'data-indent': node.attrs.indent ? String(node.attrs.indent) : null,
         'data-continues': node.attrs.continues === true ? '' : null,
+        'data-numbers': recordSaid(node.attrs.numbers),
         style: node.attrs.indent ? `--indent: ${node.attrs.indent}` : null,
       },
     ],
@@ -565,7 +540,7 @@ const bodyNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    // `marks` are the marks it has, as a field has them; so of a formula, a reference mark and a cross-reference.
+    // `marks` are the marks it has, as a field has them; so of a formula, a number at a place and a cross-reference.
     attrs: {
       items: { default: [] },
       mode: { default: 'normal' },
@@ -629,27 +604,35 @@ const bodyNodes: Record<string, NodeSpec> = {
     ],
   },
   /**
-   * A reference mark: a verse of the Bible (3:16), a page of Stephanus
-   * (327a), a number of Bekker. It is no part of the words: spelling, search
-   * and the count of words pass over it. How it is set, raised in the line or
-   * in the margin, the design says.
+   * A number of a numbering, at the place where the writer put it (`api/numberings.ts`); or, of a numbering of the lines of the
+   * page, what was said of the line that the place comes to stand in. `numbering` is the id of that, and `said` what was
+   * said of the number by hand. What it is follows from the count (`project/model/numberings.ts`), and is drawn there. It is no part of the
+   * words: spelling, search and the count of words pass over it.
    */
-  refmark: {
+  place: {
     group: 'inline',
     inline: true,
     atom: true,
     draggable: true,
-    attrs: { label: { default: '' }, marks: { default: null } },
+    attrs: { numbering: { default: '' }, said: { default: null }, marks: { default: null } },
     parseDOM: [
       {
-        tag: 'span[data-refmark]',
-        getAttrs: (el) => ({ label: (el as HTMLElement).getAttribute('data-refmark') ?? '' }),
+        tag: 'span[data-numbering]',
+        getAttrs: (node) => {
+          const el = node as HTMLElement;
+          const numbering = el.getAttribute('data-numbering');
+          if (!numbering) return false;
+          return { numbering, said: numberSaidIn(recordIn(el, 'data-said')), marks: null };
+        },
       },
     ],
     toDOM: (node) => [
       'span',
-      { 'data-refmark': node.attrs.label, class: 'refmark' },
-      node.attrs.label,
+      {
+        'data-numbering': node.attrs.numbering,
+        'data-said': recordSaid(node.attrs.said),
+        class: 'place-number',
+      },
     ],
   },
   /**
@@ -802,17 +785,23 @@ const figureNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     draggable: true,
-    attrs: { target: { default: '' }, form: { default: 'full' }, marks: { default: null } },
+    // `numbering` is the id of the one whose number it says, where its form is that, and is not stored elsewhere.
+    attrs: {
+      target: { default: '' },
+      form: { default: 'full' },
+      numbering: { default: null },
+      marks: { default: null },
+    },
     parseDOM: [
       {
         tag: 'span[data-crossref]',
         getAttrs: (el) => {
           const target = (el as HTMLElement).getAttribute('data-crossref') ?? '';
           if (!target) return false;
-          const form = (el as HTMLElement).getAttribute('data-form') ?? '';
+          const said = (name: string) => (el as HTMLElement).getAttribute(name);
           return {
             target,
-            form: ['number', 'name', 'page'].includes(form) ? form : 'full',
+            ...pointingOf(said('data-form'), said('data-of-numbering')),
             marks: null,
           };
         },
@@ -820,7 +809,12 @@ const figureNodes: Record<string, NodeSpec> = {
     ],
     toDOM: (node) => [
       'span',
-      { 'data-crossref': node.attrs.target, 'data-form': node.attrs.form, class: 'crossref' },
+      {
+        'data-crossref': node.attrs.target,
+        'data-form': node.attrs.form,
+        'data-of-numbering': node.attrs.numbering || null,
+        class: 'crossref',
+      },
     ],
   },
   figure: {

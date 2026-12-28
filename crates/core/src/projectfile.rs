@@ -53,10 +53,10 @@ use crate::written::times::now;
 /// is never written in it, and is read in it as in the second. The fourth is
 /// said by a project with a field in a text, the fifth by one with a table
 /// or with things beside each other, whose captions are paragraphs, the
-/// sixth by one with words that are made a target, and the seventh by one with
+/// sixth by one with words that are made a target, the seventh by one with
 /// an image in the cell of a table, with a shorter caption for a list, or with
-/// words that go with a field.
-pub const FORMAT: u32 = 7;
+/// words that go with a field, and the eighth by one with a numbering of its texts.
+pub const FORMAT: u32 = 8;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 

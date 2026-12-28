@@ -19,7 +19,7 @@ there are, and what a document reads of the one it holds.
 | `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for *Add captions*, which numbers those that are there too, and where another type is chosen |
 | `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`), whether it stands in the menu (`kinds/<id>/menu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
-| `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |
+| `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, with the numberings of the topmost element that are ticked; also as a file |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |
 | `idle.ts`, `brings.ts`, `templates.ts`, `papers.ts` | What does nothing under another type, what a type brings, and names |
 

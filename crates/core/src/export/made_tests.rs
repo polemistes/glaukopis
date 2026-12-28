@@ -194,6 +194,7 @@ fn notes_begin_anew_in_each_chapter_and_a_bibliography_of_the_book_lists_all() {
         sections: Vec::new(),
         printed: None,
         there: Default::default(),
+        ..Default::default()
     }];
     let n = r.document.sections.len();
     r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
@@ -294,6 +295,7 @@ fn book_with_all(style: &str) -> Request {
         sections: Vec::new(),
         printed: None,
         there: Default::default(),
+        ..Default::default()
     }];
     r.document.order = Some(vec![Placed::Sections(0, 8), Placed::Part(0)]);
     r

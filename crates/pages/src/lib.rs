@@ -192,6 +192,9 @@ pub use tell::map::MapLine;
 /// A small sign in it that has a style of its own, as the number of a note.
 pub use tell::map::MapSign;
 
+/// A number of a numbering that it has, printed or not.
+pub use tell::map::MapNumber;
+
 /// A line of a text with the places in it where the cursor can stand.
 pub use tell::letters::LettersLine;
 

@@ -110,9 +110,9 @@ told.
    - `ending.rs` looks back, when the last page but one of a division is there: where the last would have too few
      lines and that page cannot mend it, up to five pages before it are made again, with paragraphs on them a line
      longer or shorter.
-7. **What pages say of themselves** (`running.rs`, `numbered.rs`, `leads.rs`):
-   numbers, names at the head, the numbers of pages in a contents. Worked out when
-   all pages are made.
+7. **What pages say of themselves** (`running.rs`, `numbered.rs`, `leads.rs`, `along.rs`):
+   numbers, names at the head, the numbers of pages in a contents, the numbers of numberings along
+   the lines. Worked out when all pages are made.
 8. **Drawing and telling**, only for what is asked for: the drawing of a page, its
    map, the PDF.
 
@@ -124,7 +124,7 @@ told.
 | Word | What it is |
 | --- | --- |
 | thing, `Item` | One paragraph, picture, table, break or the like, in the one row of the document, `Read::items`. Known by its number there, `item` |
-| place, `Place` | Where a text stands in the writer's document: the id of the element, and the steps to it there. With an offset it is a letter. Offsets are in units of UTF-16, and what is no text (a citation, a formula, a note) counts one |
+| place, `Place` | Where a text stands in the writer's document: the id of the element, and the steps to it there. With an offset it is a letter. Offsets are in units of UTF-16, and what is no text (a citation, a formula, a note, the place of a number) counts one |
 | lane, way | Which text a thing is of: the running text, the other of two texts beside each other, or what a box carries. Every text goes its own way through the one row (`rows.rs`) |
 | said, `Said` | Names and values, only those that someone said |
 | look, `Look` | A `Said` read out, with nothing left unsaid |
@@ -133,7 +133,8 @@ told.
 | carries | What a box has in it: the text, the notes, one element, one picture… |
 | space, `Space` | The room of a column, with what is in its way |
 | put, `Put` | Something in its place in a column; what it is, is `Stands` |
-| aside, `Aside` | Words beside a line that are no part of the text: the number of the line, the writer's words in the margin |
+| aside, `Aside` | Words beside a line that are no part of the text: the writer's words in the margin, a number |
+| numbering, `Numbering` | What is numbered along the text, and how: its passages, its paragraphs, its lines as they were written or as they fall on the page, or places in it. A text has as many as are said for it, by the document or by its type (`crates/document/src/numberings.rs`). A number is of a numbering, `Along` where it stands beside a line or over it |
 | piece, `Piece` | One column of text on a page, with all that is put in it; it may be made smaller as a whole |
 | state, `State` | All that the pages before have decided of what comes: how far the text has come, and what is still owed |
 | opening | The pages that are seen together: two that face each other, or one that faces none |
@@ -194,7 +195,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `blocks.rs` | A thing measured, and its key |
 | `rows.rs` | The ways of the texts through the row |
 | `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |
-| `down.rs`, `putting.rs` | A text down a box; its rows put where they stand, with what is beside a line, as its number |
+| `down.rs`, `putting.rs` | A text down a box; its rows put where they stand, with the writer's words beside a line, and where numbers can stand along it |
 | `around.rs` | Text round what is in its way, and along the shape it stands in |
 | `shaped.rs` | What more there is to a text in a shape, whose room is another at every height: where it begins that is to stand in the middle or at the foot, how high its box is, where its notes stand |
 | `runs.rs` | A text that begins on the line where another ends |
@@ -206,6 +207,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `book.rs` | A document with its pages, which follow a change |
 | `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made: numbers, names, and the pages that notes at the end are called on |
+| `along.rs` | The numbers of numberings beside a line and over it: which there are, and where each stands; and where the text fell, for those that only the pages can count |
 | `same.rs` | A text that is the same on every page that has its box, as a header |
 | `onward.rs` | The lines a box prints where its text goes on on another page or comes from one, and which pages those are |
 
@@ -296,6 +298,15 @@ wide stands in the place of these, noughts for a number (`Field`), and what
 they say (`Running::says`) is put there as the line is drawn. *Else*
 pages would wait for each other, and a page more at the beginning would have all
 others made again.
+
+**A number in a margin decides neither a line nor a page.** A page keeps only where one could stand
+(`Stands::Numbers`), and what stands there is asked of `along.rs` by the drawing, the map and the stamp alike.
+*Else* a line that is put in has all pages after it made again for the numbers there. A number over a line has its
+room kept by its height (`Paragraph::above`), whatever it says. One in the text is in the words of its paragraph,
+and in its key by them: there a number that comes to be another may have the lines fall otherwise. All numbers of a
+document are counted by one rule, which the window has too (`numberings/` in `crates/document/src/`, held to
+`tests/numberings.json`): first as the document is read, and once more when all pages are made where some are of the
+lines of the page or begin again on each (`Numbered::on_pages`).
 
 **What is asked of the writer's text is asked of the paragraph as it was read**
 (`source::as_read`, `source::source_of`), never of its `Block`, which every paragraph
@@ -403,7 +414,8 @@ for a `/` within a name.
 | `pages`, `uses` | The designs of pages; which of them an element has |
 | `single`, `firstLeft`, `boundRight` | Whether pages face each other, and which side the first page and the spine are at. All ask `at_left`, `opens` and `faced_by` (`sheet.rs`) |
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
-| `notes`, `contents`, `lines`, `spine` | Notes, contents, the numbers of lines, the spine of a cover |
+| `notes`, `contents`, `spine` | Notes, contents, the spine of a cover. `calledBy` of the notes is the id of a numbering: those at the foot are called by the number that it has where they are, and have no sign in the text |
+| `numberings` | The numberings of the document type, by their ids, in the order of their `order`. They hold in every text but those that only boxes show, and an element can say that one does not hold in it. A `null` lets one go |
 | `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, with fields in it (`{number-chapter||.}{count}`: after the upright lines the words before a field and after it, printed where it says something), and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
 | `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it, and whether it stands in the `menu`. The window reads both, and nothing here |
 
@@ -416,6 +428,8 @@ have a meaning:
 | `item-2` | the same at the second depth |
 | `note-sign` | the sign or the number before it |
 | `note-call` | the number of a note where it is called |
+| `number-margin`, `number-text` | the number of any numbering, beside a line or over it, and in the text; over that lies the `look` of the numbering itself |
+| `line-margin` | the writer's own words beside a line |
 | `text-after-quote` | a paragraph that stands right after another |
 | `caption-after-equation` | a caption that goes along with a formula, which is set in this style instead of its own: as large as the text |
 | `heading-<id>`, `heading-<id>-sign`, `text-after-heading-<id>` | the name, the number and the first paragraph of a level or another part |
@@ -566,8 +580,8 @@ it would be where it stands in the tree. Its levels are counted from it, and wha
 numbered by itself: its notes stand in its box, or in the box for notes of the page, which those of one that stands
 by its line come too late for. It looks as the document whose pages it is on, without the levels, the numbers and the other parts
 of that, or as a document type of its own (`Nearer::types`), with what is said within it over
-that. It can do what the running text can: a page that ends in it, lines that are numbered
-where its own design says so, pages of its own for an element in it (`uses/#<id>`, where those
+that. It can do what the running text can: a page that ends in it, numberings of the elements in
+it, but none of the document type, pages of its own for an element in it (`uses/#<id>`, where those
 have a box for it), and the rules of how pages end. What an element of it is by the tree is
 kept for a contents that lists it from outside (`ByTree`). It is there where its name is printed, in the order of the row; but
 what is the same on many pages is a header (`How::is_header`), and is in none (`is_listed` in `made.rs`), and what a field in such a text says of a
@@ -600,8 +614,7 @@ round it.
 innermost last; over that what the writer said in the text, as the width of a
 picture; and over all what is said on the page of that one place. The same names and
 values say it everywhere. But of the whole document alone are said its levels, how its
-pages are numbered, where its notes stand and the line over them, and whether every
-line is counted.
+pages are numbered, where its notes stand and the line over them, and its numberings.
 
 ## Where a change is made
 
@@ -610,10 +623,11 @@ line is counted.
   how lines stand and where a box ends, and in `reading.rs` where it changes the words.
 - **A setting of a box, a page, a picture or a table**: a field of its struct, which is
   read where that is set.
-- **A setting of the notes, a contents, the numbers of lines**: a field of `Notes`,
-  `Contents` or `LineNumbers` (`design.rs`). The first act in `feet.rs`, `ends.rs` and
-  `reading.rs`, the second in `made.rs`. Lines are counted in `down.rs`, added up over
-  columns and boxes in `filling.rs`, and their numbers put there in `putting.rs`.
+- **A setting of the notes, a contents**: a field of `Notes` or `Contents` (`design.rs`).
+  The first act in `feet.rs`, `ends.rs` and `reading.rs`, the second in `made.rs`.
+- **A setting of a numbering**: a field of `Numbering` in `crates/document/`, and of the same in the window
+  (`src/lib/api/numberings.ts`). What it does to the count is in `count.rs` there, with a case in
+  `tests/numberings.json`; where its numbers stand is in `along.rs`, and in `reading.rs` where that is in the text.
 - After that a setting is in `everything::known()` by itself, and in the contract when
   that is written. The window's test `src/lib/pages/everything/groups.test.ts` then fails
   until the setting has a place there: in `settings.ts` and `groups.ts` beside it, with
@@ -654,7 +668,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `book_tests.rs` | That pages which follow a change are the same as pages made from the start, and that two pages that look otherwise never have one stamp, through hundreds of changes by a throw of dice. **What is added to a document or a design is to be among what is changed there** |
 | `whole_tests.rs`, `types_*_tests.rs` | Whole documents, and each document type that comes with Glaukopis: nothing is lost, and the maps are right |
 | `choices_tests.rs` | Every type with every option of its choices that says something of boxes, on a small document: what they show is brought by the type, is printed, and stands over nothing else |
-| `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json` |
+| `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json`. So it is with `numberings.json`, which `crates/document/` holds to |
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |

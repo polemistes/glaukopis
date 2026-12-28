@@ -34,9 +34,10 @@ use super::fonts;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use super::standing::FIGURE;
+use glaukopis_document::NotePlace;
 use glaukopis_document::kinds::{self, OwnKind};
+use glaukopis_document::numberings::Numbering;
 use glaukopis_document::parts::GeneratedPart;
-use glaukopis_document::{NotePlace, Side};
 
 /// What a style is based on when nothing else is said.
 pub const TEXT: &str = "text";
@@ -91,8 +92,10 @@ pub struct Design {
     /// be null says nothing, so a change of the writer's lets go of what a type says.
     #[serde(deserialize_with = "numbering_said")]
     pub numbering: BTreeMap<String, PageNumbers>,
-    /// The numbers of lines, where the text does not say.
-    pub lines: LineNumbers,
+    /// The numberings that all of the text has, by their ids, each as it is written; read by [`Design::numberings`]. One
+    /// said to be null is none, so a change of the writer's lets go of one that a type has.
+    #[serde(deserialize_with = "numberings_said", skip_serializing_if = "BTreeMap::is_empty")]
+    pub numberings: BTreeMap<String, Said>,
     pub notes: Notes,
     pub contents: Contents,
     /// What captions begin with.
@@ -272,21 +275,9 @@ pub enum AuthorsAt {
 
 /// The style of the line of an element's authors where its part says none.
 pub const BYLINE: &str = "byline";
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct LineNumbers {
-    pub every: u32,
-    pub side: Side,
-    /// Every line of the running text is counted, anew on each page, whatever the text says of itself.
-    pub pages: bool,
-}
-
-impl Default for LineNumbers {
-    fn default() -> Self {
-        LineNumbers { every: 5, side: Side::Left, pages: false }
-    }
-}
+/// The styles of the numbers of numberings: of those in a margin and on a line above, and of those in the text.
+pub const NUMBER_MARGIN: &str = "number-margin";
+pub const NUMBER_TEXT: &str = "number-text";
 
 /// How the notes are counted, where they stand, and how they do at the foot of
 /// a page: what a note looks like itself is said by its style, `note` at the
@@ -307,9 +298,9 @@ pub struct Notes {
     /// The words over those at the end, where `@` and a name is a word of the
     /// document's language; none where it is empty.
     pub title: String,
-    /// A note at the foot has no sign in the text, and is called by the number
-    /// of the line it is to, as the lines of the page are counted.
-    pub lines: bool,
+    /// A note at the foot has no sign in the text, and is called by the number that the numbering with this id has where it
+    /// is to; one that is to a place without any has its sign.
+    pub called_by: Option<String>,
     /// The least room between the text and the line over the notes.
     pub before: f64,
     /// The line over them: how long it is, and how thick; nought for none.
@@ -520,7 +511,7 @@ impl Default for Notes {
             at: NotePlace::Foot,
             ends: DownTo::default(),
             title: "@notes".into(),
-            lines: false,
+            called_by: None,
             before: 7.0,
             line: 56.0,
             line_width: 0.4,
@@ -536,6 +527,20 @@ impl Design {
     /// A plain design, for a document that has none.
     pub fn plain() -> Design {
         Design::deserialize(&Design::plain_said()).expect("the plain design is a design")
+    }
+
+    /// The numberings that all of the text has, in their order: as each says of itself (`order`), and else by their ids.
+    /// One that cannot be read, or that does not say what it numbers, is none.
+    pub fn numberings(&self) -> Vec<Numbering> {
+        let order = |said: &Said| said.get("order").and_then(Value::as_f64).unwrap_or(f64::INFINITY);
+        let mut all: Vec<(&String, &Said)> = self.numberings.iter().collect();
+        all.sort_by(|a, b| order(a.1).total_cmp(&order(b.1)));
+        let read = |(id, said): (&String, &Said)| {
+            let mut said = said.clone();
+            said.insert("id".into(), id.as_str().into());
+            Numbering::deserialize(&Value::Object(said)).ok()
+        };
+        all.into_iter().filter_map(read).collect()
     }
 
     /// The same, as it is said.
@@ -950,8 +955,8 @@ fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
 /// The styles the engine lays over words it sets or marks, and never over a
 /// paragraph by itself: the marks of words (`MARKS` in `reading.rs`, but for
 /// `code`, which is a kind of paragraph too), and what it puts among words of
-/// its own, the numbers of lines and notes, the words beside a line, a formula,
-/// a mark of where a page of an edition begins and the authors in a contents.
+/// its own, the numbers of numberings and of notes, the words beside a line, a formula
+/// and the authors in a contents.
 pub const OF_WORDS: [&str; 15] = [
     "lead",
     "link",
@@ -962,10 +967,10 @@ pub const OF_WORDS: [&str; 15] = [
     "sub",
     "strong",
     "em",
-    "line-number",
+    NUMBER_MARGIN,
     "line-margin",
     "formula",
-    "refmark",
+    NUMBER_TEXT,
     "note-call",
     ENTRY_AUTHORS,
 ];
@@ -1001,6 +1006,12 @@ fn uses_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<Strin
 fn numbering_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, PageNumbers>, D::Error> {
     let said: BTreeMap<String, Option<PageNumbers>> = Deserialize::deserialize(read)?;
     Ok(said.into_iter().filter_map(|(key, numbers)| Some((key, numbers?))).collect())
+}
+
+/// The numberings, without those that are said to be none.
+fn numberings_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, Said>, D::Error> {
+    let said: BTreeMap<String, Value> = Deserialize::deserialize(read)?;
+    Ok(said.into_iter().filter_map(|(id, of)| Some((id, of.as_object()?.clone()))).collect())
 }
 
 /// The kinds that digits give, without the digits that are said to give none.
@@ -1104,14 +1115,31 @@ mod tests {
         let (d, left_out) = Design::changed(
             said.clone(),
             &changes(
-                json!({"lines/every": "often", "notes": 3, "styles/text/size/x": 1, "": 1, "styles/quote/size": 8}),
+                json!({"notes/most": "often", "notes": 3, "styles/text/size/x": 1, "": 1, "styles/quote/size": 8}),
             ),
         )
         .unwrap();
         assert_eq!((&d.styles["text"]["size"], &d.styles["quote"]["size"]), (&json!(10), &json!(8)));
-        assert_eq!((d.lines.every, d.notes), (5, Notes::default()));
+        assert_eq!(d.notes, Notes::default());
         assert_eq!(left_out.len(), 3, "{left_out:?}");
         assert!(Design::changed(json!({"styles": 3}), &Said::new()).is_err());
+    }
+
+    #[test]
+    fn its_numberings_stand_in_the_order_they_say_and_a_null_lets_one_go() {
+        let said = laid_over(
+            &Design::plain_said(),
+            &json!({"numberings": {
+                "a": {"numbers": "lines", "every": 3, "text": "%n."}, "b": {"numbers": "places", "order": 2},
+                "c": {"numbers": "places", "order": 1}, "d": {"numbers": "lines"}, "e": {"every": 2}
+            }}),
+        );
+        let changes = json!({"numberings/d": null, "numberings/a/every": 2, "numberings/a/text": null});
+        let (d, left_out) = Design::changed(said, changes.as_object().unwrap()).unwrap();
+        assert!(left_out.is_empty(), "{left_out:?}");
+        let all = d.numberings();
+        assert_eq!(all.iter().map(|of| of.id.as_str()).collect::<Vec<_>>(), ["c", "b", "a"]);
+        assert_eq!((all[2].every(), &all[2].text), (2, &None));
     }
 
     #[test]
@@ -1356,7 +1384,8 @@ mod tests {
         for can in ["text", "standfirst", "abstract", "quote", "code", "title-page", "title-page-title", "kicker"] {
             assert!(styles.iter().any(|s| s == can), "{can}: {styles:?}");
         }
-        for cannot in ["em", "strong", "foreign", "term", "heading-sign", "note-call", "refmark", "pull", "k1", "lead"]
+        for cannot in
+            ["em", "strong", "foreign", "term", "heading-sign", "note-call", "number-text", "pull", "k1", "lead"]
         {
             assert!(!styles.iter().any(|s| s == cannot), "{cannot}: {styles:?}");
         }

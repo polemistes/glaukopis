@@ -145,6 +145,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
             }],
             printed: None,
             there: Default::default(),
+            ..Default::default()
         });
         let epub = out.join("parts.epub");
         export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -511,32 +512,6 @@ fn a_making_that_is_stopped_writes_nothing() {
     let stopped = export_until(&s.ctx(), &r, Target::Docx, &path, &ExportOptions::default(), &stop);
     assert!(matches!(stopped, Err(Error::Refused { kind, .. }) if kind == tools::STOPPED), "{stopped:?}");
     assert!(!path.exists());
-}
-
-#[test]
-fn a_number_given_on_a_later_line_of_a_paragraph_stands_beside_that_line() {
-    use crate::document::Numbering;
-    use crate::document::fixtures::{lines, mark};
-    let Some(s) = setup() else { return };
-    let mut r = request("chicago-author-date");
-    // A text paragraph of three lines, as a play's lines are often
-    // written: a number given by hand on the second only.
-    r.document.sections[1].blocks = vec![
-        lines(
-            "text",
-            vec![
-                (None, "Ismene, my sister, true child of my mother,"),
-                (Some(mark().number("7").shown().done()), "what evil is there of all"),
-                (None, "that Zeus does not bring to pass for us two?"),
-            ],
-        )
-        .numbered(Numbering::Counted, Some(5), None),
-    ];
-    let tex = s.work.join("later.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\linenumberleft{7}what evil is there of all"), "{l}");
-    assert_eq!(l.matches("\\linenumberleft{").count(), 1, "{l}");
 }
 
 #[test]
@@ -1670,41 +1645,39 @@ fn tables_and_where_things_stand() {
 #[test]
 fn verse_and_texts_side_by_side() {
     use crate::document::fixtures::text;
-    use crate::document::{Block, Numbering, Section};
+    use crate::document::{Block, Section};
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
     let mut r = request("chicago-author-date");
     use crate::document::fixtures::{lines, mark};
-    let counted = |b: Block| b.numbered(Numbering::Counted, None, None).counting_from("1");
-    // A speaker, two stanzas with a direction between them, counted from 1, and a third
-    // with a number given by hand, a line not counted, and words in the margin.
+    // A speaker, two stanzas with a direction between them, and a third with words in the margin.
     let mut blocks = vec![
-        counted(Block::of_kind("speaker", vec![text("Nurse")])),
-        counted(lines(
+        Block::of_kind("speaker", vec![text("Nurse")]),
+        lines(
             "line",
             vec![
                 (None, "If only the Argo had never flown"),
                 (Some(mark().indent(1).done()), "through the dark Clashing Rocks"),
             ],
-        )),
-        counted(Block::of_kind("direction", vec![text("She weeps.")])),
-        counted(lines(
+        ),
+        Block::of_kind("direction", vec![text("She weeps.")]),
+        lines(
             "line",
             vec![
                 (None, "to the land of Colchis,"),
                 (None, "nor the pine been felled"),
                 (None, "in the glens of Pelion."),
             ],
-        )),
-        counted(lines(
+        ),
+        lines(
             "line",
             vec![
-                (Some(mark().number("1094a1").done()), "Nor had the heroes rowed"),
-                (Some(mark().indent(2).uncounted().done()), "for Pelias"),
+                (None, "Nor had the heroes rowed"),
+                (Some(mark().indent(2).done()), "for Pelias"),
                 (Some(mark().margin("ia. trim.").done()), "the golden fleece."),
             ],
-        )),
+        ),
     ];
     blocks.push(Block::Parallel {
         left: vec![Block::of_kind("line", vec![text("Εἴθ᾽ ὤφελ᾽ Ἀργοῦς μὴ διαπτάσθαι σκάφος")])],
@@ -1721,7 +1694,7 @@ fn verse_and_texts_side_by_side() {
         ..Default::default()
     });
 
-    // LaTeX: each line a paragraph in the environment of its kind, which says how it looks; the numbers in the margin.
+    // LaTeX: each line a paragraph in the environment of its kind, which says how it looks.
     let tex = out.join("verse.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
@@ -1731,11 +1704,9 @@ fn verse_and_texts_side_by_side() {
     };
     assert!(l.contains("\\begin{Speaker}\n\nNurse") && within("Speaker").contains("\\scshape"), "{l}");
     assert!(within("Line").contains("\\leftskip=56bp") && within("Line").contains("\\parindent=-28bp"), "{l}");
-    assert!(l.contains("\n\nIf only the Argo had never flown"), "the 1 given is not printed: {l}");
-    assert!(l.contains("\\linenumberleft{5}in the glens"), "{l}");
+    assert!(l.contains("\n\nIf only the Argo had never flown"), "{l}");
     assert!(l.contains("\\hspace*{14bp}through the dark"), "a step of the design: {l}");
-    assert!(l.contains("\\linenumberleft{1094a1}Nor had"), "{l}");
-    assert!(l.contains("the golden fleece.\\linemarginright{ia. trim.}"), "{l}");
+    assert!(l.contains("the golden fleece.\\linemargin{ia. trim.}"), "{l}");
     assert!(l.contains("\\begin{minipage}[t]{0.48\\textwidth}"), "{l}");
 
     // An e-book: the chapters are its parts, and the lines stay lines.
@@ -1790,6 +1761,7 @@ fn verse_and_texts_side_by_side() {
             }],
             printed: None,
             there: Default::default(),
+            ..Default::default()
         });
         let epub = out.join("covered.epub");
         export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -1802,35 +1774,12 @@ fn verse_and_texts_side_by_side() {
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("If only the Argo had never flown"), "no verse in Word");
-    assert!(xml.contains("VerseNumber") && xml.contains(">5<"), "the numbers stand beside their lines: {xml}");
+    assert!(xml.contains("VerseMargin") && xml.contains(">ia. trim.<"), "the words in the margin: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Line\""), "the lines are in the style of a line: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Speaker\""), "a speaker alone on a line in its own style: {xml}");
     let styles = unzip(&docx, "word/styles.xml");
     assert!(styles.contains("w:styleId=\"SpeakerChar\"") && styles.contains("w:styleId=\"Line\""), "{styles}");
     assert!(xml.contains("<w:tbl>"), "no table for the texts side by side");
-
-    // With the numbers at the right, as the design says: at the end of their lines in Word.
-    let mut right = r.clone();
-    right.says(json!({"lines": {"side": "right"}}));
-    export(&s.ctx(), &right, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-    let xml = unzip(&docx, "word/document.xml");
-    assert!(at(&xml, "in the glens of Pelion.") < at(&xml, ">5<"), "the numbers stand after their lines: {xml}");
-
-    // A numbered passage of prose: the numbers beside the paragraphs, in every kind of document.
-    let mut prose = r.clone();
-    prose.document.sections[0].blocks = vec![
-        lines("quote", vec![(Some(mark().number("327a").done()), "I went down yesterday to the Piraeus.")]),
-        lines("quote", vec![(None, "Polemarchus saw us from a distance.")]),
-    ]
-    .into_iter()
-    .map(|b| b.numbered(Numbering::Counted, Some(1), None))
-    .collect();
-    export(&s.ctx(), &prose, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\linenumberleft{327a}I went down"), "{l}");
-    export(&s.ctx(), &prose, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-    let xml = unzip(&docx, "word/document.xml");
-    assert!(xml.contains("VerseNumber") && xml.contains(">328<"), "{xml}");
 }
 
 #[test]

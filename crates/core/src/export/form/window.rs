@@ -14,9 +14,10 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::{Form, Hung, NearerSaid, Ruled};
+use super::{ANNOTATIONS_GAP, Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
-use crate::document::{Document, NotePlace, Side, Stand};
+use crate::document::numberings::Numbering;
+use crate::document::{Document, NotePlace, Stand};
 use crate::templates::Pages;
 use glaukopis_pages::{Caps, Design, InTexts, Look, MadeLine, Nearer, Said, Sign, TEXT, Written};
 
@@ -63,6 +64,8 @@ pub struct Shown {
     /// in what a text can show of it and where that is otherwise than the
     /// running text: of those that come with Glaukopis and the writer's own.
     pub kinds: BTreeMap<String, ShownKind>,
+    /// The numberings of the document type, in their order.
+    pub numberings: Vec<Numbering>,
 }
 
 /// What a text shows of how a kind is set: only what is otherwise than the running text.
@@ -147,16 +150,14 @@ fn kinds_shown(design: &Design, own: &[OwnKind]) -> BTreeMap<String, ShownKind> 
     ids.filter_map(|id| Some((id.to_owned(), shown(id)?))).collect()
 }
 
-/// The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise.
+/// How far the writer's words in the margin are from the text on the side of the numbers: outside them.
+const BESIDE_NUMBERS: f64 = 42.5;
+
+/// How far from the text its numbers in a margin stand where it is shown without its pages, and the writer's words there.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShownVerse {
-    pub every: u32,
-    pub side: Side,
-    /// The side the words in the margin stand at; nothing for the other side than the numbers.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub annotations: Option<Side>,
-    /// How far from the text the numbers stand, and the words: across from the numbers, and at their side.
+    /// The numbers, and the words: across from the numbers, and at their side, outside them.
     pub numbers_gap: f64,
     pub across_gap: f64,
     pub beside_gap: f64,
@@ -200,26 +201,18 @@ impl From<&Ruled> for ShownLines {
 pub fn shown(said: DesignSaid) -> Shown {
     let design = said.read();
     let form = Form::of(&mut Document::default(), &design, &Nearer::default());
-    let side = form.verse.side;
-    let gap = |at: Side| super::Verse { annotations: Some(at), ..form.verse.clone() }.annotations_gap(side);
     Shown {
         pages: Pages::of_design(&design),
         letters: (form.page.text_width() / (0.5 * form.text.set.size.max(1.0))).max(10.0),
         step: form.text.step,
-        verse: ShownVerse {
-            every: form.verse.every,
-            side,
-            annotations: form.verse.annotations,
-            numbers_gap: form.verse.numbers_gap,
-            across_gap: gap(side.other()),
-            beside_gap: gap(side),
-        },
+        verse: ShownVerse { numbers_gap: ANNOTATIONS_GAP, across_gap: ANNOTATIONS_GAP, beside_gap: BESIDE_NUMBERS },
         figures: (&form.figures).into(),
         tables: (&form.tables).into(),
         lines: (&form.ruled).into(),
         equations: form.equations,
         styles: design.text_styles(&said.kinds),
         kinds: kinds_shown(&design, &said.kinds),
+        numberings: design.numberings(),
     }
 }
 
@@ -255,6 +248,8 @@ pub struct Numbers {
     pub notes: NotesCounted,
     /// What the program prints in every half title, title block and contents, line by line, by its id.
     pub made: BTreeMap<String, Vec<MadeLine>>,
+    /// The elements that have a name which is not printed, by their ids.
+    pub unprinted: Vec<String>,
 }
 
 /// How the pages count the notes, which the window adds up as they are written.
@@ -272,7 +267,7 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
     // What cannot be read of a design is passed over: the pages say it.
     let nearer = asked.nearer.laid(&mut Vec::new());
     let design = asked.said.read();
-    let (told, InTexts { things, fields, made }) =
+    let (told, InTexts { things, fields, made, unprinted }) =
         glaukopis_pages::told_where_written(&asked.document.for_readers(), &design, &nearer);
     let (mut elements, mut is, mut anew) = (BTreeMap::new(), BTreeMap::new(), Vec::new());
     for of in told {
@@ -290,7 +285,7 @@ pub fn numbers(asked: NumbersAsked) -> Numbers {
     let notes = NotesCounted { at: design.notes.at, anew };
     let (things, fields, made) =
         (things.into_iter().collect(), fields.into_iter().collect(), made.into_iter().collect());
-    Numbers { elements, things, fields, is, notes, made }
+    Numbers { elements, things, fields, is, notes, made, unprinted }
 }
 
 #[cfg(test)]
@@ -570,11 +565,11 @@ mod tests {
         assert!((40.0..120.0).contains(&plain.letters), "{}", plain.letters);
         assert_eq!(plain.equations, Stand::Center);
         let said = json!([
-            {"lines/every": 10, "lines/side": "right", "styles/table/lines": "rows columns"},
+            {"styles/table/lines": "rows columns", "numberings/l": {"numbers": "lines", "every": 10}},
             {"styles/figure/align": "end", "styles/figure/around": "square"},
         ]);
         let now = shown(serde_json::from_value(json!({"changes": said})).unwrap());
-        assert_eq!((now.verse.every, now.verse.side), (10, Side::Right));
+        assert_eq!(now.numberings.iter().map(|of| (of.id.as_str(), of.every())).collect::<Vec<_>>(), [("l", 10)]);
         assert!(now.verse.beside_gap > now.verse.across_gap && now.verse.across_gap == now.verse.numbers_gap);
         assert!(now.lines.rows && now.lines.columns && !now.lines.top);
         assert!(now.figures.stand == Stand::Right && now.figures.around);

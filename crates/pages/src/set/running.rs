@@ -14,6 +14,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use super::along;
 use super::blocks::Single;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
@@ -28,6 +29,10 @@ use crate::read::reading::{Element, Lane};
 use crate::read::shapes::turned;
 use crate::read::sheet::Rect;
 use glaukopis_document::Says;
+use glaukopis_document::numberings::{Numbered as Along, Refers};
+
+/// What stands where words point to a number that is not there.
+const ASTRAY: &str = "[?]";
 
 /// What one page says of itself.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -51,6 +56,8 @@ pub struct Running {
     pub notes: String,
     /// The numbers of pages that the text says, those of the whole document.
     pub numbers: Arc<Numbers>,
+    /// The numbers of its numberings, those of the whole document, with what only the pages know (`along.rs`).
+    pub along: Arc<Along>,
     /// What the page that faces it has that reaches past the spine onto this one, which is drawn here too.
     pub facing: Option<Arc<Facing>>,
 }
@@ -101,6 +108,18 @@ impl Running {
             }
             Late::Call(n) => self.numbers.of_note(*n).map_or("", |written| written.number.as_str()).into(),
             Late::Sign(n) => self.numbers.of_note(*n).map_or("", |written| written.whole.as_str()).into(),
+            Late::Numbered(of) => {
+                let numbers = self.along.numbers(of.place.element.as_deref(), &of.place.steps);
+                let its = numbers.iter().find(|one| (one.n, one.at) == (of.n, of.at));
+                its.and_then(|one| one.number.printed.as_deref()).unwrap_or_default().into()
+            }
+            Late::Refers(of) => {
+                let id = self.along.numberings().get(of.n).map_or("", |numbering| &numbering.id);
+                match self.along.refers(of.place.element.as_deref(), &of.place.steps, of.at, id) {
+                    Refers::Says(says) => says.into(),
+                    Refers::Waits | Refers::Nothing => ASTRAY.into(),
+                }
+            }
         }
     }
 
@@ -252,17 +271,20 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         let numbered = numbered.next().unwrap_or_default();
         let on = page.on;
         let page = numbered.label();
-        let (numbers, next, notes) = Default::default();
+        let (numbers, next, notes, along) = Default::default();
         let (under, divisions) = (here, here_divisions);
         let pages = pages.len();
-        out.push(Running { page, numbered, pages, on, under, divisions, next, notes, numbers, facing: None });
+        out.push(Running { page, numbered, pages, on, under, divisions, next, notes, numbers, along, facing: None });
     }
     let (numbers, notes) = Numbers::of(flow, pages, |page| &out[page].page);
     let numbers = Arc::new(numbers);
+    let along = along::counted(flow, pages);
     for (page, notes) in notes {
         out[page].notes = notes;
     }
-    out.iter_mut().for_each(|running| running.numbers = numbers.clone());
+    for running in &mut out {
+        (running.numbers, running.along) = (numbers.clone(), along.clone());
+    }
     let next = onward::next_to(flow, pages, |page| out[page].page.clone());
     out.iter_mut().zip(next).for_each(|(running, next)| running.next = Arc::new(next));
     if !design.single {

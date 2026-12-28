@@ -21,9 +21,8 @@ use std::fmt::Write as _;
 use serde_json::{Value, json};
 
 use super::Particulars;
-use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumbering, Set, Sides};
+use super::form::{Align, Annotations, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumbering, Set, Sides};
 use super::pandoc::meta_text;
-use crate::document::Side;
 use crate::document::kinds::Family;
 use glaukopis_pages::reach_of;
 
@@ -478,14 +477,6 @@ fn running_text(f: &Form) -> String {
     }
     let alone = |least: u32| if least > 1 { 10000 } else { 0 };
     let _ = writeln!(out, "\\clubpenalty={}\n\\widowpenalty={}", alone(text.orphans), alone(text.widows));
-    if let Some((every, side)) = f.page.lines {
-        let side = if side == Side::Right { "right" } else { "left" };
-        let _ = writeln!(
-            out,
-            "\\usepackage[{side}]{{lineno}}\n\\modulolinenumbers[{}]\n\\AtBeginDocument{{\\linenumbers}}",
-            every.max(1)
-        );
-    }
     out.push_str(ROOM);
     out
 }
@@ -737,24 +728,16 @@ fn lists(f: &Form) -> String {
     out
 }
 
-/// What stands beside the lines of a text: numbers, and words in the margin.
+/// What stands beside the lines of a text: the words in the margin.
 fn verse(f: &Form, has: &dyn Fn(&str) -> bool) -> String {
-    let verse = &f.verse;
-    let size = f.text.set.size;
+    let Annotations { set, gap } = &f.annotations;
     let mut out = String::new();
-    for (what, set, gap) in [
-        ("linenumber", &verse.number, verse.numbers_gap),
-        ("linemargin", &verse.margin, verse.annotations_gap(verse.side)),
-    ] {
-        let words = lifted(set, size, "#2");
-        for (side, how) in [
-            ("left", format!("\\leavevmode\\llap{{{words}\\hspace{{#1}}}}")),
-            ("right", format!("\\unskip\\nobreak\\hfill\\rlap{{\\hspace{{#1}}{words}}}")),
-        ] {
-            if has(&format!("{what}{side}")) {
-                let _ = writeln!(out, "\\newcommand{{\\{what}{side}}}[2][{}]{{{how}}}", bp(gap));
-            }
-        }
+    if has("linemargin") {
+        let (words, gap) = (lifted(set, f.text.set.size, "#1"), bp(*gap));
+        let _ = writeln!(
+            out,
+            "\\newcommand{{\\linemargin}}[1]{{\\unskip\\nobreak\\hfill\\rlap{{\\hspace{{{gap}}}{words}}}}}"
+        );
     }
     if has("stanzaroom") {
         let room = f.kinds.get("line").map_or(0.0, |line| between(&line.set));

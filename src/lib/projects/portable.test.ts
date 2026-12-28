@@ -72,10 +72,10 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
     paragraph([t('In a kind of my own.')], own.passage),
     paragraph([t('Sing, goddess.')], 'epigraph'),
     { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2' },
-    paragraph([t('Nurse')], 'speaker', { indent: 0, numbering: 'counted' }),
+    paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: true } }),
     paragraph([linemark({ number: '1' }), t('If only the Argo')], 'line', {
       indent: 1,
-      numbering: 'counted',
+      numberings: { L: true },
     }),
     paragraph([t('If only.')], 'dialogue'),
     {
@@ -407,6 +407,63 @@ describe('elements to another project', () => {
     });
   });
 
+  it('have their numberings there, also as the top of a new document, which count the kinds as they are named there', () => {
+    const s = source();
+    const ticks = { [s.passage]: false, line: false };
+    s.p.addNumbering(s.a, { numbers: 'lines', kinds: ticks }, 'l');
+    s.p.turnNumbering(s.a, 'over', false);
+    s.p.sayDesign(s.a, { 'numberings/t/kinds': ticks });
+    for (const fill of [false, true]) {
+      const d = project('Book');
+      const lament = d.p.createPassageKind({
+        name: 'Lament',
+        family: 'paragraph',
+        basedOn: 'text',
+      })!;
+      const [a] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root }, null, { fill });
+      const kinds = { [lament]: false, line: false };
+      expect(d.p.node(a)!.numberings).toEqual([{ id: 'l', numbers: 'lines', kinds }]);
+      expect(d.p.node(a)!.numberingsOff).toEqual(['over']);
+      expect(d.p.designSaid(a)['numberings/t/kinds']).toEqual(kinds);
+    }
+  });
+
+  it('have what their texts say of numberings there, also of one that belongs to what they stood under', () => {
+    const { p, root } = project('Iliad');
+    const lament = p.createPassageKind({ name: 'Lament', family: 'paragraph', basedOn: 'text' })!;
+    const book = p.addChild(root, { title: 'Book' })!;
+    const scene = p.addChild(book, { title: 'Scene' })!;
+    p.addNumbering(book, { numbers: 'places' }, 'v');
+    p.addNumbering(scene, { numbers: 'lines', kinds: { [lament]: true } }, 'l');
+    const said = { l: { number: '312' }, v: { shown: false } };
+    const text = [
+      paragraph(
+        [linemark({ numbers: said }), t('Sing'), { kind: 'place', numbering: 'v' }],
+        'line',
+        {
+          indent: 0,
+          numberings: { v: true, l: false },
+        },
+      ),
+      para({ kind: 'crossref', target: scene, form: 'numbering', numbering: 'v' }),
+    ];
+    write(p, scene, text);
+    for (const [ids, moved] of [
+      [[scene], false],
+      [[book], true],
+    ] as const) {
+      const to = project('Odyssey');
+      const [made] = makePortable(to.p, portable(p, [...ids]), { under: to.root }, null, { moved });
+      const at = to.p.tree().children.get(made)?.[0] ?? made;
+      const [line, pointing] = to.p.blocksOf(at);
+      expect(line).toEqual(text[0]);
+      expect(pointing).toMatchObject({ content: [{ target: at, numbering: 'v' }] });
+      // A kind that is only counted by one of them, and not used in the text, comes along.
+      expect(to.p.passageKind(lament)?.name).toBe('Lament');
+      expect(to.p.node(at)!.numberings).toEqual(p.node(scene)!.numberings);
+    }
+  });
+
   it('a kind of paragraph goes with the kind it is based on, and the kind an element begins in', () => {
     const s = project('Iliad');
     const base = s.p.createPassageKind({
@@ -682,14 +739,16 @@ describe('the fonts that a project carries', () => {
       from: { steps: ['name'], at: 0 },
       said: { font: 'Gentium' },
     });
+    p.addNumbering(part, { numbers: 'lines', look: { font: 'Alegreya' } });
     const other = project('Other');
     makePortable(other.p, portable(p, [plain]), { under: other.root });
     expect(other.p.fonts).toEqual([]);
     makePortable(other.p, portable(p, [own]), { under: other.root });
-    expect(other.p.fonts.map((f) => f.name)).toEqual(['Brill.ttf', 'Gentium.ttf']);
+    const names = ['Alegreya.ttf', 'Brill.ttf', 'Gentium.ttf'];
+    expect(other.p.fonts.map((f) => f.name).sort()).toEqual(names);
     // Taken back, the elements go; what it carries is no part of undo.
     other.p.undo();
-    expect(other.p.fonts).toHaveLength(2);
+    expect(other.p.fonts).toHaveLength(3);
   });
 });
 

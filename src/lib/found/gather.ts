@@ -23,7 +23,7 @@ export { NO_TEXT };
  * passage, by the rules the search reads an editor with (`signOf`), so that
  * a passage read here is found again in an editor: one sign for a citation,
  * a note, a formula and words that point; a new line for a break of the
- * line; nothing for a reference mark or a line mark. What this version does
+ * line; nothing for a number at a place or a line mark. What this version does
  * not know is one sign: it is no text, and a text that holds it is not
  * changed.
  */

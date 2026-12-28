@@ -235,6 +235,8 @@ try {
   const kinds = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
   check('Export… in More of the bar opens the dialog of the kinds of file', kinds);
   if (kinds) {
+    // Nothing is read of what fades in still.
+    await sleep(400);
     const offered = await app.text('dialog .kinds');
     check('with the kinds of file a document is made as', /PDF/.test(offered) && /Word/.test(offered), offered.replace(/\s+/g, ' ').slice(0, 80));
     await app.screenshot('print-3-export');

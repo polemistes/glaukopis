@@ -13,7 +13,7 @@
  *
  * A name holds words, with italics, small capitals, raised and lowered text:
  * any other mark on the words is dropped and the words kept. What is not
- * words at all, a citation, a note, a formula, a reference mark, a
+ * words at all, a citation, a note, a formula, a number at a place, a
  * cross-reference, or a number or words set by hand in the margin of a line,
  * cannot stand in a name: where what was to be the name holds any, nothing
  * is made, and the one who asked is told what it holds (`Heading.holds`).
@@ -96,7 +96,7 @@ export interface Heading {
   body: Fragment;
   /**
    * What stands where the name was to be that a name cannot hold, by the
-   * names of its nodes (`citation`, `footnote`, `math`, `refmark`,
+   * names of its nodes (`citation`, `footnote`, `math`, `place`,
    * `crossref`, `field`, `linemark`), each once, in the order they stand. Where
    * there is any, nothing is to be made of this.
    */
@@ -138,8 +138,8 @@ function breaksOf(content: Fragment): number[] {
  * The words of a stretch of one line, with the marks a name may have, and
  * what stands among them that a name cannot hold, by the names of its nodes,
  * each once. A line mark that holds a number or words for the margin, given
- * by hand, is such a thing; one that only says how its line is set (set in,
- * not counted, going on from the line before) says nothing of a name, and is
+ * by hand, or something said of its number in a numbering, is such a thing; one that only says how
+ * its line is set (set in, going on from the line before) says nothing of a name, and is
  * left out of it without a word.
  */
 function wordsAndWhatElse(line: Fragment): { words: Fragment; holds: string[] } {
@@ -154,7 +154,8 @@ function wordsAndWhatElse(line: Fragment): { words: Fragment; holds: string[] } 
     }
     const kind = node.type.name;
     if (kind === 'hard_break') return;
-    if (kind === 'linemark' && !(node.attrs.number || node.attrs.margin)) return;
+    if (kind === 'linemark' && !(node.attrs.number || node.attrs.margin || node.attrs.numbers))
+      return;
     if (!holds.includes(kind)) holds.push(kind);
   });
   return { words: trimmed(Fragment.fromArray(words)), holds };

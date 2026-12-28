@@ -1,5 +1,9 @@
+/** Over this a number is written in figures whatever its form: the Romans had none for it, and in letters it would be a line of them. */
+const MOST = 3999;
+
 /** A number in a form, `1`, `i`, `I`, `a` or `A`, as the pages write it (`number` in `crates/pages/src/read/counting.rs`). */
 export function numberIn(form: string, n: number): string {
+  if (n > MOST) return String(n);
   if (form === 'i' || form === 'I') {
     const roman = romanOf(n);
     return form === 'I' ? roman.toUpperCase() : roman;

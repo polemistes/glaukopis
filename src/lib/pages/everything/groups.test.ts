@@ -45,7 +45,6 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   box: { kinds: ['box', 'picture-box', 'text-box', 'drawn-line'] },
   notes: { kinds: ['note', 'document'], as: (name) => `notes/${name}` },
   contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
-  lines: { kinds: ['document'], as: (name) => `lines/${name}` },
   uses: { kinds: ['element', 'document'], as: (name) => `uses/${name}` },
   spine: { kinds: ['document'], as: (name) => `spine/${name}` },
   captions: { kinds: ['document'], as: (name) => `captions/${name}` },
@@ -181,7 +180,10 @@ const usual = (...sets: [keyof typeof pagesKnown, string?][]) =>
       ),
     ),
   ) as Record<string, unknown>;
-const ofDesign = usual(['notes', 'notes'], ['contents', 'contents'], ['lines', 'lines']);
+const ofDesign = {
+  ...usual(['notes', 'notes'], ['contents', 'contents']),
+  'notes/calledBy': null,
+};
 const designPaths = Object.fromEntries(Object.keys(ofDesign).map((name) => [name, name]));
 const whole: AllTold = {
   look: {
@@ -356,7 +358,6 @@ describe('everything about one thing', () => {
       'Pages',
       'All notes',
       'Contents',
-      'Line numbers',
     ]);
     // The fonts say that of the text, whatever others there are.
     expect(groupsOf(none, about).find(({ id }) => id === 'fonts')?.told).toBe('Alpha');
@@ -611,6 +612,22 @@ describe('everything about one thing', () => {
     expect(saidAt(of, 'notesAgain', 'chapter', all)[1]).toEqual({ 'notes/again': 'chapter' });
     expect(saidAt(of, 'notesAgain', 'page', all)[1]).toEqual({ 'notes/again': 'page' });
     expect(saidAt(of, 'notesAgain', '0', all)[1]).toEqual({ 'notes/again': 0 });
+    // By their own numbers, or by one of the numberings that hold in the document, by its name.
+    const calledBy = (now: Taken) =>
+      dial(now, 'notesCalledBy').choices!.map((one) => [one.value, one.label]);
+    expect([dial(of, 'notesCalledBy').none, calledBy(of)]).toEqual(['Note numbers', []]);
+    p.addNumberings(PROJECT, [
+      { id: 'l', numbers: 'page-lines' },
+      { id: 'v', numbers: 'places', name: 'Verse' },
+    ]);
+    expect(calledBy(of)).toEqual([
+      ['l', 'Lines on the page'],
+      ['v', 'Verse'],
+    ]);
+    expect(saidAt(of, 'notesCalledBy', 'v', all)[1]).toEqual({ 'notes/calledBy': 'v' });
+    const gone = taken(textOf(note), told({ 'notes/calledBy': 'x' }));
+    expect(calledBy(gone).at(-1)).toEqual(['x', '?']);
+    p.undo();
     // At the end none are counted by the pages, whatever was said before they came to stand there.
     const ending = taken(textOf(note), told({ 'notes/at': 'end', 'notes/again': 'page' }));
     expect(dial(ending, 'notesAgain').choices!.map((one) => one.value)).not.toContain('page');

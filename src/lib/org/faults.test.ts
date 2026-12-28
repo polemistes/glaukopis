@@ -18,9 +18,14 @@ const writing = (unsure: (text: string) => void): InlineWriting => ({
   kindName: (id) => id,
   citeKey: () => 'homer',
   refPrefix: () => 'id',
+  numberingWord: (id) => id,
   unsure,
 });
-const reading: InlineReading = { kindOf: (name) => name, citeId: () => 'another' };
+const reading: InlineReading = {
+  kindOf: (name) => name,
+  citeId: () => 'another',
+  numberingOf: (word) => word,
+};
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -52,6 +57,7 @@ describe('words that will not read back the same', () => {
       {
         kindOf: (n) => n,
         citeId: () => 'r1',
+        numberingOf: (word) => word,
       },
     );
     expect(told).toEqual([]);

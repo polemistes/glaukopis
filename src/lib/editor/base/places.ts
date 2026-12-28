@@ -11,7 +11,15 @@ import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Spot, Step } from '$lib/api/pages';
 import { quietly, SHOW, type ShowIn } from './ui.svelte';
-import { at, far, into, name, texts, type Reading, type Standing } from '$lib/project/model/spots';
+import {
+  at,
+  into,
+  longOf,
+  name,
+  texts,
+  type Reading,
+  type Standing,
+} from '$lib/project/model/spots';
 
 /** A node of the text of an editor, and where it begins there: before it, as a selection of it is. */
 export interface Here {
@@ -38,6 +46,40 @@ function position(text: Here, so: number, end = false): number {
   const { node, into: within } = into(edited, text, so, end);
   if (!node) return text.pos + 1;
   return node.pos + (node.node.isText ? within : within * node.node.nodeSize);
+}
+
+/** A paragraph of the text of an editor, as the pages know it. */
+export interface ParagraphHere extends Here {
+  steps: Step[];
+}
+
+/** The paragraphs of a text, each with the way to it, in their order. */
+export function* paragraphsHere(doc: Node): Generator<ParagraphHere> {
+  for (const { steps, node } of texts(edited, whole(doc)))
+    if (node.node.type.name === 'paragraph') yield { ...node, steps };
+}
+
+/** Where each thing in a paragraph begins, in the editor, by how far into it that is as the pages count. */
+export function placesIn(paragraph: Here): Map<number, number> {
+  const out = new Map<number, number>();
+  let so = 0;
+  for (const child of edited.within(paragraph)) {
+    if (!out.has(so)) out.set(so, child.pos);
+    so += longOf(edited, child);
+  }
+  if (!out.has(so)) out.set(so, paragraph.pos + paragraph.node.nodeSize - 1);
+  return out;
+}
+
+/** How far into a paragraph a position in it is, as the pages count. */
+export function farInto(paragraph: Here, pos: number): number {
+  let so = 0;
+  for (const child of edited.within(paragraph)) {
+    if (child.pos >= pos) break;
+    const in_ = child.node.isText ? Math.min(pos - child.pos, child.node.nodeSize) : 1;
+    so += Math.min(in_, longOf(edited, child));
+  }
+  return so;
 }
 
 /** What to select for the letters from one place in a text up to another. */
@@ -127,12 +169,5 @@ export function spotAt(doc: Node, pos: number, part: 'title' | 'body'): Omit<Spo
     if (one.node.pos === pos) return { steps: one.steps, at: 0 };
   }
   if (!found) return { steps: part === 'title' ? ['name'] : [], at: 0 };
-  const line = found.node;
-  let so = 0;
-  for (const child of edited.within(line)) {
-    if (child.pos >= pos) break;
-    const in_ = child.node.isText ? Math.min(pos - child.pos, child.node.nodeSize) : 1;
-    so = far(edited, line, (n) => n.pos === child.pos, in_) ?? so;
-  }
-  return { steps: found.steps, at: so };
+  return { steps: found.steps, at: farInto(found.node, pos) };
 }

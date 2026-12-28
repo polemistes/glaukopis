@@ -15,7 +15,6 @@ text-selection-holds = 選択範囲に{ $things }が含まれているため、�
 text-holds-citation = 引用
 text-holds-footnote = 注
 text-holds-math = 数式
-text-holds-refmark = 文中番号
 text-holds-crossref = 相互参照
 text-holds-linemark = 余白の番号や語句
 text-holds-other = 名前に入れられないもの

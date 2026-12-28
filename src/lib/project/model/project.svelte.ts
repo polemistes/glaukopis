@@ -27,6 +27,8 @@ import { kindChanges } from './changing/kinds';
 import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
 import { family, passageKindChanges } from './changing/passage-kinds';
+import { numberingChanges } from './changing/numberings';
+import { idsIn, numberingsIn } from './numberings-read';
 import { captionChanges } from './changing/captions';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
@@ -249,6 +251,7 @@ type CommentChanges = typeof commentChanges;
 type ChatChanges = typeof chatChanges;
 type KindChanges = typeof kindChanges;
 type PassageKindChanges = typeof passageKindChanges;
+type NumberingChanges = typeof numberingChanges;
 type HeldTypeChanges = typeof heldTypeChanges;
 type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
@@ -293,6 +296,7 @@ export interface Project
     ChatChanges,
     KindChanges,
     PassageKindChanges,
+    NumberingChanges,
     HeldTypeChanges,
     DesignSaid,
     StyleChanges,
@@ -410,8 +414,8 @@ export class Project {
    */
   documentsSaid = $state(0);
   /**
-   * Rises when what an element says of its pages changes, whoever changed
-   * it, and not when a text is written: what is asked of the pages is seen
+   * Rises when what an element says of its pages or of its numberings changes, whoever changed
+   * it, and when something is said by hand of a number, and not when a text is written: what is asked of the pages is seen
    * on them at once.
    */
   pagesChanged = $state(0);
@@ -1306,6 +1310,8 @@ export class Project {
       document: readDocument(n),
       heldType: heldTypeOf(n.get(HELD_TYPE)),
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
+      numberings: numberingsIn(n.get('numberings')),
+      numberingsOff: idsIn(n.get('numberingsOff')),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
       empty: facts.empty && !holdsOwnBreak(facts, this.doc.getMap('passageKinds')),
@@ -1423,6 +1429,7 @@ export class Project {
           if (key === 'parent' || key === 'order') structural = true;
           // Whether its name is printed is said in the panel of the pages too.
           if (isOfPages(key) || key === 'printed') ofPages = true;
+          if (key === 'numberings' || key === 'numberingsOff') ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'as' || key === 'excluded') said = true;
@@ -1888,6 +1895,7 @@ Object.assign(
   chatChanges,
   kindChanges,
   passageKindChanges,
+  numberingChanges,
   heldTypeChanges,
   designChanges,
   styleChanges,

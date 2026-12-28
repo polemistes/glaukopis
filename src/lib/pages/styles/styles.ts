@@ -20,7 +20,7 @@ export interface Style {
 /** The styles that are laid over words and not over a paragraph (`OF_WORDS` in `crates/pages/src/read/design.rs`). */
 const WORDS = new Set([
   ...['lead', 'link', 'smallcaps', 'underline', 'strike', 'sup', 'sub', 'strong', 'em'],
-  ...['line-number', 'line-margin', 'formula', 'refmark', 'note-call', 'entry-authors'],
+  ...['number-margin', 'number-text', 'line-margin', 'formula', 'note-call', 'entry-authors'],
 ]);
 
 /** Whether a style is of words: by what it is, or of the kinds of words of the writer's own. */
@@ -38,7 +38,10 @@ const signsOfLists = ({ passageKinds: own }: Project): string[] => [
   'todo-done-sign',
 ];
 
-/** Every style of the design of a document, and every kind and every sign of a list that has none there yet, by what they are called. */
+/** Those of the numbers along a text (`numberings/`), of which each numbering can say otherwise by its *Format*. */
+const OF_NUMBERS = ['number-margin', 'number-text'];
+
+/** Every style of the design of a document, and those of numbers, every kind and every sign of a list that has none there yet, by what they are called. */
 export function stylesOf(project: Project, at: string): Style[] {
   const said = designReader(project, at)('styles');
   const names = new Set([
@@ -46,6 +49,7 @@ export function stylesOf(project: Project, at: string): Style[] {
     ...CATALOGUE.map(({ id }) => id),
     ...project.passageKinds.map(({ id }) => id),
     ...signsOfLists(project),
+    ...OF_NUMBERS,
   ]);
   const all = [...names].map((id): Style => ({
     kind: { id, family: isOfWords(project, id) ? 'words' : 'paragraph' },

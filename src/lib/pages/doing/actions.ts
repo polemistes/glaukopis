@@ -21,7 +21,11 @@ import FilePlusCorner from '@lucide/svelte/icons/file-plus-corner';
 import FileText from '@lucide/svelte/icons/file-text';
 import Image from '@lucide/svelte/icons/image';
 import Link from '@lucide/svelte/icons/link';
+import ListChecks from '@lucide/svelte/icons/list-checks';
+import ListOrdered from '@lucide/svelte/icons/list-ordered';
+import Milestone from '@lucide/svelte/icons/milestone';
 import Minus from '@lucide/svelte/icons/minus';
+import PanelRight from '@lucide/svelte/icons/panel-right';
 import Scissors from '@lucide/svelte/icons/scissors';
 import SendToBack from '@lucide/svelte/icons/send-to-back';
 import SeparatorHorizontal from '@lucide/svelte/icons/separator-horizontal';
@@ -59,10 +63,21 @@ import { bringToEnd, ordersToEnd } from './pile';
 import { isMade } from '$lib/project/model/spots';
 import type { On, Thing } from './things';
 import { fieldItems } from '$lib/figures/field-view.svelte';
+import type { EditorView } from 'prosemirror-view';
 import { insertField } from '$lib/editor/base/commands';
+import { annotationAsked } from '$lib/editor/annotations';
+import { numbersLikeThis, numbersToPlace, numberToInsert } from '$lib/editor/numbers-put';
 import { putField, type FieldOf } from '../fields/fields-text';
 import { clipboardNow } from '$lib/shell/paste';
-import { openMenu } from '$lib/ui/menu.svelte';
+import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+
+/** One of the ways that something can be done in; `on` where it is turned on and off. */
+export interface AskedWay {
+  id: string;
+  name: string;
+  on?: boolean;
+  run: () => void;
+}
 
 export interface Action {
   /** The message with its name; what stands after `.also` there is what it is found by besides. */
@@ -76,7 +91,7 @@ export interface Action {
   /** Whether it is on, of one that is turned on and off. */
   on?: (lent: Lent, on: On) => boolean;
   /** The ways it can be done with something, by their names, where it is asked in which: a page goes after another or after all of a text. */
-  asks?: (lent: Lent, on: On) => readonly { id: string; name: string; run: () => void }[];
+  asks?: (lent: Lent, on: On) => readonly AskedWay[];
 }
 
 // ---- of a page ----
@@ -233,6 +248,48 @@ const isInText = (lent: Lent, on: On) =>
 /** Whether the cursor is there. */
 const writes = (lent: Lent, on: On): boolean =>
   !!lent.writing.empty || (!on.marked && isTaken(lent, on) && lent.writing.with(() => {}));
+
+/** What is done where the cursor is as an item of a menu of the text does it: the same item, which may have several numberings to choose among. */
+function asInText(
+  item: (view: EditorView) => MenuItem,
+): Pick<Action, 'can' | 'run' | 'asks'> & Required<Pick<Action, 'on'>> {
+  const now = (lent: Lent, on: On) => {
+    let is: MenuItem | null = null;
+    if (isInText(lent, on) && isTaken(lent, on) && lent.writing.paragraphs)
+      lent.writing.with((view) => (is = item(view)));
+    return is as MenuItem | null;
+  };
+  return {
+    can: (lent, on) => {
+      const is = now(lent, on);
+      return !!is && !('disabled' in is && is.disabled);
+    },
+    run: (lent, on) => {
+      const is = now(lent, on);
+      if (is && 'action' in is) is.action();
+    },
+    on: (lent, on) => {
+      const is = now(lent, on);
+      const all = is && 'items' in is ? is.items : [is];
+      return all.some((one) => !!one && 'checked' in one && !!one.checked);
+    },
+    asks: (lent, on) => {
+      const is = now(lent, on);
+      const all = is && 'items' in is ? is.items : [];
+      return all.flatMap((one) =>
+        'action' in one
+          ? [{ id: one.label, name: one.label, on: one.checked, run: one.action }]
+          : [],
+      );
+    },
+  };
+}
+
+/** The same of one that is no switch. */
+function asInserted(item: (view: EditorView) => MenuItem): Pick<Action, 'can' | 'run' | 'asks'> {
+  const { can, run, asks } = asInText(item);
+  return { can, run, asks };
+}
 
 /** Where in the text something that is taken stands: at the cursor, where that is in it. */
 function placeOf(
@@ -469,6 +526,34 @@ export const ACTIONS = {
       });
     },
   },
+  insertNumber: {
+    name: 'doing-insert-number',
+    icon: Milestone,
+    keys: 'writing-number',
+    ...asInserted(numberToInsert),
+  },
+  // A switch: while it is on, each press in a text puts the next number there.
+  placeNumbers: {
+    name: 'doing-place-numbers',
+    icon: ListOrdered,
+    ...asInText(numbersToPlace),
+  },
+  likeThis: {
+    name: 'doing-like-this',
+    icon: ListChecks,
+    ...asInserted(numbersLikeThis),
+  },
+  annotation: {
+    name: 'doing-annotation',
+    icon: PanelRight,
+    can: (lent, on) => {
+      let can = false;
+      if (on.thing === 'paragraph' && isTaken(lent, on) && lent.writing.paragraphs)
+        lent.writing.with((view) => (can = !!annotationAsked(view.state)));
+      return can;
+    },
+    run: ({ annotate }) => annotate(),
+  },
   tie: {
     name: 'doing-tie',
     icon: Link,
@@ -526,6 +611,8 @@ export type ActionId = keyof typeof ACTIONS;
 /** An action by its name, as all others are told. */
 export const actionOf = (id: ActionId): Action => ACTIONS[id];
 
+const NUMBERS = ['insertNumber', 'placeNumbers'] as const;
+
 /** Which kind of thing has which, in the order they stand in. */
 export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
@@ -535,8 +622,14 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   table: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   equation: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   cell: ['paste', 'goToText'],
-  paragraph: ['paste', 'field', 'tie', 'untie', 'pageEnds', 'goToText'],
-  word: ['field', 'copy', 'paste', 'tie', 'untie', 'goToText'],
+  paragraph: [
+    ...(['paste', 'field', ...NUMBERS, 'annotation'] as const),
+    ...(['tie', 'untie', 'pageEnds', 'goToText'] as const),
+  ],
+  word: [
+    ...(['field', ...NUMBERS, 'likeThis', 'copy', 'paste'] as const),
+    ...(['tie', 'untie', 'goToText'] as const),
+  ],
   onward: ['field', 'copy'],
   number: ['toName', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
   tie: ['untie'],

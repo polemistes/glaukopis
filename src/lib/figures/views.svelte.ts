@@ -18,11 +18,18 @@ import {
   shortCaptionAt,
 } from '$lib/editor/base/captions';
 import { goOnAfter, textAfter, withoutEquation } from '$lib/editor/base/commands';
-import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
+import {
+  figureWidth,
+  flow,
+  pointingOf,
+  stand,
+  tableWidth,
+  type Pointing,
+} from '$lib/project/model/schema';
 import { hooksOf, LEFT, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
+import type { Project } from '$lib/project/model/project.svelte';
 import { t } from '$lib/i18n';
-import { refForm } from '$lib/project/model/text';
 import { fileEnding } from '$lib/util/file-name';
 import { openMenu } from '$lib/ui/menu.svelte';
 import { belongs, Panel } from '$lib/ui/panel';
@@ -32,14 +39,8 @@ import FormulaPanel from './FormulaPanel.svelte';
 import { openThingMenu } from './thing-menu';
 import { showFormula } from './math.svelte';
 import { inBrackets, showWords } from './counted';
-import {
-  formsOf,
-  numbering,
-  pointerShown,
-  pointerText,
-  topOf,
-  type Numbers,
-} from './numbering.svelte';
+import { numbering, topOf, type Numbers } from './numbering.svelte';
+import { pointerShown, pointerText, samePointing, waysTo } from './pointing';
 import { pictures, PICTURE_ENDINGS, showPicture } from '$lib/files/pictures.svelte';
 import { outwardItems } from '$lib/files/tools/outward';
 import { smallerItems } from '$lib/files/tools/smaller.svelte';
@@ -62,7 +63,7 @@ interface Written {
 /** The numbers of the document the text of an editor is part of, and what the document calls things. */
 export function documentOf(
   view: EditorView,
-): { numbers: Numbers; element: string; at: string; shown?: DesignShown } | null {
+): { project: Project; numbers: Numbers; element: string; at: string; shown?: DesignShown } | null {
   const hooks = hooksOf.get(view);
   const element = hooks?.element;
   const project = currentProject();
@@ -74,6 +75,7 @@ export function documentOf(
   // Of the element in view, where the editor was told of one; else of the tree the element stands in.
   const at = hooks?.at ?? topOf(project, element);
   return {
+    project,
     numbers: numbering.of(project, at),
     element,
     at,
@@ -81,10 +83,10 @@ export function documentOf(
   };
 }
 
-/** What the words that point elsewhere in the text of an editor say there, by their target and form: for what is copied. */
-export function pointedIn(view: EditorView): (target: string, form: string) => string {
+/** What the words that point elsewhere in the text of an editor say there, by their target and how they point: for what is copied. */
+export function pointedIn(view: EditorView): (target: string, by: Pointing) => string {
   const of = untrack(() => documentOf(view));
-  return (target, form) => (of ? pointerText(of.numbers.byId.get(target), refForm(form)) : '');
+  return (target, by) => (of ? pointerText(of, target, by) : '');
 }
 
 /** What the design of the document says of where things of a kind stand. */
@@ -783,7 +785,7 @@ export class CrossRefView implements NodeView {
   #node: Node;
   #view: EditorView;
   #getPos: () => number | undefined;
-  #attrs = $state.raw<{ target: string; form: string }>({ target: '', form: 'full' });
+  #attrs = $state.raw<{ target: string; by: Pointing }>({ target: '', by: { form: 'full' } });
   #stop: () => void;
 
   constructor(node: Node, view: EditorView, getPos: () => number | undefined) {
@@ -794,12 +796,12 @@ export class CrossRefView implements NodeView {
     this.dom.className = 'crossref';
     this.dom.setAttribute('role', 'button');
     this.dom.contentEditable = 'false';
-    this.#attrs = { target: node.attrs.target, form: node.attrs.form };
+    this.#read(node);
     this.#stop = $effect.root(() => {
       $effect(() => {
-        const { target, form } = this.#attrs;
+        const { target, by } = this.#attrs;
         const of = documentOf(this.#view);
-        const shown = pointerShown(of?.numbers.byId.get(target), refForm(form));
+        const shown = of ? pointerShown(of, target, by) : { text: '' };
         const { text } = shown;
         showWords(this.dom, text ? shown : { text: '?' });
         this.dom.classList.toggle('missing', !text);
@@ -810,6 +812,10 @@ export class CrossRefView implements NodeView {
     this.dom.addEventListener('click', this.#open);
     // Selected, it is opened by Enter.
     this.dom.addEventListener(OPEN, this.#open);
+  }
+
+  #read({ attrs }: Node) {
+    this.#attrs = { target: attrs.target, by: pointingOf(attrs.form, attrs.numbering) };
   }
 
   #set(change: Record<string, unknown> | null) {
@@ -831,24 +837,25 @@ export class CrossRefView implements NodeView {
     if (!this.#view.editable) return;
     const of = documentOf(this.#view);
     const pointed = of?.numbers.byId.get(this.#attrs.target);
-    const form = refForm(this.#attrs.form);
+    const now = this.#attrs.by;
+    const ways = of && pointed ? waysTo(of, pointed) : [];
     openMenu(
       this.dom,
       [
         ...(pointed && of
           ? [
-              // Words in a text are shown by their page and in no other way.
-              ...(pointed.kind === 'words'
+              // Words in a text that no numbering numbers are shown by their page and in no other way.
+              ...(ways.length < 2 && samePointing(now, ways[0].by)
                 ? []
                 : [
                     { kind: 'heading' as const, label: t('figures-points-by') },
-                    ...formsOf(pointed.kind, pointed.number !== null).map((f) => ({
-                      label: f.label,
-                      hint: inBrackets(pointerShown(pointed, f.form)),
+                    ...ways.map(({ by, label, shown }) => ({
+                      label,
+                      hint: inBrackets(shown),
                       checked:
-                        f.form === form ||
-                        (f.form === 'full' && form === 'number' && pointed.kind === 'part'),
-                      action: () => this.#set({ form: f.form }),
+                        samePointing(by, now) ||
+                        (by.form === 'full' && now.form === 'number' && pointed.kind === 'part'),
+                      action: () => this.#set({ form: by.form, numbering: by.numbering ?? null }),
                     })),
                     { kind: 'separator' as const },
                   ]),
@@ -886,7 +893,7 @@ export class CrossRefView implements NodeView {
   update(node: Node): boolean {
     if (node.type !== this.#node.type) return false;
     this.#node = node;
-    this.#attrs = { target: node.attrs.target, form: node.attrs.form };
+    this.#read(node);
     return true;
   }
 

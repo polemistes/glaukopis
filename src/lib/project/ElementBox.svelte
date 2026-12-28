@@ -17,7 +17,8 @@
   import { holderOf } from '$lib/editor/project-holder';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { editorUi } from '$lib/editor/base/ui.svelte';
-  import { numbering, pointerText } from '$lib/figures/numbering.svelte';
+  import { numbering } from '$lib/figures/numbering.svelte';
+  import { pointerText } from '$lib/figures/pointing';
   import { t } from '$lib/i18n';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { TextSearch, type Surface } from '$lib/search/text.svelte';
@@ -152,7 +153,7 @@
     elements: () => [id],
     labels: () => ({
       citation: citationLabel,
-      crossref: (target, form) => pointerText(numbering.of(project, within).byId.get(target), form),
+      crossref: (target, by) => pointerText({ project, at: within }, target, by),
     }),
     holder: (_element, part) =>
       el?.querySelector<HTMLElement>(part === 'title' ? 'header .rich-text' : '.text .rich-text') ??

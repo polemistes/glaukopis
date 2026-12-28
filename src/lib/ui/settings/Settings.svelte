@@ -1,8 +1,7 @@
 <script lang="ts" generics="T">
+  import ColourSelect from '$lib/ui/ColourSelect.svelte';
   import FontField from '$lib/ui/FontField.svelte';
   import Select from '$lib/ui/Select.svelte';
-  import { PLAIN_COLOURS } from '$lib/util/colours';
-  import { t } from '$lib/i18n';
   import { fromCm, setValue, shownCm, toCm, valueOf, type Row } from './rows';
 
   interface Props {
@@ -12,11 +11,6 @@
   }
 
   let { target, rows }: Props = $props();
-
-  /** What the chooser of colours says for a value: another colour is chosen by the system's own chooser. */
-  const OTHER = 'other';
-  /** The fields of the system's chooser of colours, one to a row that has one. */
-  const pickers: Record<number, HTMLInputElement> = $state({});
 </script>
 
 <!-- The rows of a form of settings: see rows.ts. How they look is in settings.css. -->
@@ -106,36 +100,12 @@
             onchange={(family) => setValue(row, target, family ?? '')}
           />
         {:else if row.kind === 'colour'}
-          {@const colour = (value as string) || ''}
-          {@const plain = PLAIN_COLOURS.some(([, c]) => c === colour)}
-          <span class="with-unit">
-            <span
-              class="swatch"
-              class:none={!(colour || row.shown)}
-              style:background={colour || row.shown || null}
-            ></span>
-            <Select
-              value={colour}
-              options={[
-                ...(row.blank === undefined ? [] : [{ value: '', label: row.blank }]),
-                ...PLAIN_COLOURS.map(([name, c]) => ({ value: c, label: t(`ui-colour-${name}`) })),
-                ...(colour && !plain ? [{ value: colour, label: colour }] : []),
-                { value: OTHER, label: t('ui-colour-other'), acts: true },
-              ]}
-              onchange={(chosen) =>
-                chosen === OTHER ? pickers[i]?.click() : setValue(row, target, chosen)}
-              data-colour
-            />
-            <input
-              class="picker"
-              type="color"
-              tabindex="-1"
-              aria-hidden="true"
-              value={colour || row.shown || '#000000'}
-              bind:this={pickers[i]}
-              onchange={(e) => setValue(row, target, e.currentTarget.value.toLowerCase())}
-            />
-          </span>
+          <ColourSelect
+            value={(value as string) || ''}
+            blank={row.blank}
+            shown={row.shown}
+            onchange={(colour) => setValue(row, target, colour)}
+          />
         {:else if row.kind === 'choice'}
           <Select
             value={String(value)}

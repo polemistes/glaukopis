@@ -8,16 +8,19 @@
 
 import { untrack } from 'svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { refForm } from '$lib/project/model/text';
 import type { Says } from '$lib/api/text';
 import { showWords } from './counted';
 import { fieldShown, showField } from './fields';
 import { showFormula } from './math.svelte';
-import { numbering, pointerShown, topOf } from './numbering.svelte';
+import { numbering, topOf } from './numbering.svelte';
+import { pointerShown } from './pointing';
 import { layRow } from './row';
 import { pictures, showPicture } from '$lib/files/pictures.svelte';
 import { dress } from './table-look';
 import { NO_NOTES_BEFORE, numberNotes } from '$lib/project/model/note-numbers';
+import { menuOfPlace, PLACE, showPlaces } from '$lib/numberings/places';
+import { pointingOf } from '$lib/project/model/schema';
+import { openContextMenu } from '$lib/ui/menu.svelte';
 import { usualOf } from './placing';
 import { showPlacing } from './views.svelte';
 
@@ -87,16 +90,28 @@ function fill(root: HTMLElement, shown: Shown) {
     showField(el, fieldShown(field, within, nth, { project: shown.project, at }));
   }
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {
-    const pointed = numbers.byId.get(el.dataset.crossref ?? '');
-    const shown = pointerShown(pointed, refForm(el.dataset.form));
-    showWords(el, shown.text ? shown : { text: '?' });
-    el.classList.toggle('missing', !shown.text);
+    const { crossref = '', form, ofNumbering } = el.dataset;
+    const words = pointerShown(
+      { project: shown.project, at },
+      crossref,
+      pointingOf(form, ofNumbering),
+    );
+    showWords(el, words.text ? words : { text: '?' });
+    el.classList.toggle('missing', !words.text);
   }
+  showPlaces(root, { project: shown.project, at, element: shown.element });
 }
 
 /** For an element whose content is made of `blocksHtml`. */
 export function hydrate(node: HTMLElement, shown: Shown) {
   let stop = () => {};
+  // A number at a place has a menu of its own, also where no editor shows the text.
+  const menu = (event: MouseEvent) => {
+    const place = (event.target as Element | null)?.closest(`.${PLACE}`);
+    const items = place && menuOfPlace(place);
+    if (items) openContextMenu(event, items);
+  };
+  node.addEventListener('contextmenu', menu);
   const begin = (now: Shown) => {
     stop();
     // What is read while filling is followed: a picture or a formula that
@@ -108,6 +123,9 @@ export function hydrate(node: HTMLElement, shown: Shown) {
   begin(shown);
   return {
     update: begin,
-    destroy: () => stop(),
+    destroy: () => {
+      node.removeEventListener('contextmenu', menu);
+      stop();
+    },
   };
 }

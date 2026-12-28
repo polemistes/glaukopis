@@ -72,7 +72,6 @@ about-contributor-name = Navn på bidragsyter { $number }
 about-contributor-affiliation = Tilknytningen til bidragsyter { $number }
 about-contributor-email = E-post til bidragsyter { $number }
 about-contributor-orcid = ORCID til bidragsyter { $number }
-about-page-lines = Linjenumre
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymiser
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.

@@ -25,8 +25,8 @@
  */
 
 import type { CiteItem, CiteMode } from '$lib/api/text';
-import { refForm } from '$lib/project/model/text';
-import type { Block, Inline, RefForm } from '$lib/api/text';
+import { pointingOf, type Pointing } from '$lib/project/model/schema';
+import type { Block, Inline } from '$lib/api/text';
 
 /** What stands in a passage for what is not text. */
 export const NO_TEXT = '￼';
@@ -37,7 +37,7 @@ export const PARAGRAPH = '\u2029';
 /** How what stands outside the text is shown, where it is taken in. */
 export interface Labels {
   citation(items: CiteItem[], mode: CiteMode): string;
-  crossref(target: string, form: RefForm): string;
+  crossref(target: string, by: Pointing): string;
 }
 
 export type PieceKind = 'text' | 'break' | 'citation' | 'math' | 'crossref' | 'field' | 'note';
@@ -81,7 +81,7 @@ const str = (value: unknown): string => (typeof value === 'string' ? value : '')
  * they all read the same text with the same offsets. A citation, a note,
  * a formula and words that point are one sign (or, where `labels` are
  * given, what is shown of them), and so is a field; a break of the line is a new line; a
- * reference mark and a line mark are nothing, since they are no part of
+ * number at a place and a line mark are nothing, since they are no part of
  * the words, and so is a formula without TeX or words that point to
  * nothing, which show nothing. Of what this version does not know,
  * nothing is said (`undefined`): each reader does with it what it can.
@@ -115,12 +115,14 @@ export function signOf(
       if (!target) return null;
       return {
         kind: 'crossref',
-        text: labels ? labels.crossref(target, refForm(attr('form'))) || '?' : NO_TEXT,
+        text: labels
+          ? labels.crossref(target, pointingOf(attr('form'), attr('numbering'))) || '?'
+          : NO_TEXT,
       };
     }
     case 'field':
       return { kind: 'field', text: NO_TEXT };
-    case 'refmark':
+    case 'place':
     case 'linemark':
       return null;
     default:
@@ -135,7 +137,7 @@ const NODE_OF: Record<Exclude<Inline['kind'], 'text'>, string> = {
   footnote: 'footnote',
   math: 'math',
   crossref: 'crossref',
-  refmark: 'refmark',
+  place: 'place',
   field: 'field',
   linemark: 'linemark',
 };

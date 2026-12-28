@@ -83,9 +83,9 @@ function recording(labels: Labels): { labels: Labels; asked: Asked[] } {
         asked.push({ again: (l) => l.citation(items, mode), said });
         return said;
       },
-      crossref: (target, form) => {
-        const said = labels.crossref(target, form);
-        asked.push({ again: (l) => l.crossref(target, form), said });
+      crossref: (target, by) => {
+        const said = labels.crossref(target, by);
+        asked.push({ again: (l) => l.crossref(target, by), said });
         return said;
       },
     },

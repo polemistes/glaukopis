@@ -2,9 +2,8 @@
  * The text of an element as HTML, for showing it where it is not being
  * written, and for the clipboard. A paragraph is a `p`, with its kind and
  * what else is said of it as data attributes, as the editor draws one, its
- * lines parted by line breaks; where its stretch is numbered, each line that
- * shows a number has it before it, counted here as the editor counts them
- * (`project/model/lines.ts`). Items of a list that stand together are a list of `ul` or
+ * lines parted by line breaks. The numbers along it belong to the document, and are put in
+ * where it is shown (`numberings/drawn.svelte.ts`). Items of a list that stand together are a list of `ul` or
  * `ol`, nested by their indent, so that other programs get lists; each item
  * holds its paragraph. A page or column break is a `div.pagebreak`.
  */
@@ -16,7 +15,7 @@ import { fieldShown } from './fields';
 import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
-import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
+import { linesOf } from '$lib/project/model/lines';
 import { pointsIn, signOf, type Point } from '$lib/project/model/points';
 import type { ShownKind } from '$lib/api/design';
 import type {
@@ -26,7 +25,6 @@ import type {
   InlineLineMark,
   InlineText,
   ParagraphBlock,
-  Side,
 } from '$lib/api/text';
 
 /** The notes met so far. */
@@ -133,16 +131,19 @@ function inlines(list: Inline[], notes: Notes): string {
           i.marks ?? {},
         );
         break;
-      case 'refmark':
+      case 'place':
+        // What it shows is said of it where it is shown (`numberings/places.ts`): here it is what was typed.
         out += marked(
-          `<span class="refmark" data-refmark="${escape(i.label)}">${escape(i.label)}</span>`,
+          `<span class="place-number" data-numbering="${escape(i.numbering)}"` +
+            `${i.said?.number ? ` data-as="away" data-words="${escape(i.said.number)}"` : ''}></span>`,
           i.marks ?? {},
         );
         break;
       case 'crossref':
         // What the words say is put in where they are shown: see `figures/hydrate.svelte.ts`.
         out += marked(
-          `<span class="crossref" data-crossref="${escape(i.target)}" data-form="${i.form}"></span>`,
+          `<span class="crossref" data-crossref="${escape(i.target)}" data-form="${i.form}"` +
+            `${i.numbering ? ` data-of-numbering="${escape(i.numbering)}"` : ''}></span>`,
           i.marks ?? {},
         );
         break;
@@ -190,32 +191,25 @@ const fieldAttrs = (field: InlineField): string =>
     .flatMap((name) => (field[name] ? ` data-${name}="${escape(field[name])}"` : []))
     .join('');
 
+/** What is said in a record, as an attribute; nothing where nothing is. */
+const said = (name: string, record: object | undefined): string =>
+  record ? ` ${name}="${escape(JSON.stringify(record))}"` : '';
+
 /**
  * The attributes of a paragraph beyond its words, those that are the
- * defaults left out: its kind, its indent, and the settings of the stretch
- * it stands in.
+ * defaults left out: its kind, its indent, and which numberings are turned on
+ * and off for it.
  */
 function paragraphAttrs(p: ParagraphBlock): string {
   return (
     (p.name !== 'text' ? ` data-kind="${escape(p.name)}"` : '') +
     (p.indent ? ` data-indent="${p.indent}"` : '') +
     (p.indent ? ` style="--indent: ${p.indent}"` : '') +
-    (p.numbering ? ` data-numbering="${p.numbering}"` : '') +
-    (p.every ? ` data-every="${p.every}"` : '') +
-    (p.side ? ` data-side="${p.side}"` : '') +
-    (p.only ? ` data-only="${escape(p.only)}"` : '') +
-    (p.from ? ` data-from="${escape(p.from)}"` : '') +
+    said('data-numberings', p.numberings) +
     (p.new ? ' data-new' : '') +
     (p.done ? ' data-done' : '') +
     (p.short ? ` data-short="${escape(p.short)}"` : '')
   );
-}
-
-/** The number a line shows, as a sign before it: what it says, and whether it was given by hand. */
-function numberHtml(shown: Shown | null | undefined): string {
-  return shown
-    ? `<span class="line-number" data-n="${escape(shown.label)}"${shown.set ? ' data-n-set' : ''}></span>`
-    : '';
 }
 
 /**
@@ -229,12 +223,10 @@ function lineMarkHtml(m: InlineLineMark | null): string {
   return (
     '<span class="linemark"' +
     (m.number ? ` data-number="${escape(m.number)}"` : '') +
-    (m.counted === false ? ' data-uncounted' : '') +
-    (m.hidden ? ' data-hidden' : '') +
-    (m.shown ? ' data-shown' : '') +
     (m.margin ? ` data-margin="${escape(m.margin)}"` : '') +
     (m.indent ? ` data-indent="${m.indent}"` : '') +
     (m.continues ? ' data-continues' : '') +
+    said('data-numbers', m.numbers) +
     (m.indent ? ` style="--indent: ${m.indent}"` : '') +
     '></span>'
   );
@@ -246,79 +238,30 @@ const marginHtml = (mark: InlineLineMark | null): string =>
     ? `<span class="line-margin" data-words="${escape(mark.margin.trim())}"></span>`
     : '';
 
-/**
- * What the document says of the numbers of lines where the text does not: every how many are shown, at which side, and
- * at which the words in the margin; those across from the numbers where nothing is said. And how its kinds are set,
- * among which is what stands before the points of a list.
- */
-export interface LinesSaid {
-  every: number;
-  side: Side;
-  annotations: Side | null;
-  kinds?: Readonly<Record<string, ShownKind>>;
-}
+/** How the design of the document sets each kind of paragraph, among which is what stands before the points of a list. */
+type Kinds = Readonly<Record<string, ShownKind>> | undefined;
 
-const LINES: LinesSaid = { every: 5, side: 'left', annotations: null };
-
-/** The sides at which the numbers of a paragraph and the words beside it stand, as the editor says them on it (`editor/numbers.ts`). */
-function sidesAttrs(p: ParagraphBlock, numbered: boolean, words: boolean, said: LinesSaid): string {
-  const side = numbered ? (p.side ?? said.side) : said.side;
-  return (
-    (numbered ? ` data-numbers="${side}"` : '') +
-    (words
-      ? ` data-margins data-annotations="${said.annotations ?? (side === 'left' ? 'right' : 'left')}"`
-      : '')
-  );
-}
-
-/**
- * A paragraph: its lines, parted by line breaks, each with the number it
- * shows before it, where it shows one, and its line mark, which shows
- * nothing.
- */
+/** A paragraph: its lines, parted by line breaks, each with its line mark before it, which shows nothing. */
 function paragraphHtml(
   p: ParagraphBlock,
-  shown: (Shown | null)[] | undefined,
   notes: Notes,
-  said: LinesSaid,
+  kinds: Kinds,
   /** Of a point of a list, what the style sheet puts before it. */
   point: Point | null = null,
 ): string {
   const all = linesOf(p.content);
   const lines = all
-    .map(
-      (line, i) =>
-        numberHtml(shown?.[i]) +
-        marginHtml(line.mark) +
-        lineMarkHtml(line.mark) +
-        inlines(line.content, notes),
-    )
+    .map((line) => marginHtml(line.mark) + lineMarkHtml(line.mark) + inlines(line.content, notes))
     .join(BREAK);
-  const words = all.some((line) => !!line.mark?.margin?.trim());
+  const margins = all.some((line) => !!line.mark?.margin?.trim()) ? ' data-margins' : '';
   const sign = !point
     ? ''
     : point.sort === 'todo'
       ? ' data-box'
-      : ` data-sign="${escape(signOf(point, said.kinds))}"`;
+      : ` data-sign="${escape(signOf(point, kinds))}"`;
   // Its last line has nothing in it, and is as high as any: an editor keeps a break there, and the style sheet a space here.
   const blank = all.at(-1)?.content.length ? '' : ' data-blank';
-  return `<p${paragraphAttrs(p)}${sidesAttrs(p, !!shown, words, said)}${sign}${blank}>${lines}</p>`;
-}
-
-/** What the lines of each numbered paragraph of a text show, by its index among the blocks. */
-function numbersOf(
-  list: Block[],
-  own: readonly BasedKind[],
-  every: number,
-): Map<number, (Shown | null)[]> {
-  const out = new Map<number, (Shown | null)[]>();
-  for (const s of stretches(list)) {
-    const paragraphs = list.slice(s.from, s.to) as ParagraphBlock[];
-    stretchNumbers(paragraphs, s.numbering, s.every ?? every, own, s.only, s.begins).forEach(
-      (shown, i) => out.set(s.from + i, shown),
-    );
-  }
-  return out;
+  return `<p${paragraphAttrs(p)}${margins}${sign}${blank}>${lines}</p>`;
 }
 
 /** Whether a paragraph is an item of a list, by its kind. */
@@ -332,9 +275,9 @@ const listed = (b: Block | undefined, own: readonly BasedKind[]): b is Paragraph
  * depth is a list of its own. An item given a number keeps it.
  */
 function listHtml(
-  items: { item: ParagraphBlock; shown: (Shown | null)[] | undefined; point: Point | null }[],
+  items: { item: ParagraphBlock; point: Point | null }[],
   notes: Notes,
-  said: LinesSaid,
+  kinds: Kinds,
 ): string {
   let at = 0;
   const level = (depth: number): string => {
@@ -344,12 +287,12 @@ function listHtml(
       const tag = tagOf(items[at].point);
       out += `<${tag}>`;
       while (at < items.length && items[at].item.indent >= depth) {
-        const { item, shown, point } = items[at];
+        const { item, point } = items[at];
         if (tagOf(point) !== tag && item.indent === depth) break;
         at++;
         const given = linesOf(item.content)[0]?.mark?.number ?? '';
         const value = /^\d+$/.test(given) ? ` value="${given}"` : '';
-        out += `<li${value}>${paragraphHtml(item, shown, notes, said, point)}`;
+        out += `<li${value}>${paragraphHtml(item, notes, kinds, point)}`;
         // What is deeper stands within this item.
         if (at < items.length && items[at].item.indent > depth) out += level(depth + 1);
         out += '</li>';
@@ -361,8 +304,7 @@ function listHtml(
   return level(Math.min(...items.map((i) => i.item.indent)));
 }
 
-function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: LinesSaid): string {
-  const numbers = numbersOf(list, own, said.every);
+function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], kinds: Kinds): string {
   const points = pointsIn(list, own);
   let out = '';
   for (let at = 0; at < list.length; at++) {
@@ -371,16 +313,16 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
       case 'paragraph': {
         if (listed(b, own)) {
           // The items that stand together, until one begins a new run.
-          const items = [{ item: b, shown: numbers.get(at), point: points[at] }];
+          const items = [{ item: b, point: points[at] }];
           while (listed(list[at + 1], own) && !(list[at + 1] as ParagraphBlock).new) {
             at++;
             const item = list[at] as ParagraphBlock;
-            items.push({ item, shown: numbers.get(at), point: points[at] });
+            items.push({ item, point: points[at] });
           }
-          out += listHtml(items, notes, said);
+          out += listHtml(items, notes, kinds);
           break;
         }
-        out += paragraphHtml(b, numbers.get(at), notes, said);
+        out += paragraphHtml(b, notes, kinds);
         break;
       }
       case 'break':
@@ -391,11 +333,11 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
         break;
       case 'parallel':
         out +=
-          `<div class="parallel"><div class="parallel-side">${blocks(b.left, notes, own, said)}</div>` +
-          `<div class="parallel-side">${blocks(b.right, notes, own, said)}</div></div>`;
+          `<div class="parallel"><div class="parallel-side">${blocks(b.left, notes, own, kinds)}</div>` +
+          `<div class="parallel-side">${blocks(b.right, notes, own, kinds)}</div></div>`;
         break;
       case 'row':
-        out += `<div class="row-of" data-row>${blocks(b.items, notes, own, said)}</div>`;
+        out += `<div class="row-of" data-row>${blocks(b.items, notes, own, kinds)}</div>`;
         break;
       case 'table': {
         const width = tableWidth(b.width);
@@ -410,7 +352,7 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], said: Li
                     const tag = cell.header ? 'th' : 'td';
                     return (
                       `<${tag}${cell.colspan > 1 ? ` colspan="${cell.colspan}"` : ''}${cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : ''}${cell.align ? ` style="text-align: ${cell.align}"` : ''}>` +
-                      `${blocks(cell.content, notes, own, said)}</${tag}>`
+                      `${blocks(cell.content, notes, own, kinds)}</${tag}>`
                     );
                   })
                   .join('')}</tr>`,
@@ -446,18 +388,17 @@ let speaking: string | null | undefined;
 
 /**
  * The text as HTML. `own` are the kinds of paragraph of the writer's own,
- * by which a kind of theirs is counted by a numbering or not, and `said`
- * what the document says of the numbers of its lines.
+ * and `kinds` how the document sets all of them.
  */
 export function blocksHtml(
   list: Block[],
   language?: string | null,
   own: readonly BasedKind[] = [],
-  said: LinesSaid = LINES,
+  kinds: Kinds = undefined,
 ): string {
   speaking = language;
   try {
-    return blocks(list, { n: 0 }, own, said);
+    return blocks(list, { n: 0 }, own, kinds);
   } finally {
     speaking = undefined;
   }

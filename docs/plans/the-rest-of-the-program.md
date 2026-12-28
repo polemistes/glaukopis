@@ -35,7 +35,7 @@ way. Three things decide it:
 | 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
 | 10, built | What the owner chose of what the check of the whole led to | `chosen-from-the-check.md` | |
-| 11, being built | The numbering of a text, made anew | `numbering-a-text.md` | |
+| 11, built | The numbering of a text, made anew | `numbering-a-text.md` | |
 | 12 | The translations, and the owner's own trial | | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when
@@ -91,6 +91,7 @@ then lacks is left. When their turn comes:
   A header and a page number are such boxes, and these files have of them what is the same on each page
   (`crates/core/src/export/form/read.rs`).
 - **Captions**, which are then paragraphs, and fields in the text.
+- **The numbers along a text** (`numbering-a-text.md`): these files had those of lines and the inline numbers there were, and have none now.
 - **A part printed or exported alone**, with the look and the levels of what it stands in, and none of its fixed pages.
 
 **Tests put aside until then** (each says so where it stands, `#[ignore = "waits for the other kinds of file…"]`):

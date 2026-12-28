@@ -133,11 +133,11 @@ const LISTED: Readonly<Record<string, string>> = {
   sub: 'editor-subscript',
   lead: 'pages-style-lead',
   'line-margin': 'pages-thing-margin',
-  'line-number': 'pages-style-line-number',
   running: 'pages-style-running',
   'note-call': 'pages-style-note-call',
   'todo-done': 'pages-style-todo-done',
-  refmark: 'pages-style-refmark',
+  'number-margin': 'pages-style-number-margin',
+  'number-text': 'pages-style-number-text',
   'entry-authors': 'pages-style-entry-authors',
 };
 

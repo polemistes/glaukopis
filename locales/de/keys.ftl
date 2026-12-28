@@ -105,7 +105,6 @@ keys-writing-table = Eine Tabelle
 keys-writing-formula = Eine Formel in der Zeile
 keys-writing-equation = Eine Gleichung
 keys-writing-crossref = Ein Verweis
-keys-writing-refmark = Eine Nummer in der Zeile
 keys-writing-spelling = Das nächste falsch geschriebene Wort
 keys-writing-spelling-back = Das falsch geschriebene Wort davor
 keys-writing-undo = Rückgängig

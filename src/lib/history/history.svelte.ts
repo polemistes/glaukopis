@@ -15,11 +15,13 @@ import { citationLabel } from '$lib/editor/base/references.svelte';
 import { fieldName } from '$lib/figures/fields';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { HISTORY, type Project } from '$lib/project/model/project.svelte';
+import { numberSaidIn } from '$lib/project/model/numberings-read';
 import { field } from '$lib/project/model/text';
 import { toBase64 } from '$lib/util/base64';
 import { newId } from '$lib/util/id';
 import { wasEnded, WorkerClient, WorkerError } from '$lib/util/worker-client';
 import { applyEdits } from './applying';
+import { lineSaid, placeSaid } from './numbers-said';
 import { Engine, type Edit, type TakenBack, type When } from './engine';
 import { Host, type Message, type Method, type Question } from './protocol';
 import { readRecords, writeRecords, type HistoryRecord } from './records';
@@ -459,7 +461,8 @@ function label(pieces: Piece[], project: Project, at: string) {
           (object.attrs.mode as CiteMode | undefined) ?? 'normal',
         );
       else if (object.kind === 'math') object.label = String(object.attrs.tex ?? '');
-      else if (object.kind === 'refmark') object.label = String(object.attrs.label ?? '');
+      // What a number was is not known, but where it was typed.
+      else if (object.kind === 'place') object.label = placeSaid(object.attrs.said);
       // What a field said then is not known: it is shown by what it is called.
       else if (object.kind === 'field') {
         const said = field(object.attrs as { says: unknown });
@@ -467,6 +470,8 @@ function label(pieces: Piece[], project: Project, at: string) {
       }
       // A line mark is shown by the number given its line, where it has one.
       else if (object.kind === 'linemark') object.label = String(object.attrs.number ?? '');
+      if (object.kind === 'linemark' && !object.label)
+        object.label = lineSaid(object.attrs.numbers);
     }
   }
 }

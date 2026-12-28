@@ -11,17 +11,19 @@
  * within a word, is written in the bracket form as well: `[Hom]{em}eric`.
  * Citations are org-cite (`cite.ts`), notes `[fn::…]` with `@foot` or
  * `@end` first where they say where they stand, formulas `$…$` (or
- * `\(…\)` where a `$` could not be read), reference marks `{#3:16}`,
- * cross-references `[[fig:hull]]`, `[[fig:hull][n]]`, `[[fig:hull][name]]`
- * and `[[id:…]]` for a part. A field is a macro of Org's, `{{{title}}}`,
+ * `\(…\)` where a `$` could not be read), cross-references `[[fig:hull]]`,
+ * `[[fig:hull][n]]`, `[[fig:hull][name]]` and `[[id:…]]` for a part. A field is a macro of Org's, `{{{title}}}`,
  * with what more is said of it in brackets: `{{{name(chapter)}}}` for the
  * name of the chapter, `{{{count(i,b2c4)}}}` for a count in Roman numerals
- * that is pointed to by `[[count:b2c4]]`.
+ * that is pointed to by `[[count:b2c4]]`. A number of a numbering that stands at a
+ * place is `{@verse 17a}`, and a cross-reference to the number of a place
+ * `[[id:…][@verse]]` (`numberings.ts`).
  *
- * What is said of a line by hand stands at its end, in braces: `{45}` a
- * number or label, `{-}` not counted, `{~}` counted with no number shown,
+ * What is said of a line by hand stands at its end, in braces: `{45}` the
+ * number given to a point of a list,
  * `{| words}` words in the margin, `{> 2}` its indent where it is not
- * verse; together as `{45 - > 2 | words}`. In verse a line's indent is two
+ * verse; together as `{45 > 2 | words}`. What is said of its number in a numbering
+ * stands among them by the name of that, `{:lines 312 shown > 2}`. In verse a line's indent is two
  * spaces a step at its start.
  *
  * A line is written in the plainest way that reads back as it was: first
@@ -37,6 +39,7 @@ import { saysOf } from '$lib/project/model/schema';
 import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
 import { newId } from '$lib/util/id';
+import { numberSaidIn, numbersSaidIn } from '$lib/project/model/numberings-read';
 import {
   ESCAPABLE,
   escapeLineStart,
@@ -46,6 +49,7 @@ import {
   unescapeLineStart,
   unescapeSigns,
 } from './escape';
+import { numbersText, placeText, readNumbersText, readPlace } from './numberings';
 
 type Marks = InlineText['marks'];
 
@@ -177,15 +181,14 @@ export function stableJson(value: unknown): string {
 
 /** A line mark with only what it says, or nothing where it says nothing. */
 export function lineMark(said: Omit<InlineLineMark, 'kind'>): InlineLineMark | null {
+  const numbers = numbersSaidIn(said.numbers);
   const mark: InlineLineMark = {
     kind: 'linemark',
     ...(said.number?.trim() ? { number: said.number.trim() } : {}),
-    ...(said.counted === false ? { counted: false as const } : {}),
-    ...(said.hidden ? { hidden: true as const } : {}),
-    ...(said.shown && !said.hidden ? { shown: true as const } : {}),
     ...(said.margin?.trim() ? { margin: said.margin.trim() } : {}),
     ...(said.indent ? { indent: Math.max(0, Math.min(8, Math.round(said.indent))) } : {}),
     ...(said.continues ? { continues: true as const } : {}),
+    ...(numbers ? { numbers } : {}),
   };
   return Object.keys(mark).length > 1 ? mark : null;
 }
@@ -225,7 +228,7 @@ const citeItem = (c: CiteItem): CiteItem => ({
 
 /** What stands in a line and can have marks: words, a field, a citation, but no note, and no break. */
 type Marked = Extract<Inline, { marks?: InlineText['marks'] }>;
-const MARKED: readonly string[] = ['text', 'field', 'crossref', 'citation', 'math', 'refmark'];
+const MARKED: readonly string[] = ['text', 'field', 'crossref', 'citation', 'math', 'place'];
 const canHaveMarks = (i: { kind: string }): i is Marked => MARKED.includes(i.kind);
 
 /** The marks of what can have some. */
@@ -240,7 +243,7 @@ function marksSaid(had: Marks | undefined): { marks?: Marks } {
 /**
  * Inline content as it is written and read: marks in their plain form,
  * runs of words with the same marks as one, no empty words, line marks and
- * formulas and reference marks that say something, notes the same within.
+ * formulas that say something, notes the same within.
  */
 export function normalInlines(items: readonly Inline[]): Inline[] {
   const out: Inline[] = [];
@@ -263,9 +266,14 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
       if (mark) out.push(mark);
     } else if (i.kind === 'math') {
       if (i.tex.trim()) out.push({ kind: 'math', tex: i.tex.trim(), ...marksSaid(i.marks) });
-    } else if (i.kind === 'refmark') {
-      if (i.label.trim())
-        out.push({ kind: 'refmark', label: i.label.trim(), ...marksSaid(i.marks) });
+    } else if (i.kind === 'place') {
+      const said = numberSaidIn(i.said);
+      if (i.numbering)
+        out.push({
+          ...{ kind: 'place', numbering: i.numbering },
+          ...(said ? { said } : {}),
+          ...marksSaid(i.marks),
+        });
     } else if (i.kind === 'citation') {
       out.push({
         kind: 'citation',
@@ -298,6 +306,8 @@ export interface InlineWriting {
   citeKey: (id: string) => string;
   /** What a cross-reference points to: `fig`, `tab`, `eq`, or `id` for a part. */
   refPrefix: (target: string) => string;
+  /** The word that a numbering is called by. */
+  numberingWord: (id: string) => string;
   /**
    * Told of words that no way of writing them reads back the same, with
    * their text: they are written as near as can be, and the writer of the
@@ -424,8 +434,9 @@ function firstSign(node: MarkNode | undefined, after: string): string {
   switch (node.item.kind) {
     case 'break':
       return '\n';
-    case 'refmark':
     case 'field':
+      return '{';
+    case 'place':
       return '{';
     case 'math':
       return '$';
@@ -584,6 +595,8 @@ function writeNode(node: MarkNode, before: string, after: string, w: Writing): s
     }
     case 'crossref': {
       const target = `[[${w.refPrefix(item.target)}:${linkTarget(item.target)}]`;
+      if (item.form === 'numbering' && item.numbering)
+        return `${target}[@${w.numberingWord(item.numbering)}]]`;
       return item.form === 'number'
         ? `${target}[n]]`
         : item.form === 'name'
@@ -594,8 +607,8 @@ function writeNode(node: MarkNode, before: string, after: string, w: Writing): s
     }
     case 'field':
       return writeField(item);
-    case 'refmark':
-      return `{#${item.label.replace(/[\\{}]/g, (c) => `\\${c}`)}}`;
+    case 'place':
+      return placeText(item, w.numberingWord);
     case 'break':
       return '\n';
     default:
@@ -605,19 +618,21 @@ function writeNode(node: MarkNode, before: string, after: string, w: Writing): s
 
 /** A number given to a line by hand as it stands in the braces: bare where it can be. */
 const numberToken = (n: string) =>
-  /^[^\s{}"|\\~>#+^-][^\s{}"|\\]*$/.test(n)
+  /^[^\s{}"|\\~>#+^:@-][^\s{}"|\\]*$/.test(n)
     ? n
     : JSON.stringify(n).replace(/[{}]/g, (c) => (c === '{' ? '\\u007b' : '\\u007d'));
 
 /** What is said of a line, in braces, for its end; '' where nothing is said. The indent is said only where asked. */
-export function markText(mark: InlineLineMark | null, withIndent: boolean): string {
+export function markText(
+  mark: InlineLineMark | null,
+  withIndent: boolean,
+  numberingWord: InlineWriting['numberingWord'],
+): string {
   if (!mark) return '';
   const said: string[] = [];
   if (mark.number) said.push(numberToken(mark.number));
-  if (mark.counted === false) said.push('-');
-  if (mark.hidden) said.push('~');
-  if (mark.shown) said.push('+');
   if (mark.continues) said.push('^');
+  said.push(...numbersText(mark.numbers, numberingWord));
   if (withIndent && mark.indent) said.push(`> ${mark.indent}`);
   if (mark.margin) said.push(`| ${mark.margin.replace(/[\\{}]/g, (c) => `\\${c}`)}`);
   return said.length ? `{${said.join(' ')}}` : '';
@@ -638,13 +653,13 @@ function contentLines(content: Inline[], form: LineForm, w: Writing): string[] {
   for (const line of linesOf(content)) {
     const raw = writeNodes(treeOf(line.content), '', '', w);
     const parts = raw.split('\n').map(escapeLineStart);
-    const mark = markText(line.mark, form === 'prose');
+    const mark = markText(line.mark, form === 'prose', w.numberingWord);
     const lastAt = parts.length - 1;
     if (mark) parts[lastAt] = parts[lastAt] ? `${parts[lastAt]} ${mark}` : mark;
     if (form === 'verse' && line.mark?.indent) {
       // The indent as spaces at the start; where the line has no words, in the braces.
       if (raw) parts[0] = `${'  '.repeat(line.mark.indent)}${parts[0]}`;
-      else parts[0] = markText(line.mark, true);
+      else parts[0] = markText(line.mark, true, w.numberingWord);
     }
     segments.push(...parts);
   }
@@ -702,6 +717,8 @@ export interface InlineReading {
   kindOf: (name: string) => string;
   /** The id of a reference by its key; null where there is none, and what cites it is then a loose citation. */
   citeId: (key: string) => string | null;
+  /** The id of a numbering by the word that it is called by. */
+  numberingOf: (word: string) => string;
 }
 
 /** Where what is said of a line stood, while the words around it are read. */
@@ -992,7 +1009,7 @@ class Reader {
     else if (EMPHASIS_OF[c]) got = this.emphasis(c);
     else if (c === '~' || c === '=') got = this.verbatim(c);
     else if (c === '$') got = this.math();
-    else if (c === '{' && s[at + 1] === '#') got = this.refmark();
+    else if (c === '{' && s[at + 1] === '@') got = this.place();
     else if (c === '{' && s.startsWith('{{{', at)) got = this.field();
     else if (c === '{' && s[at + 1] === '}') {
       // Empty braces, as Org writes after an entity or a space at a line's end: nothing.
@@ -1088,22 +1105,13 @@ class Reader {
     return withMark(kids, name, true);
   }
 
-  refmark(): Item[] | null {
-    const s = this.s;
-    if (this.lastOf('}') < this.i + 2) return null;
-    let label = '';
-    for (let j = this.i + 2; j < s.length; j++) {
-      const c = s[j];
-      if (c === '\n' || c === '\0') return null;
-      if (c === '\\' && j + 1 < s.length && '\\{}'.includes(s[j + 1])) {
-        label += s[++j];
-      } else if (c === '}') {
-        if (!label.trim()) return null;
-        this.i = j + 1;
-        return [{ kind: 'refmark', label: label.trim() }];
-      } else label += c;
-    }
-    return null;
+  /** A number at a place. */
+  place(): Item[] | null {
+    const read = readPlace(this.s, this.i, this.ctx.numberingOf);
+    if (!read) return null;
+    const { end, ...place } = read;
+    this.i = end;
+    return [{ kind: 'place', ...place }];
   }
 
   /** A macro of Org's that is a field; any other is left as the words it is. */
@@ -1145,6 +1153,13 @@ class Reader {
     this.i += 2;
     if (parts && (desc === 'n' || desc === 'name' || desc === 'page'))
       return [{ kind: 'crossref', target: parts[2], form: desc === 'n' ? 'number' : desc }];
+    if (parts && /^@\S+$/.test(desc))
+      return [
+        {
+          ...{ kind: 'crossref', target: parts[2], form: 'numbering' },
+          numbering: this.ctx.numberingOf(desc.slice(1)),
+        },
+      ];
     if (!kids.length) return [{ kind: 'text', text: target, marks: { link: { href: target } } }];
     return withMark(kids, 'link', { href: target });
   }
@@ -1262,7 +1277,10 @@ function merged(items: Item[]): Item[] {
 }
 
 /** What is said of a line, read from what stands in its braces; null where it is not that. */
-export function readMarkText(said: string): Omit<InlineLineMark, 'kind'> | null {
+export function readMarkText(
+  said: string,
+  numberingOf: InlineReading['numberingOf'],
+): Omit<InlineLineMark, 'kind'> | null {
   let s = said.trim();
   const out: Omit<InlineLineMark, 'kind'> = {};
   if (s.startsWith('"')) {
@@ -1275,7 +1293,7 @@ export function readMarkText(said: string): Omit<InlineLineMark, 'kind'> | null 
     }
     s = s.slice(j + 1);
   } else {
-    const n = /^[^\s{}"|\\~>#+^-][^\s{}"|\\]*/.exec(s)?.[0];
+    const n = /^[^\s{}"|\\~>#+^:@-][^\s{}"|\\]*/.exec(s)?.[0];
     if (n) {
       out.number = n;
       s = s.slice(n.length);
@@ -1284,18 +1302,14 @@ export function readMarkText(said: string): Omit<InlineLineMark, 'kind'> | null 
   for (;;) {
     s = s.replace(/^\s+/, '');
     if (!s) break;
-    if (/^-(\s|$)/.test(s)) {
-      out.counted = false;
-      s = s.slice(1);
-    } else if (/^~(\s|$)/.test(s)) {
-      out.hidden = true;
-      s = s.slice(1);
-    } else if (/^\+(\s|$)/.test(s)) {
-      out.shown = true;
-      s = s.slice(1);
-    } else if (/^\^(\s|$)/.test(s)) {
+    if (/^\^(\s|$)/.test(s)) {
       out.continues = true;
       s = s.slice(1);
+    } else if (s.startsWith(':')) {
+      const read = readNumbersText(s, numberingOf);
+      if (!read) return null;
+      out.numbers = { ...out.numbers, ...read.numbers };
+      s = read.rest;
     } else if (/^>\s*\d+(\s|$)/.test(s)) {
       const m = /^>\s*(\d+)/.exec(s)!;
       out.indent = Number(m[1]);
@@ -1309,7 +1323,10 @@ export function readMarkText(said: string): Omit<InlineLineMark, 'kind'> | null 
 }
 
 /** What is said at a line's end, and the line without it; the line as it was where nothing is said. */
-export function splitMark(line: string): {
+export function splitMark(
+  line: string,
+  numberingOf: InlineReading['numberingOf'],
+): {
   line: string;
   mark: Omit<InlineLineMark, 'kind'> | null;
 } {
@@ -1323,7 +1340,9 @@ export function splitMark(line: string): {
     }
   if (open < 0 || (open > 0 && !isSpace(t[open - 1])) || t[open + 1] === '#')
     return { line, mark: null };
-  const mark = readMarkText(t.slice(open + 1, -1));
+  // A number at the place where the line ends.
+  if (t[open + 1] === '@') return { line, mark: null };
+  const mark = readMarkText(t.slice(open + 1, -1), numberingOf);
   if (!mark) return { line, mark: null };
   return { line: open > 0 ? t.slice(0, open - 1) : '', mark };
 }
@@ -1360,7 +1379,7 @@ export function readContentLines(
     } else line = line.replace(/^[ \t]+/, '');
     const cut = splitBreak(line);
     line = cut.line;
-    const marked = splitMark(line);
+    const marked = splitMark(line, ctx.numberingOf);
     line = unescapeLineStart(marked.line);
     if (form === 'verse') {
       if (indent || marked.mark) {

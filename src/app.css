@@ -516,8 +516,8 @@ body.dragging * {
   initial-value: 0px;
 }
 .prose p[data-run],
-.prose p[data-numbers],
-.prose p[data-margins] {
+.prose p[data-margins],
+[data-number-sides] p {
   position: relative;
 }
 .prose .run-line {
@@ -544,9 +544,11 @@ body.dragging * {
    that it runs past the numbers rather than through them: along the whole
    run where any of its paragraphs is numbered (`data-run-numbers`, which
    the editor sets on all of them), so that it does not jump in beside
-   those that are not. */
-.prose p[data-run-numbers='left'] > .run-line {
-  left: calc(-1 * (var(--numbers-gap, 0.25cm) + 3em) - var(--inset));
+   those that are not. As far out as the numbers reach (`--numbers-left`). */
+.prose p[data-run-numbers] > .run-line {
+  left: calc(
+    -1 * max(var(--numbers-gap, 0.25cm) + 3em, var(--numbers-left, 0px) + 0.8em) - var(--inset)
+  );
 }
 /* The bracket is darker while the cursor is in the run. */
 .prose p[data-current] > .run-line {
@@ -934,8 +936,9 @@ span.math.selected {
   background: var(--accent-softer);
   box-shadow: 0 0 0 1px var(--accent);
 }
-/* A reference mark: small and raised on screen, whatever the layout makes of it. */
-.refmark {
+/* A number at a place in the text: small and raised where one writes, whatever the design makes of it. What it shows is
+   said of it (numberings/places.ts) and drawn here, so that it is no part of the words. */
+.place-number {
   font-family: var(--font-ui);
   font-size: 0.66em;
   font-variant-numeric: lining-nums;
@@ -946,14 +949,45 @@ span.math.selected {
   color: var(--accent-strong);
   white-space: nowrap;
   user-select: none;
+  -webkit-user-select: none;
 }
-.prose:not(.static) .refmark {
+.place-number[data-words]::before {
+  content: attr(data-words);
+}
+/* One that is not printed here, or stands in a margin. */
+.place-number[data-as='sign']::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+/* One that no numbering reaches, and one of the lines of the page, which is seen with the marks of whitespace alone. */
+.place-number:is([data-as='away'], [data-as='page']) {
+  color: var(--ink-4);
+}
+:root:not([data-marks='on']) .place-number[data-as='page'] {
+  display: none;
+}
+/* What was changed of it by hand. */
+:root[data-marks='on'] .place-number[data-set]::before {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.prose:not(.static) .place-number {
   cursor: pointer;
 }
-.prose:not(.static) .refmark:hover,
-.refmark.ProseMirror-selectednode {
+.prose:not(.static) .place-number:hover,
+.place-number.ProseMirror-selectednode {
   background: var(--accent-softer);
   box-shadow: 0 0 0 1px var(--accent);
+}
+/* While numbers are placed, a press in a text puts one there. */
+:root[data-putting] .prose {
+  cursor: crosshair;
 }
 /* What was written, where it cannot be shown as mathematics. */
 .math.waiting,
@@ -1428,105 +1462,102 @@ span.math.selected {
   margin-top: 0.2em;
 }
 
-/* The numbers in the margin of a numbered stretch, at the start of each
-   line, on the side the stretch or the layout says (`data-numbers`, which
-   the editor sets on its paragraphs), and words in the margin beside a
-   line, on the other side. Where one writes, the numbers are widgets at the
-   start of their lines (editor/numbers.ts), which open a field for the
-   line's number when pressed; in a text shown without an editor they are
-   drawn from `data-n` on a `.line-number` before the line, and the words from
-   `data-words` on a `.line-margin`. Each stands at
-   the height of its line, where it would be in the line, and as far from
-   the edge the paragraphs share as the layout says, whatever the indent of
-   their kind: `--numbers-gap`, and for the annotations
-   `--annotations-gap-across` and `--annotations-gap-beside`, which the text
-   view sets from the layout in force; the defaults are the core's. */
-.prose.static p:has(.line-number) {
-  position: relative;
+/* The numbers along a text, and the words beside its lines. A number is an
+   empty element, whose words are written here (`data-n`), so that they are no
+   part of the text: the same where one writes, as widgets
+   (editor/numbered.ts), and where the text is drawn without an editor
+   (numberings/drawn.svelte.ts). In a margin it stands at the height of its
+   line, and as far from the edge that the paragraphs share as the room of its
+   numbering is (`--out`, which numberings/standing.ts gives, measured by
+   the size of the text so that they stand in a column whatever size the
+   paragraph has), whatever the indent of the kind. */
+:is(.prose, [data-number-sides]) {
+  /* About as wide as a figure of a number is. */
+  --number-sign: calc(var(--text-size, 17px) * 0.42);
 }
 .prose .line-number {
-  position: absolute;
-  right: calc(100% + var(--numbers-gap, 0.25cm) + var(--inset));
-  min-width: 1em;
-  white-space: nowrap;
-  text-align: right;
-  font-family: var(--font-text);
-  font-size: 0.8em;
+  white-space: pre;
   font-style: normal;
   font-weight: normal;
   font-variant-caps: normal;
   letter-spacing: 0;
   text-transform: none;
   text-indent: 0;
-  line-height: 2;
-  color: var(--ink-4);
-  font-variant-numeric: tabular-nums;
-  cursor: text;
+  text-decoration: none;
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
 }
-.prose.static .line-number[data-n]::before {
+.prose .line-number::before {
   content: attr(data-n);
-}
-.prose.static .line-margin[data-words]::before {
-  content: attr(data-words);
-}
-/* A number given by hand: as dark as the text, so that it is seen to be one. */
-.prose .line-number[data-given],
-.prose.static .line-number[data-n-set] {
-  color: var(--ink-2);
-  font-weight: 600;
-}
-/* A number that is counted and held back: seen where one writes, in parentheses; the document shows none. */
-.prose .line-number.held {
+  font-family: var(--font-text);
+  font-size: calc(var(--text-size, 17px) * 0.8);
   color: var(--ink-4);
-  font-weight: normal;
+  font-variant-numeric: tabular-nums;
 }
-/* A number given by hand that the page does not show, as the count shows
-   only every so many: dark, as given numbers are, and in parentheses. */
-.prose .line-number.held[data-given] {
+.prose .line-number:hover::before {
   color: var(--ink-2);
-  font-weight: 600;
 }
-.prose .line-number.held::before {
-  content: '(';
+.prose .line-number:is([data-side='left'], [data-side='right']) {
+  position: absolute;
+  min-width: calc(3 * var(--number-sign));
 }
-.prose .line-number.held::after {
-  content: ')';
-}
-/* The place for a number where none is shown: seen when the pointer rests on the paragraph. */
-.prose .line-number.blank {
-  opacity: 0;
-  transition: opacity var(--fast) var(--ease);
-}
-.prose .line-number.blank::before {
-  content: '#';
-}
-.prose p[data-numbers]:hover .line-number.blank {
-  opacity: 0.6;
-}
-.prose .line-number.editing,
-.prose p[data-numbers]:hover .line-number.editing {
-  opacity: 1;
-}
-.prose .line-number.editing::before {
-  content: none;
-}
-/* The field for the number, in the place of the number. */
-.prose .line-number-field {
-  box-sizing: border-box;
-  width: 3.2em;
-  height: 1.5em;
-  margin: 0;
-  padding: 0 3px;
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-  background: var(--paper-raised, var(--paper));
-  color: var(--ink);
-  font: inherit;
+.prose .line-number[data-side='left'] {
+  right: calc(100% + var(--out, var(--numbers-gap, 0.25cm)) + var(--inset) + var(--aside, 0px));
   text-align: right;
-  outline: none;
 }
+.prose .line-number[data-side='right'] {
+  left: calc(100% + var(--out, var(--numbers-gap, 0.25cm)) + var(--aside, 0px));
+  text-align: left;
+}
+/* As far from the paragraph itself, where that is set in. */
+.prose .line-number[data-side='left'][data-from-paragraph] {
+  right: calc(
+    100% + var(--out, var(--numbers-gap, 0.25cm)) - var(--indent, 0) * var(--step, 1.5em)
+  );
+}
+/* One that stands in the text, small and raised before the words of its line. */
+.prose .line-number[data-side='text'] {
+  margin-right: 0.2em;
+}
+.prose .line-number[data-side='text']::before {
+  font-size: 0.66em;
+  font-variant-numeric: lining-nums;
+  vertical-align: super;
+  line-height: 0;
+}
+/* And one that stands over it, on a line of its own. */
+.prose .line-number[data-side='above'] {
+  display: block;
+}
+/* That of a place within a line stands over the words there, between the lines. */
+.prose .line-number[data-side='above'][data-place] {
+  position: absolute;
+  margin-top: -0.85em;
+}
+.prose .line-number[data-side='above'][data-place]::before {
+  font-size: 0.66em;
+}
+/* One that is not printed is seen where one points, in the margin beside its line; a line that has none has a sign there to press. */
+.prose .line-number[data-unshown]::before {
+  color: transparent;
+}
+.prose .line-number[data-unshown]:hover::before {
+  color: var(--ink-4);
+}
+.prose .line-number[data-n='']::before {
+  content: '\00a0#\00a0';
+}
+/* What was changed by hand, with the signs of formatting: a thin line under the number, also where none is printed. */
+:root[data-marks='on'] .prose .line-number[data-set]::before {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* The words beside a line: across from the numbers, unless the design says
+   otherwise (`data-annotations`, on what the text stands in), as far from the text as it says, on every line. */
 .prose .line-margin {
   position: absolute;
   left: calc(100% + var(--annotations-gap-across, 0.25cm));
@@ -1545,41 +1576,44 @@ span.math.selected {
   -webkit-user-select: none;
   pointer-events: none;
 }
-/* The numbers at the right. */
-.prose p[data-numbers='right'] .line-number {
-  right: auto;
-  left: calc(100% + var(--numbers-gap, 0.25cm));
-  text-align: left;
+.prose.static .line-margin[data-words]::before {
+  content: attr(data-words);
 }
-/* The annotations stand on the side the numbering sets on their paragraph
-   (`data-annotations`): across from the numbers, unless the layout says
-   otherwise, as far from the text as the layout says, on every line. At
-   the right, with room for them, but never more than a part of a narrow
+/* At the right, with room for them, but never more than a part of a narrow
    text. */
-.prose p[data-annotations='right'] {
+.prose p[data-margins]:not([data-annotations='left'] *) {
   margin-right: min(calc(var(--annotations-gap-across, 0.25cm) + 7.2em), 30%);
 }
 /* At the left, at their length, but never under the bracket of the run and
    its label, which are the text view's and which the page has not: where
    the length would put them there, just outside it. */
-.prose p[data-annotations='left'] .line-margin {
+[data-annotations='left'] .line-margin {
   left: auto;
   right: calc(100% + max(var(--annotations-gap-across, 0.25cm), 2.2em) + var(--inset));
   text-align: right;
 }
-/* On the numbers' side, at the length the layout gives them there: at the
+/* On the side where numbers stand, at the length the design gives them there, and past the numbers: at the
    left outside the bracket too, which stands outside the numbers. */
-.prose p[data-annotations='left'][data-numbers='left'] .line-margin {
+[data-annotations='left'][data-number-sides~='left'] .line-margin {
   right: calc(
-    100% + max(var(--annotations-gap-beside, 1.5cm), var(--numbers-gap, 0.25cm) + 5.6em) +
+    100% +
+      max(
+        var(--annotations-gap-beside, 1.5cm),
+        var(--numbers-gap, 0.25cm) + 5.6em,
+        var(--numbers-left, 0px) + 3em
+      ) +
       var(--inset)
   );
 }
-.prose p[data-annotations='right'][data-numbers='right'] .line-margin {
-  left: calc(100% + var(--annotations-gap-beside, 1.5cm));
+[data-annotations='right'][data-number-sides~='right'] .line-margin {
+  left: calc(100% + max(var(--annotations-gap-beside, 1.5cm), var(--numbers-right, 0px) + 0.8em));
 }
-.prose p[data-annotations='right'][data-numbers='right'] {
-  margin-right: min(calc(var(--annotations-gap-beside, 1.5cm) + 7.2em), 40%);
+[data-annotations='right'][data-number-sides~='right']
+  p[data-margins]:not([data-annotations='left'] *) {
+  margin-right: min(
+    calc(max(var(--annotations-gap-beside, 1.5cm), var(--numbers-right, 0px) + 0.8em) + 7.2em),
+    40%
+  );
 }
 
 /* A break of the page or of the column: a dashed line across the text with

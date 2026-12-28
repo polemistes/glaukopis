@@ -178,9 +178,9 @@ fn what_the_writer_says_of_one_note_holds_and_it_is_counted_by_itself() {
     assert_eq!(foot(&read), ["note: 1 As the others.", "note: 2 As they are."]);
     // The other way about, and called by their lines those at the end have their signs all the same.
     let mut design = at_end(json!({}));
-    design.notes.lines = true;
+    super::reading_tests::call_by_lines(&mut design, 5);
     let read = read_in(&doc, &design, STYLE);
-    assert_eq!(foot(&read), ["note-apart: As they are."]);
+    assert_eq!(foot(&read), ["note-apart: 00 As they are."]);
     assert_eq!(
         at_ends(&read)[0][2..],
         ["endnote: 1. As the others.", "endnote: 2. Against them.", "endnote: 3. Against them too."]

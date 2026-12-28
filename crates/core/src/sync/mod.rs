@@ -40,9 +40,9 @@ use crate::paths::DataDir;
 /// that of Snippets, which is no more (`converter/`), and no project says it. The fourth is
 /// the fields in a text, the fifth the captions that are paragraphs, where
 /// a text has a table or things beside each other, the sixth the words that
-/// are made a target, and the seventh an image in the cell of a table, what a list has for
-/// a caption and the words that go with a field.
-pub const FORM: u32 = 7;
+/// are made a target, the seventh an image in the cell of a table, what a list has for
+/// a caption and the words that go with a field, and the eighth the numberings of a text.
+pub const FORM: u32 = 8;
 
 /// What the system calls this device: offered as its name among the
 /// writer's devices, which the writer may change before it is sent

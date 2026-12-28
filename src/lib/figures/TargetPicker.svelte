@@ -2,7 +2,8 @@
   /**
    * Where what the text is to point to is chosen: a figure, an equation, a
    * count, a part of the document of the element in view, or words in it that are made a target. The counts stand
-   * under what they count, as the writer calls that.
+   * under what they count, as the writer calls that. Words can be pointed to by their page, or by the number that a
+   * numbering of the text gives them.
    */
   import Brackets from '@lucide/svelte/icons/brackets';
   import Heading from '@lucide/svelte/icons/heading';
@@ -15,10 +16,13 @@
   import { t } from '$lib/i18n';
   import { keyLabel } from '$lib/shell/keys.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
+  import type { Pointing } from '$lib/project/model/schema';
   import Popover from '$lib/ui/Popover.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import { comesTo } from '$lib/ui/rows';
   import { showWords, type Shown } from './counted';
   import { numbering, pointerShown } from './numbering.svelte';
+  import { waysTo } from './pointing';
   import type { Pointed } from '$lib/project/model/labels';
   import { pictures } from '$lib/files/pictures.svelte';
 
@@ -32,7 +36,10 @@
 
   let query = $state('');
   // svelte-ignore state_referenced_locally
-  let byPage = $state(request.form === 'page');
+  let byPage = $state(request.by?.form === 'page');
+  /** The numbering whose number words are pointed to by, where they have one of it; else they are by their page. */
+  // svelte-ignore state_referenced_locally
+  let byNumbering = $state(request.by?.numbering ?? '');
   let active = $state(0);
   let input = $state<HTMLInputElement>();
   let box = $state<HTMLInputElement>();
@@ -90,8 +97,14 @@
     });
   });
 
-  /** Words in a text have nothing but their page to be known by. */
-  const pageAlone = $derived(rows[active]?.kind === 'words');
+  /** Of words in a text, their page and the numbers that they have there. */
+  const waysOf = (one: Pointed | undefined) =>
+    one?.kind === 'words' ? waysTo({ project, at: request.at }, one) : [];
+  const ways = $derived(waysOf(rows[active]));
+  /** Which of those is chosen: nothing for the page. */
+  const chosen = $derived(ways.find(({ by }) => by.numbering === byNumbering)?.by.numbering ?? '');
+  /** Words have nothing but their page to be known by, where no numbering numbers them. */
+  const pageAlone = $derived(ways.length === 1);
 
   $effect(() => {
     input?.focus();
@@ -110,10 +123,16 @@
       ?.scrollIntoView({ block: 'nearest' });
   });
 
+  function howTo(target: Pointed): Pointing {
+    if (target.kind !== 'words') return { form: byPage ? 'page' : 'full' };
+    const way = waysOf(target).find(({ by }) => by.numbering === byNumbering && byNumbering);
+    return way?.by ?? { form: 'page' };
+  }
+
   function pick(target: Pointed) {
     // The first time that something points to a count, it is given what it is pointed to by.
     const id = target.id || project.countId(target.element, target.nth ?? 0);
-    if (id) request.onpick({ ...target, id }, byPage || target.kind === 'words' ? 'page' : 'full');
+    if (id) request.onpick({ ...target, id }, howTo(target));
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -222,17 +241,34 @@
       {/each}
     </div>
 
-    <label class="by">
-      <input
-        type="checkbox"
-        bind:this={box}
-        bind:checked={() => byPage || pageAlone, (ticked) => (byPage = ticked)}
-        disabled={pageAlone}
-        {onkeydown}
-        data-by-page
-      />
-      {t('figures-targets-by-page')}
-    </label>
+    {#if ways.length > 1}
+      <div class="by">
+        <Select
+          size="sm"
+          label={t('figures-points-by')}
+          value={chosen}
+          options={ways.map(({ by, label, shown }) => ({
+            value: by.numbering ?? '',
+            label: by.numbering ? `${label}: ${shown.text}` : label,
+          }))}
+          onchange={(id) => (byNumbering = id)}
+          onkeydown={(event) => event.key === 'Enter' && onkeydown(event)}
+          data-by-numbering
+        />
+      </div>
+    {:else}
+      <label class="by">
+        <input
+          type="checkbox"
+          bind:this={box}
+          bind:checked={() => byPage || pageAlone, (ticked) => (byPage = ticked)}
+          disabled={pageAlone}
+          {onkeydown}
+          data-by-page
+        />
+        {t('figures-targets-by-page')}
+      </label>
+    {/if}
 
     <div class="actions">
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> <kbd>{keyLabel('Enter')}</kbd></span>
@@ -339,6 +375,9 @@
     border-top: 1px solid var(--line);
     font-size: var(--text-sm);
     cursor: pointer;
+  }
+  .by :global(.field) {
+    flex: 1;
   }
   .actions {
     display: flex;

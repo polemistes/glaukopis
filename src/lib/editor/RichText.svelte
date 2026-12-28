@@ -18,7 +18,7 @@
   import type { Came, TextHolder } from './holder';
   import type { Captioned } from '$lib/project/model/captions';
   import type { RectLike } from '$lib/ui/floating';
-  import type { ResolvedPos, Slice } from 'prosemirror-model';
+  import type { Node as ProseNode, ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
   import { edgeOf, gapAt, insertCitation } from './base/commands';
   import {
@@ -36,7 +36,8 @@
     hooksOf,
     quietly,
     viewsByDom,
-    type NumbersLayout,
+    type LinesShown,
+    type NumbersAlong,
   } from './base/ui.svelte';
   import {
     copiedHtml,
@@ -51,31 +52,20 @@
   import { copyWritten, putWritten } from '$lib/references/copying';
   import type { Cited } from '$lib/api/documents';
   import { keyOf } from '$lib/shell/keys.svelte';
-  import { bodySchema, titleSchema } from '$lib/project/model/schema';
+  import { bodySchema, pointingOf, titleSchema } from '$lib/project/model/schema';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import { sharedUndo } from './undo';
   import { setLanguage } from './base/commands';
   import { letGoSelected, tellSelected } from './base/selected';
-  import {
-    LAYOUT_NUMBERS,
-    measuresOf,
-    numbersLayoutOf,
-    lineAsked,
-    markLine,
-    numberingAsked,
-    numberStretch,
-    paragraphsFromHere,
-    redrawShape,
-    type LineAsked,
-    type NumberingAsked,
-  } from './numbers';
+  import { linesShown, measuresOf, PLAIN_LINES, redrawShape } from './lines-shown';
+  import { annotateLine, annotationAsked, type AnnotationAsked } from './annotations';
+  import { areMoved, countedAnew, followNumbers, numbersSelected, numberUnder } from './numbered';
+  import AnnotationDialog from './AnnotationDialog.svelte';
   import LanguageDialog from './LanguageDialog.svelte';
-  import LineDialog from './LineDialog.svelte';
-  import LineNumberingDialog from './LineNumberingDialog.svelte';
   import { kindName } from './base/kinds';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
-  import { RefMarkView } from './refmarks';
+  import { PlaceView, pressToPut } from './place-numbers.svelte';
   import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { HeldFileView } from '$lib/figures/file-view';
@@ -93,8 +83,8 @@
   import { insertCrossRef, insertFigure } from './base/commands';
   import { letGoAt } from './base/dragged';
   import { spotAt } from './base/places';
-  import type { Spot } from '$lib/api/pages';
-  import { refForm } from '$lib/project/model/text';
+  import type { Spot, Step } from '$lib/api/pages';
+  import { besideText } from '$lib/numberings/standing';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
   import { spellingFor } from '$lib/spelling/menu';
@@ -212,43 +202,82 @@
     });
   });
 
-  // What the design of the document that is shown says of the numbers of a stretch that
-  // does not say: every how many, and on which side, and where
-  // the annotations of lines stand. The editor
-  // is given it through a hook. The numbers of lines and the brackets of
-  // runs are not drawn anew on every keystroke, so the editor is told to
-  // draw them anew when what they are drawn with changes: the design's
-  // numbers, the kinds of the writer's own (which are counted, and their
-  // names on the brackets), and the language of the interface, in which
-  // the names of the kinds of the catalogue are said. That is what this
+  // What the design of the document that is shown says of the lines, and the kinds of the writer's own, whose
+  // names stand on the brackets of runs, as those of the catalogue do in the language of the interface. The
+  // brackets and the signs of lists are not drawn anew on every keystroke, so the editor is told to
+  // draw them anew when what they are drawn with changes. That is what this
   // depends on; the rest is read untracked.
   const designShown = $derived(
     kind === 'body' && owner && holder.has(owner) ? holder.shownOf(at ?? owner) : undefined,
   );
-  const numbersLayout = $derived(numbersLayoutOf(designShown));
-  let drawnWith: { numbers: NumbersLayout; kinds: unknown; language: string } | null = null;
+  const lines = $derived(linesShown(designShown));
+
+  /** The element whose document the text is shown as part of, in which its numbers are counted. */
+  const within = $derived(at ?? (owner && holder.has(owner) ? holder.topOf(owner) : undefined));
+  const numbersNow = (): NumbersAlong | undefined =>
+    kind === 'body' && owner && within && holder.has(owner)
+      ? holder.numbersAlong?.(owner, within)
+      : undefined;
+  const numbered = $derived(numbersNow());
+  const beside = $derived(besideText(numbered, lines.annotations));
+  /** The numbers as the editor has been told of them. */
+  let told: NumbersAlong | undefined = untrack(() => numbered);
+
+  let drawnWith: {
+    lines: LinesShown;
+    kinds: unknown;
+    language: string;
+    reaching: NumbersAlong['reaching'];
+  } | null = null;
   $effect(() => {
     const now = {
-      numbers: numbersLayout,
+      lines,
       kinds: holder.passageKinds,
       language: languages.current,
+      reaching: numbered?.reaching ?? [],
     };
+    const along = numbered;
     void made;
     untrack(() => {
-      // At first, the editor was made with what is now, and the design's numbers as given.
-      const was = drawnWith ?? { ...now, numbers: LAYOUT_NUMBERS };
+      told = along;
+      // At first, the editor was made with what is now, and the lines as the plain design has them.
+      const was = drawnWith ?? { ...now, lines: PLAIN_LINES };
       drawnWith = now;
       const changed =
-        now.numbers.every !== was.numbers.every ||
-        now.numbers.side !== was.numbers.side ||
-        now.numbers.annotations !== was.numbers.annotations ||
-        now.numbers.step !== was.numbers.step ||
-        now.numbers.kinds !== was.numbers.kinds ||
+        now.lines.kinds !== was.lines.kinds ||
         now.kinds !== was.kinds ||
-        now.language !== was.language;
-      if (view && kind === 'body' && changed) redrawShape(view);
+        now.language !== was.language ||
+        now.reaching.length !== was.reaching.length ||
+        now.reaching.some((one, n) => one.of !== was.reaching[n].of);
+      if (!view || kind !== 'body') return;
+      if (changed) redrawShape(view);
+      followNumbers(view, along);
     });
   });
+
+  // The numbers are pressed where they are seen, and not where one writes on the pages.
+  $effect(() => {
+    if (!host || !owner || !within || kind !== 'body' || seenAt) return;
+    const [root, element, at] = [host, owner, within];
+    return untrack(() =>
+      holder.numbersPressed?.(root, () => ({
+        at,
+        element,
+        of: (el) => (view ? numberUnder(view, told, el) : null),
+        selected: () => (view ? numbersSelected(view.state, told) : []),
+        placeAt: (x, y) => {
+          const pos = view?.posAtCoords({ left: x, top: y })?.pos;
+          if (!view || pos === undefined) return null;
+          const { left, top, bottom } = view.coordsAtPos(pos);
+          const rect = new DOMRect(left, top, 0, bottom - top);
+          return { spot: spotAt(view.state.doc, pos, 'body'), rect };
+        },
+      })),
+    );
+  });
+
+  /** What is selected is being copied, and not cut or dragged. */
+  let isCopied = false;
 
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
@@ -350,26 +379,13 @@
   const ownKinds = $derived(holder.passageKinds.filter((k) => k.family === 'paragraph'));
 
   // The windows the menus and the bracket of a run ask for through the
-  // hooks: how the lines are numbered from the cursor on, and what is said
-  // of the line the cursor is in; and the language of what is
+  // hooks: the words beside the line the cursor is in, and the language of what is
   // selected.
-  let numbering = $state<(NumberingAsked & { view: EditorView }) | null>(null);
-  let numberingLine = $state<(LineAsked & { view: EditorView }) | null>(null);
+  let annotating = $state<(AnnotationAsked & { view: EditorView }) | null>(null);
   let asking = $state<{ view: EditorView; tag: string | null } | null>(null);
-  function askNumbering(v: EditorView) {
-    const asked = numberingAsked(
-      v.state,
-      untrack(() => ownKinds),
-    );
-    if (asked) numbering = { ...asked, view: v };
-  }
-  function askLine(v: EditorView) {
-    const asked = lineAsked(
-      v.state,
-      untrack(() => ownKinds),
-      untrack(() => numbersLayout),
-    );
-    if (asked) numberingLine = { ...asked, view: v };
+  function askAnnotation(v: EditorView) {
+    const asked = annotationAsked(v.state);
+    if (asked) annotating = { ...asked, view: v };
   }
   function askLanguage(v: EditorView, tag: string | null) {
     asking = { view: v, tag };
@@ -455,6 +471,10 @@
     v.focus();
   }
 
+  /** How a cross-reference points; nothing of what is none. */
+  const pointingFrom = (node: ProseNode | null) =>
+    node?.type.name === 'crossref' ? pointingOf(node.attrs.form, node.attrs.numbering) : undefined;
+
   /**
    * Asks what the text is to point to, and puts the words where the cursor
    * is; or, with `pos`, in place of the words that stand there. What can be
@@ -466,16 +486,16 @@
     editorUi.pickTarget({
       anchor: rectAt(v, from),
       at: at ?? holder.topOf(element),
-      form: pos === undefined ? undefined : refForm(v.state.doc.nodeAt(pos)?.attrs.form),
-      onpick: (target, form) => {
+      by: pointingFrom(pos === undefined ? null : v.state.doc.nodeAt(pos)),
+      onpick: (target, by) => {
         editorUi.closeTargets(false);
         if (v.isDestroyed) return;
         v.focus();
         const there = pos === undefined ? null : v.state.doc.nodeAt(pos);
         if (pos !== undefined && there?.type.name === 'crossref') {
-          v.dispatch(v.state.tr.setNodeMarkup(pos, undefined, { target: target.id, form }));
+          v.dispatch(v.state.tr.setNodeMarkup(pos, undefined, { target: target.id, ...by }));
         } else {
-          insertCrossRef(target.id, form)(v.state, v.dispatch);
+          insertCrossRef(target.id, by)(v.state, v.dispatch);
         }
       },
       oncancel: () => v.focus(),
@@ -566,11 +586,17 @@
       inView: untrack(() => inView),
       // The kinds of the writer's own, for what they are based on: a line of verse, a kind that is counted, the name of a run.
       passageKinds: () => holder.passageKinds,
-      // What the design says of the numbers of a stretch: see above.
-      numbers: () => drawnWith?.numbers ?? LAYOUT_NUMBERS,
-      // The windows of the numbering and of a language, and the language of the document for the one of a language.
-      askNumbering: kind === 'body' ? askNumbering : undefined,
-      askLine: kind === 'body' ? askLine : undefined,
+      // What the design says of the lines, and the numbers along them: see above.
+      lines: () => drawnWith?.lines ?? PLAIN_LINES,
+      numbered: () => told,
+      numberingItem: (paragraphs: readonly { steps: Step[] }[], kinds: string[]) =>
+        untrack(() =>
+          kind === 'body' && owner && within
+            ? (holder.numberingItem?.(owner, within, paragraphs, kinds) ?? null)
+            : null,
+        ),
+      // The windows of an annotation and of a language, and the language of the document for the one of a language.
+      askAnnotation: kind === 'body' ? askAnnotation : undefined,
       askLanguage: kind === 'body' ? askLanguage : undefined,
       language: () => untrack(() => language),
       copyCitation,
@@ -621,7 +647,7 @@
                 figure: (node, v, getPos) => new FigureView(node, v, getPos),
                 row: (node) => new RowView(node),
                 crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
-                refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
+                place: (node, v, getPos) => new PlaceView(node, v, getPos),
                 field: (node, v, getPos) => new FieldView(node, v, getPos),
                 pagebreak: (node) => new PageBreakView(node),
                 file: (node, v, getPos) => new HeldFileView(node, v, getPos),
@@ -656,6 +682,8 @@
         // Text pasted as text is what is written there, line by line (see `clipboard.ts`).
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
         transformPasted: keepsCited,
+        // What was said by hand of the number of a line goes with the line where it is cut, and not with a copy of it.
+        transformCopied: (slice) => (isCopied ? countedAnew(slice) : slice),
         // What is copied as text is as it is seen; as HTML, it has lists as lists and says all that Glaukopis reads back.
         clipboardTextSerializer: (slice, v) => seenText(slice, seenIn(v)),
         clipboardSerializer: copiedHtml(schema, () => (view ? seenIn(view) : { language })),
@@ -686,6 +714,11 @@
             letGoSelected(v);
             return false;
           },
+          copy: () => {
+            isCopied = true;
+            queueMicrotask(() => (isCopied = false));
+            return false;
+          },
           mousedown: () => {
             editorUi.selecting = true;
             window.addEventListener('mouseup', () => (editorUi.selecting = false), { once: true });
@@ -699,6 +732,11 @@
           if (v.isDestroyed) return;
           const { state, transactions } = v.state.applyTransaction(tr);
           v.updateState(state);
+          // What was changed may have taken the numbers of lines with it, or be about them: they are counted again before it is seen.
+          if (kind === 'body' && tr.docChanged && areMoved(v)) {
+            told = untrack(numbersNow);
+            followNumbers(v, told);
+          }
           onstate?.(v, transactions);
           if (v.hasFocus()) report(v);
         },
@@ -757,6 +795,7 @@
       quietly(v, () => put(gapAt(there) ?? Selection.near(there)));
     } else if (typeof where === 'object') {
       const point = pressedNow(where);
+      if (!quiet && pressToPut(v, point)) return;
       const at = v.posAtCoords(point);
       // What opens by a click is opened by the press that gave the text its editor too: the click itself
       // went to what stood here before.
@@ -798,7 +837,10 @@
 <div
   bind:this={host}
   class="rich-text {className}"
-  style={measuresOf(designShown)}
+  style="{measuresOf(designShown)}; {beside.style}"
+  data-number-sides={beside.sides}
+  data-outmost={beside.outmost}
+  data-annotations={beside.annotations}
   use:dropTarget={{
     accepts: (p) =>
       p.kind === 'references' ||
@@ -861,33 +903,12 @@
   }}
 ></div>
 
-{#if numbering}
-  <LineNumberingDialog
-    stretch={numbering.stretch}
-    layout={numbersLayout}
-    from={numbering.from}
-    kinds={numbering.kinds.map((id) => ({ id, name: kindName(id, holder.passageKinds) }))}
-    onclose={() => (numbering = null)}
-    onset={(how) => {
-      if (!numbering) return;
-      const v = numbering.view;
-      if (v.isDestroyed) return;
-      // From the paragraph the cursor is in, or those selected: the paragraphs before keep
-      // their numbering. Where the window begins at the stretch's own first paragraph and
-      // the number to count from is the one its first line has already, the stretch's own
-      // beginning is kept, so that a window applied as it stood changes nothing.
-      const paragraphs = paragraphsFromHere(v.state, ownKinds).map((p) => ({ pos: p.pos }));
-      const kept = numbering.atStart && how.numbering === 'counted' && how.from === numbering.now;
-      run(numberStretch(paragraphs, { ...how, from: kept ? numbering.stretch.from : how.from }), v);
-    }}
-  />
-{/if}
-
-{#if numberingLine}
-  <LineDialog
-    line={numberingLine}
-    onclose={() => (numberingLine = null)}
-    onset={(marks) => numberingLine && run(markLine(marks), numberingLine.view)}
+{#if annotating}
+  <AnnotationDialog
+    asked={annotating}
+    side={beside.annotations}
+    onclose={() => (annotating = null)}
+    onset={(words) => annotating && run(annotateLine(words), annotating.view)}
   />
 {/if}
 

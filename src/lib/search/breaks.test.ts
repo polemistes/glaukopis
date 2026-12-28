@@ -370,7 +370,7 @@ describe('replacing with breaks', () => {
     () => {
       const verse = paragraph([linemark({ number: '12', margin: 'ia.' }), t('Two.')], 'line', {
         indent: 1,
-        numbering: 'counted',
+        numberings: { L: true },
       });
       const replaced = (blocks: Block[], words: string, by: string) => {
         const { pr, elements } = project(blocks);
@@ -403,8 +403,12 @@ describe('replacing with breaks', () => {
     },
   );
 
-  it('keeps the reference marks where paragraphs are joined and split', () => {
-    const mark = (label: string): Inline => ({ kind: 'refmark', label });
+  it('keeps the numbers at places where paragraphs are joined and split', () => {
+    const mark = (number: string): Inline => ({
+      kind: 'place',
+      numbering: 'V',
+      said: { number },
+    });
     const { pr, elements } = project([
       p(mark('327a'), t('I went down'), mark('b')),
       p(mark('c')),

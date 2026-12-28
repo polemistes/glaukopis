@@ -4,10 +4,10 @@ use serde_json::{Value, json};
 
 use super::map::*;
 use crate::page_tests::STYLE;
-use crate::read::design::Design;
+use crate::read::design::{Design, NUMBER_MARGIN, NUMBER_TEXT};
 use crate::read::order::in_order;
 use crate::read::reading::{Place, Step};
-use crate::read::reading_tests::{of, read_in, section, shows, with_boxed, with_number, written_at};
+use crate::read::reading_tests::{call_by_lines, of, read_in, section, shows, with_boxed, with_number, written_at};
 use crate::read::ready::{Came, Ready};
 use crate::read::shapes::Shape;
 use crate::set::book::Book;
@@ -16,6 +16,7 @@ use crate::set::figure_tests::shot;
 use crate::set::flow_tests::{prose, say, small};
 use crate::set::source::{Kind, Spot};
 use glaukopis_document::fixtures::{cite, kind, mark, marked, para, reference, text};
+use glaukopis_document::numberings::NumberPosition;
 use glaukopis_document::{Block, Document, Inline, Stand};
 
 /// What a thing in the text is told by, where its letters are gone through.
@@ -232,7 +233,16 @@ pub(crate) fn look_at_maps(book: &Book, name: &str) {
 /// Every text that stands on the pages says how it is set, and every word and every small sign of it.
 pub(crate) fn looks_are_told(book: &Book) {
     for of in (0..book.pages.len()).flat_map(|n| map(book, n).boxes) {
-        for MapThing { kind, place, style, lines, signs, .. } in of.things {
+        for MapThing { kind, place, style, lines, signs, numbers, .. } in of.things {
+            for number in numbers.iter().filter(|number| number.printed.is_some()) {
+                let in_text = number.position == NumberPosition::Text;
+                let style = if in_text { NUMBER_TEXT } else { NUMBER_MARGIN };
+                let spot = Spot { place: place.clone(), at: number.at };
+                let asked = Asked { kind, style: style.into(), spot, letter: false, to: None, cell: None };
+                let told = look(book, &asked).unwrap_or_else(|| panic!("{number:?} of {place:?} is not told of"));
+                assert_eq!(told.path, Some(format!("styles/{style}")));
+                assert!(number.line < lines.as_ref().unwrap().len() as u32 && number.width > 0.0, "{number:?}");
+            }
             for sign in &signs {
                 // A note that was made of a citation is known by where that stands.
                 let cited = kind == Kind::Note && !matches!(place.steps.last(), Some(Step::Note(_)));
@@ -625,7 +635,7 @@ fn a_map_tells_of_the_small_signs_of_a_text_and_how_each_looks() {
     assert_eq!(told(Kind::Text, "todo-done-sign", block(2), 0).unwrap().look().size, 5.0);
     // Where notes are called by their lines there is no number in the text, and that of the line stands before the note.
     let mut by_line = small(300.0, 400.0, json!({}));
-    by_line.notes.lines = true;
+    call_by_lines(&mut by_line, 5);
     let book = Book::new(read_in(&doc, &by_line, STYLE), by_line.clone());
     looks_are_told(&book);
     let signs = |kind: Kind| things(&book, 1, kind).remove(0).signs;

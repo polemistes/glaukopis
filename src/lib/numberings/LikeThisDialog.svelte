@@ -1,0 +1,221 @@
+<script lang="ts">
+  /**
+   * All that is typed like a number that was selected (`typed.ts`), in the order it stands in, each with some words about it
+   * and the number that it becomes. Those that do not follow the others are marked, and not ticked. What is ticked is
+   * made numbers of a numbering that is there, or of a new one, in one step.
+   */
+  import { untrack } from 'svelte';
+  import { t } from '$lib/i18n';
+  import { keyOf } from '$lib/project/model/numberings-reach';
+  import Button from '$lib/ui/Button.svelte';
+  import Dialog from '$lib/ui/Dialog.svelte';
+  import FixedRows from '$lib/ui/FixedRows.svelte';
+  import Select from '$lib/ui/Select.svelte';
+  import { truncate } from '$lib/references/format';
+  import type { LikeAsked } from './like.svelte';
+  import { becomes, makeNumbers, typedLike, type ToBe } from './making';
+  import { namesOf } from './names';
+  import { numberingsAt } from './putting.svelte';
+  import { followingOf, numberingFor, type Typed } from './typed';
+
+  interface Props {
+    asked: LikeAsked;
+    onclose: () => void;
+  }
+
+  let { asked, onclose }: Props = $props();
+  const { project, at, element, like, typed: selected } = untrack(() => asked);
+
+  /** So high is a row, and so many of them are seen at once. */
+  const [ROW, SEEN] = [30, 12];
+  /** What stands for a new numbering among those that are there. */
+  const NEW = 'new';
+
+  const there = $derived(numberingsAt(project, at, element));
+  const names = $derived(namesOf(there.map(({ of }) => of)));
+  let chosen = $state(
+    untrack(() => {
+      // The nearest of places, since what is typed in the midst of a text is mostly that.
+      const nearest = there.findLast(({ of }) => of.numbers === 'places');
+      return nearest ? keyOf(nearest) : NEW;
+    }),
+  );
+  const over = $derived(project.pathTo(element));
+  let belongs = $state(element);
+
+  const reached = $derived(there.find((one) => keyOf(one) === chosen) ?? null);
+  /** A new one takes how its numbers are written from those that it is made for. */
+  const toBe = (all: readonly Typed[]): ToBe => ({
+    element: belongs,
+    draft: numberingFor(like, all.length ? all.map((one) => one.number) : [selected.number]),
+  });
+  const found = $derived(typedLike(project, at, like, reached ?? toBe([])));
+  const by = $derived(reached ?? toBe(found));
+  const follows = $derived.by(() => {
+    const does = followingOf(
+      found.map(({ number }) => number),
+      reached?.of,
+    );
+    return new Set(found.filter((_, n) => does[n]));
+  });
+
+  const isSelected = (one: Typed) =>
+    one.element === selected.element &&
+    one.at === selected.at &&
+    JSON.stringify(one.steps) === JSON.stringify(selected.steps);
+  /** What the writer ticked and unticked otherwise than it is at first. */
+  let turned = $state.raw<ReadonlyMap<Typed, boolean>>(new Map());
+  const isTicked = (one: Typed) => turned.get(one) ?? (follows.has(one) || isSelected(one));
+  const ticked = $derived(found.filter(isTicked));
+  const numbers = $derived(becomes(project, at, ticked, by));
+
+  const turn = (some: readonly Typed[], on: boolean) =>
+    (turned = new Map([...turned, ...some.map((one) => [one, on] as const)]));
+
+  function make() {
+    makeNumbers(project, at, ticked, by);
+    onclose();
+  }
+
+  const placeOf = (one: Typed) => `${one.element} ${JSON.stringify(one.steps)} ${one.at}`;
+</script>
+
+{#snippet row(one: Typed)}
+  {@const becoming = numbers.get(one)?.label}
+  <label
+    class="row"
+    class:off={!isTicked(one)}
+    class:astray={!follows.has(one)}
+    style:height="{ROW}px"
+    data-like-row
+    data-in-order={follows.has(one)}
+  >
+    <input
+      type="checkbox"
+      checked={isTicked(one)}
+      onchange={(event) => turn([one], event.currentTarget.checked)}
+    />
+    <!-- The end of the words before it is what is seen of them. -->
+    <span class="before"><bdi>{one.before}</bdi></span>
+    <span class="typed">{one.words}</span>
+    <span class="after truncate">{one.after}</span>
+    <span class="note">{follows.has(one) ? '' : t('editor-like-not-in-order')}</span>
+    <span class="becomes" data-like-becomes>{becoming ?? ''}</span>
+  </label>
+{/snippet}
+
+<Dialog open title={t('editor-like-title')} width={720} written={false} {onclose}>
+  <div class="body" data-like-this>
+    <div class="fields">
+      <Select
+        label={t('editor-like-numbering')}
+        bind:value={chosen}
+        options={[
+          ...there.map((one) => ({ value: keyOf(one), label: names.get(one.of.id)! })),
+          { value: NEW, label: t('editor-like-new') },
+        ]}
+        data-like-numbering
+      />
+      {#if !reached && over.length > 1}
+        <Select
+          label={t('editor-like-belongs')}
+          bind:value={belongs}
+          options={over.map((id) => ({
+            value: id,
+            label: truncate(project.node(id)?.title || t('project-untitled'), 40),
+          }))}
+          data-like-belongs
+        />
+      {/if}
+    </div>
+    <div class="over">
+      <span class="count">{t('editor-like-found', { count: found.length })}</span>
+      <Button size="sm" variant="ghost" onclick={() => turn(found, true)} data-like-all>
+        {t('editor-like-all')}
+      </Button>
+      <Button size="sm" variant="ghost" onclick={() => turn(found, false)} data-like-none>
+        {t('editor-like-none')}
+      </Button>
+    </div>
+    <div class="list" style:height="{Math.min(Math.max(found.length, 3), SEEN) * ROW}px">
+      <FixedRows items={found} rowHeight={ROW} key={placeOf} {row} />
+    </div>
+  </div>
+
+  {#snippet footer()}
+    <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
+    <Button variant="primary" disabled={!ticked.length} onclick={make} data-like-make>
+      {t('editor-like-make', { count: ticked.length })}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<style>
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .over {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .count {
+    flex: 1;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .list {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto 4.5em;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .row:hover {
+    background: var(--paper-hover);
+  }
+  .before,
+  .after {
+    overflow: hidden;
+    font-family: var(--font-text);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .before {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .typed {
+    font-family: var(--font-text);
+    font-weight: 600;
+  }
+  .note {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+  .astray .typed {
+    color: var(--danger);
+  }
+  .becomes {
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: end;
+  }
+  .off :is(.before, .typed, .after) {
+    opacity: 0.55;
+  }
+</style>

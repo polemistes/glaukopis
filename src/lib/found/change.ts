@@ -72,7 +72,7 @@ export interface Making {
 /**
  * Where a place of the passage is in the node that holds it. In the
  * passage what is no text is one sign whatever it holds, or nothing, as a
- * reference mark is (`signIn`): the start of something is after what is
+ * number at a place is (`signIn`): the start of something is after what is
  * nothing there, and its end (`end`) before it, so that a change of what
  * was found never takes in a mark beside it.
  */

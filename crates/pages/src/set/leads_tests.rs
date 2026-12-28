@@ -12,7 +12,7 @@ use super::table_tests::table;
 use crate::read::design::Design;
 use crate::read::fields::Late;
 use crate::read::reading::{Place, Step, What};
-use crate::read::reading_tests::{of, read_in, section, with_boxed};
+use crate::read::reading_tests::{call_by_lines, of, read_in, section, with_boxed};
 use crate::read::ready::{Came, Ready, To};
 use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
@@ -368,7 +368,9 @@ fn what_leads_somewhere_is_pressed_in_the_pdf() {
     for (apart, by_line) in [(false, false), (true, false), (false, true)] {
         let mut design = pages_of("1");
         design.styles.get_mut("note").unwrap().insert("signApart".into(), apart.into());
-        (design.notes.lines, design.lines.pages) = (by_line, by_line);
+        if by_line {
+            call_by_lines(&mut design, 5);
+        }
         say(&mut design, json!({"past": 9}));
         let book = made(&doc, &design);
         look_at(&book.flow, &book.pages, &design, &format!("pressed-{apart}-{by_line}"));

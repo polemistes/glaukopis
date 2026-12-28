@@ -44,6 +44,22 @@ history-removed-by = Removed by { $name }
 history-changed-by = Changed by { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = cross-reference
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = numbered
+history-number-not-counted = not numbered
+history-number-shown = shown
+history-number-not-shown = not shown
+history-number-again = begins again
+history-number-not-again = goes on
+history-number-joined = part of the one before
+history-number-position = { $position ->
+    [left] left margin
+    [right] right margin
+    [inner] inner margin
+    [outer] outer margin
+    [text] in the text
+   *[above] above
+}
 history-name-moment = Name this moment
 history-name-placeholder = Name
 history-named = The moment is called “{ $name }”.

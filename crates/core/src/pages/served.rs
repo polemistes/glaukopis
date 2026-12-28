@@ -146,7 +146,7 @@ enum Answer {
     Boxes(Vec<BoxOn>),
     Laid(Option<Laid>),
     Designs(Vec<DesignShown>),
-    /// What each way finds: the inline numbers both have, the paragraphs of each, the ties made by hand.
+    /// What each way finds: the numbers at places in the text that both have, the paragraphs of each, the ties made by hand.
     InStep(Option<(usize, [usize; 2], usize)>),
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
@@ -559,7 +559,7 @@ pub fn designs(work: &Path, key: &str) -> Result<Vec<DesignShown>> {
 }
 
 /// What each way of keeping two elements in step all through finds in them, by their ids, in the document of a key as
-/// it was handed over last: how many inline numbers both have, how many paragraphs each, and how many ties were made
+/// it was handed over last: how many numbers at places in the text both have, how many paragraphs each, and how many ties were made
 /// by hand between them. None where either is not in it, or one stands under the other.
 pub fn in_step(work: &Path, key: &str, a: &str, b: &str) -> Result<Option<InStep>> {
     of_pages(&folder(work, key), |child| {

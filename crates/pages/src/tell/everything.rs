@@ -20,7 +20,7 @@ use crate::read::carried::Pages;
 use crate::read::cells::{Celled, Ruled};
 use crate::read::colour;
 use crate::read::design::{
-    Captions, Contents, Design, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together, step_of,
+    Captions, Contents, Design, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together, step_of,
 };
 use crate::read::reading::{Element, Item, Lane};
 use crate::read::settings::{Begins, Look, Said};
@@ -154,13 +154,11 @@ impl Part<'_> {
     }
 }
 
-/// What the design says of notes, of a contents, of the numbers of lines and of what captions begin with, which is of
-/// no one of them alone.
+/// What the design says of notes, of a contents and of what captions begin with, which is of no one of them alone.
 pub(super) fn of_design(told: &mut LookTold, design: &Design) {
     let all = [
         ("notes", said_of(&design.notes)),
         ("contents", said_of(&design.contents)),
-        ("lines", said_of(&design.lines)),
         ("spine", said_of(&design.spine)),
         ("captions", said_of(&design.captions)),
     ];
@@ -462,7 +460,6 @@ pub fn known() -> Value {
         "box": of!(BoxDesign),
         "notes": of!(Notes),
         "contents": of!(Contents),
-        "lines": of!(LineNumbers),
         "uses": of!(Use),
         "spine": of!(Spine),
         "captions": of!(Captions),

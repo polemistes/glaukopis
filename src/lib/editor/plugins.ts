@@ -75,9 +75,11 @@ import { changedRanges } from './base/changes';
 import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { targetCopies } from './base/targets';
 import { toggleGround } from './ground';
-import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
+import { annotations } from './annotations';
+import { numbersAlong } from './numbered';
 import { acrossParallel, backOutOfParallel, inParallel } from './parallel';
-import { refMarkKey } from './refmarks';
+import { numberKey } from './numbers-put';
+import { placeNumbers } from './place-numbers.svelte';
 import { insertHardSpace, insertTab, spaces } from './spaces';
 import type { EditorHooks, KeyAction } from './base/ui.svelte';
 
@@ -374,7 +376,7 @@ export const OPENED = [
   'equation',
   'figure',
   'crossref',
-  'refmark',
+  'place',
   'field',
 ];
 
@@ -446,7 +448,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       if (view && hooks.point) hooks.point(view);
       return !!hooks.point;
     },
-    'Mod-Alt-k': refMarkKey,
+    'Mod-Alt-k': numberKey,
     'Shift-Mod-c': (_state, _dispatch, view) => {
       if (view && hooks.cite) hooks.cite(view, false);
       return !!hooks.cite;
@@ -543,23 +545,26 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       kindBegins: (kind) => hooks.kindBegins?.(kind) ?? [],
       own,
     }),
+    // The numbers at places in the text: see `place-numbers.svelte.ts`.
+    placeNumbers(),
     // The signs of the hard spaces and the tabs: see `spaces.ts`.
     spaces(),
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.
     lineMarks(),
     // The lines that begin where the line before ended, set in by measuring it: see `continues.ts`.
     continuesPlugin(own),
-    // The numbers of the lines of a numbered stretch: see `numbers.ts`.
-    stretchNumbersPlugin(own, () => hooks.numbers?.() ?? LAYOUT_NUMBERS),
+    // The numbers along the text, and the words beside its lines: see `numbered.ts` and `annotations.ts`.
+    numbersAlong(() => hooks.numbered?.()),
+    annotations(),
     // The signs and the numbers before the points of lists: see `point-numbers.ts`.
-    pointNumbers(own, () => hooks.numbers?.().kinds),
+    pointNumbers(own, () => hooks.lines?.().kinds),
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
     // The bracket of every run, with its name: see `brackets.ts`.
     runBrackets(
       own,
       (kind) => kindName(kind, own()),
-      () => hooks.numbers?.() ?? LAYOUT_NUMBERS,
+      () => hooks.numbered?.()?.reaching.map((one) => one.of) ?? [],
     ),
     // Tables: before the keys of the text, since Tab and the arrows mean something of their own in them.
     ...tablePlugins(),

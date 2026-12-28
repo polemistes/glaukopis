@@ -13,7 +13,7 @@ use crate::read::reading::{Step, What};
 use crate::read::reading_tests::{printed as lines_of, read_in, read_whole};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
-use crate::set::flow::{Aside, Of, Stands};
+use crate::set::flow::{Of, Stands};
 use crate::set::source::{Kind, Spot};
 use crate::tell::everything::{AskedOf, everything, known};
 use crate::tell::map::{Asked, LookTold, look};
@@ -791,32 +791,43 @@ fn a_page_that_ends_in_a_text_in_a_box_has_it_go_on_on_the_next() {
 }
 
 #[test]
-fn the_lines_of_a_text_in_a_box_are_numbered_where_that_is_said_within_it() {
-    let said = json!({"lines/pages": true, "lines/every": 1}).as_object().cloned().unwrap();
-    let numbers = |within: &str, all_of_it: bool| {
+fn the_lines_of_a_text_in_a_box_are_numbered_by_a_numbering_of_its_own() {
+    let said = json!({"id": "l", "numbers": "page-lines", "every": 1, "again": "page"});
+    let numbers = |of_element: Option<usize>| {
         let mut d = leveled(json!({"outer": 0, "width": 60}));
         crate::read::reading_tests::over(&mut d, json!({"pages": {"text": {"boxes": {"text": {"width": 100}}}}}));
-        d.lines.pages = all_of_it;
-        let nearer = Nearer { within: [(within.to_owned(), said.clone())].into(), ..Nearer::default() };
-        let all = doc(vec![told("a", 1, 400), told("b", 1, 90)]);
+        let mut all = doc(vec![told("a", 1, 400), told("b", 1, 90)]);
+        match of_element {
+            Some(n) => {
+                all.numberings = serde_json::from_value(json!([over_key(&said)])).unwrap();
+                all.sections[n].numbered = vec!["k".into()];
+            }
+            None => crate::read::reading_tests::number_by(&mut d, "l", said.clone()),
+        }
         let answers = crate::answers_tests::answered(&all, STYLE, &questions(&all, &d));
-        let book = Book::new(crate::read::reading::read(&all, &d, &nearer, answers, None), d.clone());
+        let book = Book::new(crate::read::reading::read(&all, &d, &Nearer::default(), answers, None), d.clone());
         let page = &book.pages[0];
         let of = |name: &str| {
-            let things = pieces(page).filter(|(of, _)| &*of.name == name).flat_map(|(_, piece)| &piece.filled.things);
-            let number = |put: &crate::set::flow::Put| match &put.what {
-                Stands::Aside { words, what: Aside::Number, .. } => words.parse::<usize>().ok(),
-                _ => None,
-            };
-            things.filter_map(number).collect::<Vec<_>>()
+            let there = pieces(page).filter(|(of, _)| &*of.name == name);
+            let numbers = there.flat_map(|(_, piece)| {
+                crate::page_tests::numbers_beside(&book.flow, &book.running[0], &piece.filled.things)
+            });
+            numbers.filter_map(|(words, ..)| words.parse::<usize>().ok()).collect::<Vec<_>>()
         };
         (of("small"), of("text"))
     };
-    let (small, text) = numbers("b", false);
+    let (small, text) = numbers(Some(1));
     assert!(text.is_empty() && small.len() > 4 && small == (1..=small.len()).collect::<Vec<_>>(), "{small:?}");
-    // That of the document is of its own text.
-    let (small, text) = numbers("none", true);
+    // That of the document is of its running text.
+    let (small, text) = numbers(None);
     assert!(small.is_empty() && !text.is_empty());
+}
+
+/// A numbering as it is handed over with a document, by the key `k`.
+fn over_key(said: &Value) -> Value {
+    let mut said = said.clone();
+    said["key"] = "k".into();
+    said
 }
 
 #[test]

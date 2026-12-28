@@ -2,13 +2,12 @@
  * The shape of a text as the editor finds it in its nodes: the
  * lines of a paragraph, each with the line mark that begins it, and the
  * runs of paragraphs of one kind. Nothing here is stored: a run is seen,
- * and drawn by its bracket (`editor/brackets.ts`); the numbers of a stretch are
- * counted by `project/model/lines.ts` over the paragraphs as blocks.
+ * and drawn by its bracket (`editor/brackets.ts`).
  */
 
 import type { Node } from 'prosemirror-model';
+import type { Transaction } from 'prosemirror-state';
 import { renamed, type BasedKind } from '$lib/project/model/families';
-import type { Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';
 import { amongOthers } from './kinds';
 
 /** A line of a paragraph in the document. */
@@ -50,67 +49,37 @@ export function linesOfNode(paragraph: Node, pos: number): LineAt[] {
       if (first) mark = child;
     } else if (child.isText) {
       if (child.text?.trim()) blank = false;
-    } else blank = false;
+    } else if (name !== 'place') blank = false;
     first = false;
   });
   out.push({ index: out.length, start, end: pos + paragraph.nodeSize - 1, mark, blank });
   return out;
 }
 
-/** What a line mark says, as the text model has it. */
-export function markOf(node: Node): InlineLineMark {
-  const a = node.attrs;
-  return {
-    kind: 'linemark',
-    ...(typeof a.number === 'string' && a.number.trim() ? { number: a.number.trim() } : {}),
-    ...(a.counted === false ? { counted: false as const } : {}),
-    ...(a.hidden === true ? { hidden: true as const } : {}),
-    ...(a.shown === true && a.hidden !== true ? { shown: true as const } : {}),
-    ...(typeof a.margin === 'string' && a.margin.trim() ? { margin: a.margin.trim() } : {}),
-    ...(Number(a.indent) > 0 ? { indent: Number(a.indent) } : {}),
-    ...(a.continues === true ? { continues: true as const } : {}),
-  };
-}
-
 /** Whether the attributes of a line mark say anything. */
 export function marksAnything(attrs: Record<string, unknown>): boolean {
   return !!(
     (typeof attrs.number === 'string' && attrs.number.trim()) ||
-    attrs.counted === false ||
-    attrs.hidden === true ||
-    attrs.shown === true ||
     (typeof attrs.margin === 'string' && attrs.margin.trim()) ||
     Number(attrs.indent) > 0 ||
-    attrs.continues === true
+    attrs.continues === true ||
+    attrs.numbers
   );
 }
 
-/**
- * A paragraph as the text model has it, as much as the count of its lines
- * needs: its kind, its settings, and its content as text, line breaks and
- * line marks; what is neither text nor a line is a sign that is read.
- */
-export function blockOf(node: Node): ParagraphBlock {
-  const content: Inline[] = [];
-  node.forEach((child) => {
-    if (child.isText) content.push({ kind: 'text', text: child.text ?? '', marks: {} });
-    else if (child.type.name === 'hard_break') content.push({ kind: 'break' });
-    else if (child.type.name === 'linemark') content.push(markOf(child));
-    else content.push({ kind: 'text', text: '￼', marks: {} });
-  });
-  const numbering = node.attrs.numbering;
-  return {
-    kind: 'paragraph',
-    name: kindOfNode(node),
-    indent: Number(node.attrs.indent) || 0,
-    ...(numbering === 'counted' || numbering === 'given' ? { numbering } : {}),
-    ...(Number(node.attrs.every) >= 1 ? { every: Number(node.attrs.every) } : {}),
-    ...(node.attrs.side === 'left' || node.attrs.side === 'right' ? { side: node.attrs.side } : {}),
-    ...(typeof node.attrs.only === 'string' && node.attrs.only ? { only: node.attrs.only } : {}),
-    ...(typeof node.attrs.from === 'string' && node.attrs.from ? { from: node.attrs.from } : {}),
-    ...(node.attrs.new === true ? { new: true as const } : {}),
-    content,
-  };
+/** Says something of a line, or no more: its mark is made where there is none, and taken away where it then says nothing. */
+export function markLine(tr: Transaction, line: LineAt, said: Record<string, unknown>) {
+  const type = tr.doc.type.schema.nodes.linemark;
+  if (!type) return;
+  const at = tr.mapping.map(line.start);
+  const attrs = { ...line.mark?.attrs, ...said };
+  if (!line.mark) {
+    if (marksAnything(attrs)) tr.insert(at, type.create(attrs));
+    return;
+  }
+  if (Object.keys(said).every((key) => (line.mark!.attrs[key] ?? null) === said[key])) return;
+  if (marksAnything(attrs)) tr.setNodeMarkup(at, undefined, attrs);
+  else tr.delete(at, at + 1);
 }
 
 /** Calls `f` with every node that holds paragraphs, and where its content begins: the text, the sides of texts side by side, the cells of tables. */
@@ -204,42 +173,5 @@ export function runsIn(parent: Node, start: number, own: readonly BasedKind[] = 
     out.push(current);
   });
   settle();
-  return out;
-}
-
-/**
- * The settings of a paragraph that say how the stretch it stands in is
- * numbered: paragraphs standing together that are numbered and have these
- * the same are numbered together (`project/model/lines.ts`).
- */
-export const STRETCH_ATTRS = ['numbering', 'every', 'side', 'only', 'from'] as const;
-
-/** Whether a paragraph is numbered: it is then of a stretch. */
-export function numberedNode(node: Node): boolean {
-  return node.attrs.numbering === 'counted' || node.attrs.numbering === 'given';
-}
-
-/** Whether two paragraphs are numbered, and alike, so that standing together they are of one stretch. */
-export function numberedAlike(a: Node, b: Node): boolean {
-  return (
-    numberedNode(a) &&
-    numberedNode(b) &&
-    STRETCH_ATTRS.every((k) => (a.attrs[k] ?? null) === (b.attrs[k] ?? null))
-  );
-}
-
-/**
- * The numbered stretches among paragraphs that stand one after the other,
- * as those of a run do: each of those numbered alike, together; a
- * paragraph that is not numbered parts them.
- */
-export function numberedStretches(paragraphs: readonly Placed[]): Placed[][] {
-  const out: Placed[][] = [];
-  let at: Placed[] | null = null;
-  for (const p of paragraphs) {
-    if (!numberedNode(p.node)) at = null;
-    else if (at && numberedAlike(at[at.length - 1].node, p.node)) at.push(p);
-    else out.push((at = [p]));
-  }
   return out;
 }

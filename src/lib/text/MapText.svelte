@@ -16,18 +16,25 @@
   import UnfoldVertical from '@lucide/svelte/icons/unfold-vertical';
   import Merge from '@lucide/svelte/icons/merge';
   import SplitSquareVertical from '@lucide/svelte/icons/split-square-vertical';
-  import Hash from '@lucide/svelte/icons/hash';
-  import ListOrdered from '@lucide/svelte/icons/list-ordered';
+  import PanelRight from '@lucide/svelte/icons/panel-right';
   import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
-  import { continueLine, continuesAt } from '$lib/editor/numbers';
+  import { continueLine, continuesAt } from '$lib/editor/continues';
+  import { numbersSelected, paragraphsSelected } from '$lib/editor/numbered';
+  import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+  import { takePressed, type PressedLine } from '$lib/numberings/drawn.svelte';
+  import type { Numbering } from '$lib/api/numberings';
+  import { testHook } from '$lib/shell/testing';
+  import { numberingItem, numberItem } from '$lib/numberings/menu';
   import { widthFor } from '$lib/project/model/picture-width';
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
+  import { likeThisItems } from '$lib/editor/numbers-put';
   import type RichText from '$lib/editor/RichText.svelte';
   import type { FocusAt } from '$lib/editor/RichText.svelte';
   import { bodySchema } from '$lib/project/model/schema';
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/base/ui.svelte';
   import { citationLabel } from '$lib/editor/base/references.svelte';
-  import { numbering, pointerText } from '$lib/figures/numbering.svelte';
+  import { numbering } from '$lib/figures/numbering.svelte';
+  import { pointerText } from '$lib/figures/pointing';
   import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
@@ -48,6 +55,7 @@
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { kindColour } from '$lib/project/model/kinds';
   import { endsWritten } from '$lib/project/model/changing/links';
+  import { shareNumberings } from '$lib/project/model/changing/numberings-moved';
   import { holdsNothing, moveThreadsOfRest } from '$lib/project/model/changing/texts';
   import { moveSaidOfRest } from '$lib/project/model/things-said';
   import {
@@ -595,6 +603,7 @@
       if (!newId) return null;
       // Divided, both halves keep the sources.
       project.shareSources(id, newId);
+      shareNumberings(project, id, newId);
       const title = name ? project.fragment(newId, 'title') : null;
       if (name && title) prosemirrorToYXmlFragment(nameDoc(name), title);
       const target = body ? project.fragment(newId, 'body') : null;
@@ -942,8 +951,7 @@
     nameless: () => at,
     labels: () => ({
       citation: citationLabel,
-      crossref: (target, form) =>
-        pointerText(numbering.of(project, documentAt).byId.get(target), form),
+      crossref: (target, by) => pointerText({ project, at: documentAt }, target, by),
     }),
     holder: (element, part) =>
       scroller?.querySelector<HTMLElement>(`[data-section="${element}"] [data-part="${part}"]`) ??
@@ -1281,6 +1289,13 @@
     find()?.scrollIntoView({ block: 'center' });
   }
 
+  // The scripts of e2e give the element in view numberings by this, where they are not about the window that makes them.
+  $effect(() =>
+    testHook('__glaukopisNumberings', (numberings: Numbering[]) =>
+      project.addNumberings(tree.root, numberings),
+    ),
+  );
+
   // ---- the menu of an element ----
 
   const actions: ElementActions = {
@@ -1310,8 +1325,8 @@
 
   /**
    * The menu of an element in the text. Where it is opened in a paragraph of
-   * the element's text, it begins with numbering the lines of the paragraphs
-   * there, the cursor's or those selected, which the editor's dialog asks.
+   * the element's text, it begins with the numberings of the paragraphs
+   * there, the cursor's or those selected, and with the numbers of the lines.
    * Opened on its name (`onName`), it is about the element, wherever the
    * cursor is in its text; and in the outline, where neither its name nor its
    * text is pressed to be written in, it has what does that too (`beside`).
@@ -1319,7 +1334,18 @@
   function menuFor(
     id: string,
     anchor: HTMLElement | null,
-    { inParagraph = false, onName = false, beside = false } = {},
+    {
+      inParagraph = false,
+      onName = false,
+      beside = false,
+      drawn = null,
+    }: {
+      inParagraph?: boolean;
+      onName?: boolean;
+      beside?: boolean;
+      /** What was pressed in the text while it was drawn without an editor. */
+      drawn?: PressedLine | null;
+    } = {},
   ): MenuItem[] {
     const view = onName || beside ? undefined : editors.get(id)?.body?.getView();
     // Text selected where the menu is opened is what a comment is on: taken now, before the menu takes the focus.
@@ -1347,23 +1373,31 @@
       });
     }
     if (inParagraph) {
-      // The editor is made where the text was pressed, if it was not there: it is looked for when chosen.
-      const ask = (which: 'askNumbering' | 'askLine') => () => {
-        const v = editors.get(id)?.body?.getView();
-        if (v) hooksOf.get(v)?.[which]?.(v);
-      };
-      extra.push(
-        {
-          label: t('editor-numbering-from-here-item'),
-          icon: ListOrdered,
-          action: ask('askNumbering'),
+      // Of a text that got its editor by the press, what was pressed is told: there is nothing in the editor yet.
+      const selected = view && !drawn ? paragraphsSelected(view.state) : null;
+      const inText = <Of extends object>(one: Of) => ({ element: id, ...one });
+      const numbering = numberingItem({
+        project,
+        at: documentAt,
+        paragraphs: drawn
+          ? [inText({ steps: drawn.steps })]
+          : (selected?.paragraphs ?? []).map(inText),
+        kinds: drawn ? [drawn.kind] : (selected?.kinds ?? []),
+      });
+      const along = view && hooksOf.get(view)?.numbered?.();
+      const numbers =
+        drawn?.numbers ??
+        (view ? numbersSelected(view.state, along).map((number) => inText({ number })) : []);
+      const number = numberItem({ project, at: documentAt, numbers });
+      extra.push(...(numbering ? [numbering] : []), ...(number ? [number] : []), {
+        label: t('editor-annotation-item'),
+        icon: PanelRight,
+        // The editor is made where the text was pressed, if it was not there: it is looked for when chosen.
+        action: () => {
+          const v = editors.get(id)?.body?.getView();
+          if (v) hooksOf.get(v)?.askAnnotation?.(v);
         },
-        {
-          label: t('editor-numbering-of-line-item'),
-          icon: Hash,
-          action: ask('askLine'),
-        },
-      );
+      });
       // Whether the line the cursor is in begins where the line before ended: the second part of a shared line.
       const own = project.passageKinds.filter((k) => k.family === 'paragraph');
       const continues = view ? continuesAt(view.state, own) : null;
@@ -1381,6 +1415,8 @@
         },
       });
     }
+    // Where a number that was typed is selected: all that are like it can be made numbers.
+    if (view) extra.push(...likeThisItems(view));
     if (view && view.hasFocus()) {
       extra.push({
         label: t(
@@ -1480,6 +1516,9 @@
   }
 
   function oncontextmenu(event: MouseEvent) {
+    // What was pressed in a text that was only drawn, which has its editor by the press.
+    const pressed = (event.target as HTMLElement).closest<HTMLElement>('[data-section]');
+    const drawn = pressed && takePressed(pressed.dataset.section!);
     // A misspelt word in text that is not being written has its own menu. What
     // is chosen in its place is put in by the editor, which is opened there.
     const spelt = openDrawnWordMenu(event, (drawn, at, word, by) => {
@@ -1501,7 +1540,8 @@
       menuWhenShown(id, thing.dataset.id, event);
       return;
     }
-    const inParagraph = !!target.closest('.body p') && !target.closest('table, .footnote');
+    const inParagraph =
+      !!drawn || (!!target.closest('.body p') && !target.closest('table, .footnote'));
     // The cursor goes where the text was pressed, unless it was pressed within
     // what is selected, so that the menu speaks of that line and that
     // paragraph: a right-click moves no cursor by itself, the editor leaving
@@ -1514,7 +1554,7 @@
       if (at && (selection.empty || at.pos < selection.from || at.pos > selection.to))
         view.dispatch(tr.setSelection(TextSelection.near(doc.resolve(at.pos))));
     }
-    openContextMenu(event, menuFor(id, section, { inParagraph, onName: part === 'title' }));
+    openContextMenu(event, menuFor(id, section, { inParagraph, onName: part === 'title', drawn }));
   }
 
   // ---- dragging ----
@@ -1649,7 +1689,7 @@
 
   let anchors = $state.raw(new Map<string, number>());
   let columnHeight = $state(0);
-  /** How far out the numbers or the dots of how deep the elements stand reach: the associations stand outside them. */
+  /** How far out the numbers or the dots of how deep the elements stand reach, or the numbers along their texts: the associations stand outside them. */
   let depthWidth = $state(0);
 
   function measure() {
@@ -1662,8 +1702,15 @@
       if (!heading) continue;
       const r = heading.getBoundingClientRect();
       next.set(el.dataset.section!, Math.round(r.top - base + Math.min(r.height / 2, 16)));
-      if (project.links.length)
-        widest = Math.max(widest, el.querySelector<HTMLElement>('.depth')?.offsetWidth ?? 0);
+      if (!project.links.length) continue;
+      widest = Math.max(widest, el.querySelector<HTMLElement>('.depth')?.offsetWidth ?? 0);
+      const n = el.querySelector<HTMLElement>('[data-outmost]')?.dataset.outmost;
+      const number = n && el.querySelector(`.line-number[data-side="left"][data-number="${n}"]`);
+      if (number)
+        widest = Math.max(
+          widest,
+          el.getBoundingClientRect().left - number.getBoundingClientRect().left,
+        );
     }
     anchors = next;
     depthWidth = widest;
@@ -1674,6 +1721,7 @@
     if (!column) return;
     void rows;
     void project.links;
+    if (project.links.length) void numbersOfTexts(project, documentAt);
     // Measured in the next frame: a change made while sizes are being
     // reported would be reported as a loop.
     let frame = requestAnimationFrame(measure);

@@ -52,8 +52,6 @@ pub(super) struct Laid {
     /// Where the next box begins, where the text came to an end before the
     /// box did; none where a row had no room.
     pub ended: Option<(At, Begins)>,
-    /// How many of the rows are counted.
-    count: usize,
     /// The last thing that was looked at, of the text and of the other of two.
     last: [Option<usize>; 2],
     /// What is in the way of the text: of the page first, then the pictures it goes beside.
@@ -472,8 +470,6 @@ impl Flow {
         if let Some((run, line)) = run.zip(line.as_mut()) {
             *line = self.loosened(of, line, run.opened.loose).0;
         }
-        // That line was counted with what stands there, where that was counted.
-        let number = on.and(c.row).and_then(|n| laid.rows[n].number);
         // A formula made smaller, or broken into lines, is as high as it is then.
         if let Some((frame, broken, scale)) = self.formula_in(of, width).filter(|f| f.1.is_some() || f.2 < 1.0) {
             let (up, down) = match broken {
@@ -509,10 +505,8 @@ impl Flow {
             right: c.right,
             column,
             shift: if open.nth == 0 { open.set.shift } else { 0.0 },
-            number,
             run,
             on: on.is_some(),
-            again: number.is_some(),
             ..Row::of(of)
         };
         // What was moved for something in its way says nothing of the room over it, nor does what is on a line that is there.
@@ -1029,13 +1023,8 @@ impl Flow {
                     }
                 }
             };
-            let Next::Line(mut row, on_grid) = next else { continue };
+            let Next::Line(row, on_grid) = next else { continue };
             let item = row.of.item();
-            // The names of elements are not counted among the lines, nor the other of two texts.
-            let of = &self.read.items[item];
-            if row.line.is_some() && !row.again && !of.opens && of.lane != Lane::Right {
-                row.number = space.lines.map(|before| before + laid.count + 1);
-            }
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
             // A picture may wait for the next box; and it does where another does that was before it.
             let begins = row.part.is_none_or(|part| part.from == Cut::default() && row.nth == 0);
@@ -1090,7 +1079,6 @@ impl Flow {
             } else if let Some(loose) = c.loose.as_mut().filter(|_| !row.beside) {
                 loose.push(n);
             }
-            laid.count += usize::from(row.number.is_some() && !row.again);
             self.take(&mut laid, c, *row);
             c.row = (!row.beside).then_some(n);
             if row.beside {
@@ -1229,8 +1217,8 @@ impl Flow {
         let (foot, rule, owed) = if space.later {
             let before = from.owed.iter().flat_map(|o| &o.notes).copied();
             let here = rows.iter().flat_map(|row| {
-                let (item, line) = (row.of.item(), row.number);
-                self.calls_of(row).into_iter().map(move |nth| Called { item, nth, line })
+                let item = row.of.item();
+                self.calls_of(row).into_iter().map(move |nth| Called { item, nth })
             });
             let all: Vec<_> = before.chain(here).collect();
             let (at, carry) = from.owed.as_ref().map_or((0, Carry::default()), |o| (o.at, o.carry));
@@ -1263,10 +1251,9 @@ impl Flow {
         let put_off = laid.put_off(count, from);
         let next = State { at, begins, owed, beside, put_off, ..State::default() };
         let last = rows.last().map(|r| r.of.item());
-        let lines = rows.iter().filter(|r| r.number.is_some() && !r.again).count();
         let turned = last.filter(|_| rows.last().is_some_and(|r| r.quarter.is_some()));
         let (seen, places) = (seen.unwrap_or(self.end().item), self.places(rows));
-        Filled { things, next, height, end, needs, seen, last, lines, turned, places }
+        Filled { things, next, height, end, needs, seen, last, turned, places }
     }
 
     /// How many places there are among some rows where the room may grow ([`Space::grows`]).

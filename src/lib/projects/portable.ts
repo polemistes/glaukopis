@@ -32,6 +32,7 @@ import { atEnd, keyAt, makeNode, OF_THE_TYPESET } from '$lib/project/model/chang
 import { timelinePointed, whenPointed } from '$lib/project/model/changing/copied';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
+import { FORM, raiseForm } from '$lib/project/model/form';
 import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { groundImagesIn } from '$lib/project/model/changing/grounds';
@@ -41,6 +42,7 @@ import {
   isOfPages,
   kindRenamed,
   kindsRenamed,
+  numberingRenamed,
   namedIn,
   type PagesSaid,
 } from '$lib/project/model/changing/designs';
@@ -134,8 +136,8 @@ const LEFT = new Set(['map', 'side', 'parent', 'order', 'title', 'body', 'origin
 /**
  * What the one element of a document made of an element gives the top of
  * that document, of what is said of it (`Making.fill`): what is known of it
- * and when it came, how far its writing has come, when it is, and what it
- * says of itself as a document. Not where it stood, its kind, or how it was
+ * and when it came, how far its writing has come, when it is, what it
+ * says of itself as a document, and the numberings of its text. Not where it stood, its kind, or how it was
  * shown under another.
  */
 const TOP_TAKES = [
@@ -148,6 +150,8 @@ const TOP_TAKES = [
   'heldType',
   'newTextsIn',
   'timeline',
+  'numberings',
+  'numberingsOff',
 ];
 
 /** How elements are made of a portable form, where not as new elements under one. */
@@ -330,6 +334,8 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
       own(kind.begins);
     }
     for (const used of n.uses) own(used);
+    for (const { kinds } of n.numberings)
+      for (const counted of Object.keys(kinds ?? {})) own(counted);
     for (const cited of n.cited) {
       const record = p.refs.get(cited);
       if (record) references.set(cited, structuredClone(record));
@@ -370,7 +376,7 @@ function fontsNamed(p: Project, elements: PortableElement[]): CarriedFont[] {
   const named = new Set<string>();
   const look = (list: PortableElement[]) => {
     for (const { facts, pages, children } of list) {
-      textsIn([facts.heldType, pages], named);
+      textsIn([facts.heldType, facts.numberings, pages], named);
       look(children);
     }
   };
@@ -620,6 +626,14 @@ export function makePortable(
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
       if (body instanceof Y.XmlFragment) writeBody(body, blocks);
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
+      // Its numberings count the writer's own kinds by their ids, which may be others here.
+      const { numberings } = e.facts;
+      if (Array.isArray(numberings) || e.facts.numberingsOff) raiseForm(p.doc, FORM);
+      if (Array.isArray(numberings))
+        n.set(
+          'numberings',
+          numberings.map((of: unknown) => numberingRenamed(structuredClone(of), kindOf)),
+        );
       if (how.moved && e.comments) p.takeThreads(id, e.comments);
     };
 

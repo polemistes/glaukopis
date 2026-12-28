@@ -4,6 +4,8 @@
  * read from there in `project/model/text.ts`.
  */
 
+import type { NumberingsHeld, NumberSaid, NumbersSaid } from './numberings';
+
 /** One work cited, with what is said about the place in it. */
 export interface CiteItem {
   /** The id of the reference in the library. */
@@ -22,10 +24,7 @@ export interface CiteItem {
 
 export type CiteMode = 'normal' | 'intext';
 
-/** How a stretch numbers its lines: not at all, counted from the first number given, or only by the numbers given. */
-export type Numbering = 'none' | 'counted' | 'given';
-
-/** The side the numbers stand on; nothing for the design's. */
+/** A margin of the text. */
 export type Side = 'left' | 'right';
 
 export interface InlineText {
@@ -61,8 +60,11 @@ export interface InlineMath {
   marks?: InlineText['marks'];
 }
 
-/** How words point to what they point to: as it is called, by its number alone, by its name, or by the number of the page it stands on. */
-export type RefForm = 'full' | 'number' | 'name' | 'page';
+/**
+ * How words point to what they point to: as it is called, by its number alone, by its name, by the number of the page it
+ * stands on, or by the number that a numbering of the text gives the place (`numberings.ts`).
+ */
+export type RefForm = 'full' | 'number' | 'name' | 'page' | 'numbering';
 
 /**
  * Words that point to something that stands in the document: a figure, an
@@ -73,17 +75,21 @@ export interface InlineCrossRef {
   /** The id of the figure or the equation, or of the element the part is made from. */
   target: string;
   form: RefForm;
+  /** The id of the numbering, where it is the number of one: the one that is meant where the target stands. */
+  numbering?: string;
   /** The marks it has, as words have them. */
   marks?: InlineText['marks'];
 }
 
 /**
- * A reference mark: a verse of the Bible, a page of Stephanus, a number of
- * Bekker. No part of the words; the design says how it is set.
+ * A number of a numbering that the writer put at a place in the text (`numberings.ts`), or, of one that numbers the lines
+ * of the page, what was said of the line that the place comes to stand in. No part of the words.
  */
-export interface InlineRefMark {
-  kind: 'refmark';
-  label: string;
+export interface InlinePlace {
+  kind: 'place';
+  /** The id of the numbering. */
+  numbering: string;
+  said?: NumberSaid;
   /** The marks it has, as words have them. */
   marks?: InlineText['marks'];
 }
@@ -134,26 +140,23 @@ export interface InlineField {
 }
 
 /**
- * What the writer said of one line by hand, where lines are numbered:
- * a mark at the start of the line — the first thing in its
- * paragraph, or the first after a line break. A number or label given by
- * hand, from which the count goes on (`lines.ts`); `counted: false` for a
- * line the count passes over; `hidden: true` for one that is counted and
- * never shows its number, `shown: true` for one that always does (never
- * both); words in the margin, the annotation; the line's indent, for verse;
- * and `continues: true` for a line that begins where the line before ended,
- * as the second part of a line shared by two speakers. What is
+ * What the writer said of one line by hand:
+ * a mark at the start of the line, the first thing in its
+ * paragraph, or the first after a line break. The number given to a point of a
+ * numbered list; words in the margin, the annotation; the line's indent, for verse;
+ * `continues: true` for a line that begins where the line before ended,
+ * as the second part of a line shared by two speakers; and what is said of its
+ * numbers in the numberings along the text. What is
  * not said is left out. A mark that says nothing is not written.
  */
 export interface InlineLineMark {
   kind: 'linemark';
   number?: string;
-  counted?: false;
-  hidden?: true;
-  shown?: true;
   margin?: string;
   indent?: number;
   continues?: true;
+  /** What is said of its number in each numbering, by their ids. */
+  numbers?: NumbersSaid;
 }
 
 export type Inline =
@@ -163,7 +166,7 @@ export type Inline =
   | InlineBreak
   | InlineMath
   | InlineCrossRef
-  | InlineRefMark
+  | InlinePlace
   | InlineField
   | InlineLineMark;
 
@@ -175,10 +178,7 @@ export type Stand = 'left' | 'center' | 'right';
  * for plain text; `indent` its steps of indentation, for items of lists and
  * any paragraph that is indented. A paragraph is lines, parted by line
  * breaks (`InlineBreak`); what is said of one line stands in a line mark at
- * its start. `numbering`, `every`, `side` and `only` are the settings of
- * the stretch it stands in: consecutive paragraphs with the same settings
- * are one stretch, numbered together, whatever their kinds (`lines.ts`).
- * `new` begins a new run of its kind, where two runs of one kind stand
+ * its start. `new` begins a new run of its kind, where two runs of one kind stand
  * together. `done` is said of a point to tick that is ticked, and of no
  * other paragraph; `short` of a caption. What is not said is left out when written.
  */
@@ -186,16 +186,8 @@ export interface ParagraphBlock {
   kind: 'paragraph';
   name: string;
   indent: number;
-  /** Absent for a paragraph that is not numbered. */
-  numbering?: Numbering;
-  /** Every how many a number shows; absent for the design's. */
-  every?: number;
-  /** The side the numbers stand on; absent for the design's. */
-  side?: Side;
-  /** The one kind whose lines are counted, by its id; absent for every kind that is counted. */
-  only?: string;
-  /** The number the count of the stretch begins from, taken up at its first counted line; absent where it begins at the first number given. */
-  from?: string;
+  /** Which numberings are turned on or off for it alone, by their ids. */
+  numberings?: NumberingsHeld;
   /** Begins a new run of its kind. */
   new?: true;
   /** A point to tick that is ticked. */

@@ -387,12 +387,10 @@ fn the_further_paragraphs_of_an_item_are_set_in_under_it_and_the_count_goes_on()
     );
     let mark = |number: &str| Inline::LineMark {
         number: Some(number.into()),
-        counted: true,
-        hidden: false,
-        shown: false,
         margin: None,
         indent: 0,
         continues: false,
+        numbers: Default::default(),
     };
     let of = |name: &str, indent: u32, content: Vec<Inline>| Block::of_kind(name, content).indented(indent);
     assert_eq!(
@@ -441,12 +439,10 @@ fn lists_quotations_and_what_has_no_place() {
     let item = |name: &str, indent: u32, words: &str| Block::of_kind(name, vec![text(words)]).indented(indent);
     let mark = |number: Option<&str>, indent: u32| Inline::LineMark {
         number: number.map(Into::into),
-        counted: true,
-        hidden: false,
-        shown: false,
         margin: None,
         indent,
         continues: false,
+        numbers: Default::default(),
     };
     assert_eq!(
         read.sections[0].blocks,

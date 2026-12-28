@@ -15,12 +15,10 @@ const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): I
 const p = (...content: Inline[]): Block => paragraph(content);
 const br: Inline = { kind: 'break' };
 
-/** The settings of a numbered stretch of verse. */
-const V: Pick<ParagraphBlock, 'indent' | 'numbering' | 'every' | 'side'> = {
+/** Verse for which one numbering is turned on, and another off. */
+const V: Pick<ParagraphBlock, 'indent' | 'numberings'> = {
   indent: 0,
-  numbering: 'counted',
-  every: 2,
-  side: 'right',
+  numberings: { L: true, S: false },
 };
 
 /** A text with everything in it, as the application reads a text. */
@@ -65,7 +63,7 @@ const everything: Block[] = [
     t(' on '),
     { kind: 'crossref', target: 'f1', form: 'page' },
     t('. '),
-    { kind: 'refmark', label: '3:16' },
+    { kind: 'place', numbering: 'V', said: { number: '3:16' } },
     t('For God so loved.'),
     {
       kind: 'footnote',
@@ -84,7 +82,7 @@ const everything: Block[] = [
   paragraph([t('Sing, goddess, the wrath.')], 'quote'),
   paragraph([t('Of Achilles.', { em: {} })], 'epigraph'),
   paragraph([t('Homer')], 'attribution'),
-  // A numbered stretch of verse, its stanzas paragraphs of lines, a speaker and a direction among them.
+  // Verse, its stanzas paragraphs of lines, a speaker and a direction among them.
   paragraph([t('Nurse')], 'speaker', V),
   paragraph(
     [
@@ -104,10 +102,10 @@ const everything: Block[] = [
       linemark({ number: '1094a1' }),
       t('Nor had the heroes rowed'),
       br,
-      linemark({ counted: false, indent: 2 }),
+      linemark({ numbers: { L: { counted: false } }, indent: 2 }),
       t('for Pelias'),
       br,
-      linemark({ hidden: true, margin: 'ia. trim.' }),
+      linemark({ numbers: { L: { number: '7', shown: false } }, margin: 'ia. trim.' }),
       t('the golden fleece.'),
     ],
     'line',
@@ -120,7 +118,7 @@ const everything: Block[] = [
   pagebreak(),
   {
     kind: 'parallel',
-    left: [paragraph([t('Εἴθ᾽ ὤφελ᾽')], 'line', { indent: 0, numbering: 'given' })],
+    left: [paragraph([t('Εἴθ᾽ ὤφελ᾽')], 'line', { indent: 0, numberings: { L: true } })],
     right: [p(t('If only.'))],
   },
   paragraph([t('one')], 'item'),
@@ -238,7 +236,7 @@ describe('text written without an editor', () => {
       p(t('Plain '), t('words', { em: {} })),
       paragraph(
         [
-          linemark({ number: '45', counted: false, hidden: true, margin: 'ia.', indent: 2 }),
+          linemark({ number: '45', numbers: { L: { joined: true } }, margin: 'ia.', indent: 2 }),
           t('If only'),
           br,
           linemark({ number: '46a' }),
@@ -248,7 +246,7 @@ describe('text written without an editor', () => {
           t('had never'),
         ],
         'line',
-        { indent: 1, numbering: 'counted', every: 5, side: 'right', new: true },
+        { indent: 1, numberings: { L: true }, new: true },
       ),
       pagebreak('page'),
       pagebreak('column'),
@@ -268,11 +266,11 @@ describe('text written without an editor', () => {
     });
     expect(shape(verse)).toEqual({
       name: 'paragraph',
-      attrs: { kind: 'line', indent: 1, numbering: 'counted', every: 5, side: 'right', new: true },
+      attrs: { kind: 'line', indent: 1, numberings: { L: true }, new: true },
       children: [
         {
           name: 'linemark',
-          attrs: { number: '45', counted: false, hidden: true, margin: 'ia.', indent: 2 },
+          attrs: { number: '45', numbers: { L: { joined: true } }, margin: 'ia.', indent: 2 },
           children: [],
         },
         ['If only'],
@@ -286,19 +284,9 @@ describe('text written without an editor', () => {
     });
     expect(shape(page)).toEqual({ name: 'pagebreak', attrs: { what: 'page' }, children: [] });
     expect(shape(column)).toEqual({ name: 'pagebreak', attrs: { what: 'column' }, children: [] });
-    // A numbering of none is no numbering.
-    const [none] = elements([paragraph([t('x')], 'line', { indent: 0, numbering: 'none' })]);
+    // Where nothing is said of any numbering, nothing is written.
+    const [none] = elements([paragraph([t('x')], 'line', { indent: 0, numberings: {} })]);
     expect(none.getAttributes() as Record<string, unknown>).toEqual({ kind: 'line', indent: 0 });
-  });
-
-  it('keeps the number a count begins from, written and read again', () => {
-    const counted = paragraph([t('Sing')], 'line', { indent: 0, numbering: 'counted', from: '45' });
-    const [el] = elements([counted]);
-    expect(el.getAttributes() as Record<string, unknown>).toMatchObject({
-      numbering: 'counted',
-      from: '45',
-    });
-    expect(readBody(written([counted]))).toEqual([counted]);
   });
 
   it('reads a line mark again with each thing it says', () => {
@@ -322,7 +310,7 @@ describe('text written without an editor', () => {
         { kind: 'math', tex: ' x ' },
         { kind: 'citation', items: [{ id: 'r1' }], mode: 'intext' },
         { kind: 'crossref', target: 'f1', form: 'name' },
-        { kind: 'refmark', label: '3:16' },
+        { kind: 'place', numbering: 'V', said: { number: '3:16' } },
         {
           kind: 'field',
           says: 'number',
@@ -343,7 +331,7 @@ describe('text written without an editor', () => {
       { name: 'math', attrs: { tex: 'x' }, children: [] },
       { name: 'citation', attrs: { items: [{ id: 'r1' }], mode: 'intext' }, children: [] },
       { name: 'crossref', attrs: { target: 'f1', form: 'name' }, children: [] },
-      { name: 'refmark', attrs: { label: '3:16' }, children: [] },
+      { name: 'place', attrs: { numbering: 'V', said: { number: '3:16' } }, children: [] },
       {
         name: 'field',
         attrs: {
@@ -391,8 +379,12 @@ describe('text written without an editor', () => {
     expect(bodyFacts([table]).words).toBe(7);
   });
 
-  it('counts no reference mark as a word', () => {
-    const marked = p(t('For God so '), { kind: 'refmark', label: '3:16' }, t('loved the world'));
+  it('counts no number at a place as a word', () => {
+    const marked = p(
+      t('For God so '),
+      { kind: 'place', numbering: 'V', said: { number: '3:16' } },
+      t('loved the world'),
+    );
     expect(bodyFacts([marked]).words).toBe(6);
   });
 

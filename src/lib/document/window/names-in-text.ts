@@ -109,8 +109,8 @@ function besides(of: Block | Inline): (string | undefined)[] {
       return [of.tex];
     case 'linemark':
       return [of.margin];
-    case 'refmark':
-      return [of.label];
+    case 'place':
+      return [of.said?.number];
     case 'field':
       return [of.before, of.after];
     case 'citation':

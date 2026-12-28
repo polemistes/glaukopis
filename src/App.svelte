@@ -27,11 +27,13 @@
   import { settings } from '$lib/state/settings.svelte';
   import { applyOwn, clearOwn } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
+  import NumberingHost from '$lib/numberings/NumberingHost.svelte';
   import PickerHost from '$lib/project/PickerHost.svelte';
   import ElementFrom from '$lib/project/ElementFrom.svelte';
   import DragGhost from '$lib/ui/DragGhost.svelte';
   import ReferenceHost from '$lib/library/ReferenceHost.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
+  import NumberField from '$lib/numberings/NumberField.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import TopRow from '$lib/frame/TopRow.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
@@ -509,6 +511,8 @@
   <DocumentHost />
   <ConfirmHost />
   <PickerHost />
+  <!-- The settings of a numbering, asked for in a text or on the pages. -->
+  <NumberingHost />
   <ElementFrom />
   <!-- What is being done with pictures, wherever they stand, and Stop. -->
   <ReadingLine />
@@ -519,6 +523,8 @@
   <SettingsDialog />
   {#if HELP_OFFERED}<HelpView />{/if}
   <MenuHost />
+  <!-- What lies over the numbers along a text while one is typed or dragged, in the text and on the pages. -->
+  <NumberField />
   <DragGhost />
 {:else if shaping}
   <ShapingFirst now={shaping} />

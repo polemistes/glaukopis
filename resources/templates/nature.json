@@ -11,7 +11,17 @@
   },
   "basedOn": "article",
   "style": "nature",
-  "lineNumbers": true,
+  "design": {
+    "numberings": {
+      "lines": {
+        "numbers": "page-lines",
+        "every": 1,
+        "empty": true,
+        "again": "page",
+        "kinds": {"attribution": true, "speaker": true, "direction": true, "note": true}
+      }
+    }
+  },
   "called": {
     "bibliography": "References"
   },

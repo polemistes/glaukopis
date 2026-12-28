@@ -231,9 +231,6 @@ pub struct Template {
     /// The reference style, by its id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<String>,
-    /// The lines of its pages are numbered, as those who read a manuscript may ask.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub line_numbers: bool,
     /// What it calls some parts that the program makes, `bibliography` and
     /// `notes`: the name of the part, and the words.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -824,7 +821,7 @@ impl Templates {
         let mut design = Design::plain_said();
         let Ok(first) = self.get(id) else { return design };
         // One of the writer's own holds its design whole, as the document it
-        // was saved of had it, the lines and the notes among it: nothing is
+        // was saved of had it, the notes among it: nothing is
         // under it but the plain design.
         if first.group == Group::Own
             && let Some(whole) = &first.design
@@ -837,9 +834,6 @@ impl Templates {
             return design;
         }
         let mut own = serde_json::Map::new();
-        if first.line_numbers {
-            own.insert("lines".into(), serde_json::json!({"pages": true, "every": 1}));
-        }
         if let Some(notes) = first.called.get("notes") {
             own.insert("notes".into(), serde_json::json!({"title": notes}));
         }
@@ -1081,7 +1075,8 @@ mod tests {
             "manuscript",
             serde_json::json!({"id": "manuscript", "name": "M", "basedOn": "plain", "design": manuscript}),
         );
-        write("sent", journal(serde_json::json!({"basedOn": "novel", "lineNumbers": true})));
+        let lines = serde_json::json!({"numberings": {"lines": {"numbers": "page-lines"}}});
+        write("sent", journal(serde_json::json!({"basedOn": "novel", "design": lines})));
         let own = serde_json::json!({"basedOn": "novel", "design": {"styles": {"text": {"lineSpacing": 28}}}});
         write("sent-so", journal(own));
         let text = of("sent-so").styles["text"].clone();
@@ -1089,7 +1084,7 @@ mod tests {
         // It has those of the general manuscript, and its lines are numbered where it says so.
         let sent = of("sent");
         assert_eq!((text["indentFirst"].as_f64(), &sent.styles), (Some(36.0), &of("manuscript").styles));
-        assert!(sent.lines.pages && !of("manuscript").lines.pages);
+        assert!(sent.numberings().len() == 1 && of("manuscript").numberings().is_empty());
         for id in ["plain", "a", "gone", "../x"] {
             let mut design = templates.design_of(id);
             // Of a chain that goes round the keys of the kinds are those of the plain document, which no pages read.
@@ -1132,7 +1127,7 @@ mod tests {
             for of_the_window in ["keys", "kinds"] {
                 whole.as_object_mut().unwrap().remove(of_the_window);
             }
-            let besides: serde_json::Map<String, Value> = ["lines", "notes", "captions", "parts"]
+            let besides: serde_json::Map<String, Value> = ["notes", "captions", "parts"]
                 .into_iter()
                 .filter(|name| under[*name] != whole[*name])
                 .map(|name| (name.to_owned(), whole[name].clone()))
@@ -1298,14 +1293,14 @@ mod tests {
         let resources = tmp.path().join("resources");
         fs::create_dir_all(resources.join("templates")).unwrap();
         let manuscript = serde_json::json!({"id": "manuscript", "name": "Manuscript", "group": "other",
-            "lineNumbers": true, "called": {"notes": "Endnotes"}, "kindKeys": {"1": "quote"},
-            "design": {"styles": {"text": {"size": 12, "scale": 0.5}},
+            "called": {"notes": "Endnotes"}, "kindKeys": {"1": "quote"},
+            "design": {"styles": {"text": {"size": 12, "scale": 0.5}}, "numberings": {"l": {"numbers": "lines"}},
                 "pages": {"text": {"boxes": {"head": {"carries": {"element": "title"}}}}}}});
         fs::write(resources.join("templates/manuscript.json"), manuscript.to_string()).unwrap();
         let templates = Templates::new(&resources).with_own(&tmp.path().join("types"));
-        // The document turned the numbers of lines off, let the head go, and said the notes otherwise.
+        // The document let the numbering of lines go and the head, and said the notes otherwise.
         let changes: Vec<glaukopis_pages::Said> =
-            [serde_json::json!({"lines/pages": false, "pages/text/boxes/head": null, "notes/title": "Notes", "styles/text/size": 11})]
+            [serde_json::json!({"numberings/l": null, "pages/text/boxes/head": null, "notes/title": "Notes", "styles/text/size": 11})]
                 .iter()
                 .map(|c| c.as_object().unwrap().clone())
                 .collect();
@@ -1314,7 +1309,6 @@ mod tests {
         mine.id = String::new();
         mine.name = "The Journal of Northern Studies".into();
         mine.based_on = Some("manuscript".into());
-        mine.line_numbers = false;
         mine.kind_keys.clear();
         mine.design = Some(whole.clone());
         mine.own_kinds = vec![
@@ -1325,13 +1319,13 @@ mod tests {
         let saved = templates.save_own(mine).unwrap();
         assert_eq!(saved.id, "own-the-journal-of-northern-studies");
         let back = templates.get(&saved.id).unwrap();
-        assert!(!back.line_numbers && back.kind_keys.is_empty(), "nothing of what it was made from: {back:?}");
+        assert!(back.kind_keys.is_empty(), "nothing of what it was made from: {back:?}");
         assert_eq!(back.own_kinds.iter().map(|k| k.name.as_str()).collect::<Vec<_>>(), ["Verse"]);
         let design = templates.design_of(&saved.id);
         assert_eq!(design, whole, "the design it was saved with, and nothing laid over it");
         let d = Design::deserialize(&design).unwrap();
         assert!(
-            !d.lines.pages
+            d.numberings().is_empty()
                 && d.notes.title == "Notes"
                 && !d.page(glaukopis_pages::TEXT, false).boxes.contains_key("head")
         );

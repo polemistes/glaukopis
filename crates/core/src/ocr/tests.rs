@@ -768,7 +768,8 @@ fn greek_kept_by_glyph_names_is_translated() {
 /// found, and without the shape kept, it is plain paragraphs as before.
 #[test]
 fn the_shape_of_a_file_is_found() {
-    use crate::document::{Block, Numbering, Side};
+    use crate::document::Block;
+    use crate::document::numberings::NumberPosition;
     let pdf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../e2e/fixtures/shape.pdf");
     let tmp = tempfile::tempdir().unwrap();
     let asked = Asked { shape: true, ..Asked::default() };
@@ -800,7 +801,10 @@ fn the_shape_of_a_file_is_found() {
                 Block::Paragraph { content, .. } => content.clone(),
                 _ => Vec::new(),
             })
-            .filter_map(|i| if let Inline::RefMark { label, .. } = i { Some(label) } else { None })
+            .filter_map(|i| match i {
+                Inline::Place { numbering, said, .. } if numbering == "pages" => said.number,
+                _ => None,
+            })
             .collect()
     };
     assert_eq!(page_marks(&imported.sections), ["1", "2", "3", "4"]);
@@ -820,25 +824,22 @@ fn the_shape_of_a_file_is_found() {
         if plain(content).starts_with("A second paragraph begins further in"))));
     assert!(all.iter().any(|b| matches!(b, Block::Paragraph { content, .. }
         if content.iter().any(|i| matches!(i, Inline::Text { text, marks } if text.starts_with("these are set in italics") && marks.contains_key("em"))))));
-    // The lines are kept, with the numbers given beside them on the right.
+    // The lines are kept, each with the number that stood beside it at its beginning, in a numbering of the right margin.
     let kept = all
         .iter()
         .find_map(|b| match b {
-            Block::Paragraph { numbering: Numbering::Given, side, content, .. } => Some((side, content)),
+            Block::Paragraph { content, .. } if content.contains(&Inline::Break) => Some(content),
             _ => None,
         })
-        .expect("the lines are kept with their numbers");
-    assert_eq!(*kept.0, Some(Side::Right));
-    assert_eq!(kept.1.iter().filter(|i| matches!(i, Inline::Break)).count(), 7);
-    let numbers: Vec<String> = kept
-        .1
-        .iter()
-        .filter_map(|i| match i {
-            Inline::LineMark { number, .. } => number.clone(),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(numbers, vec!["4", "8"]);
+        .expect("the lines are kept");
+    assert_eq!(kept.iter().filter(|i| matches!(i, Inline::Break)).count(), 7);
+    let numbers = kept.iter().filter_map(|i| match i {
+        Inline::Place { numbering, said, .. } if numbering == "lines-right" => said.number.as_deref(),
+        _ => None,
+    });
+    assert_eq!(numbers.collect::<Vec<_>>(), ["4", "8"]);
+    let numberings: Vec<_> = imported.numberings.iter().map(|of| (of.id.as_str(), of.position())).collect();
+    assert_eq!(numberings, [("lines-right", NumberPosition::Right), ("pages", NumberPosition::Text)]);
     // The smaller text at every foot is a style found, named by nothing but its look.
     assert_eq!(imported.styles.len(), 1);
     let style = &imported.styles[0];
@@ -901,7 +902,7 @@ fn the_structure_of_a_file_with_an_outline() {
             .iter()
             .map(|i| match i {
                 Inline::Text { text, .. } => text.clone(),
-                Inline::RefMark { label, .. } => format!("[{label}]"),
+                Inline::Place { said, .. } => format!("[{}]", said.number.as_deref().unwrap_or_default()),
                 _ => String::new(),
             })
             .collect()

@@ -118,8 +118,6 @@ export interface Template {
   basedOn?: string;
   /** The reference style, by id. */
   style?: string;
-  /** The lines of its pages are numbered. */
-  lineNumbers?: boolean;
   /** What it calls parts that the program makes, the bibliography and the notes, by the name of the part. */
   called?: Record<string, string>;
   /** How its text looks and its pages are made, where it has a design of its own. */

@@ -381,8 +381,10 @@ fn a_table_that_is_too_high_sideways_goes_on_so_on_the_next_page_with_its_notes(
     });
     let mut d = plain(json!({}));
     d.styles.entry("table".into()).or_default().insert("sideways".into(), true.into());
-    for (lines, above) in [(false, 30), (true, 300)] {
-        d.notes.lines = lines;
+    for (by_line, above) in [(false, 30), (true, 300)] {
+        if by_line {
+            crate::read::reading_tests::call_by_lines(&mut d, 5);
+        }
         let doc = of(vec![noted(above, 1, &[(9, 30), (20, 90)]), Block::Table(long.clone()), prose(200, 2)]);
         let book = book(&doc, &d, json!([]), Path::new("/none"));
         nothing_is_lost(&book.flow, &book.pages);

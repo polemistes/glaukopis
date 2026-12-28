@@ -3,19 +3,16 @@
 //!
 //! A text is paragraphs, each of a kind, and a paragraph is lines. Nothing
 //! groups them in the text itself: the document does, here. The paragraphs
-//! that stand together are cut into stretches, runs of paragraphs with the
-//! same numbering settings, and within a stretch, and outside any, into
-//! runs by how their kind is grouped (`crates/document/src/kinds.rs`), a paragraph that
-//! says it is new beginning a run of its own:
+//! that stand together are cut into runs by how their kind is grouped
+//! (`crates/document/src/kinds.rs`), a paragraph that says it is new beginning a run of
+//! its own:
 //!
 //! - **Lines**: the lines of verse as one block. A paragraph of verse is a
 //!   stanza, and its lines are the lines of the block; between two stanzas
 //!   stands an empty line. Speakers and directions among the lines stand in
 //!   the block as lines of their kind. In LaTeX each line is a paragraph of
-//!   its own, with the number hanging in the margin. Elsewhere a line block,
-//!   which every writer of Pandoc keeps as lines, with the number at the head
-//!   of its line or at its end, small, and the speakers and directions in
-//!   character styles of their own.
+//!   its own. Elsewhere a line block, which every writer of Pandoc keeps as
+//!   lines, with the speakers and directions in character styles of their own.
 //! - **Quote**: a block quote of the quoted paragraphs.
 //! - **List**: a bullet or numbered list, nested by indent.
 //! - **Code**: a code block, the lines of its paragraphs its lines.
@@ -25,10 +22,9 @@
 //!   what is written around it, in Word and Writer by a paragraph style named
 //!   after the kind, and elsewhere as plainly as the look can be shown.
 //!
-//! The numbers of a numbered stretch are counted over the whole stretch
-//! (`crates/document/src/numbers.rs`), across stanzas, speakers and runs, and each
-//! line shows its own beside it. A paragraph of prose is one line unless it
-//! has line breaks.
+//! The words that the writer put in the margin beside a line stand at the right
+//! of it. The numbers of a text (`crates/document/src/numberings.rs`) are on the pages, and
+//! in none of these files yet (`docs/plans/the-rest-of-the-program.md`).
 //!
 //! **Breaks** of the page and of the column, as each kind of document has
 //! them. **Parallel**: an original and its translation side by side: two
@@ -40,7 +36,7 @@ use serde_json::{Value, json};
 
 use super::form::Caps;
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
-use crate::document::{Block, BreakKind, Inline, Numbering, Shown, Side, lines_of, stretch_numbers, stretches};
+use crate::document::{Block, BreakKind, Inline, lines_of};
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawBlock", "c": [format, text.into()]})
@@ -63,8 +59,7 @@ fn words(text: &str) -> Vec<Value> {
 }
 
 /// A paragraph as the writers need it: its kind, its indent, whether it
-/// begins a run, its content, and what each of its lines shows in the
-/// margin, where it stands in a numbered stretch (nothing where it does not).
+/// begins a run, and its content.
 struct Para<'a> {
     name: &'a str,
     indent: u32,
@@ -72,33 +67,6 @@ struct Para<'a> {
     /// A point to tick that is ticked.
     done: bool,
     content: &'a [Inline],
-    shown: &'a [Option<Shown>],
-}
-
-/// What stands beside the lines of a paragraph: what each line shows, and
-/// the side the numbers stand on. The words in the margin are the lines' own.
-#[derive(Clone, Copy)]
-pub(super) struct Numbers<'a> {
-    pub shown: &'a [Option<Shown>],
-    pub side: Side,
-}
-
-/// What stands beside a line: its number on its side, and the words in the
-/// margin, the annotation, on the side the design says, across from the
-/// numbers unless it says otherwise. And what sets the line in, after what
-/// hangs in its margin and before its words: its steps, and the room of
-/// the line before where it begins where that ended.
-pub(super) struct Beside<'a> {
-    pub number: Option<&'a Shown>,
-    pub side: Side,
-    pub margin: Option<&'a str>,
-    pub inset: Vec<Value>,
-}
-
-impl Beside<'_> {
-    fn is_empty(&self) -> bool {
-        self.number.is_none() && self.margin.is_none()
-    }
 }
 
 /// The line before a line that begins where it ended, as much
@@ -170,7 +138,6 @@ enum VerseItem<'a> {
         content: &'a [Inline],
         indent: u32,
         margin: Option<&'a str>,
-        shown: Option<&'a Shown>,
         /// The line before, where the line begins where it ended.
         before: Option<Before>,
     },
@@ -199,75 +166,32 @@ impl Converter<'_> {
     }
 
     /// Paragraphs that stand together, as the document groups them: cut
-    /// into stretches by their numbering, and into runs by their kinds.
-    /// `after` says that they follow a figure or an equation, after which
-    /// the first paragraph of text begins as the first under a heading does.
+    /// into runs by their kinds. `after` says that they follow a figure or
+    /// an equation, after which the first paragraph of text begins as the
+    /// first under a heading does.
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
-        // The stretches, and the room between them, in order.
-        let mut segments: Vec<(usize, usize, Option<crate::document::Stretch>)> = Vec::new();
-        let mut at = 0;
-        for s in stretches(list) {
-            if s.from > at {
-                segments.push((at, s.from, None));
+        let para = |block| match block {
+            &Block::Paragraph { ref name, indent, new, done, ref content, .. } => {
+                Some(Para { name, indent, new, done, content })
             }
-            segments.push((s.from, s.to, Some(s)));
-            at = s.to;
-        }
-        if at < list.len() {
-            segments.push((at, list.len(), None));
-        }
-        let counted = |name: &str| self.extras.kind(name).is_none_or(|info| info.counted);
+            _ => None,
+        };
+        let paras: Vec<Para> = list.iter().filter_map(para).collect();
         let mut first = after;
-        for (from, to, stretch) in segments {
-            let blocks = &list[from..to];
-            let both: Vec<(&str, &[Inline])> = blocks
-                .iter()
-                .filter_map(|b| match b {
-                    Block::Paragraph { name, content, .. } => Some((name.as_str(), content.as_slice())),
-                    _ => None,
-                })
-                .collect();
-            let (shown, side) = match stretch {
-                Some(s) if s.numbering != Numbering::None => {
-                    let every = s.every.filter(|e| *e > 0).unwrap_or(self.extras.form.verse.every);
-                    (
-                        stretch_numbers(&both, s.numbering, every, s.only, s.begins, &counted),
-                        s.side.unwrap_or(self.extras.form.verse.side),
-                    )
+        for (group, from, to) in self.runs(&paras) {
+            let run = &paras[from..to];
+            if std::mem::take(&mut first) && group == "none" && run[0].name == "text" && run[0].indent == 0 {
+                let inner = self.lined(run[0].content);
+                if !inner.is_empty() {
+                    out.push(self.paragraph_after(inner));
                 }
-                _ => (vec![Vec::new(); both.len()], self.extras.form.verse.side),
-            };
-            let paras: Vec<Para> = blocks
-                .iter()
-                .zip(&shown)
-                .filter_map(|(b, shown)| match b {
-                    Block::Paragraph { name, indent, new, done, content, .. } => {
-                        Some(Para { name, indent: *indent, new: *new, done: *done, content, shown })
-                    }
-                    _ => None,
-                })
-                .collect();
-            for (group, from, to) in self.runs(&paras) {
-                let run = &paras[from..to];
-                if std::mem::take(&mut first)
-                    && group == "none"
-                    && run[0].name == "text"
-                    && run[0].indent == 0
-                    && run[0].shown.iter().all(Option::is_none)
-                {
-                    let inner = self.lined(run[0].content, Numbers { shown: run[0].shown, side });
-                    if !inner.is_empty() {
-                        out.push(self.paragraph_after(inner));
-                    }
-                    continue;
-                }
-                self.run(group, run, side, out);
+                continue;
             }
+            self.run(group, run, out);
         }
     }
 
-    /// The runs of paragraphs of a stretch, or of paragraphs outside any:
-    /// as `(grouping, from, to)`. Paragraphs whose kinds are grouped alike
+    /// The runs of some paragraphs, as `(grouping, from, to)`. Paragraphs whose kinds are grouped alike
     /// and stand together are one run, unless one says it begins a new one;
     /// a paragraph whose kind is grouped as nothing is a run of its own.
     /// Speakers and directions stand in the run of lines they are in, or
@@ -325,19 +249,19 @@ impl Converter<'_> {
     }
 
     /// A run of paragraphs, as its grouping asks.
-    fn run(&self, group: &str, run: &[Para], side: Side, out: &mut Vec<Value>) {
+    fn run(&self, group: &str, run: &[Para], out: &mut Vec<Value>) {
         match group {
-            "lines" => self.lines(run, side, out),
+            "lines" => self.lines(run, out),
             "quote" => {
                 let mut inner = Vec::new();
                 for p in run {
-                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, &mut inner);
+                    self.kind_paragraph(p.name, p.content, p.indent, &mut inner);
                 }
                 if !inner.is_empty() {
                     out.push(json!({"t": "BlockQuote", "c": inner}));
                 }
             }
-            "list" => self.list(run, side, out),
+            "list" => self.list(run, out),
             "code" => {
                 let text: Vec<String> = run.iter().map(|p| code_text(p.content)).collect();
                 let text = text.join("\n");
@@ -345,19 +269,19 @@ impl Converter<'_> {
                     out.push(json!({"t": "CodeBlock", "c": [attr(), text.trim_end()]}));
                 }
             }
-            "glossary" => self.glossary(run, side, out),
+            "glossary" => self.glossary(run, out),
             _ => {
                 for p in run {
-                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, out);
+                    self.kind_paragraph(p.name, p.content, p.indent, out);
                 }
             }
         }
     }
 
-    /// The inlines of a paragraph, line by line, each with what stands
-    /// beside it: its number, and the words in its margin.
-    pub(super) fn lined(&self, content: &[Inline], numbers: Numbers) -> Vec<Value> {
-        self.lined_in(content, numbers, 0, true)
+    /// The inlines of a paragraph, line by line, each with the words in its
+    /// margin.
+    pub(super) fn lined(&self, content: &[Inline]) -> Vec<Value> {
+        self.lined_in(content, 0, true)
     }
 
     /// The inlines of a paragraph set in `steps` steps, line by line, as
@@ -366,7 +290,7 @@ impl Converter<'_> {
     /// of every line; elsewhere what holds the paragraph sets it in. Where
     /// `record` holds, the lines are kept as the line before for those that
     /// follow, as a speaker's or a direction's are not.
-    fn lined_in(&self, content: &[Inline], numbers: Numbers, steps: u32, record: bool) -> Vec<Value> {
+    fn lined_in(&self, content: &[Inline], steps: u32, record: bool) -> Vec<Value> {
         let spaced = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
         let mut out = Vec::new();
         for (j, line) in lines_of(content).iter().enumerate() {
@@ -382,13 +306,7 @@ impl Converter<'_> {
                 inset.extend(self.after(before, steps));
             }
             let mut inner = self.inlines(line.content);
-            let beside = Beside {
-                number: numbers.shown.get(j).and_then(Option::as_ref),
-                side: numbers.side,
-                margin: line.mark.and_then(|m| m.margin),
-                inset,
-            };
-            self.beside(&mut inner, &beside);
+            self.beside(&mut inner, line.mark.and_then(|m| m.margin), inset);
             out.extend(inner);
             if record && !line.blank {
                 self.extras.line_before.replace(Some(Before {
@@ -498,7 +416,7 @@ impl Converter<'_> {
     /// for one. Each paragraph of verse is a
     /// stanza, with room between it and the next; a speaker or a direction
     /// among them a line of its kind.
-    fn lines(&self, run: &[Para], side: Side, out: &mut Vec<Value>) {
+    fn lines(&self, run: &[Para], out: &mut Vec<Value>) {
         let mut items: Vec<VerseItem> = Vec::new();
         let mut stanza_before = false;
         for p in run {
@@ -512,11 +430,10 @@ impl Converter<'_> {
                 items.push(VerseItem::Gap);
             }
             stanza_before = stanza;
-            for (j, line) in lines_of(p.content).into_iter().enumerate() {
-                let shown = p.shown.get(j).and_then(Option::as_ref);
+            for line in lines_of(p.content) {
                 let margin = line.mark.and_then(|m| m.margin);
                 // An empty line is the room between two stanzas.
-                if line.blank && margin.is_none() && shown.is_none() {
+                if line.blank && margin.is_none() {
                     if !matches!(items.last(), None | Some(VerseItem::Gap)) {
                         items.push(VerseItem::Gap);
                     }
@@ -533,15 +450,7 @@ impl Converter<'_> {
                         words: words_of(line.content),
                     }));
                 }
-                items.push(VerseItem::Line {
-                    base,
-                    name: p.name,
-                    content: line.content,
-                    indent,
-                    margin,
-                    shown,
-                    before,
-                });
+                items.push(VerseItem::Line { base, name: p.name, content: line.content, indent, margin, before });
             }
         }
         while matches!(items.last(), Some(VerseItem::Gap)) {
@@ -554,8 +463,7 @@ impl Converter<'_> {
         match x.flavour {
             Flavour::Latex => {
                 // Each line a paragraph of its own, in the environment of its kind, which says how far in
-                // it begins; a speaker and a direction among them each in its own. What hangs in the margin
-                // comes first in a line, and then the steps it is set in by, so that the numbers stand in one column.
+                // it begins; a speaker and a direction among them each in its own.
                 let mut within: Option<String> = None;
                 let mut go = |to: Option<String>, out: &mut Vec<Value>| {
                     if within == to {
@@ -570,7 +478,7 @@ impl Converter<'_> {
                     within = to;
                 };
                 for item in &items {
-                    let VerseItem::Line { name, content, indent, margin, shown, before, .. } = item else {
+                    let VerseItem::Line { name, content, indent, margin, before, .. } = item else {
                         out.push(raw("latex", "\\stanzaroom"));
                         continue;
                     };
@@ -587,7 +495,7 @@ impl Converter<'_> {
                     if let Some(before) = before {
                         inset.extend(self.after(before, 0));
                     }
-                    self.beside(&mut inner, &Beside { number: *shown, side, margin: *margin, inset });
+                    self.beside(&mut inner, *margin, inset);
                     inner.push(raw_inline("latex", "\\par"));
                     out.push(json!({"t": "Plain", "c": inner}));
                 }
@@ -596,13 +504,12 @@ impl Converter<'_> {
             _ => {
                 // A line block: lines, each as its kind has it, and an empty
                 // line between two stanzas. Indentation is spaces that do not
-                // break, which Pandoc keeps at the head of a line; a number
-                // stands at the head of its line or at its end, small, and
-                // words in the margin at the other end: Word and Writer have
-                // no margin to set them in.
+                // break, which Pandoc keeps at the head of a line; words in the
+                // margin stand at the end of it, small: Word and Writer have no
+                // margin to set them in.
                 let mut block = Vec::new();
                 for item in &items {
-                    let VerseItem::Line { base, name, content, indent, margin, shown, before } = item else {
+                    let VerseItem::Line { base, name, content, indent, margin, before } = item else {
                         block.push(json!([]));
                         continue;
                     };
@@ -617,7 +524,7 @@ impl Converter<'_> {
                     if let Some(before) = before {
                         inset.extend(self.after(before, 0));
                     }
-                    self.beside(&mut inner, &Beside { number: *shown, side, margin: *margin, inset });
+                    self.beside(&mut inner, *margin, inset);
                     block.push(Value::Array(inner));
                 }
                 let lines = json!({"t": "LineBlock", "c": block});
@@ -656,107 +563,45 @@ impl Converter<'_> {
         }
     }
 
-    /// Puts what stands beside a line into it: the number on its side, the
-    /// words in the margin on the side the design says, across from the
-    /// numbers unless it says otherwise. In LaTeX they are placed in the
-    /// margin, each at the design's length from the text, the annotations
-    /// outside the numbers where both stand on one side, by the length the
-    /// design gives them there; in Word, Writer and the kinds of
-    /// file made from a line block they stand at the head of the line or at
-    /// its end. What sets the line in stands after what hangs at its left,
-    /// before its words: in LaTeX after the command that begins the line too.
-    pub(super) fn beside(&self, inner: &mut Vec<Value>, beside: &Beside) {
-        // After what begins the line, before its words: found before anything is put at its end.
+    /// Puts what stands beside a line into it: the words that the writer put
+    /// in its margin, at the right, and before its own words what sets the
+    /// line in. In LaTeX they are placed in the margin, at the design's length
+    /// from the text; in Word, Writer and the kinds of file made from a line
+    /// block they stand at the end of the line. What sets the line in stands
+    /// in LaTeX after the command that begins the line too.
+    fn beside(&self, inner: &mut Vec<Value>, margin: Option<&str>, inset: Vec<Value>) {
+        // After what begins the line, before its words.
         let begun = if self.extras.flavour == Flavour::Latex {
             inner.iter().take_while(|v| v["t"] == "RawInline").count()
         } else {
             0
         };
-        if beside.is_empty() {
-            inner.splice(begun..begun, beside.inset.iter().cloned());
+        inner.splice(begun..begun, inset);
+        let Some(margin) = margin else { return };
+        if self.extras.flavour == Flavour::Latex {
+            inner.push(raw_inline("latex", "\\linemargin{"));
+            inner.extend(words(margin));
+            inner.push(raw_inline("latex", "}"));
             return;
         }
-        // What stands at each side, from the text outwards: its words, and whether they are the margin's.
-        let notes = self.extras.form.verse.annotations_beside(beside.side);
-        let mut left: Vec<(&str, bool)> = Vec::new();
-        let mut right: Vec<(&str, bool)> = Vec::new();
-        if let Some(number) = beside.number {
-            if beside.side == Side::Left { &mut left } else { &mut right }.push((number.label.as_str(), false));
-        }
-        if let Some(margin) = beside.margin {
-            if notes == Side::Left { &mut left } else { &mut right }.push((margin, true));
-        }
-        // How far each stands from the text, as the design says it: the same on every
-        // line, so that an annotation stands where it does whether or not the line shows its number.
-        let numbers_gap = self.extras.form.verse.numbers_gap;
-        let annotations_gap = self.extras.form.verse.annotations_gap(beside.side);
-        let gap = |margin: bool| if margin { annotations_gap } else { numbers_gap };
-        match self.extras.flavour {
-            Flavour::Latex => {
-                // How they look and how far they stand from the text is said by the commands, but where
-                // an annotation stands elsewhere than it usually does.
-                let usual = self.extras.form.verse.annotations_gap(self.extras.form.verse.side);
-                let lap = |text: &str, margin: bool, side: &str| {
-                    let what = if margin { "linemargin" } else { "linenumber" };
-                    let own = if margin && (annotations_gap - usual).abs() > 0.01 {
-                        format!("[{}]", super::latex::bp(gap(margin)))
-                    } else {
-                        String::new()
-                    };
-                    let mut out = vec![raw_inline("latex", format!("\\{what}{side}{own}{{"))];
-                    out.extend(words(text));
-                    out.push(raw_inline("latex", "}"));
-                    out
-                };
-                for (text, margin) in &right {
-                    inner.extend(lap(text, *margin, "right"));
-                }
-                let mut laps: Vec<Value> = left.iter().flat_map(|(text, margin)| lap(text, *margin, "left")).collect();
-                laps.extend(beside.inset.iter().cloned());
-                inner.splice(begun..begun, laps);
-            }
-            _ => {
-                let span = |text: &str, margin: bool, gap_before: bool| {
-                    let (class, style) =
-                        if margin { ("verse-margin", "Verse Margin") } else { ("verse-number", "Verse Number") };
-                    // The gap between it and the words of the line stands within the span.
-                    let gap = if self.extras.classes { "\u{a0}" } else { "\u{a0}\u{a0}" };
-                    let inner = match (margin, gap_before) {
-                        (true, true) => vec![json!({"t": "Str", "c": gap}), json!({"t": "Emph", "c": words(text)})],
-                        (true, false) => vec![json!({"t": "Emph", "c": words(text)}), json!({"t": "Str", "c": gap})],
-                        (false, true) => vec![json!({"t": "Str", "c": format!("{gap}{text}")})],
-                        (false, false) => vec![json!({"t": "Str", "c": format!("{text}{gap}")})],
-                    };
-                    // On the web and in a book the style sheet hangs it at its side (`export/web.rs`).
-                    let classes: &[&str] = match (self.extras.classes, gap_before) {
-                        (false, _) => &[class],
-                        (true, false) => &[class, "gk-left"],
-                        (true, true) => &[class, "gk-right"],
-                    };
-                    vec![json!({"t": "Span", "c": [["", classes, [["custom-style", style]]], inner]})]
-                };
-                // At the end, from the text outwards; at the head, the outermost first.
-                for (text, margin) in &right {
-                    inner.extend(span(text, *margin, true));
-                }
-                let head: Vec<Value> = left
-                    .iter()
-                    .rev()
-                    .flat_map(|(text, margin)| span(text, *margin, false))
-                    .chain(beside.inset.iter().cloned())
-                    .collect();
-                inner.splice(0..0, head);
-            }
-        }
+        // The gap between it and the words of the line stands within the span; on the web and in a book the style sheet
+        // hangs it at its side (`export/web.rs`).
+        let (gap, classes): (_, &[&str]) = if self.extras.classes {
+            ("\u{a0}", &["verse-margin", "gk-right"])
+        } else {
+            ("\u{a0}\u{a0}", &["verse-margin"])
+        };
+        let said = [json!({"t": "Str", "c": gap}), json!({"t": "Emph", "c": words(margin)})];
+        inner.push(json!({"t": "Span", "c": [["", classes, [["custom-style", "Verse Margin"]]], said]}));
     }
 
     /// A list: the items as a bullet or a numbered list, those indented
     /// further a list within the item before them. A run of items of the
     /// other kind at the same depth is a list of its own.
-    fn list(&self, paras: &[Para], side: Side, out: &mut Vec<Value>) {
+    fn list(&self, paras: &[Para], out: &mut Vec<Value>) {
         let mut at = 0;
         while at < paras.len() {
-            let (list, next) = self.list_from(paras, at, paras[at].indent, 0, side);
+            let (list, next) = self.list_from(paras, at, paras[at].indent, 0);
             out.push(list);
             at = next.max(at + 1);
         }
@@ -766,18 +611,13 @@ impl Converter<'_> {
     /// the first, each with the items indented further as a list within it;
     /// it ends before an item that stands shallower, or one of the other
     /// kind at this depth. Returns the list and where to go on from. A
-    /// numbered list begins at the number given its first item, where its
-    /// lines are not numbered; it lies within so many numbered lists as `within`
+    /// numbered list begins at the number given its first item; it lies within so many numbered lists as `within`
     /// says, by which its items are numbered, `1.` or `a.`, as on the pages: in a
     /// list with dots it is the first.
-    fn list_from(&self, paras: &[Para], at: usize, level: u32, within: usize, side: Side) -> (Value, usize) {
+    fn list_from(&self, paras: &[Para], at: usize, level: u32, within: usize) -> (Value, usize) {
         let numbered = |p: &Para| self.base_of(p.name) == "numbered";
         let kind = numbered(&paras[at]);
-        let start = if paras[at].shown.is_empty() {
-            list_start(lines_of(paras[at].content).first().and_then(|l| l.mark).and_then(|m| m.number))
-        } else {
-            1
-        };
+        let start = list_start(lines_of(paras[at].content).first().and_then(|l| l.mark).and_then(|m| m.number));
         let mut items = Vec::new();
         let mut i = at;
         while i < paras.len() {
@@ -785,7 +625,7 @@ impl Converter<'_> {
             if p.indent < level || (i > at && p.indent == level && numbered(p) != kind) {
                 break;
             }
-            let mut words = self.lined(p.content, Numbers { shown: p.shown, side });
+            let mut words = self.lined(p.content);
             // A point to tick begins with its box, as Pandoc writes a list to tick, which every
             // kind of document then shows as a box.
             if self.base_of(p.name) == "todo" {
@@ -795,7 +635,7 @@ impl Converter<'_> {
             let mut inner = vec![json!({"t": "Plain", "c": words})];
             i += 1;
             while i < paras.len() && paras[i].indent > level {
-                let (sub, next) = self.list_from(paras, i, paras[i].indent, within + usize::from(kind), side);
+                let (sub, next) = self.list_from(paras, i, paras[i].indent, within + usize::from(kind));
                 inner.push(sub);
                 i = next;
             }
@@ -821,10 +661,10 @@ impl Converter<'_> {
 
     /// A glossary: a description list, each headword a term and the glosses
     /// after it its definitions, each a paragraph.
-    fn glossary(&self, paras: &[Para], side: Side, out: &mut Vec<Value>) {
+    fn glossary(&self, paras: &[Para], out: &mut Vec<Value>) {
         let mut items: Vec<(Vec<Value>, Vec<Value>)> = Vec::new();
         for p in paras {
-            let inner = self.lined(p.content, Numbers { shown: p.shown, side });
+            let inner = self.lined(p.content);
             if self.base_of(p.name) == "headword" {
                 items.push((inner, Vec::new()));
                 continue;
@@ -849,21 +689,14 @@ impl Converter<'_> {
     /// the kind, and elsewhere as plainly as the look can be shown. A paragraph of text or
     /// of a quotation is a plain paragraph, which what calls this puts where
     /// it belongs; one of code a code block; a break the sign of its look.
-    /// What stands beside its lines, where they are numbered, goes in. A
+    /// What stands beside its lines goes in. A
     /// paragraph set in with Tab is set in by so many steps: in
     /// LaTeX by its left skip, on a page of the web within a division, and in
     /// Word and Writer by spaces at the head of each line; Markdown has
     /// nothing to set it in by.
-    pub(super) fn kind_paragraph(
-        &self,
-        name: &str,
-        content: &[Inline],
-        numbers: Numbers,
-        steps: u32,
-        out: &mut Vec<Value>,
-    ) {
+    pub(super) fn kind_paragraph(&self, name: &str, content: &[Inline], steps: u32, out: &mut Vec<Value>) {
         let mut own = Vec::new();
-        self.kind_paragraph_in(name, content, numbers, steps, &mut own);
+        self.kind_paragraph_in(name, content, steps, &mut own);
         if steps == 0 || own.is_empty() {
             out.extend(own);
             return;
@@ -880,7 +713,7 @@ impl Converter<'_> {
 
     /// A paragraph of a kind, as `kind_paragraph` has it, set in by `steps`
     /// in LaTeX and in Word and Writer: the others are set in around it.
-    fn kind_paragraph_in(&self, name: &str, content: &[Inline], numbers: Numbers, steps: u32, out: &mut Vec<Value>) {
+    fn kind_paragraph_in(&self, name: &str, content: &[Inline], steps: u32, out: &mut Vec<Value>) {
         let x = &self.extras;
         // A note to oneself goes into no document.
         if name == "draft" {
@@ -888,7 +721,7 @@ impl Converter<'_> {
         }
         // The lines of a speaker or a direction are no line before for a line that begins where one ended.
         let record = !self.on_words(name);
-        let lined = |content: &[Inline]| self.lined_in(content, numbers, steps, record);
+        let lined = |content: &[Inline]| self.lined_in(content, steps, record);
         // In LaTeX a paragraph set in stands in a group of its own, its left skip moved by the steps.
         let latex_steps = (x.flavour == Flavour::Latex && steps > 0).then(|| self.steps(i64::from(steps)));
         let grouped = |block: Value, out: &mut Vec<Value>| match &latex_steps {
@@ -1021,10 +854,6 @@ mod tests {
         Converter { keys, language: Some("en-GB"), begins: Default::default(), extras }
     }
 
-    fn verse_of<'a>(c: &'a mut Converter) -> &'a mut crate::export::form::Verse {
-        &mut std::sync::Arc::make_mut(&mut c.extras.form).verse
-    }
-
     fn written(c: &Converter, blocks: &[Block]) -> Vec<Value> {
         let mut out = Vec::new();
         c.blocks(blocks, &mut out);
@@ -1036,39 +865,26 @@ mod tests {
         out.iter().filter_map(|v| v["c"][1].as_str()).collect()
     }
 
-    /// Paragraphs numbered together, every so many, on the side given.
-    fn numbered(every: u32, side: Option<Side>, blocks: Vec<Block>) -> Vec<Block> {
-        blocks.into_iter().map(|b| b.numbered(Numbering::Counted, Some(every), side)).collect()
-    }
-
-    /// A speaker, and a stanza of three lines, counted from 1: the
-    /// second indented, the third with words in the margin.
-    fn nurse(side: Option<Side>) -> Vec<Block> {
-        numbered(
-            2,
-            side,
-            vec![
-                kind("speaker", vec![text("Nurse")]),
-                lines(
-                    "line",
-                    vec![
-                        (None, "If only"),
-                        (Some(mark().indent(1).done()), "the Argo"),
-                        (Some(mark().margin("ia.").done()), "had never flown"),
-                    ],
-                ),
-            ],
-        )
-        .into_iter()
-        .map(|b| b.counting_from("1"))
-        .collect()
+    /// A speaker, and a stanza of three lines: the second indented, the third with words in the margin.
+    fn nurse() -> Vec<Block> {
+        vec![
+            kind("speaker", vec![text("Nurse")]),
+            lines(
+                "line",
+                vec![
+                    (None, "If only"),
+                    (Some(mark().indent(1).done()), "the Argo"),
+                    (Some(mark().margin("ia.").done()), "had never flown"),
+                ],
+            ),
+        ]
     }
 
     #[test]
-    fn a_verse_is_a_line_block_with_its_numbers_at_the_head_or_the_end() {
+    fn a_verse_is_a_line_block_with_the_words_in_its_margin_at_the_end() {
         let keys = HashMap::new();
         let c = converter(&keys, Flavour::Docx);
-        let out = written(&c, &nurse(None));
+        let out = written(&c, &nurse());
         assert_eq!(out.len(), 1);
         // In the style of a line, as a line block.
         assert_eq!(out[0]["c"][0][2], json!([["custom-style", "Line"]]));
@@ -1076,39 +892,25 @@ mod tests {
         assert_eq!(lines.len(), 4);
         // The speaker in the character style the line block needs.
         assert_eq!(lines[0][0]["c"][0][2], json!([["custom-style", "Speaker Char"]]));
-        // The count begins from 1, which is not shown, every second being shown.
         assert_eq!(lines[1][0]["c"], "If");
-        // The second line counted shows its number; it is indented by spaces that do not break.
-        assert_eq!(lines[2][0]["c"][0][2], json!([["custom-style", "Verse Number"]]));
-        assert_eq!(lines[2][0]["c"][1][0]["c"], "2\u{a0}\u{a0}");
-        assert_eq!(lines[2][1]["c"], "\u{a0}\u{a0}\u{a0}\u{a0}");
-        // The third is not shown; its margin words stand at the end.
+        // The second is indented by spaces that do not break.
+        assert_eq!(lines[2][0]["c"], "\u{a0}\u{a0}\u{a0}\u{a0}");
+        // The margin words of the third stand at its end.
         let last = lines[3].as_array().unwrap();
         assert_eq!(last[0]["c"], "had");
         assert_eq!(last[last.len() - 1]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
-        // On the right side the number stands at the end and the margin words at the head.
-        let out = written(&c, &nurse(Some(Side::Right)));
-        let lines = out[0]["c"][1][0]["c"].as_array().unwrap();
-        let second = lines[2].as_array().unwrap();
-        assert_eq!(second[0]["c"], "\u{a0}\u{a0}\u{a0}\u{a0}");
-        assert_eq!(second[second.len() - 1]["c"][0][2], json!([["custom-style", "Verse Number"]]));
-        let last = lines[3].as_array().unwrap();
-        assert_eq!(last[0]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
     }
 
     #[test]
     fn a_verse_in_latex() {
         let keys = HashMap::new();
-        let verse = nurse(None);
         let c = converter(&keys, Flavour::Latex);
-        let out = written(&c, &verse);
+        let out = written(&c, &nurse());
         // The speaker and the lines each in the environment of their kind, in which each line is a paragraph.
-        // The number hangs in the margin first, and the line is set in by its step after it, so that the
-        // numbers of lines set in stand in the column of the others.
         assert_eq!(
             flat(&Value::Array(out)),
             "\\begin{Speaker}\nNurse\\par\n\\end{Speaker}\n\\begin{Line}\nIf only\\par\n\
-             \\linenumberleft{2}\\hspace*{14bp}the Argo\\par\nhad never flown\\linemarginright{ia.}\\par\n\\end{Line}\n"
+             \\hspace*{14bp}the Argo\\par\nhad never flown\\linemargin{ia.}\\par\n\\end{Line}\n"
         );
     }
 
@@ -1222,16 +1024,12 @@ mod tests {
     }
 
     #[test]
-    fn two_stanzas_have_room_between_them_and_are_counted_on() {
+    fn two_stanzas_have_room_between_them() {
         let keys = HashMap::new();
-        let verse = numbered(
-            2,
-            None,
-            vec![
-                lines("line", vec![(Some(mark().number("1").done()), "One a"), (None, "One b")]),
-                lines("line", vec![(None, "Two a"), (None, "Two b")]),
-            ],
-        );
+        let verse = vec![
+            lines("line", vec![(None, "One a"), (None, "One b")]),
+            lines("line", vec![(None, "Two a"), (None, "Two b")]),
+        ];
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
         assert_eq!(raws(&out).iter().filter(|l| **l == "\\stanzaroom").count(), 1);
@@ -1242,13 +1040,6 @@ mod tests {
         let block = out[0]["c"].as_array().unwrap();
         assert_eq!(block.len(), 5);
         assert_eq!(block[2], json!([]));
-        // Counted every two, across the stanzas: beside the number that was given, the second line of each shows its.
-        let said: Vec<String> = block.iter().map(flat).collect();
-        let number = |n: u32| format!("[verse-number:{n}\u{a0}\u{a0}]");
-        assert_eq!(
-            said,
-            [number(1) + "One a", number(2) + "One b", String::new(), "Two a".into(), number(4) + "Two b"]
-        );
         // Two lines parted by an empty one within a stanza are parted as two stanzas are.
         let one = vec![lines("line", vec![(None, "a"), (None, ""), (None, "b")])];
         let out = written(&c, &one);
@@ -1256,138 +1047,29 @@ mod tests {
     }
 
     #[test]
-    fn a_line_marked_hidden_is_counted_and_shows_nothing() {
-        let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Plain);
-        let verse = numbered(
-            2,
-            None,
-            vec![lines(
-                "line",
-                vec![
-                    (Some(mark().number("1").done()), "one"),
-                    (Some(mark().hidden().done()), "two"),
-                    (None, "three"),
-                    (None, "four"),
-                ],
-            )],
-        );
-        // Every two: the second holds its 2 back, and the fourth shows 4.
-        let said = flat(&Value::Array(written(&c, &verse)));
-        assert_eq!(said, "[verse-number:1\u{a0}\u{a0}]one\ntwo\nthree\n[verse-number:4\u{a0}\u{a0}]four\n");
-    }
-
-    #[test]
-    fn the_count_runs_on_through_a_speaker_and_a_direction() {
+    fn a_speaker_and_a_direction_part_the_stanzas_without_more_room() {
         let keys = HashMap::new();
         let c = converter(&keys, Flavour::Docx);
-        let verse = numbered(
-            1,
-            None,
-            vec![
-                lines("line", vec![(Some(mark().number("1").done()), "a"), (None, "b")]),
-                kind("speaker", vec![text("Chorus")]),
-                kind("direction", vec![text("They dance.")]),
-                lines("line", vec![(None, "c"), (None, "d")]),
-            ],
-        );
+        let verse = vec![
+            lines("line", vec![(None, "a"), (None, "b")]),
+            kind("speaker", vec![text("Chorus")]),
+            kind("direction", vec![text("They dance.")]),
+            lines("line", vec![(None, "c"), (None, "d")]),
+        ];
         let out = written(&c, &verse);
         assert_eq!(out.len(), 1, "one block of lines: {out:?}");
-        // A speaker parts the stanzas: no room is added between them.
-        let number = |n: u32| format!("[verse-number:{n}\u{a0}\u{a0}]");
-        let lines = [
-            number(1) + "a",
-            number(2) + "b",
-            "[gk-kind-speaker:Chorus]".into(),
-            "[gk-kind-direction:They dance.]".into(),
-            number(3) + "c",
-            number(4) + "d",
-        ];
-        assert_eq!(flat(&out[0]), lines.map(|l| l + "\n").concat());
+        let lines = ["a", "b", "[gk-kind-speaker:Chorus]", "[gk-kind-direction:They dance.]", "c", "d"];
+        assert_eq!(flat(&out[0]), lines.map(|l| format!("{l}\n")).concat());
     }
 
     #[test]
-    fn prose_numbered_is_a_line_a_paragraph_and_a_line_at_each_break() {
+    fn a_number_at_a_place_is_in_no_file_yet_and_the_words_in_the_margin_are() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Docx);
-        let prose = numbered(
-            1,
-            None,
-            vec![
-                Block::paragraph(vec![mark().number("1").done(), text("First."), Inline::Break, text("And on.")]),
-                Block::paragraph(vec![text("Second.")]),
-            ],
-        );
-        let out = written(&c, &prose);
-        assert_eq!(out.len(), 2);
-        let first = out[0]["c"].as_array().unwrap();
-        assert_eq!(first[0]["c"][1][0]["c"], "1\u{a0}\u{a0}");
-        assert_eq!(first[1]["c"], "First.");
-        assert_eq!(first[2]["t"], "LineBreak");
-        assert_eq!(first[3]["c"][1][0]["c"], "2\u{a0}\u{a0}", "a number at each line where it breaks");
-        assert_eq!(out[1]["c"][0]["c"][1][0]["c"], "3\u{a0}\u{a0}");
-        // In LaTeX beside each line, in the margin.
-        let c = converter(&keys, Flavour::Latex);
-        let said = flat(&Value::Array(written(&c, &prose)));
-        for n in ["1", "2", "3"] {
-            assert!(said.contains(&format!("\\linenumberleft{{{n}}}")), "{said}");
-        }
-    }
-
-    #[test]
-    fn an_annotation_stands_as_far_out_on_a_line_that_shows_no_number_as_on_one_that_does() {
-        let keys = HashMap::new();
-        // Every second line shown: the first shows no number, the second its 2.
-        let prose = numbered(
-            2,
-            None,
-            vec![
-                Block::paragraph(vec![mark().margin("ia.").done(), text("Sing.")]),
-                Block::paragraph(vec![mark().margin("ib.").done(), text("Goddess.")]),
-            ],
-        );
-        let mut c = converter(&keys, Flavour::Latex);
-        verse_of(&mut c).annotations = Some(Side::Left);
-        let said = serde_json::to_string(&written(&c, &prose)).unwrap();
-        // How far that is, is said by the command itself where it is as usual, and here it is.
-        assert_eq!(said.matches(r#"\\linemarginleft{"#).count(), 2, "{said}");
-    }
-
-    #[test]
-    fn annotations_stand_where_the_layout_says_and_outside_the_numbers_on_their_side() {
-        let keys = HashMap::new();
-        let marked = || mark().number("1").margin("ia.").done();
-        let prose = numbered(1, None, vec![Block::paragraph(vec![marked(), text("Sing.")])]);
-        let verse = numbered(1, None, vec![lines("line", vec![(Some(marked()), "Sing")])]);
-        let latex = |c: &Converter| flat(&Value::Array(written(c, &prose)));
-        // Across from the numbers, as the plain design has it, as far from the text as they.
-        let said = latex(&converter(&keys, Flavour::Latex));
-        assert!(said.contains("\\linenumberleft{1}Sing.\\linemarginright{ia.}"), "{said}");
-        // On the numbers' side, outside them.
-        let mut c = converter(&keys, Flavour::Latex);
-        verse_of(&mut c).annotations = Some(Side::Left);
-        let said = latex(&c);
-        assert!(said.contains("\\linenumberleft{1}\\linemarginleft{ia.}Sing."), "{said}");
-        // Where the numbers of one text stand at another side than is usual, what is beside them has its length said.
-        let other = numbered(1, Some(Side::Right), vec![Block::paragraph(vec![marked(), text("Sing.")])]);
-        let said = flat(&Value::Array(written(&c, &other)));
-        assert!(said.contains("\\linemarginleft[12bp]{ia.}Sing.\\linenumberright{1}"), "{said}");
-        // Word: at the head of the line, the annotation first, then the number.
-        let mut c = converter(&keys, Flavour::Docx);
-        verse_of(&mut c).annotations = Some(Side::Left);
-        let out = written(&c, &verse);
-        let line = out[0]["c"][1][0]["c"][0].as_array().unwrap();
-        assert_eq!(line[0]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
-        assert_eq!(line[1]["c"][0][2], json!([["custom-style", "Verse Number"]]));
-        assert_eq!(line[2]["c"], "Sing");
-        // Numbers and annotations at the right: at the end, the number first.
-        let verse_right = numbered(1, Some(Side::Right), vec![lines("line", vec![(Some(marked()), "Sing")])]);
-        verse_of(&mut c).annotations = Some(Side::Right);
-        let out = written(&c, &verse_right);
-        let line = out[0]["c"][1][0]["c"][0].as_array().unwrap();
-        assert_eq!(line[0]["c"], "Sing");
-        assert_eq!(line[1]["c"][0][2], json!([["custom-style", "Verse Number"]]));
-        assert_eq!(line[2]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
+        let said = mark().number("1").numbered("l", json!({"number": "7"})).margin("ia.").done();
+        let prose = vec![Block::paragraph(vec![said, text("Sing, "), Inline::place("v"), text("goddess.")])];
+        let of = |flavour| flat(&Value::Array(written(&converter(&keys, flavour), &prose)));
+        assert_eq!(of(Flavour::Latex), "Sing, goddess.\\linemargin{ia.}\n");
+        assert_eq!(of(Flavour::Docx), "Sing, goddess.[verse-margin:\u{a0}\u{a0}ia.]\n");
     }
 
     #[test]
@@ -1406,22 +1088,6 @@ mod tests {
         assert_eq!(out[0]["c"].as_array().unwrap().len(), 2);
         assert_eq!(out[1]["c"][0][2], json!([["custom-style", "Attribution"]]));
         assert_eq!(out[2]["c"][0][2], json!([["custom-style", "Epigraph"]]));
-        // Numbered, the quoted paragraphs carry their numbers.
-        let quoted = numbered(
-            1,
-            None,
-            vec![
-                kind("quote", vec![text("First.")]),
-                lines("quote", vec![(Some(mark().number("327a").done()), "Second.")]),
-                kind("quote", vec![text("Third.")]),
-            ],
-        );
-        let out = written(&c, &quoted);
-        assert_eq!(out.len(), 1);
-        let paras = out[0]["c"].as_array().unwrap();
-        assert_eq!(paras[0]["c"][0]["c"], "First.", "nothing before the first number given");
-        assert_eq!(paras[1]["c"][0]["c"][1][0]["c"], "327a\u{a0}\u{a0}");
-        assert_eq!(paras[2]["c"][0]["c"][1][0]["c"], "328\u{a0}\u{a0}", "the count goes on from the digits");
     }
 
     #[test]
@@ -1441,18 +1107,6 @@ mod tests {
         // The speaker before a stanza that begins a run goes with it.
         assert_eq!(out[2]["c"].as_array().unwrap().len(), 1);
         assert_eq!(out[3]["c"].as_array().unwrap().len(), 2);
-        // A run in a numbered stretch is counted on from the run before.
-        let blocks = numbered(
-            1,
-            None,
-            vec![
-                lines("line", vec![(Some(mark().number("7").done()), "a")]),
-                kind("line", vec![text("b")]).begins_run(),
-            ],
-        );
-        let out = written(&c, &blocks);
-        assert_eq!(out.len(), 2);
-        assert_eq!(out[1]["c"][0][0]["c"][1][0]["c"], "8\u{a0}\u{a0}");
     }
 
     #[test]

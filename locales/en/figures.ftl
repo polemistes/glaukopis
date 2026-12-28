@@ -121,6 +121,8 @@ figures-form-page = Its page number
 figures-page-of = page of { $what }
 # The same of words in a text that are made a target.
 figures-page-of-words = page of “{ $words }”
+# The number that a numbering gives a place in the text, where only the pages know which: the name of the numbering, and the words.
+figures-number-of-words = { $name } at “{ $words }”
 figures-go-to = Go to what it refers to
 figures-pointed-gone = What this refers to is no longer in the document
 figures-point-elsewhere = Refer to something else…

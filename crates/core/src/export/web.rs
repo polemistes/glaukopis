@@ -10,7 +10,7 @@
 
 use std::fmt::Write as _;
 
-use super::form::{Align, Border, Caps, Form, Hung, Name, Set, Stand};
+use super::form::{Align, Annotations, Border, Caps, Form, Hung, Name, Set, Stand};
 use super::pandoc::{NEW_PAGE, label, name_class, text_class};
 use crate::document::kinds::Family;
 
@@ -388,29 +388,20 @@ impl<'a> Sheet<'a> {
     }
 
     /// Lines of verse: one block, whose lines begin as far in as a line does.
-    /// The numbers hang before them or stand at the end of their lines, and
-    /// take no room from the words.
+    /// The words in the margin stand at the end of theirs, and take no room
+    /// from the words of the line.
     fn verse(&mut self, set: &Set) {
         let text = self.f.text.set.size;
         // Its lines are in one block, in which only the first could stand out from the others.
         let block = Set { start: set.start + set.first.min(0.0), first: 0.0, ..set.clone() };
         self.paragraph(".line-block", ".line-block + .line-block", &block, false);
-        let verse = &self.f.verse;
-        for (class, own, gap) in [
-            ("verse-number", &verse.number, verse.numbers_gap),
-            ("verse-margin", &verse.margin, verse.annotations_gap(verse.side)),
-        ] {
-            let size = if own.size > 0.0 { own.size } else { set.size };
-            let mut rules = self.letters(&Set { size: size * text / set.size.max(1.0), ..own.clone() }, false);
-            rules.push("text-indent: 0".into());
-            self.rule(&format!(".{class}"), &rules);
-            let gap = self.em(gap, size);
-            self.say(&format!(
-                ".{class}.gk-left {{ display: inline-block; width: 8em; margin-left: calc(-8em - {gap}); \
-                 margin-right: {gap}; text-align: right; }}\n\
-                 .{class}.gk-right {{ float: right; margin-left: {gap}; }}"
-            ));
-        }
+        let Annotations { set: own, gap } = &self.f.annotations;
+        let size = if own.size > 0.0 { own.size } else { set.size };
+        let mut rules = self.letters(&Set { size: size * text / set.size.max(1.0), ..own.clone() }, false);
+        rules.push("text-indent: 0".into());
+        self.rule(".verse-margin", &rules);
+        let gap = self.em(*gap, size);
+        self.say(&format!(".verse-margin.gk-right {{ float: right; margin-left: {gap}; }}"));
     }
 
     fn lists(&mut self) {
@@ -462,7 +453,6 @@ impl<'a> Sheet<'a> {
             ("smallcaps", ".smallcaps"),
             ("sup", "sup"),
             ("sub", "sub"),
-            ("refmark", ".refmark sup"),
             ("code", "code"),
         ] {
             let Some(set) = f.marks.get(mark) else { continue };
@@ -471,7 +461,7 @@ impl<'a> Sheet<'a> {
             let plain = [
                 (mark == "em" && !set.italic, "font-style: normal"),
                 (mark == "strong" && !set.bold, "font-weight: normal"),
-                (matches!(mark, "sup" | "sub" | "refmark") && set.raise == 0.0, "vertical-align: baseline"),
+                (matches!(mark, "sup" | "sub") && set.raise == 0.0, "vertical-align: baseline"),
             ];
             rules.extend(plain.iter().filter(|p| p.0).map(|p| p.1.to_owned()));
             self.rule(of, &rules);

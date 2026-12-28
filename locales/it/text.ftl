@@ -15,7 +15,6 @@ text-selection-holds = Ciò che è selezionato contiene { $things } e non è sta
 text-holds-citation = una citazione
 text-holds-footnote = una nota
 text-holds-math = una formula
-text-holds-refmark = un numero nel testo
 text-holds-crossref = un rimando
 text-holds-linemark = un numero o parole nel margine
 text-holds-other = qualcosa che un nome non può contenere

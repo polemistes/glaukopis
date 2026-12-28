@@ -26,15 +26,14 @@
       }
     }
   },
-  "notes": { "lines": true, "line": 60, "before": 10, "after": 6 },
-  "lines": { "every": 5, "side": "right", "pages": true },
+  "notes": { "calledBy": "v", "line": 60, "before": 10, "after": 6 },
+  "numberings": { "v": { "numbers": "places", "look": { "colour": "#8a5a2b" } } },
   "uses": { "all": { "page": "title", "then": ["facing"] } },
   "styles": {
     "text": { "size": 11, "lineSpacing": 14, "indentFirst": 12 },
     "heading-1": { "before": 0, "after": 14, "size": 12, "lineSpacing": 14, "weight": 400, "align": "middle", "tracking": 0.08 },
     "note": { "size": 8, "lineSpacing": 10, "signRoom": 4 },
     "note-sign": { "scale": 1, "raise": 0, "weight": 700 },
-    "line-number": { "scale": 0.65, "figures": "lining" },
-    "refmark": { "scale": 0.6, "raise": 0.45, "colour": "#8a5a2b" }
+    "number-text": { "scale": 0.6, "raise": 0.45 }
   }
 }

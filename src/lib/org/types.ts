@@ -6,6 +6,7 @@
  * thread of the search can read an Org file too.
  */
 
+import type { Numbering } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 import type {
   DocumentSettings,
@@ -58,6 +59,10 @@ export interface OrgElement {
   heldType?: HeldType;
   /** What it says of its pages otherwise than its design, and what was adjusted in it. */
   pages?: PagesSaid;
+  /** The numberings that belong to it, in their order; none where it has none. */
+  numberings?: readonly Numbering[];
+  /** The ids of the numberings that are turned off for it and all that is under it. */
+  numberingsOff?: readonly string[];
 }
 
 /** An association between two elements, written on the element it goes from. */
@@ -124,4 +129,6 @@ export interface OrgTextOptions {
    * written where not given.
    */
   targets?: Map<string, PointedAs>;
+  /** The numberings that the text says something of, or may: written by their names. */
+  numberings?: readonly Numbering[];
 }

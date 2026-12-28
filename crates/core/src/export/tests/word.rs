@@ -3,8 +3,8 @@
 use roxmltree::{Document as Tree, Node};
 
 use super::*;
+use crate::document::Placed;
 use crate::document::fixtures::{boxed, cite, kind, lines, mark, marked, text};
-use crate::document::{Numbering, Placed, Side};
 use crate::templates::Templates;
 use crate::templates::brought;
 
@@ -107,27 +107,11 @@ fn section(level: u8, name: &str, id: &str, blocks: Vec<Block>) -> Section {
     }
 }
 
-/// Verse with every fifth line numbered, two stanzas of it, in which some lines are set in and one is long.
-fn verse(side: Option<Side>) -> Vec<Block> {
-    let numbered = |block: Block| match block {
-        Block::Paragraph { name, content, .. } => Block::Paragraph {
-            name,
-            indent: 0,
-            numbering: Numbering::Counted,
-            every: Some(2),
-            side,
-            only: None,
-            from: Some("1".into()),
-            new: false,
-            done: false,
-            short: None,
-            content,
-        },
-        other => other,
-    };
+/// Verse, two stanzas of it, in which some lines are set in and one is long.
+fn verse() -> Vec<Block> {
     vec![
-        numbered(kind("speaker", vec![text("Nurse")])),
-        numbered(lines(
+        kind("speaker", vec![text("Nurse")]),
+        lines(
             "line",
             vec![
                 (None, "If only the Argo had never flown"),
@@ -138,11 +122,8 @@ fn verse(side: Option<Side>) -> Vec<Block> {
                     "cut in the glens of Pelion, and put oars into the hands of the best of men, who went for the fleece of gold",
                 ),
             ],
-        )),
-        numbered(lines(
-            "line",
-            vec![(None, "at Pelias' word;"), (None, "for then my mistress"), (None, "had not sailed.")],
-        )),
+        ),
+        lines("line", vec![(None, "at Pelias' word;"), (None, "for then my mistress"), (None, "had not sailed.")]),
     ]
 }
 
@@ -198,7 +179,7 @@ fn whole(s: &Setup, of: &str) -> Request {
     first.push(kind("todo", vec![text("Still to do")]));
     first.push(kind("todo", vec![text("Done")]).ticked(true));
     first.extend(filler(3));
-    let mut second = verse(None);
+    let mut second = verse();
     second.extend(filler(1));
     second.push(Block::of_kind("code", vec![text("let x = 1;"), Inline::Break, text("let y = 2;")]));
     second.push(kind("break", vec![]));
@@ -630,30 +611,26 @@ fn kinds_of_passage_and_of_words_in_word() {
 }
 
 #[test]
-fn lines_of_verse_are_paragraphs_with_their_numbers_in_the_margin() {
+fn lines_of_verse_are_paragraphs_with_what_is_beside_them_in_the_margin() {
     let Some(s) = setup() else { return };
     let mut r = request("chicago-author-date");
-    r.document.sections[1].blocks = verse(None);
+    r.document.sections[1].blocks = verse();
     let m = made(&s, &r, "verse");
     let tree = Tree::parse(&m.document).unwrap();
     let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap().to_owned();
     assert_eq!(style("Nurse"), "Speaker");
     let line = paragraph(&tree, "the dark Clashing Rocks");
     assert_eq!(style("the dark Clashing Rocks"), "Line");
-    // Its number hangs over the edge of the text, ending as far from it as the design says, at a tab; the words in
-    // the margin begin as far from it at the other side.
+    // The words in the margin begin as far from the text as the design says, at a tab.
     let tabs: Vec<(&str, &str)> = line
         .descendants()
         .filter(|n| is(*n, "tab") && n.parent().is_some_and(|of| is(of, "tabs")))
         .map(|n| (n.attribute((W, "val")).unwrap(), n.attribute((W, "pos")).unwrap()))
         .collect();
     let f = r.form();
-    let (set, wide) = (&f.kinds["line"].set, f.page.text_width());
-    let twips = |points: f64| (points * 20.0).round().to_string();
-    let expected = [twips(-f.verse.numbers_gap), twips(set.start + set.first), twips(wide + f.verse.numbers_gap)];
-    assert_eq!(tabs, [("right", &*expected[0]), ("left", &*expected[1]), ("left", &*expected[2])]);
-    assert_eq!(words_in(line), "2through the dark Clashing Rocks to the Colchian land,the ship");
-    assert!(val(line, "pPr/ind", "hanging").unwrap().parse::<f64>().unwrap() > set.start * 20.0);
+    let expected = ((f.page.text_width() + f.annotations.gap) * 20.0).round().to_string();
+    assert_eq!(tabs, [("left", &*expected)]);
+    assert_eq!(words_in(line), "through the dark Clashing Rocks to the Colchian land,the ship");
     // Lines stand close in a stanza, and two stanzas apart.
     assert!(m.style("Line").contains("<w:contextualSpacing"));
     assert_eq!(val(paragraph(&tree, "at Pelias"), "pPr/contextualSpacing", "val"), Some("0"));
@@ -662,19 +639,12 @@ fn lines_of_verse_are_paragraphs_with_their_numbers_in_the_margin() {
     let spoken = paragraph(&tree, "If only the Argo");
     assert_eq!(val(spoken, "pPr/spacing", "before"), Some("0"));
 
-    // At the other side, and beside a paragraph of prose.
-    r.document.sections[1].blocks = verse(Some(Side::Right));
-    r.document.sections[1].blocks.push(
-        lines("text", vec![(Some(mark().number("327a").done()), "I went down yesterday to the Piraeus.")]).numbered(
-            Numbering::Counted,
-            Some(1),
-            None,
-        ),
-    );
-    let m = made(&s, &r, "verse-right");
+    // And beside a paragraph of prose.
+    let beside = lines("text", vec![(Some(mark().margin("327a").done()), "I went down yesterday to the Piraeus.")]);
+    r.document.sections[1].blocks = vec![beside];
+    let m = made(&s, &r, "prose-beside");
     let tree = Tree::parse(&m.document).unwrap();
-    assert_eq!(words_in(paragraph(&tree, "for then my mistress")), "for then my mistress6");
-    assert_eq!(words_in(paragraph(&tree, "the Piraeus")), "327aI went down yesterday to the Piraeus.");
+    assert_eq!(words_in(paragraph(&tree, "the Piraeus")), "I went down yesterday to the Piraeus.327a");
     assert!(val_of(paragraph(&tree, "the Piraeus"), "tabs"));
 }
 
@@ -882,18 +852,6 @@ fn pictures_and_formulas_have_the_room_and_the_width_that_is_said_of_them() {
     assert!(m.style("FigureCaption").contains("w:after=\"360\" w:before=\"80\""), "{}", m.style("FigureCaption"));
     assert!(m.style("Equation").contains("w:after=\"160\" w:before=\"180\""), "{}", m.style("Equation"));
     assert_eq!(m.document.matches("<w:pStyle w:val=\"Equation\"").count(), 3);
-}
-
-#[test]
-fn the_lines_of_the_pages_are_numbered_by_word_itself() {
-    let Some(s) = setup() else { return };
-    let mut r = request("chicago-author-date");
-    r.document.sections[1].blocks = verse(None);
-    r.says(json!({"lines": {"pages": true, "every": 10}}));
-    let m = made(&s, &r, "page-lines");
-    assert!(m.document.contains("<w:lnNumType w:countBy=\"10\" w:restart=\"newPage\"/>"), "{}", m.document);
-    // Verse has no numbers of its own beside those, and what stands in its margin stands there.
-    assert!(!m.document.contains("VerseNumber") && m.document.contains("VerseMargin"), "{}", m.document);
 }
 
 #[test]

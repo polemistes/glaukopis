@@ -1507,6 +1507,7 @@ pub fn imported_pdf(file: &str, title: &str, read: &ReadPdf, making: Making) -> 
         // The title found on the pages names it; else what the file says of itself, or its name.
         title: named.unwrap_or_else(|| vec![Inline::Text { text: title.to_owned(), marks: BTreeMap::new() }]),
         counts: counts(&sections),
+        numberings: if shaped { shaped::numberings(&sections) } else { Vec::new() },
         sections,
         styles: if shaped { shaped::views(&read.styles) } else { Vec::new() },
         structured: by_headings,

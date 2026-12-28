@@ -92,8 +92,6 @@ pub(super) struct Pouring {
     pub on: GoesOn,
     /// It may be left empty, where the text had a box on the page before it.
     pub pass: bool,
-    /// How many lines of the text stand before it on the page, where they are counted.
-    pub lines: Option<usize>,
     /// So much of its room is taken at its top and at its foot by the lines that it prints itself (`onward.rs`).
     pub apart: [f64; 2],
 }
@@ -177,8 +175,6 @@ struct Into<'b> {
     tight: bool,
     /// Its notes stand in a box of their own.
     later: bool,
-    /// How many lines stand before it on the page, where they are counted.
-    lines: Option<usize>,
     /// How high a column is, where the room is what is left of it.
     whole: f64,
     /// A picture over all columns is put off when it comes.
@@ -209,8 +205,7 @@ impl<'b> Into<'b> {
         let (away, sides) = (&[][..], [false; 2]);
         let (pass, tight, later, passing) = (false, false, false, false);
         let (whole, further, narrowest) = (0.0, 0.0, f64::INFINITY);
-        let (goal, lines) = (None, None);
-        let pictures = None;
+        let (goal, pictures) = (None, None);
         Into {
             room,
             of,
@@ -222,7 +217,6 @@ impl<'b> Into<'b> {
             pass,
             tight,
             later,
-            lines,
             whole,
             passing,
             further,
@@ -1091,8 +1085,6 @@ impl Maker<'_> {
             let mut there: Vec<(usize, Vec<Outline>)> = Vec::new();
             // What had a box on this page before.
             let mut begun: Vec<usize> = Vec::new();
-            // How many lines of each text stand on the page already, where they are counted.
-            let mut lines: HashMap<usize, usize> = HashMap::new();
             self.owed_by.borrow_mut().clear();
             for (turn, &n) in carriers.iter().enumerate() {
                 self.filling.set(n);
@@ -1101,7 +1093,7 @@ impl Maker<'_> {
                 if sheet.boxes[n].same.is_some() {
                     let Some(item) = self.named_by(&of.carries) else { continue };
                     let away = self.in_its_way(sheet, &out, n, noted > 0.0);
-                    let how = Pouring { on: GoesOn::Not, pass: false, lines: None, apart: [0.0; 2] };
+                    let how = Pouring { on: GoesOn::Not, pass: false, apart: [0.0; 2] };
                     out[n] = self.carried(sheet, &sheet.boxes[n], &[Rest::start(item)], how, &away).0;
                     there.push((n, away));
                     continue;
@@ -1123,14 +1115,8 @@ impl Maker<'_> {
                 let here = carriers[turn + 1..].iter().any(|&m| carries(&sheet.boxes[m].of, cargo));
                 let later = if here { GoesOn::There } else { self.goes_on_where(cargo, &mine[0], pages, (run, nth)) };
                 let pass = begun.contains(&item);
-                let of_text = self.flow.carried_by(item).filter(|_| self.flow.lines_counted(item).is_some());
-                let before = of_text.map(|of| lines.get(&of).copied().unwrap_or(0));
-                let how = Pouring { on: later, pass, lines: before, apart: [0.0; 2] };
+                let how = Pouring { on: later, pass, apart: [0.0; 2] };
                 let (filled, rest) = self.carried_onward(sheet, &sheet.boxes[n], &mine, how, &away, here);
-                if let Some(of) = of_text {
-                    let here = filled.holds.pieces().iter().map(|piece| piece.filled.lines).sum::<usize>();
-                    *lines.entry(of).or_default() += here;
-                }
                 // It goes on in the next box for it, here or on a page that comes.
                 let of_rest = |rest: &Rest| self.flow.left_of(rest);
                 begun.extend(rest.iter().filter_map(of_rest));
@@ -1300,7 +1286,7 @@ impl Maker<'_> {
         sheet: &Sheet,
         there: &SheetBox,
         loads: &[Rest],
-        Pouring { on: goes_on, pass, lines, apart }: Pouring,
+        Pouring { on: goes_on, pass, apart }: Pouring,
         away: &[Outline],
     ) -> (PageBox, Vec<Rest>) {
         let of = &there.of;
@@ -1343,11 +1329,10 @@ impl Maker<'_> {
                 let goal = self.limit_of(item);
                 // Of a text of its own the notes go to the box for notes, where the page has one.
                 let later = self.notes_apart.get() && self.flow.goes_on(item);
-                let before = lines.map(|lines| lines + out.pieces.iter().map(|p| p.filled.lines).sum::<usize>());
                 // In a shape it is tried how far down it can stand, and how high that must be: so its notes stand at
                 // the foot of the room itself, and not where a line of the text would.
                 let (pass, tight) = (pass || n > 0, in_shape);
-                let into = Into { pass, away, narrowest, goal, later, tight, lines: before, ..alone };
+                let into = Into { pass, away, narrowest, goal, later, tight, ..alone };
                 let mut poured = self.load(sheet, item, &load, into);
                 if later && let Some(owed) = poured.next.owed.take() {
                     match &mut out.owed {
@@ -1627,7 +1612,7 @@ impl Maker<'_> {
 
     /// A picture in a box, with the notes that are called in what is said of it under that.
     fn picture(&self, item: usize, of: &BoxDesign, room: &Rect) -> Filled {
-        let notes = (0..self.flow.calls(item).len()).map(|nth| Called { item, nth, line: None }).collect::<Vec<_>>();
+        let notes = (0..self.flow.calls(item).len()).map(|nth| Called { item, nth }).collect::<Vec<_>>();
         let notes = (!notes.is_empty()).then(|| {
             let width = room.width.max(1.0);
             let space = Space { width, height: ANY, ..Space::default() };
@@ -1659,7 +1644,7 @@ impl Maker<'_> {
         }
         let next = State { at: self.flow.end(), ..State::default() };
         let (end, needs, last) = (height, height, Some(item));
-        Filled { things, next, height, end, needs, seen: item + 1, last, lines: 0, turned: None, places: 0 }
+        Filled { things, next, height, end, needs, seen: item + 1, last, turned: None, places: 0 }
     }
 
     /// The box for the notes with as many of them as have room, and the rest.
@@ -1702,9 +1687,6 @@ impl Maker<'_> {
     ) -> State {
         let mut state = from.clone();
         let mut first = true;
-        let asides = &self.flow.read.asides;
-        let counted = asides.notes || asides.lines.is_some();
-        let mut lines_before = 0;
         let goal = self.limit(Way::Text);
         let turns = sheet.in_turn(|there| there.of.carries == Carries::Text);
         for (turn, &n) in turns.iter().enumerate() {
@@ -1725,7 +1707,6 @@ impl Maker<'_> {
             let back = back.filter(|words| self.has_line_beside(whole.height, &[line(words, false).1]));
             let over = back.map_or(0.0, |words| line(words, false).1);
             let room = Rect { y: whole.y + over, height: whole.height - over, ..whole };
-            let lines = counted.then_some(lines_before);
             let pass = !first;
             let further = further();
             let into = Into {
@@ -1733,7 +1714,6 @@ impl Maker<'_> {
                 sides: [true; 2],
                 pass,
                 later,
-                lines,
                 further,
                 goal,
                 insets: Insets { all: &sheet.insets, width: room.width },
@@ -1788,7 +1768,6 @@ impl Maker<'_> {
                     poured.lines.iter_mut().for_each(|line| line.y += over);
                 }
             }
-            lines_before += poured.pieces.iter().map(|p| p.filled.lines).sum::<usize>();
             (state, with.holds, with.lines) = (poured.next, Holds::Text(poured.pieces), poured.lines);
             (with.over, with.left, with.room) = (left.is_some(), left.unwrap_or_default(), stands);
             let back = back.map(|words| self.line_in(of, &with.room, words, false).0);
@@ -2093,6 +2072,7 @@ impl Maker<'_> {
             narrow,
             notes_under: over.iter().map(|o| o.room.foot()).fold(0.0, f64::max),
             margins: [0, 1].map(|n| if into.sides[n] { margins[n].max(0.0) } else { 0.0 }),
+            at_left: sheet.left,
             away: away.into(),
             insets: into.insets(room),
             whole: into.whole,
@@ -2109,7 +2089,6 @@ impl Maker<'_> {
             goal: into.goal,
             pass: into.pass,
             later: into.later,
-            lines: into.lines,
             pictures: into.pictures,
             ..Space::default()
         }
@@ -2227,13 +2206,10 @@ impl Maker<'_> {
         let mut last: Option<Then> = None;
         // The same of what goes over all columns, with nothing under it yet.
         let mut last_over: Option<Then> = None;
-        let before_all = into.lines;
         loop {
             let under = over.is_some();
             let state = out.next.clone();
-            // The bands over this one are counted before it.
-            let here: usize = out.pieces.iter().map(|p| p.filled.lines).sum();
-            let into = &Into { lines: before_all.map(|lines| lines + here), whole: room.height, passing, ..*into };
+            let into = &Into { whole: room.height, passing, ..*into };
             let waits = state.put_off.first().map(|at| at.item);
             let all = self.flow.is_done(&state.at) && self.has_ended(&state, false);
             if all || (under && self.has_ended(&state, into.later)) {
@@ -2414,7 +2390,6 @@ impl Maker<'_> {
         let count = all.len();
         let narrowest = all.iter().map(|column| column.1).fold(into.narrowest, f64::min);
         let mut out = Poured { next: from.clone(), ..Poured::default() };
-        let mut lines = into.lines;
         for (n, &(x, width)) in all.iter().enumerate() {
             let room = Rect { x: rest.x + x, width, ..*rest };
             let into = &Into { sides: [into.sides[0] && n == 0, into.sides[1] && n + 1 == count], ..*into };
@@ -2425,7 +2400,7 @@ impl Maker<'_> {
             let before = even.clone();
             let mut put = |tables: Option<f64>| {
                 self.round(sheet, room, into, |room, usual| {
-                    let space = Space { across: Some(false), under, later, pass, lines, tables, ..usual };
+                    let space = Space { across: Some(false), under, later, pass, tables, ..usual };
                     let Some(limit) = limit else {
                         *even = before.clone();
                         return self.column(&out.next, &space, even);
@@ -2444,7 +2419,6 @@ impl Maker<'_> {
                 usual = put(Some(narrowest));
             }
             let (room, space, filled) = usual;
-            lines = lines.map(|before| before + filled.lines);
             out.next = filled.next.clone();
             out.height = out.height.max(room.y - rest.y + filled.height);
             out.pieces.push(Piece::new((room.x, room.y), space, filled));

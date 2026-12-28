@@ -159,10 +159,10 @@ describe('a page made by a design before it is chosen', () => {
     const asked = {
       key: 'k',
       style: 's',
-      changes: [{ 'lines/pages': true }],
+      changes: [{ single: true }],
     } as unknown as PagesRequest;
     const changes = withLaid(asked, {}, laid).changes!;
-    expect(changes).toEqual([{ 'lines/pages': true }, laid.say]);
+    expect(changes).toEqual([{ single: true }, laid.say]);
     expect(withLaid({ key: 'k', style: 's' } as unknown as PagesRequest, {}, laid).changes).toEqual(
       [laid.say],
     );

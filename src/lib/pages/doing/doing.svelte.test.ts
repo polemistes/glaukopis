@@ -15,7 +15,7 @@ import type {
   PagesMade,
   Step,
 } from '$lib/api/pages';
-import { EditorState, type Transaction } from 'prosemirror-state';
+import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type * as Y from 'yjs';
 
@@ -130,6 +130,7 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
     choice: () => ({ style: 'harvard', template: 'plain' }),
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
     shownAt: () => undefined,
+    styleOf: () => undefined,
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
@@ -139,6 +140,11 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { cleanType } = await import('$lib/project/model/changing/held-types');
 const { writeBody } = await import('$lib/project/model/blocks');
+const { setProject } = await import('$lib/editor/base/references.svelte');
+const { hooksOf } = await import('$lib/editor/base/ui.svelte');
+const { likeThis } = await import('$lib/numberings/like.svelte');
+const { putting } = await import('$lib/numberings/putting.svelte');
+const { paragraph: paragraphOf } = await import('$lib/project/model/text');
 const { inlineText } = await import('$lib/project/model/text');
 const { has } = await import('$lib/i18n');
 const { bodySchema } = await import('$lib/project/model/schema');
@@ -178,6 +184,9 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   close();
   clip.held = null;
+  putting.end();
+  likeThis.asked = null;
+  setProject(null);
   vi.useRealTimers();
 });
 
@@ -329,6 +338,18 @@ async function setUp() {
     head: { element: one, steps, at: 2 },
     copied: 0,
     pasted: 0,
+    /** So many times the words beside a line were asked for. */
+    annotated: 0,
+    /** The first text is these words, some of which are selected. */
+    select: (text: string, from: number, to: number) => {
+      const words = paragraphOf([{ kind: 'text', text, marks: {} }]);
+      project.transact(() => writeBody(project.fragment(one, 'body')!, [words]));
+      const doc = bodySchema.node('doc', null, [
+        bodySchema.node('paragraph', null, [bodySchema.text(text)]),
+      ]);
+      const selection = TextSelection.create(doc, 1 + from, 1 + to);
+      state = EditorState.create({ schema: bodySchema, doc, selection });
+    },
     /** The cursor is in the line that a box prints itself, which is in no element. */
     intoLine: () => {
       written.inLine = { element: null, part: 'line', onward: 0, box: 'side' };
@@ -343,7 +364,10 @@ async function setUp() {
     dispatch: (tr: Transaction) => void (state = state.apply(tr)),
     focus: () => {},
     isDestroyed: false,
+    editable: true,
   } as unknown as EditorView;
+  setProject(project);
+  hooksOf.set(view, { element: one, at: PROJECT } as never);
   const writing: Writes = {
     get mark() {
       return written.mark;
@@ -355,7 +379,7 @@ async function setUp() {
       return written.inLine;
     },
     onward: () => null,
-    paragraphs: null,
+    paragraphs: { view, element: one },
     printed: { words: () => '', say: () => {}, fields: () => LINE_FIELDS },
     get empty() {
       return written.empty ? ({ page: 1, box: 'side' } as Writes['empty']) : null;
@@ -423,6 +447,8 @@ async function setUp() {
       turn: (way) => void turned.push(way),
       takeAllOn: () => {},
       lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages),
+      numbers: { menu: () => false, selected: () => [] },
+      annotate: () => void written.annotated++,
       add: () => {},
       write: () => {},
       press: async () => {},
@@ -491,6 +517,11 @@ async function setUp() {
     /** All that is said of the pages, as the project holds it, and what stands in the second text. */
     said: () => ({
       design: project.designSaid(PROJECT),
+      numbers: [PROJECT, one].flatMap((id) => project.node(id)?.numberings.map((of) => of.numbers)),
+      places: project
+        .blocksOf(one)
+        .flatMap((b) => (b.kind === 'paragraph' ? b.content : []))
+        .flatMap((i, n) => (i.kind === 'place' ? [n] : [])),
       text: project
         .blocksOf(two)
         .map((b) => (b.kind === 'paragraph' ? inlineText(b.content) : 'id' in b ? b.id : b.kind)),
@@ -577,6 +608,20 @@ const fieldIn = (thing: 'paragraph' | 'word' | 'box'): Case => ({
   },
   changes: ({ written: now }) => expect(now.text().firstChild!.firstChild!.type.name).toBe('field'),
   nothing: true,
+});
+
+/** A switch, which each press in a text then puts a number by; pressed again it is off. */
+const placing = (thing: 'paragraph' | 'word'): Case => ({
+  given: inBox(thing),
+  changes: ({ said, doing, project, one }) => {
+    const is = () => doing.list().find((of) => of.id === 'placeNumbers')?.on;
+    expect([said().numbers, putting.on?.of.numbers, is()]).toEqual([['places'], 'places', true]);
+    expect(putting.press({ element: one, steps: [{ block: 0 }], at: 6 })).toBe(true);
+    expect(said().places).toEqual([1]);
+    project.undo();
+    doing.run('placeNumbers');
+    expect([putting.on, is()]).toEqual([null, false]);
+  },
 });
 
 /** With the cursor in the line that a box prints itself. */
@@ -911,6 +956,40 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
     nothing: true,
   },
   'box field': fieldIn('box'),
+  // Where the cursor is: at the beginning, of a numbering that is made for the element since it has none.
+  'paragraph insertNumber': {
+    given: inBox('paragraph'),
+    changes: ({ said }) => expect([said().numbers, said().places]).toEqual([['places'], [0]]),
+  },
+  // A number that was typed is what is made one, with the signs about it.
+  'word insertNumber': {
+    given: async ({ take, ways, written: now }) => {
+      now.select('See [12] there', 4, 8);
+      await take(ways.word);
+    },
+    changes: ({ said, project, one }) => {
+      expect(said().places).toEqual([1]);
+      expect(wordsOf(project, one)).not.toMatch('12');
+    },
+  },
+  'paragraph placeNumbers': placing('paragraph'),
+  'word placeNumbers': placing('word'),
+  'paragraph annotation': {
+    given: inBox('paragraph'),
+    changes: ({ written: now }) => expect(now.annotated).toBe(1),
+    nothing: true,
+  },
+  'word likeThis': {
+    given: async ({ take, ways, written: now, doing }) => {
+      await take(ways.word);
+      expect(doing.can('likeThis')).toBe(false);
+      now.select('See [12] there', 4, 8);
+      await take(ways.word);
+    },
+    changes: ({ one }) =>
+      expect(likeThis.asked).toMatchObject({ element: one, at: PROJECT, typed: { number: '12' } }),
+    nothing: true,
+  },
   // Of a paragraph it is the word that the cursor is in.
   'paragraph tie': {
     given: ({ take, ways }) => take(ways.paragraph),
@@ -986,7 +1065,9 @@ describe('the table of what can be done', () => {
       const { keys } = actionOf(id);
       if (!keys) continue;
       expect(keysFor(keys)).not.toBe('');
-      expect(KEYS.find((entry) => entry.id === keys)?.place).toBe('pages');
+      // What is an item of a menu of the text too has the key that it has there, which the editor takes.
+      const place = id === 'insertNumber' ? 'writing' : 'pages';
+      expect(KEYS.find((entry) => entry.id === keys)?.place).toBe(place);
     }
   });
 

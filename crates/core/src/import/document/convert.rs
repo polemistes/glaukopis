@@ -279,12 +279,10 @@ pub(crate) fn boxed_as_points(blocks: Vec<Block>) -> Vec<Block> {
 fn number_mark(number: u32) -> Inline {
     Inline::LineMark {
         number: Some(number.to_string()),
-        counted: true,
-        hidden: false,
-        shown: false,
         margin: None,
         indent: 0,
         continues: false,
+        numbers: BTreeMap::new(),
     }
 }
 
@@ -815,12 +813,10 @@ impl Reading<'_, '_> {
                     if indent > 0 {
                         stanza.push(Inline::LineMark {
                             number: None,
-                            counted: true,
-                            hidden: false,
-                            shown: false,
                             margin: None,
                             indent,
                             continues: false,
+                            numbers: BTreeMap::new(),
                         });
                     }
                     stanza.extend(words);
@@ -1275,8 +1271,8 @@ pub(super) fn count(sections: &[Section], cited: usize, not_found: usize) -> Cou
                     line(content, text, notes, found);
                     text.push(' ');
                 }
-                // A reference mark, and what is said of a line, are no part of the words.
-                Inline::Citation { .. } | Inline::RefMark { .. } | Inline::LineMark { .. } | Inline::Field { .. } => {}
+                // The place of a number, and what is said of a line, are no part of the words.
+                Inline::Citation { .. } | Inline::Place { .. } | Inline::LineMark { .. } | Inline::Field { .. } => {}
             }
         }
     }
@@ -1627,6 +1623,7 @@ pub(super) fn convert_with(
         language,
         counts,
         sections,
+        numberings: Vec::new(),
         styles: Vec::new(),
         structured: false,
         remarks,

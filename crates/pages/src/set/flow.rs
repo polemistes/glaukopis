@@ -43,7 +43,7 @@ use crate::read::ready::InFonts;
 use crate::read::settings::{Align, Begins, Look};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
-use glaukopis_document::{BreakKind, Side};
+use glaukopis_document::BreakKind;
 
 /// No formula is made smaller than this, in parts of its size.
 const LEAST_FORMULA: f64 = 0.2;
@@ -74,12 +74,10 @@ impl At {
 }
 
 /// A note that was called: by which thing, which of its notes it is, and on
-/// which line of the page where the lines are counted.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Called {
     pub item: usize,
     pub nth: usize,
-    pub line: Option<usize>,
 }
 
 /// The notes that were called and are still to be printed, and from where in
@@ -234,8 +232,6 @@ pub struct Space {
     pub pass: bool,
     /// Its notes stand in the next box.
     pub later: bool,
-    /// How many lines there are before it on the page, where they are counted.
-    pub lines: Option<usize>,
     /// How high a whole column is, where this is only what is left of one; nought where it is whole.
     pub whole: f64,
     /// How high the highest is that the text comes to on the pages after this; nought where they are all alike.
@@ -258,6 +254,8 @@ pub struct Space {
     /// How much of the page there is at its left and its right for what stands
     /// beside its lines; nought where that is not known.
     pub margins: [f64; 2],
+    /// The page is one at the left.
+    pub at_left: bool,
     /// No picture is higher than this, where it is said: as high as the room was where text is set in a larger one to
     /// be made smaller.
     pub pictures: Option<f64>,
@@ -397,6 +395,9 @@ pub enum Stands {
         width: Option<f64>,
         align: Align,
     },
+    /// Where the numbers of numberings stand beside a line and over it. Which those are is known when all pages are made
+    /// (`along.rs`), and decides nothing of them: so nothing that is printed is told here.
+    Numbers(Numbers),
     /// The line over the notes, and the lines of a table and what is behind its rows.
     Rule {
         width: f64,
@@ -415,6 +416,27 @@ pub enum Stands {
     },
 }
 
+/// A line that a numbering may have a number at, with what numbers stand beside: from where to where, from the left of the
+/// column.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Numbers {
+    /// What the text has of the width, and the paragraph within that.
+    pub column: (f64, f64),
+    pub paragraph: (f64, f64),
+    /// Where the line begins in its text, and where the next does.
+    pub from: usize,
+    pub next: usize,
+    /// It is the first of its paragraph, and the last.
+    pub first: bool,
+    pub last: bool,
+    /// It stands on the line where the text before it ended.
+    pub on: bool,
+    /// How far over it the numbers begin that stand above it.
+    pub up: f64,
+    /// It is on a page at the left.
+    pub at_left: bool,
+}
+
 /// A cell of a table, or as much of it as stands in a part of that, from the
 /// top left corner of the part.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -430,12 +452,10 @@ pub struct CellAt {
 /// What some words beside a line are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Aside {
-    /// The number of the line.
-    Number,
+    /// A number of the numbering that has this number among those of the document.
+    Number(usize),
     /// The writer's words in the margin.
     Margin,
-    /// The number of the line that a note is to.
-    Note,
     /// Words at a break between boxes, as the style of the thing of the row of this number says them.
     Broken(usize),
 }
@@ -457,8 +477,6 @@ pub struct Filled {
     pub seen: usize,
     /// What the text ends with, where there is some.
     pub last: Option<usize>,
-    /// How many of its lines are counted.
-    pub lines: usize,
     /// The thing that stands turned a quarter here, by itself (`quarter.rs`).
     pub turned: Option<usize>,
     /// In how many places the room about headings and what is hung could grow ([`Space::grows`]).
@@ -526,8 +544,6 @@ pub(super) struct Row {
     pub bottom: f64,
     /// None of a thing that is no text.
     pub line: Option<Line>,
-    /// Its number on the page, where its lines are counted; of a note that of the line it is to.
-    pub number: Option<usize>,
     /// Where the text goes on after it, and the other of two.
     pub then: (At, Option<At>),
     /// Of two texts beside each other, the last line of the other when this was put in.
@@ -559,8 +575,6 @@ pub(super) struct Row {
     pub run: Option<Run>,
     /// It is on the line where what was before its text ended.
     pub on: bool,
-    /// And that line was counted with what stands there.
-    pub again: bool,
     /// Of several things beside each other that are set under each other, the one it is of.
     pub shot: Option<usize>,
 }
@@ -580,7 +594,6 @@ impl Row {
             down: 0.0,
             bottom: 0.0,
             line: None,
-            number: None,
             then: Default::default(),
             other: None,
             right: false,
@@ -596,7 +609,6 @@ impl Row {
             off: (0, 0),
             run: None,
             on: false,
-            again: false,
             shot: None,
         }
     }
@@ -1087,15 +1099,6 @@ impl Flow {
     /// to begin a page.
     pub(super) fn goes_on_from(&self, at: &At) -> bool {
         !self.is_done(at) && (at.at > 0 || (self.before(at.item).is_some() && !self.begun(at)))
-    }
-
-    /// Every how many of the lines of the text that a thing is of show their number, and on which side, where they are
-    /// counted.
-    pub(super) fn lines_counted(&self, item: usize) -> Option<(u32, Side)> {
-        match self.carried_by(item) {
-            Some(of) => self.read.carried[of].lines,
-            None => self.read.asides.lines,
-        }
     }
 
     /// The place where a thing begins, or the first after it where it is

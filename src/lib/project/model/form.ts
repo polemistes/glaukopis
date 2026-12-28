@@ -34,12 +34,16 @@ import * as Y from 'yjs';
  * of it in it, and a row that has them among its things. The sixth came with words
  * that are made a target. The seventh came with images in the cells of a table,
  * with what a list has for a caption, with words that go with a field, and with the marks of what stands
- * among the words and is none: a cross-reference, a citation, a formula, an inline number.
+ * among the words and is none: a cross-reference, a citation, a formula. The eighth came with the numberings
+ * of a text: numbers at places, and what is said of them at a line and of a paragraph.
  *
  * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
  * `FORM` in `sync/mod.rs`, and both are raised with it.
  */
-export const FORM = 7;
+export const FORM = 8;
+
+/** That of the numberings of a text, with all that is said of them. */
+const FORM_OF_NUMBERINGS = 8;
 
 /** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
 const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2, target: 6 };
@@ -48,7 +52,12 @@ const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2, target: 6 };
 export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;
 
 /** So with what stands in a text and is not words. */
-const SINCE_NODES: Readonly<Record<string, number>> = { field: 4, tabular: 5, row: 5 };
+const SINCE_NODES: Readonly<Record<string, number>> = {
+  field: 4,
+  tabular: 5,
+  row: 5,
+  place: FORM_OF_NUMBERINGS,
+};
 
 export const formOfNode = (name: string): number => SINCE_NODES[name] ?? 1;
 
@@ -59,12 +68,20 @@ const isCell = (node: Node | null | undefined): boolean =>
   node?.type.name === 'table_cell' || node?.type.name === 'table_header';
 
 /** So with what is said of such a thing or of a paragraph: an editor of an earlier form takes it away as soon as that is changed. */
-const SINCE_SAID: Readonly<Record<string, number>> = { short: 7, before: 7, after: 7, marks: 7 };
+const SINCE_SAID: Readonly<Record<string, number>> = {
+  short: 7,
+  before: 7,
+  after: 7,
+  marks: 7,
+  numberings: FORM_OF_NUMBERINGS,
+  numbers: FORM_OF_NUMBERINGS,
+};
 
 export function formOfSaid(attrs: Readonly<Record<string, unknown>>): number {
   let form = 1;
   for (const name in SINCE_SAID) if (attrs[name]) form = Math.max(form, SINCE_SAID[name]);
-  return form;
+  // A cross-reference to the number that a numbering gives a place.
+  return attrs.form === 'numbering' ? FORM_OF_NUMBERINGS : form;
 }
 
 /** The map of a document that says its form. */
@@ -200,26 +217,38 @@ export function formOfStored(state: Uint8Array | null, updates: Uint8Array[]): n
   return Math.max(form, 1);
 }
 
-/** Whether something in a text holds a caption of the shape before the fifth form: an image with words in it, a table with a part for them. */
+/** What a text says of the numbers of its lines in the shape before the eighth form: of a paragraph, and of a line. */
+const OLD_NUMBERS: Readonly<Record<string, readonly string[]>> = {
+  paragraph: ['numbering', 'every', 'side', 'only', 'from'],
+  linemark: ['counted', 'hidden', 'shown'],
+};
+
+/**
+ * Whether something in a text is of a shape that is no longer read: a caption from before the fifth form, as an image
+ * with words in it and a table with a part for them; or a number from before the eighth, as a paragraph that says how its
+ * lines are numbered, a line that says whether it is counted, and an inline number.
+ */
 function isOfOldShape(node: Y.XmlElement): boolean {
-  if (node.nodeName === 'paragraph') return false;
-  if (node.nodeName === 'figure') return node.length > 0;
-  const parts = node.toArray().filter((part) => part instanceof Y.XmlElement);
-  return parts.some((part) => part.nodeName === 'table_caption' || isOfOldShape(part));
+  const { nodeName } = node;
+  if (nodeName === 'table_caption' || nodeName === 'refmark') return true;
+  if (nodeName === 'figure') return node.length > 0;
+  const said = OLD_NUMBERS[nodeName];
+  if (said?.some((name) => (node.getAttribute(name) ?? null) !== null)) return true;
+  return node.toArray().some((part) => part instanceof Y.XmlElement && isOfOldShape(part));
 }
 
 /**
- * Whether a document holds images or tables with captions of the shape before
- * the fifth form. No editor of this version is given such a text: it would
- * take the image or the table out of the document.
+ * Whether a document holds captions or numbers of a shape that is no longer read. No editor of this version is given such a
+ * text: it would take the image, the table or the number out of the document.
  */
 export function holdsOldShape(doc: Y.Doc): boolean {
-  for (const node of doc.getMap('nodes').values()) {
-    const body = node instanceof Y.Map ? node.get('body') : null;
-    if (!(body instanceof Y.XmlFragment)) continue;
-    if (body.toArray().some((part) => part instanceof Y.XmlElement && isOfOldShape(part)))
-      return true;
-  }
+  for (const node of doc.getMap('nodes').values())
+    for (const name of ['body', 'title']) {
+      const text = node instanceof Y.Map ? node.get(name) : null;
+      if (!(text instanceof Y.XmlFragment)) continue;
+      if (text.toArray().some((part) => part instanceof Y.XmlElement && isOfOldShape(part)))
+        return true;
+    }
   return false;
 }
 
