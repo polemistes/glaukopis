@@ -28,8 +28,7 @@ import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
 import { family, passageKindChanges } from './changing/passage-kinds';
 import { numberingChanges } from './changing/numberings';
-import { isOfNumbering, isOrderOfOthers, numberingsKept } from './numberings-kept';
-import { idsIn } from './numberings-read';
+import { isOfNumbering, isOrderOfOthers, numberingsKept, turnedOffIn } from './numberings-kept';
 import { captionChanges } from './changing/captions';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
@@ -1300,7 +1299,7 @@ export class Project {
       heldType: heldTypeOf(n.get(HELD_TYPE)),
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
       numberings: numberingsKept(n),
-      numberingsOff: idsIn(n.get('numberingsOff')),
+      numberingsOff: turnedOffIn(n),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
       empty: facts.empty && !holdsOwnBreak(facts, this.doc.getMap('passageKinds')),
@@ -1413,7 +1412,7 @@ export class Project {
           if (key === 'parent' || key === 'order') structural = true;
           // Whether its name is printed is said in the panel of the pages too.
           if (isOfPages(key) || key === 'printed') ofPages = true;
-          if (isOfNumbering(key) || key === 'numberingsOff') ofPages = true;
+          if (isOfNumbering(key)) ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'as' || key === 'excluded') said = true;

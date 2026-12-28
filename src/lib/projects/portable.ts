@@ -33,8 +33,8 @@ import { timelinePointed, whenPointed } from '$lib/project/model/changing/copied
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
 import { FORM, raiseForm } from '$lib/project/model/form';
-import { addNumberingsTo, isOfNumbering } from '$lib/project/model/numberings-kept';
-import { numberingsIn } from '$lib/project/model/numberings-read';
+import { addNumberingsTo, isOfNumbering, turnNumberings } from '$lib/project/model/numberings-kept';
+import { idsIn, numberingsIn } from '$lib/project/model/numberings-read';
 import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { groundImagesIn } from '$lib/project/model/changing/grounds';
@@ -148,13 +148,14 @@ const LEFT = new Set([
   'origin',
   'sources',
   'numberings',
+  'numberingsOff',
 ]);
 
 /**
  * What the one element of a document made of an element gives the top of
  * that document, of what is said of it (`Making.fill`): what is known of it
  * and when it came, how far its writing has come, when it is, what it
- * says of itself as a document, and which numberings are turned off for its text, beside those that it has itself. Not
+ * says of itself as a document, beside the numberings that it has and those that are turned off for its text. Not
  * where it stood, its kind, or how it was shown under another.
  */
 const TOP_TAKES = [
@@ -167,7 +168,6 @@ const TOP_TAKES = [
   'heldType',
   'newTextsIn',
   'timeline',
-  'numberingsOff',
 ];
 
 /** How elements are made of a portable form, where not as new elements under one. */
@@ -311,9 +311,10 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
       if (id === PROJECT && !TOP_TAKES.includes(key)) continue;
       facts[key] = structuredClone(value);
     }
-    // Its numberings as a list, in their order.
-    const numberings = p.node(id)?.numberings ?? [];
+    // Its numberings as a list, in their order, and the ids of those that are turned off for it.
+    const { numberings = [], numberingsOff = [] } = p.node(id) ?? {};
     if (numberings.length) facts.numberings = structuredClone(numberings);
+    if (numberingsOff.length) facts.numberingsOff = [...numberingsOff];
     // What is known of it and when it came, where it stays here and not in the document.
     const here = p.keptOf(id);
     if (here?.about && facts.about === undefined) facts.about = structuredClone(here.about);
@@ -687,11 +688,13 @@ export function makePortable(
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
       // Its numberings count the writer's own kinds by their ids, which may be others here.
       const numberings = numberingsIn(e.facts.numberings);
-      if (numberings.length || e.facts.numberingsOff) raiseForm(p.doc, FORM);
+      const off = idsIn(e.facts.numberingsOff);
+      if (numberings.length || off.length) raiseForm(p.doc, FORM);
       addNumberingsTo(
         n,
         numberings.map((of) => numberingRenamed(structuredClone(of), kindOf)),
       );
+      turnNumberings(n, off, false);
       if (how.moved && e.comments) p.takeThreads(id, e.comments);
     };
 

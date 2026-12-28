@@ -195,6 +195,25 @@ describe('two who write at once', () => {
     expect(all()).toEqual(before);
   });
 
+  it('each turn a numbering off for the same element, and both are off', () => {
+    const { ann, bo, at, meet, all } = two(poem);
+    ann.turnNumbering(at, 'V', false);
+    bo.turnNumbering(at, 'L', false);
+    meet();
+    expect(all().off).toEqual(['L', 'V']);
+    ann.undo();
+    meet();
+    expect(all().off).toEqual(['L']);
+    // One is turned on again while another is turned off.
+    ann.turnNumbering(at, 'L', true);
+    bo.turnNumbering(at, 'V', false);
+    meet();
+    expect(all().off).toEqual(['V']);
+    ann.undo();
+    meet();
+    expect(all().off).toEqual(['L', 'V']);
+  });
+
   it('take one away and change it: it is gone, and comes back with what was changed', () => {
     const { ann, bo, meet, all, spot } = two(poem);
     ann.putPlace(spot(1, 1), 'V', { number: '7' });
@@ -232,10 +251,13 @@ it('a list of numberings as they were kept before is none, and nothing is writte
   old.begin('Wrath');
   const list = [{ id: 'O', numbers: 'lines' }];
   old.yNodes.get(PROJECT)!.set('numberings', list);
+  old.yNodes.get(PROJECT)!.set('numberingsOff', ['L']);
   const p = new Project(null);
   p.load(Y.encodeStateAsUpdate(old.doc), []);
-  expect(p.node(PROJECT)!.numberings).toEqual([]);
+  expect(p.node(PROJECT)).toMatchObject({ numberings: [], numberingsOff: [] });
   p.addNumberings(PROJECT, [L]);
-  expect(p.node(PROJECT)!.numberings).toEqual([L]);
+  p.turnNumbering(PROJECT, 'V', false);
+  expect(p.node(PROJECT)).toMatchObject({ numberings: [L], numberingsOff: ['V'] });
   expect(p.yNodes.get(PROJECT)!.get('numberings')).toEqual(list);
+  expect(p.yNodes.get(PROJECT)!.get('numberingsOff')).toEqual(['L']);
 });

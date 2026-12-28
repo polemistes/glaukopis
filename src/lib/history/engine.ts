@@ -713,7 +713,7 @@ export class Engine {
         // The numberings that it had, which its text names.
         const values = Object.fromEntries(
           keysOfBoth(now, node)
-            .filter((key) => isOfNumbering(key) || key === 'numberingsOff')
+            .filter(isOfNumbering)
             .map((key) => [key, valueAt(node, key, then) ?? null] as const)
             .filter(([key, value]) => !saysSame(value, valueAt(now, key, NOW) ?? null)),
         );

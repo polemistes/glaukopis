@@ -47,9 +47,8 @@ export function* linesOfPagesIn(doc: Y.Doc, looks: Looks): Generator<Batch> {
       const all = numberingsKept(n).map((of) => [of.id, n.get(keysOfNumbering(of.id).order)]);
       batch.change(['numbering', n._item!.id, all], () => addNumberingsTo(n, [LINES]));
     } else if (lineNumbers === false && isNumbered) {
-      const has = n.get('numberingsOff');
       const off = [...(byType ? [LINES_OF_TYPE] : []), ...(above ? [LINES.id] : [])];
-      batch.sayOfElement(n, 'numberingsOff', [...(Array.isArray(has) ? has : []), ...off]);
+      for (const id of off) batch.sayOfElement(n, keysOfNumbering(id).off, true);
     }
     if (Object.keys(document).length) batch.sayOfElement(n, 'document', document);
     else batch.change(['no document', n._item!.id], () => n.delete('document'));

@@ -11,6 +11,8 @@
  *   is first, so that every copy has them alike.
  * - One that has no order is taken away. Where another changed it just as it was, what they said stays without one, and is
  *   there when the taking away is undone.
+ * - Each that is turned off for an element, its own or one that reaches it, is said under a key of its own too, so that two
+ *   who each turn one off have both off.
  */
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
@@ -18,15 +20,20 @@ import type * as Y from 'yjs';
 import type { Numbering } from '$lib/api/numberings';
 import { numberingIn, saysSame } from './numberings-read';
 
-/** What stands before the id of a numbering: where what is said of it is kept, and where its order is. */
+/** What stands before the id of a numbering: where what is said of it is kept, where its order is, and where it is said to be off. */
 const SAID = 'numbering:';
 const ORDER = 'numberingOrder:';
+const OFF = 'numberingOff:';
 
-export const keysOfNumbering = (id: string) => ({ said: SAID + id, order: ORDER + id });
+export const keysOfNumbering = (id: string) => ({
+  said: SAID + id,
+  order: ORDER + id,
+  off: OFF + id,
+});
 
-/** Whether a value of an element is of one of its numberings. */
+/** Whether a value of an element is of one of its numberings, or says that one is turned off for it. */
 export const isOfNumbering = (key: string): boolean =>
-  key.startsWith(SAID) || key.startsWith(ORDER);
+  [SAID, ORDER, OFF].some((one) => key.startsWith(one));
 
 /** The values of an element. */
 type Values = Y.Map<unknown>;
@@ -82,7 +89,28 @@ export function numberingsKept(values: Values | undefined): readonly Numbering[]
   return now;
 }
 
+/** The ids of those that are turned off, among some values as `numberingsBy` has them: in an order that is the same in every copy. */
+export const turnedOffBy = (keys: Iterable<string>, valueOf: (key: string) => unknown): string[] =>
+  [...keys]
+    .filter((key) => key.startsWith(OFF) && valueOf(key) === true)
+    .map((key) => key.slice(OFF.length))
+    .sort();
+
+/** The ids of those that are turned off for an element. */
+export const turnedOffIn = (values: Values | undefined): string[] =>
+  values ? turnedOffBy(values.keys(), (key) => values.get(key)) : [];
+
 // ---- kept, as part of a change ----
+
+/** Turns numberings off for an element, or on again. */
+export function turnNumberings(values: Values, ids: readonly string[], on: boolean) {
+  const off = turnedOffIn(values);
+  for (const id of ids) {
+    if (off.includes(id) !== on) continue;
+    if (on) values.delete(OFF + id);
+    else values.set(OFF + id, true);
+  }
+}
 
 /** Keeps what is said of a numbering that is there, where that is something else than before. */
 export function keepNumbering(values: Values, { id, ...said }: Numbering) {

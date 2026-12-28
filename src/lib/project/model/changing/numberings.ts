@@ -19,6 +19,8 @@ import {
   keepNumbering,
   numberingsKept,
   orderNumberingsOf,
+  turnedOffIn,
+  turnNumberings,
 } from '../numberings-kept';
 import {
   numberingIn,
@@ -312,14 +314,10 @@ export const numberingChanges = {
 
   /** Turns a numbering that reaches an element off for it and all that is under it, or on again. */
   turnNumbering(this: Project, element: string, id: string, on: boolean) {
-    const off = this.node(element)?.numberingsOff ?? [];
-    const next = on ? off.filter((one) => one !== id) : [...new Set([...off, id])];
-    if (next.length === off.length) return;
+    const node = this.yNodes.get(element);
+    if (!node || turnedOffIn(node).includes(id) !== on) return;
     sayForm(this);
-    this.transact(() => {
-      if (next.length) this.yNodes.get(element)?.set('numberingsOff', next);
-      else this.yNodes.get(element)?.delete('numberingsOff');
-    });
+    this.transact(() => turnNumberings(node, [id], on));
   },
 
   /** Turns a numbering on or off for some paragraphs alone; with nothing it holds for them as it is said of itself. */

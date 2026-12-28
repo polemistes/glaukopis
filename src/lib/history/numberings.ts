@@ -8,8 +8,8 @@
 
 import * as Y from 'yjs';
 import type { Numbering } from '$lib/api/numberings';
-import { keysOfNumbering, numberingsBy } from '$lib/project/model/numberings-kept';
-import { idsIn, numberingsHeldIn, saysSame } from '$lib/project/model/numberings-read';
+import { keysOfNumbering, numberingsBy, turnedOffBy } from '$lib/project/model/numberings-kept';
+import { numberingsHeldIn, saysSame } from '$lib/project/model/numberings-read';
 import { entryAt, idWord, keysOf, valueAt, type At } from './moments';
 import type { ElementChange, NumberingHeld } from './types';
 
@@ -120,7 +120,7 @@ export function numberingsChanged(
     }
   }
   for (const { element, node, held } of elements) {
-    const at = (moment: At) => idsIn(valueAt(node, 'numberingsOff', moment));
+    const at = (moment: At) => turnedOffBy(keysOf(node), (key) => valueAt(node, key, moment));
     const [then, now] = [at(between.before), at(between.after)];
     for (const id of new Set([...then, ...now])) {
       const isOff = now.includes(id);
@@ -130,9 +130,7 @@ export function numberingsChanged(
         if (change) (change.off ??= []).push(element);
         continue;
       }
-      const by = whoChanged(node, 'numberingsOff', between, (value) =>
-        idsIn(value).includes(id) ? true : undefined,
-      );
+      const by = whoChanged(node, keysOfNumbering(id).off, between);
       out.push({
         ...{ element, kind: isOff ? 'numbering-off' : 'numbering-on' },
         ...{ numbering: { id }, by },

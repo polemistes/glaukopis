@@ -10,15 +10,15 @@ import { TABLES } from '$lib/api/numberings';
 import { renamed } from '../families';
 import { FORM, raiseForm } from '../form';
 import { countsKind } from '../numberings';
-import { addNumberingsTo, numberingsKept } from '../numberings-kept';
-import { idsIn, numberingsHeldIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
+import { addNumberingsTo, numberingsKept, turnedOffIn, turnNumberings } from '../numberings-kept';
+import { numberingsHeldIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
 import type { Project } from '../project.svelte';
 import { hold } from './numberings';
 
 /** What is kept of the numberings of an element, as the document has it now, within a change too. */
 const ownNow = (p: Project, element: string) => ({
   own: numberingsKept(p.yNodes.get(element)),
-  off: idsIn(p.yNodes.get(element)?.get('numberingsOff')),
+  off: turnedOffIn(p.yNodes.get(element)),
 });
 
 /** The numberings that reach an element now by their ids, the nearest of each, but those that are turned off. */
@@ -51,9 +51,10 @@ export function shareNumberings(p: Project, from: string, to: string) {
   const { own, off } = ownNow(p, from);
   p.transact(() => {
     give(p, to, own);
-    if (!off.length) return;
+    const node = p.yNodes.get(to);
+    if (!off.length || !node) return;
     raiseForm(p.doc, FORM);
-    p.yNodes.get(to)?.set('numberingsOff', off);
+    turnNumberings(node, off, false);
   });
 }
 
