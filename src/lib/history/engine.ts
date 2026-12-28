@@ -33,6 +33,7 @@ import {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyType = Y.AbstractType<any>;
+import { isOfNumbering } from '$lib/project/model/numberings-kept';
 import { saysSame } from '$lib/project/model/numberings-read';
 import { PROJECT } from '$lib/project/model/types';
 import {
@@ -705,7 +706,8 @@ export class Engine {
           edits.push({ kind: 'fragment', element: id, part, node: fragments[part] });
         // The numberings that it had, which its text names.
         const values = Object.fromEntries(
-          (['numberings', 'numberingsOff'] as const)
+          keysOfMap(node)
+            .filter((key) => isOfNumbering(key) || key === 'numberingsOff')
             .map((key) => [key, valueAt(node, key, then) ?? null] as const)
             .filter(([key, value]) => !saysSame(value, valueAt(node, key, NOW) ?? null)),
         );

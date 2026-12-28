@@ -16,6 +16,7 @@ import { writeBody, writeName } from '$lib/project/model/blocks';
 import { cleanHeldType, HELD_TYPE } from '$lib/project/model/changing/held-types';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import { family } from '$lib/project/model/changing/passage-kinds';
+import { addNumberingsTo } from '$lib/project/model/numberings-kept';
 import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
 import { FORM, raiseForm } from '$lib/project/model/form';
 import { TIDY } from '$lib/project/model/origins';
@@ -233,9 +234,9 @@ export function intoProject(org: OrgProject, project: Project) {
       }
       if (e.about && Object.keys(e.about).length) n.set('about', structuredClone(e.about));
       if (e.numberings?.length || e.numberingsOff?.length) raiseForm(project.doc, FORM);
-      if (e.numberings?.length) n.set('numberings', structuredClone(e.numberings));
       if (e.numberingsOff?.length) n.set('numberingsOff', [...e.numberingsOff]);
       project.yNodes.set(id, n);
+      addNumberingsTo(n, structuredClone([...(e.numberings ?? [])]));
       writeName(title, e.name);
       writeBody(body, e.blocks);
       if (e.pages) project.takePages(id, e.pages, (of) => known(of) ?? of);

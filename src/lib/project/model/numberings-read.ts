@@ -95,21 +95,10 @@ export function numberingIn(value: unknown): Numbering | null {
   return out;
 }
 
-/** What lists were read as: the shared document gives the same one for as long as nothing in it is changed. */
-const known = new WeakMap<object, readonly Numbering[]>();
-const NO_NUMBERINGS: readonly Numbering[] = [];
-
-/** The numberings that an element is kept with, in their order, each with an id of its own; the same again for the same list. */
-export function numberingsIn(value: unknown): readonly Numbering[] {
-  if (!Array.isArray(value)) return NO_NUMBERINGS;
-  let read = known.get(value);
-  if (!read) known.set(value, (read = numberingsOf(value)));
-  return read;
-}
-
-function numberingsOf(value: readonly unknown[]): Numbering[] {
+/** Numberings that stand in a list, as those that are saved, each with an id of its own. How an element keeps its own is in `numberings-kept.ts`. */
+export function numberingsIn(value: unknown): Numbering[] {
   const out: Numbering[] = [];
-  for (const one of value) {
+  for (const one of Array.isArray(value) ? value : []) {
     const read = numberingIn(one);
     if (read && !out.some(({ id }) => id === read.id)) out.push(read);
   }

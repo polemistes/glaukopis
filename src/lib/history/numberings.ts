@@ -8,13 +8,9 @@
 
 import * as Y from 'yjs';
 import type { Numbering } from '$lib/api/numberings';
-import {
-  idsIn,
-  numberingsHeldIn,
-  numberingsIn,
-  saysSame,
-} from '$lib/project/model/numberings-read';
-import { entryAt, idWord, valueAt, type At } from './moments';
+import { keysOfNumbering, numberingsBy } from '$lib/project/model/numberings-kept';
+import { idsIn, numberingsHeldIn, saysSame } from '$lib/project/model/numberings-read';
+import { entryAt, idWord, keysOf, valueAt, type At } from './moments';
 import type { ElementChange, NumberingHeld } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,7 +32,7 @@ function whoChanged(
   type: AnyType,
   key: string,
   { before, after, who }: Between,
-  of: (value: unknown) => unknown,
+  of: (value: unknown) => unknown = (value) => value,
 ): string | null {
   const then = entryAt(type, key, before);
   let item = (type._map.get(key) as Y.Item | undefined) ?? null;
@@ -54,9 +50,13 @@ interface Between {
   who: Who;
 }
 
+/** The numberings that an element has at a moment, in their order. */
+const numberingsAt = (node: AnyType, at: At): Numbering[] =>
+  numberingsBy(keysOf(node), (key) => valueAt(node, key, at));
+
 /** The numberings that a project has at a moment, by their ids alone. */
 export const numberingIds = (nodes: Iterable<AnyType>, at: At): Set<string> =>
-  new Set([...nodes].flatMap((node) => numberingsIn(valueAt(node, 'numberings', at)).map(idOf)));
+  new Set([...nodes].flatMap((node) => numberingsAt(node, at).map(idOf)));
 
 const idOf = ({ id }: Numbering) => id;
 
@@ -99,19 +99,15 @@ export function numberingsChanged(
   const out: ElementChange[] = [];
   const wentWith = (id: string) => out.find((c) => c.numbering?.id === id && !c.numbering.is);
   for (const { element, node } of elements) {
-    const at = (moment: At) => numberingsIn(valueAt(node, 'numberings', moment));
-    const [then, now] = [at(between.before), at(between.after)];
+    const [then, now] = [between.before, between.after].map((at) => numberingsAt(node, at));
     const ids = [...new Set([...then, ...now].map(idOf))];
     for (const id of ids) {
       const of = (list: readonly Numbering[]) => list.find((one) => one.id === id) ?? null;
       const [was, is] = [of(then), of(now)];
       if (saysSame(was, is)) continue;
-      const by = whoChanged(
-        node,
-        'numberings',
-        between,
-        (value) => of(numberingsIn(value)) ?? undefined,
-      );
+      // One that is gone has no order any more, though what is said of it may stay (`numberings-kept.ts`).
+      const { said, order } = keysOfNumbering(id);
+      const by = (is && whoChanged(node, said, between)) ?? whoChanged(node, order, between);
       const index = then.findIndex((one) => one.id === id);
       out.push({ element, kind: 'numbering', numbering: { id, was, is, index }, by });
     }
@@ -119,8 +115,8 @@ export function numberingsChanged(
       list.map(idOf).filter((id) => other.some((one) => one.id === id));
     const order = both(then, now);
     if (!saysSame(order, both(now, then))) {
-      const by = whoChanged(node, 'numberings', between, (value) => both(numberingsIn(value), now));
-      out.push({ element, kind: 'numberings', order, by });
+      const who = order.map((id) => whoChanged(node, keysOfNumbering(id).order, between));
+      out.push({ element, kind: 'numberings', order, by: who.find((by) => by !== null) ?? null });
     }
   }
   for (const { element, node, held } of elements) {

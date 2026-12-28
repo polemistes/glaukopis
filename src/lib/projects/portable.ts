@@ -33,6 +33,8 @@ import { timelinePointed, whenPointed } from '$lib/project/model/changing/copied
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
 import { FORM, raiseForm } from '$lib/project/model/form';
+import { addNumberingsTo, isOfNumbering } from '$lib/project/model/numberings-kept';
+import { numberingsIn } from '$lib/project/model/numberings-read';
 import { heldPointed, type HeldType } from '$lib/project/model/changing/held-types';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { groundImagesIn } from '$lib/project/model/changing/grounds';
@@ -131,14 +133,24 @@ export interface Place {
 }
 
 /** What of an element does not cross, or is made anew where it arrives. */
-const LEFT = new Set(['map', 'side', 'parent', 'order', 'title', 'body', 'origin', 'sources']);
+const LEFT = new Set([
+  'map',
+  'side',
+  'parent',
+  'order',
+  'title',
+  'body',
+  'origin',
+  'sources',
+  'numberings',
+]);
 
 /**
  * What the one element of a document made of an element gives the top of
  * that document, of what is said of it (`Making.fill`): what is known of it
  * and when it came, how far its writing has come, when it is, what it
- * says of itself as a document, and the numberings of its text. Not where it stood, its kind, or how it was
- * shown under another.
+ * says of itself as a document, and which numberings are turned off for its text, beside those that it has itself. Not
+ * where it stood, its kind, or how it was shown under another.
  */
 const TOP_TAKES = [
   'about',
@@ -150,7 +162,6 @@ const TOP_TAKES = [
   'heldType',
   'newTextsIn',
   'timeline',
-  'numberings',
   'numberingsOff',
 ];
 
@@ -259,11 +270,14 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     for (const [key, value] of p.yNodes.get(id) ?? []) {
       if (LEFT.has(key) || value instanceof Y.AbstractType || value === undefined) continue;
       // With the places it is made at, which are other places where it arrives.
-      if (isOfPages(key)) continue;
+      if (isOfPages(key) || isOfNumbering(key)) continue;
       // Of the top of a project, only what an element under another can say too.
       if (id === PROJECT && !TOP_TAKES.includes(key)) continue;
       facts[key] = structuredClone(value);
     }
+    // Its numberings as a list, in their order.
+    const numberings = p.node(id)?.numberings ?? [];
+    if (numberings.length) facts.numberings = structuredClone(numberings);
     // What is known of it and when it came, where it stays here and not in the document.
     const here = p.keptOf(id);
     if (here?.about && facts.about === undefined) facts.about = structuredClone(here.about);
@@ -627,13 +641,12 @@ export function makePortable(
       if (body instanceof Y.XmlFragment) writeBody(body, blocks);
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
       // Its numberings count the writer's own kinds by their ids, which may be others here.
-      const { numberings } = e.facts;
-      if (Array.isArray(numberings) || e.facts.numberingsOff) raiseForm(p.doc, FORM);
-      if (Array.isArray(numberings))
-        n.set(
-          'numberings',
-          numberings.map((of: unknown) => numberingRenamed(structuredClone(of), kindOf)),
-        );
+      const numberings = numberingsIn(e.facts.numberings);
+      if (numberings.length || e.facts.numberingsOff) raiseForm(p.doc, FORM);
+      addNumberingsTo(
+        n,
+        numberings.map((of) => numberingRenamed(structuredClone(of), kindOf)),
+      );
       if (how.moved && e.comments) p.takeThreads(id, e.comments);
     };
 

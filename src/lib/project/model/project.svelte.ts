@@ -28,7 +28,8 @@ import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
 import { family, passageKindChanges } from './changing/passage-kinds';
 import { numberingChanges } from './changing/numberings';
-import { idsIn, numberingsIn } from './numberings-read';
+import { isOfNumbering, isOrderOfOthers, numberingsKept } from './numberings-kept';
+import { idsIn } from './numberings-read';
 import { captionChanges } from './changing/captions';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
@@ -517,11 +518,13 @@ export class Project {
         captureTimeout: ONE_STEP,
         // Taking back a paragraph or an element one began must not take with it
         // what another has written in it since: then only one's own words go.
-        // So with a kind, a link or a thread another has changed since.
+        // So with a kind, a link, a thread or a numbering another has changed since.
         deleteFilter: (item) => {
           const me = this.doc.clientID;
           const node = elementOf(this, item);
           if (node) return !holdsWorkOfOthers(node, me);
+          // Taken away once more by a redo, it goes as it went the first time.
+          if (isOrderOfOthers(item, me) && !this.undoManager.redoing) return false;
           return (
             !(item.content instanceof Y.ContentType) || !holdsWorkOfOthers(item.content.type, me)
           );
@@ -1310,7 +1313,7 @@ export class Project {
       document: readDocument(n),
       heldType: heldTypeOf(n.get(HELD_TYPE)),
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
-      numberings: numberingsIn(n.get('numberings')),
+      numberings: numberingsKept(n),
       numberingsOff: idsIn(n.get('numberingsOff')),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
@@ -1429,7 +1432,7 @@ export class Project {
           if (key === 'parent' || key === 'order') structural = true;
           // Whether its name is printed is said in the panel of the pages too.
           if (isOfPages(key) || key === 'printed') ofPages = true;
-          if (key === 'numberings' || key === 'numberingsOff') ofPages = true;
+          if (isOfNumbering(key) || key === 'numberingsOff') ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'as' || key === 'excluded') said = true;

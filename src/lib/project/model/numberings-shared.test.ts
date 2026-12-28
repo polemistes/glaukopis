@@ -144,4 +144,98 @@ describe('two who write at once', () => {
     meet();
     all();
   });
+
+  it('each add a numbering to the same element, and both are there, in the same order', () => {
+    const { ann, bo, meet, all, spot } = two(poem);
+    const ids = () => all().own.map(({ id }) => id);
+    bo.addNumbering(PROJECT, { numbers: 'places', name: 'Verse' }, 'B');
+    bo.putPlace(spot(1, 1), 'B');
+    ann.addNumbering(PROJECT, { numbers: 'passages' }, 'A');
+    meet();
+    expect(ids()).toEqual(['L', 'V', 'A', 'B']);
+    expect(JSON.stringify(all().text)).toContain('"numbering":"B"');
+    // Those that came to the same place are put in order, and others among them, as any are.
+    ann.checkpoint();
+    ann.orderNumberings(PROJECT, ['B', 'L', 'V', 'A']);
+    meet();
+    expect(ids()).toEqual(['B', 'L', 'V', 'A']);
+    ann.undo();
+    meet();
+    expect(ids()).toEqual(['L', 'V', 'A', 'B']);
+    bo.putNumbering(PROJECT, { id: 'C', numbers: 'lines' }, 3);
+    meet();
+    expect(ids()).toEqual(['L', 'V', 'A', 'C', 'B']);
+    ann.undo();
+    meet();
+    expect(ids()).toEqual(['L', 'V', 'C', 'B']);
+    while (bo.canUndo) bo.undo();
+    meet();
+    expect(ids()).toEqual(['L', 'V']);
+  });
+
+  it('add one, change another and put them in another order, and all of it holds', () => {
+    const { ann, bo, meet, all } = two(poem);
+    const before = all();
+    ann.addNumbering(PROJECT, { numbers: 'passages' }, 'P');
+    bo.changeNumbering(PROJECT, 'V', { every: 2 });
+    bo.checkpoint();
+    bo.orderNumberings(PROJECT, ['V', 'L']);
+    ann.changeNumbering(PROJECT, 'L', { every: 1 });
+    meet();
+    const [changedV, changedL] = [
+      { ...V, every: 2 },
+      { ...L, every: 1 },
+    ];
+    expect(all().own).toEqual([changedV, changedL, { id: 'P', numbers: 'passages' }]);
+    while (ann.canUndo) ann.undo();
+    meet();
+    expect(all().own).toEqual([changedV, L]);
+    while (bo.canUndo) bo.undo();
+    meet();
+    expect(all()).toEqual(before);
+  });
+
+  it('take one away and change it: it is gone, and comes back with what was changed', () => {
+    const { ann, bo, meet, all, spot } = two(poem);
+    ann.putPlace(spot(1, 1), 'V', { number: '7' });
+    ann.checkpoint();
+    meet();
+    const before = all();
+    ann.removeNumbering(PROJECT, 'V');
+    bo.changeNumbering(PROJECT, 'V', { name: 'Verse' });
+    meet();
+    expect(all().own).toEqual([L]);
+    expect(JSON.stringify(all().text)).not.toContain('"place"');
+    ann.undo();
+    meet();
+    expect(all()).toEqual({ ...before, own: [L, { ...V, name: 'Verse' }] });
+    ann.redo();
+    meet();
+    expect(all().own).toEqual([L]);
+  });
+
+  it('do not take away one that they added where another has changed it since', () => {
+    const { ann, bo, meet, all } = two(poem);
+    ann.addNumbering(PROJECT, { numbers: 'passages' }, 'P');
+    ann.addNumbering(PROJECT, { numbers: 'paragraphs' }, 'Q');
+    meet();
+    bo.changeNumbering(PROJECT, 'P', { name: 'Stanza' });
+    meet();
+    ann.undo();
+    meet();
+    expect(all().own).toEqual([L, V, { id: 'P', numbers: 'passages', name: 'Stanza' }]);
+  });
+});
+
+it('a list of numberings as they were kept before is none, and nothing is written in it', () => {
+  const old = new Project(null);
+  old.begin('Wrath');
+  const list = [{ id: 'O', numbers: 'lines' }];
+  old.yNodes.get(PROJECT)!.set('numberings', list);
+  const p = new Project(null);
+  p.load(Y.encodeStateAsUpdate(old.doc), []);
+  expect(p.node(PROJECT)!.numberings).toEqual([]);
+  p.addNumberings(PROJECT, [L]);
+  expect(p.node(PROJECT)!.numberings).toEqual([L]);
+  expect(p.yNodes.get(PROJECT)!.get('numberings')).toEqual(list);
 });

@@ -67,6 +67,10 @@ describe('the numberings of an element', () => {
     expect(p.node(one)?.numberings[0]).toEqual({ id: a, numbers: 'lines', position: 'right' });
     p.orderNumberings(one, [b, a]);
     expect(p.node(one)?.numberings.map((n) => n.id)).toEqual([b, a]);
+    // What is written in the element makes no other list of them, by which the count knows that they are as they were.
+    const list = p.node(one)!.numberings;
+    writeBody(p.fragment(one, 'body')!, [paragraph([words('b')])]);
+    expect(p.node(one)!.numberings).toBe(list);
     p.checkpoint();
     p.removeNumbering(one, b);
     expect(p.node(one)?.numberings.map((n) => n.id)).toEqual([a]);

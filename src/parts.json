@@ -484,6 +484,7 @@
       "migrate.ts",
       "names.ts",
       "note-numbers.ts",
+      "numberings-kept.ts",
       "numberings-reach.ts",
       "numberings-read.ts",
       "numberings.ts",

@@ -14,6 +14,13 @@ import { isDraft } from '../families';
 import { blockElements } from '../blocks';
 import { FORM, raiseForm } from '../form';
 import {
+  addNumberingsTo,
+  dropNumberings,
+  keepNumbering,
+  numberingsKept,
+  orderNumberingsOf,
+} from '../numberings-kept';
+import {
   numberingIn,
   numberingsHeldIn,
   numberSaidIn,
@@ -107,6 +114,10 @@ function lineStart(paragraph: Y.XmlElement, at: number): number {
   return start;
 }
 
+/** A numbering that belongs to an element, as the document has it now. */
+const ownOf = (node: Parameters<typeof numberingsKept>[0], id: string) =>
+  numberingsKept(node).find((one) => one.id === id);
+
 /** Has the document say that its texts are of the form that knows numberings, before anything of that is written. */
 const sayForm = (p: Project) => raiseForm(p.doc, FORM);
 
@@ -197,54 +208,47 @@ export const numberingChanges = {
   /** The same of several, each with the id that it has where the element has none of that: a set that was saved is so given. Returns their ids. */
   addNumberings(this: Project, element: string, numberings: readonly Numbering[]): string[] {
     const node = this.yNodes.get(element);
-    const own = this.node(element)?.numberings ?? [];
     const given = numberings.flatMap((one) => numberingIn(one) ?? []);
     if (!node || !given.length) return [];
     sayForm(this);
-    this.transact(() => {
-      node.set('numberings', [...own, ...given]);
-    });
+    this.transact(() => addNumberingsTo(node, given));
     return given.map((one) => one.id);
   },
 
   /** Changes what is said of a numbering of an element: what is changed to nothing is said no more. */
   changeNumbering(this: Project, element: string, id: string, change: Partial<NumberingDraft>) {
-    const own = this.node(element)?.numberings ?? [];
-    const next = own.map((one) =>
-      one.id === id ? (numberingIn({ ...one, ...change, id }) ?? one) : one,
-    );
-    if (saysSame(own, next)) return;
-    this.transact(() => this.yNodes.get(element)?.set('numberings', next));
+    const node = this.yNodes.get(element);
+    const one = ownOf(node, id);
+    const next = one && numberingIn({ ...one, ...change, id });
+    if (!node || !next || saysSame(one, next)) return;
+    this.transact(() => keepNumbering(node, next));
   },
 
   /** Has one of the numberings of an element be what is given, as it was at another time: the whole of it, and at that place among them where there is none of its id. */
   putNumbering(this: Project, element: string, numbering: Numbering, index: number) {
-    const own = [...(this.node(element)?.numberings ?? [])];
-    const there = own.findIndex((one) => one.id === numbering.id);
-    if (there >= 0) own[there] = numbering;
-    else own.splice(Math.max(0, index), 0, numbering);
+    const node = this.yNodes.get(element);
+    if (!node) return;
     sayForm(this);
-    this.transact(() => this.yNodes.get(element)?.set('numberings', own));
+    this.transact(() => {
+      if (ownOf(node, numbering.id)) keepNumbering(node, numbering);
+      else addNumberingsTo(node, [numbering], index);
+    });
   },
 
   /** Puts the numberings of an element in another order. */
   orderNumberings(this: Project, element: string, ids: readonly string[]) {
-    const own = this.node(element)?.numberings ?? [];
-    const next = [...own].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-    if (saysSame(own, next)) return;
-    this.transact(() => this.yNodes.get(element)?.set('numberings', next));
+    const node = this.yNodes.get(element);
+    if (node) this.transact(() => orderNumberingsOf(node, ids));
   },
 
   /** Has a numbering belong to another element, over or under the one it belonged to, last among the numberings of that. */
   moveNumbering(this: Project, element: string, id: string, to: string) {
-    const own = this.node(element)?.numberings ?? [];
-    const [one, target] = [own.find((n) => n.id === id), this.node(to)];
-    if (!one || !target || to === element || target.numberings.some((n) => n.id === id)) return;
+    const [node, target] = [this.yNodes.get(element), this.yNodes.get(to)];
+    const one = ownOf(node, id);
+    if (!node || !one || !target || to === element || ownOf(target, id)) return;
     this.transact(() => {
-      const left = own.filter((n) => n !== one);
-      if (left.length) this.yNodes.get(element)?.set('numberings', left);
-      else this.yNodes.get(element)?.delete('numberings');
-      this.yNodes.get(to)?.set('numberings', [...target.numberings, one]);
+      dropNumberings(node, [id]);
+      addNumberingsTo(target, [one]);
     });
   },
 
@@ -253,12 +257,10 @@ export const numberingChanges = {
    * hand of its numbers, and where it was turned on and off.
    */
   removeNumbering(this: Project, element: string, id: string) {
-    const own = this.node(element)?.numberings ?? [];
-    if (!own.some((one) => one.id === id)) return;
+    const node = this.yNodes.get(element);
+    if (!node || !ownOf(node, id)) return;
     this.transact(() => {
-      const left = own.filter((one) => one.id !== id);
-      if (left.length) this.yNodes.get(element)?.set('numberings', left);
-      else this.yNodes.get(element)?.delete('numberings');
+      dropNumberings(node, [id]);
       this.forgetNumbering(element, id);
     });
   },
@@ -268,13 +270,9 @@ export const numberingChanges = {
    * texts, and where they are turned on and off, is then said of those.
    */
   handNumberings(this: Project, element: string, ids: readonly string[]) {
-    const own = this.node(element)?.numberings ?? [];
-    const left = own.filter((one) => !ids.includes(one.id));
-    if (left.length === own.length) return;
-    this.transact(() => {
-      if (left.length) this.yNodes.get(element)?.set('numberings', left);
-      else this.yNodes.get(element)?.delete('numberings');
-    });
+    const node = this.yNodes.get(element);
+    const handed = ids.filter((id) => ownOf(node, id));
+    if (node && handed.length) this.transact(() => dropNumberings(node, handed));
   },
 
   /** Lets go of all that is said of a numbering in the texts of an element and of those under it, but under one that has a numbering of the same id itself. */

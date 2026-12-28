@@ -12,7 +12,8 @@ reads it.
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
-| `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them |
+| `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
+| `numberings-kept.ts` | How an element keeps its numberings in the shared document, and every writing of them there |
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
 | `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table |
 | `outline.ts` | As much of a text as its numbers go by, for asking the core for them |
@@ -45,6 +46,10 @@ reads it.
   whoever makes one and puts the cursor in its name says so (`Project.naming.begin`) in the place of ending the step.
 - Two may change the same at once. What is read must come out alike in every copy, and nothing is
   written to mend what is read (`tree.ts`).
+- **Each numbering of an element is kept by itself**, as two values of the element: what is said of it, under `numbering:` and
+  its id, and its order among the others, a key that sorts, under `numberingOrder:` and its id. So two who each add one have both,
+  and what is changed of one takes nothing from another. Of two with the same order, the ids tell which is first. One without an
+  order is taken away, whatever another changed in it at the same moment; what they said is there when that is undone.
 - An element is known by its id, a place in a text by Yjs's relative positions, and never by a
   number of letters. What an undo brings back has other numbers in the shared document, and so has the rest of a
   paragraph that is divided or gets a note put into it: the places kept in the document are written again then (`renewed.ts`).

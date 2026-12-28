@@ -30,7 +30,8 @@ numberings as the writer wants, and each is made of the same settings (`api/numb
 | `numbers.ts` | A number and the text it is in: which numbering it is of, and what is counted before it |
 
 What a numbering is and how it counts lies in `project/model/`, under this: `numberings.ts` has the rule, `numberings-reach.ts`
-which of them hold in an element, `numberings-read.ts` what is kept of them, and `changing/numberings.ts` all that changes them.
+which of them hold in an element, `numberings-read.ts` what is kept of them, `numberings-kept.ts` how an element keeps each by
+itself, and `changing/numberings.ts` all that changes them.
 
 ## What must be kept
 

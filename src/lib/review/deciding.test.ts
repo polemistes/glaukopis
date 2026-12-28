@@ -740,6 +740,12 @@ describe('a change of a numbering', () => {
       'numbering V bo 0',
       'numbering L ann 0',
     ]);
+    // One that is gone is taken away by who did that, though the other changed it at the same moment.
+    const both = () => {
+      b.removeNumbering(PROJECT, 'L');
+      a.changeNumbering(PROJECT, 'L', { every: 3 });
+    };
+    expect(await bo(both)).toContain('numbering L bo 2');
     close();
   });
 

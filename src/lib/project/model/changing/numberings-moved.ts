@@ -10,20 +10,14 @@ import { TABLES } from '$lib/api/numberings';
 import { renamed } from '../families';
 import { FORM, raiseForm } from '../form';
 import { countsKind } from '../numberings';
-import {
-  idsIn,
-  numberingsHeldIn,
-  numberingsIn,
-  numbersSaidIn,
-  saysSame,
-  withIds,
-} from '../numberings-read';
+import { addNumberingsTo, numberingsKept } from '../numberings-kept';
+import { idsIn, numberingsHeldIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
 import type { Project } from '../project.svelte';
 import { hold } from './numberings';
 
 /** What is kept of the numberings of an element, as the document has it now, within a change too. */
 const ownNow = (p: Project, element: string) => ({
-  own: numberingsIn(p.yNodes.get(element)?.get('numberings')),
+  own: numberingsKept(p.yNodes.get(element)),
   off: idsIn(p.yNodes.get(element)?.get('numberingsOff')),
 });
 
@@ -43,18 +37,23 @@ function reachingNow(p: Project, element: string): Map<string, Numbering> {
   return out;
 }
 
-const write = (p: Project, element: string, key: string, list: readonly unknown[]) => {
+/** Gives an element numberings of its own, last among those that it has. */
+function give(p: Project, element: string, numberings: readonly Numbering[]) {
+  const node = p.yNodes.get(element);
+  if (!node || !numberings.length) return;
   raiseForm(p.doc, FORM);
-  p.yNodes.get(element)?.set(key, [...list]);
-};
+  addNumberingsTo(node, numberings);
+}
 
 /** An element divided: the part that is made an element of its own is numbered as the whole, where it does not stand under that. */
 export function shareNumberings(p: Project, from: string, to: string) {
   if (p.yNodes.get(to)?.get('parent') === from) return;
   const { own, off } = ownNow(p, from);
   p.transact(() => {
-    if (own.length) write(p, to, 'numberings', own);
-    if (off.length) write(p, to, 'numberingsOff', off);
+    give(p, to, own);
+    if (!off.length) return;
+    raiseForm(p.doc, FORM);
+    p.yNodes.get(to)?.set('numberingsOff', off);
   });
 }
 
@@ -146,12 +145,12 @@ export function joinNumberings(p: Project, from: string, into: string, moved: re
       }
       for (const id of wasOff) hold(el, id, false);
     }
-    if (left.length)
-      write(p, into, 'numberings', [
-        ...ownNow(p, into).own,
-        ...left
-          .map((of) => withIds(of, now))
-          .map((of) => (of.numbers === 'places' ? of : { ...of, chosen: true as const })),
-      ]);
+    give(
+      p,
+      into,
+      left
+        .map((of) => withIds(of, now))
+        .map((of) => (of.numbers === 'places' ? of : { ...of, chosen: true as const })),
+    );
   });
 }
