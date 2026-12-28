@@ -39,7 +39,8 @@ reads it.
   document for everyone. The number stands in two places of the core as well
   (`projectfile.rs`, `sync/mod.rs`), and tests hold them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
 - **A document that holds something of an earlier form that this schema has not** is not opened, and nothing is written in it
-  (`holdsOldShape`): the editor would take it out for everyone.
+  (`holdsOldShape`): the editor would take it out for everyone. `earlier/` brings it forward, for the pass over the projects at
+  the first start (`home/shaping.ts`), and gives nothing where a word would be lost.
 - **A project is not closed over what is not on the disk**: `close` fails then, and the project stays open
   with all it holds. `close(true)` is for one that nothing of the writer's was written in, or where the
   writer was told already.

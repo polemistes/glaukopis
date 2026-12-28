@@ -1,8 +1,12 @@
+import { EditorState } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
 import { describe, expect, it } from 'vitest';
+import { ySyncPlugin } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { term } from '$lib/i18n';
 import { captionedOf, captionsOf } from '../captions';
+import { buildDocument } from '../document';
 import { captionSide } from '../families';
 import { EarlierForm, FORM, formOf, holdsOldShape } from '../form';
 import { migrate } from '../migrate';
@@ -17,6 +21,7 @@ import {
 } from '../numberings';
 import { holding, keyOf, numberingsReaching } from '../numberings-reach';
 import { Project } from '../project.svelte';
+import { bodySchema } from '../schema';
 import { blocksText, inlineText, paragraph, readBody } from '../text';
 import { PROJECT } from '../types';
 import { bringForward, bringInto, isEarlier, NotAllThere, stillHolds } from './earlier';
@@ -102,6 +107,43 @@ describe('a document of an earlier version', () => {
       expect(Y.encodeStateAsUpdate(doc)).toEqual(state);
     },
   );
+
+  it.each(Object.keys(ALL) as (keyof typeof ALL)[])(
+    'loses nothing where its texts are shown by an editor: %s',
+    (name) => {
+      const project = opened(ALL[name]);
+      const before = wordsOf(project.doc);
+      const views = project.tree().sequence.map((id) => {
+        const place = document.body.appendChild(document.createElement('div'));
+        const plugins = [ySyncPlugin(project.fragment(id, 'body')!)];
+        return new EditorView(place, {
+          state: EditorState.create({ schema: bodySchema, plugins }),
+        });
+      });
+      expect(wordsOf(project.doc)).toEqual(before);
+      for (const view of views) view.destroy();
+      document.body.innerHTML = '';
+    },
+  );
+
+  it('is handed to the pages with what it became', () => {
+    const project = opened(LINES);
+    const handed = buildDocument(project, named(project, 'Given'));
+    const [verse] = handed.sections.flatMap((section) => section.blocks) as ParagraphBlock[];
+    const place = verse.content[0] as { numbering: string };
+    // Of the numberings of the project those that hold there, with what the paragraph names among them.
+    expect(handed.numberings!.find((of) => of.id === place.numbering)).toMatchObject({
+      numbers: 'places',
+      position: 'left',
+    });
+    const captions = opened(CAPTIONS);
+    const blocks = buildDocument(captions, named(captions, 'Things')).sections.flatMap(
+      (section) => section.blocks,
+    );
+    expect(blocks.slice(0, 6).map((b) => (b.kind === 'paragraph' ? b.name : b.kind))).toEqual([
+      ...['text', 'figure', 'caption', 'figure', 'figure', 'caption'],
+    ]);
+  });
 
   it('says no form where nothing of it is of an earlier version', () => {
     const doc = docOf(NOTHING);
