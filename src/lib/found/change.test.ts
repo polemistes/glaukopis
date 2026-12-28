@@ -6,6 +6,7 @@ import * as Y from 'yjs';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { Project } from '$lib/project/model/project.svelte';
+import { noteInNote } from '$lib/project/model/testing';
 import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import {
@@ -17,6 +18,7 @@ import {
   type Target,
 } from './change';
 import { nodeOf } from '$lib/search/nodes';
+import { readBodyY } from '$lib/search/replacing';
 import { gather, type Marked } from './gather';
 import { HASH, cell, note, p, project, t, zotero } from './testing';
 
@@ -542,6 +544,36 @@ describe('a citation in a note', () => {
       },
     ]);
     expect(pr.node(elements[0])!.cited).toEqual(['r1', 'r3']);
+  });
+
+  it('it does so where it stood in a note within the note, whose words are read in brackets', () => {
+    const { pr, at, elements } = project([p(t('x'))]);
+    const body = pr.fragment(elements[0], 'body')!;
+    pr.transact(() => {
+      noteInNote(body, 'So Homer. ');
+      const outer = (body.get(0) as Y.XmlElement).get(1) as Y.XmlElement;
+      const words = (outer.get(1) as Y.XmlElement).get(0) as Y.XmlText;
+      words.insert(10, 'Nagy 1979', { found: A });
+    });
+    const { places, marked } = gather(pr, at);
+    const has = 'See: The wrath [So Homer. Nagy 1979] of Achilles';
+    expect(places.map((x) => x.text)).toEqual(['Sing\ufffc', has]);
+    // As the search reads it, by which it is found again where it is shown.
+    expect(readBodyY(body).passages.map((x) => x.text)).toEqual(places.map((x) => x.text));
+    const [m] = marked;
+    expect([m.text, m.note, m.whole]).toEqual(['Nagy 1979', true, false]);
+    expect(has.slice(m.start, m.end)).toBe(m.text);
+    // The note cannot itself become the citation, since it holds another.
+    expect(intoCitation(places[1], m.start, m.end).possible).toBe(false);
+    expect(makeCitation(pr, target(m), [{ id: 'r1' }], 'normal')).toEqual({ done: true });
+    const said = [t('See: The wrath [So Homer. '), cited('r1'), t('] of Achilles')];
+    expect(text(pr, elements[0])).toEqual([p(t('Sing'), note(...said))]);
+    expect(body.toString().match(/<footnote/g)).toHaveLength(2);
+    pr.undo();
+    const again = gather(pr, at).marked[0];
+    expect(leaveAsText(pr, target(again))).toEqual({ done: true });
+    expect(gather(pr, at).marked).toEqual([]);
+    expect(gather(pr, at).places[1].text).toBe(has);
   });
 
   it('a note that was proposed as a whole becomes a citation, or holds one', () => {

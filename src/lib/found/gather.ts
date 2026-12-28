@@ -27,7 +27,7 @@ export { NO_TEXT };
  * not know is one sign: it is no text, and a text that holds it is not
  * changed.
  */
-export function signIn(name: string, attr: (key: string) => unknown): string {
+function signIn(name: string, attr: (key: string) => unknown): string {
   const sign = signOf(name, attr);
   return sign === undefined ? NO_TEXT : (sign?.text ?? '');
 }
@@ -115,54 +115,65 @@ function read(
   const own: Marked[] = [];
   const notes: { holder: Y.XmlElement; at: number }[] = [];
   let run: Marked | null = null;
-  for (const child of holder.toArray()) {
-    if (child instanceof Y.XmlText) {
-      for (const op of child.toDelta() as {
-        insert: unknown;
-        attributes?: Record<string, unknown>;
-      }[]) {
-        if (typeof op.insert !== 'string' || !op.insert) continue;
-        const start = place.text.length;
-        place.text += op.insert;
-        const found = foundOf(op.attributes);
-        if (!found) {
+  const visit = (parent: Y.XmlElement) => {
+    for (const child of parent.toArray()) {
+      if (child instanceof Y.XmlText) {
+        for (const op of child.toDelta() as {
+          insert: unknown;
+          attributes?: Record<string, unknown>;
+        }[]) {
+          if (typeof op.insert !== 'string' || !op.insert) continue;
+          const start = place.text.length;
+          place.text += op.insert;
+          const found = foundOf(op.attributes);
+          if (!found) {
+            run = null;
+            continue;
+          }
+          take(place.taken, start, place.text.length);
+          if (found.left) {
+            run = null;
+          } else if (run && run.found.id === found.id && run.end === start) {
+            // Other marks cut the text of a citation in pieces: they are one.
+            run.end = place.text.length;
+            run.text += op.insert;
+          } else {
+            run = {
+              passage: place.id,
+              element,
+              start,
+              end: place.text.length,
+              text: op.insert,
+              found,
+              note: place.note,
+              whole: false,
+            };
+            own.push(run);
+          }
+        }
+      } else if (child instanceof Y.XmlElement) {
+        // Whatever stands between, a citation that was found is not one run across it.
+        run = null;
+        // A note within a note is read as its words in brackets, as the search has it (`replacing.ts`).
+        if (child.nodeName === 'footnote' && stands) {
+          if (!child.length) continue;
+          place.text += ' [';
+          visit(child);
+          place.text += ']';
           run = null;
           continue;
         }
-        take(place.taken, start, place.text.length);
-        if (found.left) {
-          run = null;
-        } else if (run && run.found.id === found.id && run.end === start) {
-          // Other marks cut the text of a citation in pieces: they are one.
-          run.end = place.text.length;
-          run.text += op.insert;
-        } else {
-          run = {
-            passage: place.id,
-            element,
-            start,
-            end: place.text.length,
-            text: op.insert,
-            found,
-            note: place.note,
-            whole: false,
-          };
-          own.push(run);
-        }
+        const at = place.text.length;
+        // A break of the line is room between words, as it is where the text is read.
+        const sign = signIn(child.nodeName, (key) => child.getAttribute(key));
+        place.text += sign;
+        if (!sign) continue;
+        if (child.nodeName === 'citation') take(place.taken, at, at + 1);
+        else if (child.nodeName === 'footnote') notes.push({ holder: child, at });
       }
-    } else if (child instanceof Y.XmlElement) {
-      // Whatever stands between, a citation that was found is not one run across it.
-      run = null;
-      const at = place.text.length;
-      // A break of the line is room between words, as it is where the text is read.
-      const sign = signIn(child.nodeName, (key) => child.getAttribute(key));
-      place.text += sign;
-      if (!sign) continue;
-      if (child.nodeName === 'citation') take(place.taken, at, at + 1);
-      // A note within a note is not a thing.
-      else if (child.nodeName === 'footnote' && !stands) notes.push({ holder: child, at });
     }
-  }
+  };
+  visit(holder);
   if (place.note) {
     for (const m of own)
       m.whole = nothing(place.text.slice(0, m.start)) && nothing(place.text.slice(m.end));

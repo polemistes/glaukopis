@@ -28,13 +28,13 @@ import {
   NO_TEXT,
   elementOf,
   gatherElement,
-  signIn,
   type Gathered,
   type Marked,
   type Place,
 } from './gather';
 import { looksOf } from './looks';
 import { nodeOf } from '$lib/search/nodes';
+import { positionOf as positionIn, readLine } from '$lib/search/prosemirror';
 
 /** What is to be changed: a citation that was found, or text that was proposed as one. */
 export interface Target {
@@ -70,27 +70,14 @@ export interface Making {
 // ---- the holder as a node of ProseMirror ----
 
 /**
- * Where a place of the passage is in the node that holds it. In the
+ * Where a place of the passage is in the node that holds it, by the rules the search reads an editor with. In the
  * passage what is no text is one sign whatever it holds, or nothing, as a
- * number at a place is (`signIn`): the start of something is after what is
+ * number at a place is: the start of something is after what is
  * nothing there, and its end (`end`) before it, so that a change of what
  * was found never takes in a mark beside it.
  */
-export function positionOf(node: Node, offset: number, end = false): number {
-  let at = 0;
-  let pos = 0;
-  for (let i = 0; i < node.childCount; i++) {
-    const child = node.child(i);
-    const length = child.isText
-      ? child.text!.length
-      : signIn(child.type.name, (key) => child.attrs[key]).length;
-    if (!length && end && offset === at) return pos;
-    if (offset < at + length) return pos + (child.isText ? offset - at : 0);
-    at += length;
-    pos += child.nodeSize;
-  }
-  return pos;
-}
+const positionOf = (node: Node, offset: number, end = false): number =>
+  positionIn(readLine(node, node.type.name === 'footnote' ? 'note' : 'line'), 0, offset, end);
 
 function write(project: Project, holder: Y.XmlElement, node: Node) {
   updateYFragment(project.doc, holder, node, { mapping: new Map(), isOMark: new Map() });
