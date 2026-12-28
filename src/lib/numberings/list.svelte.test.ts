@@ -452,6 +452,51 @@ describe('the settings of a numbering, asked for anywhere', () => {
     await press('[data-numbering-remove]');
   });
 
+  it('have the count of a new one go on where it holds everywhere, but where the writer says when it begins again', async () => {
+    const { project, chapter } = sea();
+    const again = () => one<HTMLSelectElement>('[data-numbering-setting="again"] select').value;
+    const ask = async () => {
+      askNewNumbering({
+        ...{ project, at: PROJECT, element: chapter, kinds: ['text'] },
+        paragraphs: [{ element: chapter, steps: [{ block: 0 }] }],
+      });
+      await settled();
+      await press('[data-numbering-more]');
+    };
+    await host();
+    await ask();
+    expect(again()).toBe('passage');
+    await say('chosen', 'everywhere');
+    expect(again()).toBe('never');
+    // Passages cannot begin again in each of them. What is said no more for that, the writer has not said.
+    await say('numbers', 'passages');
+    await say('chosen', 'chosen');
+    expect(again()).toBe('never');
+    await say('numbers', 'lines');
+    expect(again()).toBe('passage');
+    await say('chosen', 'everywhere');
+    await press('[data-numbering-add]');
+    const [of] = project.node(chapter)!.numberings;
+    expect([of.chosen, of.again]).toEqual([undefined, undefined]);
+    // Of one that is there, each is what the writer says.
+    askNumbering({ project, at: PROJECT, element: chapter, id: of.id });
+    await settled();
+    await press('[data-numbering-more]');
+    await say('chosen', 'chosen');
+    expect(again()).toBe('never');
+    await press('[data-numbering-remove]');
+    // What was chosen by hand stays, also where it is what would have been there.
+    for (const said of ['never', 'passage']) {
+      await ask();
+      await say('again', said);
+      await say('chosen', 'everywhere');
+      expect(again()).toBe(said);
+      await say('chosen', 'chosen');
+      expect(again()).toBe(said);
+      await press('[data-numbering-add]');
+    }
+  });
+
   it('say which kinds of the passage that a new one is made for are counted, then and later', async () => {
     const { project, chapter } = sea();
     const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];

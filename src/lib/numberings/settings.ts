@@ -258,9 +258,17 @@ export const allTicked = (of: Numbering, on: boolean, own: readonly BasedKind[])
   ),
 });
 
+/**
+ * Where the count of a new numbering begins again as long as the writer has not said it: in each passage where it holds for
+ * some paragraphs alone, and nowhere where it holds everywhere. Of passages themselves there is none to begin again in.
+ */
+export const againOfNew = (of: Pick<Numbering, 'numbers' | 'chosen'>): NumbersAgain | undefined =>
+  of.chosen && of.numbers !== 'passages' ? 'passage' : undefined;
+
 /** What a new numbering is that holds for some paragraphs alone, and counts these kinds of them. */
 export const heldDraft = (kinds: readonly string[], own: readonly BasedKind[]): NumberingDraft => {
   const wanted = kinds.map(renamed);
   const said = kindsSaid({ numbers: 'lines' }, (id) => wanted.includes(id), own);
-  return { numbers: 'lines', chosen: true, again: 'passage', ...(said ? { kinds: said } : {}) };
+  const held = { numbers: 'lines', chosen: true } as const;
+  return { ...held, again: againOfNew(held), ...(said ? { kinds: said } : {}) };
 };

@@ -9,7 +9,7 @@
   import type { NewNumberingAsked } from './asking.svelte';
   import { canBelongTo, reachingAt, step } from './changing';
   import NumberingSettings from './NumberingSettings.svelte';
-  import { heldDraft, type Change } from './settings';
+  import { againOfNew, heldDraft, type Change } from './settings';
 
   interface Props extends NewNumberingAsked {
     onclose: () => void;
@@ -27,7 +27,14 @@
   let owner = $state(element);
   const reaching = $derived(reachingAt(project, at, owner).map((one) => one.of));
 
-  const change = (said: Change) => (of = numberingIn({ ...of, ...said }) ?? of);
+  /** Whether the writer has said where the count begins again. Until then that goes by where the numbering holds. */
+  let isAgainSaid = false;
+  function change(said: Change) {
+    // With what is numbered it may be said no more, and that is not the writer's word.
+    if ('again' in said && !('numbers' in said)) isAgainSaid = true;
+    const next = { ...of, ...said };
+    of = numberingIn(isAgainSaid ? next : { ...next, again: againOfNew(next) }) ?? of;
+  }
 
   function add() {
     step(project, () => {

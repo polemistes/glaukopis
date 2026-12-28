@@ -1423,6 +1423,9 @@ under the element that it belongs to: for passages in several chapters, choose t
 choose **Everywhere** at **Holds**, and the document at **Belongs to**, right under it. It then
 holds for all paragraphs of the kinds that are checked in **Kinds of paragraph**, which here is **Verse**. A poem
 that you write later is numbered as you write it, and how they all look is changed in one place.
+With **Everywhere**, **Begin again** turns to **Never**, and the count goes on from one poem to the
+next. For each poem to begin from 1, choose **In each passage** there, under **More**. What you have
+chosen at **Begin again** yourself stays, whatever you choose at **Holds**.
 
 The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs
 that are selected, as for one of two texts side by side. For all of the element instead, and what is
