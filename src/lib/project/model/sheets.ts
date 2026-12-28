@@ -8,23 +8,20 @@
  * gone. Done before a text is shown: the binding of the editor takes out of
  * the document whatever its schema does not know.
  *
- * Two computers of a writer may each do it before they meet, and the words
- * would then stand twice. So what is put in is written under a number made
- * of the sheet itself, what is in it and what it stands between, in place of
- * the number of this copy of the document: two that did the same have then
- * written the very same change, and Yjs takes it once.
+ * Two computers of a writer may each do it before they meet. So what is put
+ * in is written under a number made of the sheet itself, what is in it and
+ * what it stands between (`made-alike.ts`), and stands once.
  */
 
 import * as Y from 'yjs';
 import { placeAt, standOf } from './changing/texts';
+import { heldBy, isWritten, made, numberOf, writeUnder, type Part } from './made-alike';
 import type { Thread } from './types';
 
 const SHEET = 'rich';
 
-/** The marks of words that were set by hand on a sheet. */
-const BY_HAND = ['font', 'size', 'colour'];
-
-type Part = Y.XmlElement | Y.XmlText;
+/** The marks of words that were set by hand on a sheet, and what a paragraph said of how it stood by hand. */
+const BY_HAND = ['font', 'size', 'colour', 'hand'];
 
 /** The sheets of a text; they stood at its top only. */
 export function sheetsOf(text: unknown): Y.XmlElement[] {
@@ -37,57 +34,10 @@ export function sheetsOf(text: unknown): Y.XmlElement[] {
   return out;
 }
 
-const sorted = (held: Record<string, unknown>) =>
-  Object.entries(held).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-
-/** What a part of a text holds, without what was set by hand, in an order of its own. */
-type Held = { name: string; attrs: [string, unknown][]; parts: Held[] } | { runs: Run[] };
-type Run = [string, [string, unknown][]];
-
-function heldBy(part: Part): Held {
-  if (part instanceof Y.XmlText)
-    return {
-      runs: (part.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[])
-        .filter((run): run is { insert: string } => typeof run.insert === 'string')
-        .map((run: { insert: string; attributes?: Record<string, unknown> }): Run => [
-          run.insert,
-          sorted(run.attributes ?? {}).filter(([name]) => !BY_HAND.includes(name)),
-        ]),
-    };
-  return {
-    name: part.nodeName,
-    attrs: sorted(part.getAttributes()).filter(([name]) => name !== 'hand'),
-    parts: (part.toArray() as Part[]).map(heldBy),
-  };
-}
-
-function made(held: Held): Part {
-  if ('runs' in held) {
-    const text = new Y.XmlText();
-    let at = 0;
-    for (const [words, marks] of held.runs) {
-      text.insert(at, words, Object.fromEntries(marks));
-      at += words.length;
-    }
-    return text;
-  }
-  const element = new Y.XmlElement(held.name);
-  for (const [name, value] of held.attrs) element.setAttribute(name, value as string);
-  if (held.parts.length) element.insert(0, held.parts.map(made));
-  return element;
-}
-
-/** A number of 32 bits made of some words (FNV-1a), never nought. */
-function numberOf(words: string): number {
-  let n = 0x811c9dc5;
-  for (let i = 0; i < words.length; i++) n = Math.imul(n ^ words.charCodeAt(i), 0x01000193);
-  return n >>> 0 || 1;
-}
-
 /** Makes one sheet ordinary text. */
 function leave(doc: Y.Doc, text: Y.XmlFragment, sheet: Y.XmlElement, threads: Y.Map<unknown>[]) {
   const item = sheet._item!;
-  const held = (sheet.toArray() as Part[]).map(heldBy);
+  const held = (sheet.toArray() as Part[]).map((part) => heldBy(part, BY_HAND));
   const number = numberOf(JSON.stringify([item.id, item.right?.id ?? null, held]));
 
   // Read before anything is moved: after it, the old places are gone.
@@ -99,16 +49,9 @@ function leave(doc: Y.Doc, text: Y.XmlFragment, sheet: Y.XmlElement, threads: Y.
     return from || to ? [{ thread, passage, from, to }] : [];
   });
 
-  const own = doc.clientID;
   // Already there, where another copy that did the same has sent it.
-  if (held.length && !Y.getState(doc.store, number)) {
-    doc.clientID = number;
-    try {
-      text.insertAfter(sheet, held.map(made));
-    } finally {
-      doc.clientID = own;
-    }
-  }
+  if (held.length && !isWritten(doc, number))
+    writeUnder(doc, number, () => text.insertAfter(sheet, held.map(made)));
   const first = (text.toArray() as unknown[]).indexOf(sheet);
   for (const { thread, passage, from, to } of places) {
     // An end that stands outside the sheet stays where it is.
