@@ -9,12 +9,22 @@
 
 import { fontsList } from '$lib/api/documents';
 import type { FontFamily, Whose } from '$lib/api/pages';
+import { t } from '$lib/i18n';
 
 /** A file of a font that a document carries. */
 export interface Carried {
   hash: string;
   family: string;
 }
+
+const WHOSE: Record<Whose, () => string> = {
+  glaukopis: () => t('dials-fonts-glaukopis'),
+  document: () => t('dials-fonts-document'),
+  computer: () => t('dials-fonts-computer'),
+};
+
+/** Whose fonts are, as it stands over them in a list. */
+export const whoseTold = (whose: Whose) => WHOSE[whose]();
 
 /** The fonts of one, in the order of their names. */
 export interface FontsOf {

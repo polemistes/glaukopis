@@ -12,7 +12,13 @@
   import { tick, untrack } from 'svelte';
   import type { Whose } from '$lib/api/pages';
   import { nameTold, scriptOf } from '$lib/fonts/design-names';
-  import { familyKey, fonts as known, grouped, type Carried } from '$lib/fonts/fonts.svelte';
+  import {
+    familyKey,
+    fonts as known,
+    grouped,
+    whoseTold,
+    type Carried,
+  } from '$lib/fonts/fonts.svelte';
   import { bringLetters, inLetters } from '$lib/fonts/letters';
   import { languages, t } from '$lib/i18n';
   import FixedRows from '$lib/ui/FixedRows.svelte';
@@ -64,12 +70,6 @@
     heading: Whose;
   }
   const isRow = (one: Row | Heading | undefined): one is Row => !!one && 'said' in one;
-
-  const HEADINGS: Record<Whose, () => string> = {
-    glaukopis: () => t('dials-fonts-glaukopis'),
-    document: () => t('dials-fonts-document'),
-    computer: () => t('dials-fonts-computer'),
-  };
 
   let now = $derived((named ?? value) || null);
   const familyOf = (said: string) => fonts[said.slice(1)] ?? said;
@@ -265,7 +265,7 @@
           </div>
         {:else}
           <div class="heading" role="presentation" data-fonts-of={of.heading}>
-            {HEADINGS[of.heading]()}
+            {whoseTold(of.heading)}
           </div>
         {/if}
       {/snippet}
