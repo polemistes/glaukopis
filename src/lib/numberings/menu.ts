@@ -82,8 +82,15 @@ function itemsOf({ project, at }: In, reached: Reached, numbers: readonly Number
       label: t('number-joined'),
       checked: joined,
       disabled: isFirst,
-      action: say(() =>
-        joined ? { joined: undefined } : { joined: true, number: undefined, counted: undefined },
+      action: say((one) =>
+        joined
+          ? { joined: undefined }
+          : {
+              joined: true,
+              number: undefined,
+              // What is not counted by itself is a part of nothing until it is.
+              counted: asWanted(true, one.number.usually?.counted ?? true),
+            },
       ),
     });
   items.push(

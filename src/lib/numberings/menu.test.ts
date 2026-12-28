@@ -5,8 +5,12 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { linemark, paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
+import { sayTyped } from './field.svelte';
+import { makeNumbers, typedLike } from './making';
 import { numberingItem, numberMenu } from './menu';
+import { numberingsAt } from './putting.svelte';
 import { lines, projectOf, shown, verse, words } from './testing';
+import { likeAt } from './typed';
 
 const asked = vi.hoisted(() => ({ numbering: vi.fn(), anew: vi.fn() }));
 vi.mock('./asking.svelte', () => ({ askNumbering: asked.numbering, askNewNumbering: asked.anew }));
@@ -130,6 +134,36 @@ describe('the menu of a number', () => {
     ]);
     press(menu, 'Numbered');
     expect(lines(p)).toEqual(['1', '2!', '3']);
+  });
+
+  it('counts a line that is numbered by hand alone together with the one before it', () => {
+    const nurse = [words('Nurse (9)')];
+    const { p, ids } = projectOf([verse('a', '', 'c'), paragraph(nurse, 'speaker'), verse('d')]);
+    p.addNumberings(PROJECT, [L]);
+    const [id] = ids;
+    const [part, numbered] = ['Part of the one before', 'Numbered'];
+    // An empty line that was ticked.
+    press(menuOf(p, id, 1), numbered);
+    expect(lines(p)).toEqual(['1', '2!', '3', '4']);
+    press(menuOf(p, id, 1), part);
+    expect(lines(p)).toEqual(['1', '1!', '2', '3']);
+    expect(stands(menuOf(p, id, 1)).slice(0, 2)).toEqual([`+${part}`, `+${numbered}`]);
+    press(menuOf(p, id, 1), part);
+    expect(lines(p)).toEqual(['1', '2!', '3', '4']);
+    // One that a number was typed at.
+    const number = shown(p, id)[1];
+    const rect = { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+    sayTyped({ project: p, at: PROJECT, element: id, number, rect }, '7');
+    expect(lines(p)).toEqual(['1', '7!', '8', '9']);
+    press(menuOf(p, id, 1), part);
+    expect(lines(p)).toEqual(['1', '1!', '2', '3']);
+    // One of a kind that is not counted, which has the number that was typed in its text.
+    const like = likeAt(nurse, 6, 9)!;
+    const [by] = numberingsAt(p, PROJECT, id);
+    makeNumbers(p, PROJECT, typedLike(p, PROJECT, like, by), by);
+    expect(lines(p)).toEqual(['1', '1!', '2', '9!', '10']);
+    press(menuOf(p, id, 3), part);
+    expect(lines(p)).toEqual(['1', '1!', '2', '2!', '3']);
   });
 
   it('has a menu for each numbering where there are several', () => {
