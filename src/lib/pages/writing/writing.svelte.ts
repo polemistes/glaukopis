@@ -117,6 +117,10 @@ const keyOf = ({ element, steps }: TextPlace) => JSON.stringify([element, steps]
 const isNoted = ({ steps }: TextPlace) =>
   steps.some((step) => typeof step === 'object' && 'note' in step);
 
+/** Whether a note is what is selected, which is then written in its own panel. */
+const isNote = (selection: Selection) =>
+  selection instanceof NodeSelection && selection.node.type.name === 'footnote';
+
 /** Letters as HTML has them. */
 const escaped = (text: string) =>
   text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
@@ -337,8 +341,10 @@ export class Writing implements Writer, Follows {
 
   /** Where a place in the text of the editor is seen in the window; what is opened there stands beside it. */
   seenAt = (pos: number): RectLike | null => {
+    const selection = this.#track?.view.state.selection;
+    const inNote = selection?.from === pos && isNote(selection);
     // The panel of a note that was pressed stands by that, and not by its sign, which may be far from it.
-    const noted = this.#track?.view.state.selection.from === pos ? this.#noted : null;
+    const noted = inNote ? this.#noted : null;
     const spot = noted ?? this.#shown(pos);
     const map = spot && this.#pages.mapNow(this.#on?.page ?? 0);
     const lines = !noted && spot && (this.#known.get(keyOf(spot)) ?? this.#fromMap(spot));
@@ -357,11 +363,21 @@ export class Writing implements Writer, Follows {
     }
     at ??= this.stand && { ...this.stand, width: 0 };
     if (!at) return null;
-    const { x: left, y: top } = this.#seen.inWindow(at.page, at.x, at.y);
-    const scale = this.#seen.scale();
-    const [width, height] = [at.width * scale, at.height * scale];
-    return { left, top, width, height, right: left + width, bottom: top + height };
+    const { page } = at;
+    if (!inNote) return this.#inWindow(page, at);
+    // Nor does it lie over any note of the page, which can be read and pressed while one is written.
+    const things = this.#pages.mapNow(page)?.boxes.flatMap((box) => box.things) ?? [];
+    const notes = things.filter(({ kind }) => kind === 'note');
+    return { ...this.#inWindow(page, at), clear: notes.map((one) => this.#inWindow(page, one)) };
   };
+
+  /** Where a part of a page is in the window. */
+  #inWindow(page: number, of: { x: number; y: number; width: number; height: number }): RectLike {
+    const { x: left, y: top } = this.#seen.inWindow(page, of.x, of.y);
+    const scale = this.#seen.scale();
+    const [width, height] = [of.width * scale, of.height * scale];
+    return { left, top, width, height, right: left + width, bottom: top + height };
+  }
 
   /** Where the cursor is seen in the window. */
   seen(): RectLike | null {
@@ -466,8 +482,7 @@ export class Writing implements Writer, Follows {
     const track = this.#track;
     if (!track) return;
     const { selection } = track.view.state;
-    const inNote = selection instanceof NodeSelection && selection.node.type.name === 'footnote';
-    if (!inNote) this.#noted = null;
+    if (!isNote(selection)) this.#noted = null;
     const head = this.#noted ?? this.#shown(selection.head);
     // Another place in the same text may be on another line: only the arrows say on which.
     this.head = head;

@@ -158,7 +158,8 @@ What is written goes into **one editor that is not seen** (`writing/Pen.svelte`)
 name or the text that the cursor is in, mounted anew where the cursor goes to another. It stands where the
 cursor is, so that an input method has its windows there. **What is seen is the page**: the cursor and what is marked are drawn
 over it by the letters that the engine told of (`writing/Written.svelte`). Nothing asks the DOM of that editor where its
-text is: what opens beside a place in it asks `seenAt`, a hook of the editor (`editor/base/ui.svelte.ts`).
+text is: what opens beside a place in it asks `seenAt`, a hook of the editor (`editor/base/ui.svelte.ts`). Of a note it
+gets all notes of the page as well, which the panel that one writes in is not to lie over (`clear` in `ui/floating.ts`).
 
 `Writing` (`writing/writing.svelte.ts`) holds the two together.
 

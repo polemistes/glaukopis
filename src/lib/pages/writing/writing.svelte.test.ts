@@ -383,6 +383,49 @@ describe('writing on the pages', () => {
     expect((await selected()).text).toBe('the');
   });
 
+  it('writes a note in its own panel, which lies over no note of the page', async () => {
+    const { click, editor, settled, one, page } = await setUp();
+    await click(1, ...FIRST);
+    await click(1, ...FIRST);
+    const { state } = editor();
+    const note = (words: string) =>
+      state.schema.nodes.footnote.create(null, state.schema.text(words));
+    editor().dispatch(state.tr.insert(10, note('Not all.')).insert(6, note('In most places.')));
+    // The two stand after one another at the foot of the page, the first on two lines.
+    const all = core.set!;
+    core.set = (writes) => {
+      const set = all(writes);
+      const put = (n: number, ...at: [x: number, y: number][]) => {
+        const place = { element: one, steps: [{ block: 0 }, { note: n }] };
+        const lines = at.map(([x, y], i) => ({
+          ...{ x, y, base: y + 6, width: 40, height: 8 },
+          words: [[x, 40, i * 5, i * 5 + 4]] as [number, number, number, number][],
+        }));
+        const height = lines[lines.length - 1].y + 8 - lines[0].y;
+        const of = { kind: 'note' as const, place, style: 'note', x: 50, y: lines[0].y, height };
+        set.maps[0].boxes[0].things.push({ ...of, width: 100, lines });
+        for (const line of lines)
+          set.lines.push({ ...line, page: 1, box: 'text', place, space: 5, stops: [[0, line.x]] });
+      };
+      put(5, [50, 126], [50, 136]);
+      put(10, [100, 136], [50, 146]);
+      return set;
+    };
+    await settled(3000);
+    const [wide, high] = (['offsetWidth', 'offsetHeight'] as const).map((of) =>
+      vi.spyOn(HTMLElement.prototype, of, 'get').mockReturnValue(100),
+    );
+    await click(1, 70, 130);
+    const panel = document.querySelector<HTMLElement>('.note-panel')!;
+    expect(panel.querySelector('.prose')!.textContent).toBe('In most places.');
+    // Under the last of them, and not under the lines of the first, where the second goes on.
+    const { width, top } = page(1).style;
+    const foot = parseFloat(top) + (154 * parseFloat(width)) / 200;
+    expect(parseFloat(panel.style.top)).toBe(Math.round(foot + 8));
+    wide.mockRestore();
+    high.mockRestore();
+  });
+
   it('marks what was just written, where it stands now', async () => {
     const { click, key, type, marks } = await setUp();
     // After the last word of a line that has room for more.

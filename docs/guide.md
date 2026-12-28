@@ -1837,8 +1837,8 @@ write as you do in the text, with the same keys, and what you write is on the pa
 main text is written in so, a heading, a table, a caption, the text of a box, the line *Continued on page 5* that a box
 prints itself (see *What a box contains*), and
 a header: what you write in one that is the same on every page is changed on all of them.
-A note is written in its own panel, which opens beside it. What Glaukopis makes itself, as a
-contents, is not written in.
+A note is written in its own panel, which opens beside it, and over no other note of the page where
+there is room. What Glaukopis makes itself, as a contents, is not written in.
 
 The arrows, **Home** and **End** go by the lines as they stand on the pages: from the last line of a
 page **Down** goes to the first of the next, and past the end of one text the cursor goes on in the
