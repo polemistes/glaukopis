@@ -58,13 +58,9 @@ one sort of text, and stays out.
 
 ## Passages
 
-No kind says that it stands among others (question 2).
-
-- **A passage is the paragraphs of other kinds than the ordinary one that stand together, whatever kinds they are of.** A
-  paragraph of the ordinary kind ends it. So the verses of a speech, the names of those who speak and what is said of the
-  stage are one passage, and two passages of verse with a paragraph of text between them are two.
-- **By hand** a passage is parted and two are made one, as today (*Begin a new passage here*, *Join with the passage before*).
-- **A numbering counts the kinds that are ticked and passes over the others**, which end nothing.
+**No kind and no rule says where a passage is** (the owner, 2026-12-29). The paragraphs of the ordinary kind end nothing, and
+no kind says that it stands among others. Where a numbering begins and ends is said by hand, for text of any kind; how that
+is done is being settled with the owner, and is written with the numbering when it is.
 
 ## What is counted is said by the numbering
 
@@ -181,8 +177,8 @@ Each step leaves the program whole, and the first two change nothing that is see
    are (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where one of
    them stands already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
    does for every kind what it did for one: the page engine, the editor, the Org form. Three facts go: that a kind is
-   counted, since a new numbering has every kind ticked; that it stands among others, since a passage is as said above;
-   and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
+   counted, since a new numbering has every kind ticked; that it stands among others, since no rule finds a passage by
+   kinds; and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
 2. **The design holds what is said of each kind**, beside what it begins with (`kinds/<id>/…`). The engine and the core are
    handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
@@ -199,7 +195,7 @@ Each step leaves the program whole, and the first two change nothing that is see
 
 1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
    *Quotation*, *Draft note*, *Foreign*, *Title of a work*, *Term* and *Mention*?
-2. **A passage is the paragraphs of other kinds than the ordinary one that stand together, and a paragraph of the ordinary
-   kind ends it.** Is that the rule, in the place of kinds that say they stand among others?
+2. **What the brackets in the text are to be**, now that they are no passages: a mark of the paragraphs of one kind that
+   stand together, to see them and take hold of them, or nothing?
 3. **One sort of kind**, given to a paragraph or to words, with a tick for each menu where its look is said: or two sorts
    that are never mixed, so that a play has a *Stage direction* for paragraphs and another for words?
