@@ -15,6 +15,8 @@
     width?: number;
     /** As high as the fields of a form, and as wide as its room is, or low as in a row of the panel. */
     size?: 'sm' | 'md';
+    /** Nothing can be chosen in it now: it is grey, and shows what it is all the same. */
+    disabled?: boolean;
     /** What the button shows. */
     face: Snippet;
     children: Snippet;
@@ -25,6 +27,7 @@
     open = $bindable(false),
     width = 260,
     size = 'sm',
+    disabled = false,
     face,
     children,
   }: Props = $props();
@@ -52,13 +55,21 @@
   aria-haspopup="dialog"
   aria-expanded={open}
   aria-labelledby="{uid}-label {uid}-face"
+  {disabled}
   onclick={() => (open = !open)}
 >
   <span class="said" id="{uid}-label">{label}</span>
   <span class="shown" id="{uid}-face">{@render face()}</span>
   <ChevronDown size={13} aria-hidden="true" />
 </button>
-<Popover {open} anchor={button} align="end" {width} {label} onclose={() => (open = false)}>
+<Popover
+  open={open && !disabled}
+  anchor={button}
+  align="end"
+  {width}
+  {label}
+  onclose={() => (open = false)}
+>
   <div class="inside" bind:this={inside}>{@render children()}</div>
 </Popover>
 
@@ -86,8 +97,12 @@
     height: var(--control-h);
     border-radius: var(--radius-s);
   }
+  .face:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
   @media (hover: hover) {
-    .face:hover {
+    .face:hover:not(:disabled) {
       background: var(--paper-hover);
     }
   }

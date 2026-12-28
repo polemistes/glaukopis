@@ -7,8 +7,8 @@
    * design, made of the page as it is, by a name the writer gives it; of a page
    * laid by hand that stands under the small pages at once.
    *
-   * Nothing of it where the page cannot be laid by hand, or it is not in a view of
-   * pages (`designsHere`).
+   * Where the page cannot be laid by hand its design is told all the same, and is grey. Nothing of it
+   * outside a view of pages (`designsHere`).
    */
   import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
@@ -43,12 +43,17 @@
   const laid = $derived(of?.laid);
 
   $effect(() => {
-    if (designs && laid) void designs.read();
+    if (designs && of) void designs.read();
   });
 
   const now = $derived(
-    designs && laid
-      ? laidWord(laid, designSaidIn(designs.project, designs.at), designs.list)
+    designs && page
+      ? laidWord(
+          laid,
+          designSaidIn(designs.project, designs.at),
+          designs.list,
+          taking.maps.get(page)?.design,
+        )
       : null,
   );
   const holds = $derived(designs && laid ? holdsOf(laid, designs.list) : null);
@@ -111,22 +116,24 @@
   <span class="now" data-design-now={now?.name ?? ''}>{now?.word}</span>
 {/snippet}
 
-{#if designs && laid && now && holds && page}
+{#if designs && of && now}
   <div data-page-design>
-    <Field name={t('pages-design')}>
-      <Opened label={t('pages-design')} {face} width={436} bind:open>
+    <Field name={t('pages-design')} off={!laid}>
+      <Opened label={t('pages-design')} {face} width={436} disabled={!laid} bind:open>
         <div class="inside" data-designs>
-          <Segmented
-            size="sm"
-            label={t('pages-design-holds')}
-            value={every ? 'every' : 'here'}
-            options={[
-              { value: 'here', label: holds[0].label },
-              // One that follows the text is like no other.
-              { value: 'every', label: holds[1].label, disabled: !!laid.follows },
-            ]}
-            onchange={(value) => (every = value === 'every')}
-          />
+          {#if holds}
+            <Segmented
+              size="sm"
+              label={t('pages-design-holds')}
+              value={every ? 'every' : 'here'}
+              options={[
+                { value: 'here', label: holds[0].label },
+                // One that follows the text is like no other.
+                { value: 'every', label: holds[1].label, disabled: !!laid?.follows },
+              ]}
+              onchange={(value) => (every = value === 'every')}
+            />
+          {/if}
           <div class="grid" role="listbox" aria-label={t('pages-design-all')}>
             {#each designs.list as design (design.name)}
               {@const chosen = design.name === now.name}
@@ -162,7 +169,7 @@
               <span class="word">{t('pages-design-new')}</span>
             </button>
           </div>
-          {#if laid.own || making}
+          {#if laid?.own || making}
             <div class="make" data-design-make>
               {#if small}<SmallPage design={small} width={84} />{/if}
               <form

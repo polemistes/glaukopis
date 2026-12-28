@@ -81,6 +81,7 @@ const map = (number: number): PageMap => ({
   margins: { inner: comesTo(50, 'pages/text/inner'), outer: 50, top: 50, foot: 50 },
   ...(core.designed
     ? {
+        design: 'text',
         paths: Object.fromEntries(
           ['inner', 'outer', 'top', 'foot', 'width', 'height'].map((s) => [s, `pages/text/${s}`]),
         ) as PageMap['paths'],
@@ -1679,5 +1680,65 @@ describe('the row of pages', () => {
     take(target, 2);
     await settled();
     expect(chooser('[data-page-follows]').disabled).toBe(true);
+  });
+
+  it('has the same rows in the panel for a page that cannot be laid by hand, all of them grey', async () => {
+    // The first can be, and the second cannot.
+    Object.assign(core, { laid: [text], designed: true });
+    const { target, project, settled, write } = await setUp();
+    core.on = project.tree(PROJECT).children.get(PROJECT)![0];
+    write('Sing, goddess, the wrath');
+    await settled(3000);
+    const rows = async (n: number) => {
+      take(target, n);
+      await settled();
+      const at = panel(target)!;
+      const page = at.querySelector<HTMLSelectElement>('[data-page-follows] select');
+      const own = at.querySelector<HTMLInputElement>('[data-own-pages] input');
+      const design = at.querySelector<HTMLButtonElement>('[data-page-design] button');
+      const names = at.querySelectorAll(
+        '[data-page-follows], [data-own-pages], [data-page-design]',
+      );
+      return {
+        names: [...names].map((one) => one.querySelector('.name')?.textContent),
+        is: [page?.value, own?.checked, design?.querySelector('.now')?.textContent],
+        can: [own?.disabled, design?.disabled].map((disabled) => disabled === false),
+        page: page?.disabled,
+        actions: actions(target).map(([id]) => id),
+      };
+    };
+    const first = await rows(1);
+    expect(first).toMatchObject({
+      names: ['Page', 'Pages of its own', 'Design'],
+      is: ['page', false, 'Text'],
+      can: [true, true],
+    });
+    expect(first.actions).toEqual(HAS.page);
+    // It says what it is as the other does, with no word of why it can be no other.
+    expect(await rows(2)).toEqual({ ...first, can: [false, false], page: true });
+    const design = panel(target)!.querySelector<HTMLElement>('[data-page-design] button')!;
+    design.click();
+    await settled();
+    expect(document.querySelector('[data-designs]')).toBeNull();
+  });
+
+  it('has the menu of a page at each where all are shown, grey in that which cannot be laid by hand', async () => {
+    core.laid = [own];
+    const { target, view, settled } = await setUp();
+    view.showAll(true);
+    await settled();
+    const items = (n: number) => {
+      target.querySelector<HTMLElement>(`[data-all-menu="${n}"]`)!.click();
+      flushSync();
+      const all = menuState.current!.items as { label?: string; disabled?: boolean }[];
+      closeMenu();
+      return all.filter(({ label }) => label).map(({ label, disabled }) => [label, !disabled]);
+    };
+    const [first, second] = [items(1), items(2)];
+    expect(second.map(([label]) => label)).toEqual(first.map(([label]) => label));
+    const lays = ['Add page before', 'Duplicate', 'Design…'];
+    const of = (all: typeof first) => all.filter(([label]) => lays.includes(label as string));
+    expect(of(first).map(([, can]) => can)).toEqual([true, true, true]);
+    expect(of(second).map(([, can]) => can)).toEqual([false, false, false]);
   });
 });

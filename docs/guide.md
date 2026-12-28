@@ -2601,7 +2601,8 @@ changed for this element alone. Turned off, it has the same pages as the others 
 A page is made by a **design**: its boxes, where they stand and how they look.
 Select the page, by **Page 12** in the way in to anything on it, and the
 panel says which design the page has, after **Design**. A page that has
-been laid out by hand, and differs from every design of the document, says **Custom**.
+been laid out by hand, and differs from every design of the document, says **Custom**. Where no other can be
+chosen, as on a page that is left empty before a chapter that begins at the other side, it is grey.
 
 Press the design, and all the designs of the document are shown as small
 pages, each with its name. Point at one, and your page is shown made by it, in

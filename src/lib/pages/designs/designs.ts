@@ -85,23 +85,29 @@ export function ownDiffers(said: DesignChanges, name: string): boolean {
   return false;
 }
 
+/** What a design of the document is called, by its name in that, and that name. */
+const wordFor = (name: string, designs: readonly DesignShown[]) => {
+  const shown = designs.find((design) => design.name === name);
+  return { word: designName(name, shown?.called ?? undefined), name };
+};
+
 /**
  * What a page's design is called in its bar: of one that is its own and says
  * more than what it is based on, *Of its own*; else the design it is made by.
- * `designs` are those the document has, by which a name is told.
+ * `designs` are those the document has, by which a name is told. A page that cannot
+ * be laid by hand is called by the design that its map has, `made`; one that is left
+ * empty has none.
  */
 export function laidWord(
-  laid: PageLaid,
+  laid: PageLaid | undefined,
   said: DesignChanges,
   designs: readonly DesignShown[],
+  made?: string,
 ): { word: string; name: string | null } {
-  const of = (name: string) => {
-    const shown = designs.find((design) => design.name === name);
-    return { word: designName(name, shown?.called ?? undefined), name };
-  };
+  if (!laid) return made ? wordFor(made, designs) : { word: '', name: null };
   if (!laid.own) return { word: designName(laid.design, laid.called), name: laid.design };
   if (ownDiffers(said, laid.design)) return { word: t('pages-design-own'), name: null };
-  return of(laid.based ?? TEXT);
+  return wordFor(laid.based ?? TEXT, designs);
 }
 
 /** Where the choice of a design for a page holds. */

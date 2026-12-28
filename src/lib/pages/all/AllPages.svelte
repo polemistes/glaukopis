@@ -650,19 +650,17 @@
                 <TriangleAlert size={12} />
               </span>
             {/if}
-            {#if page?.laid}
-              <button
-                type="button"
-                class="dots"
-                tabindex={p.n === keyed ? 0 : -1}
-                aria-label={t('pages-all-menu')}
-                aria-haspopup="menu"
-                data-all-menu={p.n}
-                onclick={(event) => openMenu(event.currentTarget, items(p.n), { align: 'end' })}
-              >
-                <Ellipsis size={14} />
-              </button>
-            {/if}
+            <button
+              type="button"
+              class="dots"
+              tabindex={p.n === keyed ? 0 : -1}
+              aria-label={t('pages-all-menu')}
+              aria-haspopup="menu"
+              data-all-menu={p.n}
+              onclick={(event) => openMenu(event.currentTarget, items(p.n), { align: 'end' })}
+            >
+              <Ellipsis size={14} />
+            </button>
           </div>
           <!-- The page is moved by the grip as by the page itself; its keys are those of the page. -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->

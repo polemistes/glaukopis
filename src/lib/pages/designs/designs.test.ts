@@ -95,6 +95,9 @@ describe('the designs of pages', () => {
       word: 'Custom',
       name: null,
     });
+    // One that cannot be laid by hand by what its map says; one that is left empty is made by none.
+    expect(laidWord(undefined, {}, designs, 'design-x').word).toBe('Two texts and a song');
+    expect(laidWord(undefined, {}, designs)).toEqual({ word: '', name: null });
   });
 
   it('hold for this page, or for every page like it, or for the first page of every element of a division', () => {

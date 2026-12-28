@@ -139,7 +139,7 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     name: 'pages-page-is',
     of: ['box', 'page'],
     css: '[data-page-follows]',
-    has: ({ way, alone, page }) => (stepOf(way) === 'box' ? !!alone : !!page?.laid),
+    has: ({ way, alone }) => stepOf(way) !== 'box' || !!alone,
   },
   ownPages: { name: 'pages-own-pages', of: ['page'], css: '[data-own-pages]' },
   position: {

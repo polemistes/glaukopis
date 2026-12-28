@@ -571,7 +571,8 @@ path written here: what is said of a level or of the numbers of pages (`levels/l
 
 **What cannot be laid by hand** (`PageOf.laid` is not there) has no design of its own to write
 in. What is said of such a page alone is tied to the first letter of its text, and the box of
-the running text cannot be taken from it, since that letter would go with it.
+the running text cannot be taken from it, since that letter would go with it. Its rows in the panel (`PageRows`,
+`PageDesign`) and its menu where all pages are shown are those of any page, and grey.
 
 **A press on an action, on the way in or on a layer leaves the keys with the pages**, and what is
 dragged a few pixels is still a click: each has a `STILL` for it. A drag that moved something swallows the click that

@@ -2,7 +2,8 @@
   /**
    * What a page is in the row of pages, in the panel beside them: *Page*, whether it follows the text or
    * is always this page; and *Pages of its own* for the element whose text is on it. That it comes again
-   * is said at the box that has it do so (`boxes/AddPages.svelte`). What cannot be chosen of a page is grey.
+   * is said at the box that has it do so (`boxes/AddPages.svelte`). What cannot be chosen of a page is grey, and
+   * all of it is where the page cannot be laid by hand.
    */
   import type { PageLaid } from '$lib/api/pages';
   import { t } from '$lib/i18n';
@@ -42,10 +43,10 @@
   }
 </script>
 
-{#if laid}
+{#if of}
   <PageField
-    follows={!!laid.follows}
-    can={!!laid.follows || !!laid.canFollow}
+    follows={!!laid?.follows}
+    can={!!laid?.follows || !!laid?.canFollow}
     onchoose={(text) => {
       lay(page, text ? laying('follow') : { do: 'stay' });
       onkeys();
@@ -53,12 +54,13 @@
   />
   {#if element}
     <div data-own-pages={element}>
-      <Field name={t('pages-own-pages')}>
-        <label>
+      <Field name={t('pages-own-pages')} off={!laid}>
+        <label class:off={!laid}>
           <span class="of">{elementName(adjusting.about, element)}</span>
           <input
             type="checkbox"
             checked={own}
+            disabled={!laid}
             onchange={(event) => giveOwn(event.currentTarget.checked)}
           />
         </label>
@@ -80,5 +82,8 @@
     font-size: var(--text-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .off .of {
+    color: var(--ink-3);
   }
 </style>
