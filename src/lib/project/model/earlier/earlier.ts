@@ -1,0 +1,112 @@
+/**
+ * A document of an earlier version brought forward: what it has that this version does not read, made what this version
+ * has for it, within the same shared document, so that comments, history and sharing hold. `migrate.ts` and `sheets.ts` do the
+ * rest, and come after it: they let go of the look of a document, which tells here what was numbered.
+ *
+ * | What it was | What it becomes |
+ * | --- | --- |
+ * | Fonts, sizes and colours of words outside a sheet | Nothing (`inline.ts`) |
+ * | Captions in images and tables, and the numbers of those and of equations | Paragraphs, with a count in them (`captions.ts`) |
+ * | Inline numbers | Numbers at places; words in a note (`inline.ts`) |
+ * | Numbered lines | A numbering, held for their paragraphs (`lines.ts`) |
+ *
+ * - It is written so that two copies which do it apart have written the very same (`batch.ts`), and so of the content alone:
+ *   the elements are gone through in the order of their ids, and every id that is made is made of what it is for.
+ * - Where there is nothing to do, nothing is written, also when it was done before.
+ * - Whoever writes the result to a disk asks first whether it holds all that was there (`stillHolds`).
+ *
+ * A clone (`include`) and a heading set by hand on a sheet of rich text are left as they are: what they are to be is not decided.
+ */
+
+import * as Y from 'yjs';
+import { FORM, FORM_OF_CAPTIONS, formOf, holdsOldShape, raiseForm } from '../form';
+import { numberOf, writeUnder } from '../made-alike';
+import { LABELS_AS } from '../migrate';
+import { readBasedKinds } from '../text';
+import { Batch } from './batch';
+import { captionsIn } from './captions';
+import { byHandOut, inlineNumbersIn } from './inline';
+import { linesIn } from './lines';
+import { Looks } from './looks';
+import type { Text } from './text';
+import { changedSince, notShown, type Words } from './words';
+
+type Values = Y.Map<unknown>;
+
+/** What is done with each text, in this order: each may stand in what the one before made. */
+const STEPS: readonly ((text: Text) => Generator<Batch>)[] = [
+  byHandOut,
+  captionsIn,
+  inlineNumbersIn,
+  linesIn,
+];
+
+const byId = <T>([a]: [string, T], [b]: [string, T]): number => (a < b ? -1 : a > b ? 1 : 0);
+const valuesIn = (map: Y.Map<unknown>): [string, Values][] =>
+  [...map].filter((one): one is [string, Values] => one[1] instanceof Y.Map).sort(byId);
+
+/** Every change that brings a document forward: each is told as the document is after those before it were written. */
+function* changesOf(
+  doc: Y.Doc,
+  word?: (language: string | null | undefined, id: string) => string | null,
+): Generator<Batch> {
+  const looks = new Looks(doc, word);
+  const own = readBasedKinds(doc.getMap('passageKinds'));
+  const isUntouched =
+    formOf(doc) < FORM_OF_CAPTIONS &&
+    (doc.getMap('meta').get(LABELS_AS) !== true || holdsOldShape(doc));
+  const threads = valuesIn(doc.getMap('comments')).map(([, thread]) => thread);
+  for (const [element, n] of valuesIn(doc.getMap('nodes')))
+    for (const name of ['title', 'body']) {
+      const text = n.get(name);
+      if (!(text instanceof Y.XmlFragment) || !text.length) continue;
+      const on = name === 'body' ? threads.filter((one) => one.get('element') === element) : [];
+      const batch = () => new Batch(doc, on);
+      for (const step of STEPS) yield* step({ element, text, looks, own, isUntouched, batch });
+    }
+}
+
+/** Whether something in a document is as an earlier version wrote it, and is brought forward here. */
+export const isEarlier = (doc: Y.Doc): boolean => !changesOf(doc).next().done;
+
+/**
+ * Brings a document forward, and tells whether anything was written. `word` gives a word of documents in a language, as
+ * `migrate` has it. Not within a change that has begun: the document says its form first, in a change of its own (`raiseForm`).
+ */
+export function bringForward(
+  doc: Y.Doc,
+  word?: (language: string | null | undefined, id: string) => string | null,
+): boolean {
+  if (!isEarlier(doc)) return false;
+  // Gone through before the form is said, which tells how old it is.
+  const changes = changesOf(doc, word);
+  let next = changes.next();
+  writeUnder(doc, numberOf(`form ${FORM}`), () => raiseForm(doc, FORM));
+  doc.transact(() => {
+    for (; !next.done; next = changes.next()) next.value.write();
+  });
+  return true;
+}
+
+/** That a document could not be brought forward with all that is in it, and in which element something was otherwise. */
+export class NotAllThere extends Error {
+  readonly element: string;
+
+  constructor(element: string, what: string) {
+    super(`the element ${element} ${what}`);
+    this.name = 'NotAllThere';
+    this.element = element;
+  }
+}
+
+/**
+ * Has a document that was brought forward be held against what it was (`wordsOf`), and fails where not all of it is there, or
+ * where something is left that no editor of this version shows. To be asked last of all, after `migrate`.
+ */
+export function stillHolds(doc: Y.Doc, before: Words) {
+  const changed = changedSince(doc, before);
+  if (changed) throw new NotAllThere(changed, 'would not hold the same words');
+  const hidden = notShown(doc);
+  if (hidden) throw new NotAllThere(hidden, 'would hold what cannot be shown');
+  if (holdsOldShape(doc)) throw new NotAllThere('', 'would hold a shape that is no longer read');
+}

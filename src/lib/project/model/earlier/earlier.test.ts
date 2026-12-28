@@ -1,0 +1,490 @@
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
+import { term } from '$lib/i18n';
+import { captionedOf, captionsOf } from '../captions';
+import { captionSide } from '../families';
+import { EarlierForm, FORM, formOf, holdsOldShape } from '../form';
+import { migrate } from '../migrate';
+import { linesOf } from '../lines';
+import {
+  countText,
+  NOTHING_COUNTED,
+  paragraphsOf,
+  unitsOf,
+  type CountedTo,
+  type NumberAt,
+} from '../numberings';
+import { holding, keyOf, numberingsReaching } from '../numberings-reach';
+import { Project } from '../project.svelte';
+import { inlineText, paragraph, readBody } from '../text';
+import { PROJECT } from '../types';
+import { bringForward, isEarlier, NotAllThere, stillHolds } from './earlier';
+import { CAPTIONS, LINES, NOTHING, NUMBERED, REST } from './fixtures';
+import { wordsOf } from './words';
+
+const ALL = { CAPTIONS, LINES, NOTHING, NUMBERED, REST };
+
+function docOf({ state }: { state: string }): Y.Doc {
+  const doc = new Y.Doc();
+  Y.applyUpdate(
+    doc,
+    Uint8Array.from(atob(state), (c) => c.charCodeAt(0)),
+  );
+  return doc;
+}
+
+/** All that brings a document into the shape of this version, as the pass over the projects does it. */
+function convert(doc: Y.Doc) {
+  const before = wordsOf(doc);
+  bringForward(doc, term);
+  doc.transact(() => migrate(doc, 'A project', 'en', term));
+  stillHolds(doc, before);
+}
+
+/** A document of an earlier version as a project of this one. */
+function opened(of: { state: string }): Project {
+  const doc = docOf(of);
+  convert(doc);
+  const project = new Project(null);
+  project.load(Y.encodeStateAsUpdate(doc), []);
+  return project;
+}
+
+const named = (project: Project, title: string): string =>
+  project.tree().sequence.find((id) => project.node(id)!.title === title)!;
+const blocksOf = (project: Project, title: string): Block[] =>
+  readBody(project.fragment(named(project, title), 'body')!);
+
+const t = (text: string, marks: Record<string, unknown> = {}): Inline =>
+  ({ kind: 'text', text, marks }) as Inline;
+
+/** The words that a comment is on, as its places say. */
+function commented(project: Project, said: string): string {
+  const thread = [...project.comments.values()].find((one) => one.passage?.text === said)!;
+  const [from, to] = [thread.passage!.from, thread.passage!.to].map((place) =>
+    Y.createAbsolutePositionFromRelativePosition(Y.decodeRelativePosition(place), project.doc)!,
+  );
+  expect(from.type).toBe(to.type);
+  const words = (from.type as Y.XmlText).toDelta() as { insert: string }[];
+  return words
+    .map((run) => run.insert)
+    .join('')
+    .slice(from.index, to.index);
+}
+
+describe('a document of an earlier version', () => {
+  it.each(Object.keys(ALL) as (keyof typeof ALL)[])(
+    'opens after it was brought forward, with every word of it: %s',
+    (name) => {
+      const old = docOf(ALL[name]);
+      if (name !== 'NOTHING') {
+        expect(holdsOldShape(old)).toBe(true);
+        expect(() => new Project(null).load(Y.encodeStateAsUpdate(old), [])).toThrow(EarlierForm);
+      }
+      const project = opened(ALL[name]);
+      expect(project.tree().sequence.length).toBe(old.getMap('nodes').size);
+      // What was brought forward is brought forward no more, and nothing of it is written.
+      const state = Y.encodeStateAsUpdate(project.doc);
+      expect(isEarlier(project.doc)).toBe(false);
+      expect(bringForward(project.doc, term)).toBe(false);
+      expect(Y.encodeStateAsUpdate(project.doc)).toEqual(state);
+    },
+  );
+
+  it.each(Object.keys(ALL) as (keyof typeof ALL)[])(
+    'is left as it is when that is done again before anything else is: %s',
+    (name) => {
+      const doc = docOf(ALL[name]);
+      expect(bringForward(doc, term)).toBe(name !== 'NOTHING');
+      const state = Y.encodeStateAsUpdate(doc);
+      expect(isEarlier(doc)).toBe(false);
+      expect(bringForward(doc, term)).toBe(false);
+      expect(Y.encodeStateAsUpdate(doc)).toEqual(state);
+    },
+  );
+
+  it('says no form where nothing of it is of an earlier version', () => {
+    const doc = docOf(NOTHING);
+    bringForward(doc, term);
+    expect(formOf(doc)).toBe(1);
+    const other = docOf(CAPTIONS);
+    const changes: number[] = [];
+    other.on('update', () => changes.push(formOf(other)));
+    bringForward(other, term);
+    // In a change of its own, before anything else.
+    expect(changes).toEqual([FORM, FORM]);
+  });
+
+  it.each(Object.keys(ALL) as (keyof typeof ALL)[])(
+    'has every word once where two computers brought it forward before they met: %s',
+    (name) => {
+      const [one, other] = [docOf(ALL[name]), docOf(ALL[name])];
+      const vector = Y.encodeStateVector(one);
+      for (const doc of [one, other]) bringForward(doc, term);
+      // The very same change.
+      expect(Y.encodeStateAsUpdate(one, vector)).toEqual(Y.encodeStateAsUpdate(other, vector));
+      for (const doc of [one, other]) doc.transact(() => migrate(doc, 'A project', 'en', term));
+      const words = wordsOf(one);
+      const numbers = [one.clientID, other.clientID];
+      Y.applyUpdate(one, Y.encodeStateAsUpdate(other));
+      Y.applyUpdate(other, Y.encodeStateAsUpdate(one));
+      expect(wordsOf(one)).toEqual(words);
+      for (const [id, its] of words) expect(wordsOf(other).get(id)).toEqual(its);
+      expect(isEarlier(one)).toBe(false);
+      // And each still writes under its own number.
+      expect([one.clientID, other.clientID]).toEqual(numbers);
+    },
+  );
+
+  it('has every word once also where each was written on before it was brought forward', () => {
+    const [one, other] = [docOf(CAPTIONS), docOf(CAPTIONS)];
+    const write = (doc: Y.Doc, words: string) => {
+      const nodes = doc.getMap<Y.Map<unknown>>('nodes');
+      const body = [...nodes].find(([id]) => id !== PROJECT)![1].get('body') as Y.XmlFragment;
+      const last = body.get(body.length - 1) as Y.XmlElement;
+      (last.get(0) as Y.XmlText).insert(0, words);
+    };
+    write(one, 'One ');
+    write(other, 'Other ');
+    for (const doc of [one, other]) convert(doc);
+    Y.applyUpdate(one, Y.encodeStateAsUpdate(other));
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(one));
+    const [a, b] = [one, other].map((doc) => [...wordsOf(doc).values()].flatMap((w) => w.body));
+    expect(a).toEqual(b);
+    expect(a.filter((line) => line.includes('The shield'))).toHaveLength(1);
+    expect(a.at(-1)).toMatch(/^(One Other|Other One) After it all\.$/);
+  });
+
+  it('keeps the moments that were given a name, and has nothing to undo', () => {
+    const old = docOf(CAPTIONS);
+    const project = opened(CAPTIONS);
+    expect(project.doc.getMap('moments').toJSON()).toEqual(old.getMap('moments').toJSON());
+    expect([project.canUndo, project.canRedo]).toEqual([false, false]);
+  });
+
+  it('is not given out where something of it would be lost', () => {
+    const doc = docOf(CAPTIONS);
+    const before = wordsOf(doc);
+    const id = [...before.keys()].find((one) => one !== PROJECT)!;
+    bringForward(doc, term);
+    doc.transact(() => migrate(doc, 'A project', 'en', term));
+    stillHolds(doc, before);
+    const body = doc.getMap<Y.Map<unknown>>('nodes').get(id)!.get('body') as Y.XmlFragment;
+    const caption = body.get(2) as Y.XmlElement;
+    (caption.get(0) as Y.XmlText).delete(0, 1);
+    expect(() => stillHolds(doc, before)).toThrow(NotAllThere);
+    (caption.get(0) as Y.XmlText).insert(0, 'T');
+    stillHolds(doc, before);
+    // And where an editor would take something out of it.
+    const unknown = new Y.XmlElement('of-another-version');
+    unknown.insert(0, [new Y.XmlText('Words')]);
+    body.insert(0, [unknown]);
+    expect(() => stillHolds(doc, wordsOf(doc))).toThrow(
+      `the element ${id} would hold what cannot be shown`,
+    );
+  });
+});
+
+/** The things of a text, those in a row too, each with its captions. */
+function* thingsIn(blocks: readonly Block[]): Generator<[Block, ParagraphBlock[]]> {
+  for (const [n, block] of blocks.entries()) {
+    if (captionedOf(block)) yield [block, captionsOf(blocks, n)];
+    if (block.kind === 'row') yield* thingsIn(block.items);
+  }
+}
+
+/** What stands at each thing of a text, with its number in the text: counted with those that have the same words before them. */
+function captionsRead(blocks: readonly Block[]) {
+  const counted = new Map<string, number>();
+  return [...thingsIn(blocks)].map(([block, captions]) => {
+    const [caption] = captions;
+    let number: string | null = null;
+    const at = caption?.content.findIndex((i) => i.kind === 'field') ?? -1;
+    if (at >= 0) {
+      const before = inlineText(caption.content.slice(0, at));
+      counted.set(before, (counted.get(before) ?? 0) + 1);
+      number = String(counted.get(before));
+    }
+    const id = 'id' in block ? block.id : '';
+    return {
+      kind: block.kind,
+      id,
+      number,
+      says: caption && inlineText(caption.content, false, () => number ?? ''),
+    };
+  });
+}
+
+describe('the captions of an earlier version', () => {
+  it('are paragraphs beside what they are of, with a number where one was printed', () => {
+    const blocks = blocksOf(opened(CAPTIONS), 'Things');
+    expect(captionsRead(blocks).map(({ id, says }) => [id, says])).toEqual([
+      ['f1', 'The shield of Achilles, x'],
+      ['f2', undefined],
+      ['f3', 'Figure 1. One that is numbered\nin two lines '],
+      ['f4', 'Figure 2'],
+      ['f5', 'One that is not'],
+      ['f6', undefined],
+      // Its words had been deleted, and an empty text was left.
+      ['f7', undefined],
+      ['t1', 'Forms of the word'],
+      ['t2', undefined],
+      ['t3', 'Table 1. Numbered '],
+      ['t4', 'Table 2'],
+      ['t5', 'Not numbered'],
+      ['t6', undefined],
+      ['e1', '(1)'],
+      ['e2', undefined],
+      ['f8', 'Left'],
+      ['t7', 'Right'],
+      ['e3', '(2)'],
+    ]);
+    // Everything in them is there, with its marks, and what the number is said with is of its own kind.
+    const [, , third] = [...thingsIn(blocks)].map(([, captions]) => captions[0]);
+    const kind = { kind: { name: 'caption-number', lang: '' } };
+    expect(third).toEqual(
+      paragraph(
+        [
+          t('Figure ', kind),
+          { kind: 'field', says: 'count', marks: kind },
+          t('.', kind),
+          t(' '),
+          t('One that is numbered'),
+          { kind: 'break' },
+          t('in two lines '),
+          { kind: 'citation', items: [{ id: 'r1', locator: '73' }], mode: 'normal' },
+        ],
+        'caption',
+      ),
+    );
+    expect(captionsOf(blocks, 1)[0].content).toEqual([
+      t('The shield of '),
+      t('Achilles', { em: {} }),
+      t(', '),
+      { kind: 'math', tex: 'x' },
+    ]);
+  });
+
+  it('have the numbers and the words that the document type or its look gave them', () => {
+    const project = opened(NUMBERED);
+    for (const [title, { things, label, tableLabel }] of Object.entries(NUMBERED.told)) {
+      if (title === 'The cover') continue;
+      const now = captionsRead(blocksOf(project, title));
+      expect([title, now.map(({ kind, id, number }) => [kind, id, number])]).toEqual([
+        title,
+        things,
+      ]);
+      for (const { kind, number, says } of now) {
+        if (number === null || kind === 'equation') continue;
+        const [word, separator] = kind === 'table' ? tableLabel : label;
+        const begins = `${word} ${number}`;
+        expect(says === begins || says.startsWith(begins + separator)).toBe(true);
+      }
+    }
+    // What stands on the cover alone was counted with nothing.
+    expect(captionsRead(blocksOf(project, 'The cover'))[0].number).toBeNull();
+    // Nothing is left of what said so.
+    expect(JSON.stringify(project.doc.getMap('nodes').toJSON())).not.toMatch(
+      /numbered=\\?"true|table_caption/,
+    );
+  });
+
+  it('keep the comments on their words, and what points to them', () => {
+    const project = opened(CAPTIONS);
+    for (const words of ['shield', 'the word', 'After it'])
+      expect(commented(project, words)).toBe(words);
+    const { facts } = { facts: project.node(named(project, 'Things'))! };
+    expect(facts.set.filter((one) => one.kind === 'figure').map((one) => one.id)).toEqual([
+      'f1',
+      'f2',
+      'f3',
+      'f4',
+      'f5',
+      'f6',
+      'f7',
+      'f8',
+    ]);
+  });
+
+  it('stand on a sheet of rich text as in any other text', () => {
+    const project = opened(REST);
+    const blocks = blocksOf(project, 'A sheet');
+    expect(blocks.map((b) => (b.kind === 'paragraph' ? b.name : b.kind))).toEqual([
+      ...['text', 'text', 'text', 'table-caption', 'table', 'figure', 'caption', 'text', 'text'],
+    ]);
+    expect(captionsRead(blocks).map(({ says }) => says)).toEqual(['Table 1. In a sheet', 'An owl']);
+    expect(commented(project, 'In a sheet')).toBe('In a sheet');
+    expect(commented(project, 'one')).toBe('one');
+  });
+
+  it('are not given to an image that was put in since', () => {
+    // An image without a caption, in a document of a type that numbered them, opened by this version already.
+    const project = new Project(null);
+    project.begin('New');
+    project.setDocument(PROJECT, { template: 'nature' });
+    const figure = new Y.XmlElement('figure');
+    figure.setAttribute('id', 'f');
+    project.fragment(PROJECT, 'body')!.insert(0, [figure]);
+    expect(isEarlier(project.doc)).toBe(false);
+  });
+});
+
+/** What is printed beside each line of the texts, by the names of the elements, as the old program told it (`Told.lines`). */
+function linesPrinted(project: Project): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  const numbers = new Map<string, number>();
+  let counted: CountedTo = NOTHING_COUNTED;
+  for (const id of project.tree().sequence) {
+    const blocks = readBody(project.fragment(id, 'body')!);
+    const reaching = holding(numberingsReaching(project, id)).map((one) => {
+      const key = keyOf(one);
+      if (!numbers.has(key)) numbers.set(key, numbers.size);
+      return { n: numbers.get(key)!, of: one.of };
+    });
+    const { passageKinds } = project;
+    const all = countText(unitsOf(blocks, false, reaching, passageKinds), reaching, counted);
+    counted = all.after;
+    const beside = all.numbers.filter(
+      (one): one is NumberAt & { printed: string } =>
+        !!one.printed && ['left', 'right'].includes(one.position),
+    );
+    out[project.node(id)!.title] = [...paragraphsOf(blocks)]
+      .filter(({ p }) => !captionSide(p.name))
+      .flatMap(({ p, steps }) => {
+        let from = 0;
+        return linesOf(p.content).map(({ mark, content }) => {
+          const long = [...(mark ? [mark] : []), ...content].reduce(
+            (sum, i) => sum + (i.kind === 'text' ? i.text.length : 1),
+            0,
+          );
+          const its = beside.filter(
+            ({ spot }) =>
+              JSON.stringify(spot.steps) === JSON.stringify(steps) &&
+              spot.at >= from &&
+              spot.at <= from + long,
+          );
+          from += long + 1;
+          return its.map((one) => (one.position === 'left' ? 'L' : 'R') + one.printed).join();
+        });
+      });
+  }
+  return out;
+}
+
+describe('the numbers of lines of an earlier version', () => {
+  it('are printed as they were, whatever was said of them', () => {
+    const now = linesPrinted(opened(LINES));
+    for (const [title, { lines }] of Object.entries(LINES.told))
+      expect([title, now[title]]).toEqual([title, lines]);
+  });
+
+  it('are of numberings of the project that hold where they are turned on', () => {
+    const project = opened(LINES);
+    const all = project.node(PROJECT)!.numberings;
+    expect(all.filter((of) => of.numbers === 'lines')).toHaveLength(6);
+    for (const of of all) expect(of.numbers === 'places' || of.chosen).toBe(true);
+    const [, first, nurse, , after] = blocksOf(project, 'Verse') as ParagraphBlock[];
+    const lines = Object.keys(first.numberings!)[0];
+    expect(all.find((of) => of.id === lines)).toEqual({
+      id: lines,
+      numbers: 'lines',
+      every: 5,
+      position: 'left',
+      chosen: true,
+    });
+    expect(first.content[0]).toEqual({ kind: 'linemark', numbers: { [lines]: { number: '1' } } });
+    // Not turned on for what was not counted, and only what was said by hand is said.
+    expect(nurse.numberings).toBeUndefined();
+    expect(after.content.filter((i) => i.kind === 'linemark')).toEqual([
+      { kind: 'linemark', margin: 'ia. trim.', numbers: { [lines]: { counted: false } } },
+    ]);
+  });
+
+  it('that were typed and nothing else stand at places, and that of a point of a list stays with it', () => {
+    const project = opened(LINES);
+    const [verse, prose] = blocksOf(project, 'Given') as ParagraphBlock[];
+    expect(verse.content.filter((i) => i.kind === 'place').map((i) => i.said)).toEqual([
+      { number: '1' },
+      { number: '12' },
+    ]);
+    expect(prose.content[0]).toMatchObject({
+      kind: 'place',
+      said: { number: '1094a', shown: false },
+    });
+    const points = blocksOf(project, 'Odd').filter(
+      (b) => b.kind === 'paragraph' && b.name === 'numbered',
+    );
+    expect(points.map((b) => (b as ParagraphBlock).content[0])).toMatchObject([
+      { kind: 'linemark', number: '3' },
+      { kind: 'linemark', number: '5' },
+    ]);
+  });
+
+  it('keep the comments on the words beside them', () => {
+    const project = opened(LINES);
+    for (const words of ['Nurse', 'not counted']) expect(commented(project, words)).toBe(words);
+  });
+});
+
+describe('the inline numbers of an earlier version', () => {
+  it('are numbers at places, raised or in the margin, and words in a note', () => {
+    const project = opened(REST);
+    const numberings = project.node(PROJECT)!.numberings;
+    const [verse] = blocksOf(project, 'Inline') as ParagraphBlock[];
+    const place = verse.content[0];
+    expect(place).toMatchObject({ kind: 'place', said: { number: '3:16' } });
+    const id = (place as { numbering: string }).numbering;
+    expect(numberings.find((of) => of.id === id)).toEqual({ id, numbers: 'places' });
+    expect(verse.content.map((i) => (i.kind === 'text' ? i.text : i.kind))).toEqual([
+      ...['place', 'For God so loved ', 'place', 'the world', 'footnote'],
+    ]);
+    const note = verse.content.at(-1) as { content: Inline[] };
+    expect(inlineText(note.content)).toBe('As in 327a there.');
+
+    const [margin] = blocksOf(project, 'In the margin') as ParagraphBlock[];
+    const its = margin.content.find((i) => i.kind === 'place')!;
+    expect(numberings.find((of) => of.id === its.numbering)?.position).toBe('left');
+    for (const words of ['loved', 'the world']) expect(commented(project, words)).toBe(words);
+  });
+
+  it('keep the marks that the packages after v0.3.3 gave them', () => {
+    const doc = docOf(REST);
+    const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([, one]) =>
+      (one.get('body') as Y.XmlFragment).toString().includes('327a'),
+    )!;
+    const marked = (at: Y.XmlFragment): Y.XmlElement[] =>
+      (at.toArray() as unknown[]).flatMap((one) =>
+        !(one instanceof Y.XmlElement) ? [] : one.nodeName === 'refmark' ? [one] : marked(one),
+      );
+    for (const one of marked(n.get('body') as Y.XmlFragment))
+      one.setAttribute('marks', { strong: true } as never);
+    convert(doc);
+    const [verse] = readBody(
+      doc.getMap<Y.Map<unknown>>('nodes').get(id)!.get('body') as Y.XmlFragment,
+    ) as ParagraphBlock[];
+    expect(verse.content[0]).toMatchObject({ kind: 'place', marks: { strong: true } });
+    const note = verse.content.at(-1) as { content: Inline[] };
+    expect(note.content[1]).toEqual(t('327a', { strong: {} }));
+  });
+});
+
+describe('what else an earlier version had', () => {
+  it('a font, a size and a colour of words go wherever they stand, and the words and the comments on them stay', () => {
+    const project = opened(REST);
+    expect(blocksOf(project, 'Out of a sheet')).toEqual([
+      paragraph([t('Some words here', { em: {} })]),
+    ]);
+    expect(commented(project, 'words')).toBe('words');
+  });
+
+  it('a clone and a copy that remembers its original are left as they are', () => {
+    const [old, project] = [docOf(REST), opened(REST)];
+    const id = named(project, 'A clone');
+    const was = old.getMap<Y.Map<unknown>>('nodes').get(id)!;
+    expect(project.doc.getMap<Y.Map<unknown>>('nodes').get(id)!.get('include')).toBe(
+      was.get('include'),
+    );
+    expect(project.node(named(project, 'A copy'))!.origin?.node).toBe(named(project, 'Inline'));
+  });
+});
