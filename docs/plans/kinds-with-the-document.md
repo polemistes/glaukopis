@@ -10,8 +10,10 @@ the program; what a type assumes lies in the type, and never in the core; and no
 
 ## What a kind is
 
-- **A kind is a name** that a paragraph, or some words, can be given: *Quotation*. A kind of the writer's own has what it is
-  based on besides.
+- **Every paragraph has a kind**, and a kind is a name: *Quotation*. Some words can be given one too. A kind of the writer's
+  own has what it is based on besides.
+- ***Text* is the ordinary kind:** what a paragraph is until it is given another, as it is in the window today. Every
+  document has it. It is the one kind that the program knows of itself, since no text can be without an ordinary paragraph.
 - **There is one sort of kind** (question 3). Any kind can be given to a paragraph or to some words, from the menu of the one
   or of the other; where its look is said, it is said in which of the two menus it stands. Of its look, words have what
   words can have: the font, the size, the colour, and the signs before and after.
@@ -25,18 +27,19 @@ the program; what a type assumes lies in the type, and never in the core; and no
 
 ## What holds afterwards
 
-- **The program has no kinds of its own.** There is no list of them in it, and no rule that asks for a kind by its name.
+- **The program has no kind of its own but *Text*.** There is no list of them in it, and no rule that asks for a kind by its
+  name.
 - **A kind lives with the document that uses it**, as a kind of the writer's own does today.
 - **Choosing a type gives the document the kinds that the type has**, each with its name and all that the design of the type
   says of it. A kind that the document has already stays as the document has it. Given another type, a document keeps the
   kinds that it has, and gets those of the new type besides.
 - **A type is whole by itself.** Its file holds its kinds, so that it can be given to someone, and so that a type of the writer's
   own can be made from nothing with every kind it needs.
-- **The plain document brings no kinds.** The types that come with the program share kinds by being based on one another, as
+- **The plain document has *Text* and nothing more.** The types that come with the program share kinds by being based on one another, as
   they share everything else.
 - **A kind of any type can be brought into any document**, from the menu of kinds (*In the window*, below).
 - **Text that is pasted from another document brings its kinds along**, as it does today for kinds of the writer's own.
-- **A paragraph of a kind that the document does not have** is set as a paragraph of no kind, and keeps what it was called, so
+- **A paragraph of a kind that the document does not have** is set as *Text*, and keeps what it was called, so
   that it is right again when the kind comes.
 
 ## What is said with the look
@@ -56,8 +59,8 @@ one sort of text, and stays out.
 
 No kind says that it stands among others (question 2).
 
-- **A passage is the paragraphs with a kind that stand together, whatever kinds they are of.** A paragraph of no kind ends
-  it. So the verses of a speech, the names of those who speak and what is said of the stage are one passage, and two
+- **A passage is the paragraphs of other kinds than *Text* that stand together, whatever kinds they are of.** A paragraph
+  of *Text* ends it. So the verses of a speech, the names of those who speak and what is said of the stage are one passage, and two
   passages of verse with a paragraph of text between them are two.
 - **By hand** a passage is parted and two are made one, as today (*Begin a new passage here*, *Join with the passage before*).
 - **A numbering counts the kinds that are ticked and passes over the others**, which end nothing.
@@ -76,7 +79,6 @@ changed, as today.
 These belong to what a text is, as a table, a note and an image do. Every document has them, no type brings them, and their
 looks are set as today:
 
-- **A paragraph of no kind**, which is what a paragraph is where nothing is said.
 - **A point of a list**, with a bullet, a number or a box to tick. A kind can be based on one, and is then such a point with a
   name and a look of its own.
 - **A caption**, which is what is said of the image, table or equation that it stands at, with its number.
@@ -103,7 +105,7 @@ What the program does today for one kind by its name becomes one of these, for e
 ## The kinds that the types bring
 
 The types are examples. This is what each would bring, with the menu that each kind stands in; the owner chooses (question
-1). A type that is based on another has what that one brings. **The types made for one journal, publisher or style guide
+1). Every type has *Text*, which the table does not name. A type that is based on another has what that one brings. **The types made for one journal, publisher or style guide
 are left aside** until they are worked on by themselves, and nothing here is decided for them.
 
 | Type | In the menu of paragraphs | In the menu of words |
@@ -137,7 +139,7 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
   the place of *More…*, which has the whole list today.
 - **A kind that a type brings can have one of the program's words for its name**, so that it is called *Speaker* or *Replikk*
   by the language of the window, as the elements of a type are. A kind of the writer's own is called what the writer calls it.
-- **A note that is written by itself**, outside any document, has no kinds from the start. One is brought into it from the
+- **A note that is written by itself**, outside any document, has *Text* alone from the start. Another kind is brought into it from the
   same menu, and goes along when the note is put into a document.
 
 ## What else follows
@@ -193,7 +195,8 @@ Each step leaves the program whole, and the first two change nothing that is see
 
 1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
    *Quotation*, *Draft note*, *Foreign*, *Title of a work*, *Term* and *Mention*?
-2. **A passage is the paragraphs with a kind that stand together, and a paragraph of no kind ends it.** Is that the rule,
+2. **A passage is the paragraphs of other kinds than *Text* that stand together, and a paragraph of *Text* ends it.** Is that
+   the rule,
    in the place of kinds that say they stand among others?
 3. **One sort of kind**, given to a paragraph or to words, with a tick for each menu where its look is said: or two sorts
    that are never mixed, so that a play has a *Stage direction* for paragraphs and another for words?
