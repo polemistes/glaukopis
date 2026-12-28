@@ -3268,8 +3268,10 @@ in the outline, and as a small label over its name in the text.
 
 ### A document of an earlier version
 
-A document written with an earlier version of Glaukopis is converted the first time
-it is opened, so that nothing that was printed is lost. An element that was one of
+A document written with an earlier version of Glaukopis is converted, so that nothing that
+was printed is lost: the first time this version starts, or as it is opened, where it has come later,
+as from another computer of yours that still has the earlier version, or as a copy
+of an earlier version of the document. It is kept as it was among its earlier versions. An element that was one of
 the parts that come with Glaukopis, as an abstract or an appendix, is set as that
 part. One of a part of your own that said what its elements are when they are
 printed is set as that, and one of a part of your own named as a level of its
@@ -3278,9 +3280,9 @@ stay, as labels, and print nothing any more. What the document said of its type 
 ways there are no more, as what it was divided into, how far down its contents went
 and pages before the text, is let go: the type is taken again as it is now.
 
-A document of an earlier version that has tables in it, or images with captions, is
-not opened, since its captions stood in another way there. You are told so, and
-nothing is written in it.
+A document that cannot be converted with every word there still is not opened. You are told so,
+and nothing is written in it. On a phone, a document that has tables or images with captions in it as an
+earlier version kept them can be opened once it has been opened on a computer.
 
 ## What you are writing
 

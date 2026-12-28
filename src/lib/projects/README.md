@@ -21,6 +21,9 @@
   that was just made: whether one is there no more is asked of the disk (`projects.gone`).
 - One that is shown no longer is closed only when it is on the disk (`mayGo`).
 - A project of a later form of the texts is not opened (`project/model/form.ts`).
+- One that an earlier version wrote is brought into shape on the disk before it is opened, as at the first start and with nothing
+  asked: one that came since, by the synchronization or shared, and a copy that is made of an earlier version. How it stood is kept among its
+  earlier versions first. A phone keeps no versions and leaves that to a computer.
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
   works. Something new that an element can have is taken into it, or is lost on the way.
 - The comments on elements go along where these are moved (`Making.moved`), and not where they are copied.

@@ -19,7 +19,7 @@ asked in the document that is worked in.
 - `gc: false` belongs to a document that is read here, and never to the one that is worked in.
 - Going back writes the old text as something new. Nothing is taken out of the history by it.
 - A moment at which the document was as an earlier version wrote it is brought back in the shape of this one
-  (`project/model/earlier/shaping.ts`), and so is its text as Org read. What is shown of such a moment, and what
+  (`project/model/earlier/shaping.ts`), and so is its text as Org read. A copy of it is brought into shape as it is opened. What is shown of such a moment, and what
   has changed since, is read from the items as they stood: a caption that stood in an image is not shown there, and what brought the
   document into shape is among the changes, by nobody who is known.
 - A change is taken back all at once, and by the items it is made of. What stands beside it is not written

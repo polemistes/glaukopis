@@ -1,7 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { LoadedProject, ProjectInfo } from '$lib/api/projects';
-import { projectCreate, projectLoad, projectSaveState } from '$lib/api/projects';
+import {
+  projectAppend,
+  projectCreate,
+  projectKeepVersion,
+  projectLoad,
+  projectSaveState,
+} from '$lib/api/projects';
+import { everything } from '$lib/org/fixtures';
+import { branchText, intoProject } from '$lib/org/of-project';
+import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import {
+  firstOf,
+  oldState,
+  shapedOf,
+  stateOf,
+  strangeState,
+} from '$lib/project/model/earlier/testing';
+import { EarlierForm } from '$lib/project/model/form';
+import { needsMigration } from '$lib/project/model/migrate';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -26,6 +44,7 @@ vi.mock('$lib/api/projects', async (original) => ({
   projectLoad: vi.fn(async (id: string) => onDisk(id)),
   projectKept: vi.fn(async () => null),
   projectAppend: vi.fn(async () => {}),
+  projectKeepVersion: vi.fn(async () => {}),
   projectSaveState: vi.fn(async (id: string) => ({ id, name: id })),
   projectList: vi.fn(async () => listed.map((id) => ({ id, name: id }))),
   foldersList: vi.fn(async () => []),
@@ -120,5 +139,101 @@ describe('a project open in two windows', () => {
     await project.close();
     expect(projectSaveState).toHaveBeenCalled();
     expect(projects.list.map((p) => p.id)).toEqual(['five', 'six']);
+  });
+});
+
+describe('a project that an earlier version wrote, opened after the first start', () => {
+  /** What was done on the disk, in its order. */
+  let written: { what: 'kept' | 'appended'; bytes: Uint8Array }[];
+  const holds = (state: Uint8Array | null, updates: Uint8Array[] = []) =>
+    vi.mocked(projectLoad).mockImplementationOnce(async (id) => ({
+      info: { id, name: 'Captions' } as ProjectInfo,
+      state,
+      updates,
+    }));
+
+  beforeEach(() => {
+    written = [];
+    vi.mocked(projectKeepVersion).mockImplementation(async (_id, bytes) => {
+      written.push({ what: 'kept', bytes });
+    });
+    vi.mocked(projectAppend)
+      .mockReset()
+      .mockImplementation(async (_id, bytes) => {
+        written.push({ what: 'appended', bytes });
+      });
+    vi.mocked(projectSaveState).mockClear();
+  });
+  afterEach(() => {
+    delete document.documentElement.dataset.phone;
+    vi.mocked(projectKeepVersion).mockReset();
+    vi.mocked(projectAppend).mockReset();
+  });
+
+  it('is kept as it stood, then brought into shape on the disk, and opens with all that it held', async () => {
+    const old = stateOf(CAPTIONS);
+    holds(old);
+    const { project } = await openProject('old');
+    expect(branchText(project, firstOf(project))).toBe(
+      branchText(shapedOf(CAPTIONS), firstOf(project)),
+    );
+    expect(written.map(({ what }) => what)).toEqual(['kept', 'appended']);
+    expect(written[0].bytes).toEqual(old);
+    // Said to be the program's own, which the writer did not write; and nothing of it is written again.
+    expect(vi.mocked(projectAppend).mock.calls[0].slice(2)).toEqual([
+      true,
+      expect.any(Number),
+      true,
+    ]);
+    expect(project.canUndo).toBe(false);
+    expect(project.unwritten).toBe(false);
+    // Opened once more, it is as any other.
+    holds(old, [written[1].bytes]);
+    await openProject('old');
+    expect(written).toHaveLength(2);
+  });
+
+  it('is kept so too where it would have opened as it stood', async () => {
+    const old = oldState();
+    holds(old);
+    const { project } = await openProject('maps');
+    expect(needsMigration(project.doc)).toBe(false);
+    expect(written.map(({ what }) => what)).toEqual(['kept', 'appended']);
+    expect(written[0].bytes).toEqual(old);
+  });
+
+  it('is refused with nothing written where it cannot be brought into shape, or cannot be kept', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    holds(strangeState().state);
+    await expect(openProject('strange')).rejects.toThrow(EarlierForm);
+    said.mockRestore();
+    vi.mocked(projectKeepVersion).mockRejectedValueOnce(new Error('the disk is full'));
+    holds(stateOf(CAPTIONS));
+    await expect(openProject('old')).rejects.toThrow('the disk is full');
+    expect(written).toEqual([]);
+  });
+
+  it('waits for a computer on a phone, which keeps no versions: what is no longer read is refused, and the rest opens', async () => {
+    document.documentElement.dataset.phone = '';
+    holds(stateOf(CAPTIONS));
+    await expect(openProject('old')).rejects.toThrow(EarlierForm);
+    holds(oldState());
+    const { project } = await openProject('maps');
+    expect(needsMigration(project.doc)).toBe(false);
+    expect(projectKeepVersion).not.toHaveBeenCalled();
+    await project.close();
+  });
+
+  it('is none that this version wrote, with all there is in one, and none with nothing in it', async () => {
+    const p = new Project(null);
+    intoProject(everything(), p);
+    p.begin('Medea');
+    holds(Y.encodeStateAsUpdate(p.doc));
+    await openProject('medea');
+    holds(null);
+    const { project } = await openProject('new');
+    expect(project.node(PROJECT)?.title).toBe('Captions');
+    expect(projectKeepVersion).not.toHaveBeenCalled();
+    await project.close();
   });
 });

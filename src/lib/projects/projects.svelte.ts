@@ -18,6 +18,7 @@ import {
   projectDuplicate,
   projectList,
   projectKept,
+  projectKeepVersion,
   projectLoad,
   projectMoveToFolder,
   projectReadableWrite,
@@ -26,8 +27,10 @@ import {
   projectSaveState,
   INBOX,
   type Folder,
+  type LoadedProject,
   type ProjectInfo,
 } from '$lib/api/projects';
+import { shapingToOpen } from '$lib/project/model/earlier/shaping';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import { gather, sendCopy } from '$lib/org/folder';
@@ -294,6 +297,26 @@ export async function openProject(id: string): Promise<OpenProject> {
   }
 }
 
+/**
+ * Brings a project that an earlier version wrote into shape on the disk, as the pass at the first start does
+ * (`home/shaping.ts`), and gives the changes after its state as they are then: for one that has come since, from a
+ * computer that still has that version, and for a copy of an earlier version. The document as it stood is kept among its
+ * earlier versions before anything is written. Nothing is asked: the first start has asked. One that cannot be brought
+ * into shape is refused with nothing written. A phone cannot keep a version, so that nothing is done there: what
+ * holds what is no longer read waits for a computer.
+ */
+async function broughtIntoShape(
+  id: string,
+  { info, state, updates }: LoadedProject,
+): Promise<Uint8Array[]> {
+  if (document.documentElement.dataset.phone !== undefined) return updates;
+  const shaping = shapingToOpen(info.name, state, updates);
+  if (!shaping) return updates;
+  await projectKeepVersion(id, shaping.before);
+  await projectAppend(id, shaping.change, true, Date.now(), true);
+  return [...updates, shaping.change];
+}
+
 /** Reads a project from disk and makes it, with what came of it from other windows meanwhile. */
 async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject> {
   const [loaded, kept] = await Promise.all([projectLoad(id), projectKept(id)]);
@@ -301,6 +324,7 @@ async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject
   // take out of it what this version does not know. Asked of
   // what is on disk, before anything is made of it.
   if (formOfStored(loaded.state, loaded.updates) > FORM) throw new LaterForm(t('project-later'));
+  const updates = await broughtIntoShape(id, loaded);
   const persistence: Persistence = {
     append: (update: Uint8Array, here: boolean, time: number, quiet?: boolean) =>
       projectAppend(id, update, here, time, quiet),
@@ -320,10 +344,10 @@ async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject
   const project = new Project(persistence);
   // Where things came from, where it stays here, read with the document.
   project.loadKept(kept);
-  project.load(loaded.state, loaded.updates);
+  project.load(loaded.state, updates);
   for (const update of heard) project.applyFromWindow(update);
   heldOpen(id, project);
-  // A new project begins with its own element, named after it, and one
+  // A new project begins with its own element, named after it, and on a phone one
   // written before is brought into one tree. One that was joined
   // and has not been fetched is left empty: what it holds is on its way.
   if (!(loaded.info.sharing && project.nodes.size === 0)) {
