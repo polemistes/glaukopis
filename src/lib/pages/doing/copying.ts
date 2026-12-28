@@ -238,16 +238,16 @@ export async function copyWays(on: On, ways: readonly Way[], cut = false): Promi
   return !!all.length && hold(all);
 }
 
-/** Puts an image, a table or an equation on the clipboard of the system too, as a copy from the text does: asked at once, while the key is answered. */
-export function copyForTexts({ project, at }: On, way: Way) {
+/** Puts an image, a table or an equation on the clipboard of the system too, as a copy from the text does: asked at once, while the key is answered. Whether it is one. */
+export function copyForTexts({ project, at }: On, way: Way): boolean {
   const place = heldBy(way)?.place;
-  if (!place?.element) return;
-  const blocks = project.thingAt(place.element, place.steps);
-  if (!blocks.length) return;
-  clip.sign = idOf(blocks);
+  const blocks = place?.element ? project.thingAt(place.element, place.steps) : [];
+  if (!blocks.length) return false;
+  clip.seen(idOf(blocks));
   putWritten(blocksCopied(project, at, blocks)).catch((error) =>
     console.warn('it was not put on the clipboard', error),
   );
+  return true;
 }
 
 /** A page as it is held: the design that a copy of it would have, and what its boxes contain. */

@@ -6,7 +6,8 @@
  *
  * The clipboard of the system is read by the paste that the web view makes, and for a button or a menu as it is pressed
  * (`shell/paste.ts`). It is looked at only where something may have been copied elsewhere since what is held was; and what is
- * on it is taken once (`Clip.sign`), so that what is copied on the pages after that is what is pasted.
+ * on it is taken once (`Clip.sign`), so that what is copied on the pages after that is what is pasted. What was on it already
+ * as something is copied on the pages, and was never pasted, is passed over in the same way (`copyHere`).
  */
 
 import { DOMParser as SchemaParser } from 'prosemirror-model';
@@ -20,11 +21,12 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema } from '$lib/project/model/schema';
 import { readBody } from '$lib/project/model/text';
 import { behindDialog } from '$lib/shell/keys.svelte';
-import { pastedByMiddle, pastedPaths } from '$lib/shell/paste';
+import { clipboardNow, pastedByMiddle, pastedPaths, pastesThroughGtk } from '$lib/shell/paste';
 import { elementWith } from '../adding/picture';
 import { usualAt } from '../adding/usual';
+import type { Way } from '../ways';
 import { clip, type ThingHeld } from './clip.svelte';
-import { idOf, nameFor, thingHeld } from './copying';
+import { copyForTexts, copyWays, idOf, nameFor, thingHeld } from './copying';
 import type { Lent } from './lent';
 
 /** What was copied elsewhere, told from anything else by its sign: some blocks for each thing, once it is read. One of a text of Glaukopis is told by its id, `id`. */
@@ -79,6 +81,30 @@ const NOTHING = { elements: [], links: [], kinds: [], passageKinds: [], referenc
 export const outsideOf = (data: DataTransfer, own: Project['passageKinds'] = []): Outside | null =>
   thingOf(data, own) ?? imagesOf(data);
 
+/**
+ * The sign of what is on the clipboard of the system now, null where that is nothing for the pages. Nothing is told where a
+ * paste alone may read it: a web view that reads it itself asks the writer first, or is refused.
+ */
+async function signNow(own: Project['passageKinds']): Promise<string | null | undefined> {
+  const data = pastesThroughGtk ? await clipboardNow() : null;
+  return data ? (outsideOf(data, own)?.sign ?? null) : undefined;
+}
+
+/** Has what some ways lead to held, copied or cut, and `way`, the one that is taken alone, on the clipboard of the system where that is for texts too. Whether anything was held. */
+export async function copyHere(
+  lent: Lent,
+  way: Way | null,
+  ways: readonly Way[],
+  cut = false,
+): Promise<boolean> {
+  const isThere = !!way && copyForTexts(lent, way);
+  // Read at once, while the window has the keys, and not waited for.
+  const older = clip.isOlder && !isThere ? signNow(lent.project.passageKinds) : null;
+  const isHeld = await copyWays(lent, ways, cut);
+  if (isHeld && older) void clip.passOver(older);
+  return isHeld;
+}
+
 /** Has what was copied elsewhere held, where it is newer than what is; it comes to stand in the middle of what is seen of a page. */
 export async function takeOutside(
   lent: Pick<Lent, 'project' | 'at' | 'pages' | 'middleOf'>,
@@ -110,7 +136,7 @@ export async function takeOutside(
   });
   const cut = !!found.id && !there;
   clip.hold({ all: held, from: { project, at, page }, cut, times: -1 });
-  clip.sign = found.sign;
+  clip.seen(found.sign);
 }
 
 /** Whether what has the keys takes a paste itself. */

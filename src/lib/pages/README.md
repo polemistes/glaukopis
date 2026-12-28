@@ -249,6 +249,8 @@ from: a text is held as what another project can take in (`Portable`), and a pag
 the pages of any document that the window shows. An image, a table or an equation that was cut is the same one where it is put,
 with its id and what was said of it; a copy is another. Where the putting is undone, what is held is again what it was before that (`asNow`). They are on the clipboard of the system as well, for a
 text. An image that was copied elsewhere since, or one thing of a text with its captions, is taken from there as it is pasted, and is held from then on (`outside.ts`). *Paste* can be done as long as nobody has looked whether there is such a thing (`clip.isOlder`).
+What lay there already as something was copied on the pages is no newer than that: it is known again by its sign (`clip.sign`), which the core
+reads at the copy, on Linux alone (`copyHere`). Elsewhere only a paste may read it, and what lay there is taken for new once the window was left.
 
 ## The panel beside the pages
 

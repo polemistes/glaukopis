@@ -63,6 +63,9 @@ const core = {
   written: 0,
   /** The pages are being made until this is over. */
   making: null as Promise<void> | null,
+  /** What lies on the clipboard of the system, and whether that can be read without a paste, as on Linux. */
+  lies: null as DataTransfer | null,
+  isRead: false,
 };
 /** The boxes of a page that is made, as the core tells them: what named something waits to be told what. */
 const MADE = { side: { carries: { element: '' }, empty: true } };
@@ -120,6 +123,19 @@ vi.mock('$lib/api/pages', () => ({
   },
   pagesStop: async () => {},
 }));
+vi.mock('$lib/shell/paste', async (original) => ({
+  ...(await original<object>()),
+  clipboardNow: async () => core.lies,
+  get pastesThroughGtk() {
+    return core.isRead;
+  },
+}));
+vi.mock('$lib/files/pictures.svelte', async (original) => {
+  const { pictures, ...rest } = await original<typeof import('$lib/files/pictures.svelte')>();
+  const addBlob = async (_: Blob, name: string) => ({ hash: name, name, extension: 'png' });
+  const none = { load: async () => {}, get: () => null };
+  return { ...rest, pictures: Object.assign(pictures, { addBlob, ...none }) };
+});
 vi.mock('$lib/references/copying', async (original) => ({
   ...(await original<object>()),
   putWritten: async () => void core.written++,
@@ -304,6 +320,8 @@ async function setUp() {
     looks: {},
     written: 0,
     making: null,
+    lies: null,
+    isRead: false,
     own: false,
     second: {},
     from: { element: one, steps: [{ block: 0 }], at: 0 },
@@ -1382,6 +1400,84 @@ describe('the box of the main text', () => {
     await settled();
     expect(said().adjusted).toEqual(was);
     expect(Object.keys(said().design).filter((path) => /\/boxes\/b/.test(path))).toEqual([]);
+  });
+});
+
+describe('what lies on the clipboard of the system as something is cut on the pages', () => {
+  /** An image that is copied in another program. */
+  const copyElsewhere = (name: string) => {
+    const files = [new File(['a'], name, { type: 'image/png' })];
+    core.lies = { files, types: ['Files'], getData: () => '' } as unknown as DataTransfer;
+  };
+  const leaveWindow = () => window.dispatchEvent(new FocusEvent('blur'));
+  /** As a menu opens, or the panel is pressed. */
+  const leaveElement = () => {
+    const button = document.body.appendChild(document.createElement('button'));
+    button.focus();
+    button.blur();
+    button.remove();
+  };
+  /** A box is cut while an image lies there that was copied before; `pasted` puts what there is, and tells of all that was put. */
+  const cut = async (isRead: boolean) => {
+    const there = await setUp();
+    const { take, ways, doing, settled, project } = there;
+    Object.assign(clip, { isOlder: true, sign: undefined });
+    core.isRead = isRead;
+    copyElsewhere('Harbour.png');
+    await take(ways.box);
+    doing.run('cut');
+    await settled();
+    await take(ways.page);
+    /** What the elements have that boxes contain. */
+    const texts = () =>
+      drawn(there).map((box) => {
+        const { element } = box.carries as { element: string };
+        const [block] = project.blocksOf(element);
+        return block.kind === 'figure' ? block.name : wordsOf(project, element);
+      });
+    const pasted = async () => {
+      doing.run('paste');
+      await settled();
+      return texts().sort();
+    };
+    return { ...there, pasted };
+  };
+  const BOX = 'It falls again after. figure table equation';
+
+  it('is not pasted in the place of that, also where a menu was opened or the window was left', async () => {
+    const { pasted } = await cut(true);
+    leaveElement();
+    expect(await pasted()).toEqual([BOX]);
+    leaveWindow();
+    expect(await pasted()).toEqual([BOX, BOX]);
+    // What is copied after it is, and stays what is pasted.
+    copyElsewhere('Beach.png');
+    leaveWindow();
+    expect(await pasted()).toEqual(['Beach.png', BOX, BOX]);
+    leaveElement();
+    expect(await pasted()).toEqual(['Beach.png', 'Beach.png', BOX, BOX]);
+  });
+
+  it('is not pasted in the place of that where a menu was opened, also where it cannot be read', async () => {
+    const { pasted } = await cut(false);
+    leaveElement();
+    expect(await pasted()).toEqual([BOX]);
+    copyElsewhere('Beach.png');
+    leaveWindow();
+    expect(await pasted()).toEqual(['Beach.png', BOX]);
+  });
+
+  it('is pasted where it is copied once more in a text of the window, but not by a key that copies nothing', async () => {
+    const { pasted } = await cut(true);
+    const text = document.body.appendChild(document.createElement('p'));
+    const copy = () => text.dispatchEvent(new Event('copy', { bubbles: true, cancelable: true }));
+    copy();
+    expect(await pasted()).toEqual([BOX]);
+    // An editor writes the clipboard itself.
+    text.addEventListener('copy', (event) => event.preventDefault());
+    copy();
+    expect(await pasted()).toEqual(['Harbour.png', BOX]);
+    text.remove();
   });
 });
 

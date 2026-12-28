@@ -57,8 +57,8 @@ import { canGoHere, goingHere, isForTextIn } from '../boxes/going';
 import { isOnly } from '../boxes/here';
 import type { Lent } from './lent';
 import { clip } from './clip.svelte';
-import { canCopyWay, canPaste, copyForTexts, copyWays, pasteOn } from './copying';
-import { takeOutside } from './outside';
+import { canCopyWay, canPaste, pasteOn } from './copying';
+import { copyHere, takeOutside } from './outside';
 import { bringToEnd, ordersToEnd } from './pile';
 import { isMade } from '$lib/project/model/spots';
 import type { On, Thing } from './things';
@@ -319,8 +319,7 @@ const COPY: Pick<Action, 'can' | 'run'> = {
       : waysOf(lent, on).some((way) => canCopyWay(lent, way)),
   run: (lent, on) => {
     if (on.thing === 'word' || on.thing === 'onward') return lent.writing.copy();
-    if (on.way) copyForTexts(lent, on.way);
-    void copyWays(lent, waysOf(lent, on));
+    void copyHere(lent, on.way, waysOf(lent, on));
   },
 };
 
@@ -414,9 +413,9 @@ export const ACTIONS = {
     keys: 'pages-cut',
     can: (lent, on) => COPY.can(lent, on) && DELETE.can(lent, on),
     run: (lent, on) => {
-      const ways = waysOf(lent, on);
-      if (on.way) copyForTexts(lent, on.way);
-      void copyWays(lent, ways, true).then((held) => held && DELETE.run(lent, on));
+      void copyHere(lent, on.way, waysOf(lent, on), true).then(
+        (held) => held && DELETE.run(lent, on),
+      );
     },
   },
   copy: {
