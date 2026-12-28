@@ -11,11 +11,14 @@
  * without words as a document without a name is.
  */
 
+import * as Y from 'yjs';
 import { makeProject } from './changes';
 import { t } from '$lib/i18n';
 import { projects } from '../projects.svelte';
 import { openProjectId, writeElsewhere } from '../elsewhere';
 import { makePortable, portable, type Portable, type PortableElement } from '../portable';
+import { shapingOf } from '$lib/project/model/earlier/shaping';
+import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { blocksText, inlineText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
@@ -50,7 +53,11 @@ export interface DocumentTo {
   leave?: readonly string[];
   /** The associations among the elements do not go with them. */
   noLinks?: boolean;
-  /** The texts go as they stand, and are not read and written anew: of a document of an earlier version (`portable`). */
+  /**
+   * The texts go as they stand, and are not read and written anew: of a document of an earlier version (`portable`). What
+   * is made of them is brought into shape before it is written. Where that cannot be done it is written as it stood, so
+   * that nothing of it is lost, and this fails when all is done.
+   */
   asWritten?: boolean;
 }
 
@@ -97,6 +104,20 @@ export function nameOfCarried(carried: Portable): string {
 }
 
 /**
+ * Brings a document that was just made of texts of an earlier version into shape, and gives why where it cannot be: it is
+ * worked out apart, and the document stays as it is then.
+ */
+function shapeMade(made: Project, name: string): { why: unknown } | null {
+  try {
+    const shaping = shapingOf(name, Y.encodeStateAsUpdate(made.doc), []);
+    if (shaping) Y.applyUpdate(made.doc, shaping.change, TIDY);
+    return null;
+  } catch (why) {
+    return { why };
+  }
+}
+
+/**
  * Makes a document of an element of a tree that is open, in a folder or at
  * the top, and gives the new document's id. The document is written and on
  * disk when this returns, and is not opened in the view. Where it cannot be
@@ -117,14 +138,16 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
     to.quiet || to.id
       ? await projects.create(name, folder, to.id)
       : await makeProject(name, folder, { quietly: to.unsaid });
+  let unshaped: { why: unknown } | null = null;
   try {
-    await writeElsewhere(info.id, (made) =>
+    unshaped = await writeElsewhere(info.id, (made) => {
       makePortable(made, carried, { under: PROJECT }, info.id, {
         fill: true,
         keepIds: to.keepIds,
         moved: to.move,
-      }),
-    );
+      });
+      return to.asWritten ? shapeMade(made, name) : null;
+    });
   } catch (error) {
     if (to.quiet && !to.id)
       await projects
@@ -135,6 +158,7 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
   // The day it was collected is the day of the document, where the element says one.
   const collected = carried.elements[0].facts.made;
   if (typeof collected === 'string' && collected) await projects.date(info.id, collected);
+  if (unshaped) throw unshaped.why;
   if (to.move) {
     from.checkpoint();
     from.remove([id]);

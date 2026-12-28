@@ -29,9 +29,9 @@ What earlier versions collected from outside lies in two documents of the data f
 asks whether to make documents in the Inbox of what they hold. Both stay on the disk as they were.
 
 **The texts go over as they stand**, with what the program no longer reads: a caption within an image or a table,
-an inline number, how lines were numbered, a sheet of rich text. A document made of such a text has the shape of an
-earlier version, as any older document has, and is refused as they are (`holdsOldShape`) until it is brought into
-the shape of this one. This conversion does not do that.
+an inline number, how lines were numbered, a sheet of rich text. Each document is then brought into the shape of this version
+before it is written, as every older document is (`shapeMade` in `src/lib/projects/changes/document-of.ts`), since the pass over
+those has been by then. One that cannot be is made as it stood, and the conversion counts it among those that failed.
 
 It was taken out of the program once, in commit `2a434a990`, and is put back as it was: that commit shows all that
 belongs to it, though it took out a way to import dictionaries too, which is not put back.

@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
-import { formOf, holdsOldShape } from '$lib/project/model/form';
+import { isEarlier } from '$lib/project/model/earlier/earlier';
+import { wordsOf } from '$lib/project/model/earlier/words';
+import { FORM, formOf, holdsOldShape } from '$lib/project/model/form';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
@@ -258,7 +260,8 @@ describe('a text as an earlier version wrote it', () => {
   ];
   const nothing = { state: null, updates: [] };
 
-  it('goes over part for part from Snippets, with what is no longer read, and with the works and the kinds that a caption alone names', async () => {
+  /** Snippets with those texts in the loose one and in one of the stack, as the disk has it. */
+  const withOld = () => {
     const { tree, loose, stack, parts } = snippets();
     const p = tree.project;
     p.transact(() => {
@@ -273,6 +276,12 @@ describe('a text as an earlier version wrote it', () => {
     });
     api.snippetsLoad.mockResolvedValue({ state: Y.encodeStateAsUpdate(p.doc), updates: [] });
     expect(holdsOldShape(p.doc)).toBe(true);
+    return { p, loose, stack, parts };
+  };
+
+  it('is brought into shape as its document is made, with every word, and with the works and the kinds that a caption alone names', async () => {
+    const { p, loose, stack, parts } = withOld();
+    const stood = wordsOf(p.doc);
 
     const read = await readSnippets();
     expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
@@ -283,18 +292,60 @@ describe('a text as an earlier version wrote it', () => {
       [letters, parts[1], parts[1]],
     ] as const) {
       // What pointed to what is the document now points to its top.
-      const stood = JSON.stringify(kept(p.fragment(from, 'body')!)).replaceAll(
-        `"target":"${id === PROJECT ? loose : stack}"`,
-        `"target":"${PROJECT}"`,
-      );
-      expect(JSON.stringify(kept(there.fragment(id, 'body')!))).toBe(stood);
+      const pointed = `{to ${id === PROJECT ? loose : stack}}`;
+      const was = stood.get(from)!.body.map((line) => line.replaceAll(pointed, `{to ${PROJECT}}`));
+      expect(was).toContain('What owls eat');
+      expect(wordsOf(there.doc).get(id)!.body).toEqual(was);
       expect(there.refs.has('porson')).toBe(true);
       expect(there.passageKind('ours')?.name).toBe('Ours');
-      expect(holdsOldShape(there.doc)).toBe(true);
+      // It opens, and there is nothing left to do as it does.
+      expect(holdsOldShape(there.doc) || isEarlier(there.doc)).toBe(false);
     }
-    // The form of the texts that the table needs is said, as where one is written.
-    expect(formOf(page.doc)).toBe(5);
+    expect(formOf(page.doc)).toBe(FORM);
     expect(formOf(made.get(conversionOf(read).things[2].id)!.doc)).toBe(1);
+  });
+
+  it('is the same document where two computers convert apart, and stands once when they meet', async () => {
+    const { loose, stack } = withOld();
+    const apart: (typeof made)[] = [];
+    for (const _ of ['one computer', 'the other']) {
+      made = new Map();
+      const read = await readSnippets();
+      await convert(read, conversionOf(read));
+      apart.push(made);
+    }
+    for (const id of [loose, stack]) {
+      const [one, other] = apart.map((documents) => documents.get(id)!.doc);
+      const stood = wordsOf(one);
+      expect(wordsOf(other)).toEqual(stood);
+      const states = [one, other].map((doc) => Y.encodeStateAsUpdate(doc));
+      Y.applyUpdate(one, states[1]);
+      Y.applyUpdate(other, states[0]);
+      const met = [one, other].map((doc) => doc.getMap('nodes').toJSON());
+      expect(met[0]).toEqual(met[1]);
+      expect(wordsOf(one)).toEqual(stood);
+      expect(isEarlier(one)).toBe(false);
+      const p = new Project(null);
+      p.load(Y.encodeStateAsUpdate(one), []);
+      expect(
+        p
+          .node(PROJECT)!
+          .numberings.map((of) => of.numbers)
+          .sort(),
+      ).toEqual(['lines', 'places']);
+    }
+  });
+
+  it('that cannot be brought into shape is written as it stood, and is told as one that failed', async () => {
+    const { tree, loose } = snippets();
+    const strange = part('of-another-program', {}, words('Words'));
+    tree.transact(() => tree.fragment(loose)!.insert(0, [strange, old(loose)[0]]));
+    const stood = kept(tree.fragment(loose)!);
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await convert(tree, conversionOf(tree))).toEqual({ made: 2, there: 0, failed: 1 });
+    said.mockRestore();
+    expect(kept(made.get(loose)!.fragment(PROJECT, 'body')!)).toEqual(stood);
+    expect(api.projects.date).toHaveBeenCalledWith(loose, '2026-03-04T05:06:07Z');
   });
 
   it('keeps the words that have the font of a sheet without being on one, and not the font, with which an editor would take them away', async () => {
@@ -329,17 +380,22 @@ describe('a text as an earlier version wrote it', () => {
       part('paragraph', {}, words('Beside')),
       old('')[0],
     );
-    const stood = kept(notes.get('table and lines')!.get('body') as Y.XmlFragment);
     api.snippetsLoad.mockResolvedValue(nothing);
     api.notebookLoad.mockResolvedValue({ state: Y.encodeStateAsUpdate(doc), updates: [] });
 
     const read = await readSnippets();
     expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
-    expect(kept(made.get('table and lines')!.fragment(PROJECT, 'body')!)).toEqual(stood);
+    expect(wordsOf(made.get('table and lines')!.doc).get(PROJECT)!.body).toEqual([
+      'What owls eat',
+      '{tabular t}',
+      'mice',
+      'Sing, goddess{number 1.1}{to elsewhere}',
+    ]);
     expect(made.get('image')!.node(PROJECT)!.about.caption).toBe('An owl, after');
     const several = made.get('several')!;
     const first = several.tree().children.get(PROJECT)![0];
-    expect(JSON.stringify(kept(several.fragment(first, 'body')!))).toContain('"label":"7"');
+    expect(wordsOf(several.doc).get(first)!.body[0]).toBe('{number 7}');
+    for (const { doc } of made.values()) expect(holdsOldShape(doc)).toBe(false);
   });
 });
 

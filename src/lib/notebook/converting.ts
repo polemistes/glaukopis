@@ -16,8 +16,11 @@
  *   collected, which is the document's day;
  * - **the texts go as they stand** in Snippets, part for part, and are not
  *   read and written anew: what an earlier version wrote in them and this
- *   one no longer reads, as a caption within an image, is in the document as
- *   it was, for what brings all documents into shape;
+ *   one no longer reads, as a caption within an image, is brought forward in
+ *   the document before it is written, as in every document of an earlier
+ *   version (`project/model/earlier/`), since the pass over those has been
+ *   by then. One that cannot be is made as it stood, and counted among those
+ *   that failed;
  * - **every document is the document of its element's own id**, its
  *   elements keep theirs, and a folder has the id of the folder it was, so
  *   that two computers make the same documents and folders; a document that
@@ -170,7 +173,8 @@ export interface Converted {
 /**
  * Makes the folders and the documents of a conversion, telling how far it
  * has come. A thing that cannot be made a document is counted and left:
- * the tree of Snippets still holds it.
+ * the tree of Snippets still holds it. So is one whose document could not be
+ * brought into the shape of this version, and is there as it stood.
  */
 export async function convert(
   tree: SnippetTree,
