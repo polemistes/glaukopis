@@ -33,6 +33,7 @@
   import { panes } from '$lib/sides/panes.svelte';
   import { paneParts } from '$lib/sides/sides.svelte';
   import { windowPlace } from '$lib/state/window-place';
+  import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { followArrows } from '$lib/ui/arrows';
@@ -286,6 +287,7 @@
 </div>
 
 <EditorHost {project} />
+<ConfirmHost />
 <NumberingHost />
 <NumberField />
 <MenuHost />
