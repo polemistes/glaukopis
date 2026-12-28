@@ -67,9 +67,11 @@ reads it.
   something that was copied with it points to the copy: within a project by `changing/copied.ts`, to another by
   `projects/portable.ts`. Within a project it is made of the id in the original, so that it is the same when the copy
   takes the text of that again.
-- **Moving a text changes none of its numbers.** One that is joined to another, or parted from the element it stood in, has the
+- **A text that is moved keeps its numberings.** One that is joined to another, or parted from the element it stood in, has the
   numberings that it had, and gives none to any other text (`changing/numberings-moved.ts`). Under an element that a numbering
-  does not reach, what is said of that stays in the text and says nothing.
+  does not reach, what is said of that stays in the text and says nothing. Where an element is divided, a numbering that belongs
+  to one over it counts on through both parts, and no number changes; one that belongs to the element itself is given to the new
+  part as a numbering of its own, which counts from its beginning there.
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 
