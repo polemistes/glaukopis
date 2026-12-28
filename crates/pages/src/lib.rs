@@ -198,6 +198,12 @@ pub use tell::map::MapNumber;
 /// A line of a text with the places in it where the cursor can stand.
 pub use tell::letters::LettersLine;
 
+/// The scripts that a document has letters of, and all there are.
+pub use tell::scripts::Scripts;
+
+/// One that it has letters of, with these.
+pub use tell::scripts::ScriptUsed;
+
 /// The letter that is nearest a point.
 pub use tell::letters::Nearest;
 

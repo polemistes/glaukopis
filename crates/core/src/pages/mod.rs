@@ -52,6 +52,9 @@ pub use served::lay;
 /// The designs of pages that can be chosen for a page.
 pub use served::designs;
 
+/// The scripts that a document has letters of, for a font to be chosen for one.
+pub use served::scripts;
+
 /// What there is to keep two texts in step by.
 pub use served::in_step;
 
@@ -97,6 +100,6 @@ pub use glaukopis_pages::{
     Following, FontFamily, FontHas, FontUsed, ForType, Found, Given, Handle, InStep, Lack, Lacking, Laid, Laying,
     Leads, LettersLine, Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapNumber, MapPanel, MapSign,
     MapThing, Margins, Nearer, Nearest, Node, NumbersHold, NumbersOf, NumbersTold, On, PageEdge, PageLaid, PageMap,
-    PageNumbers, PageOf, PagesMade, Place, Repeats, Rule, Run, Shape, Spot, Step, There, Thing, Trouble, Unheld,
-    Untied, Whose, Why, font_families, font_file, font_has, known, said_of, settle_fonts,
+    PageNumbers, PageOf, PagesMade, Place, Repeats, Rule, Run, ScriptUsed, Scripts, Shape, Spot, Step, There, Thing,
+    Trouble, Unheld, Untied, Whose, Why, font_families, font_file, font_has, known, said_of, settle_fonts,
 };

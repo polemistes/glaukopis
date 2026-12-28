@@ -61,13 +61,18 @@ pub struct Fonts {
     faces: Vec<(Whose, PathBuf)>,
     /// What a family is set in, by its name in small letters.
     set_in: Mutex<HashMap<String, Arc<SetIn>>>,
-    /// The same with what its words are to be like.
-    like: Mutex<HashMap<(String, FontVariant), Arc<Faces>>>,
+    /// What letters of a script are set in that has a font of its own, by the names of that and of the font of their look.
+    of_scripts: Mutex<HashMap<(String, String), Arc<SetIn>>>,
+    /// What words are set in, by what is said of them.
+    like: Mutex<HashMap<Named, Arc<Faces>>>,
     /// Of a letter that was looked for among all fonts, the faces that have it.
     having: Mutex<HashMap<char, Arc<Vec<usize>>>>,
     /// Of words that none of the families they are set in has whole, the one that was found among all.
     beyond: Mutex<HashMap<Beyond, Option<FontFamily>>>,
 }
+
+/// The font of the script of some words, where that has one of its own, that of their look, and what they are to be like.
+type Named = (Option<String>, String, FontVariant);
 
 /// The face that some words were to be of first, and the words, each with what it is to be like.
 type Beyond = (Option<usize>, Vec<(FontVariant, String)>);
@@ -184,6 +189,7 @@ impl Fonts {
             store: FontStore::new(),
             faces: Vec::new(),
             set_in: Mutex::default(),
+            of_scripts: Mutex::default(),
             like: Mutex::default(),
             having: Mutex::default(),
             beyond: Mutex::default(),
@@ -271,14 +277,32 @@ impl Fonts {
         made
     }
 
-    /// What the words of a look are set in.
-    pub fn faces(&self, look: &Look) -> Arc<Faces> {
-        let name = (look.font.trim().to_lowercase(), look.variant());
+    /// What letters of a script are set in that has a font of its own: that first, and then what they are set in without it.
+    fn set_in_for(&self, script: &str, family: &str) -> Arc<SetIn> {
+        let (of_script, own) = (self.set_in(script), self.set_in(family));
+        let mut known = self.of_scripts.lock().unwrap_or_else(PoisonError::into_inner);
+        let made = || {
+            let first = of_script.families.0.first();
+            let rest = own.families.0.iter().filter(|family| Some(*family) != first);
+            let families = FontList(first.into_iter().chain(rest).cloned().collect());
+            Arc::new(SetIn { families, first: of_script.first.clone(), kind: of_script.kind })
+        };
+        known.entry((script.to_owned(), family.to_owned())).or_insert_with(made).clone()
+    }
+
+    /// What the words of a look are set in, those of a script that has a font of its own in that first.
+    pub fn faces(&self, look: &Look, script: Option<&str>) -> Arc<Faces> {
+        let named = |family: &str| family.trim().to_lowercase();
+        let name = (script.map(named), named(&look.font), look.variant());
         let mut known = self.like.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(of) = known.get(&name) {
             return of.clone();
         }
-        let (set_in, variant) = (self.set_in(&name.0), name.1);
+        let set_in = match &name.0 {
+            Some(script) => self.set_in_for(script, &name.1),
+            None => self.set_in(&name.1),
+        };
+        let variant = name.2;
         let nearest: Vec<_> =
             (&set_in.families).into_iter().map(|family| self.book().select(family.as_str(), variant)).collect();
         let first = nearest.first().copied().flatten();
@@ -405,9 +429,9 @@ impl Fonts {
         out
     }
 
-    /// Whether the letters of a family that a look asks for have no sign for a letter; nor has a family that is not there.
-    pub fn lacks(&self, look: &Look, letter: char) -> bool {
-        let face = self.book().select(&look.font.trim().to_lowercase(), look.variant());
+    /// Whether the letters of a family that are like this have no sign for a letter; nor has a family that is not there.
+    pub fn lacks(&self, family: &str, variant: FontVariant, letter: char) -> bool {
+        let face = self.book().select(&family.trim().to_lowercase(), variant);
         !has_whole(face.and_then(|index| self.book().info(index)), letter)
     }
 
@@ -1010,7 +1034,7 @@ mod tests {
     fn a_word_that_no_font_of_the_list_has_is_of_the_nearest_of_all_that_have_the_whole_of_it() {
         let nowhere = tempfile::tempdir().unwrap();
         let fonts = gathered(&[], nowhere.path());
-        let of = |family: &str| fonts.faces(&Look { font: family.to_owned(), ..Look::default() });
+        let of = |family: &str| fonts.faces(&Look { font: family.to_owned(), ..Look::default() }, None);
         let beyond = |family: &str, word: &str| {
             let faces = of(family);
             assert_eq!(fonts.first_with(&[(&*faces, word)]), None, "{word}");

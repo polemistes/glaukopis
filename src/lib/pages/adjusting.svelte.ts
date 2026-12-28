@@ -26,6 +26,7 @@ import {
   type MapThing,
   type Margin,
   type PageMap,
+  type Scripts,
 } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
@@ -975,6 +976,11 @@ export class Adjusting {
       ),
     ),
   );
+
+  /** The scripts that a font can be had for: those that the document has letters of, and all there are. */
+  scripts(): Promise<Scripts | null> {
+    return this.#pages.scripts();
+  }
 
   /** Those of the colours or the fonts of the document that the writer has put there, by their names, and those that were changed. */
   namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {

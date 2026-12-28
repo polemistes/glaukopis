@@ -2972,6 +2972,14 @@ installed there:
 All but Courier Prime have Greek and Cyrillic, though Andika has only a little
 Greek.
 
+A script can have a font of its own: Greek in one and Hebrew in another. **Add a font for
+a script**, among the document's **Fonts** in the panel, has the scripts that the
+document has letters of first, and then all others. All letters of the script are then
+set in the font you choose, in every text of the document, whatever font that has. So
+are the spaces, the full stops and the figures between them; the comma after a Greek
+word in an English sentence is as the others there. Formulas keep their font. A document type
+you save of the document brings the font too.
+
 **Formulas**, among the document's **Fonts** in the panel, is the font that its formulas
 and equations are set in. One is chosen among the three above and those of your computer
 that are made for mathematics. Among bold words a formula is bold where its font has a
@@ -3003,10 +3011,11 @@ from one of your computer, whose files the document then keeps too. The whole wo
 then set in that font, so that no word is of two fonts. A letter with an accent that a
 font has only in parts, as Andika has the α and the accents of ἄ, is one that it does not
 have. The triangle says which letters are lacking and what is used, and you can choose
-another font for those words.
+another font for those words, or for all letters of the script they are of.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
-along: the program that opens the file uses what the computer has.
+along: the program that opens the file uses what the computer has. The fonts
+for single scripts are on the pages and in their PDF, and not in these files.
 
 ## What is printed
 

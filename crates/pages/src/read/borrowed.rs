@@ -4,6 +4,9 @@
 //! that its look is set in (`Fonts::set_in`) and else of all there are. What stands between words is none: the comma after
 //! one and the space are of the font of the look. Only a word that no font has all of is set letter by letter, each in
 //! the first font that has it whole (`Fonts::whole`).
+//!
+//! Letters of a script that the document has a font for are of that (`scripts.rs`), and where it lacks one, the word is
+//! looked for in the font of the look first. So a word with letters of two scripts may be of two fonts, as the writer said.
 
 use std::ops::Range;
 use std::sync::Arc;
@@ -13,6 +16,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::fonts::{Faces, fonts};
 use super::ready::{Ready, THING};
+use super::scripts::stretches;
 
 /// A part of a text, of one piece of it, and which fonts are asked for its letters.
 #[derive(Debug, Clone)]
@@ -20,6 +24,8 @@ pub struct Part {
     pub range: Range<usize>,
     pub piece: usize,
     pub asked: Asked,
+    /// The font that the document has for the script of its letters.
+    pub script: Option<Arc<str>>,
     faces: Arc<Faces>,
 }
 
@@ -33,6 +39,11 @@ pub enum Asked {
 }
 
 impl Part {
+    /// Whether only the look that it is in says which fonts are asked.
+    pub fn is_plain(&self) -> bool {
+        self.asked == Asked::All && self.script.is_none()
+    }
+
     pub fn families(&self) -> FontList {
         let all = &self.faces.set_in.families.0;
         FontList(match &self.asked {
@@ -49,12 +60,29 @@ pub fn parts(ready: &Ready, range: &Range<usize>) -> Vec<Part> {
     let around = with_whole_words(&ready.text, range);
     let first = ready.pieces.partition_point(|p| p.range.end <= around.start);
     let here = ready.pieces.iter().enumerate().skip(first).take_while(|(_, p)| p.range.start < around.end);
-    let mut parts: Vec<Part> = here
-        .map(|(piece, of)| {
-            let range = of.range.start.max(around.start)..of.range.end.min(around.end);
-            Part { range, piece, asked: Asked::All, faces: fonts().faces(&of.look) }
-        })
-        .collect();
+    let mut parts: Vec<Part> = Vec::new();
+    // Which script each letter is of, once it is asked for: most documents have no font for one.
+    let mut scripts = None;
+    for (piece, of) in here {
+        let range = of.range.start.max(around.start)..of.range.end.min(around.end);
+        let part = |range: Range<usize>, script: Option<&Arc<str>>| {
+            let faces = fonts().faces(&of.look, script.map(|family| &**family));
+            Part { range, piece, asked: Asked::All, script: script.cloned(), faces }
+        };
+        let Some(own) = &of.look.scripts else {
+            parts.push(part(range, None));
+            continue;
+        };
+        for (stretch, script) in scripts.get_or_insert_with(|| stretches(ready, &around)).iter() {
+            let here = stretch.start.max(range.start)..stretch.end.min(range.end);
+            let font = script.and_then(|script| own.font(script));
+            match parts.last_mut().filter(|last| last.piece == piece && last.script.as_ref() == font) {
+                _ if here.is_empty() => {}
+                Some(last) => last.range.end = here.end,
+                None => parts.push(part(here, font)),
+            }
+        }
+    }
     if parts.iter().any(|part| !fonts().has_all(&part.faces, &ready.text[part.range.clone()])) {
         parts = by_words(ready, &around, &parts);
     }
@@ -84,7 +112,9 @@ fn with_whole_words(text: &str, range: &Range<usize>) -> Range<usize> {
 fn by_words(ready: &Ready, around: &Range<usize>, parts: &[Part]) -> Vec<Part> {
     let mut out: Vec<Part> = Vec::new();
     let mut add = |range: Range<usize>, of: &Part, asked: Asked| match out.last_mut() {
-        Some(last) if last.piece == of.piece && last.asked == asked => last.range.end = range.end,
+        Some(last) if last.piece == of.piece && last.asked == asked && last.script == of.script => {
+            last.range.end = range.end;
+        }
         _ => out.push(Part { range, asked, ..of.clone() }),
     };
     let mut rest = parts;

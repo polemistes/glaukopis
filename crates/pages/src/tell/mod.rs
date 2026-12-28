@@ -31,5 +31,6 @@ pub(crate) mod pdf;
 pub(crate) mod repeated;
 #[cfg(test)]
 mod repeated_tests;
+pub(crate) mod scripts;
 mod telling;
 pub(crate) mod told;

@@ -105,6 +105,7 @@ dials-shade-place-none = Even
 dials-font-find = Find a font
 dials-font-not-found = No such font
 dials-font-add = Add a font
+dials-font-add-script = Add a font for a script
 dials-font-gone = The font is not on this computer
 # The same, with the font $font that the pages have in its place.
 dials-font-instead = The font is not on this computer: { $font } is used instead

@@ -33,7 +33,7 @@ use typst::utils::{LazyHash, Protected};
 use typst::visualize::SvgImage;
 use typst::{Library, LibraryExt, World};
 
-use super::borrowed::{Asked, Part, parts};
+use super::borrowed::{Part, parts};
 use super::fonts::fonts;
 use super::ready::{Ready, THING};
 use super::settings::{Caps, Figures, Look};
@@ -248,7 +248,7 @@ pub struct Face {
     pub font: FontInstance,
     pub size: f64,
     pub lang: Lang,
-    /// The family that was asked for, where the letters are of another: it is
+    /// The family that was asked for, by the look or for the script, where the letters are of another: it is
     /// not there, or has them not.
     pub asked: Option<Arc<str>>,
 }
@@ -431,9 +431,9 @@ impl Shaped {
             }
         }
         let parts = parts(ready, &range);
-        // What stands beside the stretch may have a word at its end be of another font.
-        for part in parts.iter().filter(|part| part.asked != Asked::All) {
-            (part.range.start - range.start, part.range.end - range.start, &part.asked).hash(&mut h);
+        // What stands beside the stretch may have a word at its end be of another font, or a sign there.
+        for part in parts.iter().filter(|part| !part.is_plain()) {
+            (part.range.start - range.start, part.range.end - range.start, &part.asked, &part.script).hash(&mut h);
         }
         let key = h.finish();
         let begin = self.clusters.len();
@@ -488,7 +488,7 @@ impl Shaped {
             let size = item.size.to_pt();
             // The text of an item is all of one look.
             let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| parts.get(n));
-            let asked = of.map(|part| ready.pieces[part.piece].look.font.trim());
+            let asked = of.map(|part| part.script.as_deref().unwrap_or(ready.pieces[part.piece].look.font.trim()));
             let is = |family: &str| item.font.info().family.eq_ignore_ascii_case(family);
             let asked = asked.filter(|family| !is(family)).map(Arc::from);
             let face = self.face(&item.font, size, item.lang, asked.as_ref());
@@ -589,7 +589,7 @@ pub fn sign_of(family: &str, text: &str, look: &Arc<Look>, key: u64) -> Arc<(Rea
     let mut h = DefaultHasher::new();
     (family, key).hash(&mut h);
     let own = || Arc::new(Look { font: family.to_owned(), ..(**look).clone() });
-    let is_there = |own: &Look| !text.chars().any(|letter| fonts().lacks(own, letter));
+    let is_there = |own: &Look| !text.chars().any(|letter| fonts().lacks(family, own.variant(), letter));
     sign_in(text, h.finish(), || Some(own()).filter(|own| is_there(own)).unwrap_or_else(|| look.clone()))
 }
 

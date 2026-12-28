@@ -11,7 +11,7 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { tick, untrack } from 'svelte';
   import type { Whose } from '$lib/api/pages';
-  import { nameTold } from '$lib/fonts/design-names';
+  import { nameTold, scriptOf } from '$lib/fonts/design-names';
   import { familyKey, fonts as known, grouped, type Carried } from '$lib/fonts/fonts.svelte';
   import { bringLetters, inLetters } from '$lib/fonts/letters';
   import { languages, t } from '$lib/i18n';
@@ -102,7 +102,10 @@
   /** What is not of a group: no font, the document's by their names, and the one there is now where that is in no group. */
   const first = $derived.by((): Row[] => [
     ...(none === undefined ? [] : [{ said: null, family: none }]),
-    ...Object.entries(fonts).map(([name, of]) => ({ said: `@${name}`, family: of, name })),
+    ...Object.entries(fonts)
+      // Those for a script are set in whatever is chosen here, and are not chosen themselves.
+      .filter(([name]) => scriptOf(name) === null)
+      .map(([name, of]) => ({ said: `@${name}`, family: of, name })),
     ...(now && !now.startsWith('@') && known.whose(now, carried) === null
       ? [{ said: now, family: now }]
       : []),

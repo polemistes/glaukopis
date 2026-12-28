@@ -340,13 +340,16 @@ impl Measured {
         shaped.fit();
         ends.shrink_to_fit();
         let mut new = Measured { ready, shaped, order, sums, ends: Vec::new(), alike: 0, known: Arc::default() };
-        // The hyphen is as wide after every word of one look, but where some of them are of another font.
-        let mut hyphens: Vec<Option<f64>> = vec![None; new.ready.pieces.len() + 1];
-        let borrows = new.shaped.faces.iter().any(|face| face.asked.is_some());
+        // The hyphen is as wide after every word of one look and one font.
+        let mut hyphens: Vec<((usize, Option<u16>), f64)> = Vec::new();
         for end in ends.iter_mut().filter(|e| e.hyphen) {
             let n = new.ready.pieces.partition_point(|p| p.range.end <= end.at.saturating_sub(1));
-            let width = || new.hyphen(end.at).2;
-            end.width = if borrows { width() } else { *hyphens[n].get_or_insert_with(width) };
+            let of = (n, new.face_before(end.at));
+            let known = hyphens.iter().rev().find(|(known, _)| *known == of).map(|(_, width)| *width);
+            end.width = known.unwrap_or_else(|| new.hyphen(end.at).2);
+            if known.is_none() {
+                hyphens.push((of, end.width));
+            }
         }
         new.ends = ends;
         new.alike = new.told_apart();
@@ -420,12 +423,21 @@ impl Measured {
         let n = self.ready.pieces.partition_point(|p| p.range.end <= at.saturating_sub(1));
         let piece = self.ready.pieces.get(n).or(self.ready.pieces.last());
         let (look, key) = piece.map_or_else(|| (&self.ready.look, key_of(&self.ready.look)), |p| (&p.look, p.key));
-        let before = self.first_at(at).checked_sub(1).map(|n| self.cluster(n));
-        let face = before.and_then(|c| self.shaped.faces.get(usize::from(c.face)));
-        match face.filter(|face| face.asked.is_some()) {
-            Some(face) => letters::sign_of(&face.font.info().family, "-", look, key),
+        match self.face_before(at) {
+            Some(face) => letters::sign_of(&self.shaped.faces[usize::from(face)].font.info().family, "-", look, key),
             None => letters::sign("-", look, key),
         }
+    }
+
+    /// What the letter before a place is set in, where that is another font than its look names.
+    fn face_before(&self, at: usize) -> Option<u16> {
+        // No letter of nearly every text is: that is seen at once.
+        if self.ready.look.scripts.is_none() && self.shaped.faces.iter().all(|face| face.asked.is_none()) {
+            return None;
+        }
+        let before = self.cluster(self.first_at(at).checked_sub(1)?);
+        let family = &self.shaped.faces.get(usize::from(before.face))?.font.info().family;
+        (!self.look(before).font.trim().eq_ignore_ascii_case(family)).then_some(before.face)
     }
 
     fn look(&self, c: &Cluster) -> &Arc<Look> {

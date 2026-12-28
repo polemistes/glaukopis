@@ -536,6 +536,16 @@ export function names(text: string): string[] {
     .map((line) => line.slice(0, line.indexOf('=')).trim());
 }
 
+/** The name of a script by the four letters that Unicode has for it, in the language of the interface: "Greek" of `Grek`. */
+export function scriptName(code: string): string {
+  try {
+    const name = new Intl.DisplayNames([languages.current], { type: 'script' }).of(code) ?? code;
+    return name.charAt(0).toLocaleUpperCase(languages.current) + name.slice(1);
+  } catch {
+    return code;
+  }
+}
+
 /** The name of a language, in the language of the interface: "Norwegian Bokmål", "norsk bokmål". */
 export function languageName(tag: string): string {
   try {

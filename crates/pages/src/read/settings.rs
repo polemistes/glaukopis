@@ -20,6 +20,8 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::scripts::OfScripts;
+
 /// What is said of a thing: names and values, only those that were said.
 pub type Said = Map<String, Value>;
 
@@ -223,6 +225,10 @@ pub struct Look {
     // Letters.
     /// The family of the font, or one of the document's by its part: `@heading`.
     pub font: String,
+    /// The fonts that the document has for single scripts, which letters of these are set in whatever `font` says. It is no
+    /// setting of a look, but one of the design (`Design::fonts`).
+    #[serde(skip)]
+    pub scripts: Option<Arc<OfScripts>>,
     pub size: f64,
     pub weight: u16,
     pub italic: bool,
@@ -416,6 +422,7 @@ impl Default for Look {
     fn default() -> Self {
         Look {
             font: "@text".into(),
+            scripts: None,
             size: 10.5,
             weight: 400,
             italic: false,
@@ -540,7 +547,7 @@ impl Look {
     /// A number that tells this look from every other.
     pub(super) fn key(&self) -> u64 {
         let mut h = DefaultHasher::new();
-        (serde_json::to_string(self).unwrap_or_default(), self.closer).hash(&mut h);
+        (serde_json::to_string(self).unwrap_or_default(), self.closer, &self.scripts).hash(&mut h);
         h.finish()
     }
 }

@@ -2350,6 +2350,7 @@ dependencies = [
  "typst-pdf",
  "typst-svg",
  "unicode-normalization",
+ "unicode-script",
  "unicode-segmentation",
  "zune-jpeg",
 ]

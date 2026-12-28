@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameTold } from './design-names';
+import { fontOfScript, nameSaid, nameTold, scriptOf } from './design-names';
 
 const types = import.meta.glob<object>('/resources/templates/*.json', {
   import: 'default',
@@ -25,5 +25,20 @@ describe('the names of colours and fonts', () => {
 
   it('are as the writer gave them where they are of their own', () => {
     expect(nameTold('sea-green')).toBe('sea-green');
+  });
+
+  it('are the script that a font is for, and never one that the writer gives', () => {
+    expect(['Grek', 'Cyrl', 'Hani'].map((code) => nameTold(fontOfScript(code)))).toEqual([
+      'Greek',
+      'Cyrillic',
+      'Han',
+    ]);
+    expect([scriptOf('script:Grek'), scriptOf('script'), scriptOf('text')]).toEqual([
+      'Grek',
+      null,
+      null,
+    ]);
+    // As it is written, it is another name.
+    expect(nameSaid('script:Grek')).toBe('scriptGrek');
   });
 });

@@ -7881,6 +7881,22 @@ export const pagesDesigns: pages.DesignShown[] = [
   }
 ];
 
+export const pagesScripts: pages.Scripts = {
+  "all": [
+    "Grek",
+    "Hebr"
+  ],
+  "used": [
+    {
+      "letters": [
+        "ά",
+        "λ"
+      ],
+      "script": "Grek"
+    }
+  ]
+};
+
 export const pagesInStep: pages.InStepFound = {
   "byHand": 3,
   "numbers": 125,

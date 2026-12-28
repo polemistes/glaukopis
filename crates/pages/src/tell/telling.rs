@@ -12,6 +12,7 @@ use super::letters::{self, LettersLine, Nearest};
 use super::map::{self, BoxOn, Found, LookTold, PageMap};
 use super::on_pages;
 use super::pdf::{self, About, Made};
+use super::scripts::{self, Scripts};
 use super::told::{self, PagesMade, Trouble};
 use crate::read::adjusting::Adjusted;
 use crate::read::design::Design;
@@ -99,6 +100,11 @@ impl Book {
     /// The designs of pages that can be chosen for a page.
     pub fn designs(&self) -> Vec<DesignShown> {
         designs_of(&self.design)
+    }
+
+    /// The scripts that the document has letters of on its pages, with these, and all that a font can be chosen for.
+    pub fn scripts(&self) -> Scripts {
+        scripts::of(self)
     }
 
     /// What each way of keeping two elements in step all through finds in them, by their ids. None where either is not

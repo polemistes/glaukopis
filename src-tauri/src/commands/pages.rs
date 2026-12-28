@@ -19,7 +19,7 @@ use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
 use glaukopis_core::library::profiles::{self, ProfileFile};
 use glaukopis_core::pages::{
     self, AskedOf, Booklet, BookletTold, BoxOn, DesignShown, FontHas, Found, InStep, Lack, Laid, Laying, LettersLine,
-    LookTold, Made, Nearest, PageDrawn, PageMap, PagesMade, Place, Spot, Wanted,
+    LookTold, Made, Nearest, PageDrawn, PageMap, PagesMade, Place, Scripts, Spot, Wanted,
 };
 
 use super::lean::{LeanDocument, Sent};
@@ -156,6 +156,13 @@ pub async fn pages_lay(app: AppHandle, key: String, page: usize, laying: Laying)
 #[tauri::command]
 pub async fn pages_designs(app: AppHandle, key: String) -> CommandResult<Vec<DesignShown>> {
     blocking(move || Ok(pages::designs(&app.state::<AppState>().data.work(), &key)?)).await
+}
+
+/// The scripts that the document of a key has letters of on its pages, as they were made last, with these, and all that a
+/// font can be chosen for.
+#[tauri::command]
+pub async fn pages_scripts(app: AppHandle, key: String) -> CommandResult<Scripts> {
+    blocking(move || Ok(pages::scripts(&app.state::<AppState>().data.work(), &key)?)).await
 }
 
 /// What each way of keeping two elements in step all through finds in them, by their ids, as the document of a key was

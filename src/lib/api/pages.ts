@@ -1119,6 +1119,23 @@ export interface BoxShown {
 /** The designs of pages that the document has, but for those that are one page's own, as its pages were made last. */
 export const pagesDesigns = (key: string) => call<DesignShown[]>('pages_designs', { key });
 
+/** A script that a document has letters of (`crates/pages/src/tell/scripts.rs`). */
+export interface ScriptUsed {
+  /** By the four letters that Unicode has for it: `Grek`. */
+  script: string;
+  /** The letters, each once, with what is over and under it. */
+  letters: string[];
+}
+
+/** The scripts that a font can be chosen for: those that a document has letters of, and all there are. */
+export interface Scripts {
+  used: ScriptUsed[];
+  all: string[];
+}
+
+/** The scripts that the document has letters of on its pages, as they were made last: all of it is gone through. */
+export const pagesScripts = (key: string) => call<Scripts>('pages_scripts', { key });
+
 /**
  * What each way of keeping two elements in step all through finds in them
  * (`crates/pages/src/set/ties.rs`, `Found`), told before a way is chosen.

@@ -31,6 +31,7 @@ use super::cells::TABLE;
 use super::colour;
 use super::counting::Sign;
 use super::fonts;
+use super::scripts::OfScripts;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use super::standing::FIGURE;
@@ -61,7 +62,8 @@ pub(super) fn without_width_of_letters(said: &mut Said, style: &str) {
 pub struct Design {
     /// Colours by name, said elsewhere as `@name`.
     pub colours: BTreeMap<String, String>,
-    /// Families of fonts by name, said elsewhere as `@name`. Formulas are set in the one named `formula`.
+    /// Families of fonts by name, said elsewhere as `@name`. Formulas are set in the one named `formula`, and the letters of
+    /// a script in the one that is named by the code of it, `script:Grek`, in every text (`scripts.rs`).
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
     /// The levels of the document by their ids, the outermost first: an
@@ -747,6 +749,7 @@ impl Design {
         for font in [&mut look.font, &mut look.drop_font] {
             named(font, &self.fonts);
         }
+        look.scripts = OfScripts::among(&self.fonts);
         for colour in [&mut look.colour, &mut look.drop_colour] {
             named(colour, &self.colours);
         }

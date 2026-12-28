@@ -1710,6 +1710,13 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesLaid", "pages.Laid", &pages_laid);
     put("pagesLayings", "pages.Laying[]", &pages_layings);
     put("pagesDesigns", "pages.DesignShown[]", &pages_designs);
+    let pages_scripts = glaukopis_core::pages::Scripts {
+        used: vec![glaukopis_core::pages::ScriptUsed {
+            script: "Grek".into(), letters: vec!["ά".into(), "λ".into()]
+        }],
+        all: vec!["Grek".into(), "Hebr".into()],
+    };
+    put("pagesScripts", "pages.Scripts", &pages_scripts);
     put("pagesInStep", "pages.InStepFound", &pages_in_step);
     put("pagesLacks", "pages.Lack[]", &pages_lacks);
     put("bookletTold", "pages.BookletTold", &booklet_told);

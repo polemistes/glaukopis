@@ -188,19 +188,20 @@ pub(super) fn without_capitals(look: &Arc<Look>) -> Arc<Look> {
     if look.caps == Caps::None { look.clone() } else { Arc::new(Look { caps: Caps::None, ..(**look).clone() }) }
 }
 
-/// Words that were not written there by the writer, as a look has them: in capitals where it says so, and in smaller ones for small letters where its
-/// font has no small capitals; each stretch with the look that it then has.
+/// Words that were not written there by the writer, as a look has them: in capitals where it says so, and in smaller ones for small letters where
+/// their font has no small capitals; each stretch with the look that it then has.
 fn dressed(said: &str, look: &Arc<Look>) -> Vec<(String, Arc<Look>)> {
     match look.caps {
         Caps::Upper => vec![(said.chars().flat_map(|c| capital(c, look)).collect(), look.clone())],
-        Caps::Small if !has_small_capitals(&look.font) => {
+        Caps::Small if makes_small_capitals(look) => {
             let less = Arc::new(smaller(look));
             let mut out: Vec<(String, Arc<Look>)> = Vec::new();
             for c in said.chars() {
-                let own = if c.is_lowercase() { &less } else { look };
+                let is_made = c.is_lowercase() && !has_small_capitals(look.font_of(c));
+                let (own, letters) = if is_made { (&less, capital(c, look).collect()) } else { (look, c.to_string()) };
                 match out.last_mut().filter(|last| Arc::ptr_eq(&last.1, own)) {
-                    Some(last) => last.0.extend(capital(c, look)),
-                    None => out.push((capital(c, look).collect(), own.clone())),
+                    Some(last) => last.0.push_str(&letters),
+                    None => out.push((letters, own.clone())),
                 }
             }
             out
@@ -335,7 +336,7 @@ impl Ready {
         }
         let mut small: Option<Arc<Look>> = None;
         let caps = match look.caps {
-            Caps::Small if !has_small_capitals(&look.font) => {
+            Caps::Small if makes_small_capitals(look) => {
                 small = Some(Arc::new(smaller(look)));
                 Caps::Small
             }
@@ -362,8 +363,14 @@ impl Ready {
         for c in text.chars() {
             let begin = self.text.len();
             self.origin(at, Came::Letter(c.len_utf16() as u32));
-            self.text.extend(capital(c, look));
-            let look = small.as_ref().filter(|_| c.is_lowercase()).unwrap_or(look);
+            // A small letter whose font has small capitals of its own is printed as one by that.
+            let small = small.as_ref().filter(|_| c.is_lowercase() && !has_small_capitals(look.font_of(c)));
+            if small.is_some() || caps == Caps::Upper {
+                self.text.extend(capital(c, look));
+            } else {
+                self.text.push(c);
+            }
+            let look = small.unwrap_or(look);
             self.piece(begin, look);
             at += c.len_utf16() as u32;
         }
@@ -478,6 +485,15 @@ impl Ready {
         n.checked_sub(1).is_some_and(|n| matches!(self.origins[n].came, Came::Letters | Came::Letter(_)))
     }
 
+    /// Where the numbers stand that the program counts, of notes and of numberings.
+    pub(super) fn counted(&self) -> impl Iterator<Item = Range<usize>> {
+        let notes = self.notes.iter().map(|(_, at)| {
+            let piece = self.pieces.get(self.pieces.partition_point(|p| p.range.end <= *at));
+            *at..piece.map_or(*at, |p| p.range.end)
+        });
+        notes.chain(self.numbers.iter().map(|of| of.range.clone()))
+    }
+
     /// Where every letter of this text came from, one after another: the
     /// place in this text where it begins, and what `came` says of it. All
     /// are gone through once, where `came` counts from the beginning of its
@@ -562,7 +578,7 @@ impl Ready {
             let whole = moved(&piece.range);
             let mut from = whole.start;
             // Where a font has no small capitals, those that a field says are letters of two sizes.
-            let small = piece.look.caps == Caps::Small && !has_small_capitals(&piece.look.font);
+            let small = piece.look.caps == Caps::Small && makes_small_capitals(&piece.look);
             for (of, said) in fields.iter().filter(|(of, _)| small && piece.range.contains(&of.start)) {
                 let at = to(of.start);
                 pieces.push(Piece { range: from..at, ..piece.clone() });
@@ -679,6 +695,12 @@ impl Ready {
 fn moved_by(fields: &[(&Range<usize>, Cow<str>)], at: usize) -> usize {
     let before = fields.iter().take_while(|(range, _)| range.end <= at);
     before.fold(at, |at, (range, said)| at + said.len() - range.len())
+}
+
+/// Whether small capitals of a look are made of its capitals: one of the fonts that its letters are set in has none of its
+/// own.
+fn makes_small_capitals(look: &Look) -> bool {
+    look.fonts().any(|family| !has_small_capitals(family))
 }
 
 fn has_small_capitals(family: &str) -> bool {

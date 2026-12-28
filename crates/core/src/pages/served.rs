@@ -33,7 +33,7 @@ use crate::tools::{STOPPED, Tools};
 use crate::tr;
 use glaukopis_pages::{
     About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
-    LettersLine, LookTold, Made, Nearer, Nearest, PageMap, PagesMade, Place, Read, Said, Spot, Trouble,
+    LettersLine, LookTold, Made, Nearer, Nearest, PageMap, PagesMade, Place, Read, Said, Scripts, Spot, Trouble,
     let_go_of_letters, questions, read as read_with,
 };
 
@@ -117,6 +117,8 @@ enum Ask {
     Lay(usize, Laying),
     /// The designs of pages that the document has, to be chosen for a page.
     Designs,
+    /// The scripts that the document has letters of.
+    Scripts,
     /// What each way of keeping two elements in step all through finds in them, by their ids.
     InStep(String, String),
     /// All the pages as a PDF, made for what is asked.
@@ -146,6 +148,7 @@ enum Answer {
     Boxes(Vec<BoxOn>),
     Laid(Option<Laid>),
     Designs(Vec<DesignShown>),
+    Scripts(Scripts),
     /// What each way finds: the numbers at places in the text that both have, the paragraphs of each, the ties made by hand.
     InStep(Option<(usize, [usize; 2], usize)>),
     /// The pages as a PDF, in a file.
@@ -262,6 +265,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Boxes(id) => return Answer::Boxes(book.boxes_of(&id)),
         Ask::Lay(page, laying) => return Answer::Laid(book.lay(page, &laying)),
         Ask::Designs => return Answer::Designs(book.designs()),
+        Ask::Scripts => return Answer::Scripts(book.scripts()),
         Ask::InStep(a, b) => {
             let found = book.in_step(&a, &b);
             return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
@@ -558,6 +562,20 @@ pub fn designs(work: &Path, key: &str) -> Result<Vec<DesignShown>> {
     })
 }
 
+/// The scripts that the document of a key has letters of, as its pages were made last, with these, and all that a font can be
+/// chosen for.
+pub fn scripts(work: &Path, key: &str) -> Result<Scripts> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Scripts::default();
+        ask(child, &Ask::Scripts, ASKING_TIME, &mut |answer| {
+            if let Answer::Scripts(scripts) = answer {
+                out = scripts;
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// What each way of keeping two elements in step all through finds in them, by their ids, in the document of a key as
 /// it was handed over last: how many numbers at places in the text both have, how many paragraphs each, and how many ties were made
 /// by hand between them. None where either is not in it, or one stands under the other.
@@ -699,6 +717,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
         | Answer::Laid(_)
         | Answer::Pdf(_)
         | Answer::Designs(_)
+        | Answer::Scripts(_)
         | Answer::InStep(_)
         | Answer::Lacks(_)
         | Answer::Booklet(_)

@@ -25,9 +25,11 @@
     onremove: (name: string) => void;
     /** The field of one, with the name it is told by. */
     field: Snippet<[name: string, told: string]>;
+    /** Another way to add one, beside that by a name. */
+    also?: Snippet;
   }
 
-  let { label, names, own, changed = [], add, onadd, onremove, field }: Props = $props();
+  let { label, names, own, changed = [], add, onadd, onremove, field, also }: Props = $props();
 
   let adding = $state(false);
   let el = $state<HTMLInputElement>();
@@ -108,6 +110,7 @@
     </div>
   {:else}
     <Add bind:el={button} label={add} onclick={begin} />
+    {@render also?.()}
   {/if}
 </div>
 

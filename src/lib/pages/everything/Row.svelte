@@ -531,6 +531,7 @@
         own={adjusting.namedBy('fonts').own}
         changed={adjusting.namedBy('fonts').changed}
         onsay={(name, value) => adjusting.sayNamed('fonts', name, value)}
+        scripts={() => adjusting.scripts()}
       />
     {/if}
   </span>

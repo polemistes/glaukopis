@@ -5,14 +5,23 @@
   interface Props {
     label: string;
     disabled?: boolean;
+    /** It opens a menu of what can be added. */
+    menu?: boolean;
     onclick: (event: MouseEvent) => void;
     el?: HTMLButtonElement;
   }
 
-  let { label, disabled = false, onclick, el = $bindable() }: Props = $props();
+  let { label, disabled = false, menu = false, onclick, el = $bindable() }: Props = $props();
 </script>
 
-<button bind:this={el} type="button" data-add {disabled} {onclick}>
+<button
+  bind:this={el}
+  type="button"
+  aria-haspopup={menu ? 'menu' : undefined}
+  data-add={menu ? 'menu' : ''}
+  {disabled}
+  {onclick}
+>
   <Plus size={14} aria-hidden="true" />{label}
 </button>
 

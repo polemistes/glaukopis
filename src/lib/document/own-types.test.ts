@@ -363,6 +363,17 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     });
   });
 
+  it('has the fonts for single scripts, and brings them with their files', async () => {
+    const { p } = await aManuscript();
+    p.sayDesign(PROJECT, { 'fonts/script:Grek': 'Nothing Named' });
+    const id = await saveOwnType(p, PROJECT, 'Greek');
+    const other = new Project(null);
+    other.begin('Another');
+    await chooseType(other, PROJECT, id);
+    expect(designOf(other, PROJECT).design!.fonts).toEqual({ 'script:Grek': 'Nothing Named' });
+    await vi.waitFor(() => expect(other.fonts.map((f) => f.hash)).toEqual([HASH, OTHER]));
+  });
+
   it('has the fonts that only another option of a choice names', async () => {
     const { p } = await aManuscript();
     const id = newChoice(p, PROJECT)!;

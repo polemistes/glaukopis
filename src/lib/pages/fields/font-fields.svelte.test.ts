@@ -31,6 +31,7 @@ vi.mock('$lib/api/pages', () => ({
 const { all, clear, key, named, one, open, press, settled, show, stubBrowser, write } =
   await import('./testing');
 const { fontsFile, pagesFont } = await import('$lib/api/pages');
+const { menuState } = await import('$lib/ui/menu.svelte');
 const { fontHas } = await import('./font-has.svelte');
 const { default: FontField } = await import('$lib/ui/FontField.svelte');
 const { default: FontsList } = await import('./FontsList.svelte');
@@ -260,6 +261,47 @@ describe('the fonts of a document', () => {
     await settled();
     expect(rows()).toContain('Brill');
   });
+
+  it('have one for each script that the writer wants one for, by the name of that', async () => {
+    const said: unknown[][] = [];
+    const scripts = vi.fn(async () => ({
+      used: ['Cyrl', 'Grek', 'Latn'].map((script) => ({ script, letters: ['a'] })),
+      all: ['Arab', 'Cyrl', 'Grek', 'Hebr', 'Latn', 'Thai'],
+    }));
+    show(FontsList, {
+      value: { heading: 'Alpha', 'script:Hebr': 'Font 1', 'script:Cyrl': 'Font 2', text: 'Alpha' },
+      own: ['script:Cyrl', 'script:Hebr'],
+      onsay: (...args: unknown[]) => said.push(args),
+      scripts,
+    });
+    expect(all('.row .name').map((el) => el.textContent)).toEqual([
+      'Headings',
+      'Text',
+      'Cyrillic',
+      'Hebrew',
+    ]);
+    // Which there are is asked when the menu is opened, and not before.
+    expect(scripts).not.toHaveBeenCalled();
+    press(one('[data-add="menu"]'));
+    await settled();
+    const items = menuState.current!.items;
+    const told = items.map((item) => ('label' in item ? item.label : '–'));
+    // Those that the document has letters of, and then the others; none that has one.
+    expect(told).toEqual(['Greek', 'Latin', '–', 'Arabic', 'Thai']);
+    (items[0] as { action: () => void }).action();
+    press(named('Remove Cyrillic'));
+    expect(said).toEqual([
+      ['script:Grek', 'Alpha'],
+      ['script:Cyrl', null],
+    ]);
+  });
+});
+
+it('a font for a script is not among those that a text is given by their names', async () => {
+  show(FontField, { value: 'Alpha', fonts: { text: 'Alpha', 'script:Grek': 'Font 1' } });
+  await open();
+  await settled();
+  expect(rows().slice(0, 2)).toEqual(['Alpha Text', 'Andika']);
 });
 
 describe('a weight', () => {

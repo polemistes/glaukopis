@@ -25,6 +25,7 @@ import {
   pagesNearest,
   pagesAll,
   pagesInStep,
+  pagesScripts,
   pagesLook,
   pagesMake,
   pagesMaps,
@@ -40,6 +41,7 @@ import {
   type PageDrawn,
   type PageMap,
   type PageOf,
+  type Scripts,
   type Spot,
   type FontUsed,
   type NumbersTold,
@@ -573,6 +575,11 @@ export class Pages {
   /** Where the first letter would stand in a box of a page that has no text. */
   firstIn(page: number, box: string): Promise<LettersLine | null> {
     return this.#asked(() => pagesFirstIn(this.#key, page, box));
+  }
+
+  /** The scripts that the document has letters of, and all there are; nothing where that cannot be had. */
+  scripts(): Promise<Scripts | null> {
+    return this.#asked(() => pagesScripts(this.#key));
   }
 
   async #asked<T>(ask: () => Promise<T>): Promise<T | null> {

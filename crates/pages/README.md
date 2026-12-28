@@ -173,6 +173,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `heads.rs` | What stands at the ends of a line: an arrowhead or a dot |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
 | `fonts.rs`, `serifs.rs` | The fonts there are, and which of them stand in for one that lacks letters; whether a font has serifs, seen on its H, since many files do not say it |
+| `scripts.rs` | Which script each letter is of, as Unicode says it, and what goes with letters of one, for the fonts that a document has for single scripts |
 | `borrowed.rs`, `letters.rs` | Which of the fonts each word is set in; Typst asked for letters |
 | `syllables.rs` | Where a word may be divided, by the rules of its language: those of a library, or of a file that was made for TeX (`resources/hyphenation/`) |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
@@ -225,6 +226,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
 | `in_files.rs`, `repeated.rs` | What the kinds of file that have no pages of ours are told of a document; the images that boxes show on every page, as those files can have them at a head or a foot |
+| `scripts.rs` | The scripts that the document has letters of, and these, for a font to be chosen for one |
 | `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
 
 `tried/` has the designs and texts of the tests, and what is kept for them.
@@ -386,6 +388,13 @@ number of a note after it is no part of it; and the hyphen that it is divided wi
 *Else* a word is set in letters that were never drawn to stand beside each other. Nearly every word has all its letters in
 the font of its look: that is one look into a table for each letter (`Fonts::has_all`), and nothing is made for it.
 
+**A script is of one font where the design has one for it** (`scripts.rs`, `Look::scripts`), and only formulas are left out of
+that. Which script a letter is of, is what Unicode says; no script has a name in the code. Signs of none go with the letters
+at both sides of them, which are looked for in the whole of the text and not in the stretch alone, and at an end of it
+in its other end. What a word lacks in that font is borrowed as every word is, from the font of its look first. The fonts
+for scripts are in the key of every look, though they are none of its settings. *Else* a Greek paragraph has spaces and
+full stops of another font than its letters, or a text stands as it was when the font is changed.
+
 **A letter is of one font** with all that is over and under it, also in a word that no font has all of: the first of those
 it may be set in that has it so (`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and
 two loose signs; and of a letter that was typed with an accent after it, it prints the accent alone, where the font
@@ -440,7 +449,7 @@ for a `/` within a name.
 
 | In the design | |
 | --- | --- |
-| `colours`, `fonts` | By name. Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`) |
+| `colours`, `fonts` | By name. Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`). One named `script:` and the four letters that Unicode has for a script, `script:Grek`, is what all letters of that are set in, whatever font the look of a text names (`scripts.rs`); no name that a writer gives has that sign in it |
 | `styles` | A set (`Look`) for each kind of paragraph and of words |
 | `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like`, and the `room` before one whose name is not printed |
 | `pages`, `uses` | The designs of pages; which of them an element has |

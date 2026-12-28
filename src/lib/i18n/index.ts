@@ -13,6 +13,7 @@ export {
   newTextLanguage,
   ownLeftOut,
   primary,
+  scriptName,
   sentence,
   setOwnWords,
   t,
