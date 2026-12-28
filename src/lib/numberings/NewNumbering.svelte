@@ -50,6 +50,7 @@
       options: canBelongTo(project, element),
       onchange: (to) => (owner = to),
     }}
+    holdsAtOnce
   />
   {#snippet footer()}
     <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>

@@ -1406,8 +1406,8 @@ bracket, **Begin a new passage here** parts a passage in two, and **Join with th
 into one.
 
 **One passage.** Press the name of its bracket, or select the paragraphs and right-click, and choose
-**Numbering** › **New…**. The new numbering is for these paragraphs alone, and begins again in each
-passage. The kinds that they have are checked in **Kinds of paragraph**, but for those that are not
+**Numbering** › **New…**. The new numbering is for these paragraphs alone, since **Holds**
+is set to **Where it is turned on**, and begins again in each passage. The kinds that they have are checked in **Kinds of paragraph**, but for those that are not
 counted unless you check them, as speakers and stage directions. Choose the settings, and press **Add**. What you go on to write among the paragraphs is
 numbered too.
 
@@ -1417,8 +1417,8 @@ under the element that it belongs to: for passages in several chapters, choose t
 **Belongs to**.
 
 **All of a kind**, as all the poems in a book. Make the numbering with **New…** at one of them,
-choose **Everywhere** at **Holds** and the document at **Belongs to**. It then holds for all
-paragraphs of the kinds that are checked in **Kinds of paragraph**, which here is **Verse**. A poem
+choose **Everywhere** at **Holds**, and the document at **Belongs to**, right under it. It then
+holds for all paragraphs of the kinds that are checked in **Kinds of paragraph**, which here is **Verse**. A poem
 that you write later is numbered as you write it, and how they all look is changed in one place.
 
 The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs

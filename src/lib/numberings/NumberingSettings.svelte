@@ -46,15 +46,29 @@
     change: (change: Change) => void;
     /** The element it belongs to, among those that it can belong to; nothing of one of the document type. */
     belongs?: { value: string; options: readonly Named[]; onchange: (element: string) => void };
+    /** Whether *Holds* is among those that are seen at once, with *Belongs to* where that is needed to tell how far it reaches. */
+    holdsAtOnce?: boolean;
     /** Whether the other settings are seen. */
     more?: boolean;
   }
 
-  let { project, at, of, reaching, change, belongs, more = $bindable(false) }: Props = $props();
+  let {
+    project,
+    at,
+    of,
+    reaching,
+    change,
+    belongs,
+    holdsAtOnce = false,
+    more = $bindable(false),
+  }: Props = $props();
 
   const others = $derived(canBeNamed(reaching, of.id));
   const names = $derived(namesOf(reaching));
   const position = $derived(positionOf(of));
+  const holdsOver = $derived(holdsAtOnce && isOfParagraphs(of));
+  /** One that holds everywhere does so in the element that it belongs to and under it: that is told beside it. */
+  const belongsOver = $derived(holdsOver && !of.chosen);
 
   /** A whole number that was written; with nothing written it is said no more. */
   function whole(written: string, isFit: (n: number) => boolean, say: (n?: number) => void) {
@@ -76,6 +90,32 @@
     return true;
   }
 </script>
+
+{#snippet holdsRow()}
+  <label class="row" data-numbering-setting="chosen">
+    <span class="what">{t('numberings-holds')}</span>
+    <Select
+      value={of.chosen ? 'chosen' : 'everywhere'}
+      options={[
+        { value: 'everywhere', label: t('numberings-holds-everywhere') },
+        { value: 'chosen', label: t('numberings-holds-chosen') },
+      ]}
+      onchange={(holds) => change({ chosen: holds === 'chosen' ? true : undefined })}
+    />
+  </label>
+{/snippet}
+{#snippet belongsRow()}
+  {#if belongs && belongs.options.length > 1}
+    <label class="row" data-numbering-setting="belongs">
+      <span class="what">{t('numberings-belongs')}</span>
+      <Select
+        value={belongs.value}
+        options={[...belongs.options]}
+        onchange={(element) => belongs.onchange(element)}
+      />
+    </label>
+  {/if}
+{/snippet}
 
 <div class="settings numbering-settings">
   <label class="row" data-numbering-setting="numbers">
@@ -111,6 +151,8 @@
       onchange={(next) => change(positionChanged(of, next))}
     />
   </label>
+  {#if holdsOver}{@render holdsRow()}{/if}
+  {#if belongsOver}{@render belongsRow()}{/if}
 
   <button
     type="button"
@@ -132,28 +174,9 @@
         onsay={(written) => change({ name: written.trim() || undefined })}
       />
     </label>
-    {#if belongs && belongs.options.length > 1}
-      <label class="row" data-numbering-setting="belongs">
-        <span class="what">{t('numberings-belongs')}</span>
-        <Select
-          value={belongs.value}
-          options={[...belongs.options]}
-          onchange={(element) => belongs.onchange(element)}
-        />
-      </label>
-    {/if}
+    {#if !belongsOver}{@render belongsRow()}{/if}
     {#if isOfParagraphs(of)}
-      <label class="row" data-numbering-setting="chosen">
-        <span class="what">{t('numberings-holds')}</span>
-        <Select
-          value={of.chosen ? 'chosen' : 'everywhere'}
-          options={[
-            { value: 'everywhere', label: t('numberings-holds-everywhere') },
-            { value: 'chosen', label: t('numberings-holds-chosen') },
-          ]}
-          onchange={(holds) => change({ chosen: holds === 'chosen' ? true : undefined })}
-        />
-      </label>
+      {#if !holdsOver}{@render holdsRow()}{/if}
       <!-- What is opened within a label would be pressed with every press on that. -->
       <div class="row" data-numbering-setting="kinds">
         <span class="what">{t('numberings-kinds')}</span>

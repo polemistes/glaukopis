@@ -417,6 +417,41 @@ describe('the settings of a numbering, asked for anywhere', () => {
     expect(all('dialog')).toHaveLength(0);
   });
 
+  it('have where a new one holds among what is seen at once, and what it belongs to where that is everywhere', async () => {
+    const { project, chapter } = sea();
+    const part = project.addChild(chapter, { title: 'A part', body: 'One.\n\nTwo.' })!;
+    const rows = () => all('[data-numbering-setting]').map((row) => row.dataset.numberingSetting);
+    const once = ['numbers', 'every', 'position'];
+    await host();
+    askNewNumbering({
+      ...{ project, at: PROJECT, element: part, kinds: ['text'] },
+      paragraphs: [{ element: part, steps: [{ block: 0 }] }],
+    });
+    await settled();
+    expect(rows()).toEqual([...once, 'chosen']);
+    expect(one<HTMLSelectElement>('[data-numbering-setting="chosen"] select').value).toBe('chosen');
+    await say('chosen', 'everywhere');
+    expect(rows()).toEqual([...once, 'chosen', 'belongs']);
+    await say('belongs', chapter);
+    // They are not under More as well. What a place belongs to is, since where it holds is not said of it.
+    await press('[data-numbering-more]');
+    expect([...new Set(rows())]).toEqual(rows());
+    await say('numbers', 'places');
+    expect(rows().slice(0, 5)).toEqual([...once, 'name', 'belongs']);
+    await say('numbers', 'lines');
+    await press('[data-numbering-add]');
+    const [of] = project.node(chapter)!.numberings;
+    expect(of).not.toHaveProperty('chosen');
+    expect(shownIn(project, part).map(({ label }) => label)).toEqual(['1', '2']);
+    // Of one that is there, both are under More.
+    askNumbering({ project, at: PROJECT, element: part, id: of.id });
+    await settled();
+    expect(rows()).toEqual(once);
+    await press('[data-numbering-more]');
+    expect(rows().slice(3, 6)).toEqual(['name', 'belongs', 'chosen']);
+    await press('[data-numbering-remove]');
+  });
+
   it('say which kinds of the passage that a new one is made for are counted, then and later', async () => {
     const { project, chapter } = sea();
     const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];

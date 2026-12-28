@@ -61,7 +61,8 @@ itself, and `changing/numberings.ts` all that changes them.
   text, and is counted by its own.
 - What is said by hand of a passage or a paragraph stands at its first line.
 - **Settings of a numbering that is there hold as they are changed**, each as a step of undo. A new one asked for by *New…* is
-  nowhere before it is added.
+  nowhere before it is added. That it holds for some paragraphs alone is seen there at once, and not under *More*
+  (`holdsAtOnce`), and *Belongs to* with it where it is to hold everywhere.
 - A numbering of the document type is changed in the element that is typeset alone, and turned off in any. What is nothing where the
   type says something is said to be nothing (`null`, or `false`), or the type's would hold.
 - **What has nothing to say is not among the settings**, and what is as it would be without a word is not said: `settings.ts` has both,
