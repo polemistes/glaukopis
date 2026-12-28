@@ -697,6 +697,28 @@ describe('undo', () => {
     expect(text).toContain('The other wrote this.');
     expect(text).not.toContain('I wrote this.');
   });
+
+  it('is told as it is after one that found nothing to take back, as where another has deleted that', () => {
+    const { a, b, root, sync } = two();
+    const [x, y] = ['X', 'Y'].map((title) => a.addChild(root, { title })!);
+    a.undoManager.clear();
+    a.setStatus([x], 'done');
+    sync();
+    b.remove([x]);
+    sync();
+    const can = () => [a.canUndo, a.canRedo];
+    expect(can()).toEqual([true, false]);
+    a.undo();
+    expect(can()).toEqual([false, false]);
+    a.setStatus([y], 'done');
+    a.undo();
+    expect(can()).toEqual([false, true]);
+    sync();
+    b.remove([y]);
+    sync();
+    a.redo();
+    expect(can()).toEqual([false, false]);
+  });
 });
 
 describe('undo takes in the whole of a change', () => {

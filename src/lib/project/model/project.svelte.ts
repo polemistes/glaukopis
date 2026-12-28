@@ -536,7 +536,10 @@ export class Project {
     );
     this.doc.on('afterTransaction', (change: Y.Transaction) => {
       followWords(this, change);
-      if (change.origin === this.undoManager && this.#goers.size) changed = changedBy(this, change);
+      if (change.origin !== this.undoManager) return;
+      // A step that found nothing to do, since another has changed it, is gone and is told by no `stack-item-popped`.
+      stacks();
+      if (this.#goers.size) changed = changedBy(this, change);
     });
 
     this.yMeta.observe(() => this.#readMeta());
