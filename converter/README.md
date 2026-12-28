@@ -16,6 +16,7 @@ What v0.3.3 and v0.1.0 wrote in a document and this version does not read is mad
 - A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.
 - `broughtIntoShape` in `src/lib/projects/projects.svelte.ts` does the same for a document that is opened later, with nothing asked:
   one that came since, or a copy that was made of an earlier version.
+- `#arrived` in `src/lib/sharing/sharing.svelte.ts` does it for a joined document, which is opened before it arrives.
 - What is read of a document and not written there, which may be as it was before: `inShape` in `src/lib/org/past.ts`,
   `src/lib/home/projects-map.ts` and `#partsOf` of `src/lib/search/everything.svelte.ts`, `bringForward` in `src/lib/search/everything.ts`.
   And what the full history brings back: `bringBack` in `src/lib/history/history.svelte.ts`, with `shaped` in `engine.ts`.

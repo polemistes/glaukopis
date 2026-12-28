@@ -1,13 +1,18 @@
 /** How the project that is open is shared, and its connection to the server. */
 
-import type { ProjectInfo, Sharing } from '$lib/api/projects';
+import * as Y from 'yjs';
+import { projectKeepVersion, type ProjectInfo, type Sharing } from '$lib/api/projects';
 import { sharingEnd, sharingForget, sharingPublish, sharingTicket } from '$lib/api/sharing';
+import { shapingToOpen } from '$lib/project/model/earlier/shaping';
 import { FORM } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
+import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
+import { closeHere } from '$lib/projects/elsewhere';
 import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
+import { notifyError } from '$lib/ui/toast.svelte';
 import { colourOf, Connection, type Ending } from './connection.svelte';
 
 export class ProjectSharing {
@@ -69,10 +74,33 @@ export class ProjectSharing {
           confirm: t('project-understood'),
           cancel: '',
         }),
-      // What arrives may be an old document, with maps, or one not yet begun;
-      // a project in shape is left as it is.
-      onsynced: () => void this.#project.begin(this.#project.name || this.#name),
+      onsynced: () => this.#arrived(),
     });
+  }
+
+  /**
+   * What arrives may be one that is not yet begun, or that an earlier version wrote: a project that was joined is opened with
+   * nothing in it, and is brought into shape now, before any of it is shown, as it else is before it is opened
+   * (`projects/projects.svelte.ts`). A project in shape is left as it is. One that cannot be brought into shape is not shown:
+   * an editor would take what it cannot show out of it for everyone.
+   */
+  #arrived() {
+    const { doc } = this.#project;
+    const name = this.#project.name || this.#name;
+    try {
+      const shaping = shapingToOpen(name, Y.encodeStateAsUpdate(doc), []);
+      if (shaping) {
+        void projectKeepVersion(this.#id, shaping.before).catch((error) =>
+          console.error('the project as it arrived could not be kept', error),
+        );
+        Y.applyUpdate(doc, shaping.change, TIDY);
+      }
+      this.#project.begin(name);
+    } catch (error) {
+      this.connection?.stop();
+      closeHere(this.#id);
+      notifyError(t('project-open-failed'), error);
+    }
   }
 
   /** Tells the others who this is: again when the name has been changed. */
