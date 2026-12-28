@@ -54,4 +54,4 @@ belongs to it, though it took out a way to import dictionaries too, which is not
 - The words `notebook-converting-…`, `notebook-title`, `notebook-later`, `core-notebook-reading` and
   `core-sync-problem-notebook`; *From Snippets* in the guide.
 - `e2e/converting.mjs` tries it, on a data folder of the last version that had Snippets
-  (`e2e/fixtures/snippets-data`).
+  (`e2e/fixtures/snippets-data`), and `e2e/earlier-versions.mjs` on four of those that v0.3.3 wrote.

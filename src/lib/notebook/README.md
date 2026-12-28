@@ -40,4 +40,4 @@ once was.
 - `plugin.test.ts` holds the plugin (`extension/firefox/`) and the program to the same.
 
 Tests beside the files. Scripts: `inbox-taking`, `note-window`, `notebook-plugin`,
-`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `converting`, `cut`.
+`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `converting`, `earlier-versions`, `cut`.
