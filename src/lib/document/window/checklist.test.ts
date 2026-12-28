@@ -1,15 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Template } from '$lib/api/templates';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/api/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { paragraph as paragraphOf } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import { checklist, quotationsIn } from './checklist';
-
-/** A template that would have quotations of some length stand by themselves. */
-const quoting = (said: Pick<Template['requirements'], 'quoteWords' | 'quoteLines'>) =>
-  template({ requirements: { ...template().requirements, ...said } });
+import { checklist } from './checklist';
 
 /** A paragraph of a kind, of these words. */
 const paragraph = (name: string, text: string): Block => ({
@@ -18,9 +14,6 @@ const paragraph = (name: string, text: string): Block => ({
   indent: 0,
   content: [{ kind: 'text', text, marks: {} }],
 });
-
-/** So many words, one after another. */
-const words = (count: number) => Array.from({ length: count }, (_, i) => `w${i % 10}`).join(' ');
 
 function project(): Project {
   const p = new Project(null);
@@ -120,7 +113,7 @@ describe('the checklist of a document', () => {
     expect(remarks.map((r) => r.kind)).toEqual(['no-bibliography']);
     expect(remarks[0].text).not.toMatch(/^checklist-/);
     // A reference style that has everything in its notes asks for none.
-    expect(checklist(p, article, template(), undefined, false)).toEqual([]);
+    expect(checklist(p, article, template(), false)).toEqual([]);
     // One placed, it is said no more; one left out of the document is none.
     const works = p.addChild(article, { title: 'Works cited' })!;
     p.setAs([works], 'bibliography');
@@ -177,16 +170,16 @@ describe('the checklist of a document', () => {
     const anonymous = template({
       requirements: { words: null, abstractWords: null, keywords: null, anonymous: true, note: '' },
     });
-    const remarks = checklist(p, article, anonymous, 70);
+    const remarks = checklist(p, article, anonymous);
     expect(remarks.map((r) => r.kind)).toEqual(['anonymous']);
     expect(remarks[0].text).toContain('Turn on Anonymize in Document properties');
     // Where its type asks for nothing of the kind, nothing is said.
-    expect(checklist(p, article, template(), 70)).toEqual([]);
+    expect(checklist(p, article, template())).toEqual([]);
     // Anonymized over it, as the book over its chapter, it is anonymous.
     p.setDocument(PROJECT, { anonymous: true });
-    expect(checklist(p, article, anonymous, 70)).toEqual([]);
+    expect(checklist(p, article, anonymous)).toEqual([]);
     p.setDocument(article, { anonymous: false });
-    expect(checklist(p, article, anonymous, 70)).toHaveLength(1);
+    expect(checklist(p, article, anonymous)).toHaveLength(1);
   });
 
   it('names where the contributors stand in the text of an anonymized document, and only there', () => {
@@ -195,64 +188,11 @@ describe('the checklist of a document', () => {
     const preface = p.addChild(article, { title: 'Preface', body: 'I, Anna Berge, wrote it.' })!;
     p.addChild(article, { title: 'Text', body: 'One two three.' });
     p.setDocument(article, { contributors: [{ name: 'Anna Berge', role: 'author' }] });
-    expect(checklist(p, article, template(), 70)).toEqual([]);
+    expect(checklist(p, article, template())).toEqual([]);
     p.setDocument(article, { anonymous: true });
-    const remarks = checklist(p, article, template(), 70);
+    const remarks = checklist(p, article, template());
     expect(remarks.map((r) => [r.kind, r.elements])).toEqual([['names', [preface]]]);
     expect(remarks[0].text).toBe('The names of the contributors stand in the text of:');
-  });
-
-  it('finds a quotation in the text as long as the type would have stand by itself, by its words', () => {
-    const p = project();
-    const article = p.addChild(PROJECT, { title: 'Article' })!;
-    const chapter = p.addChild(article, { title: 'Chapter' })!;
-    const blocks: Record<string, Block[]> = {
-      [chapter]: [
-        paragraph('text', `As he says, “${words(41)}”, and so on.`),
-        paragraph('text', `A short one: “${words(39)}”.`),
-        // The kind Quotation is set off already, and one based on it too.
-        paragraph('quote', `“${words(60)}”`),
-        paragraph('epigraph', `“${words(60)}”`),
-      ],
-    };
-    vi.spyOn(p, 'blocksOf').mockImplementation((id) => blocks[id] ?? []);
-    const remarks = checklist(p, article, quoting({ quoteWords: 40 }), 70);
-    expect(remarks.map((r) => r.kind)).toEqual(['quotation']);
-    expect(remarks[0].elements).toEqual([chapter]);
-    expect(remarks[0].text).toContain('“Chapter”');
-    expect(remarks[0].text).toContain('41 words');
-    expect(remarks[0].text).toContain('from 40 words');
-    expect(remarks[0].text).toMatch(/about \d+ lines?/);
-    // Nothing is said where the type says nothing of quotations; and the words are counted without the lines.
-    expect(checklist(p, article, template(), 70)).toEqual([]);
-    expect(checklist(p, article, quoting({ quoteWords: 40 }))).toHaveLength(1);
-  });
-
-  it('estimates the lines of a quotation from the letters a line holds', () => {
-    const p = project();
-    const article = p.addChild(PROJECT, { title: 'Article' })!;
-    // 300 letters between the marks.
-    const quoted = `«${'x'.repeat(299)} »`;
-    vi.spyOn(p, 'blocksOf').mockImplementation((id) =>
-      id === article ? [paragraph('text', `Han sier ${quoted}, og det er alt.`)] : [],
-    );
-    const of = quoting({ quoteLines: 3 });
-    // Some four lines of 74 letters, an A4 page with margins of 2.5cm at 12 pt.
-    expect(checklist(p, article, of, 74).map((r) => r.kind)).toEqual(['quotation']);
-    expect(checklist(p, article, of, 74)[0].text).toContain('from 3 lines');
-    // Lines that hold it in fewer than three say nothing, nor is anything said before they are known.
-    expect(checklist(p, article, of, 300)).toEqual([]);
-    expect(checklist(p, article, of)).toEqual([]);
-  });
-
-  it('reads the quotation marks of each language, and not the space between two quotations', () => {
-    expect(quotationsIn('He said “one two” and “three”.')).toEqual(['one two', 'three']);
-    expect(quotationsIn('Er sagte „eins zwei“.')).toEqual(['eins zwei']);
-    expect(quotationsIn('Han sa «en to» og «tre».')).toEqual(['en to', 'tre']);
-    expect(quotationsIn('Han sagde »en to« og »tre«.')).toEqual(['en to', 'tre']);
-    expect(quotationsIn('Han sa ”en två” och ”tre”.')).toEqual(['en två', 'tre']);
-    expect(quotationsIn('He said "one two".')).toEqual(['one two']);
-    expect(quotationsIn('No quotation at all.')).toEqual([]);
   });
 
   it('names the parts of a cover kind where the template makes no cover', () => {

@@ -5,20 +5,16 @@
  * of, and parts of a kind the template has no place for; works cited where
  * no bibliography is placed, and parts that stand in another order than the
  * type has them, which is said and never mended; a document not
- * anonymized where the template asks for an anonymous one; one that is, and
- * names its contributors in its text; and
- * quotations in the text long enough for the design to set them off. Nothing
- * is refused: every remark names what it is about.
+ * anonymized where the template asks for an anonymous one; and one that is, and
+ * names its contributors in its text. Nothing is refused: every remark names
+ * what it is about.
  */
 
 import type { Template } from '$lib/api/templates';
-import { specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { countWords } from '$lib/project/model/document';
 import { isPrinted, isWithoutText, standings } from '$lib/project/model/standing';
 import type { Project } from '$lib/project/model/project.svelte';
-import { inlineText } from '$lib/project/model/text';
-import type { PassageKindRecord } from '$lib/project/model/types';
 import { partOf, partSpec } from '$lib/project/model/parts';
 import { partsInOrder } from '$lib/project/model/composition';
 import { namesInText } from './names-in-text';
@@ -33,8 +29,7 @@ export type RemarkKind =
   | 'no-bibliography'
   | 'order'
   | 'anonymous'
-  | 'names'
-  | 'quotation';
+  | 'names';
 
 export interface Remark {
   kind: RemarkKind;
@@ -45,69 +40,15 @@ export interface Remark {
 }
 
 /**
- * The quotation marks a paragraph may have, opening and closing. Of these,
- * the paragraph's are those whose opening mark stands first in it, so that
- * the space between two quotations is not taken for one of another kind
- * (» og « between «en» and «to»), nor the German closing mark for the
- * English opening one.
- */
-const MARKS: readonly [string, string][] = [
-  ['„', '“'],
-  ['“', '”'],
-  ['«', '»'],
-  ['»', '«'],
-  ['”', '”'],
-  ['"', '"'],
-];
-
-/** The runs of a paragraph between quotation marks, without the marks. */
-export function quotationsIn(text: string): string[] {
-  let marks: [string, string] | undefined;
-  let first = Infinity;
-  for (const pair of MARKS) {
-    const at = text.indexOf(pair[0]);
-    if (at >= 0 && at < first) [marks, first] = [pair, at];
-  }
-  if (!marks) return [];
-  const [open, close] = marks;
-  const out: string[] = [];
-  let at = 0;
-  for (;;) {
-    const from = text.indexOf(open, at);
-    if (from < 0) break;
-    const to = text.indexOf(close, from + open.length);
-    if (to < 0) break;
-    out.push(text.slice(from + open.length, to));
-    at = to + close.length;
-  }
-  return out;
-}
-
-/** Whether a kind of paragraph is the kind Quotation, or based on it, of the catalogue or the writer's own. */
-function isQuotation(id: string, own: readonly PassageKindRecord[]): boolean {
-  const seen = new Set<string>();
-  let at: string | undefined = id;
-  for (let depth = 0; at && depth < 8 && !seen.has(at); depth++) {
-    if (at === 'quote') return true;
-    seen.add(at);
-    at = specOf(at)?.basedOn ?? own.find((k) => k.id === at)?.basedOn ?? undefined;
-  }
-  return false;
-}
-
-/**
  * The remarks on the document of an element, by the template it uses, with
- * its changes; `letters` is about how many there are in a line of its text,
- * by which a quotation is judged to be long. With no template, only what the
- * tree says. `listsWorks` is whether
- * the reference style of the document lists the works cited at all: one
- * that has everything in its notes asks for no bibliography.
+ * its changes. With no template, only what the tree says. `listsWorks` is
+ * whether the reference style of the document lists the works cited at all:
+ * one that has everything in its notes asks for no bibliography.
  */
 export function checklist(
   project: Project,
   at: string,
   template: Template | null | undefined,
-  letters?: number,
   listsWorks = true,
 ): Remark[] {
   const remarks: Remark[] = [];
@@ -219,41 +160,6 @@ export function checklist(
   if (project.documentOf(at).settings.anonymous) {
     const elements = namesInText(project, at);
     if (elements.length) remarks.push({ kind: 'names', text: t('about-names-in-text'), elements });
-  }
-
-  // Quotations in the text, in a paragraph of text, that the type would have stand by themselves
-  // for their length. The lines they take are known only once they are set: before that, about.
-  const words = requirements?.quoteWords || null;
-  const lines = (letters && requirements?.quoteLines) || null;
-  if (words || lines) {
-    const own = project.passageKinds;
-    for (const id of tree.sequence) {
-      if (!isPrinted(stands.get(id))) continue;
-      for (const block of project.blocksOf(id)) {
-        if (block.kind !== 'paragraph' || isQuotation(block.name, own)) continue;
-        let longest: { words: number; lines: number } | null = null;
-        for (const run of quotationsIn(inlineText(block.content))) {
-          const count = run.split(/\s+/).filter(Boolean).length;
-          const across = letters ? run.length / letters : 0;
-          if ((words && count >= words) || (lines && across >= lines)) {
-            if (!longest || count > longest.words) longest = { words: count, lines: across };
-          }
-        }
-        if (!longest) continue;
-        const byWords = !!words && longest.words >= words;
-        remarks.push({
-          kind: 'quotation',
-          text: t('checklist-long-quotation', {
-            element: project.node(id)?.title || t('project-untitled'),
-            words: longest.words,
-            lines: Math.max(1, Math.round(longest.lines)),
-            limit: byWords ? words : (lines ?? 0),
-            by: byWords ? 'words' : 'lines',
-          }),
-          elements: [id],
-        });
-      }
-    }
   }
 
   return remarks;

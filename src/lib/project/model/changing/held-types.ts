@@ -144,8 +144,6 @@ export function cleanType(value: unknown): Template | null {
         keywords: count(requirements.keywords),
         anonymous: requirements.anonymous === true,
         note: typeof requirements.note === 'string' ? requirements.note : '',
-        ...(count(requirements.quoteWords) ? { quoteWords: count(requirements.quoteWords) } : {}),
-        ...(count(requirements.quoteLines) ? { quoteLines: count(requirements.quoteLines) } : {}),
       },
       outputs: outputsOf(given.outputs),
       ...(Array.isArray(given.choices) && given.choices.length ? { choices: given.choices } : {}),

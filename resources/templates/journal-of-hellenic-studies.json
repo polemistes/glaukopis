@@ -54,8 +54,7 @@
     "abstractWords": 200,
     "keywords": 5,
     "anonymous": true,
-    "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords.",
-    "quoteLines": 5
+    "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords."
   },
   "outputs": [
     {

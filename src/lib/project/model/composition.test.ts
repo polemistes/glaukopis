@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Template } from '$lib/api/templates';
 import { composed, suggestedParts, withRequired } from './composition';
 import { documents, templateUsed, templateUsedCached } from '$lib/document/documents.svelte';
+import { cleanType } from './changing/held-types';
 import { Project } from './project.svelte';
 import { PROJECT } from './types';
 import articleFile from '../../../../resources/templates/article.json';
@@ -49,17 +50,27 @@ describe('what a document sets otherwise than its template', () => {
     expect(template).toEqual(article());
   });
 
-  it('sets from how much a quotation is set off, and the note, and takes them away', () => {
+  it('sets the note, and takes it away', () => {
     const template = article();
-    Object.assign(template.requirements, { quoteWords: 40, note: 'Notes included' });
-    const said = { quoteWords: null, quoteLines: 4, note: 'Without notes' };
-    const { requirements } = composed(template, { requirements: said });
-    expect(requirements).toMatchObject({ quoteLines: 4, note: 'Without notes' });
-    expect(requirements).not.toHaveProperty('quoteWords');
+    template.requirements.note = 'Notes included';
+    const said = { keywords: null, note: 'Without notes' };
+    const used = composed(template, { requirements: said });
+    expect(used.requirements.note).toBe('Without notes');
     expect(composed(template, { requirements: { note: '' } }).requirements.note).toBe('');
     expect(withRequired({ requirements: said }, 'note', undefined)).toEqual({
-      requirements: { quoteWords: null, quoteLines: 4 },
+      requirements: { keywords: null },
     });
+  });
+
+  it('is read without what a type could say once of long quotations, and so is a type', () => {
+    const once = { quoteWords: 40, quoteLines: 4 };
+    const changes = { requirements: { words: 9000, ...once } };
+    expect(composed(article(), changes)).toEqual(
+      composed(article(), { requirements: { words: 9000 } }),
+    );
+    const type = article();
+    Object.assign(type.requirements, once);
+    expect(cleanType(type)).toEqual(cleanType(article()));
   });
 
   it('says whether the notes are counted, and takes it back', () => {

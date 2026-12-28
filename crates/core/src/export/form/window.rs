@@ -46,9 +46,6 @@ impl DesignSaid {
 pub struct Shown {
     /// The pages, as a list tells of them.
     pub pages: Pages,
-    /// About how many letters there are in a line of the running text: its width over half
-    /// the size of the type, which is near the width of a letter of a book face.
-    pub letters: f64,
     /// How far each step of Tab sets a paragraph in.
     pub step: f64,
     pub verse: ShownVerse,
@@ -203,7 +200,6 @@ pub fn shown(said: DesignSaid) -> Shown {
     let form = Form::of(&mut Document::default(), &design, &Nearer::default());
     Shown {
         pages: Pages::of_design(&design),
-        letters: (form.page.text_width() / (0.5 * form.text.set.size.max(1.0))).max(10.0),
         step: form.text.step,
         verse: ShownVerse { numbers_gap: ANNOTATIONS_GAP, across_gap: ANNOTATIONS_GAP, beside_gap: BESIDE_NUMBERS },
         figures: (&form.figures).into(),
@@ -562,7 +558,6 @@ mod tests {
     #[test]
     fn a_text_is_shown_what_it_is_written_with() {
         let plain = shown(DesignSaid::default());
-        assert!((40.0..120.0).contains(&plain.letters), "{}", plain.letters);
         assert_eq!(plain.equations, Stand::Center);
         let said = json!([
             {"styles/table/lines": "rows columns", "numberings/l": {"numbers": "lines", "every": 10}},

@@ -67,8 +67,6 @@
    * otherwise: for what it requires. Nothing until it has been read.
    */
   const template = $derived(templateUsedCached(project, at) ?? null);
-  /** About how many letters its lines have: what the checklist judges the quotations by. Nothing until it has been told. */
-  const letters = $derived(documents.shownAt(project, at)?.letters);
 
   /**
    * The name of the element over this one that a setting is taken from;
@@ -250,9 +248,7 @@
 
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
-  const remarks = $derived<Remark[]>(
-    template ? checklist(project, at, template, letters, listsWorks) : [],
-  );
+  const remarks = $derived<Remark[]>(template ? checklist(project, at, template, listsWorks) : []);
   /** How many words there are, counted as the limit is: with the notes where the type counts them. */
   const withNotes = $derived(!!template?.requirements.words && !!template.requirements.withNotes);
   const words = $derived.by(() => {

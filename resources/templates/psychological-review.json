@@ -56,8 +56,7 @@
     "abstractWords": 250,
     "keywords": 5,
     "anonymous": false,
-    "note": "No upper bound on length, but authors of texts longer than 15,000 words are asked to justify it. Abstract of at most 250 words, on a separate page; up to five keywords.",
-    "quoteWords": 40
+    "note": "No upper bound on length, but authors of texts longer than 15,000 words are asked to justify it. Abstract of at most 250 words, on a separate page; up to five keywords."
   },
   "outputs": [
     {

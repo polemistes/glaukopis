@@ -72,12 +72,6 @@ pub struct Requirements {
     pub anonymous: bool,
     /// What the limit counts, and anything else to know: "notes included".
     pub note: String,
-    /// From how many words, or lines, a quotation is to stand by itself. Not
-    /// applied: the writer decides, and is reminded.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub quote_words: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub quote_lines: Option<u32>,
 }
 
 /// A file a document can be made into, as the template names it.
@@ -398,7 +392,7 @@ impl Template {
             one && id_ok(kind) && (digit != "0" || kind == KEY_ZERO)
         });
         let r = &mut self.requirements;
-        for n in [&mut r.words, &mut r.abstract_words, &mut r.keywords, &mut r.quote_words, &mut r.quote_lines] {
+        for n in [&mut r.words, &mut r.abstract_words, &mut r.keywords] {
             if n.is_some_and(|v| v == 0 || v > 10_000_000) {
                 *n = None;
             }
@@ -979,6 +973,14 @@ mod tests {
         let t = read(r#"["pdf","latex","typst","epub"]"#).unwrap();
         assert_eq!(t.outputs[0].targets, [OutputTarget::Pdf, OutputTarget::Latex, OutputTarget::Epub]);
         assert!(read(r#"["pdf","tpyst"]"#).is_err(), "what was never a kind of file is an error as before");
+    }
+
+    /// A type of the writer's own from when a type could say from how many words or lines a quotation stands by itself.
+    #[test]
+    fn a_template_that_says_when_a_quotation_is_long_is_read_without_it() {
+        let json = r#"{"id":"x","name":"X","requirements":{"words":8000,"quoteWords":40,"quoteLines":4,"note":"All"}}"#;
+        let t: Template = serde_json::from_str(json).unwrap();
+        assert_eq!(t.requirements, Requirements { words: Some(8000), note: "All".into(), ..Requirements::default() });
     }
 
     #[test]

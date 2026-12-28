@@ -19,8 +19,6 @@ export interface RequirementChanges {
   withNotes?: boolean | null;
   abstractWords?: number | null;
   keywords?: number | null;
-  quoteWords?: number | null;
-  quoteLines?: number | null;
   anonymous?: boolean | null;
   note?: string | null;
 }
@@ -36,13 +34,9 @@ export interface CompositionChanges {
 /** The requirements that are the most there may be: words, words of the abstract, keywords; nothing or nought for none. */
 export const LIMITS = ['words', 'abstractWords', 'keywords'] as const;
 export type Limit = (typeof LIMITS)[number];
-/** From how many words, and from how many lines, a quotation stands by itself; nothing or nought for any number. */
-export const QUOTED = ['quoteWords', 'quoteLines'] as const;
-export type Quoted = (typeof QUOTED)[number];
-const COUNTED = [...LIMITS, ...QUOTED];
 
 /** Every requirement a document can say otherwise. */
-export const REQUIRED: readonly Required[] = [...COUNTED, 'withNotes', 'anonymous', 'note'];
+export const REQUIRED: readonly Required[] = [...LIMITS, 'withNotes', 'anonymous', 'note'];
 
 /**
  * What the changes of one element say of each requirement, as far as it is
@@ -52,7 +46,7 @@ export function requiredOtherwise(changes: CompositionChanges | undefined): Requ
   const said = changes?.requirements;
   const out: RequirementChanges = {};
   if (!said || typeof said !== 'object') return out;
-  for (const limit of COUNTED) {
+  for (const limit of LIMITS) {
     const value = said[limit];
     if (value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0))
       out[limit] = value;
@@ -107,11 +101,6 @@ export function composed(template: Template, changes: CompositionChanges | undef
   const asked = requiredOtherwise(changes);
   for (const limit of LIMITS)
     if (asked[limit] !== undefined) out.requirements[limit] = asked[limit] || null;
-  for (const quoted of QUOTED) {
-    const from = asked[quoted];
-    if (from) out.requirements[quoted] = from;
-    else if (from !== undefined) delete out.requirements[quoted];
-  }
   if (asked.withNotes) out.requirements.withNotes = true;
   else if (asked.withNotes !== undefined) delete out.requirements.withNotes;
   if (asked.anonymous !== undefined) out.requirements.anonymous = asked.anonymous ?? false;

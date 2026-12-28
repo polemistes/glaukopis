@@ -1,19 +1,17 @@
 <!--
-  What a document requires: its limits, from how many words or lines a
-  quotation is to be set off, whether it is to be anonymous, and a note on
-  all that, as its type has them, or as the document says otherwise, which is written
-  at once, a step of undo of its own. What is set to what holds without a
-  word of the element's own is not said: the element then follows it.
+  What a document requires: its limits, whether it is to be anonymous, and
+  a note on all that, as its type has them, or as the document says
+  otherwise, which is written at once, a step of undo of its own. What is
+  set to what holds without a word of the element's own is not said: the
+  element then follows it.
 -->
 <script lang="ts">
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import {
     LIMITS,
-    QUOTED,
     withRequired,
     type Limit,
-    type Quoted,
     type Required,
     type RequirementChanges,
   } from '$lib/project/model/composition';
@@ -59,7 +57,7 @@
   }
 
   /** A limit from its field: a whole number, empty or nought for none; what can be no limit is not written. */
-  function setLimit(limit: Limit | Quoted, field: HTMLInputElement) {
+  function setLimit(limit: Limit, field: HTMLInputElement) {
     const count = Number(field.value.trim());
     if (!Number.isFinite(count) || count < 0) {
       field.value = String(used?.[limit] ?? '');
@@ -102,26 +100,6 @@
       </label>
     {/if}
   {/each}
-  <div class="row two">
-    <span class="what">{t('about-quoted-from')}</span>
-    <span class="both">
-      {#each QUOTED as quoted (quoted)}
-        <label class="with-unit">
-          <input
-            class="short"
-            type="number"
-            min="0"
-            max="1000"
-            step="1"
-            data-limit={quoted}
-            value={used[quoted] ?? ''}
-            onchange={(e) => setLimit(quoted, e.currentTarget)}
-          />
-          <em>{t(quoted === 'quoteWords' ? 'about-quoted-words' : 'about-quoted-lines')}</em>
-        </label>
-      {/each}
-    </span>
-  </div>
   <label class="row check">
     <span class="what">{t('template-requirement-anonymity')}</span>
     <input
@@ -142,14 +120,6 @@
 {/if}
 
 <style>
-  /* A number and its unit twice, beside one another. */
-  .row.two {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .both {
-    display: flex;
-    gap: 14px;
-  }
   .note {
     display: flex;
     flex-direction: column;

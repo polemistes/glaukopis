@@ -56,8 +56,7 @@
     "abstractWords": 250,
     "keywords": 5,
     "anonymous": false,
-    "note": "Abstract at most 250 words unless the journal says otherwise; three to five keywords. The source sets no limit on length and recommends counting words rather than pages.",
-    "quoteWords": 40
+    "note": "Abstract at most 250 words unless the journal says otherwise; three to five keywords. The source sets no limit on length and recommends counting words rather than pages."
   },
   "outputs": [
     {

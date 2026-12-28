@@ -61,8 +61,6 @@ export interface ShownVerse {
 export interface DesignShown {
   /** The pages, as a list tells of them. */
   pages: TemplatePages;
-  /** About how many letters there are in a line of the running text. */
-  letters: number;
   /** How far each step of Tab sets a paragraph in. */
   step: number;
   verse: ShownVerse;

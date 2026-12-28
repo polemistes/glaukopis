@@ -21,16 +21,6 @@ checklist-unplaced = { $count ->
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
 
 checklist-anonymous = Dokumenttypen ber om et anonymt dokument. Slå på Anonymiser i Dokumentegenskaper, under Opplysninger.
-checklist-long-quotation = { $by ->
-    [lines] «{ $element }» har et sitat på { $words } ord i teksten, omtrent { $lines ->
-        [one] { $lines } linje
-       *[other] { $lines } linjer
-    }; dokumenttypen setter sitater for seg fra { $limit } linjer.
-   *[words] «{ $element }» har et sitat på { $words } ord i teksten, omtrent { $lines ->
-        [one] { $lines } linje
-       *[other] { $lines } linjer
-    }; dokumenttypen setter sitater for seg fra { $limit } ord.
-}
 
 ## Treets rekkefølge: det som sies om delene, og aldri rettes.
 

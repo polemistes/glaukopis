@@ -8,7 +8,7 @@ import { PROJECT } from '$lib/project/model/types';
 /** The reference style of each type there is; any other id the core answers with the plain document. */
 const styleOf: Record<string, string> = { plain: 'chicago', journal: 'apa' };
 const asked: string[] = [];
-/** The designs of which was asked what a text shows, and the letters in a line of each. */
+/** The designs of which was asked what a text shows, each told with a step of Tab of its own. */
 const shown: DesignSaid[] = [];
 
 vi.mock('$lib/api/templates', async (original) => ({
@@ -32,7 +32,7 @@ vi.mock('$lib/api/documents', async (original) => ({
 vi.mock('$lib/api/design', () => ({
   designShown: async (said: DesignSaid): Promise<Partial<DesignShown>> => {
     shown.push(said);
-    return { letters: 40 + shown.length };
+    return { step: 40 + shown.length };
   },
 }));
 
@@ -86,16 +86,16 @@ describe('the type of a document', () => {
     documents.shownAt(p, PROJECT);
     await told();
     expect(shown).toEqual([{ design: { styles: {} } }]);
-    expect(documents.shownAt(p, a)?.letters).toBe(41);
+    expect(documents.shownAt(p, a)?.step).toBe(41);
     // An element is in the document of what is typeset over it.
     p.sayDesign(PROJECT, { 'styles/text/size': 9 });
-    expect(documents.shownAt(p, a)?.letters).toBe(41);
+    expect(documents.shownAt(p, a)?.step).toBe(41);
     await told();
     expect(shown.at(-1)).toEqual({
       design: { styles: {} },
       changes: [{ 'styles/text/size': 9 }],
     });
-    expect(documents.shownAt(p, a)?.letters).toBe(42);
+    expect(documents.shownAt(p, a)?.step).toBe(42);
   });
 
   it('takes the reference style the document says, its own or that of an element over it, else its type’s', async () => {

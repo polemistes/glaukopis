@@ -23,20 +23,9 @@ checklist-unplaced = { $count ->
    *[other] The document type makes no cover: { $count } elements that are parts of the cover are not printed.
 }
 
-## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
+## What the type asks of the front page.
 
 checklist-anonymous = The document type asks for an anonymous document. Turn on Anonymize in Document properties, under Details.
-# A quotation within a paragraph of text, between quotation marks, as long as the layout sets quotations off from. The lines are estimated from the layout.
-checklist-long-quotation = { $by ->
-    [lines] “{ $element }” has a quotation of { $words } words in the text, about { $lines ->
-        [one] { $lines } line
-       *[other] { $lines } lines
-    }; the document type sets quotations off from { $limit } lines.
-   *[words] “{ $element }” has a quotation of { $words } words in the text, about { $lines ->
-        [one] { $lines } line
-       *[other] { $lines } lines
-    }; the document type sets quotations off from { $limit } words.
-}
 
 ## The order of the tree: what is said of the parts, and never mended.
 

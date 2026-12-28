@@ -51,8 +51,7 @@
     "abstractWords": 200,
     "keywords": null,
     "anonymous": true,
-    "note": "At most 10,000 words including footnotes, roughly 38-40 pages. Abstract of no more than 200 words.",
-    "quoteLines": 5
+    "note": "At most 10,000 words including footnotes, roughly 38-40 pages. Abstract of no more than 200 words."
   },
   "outputs": [
     {

@@ -1252,7 +1252,6 @@ export const designShown: design.DesignShown = {
       "caps": "upper"
     }
   },
-  "letters": 70.33904761904762,
   "lines": {
     "bold": true,
     "columns": false,
@@ -3594,7 +3593,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": 8,
       "note": "No word limit as such; successful articles are generally of 8,000-10,000 words, including notes, abstract and keywords. Abstract of 200-300 words; 6 to 8 keywords.",
-      "quoteWords": 71,
       "words": null
     }
   },
@@ -3643,7 +3641,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": null,
       "note": "At most 10,000 words including footnotes, roughly 38-40 pages. Abstract of no more than 200 words.",
-      "quoteLines": 5,
       "withNotes": true,
       "words": 10000
     }
@@ -3696,7 +3693,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": 7,
       "note": "Abstract of about 100 words (the Cambridge page: at most 200); 5-7 keywords. Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references.",
-      "quoteWords": 40,
       "withNotes": true,
       "words": 18000
     }
@@ -3749,7 +3745,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": 7,
       "note": "Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references; research reports under 9,000. Abstract of at most 200 words; 5-7 keywords.",
-      "quoteWords": 40,
       "withNotes": true,
       "words": 18000
     }
@@ -3799,7 +3794,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": null,
       "note": "No formal limit on length (until recently 8,000 words); Discussions about 4,000 words. Abstract of 50-200 words.",
-      "quoteWords": 30,
       "words": null
     }
   },
@@ -3899,7 +3893,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": null,
       "note": "The target is 8,000-10,000 words excluding notes; articles should not exceed 12,000 words including footnotes. Abstract of 200-250 words. Up to twelve illustrations.",
-      "quoteWords": 50,
       "withNotes": true,
       "words": 12000
     }
@@ -4000,7 +3993,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": 5,
       "note": "No upper bound on length, but authors of texts longer than 15,000 words are asked to justify it. Abstract of at most 250 words, on a separate page; up to five keywords.",
-      "quoteWords": 40,
       "words": null
     }
   },
@@ -4154,7 +4146,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": null,
       "note": "At most 16,000 words including endnotes. Abstract of 100 words. The title, subtitle included, has at most 85 characters. At most 20 figures.",
-      "quoteWords": 50,
       "withNotes": true,
       "words": 16000
     }
@@ -4259,7 +4250,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": 5,
       "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords.",
-      "quoteLines": 5,
       "withNotes": true,
       "words": 9000
     }
@@ -4333,7 +4323,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteWords": 61,
       "words": null
     }
   },
@@ -4478,7 +4467,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": 6,
       "note": "Chapters of anthologies 5000-7000 words; monographs up to 300 pages. Abstract of 150-250 words; 4-6 keywords.",
-      "quoteWords": 41,
       "words": 7000
     }
   },
@@ -4551,7 +4539,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": true,
       "keywords": 7,
       "note": "50-100 standard pages (17,500-35,000 words), notes, bibliography and illustrations included. English abstract of 150-250 words; 5-7 English keywords.",
-      "quoteLines": 4,
       "withNotes": true,
       "words": 35000
     }
@@ -4697,7 +4684,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "The word limit and the count of artwork are set in the contract.",
-      "quoteWords": 51,
       "words": null
     }
   },
@@ -4821,8 +4807,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteLines": 3,
-      "quoteWords": 40,
       "words": null
     }
   },
@@ -5039,7 +5023,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "Length and the number of illustrations are as the contract stipulates.",
-      "quoteWords": 100,
       "words": null
     }
   },
@@ -5091,7 +5074,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": 5,
       "note": "Abstract at most 250 words unless the journal says otherwise; three to five keywords. The source sets no limit on length and recommends counting words rather than pages.",
-      "quoteWords": 40,
       "words": null
     }
   },
@@ -5131,7 +5113,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "Student papers normally have no abstract. Where one is requested: at most 250 words, and three to five keywords.",
-      "quoteWords": 40,
       "words": null
     }
   },
@@ -5171,7 +5152,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteLines": 5,
       "words": null
     }
   },
@@ -5211,7 +5191,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteWords": 41,
       "words": null
     }
   },
@@ -5251,7 +5230,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteLines": 5,
       "words": null
     }
   },
@@ -5291,7 +5269,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "anonymous": false,
       "keywords": null,
       "note": "",
-      "quoteLines": 5,
       "words": null
     }
   }

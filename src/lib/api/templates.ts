@@ -45,9 +45,6 @@ export interface Requirements {
   /** The authors are not to be named: for review. */
   anonymous: boolean;
   note: string;
-  /** From how many words, or lines, a quotation is to stand by itself. */
-  quoteWords?: number;
-  quoteLines?: number;
 }
 
 export type OutputTarget = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub';

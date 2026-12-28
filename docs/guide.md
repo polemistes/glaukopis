@@ -3740,7 +3740,7 @@ spelling button over the text, sets it as well (see *Spelling*).
 **Checklist** is what is required of the document, against the text and the
 tree; nothing is cut. It says the words of the text against the limit, with
 what is required under it: **Word limit**, and whether it counts the words of the notes,
-**Notes included**, as journals differ in this; **Abstract word limit**, **Keyword limit**, **Quotation set off from** so many words or lines, whether the
+**Notes included**, as journals differ in this; **Abstract word limit**, **Keyword limit**, whether the
 document is to be **Anonymous**, for review, and a **Note**, as of what the limits
 count. They are as the document type has them until you write your own, for
 what an editor has asked of you; an empty field is no limit. What you write
@@ -3750,12 +3750,8 @@ more words in the abstract, more keywords, elements set as **Cover** where the
 document type makes no cover, works cited where there is no bibliography, the
 order the document type has the parts in where they stand otherwise, a
 document type that asks for an anonymous document where **Anonymize** is not
-turned on, the places where the contributors are named in the text where it
-is, and, where long quotations are to be set off from the text, every
-paragraph of text with a quotation between quotation marks of so many words or
-lines. The lines are estimated from the width of the page less its margins and
-the size of the type, and said as *about*: how many lines a quotation takes is
-known only once it is set. Each names its elements, which open in the text;
+turned on, and the places where the contributors are named in the text where it
+is. Each names its elements, which open in the text;
 otherwise it says **Nothing to remark on**.
 
 ### The reference style
