@@ -727,6 +727,85 @@ describe('where a box stands', () => {
   });
 });
 
+describe('a box that is turned onto its side', () => {
+  const path = 'pages/text/boxes/title';
+  /** A box of the design, 90 wide and 12 high, that is taken, with what is said of it at each place, the widest first. */
+  async function title() {
+    const set = await setUp();
+    const { project, tides, pages, take, settled } = set;
+    const byName = (said: object) =>
+      Object.fromEntries(
+        Object.entries(said).flatMap(([at, so]) =>
+          at === `${path}/carries` ? [] : [[at.slice(path.length + 1), so]],
+        ),
+      );
+    const saidAt = {
+      'All pages': () => byName(project.designSaid(PROJECT)),
+      'In “The tides”': () => byName(project.withinSaid(tides)),
+      'This page': () =>
+        Object.assign({}, ...project.adjustmentsOf(tides).map(({ said }) => said)) as object,
+    };
+    /** The pages come with all that is said of it: where it stands before it is turned, and how. */
+    const made = async () => {
+      const own = { inner: 0, top: 40, width: 90, turn: 0 };
+      const said = Object.assign(own, ...Object.values(saidAt).map((of) => of()));
+      core.sides = { title: said };
+      const box = { name: 'title', carries: 'element' as const, said: tides, path, things: [] };
+      core.more = [{ ...box, x: 50, y: 90, width: 90, height: 12, turn: said.turn }];
+      await pages.refresh(true);
+      await settled();
+    };
+    core.laid = { design: 'text' };
+    sayDesignIn(project, PROJECT, { [`${path}/carries`]: { element: tides } });
+    await made();
+    await take({ box: { name: 'title', nth: 0 } });
+    return { ...set, saidAt, made };
+  }
+  const lying = { inner: 0, top: 40, width: 90, height: 12 };
+  /** Turned a quarter about its middle, which is 95 across the page and 96 down it. */
+  const onSide = { inner: 39, top: 1, width: 12, height: 90 };
+
+  it('lies as it did once Rotation is reset, with the room that it has so, at each place, in one step of undo', async () => {
+    const { project, adjusting, to, saidAt, made } = await title();
+    const turn = () => adjusting.dialOf('turn')!;
+    for (const place of ['All pages', 'In “The tides”', 'This page'] as const) {
+      to(place);
+      adjusting.fix(90, turn());
+      expect(saidAt[place](), place).toEqual({ turn: 90, ...onSide });
+      await made();
+      adjusting.letGo(turn());
+      expect(saidAt[place](), place).toEqual(lying);
+      await made();
+      expect(adjusting.stands(turn()).said, place).toBe(false);
+      project.undo();
+      expect(saidAt[place](), place).toEqual({ turn: 90, ...onSide });
+      project.undo();
+      expect(saidAt[place](), place).toEqual({});
+      await made();
+    }
+    // One that the document has on its side stands so again.
+    sayDesignIn(project, PROJECT, { [`${path}/turn`]: 90 });
+    await made();
+    to('This page');
+    adjusting.fix(0, turn());
+    await made();
+    adjusting.letGo(turn());
+    expect(saidAt['This page']()).toEqual(onSide);
+  });
+
+  it('does so too where the turning and something else of it were said of two pages that have become one', async () => {
+    const { project, tides, adjusting, to, saidAt, made } = await title();
+    const of = (at: number, said: object) =>
+      project.adjust(tides, { on: 'box', box: 'title', from: { steps, at }, said: { ...said } });
+    of(3, { turn: 90, ...onSide });
+    of(0, { opacity: 0.5 });
+    await made();
+    to('This page');
+    adjusting.letGo(adjusting.dialOf('turn')!);
+    expect(saidAt['This page']()).toEqual({ ...lying, opacity: 0.5 });
+  });
+});
+
 describe('where a box is placed from', () => {
   it('leaves it where it is, and says how far it is from there, one step of undo, also for all pages afterwards', async () => {
     const { project, tides, take, to, adjusting, settled } = await setUp();
@@ -967,6 +1046,62 @@ describe('all boxes that a text runs through', () => {
       b1: { inner: 0, top: 100, width: 90, turn: 90 },
       b2: { turn: 90, inner: 194, width: 12, top: 6, height: 200 },
     });
+  });
+
+  it('that the design has lie as they did, each with its own room, once Rotation is reset', async () => {
+    const { project, tides, pages, take, to, adjusting, settled } = await setUp();
+    const at = (name: string) => `pages/text/boxes/${name}`;
+    const own = { b1: { inner: 0, width: 90 }, b2: { inner: 100, width: 200 } };
+    /** What is said of both: where each stands, how large it is and how it is turned. */
+    const said = () => {
+      const all = Object.entries(project.designSaid(PROJECT));
+      const of = (name: string) =>
+        all.flatMap(([path, so]) =>
+          path.startsWith(at(name)) ? [[path.slice(at(name).length + 1), so]] : [],
+        );
+      const { carries: _, ...b1 } = Object.fromEntries(of('b1'));
+      const { carries: __, ...b2 } = Object.fromEntries(of('b2'));
+      return { b1, b2 };
+    };
+    const made = async () => {
+      const now = said();
+      const box = { carries: 'element' as const, said: tides, y: 150, height: 12, things: [] };
+      const one = (name: 'b1' | 'b2'): MapBox => {
+        const { inner, width } = own[name];
+        const { turn = 0 } = now[name];
+        return { ...box, name, path: at(name), x: 50 + inner, width, turn };
+      };
+      core.more = [one('b1'), one('b2')];
+      const sides = (name: 'b1' | 'b2') => ({ turn: 0, top: 100, ...own[name], ...now[name] });
+      core.sides = { b1: sides('b1'), b2: sides('b2') };
+      await pages.refresh(true);
+      await settled();
+    };
+    const carries = ['b1', 'b2'].map((name) => [`${at(name)}/carries`, { element: tides }]);
+    sayDesignIn(project, PROJECT, Object.fromEntries(carries));
+    await made();
+    await take({ box: { name: 'b1', nth: 0 } });
+    adjusting.through = {
+      boxes: ['b1', 'b2'].map((name) => ({ page: 1, name, path: at(name), design: 'text' })),
+    } as never;
+    to('All boxes of “The tides”');
+    adjusting.fix(90, adjusting.dialOf('turn')!);
+    await settled();
+    // Both 12 high, their middles 95 and 250 across the page and 156 down it.
+    const onSide = {
+      b1: { turn: 90, inner: 39, width: 12, top: 61, height: 90 },
+      b2: { turn: 90, inner: 194, width: 12, top: 6, height: 200 },
+    };
+    expect(said()).toEqual(onSide);
+    await made();
+    adjusting.letGo(adjusting.dialOf('turn')!);
+    await settled();
+    expect(said()).toEqual({
+      b1: { ...own.b1, top: 100, height: 12 },
+      b2: { ...own.b2, top: 100, height: 12 },
+    });
+    project.undo();
+    expect(said()).toEqual(onSide);
   });
 });
 

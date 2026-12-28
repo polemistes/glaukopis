@@ -372,13 +372,15 @@ is of (`Dial.home`), or within an element where one was chosen.
 **Several boxes have the settings that all of them have** (`sharedBy` in `everything/shared.ts`), but what is of a box on all its
 pages. Where they are not alike a dial is `mixed`, with nothing as its value, and its field is empty. What is said is said of each by
 its own dial, on its page alone, or for all like it where that is the only one yet, in one step of undo (`Adjusting`, `#sayOfAll`).
-Where how they are turned is let go of, each is as what lies under that has it, with the room that it takes so.
 
 **How far a box is from its outer side or from the foot** is nothing to one that is said to stand from the other side and to be so
 wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
 
 **Placed from other edges a box stays where it is**, and how far it is from each side is another number, said in the same step (`placedFrom` in `moving/sizing.ts`).
 So it is as that is reset: the box is then placed from what the document type has, or what is said further out (`#under`).
+
+**As how a box is turned is let go of**, it lies or stands as what lies under that has it, about its own middle and with the room that it takes so
+(`#turnedBack`): one box, several that are taken, or all that a text runs through, at every place where it can be said.
 
 **Of all boxes that a text runs through** what is written goes for all, but how large each is, where it stands, how it is turned and what it comes
 before is asked to be less or more from what it has itself (`OF_EACH`, `#sayOfEach`; a field of a number is told so by `each` of `stands`), and each is

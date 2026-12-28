@@ -592,9 +592,13 @@ export class Adjusting {
     const on = { ...now.map, panel: box.panel };
     return { turn, ...placeOf(on, now.page, roomOf(rect, turn, true), said, room) };
   }
-  /** The same where it is let go of how a box is turned. One that was drawn is then turned by nothing, as where that is written. */
-  #turnedBack(dial: Dial, now: Taken | null): BoxSaid | null {
-    const said = now?.drawn ? this.#turned(dial, 0, now) : null;
+  /**
+   * The same where how a box is turned is let go of at a place: it is turned as what lies under that has it (`#under`),
+   * with the room that it takes so, and that is not said of it. One that was drawn is then turned by nothing.
+   */
+  #turnedBack(dial: Dial, place: Place, now: Taken | null): BoxSaid | null {
+    if (dial.id !== 'turn') return null;
+    const said = this.#turned(dial, this.#under(dial, place, now).turn, now);
     return said && { ...said, turn: undefined };
   }
   /** Turns the box that is taken so. Whether it was such. */
@@ -644,7 +648,9 @@ export class Adjusting {
           for (const { box, one, dial, said } of all) {
             const { to, saying } = said!;
             const turned =
-              to === undefined ? this.#turnedBack(dial, one.now) : this.#turned(dial, to, one.now);
+              to === undefined
+                ? this.#turnedBack(dial, place, one.now)
+                : this.#turned(dial, to, one.now);
             const says = [{ dial, saying }, ...this.#goesWith(dial, place, to, one)];
             if (turned) sayOfAll(this.#project, this.#at, [box], turned);
             else this.#writeThrough([box], place, says);
@@ -710,11 +716,11 @@ export class Adjusting {
   ) {
     this.change(() => {
       for (const { one, dial, place, now, saying } of each) {
-        // Let go of, they are turned as they are without it, and that is said of none of them.
-        const goes = dial.id === 'turn' && now === undefined;
-        const to = goes ? this.#under(dial, place, one.now).turn : now;
-        const turned = this.#turned(dial, to, one.now);
-        if (turned) this.#sayOfBox(goes ? { ...turned, turn: undefined } : turned, one, place);
+        const turned =
+          now === undefined
+            ? this.#turnedBack(dial, place, one.now)
+            : this.#turned(dial, now, one.now);
+        if (turned) this.#sayOfBox(turned, one, place);
         else this.#write(place, [{ dial, saying }, ...this.#goesWith(dial, place, now, one)], one);
       }
     });
@@ -766,7 +772,7 @@ export class Adjusting {
     if (!place || !isSaid(before)) return;
     if ((dial.id === 'from' || dial.id === 'turn') && this.#isOfEach(dial, place))
       return this.#sayOfEach(dial, place, () => ({ to: undefined, saying: NOTHING }));
-    const said = this.#turnedBack(dial, this.#now);
+    const said = this.#turnedBack(dial, place, this.#now);
     if (said) return this.sayOfBox(said);
     this.#say(dial, place, NOTHING, null);
   }
@@ -1111,12 +1117,10 @@ export class Adjusting {
     if (!place || !box.path) return;
     if (place.at === 'here') {
       if (!target) return;
-      const last = made.at(-1);
       const said = Object.fromEntries(
-        Object.entries({ ...last?.said, ...more }).filter(([, value]) => value !== undefined),
+        Object.entries(more).filter(([, value]) => value !== undefined),
       );
-      this.#keep(last ?? target, said, last);
-      return;
+      return this.#writeAt(target, made, [{ saying: { said } }], Object.keys(more));
     }
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
     const said = withSame(this.#project, more, box) as Record<string, unknown>;
@@ -1587,7 +1591,7 @@ export class Adjusting {
   #writeAt(
     target: Target,
     made: readonly Adjusted[],
-    all: readonly Say[],
+    all: readonly Pick<Say, 'saying'>[],
     names: readonly string[],
   ) {
     const has = (one: Adjusted) => names.some((name) => name in one.said);
