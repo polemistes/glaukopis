@@ -710,8 +710,11 @@ export class Adjusting {
   ) {
     this.change(() => {
       for (const { one, dial, place, now, saying } of each) {
-        const turned = this.#turned(dial, now, one.now);
-        if (turned) this.#sayOfBox(turned, one, place);
+        // Let go of, they are turned as they are without it, and that is said of none of them.
+        const goes = dial.id === 'turn' && now === undefined;
+        const to = goes ? this.#under(dial, place, one.now).turn : now;
+        const turned = this.#turned(dial, to, one.now);
+        if (turned) this.#sayOfBox(goes ? { ...turned, turn: undefined } : turned, one, place);
         else this.#write(place, [{ dial, saying }, ...this.#goesWith(dial, place, now, one)], one);
       }
     });
@@ -991,17 +994,17 @@ export class Adjusting {
     const now = one?.now ?? this.#now;
     const dials = one?.dials ?? this.dials;
     return dial.id === 'from'
-      ? this.#staysAt(place, to === undefined ? this.#fromUnder(dial, place, now) : to, now, dials)
+      ? this.#staysAt(place, to === undefined ? this.#under(dial, place, now).from : to, now, dials)
       : this.#givesWay(dial, place, to, now, dials);
   }
 
   /**
-   * What a box is placed from once that is let go of at a place: as all that this is laid over has it, the document type,
-   * the document and what is said within the elements further out. One that was drawn says all of it itself.
+   * What a box is said to be once a dial of it is let go of at a place: as all that this is laid over has it, the document
+   * type, the document and what is said within the elements further out. Nothing lies under one that was drawn.
    */
-  #fromUnder(dial: Dial, place: Place, now: Taken | null): unknown {
+  #under(dial: Dial, place: Place, now: Taken | null): Readonly<Record<string, unknown>> {
     const [project, at, map, box] = [this.#project, this.#at, now?.map, now?.there?.box];
-    if (!map || !box || now?.drawn) return undefined;
+    if (!map || !box || now?.drawn) return {};
     const names = Object.fromEntries(namesAt(dial, place).map((name) => [name, undefined]));
     const goes =
       place.at === 'here'
@@ -1013,7 +1016,7 @@ export class Adjusting {
     const all = (map.within ?? []).filter((id) => id !== at).reverse();
     const last = place.at === 'within' ? all.indexOf(place.element) + 1 : 0;
     const within = place.at === 'here' ? all : all.slice(0, last);
-    return boxSaidBy(project, at, design, box.name, map.left, [at, ...within], goes).from;
+    return boxSaidBy(project, at, design, box.name, map.left, [at, ...within], goes);
   }
 
   /** Placed from other edges a box stays where it is, and how far it is from each side is another number. */

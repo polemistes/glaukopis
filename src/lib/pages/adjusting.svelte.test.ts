@@ -595,8 +595,10 @@ describe('a box that is on the pages of one element alone', () => {
 });
 
 describe('several boxes', () => {
-  it('have what is said of one, each on its page, in one step of undo', async () => {
-    const { project, tides, taking, adjusting, settled, all } = await setUp();
+  /** Two boxes of a design, one over the other, both taken. */
+  async function both() {
+    const set = await setUp();
+    const { project, tides, taking, adjusting, settled } = set;
     const box = (name: string, y: number, carries: MapBox['carries']): MapBox => ({
       ...{ name, carries, path: `pages/text/boxes/${name}`, x: 50, y, width: 90, height: 12 },
       ...(carries === 'element' ? { said: tides } : {}),
@@ -612,20 +614,24 @@ describe('several boxes', () => {
     taking.takeAll(['one', 'two'].map((name) => ({ page: 1, box: { name, nth: 0 } })));
     expect(adjusting.groups).toEqual([]);
     await settled();
+    return { ...set, said: () => new Map(set.all().here?.map((one) => [one.box!, one.said])) };
+  }
+
+  it('have what is said of one, each on its page, in one step of undo', async () => {
+    const { project, adjusting, settled, said } = await both();
     expect(adjusting.together.map((one) => one.there?.box?.name)).toEqual(['one', 'two']);
     const top = () => adjusting.dialOf('fromTop')!;
     expect([top().value, top().mixed]).toEqual([50, undefined]);
     // What is of a box on all its pages is not among them.
     expect(adjusting.dialOf('onFacing')).toBeUndefined();
-    const said = () => new Map(all().here?.map((one) => [one.box!, one.said]));
     expect(adjusting.fix(20, top())).toBe(true);
     expect(top().value).toBe(20);
-    const both = (top: unknown) =>
+    const each = (top: unknown) =>
       new Map([
         ['one', { top }],
         ['two', { top }],
       ]);
-    expect(said()).toEqual(both(20));
+    expect(said()).toEqual(each(20));
     await settled();
     expect(adjusting.stands(top()).said).toBe(true);
     // Less and more are asked of each.
@@ -635,9 +641,61 @@ describe('several boxes', () => {
     adjusting.letGo(top());
     expect(said()).toEqual(new Map());
     project.undo();
-    expect(said()).toEqual(both(20));
+    expect(said()).toEqual(each(20));
     project.undo();
     expect(said()).toEqual(new Map());
+  });
+
+  it('that stand on their side lie as they did once Rotation is reset, which is said of none of them then', async () => {
+    const { project, pages, adjusting, settled, said } = await both();
+    /** The pages tell of the two as so much is said of each: where they stand before they are turned, and how. */
+    const made = async (turn: number) => {
+      const sides = { inner: 0, width: 90, turn: 0 };
+      core.sides = {
+        one: { ...sides, top: -40, ...said().get('one') },
+        two: { ...sides, top: -10, ...said().get('two') },
+      };
+      core.more = core.more.map((box) => ({ ...box, turn }));
+      await pages.refresh(true);
+      await settled();
+    };
+    await made(0);
+    const turn = () => adjusting.dialOf('turn')!;
+    adjusting.fix(90, turn());
+    // Both 90 wide and 12 high, turned about the middle: 95 across the page, and 16 and 46 down it.
+    const onSide = { turn: 90, inner: 39, width: 12, height: 90 };
+    const turned = new Map([
+      ['one', { ...onSide, top: -79 }],
+      ['two', { ...onSide, top: -49 }],
+    ]);
+    expect(said()).toEqual(turned);
+    await made(90);
+    expect(adjusting.stands(turn()).said).toBe(true);
+    adjusting.letGo(turn());
+    const lying = { inner: 0, width: 90, height: 12 };
+    expect(said()).toEqual(
+      new Map([
+        ['one', { ...lying, top: -40 }],
+        ['two', { ...lying, top: -10 }],
+      ]),
+    );
+    await made(0);
+    expect(adjusting.stands(turn()).said).toBe(false);
+    project.undo();
+    expect(said()).toEqual(turned);
+    // Those that the document has on their side stand so again.
+    const has = ['one', 'two'].map((name) => [`pages/text/boxes/${name}/turn`, 90]);
+    sayDesignIn(project, PROJECT, Object.fromEntries(has));
+    adjusting.fix(0, turn());
+    await made(0);
+    adjusting.letGo(turn());
+    const { turn: _, ...stands } = onSide;
+    expect(said()).toEqual(
+      new Map([
+        ['one', { ...stands, top: -79 }],
+        ['two', { ...stands, top: -49 }],
+      ]),
+    );
   });
 });
 
