@@ -10,7 +10,8 @@
  * paragraph, a blank line parts paragraphs, and each further blank line is
  * an empty paragraph. Only lines that begin with a hyphen or with a number
  * are a list, where they can be nothing else (`listEnd`). In code it stays as it is written,
- * the empty lines too, in the paragraph that it is pasted into. Where only inline text can
+ * the empty lines too, in the paragraph that it is pasted into, and what another program says
+ * there of how it looks is not read. Where only inline text can
  * stand, as in a note, every line break is a break, and so is the end of a paragraph; and the
  * words of a note that is pasted into a note stand in brackets.
  * In a name, which is one line, both are a space, and nothing comes there of a note or of a number at a place.

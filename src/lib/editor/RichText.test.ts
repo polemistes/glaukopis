@@ -429,6 +429,43 @@ describe('what is copied and pasted', () => {
     }
   });
 
+  /** What programs put on the clipboard beside the words of some code: an editor of code, a page with it, one that has its lines in a table. */
+  const codeLooks = {
+    'lines in blocks of their own':
+      `<meta charset='utf-8'><div style="font-family: monospace;white-space: pre;"><div><span style="color: #c586c0;">def</span>` +
+      ` f(x):</div><div>    - 1. y</div><br><br><div>\treturn  <b>x</b></div></div>`,
+    'all of it as it was written':
+      '<pre><code>def f(x):\n    - 1. y\n\n\n\treturn  x\n</code></pre>',
+    'lines in a table':
+      '<table><tr><td>1</td><td>def f(x):</td></tr><tr><td>2</td><td>- 1. y</td></tr></table>',
+  };
+  it.each(Object.entries(codeLooks))(
+    'has the words as they were written in a paragraph of code, where HTML with %s is beside them',
+    async (_, html) => {
+      const wrath = project();
+      const text = 'def f(x):\n    - 1. y\n\n\n\treturn  x\n';
+      const mine = wrath.createPassageKind({ name: 'My', family: 'paragraph', basedOn: 'code' })!;
+      for (const kind of ['code', mine]) {
+        const { id, view } = editorOf(wrath, [paragraph([words('a:b')], kind)]);
+        view.focus();
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+        await pasteAll(view, { 'text/html': html, 'text/plain': text });
+        expect(linesOf(wrath, id)).toEqual([`${kind}: a:def f(x):\n    - 1. y\n\n\n\treturn  xb`]);
+      }
+      // In any other text it is as it looks, and so is what was copied here, in code too.
+      const { id, view } = editorOf(wrath, [paragraph([words('A')])]);
+      view.focus();
+      await pasteAll(view, { 'text/html': '<b>x</b>', 'text/plain': 'x' });
+      const bold = [{ content: [{ text: 'x', marks: { strong: {} } }, words('A')] }];
+      expect(wrath.blocksOf(id)).toMatchObject(bold);
+      const copy = allCopied(view);
+      const into = editorOf(wrath, [paragraph([], 'code')]);
+      into.view.focus();
+      await pasteAll(into.view, copy);
+      expect(wrath.blocksOf(into.id)).toMatchObject([{ name: 'code', ...bold[0] }]);
+    },
+  );
+
   it('has the image of a file that was copied in a file manager, also where that says where it is as text beside it', async () => {
     const { pictures } = await import('$lib/files/pictures.svelte');
     const path = '/home/me/Harbour.png';

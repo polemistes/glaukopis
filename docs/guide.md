@@ -593,7 +593,8 @@ as an empty paragraph. Every sign in it stays as it is written. Lines that
 begin with a hyphen or with a number come in as a list, with the numbers that
 they had and set in as they were; a single line that begins with a number, as
 *17. mai 1814*, is no list. In code it all stays as it was written, line for line, the
-empty lines too. In a name, which is one line, there is a space where a line ended.
+empty lines too, also where it comes from an editor of code with its colours. In a name,
+which is one line, there is a space where a line ended.
 
 **Undo** and **Redo**, **Ctrl+Z** and **Ctrl+Shift+Z** or the two arrows in
 the bar, go to the place of what is undone or done again: the cursor stands

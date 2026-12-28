@@ -8,6 +8,7 @@
     type Command,
     type Transaction,
   } from 'prosemirror-state';
+  import { isInTable } from 'prosemirror-tables';
   import { insertPoint } from 'prosemirror-transform';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import { menuState } from '$lib/ui/menu.svelte';
@@ -330,6 +331,22 @@
     return true;
   }
 
+  /**
+   * Text from another program pasted into code, where that says beside it how it looks, as an editor of code does: it is
+   * the text that is pasted, as it is written there. Cells of a table that are pasted in one go into its cells still.
+   */
+  function pastedCode(v: EditorView, event: ClipboardEvent): boolean {
+    const data = event.clipboardData;
+    const [text, html] = ['text/plain', 'text/html'].map((as) => data?.getData(as) ?? '');
+    const at = v.state.selection.$from;
+    if (!text || !html || !inCode(at, holder.passageKinds)) return false;
+    const came = cameOf(event);
+    if (came.fromGlaukopis || (isInTable(v.state) && /<(table|tr)[\s>]/i.test(html))) return false;
+    event.preventDefault();
+    put(v, pastedText(text, at), came);
+    return true;
+  }
+
   /** Where what is pasted came from, as much as the paste says. */
   function cameOf(event: ClipboardEvent): Came {
     const data = event.clipboardData;
@@ -512,7 +529,7 @@
 
   /** Pictures that were pasted become figures. Returns whether there were any. */
   function pasted(v: EditorView, event: ClipboardEvent): boolean {
-    if (pastedList(v, event)) return true;
+    if (pastedList(v, event) || pastedCode(v, event)) return true;
     // A picture copied as a file in a file manager is taken in from where it is.
     const paths = pastedPaths(event.clipboardData);
     const files = [...(event.clipboardData?.files ?? [])]
