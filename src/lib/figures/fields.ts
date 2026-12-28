@@ -12,6 +12,7 @@ import { levelsAt } from '$lib/document/levels';
 import { t } from '$lib/i18n';
 import { askOf, isAsked } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 import { showWords, type Shown } from './counted';
 import type { Within } from './numbering.svelte';
 
@@ -93,4 +94,50 @@ export function fieldsThere(document: InDocument | null): Asked[][] {
 export function showField(el: HTMLElement, shown: Shown & { says: string }) {
   showWords(el, shown);
   el.classList.toggle('named', !shown.says);
+}
+
+// ---- the menu of a field ----
+
+/** What the menu of a count is made of, wherever that stands. */
+export interface CountMenu {
+  /** How it is written, by an example; nothing said is figures. */
+  written: string | null | undefined;
+  onwritten: (written: string | null) => void;
+  /** What it can be instead. */
+  shows: MenuItem[];
+  /** Asks for the words that go with it. */
+  onwords: () => void;
+  onremove: () => void;
+}
+
+/** How a count can be written: by an example, and as it is shown to choose among. */
+const WRITTEN: readonly [string, string][] = [
+  ['1', '1, 2, 3'],
+  ['i', 'i, ii, iii'],
+  ['I', 'I, II, III'],
+  ['a', 'a, b, c'],
+  ['A', 'A, B, C'],
+];
+
+/** What stands last in the menu of any field: the words that go with it, and its going. */
+export const lastOfMenu = ({ onwords, onremove }: Pick<CountMenu, 'onwords' | 'onremove'>) => [
+  { kind: 'separator' as const },
+  { label: t('figures-field-words'), action: onwords },
+  { label: t('common-remove'), action: onremove },
+];
+
+/** The menu of a count. */
+export function countMenu({ written, onwritten, shows, ...last }: CountMenu): MenuItem[] {
+  return [
+    { kind: 'heading', label: t('figures-field-written') },
+    ...WRITTEN.map(([example, label]) => ({
+      label,
+      checked: example === (written || '1'),
+      // Figures are how it is written where nothing is said.
+      action: () => onwritten(example === '1' ? null : example),
+    })),
+    { kind: 'separator' },
+    { kind: 'submenu', label: t('figures-field-shows'), items: shows },
+    ...lastOfMenu(last),
+  ];
 }

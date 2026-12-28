@@ -310,6 +310,8 @@ adjust-entry = Entry text
 adjust-field-number = Number
 # How many there have been by now with the same words before it.
 adjust-field-count = Count
+# The same where its number is written otherwise than in figures: Count i. $field is what the field is called, $form the first number as it is written: i, I, a or A.
+adjust-field-written = { $field } { $form }
 adjust-field-name = Name
 adjust-field-page = Page number
 adjust-field-next = Page of the next box

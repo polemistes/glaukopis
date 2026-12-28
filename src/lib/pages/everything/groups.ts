@@ -42,6 +42,7 @@ import { isHigh, roomOf } from '../drawn-boxes';
 import { sidesOf } from '../moving/sizing';
 import { nameTold } from '$lib/fonts/design-names';
 import { colourTold } from '../fields/colours';
+import { countOf } from '../fields/fields-text';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
 import { panelsOf } from '../fields/panels';
 import { edgeOf, edgeSaid, type Edge, type EdgeSaid } from '../fields/sides';
@@ -433,23 +434,34 @@ export function wordKinds({ passageKinds: own }: Pick<Project, 'passageKinds'>):
   ];
 }
 
-/** What something begins with, read in the language of the document; and as it is said again, by the names of its words while they are not changed. */
+const FIELDS = /\{[^{}]*\}/g;
+
+/**
+ * What something begins with, read in the language of the document; and as it is said again, by the names of its words while
+ * they are not changed: also where a field among them is, as how a count is written.
+ */
 export function beginsRead({ text, kind }: CaptionSaid, about: Pick<About, 'project' | 'at'>) {
   const read = wordOf(text, about);
+  const words = (of: string) => JSON.stringify(of.split(FIELDS));
+  const said = (now: string) => {
+    if (words(now) !== words(read)) return now;
+    const fields = now.match(FIELDS) ?? [];
+    let n = 0;
+    return text.replace(FIELDS, () => fields[n++]);
+  };
   return {
     value: { text: read, kind },
-    said: (now: CaptionSaid): CaptionSaid => ({
-      ...now,
-      text: now.text === read ? text : now.text,
-    }),
+    said: (now: CaptionSaid): CaptionSaid => ({ ...now, text: said(now.text) }),
   };
 }
 
-/** The same in a few words, with a number where it has one, and without the space that comes before what is written after it. */
+/** The same in a few words, with the first number where it has one, and without the space that comes before what is written after it. */
 export const beginsTold = ({ text }: CaptionSaid): string =>
   text
-    .replace(/\{([^{}|]*)\|?([^{}|]*)\|?([^{}]*)\}/g, (_, says: string, before, after) =>
-      [before, /^\s*(count|number)/.test(says) ? '1' : '…', after].join(''),
+    .replace(/\{([^{}|]*)\|?([^{}|]*)\|?([^{}]*)\}/g, (said, says: string, before, after) =>
+      [before, countOf(said)?.written || (/^\s*(count|number)/.test(says) ? '1' : '…'), after].join(
+        '',
+      ),
     )
     .trim();
 

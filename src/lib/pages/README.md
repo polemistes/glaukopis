@@ -522,7 +522,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `doing/` | What can be done with what is taken: the table of it, a right click, the search, what is copied, and what lies on a page and in which order |
 | `panel/` | The panel beside the pages |
 | `everything/` | All that can be said of what is taken: every setting, which thing has which, what several boxes have together, and the row of one |
-| `fields/` | The fields that a setting is changed in |
+| `fields/` | The fields that a setting is changed in. Words with fields among them are `FieldsText.svelte`, where a count has the menu that it has in a text |
 | `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; whether pages are added for its text; on which page an element has its box |
 | `moving/` | What is moved, by the pointer, the keys or to the middle of its page: boxes, to another page too, and an image of a text to a place of its own, or by its *Position*; a box made another size; the number of a heading off its name; how near text comes |
 | `through/` | An element or images dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |

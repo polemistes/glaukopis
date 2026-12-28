@@ -906,14 +906,14 @@ describe('everything about one thing', () => {
     const look = {
       ...whole.look,
       'captions/figure': { text: '@figure {number-chapter||.}{count}', kind: 'caption-number' },
-      'captions/table': { text: '@table {count}. ', kind: '' },
+      'captions/table': { text: '@table {count-i}. ', kind: '' },
       'captions/equation': { text: '({count})', kind: '' },
     };
     const paths = Object.fromEntries(Object.keys(look).map((name) => [name, name]));
     const all = { ...whole, look, paths };
     const of = { way: { over: 'document', page: 1 }, told: all, whole } as Taken;
     const captions = groupsOf(of, about).find((group) => group.id === 'captions')!;
-    expect(captions.told).toBe('Figure 1.1, Table 1.');
+    expect(captions.told).toBe('Figure 1.1, Table i.');
     const [figure] = captions.dials;
     const now = { text: 'Figure {number-chapter||.}{count}', kind: 'caption-number' };
     expect(figure.value).toEqual(now);
@@ -925,6 +925,11 @@ describe('everything about one thing', () => {
     const path = 'captions/figure';
     expect(saidAt(of, 'captionFigure', { ...now, kind: '' })[1]).toEqual({
       [path]: { text: '@figure {number-chapter||.}{count}', kind: '' },
+    });
+    // How its number is written is no word.
+    const roman = 'Figure {number-chapter||.}{count-I}';
+    expect(saidAt(of, 'captionFigure', { ...now, text: roman })[1]).toEqual({
+      [path]: { text: '@figure {number-chapter||.}{count-I}', kind: 'caption-number' },
     });
     expect(saidAt(of, 'captionFigure', { ...now, text: 'Plate {count}' })[1]).toEqual({
       [path]: { text: 'Plate {count}', kind: 'caption-number' },

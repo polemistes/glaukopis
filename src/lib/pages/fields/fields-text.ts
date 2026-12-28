@@ -29,7 +29,16 @@ export const schema = new Schema({
       atom: true,
       attrs: { said: {}, name: {} },
       leafText: (node) => node.attrs.said,
-      toDOM: ({ attrs }) => ['span', { class: 'in-words', 'data-said': attrs.said }, attrs.name],
+      // A count has a menu (`FieldsText.svelte`).
+      toDOM: ({ attrs }) => [
+        'span',
+        {
+          class: 'in-words',
+          'data-said': attrs.said,
+          ...(countOf(attrs.said) ? { role: 'button', 'aria-haspopup': 'menu' } : {}),
+        },
+        attrs.name,
+      ],
     },
   },
 });
@@ -37,13 +46,37 @@ export const schema = new Schema({
 /** What stands in a field: what it says, and the words right before it and right after it, `{number||.}`. */
 const within = (said: string) => said.replace(/^\{|\}$/g, '').split('|');
 
-/** One field, by the name it has among those offered, with the words that go with it; another is told by what stands in it. */
+/** A count as it stands in the words: how it is written, by an example, and the words that go with it. */
+export interface CountSaid {
+  written: string;
+  before: string;
+  after: string;
+}
+/** That of a field; nothing of one that is no count. */
+export function countOf(said: string): CountSaid | null {
+  const [what, before = '', after = ''] = within(said);
+  const [is, written = ''] = /^\s*count(?:-(.+?))?\s*$/.exec(what) ?? [];
+  return is === undefined ? null : { written, before, after };
+}
+/** The same the other way. The words that go with it have none of the signs that tell a field from the words about it. */
+export function countSaid({ written, before, after }: CountSaid): string {
+  const [first, last] = [before, after].map((words) => words.replace(/[{}|]/g, ''));
+  return `{count${written && `-${written}`}${first || last ? `|${first}|${last}` : ''}}`;
+}
+
+/**
+ * One field, by the name it has among those offered, with the words that go with it; another is told by what stands in it. A
+ * count that is written otherwise than in figures has the form of its number after its name.
+ */
 export function fieldNode(said: string, fields: readonly FieldOf[]): Node {
   const [what, before = '', after = ''] = within(said);
-  const known = fields.find((of) => of.said === said || within(of.said)[0].trim() === what.trim());
+  const { written } = countOf(said) ?? {};
+  const is = written ? 'count' : what.trim();
+  const known = fields.find((of) => of.said === said || within(of.said)[0].trim() === is);
   const name =
     said === TAB ? (fields.find((of) => of.said === TAB) ?? tabField()).name : known?.name;
-  return schema.nodes.field.create({ said, name: before + (name || what.trim()) + after });
+  const called = name && written ? t('adjust-field-written', { field: name, form: written }) : name;
+  return schema.nodes.field.create({ said, name: before + (called || what.trim()) + after });
 }
 
 /** Words with the fields in them as things of their own, on one line. */

@@ -799,7 +799,8 @@ well, *(1)*, which stands beside it.
 **What captions begin with** is said by the document. With nothing selected on the
 pages, the panel has it under **Captions**: for **Images**, **Tables** and
 **Equations**, each a text that can have fields in it, and under it the kind of words
-that this is of. What you put in after that gets
+that this is of. Press a *Count* in it for the menu that a *Count* has in a text (see
+*Fields*): how it is written, as *i, ii, iii*, is said there. What you put in after that gets
 a caption that begins so, and from then on it is your own text: it is not changed when
 you say something else there. Where nothing is said, what you put in has no caption.
 A paragraph that you give the kind **Caption** or **Table caption** begins as is said there

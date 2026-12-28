@@ -15,9 +15,11 @@ import { askOf } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import {
+  countMenu,
   fieldName,
   fieldShown,
   fieldsThere,
+  lastOfMenu,
   showField,
   type Asked,
   type InDocument,
@@ -59,15 +61,6 @@ export const fieldItems = (view: EditorView): MenuItem[] =>
     insertField(field)(view.state, view.dispatch);
     view.focus();
   });
-
-/** How a count can be written: by an example, and as it is shown to choose among. */
-const WRITTEN: readonly [string, string][] = [
-  ['1', '1, 2, 3'],
-  ['i', 'i, ii, iii'],
-  ['I', 'I, II, III'],
-  ['a', 'a, b, c'],
-  ['A', 'A, B, C'],
-];
 
 // ---- in an editor ----
 
@@ -210,7 +203,6 @@ export class FieldView implements NodeView {
     // Selected while its menu is open, so that it is seen which.
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
     const now = askedOf(this.#node);
-    const written = String(this.#node.attrs.written || '1');
     const all = choices(
       documentIn(view),
       // What it was as a count is nothing of another field.
@@ -220,28 +212,17 @@ export class FieldView implements NodeView {
       },
       now,
     );
-    const items: MenuItem[] =
-      now.says === 'count'
-        ? [
-            { kind: 'heading', label: t('figures-field-written') },
-            ...WRITTEN.map(([example, label]) => ({
-              label,
-              checked: example === written,
-              // Figures are how it is written where nothing is said.
-              action: () => this.#set({ written: example === '1' ? null : example }),
-            })),
-            { kind: 'separator' },
-            { kind: 'submenu', label: t('figures-field-shows'), items: all },
-          ]
-        : [{ kind: 'heading', label: t('figures-field-shows') }, ...all];
+    const last = { onwords: () => this.#words(), onremove: () => this.#set(null) };
     openMenu(
       anchorOf(view, this.dom, pos),
-      [
-        ...items,
-        { kind: 'separator' },
-        { label: t('figures-field-words'), action: () => this.#words() },
-        { label: t('common-remove'), action: () => this.#set(null) },
-      ],
+      now.says === 'count'
+        ? countMenu({
+            written: this.#node.attrs.written,
+            onwritten: (written) => this.#set({ written }),
+            shows: all,
+            ...last,
+          })
+        : [{ kind: 'heading', label: t('figures-field-shows') }, ...all, ...lastOfMenu(last)],
       { align: 'start', onclose: () => goOnAfter(view, this.#getPos()) },
     );
   };

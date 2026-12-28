@@ -3,15 +3,29 @@
    * Words with fields in them (`fields-text.ts`): what is typed is the words,
    * and the fields are small pieces among them, put in by the buttons under.
    * What was written is told by Enter and by going from it, and a field as it
-   * is put in; Escape leaves it as it was.
+   * is put in; Escape leaves it as it was. A count has the menu that it has in a text,
+   * where it is pressed, and by Enter where it is selected.
    */
   import { keymap } from 'prosemirror-keymap';
   import { baseKeymap } from 'prosemirror-commands';
-  import { EditorState, Selection } from 'prosemirror-state';
+  import { EditorState, NodeSelection, Selection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
   import { keysOfItsOwn } from '$lib/editor/base/keys';
-  import { putField, wordsMoved, wordsRead, wordsWritten, type FieldOf } from './fields-text';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
+  import { countMenu } from '$lib/figures/fields';
+  import { openMenu } from '$lib/ui/menu.svelte';
+  import {
+    countOf,
+    countSaid,
+    fieldNode,
+    putField,
+    wordsMoved,
+    wordsRead,
+    wordsWritten,
+    type CountSaid,
+    type FieldOf,
+  } from './fields-text';
 
   interface Props {
     label: string;
@@ -55,8 +69,8 @@
             if (state) view!.updateState(state);
             return !!state;
           },
-          Enter: () => {
-            tell();
+          Enter: ({ selection }) => {
+            if (!(selection instanceof NodeSelection) || !openCount(selection.from)) tell();
             return true;
           },
         }),
@@ -83,6 +97,10 @@
           if (el?.isConnected) tell();
           return false;
         },
+        click: (of, { target }) => {
+          const piece = target instanceof Element && target.closest('.in-words');
+          return !!piece && openCount(of.posAtDOM(piece, 0));
+        },
         keydown: (of, event) => {
           if (event.key === 'Escape' && written() !== now) {
             of.updateState(stateOf(now));
@@ -107,6 +125,48 @@
       if (view && wordsWritten(view.state.doc) !== words) view.updateState(stateOf(words));
     });
   });
+
+  /** The menu of the count at a place in the words; nothing where no count stands there. */
+  function openCount(at: number): boolean {
+    const said = view?.state.doc.nodeAt(at)?.attrs.said as string | undefined;
+    const count = said ? countOf(said) : null;
+    const piece = view?.nodeDOM(at);
+    if (!view || !count || !(piece instanceof HTMLElement)) return false;
+    // Selected while its menu is open, so that it is seen which.
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)));
+    /** Has another stand in its place, or none, where it stands there still. */
+    const change = (to: string | null) => {
+      if (!view || view.state.doc.nodeAt(at)?.attrs.said !== said) return;
+      const { tr } = view.state;
+      view.dispatch(
+        to === null ? tr.delete(at, at + 1) : tr.replaceWith(at, at + 1, fieldNode(to, fields)),
+      );
+      tell();
+    };
+    const say = (more: Partial<CountSaid>) => change(countSaid({ ...count, ...more }));
+    openMenu(
+      piece,
+      countMenu({
+        written: count.written,
+        onwritten: (written) => say({ written: written ?? '' }),
+        shows: fields.map((field) => ({
+          label: field.name,
+          checked: !!countOf(field.said),
+          action: () => !countOf(field.said) && change(field.said),
+        })),
+        onwords: () =>
+          editorUi.wordField({
+            name: fields.find((field) => countOf(field.said))?.name ?? '',
+            before: count.before,
+            after: count.after,
+            onset: say,
+          }),
+        onremove: () => change(null),
+      }),
+      { align: 'start', onclose: () => view?.focus() },
+    );
+    return true;
+  }
 
   function put(field: FieldOf) {
     if (!view) return;
@@ -163,6 +223,9 @@
     line-height: 18px;
     white-space: nowrap;
     cursor: default;
+  }
+  .written :global(.in-words[role='button']) {
+    cursor: pointer;
   }
   .written :global(.in-words.ProseMirror-selectednode) {
     background: var(--accent);

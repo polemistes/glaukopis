@@ -8,7 +8,7 @@ fields.
 | `views.svelte.ts` | How these stand in an editor |
 | `html.ts`, `hydrate.svelte.ts` | A text drawn without an editor, and what is put into it after |
 | `numbering.svelte.ts` | The number and the name of each heading, figure, table, formula and count, and what fields say |
-| `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says; how one stands in an editor, and its menu |
+| `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says, and the menu of a count, which it has also in the words of a design (`pages/fields/FieldsText.svelte`); how one stands in an editor, and its menu |
 | `counted.ts` | The number of a count where one writes, in square brackets that are no text |
 | `pointing.ts` | What a cross-reference says, and the ways in which it can point to something |
 | `math.svelte.ts`, `FormulaPanel.svelte`, `breaking.ts` | Formulas |
