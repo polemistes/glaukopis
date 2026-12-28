@@ -111,7 +111,9 @@ function settingsOf(paragraph: Y.XmlElement, text: Text): Settings | null {
     return Number.isFinite(n) && n >= 1 ? n : 0;
   };
   const sideIn = (value: unknown) => (value === 'left' || value === 'right' ? value : null);
-  const look = (what: string) => text.looks.lookOf(text.element, 'verse', what);
+  const { looks, element } = text;
+  const look = (what: string) =>
+    looks.lookOf(element, 'verse', what) ?? looks.designOf(element, 'lines', what);
   return {
     how,
     every: whole(said('every')) || whole(look('every')) || 5,

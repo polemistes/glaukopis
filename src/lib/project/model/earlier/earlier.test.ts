@@ -524,6 +524,29 @@ describe('the numbers of lines of an earlier version', () => {
     ]);
   });
 
+  it('stand as often and on the side that the design of the packages after v0.3.3 said', () => {
+    const doc = docOf(LINES);
+    const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(
+      ([, one]) => 'look' in ((one.get('document') as object) ?? {}),
+    )!;
+    n.delete('document');
+    n.set('design:lines/every', 2);
+    n.set('heldType', { type: { id: 'plain' }, design: { lines: { every: 5, side: 'right' } } });
+    convert(doc);
+    const project = new Project(null);
+    project.load(Y.encodeStateAsUpdate(doc), []);
+    expect(linesPrinted(project)[project.node(id)!.title]).toEqual([
+      '',
+      'R2',
+      '',
+      'R4',
+      '',
+      'L2',
+      '',
+      'L4',
+    ]);
+  });
+
   it('that were typed and nothing else stand at places, and that of a point of a list stays with it', () => {
     const project = opened(LINES);
     const [verse, prose] = blocksOf(project, 'Given') as ParagraphBlock[];

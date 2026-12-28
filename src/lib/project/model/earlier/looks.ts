@@ -144,23 +144,28 @@ export class Looks {
   }
 
   /**
-   * What the design of a document says of the labels of its images, of its tables or of its equations, as the packages between
-   * v0.3.3 and this version had it: those let every type say none. Nothing where the document holds no type, which is as
-   * v0.3.3 left it.
+   * What the design of the pages of an element said at a way into it, in the packages between v0.3.3 and this version: by the
+   * nearest over it that said so, or in the type that the document held. Nothing where neither did, or there was no design yet.
+   */
+  designOf(element: string, ...way: string[]): unknown {
+    for (const n of this.over(element)) {
+      const said = n.get(`design:${way.join('/')}`);
+      if (said !== undefined) return said;
+      const held = record(n.get('heldType'));
+      if (held) return at(held.design, way);
+    }
+    return undefined;
+  }
+
+  /**
+   * The label that it said for all images, for all tables or for all equations; empty for none, as every type had it. Nothing
+   * where the document holds no type, which is as v0.3.3 left it.
    */
   labelOfAll(element: string, of: string): string | undefined {
-    let isHeld = false;
-    for (const n of this.over(element)) {
-      const said = n.get(`design:labels/${of}`);
-      if (typeof said === 'string') return said;
-      const held = record(n.get('heldType'));
-      if (!held) continue;
-      isHeld = true;
-      const its = at(held, ['design', 'labels', of]);
-      if (typeof its === 'string') return its;
-      break;
-    }
-    return isHeld ? '' : undefined;
+    const said = this.designOf(element, 'labels', of);
+    if (typeof said === 'string') return said;
+    for (const n of this.over(element)) if (record(n.get('heldType'))) return '';
+    return undefined;
   }
 
   /** Whether an element is on the cover alone, or stands under one that is, where nothing was counted. */
