@@ -39,12 +39,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 ## Notes and numbers
 
-Of 23 and 24 the owner makes a plan of their own later.
-
-23. **The numbers of printed lines begin from 1 on every page**, and cannot go on through a chapter. Where: `LineNumbers`
-    in `design.rs`.
-24. ***Number every line* holds for the whole document**, not for one element, as one poem in a book. Where: `asides` in
-    `reading.rs`.
 25. **A reference style that says *see note 5* counts the notes from 1 under each bibliography**, whatever the design
     says of their numbers. Not tried. Where: `asking.rs`.
 26. **For the form of the number before a caption, *None* is still offered**, and gives an empty sign rather than taking
