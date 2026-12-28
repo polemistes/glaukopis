@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Numbering } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 import { writeBody } from './blocks';
-import { shareNumberings } from './changing/numberings-moved';
+import { goOnInRest, shareNumberings } from './changing/numberings-moved';
 import { countText, NOTHING_COUNTED, unitsOf } from './numberings';
 import { holding, numberingsReaching } from './numberings-reach';
 import { Project } from './project.svelte';
@@ -134,5 +134,26 @@ describe('an element that is divided', () => {
     const under = p.addChild(whole)!;
     shareNumberings(p, whole, under);
     expect(p.node(under)!.numberings).toEqual([]);
+  });
+
+  it('has a count of the document type, and of the lines of the page, go on through a passage, until the parts are joined', () => {
+    const lines = (...given: Inline[][]): Block[] => given.map((line) => paragraph(line, 'line'));
+    const ofType: Numbering[] = [{ ...LINES, id: 'T', again: 'passage' }];
+    const whole = lines([words('a')], [words('b')], [words('c')]);
+    const { p, ids } = project({ text: lines([words('a')]) }, { text: lines([words('c')]) });
+    const [first, rest] = ids;
+    p.addNumberings(PROJECT, [{ id: 'S', numbers: 'page-lines', again: 'passage' }]);
+    goOnInRest(p, first, rest, whole, numberingsReaching(p, first, ofType));
+    const mark = linemark({ numbers: { T: { again: false } } });
+    const place = { kind: 'place', numbering: 'S', said: { again: false } } as const;
+    expect(p.blocksOf(rest)).toEqual(lines([mark, place, words('c')]));
+    p.checkpoint();
+    p.moveText(rest, first, { ofType });
+    expect(p.blocksOf(first)).toEqual(lines([words('a')], [words('c')]));
+    // Where something stands between them it is said still, since the count would begin again.
+    p.undo();
+    p.setTitle(rest, 'b');
+    p.moveText(rest, first, { named: true, ofType });
+    expect(p.blocksOf(first).at(-1)).toEqual(lines([mark, place, words('c')])[0]);
   });
 });

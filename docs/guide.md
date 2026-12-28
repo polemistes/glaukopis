@@ -1404,6 +1404,11 @@ not counted, as a speaker, and that is counted too.
 right-click the number of the first line, and uncheck **Begin again here**. At any other line you
 can check it, and the count begins again there.
 
+**An element that is divided** within a passage keeps its numbers: **Begin again here** is unchecked at
+the first line of the new element, and in a numbering of *Passages* **Part of the one before** is
+checked there. Change that at the number, and the count begins again. Where **Begin again** is **In
+each element**, it does so by itself.
+
 **Numbers for the passages themselves**, as *Listing 3*, are a numbering of **Passages**. The
 paragraphs of text between them are no passages, unless you check **Text** in **Kinds of paragraph**. The
 numbers of their lines can begin again at each of them (see *Several numberings together*).

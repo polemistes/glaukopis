@@ -259,6 +259,20 @@ export interface Reaching {
   of: Numbering;
 }
 
+/** Whether a unit is counted: as was said of it by hand, or else by itself. */
+export const isCounted = (of: Numbering, unit: Pick<Unit, 'said' | 'holds' | 'blank'>): boolean =>
+  unit.said.counted ?? countsItself(of, unit);
+
+/** The same of one of which nothing is said by hand. */
+export const countsItself = (of: Numbering, { holds, blank }: Pick<Unit, 'holds' | 'blank'>) =>
+  holds && (!blank || !!of.empty);
+
+/** Whether the count goes on from a unit: it is counted, and what was typed there, if anything, has a number in it. */
+export function isGoneOnFrom(of: Numbering, unit: Pick<Unit, 'said' | 'holds' | 'blank'>): boolean {
+  const typed = unit.said.number?.trim();
+  return isCounted(of, unit) && (!typed || !!readNumber(typed, of));
+}
+
 /** A line of a paragraph: where it begins, what is said of it, and whether there is nothing in it to read. */
 interface LineIn {
   at: number;
@@ -698,15 +712,15 @@ export function countText(
   };
 
   for (const unit of units) {
-    const { n, spot, said, holds, blank, lane, run } = unit;
+    const { n, spot, said, holds, lane, run } = unit;
     const of = byNumber.get(n);
     if (!of) continue;
     const at = after[n][lane];
     const position = said.position ?? positionOf(of);
     const set = Object.keys(said).length > 0;
     const told = { n, spot, position, set };
-    const counted = holds && (!blank || !!of.empty);
-    if (!(said.counted ?? counted)) {
+    const counted = countsItself(of, unit);
+    if (!isCounted(of, unit)) {
       const usually = { counted, shown: false, begins: false };
       if (holds || set)
         numbers.push({ ...told, label: null, printed: null, refers: '', joined: false, usually });

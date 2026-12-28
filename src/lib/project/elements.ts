@@ -32,6 +32,7 @@ import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { chooseDocument } from '$lib/documents/bringing.svelte';
 import { numbering } from '$lib/figures/numbering.svelte';
+import { ofTypeAt } from '$lib/numberings/of-type';
 import { truncate } from '$lib/references/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from './when.svelte';
@@ -138,7 +139,7 @@ function inTreeOrder(project: Project, ids: readonly string[]): string[] {
 export function joinChosen(project: Project, ids: string[], actions: ElementActions = {}) {
   if (!canJoinElements(project, ids)) return;
   const order = actions.joinOrder?.(ids) ?? inTreeOrder(project, ids);
-  const kept = project.joinElements(order);
+  const kept = project.joinElements(order, ofTypeAt(project, order[0]));
   if (!kept) return;
   actions.select?.([kept]);
   sayDone(project, { kind: 'ok', message: t('project-joined', { count: order.length }) });
@@ -287,7 +288,7 @@ function remove(project: Project, tree: Tree, tops: string[], keeping: boolean):
         // Without a text, there is nothing to find a place for.
         project.node(id)?.empty
           ? project.remove([id], { keepChildren: true })
-          : project.removeKeeping(id),
+          : project.removeKeeping(id, ofTypeAt(project, id)),
       ).length
     : project.remove(tops);
   project.checkpoint();

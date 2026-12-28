@@ -80,7 +80,10 @@ reads it.
   numberings that it had, and gives none to any other text (`changing/numberings-moved.ts`). Under an element that a numbering
   does not reach, what is said of that stays in the text and says nothing. Where an element is divided, a numbering that belongs
   to one over it counts on through both parts, and no number changes; one that belongs to the element itself is given to the new
-  part as a numbering of its own, which counts from its beginning there.
+  part as a numbering of its own, which counts from its beginning there. Where the text is divided within a passage, a paragraph or a
+  line, the first line of the new part says by hand what keeps the numbers so (`goOnInRest`): that the count does not begin again
+  there, or that what was divided is a part of the one before. Once the parts are joined again, what of that says nothing is said no
+  more (`settleJoined`).
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 

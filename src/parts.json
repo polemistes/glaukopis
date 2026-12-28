@@ -324,6 +324,7 @@
       "moving.ts",
       "names.ts",
       "numbers.ts",
+      "of-type.ts",
       "places.ts",
       "pressing.ts",
       "putting.svelte.ts",

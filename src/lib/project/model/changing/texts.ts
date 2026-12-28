@@ -7,13 +7,14 @@
  */
 
 import * as Y from 'yjs';
+import type { Numbering } from '$lib/api/numberings';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { PROJECT, type Thread } from '../types';
 import type { Tree } from '../tree';
 import { blockElements } from '../blocks';
 import { moveSaid, saidInText } from '../things-said';
-import { joinNumberings } from './numberings-moved';
+import { joinNumberings, settleJoined } from './numberings-moved';
 import { sharedBlocks } from '../spots';
 import { paragraph, readTitle } from '../text';
 
@@ -181,8 +182,14 @@ export const textChanges = {
    * that is joined to the other, its name stands before its text as a
    * paragraph, and the comments on the element itself go too. The one it
    * goes to has the sources of both. The element is left, without a text.
+   * `ofType` are the numberings of the document type.
    */
-  moveText(this: Project, from: string, into: string, options: { named?: boolean } = {}) {
+  moveText(
+    this: Project,
+    from: string,
+    into: string,
+    options: { named?: boolean; ofType?: readonly Numbering[] } = {},
+  ) {
     const source = this.fragment(from, 'body');
     const target = this.fragment(into, 'body');
     if (!source || !target || from === into) return;
@@ -199,8 +206,12 @@ export const textChanges = {
       if (parts.length && holdsNothing(target)) target.delete(0, target.length);
       const start = target.length;
       if (parts.length) target.insert(start, parts);
-      if (said) moveSaid(this, from, into, said, sharedBlocks(target, start + before).length);
-      if (moved) joinNumberings(this, from, into, target.toArray().slice(start + before));
+      const block = sharedBlocks(target, start + before).length;
+      if (said) moveSaid(this, from, into, said, block);
+      if (moved) {
+        joinNumberings(this, from, into, target.toArray().slice(start + before));
+        settleJoined(this, into, block, options.ofType);
+      }
       moveThreads(threads, into, target, start + before);
       if (parts.length || options.named) this.joinSources(into, from);
       if (source.length) source.delete(0, source.length);
@@ -219,13 +230,13 @@ export const textChanges = {
    * Deletes an element and keeps what is under its name: its text goes to
    * the end of what stands before it, and its sub-elements up to its level,
    * where it stood. Gives the element that has the text; nothing where it
-   * has nowhere to go, and then nothing is deleted.
+   * has nowhere to go, and then nothing is deleted. `ofType` as in `moveText`.
    */
-  removeKeeping(this: Project, id: string): string | null {
+  removeKeeping(this: Project, id: string, ofType?: readonly Numbering[]): string | null {
     const into = this.node(id) ? this.textGoesTo(id) : null;
     if (!into) return null;
     this.transact(() => {
-      this.moveText(id, into);
+      this.moveText(id, into, { ofType });
       this.remove([id], { keepChildren: true });
     });
     return into;

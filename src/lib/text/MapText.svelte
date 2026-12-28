@@ -25,6 +25,7 @@
   import type { Numbering } from '$lib/api/numberings';
   import { testHook } from '$lib/shell/testing';
   import { numberingItem, numberItem } from '$lib/numberings/menu';
+  import { ofTypeAt } from '$lib/numberings/of-type';
   import { widthFor } from '$lib/project/model/picture-width';
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { likeThisItems } from '$lib/editor/numbers-put';
@@ -54,8 +55,9 @@
   import LinesField from '$lib/ui/LinesField.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { kindColour } from '$lib/project/model/kinds';
+  import { numberingsReaching } from '$lib/project/model/numberings-reach';
   import { endsWritten } from '$lib/project/model/changing/links';
-  import { shareNumberings } from '$lib/project/model/changing/numberings-moved';
+  import { goOnInRest, shareNumberings } from '$lib/project/model/changing/numberings-moved';
   import { holdsNothing, moveThreadsOfRest } from '$lib/project/model/changing/texts';
   import { moveSaidOfRest } from '$lib/project/model/things-said';
   import {
@@ -597,6 +599,11 @@
         .filter(({ passage }) => passage && !passageGone(project.doc, passage))
         .map((thread) => thread.id);
     const were = onWords();
+    const [whole, reached] = [
+      project.blocksOf(id),
+      numbersOfTexts(project, documentAt).texts.get(id)?.reached ??
+        numberingsReaching(project, id, ofTypeAt(project, documentAt)),
+    ];
     project.checkpoint();
     const made = project.transact(() => {
       const newId = madeFrom(id, under);
@@ -623,6 +630,8 @@
         (thread) => project.comments.get(thread)?.element === id && !still.has(thread),
       );
       if (named.length) project.threadsTo(named, made);
+      // Where nothing of the text stays, it was not divided.
+      if (heading.cutFrom > 0) goOnInRest(project, id, made, whole, reached);
     }
     if (made && !name) project.naming.begin(made);
     else project.checkpoint();
@@ -704,7 +713,7 @@
     const before = rows[i - 1];
     project.checkpoint();
     project.transact(() => {
-      project.moveText(id, before.id, { named: true });
+      project.moveText(id, before.id, { named: true, ofType: ofTypeAt(project, documentAt) });
       project.remove([id]);
     });
     project.checkpoint();
@@ -761,7 +770,7 @@
             const body = project.fragment(into, 'body');
             const block = !body || holdsNothing(body) ? 0 : body.length;
             project.checkpoint();
-            project.removeKeeping(id);
+            project.removeKeeping(id, ofTypeAt(project, documentAt));
             project.checkpoint();
             go(into, 'body', { block });
             return true;

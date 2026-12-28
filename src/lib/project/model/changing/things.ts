@@ -15,6 +15,7 @@
 
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
+import type { Numbering } from '$lib/api/numberings';
 import { widthFor } from '../picture-width';
 import { newId } from '$lib/util/id';
 import { writeBody } from '../blocks';
@@ -27,7 +28,7 @@ import { atEnd, makeNode } from './elements';
 import { holdsNothing, isEmptyParagraph, moveThreads, nameAsParagraph, threadsOn } from './texts';
 import { sharedBlocks } from '../spots';
 import { moveSaid, saidInText, type SaidInText } from '../things-said';
-import { joinNumberings } from './numberings-moved';
+import { joinNumberings, settleJoined } from './numberings-moved';
 
 /** The picture an element's text is. */
 export interface ElementPicture {
@@ -272,9 +273,13 @@ export const thingChanges = {
    * has the sources and tags of all, what is known of the first (of another
    * where the first knew nothing), and their associations; its first reading
    * goes. The others go. Gives the one kept; none where fewer than two can be
-   * joined. One step of undo.
+   * joined. One step of undo. `ofType` are the numberings of the document type.
    */
-  joinElements(this: Project, ids: readonly string[]): string | null {
+  joinElements(
+    this: Project,
+    ids: readonly string[],
+    ofType?: readonly Numbering[],
+  ): string | null {
     const joined = [...new Set(ids)].filter((id) => this.canBeJoined(id));
     if (joined.length < 2) return null;
     const [first, ...others] = joined;
@@ -316,9 +321,11 @@ export const thingChanges = {
       const before = into.length;
       if (parts.length) into.insert(before, parts);
       for (const { id, at, said, long } of adjusted) {
-        moveSaid(this, id, first, said, sharedBlocks(into, before + at).length);
+        const block = sharedBlocks(into, before + at).length;
+        moveSaid(this, id, first, said, block);
         const moved = into.toArray().slice(before + at, before + at + long);
         joinNumberings(this, id, first, moved);
+        settleJoined(this, first, block, ofType);
       }
       for (const { at, threads } of commented) moveThreads(threads, first, into, before + at);
       const tags = [...new Set(nodes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b));

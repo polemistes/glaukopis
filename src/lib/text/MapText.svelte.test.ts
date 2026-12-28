@@ -1,7 +1,9 @@
 import { NodeSelection, TextSelection, type EditorState, type Selection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import type { Block } from '$lib/api/text';
+import type { Numbering, NumberSaid } from '$lib/api/numberings';
+import type { Spot } from '$lib/api/pages';
+import type { Block, Inline } from '$lib/api/text';
 import type { Found, ProjectFound } from '$lib/search/everything';
 
 // The text is mounted and written in, so with the browser's Svelte: see `Outline.svelte.test.ts`.
@@ -34,7 +36,9 @@ const { hooksOf, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
+const { linemark, paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
+const { numbersOfTexts } = await import('$lib/numberings/counted.svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { default: MapText } = await import('./MapText.svelte');
 const { everything, takeJump } = await import('$lib/search/everything.svelte');
@@ -326,4 +330,279 @@ describe('an element moved with Alt and the arrows in the text, and Ctrl+Z', () 
       expect(now()).toEqual(['One Two Three', 'Sing']);
     },
   );
+});
+
+describe('an element that is divided, under the one that has the numberings', () => {
+  type Shown = InstanceType<typeof Project>;
+  const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+  const mark = (id: string, said: NumberSaid): Inline => linemark({ numbers: { [id]: said } });
+  const place = (numbering: string, said?: NumberSaid): Inline => ({
+    ...{ kind: 'place', numbering },
+    ...(said ? { said } : {}),
+  });
+  /** A paragraph with these lines, each its words or all that stands in it. */
+  const lines = (...given: (string | Inline[])[]) =>
+    paragraph(
+      given.flatMap((line, n): Inline[] => [
+        ...(n ? [{ kind: 'break' } as const] : []),
+        ...(typeof line === 'string' ? [words(line)] : line),
+      ]),
+      'line',
+    );
+  const LINES: Numbering = { id: 'L', numbers: 'lines', every: 1 };
+  const LINES_ALONE: Numbering = { ...LINES, id: 'C', chosen: true };
+  const PASSAGES: Numbering = { id: 'P', numbers: 'passages' };
+
+  /** The words of the line, or after the place, that a number stands at. */
+  function wordsAt(project: Shown, id: string, { steps, at }: Pick<Spot, 'steps' | 'at'>): string {
+    if (steps[0] === 'name') return `<${project.node(id)!.title}>`;
+    const block = project.blocksOf(id)[(steps[0] as { block: number }).block];
+    if (block.kind !== 'paragraph') return '?';
+    const line = block.content
+      .map((i) => (i.kind === 'text' ? i.text : i.kind === 'break' ? '\n' : '~'))
+      .join('')
+      .slice(at);
+    return line.split('\n')[0].replaceAll('~', '');
+  }
+  /** All numbers of the document, those of each numbering by its id: the words, the number, and `!` where something is said by hand. */
+  function numbersOf(project: Shown): Record<string, string[]> {
+    const { numberings, texts } = numbersOfTexts(project, PROJECT);
+    const out: Record<string, string[]> = {};
+    for (const [id, { numbers }] of texts)
+      for (const one of numbers) {
+        const at = wordsAt(project, id, one.spot);
+        if (at)
+          (out[numberings[one.n].of.id] ??= []).push(
+            `${at} ${one.label ?? '-'}${one.set ? '!' : ''}`,
+          );
+      }
+    return out;
+  }
+  const settled = async () => {
+    await new Promise((done) => setTimeout(done, 5));
+    flushSync();
+  };
+
+  /**
+   * A document with numberings, an element with these blocks, and one after it with a line of its own; divided with the
+   * cursor in the line that has these words, or in the first empty paragraph; or by words of it that are selected.
+   */
+  async function divided(
+    numberings: Numbering[],
+    blocks: Block[],
+    name: string,
+    first: (project: Shown, id: string) => void = () => {},
+  ) {
+    const all = await written(...blocks);
+    const { project, id, press } = all;
+    const after = project.addChild(PROJECT, { title: 'After' })!;
+    writeBody(project.fragment(after, 'body')!, [lines('z')]);
+    project.addNumberings(PROJECT, numberings);
+    first(project, id);
+    project.checkpoint();
+    await settled();
+    const before = numbersOf(project);
+    const made = await press((state) => {
+      let [from, to] = [-1, -1];
+      state.doc.descendants((node, pos) => {
+        if (from >= 0) return false;
+        const at = node.isText ? node.text!.indexOf(name) : -1;
+        if (name && at >= 0) {
+          from = pos + at;
+          to = node.text === name ? from : from + name.length;
+        } else if (!name && node.isTextblock && !node.content.size) from = to = pos + 1;
+        return true;
+      });
+      return TextSelection.create(state.doc, from, to);
+    });
+    await settled();
+    const now = numbersOf(project);
+    // The same is counted by one who opens the document now.
+    const other = new Project(null);
+    other.load(Y.encodeStateAsUpdate(project.doc), []);
+    expect(numbersOf(other)).toEqual(now);
+    /** What is said by hand of the first line of the new element. */
+    const said = () => {
+      const block = project.blocksOf(made)[0];
+      const [it] = block?.kind === 'paragraph' ? block.content : [];
+      return it?.kind === 'linemark' ? it.numbers : undefined;
+    };
+    /** The new element joined to the one that it was divided from, by the key that does it in an empty name. */
+    const joined = async () => {
+      project.removeKeeping(made);
+      await settled();
+      return numbersOf(project);
+    };
+    return { ...all, made, before, now, said, joined };
+  }
+
+  it('has no number changed where an empty line is made the element, and nothing said between two passages', async () => {
+    const blocks = [lines('a', 'b'), paragraph([]), lines('c', 'd')];
+    const of: Numbering[] = [LINES, { ...LINES, id: 'E', again: 'passage' }, PASSAGES];
+    const { project, id, made, before, now } = await divided(of, blocks, '');
+    expect(before).toEqual({
+      L: ['a 1', 'b 2', 'c 3', 'd 4', 'z 5'],
+      E: ['a 1', 'b 2', 'c 1', 'd 2', 'z 1'],
+      P: ['a 1', 'c 2', 'z 3'],
+    });
+    expect(now).toEqual(before);
+    expect([id, made].map((one) => project.node(one)!.numberings)).toEqual([[], []]);
+    expect(project.blocksOf(made)).toHaveLength(1);
+  });
+
+  it('has none changed where a line is made the name, and the names of elements are counted', async () => {
+    const of = { ...LINES, kinds: { heading: true } };
+    const { before, now } = await divided([of], [lines('a', 'b', 'c', 'd')], 'b');
+    expect(before.L).toEqual(['<One> 1', 'a 2', 'b 3', 'c 4', 'd 5', '<After> 6', 'z 7']);
+    expect(now.L).toEqual(['<One> 1', 'a 2', '<b> 3', 'c 4', 'd 5', '<After> 6', 'z 7']);
+  });
+
+  it('keeps what was said by hand of the lines before it and after it, and counts the name no more', async () => {
+    const blocks = [
+      lines([mark('L', { number: '100' }), words('a')], 'b'),
+      lines(
+        'c',
+        [mark('L', { joined: true }), words('d')],
+        [mark('L', { number: '312' }), words('e')],
+        [mark('L', { counted: false }), words('f')],
+        [mark('L', { shown: false, position: 'right' }), words('g')],
+        [mark('L', { again: true }), words('h')],
+      ),
+    ];
+    const { project, made, before, now, id } = await divided([LINES], blocks, 'b');
+    expect(before.L).toEqual([
+      ...['a 100!', 'b 101', 'c 102', 'd 102!', 'e 312!', 'f -!', 'g 313!', 'h 1!', 'z 2'],
+    ]);
+    expect(now.L).toEqual([
+      ...['a 100!', 'c 101', 'd 101!', 'e 312!', 'f -!', 'g 313!', 'h 1!', 'z 2'],
+    ]);
+    const last = numbersOfTexts(project, PROJECT).texts.get(made)!.numbers.at(-2)!;
+    expect(last).toMatchObject({ label: '313', printed: null, position: 'right' });
+    expect(project.blocksOf(id)).toHaveLength(1);
+  });
+
+  it('keeps what was turned on, and off, for paragraphs alone, also for one that is itself divided', async () => {
+    const blocks: Block[] = [
+      { ...lines('a'), numberings: { C: true } },
+      { ...lines('b'), numberings: { L: false } },
+      { ...lines('c', 'd', 'e'), numberings: { C: true } },
+      { ...lines('f'), numberings: { L: false } },
+      lines('g'),
+    ];
+    const { before, now } = await divided([LINES, LINES_ALONE], blocks, 'd');
+    expect(before).toEqual({
+      L: ['a 1', 'c 2', 'd 3', 'e 4', 'g 5', 'z 6'],
+      C: ['a 1', 'c 2', 'd 3', 'e 4'],
+    });
+    expect(now).toEqual({ L: ['a 1', 'c 2', 'e 3', 'g 4', 'z 5'], C: ['a 1', 'c 2', 'e 3'] });
+  });
+
+  it('has the numbers of places, and those that begin again at them, go on', async () => {
+    const blocks = [
+      paragraph([place('C', { number: '3' }), place('V'), words('a'), place('V'), words('b')]),
+      paragraph([]),
+      paragraph([place('V'), words('c'), place('V', { number: '7' }), words('d')]),
+      paragraph([place('C'), place('V'), words('e')]),
+    ];
+    const of: Numbering[] = [
+      { id: 'C', numbers: 'places' },
+      { id: 'V', numbers: 'places', again: { at: 'C' } },
+    ];
+    const { before, now } = await divided(of, blocks, '');
+    expect(before).toEqual({ C: ['ab 3!', 'e 4'], V: ['ab 1', 'b 2', 'cd 3', 'd 7!', 'e 1'] });
+    expect(now).toEqual(before);
+  });
+
+  it('is numbered in neither part where it was turned off for the whole', async () => {
+    const off = (project: Shown, id: string) => project.turnNumbering(id, 'L', false);
+    const blocks = [lines('a'), paragraph([]), lines('b')];
+    const { project, made, now } = await divided([LINES], blocks, '', off);
+    expect(now).toEqual({ L: ['z 1'] });
+    expect(project.node(made)!.numberingsOff).toEqual(['L']);
+  });
+
+  it('is not divided at a line of which something is said by hand, and that is said', async () => {
+    const { toasts } = await import('$lib/ui/toast.svelte');
+    const blocks = [lines('a', [mark('L', { number: '312' }), words('b')], 'c')];
+    const had = toasts.list.length;
+    const { project, before, now } = await divided([LINES], blocks, 'b');
+    expect(before.L).toEqual(['a 1', 'b 312!', 'c 313', 'z 314']);
+    expect(now).toEqual(before);
+    expect(project.tree(PROJECT).children.get(PROJECT)).toHaveLength(2);
+    expect(toasts.list.length).toBe(had + 1);
+  });
+
+  it('begins again in the new part where the count begins again in each element, and says nothing', async () => {
+    const of: Numbering[] = [
+      { ...LINES, again: 'element' },
+      { ...PASSAGES, again: 'element' },
+    ];
+    const { now } = await divided(of, [lines('a', 'b'), lines('c', 'd', 'e')], 'c');
+    expect(now).toEqual({ L: ['a 1', 'b 2', 'd 1', 'e 2', 'z 1'], P: ['a 1', 'd 1', 'z 1'] });
+  });
+
+  it('goes on within a passage, by what is said of its first line, until the parts are joined again', async () => {
+    const of: Numbering[] = [
+      { ...LINES, again: 'passage' },
+      { ...PASSAGES, text: 'Listing %n' },
+      { ...LINES, id: 'I', again: { at: 'P' } },
+    ];
+    const blocks = [lines('a', 'b'), paragraph([], 'line'), lines('c', 'd'), para('e'), lines('f')];
+    const { project, before, now, said, joined } = await divided(of, blocks, '');
+    expect(before).toEqual({
+      L: ['a 1', 'b 2', 'c 3', 'd 4', 'e 1', 'f 1', 'z 1'],
+      P: ['a 1', 'f 2', 'z 3'],
+      I: ['a 1', 'b 2', 'c 3', 'd 4', 'e 5', 'f 1', 'z 1'],
+    });
+    // Only of the two that would else have begun again is something said.
+    expect(now).toEqual({
+      L: ['a 1', 'b 2', 'c 3!', 'd 4', 'e 1', 'f 1', 'z 1'],
+      P: ['a 1', 'c 1!', 'f 2', 'z 3'],
+      I: before.I,
+    });
+    expect(said()).toEqual({ L: { again: false }, P: { joined: true } });
+    project.undo();
+    await settled();
+    expect(numbersOf(project)).toEqual(before);
+    project.redo();
+    await settled();
+    expect(await joined()).toEqual(before);
+  });
+
+  it('goes on so from what is before a line that is made the name, and lets the writer begin again there', async () => {
+    const of: Numbering[] = [{ ...LINES, again: 'passage' }, PASSAGES];
+    const { project, made, now } = await divided(of, [lines('a', 'b'), lines('c', 'd', 'e')], 'c');
+    expect(now).toEqual({
+      L: ['a 1', 'b 2', 'd 3!', 'e 4', 'z 1'],
+      P: ['a 1', 'd 1!', 'z 2'],
+    });
+    project.sayNumber({ element: made, steps: [{ block: 0 }], at: 0 }, of[0], { again: undefined });
+    await settled();
+    expect(numbersOf(project).L).toEqual(['a 1', 'b 2', 'd 1', 'e 2', 'z 1']);
+  });
+
+  it('counts a paragraph, and a line, that is itself divided as one still', async () => {
+    const of: Numbering[] = [LINES, { id: 'G', numbers: 'paragraphs' }];
+    const { before, now } = await divided(of, [lines('a', 'b mid c', 'd'), lines('e')], 'mid');
+    expect(before).toEqual({
+      L: ['a 1', 'b mid c 2', 'd 3', 'e 4', 'z 5'],
+      G: ['a 1', 'e 2', 'z 3'],
+    });
+    expect(now).toEqual({
+      L: ['a 1', 'b 2', 'c 2!', 'd 3', 'e 4', 'z 5'],
+      G: ['a 1', 'c 1!', 'e 2', 'z 3'],
+    });
+  });
+
+  it('goes on so where it has elements under it, and the new one is the first of these', async () => {
+    const under = (project: Shown, id: string) => {
+      const made = project.addChild(id, { title: 'Under' })!;
+      writeBody(project.fragment(made, 'body')!, [lines('u')]);
+      // Its own numbering reaches what is under it.
+      project.addNumberings(id, [{ ...LINES, again: 'passage' }]);
+    };
+    const { project, id, now } = await divided([], [lines('a', 'b', 'c')], 'b', under);
+    expect(now).toEqual({ L: ['a 1', 'c 2!', 'u 1'] });
+    expect(project.tree(PROJECT).children.get(id)).toHaveLength(2);
+  });
 });
