@@ -45,6 +45,11 @@ and for an archive; until one can, that waits (`docs/plans/page-engine-doubts.md
 the order is the one that finishes the whole soonest and most safely, and nothing
 is made to be of use by itself on the way.
 
+**The page engine answers to the PDF alone** (the owner, 2026-12-28): what it can set is never held
+back by what Word, Writer or any other kind of file can hold. Those files are first the text as it is
+written. What is set on the pages goes into them by options, as near as the kind of file can have it,
+and they are never meant to look as the pages do.
+
 **A commit either moves code or changes what the program does, never both.**
 The hundreds of small things the owner has tuned by hand must come through
 unchanged.
