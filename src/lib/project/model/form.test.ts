@@ -230,7 +230,7 @@ describe('the form of the texts', () => {
   });
 });
 
-describe('captions and numbers as an earlier version wrote them', () => {
+describe('captions, numbers and blocks as an earlier version wrote them', () => {
   /** A document with one text, in which these things stand. */
   const withText = (...things: Y.XmlElement[]) => {
     const doc = new Y.Doc();
@@ -278,6 +278,19 @@ describe('captions and numbers as an earlier version wrote them', () => {
       said('refmark', { label: '3:16' }),
     ])
       expect(holdsOldShape(withText(element('paragraph', old)))).toBe(true);
+  });
+
+  it('are known by the blocks that the first version had, and so are two texts side by side with more in them than paragraphs', () => {
+    for (const name of ['blockquote', 'verse', 'script', 'passage', 'bullet_list', 'ordered_list'])
+      expect(holdsOldShape(withText(element(name, element('paragraph'))))).toBe(true);
+    const beside = (...parts: Y.XmlElement[]) =>
+      element(
+        'parallel',
+        element('parallel_side', element('paragraph')),
+        element('parallel_side', ...parts),
+      );
+    expect(holdsOldShape(withText(beside(element('paragraph'))))).toBe(false);
+    expect(holdsOldShape(withText(beside(element('paragraph'), element('figure'))))).toBe(true);
   });
 
   it('are not opened, and nothing is written of them', () => {

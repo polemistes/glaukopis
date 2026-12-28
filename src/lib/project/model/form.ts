@@ -225,14 +225,29 @@ const OLD_NUMBERS: Readonly<Record<string, readonly string[]>> = {
   linemark: ['counted', 'hidden', 'shown'],
 };
 
+/** The blocks that only the texts of v0.1.0 had, with others in them. */
+const OF_THE_FIRST = new Set([
+  ...['blockquote', 'verse', 'verse_line', 'script', 'passage'],
+  ...['bullet_list', 'ordered_list', 'list_item'],
+]);
+
 /**
- * Whether something in a text is of a shape that is no longer read: a caption from before the fifth form, as an image
- * with words in it and a table with a part for them; or a number from before the eighth, as a paragraph that says how its
- * lines are numbered, a line that says whether it is counted, and an inline number.
+ * Whether a block of a text is as only v0.1.0 had it: one of those, or two texts side by side of which one holds something
+ * else than paragraphs.
+ */
+export const isOfTheFirst = (node: Y.XmlElement): boolean =>
+  OF_THE_FIRST.has(node.nodeName) ||
+  (node.nodeName === 'parallel_side' &&
+    node.toArray().some((part) => part instanceof Y.XmlElement && part.nodeName !== 'paragraph'));
+
+/**
+ * Whether something in a text is of a shape that is no longer read: a block of the first version; a caption from before the
+ * fifth form, as an image with words in it and a table with a part for them; or a number from before the eighth, as a
+ * paragraph that says how its lines are numbered, a line that says whether it is counted, and an inline number.
  */
 function isOfOldShape(node: Y.XmlElement): boolean {
   const { nodeName } = node;
-  if (nodeName === 'table_caption' || nodeName === 'refmark') return true;
+  if (nodeName === 'table_caption' || nodeName === 'refmark' || isOfTheFirst(node)) return true;
   if (nodeName === 'figure') return node.length > 0;
   const said = OLD_NUMBERS[nodeName];
   if (said?.some((name) => (node.getAttribute(name) ?? null) !== null)) return true;
@@ -240,8 +255,8 @@ function isOfOldShape(node: Y.XmlElement): boolean {
 }
 
 /**
- * Whether a document holds captions or numbers of a shape that is no longer read. No editor of this version is given such a
- * text: it would take the image, the table or the number out of the document.
+ * Whether a document holds something of a shape that is no longer read. No editor of this version is given such a
+ * text: it would take the image, the table, the number or the block out of the document.
  */
 export function holdsOldShape(doc: Y.Doc): boolean {
   for (const node of doc.getMap('nodes').values())

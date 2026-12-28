@@ -5,6 +5,7 @@
  *
  * | What it was | What it becomes |
  * | --- | --- |
+ * | The texts of v0.1.0, with quotations, verse, scripts and lists as blocks | Paragraphs of a kind (`blocks.ts`) |
  * | Fonts, sizes and colours of words outside a sheet | Nothing (`inline.ts`) |
  * | Captions in images and tables, and the numbers of those and of equations | Paragraphs, with a count in them (`captions.ts`) |
  * | Inline numbers | Numbers at places; words in a note (`inline.ts`) |
@@ -25,6 +26,7 @@ import { numberOf, writeUnder } from '../made-alike';
 import { LABELS_AS } from '../migrate';
 import { readBasedKinds } from '../text';
 import { Batch } from './batch';
+import { blocksIn } from './blocks';
 import { captionsIn } from './captions';
 import { byHandOut, inlineNumbersIn } from './inline';
 import { linesIn } from './lines';
@@ -37,6 +39,7 @@ type Values = Y.Map<unknown>;
 
 /** What is done with each text, in this order: each may stand in what the one before made. */
 const STEPS: readonly ((text: Text) => Generator<Batch>)[] = [
+  blocksIn,
   byHandOut,
   captionsIn,
   inlineNumbersIn,

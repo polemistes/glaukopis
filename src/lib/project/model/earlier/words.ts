@@ -125,12 +125,15 @@ function* linesIn(holder: Holder, own: readonly BasedKind[]): Generator<string> 
       yield `{${nodeName} ${trimmed(said(part, thing))}}`;
       // The caption of an image stood in it.
       yield lineOf(part, { caption: true });
-    } else if (LINES.has(nodeName) || isPassage(part))
-      yield lineOf(part, {
-        caption: captionSide(trimmed(said(part, 'kind')), own) !== null,
-        given: said(part, 'numbering') === 'given',
-      });
-    else yield* linesIn(part, own);
+    } else if (LINES.has(nodeName) || isPassage(part)) {
+      // Words beside a line stood on the paragraph itself for some hours, before a line had a mark.
+      const margin = trimmed(said(part, 'margin'));
+      yield (margin && `{beside ${margin}}`) +
+        lineOf(part, {
+          caption: captionSide(trimmed(said(part, 'kind')), own) !== null,
+          given: said(part, 'numbering') === 'given',
+        });
+    } else yield* linesIn(part, own);
   }
 }
 
