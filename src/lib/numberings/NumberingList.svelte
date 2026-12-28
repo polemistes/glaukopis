@@ -11,6 +11,7 @@
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
+  import { tick } from 'svelte';
   import { typesetAt } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -105,8 +106,10 @@
         checked={!one.off}
         disabled={one.offOver}
         onchange={(event) => {
-          const on = event.currentTarget.checked;
-          step(project, () => project.turnNumbering(element, id, on));
+          const box = event.currentTarget;
+          step(project, () => project.turnNumbering(element, id, box.checked));
+          // Where it is off over this element too it is off still, and nothing else would show it so.
+          void tick().then(() => (box.checked = !one.off));
         }}
       />
       {#if canOpen(one)}

@@ -262,6 +262,25 @@ describe('the list of the numberings of an element', () => {
     });
   });
 
+  it('has the box of one that is turned off over the element too say so, once it is pressed', async () => {
+    const { project, chapter } = sea();
+    const section = project.addChild(chapter, { title: 'Storms' })!;
+    writeBody(project.fragment(section, 'body')!, [paragraph([words('Of storms.')])]);
+    project.addNumbering(PROJECT, { numbers: 'paragraphs' }, 'p');
+    project.turnNumbering(section, 'p', false);
+    project.turnNumbering(chapter, 'p', false);
+    await list(project, section);
+    const box = () => {
+      const { checked, disabled } = one<HTMLInputElement>('[data-numbering="p"] input');
+      return { checked, disabled };
+    };
+    // It is turned off here, and so can be turned on here.
+    expect(box()).toEqual({ checked: false, disabled: false });
+    await press('[data-numbering="p"] input');
+    expect(shownIn(project, section)).toEqual([]);
+    expect(box()).toEqual({ checked: false, disabled: true });
+  });
+
   it('has in an element that only a box shows nothing from over Boxes, which does not reach it', async () => {
     const { project } = sea();
     project.addNumbering(PROJECT, { numbers: 'lines' }, 'l');
