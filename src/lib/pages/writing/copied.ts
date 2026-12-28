@@ -15,6 +15,7 @@
 
 import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
 import type { Step } from '$lib/api/pages';
+import { lineAtPos } from '$lib/editor/base/keys';
 import { selectedAt } from '$lib/editor/base/places';
 import { inSchema } from '$lib/editor/copied-texts';
 import { isMade } from '$lib/project/model/spots';
@@ -121,7 +122,19 @@ async function cutOf(texts: Texts, group: readonly Stretch[]): Promise<Cut | nul
     from = Math.min(from, at.from);
     to = Math.max(to, at.to);
   }
-  return from < to ? { doc, from, to } : null;
+  return from < to ? { doc, from: beginsAt(doc, from, to), to } : null;
+}
+
+/**
+ * Where what is copied of a text begins: with the mark of its first line, where all the words of that are in it, as a copy
+ * from the text has it (`withLineMarks`). What is marked begins with a word, and the mark stands before that.
+ */
+function beginsAt(doc: Node, from: number, to: number): number {
+  const line = lineAtPos(doc, from)?.line;
+  const isSaid = ({ type }: Node) => type.name !== 'linemark' && type.name !== 'place';
+  const hasWords = (a: number, b: number) =>
+    a < b && !!doc.textBetween(a, b, '', (one) => (isSaid(one) ? '#' : '')).trim();
+  return line?.mark && !hasWords(line.start, from) && !hasWords(to, line.end) ? line.start : from;
 }
 
 /**

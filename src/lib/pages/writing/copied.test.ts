@@ -25,6 +25,16 @@ const bodies: Record<string, Node> = {
     p(t('Four five'), { type: 'footnote', content: [t('A note of it')] }),
   ),
   b: body(p(t('Six seven eight'))),
+  // Two lines, each set in and with an annotation: its mark counts as a letter before its words.
+  c: body(
+    p(
+      { type: 'linemark', attrs: { indent: 2, margin: 'x' } },
+      t('Nine '),
+      { type: 'hard_break' },
+      { type: 'linemark', attrs: { indent: 1 } },
+      t('ten'),
+    ),
+  ),
 };
 const titles: Record<string, Node> = { a: title('The sea'), b: title('The land') };
 
@@ -100,6 +110,30 @@ describe('what is copied of what is marked on the pages', () => {
     expect(name.type.name).toBe('paragraph');
     expect(name.firstChild?.marks.map((m) => m.type.name)).toEqual(['em']);
     expect([got?.slice.openStart, got?.slice.openEnd]).toEqual([1, 1]);
+  });
+
+  it('has how far each line is set in and its annotation, also of the first, where all of that is selected', async () => {
+    const marks = async (...stretches: Stretch[]) => {
+      const out: unknown[] = [];
+      (await copied(...stretches))!.slice.content.descendants(({ type, attrs }) => {
+        if (type.name === 'linemark') out.push([attrs.indent, attrs.margin]);
+      });
+      return out;
+    };
+    const [c, b] = [
+      (from: number, to: number) => at('c', [{ block: 0 }], from, to),
+      at('b', [{ block: 0 }], 0, 3),
+    ];
+    // From the first word of it to the last, which has a space after it.
+    expect(await marks(c(1, 5), b)).toEqual([[2, 'x']]);
+    expect(await marks(b, c(1, 11))).toEqual([
+      [2, 'x'],
+      [1, null],
+    ]);
+    expect(await marks(c(1, 11))).toHaveLength(2);
+    // From within a line, or a part of one, as a copy from the text.
+    expect(await marks(c(3, 11), b)).toEqual([[1, null]]);
+    expect(await marks(b, c(1, 3))).toEqual([]);
   });
 
   it('is the words of a note where only they are selected', async () => {
