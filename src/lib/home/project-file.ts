@@ -23,6 +23,7 @@ import {
   type FoundWork,
   type ProjectInfo,
 } from '$lib/api/projects';
+import { inShape } from '$lib/project/model/earlier/shaping';
 import { formOf } from '$lib/project/model/form';
 import { recordOf } from '$lib/editor/base/references.svelte';
 import { gather } from '$lib/org/folder';
@@ -80,9 +81,10 @@ export function given(finding: Finding): FileChoice | null {
 export async function read(info: ProjectInfo): Promise<Project> {
   await projects.closed(info.id);
   const [loaded, kept] = await Promise.all([projectLoad(info.id), projectKept(info.id)]);
+  const { state, updates } = inShape(info.name, loaded.state, loaded.updates);
   const project = new Project(null);
   project.loadKept(kept);
-  project.load(loaded.state, loaded.updates);
+  project.load(state, updates);
   project.begin(info.name);
   return project;
 }
@@ -173,7 +175,9 @@ export interface Made {
 
 /**
  * Makes a new project of a project file. Its pictures are taken into the
- * store; its works are compared with the library, and where something is
+ * store, by the core, as it is read; a document that an earlier version wrote is
+ * brought into shape in memory, and one that cannot be is refused before anything
+ * else is done; its works are compared with the library, and where something is
  * to be chosen, `ask` is asked, which gives the choices, or nothing to
  * make nothing. Where a work is to be cited by another id than in the
  * file, its citations are written anew. The project is on disk, and is
@@ -184,9 +188,10 @@ export async function makeFromFile(
   ask: (name: string, works: FoundWork[]) => Promise<Record<string, FileChoice> | null>,
 ): Promise<Made | null> {
   const file = await projectFileRead(path);
+  const { state, updates } = inShape(file.manifest.name || baseName(path), file.state);
   const project = new Project(null);
   try {
-    project.load(file.state, []);
+    project.load(state, updates);
     const name = freeName(
       file.manifest.name || project.name || baseName(path),
       projects.list.map((p) => p.name),

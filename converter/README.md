@@ -5,6 +5,17 @@ owner, 2026-12-28). What does it is part of the program, and lies in the places 
 lies in this folder but this page**: it says what is in the program for that alone, so that it can be taken out
 again when it is needed no more.
 
+## Documents
+
+What v0.3.3 and v0.1.0 wrote in a document and this version does not read is made what it has for it.
+
+- `src/lib/project/model/earlier/` does it, within the shared document. `earlier/shaping.ts` is the way in: `shapingOf` tells what
+  is to be written for a stored document to be in shape, and `inShape` gives it so to whoever reads it and writes nothing.
+- `src/lib/home/shaping.ts` goes through all documents at the first start, and `ShapingFirst.svelte` asks. `App.svelte` starts it
+  (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…` and `project-shaped-failed`.
+- A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.
+- `e2e/projects-shaped.mjs` and `e2e/earlier-versions.mjs` try it, on data folders that v0.3.3 wrote (`e2e/fixtures/earlier-versions`).
+
 ## Snippets, and the notebook before it
 
 What earlier versions collected from outside lies in two documents of the data folder, each a `state.bin` and an

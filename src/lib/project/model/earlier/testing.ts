@@ -3,6 +3,26 @@
 import * as Y from 'yjs';
 import { Project } from '../project.svelte';
 import { fillTitle } from '../text';
+import { PROJECT } from '../types';
+import { CAPTIONS } from './fixtures';
+
+/** The bytes of a project that an earlier version wrote. */
+export const stateOf = ({ state }: { state: string }): Uint8Array =>
+  Uint8Array.from(atob(state), (c) => c.charCodeAt(0));
+
+/**
+ * A project of v0.3.3 that cannot be brought into shape: an editor of this version cannot show a block that is in it, and
+ * would take it out with its words. With the id of the element that has it.
+ */
+export function strangeState(): { state: Uint8Array; element: string } {
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, stateOf(CAPTIONS));
+  const [element, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([one]) => one !== PROJECT)!;
+  const unknown = new Y.XmlElement('of-another-program');
+  unknown.insert(0, [new Y.XmlText('Words')]);
+  (n.get('body') as Y.XmlFragment).insert(0, [unknown]);
+  return { state: Y.encodeStateAsUpdate(doc), element };
+}
 
 /** A project as it was kept before it was one tree: a map with its centre, and nothing else. */
 export function oldState(): Uint8Array {

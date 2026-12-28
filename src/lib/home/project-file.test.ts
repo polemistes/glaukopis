@@ -4,7 +4,10 @@ import type { Reference } from '$lib/api/library';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { FileSettlement, FoundWork, ProjectInfo } from '$lib/api/projects';
 import { writeBody } from '$lib/project/model/blocks';
-import { paragraph } from '$lib/project/model/text';
+import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import { stateOf, strangeState } from '$lib/project/model/earlier/testing';
+import { EarlierForm, FORM, holdsOldShape } from '$lib/project/model/form';
+import { blocksText, paragraph, readBody } from '$lib/project/model/text';
 import { Project } from '$lib/project/model/project.svelte';
 import { citedIds } from '$lib/project/model/rewrite-refs';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
@@ -359,6 +362,56 @@ describe('a project file', () => {
     expect(made).toMatchObject({ added: 1, pictures: 1, problems: [] });
     expect(made!.info.description).toBe('On wrath');
     expect(api.projects.put).toHaveBeenCalledWith(made!.info);
+  });
+
+  /** What is read of a file that v0.3.3 wrote. */
+  const ofBefore = (state: Uint8Array) => ({
+    manifest: { format: 4, name: 'Captions', description: '', written: '', app: '0.3.3' },
+    pictures: 2,
+    state,
+  });
+  /** The words of every element of a project, its own first. */
+  const wordsIn = (p: Project) =>
+    p.tree().sequence.map((id) => blocksText(readBody(p.fragment(id, 'body')!)));
+
+  it('of an earlier version is made a project that opens, with its captions', async () => {
+    api.projectFileRead.mockResolvedValue(ofBefore(stateOf(CAPTIONS)));
+    api.projectFileReferences.mockResolvedValue([]);
+    api.projectFileSettle.mockResolvedValue({ settled: [], added: [], changed: [], problems: [] });
+    api.projects.create.mockResolvedValue(info('new', 'Captions'));
+    api.projectSaveState.mockResolvedValue(info('new', 'Captions'));
+    await makeFromFile('/x/Captions.glaukopis', vi.fn());
+    const saved = new Project(null);
+    saved.load(api.projectSaveState.mock.calls[0][1], []);
+    expect(holdsOldShape(saved.doc)).toBe(false);
+    expect(wordsIn(saved).join('\n')).toContain('The shield of Achilles');
+  });
+
+  it('of an earlier version that cannot be brought into shape is refused, with none of its works taken in and nothing made', async () => {
+    api.projectFileRead.mockResolvedValue(ofBefore(strangeState().state));
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeFromFile('/x/Captions.glaukopis', vi.fn())).rejects.toThrow(EarlierForm);
+    said.mockRestore();
+    expect(api.projectFileReferences).not.toHaveBeenCalled();
+    expect(api.projectFileSettle).not.toHaveBeenCalled();
+    expect(api.projects.create).not.toHaveBeenCalled();
+  });
+
+  it('is written of a project of an earlier version as this one has it, and nothing is written into that', async () => {
+    api.projectLoad.mockResolvedValue({
+      info: info('p', 'Captions'),
+      state: stateOf(CAPTIONS),
+      updates: [],
+    });
+    api.libraryKept.mockResolvedValue([]);
+    await writeProjectFile(info('p', 'Captions'), '/x/Captions.glaukopis', undefined, true);
+    const [, writing, bytes] = api.projectFileWrite.mock.calls[0];
+    // A version that does not know its form refuses the file.
+    expect(writing.form).toBe(FORM);
+    const written = new Project(null);
+    written.load(bytes, []);
+    expect(wordsIn(written).join('\n')).toContain('The shield of Achilles');
+    expect(api.projectSaveState).not.toHaveBeenCalled();
   });
 
   it('makes nothing where what was asked is not answered, and asks nothing where nothing is to be chosen', async () => {

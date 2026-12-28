@@ -5,10 +5,10 @@
  */
 
 import * as Y from 'yjs';
-import { newTextLanguage, term } from '$lib/i18n';
-import { FORM, formOfStored } from '../form';
+import { newTextLanguage, t, term } from '$lib/i18n';
+import { EarlierForm, FORM, formOfStored } from '../form';
 import { migrate, needsMigration } from '../migrate';
-import { bringInto, isEarlier } from './earlier';
+import { bringInto, isEarlier, NotAllThere } from './earlier';
 
 /** What bringing a project into shape writes: the document as it stood, and the change. */
 export interface Shaping {
@@ -49,4 +49,35 @@ export function shapingOf(
   } finally {
     doc.destroy();
   }
+}
+
+/**
+ * The same, for whoever is to open the project or read it: one that cannot be brought into shape is refused as one that
+ * holds what is no longer read is (`Project.load`), in the same words.
+ */
+export function shapingToOpen(
+  name: string,
+  state: Uint8Array | null,
+  updates: Uint8Array[],
+): Shaping | null {
+  try {
+    return shapingOf(name, state, updates);
+  } catch (error) {
+    if (!(error instanceof NotAllThere)) throw error;
+    console.error('a document could not be brought into shape', error);
+    throw new EarlierForm(t('project-earlier'));
+  }
+}
+
+/**
+ * What is stored of a project as `Project.load` takes it, for whoever reads it and writes nothing there: as it stands where it
+ * is in shape, and else as it stood, with what brings it into shape after it.
+ */
+export function inShape(
+  name: string,
+  state: Uint8Array | null,
+  updates: Uint8Array[] = [],
+): { state: Uint8Array | null; updates: Uint8Array[] } {
+  const shaping = shapingToOpen(name, state, updates);
+  return shaping ? { state: shaping.before, updates: [shaping.change] } : { state, updates };
 }

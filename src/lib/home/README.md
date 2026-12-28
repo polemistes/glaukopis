@@ -31,7 +31,9 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
 - **One rule for a drag between documents**: it moves, and Ctrl copies. A whole document is asked
   about first.
 - Every change can be undone from the list, and says so.
-- Nothing is shown or opened before what an earlier version wrote is brought into shape.
+- Nothing is shown or opened before what an earlier version wrote is brought into shape. A project file of an earlier
+  version is brought into shape in memory as it is read, and the project is made of that; one that cannot be is refused, before
+  its works are looked at. Its images are the library's by then: the core takes them in as it reads the file.
 
 ## Tests
 
