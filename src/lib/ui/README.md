@@ -29,7 +29,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   field of it: a press beside it does nothing then, and Escape and the cross ask first. One that keeps what is written as
   it goes, that one finds something in, or that says how a copy, a print or a file is to be made, says `written={false}`.
 - **A list to choose from is `Select`**, wherever it stands, on a phone too. What is seen of it is drawn there; the list
-  that opens is the system's, by the web view's own chooser under it, which also has the keys.
+  that opens is the system's, by the web view's own chooser under it, which also has the keys. That tells nothing where what is
+  chosen was chosen already: `again` has it told, where it goes for others too.
 - Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),
   so that *Back* on a phone closes it.
 - **The keyboard is never lost.** A dialog, a menu and a popover have it while they are open, Tab goes round in them,

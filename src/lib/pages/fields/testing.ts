@@ -84,6 +84,16 @@ export function write(el: HTMLInputElement, words: string) {
   el.dispatchEvent(new InputEvent('input', { bubbles: true }));
   flushSync();
 }
+/** Chooses in a list as the web view does: it is opened by a press, and tells of what is chosen only where that is another than was chosen as it opened. */
+export function choose(select: HTMLSelectElement, value: string) {
+  select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  const at = [...select.options].findIndex((option) => option.value === value);
+  if (at < 0) throw new Error(`there is no ${value} in the list`);
+  if (at === select.selectedIndex) return;
+  select.selectedIndex = at;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  flushSync();
+}
 /** Goes from a field. */
 export function leave(el: HTMLElement) {
   el.blur();

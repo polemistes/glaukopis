@@ -42,6 +42,7 @@
     type Shading,
     type Stop,
   } from './colours';
+  import { toldAgain } from './again';
   import { numberRead, numberTold } from './numbers';
   import ShareField from './ShareField.svelte';
   import Stepped from './Stepped.svelte';
@@ -98,8 +99,9 @@
     read?.of === 'special' ? read.look : read?.of === 'name' ? null : read,
   );
 
+  const again = toldAgain();
   function say(next: string | null) {
-    if (next === now) return;
+    if (next === now && !again()) return;
     now = next;
     onchange(next);
   }

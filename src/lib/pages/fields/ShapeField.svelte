@@ -3,6 +3,7 @@
   import { t } from '$lib/i18n';
   import { tooltip } from '$lib/ui/tooltip';
   import { pathOf } from '../shapes/runs';
+  import { toldAgain } from './again';
   import { SHAPES, shapeId, type Shape, type ShapeId } from './shapes';
 
   interface Props {
@@ -34,8 +35,9 @@
   /** That which it is; none where there is none. */
   const chosen = $derived(now && (id ?? 'own'));
 
+  const again = toldAgain();
   function choose([of, shape]: [ShapeId | 'own', Shape]) {
-    if (of === chosen) return;
+    if (of === chosen && !again()) return;
     now = shape;
     onchange(shape);
   }

@@ -2477,7 +2477,7 @@ takes the whole order back at once.
 
 What you say of a box that contains an element, its size or its ground, can
 hold for all its boxes: choose **All boxes of “The aurora”** under **Applies to**. **−** and **+** then give each of them a
-little less or more than it has itself, at every row that has them, and **Ctrl+Z** takes that back for all at once. A number that you write goes for all.
+little less or more than it has itself, at every row that has them, and **Ctrl+Z** takes that back for all at once. What you write or choose goes for all.
 At **Rotation** each of them is turned about its own middle.
 
 #### A box that is full

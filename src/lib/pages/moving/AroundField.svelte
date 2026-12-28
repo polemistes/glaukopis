@@ -9,6 +9,7 @@
   import Select from '$lib/ui/Select.svelte';
   import type { Taken } from '../adjusting';
   import type { Adjusting } from '../adjusting.svelte';
+  import { toldAgain } from '../fields/again';
   import { isPictureBox } from '../ways';
   import { goingOfBox, isShaped, saidOfBox, type Going } from './around';
 
@@ -19,6 +20,7 @@
 
   let { adjusting, label }: Props = $props();
 
+  const again = toldAgain();
   type Look = Readonly<Record<string, unknown>>;
   const lookOf = ({ told }: Taken) => (told?.look ?? {}) as Look;
   const several = $derived(adjusting.together);
@@ -56,6 +58,7 @@
     size="sm"
     value={going}
     {options}
+    again={again()}
     onchange={(value) => {
       const saidOf = (one: Taken) =>
         one.map && one.there?.box

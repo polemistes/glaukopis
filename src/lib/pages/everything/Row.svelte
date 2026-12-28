@@ -330,6 +330,7 @@
         value={dial.mixed ? MIXED : dial.value === null ? '' : String(dial.value)}
         {options}
         disabled={dial.off}
+        again={stands.forAll}
         onchange={(value) =>
           value !== MIXED && fix(value === '' && dial.none !== undefined ? null : value)}
       />

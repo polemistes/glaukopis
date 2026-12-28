@@ -27,6 +27,8 @@
     /** `lg` is as large as a finger wants it. */
     size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
+    /** What is chosen already can be chosen once more, and is told: it goes for others too, which have something else. */
+    again?: boolean;
     onchange?: (value: T) => void;
   }
 
@@ -37,6 +39,7 @@
     ariaLabel,
     size = 'md',
     disabled = false,
+    again = false,
     onchange,
     id,
     ...rest
@@ -62,6 +65,27 @@
     else value = taken;
     onchange?.(taken);
   }
+
+  /**
+   * The web view tells of what is chosen only where that is another than was chosen as the list opened: so nothing is then,
+   * which is not seen, as the face is drawn here. Where one goes from the list without choosing, what was chosen is so again.
+   */
+  const opens = (select: HTMLSelectElement) => (select.selectedIndex = -1);
+  function back(select: HTMLSelectElement) {
+    if (select.selectedIndex < 0) select.value = value;
+  }
+  const OPENING = new Set([' ', 'Enter', 'F4']);
+  const once = {
+    onmousedown: (event: MouseEvent) => opens(event.currentTarget as HTMLSelectElement),
+    onkeydown: (event: KeyboardEvent) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      const isOpening =
+        OPENING.has(event.key) || (event.altKey && /^Arrow(Up|Down)$/.test(event.key));
+      if (isOpening) opens(select);
+      else back(select);
+    },
+    onblur: (event: FocusEvent) => back(event.currentTarget as HTMLSelectElement),
+  };
 </script>
 
 {#snippet one(option: Option)}
@@ -73,6 +97,7 @@
   <div class="box">
     <select
       {...rest}
+      {...again ? once : {}}
       id={its}
       aria-label={label ? undefined : ariaLabel}
       {value}

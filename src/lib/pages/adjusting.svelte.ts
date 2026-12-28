@@ -569,9 +569,12 @@ export class Adjusting {
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
     if (place.at === 'through' && isOfItself(dial)) {
+      const isGiven = (_: string, i: number) =>
+        dial.of !== 'edge' || ['width', 'colour'][i] in (to as Partial<Line>);
       this.#sayOfEach(dial, place, (one, _, before) => {
         const so = withPart(one, to);
-        return { to: so, saying: { said: { ...before.said, ...fixed(one, place, so).said } } };
+        const said = only(fixed(one, place, so).said, namesAt(one, place).filter(isGiven));
+        return { to: so, saying: { said: { ...before.said, ...said } } };
       });
       return true;
     }

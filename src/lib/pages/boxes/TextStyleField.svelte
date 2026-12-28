@@ -11,6 +11,7 @@
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Opened from '$lib/ui/Opened.svelte';
+  import { toldAgain } from '../fields/again';
   import { styleName, textStylesOf } from './contained';
 
   interface Props {
@@ -43,9 +44,10 @@
     if (!open) naming = false;
   });
 
+  const again = toldAgain();
   function choose(name: string | null) {
     open = false;
-    if (name !== value) onchange(name);
+    if (name !== value || again()) onchange(name);
   }
 
   async function name() {

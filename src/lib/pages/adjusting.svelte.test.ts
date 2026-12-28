@@ -209,6 +209,7 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
   documents: {
     choice: () => ({ style: 'harvard', template: 'plain' }),
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
+    shownAt: () => undefined,
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
@@ -225,7 +226,17 @@ const { Pages } = await import('./pages.svelte');
 const { Taking } = await import('./taking.svelte');
 const { PT_PER } = await import('./adjusting');
 const { default: Row } = await import('./everything/Row.svelte');
-const { clear, key, one, say, show } = await import('./fields/testing');
+const {
+  choose,
+  clear,
+  key,
+  one,
+  press: pressed,
+  say,
+  show,
+  stubBrowser,
+} = await import('./fields/testing');
+stubBrowser();
 type Way = import('./ways').Way;
 
 let close = () => {};
@@ -1192,7 +1203,7 @@ describe('all boxes that a text runs through', () => {
     expect(said('corners')).toEqual({ b1: expect.closeTo(9 - PT_PER.mm / 2, 2), b2: 0 });
   });
 
-  it('keep each the colour of its line at one side, as that is made thicker for all', async () => {
+  it('keep each the colour of its line at one side as that is made thicker for all, and all get one that is chosen', async () => {
     const { adjusting, project, settled, press, said } = await both(
       { border: '#000000', borderWidth: 1 },
       { border: '#000000', borderWidth: 1, borderWidthTop: 5, borderTop: '#8a1c1c' },
@@ -1208,6 +1219,12 @@ describe('all boxes that a text runs through', () => {
     await settled();
     expect(said('borderWidthTop')).toEqual({ b1: 3, b2: 3 });
     expect(said('borderTop')).toEqual({ b1: undefined, b2: '#8a1c1c' });
+    // The colour is chosen for all, also where it is that of the one that is selected: from all its sides, of which nothing is said.
+    pressed(one('.face'));
+    pressed(one('[data-colour="#000000"]'));
+    await settled();
+    expect(said('borderTop')).toEqual({ b1: undefined, b2: '#000000' });
+    expect(said('borderWidthTop')).toEqual({ b1: 3, b2: 3 });
   });
 
   it('all get the number that is written, also where the one that is selected has it already', async () => {
@@ -1235,6 +1252,41 @@ describe('all boxes that a text runs through', () => {
       clear();
       project.undo();
       expect(said(name), id).toEqual({ b1: own, b2: other });
+    }
+  });
+
+  it('all get what is chosen, also where the one that is selected has it already', async () => {
+    const { adjusting, project, settled, said } = await both(
+      {
+        ...{ ground: '#ffffff', textStyle: 'quote', stands: 'end' },
+        ...{ shape: 'square', around: 'shape', away: 5 },
+      },
+      {
+        ...{ ground: '#000000', textStyle: 'poem', stands: 'start' },
+        ...{ shape: 'round', around: 'none', away: 5 },
+      },
+    );
+    const list = (value: string) => () => choose(one<HTMLSelectElement>('select'), value);
+    const opened = (css: string) => () => {
+      pressed(one('.face'));
+      pressed(one(css));
+    };
+    const rows = [
+      ['ground', 'ground', opened('[data-colour="#ffffff"]'), '#ffffff'],
+      ['textStyle', 'textStyle', opened('[data-style-choice="quote"]'), 'quote'],
+      ['standsInBox', 'stands', list('end'), 'end'],
+      ['shape', 'shape', () => pressed(one('[data-shape="square"]')), 'square'],
+      ['around', 'around', list('shape'), 'shape'],
+    ] as const;
+    for (const [id, name, does, is] of rows) {
+      const before = said(name);
+      show(Row, { adjusting, dial: adjusting.dialOf(id)! });
+      does();
+      await settled();
+      clear();
+      expect(said(name).b2, id).toBe(is);
+      project.undo();
+      expect(said(name), id).toEqual(before);
     }
   });
 
