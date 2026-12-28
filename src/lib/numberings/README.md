@@ -37,6 +37,9 @@ itself, and `changing/numberings.ts` all that changes them.
 
 - **The count is the same here and on the pages.** `project/model/numberings.ts` and `crates/document/src/numberings.rs` are
   held to `tests/numberings.json`. What is new in one is put into that list, and then into both.
+- **Where a numbering holds is one thing, and what it counts there another.** The first is said of the element and of the
+  paragraphs (`isOnFor`), and is what *Numbering* in the menu of the text ticks and changes. The second its kinds say, and *Tables*
+  of what stands in a table (`holdsFor` has both). Nothing is counted against its kind but a line that this is said of by hand.
 - **What only the pages know is not told in the text**: the lines of the page, and a count that begins again on each page.
 - **One way to change a number.** The text, the pages and the lists all call the same methods of `Project`, with a place in the
   text (`Spot`). `menu.ts`, `field.svelte.ts`, `dragging.svelte.ts` and `moving.ts` know nothing of an editor.

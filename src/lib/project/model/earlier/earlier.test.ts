@@ -494,7 +494,15 @@ describe('the numbers of lines of an earlier version', () => {
           expected.push(isPrinted ? (side === 'left' ? 'L' : 'R') + label : '');
       }
       body.delete(0, body.length);
-      body.insert(0, paragraphs);
+      // In a table too, where nothing is counted that is not said to be.
+      const isInTable = round % 3 === 2;
+      const around = isInTable ? ['table_cell', 'table_row', 'table', 'tabular'] : [];
+      const standing = around.reduce<Y.XmlElement[]>((parts, name) => {
+        const el = new Y.XmlElement(name);
+        el.insert(0, parts);
+        return [el];
+      }, paragraphs);
+      body.insert(0, standing);
       convert(doc);
       const project = new Project(null);
       project.load(Y.encodeStateAsUpdate(doc), []);
@@ -515,6 +523,7 @@ describe('the numbers of lines of an earlier version', () => {
       every: 5,
       position: 'left',
       chosen: true,
+      kinds: { table: true },
     });
     expect(first.content[0]).toEqual({ kind: 'linemark', numbers: { [lines]: { number: '1' } } });
     // Not turned on for what was not counted, and only what was said by hand is said.

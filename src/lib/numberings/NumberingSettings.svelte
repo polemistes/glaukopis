@@ -83,7 +83,7 @@
     <Select
       value={of.numbers}
       options={NUMBERS.map((one) => ({ value: one, label: numbersName(one) }))}
-      onchange={(numbers) => change(numbersChanged(of, numbers))}
+      onchange={(numbers) => change(numbersChanged(of, numbers, project.passageKinds))}
     />
   </label>
   <label class="row" data-numbering-setting="every">

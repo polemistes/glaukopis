@@ -41,9 +41,9 @@ export interface Numbering {
   every?: number;
   /** The left margin where nothing is said, and in the text for places. */
   position?: NumberPosition;
-  /** It holds only for the paragraphs where it is turned on, and not for all of its kinds. */
+  /** It holds only for the paragraphs where it is turned on, and of these counts those of its kinds. */
   chosen?: true;
-  /** The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their ids; and `HEADINGS`, `TABLES` and `NOTES`, which are not. */
+  /** The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their ids; and `HEADINGS`, `TABLES` and `NOTES`, which are not. So it is also for a paragraph that the numbering is turned on for. */
   kinds?: Record<string, boolean>;
   /** Empty lines are counted too. */
   empty?: true;
@@ -89,5 +89,5 @@ export interface NumberSaid {
 /** What is said by hand at a line, by the ids of the numberings. */
 export type NumbersSaid = Record<string, NumberSaid>;
 
-/** Which numberings are turned on and off for a paragraph alone, by their ids. */
+/** Which numberings are turned on and off for a paragraph alone, by their ids: where they hold, while its kind says whether it is counted there. */
 export type NumberingsHeld = Record<string, boolean>;

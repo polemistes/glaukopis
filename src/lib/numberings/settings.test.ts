@@ -49,6 +49,13 @@ describe('the settings of a numbering', () => {
       every: undefined,
     });
     expect(positionsFor('page-lines')).not.toContain('text');
+    // One that holds where it is turned on counts the same kinds there: text by itself is no passage.
+    const chosen: Numbering = { ...lines, chosen: true, kinds: { line: false } };
+    const kinds = { line: false, text: true };
+    expect(numbersChanged(chosen, 'passages')).toEqual({ numbers: 'passages', kinds });
+    expect(numbersChanged({ ...chosen, numbers: 'passages', kinds }, 'lines')).toEqual({
+      ...{ numbers: 'lines', kinds: { line: false } },
+    });
   });
 
   it('offer the forms by their first numbers, and begin with the first of the form', () => {

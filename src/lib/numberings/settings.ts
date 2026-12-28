@@ -121,14 +121,22 @@ export const firstOf = (of: Numbering): string => numberIn(formOf(of), 1);
 
 // ---- what is changed with what ----
 
-/** It is to number something else: what that cannot have is said no more. */
-export function numbersChanged(of: Numbering, numbers: Numbers): Change {
+/**
+ * It is to number something else: what that cannot have is said no more. One that holds only where it is turned on counts the
+ * same kinds there as before, also where these say otherwise of themselves for what it numbers now.
+ */
+export function numbersChanged(
+  of: Numbering,
+  numbers: Numbers,
+  own: readonly BasedKind[] = [],
+): Change {
   const next: Numbering = { ...of, numbers };
   return {
     numbers,
     ...(of.position && !positionsFor(numbers).includes(of.position) ? { position: undefined } : {}),
     ...(numbers === 'passages' && of.again === 'passage' ? { again: undefined } : {}),
     ...(of.every === everyOf({ ...next, every: undefined }) ? { every: undefined } : {}),
+    ...(of.chosen ? { kinds: kindsSaid(next, (id) => isTicked(of, id, own), own) } : {}),
   };
 }
 

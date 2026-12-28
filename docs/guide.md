@@ -1421,8 +1421,12 @@ paragraphs of the kinds that are checked in **Kinds of paragraph**, which here i
 that you write later is numbered as you write it, and how they all look is changed in one place.
 
 The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs
-that are selected, as for one of two texts side by side. Check one for a paragraph of a kind that is
-not counted, as a speaker, and that is counted too.
+that are selected, as for one of two texts side by side.
+
+**Which paragraphs are counted.** The menu says where a numbering holds. Of the paragraphs there,
+those are counted whose kind is checked in **Kinds of paragraph**, under **More** in the settings. To
+number a passage of another kind, check that kind too; and check **Tables** for what stands in a
+table.
 
 **A count that goes on** from the passage before, as in code that is parted by a paragraph of text:
 right-click the number of the first line, and uncheck **Begin again here**. At any other line you
@@ -1584,7 +1588,7 @@ one.
 | **Name** | What the numbering is called in the list, in the menus and by the other numberings. Without a name it is called by what it numbers |
 | **Belongs to** | The element that it holds for, with all that is under it |
 | **Holds** | **Everywhere**, or **Where it is turned on**: only for the paragraphs that you turn it on for |
-| **Kinds of paragraph** | Which kinds are counted. **Headings** and **Tables** stand last among them, and for *Lines on the page* **Notes at the end** |
+| **Kinds of paragraph** | Which kinds are counted, also of the paragraphs that you turn it on for. **Headings** and **Tables** stand last among them, and for *Lines on the page* **Notes at the end** |
 | **Count empty lines** | Empty lines are counted too |
 | **Form** | *1, 2, 3*; *a, b, c*; *A, B, C*; *i, ii, iii*; *I, II, III* |
 | **Text** | What is printed, with `%n` for the number |

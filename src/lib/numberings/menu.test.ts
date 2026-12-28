@@ -231,35 +231,47 @@ describe('Numbering, in the menu of some paragraphs', () => {
     const held = () =>
       p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
     expect(stands(itemsOf(p, at(id, 0, 2)))).toEqual(['+Verse', '-Chosen', 'New…']);
-    // Where it holds for some and not for others, it is not ticked, and is turned on for the others.
-    expect(stands(itemsOf(p, at(id, 0, 1)))[0]).toBe('-Verse');
-    press(itemsOf(p, at(id, 0, 1)), 'Verse');
-    expect(held()).toEqual([undefined, { L: true }, undefined]);
-    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    press(itemsOf(p, at(id, 0)), 'Verse');
     expect(held()).toEqual([{ L: false }, undefined, undefined]);
+    // Where it holds for some and not for others, it is not ticked, and is turned on for the others.
+    expect(stands(itemsOf(p, at(id, 0, 2)))[0]).toBe('-Verse');
+    press(itemsOf(p, at(id, 0, 2)), 'Verse');
+    expect(held()).toEqual([undefined, undefined, undefined]);
+    press(itemsOf(p, at(id, 0, 1)), 'Verse');
+    expect(held()).toEqual([{ L: false }, { L: false }, undefined]);
     press(itemsOf(p, at(id, 2)), 'Chosen');
     expect(held()[2]).toEqual({ C: true });
     p.undo();
-    expect(held()).toEqual([{ L: false }, undefined, undefined]);
+    expect(held()).toEqual([{ L: false }, { L: false }, undefined]);
   });
 
-  it('leaves the speakers among the lines of a verse as they are, but where nothing else is selected', () => {
-    const { p, ids } = projectOf([paragraph([words('Nurse')], 'speaker'), verse('a')]);
+  it('says where it holds, and leaves to its kinds what is counted there', () => {
+    const { p, ids } = projectOf([
+      paragraph([words('Nurse')], 'speaker'),
+      verse('a'),
+      paragraph([words('b')]),
+    ]);
     const [id] = ids;
-    p.addNumberings(PROJECT, [{ ...L, chosen: true }]);
+    p.addNumberings(PROJECT, [{ ...L, chosen: true, kinds: { text: false } }]);
     const held = () =>
       p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
+    const on = { L: true };
     press(itemsOf(p, at(id, 0, 1)), 'Verse');
-    expect(held()).toEqual([undefined, { L: true }]);
-    expect(stands(itemsOf(p, at(id, 0, 1)))[0]).toBe('+Verse');
+    expect([held(), lines(p)]).toEqual([[on, on, undefined], ['1']]);
+    // Where only such are selected as it does not count, it is told whether it is on there.
+    expect(stands(itemsOf(p, at(id, 0)))[0]).toBe('+Verse');
     press(itemsOf(p, at(id, 0)), 'Verse');
-    expect(held()).toEqual([{ L: true }, { L: true }]);
-    press(itemsOf(p, at(id, 0, 1)), 'Verse');
-    expect(held()).toEqual([undefined, undefined]);
-    press(itemsOf(p, at(id, 0, 1)), t('number-new-numbering'));
-    expect(asked.anew).toHaveBeenCalledWith(
-      expect.objectContaining({ paragraphs: at(id, 1), kinds: ['line'] }),
-    );
+    expect(held()).toEqual([undefined, on, undefined]);
+    expect(stands(itemsOf(p, at(id, 0)))[0]).toBe('-Verse');
+    // Among others that it counts, they say nothing of that.
+    expect(stands(itemsOf(p, at(id, 0, 1, 2)))[0]).toBe('+Verse');
+    press(itemsOf(p, at(id, 2)), 'Verse');
+    expect([held(), lines(p)]).toEqual([[undefined, on, on], ['1']]);
+    // Ticked, that kind is counted where it is on.
+    p.changeNumbering(PROJECT, 'L', { kinds: undefined });
+    expect(lines(p)).toEqual(['1', '2']);
+    press(itemsOf(p, at(id, 0, 1, 2)), 'Verse');
+    expect([held(), lines(p)]).toEqual([[undefined, undefined, undefined], []]);
   });
 
   it('has one that is turned off for the element in grey, and asks for a new one', () => {

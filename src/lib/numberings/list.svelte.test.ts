@@ -3,6 +3,7 @@ import type { DesignSaid, DesignShown } from '$lib/api/design';
 import type { Numbering } from '$lib/api/numberings';
 import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 // The list is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -44,6 +45,7 @@ const { confirmations } = await import('$lib/ui/confirm.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
 const { askNewNumbering, askNumbering } = await import('./asking.svelte');
+const { numberingItem } = await import('./menu');
 const { default: NumberingHost } = await import('./NumberingHost.svelte');
 const { default: NumberingList } = await import('./NumberingList.svelte');
 const { shown: shownIn, words } = await import('./testing');
@@ -413,6 +415,42 @@ describe('the settings of a numbering, asked for anywhere', () => {
     project.undo();
     expect(own(project)).toEqual([]);
     expect(all('dialog')).toHaveLength(0);
+  });
+
+  it('say which kinds of the passage that a new one is made for are counted, then and later', async () => {
+    const { project, chapter } = sea();
+    const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];
+    writeBody(project.fragment(chapter, 'body')!, [
+      paragraph([words('Nurse')], 'speaker'),
+      ...said.map((one) => paragraph([words(one)])),
+    ]);
+    const numbers = () => shownIn(project, chapter).map(({ label }) => label);
+    const tick = async (id: string) => {
+      await press('[data-numbering-setting="kinds"] button');
+      await press(`[data-numbering-kinds] [data-kind="${id}"] input`);
+    };
+    await host();
+    // All of it is marked, and New… chosen in the menu of the text.
+    const paragraphs = [0, 1, 2, 3, 4].map((block) => ({ element: chapter, steps: [{ block }] }));
+    const kinds = ['speaker', 'text'];
+    const menu = numberingItem({ project, at: PROJECT, paragraphs, kinds });
+    const made = (menu as { items: MenuItem[] }).items.at(-1) as { action: () => void };
+    made.action();
+    await settled();
+    await say('every', '1');
+    await press('[data-numbering-more]');
+    await say('again', 'never');
+    await tick('speaker');
+    await press('[data-numbering-add]');
+    expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
+    // Unticked in the settings, the speaker is not counted, though the numbering is on for all of the passage.
+    const [{ id }] = project.node(chapter)!.numberings;
+    askNumbering({ project, at: PROJECT, element: chapter, id });
+    await settled();
+    await press('[data-numbering-more]');
+    await tick('speaker');
+    expect(numbers()).toEqual(['1', '2', '3', '4']);
+    expect(shownIn(project, chapter)[0].spot.steps).toEqual([{ block: 1 }]);
   });
 });
 

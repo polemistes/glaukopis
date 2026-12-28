@@ -15,7 +15,7 @@
  */
 
 import * as Y from 'yjs';
-import type { Numbering, NumberSaid } from '$lib/api/numberings';
+import { TABLES, type Numbering, type NumberSaid } from '$lib/api/numberings';
 import { idOf } from '$lib/util/id';
 import { baseOf, countedKind, renamed } from '../families';
 import type { Held, Part } from '../made-alike';
@@ -202,12 +202,14 @@ export function saidFor(lines: readonly Wanted[], of: Numbering): (NumberSaid | 
   });
 }
 
+/** It is turned on for the paragraphs that were numbered, which may stand in a table. */
 const linesNumbering = (every: number, side: 'left' | 'right'): Numbering => ({
   id: idOf(`earlier lines ${every} ${side}`),
   numbers: 'lines',
   every,
   position: side,
   chosen: true,
+  kinds: { [TABLES]: true },
 });
 const givenNumbering = (side: 'left' | 'right'): Numbering => ({
   id: idOf(`earlier numbers of lines ${side}`),

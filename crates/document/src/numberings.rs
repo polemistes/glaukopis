@@ -9,8 +9,9 @@
 //! them numbers there is its *unit*: a passage, a paragraph, a line, a place (`units.rs`). For every unit
 //! (`count.rs`):
 //!
-//! - It is counted where the numbering holds for its paragraph and there is something in it to read, or where the
-//!   writer said that it is.
+//! - It is counted where the numbering holds for its paragraph, the kind of that is ticked and there is something in it
+//!   to read, or where the writer said that it is. A numbering that is turned on for some paragraphs counts no other
+//!   kinds among them than those that are ticked.
 //! - The count begins again where that is said of the numbering, or by hand of this unit.
 //! - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
 //!   1094a1, 7 after 4-6, -2 after -3 (`written.rs`). Something without a number is printed, and the count goes on as if
@@ -113,11 +114,12 @@ pub struct Numbering {
     /// The left margin where nothing is said, and in the text for places.
     #[serde(default, deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
     pub position: Option<NumberPosition>,
-    /// It holds only for the paragraphs where it is turned on, and not for all of its kinds.
+    /// It holds only for the paragraphs where it is turned on, and of these counts those of its kinds.
     #[serde(default, deserialize_with = "sound", skip_serializing_if = "std::ops::Not::not")]
     pub chosen: bool,
     /// The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their
-    /// ids; and [`HEADINGS`], [`TABLES`] and [`NOTES`], which are not.
+    /// ids; and [`HEADINGS`], [`TABLES`] and [`NOTES`], which are not. So it is also for a paragraph that the numbering
+    /// is turned on for.
     #[serde(default, deserialize_with = "sound_each", skip_serializing_if = "BTreeMap::is_empty")]
     pub kinds: BTreeMap<String, bool>,
     /// Empty lines are counted too.
@@ -291,7 +293,8 @@ impl NumberSaid {
 /// What is said by hand at a line, by the ids of the numberings.
 pub type NumbersSaid = BTreeMap<String, NumberSaid>;
 
-/// Which numberings are turned on and off for a paragraph alone, by their ids.
+/// Which numberings are turned on and off for a paragraph alone, by their ids: where they hold, while its kind says whether
+/// it is counted there.
 pub type NumberingsHeld = BTreeMap<String, bool>;
 
 /// A value that cannot be read is as if it was not said, and takes nothing else with it.

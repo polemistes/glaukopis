@@ -213,13 +213,20 @@ describe('the paragraphs of a text', () => {
     ]);
   });
 
-  it('are held by a numbering as is said of them, and else by their kind', () => {
+  it('are counted by a numbering where it holds and their kind is ticked', () => {
     const p = (name: string, on?: Record<string, boolean>) => ({ name, numberings: on });
     expect(holdsFor(lines, p('line'))).toBe(true);
     expect(holdsFor(lines, p('speaker'))).toBe(false);
-    expect(holdsFor(lines, p('speaker', { L: true }))).toBe(true);
-    expect(holdsFor({ ...lines, chosen: true }, p('line'))).toBe(false);
+    expect(holdsFor(lines, p('speaker', { L: true }))).toBe(false);
+    expect(holdsFor(lines, p('line', { L: false }))).toBe(false);
+    const chosen: Numbering = { ...lines, chosen: true };
+    expect([holdsFor(chosen, p('line')), holdsFor(chosen, p('line', { L: true }))]).toEqual([
+      false,
+      true,
+    ]);
+    expect(holdsFor({ ...chosen, kinds: { line: false } }, p('line', { L: true }))).toBe(false);
     expect(holdsFor(lines, p('line'), true)).toBe(false);
+    expect(holdsFor(chosen, p('line', { L: true }), true)).toBe(false);
     expect([holdsFor(places, p('speaker')), holdsFor(places, p('text', { P: false }))]).toEqual([
       true,
       false,

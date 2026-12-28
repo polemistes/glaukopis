@@ -92,7 +92,8 @@ For poems, code or anything else that is to be numbered here and there among oth
   as it is written, and how they all look is changed in one place.
 - **Numbering**, in the right-click menu of the text and in the menu of a bracket, has the numberings of the element and of those over
   it, each ticked where it holds for the paragraphs that are selected, or for the passage. It is turned on and off there for these
-  alone, with what is later written among them.
+  alone, with what is later written among them. This says where it holds; which of the paragraphs there are counted, *Kinds of
+  paragraph* says, and *Tables* of what stands in a table.
 - **New…**, in the same place, adds a numbering that holds for these alone: *Holds* is *Where it is turned on*, the kinds that these
   paragraphs have are ticked, and *Begin again* is *In each passage*. It is then turned on for other passages in the same way, one by
   one, or for all of these kinds by choosing *Everywhere*. *Belongs to* says in how much of the tree it is offered.
@@ -258,9 +259,11 @@ The owner was away, and had said that what did not fit was to be made to fit.
   lines were. *Format* is laid over that.
 - **Lines on the page stand in a margin alone.** In the text or above, they would change the lines that they count.
 - **The document is given the numbering** that *Insert › Number* makes where there is none, so that the numbers go on in the next element.
-- **Plain text is no passage from the start** in a numbering of *Passages*: *Text* is not ticked there.
+- **Plain text is no passage from the start** in a numbering of *Passages*: *Text* is not ticked there. One that holds where it is
+  turned on keeps its ticks when another *Number* is chosen, so that one made for some plain text goes on to number that.
 - **A number at a place has *Remove* in its menu**, and not *Numbered*, since it is there only as it was put.
-- **A line of a kind that is not counted**, as a speaker, is numbered by *Numbering* in the right-click menu. It has no number to point at.
+- **The kinds always decide what is counted**, also where a numbering is turned on for some paragraphs: a speaker among them is
+  counted only where *Speaker* is ticked. A single line of another kind is counted where *Numbered* is ticked at it.
 - **In the right-click menu of the text** what is done with a number is called *This number*, as an element has a *Number* there already. The
   bracket parts and joins *passages*, and no longer *runs*.
 - **A numbering of a document type** is changed in the element that is typeset, and turned off anywhere under it.

@@ -508,6 +508,50 @@ fn the_map_has_every_line_that_a_number_can_be_said_of() {
 }
 
 #[test]
+fn where_a_numbering_is_turned_on_the_kinds_that_are_ticked_are_counted() {
+    let on = |block: Block| {
+        let Block::Paragraph { name, content, .. } = block else { panic!() };
+        let said = json!({"kind": "paragraph", "name": name, "content": content, "numberings": {"n": true}});
+        serde_json::from_value::<Block>(said).unwrap()
+    };
+    let by_hand = |said: Value| Inline::Place {
+        numbering: "n".into(),
+        said: serde_json::from_value(said).unwrap(),
+        marks: Default::default(),
+    };
+    let said = |numbers: &str| {
+        // A line of a kind that is not counted is, where that is said of it by hand.
+        let mark = match numbers {
+            "lines" => mark().numbered("n", json!({"counted": true})).done(),
+            _ => by_hand(json!({"counted": true})),
+        };
+        let all = vec![
+            on(kind("speaker", vec![text("Nurse")])),
+            on(para(vec![text("Who is there?")])),
+            on(para(vec![text("A friend.")])),
+            on(kind("speaker", vec![mark, text("All")])),
+            para(vec![text("Of whom?")]),
+            on(para(vec![text("Of the house.")])),
+        ];
+        let kinds = json!({"text": true, "speaker": false});
+        let said = json!({"numbers": numbers, "every": 1, "chosen": true, "kinds": kinds});
+        made(&of(all), &numbered(small(200.0, 400.0, json!({})), said))
+    };
+    for numbers in ["lines", "page-lines"] {
+        let book = said(numbers);
+        let there = beside(&book, 0);
+        assert_eq!(words(&there), ["1", "2", "3", "4"], "{numbers}");
+        // Each beside the line that it is of: none at the first speaker, nor where the numbering is not on.
+        let lines: Vec<f64> = lines_of(&book.pages[0])
+            .into_iter()
+            .filter(|(item, ..)| !book.flow.read.items[*item].opens)
+            .map(|(_, y, _)| y)
+            .collect();
+        assert_eq!(there.iter().map(|of| of.3).collect::<Vec<_>>(), [1, 2, 3, 5].map(|n| lines[n]), "{numbers}");
+    }
+}
+
+#[test]
 fn what_is_said_of_a_line_of_the_page_is_told_where_it_was_said() {
     let said = |said: Value| Inline::Place {
         numbering: "n".into(),

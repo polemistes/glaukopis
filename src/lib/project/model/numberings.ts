@@ -5,8 +5,9 @@
  * A text is gone through once, in its order, with all its numberings at a time. What each of them numbers there is its
  * *unit*: a passage, a paragraph, a line, a place. For every unit:
  *
- * - It is counted where the numbering holds for its paragraph and there is something in it to read, or where the writer
- *   said that it is.
+ * - It is counted where the numbering holds for its paragraph, the kind of that is ticked and there is something in it to
+ *   read, or where the writer said that it is. A numbering that is turned on for some paragraphs counts no other kinds
+ *   among them than those that are ticked.
  * - The count begins again where that is said of the numbering, or by hand of this unit.
  * - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
  *   1094a1, 7 after 4-6, -2 after -3. Something without a number is printed, and the count goes on as if the unit was
@@ -92,8 +93,16 @@ export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[
 }
 
 /**
- * Whether a numbering that reaches a text holds for a paragraph of it: as was said of the paragraph, or else by its kind.
+ * Whether a numbering that reaches a text holds where a paragraph of it stands: as was said of the paragraph, or else
+ * everywhere, but of one that holds only where it is turned on. Which of the paragraphs there it counts, their kinds say.
  * The numbers of places stand wherever they were put, but where they are turned off.
+ */
+export const isOnFor = (of: Numbering, p: Pick<ParagraphBlock, 'numberings'>): boolean =>
+  p.numberings?.[of.id] ?? (of.numbers === 'places' || !of.chosen);
+
+/**
+ * Whether it holds for a paragraph and counts it: a kind that is not ticked is not counted, nor is what stands in a table
+ * where that is not. Of places no kind is asked.
  */
 export function holdsFor(
   of: Numbering,
@@ -101,19 +110,8 @@ export function holdsFor(
   inTable = false,
   own: readonly BasedKind[] = [],
 ): boolean {
-  return of.numbers === 'places' ? p.numberings?.[of.id] !== false : counts(of, p, inTable, own);
-}
-
-function counts(
-  of: Numbering,
-  p: Pick<ParagraphBlock, 'name' | 'numberings'>,
-  inTable: boolean,
-  own: readonly BasedKind[],
-): boolean {
-  const held = p.numberings?.[of.id];
-  if (held !== undefined) return held;
-  if (of.chosen || (inTable && !of.kinds?.[TABLES])) return false;
-  return countsKind(of, p.name, own);
+  if (of.numbers === 'places') return isOnFor(of, p);
+  return isOnFor(of, p) && (!inTable || !!of.kinds?.[TABLES]) && countsKind(of, p.name, own);
 }
 
 // ---- numbers as they are written ----
@@ -244,7 +242,7 @@ export interface Unit {
   /** Of a passage that has more paragraphs than one: the way to the last of them. */
   upto?: Step[];
   said: NumberSaid;
-  /** Whether the numbering holds for the paragraph. */
+  /** Whether the numbering holds for the paragraph and counts it. */
   holds: boolean;
   /** Whether there is nothing in it to read. */
   blank: boolean;
@@ -393,9 +391,6 @@ export function unitsOf(
     put(units);
   }
 
-  const holds = (of: Numbering, p: ParagraphBlock, inTable: boolean): boolean =>
-    counts(of, p, inTable, own);
-
   /** The paragraphs that stand in one text, one after another; what is no paragraph parts them, and a draft note is not there. */
   const paragraphs = (
     all: readonly { p: ParagraphBlock | null; steps: Step[] }[],
@@ -407,8 +402,8 @@ export function unitsOf(
       list.map(({ p }) => p),
       own,
     );
-    /** Of each numbering that a run of plain text is parted by, whether it held for the paragraph before. */
-    const held = new Map<number, { run: number; is: boolean; part: number }>();
+    /** Of each numbering that a run of plain text is parted by, whether it was on for the paragraph before. */
+    const held = new Map<number, { run: number; on: boolean; part: number }>();
     /** The numberings of passages, with the unit that they were given last. */
     const begun = new Map<number, Unit>();
     for (const [k, { p, steps }] of list.entries()) {
@@ -419,13 +414,14 @@ export function unitsOf(
       const atStart: Unit[] = [];
       const runIn = new Map<number, number>();
       for (const { n, of } of here) {
-        const is = holds(of, p, inTable);
-        // Plain text is a passage where the numbering holds, and not all of the text that stands together.
+        const is = holdsFor(of, p, inTable, own);
+        // Plain text is a passage where the numbering is on, and not all of the text that stands together.
         let part = passage;
         if (renamed(p.name) === 'text') {
+          const on = isOnFor(of, p);
           const last = held.get(n);
-          part = last && last.run === passage && last.is === is ? last.part : passage + k;
-          held.set(n, { run: passage, is, part });
+          part = last && last.run === passage && last.on === on ? last.part : passage + k;
+          held.set(n, { run: passage, on, part });
         }
         runIn.set(n, part);
         const unit = { n, holds: is, lane, run: part };
@@ -455,7 +451,7 @@ export function unitsOf(
           if (of.numbers === 'lines')
             first.push({
               n,
-              holds: holds(of, p, inTable),
+              holds: holdsFor(of, p, inTable, own),
               lane,
               run: runIn.get(n)!,
               spot: { steps, at: line.at },
@@ -474,7 +470,7 @@ export function unitsOf(
           group = place.group;
           units.push({
             n: found.n,
-            holds: holdsFor(found.of, p),
+            holds: isOnFor(found.of, p),
             lane,
             run: runIn.get(found.n)!,
             spot: { steps, at: place.at },

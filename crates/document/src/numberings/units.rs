@@ -48,7 +48,7 @@ pub struct Unit {
     /// Of a line of the page, by which the pages tell that from the other lines of its paragraph; nothing of anything else.
     pub line: Option<u32>,
     pub said: NumberSaid,
-    /// Whether the numbering holds for the paragraph.
+    /// Whether the numbering holds for the paragraph and counts it: a kind that is not ticked is not counted.
     pub holds: bool,
     /// Whether there is nothing in it to read.
     pub blank: bool,
@@ -67,7 +67,7 @@ pub struct Stood {
     pub units: Range<usize>,
     /// What each numbering of passages has it as part of, by the number of that.
     pub(super) passages: Vec<(Reached, u64)>,
-    /// The numberings of the lines of the page: whether each holds for it, and which passage it is of there.
+    /// The numberings of the lines of the page: whether each counts them in it, and which passage it is of there.
     pub(super) lines: Vec<(Reached, bool, u64)>,
     /// What is said of those lines, each by the place that comes to stand in one.
     pub(super) said: Vec<SaidOfLine>,
@@ -177,6 +177,13 @@ struct Para<'a> {
     content: &'a [Inline],
 }
 
+/// Whether a numbering holds where a paragraph stands: as was said of the paragraph, or else everywhere, but of one that
+/// holds only where it is turned on. Which of the paragraphs there it counts, their kinds say. The numbers of places stand
+/// wherever they were put, but where they are turned off.
+fn is_on(of: &Numbering, para: Para) -> bool {
+    para.numberings.get(&of.id).copied().unwrap_or(!of.chosen || of.numbers == Numbers::Places)
+}
+
 /// Whether a numbering counts the paragraphs of a kind, by its ticks, or else as the kind itself says.
 pub(super) fn counts_kind(of: &Numbering, kind: &str, own: &[OwnKind]) -> bool {
     let mut seen = HashSet::new();
@@ -271,10 +278,7 @@ impl<'a> Finder<'a> {
     }
 
     fn holds(&self, of: &Numbering, para: Para, in_table: bool) -> bool {
-        if let Some(held) = para.numberings.get(&of.id) {
-            return *held;
-        }
-        !of.chosen && (!in_table || of.ticks(TABLES)) && counts_kind(of, para.kind, self.own)
+        is_on(of, para) && (!in_table || of.ticks(TABLES)) && counts_kind(of, para.kind, self.own)
     }
 
     /// The paragraphs that stand in one text, one after another; what is no paragraph parts them, and a draft note is not
@@ -283,7 +287,7 @@ impl<'a> Finder<'a> {
         list.retain(|(para, _)| para.is_none_or(|para| !is_draft(para.kind, self.own)));
         let runs = runs_of(list.iter().map(|(para, _)| *para), self.own);
         let count = list.len() as u64;
-        // Of each numbering that a run of plain text is parted by, whether it held for the paragraph before.
+        // Of each numbering that a run of plain text is parted by, whether it was on for the paragraph before.
         let mut held: HashMap<Reached, (u64, bool, u64)> = HashMap::new();
         // The numberings of passages, by the passage that they have been given a unit for.
         let mut begun: HashMap<Reached, u64> = HashMap::new();
@@ -314,12 +318,13 @@ impl<'a> Finder<'a> {
             for &n in self.here {
                 let of = self.of(n);
                 let is = self.holds(of, para, in_table);
-                // Plain text is a passage where the numbering holds, and not all of the text that stands together.
+                // Plain text is a passage where the numbering is on, and not all of the text that stands together.
                 let mut part = passage;
                 if renamed(para.kind) == "text" {
-                    let last = held.get(&n).filter(|(run, held, _)| (*run, *held) == (passage, is));
+                    let on = is_on(of, para);
+                    let last = held.get(&n).filter(|(run, held, _)| (*run, *held) == (passage, on));
                     part = last.map_or(passage + nth as u64, |(_, _, part)| *part);
-                    held.insert(n, (passage, is, part));
+                    held.insert(n, (passage, on, part));
                 }
                 in_run.insert(n, (part, is));
                 match of.numbers {
@@ -375,7 +380,7 @@ impl<'a> Finder<'a> {
                         before: place.before,
                         line: None,
                         said: place.said.clone(),
-                        holds: para.numberings.get(&self.of(n).id) != Some(&false),
+                        holds: is_on(self.of(n), para),
                         blank: false,
                         lane,
                         run: in_run[&n].0,
