@@ -24,6 +24,9 @@ vi.stubGlobal(
   },
 );
 
+// There is no layout here, and nothing to scroll.
+Element.prototype.scrollIntoView = () => {};
+
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 const { projects } = await import('$lib/projects/projects.svelte');
@@ -193,5 +196,145 @@ describe('the lists gone through by the keys', () => {
       press(key);
       await vi.waitFor(() => expect(document.activeElement).toBe(loaves()));
     }
+  });
+});
+
+describe('an element moved with Alt and the arrows in the list, and Ctrl+Z', () => {
+  /**
+   * The list beside an open document of three elements, the third with three under it, where something was written in
+   * the first; and before that a folder was moved in the list. One of the six has the focus in the list. A key that the
+   * list does not take comes to the window, which gives it to the document of the side with the focus, as `ProjectView`
+   * has it. With `another`, a second document is open beside it and has the focus.
+   */
+  async function beside(from: number, another = false) {
+    const { Project } = await import('$lib/project/model/project.svelte');
+    const { PROJECT } = await import('$lib/project/model/types');
+    const { writeBody } = await import('$lib/project/model/blocks');
+    const { shortcuts } = await import('$lib/shell/keys.svelte');
+    const project = new Project(null);
+    project.begin('Book');
+    const ids = ['One', 'Two', 'Three'].map((title) => project.addChild(PROJECT, { title })!);
+    ids.push(...['a', 'b', 'c'].map((title) => project.addChild(ids[2], { title })!));
+    project.checkpoint();
+    // Something is written in the text of the first.
+    const said = { kind: 'text' as const, text: 'Sing, goddess', marks: {} };
+    const para = { kind: 'paragraph' as const, name: 'text', indent: 0, content: [said] };
+    project.transact(() => writeBody(project.fragment(ids[0], 'body')!, [para] as never));
+    project.checkpoint();
+    const folder = { message: 'Moved', undo: vi.fn(async () => {}), redo: vi.fn(async () => {}) };
+    homeUndo.remember(folder, { quietly: true });
+
+    projects.list = [
+      { id: 'book', name: 'Book', created: '', modified: '', maps: [], words: 0 } as never,
+    ];
+    const other = new Project(null);
+    other.begin('Other');
+    other.checkpoint();
+    other.addChild(PROJECT, { title: 'Written there' });
+    if (another) projects.list = [...projects.list, { ...projects.list[0], id: 'other' }];
+    const side = { id: 'book', project, at: PROJECT, focused: !another };
+    const beside = { id: 'other', project: other, at: PROJECT, focused: true };
+    const pane = mount(ProjectsPane, {
+      target: document.body,
+      props: { sides: another ? [side, beside] : [side] },
+    });
+    const active = another ? other : project;
+    const unbind = shortcuts.bind({
+      undo: () => active.undo(),
+      redo: () => active.redo(),
+      'redo-y': () => active.redo(),
+    });
+    const inWindow = (event: KeyboardEvent) => void shortcuts.handle(event);
+    window.addEventListener('keydown', inWindow);
+    done = () => {
+      window.removeEventListener('keydown', inWindow);
+      unbind();
+      void unmount(pane);
+      projects.list = [];
+    };
+    const settle = async () => {
+      for (let n = 0; n < 4; n++) {
+        flushSync();
+        await tick();
+      }
+      await new Promise((later) => setTimeout(later));
+    };
+    await settle();
+    const row = (id: string) => document.querySelector<HTMLElement>(`[data-element="${id}"]`);
+    if (!row(ids[0])) {
+      document.querySelector<HTMLElement>('[data-row="p:book"] .fold')!.click();
+      await settle();
+    }
+    if (from > 2 && !row(ids[from])) {
+      row(ids[2])!.querySelector<HTMLElement>('.fold')!.click();
+      await settle();
+    }
+    row(ids[from])!.focus();
+    /** Presses a key where the focus is, and says where the focus is after it. */
+    const press = async (key: string, how: KeyboardEventInit) => {
+      const init = { key, bubbles: true, cancelable: true, ...how };
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', init));
+      await settle();
+      return document.activeElement === row(ids[from]) ? 'row' : document.activeElement?.tagName;
+    };
+    /** The names of the elements as they stand, each with those under it. */
+    const names = (under = PROJECT, of = project): string =>
+      (of.tree().children.get(under) ?? [])
+        .map((id) => `${of.node(id)!.title}${names(id, of) && `(${names(id, of)})`}`)
+        .join(' ');
+    const text = () => JSON.stringify(project.blocksOf(ids[0])).includes('Sing, goddess');
+    return { press, names, text, folder, there: () => names(PROJECT, other) };
+  }
+
+  const back = 'One Two Three(a b c)';
+  const ways: [string, number, string, string][] = [
+    ['up', 1, 'ArrowUp', 'Two One Three(a b c)'],
+    ['down', 0, 'ArrowDown', 'Two One Three(a b c)'],
+    ['under the one before it', 1, 'ArrowRight', 'One(Two) Three(a b c)'],
+    ['out of the one it is under', 3, 'ArrowLeft', 'One Two Three(b c) a'],
+  ];
+
+  it.each(ways)('takes back the move %s and nothing else, and does it again', async (...way) => {
+    const [, from, key, moved] = way;
+    const { press, names, text, folder } = await beside(from);
+    expect(names()).toBe(back);
+    await press(key, { altKey: true });
+    expect(names()).toBe(moved);
+    await press('z', { ctrlKey: true });
+    const others = () => [text(), folder.undo.mock.calls.length];
+    expect([names(), ...others()]).toEqual([back, true, 0]);
+    await press('z', { ctrlKey: true, shiftKey: true });
+    expect([names(), ...others()]).toEqual([moved, true, 0]);
+  });
+
+  it.each(ways)('leaves the focus on the element that was moved %s', async (_, from, key) => {
+    const { press } = await beside(from);
+    expect(await press(key, { altKey: true })).toBe('row');
+  });
+
+  it.each(ways)(
+    'takes back the move %s, and nothing in the document beside, which has the focus',
+    async (_, from, key) => {
+      const { press, names, there } = await beside(from, true);
+      expect([names(), there()]).toEqual([back, 'Written there']);
+      await press(key, { altKey: true });
+      await press('z', { ctrlKey: true });
+      expect([names(), there()]).toEqual([back, 'Written there']);
+    },
+  );
+
+  it('does not put the document in the trash, where it was made in the list before', async () => {
+    const { projectMade } = await import('$lib/projects/changes/changes');
+    const closed = vi.spyOn(projects, 'closed').mockResolvedValue(undefined as never);
+    const remove = vi.spyOn(projects, 'remove').mockResolvedValue(undefined as never);
+    const { press } = await beside(1);
+    homeUndo.done = [];
+    projectMade({ id: 'book', name: 'Book' }, undefined, { quietly: true });
+    await press('ArrowUp', { altKey: true });
+    await press('z', { ctrlKey: true });
+    const gone = remove.mock.calls.flat();
+    closed.mockRestore();
+    remove.mockRestore();
+    expect(gone).toEqual([]);
   });
 });

@@ -274,3 +274,56 @@ describe('the menu of a paragraph', () => {
     expect(id).not.toBe(other);
   });
 });
+
+describe('an element moved with Alt and the arrows in the text, and Ctrl+Z', () => {
+  it.each([
+    ['down', 'ArrowDown', 'Two One Three'],
+    ['up', 'ArrowUp', 'Two One Three'],
+    ['under the one before it', 'ArrowRight', 'One(Two) Three'],
+  ] as const)(
+    'takes back the move %s and not the words written before it, and does it again',
+    async (way, key, moved) => {
+      const { project, id: one } = await written(para('Sing'));
+      const two = project.addChild(PROJECT, { title: 'Two' })!;
+      project.addChild(PROJECT, { title: 'Three' });
+      project.transact(() => writeBody(project.fragment(two, 'body')!, [para('Sing')]));
+      project.checkpoint();
+      const names = (under = PROJECT): string =>
+        (project.tree().children.get(under) ?? [])
+          .map((id) => `${project.node(id)!.title}${names(id) && `(${names(id)})`}`)
+          .join(' ');
+      const settle = async () => {
+        for (let n = 0; n < 3; n++) {
+          flushSync();
+          await tick();
+        }
+      };
+      const id = way === 'down' ? one : two;
+      shown!.toNew(id);
+      await settle();
+      const body = () =>
+        document.querySelector<HTMLElement>(
+          `[data-section="${id}"] [data-part="body"] .ProseMirror`,
+        )!;
+      const view = viewsByDom.get(body())!;
+      view.focus();
+      // Written at the end of its text, and the element moved at once after it.
+      view.dispatch(view.state.tr.insertText(', goddess', 5));
+      const press = async (key: string, how: KeyboardEventInit) => {
+        const init = { key, bubbles: true, cancelable: true, ...how };
+        body().dispatchEvent(new KeyboardEvent('keydown', init));
+        await settle();
+      };
+      const now = () => [names(), viewsByDom.get(body())!.state.doc.textContent];
+      await press(key, { altKey: true });
+      expect(now()).toEqual([moved, 'Sing, goddess']);
+      await press('z', { ctrlKey: true });
+      expect(now()).toEqual(['One Two Three', 'Sing, goddess']);
+      await press('z', { ctrlKey: true, shiftKey: true });
+      expect(now()).toEqual([moved, 'Sing, goddess']);
+      await press('z', { ctrlKey: true });
+      await press('z', { ctrlKey: true });
+      expect(now()).toEqual(['One Two Three', 'Sing']);
+    },
+  );
+});

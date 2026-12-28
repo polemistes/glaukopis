@@ -377,6 +377,7 @@
       "changes.ts",
       "closed.svelte.ts",
       "document-of.ts",
+      "in-document.ts",
       "inbox.ts",
       "undo.svelte.ts"
     ],

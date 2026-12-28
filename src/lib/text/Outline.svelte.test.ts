@@ -149,3 +149,55 @@ describe('several elements selected in the outline', () => {
     expect(project.node(ids.b)?.title).toBe('B');
   });
 });
+
+describe('an element moved with Alt and the arrows in the outline, and Ctrl+Z', () => {
+  it.each([
+    ['up', 'b', 'ArrowUp', 'B A(a1 a2) C'],
+    ['down', 'a', 'ArrowDown', 'B A(a1 a2) C'],
+    ['under the one before it', 'c', 'ArrowRight', 'A(a1 a2) B(C)'],
+    ['out of the one it is under', 'a1', 'ArrowLeft', 'A(a2) a1 B C'],
+  ] as const)(
+    'takes back the move %s and nothing else, and does it again',
+    async (_, of, key, moved) => {
+      const { tick } = await import('svelte');
+      const { shortcuts } = await import('$lib/shell/keys.svelte');
+      const { project, ids } = outline();
+      const names = (under = PROJECT): string =>
+        (project.tree().children.get(under) ?? [])
+          .map((id) => `${project.node(id)!.title}${names(id) && `(${names(id)})`}`)
+          .join(' ');
+      const text = () => JSON.stringify(project.blocksOf(ids.a)).includes('Sing, goddess');
+      const { writeBody } = await import('$lib/project/model/blocks');
+      project.checkpoint();
+      const said = { kind: 'text' as const, text: 'Sing, goddess', marks: {} };
+      const para = { kind: 'paragraph' as const, name: 'text', indent: 0, content: [said] };
+      project.transact(() => writeBody(project.fragment(ids.a, 'body')!, [para]));
+      project.checkpoint();
+      // What the outline does not take comes to the window, which gives it to the document (`ProjectView`).
+      const unbind = shortcuts.bind({ undo: () => project.undo(), redo: () => project.redo() });
+      const inWindow = (event: KeyboardEvent) => void shortcuts.handle(event);
+      window.addEventListener('keydown', inWindow);
+      const press = async (key: string, how: KeyboardEventInit) => {
+        const init = { key, bubbles: true, cancelable: true, ...how };
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init));
+        flushSync();
+        await tick();
+        flushSync();
+        await tick();
+      };
+      const focused = () => (document.activeElement as HTMLElement).dataset.outline;
+      document.querySelector<HTMLElement>(`[data-outline="${ids[of]}"]`)!.focus();
+      try {
+        await press(key, { altKey: true });
+        expect([names(), focused()]).toEqual([moved, ids[of]]);
+        await press('z', { ctrlKey: true });
+        expect([names(), text()]).toEqual(['A(a1 a2) B C', true]);
+        await press('z', { ctrlKey: true, shiftKey: true });
+        expect([names(), text()]).toEqual([moved, true]);
+      } finally {
+        window.removeEventListener('keydown', inWindow);
+        unbind();
+      }
+    },
+  );
+});

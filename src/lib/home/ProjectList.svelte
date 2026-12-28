@@ -69,7 +69,6 @@
   } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { boxedPages, pageNumbersItem } from '$lib/pages';
-  import { lastStep } from '$lib/projects/elsewhere';
   import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
@@ -78,6 +77,7 @@
   import { draggedSurfaceThings } from '$lib/surfaces/dragged';
   import { copyOnto, saveAsDocuments } from '$lib/surfaces/leaving';
   import { broughtBy, takeOntoRow } from '$lib/surfaces/taking';
+  import { doneInList, movedInList } from '$lib/projects/changes/in-document';
   import { homeUndo } from '$lib/projects/changes/undo.svelte';
 
   interface Props {
@@ -496,36 +496,13 @@
     const undone = (item: MenuItem): MenuItem => {
       if (item.kind === 'submenu') return { ...item, items: item.items.map(undone) };
       if (!('action' in item)) return item;
-      const action = () => {
-        const before = lastStep(project);
-        item.action();
-        const step = lastStep(project);
-        if (step !== before) ofElement = { project, step, home: homeUndo.done };
-      };
-      return { ...item, action };
+      return { ...item, action: () => doneInList(project, item.action) };
     };
     const numbers = pageNumbersItem(project, id);
     return [
       ...setAsItems(project, [id], undefined, says.document).map(undone),
       ...(numbers ? [{ kind: 'separator' } as MenuItem, numbers] : []),
     ];
-  }
-  /**
-   * What was last said of an element in its row: the step of it in the undo of its project,
-   * none once it is undone, and the changes of folders and projects there were then.
-   */
-  let ofElement: { project: Project; step: ReturnType<typeof lastStep>; home: unknown } | null =
-    null;
-  /** Undoes what was last said of an element in its row, or does it again, where nothing was done since. Whether it did. */
-  function undoneOfElement(again: boolean): boolean {
-    if (!ofElement || ofElement.home !== homeUndo.done) return false;
-    const { project, step } = ofElement;
-    if (again ? step || !project.undoManager.redoStack.length : !step || lastStep(project) !== step)
-      return false;
-    if (again) project.redo();
-    else project.undo();
-    ofElement = { ...ofElement, step: again ? lastStep(project) : undefined };
-    return true;
   }
 
   /** The elements from the top of a tree read from disk down to one, that one too. */
@@ -669,10 +646,10 @@
   /** Where the row that has the focus stood among the rows. */
   let focusedAt = 0;
   // A row that goes while it has the focus, as a document that is deleted, or is put elsewhere among the others,
-  // as one that is renamed, loses it. The list keeps it: the row itself, or the one that came in its place, so
-  // that the keys go on from there, and Ctrl+Z is the list's. It depends on the rows alone.
+  // as one that is renamed or an element that is moved, loses it. The list keeps it: the row itself, or the one that
+  // came in its place, so that the keys go on from there, and Ctrl+Z is the list's. It depends on the rows alone.
   $effect.pre(() => {
-    void rows;
+    void stand;
     untrack(() => {
       if (!listEl?.contains(document.activeElement)) return;
       void tick().then(() => {
@@ -765,6 +742,19 @@
     void tick().then(() => rowEl(key)?.focus());
   }
 
+  /** Moves an element of an open document by the keys. Its row has the focus after it, so that the key can be pressed again. */
+  function moveElement(key: string, move: typeof indent) {
+    const e = elementOf(key);
+    const project = e?.src.live;
+    if (!e || !project) return;
+    if (!movedInList(e.src.project, project, e.id, () => move(project, e.src.tree, e.id))) return;
+    // Under one that is folded its row would be gone.
+    const under = project.tree().parent.get(e.id);
+    if (under && under !== PROJECT && !isUnfolded(e.src, under)) toggleFold(e.src, under);
+    selectRow(key);
+    void tick().then(() => rowEl(key)?.scrollIntoView({ block: 'nearest' }));
+  }
+
   const surface: ListSurface = {
     get rows() {
       return rowsNow();
@@ -807,27 +797,18 @@
       else actions.newFolder(into);
     },
     shift(key, by) {
-      const e = elementOf(key);
-      if (e?.src.live) shiftElement(e.src.live, e.src.tree, e.id, by);
+      moveElement(key, (project, tree, id) => shiftElement(project, tree, id, by));
     },
     deeper(key) {
       // A surface lies in no folder.
       if (surfacesOf(key)) return;
-      const e = elementOf(key);
-      if (e) {
-        if (e.src.live) indent(e.src.live, e.src.tree, e.id);
-        return;
-      }
+      if (elementOf(key)) return moveElement(key, indent);
       const into = folderBeforeRow(key);
       if (into) void moveThings(thingOf(key), into);
     },
     shallower(key) {
       if (surfacesOf(key)) return;
-      const e = elementOf(key);
-      if (e) {
-        if (e.src.live) outdent(e.src.live, e.src.tree, e.id);
-        return;
-      }
+      if (elementOf(key)) return moveElement(key, outdent);
       const holder = holderOf(key);
       if (holder) void moveThings(thingOf(key), projects.folder(holder)?.parent ?? null);
     },
@@ -922,7 +903,6 @@
       event.preventDefault();
       event.stopPropagation();
       const again = letter === 'y' || event.shiftKey;
-      if (undoneOfElement(again)) return;
       void (again ? homeUndo.redo() : homeUndo.undo());
       return;
     }

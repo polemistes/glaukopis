@@ -183,3 +183,47 @@ describe('the layout', () => {
     expect(box(two)).toBeNull();
   });
 });
+
+describe('an element moved with Alt and the arrows in the diagram, and Ctrl+Z', () => {
+  it.each([
+    ['up', 1, 'ArrowUp', 'Two One Three'],
+    ['down', 0, 'ArrowDown', 'Two One Three'],
+    ['under the one before it', 1, 'ArrowRight', 'One(Two) Three'],
+  ] as const)(
+    'takes back the move %s and nothing else, and does it again',
+    async (_, of, key, moved) => {
+      const { project, ids, view } = await diagram('One', 'Two', 'Three');
+      const { writeBody } = await import('$lib/project/model/blocks');
+      const names = (under = PROJECT): string =>
+        (project.tree().children.get(under) ?? [])
+          .map((id) => `${project.node(id)!.title}${names(id) && `(${names(id)})`}`)
+          .join(' ');
+      const text = () => JSON.stringify(project.blocksOf(ids[0])).includes('Sing, goddess');
+      project.checkpoint();
+      const said = { kind: 'text' as const, text: 'Sing, goddess', marks: {} };
+      const para = { kind: 'paragraph' as const, name: 'text', indent: 0, content: [said] };
+      project.transact(() => writeBody(project.fragment(ids[0], 'body')!, [para]));
+      project.checkpoint();
+      const ground = document.querySelector<HTMLElement>('.diagram')!;
+      ground.focus();
+      const press = async (key: string, how: KeyboardEventInit = {}) => {
+        const init = { key, bubbles: true, cancelable: true, ...how };
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init));
+        flushSync();
+        await tick();
+        flushSync();
+      };
+      // Gone to by the keys, as they stand under each other at the right.
+      await press('ArrowRight');
+      for (let n = 0; n < 6 && view.chosen()[0] !== ids[of]; n++)
+        await press(n < 3 ? 'ArrowUp' : 'ArrowDown');
+      expect(view.chosen()).toEqual([ids[of]]);
+      await press(key, { altKey: true });
+      expect([names(), view.chosen()]).toEqual([moved, [ids[of]]]);
+      await press('z', { ctrlKey: true });
+      expect([names(), text()]).toEqual(['One Two Three', true]);
+      await press('z', { ctrlKey: true, shiftKey: true });
+      expect([names(), text()]).toEqual([moved, true]);
+    },
+  );
+});

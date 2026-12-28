@@ -200,7 +200,8 @@ of the window with **Undo**: a name, a move, a new folder or document, a
 deletion. A document deleted is brought back from the trash, and a folder
 deleted is made again with what was in it. In the list, **Ctrl+Z**, and
 **Ctrl+Shift+Z** or **Ctrl+Y**, undo and redo them, one after another, as long as
-Glaukopis runs; in a document they undo what was written.
+Glaukopis runs, and what you did there to an element of an open document among them, as when it
+was moved with **Alt** and the arrows; in a document they undo what was written.
 
 ### More than one window
 

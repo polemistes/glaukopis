@@ -30,7 +30,10 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
   what is known, and never read from what is drawn.
 - **One rule for a drag between documents**: it moves, and Ctrl copies. A whole document is asked
   about first.
-- Every change can be undone from the list, and says so.
+- Every change can be undone from the list, and says so. So can what is done to an element of an open document in its row, of which nothing
+  is said (`projects/changes/in-document.ts`).
+- The row that has the focus keeps it as it is moved, and one that goes gives it to the row that came in its place: Ctrl+Z is the list's
+  only while the focus is there.
 - Nothing is shown or opened before what an earlier version wrote is brought into shape. A project file of an earlier
   version is brought into shape in memory as it is read, and the project is made of that; one that cannot be is refused, before
   its works are looked at. **Nothing of a file is taken into the library before it is known that a project is made of it**:
