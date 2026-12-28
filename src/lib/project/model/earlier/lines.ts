@@ -133,7 +133,7 @@ function readLabel(label: string): Count | null {
   if (!found || !Number.isSafeInteger(Number(found[2]))) return null;
   const digits = found[2];
   const width = digits.length > 1 && digits[0] === '0' ? digits.length : 0;
-  return { before: found[1], n: Number(digits), form: '1', width };
+  return { before: found[1], n: Number(digits), form: '1', width, minus: '-' };
 }
 
 /** What was printed beside the lines of a stretch that was counted: the rule of `project/model/lines.ts` in v0.3.3. */
@@ -189,7 +189,7 @@ export function saidFor(lines: readonly Wanted[], of: Numbering): (NumberSaid | 
     if (isTyped || !next || writeNumber(next) !== label) {
       if (!isTyped && !next && label === '1') {
         said.again = true;
-        now = { before: '', n: 1, form: '1', width: 0 };
+        now = { before: '', n: 1, form: '1', width: 0, minus: '-' };
         usual = 1 % everyOf(of) === 0;
       } else {
         said.number = label;

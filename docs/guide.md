@@ -1424,6 +1424,7 @@ You can write anything, and it is printed as you wrote it:
 | 0567 | 0568 |
 | 4-6 | 7 |
 | 10b-12 | 13 |
+| -3 | -2 |
 | Something without a number, such as \* | The one that this line would have had |
 
 A number that you wrote is seen whatever **Show every** says.

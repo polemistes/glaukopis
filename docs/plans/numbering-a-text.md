@@ -129,6 +129,7 @@ This is the same for every numbering, whatever it numbers, and is done at the nu
 | 0567 | 0568 |
 | 4-6 | 7 |
 | 10b-12 | 13 |
+| -3 | -2, and then -1, 0 and 1 |
 | Something without a number, such as \* | The count goes on as if this line was not there |
 
 - **A number is dragged** to another line, paragraph or passage, and the count goes on from there. Moved down, what it passes has no

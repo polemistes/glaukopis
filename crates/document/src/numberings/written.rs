@@ -68,20 +68,21 @@ impl Form {
     }
 }
 
-/// A count as it stands: what comes before the number, the number, how it is written, and how many digits it has where
-/// it began with a nought.
+/// A count as it stands: what comes before the number, the number, how it is written, how many digits it has where it
+/// began with a nought, and the sign before one that is less than nought.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Count {
     pub(super) before: String,
     pub(super) n: i64,
     form: Form,
     width: usize,
+    minus: char,
 }
 
 /// The number in one part of what was typed. `raised` where a letter after a number is what is raised, as at places.
 fn read_part(part: &str, form: Form, raised: bool) -> Option<Count> {
     if let Some(n) = form.read(trimmed(part)) {
-        return Some(Count { before: String::new(), n, form, width: 0 });
+        return Some(Count { before: String::new(), n, form, width: 0, minus: '-' });
     }
     if raised
         && let Some(letter) = part.chars().next_back().filter(char::is_ascii_alphabetic)
@@ -89,7 +90,8 @@ fn read_part(part: &str, form: Form, raised: bool) -> Option<Count> {
         && before.ends_with(|c: char| c.is_ascii_digit())
     {
         let form = if letter.is_ascii_lowercase() { Form::Letters } else { Form::Capitals };
-        return Some(Count { before: before.to_owned(), n: form.read(&part[before.len()..])?, form, width: 0 });
+        let n = form.read(&part[before.len()..])?;
+        return Some(Count { before: before.to_owned(), n, form, width: 0, minus: '-' });
     }
     let end = part.rfind(|c: char| c.is_ascii_digit())? + 1;
     let digits = part[..end].bytes().rev().take_while(u8::is_ascii_digit).count();
@@ -98,13 +100,24 @@ fn read_part(part: &str, form: Form, raised: bool) -> Option<Count> {
     let width = if digits.len() > 1 && digits.starts_with('0') { digits.len() } else { 0 };
     // Digits typed where the numbers are letters say which number it is.
     let form = if before.is_empty() { form } else { Form::Digits };
-    Some(Count { before: before.to_owned(), n, form, width })
+    Some(Count { before: before.to_owned(), n, form, width, minus: '-' })
 }
 
-/// What was typed, read for the count: of a range, what stands after its last dash. Nothing where there is no number in
-/// it.
+/// The sign and the digits of a number under nought: a hyphen or a minus sign that stands first, and nothing but digits
+/// after it.
+fn under_nought(typed: &str) -> Option<(char, &str)> {
+    let minus = typed.chars().next().filter(|c| matches!(c, '-' | '\u{2212}'))?;
+    let digits = &typed[minus.len_utf8()..];
+    (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some((minus, digits))
+}
+
+/// What was typed, read for the count: of a range, what stands after its last dash. A hyphen is the sign of the number
+/// only where the two are all that was typed. Nothing where there is no number in it.
 pub fn read_number(typed: &str, of: &Numbering) -> Option<Count> {
     let read = |part: &str| read_part(trimmed(part), Form::of(of), of.numbers == Numbers::Places);
+    if let Some((minus, digits)) = under_nought(trimmed(typed)) {
+        return read(digits).map(|under| Count { n: -under.n, minus, ..under });
+    }
     let dash = typed.char_indices().rev().find(|(at, c)| *at > 0 && matches!(c, '-' | '–' | '—'));
     if let Some((at, dash)) = dash
         && read(&typed[..at]).is_some()
@@ -115,10 +128,13 @@ pub fn read_number(typed: &str, of: &Numbering) -> Option<Count> {
     read(typed)
 }
 
-pub fn write_number(Count { before, n, form, width }: &Count) -> String {
+pub fn write_number(Count { before, n, form, width, minus }: &Count) -> String {
     match form.write(*n) {
         Some(letters) => format!("{before}{letters}"),
-        None => format!("{before}{}{:0width$}", if *n < 0 { "-" } else { "" }, n.unsigned_abs()),
+        None => {
+            let minus = if *n < 0 { minus.to_string() } else { String::new() };
+            format!("{before}{minus}{:0width$}", n.unsigned_abs())
+        }
     }
 }
 
@@ -126,7 +142,7 @@ impl Count {
     /// Where the count of a numbering begins.
     pub(super) fn beginning(of: &Numbering) -> Count {
         let said = of.begin.as_deref().and_then(|begin| read_number(begin, of));
-        said.unwrap_or_else(|| Count { before: String::new(), n: 1, form: Form::of(of), width: 0 })
+        said.unwrap_or_else(|| Count { before: String::new(), n: 1, form: Form::of(of), width: 0, minus: '-' })
     }
 
     /// So much further on.

@@ -13,8 +13,8 @@
 //!   writer said that it is.
 //! - The count begins again where that is said of the numbering, or by hand of this unit.
 //! - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
-//!   1094a1, 7 after 4-6 (`written.rs`). Something without a number is printed, and the count goes on as if the unit was
-//!   not there.
+//!   1094a1, 7 after 4-6, -2 after -3 (`written.rs`). Something without a number is printed, and the count goes on as if
+//!   the unit was not there.
 //! - One that is said to be part of the one before has the number of that.
 //! - It is printed where its number can be divided by *Show every*, where it was typed, and where it is said by hand.
 //!

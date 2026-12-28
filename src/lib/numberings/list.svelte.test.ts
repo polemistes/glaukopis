@@ -415,3 +415,35 @@ describe('the settings of a numbering, asked for anywhere', () => {
     expect(all('dialog')).toHaveLength(0);
   });
 });
+
+describe('a number under nought', () => {
+  /** A numbering of the lines of a verse of five. */
+  async function lines() {
+    const { writeBody } = await import('$lib/project/model/blocks');
+    const { shown: numbersIn, verse } = await import('./testing');
+    const { project, chapter } = sea();
+    writeBody(project.fragment(chapter, 'body')!, [verse('a', 'b', 'c', 'd', 'e')]);
+    project.addNumbering(PROJECT, { numbers: 'lines', every: 1 }, 'l');
+    await list(project);
+    const numbers = () => numbersIn(project, chapter);
+    return { project, chapter, numbers, labels: () => numbers().map((of) => of.label) };
+  }
+
+  it('is what the count begins with, and goes on from towards nought', async () => {
+    const { project, labels } = await lines();
+    await press('[data-numbering-open]');
+    await press('[data-numbering-more]');
+    await say('begin', '-3');
+    expect(own(project)).toMatchObject([{ begin: '-3' }]);
+    expect(labels()).toEqual(['-3', '-2', '-1', '0', '1']);
+  });
+
+  it('is typed at a number, and the count goes on from it towards nought', async () => {
+    const { sayTyped } = await import('./field.svelte');
+    const { project, chapter, numbers, labels } = await lines();
+    const [number] = numbers();
+    const rect = new DOMRect(0, 0, 0, 0);
+    sayTyped({ project, at: PROJECT, element: chapter, number, rect }, '−3');
+    expect(labels()).toEqual(['−3', '−2', '−1', '0', '1']);
+  });
+});

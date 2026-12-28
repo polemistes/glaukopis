@@ -9,7 +9,8 @@
  *   said that it is.
  * - The count begins again where that is said of the numbering, or by hand of this unit.
  * - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
- *   1094a1, 7 after 4-6. Something without a number is printed, and the count goes on as if the unit was not there.
+ *   1094a1, 7 after 4-6, -2 after -3. Something without a number is printed, and the count goes on as if the unit was
+ *   not there.
  * - One that is said to be part of the one before has the number of that.
  * - It is printed where its number can be divided by *Show every*, where it was typed, and where it is said by hand.
  *
@@ -117,15 +118,21 @@ function counts(
 
 // ---- numbers as they are written ----
 
-/** A count as it stands: what comes before the number, the number, how it is written, and how many digits it has where it began with a nought. */
+/**
+ * A count as it stands: what comes before the number, the number, how it is written, how many digits it has where it
+ * began with a nought, and the sign before one that is less than nought.
+ */
 export interface Count {
   before: string;
   n: number;
   form: string;
   width: number;
+  minus: string;
 }
 
 const DASH = /[-–—]/;
+/** A number under nought: a hyphen or a minus sign that stands first, and nothing but digits after it. */
+const UNDER_NOUGHT = /^([-\u2212])(\d+)$/;
 
 /** The number that letters stand for in a form: 2 of `b`, 28 of `bb`, 4 of `iv`; nothing where they stand for none. */
 function ofLetters(form: string, letters: string): number | null {
@@ -149,13 +156,14 @@ function ofLetters(form: string, letters: string): number | null {
 function readPart(part: string, form: string, raised: boolean): Count | null {
   if (form !== '1') {
     const n = ofLetters(form, part.trim());
-    if (n !== null) return { before: '', n, form, width: 0 };
+    if (n !== null) return { before: '', n, form, width: 0, minus: '-' };
   }
   if (raised) {
     const lettered = /^(.*\d)([a-z]|[A-Z])$/.exec(part);
     if (lettered) {
       const as = lettered[2] === lettered[2].toLowerCase() ? 'a' : 'A';
-      return { before: lettered[1], n: ofLetters(as, lettered[2])!, form: as, width: 0 };
+      const n = ofLetters(as, lettered[2])!;
+      return { before: lettered[1], n, form: as, width: 0, minus: '-' };
     }
   }
   const found = /^(.*?)(\d+)\D*$/s.exec(part);
@@ -168,13 +176,22 @@ function readPart(part: string, form: string, raised: boolean): Count | null {
     n: Number(digits),
     form: form === '1' || found[1] ? '1' : form,
     width,
+    minus: '-',
   };
 }
 
-/** What was typed, read for the count: of a range, what stands after its last dash. Nothing where there is no number in it. */
+/**
+ * What was typed, read for the count: of a range, what stands after its last dash. A hyphen is the sign of the number
+ * only where the two are all that was typed. Nothing where there is no number in it.
+ */
 export function readNumber(typed: string, of: Numbering): Count | null {
   const [form, raised] = [formOf(of), of.numbers === 'places'];
   const read = (part: string) => readPart(part, form, raised);
+  const [, minus, digits] = UNDER_NOUGHT.exec(typed.trim()) ?? [];
+  if (minus) {
+    const under = read(digits);
+    return under && { ...under, n: -under.n, minus };
+  }
   for (let at = typed.length - 1; at > 0; at--) {
     if (!DASH.test(typed[at])) continue;
     const [first, last] = [read(typed.slice(0, at).trim()), read(typed.slice(at + 1).trim())];
@@ -184,9 +201,9 @@ export function readNumber(typed: string, of: Numbering): Count | null {
   return read(typed.trim());
 }
 
-export const writeNumber = ({ before, n, form, width }: Count): string => {
+export const writeNumber = ({ before, n, form, width, minus }: Count): string => {
   if (form !== '1' && n > 0) return before + numberIn(form, n);
-  return `${before}${n < 0 ? '-' : ''}${String(Math.abs(n)).padStart(width, '0')}`;
+  return `${before}${n < 0 ? minus : ''}${String(Math.abs(n)).padStart(width, '0')}`;
 };
 
 /** The number that comes after another in a numbering, as it was typed. Nothing where that has no number in it. */
@@ -196,7 +213,7 @@ export function numberAfter(typed: string, of: Numbering): string | null {
 }
 
 const beginOf = (of: Numbering): Count =>
-  readNumber(of.begin ?? '1', of) ?? { before: '', n: 1, form: formOf(of), width: 0 };
+  readNumber(of.begin ?? '1', of) ?? { before: '', n: 1, form: formOf(of), width: 0, minus: '-' };
 
 /** What a pattern says of a number: `%n` is the number, `%{id}` that of another numbering, `%%` the sign itself. */
 export const patterned = (
