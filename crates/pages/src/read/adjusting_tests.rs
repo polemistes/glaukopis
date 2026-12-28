@@ -186,6 +186,112 @@ fn a_space_is_as_wide_as_it_was_fixed_and_the_others_give_way() {
     assert_eq!((told(&slept, &[]).asleep, width(&slept)), (vec!["s".to_owned()], width(&book)));
 }
 
+/// What was asked of how the lines of a paragraph fall, as the window asks it: from its first letter to a place.
+fn lines_asked(book: &Book, block: u32, to: (u32, u32), more: i32) -> Value {
+    let told = ask(book, &place("e1", block), 0, Some(u32::MAX), false);
+    let (font, size) = (told.look().font, told.look().size);
+    let at = |(block, at): (u32, u32)| json!({"steps": [{"block": block}], "at": at});
+    json!({
+        "id": "a", "element": "e1", "on": "paragraph", "from": at((block, 0)), "to": at(to),
+        "said": {"moreLines": more}, "asked": {"words": told.words, "width": 0, "font": font, "size": size}
+    })
+}
+
+/// A document of some paragraphs, with one that can be a line longer than it is: its number and how many lines it has.
+fn longer() -> (Document, Design, Book, u32, usize) {
+    let design = small(280.0, 400.0, json!({}));
+    let doc = of((0..12).map(|n| prose(70, n)).collect());
+    let book = made(&doc, &design, &Nearer::default());
+    let count = |book: &Book, block: u32| lines(&maps(book), "e1", block).len();
+    let can = |block: &u32| {
+        let asked = adjusted(json!([lines_asked(&book, *block, (*block, 9), 1)]));
+        count(&made(&doc, &design, &asked), *block) == count(&book, *block) + 1
+    };
+    let block = (1..11).find(can).expect("one of them can be a line longer");
+    let has = count(&book, block);
+    (doc, design, book, block, has)
+}
+
+/// The words of a paragraph of the first element.
+fn words_at(doc: &mut Document, block: u32) -> &mut String {
+    let Block::Paragraph { content, .. } = &mut doc.sections[0].blocks[block as usize] else { panic!() };
+    let Inline::Text { text, .. } = &mut content[0] else { panic!() };
+    text
+}
+
+#[test]
+fn a_paragraph_is_a_line_longer_as_long_as_its_words_are_those_it_was_asked_in() {
+    let (mut doc, design, book, block, has) = longer();
+    let one = lines_asked(&book, block, (block, 9), 1);
+    let asked = adjusted(json!([one]));
+    let of = |doc: &Document, design: &Design, nearer: &Nearer| {
+        let now = made(doc, design, nearer);
+        let told = told(&now, &[]).asleep;
+        let look = ask(&now, &place("e1", block), 0, None, false).look();
+        (lines(&maps(&now), "e1", block).len(), look.more_lines, told.join(" "))
+    };
+    assert_eq!(of(&doc, &design, &asked), (has + 1, 1, String::new()));
+    // What is written elsewhere is nothing to it.
+    words_at(&mut doc, block - 1).push_str(" And so it was.");
+    assert_eq!(of(&doc, &design, &asked), (has + 1, 1, String::new()));
+    // With another word in it, it is as it would be, and what was asked of it sleeps; and wakes as that goes again.
+    let was = words_at(&mut doc, block).clone();
+    words_at(&mut doc, block).push_str(" Now.");
+    let (without, _, _) = of(&doc, &design, &Nearer::default());
+    assert_eq!(of(&doc, &design, &asked), (without, 0, "a".to_owned()));
+    // What was asked in no surroundings holds as it did, whatever is written there.
+    let mut always = one.clone();
+    always.as_object_mut().unwrap().remove("asked");
+    let always = adjusted(json!([always]));
+    assert_eq!((of(&doc, &design, &always).1, of(&doc, &design, &always).2), (1, String::new()));
+    *words_at(&mut doc, block) = was;
+    assert_eq!(of(&doc, &design, &asked), (has + 1, 1, String::new()));
+    // So it is where its letters are of another size; and what else was said of it alone holds all the same.
+    let size = |size: f64| json!({"id": "s", "element": "e1", "on": "paragraph", "from": one["from"], "said": {"size": {"by": size}}});
+    let larger = adjusted(json!([one, size(1.0)]));
+    let now = made(&doc, &design, &larger);
+    let look = ask(&now, &place("e1", block), 0, None, false).look();
+    let usual = ask(&book, &place("e1", block), 0, None, false).look().size;
+    assert_eq!((look.size, look.more_lines, told(&now, &[]).asleep), (usual + 1.0, 0, vec!["a".to_owned()]));
+}
+
+#[test]
+fn a_paragraph_that_is_divided_or_joined_is_no_more_the_one_that_was_asked_for_a_line() {
+    let (doc, design, book, block, has) = longer();
+    let of = |doc: &Document, asked: &[&Value]| {
+        let now = made(doc, &design, &adjusted(json!(asked)));
+        let count = |block: u32| lines(&maps(&now), "e1", block).len();
+        ((count(block), count(block + 1)), told(&now, &[]).asleep.join(" "))
+    };
+    let plain = |doc: &Document| of(doc, &[]).0;
+    // Divided in two, both of which are of what was asked: from its first letter to the place after its last.
+    let mut two = doc.clone();
+    let all = words_at(&mut two, block).clone();
+    let middle = all.len() / 2;
+    *words_at(&mut two, block) = all[..middle].to_owned();
+    two.sections[0].blocks.insert(block as usize + 1, para(vec![text(&all[middle..])]));
+    let one = lines_asked(&book, block, (block + 1, 9), 1);
+    assert_eq!(of(&two, &[&one]), (plain(&two), "a".to_owned()));
+    // An empty one after it, as where another is to be written there, takes nothing from it; nor does what is written there.
+    let mut after = doc.clone();
+    after.sections[0].blocks.insert(block as usize + 1, para(vec![text("So it was.")]));
+    assert_eq!(of(&after, &[&one]), ((has + 1, 1), String::new()));
+    let acts = |doc: &Document| {
+        let nearer = adjusted(json!([one]));
+        let now = made(doc, &design, &nearer);
+        let mut pages = told(&now, &[]);
+        crate::tell::on_pages::tell(&mut pages, &now, &nearer.adjusted);
+        pages.pages.iter().filter(|page| page.adjusted == ["a"]).count()
+    };
+    assert!(acts(&after) > 0 && acts(&two) == 0);
+    // And joined with the next.
+    let mut joined = doc.clone();
+    let next = words_at(&mut joined, block + 1).clone();
+    words_at(&mut joined, block).push_str(&next);
+    joined.sections[0].blocks.remove(block as usize + 1);
+    assert_eq!(of(&joined, &[&lines_asked(&book, block, (block, 9), 1)]), (plain(&joined), "a".to_owned()));
+}
+
 #[test]
 fn a_paragraph_and_some_words_are_set_as_was_said_of_them_alone() {
     let design = small(280.0, 400.0, json!({}));

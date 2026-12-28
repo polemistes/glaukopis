@@ -1896,6 +1896,16 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             let said = match dice.next(5) {
                 0 | 1 => json!({"runIn": true, "runRoom": by(dice, 6)}),
                 2 if thing.place.steps == [Step::Name] => json!({"short": "In short"}),
+                // A line more or fewer, in the words that stand there.
+                3 => {
+                    let spot = source::Spot { place: thing.place.clone(), at: 0 };
+                    let (kind, style, to) = (thing.kind, thing.style.clone(), Some(u32::MAX));
+                    let told = map::look(book, &map::Asked { kind, style, spot, letter: false, to, cell: None });
+                    let Some(told) = told.filter(|told| told.words.is_some()) else { return "nothing".into() };
+                    let look = told.look();
+                    say(json!({"asked": {"words": told.words, "width": 0, "font": look.font, "size": look.size}}));
+                    json!({"moreLines": if dice.next(2) == 0 { 1 } else { -1 }})
+                }
                 _ => json!({"size": by(dice, 2), "lineSpacing": by(dice, 2)}),
             };
             say(json!({"on": "paragraph", "said": said}));

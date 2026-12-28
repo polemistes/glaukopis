@@ -94,6 +94,22 @@ describe('the number and the name each by itself', () => {
     expect(togetherSaid(project, element)).toBeNull();
     expect(project.adjustmentsOf(element).map((one) => one.said)).toEqual([{ size: 30 }]);
   });
+
+  it('is said beside what was asked of the lines of the name in the words that it had', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const element = project.addChild(PROJECT, { title: 'The tides' })!;
+    const lines = {
+      on: 'paragraph' as const,
+      from: { steps: ['name' as const], at: 0 },
+      said: { moreLines: 1 },
+      asked: { words: 'The tides', width: 0, font: 'Alpha', size: 20 },
+    };
+    const id = project.adjust(element, lines);
+    sayTogether(project, element, 'apart');
+    expect(project.adjustmentsOf(element)).toHaveLength(2);
+    expect(project.adjustmentsOf(element).find((one) => one.id === id)).toMatchObject(lines);
+  });
 });
 
 describe('Set together of a level in the panel of levels', () => {

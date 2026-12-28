@@ -182,7 +182,9 @@ fn acts_on(flow: &Flow, one: &Adjusted, of: Of, what: &Stands) -> bool {
             }
             if one.on == On::Paragraph {
                 let to = one.to.as_ref().unwrap_or(from);
-                return from.steps <= place.steps && place.steps <= to.steps;
+                let is_it = from.steps <= place.steps && place.steps <= to.steps;
+                // Of a paragraph that the writer has divided, what was asked in its words holds only where they are.
+                return is_it && one.asked.as_ref().is_none_or(|asked| asked.is_all(&source.text.ready));
             }
             if from.steps != place.steps {
                 return false;

@@ -66,9 +66,9 @@ export type DesignChanges = Record<string, unknown>;
 
 /** In what surroundings something was asked for: without them it does nothing. */
 export interface AskedIn {
-  /** The words as they are printed. */
+  /** The words as they are printed: of a paragraph all of them. */
   words: string;
-  /** How wide the room of their line was. */
+  /** How wide the room of their line was; nought of a paragraph, whose lines may each have another. */
   width: number;
   font: string;
   size: number;
@@ -81,7 +81,9 @@ export interface AskedIn {
  * - `paragraph`, also a heading, a note or a caption, from its first letter
  *   to the place after its last: settings as a style says them, `size`;
  *   among them `moreLines`, so many lines more than it would have, or fewer,
- *   which it comes to as far as its spaces and letters may give.
+ *   which it comes to as far as its spaces and letters may give. That is asked
+ *   in the words of the paragraph (`asked`), and stands by itself, apart from
+ *   what else is said of it.
  * - `words`: the same, of the words from the one place to the other.
  * - `space`, the letters between two words: its `width`.
  * - `line`, from its first letter to the place after its last: `spaces`, as

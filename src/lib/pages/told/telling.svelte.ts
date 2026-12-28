@@ -22,7 +22,7 @@ import { inStepIn, isInStep, letInStepGo, type InStepHere } from '../in-step/in-
 import { isKept } from '../keeping/kept';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
-import type { Taking } from '../taking.svelte';
+import { LAST, type Taking } from '../taking.svelte';
 import { goesOn } from '../through/going-on';
 import type { GoingOn } from '../through/going-on.svelte';
 import { isHalf, tieOf, tieWith, untie } from '../ties/ties';
@@ -265,7 +265,7 @@ export class Telling {
     );
   }
 
-  /** Why one that sleeps does nothing, where it was asked of a line or a space on a page whose map is had. */
+  /** Why one that sleeps does nothing, where it was asked of a line, a space or a paragraph on a page whose map is had. */
   async why(one: Adjusted, map: PageMap | undefined): Promise<Why | null> {
     const asked = one.asked;
     if (!asked || !one.from || !map) return null;
@@ -275,11 +275,14 @@ export class Telling {
         samePlace(one_.place, { element: one.element, steps: one.from!.steps }),
       );
     if (!thing) return null;
+    // Of a paragraph, all that is written in it now.
+    const [at, to] =
+      one.on === 'paragraph' ? [0, LAST] : [one.from.at, one.to?.at ?? one.from.at + 1];
     const ask: LookAsked = {
       element: one.element,
       steps: one.from.steps,
-      at: one.from.at,
-      to: one.to?.at ?? one.from.at + 1,
+      at,
+      to,
       kind: thing.kind,
       style: thing.style,
     };
@@ -288,7 +291,7 @@ export class Telling {
     if (now.words !== undefined && now.words !== asked.words) return 'words';
     if (now.look.font !== asked.font) return 'font';
     if (Math.abs(now.look.size - asked.size) > 0.01) return 'size';
-    return 'width';
+    return one.on === 'paragraph' ? null : 'width';
   }
 
   // ---- the ways that mend ----

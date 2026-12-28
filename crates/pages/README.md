@@ -615,7 +615,11 @@ round it.
 
 **What holds where.** Over the design lies what is said within an element, the
 innermost last; over that what the writer said in the text, as the width of a
-picture; and over all what is said on the page of that one place. The same names and
+picture; and over all what is said on the page of that one place. What is asked there of a line, of the space
+between two words, or of how the lines of a paragraph fall (`moreLines`), holds only in the surroundings that it was asked
+in (`AskedIn`): the words as they are printed, their font and their size, and of a line how wide its room is. Else it
+sleeps, and is told of (`PagesMade::asleep`). Of a paragraph that is known once its words are read (`Reader::ask_lines`):
+so it is no part of the look that they are read in, and the window keeps it apart from what else is said of it. The same names and
 values say it everywhere. But of the whole document alone are said its levels, how its
 pages are numbered, where its notes stand and the line over them, and its numberings.
 

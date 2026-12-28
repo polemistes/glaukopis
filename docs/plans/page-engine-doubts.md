@@ -24,8 +24,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 11. **A page may in rare cases end with a divided word though that is turned off** (one page of 609 when it was
     counted). How often now: not tried. Where: `DIVIDED_WORD` in `down.rs`.
-12. **A paragraph that was asked for a line more or fewer keeps that when its text has changed** and the reason is gone.
-    What is asked of a line or a space is let go of then. Where: `AskedIn` in `adjusting.rs`.
 13. **When one line is asked to be looser, another in the paragraph may come out too open**, and nothing tells. How often:
     not tried. Where: `NOT_AS_ASKED` in `lines.rs`.
 15. **A line cannot be ended on the pages, only in the text.** On the pages it can be made tighter or looser.

@@ -725,13 +725,23 @@ export function firstPlace(
 /** What is said of a dial at a place, by the names or the paths it is said by there; nothing in `said` where nothing is. */
 export interface Saying {
   said: Record<string, unknown>;
-  /** What was asked of a line or a space has the surroundings it was asked in, and where that was. */
+  /** What was asked of a line, of a space or of how the lines of a paragraph fall has the surroundings it was asked in; and of a line, where that was. */
   asked?: AskedIn;
   from?: Adjustment['from'];
   to?: Adjustment['to'];
 }
 
 export const isSaid = ({ said }: Saying) => Object.keys(said).length > 0;
+
+/**
+ * What is asked of a paragraph for how its lines fall, by its names: a line more, or fewer. The reason for it is gone
+ * once its words are others: so it is asked in its surroundings, as what is asked of a line is (`AskedIn`), and is
+ * kept apart from what else is said of the paragraph, which holds whatever is written there.
+ */
+const OF_LINES: ReadonlySet<string> = new Set(['moreLines']);
+/** Whether some names are of that alone. */
+export const isOfLines = (names: readonly string[]) =>
+  names.length > 0 && names.every((name) => OF_LINES.has(name));
 
 const moreOf = (value: unknown): number | null =>
   value && typeof value === 'object' && typeof (value as { by?: unknown }).by === 'number'

@@ -59,7 +59,7 @@ export interface Follows {
 const RESTS = 250;
 
 /** The place after the last letter of any text. */
-const LAST = 2 ** 32 - 1;
+export const LAST = 2 ** 32 - 1;
 
 export class Taking {
   taken = $state.raw<Way | null>(null);
@@ -413,7 +413,7 @@ export class Taking {
     if (turn === this.#turn) this.maps = maps;
   }
 
-  /** How what is taken is, with the words of a line or of a space, in which something is asked for; of an element how its name is. */
+  /** How what is taken is, with the words of a line, of a space or of a paragraph, in which something is asked for; of an element how its name is. */
   async #told(way: Way): Promise<LookTold | AllTold | null> {
     const { line, word, space, sign, page, box } = way;
     if (way.over === 'document') return this.#pages.all({ document: true });
@@ -432,7 +432,8 @@ export class Taking {
     const held = heldBy(way);
     if (!held) return this.#pages.all({ page, ...(box ? { box: box.name } : {}) });
     const { kind, style, place, cited } = held;
-    const letters = word ?? space ?? line;
+    const isParagraph = (kind === 'text' || kind === 'note') && !isMade(place.steps);
+    const letters = word ?? space ?? line ?? (isParagraph ? { from: 0, to: LAST } : undefined);
     const cell = stepOf(way) === 'cell' ? { cell: way.cell } : {};
     const of = { ...place, kind, style, ...cell };
     if (sign) return this.#pages.setting({ ...of, style: sign.style, at: cited ?? sign.from });

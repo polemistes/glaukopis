@@ -46,6 +46,7 @@ import {
   isChosen,
   isFixed,
   isOfDesign,
+  isOfLines,
   isSaid,
   isWider,
   keepersOf,
@@ -111,7 +112,7 @@ import { newForBox } from '$lib/document/boxes';
 import { newId } from '$lib/util/id';
 import { placedFrom, placeOf } from './moving/sizing';
 import type { Pages } from './pages.svelte';
-import type { Taking } from './taking.svelte';
+import { LAST, type Taking } from './taking.svelte';
 import {
   eachOnce,
   keptOf,
@@ -220,6 +221,8 @@ const OF_EACH: ReadonlySet<DialId> = new Set([
 
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
+/** By what the place of a paragraph is told from that of another. */
+const placeKey = ({ element, from }: Target) => JSON.stringify([element, from?.steps]);
 const without = (said: Record<string, unknown>, names: readonly string[]) =>
   Object.fromEntries(Object.entries(said).filter(([name]) => !names.includes(name)));
 const only = (said: Record<string, unknown>, names: readonly string[]) =>
@@ -536,11 +539,12 @@ export class Adjusting {
     if (!place || isChosen(dial)) return;
     if (this.#isOfEach(dial, place)) return this.#askEach(way, dial, place);
     if (way < 0 && !canLess(dial, place, this.#now?.told)) return;
-    const around = this.#askedIn();
+    const around = this.#askedIn(dial);
     const line = this.#lineNow(around);
-    // Asked of a line or a space alone, it holds in its surroundings, which are not known at once.
-    const on = this.#target?.on;
-    if (place.at === 'here' && (on === 'line' || on === 'space') && !around) return;
+    // Asked of a line or a space alone, or of how the lines of a paragraph fall, it holds in its surroundings, which are
+    // not known at once.
+    if (place.at === 'here' && this.#hasSurroundings(dial) && !around) return;
+    if (this.#asksFirst(dial, place, () => this.ask(way, of))) return;
     const next = asked(dial, place, before, way, line ?? { spaces: 0, asked: around });
     const was = this.#sinceOf(dial, place, before).states.get(sign(before));
     const value = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
@@ -572,6 +576,8 @@ export class Adjusting {
       return true;
     }
     if (this.#turnOver(dial, to)) return true;
+    if (this.#isOfLines(dial) && !this.#askedIn(dial)) return false;
+    if (this.#asksFirst(dial, place, () => this.fix(value, of))) return true;
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
@@ -1546,17 +1552,33 @@ export class Adjusting {
     for (const { dial, saying } of all)
       if (dial.printed)
         project.setPrinted([dial.printed], (saying.said[dial.here[0]] as boolean) ?? null);
-    const adjusts = all.filter(({ dial }) => !dial.printed);
     const target = of?.target;
-    if (!target || !adjusts.length) return;
-    this.#writeAt(target, of.made, adjusts, adjusts.flatMap(namesOf));
-    // Where what is marked goes over more paragraphs than the one that the cursor is in, it is said of each of them.
-    if (target.on !== 'paragraph') return;
-    for (const { element, steps } of this.#taking.follows?.over() ?? []) {
-      if (!element || (element === target.element && sameWay(steps, target.from!.steps))) continue;
-      const other: Target = { on: 'paragraph', element, from: { steps, at: 0 } };
-      this.#writeAt(other, this.#madeAt(other, this.#now?.map), adjusts, adjusts.flatMap(namesOf));
+    if (!target) return;
+    // How the lines of a paragraph fall is asked in its surroundings, and is kept apart from what else is said of it.
+    for (const ofLines of [true, false]) {
+      const says = all.filter(({ dial }) => !dial.printed && this.#isOfLines(dial) === ofLines);
+      if (!says.length) continue;
+      const names = says.flatMap(namesOf);
+      const around = ofLines ? this.#askedIn(says[0].dial) : undefined;
+      this.#writeAt(target, of.made, says, names, around);
+      // Where what is marked goes over more paragraphs than the one that the cursor is in, it is said of each of them.
+      for (const other of this.#others(target)) {
+        const around = this.#around?.get(placeKey(other));
+        // Of one whose words are not known nothing is asked, and what was is let go of all the same.
+        if (ofLines && !around && says.some(({ saying }) => isSaid(saying))) continue;
+        this.#writeAt(other, this.#madeAt(other, this.#now?.map), says, names, around);
+      }
     }
+  }
+
+  /** The other paragraphs that what is marked goes over, than the one that the cursor is in. */
+  #others({ on, element: own, from }: Target): Target[] {
+    if (on !== 'paragraph') return [];
+    return (this.#taking.follows?.over() ?? []).flatMap(({ element, steps }) =>
+      !element || (element === own && sameWay(steps, from!.steps))
+        ? []
+        : [{ on, element, from: { steps, at: 0 } }],
+    );
   }
 
   /**
@@ -1595,9 +1617,14 @@ export class Adjusting {
     made: readonly Adjusted[],
     all: readonly Pick<Say, 'saying'>[],
     names: readonly string[],
+    around?: AskedIn,
   ) {
     const has = (one: Adjusted) => names.some((name) => name in one.said);
-    const last = made.findLast(has) ?? made.at(-1);
+    const alike =
+      target.on === 'paragraph'
+        ? made.filter(({ said }) => isOfLines(Object.keys(said)) === isOfLines(names))
+        : made;
+    const last = alike.findLast(has) ?? alike.at(-1);
     // Of several made of the same, as where two paragraphs became one, one is left that says it.
     for (const one of made.filter((one) => one !== last && has(one)))
       this.#keep(one, without(one.said, names), one);
@@ -1606,7 +1633,7 @@ export class Adjusting {
       ...all.map((a) => a.saying.said),
     );
     const [{ saying }] = all;
-    const asked = saying.asked;
+    const asked = around ?? saying.asked;
     const at = saying.from
       ? { ...target, from: saying.from, to: saying.to }
       : this.#stretch(target, last);
@@ -1668,14 +1695,60 @@ export class Adjusting {
     return at === null ? {} : { to: { steps: from!.steps, at } };
   }
 
-  /** What a wish of a line or a space is asked in: the words, as they are printed, how wide the room of their line is, and their font and size. */
-  #askedIn(): AskedIn | undefined {
+  /** Whether a dial is of how the lines of the paragraph that is taken fall. */
+  #isOfLines(dial: Dial): boolean {
+    return this.#target?.on === 'paragraph' && isOfLines(dial.here);
+  }
+  /** Whether what is asked of it alone by a dial holds in its surroundings, and in no others. */
+  #hasSurroundings(dial: Dial): boolean {
+    const on = this.#target?.on;
+    return on === 'line' || on === 'space' || this.#isOfLines(dial);
+  }
+  /** What such a wish is asked in: the words, as they are printed, how wide the room of their line is, and their font and size. */
+  #askedIn(dial: Dial): AskedIn | undefined {
     const now = this.#now;
-    const [there, look, on] = [now?.there, now && lookOf(now), this.#target?.on];
+    const [line, look] = [now?.there?.line, now && lookOf(now)];
     const words = now?.told && 'words' in now.told ? now.told.words : undefined;
-    if (words === undefined || !look || !there?.line || (on !== 'line' && on !== 'space')) return;
+    if (words === undefined || !look || !this.#hasSurroundings(dial)) return;
     const { font, size } = look;
-    return { words, width: there.line.room ?? there.line.width, font, size };
+    if (this.#isOfLines(dial)) return { words, width: 0, font, size };
+    return line && { words, width: line.room ?? line.width, font, size };
+  }
+
+  /** In which surroundings something is asked of the other paragraphs that what is marked goes over (`placeKey`), while it is said of them. */
+  #around: ReadonlyMap<string, AskedIn> | null = null;
+  /**
+   * Of the other paragraphs that what is marked goes over it is not told how they are: before something is asked of how
+   * the lines of all of them fall, their surroundings are asked for. Whether it waits for that; `then` is it once more.
+   */
+  #asksFirst(dial: Dial, place: Place, then: () => void): boolean {
+    if (this.#around || place.at !== 'here' || !this.#isOfLines(dial)) return false;
+    const others = this.#others(this.#target!);
+    const { kind, style } = this.#now?.way.thing ?? {};
+    if (!others.length || !kind || style === undefined) return false;
+    const { takes } = this.#taking;
+    this.#line = this.#line
+      .then(async () => {
+        const all = await Promise.all(
+          others.map(async (one) => {
+            const { element, from } = one;
+            const of = { element, steps: from!.steps, at: 0, to: LAST, kind, style };
+            const told = await this.#pages.setting(of);
+            if (told?.words === undefined) return [];
+            const { font, size } = told.look;
+            return [[placeKey(one), { words: told.words, width: 0, font, size }] as const];
+          }),
+        );
+        if (takes !== this.#taking.takes) return;
+        this.#around = new Map(all.flat());
+        try {
+          then();
+        } finally {
+          this.#around = null;
+        }
+      })
+      .catch((error) => console.warn('nothing was asked of the lines of the paragraphs', error));
+    return true;
   }
 
   /** The line that is taken, as it is now. */

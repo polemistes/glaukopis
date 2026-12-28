@@ -411,6 +411,16 @@ impl Ready {
         self.given("\u{fffc}", look, source);
     }
 
+    /// Asks for so many lines more than it would have, or fewer: of the paragraph as a whole, whose letters are as they were.
+    pub fn ask_lines(&mut self, more_lines: i32) {
+        let look = Arc::new(Look { more_lines, ..(*self.look).clone() });
+        let key = key_of(&look);
+        for piece in self.pieces.iter_mut().filter(|piece| Arc::ptr_eq(&piece.look, &self.look)) {
+            (piece.look, piece.key) = (look.clone(), key);
+        }
+        self.look = look;
+    }
+
     /// Takes away a space it ends with, for what is to stand close to the word before.
     pub fn close_up(&mut self) {
         if !self.text.ends_with(' ') {

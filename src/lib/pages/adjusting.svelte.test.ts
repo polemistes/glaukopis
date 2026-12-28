@@ -60,6 +60,8 @@ const core = {
 };
 const OF_SIDES = { inner: null, outer: null, top: null, foot: null, width: null, height: null };
 const steps = [{ block: 0 }];
+/** Past the last letter of any text: all the words of a paragraph are asked for. */
+const LAST = 2 ** 32 - 1;
 /** What a length comes to that is said so, over what it is. */
 const over = (length: number, said: unknown): number =>
   typeof said === 'number'
@@ -162,6 +164,7 @@ vi.mock('$lib/api/pages', () => ({
         size: of('size', 10),
         lineSpacing: of('lineSpacing', 14),
         align: 'justified',
+        moreLines: of('moreLines', 0),
         // Of a table and of a cell that nobody has said how wide it is.
         ...(asked.kind === 'table' ? { width: null, columnWidth: null } : {}),
         ...(core.paths['uses/begins'] ? { 'uses/begins': 'text' } : {}),
@@ -173,7 +176,11 @@ vi.mock('$lib/api/pages', () => ({
       paths: core.paths,
       ...(core.boxes ? { boxes: core.boxes } : {}),
       path: `styles/${asked.style}`,
-      ...(asked.to ? { words: `${asked.at} to ${asked.to}` } : {}),
+      ...(asked.to === LAST
+        ? { words: `all of ${JSON.stringify(asked.steps)}` }
+        : asked.to
+          ? { words: `${asked.at} to ${asked.to}` }
+          : {}),
     };
   },
   pagesAll: async (_: string, asked: AllAsked) =>
@@ -440,6 +447,136 @@ describe('asking, fixing and letting go', () => {
     row.letGo();
     await settled();
     expect(all().here).toEqual([{ on: 'page', from: at(0), said: { width: 420 } }]);
+  });
+});
+
+describe('a line more or fewer', () => {
+  const all = `all of ${JSON.stringify(steps)}`;
+  /** In which surroundings it is asked of the paragraph as it stands. */
+  const asked = (size = 10, words = all) => ({ words, width: 0, font: 'Alpha', size });
+  const end = 'Twice a day the sea rises.'.length;
+  const of = { on: 'paragraph', from: at(0), to: at(end) };
+
+  it('is asked of a paragraph in its words, and stands apart from what else is said of it', async () => {
+    const { project, take, paragraph, settled, all, row, to } = await setUp();
+    await take(paragraph);
+    to('Only here');
+    row.ask(1);
+    await settled();
+    row.turn('moreLines');
+    expect([row.dial?.id, row.dial?.value, row.said]).toEqual(['moreLines', 0, false]);
+    row.ask(1);
+    await settled();
+    row.ask(1);
+    await settled();
+    const size = { ...of, said: { size: { by: 0.5 } } };
+    const here = () => all().here!.toSorted((a, b) => Number(!!a.asked) - Number(!!b.asked));
+    expect(here()).toEqual([size, { ...of, said: { moreLines: 2 }, asked: asked(10.5) }]);
+    expect([row.dial?.value, row.said]).toEqual([2, true]);
+    // Written, it is so too; and what is said of its letters afterwards leaves it as it was asked.
+    row.fix(-1);
+    await settled();
+    row.turn('size');
+    row.fix(12);
+    await settled();
+    expect(here()).toEqual([
+      { ...of, said: { size: 12 } },
+      { ...of, said: { moreLines: -1 }, asked: asked(10.5) },
+    ]);
+    row.turn('moreLines');
+    row.letGo();
+    await settled();
+    expect(here()).toEqual([{ ...of, said: { size: 12 } }]);
+    project.undo();
+    expect(here()).toHaveLength(2);
+  });
+
+  it('that sleeps is said no more in the panel, and can be asked again', async () => {
+    const { project, tides, take, paragraph, settled, all, row, to } = await setUp();
+    const was = asked(10, 'other words');
+    const id = project.adjust(tides, {
+      ...{ on: 'paragraph', from: at(0), to: at(end) },
+      said: { moreLines: 1 },
+      asked: was,
+    })!;
+    core.asleep = [id];
+    await settled();
+    await take(paragraph);
+    to('Only here');
+    row.turn('moreLines');
+    expect([row.dial?.value, row.said]).toEqual([0, false]);
+    row.ask(1);
+    await settled();
+    expect(row.dial?.value).toBe(1);
+    // That which sleeps is there still, until it is let go of.
+    const here = all().here!.map((one) => one.asked);
+    expect(here).toHaveLength(2);
+    expect(here).toEqual(expect.arrayContaining([was, asked()]));
+  });
+
+  it('asked before what is asked had surroundings holds as it did, until it is asked anew', async () => {
+    const { project, tides, take, paragraph, settled, all, row, to } = await setUp();
+    project.adjust(tides, {
+      ...{ on: 'paragraph', from: at(0), to: at(end) },
+      said: { size: { by: 1 }, moreLines: 1 },
+    });
+    await settled();
+    await take(paragraph);
+    to('Only here');
+    row.ask(1);
+    await settled();
+    expect(all().here).toEqual([{ ...of, said: { size: { by: 1.5 }, moreLines: 1 } }]);
+    row.turn('moreLines');
+    row.ask(1);
+    await settled();
+    expect(all().here).toHaveLength(2);
+    expect(all().here).toEqual(
+      expect.arrayContaining([
+        { ...of, said: { size: { by: 1.5 } } },
+        { ...of, said: { moreLines: 2 }, asked: asked(11.5) },
+      ]),
+    );
+  });
+
+  it('is asked of each paragraph that is marked, in the words of that, in one step of undo', async () => {
+    const { project, tides, taking, take, paragraph, settled, all, row, to } = await setUp();
+    const para = (text: string) => ({
+      kind: 'paragraph' as const,
+      name: 'text',
+      indent: 0,
+      content: [{ kind: 'text' as const, text, marks: {} }],
+    });
+    project.transact(() =>
+      writeBody(project.fragment(tides, 'body')!, ['Twice', 'a day', 'it rises.'].map(para)),
+    );
+    project.checkpoint();
+    await vi.advanceTimersByTimeAsync(3000);
+    await settled();
+    await take(paragraph);
+    const over = [0, 1, 2].map((block) => ({ element: tides, steps: [{ block }] }));
+    taking.follows = { head: null, now: async () => paragraph, over: () => over };
+    to('Only here');
+    row.turn('moreLines');
+    row.ask(-1);
+    row.ask(-1);
+    await settled();
+    await vi.advanceTimersByTimeAsync(3000);
+    await settled();
+    const said = () => all().here?.map(({ from, said, asked }) => [from, said, asked?.words]) ?? [];
+    expect(said()).toHaveLength(3);
+    expect(said()).toEqual(
+      expect.arrayContaining(
+        over.map(({ steps }) => [
+          { steps, at: 0 },
+          { moreLines: -2 },
+          `all of ${JSON.stringify(steps)}`,
+        ]),
+      ),
+    );
+    project.undo();
+    expect(said().map(([, said]) => said)).toEqual(Array(3).fill({ moreLines: -1 }));
+    project.undo();
+    expect(said()).toEqual([]);
   });
 });
 

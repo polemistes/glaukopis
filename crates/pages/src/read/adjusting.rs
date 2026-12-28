@@ -6,9 +6,9 @@
 //! Each is kept by the element it was made in, with its place in the text,
 //! which the window has followed through every change. What is said is a set
 //! as a style is ([`Said`]), in which a length is fixed, or asked to be so
-//! much more. Of a line and of a space, what was asked holds only in the
-//! surroundings it was asked in ([`AskedIn`]): else it sleeps, and the
-//! window is told that it does.
+//! much more. Of a line, of a space and of how the lines of a paragraph fall
+//! ([`MORE_LINES`]), what was asked holds only in the surroundings it was
+//! asked in ([`AskedIn`]): else it sleeps, and the window is told that it does.
 //!
 //! What is said of a text is laid over the rest as the text is read
 //! (`reading.rs`); what is said of a page is found when the page is made
@@ -81,9 +81,9 @@ pub struct There {
 /// In what surroundings something was asked for.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AskedIn {
-    /// The words as they were printed ([`words_of`]).
+    /// The words as they were printed ([`words_of`]): of a paragraph all of them.
     pub words: String,
-    /// How wide the room of their line was.
+    /// How wide the room of their line was: nought of a paragraph, whose lines may each have another.
     pub width: f64,
     pub font: String,
     pub size: f64,
@@ -108,15 +108,26 @@ pub struct Adjusted {
     #[serde(default)]
     pub drawn: bool,
     pub said: Said,
+    /// In what surroundings it was asked, where it holds in no others. Of a paragraph only how its lines fall is asked
+    /// so ([`MORE_LINES`]), which the window keeps apart from what else is said of it.
     #[serde(default)]
     pub asked: Option<AskedIn>,
 }
+
+/// So many lines more than a paragraph would have, or fewer (`Look::more_lines`): what is asked of it for how its lines
+/// fall, which is of no account once its words are others.
+pub const MORE_LINES: &str = "moreLines";
 
 impl AskedIn {
     /// Whether some letters stand in the surroundings, but for the width, which the page decides.
     pub fn is(&self, ready: &Ready, from: u32, to: u32) -> bool {
         let Look { font, size, .. } = &*ready.look;
         *font == self.font && (size - self.size).abs() < 0.01 && words_of(ready, from, to) == self.words
+    }
+
+    /// The same of all of a paragraph.
+    pub fn is_all(&self, ready: &Ready) -> bool {
+        self.is(ready, 0, u32::MAX)
     }
 }
 
@@ -146,19 +157,22 @@ impl<'a> Adjusting<'a> {
 
     /// All that is said of the paragraph, or of the picture, that stands at a
     /// place, each to be laid over those before it. A paragraph that the writer
-    /// has divided is all of those it came to be.
+    /// has divided is all of those it came to be. What was asked of how its
+    /// lines fall is not among it (`of_lines`).
     pub fn whole(&mut self, on: On, place: &Place) -> Vec<&'a Said> {
-        let is = |one: &Adjusted| {
-            let Some(from) = &one.from else { return false };
-            let to = one.to.as_ref().filter(|_| on == On::Paragraph).unwrap_or(from);
-            one.on == on && from.steps <= place.steps && place.steps <= to.steps
-        };
         let mut out = Vec::new();
-        for (n, one) in self.at(place).filter(|(_, one)| is(one)) {
+        for (n, one) in self.at(place).filter(|(_, one)| one.on == on && one.asked.is_none() && one.is_at(place)) {
             self.used[n] = true;
             out.push(&one.said);
         }
         out
+    }
+
+    /// What was asked of how the lines of the paragraph at a place fall, in
+    /// some surroundings: whether it stands in these is known only once its
+    /// words are read, and it is said of it then (`Reader::ask_lines`).
+    pub fn of_lines(&self, place: &Place) -> Vec<(usize, &'a Adjusted)> {
+        self.at(place).filter(|(_, one)| one.on == On::Paragraph && one.asked.is_some() && one.is_at(place)).collect()
     }
 
     /// What is said of places within a text: of words, spaces and lines,
@@ -422,6 +436,13 @@ pub struct Drawn {
 }
 
 impl Adjusted {
+    /// Whether it is said of the paragraph, or of the picture, that stands at a place.
+    fn is_at(&self, place: &Place) -> bool {
+        let Some(from) = &self.from else { return false };
+        let to = self.to.as_ref().filter(|_| self.on == On::Paragraph).unwrap_or(from);
+        from.steps <= place.steps && place.steps <= to.steps
+    }
+
     /// What a box that was drawn names, an element or a picture, where it names one.
     pub(super) fn names(&self) -> Option<Drawn> {
         if !self.drawn || self.on != On::Box {

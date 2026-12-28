@@ -74,6 +74,16 @@ describe('what a document says of its pages', () => {
     p.sayNumbered([child, other], null);
     expect([said(), said(other)]).toEqual([[{ size: 20 }], []]);
 
+    // What was asked of its lines, in the words that it had, is not of the same.
+    const words = { words: 'The tides', width: 0, font: 'Alpha', size: 20 };
+    const lines = p.adjust(other, { ...name, said: { moreLines: 1 }, asked: words })!;
+    p.sayNumbered([other], true);
+    expect(p.adjustmentsOf(other)).toHaveLength(2);
+    expect(p.adjustmentsOf(other).find((one) => one.id === lines)).toMatchObject({
+      said: { moreLines: 1 },
+      asked: words,
+    });
+
     // Said by two at once, it is one again.
     p.adjust(child, { ...name, said: { numbered: false, weight: 700 } });
     p.adjust(child, { ...name, said: { numbered: false } });

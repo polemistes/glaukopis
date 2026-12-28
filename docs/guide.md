@@ -2776,7 +2776,9 @@ Put the cursor in a paragraph, and under **Keep together** in the panel set
 it takes one line less; at **1** a little wider, one line more. It is done only
 as far as the paragraph does not look worse for it, and otherwise it stays as
 it was. A paragraph is often a line too long by a word or two, and this is how
-a page is made to hold it.
+a page is made to hold it. It holds for the words that the paragraph has then:
+once they are changed, or their font or size is, the paragraph is as it would be,
+and what you asked of it stands under **Not in use now** in the panel of the page.
 
 Glaukopis does the same by itself where a chapter, or anything else before a
 new page, would end with too few lines alone at the top of a page: a paragraph
@@ -2830,7 +2832,8 @@ boxes are shown; its arrow lets them be in step no more.
 
 Under them, **Not in use now** lists what was asked of the elements on the
 page and does nothing now, with why where that is known: a line asked to be
-looser in words that have since been changed, or in another size of letters.
+looser, or a paragraph asked for a line more, in words that have since been
+changed, or in another size of letters.
 It needs nothing from you; let it go if you like.
 
 Last, **The whole document: 14 on 9 pages** lists all that was adjusted by

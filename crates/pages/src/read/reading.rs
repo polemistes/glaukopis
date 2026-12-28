@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::{
-    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, Half, Kept, NO_LETTER, Nearer, NumbersAt, NumbersHold,
-    NumbersSaid, On, Pin, There, line_of, said_of_words,
+    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, Half, Kept, MORE_LINES, NO_LETTER, Nearer, NumbersAt,
+    NumbersHold, NumbersSaid, On, Pin, There, line_of, said_of_words,
 };
 use super::asked::Answers;
 use super::carried::{How, Pages, Settled, Taken, figures, once_for_each, settle};
@@ -1337,6 +1337,7 @@ impl<'a> Reader<'a> {
         let look = self.come_to(said, under.steps, under.point).look.clone();
         let mut ready = Ready::new(look.clone());
         ready.given(&written.whole, &look, 0);
+        self.ask_lines(&mut ready, &place);
         let text = Text::of(ready.done());
         Some(self.item(place, format!("{style}-sign"), What::Text(text)))
     }
@@ -2573,9 +2574,25 @@ impl<'a> Reader<'a> {
         all.into_iter().map(|(from, to, _, one)| (from, to, &one.said)).collect()
     }
 
+    /// What was asked of how the lines of a paragraph that is read fall, where
+    /// its words are those that it was asked of. Of several the last holds.
+    fn ask_lines(&mut self, ready: &mut Ready, place: &Place) {
+        for (n, one) in self.adjusting.of_lines(place) {
+            let Some(more) = one.said.get(MORE_LINES) else { continue };
+            let Some(more) = more.as_f64().or_else(|| Some(f64::from(ready.look.more_lines) + asked_by(more)?)) else {
+                continue;
+            };
+            if one.asked.as_ref().is_some_and(|asked| asked.is_all(ready)) {
+                ready.ask_lines(more as i32);
+                self.adjusting.uses(n);
+            }
+        }
+    }
+
     /// What was said of the words, the spaces and the lines of a paragraph that
     /// is read. What was asked for in other surroundings does nothing.
     fn adjust(&mut self, ready: &mut Ready, place: &Place) {
+        self.ask_lines(ready, place);
         let said = self.adjusting.within(On::Words, place);
         said_of_words(ready, &said).into_iter().for_each(|n| self.adjusting.uses(n));
         let is_there = |ready: &Ready, from: u32, to: u32, one: &Adjusted| {

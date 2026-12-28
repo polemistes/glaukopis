@@ -459,7 +459,8 @@ export const designChanges = {
   sayNumbered(this: Project, ids: readonly string[], numbered: boolean | null) {
     this.transact(() => {
       for (const id of ids) {
-        const all = this.adjustmentsOf(id).filter(isOfName);
+        // What was asked in some surroundings stands by itself.
+        const all = this.adjustmentsOf(id).filter((one) => isOfName(one) && !one.asked);
         const says = (one: Adjusted) => OF_NUMBER.some((name) => name in one.said);
         const last = all.findLast(says) ?? all.at(-1);
         // Several may say it, where two have written at once: one is left that does.

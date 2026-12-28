@@ -542,7 +542,7 @@ pages-told-fixed = Fixed at { $value }
 pages-told-set = { $setting }: { $value }
 # The heading of the list of what was adjusted by hand on a page, or in the whole document.
 pages-told-adjusted = Adjusted by hand
-# The heading of those adjustments of the elements on a page that do nothing now, as the line they were asked of has other words or another width.
+# The heading of those adjustments of the elements on a page that do nothing now, as the line or the paragraph they were asked of has other words, or the line another width.
 pages-told-asleep = Not in use now
 # Why one does nothing now.
 pages-told-asleep-words = The words have changed since.

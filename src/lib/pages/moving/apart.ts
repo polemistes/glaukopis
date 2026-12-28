@@ -116,7 +116,8 @@ export function togetherSaid(project: Project, element: string): string | null {
  * calls it makes the step of undo.
  */
 export function sayTogether(project: Project, element: string, together: string | null) {
-  const all = project.adjustmentsOf(element).filter(ofName);
+  // What was asked in some surroundings stands by itself.
+  const all = project.adjustmentsOf(element).filter((one) => ofName(one) && !one.asked);
   const says = (one: Adjusted) => SAYS in one.said;
   const last = all.findLast(says) ?? all.at(-1);
   const without = (said: Record<string, unknown>) =>

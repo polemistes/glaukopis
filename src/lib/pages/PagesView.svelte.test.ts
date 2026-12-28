@@ -60,7 +60,11 @@ const core = {
   laid: [] as PageLaid[],
   /** What was asked to be done to a page. */
   layings: [] as [page: number, what: Laying][],
+  /** What was asked for by hand and does nothing now. */
+  asleep: [] as string[],
 };
+/** Past the last letter of any text: all the words of a paragraph are asked for. */
+const LAST = 2 ** 32 - 1;
 /** What a length comes to by what is said of it for the whole document. */
 const comesTo = (length: number, path: string) => {
   for (const changes of core.request?.changes ?? []) {
@@ -128,6 +132,7 @@ vi.mock('$lib/api/pages', () => ({
       single: core.single,
       trouble: core.trouble,
       called: core.called,
+      asleep: core.asleep,
     };
   },
   pagesDrawn: async (_: string, numbers: number[]) =>
@@ -142,7 +147,12 @@ vi.mock('$lib/api/pages', () => ({
     const size = comesTo(10.5, 'styles/text/size');
     const look = { font: 'Libertinus Serif', size, lineSpacing: 14, align: 'justified' };
     const { leads } = core;
-    return { look, path: `styles/${asked.style}`, ...(asked.letter && leads ? { leads } : {}) };
+    return {
+      look,
+      path: `styles/${asked.style}`,
+      ...(asked.to === LAST ? { words: 'Sing, goddess' } : {}),
+      ...(asked.letter && leads ? { leads } : {}),
+    };
   },
   pagesAll: async (_: string, asked: AllAsked): Promise<AllTold> =>
     'document' in asked
@@ -319,6 +329,7 @@ beforeEach(() => {
     more: [],
     leads: null,
     opened: [],
+    asleep: [],
   });
   Object.assign(going, { shown: [], wanted: null, taken: [] });
 });
@@ -678,7 +689,7 @@ describe('what is taken of a page', () => {
     expect(settings(target)).toEqual(['font', 'size', 'lineSpacing', 'align']);
     expect(field(target, 'size').value).toBe('10.5 pt');
     expect(core.asked).toEqual([
-      { element: 'a', steps: [{ block: 2 }], at: 0, kind: 'text', style: 'text' },
+      { element: 'a', steps: [{ block: 2 }], at: 0, to: LAST, kind: 'text', style: 'text' },
     ]);
     const marked = () => target.querySelector<HTMLElement>('[data-taken]')!.style;
     expect([marked().left, marked().top, marked().width]).toEqual(['46px', '46px', '308px']);
@@ -1556,6 +1567,36 @@ describe('the panel beside the pages', () => {
       await settled();
       expect(read(target)!.is).toBe('box');
     });
+  });
+});
+
+describe('what was adjusted by hand on a page', () => {
+  it('has a line more of a paragraph whose words have changed since among what is not in use, by which it is let go', async () => {
+    const { target, project, page, settled } = await setUp();
+    const [first] = project.tree(PROJECT).children.get(PROJECT)!;
+    core.element = first;
+    const at = { steps: [{ block: 0 }], at: 0 };
+    core.things = [
+      {
+        ...{ kind: 'text', place: { element: first, steps: at.steps }, style: 'text' },
+        ...{ x: 50, y: 50, width: 300, height: 30, lines: [lineOf(50, 50, 0, 13)] },
+      },
+    ];
+    const asked = { words: 'Sing, muse', width: 0, font: 'Libertinus Serif', size: 10.5 };
+    const id = project.adjust(first, { on: 'paragraph', from: at, said: { moreLines: 1 }, asked })!;
+    core.asleep = [id];
+    await settled(3000);
+    click(page(1), 5, 5);
+    await settled();
+    const one = target.querySelector<HTMLElement>(`[data-adjusted="${id}"]`)!;
+    expect(one.className).toContain('sleeping');
+    const words = one.textContent!.replace(/\s+/g, ' ');
+    expect(words).toContain('Paragraph: “Sing, muse”');
+    expect(words).toContain('Lines more or fewer');
+    expect(words).toContain('The words have changed since.');
+    one.querySelector<HTMLElement>('[data-told-let-go]')!.click();
+    await settled();
+    expect(project.adjustmentsOf(first)).toEqual([]);
   });
 });
 
