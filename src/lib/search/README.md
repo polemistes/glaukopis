@@ -23,6 +23,7 @@ and `nodes.ts` reads a passage as the project keeps it.
   (`#partsOf` in `everything.svelte.ts`): a tenth of a second for 100,000 words. No other document is
   read there, and none is typeset. A count, as that of an image, is counted by the worker.
 - Only what was changed is read again.
+- A document that an earlier version wrote and that has not been opened since is read as it opens, in memory.
 - Going to what was found shows it and opens what it is folded under. It does not open a note it
   passes.
 

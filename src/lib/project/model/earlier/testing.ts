@@ -5,10 +5,22 @@ import { Project } from '../project.svelte';
 import { fillTitle } from '../text';
 import { PROJECT } from '../types';
 import { CAPTIONS } from './fixtures';
+import { inShape } from './shaping';
 
 /** The bytes of a project that an earlier version wrote. */
 export const stateOf = ({ state }: { state: string }): Uint8Array =>
   Uint8Array.from(atob(state), (c) => c.charCodeAt(0));
+
+/** A project that an earlier version wrote, in the shape of this one. */
+export function shapedOf(of: { state: string }): Project {
+  const { state, updates } = inShape('', stateOf(of));
+  const project = new Project();
+  project.load(state, updates);
+  return project;
+}
+
+/** The first element under the project, which has the texts of `CAPTIONS`. */
+export const firstOf = (project: Project): string => project.tree().children.get(PROJECT)![0];
 
 /**
  * A project of v0.3.3 that cannot be brought into shape: an editor of this version cannot show a block that is in it, and

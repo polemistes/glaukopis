@@ -29,6 +29,7 @@ import {
 } from '$lib/project/model/labels';
 import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
+import { bringForward } from '$lib/project/model/earlier/earlier';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
   bodyFacts,
@@ -113,8 +114,8 @@ const str = (value: unknown, fallback = ''): string =>
 
 /**
  * Reads a project from its state and the changes after it, as the disk
- * keeps them. A project written before a project was one tree, as maps, is read in the
- * shape it opens in; nothing is written back.
+ * keeps them. One that an earlier version wrote is read in the
+ * shape it opens in, so that what is found is where it then stands; nothing is written back.
  */
 export function readProject(
   id: string,
@@ -134,6 +135,7 @@ export function readProject(
       unapplied++;
     }
   }
+  bringForward(doc);
   if (needsMigration(doc)) migrate(doc, name);
   const yNodes = doc.getMap<Y.Map<unknown>>('nodes');
   const yLinks = doc.getMap<Y.Map<unknown>>('links');

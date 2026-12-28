@@ -657,22 +657,27 @@ export class Engine {
    * and where it was gone, the element itself. Without an element, all
    * that stood under the element in view `at` then: every element as it
    * was, where it was, and those that were not there taken away. The
-   * project's own element is never taken away.
+   * project's own element is never taken away. Of a moment at which the project
+   * was as an earlier version wrote it, the window gives the project as it was then
+   * in the shape of this one (`shaped`), and it is brought back so.
    */
-  bringBack(at: string, element: string | null, when: When): Edit[] {
+  bringBack(at: string, element: string | null, when: When, shaped?: Uint8Array): Edit[] {
     this.#sound();
-    const then = this.#at(when);
+    const from = shaped ? new Y.Doc() : this.doc;
+    if (shaped) Y.applyUpdate(from, shaped);
+    const then = shaped ? NOW : this.#at(when);
     const edits: Edit[] = [];
     this.doc.transact((transaction) => {
-      split(transaction, then);
+      if (!shaped) split(transaction, then);
       const nodes = this.doc.getMap('nodes') as unknown as AnyType;
-      const treeThen = treeAt(this.doc, then);
+      const nodesThen = from.getMap('nodes') as unknown as AnyType;
+      const treeThen = treeAt(from, then);
       const treeNow = treeAt(this.doc, NOW);
       const wasWithin = new Set(branchOf(treeThen, at));
       const isWithin = new Set(branchOf(treeNow, at));
-      const ids = element ? [element] : keysOfMap(nodes);
+      const ids = element ? [element] : keysOfBoth(nodes, nodesThen);
       for (const id of ids) {
-        const was = valueAt(nodes, id, then);
+        const was = valueAt(nodesThen, id, then);
         const is = valueAt(nodes, id, NOW);
         const wasHere = was instanceof Y.Map && wasWithin.has(id);
         const isHere = is instanceof Y.Map && isWithin.has(id);
@@ -681,6 +686,7 @@ export class Engine {
           continue;
         }
         const node = was as unknown as AnyType;
+        const now = is as unknown as AnyType;
         const fragments = {} as Record<'title' | 'body', NodeJSON>;
         for (const part of ['title', 'body'] as const) {
           const fragment = valueAt(node, part, then);
@@ -690,7 +696,7 @@ export class Engine {
         // Under what it stood then, as the tree of then has it: the project
         // itself, for what had no parent before the project was one tree.
         const parent = id === PROJECT ? null : (treeThen.parent.get(id) ?? PROJECT);
-        if (!isHere || is !== was) {
+        if (!isHere || !isSame(is, was)) {
           const values: Record<string, unknown> = {};
           for (const key of keysOfMap(node)) {
             // What was said of a map of old is not said again.
@@ -706,16 +712,16 @@ export class Engine {
           edits.push({ kind: 'fragment', element: id, part, node: fragments[part] });
         // The numberings that it had, which its text names.
         const values = Object.fromEntries(
-          keysOfMap(node)
+          keysOfBoth(now, node)
             .filter((key) => isOfNumbering(key) || key === 'numberingsOff')
             .map((key) => [key, valueAt(node, key, then) ?? null] as const)
-            .filter(([key, value]) => !saysSame(value, valueAt(node, key, NOW) ?? null)),
+            .filter(([key, value]) => !saysSame(value, valueAt(now, key, NOW) ?? null)),
         );
         if (Object.keys(values).length) edits.push({ kind: 'said', element: id, values });
         if (!element && parent !== null) {
           const order = valueAt(node, 'order', then);
           const parentNow = treeNow.parent.get(id) ?? PROJECT;
-          if (parent !== parentNow || order !== valueAt(node, 'order', NOW))
+          if (parent !== parentNow || order !== valueAt(now, 'order', NOW))
             edits.push({
               kind: 'place',
               element: id,
@@ -1166,6 +1172,17 @@ export function blockJSON(
     attrs: attributesAt(block, own),
     ...(content.length ? { content } : {}),
   };
+}
+
+/** The keys that two maps have ever had, each once: of one map, or of the same in two readings of a project. */
+const keysOfBoth = (one: AnyType, other: AnyType): string[] => [
+  ...new Set([...keysOfMap(one), ...keysOfMap(other)]),
+];
+
+/** Whether two are the same element, made at the same moment: also where each is of a reading of its own. */
+function isSame(one: unknown, other: unknown): boolean {
+  const [a, b] = [one, other].map((n) => (n instanceof Y.Map ? n._item?.id : undefined));
+  return !!a && !!b && Y.compareIDs(a, b);
 }
 
 /** Blocks whose content is text, and not other blocks. */

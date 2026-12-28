@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { writeBody } from '$lib/project/model/blocks';
+import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import { firstOf, shapedOf, stateOf } from '$lib/project/model/earlier/testing';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
@@ -356,6 +358,14 @@ describe('the Org form of a project as the program has it', () => {
       '* Scene\n\nSing, goddess.\n\n** Nurse\n\nIf only.\n',
     );
     expect(await branchTextOf(then, 'nowhere')).toBe('');
+  });
+
+  it('reads what an earlier version wrote as it is now, so that nothing differs but what was changed', async () => {
+    const pr = shapedOf(CAPTIONS);
+    const things = firstOf(pr);
+    const now = branchText(pr, things);
+    expect(now).toContain('The shield of');
+    expect(await branchTextOf(stateOf(CAPTIONS), things)).toBe(now);
   });
 
   it('has the numberings of the elements by the text that they number', async () => {

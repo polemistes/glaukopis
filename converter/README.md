@@ -14,6 +14,9 @@ What v0.3.3 and v0.1.0 wrote in a document and this version does not read is mad
 - `src/lib/home/shaping.ts` goes through all documents at the first start, and `ShapingFirst.svelte` asks. `App.svelte` starts it
   (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…` and `project-shaped-failed`.
 - A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.
+- What is read of a document and not written there, which may be as it was before: `inShape` in `src/lib/org/past.ts`,
+  `src/lib/home/projects-map.ts` and `#partsOf` of `src/lib/search/everything.svelte.ts`, `bringForward` in `src/lib/search/everything.ts`.
+  And what the full history brings back: `bringBack` in `src/lib/history/history.svelte.ts`, with `shaped` in `engine.ts`.
 - `e2e/projects-shaped.mjs` and `e2e/earlier-versions.mjs` try it, on data folders that v0.3.3 wrote (`e2e/fixtures/earlier-versions`).
 
 ## Snippets, and the notebook before it

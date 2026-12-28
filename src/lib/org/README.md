@@ -24,6 +24,7 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
   kind.
 - A numbering is called by its name as a word, everywhere in the file, and by its id where the file does not have it, as
   one of a document type. So the drawers of all the elements are read before any text is.
+- A state of a moment before, as `past.ts` reads it, may be as an earlier version wrote it, and is read in the shape of this one.
 - The readable copy is written after a save, seldom, and when the window is idle. It is never read
   back by itself.
 - A file written by hand is read as Org has it. Reading never throws.

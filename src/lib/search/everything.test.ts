@@ -4,6 +4,8 @@ import { PLAIN_WORDS, type LabelWords } from '$lib/project/model/labels';
 import { HASH, note, oldDocument, p, project, t } from '$lib/found/testing';
 import type { Block, Inline } from '$lib/api/text';
 import { writeBody } from '$lib/project/model/blocks';
+import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import { shapedOf, stateOf } from '$lib/project/model/earlier/testing';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 import { Engine } from './engine';
 import { around, documentsOf, readProject, searchProject, type ProjectFound } from './everything';
@@ -115,6 +117,15 @@ describe('the search through everything', () => {
       ['loose', 'Beside'],
     ]);
     expect(Y.encodeStateAsUpdate(old)).toEqual(before);
+  });
+
+  it('finds the words of a caption that stood in an image, where they stand once the project is opened', () => {
+    const now = Y.encodeStateAsUpdate(shapedOf(CAPTIONS).doc);
+    const [before, after] = [stateOf(CAPTIONS), now].map((state) =>
+      found(searchProject(readProject('p2', 'Captions', state, []), 'shield', options())),
+    );
+    expect(before.found[0].passage).toBeGreaterThan(0);
+    expect(before).toEqual(after);
   });
 
   it('finds what stands outside the texts only where that is asked for', () => {

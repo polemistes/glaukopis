@@ -14,6 +14,7 @@ import { historyCut, historyMerge, historyRead, historyRoom } from '$lib/api/his
 import { citationLabel } from '$lib/editor/base/references.svelte';
 import { fieldName } from '$lib/figures/fields';
 import type { CiteItem, CiteMode } from '$lib/api/text';
+import { shapingToOpen } from '$lib/project/model/earlier/shaping';
 import { HISTORY, type Project } from '$lib/project/model/project.svelte';
 import { numberSaidIn } from '$lib/project/model/numberings-read';
 import { field } from '$lib/project/model/text';
@@ -317,10 +318,16 @@ export class ProjectHistory implements History {
     return reading;
   }
 
-  /** Brings an element (or, with none, all under the element in view) back as it was at a moment. */
+  /**
+   * Brings an element (or, with none, all under the element in view) back as it was at a moment: where the project
+   * was as an earlier version wrote it then, in the shape of this one, since an editor would take an image
+   * with its caption in it out of the text, and all that is as nothing is now.
+   */
   async bringBack(at: string, element: string | null, when: When): Promise<number> {
     await this.project.flush();
-    const edits = await this.#ask<Edit[]>('bringBack', at, element, when);
+    const then = shapingToOpen(this.project.name, await this.stateAt(when), []);
+    const shaped = then ? Y.mergeUpdates([then.before, then.change]) : undefined;
+    const edits = await this.#ask<Edit[]>('bringBack', at, element, when, shaped);
     return applyEdits(this.project, edits).count;
   }
 

@@ -9,6 +9,7 @@
 
 import * as Y from 'yjs';
 import { projectLoad, type Folder, type ProjectInfo } from '$lib/api/projects';
+import { inShape } from '$lib/project/model/earlier/shaping';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { projectMade } from '$lib/projects/changes/changes';
@@ -56,8 +57,9 @@ function copyFragment(from: Y.XmlFragment | null, to: Y.XmlFragment | null) {
 async function read(info: ProjectInfo): Promise<Project> {
   await projects.closed(info.id);
   const loaded = await projectLoad(info.id);
+  const { state, updates } = inShape(info.name, loaded.state, loaded.updates);
   const source = new Project(null);
-  source.load(loaded.state, loaded.updates);
+  source.load(state, updates);
   source.begin(info.name);
   return source;
 }

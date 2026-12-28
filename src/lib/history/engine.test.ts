@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { oldDocument, p, t } from '$lib/found/testing';
+import { branchText } from '$lib/org/of-project';
+import { LINES, CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import { shapingOf } from '$lib/project/model/earlier/shaping';
+import { firstOf, stateOf } from '$lib/project/model/earlier/testing';
+import { holdsOldShape } from '$lib/project/model/form';
 import { Project, type Persistence } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { applyEdits } from './applying';
@@ -579,6 +584,38 @@ describe('bringing back', () => {
     await flush();
     expect(engine.bringBack(at, null, then).filter((edit) => edit.kind === 'said')).toEqual([]);
   });
+
+  it.each(Object.entries({ CAPTIONS, LINES }))(
+    'what an earlier version wrote, in the shape of this one: %s',
+    async (_name, of) => {
+      // The history has the project as it was, and then what brought it into shape.
+      const { before, change } = shapingOf('Before', stateOf(of), [])!;
+      const store = new Store();
+      const [one, other] = [1_000, 2_000];
+      store.kept = [
+        { kind: 'start', here: true, time: one, until: one, update: before },
+        { kind: 'change', here: true, time: other, until: other, update: change },
+      ];
+      const p = new Project(store);
+      p.load(before, [change]);
+      const at = firstOf(p);
+      const stood = [branchText(p, at), branchText(p, PROJECT)];
+      const history = new ProjectHistory(p, 'p', { read: async () => writeRecords(store.read()) });
+      p.transact(() => p.fragment(at, 'body')!.delete(0, 5));
+      p.addNumbering(PROJECT, { name: 'Since', numbers: 'places' });
+      p.remove([p.tree().sequence.at(-1)!]);
+      await p.flush();
+      expect(branchText(p, at)).not.toBe(stood[0]);
+      expect(branchText(p, PROJECT)).not.toBe(stood[1]);
+      // One element as it was, and all of it.
+      expect(await history.bringBack(PROJECT, at, 0)).toBeGreaterThan(0);
+      expect(branchText(p, at)).toBe(stood[0]);
+      await history.bringBack(PROJECT, null, 0);
+      expect(branchText(p, PROJECT)).toBe(stood[1]);
+      expect(holdsOldShape(p.doc)).toBe(false);
+      history.stop();
+    },
+  );
 });
 
 describe('a project written as maps', () => {

@@ -16,6 +16,7 @@ import type { LabelWords } from '$lib/project/model/labels';
 import { partsCalled } from '$lib/figures/numbering.svelte';
 import { citationWordsData } from '$lib/editor/base/references.svelte';
 import { documentWord, t } from '$lib/i18n';
+import { inShape } from '$lib/project/model/earlier/shaping';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/projects/projects.svelte';
@@ -417,7 +418,8 @@ class Everything {
   ): Promise<Record<string, LabelWords['parts']>> {
     const project = new Project(null);
     try {
-      const { state, updates } = await projectLoad(id);
+      const loaded = await projectLoad(id);
+      const { state, updates } = inShape('', loaded.state, loaded.updates);
       project.load(state, updates);
       const out: Record<string, LabelWords['parts']> = {};
       for (const { tree, parts } of documents)
