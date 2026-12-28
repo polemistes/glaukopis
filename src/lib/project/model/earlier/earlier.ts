@@ -9,6 +9,7 @@
  * | Captions in images and tables, and the numbers of those and of equations | Paragraphs, with a count in them (`captions.ts`) |
  * | Inline numbers | Numbers at places; words in a note (`inline.ts`) |
  * | Numbered lines | A numbering, held for their paragraphs (`lines.ts`) |
+ * | Lines of the page numbered by the document | A numbering of the element (`pages.ts`) |
  *
  * - It is written so that two copies which do it apart have written the very same (`batch.ts`), and so of the content alone:
  *   the elements are gone through in the order of their ids, and every id that is made is made of what it is for.
@@ -28,6 +29,7 @@ import { captionsIn } from './captions';
 import { byHandOut, inlineNumbersIn } from './inline';
 import { linesIn } from './lines';
 import { Looks } from './looks';
+import { linesOfPagesIn } from './pages';
 import type { Text } from './text';
 import { changedSince, notShown, type Words } from './words';
 
@@ -64,6 +66,7 @@ function* changesOf(
       const batch = () => new Batch(doc, on);
       for (const step of STEPS) yield* step({ element, text, looks, own, isUntouched, batch });
     }
+  yield* linesOfPagesIn(doc, looks);
 }
 
 /** Whether something in a document is as an earlier version wrote it, and is brought forward here. */

@@ -470,6 +470,14 @@ describe('the inline numbers of an earlier version', () => {
 });
 
 describe('what else an earlier version had', () => {
+  it('lines of the page that a document had numbered are a numbering of it, or turned off', () => {
+    const project = opened(REST);
+    const [of] = project.node(named(project, 'Lines of the page'))!.numberings;
+    expect(of).toMatchObject({ numbers: 'page-lines', every: 1 });
+    expect(project.node(named(project, 'No lines of the page'))!.numberingsOff).toEqual(['lines']);
+    expect(JSON.stringify(project.doc.getMap('nodes').toJSON())).not.toContain('lineNumbers');
+  });
+
   it('a font, a size and a colour of words go wherever they stand, and the words and the comments on them stay', () => {
     const project = opened(REST);
     expect(blocksOf(project, 'Out of a sheet')).toEqual([
