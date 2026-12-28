@@ -261,7 +261,7 @@ pub struct KeptGlyph {
     y_advance: f32,
     y_offset: f32,
     /// How far it is lifted from the line, in points.
-    pub lift: f32,
+    lift: f32,
 }
 
 impl KeptGlyph {
@@ -281,14 +281,15 @@ impl KeptGlyph {
         f64::from(self.x_advance)
     }
 
-    /// As Typst draws it, made so much wider, in points: it stands for the letters `range` of its text item.
-    pub fn glyph(&self, wider: f64, size: f64, range: Range<u16>) -> Glyph {
+    /// As Typst draws it, made so much wider, in points, in a text item that is itself lifted so much: it stands for
+    /// the letters `range` of that.
+    pub fn glyph(&self, wider: f64, lifted: f64, size: f64, range: Range<u16>) -> Glyph {
         Glyph {
             id: self.id,
             x_advance: Em::new(f64::from(self.x_advance) + wider / size),
             x_offset: Em::new(f64::from(self.x_offset)),
             y_advance: Em::new(f64::from(self.y_advance)),
-            y_offset: Em::new(f64::from(self.y_offset)),
+            y_offset: Em::new(f64::from(self.y_offset) + (f64::from(self.lift) - lifted) / size),
             range,
             span: (Span::detached(), 0),
         }
@@ -339,6 +340,13 @@ impl Shaped {
     /// The glyphs of a cluster.
     pub fn glyphs(&self, cluster: &Cluster) -> &[KeptGlyph] {
         &self.glyphs[cluster.glyphs.start as usize..cluster.glyphs.end as usize]
+    }
+
+    /// How far a cluster is lifted from the line: its widest glyph, since what is over that or under it, as an accent, is
+    /// lifted from that.
+    pub fn lift(&self, cluster: &Cluster) -> f64 {
+        let widest = self.glyphs(cluster).iter().reduce(|a, b| if b.x_advance > a.x_advance { b } else { a });
+        widest.map_or(0.0, |glyph| f64::from(glyph.lift))
     }
 
     /// Has it hold no more room than it takes, once it is made.
@@ -507,6 +515,17 @@ impl Shaped {
                 let end = start + usize::from(of.end - of.start);
                 let look = &ready.pieces[piece].look;
                 let natural: f64 = item.glyphs[i..j].iter().map(|g| g.x_advance.get()).sum::<f64>() * size;
+                let is_same = |last: &&mut Cluster| {
+                    (last.start, last.end, last.piece, last.face) == (start, end, piece as u16, face)
+                };
+                if let Some(last) = self.clusters.last_mut().filter(is_same) {
+                    // Signs of one letter that are lifted otherwise, as an accent over another, come from Typst apart.
+                    self.glyphs.extend(item.glyphs[i..j].iter().map(|g| KeptGlyph::of(g, lift)));
+                    last.glyphs.end = self.glyphs.len() as u32;
+                    last.width += natural;
+                    i = j;
+                    continue;
+                }
                 let letters = ready.text.get(start..end).unwrap_or("");
                 let space = letters == " " || letters == "\u{a0}";
                 let (kind, width) = match ready.places.gaps.get(&start) {

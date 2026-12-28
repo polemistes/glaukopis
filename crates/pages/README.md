@@ -383,6 +383,10 @@ has no more of it. So it is not asked for such a letter in the fonts before the 
 its accent after it is put together where the font has both, as it was typed. *Else* an accent stands where no font has
 it, or a letter is gone.
 
+**A letter is one cluster** (`Cluster`), however many signs it is drawn by and however far each of them is lifted from
+the line, and the PDF says of each sign what it stands for by itself (`letters` in `tell/pdf/drawn.rs`). *Else* the
+letter is counted, and copied out of the PDF, twice, or every α is found as ἄ.
+
 **It is quick.** All of this is done while one writes. What is done at every change
 is to cost little for a document of hundreds of pages, and what a page keeps is
 multiplied by all of them. `Took` (`served.rs`) says how long each part took, and
@@ -692,6 +696,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `choices_tests.rs` | Every type with every option of its choices that says something of boxes, on a small document: what they show is brought by the type, is printed, and stands over nothing else |
 | `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json`. So it is with `numberings.json`, which `crates/document/` holds to |
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
+| `tell/pdf/copied_tests.rs` | That what is copied out of the PDF is the text as it was written, by two ways of reading it. With `GLAUKOPIS_PAGES` its files are written, to be read by `pdftotext` and Ghostscript |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
 | `two_fonts_tests.rs` | That a letter which a font has not whole, or not with its accent, is of the first that has, and that it is told of |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |

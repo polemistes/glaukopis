@@ -26,6 +26,7 @@ use typst::visualize::{Curve, CurveItem, FillRule as Rule, Geometry, Paint, Shap
 use super::paints::{self, Over, Specials};
 use super::press::Press;
 use super::{failed, pictures};
+use crate::read::fonts::joined;
 use crate::read::picture::shows;
 use glaukopis_base::error::Result;
 
@@ -135,7 +136,7 @@ impl Drawing {
         if fill.is_none() && stroke.is_none() {
             return Ok(());
         }
-        let glyphs: Vec<Letter> = text.glyphs.iter().map(Letter).collect();
+        let glyphs = letters(text);
         on.push_transform(&matrix(&at.by));
         if let Some(press) = &self.press {
             let over = |paint: &Paint| paints::printed_over(paint, press);
@@ -165,35 +166,92 @@ impl Drawing {
 }
 
 /// A glyph of Typst's. Its measures are in parts of the size of the letters.
-struct Letter<'a>(&'a Glyph);
+struct Letter<'a> {
+    of: &'a Glyph,
+    /// How far from where the glyph before it ends it stands.
+    offset: f64,
+    /// What it stands for by itself, where it is one of several for a letter.
+    own: Option<String>,
+}
+
+/// The glyphs of a text. Where several stand for one letter together, as a letter and the accent that is put over it,
+/// each is said to be what it is by itself: else the first would be known in the whole file as the letter with that
+/// accent, and be found as this wherever it stands alone.
+///
+/// The widest of them is drawn first, which it is not where the text runs from the right: a reader has the letter begin
+/// where its first glyph does (Poppler), and what is over it stands somewhere within.
+fn letters(text: &TextItem) -> Vec<Letter<'_>> {
+    let mut out: Vec<Letter> = Vec::with_capacity(text.glyphs.len());
+    for these in text.glyphs.chunk_by(|a, b| a.range == b.range) {
+        if let [of] = these {
+            out.push(Letter { of, offset: of.x_offset.get(), own: None });
+            continue;
+        }
+        let words = &text.text[these[0].range.start.into()..these[0].range.end.into()];
+        let begin = out.len();
+        let (mut widest, mut before) = (0, 0.0);
+        for (n, (of, own)) in these.iter().zip(each_by_itself(&text.font, words, these)).enumerate() {
+            if of.x_advance > these[widest].x_advance {
+                widest = n;
+            }
+            out.push(Letter { of, offset: of.x_offset.get(), own });
+        }
+        // Each stands where it stood.
+        for of in &these[..widest] {
+            before += of.x_advance.get();
+        }
+        out[begin..begin + widest].iter_mut().for_each(|of| of.offset -= these[widest].x_advance.get());
+        out[begin + widest].offset += before;
+        out[begin..=begin + widest].rotate_right(1);
+    }
+    out
+}
+
+/// What each of some glyphs stands for, that stand for a letter together: the part of it that the font has it for. What
+/// none is the usual glyph of, the first that is of no part stands for, and any other such for nothing.
+fn each_by_itself(font: &FontInstance, words: &str, glyphs: &[Glyph]) -> Vec<Option<String>> {
+    let glyph = |letter: char| font.ttf().glyph_index(letter).map(|glyph| glyph.0);
+    let mut parts = joined(words, |letter| glyph(letter).is_some());
+    let mut own: Vec<Option<String>> = Vec::with_capacity(glyphs.len());
+    for of in glyphs {
+        let at = parts.iter().position(|part| glyph(*part) == Some(of.id));
+        own.push(at.map(|at| parts.remove(at).to_string()));
+    }
+    let mut left = Some(parts.into_iter().collect::<String>());
+    own.into_iter().map(|own| own.or_else(|| Some(left.take().unwrap_or_default()))).collect()
+}
 
 impl text::Glyph for Letter<'_> {
     fn glyph_id(&self) -> GlyphId {
-        GlyphId::new(self.0.id.into())
+        GlyphId::new(self.of.id.into())
     }
 
     fn text_range(&self) -> Range<usize> {
-        self.0.range.start.into()..self.0.range.end.into()
+        self.of.range.start.into()..self.of.range.end.into()
     }
 
     fn x_advance(&self, size: f32) -> f32 {
-        self.0.x_advance.get() as f32 * size
+        self.of.x_advance.get() as f32 * size
     }
 
     fn x_offset(&self, size: f32) -> f32 {
-        self.0.x_offset.get() as f32 * size
+        self.offset as f32 * size
     }
 
     fn y_offset(&self, size: f32) -> f32 {
-        self.0.y_offset.get() as f32 * size
+        self.of.y_offset.get() as f32 * size
     }
 
     fn y_advance(&self, size: f32) -> f32 {
-        self.0.y_advance.get() as f32 * size
+        self.of.y_advance.get() as f32 * size
     }
 
     fn location(&self) -> Option<Location> {
         None
+    }
+
+    fn own_text(&self) -> Option<&str> {
+        self.own.as_deref()
     }
 }
 

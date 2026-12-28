@@ -112,6 +112,16 @@ where
                 .unwrap();
 
             let range = g.text_range().clone();
+            // What says of itself what it stands for is mapped to that, whatever is about
+            // it (a change of Glaukopis).
+            if let Some(own) = g.own_text().filter(|_| !forbid_invalid_codepoints) {
+                let codepoints = pdf_font.get_codepoints(pdf_glyph);
+                let incompatible_codepoint = codepoints.is_some_and(|c| c != own);
+                if codepoints.is_none() && !own.is_empty() {
+                    pdf_font.set_codepoints(pdf_glyph, own.to_string(), g.location());
+                }
+                return (range, incompatible_codepoint);
+            }
             let text = &text[range.clone()];
             let codepoints = pdf_font.get_codepoints(pdf_glyph);
             // Check if the glyph has already been assigned codepoints that don't match the
@@ -450,14 +460,14 @@ fn check_text_span_prop(
         .unwrap();
 
     let range = glyph.text_range().clone();
-    let text = &text[range.clone()];
+    let text = glyph.own_text().unwrap_or(&text[range.clone()]);
     let codepoints = pdf_font.get_codepoints(pdf_glyph);
 
     if codepoints.is_some_and(|t| t != text) {
         // If there already exists an entry, then the codepoints are invalid, and we will have to
         // use a text span.
         *do_text_span = true;
-    } else if codepoints.is_none() {
+    } else if codepoints.is_none() && !text.is_empty() {
         pdf_font.set_codepoints(pdf_glyph, text.to_string(), glyph.location());
     }
 }

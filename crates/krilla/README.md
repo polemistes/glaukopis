@@ -80,3 +80,10 @@ out of the manifest):
 - A letter that is in no font, which a standard refuses, is said to be where
   what is drawn now is (`Surface::set_location`) where the glyph itself says
   nothing of where it is (`ContentBuilder`, `src/content.rs`).
+- A glyph can say what it stands for by itself, where several stand for a letter together, as α and the
+  accent of ἄ (`Glyph::own_text`, `src/text/glyph/mod.rs`): that is what the file has it stand for
+  (`src/text/group.rs`). Else the first of them stood for the whole letter in all of the file, and those who
+  do not read `ActualText` found ἄ for every α.
+- The last of several glyphs that have one `ActualText` is followed by as much room between letters (`Tc`) as
+  is left of what they are wide together (`ContentBuilder::encode_consecutive_glyph_run`, `src/content.rs`):
+  Poppler has the letter end where its last glyph ends, and read a space after one whose accent is last.

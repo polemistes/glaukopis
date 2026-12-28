@@ -551,6 +551,7 @@ impl ContentBuilder {
         context_color: rgb::Color,
         glyphs: &[impl Glyph],
         text: &str,
+        span_end: Option<f32>,
     ) {
         let font_name = self
             .rd_builder
@@ -571,6 +572,30 @@ impl ContentBuilder {
                     glyph.location().or(sc.location),
                     text[glyph.text_range()].to_string(),
                 ));
+            }
+        }
+
+        // The last of several glyphs that have one text together is an accent over the first or
+        // under it, or what else ends elsewhere than all of them do. A reader that goes by where
+        // the last ends takes what is left of the letter for a space (Poppler, `ActualText::end`),
+        // so what is after it is said to be so far off: by the room between letters, which
+        // nothing is drawn by (a change of Glaukopis).
+        if let (Some(end), [before @ .., last]) = (span_end, glyphs) {
+            let at = *cur_x + before.iter().map(|g| g.x_advance(size)).sum::<f32>() + last.x_offset(size);
+            let font = pdf_font.font();
+            let width = font.advance_width(last.glyph_id()).unwrap_or(0.0) / font.units_per_em() * size;
+            let room = end - at - width;
+            if !approx_eq!(f32, room, 0.0, epsilon = 0.001) {
+                if !before.is_empty() {
+                    self.encode_glyphs_with_individual_positioning(cur_x, pdf_font, size, context_color, before);
+                }
+                self.content.set_char_spacing(room);
+                self.content.set_text_matrix(
+                    Transform::from_row(1.0, 0.0, 0.0, -1.0, at, cur_y).to_pdf_transform(),
+                );
+                self.encode_single_glyph(cur_x, pdf_font, size, context_color, last);
+                self.content.set_char_spacing(0.0);
+                return;
             }
         }
 
@@ -795,11 +820,19 @@ impl ContentBuilder {
             self.content.begin_marked_content(Name(b"ReversedChars"));
         }
 
+        // Where several glyphs have one text, they end together where the last of them is
+        // said to end (a change of Glaukopis, see `encode_consecutive_glyph_run`).
+        let glyphs = fragment.glyphs();
+        let is_several = fragment.actual_text().is_some() && glyphs.len() > 1;
+        let span_end = *cur_x + glyphs.iter().map(|g| g.x_advance(font_size)).sum::<f32>();
+        let mut left = glyphs.len();
+
         // Segment into glyph runs that can be encoded in one go using a PDF
         // text showing operator (i.e. no y shift, same Type3 font, etc.)
-        let segmented = GlyphGrouper::new(font_container.clone(), context_color, fragment.glyphs());
+        let segmented = GlyphGrouper::new(font_container.clone(), context_color, glyphs);
 
         for glyph_group in segmented {
+            left -= glyph_group.glyphs.len();
             self.fill_stroke_glyph_group(
                 cur_x,
                 cur_y,
@@ -810,6 +843,7 @@ impl ContentBuilder {
                 context_color,
                 text,
                 font_size,
+                (is_several && left == 0).then_some(span_end),
             )
         }
 
@@ -834,6 +868,7 @@ impl ContentBuilder {
         context_color: rgb::Color,
         text: &str,
         font_size: f32,
+        span_end: Option<f32>,
     ) {
         let borrowed = font_container.borrow();
         let pdf_font = borrowed
@@ -861,6 +896,7 @@ impl ContentBuilder {
             context_color,
             glyph_group.glyphs,
             text,
+            span_end,
         );
 
         *cur_y -= glyph_group.y_advance * font_size;

@@ -21,6 +21,8 @@
 //! document is exported is [`Made`].
 
 mod bookmarks;
+#[cfg(test)]
+mod copied_tests;
 mod drawn;
 #[cfg(test)]
 mod inks_tests;

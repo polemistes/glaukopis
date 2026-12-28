@@ -1232,7 +1232,8 @@ impl SetLine {
         let face = &shaped.faces[c.face as usize];
         let glyphs = shaped.glyphs(c);
         let natural: f64 = glyphs.iter().map(|g| g.advance()).sum::<f64>() * face.size;
-        let lift = glyphs.first().map_or(0.0, |g| f64::from(g.lift)) + look.raise * look.size;
+        let lifted = shaped.lift(c);
+        let lift = lifted + look.raise * look.size;
         let source = shaped as *const Shaped as usize;
         let same = (c.face, source, piece.map_or(0, |p| p.range.start as u64), lift);
         // Words that are written and words that are not stand apart, since those are drawn otherwise.
@@ -1260,7 +1261,7 @@ impl SetLine {
         let count = glyphs.len();
         for (n, g) in glyphs.iter().enumerate() {
             let more = if n + 1 == count { width - natural } else { 0.0 };
-            item.glyphs.push(g.glyph(more, face.size, begin..end));
+            item.glyphs.push(g.glyph(more, lifted, face.size, begin..end));
         }
     }
 

@@ -265,7 +265,7 @@ fn read_plain(doc: &Document, design: &Design) -> Read {
     read_with_pictures(doc, design, "chicago-author-date", None)
 }
 
-fn loaded(book: &Book, about: &About) -> lopdf::Document {
+pub(super) fn loaded(book: &Book, about: &About) -> lopdf::Document {
     lopdf::Document::load_mem(&written(book, about).unwrap()).unwrap()
 }
 

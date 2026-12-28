@@ -103,6 +103,12 @@ pub trait Glyph {
     /// A location identifying the glyph. If set, `krilla` will automatically call
     /// `set_location` before processing the glyph.
     fn location(&self) -> Option<crate::surface::Location>;
+    /// What the glyph stands for by itself, where it is one of several that stand for
+    /// the text of their range together: an accent, of a letter with its accent. Of
+    /// nothing, where the others stand for all of it (a change of Glaukopis).
+    fn own_text(&self) -> Option<&str> {
+        None
+    }
 }
 
 /// A glyph type that implements `Glyph`.
