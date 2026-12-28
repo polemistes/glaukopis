@@ -26,8 +26,8 @@ use typst::layout::{Abs, Axes, Em, Frame, FrameItem, Point, Ratio, Region, Size}
 use typst::routines::SpanMode;
 use typst::syntax::{FileId, RootedPath, Source, Span, SyntaxMode, VirtualPath, VirtualRoot};
 use typst::text::{
-    Font, FontBook, FontFeatures, FontInstance, FontStretch, FontStyle, FontWeight, Glyph, Lang, NumberType,
-    NumberWidth, Smallcaps, TextElem, TextSize,
+    Font, FontBook, FontFeatures, FontInstance, FontList, FontStretch, FontStyle, FontVariant, FontWeight, Glyph, Lang,
+    NumberType, NumberWidth, Smallcaps, TextElem, TextSize,
 };
 use typst::utils::{LazyHash, Protected};
 use typst::visualize::SvgImage;
@@ -79,7 +79,7 @@ fn id() -> FileId {
     })
 }
 
-/// The mark of the piece `n`, which Typst hands back with every glyph of it.
+/// The mark of the part `n` of a text, which Typst hands back with every glyph of it.
 fn mark(n: usize) -> Span {
     let file = u64::from(id().into_raw().get()) << 48;
     Span::from_raw(NonZeroU64::new(file | (n as u64 + 2)).expect("not nought"))
@@ -148,14 +148,22 @@ pub fn drawing(written: Vec<u8>) -> Result<SvgImage, String> {
     read.or_else(|_| SvgImage::new(written)).map_err(|e| format!("{e:?}"))
 }
 
-/// A text in a look, for Typst, with its mark: on the text itself, not on what dresses it.
-fn dressed(text: &str, look: &Look, mark: Span) -> Content {
+/// What of a family a look asks for.
+fn variant(look: &Look) -> FontVariant {
+    let style = if look.italic { FontStyle::Italic } else { FontStyle::Normal };
+    let width = FontStretch::from_ratio(Ratio::new(look.width.clamp(0.5, 2.0)));
+    FontVariant::new(style, FontWeight::from_number(look.weight), width)
+}
+
+/// A text in a look, for Typst, set in some families, with its mark: on the text itself, not on what dresses it.
+fn dressed(text: &str, look: &Look, families: FontList, mark: Span) -> Content {
+    let of = variant(look);
     let mut c = TextElem::packed(text)
         .spanned(mark)
-        .set(TextElem::font, fonts().set_in(&look.font).families.clone())
+        .set(TextElem::font, families)
         .set(TextElem::size, TextSize(Abs::pt(look.size.clamp(0.5, 2000.0)).into()))
-        .set(TextElem::weight, FontWeight::from_number(look.weight))
-        .set(TextElem::style, if look.italic { FontStyle::Italic } else { FontStyle::Normal })
+        .set(TextElem::weight, of.weight)
+        .set(TextElem::style, of.style)
         .set(TextElem::kerning, look.kerning)
         // Letters that are spread are not joined.
         .set(TextElem::ligatures, look.ligatures && look.tracking.abs() < 0.02)
@@ -164,7 +172,7 @@ fn dressed(text: &str, look: &Look, mark: Span) -> Content {
         .set(TextElem::hyphenate, Smart::Custom(false))
         .set(TextElem::overhang, false);
     if look.width != 1.0 {
-        c = c.set(TextElem::stretch, FontStretch::from_ratio(Ratio::new(look.width.clamp(0.5, 2.0))));
+        c = c.set(TextElem::stretch, of.stretch);
     }
     if look.caps == Caps::Small {
         c = c.set(TextElem::smallcaps, Some(Smallcaps::Minuscules));
@@ -445,17 +453,23 @@ impl Shaped {
 
     /// Has Typst set a stretch.
     fn text(&mut self, ready: &Ready, range: Range<usize>) {
-        let mut parts = Vec::new();
+        // Each part with its piece, and where in the text it begins: found again by its mark.
+        let (mut parts, mut contents): (Vec<(usize, usize)>, _) = (Vec::new(), Vec::new());
         let first = ready.pieces.partition_point(|p| p.range.end <= range.start);
         for (n, p) in ready.pieces.iter().enumerate().skip(first) {
             if p.range.start >= range.end {
                 break;
             }
             let here = p.range.start.max(range.start)..p.range.end.min(range.end);
-            parts.push((n, here.start, dressed(&ready.text[here], &p.look, mark(n))));
+            let text = &ready.text[here.clone()];
+            let set_in = fonts().set_in(&p.look.font);
+            for (range, passed) in fonts().whole(&set_in.families, variant(&p.look), text) {
+                let families = FontList(set_in.families.0[passed..].to_vec());
+                contents.push(dressed(&text[range.clone()], &p.look, families, mark(parts.len())));
+                parts.push((n, here.start + range.start));
+            }
         }
-        let starts: HashMap<usize, usize> = parts.iter().map(|(n, at, _)| (*n, *at)).collect();
-        let content = typst::model::ParElem::new(Content::sequence(parts.into_iter().map(|(_, _, c)| c))).pack();
+        let content = typst::model::ParElem::new(Content::sequence(contents)).pack();
         let frame = match lay(&content, f64::INFINITY, f64::INFINITY, false) {
             Ok(frame) => frame,
             Err(e) => {
@@ -470,7 +484,8 @@ impl Shaped {
         for (at, item) in items {
             let size = item.size.to_pt();
             // The text of an item is all of one look.
-            let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| ready.pieces.get(n));
+            let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| parts.get(n));
+            let of = of.and_then(|(n, _)| ready.pieces.get(*n));
             let asked = of.map(|piece| piece.look.font.trim());
             let is = |family: &str| item.font.info().family.eq_ignore_ascii_case(family);
             let asked = asked.filter(|family| !is(family)).map(Arc::from);
@@ -484,7 +499,7 @@ impl Shaped {
                 while j < item.glyphs.len() && item.glyphs[j].range == of {
                     j += 1;
                 }
-                let Some((piece, begin)) = marked(span.0).and_then(|n| Some((n, *starts.get(&n)?))) else {
+                let Some((piece, begin)) = marked(span.0).and_then(|n| parts.get(n).copied()) else {
                     i = j;
                     continue;
                 };
@@ -593,11 +608,7 @@ fn metrics(look: &Look) -> Metrics {
     let name = (look.font.clone(), look.weight, look.italic);
     let mut known = known.lock().unwrap_or_else(|p| p.into_inner());
     *known.entry(name).or_insert_with(|| {
-        let variant = typst::text::FontVariant::new(
-            if look.italic { FontStyle::Italic } else { FontStyle::Normal },
-            FontWeight::from_number(look.weight),
-            FontStretch::NORMAL,
-        );
+        let variant = FontVariant { stretch: FontStretch::NORMAL, ..variant(look) };
         let family = fonts().set_in(&look.font).first.to_lowercase();
         let font = fonts().book().select(&family, variant).and_then(|i| fonts().font(i));
         let Some(font) = font else { return Metrics { up: 0.75, down: 0.25, capital: 0.66 } };

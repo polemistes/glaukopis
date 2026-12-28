@@ -7,6 +7,7 @@
 //! every font.
 
 use std::collections::{BTreeMap, HashMap};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
@@ -16,10 +17,13 @@ use typst::foundations::Bytes;
 use typst::layout::Abs;
 use typst::text::{
     AxisValue, Font, FontBook, FontFamily, FontFlags, FontInfo, FontList, FontStretch, FontStyle, FontVariant,
-    FontWeight, StandardAxes, Tag,
+    FontWeight, StandardAxes, Tag, is_default_ignorable,
 };
 use typst::utils::LazyHash;
 use typst_kit::fonts::{FontPath, FontSource, FontStore};
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::{decompose_canonical, is_combining_mark};
+use unicode_segmentation::UnicodeSegmentation;
 
 /// The folder of the fonts that come with Glaukopis, in its resources.
 const FOLDER: &str = "fonts";
@@ -207,6 +211,52 @@ impl Fonts {
         made
     }
 
+    /// Parts a text by how many of the families that it is set in are not to be asked for its letters: of nearly every
+    /// text it is one part, for which all are asked.
+    ///
+    /// Typst asks one family after the other, and a letter is set in the first that has it. But a letter that a font has
+    /// not is put together where the font has what it is made of: ἄ of α and two loose signs, which then stand where the
+    /// font was never drawn to have them, the accent on top of the breathing. A letter is to be of one font, so those
+    /// that come before the first that has it whole are not asked for it, nor for the letters beside it that are of the
+    /// same font, so that these are set together. A letter that none has whole is put together, as Typst does.
+    pub fn whole(&self, families: &FontList, variant: FontVariant, text: &str) -> Vec<(Range<usize>, usize)> {
+        let face = |family: &FontFamily| self.book().info(self.book().select(family.as_str(), variant)?);
+        let has = |face: Option<&FontInfo>, letter: char| {
+            let covers = |letter: char| face.is_some_and(|of| of.coverage.contains(letter.into()));
+            covers(letter) || is_as(letter).is_some_and(covers)
+        };
+        let first = families.into_iter().next().and_then(face);
+        let is_in_parts = |letter: char| is_made_of_more(letter) && !has(first, letter);
+        if !text.chars().any(is_in_parts) {
+            return vec![(0..text.len(), 0)];
+        }
+        let faces: Vec<_> = families.into_iter().map(face).collect();
+        // How many are not asked, whether that is for a letter that would be put together, and what stands together so.
+        let mut parts: Vec<(Range<usize>, usize, bool)> = Vec::new();
+        for (at, letter) in text.grapheme_indices(true) {
+            let has_all = |face: &Option<&FontInfo>| letter.chars().all(|c| is_default_ignorable(c) || has(*face, c));
+            let passed = faces.iter().position(has_all).unwrap_or(0);
+            let is_in_parts = letter.chars().any(is_in_parts);
+            match parts.last_mut() {
+                Some((range, before, any)) if *before == passed => {
+                    range.end = at + letter.len();
+                    *any |= is_in_parts;
+                }
+                _ => parts.push((at..at + letter.len(), passed, is_in_parts)),
+            }
+        }
+        let mut out: Vec<(Range<usize>, usize)> = Vec::new();
+        for (range, passed, any) in parts {
+            // What Typst finds the font of by itself is left to it.
+            let passed = if any { passed } else { 0 };
+            match out.last_mut() {
+                Some((before, same)) if *same == passed => before.end = range.end,
+                _ => out.push((range, passed)),
+            }
+        }
+        out
+    }
+
     /// Those of a family that are made for formulas, which have what these are laid out by in the table `MATH`.
     fn made_for_formulas(&self, family: &str) -> Vec<&FontInfo> {
         let all = self.of_family(family).filter_map(|index| self.book().info(index));
@@ -272,6 +322,21 @@ impl Fonts {
         out.files.sort();
         out
     }
+}
+
+/// Whether a letter is one that Unicode says is made of others: a letter with its accent, and no accent by itself.
+fn is_made_of_more(letter: char) -> bool {
+    let mut of = 0;
+    if letter >= '\u{c0}' {
+        decompose_canonical(letter, |_| of += 1);
+    }
+    of > 1 && !is_combining_mark(letter)
+}
+
+/// The letter that Unicode says is the same as this one, where there is such: ά has two numbers.
+fn is_as(letter: char) -> Option<char> {
+    let mut same = std::iter::once(letter).nfc();
+    same.next().filter(|same| *same != letter).filter(|_| same.next().is_none())
 }
 
 /// The files of a family that a document carries, or is to carry (`Fonts::files_of`).

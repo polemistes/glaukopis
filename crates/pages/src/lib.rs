@@ -412,6 +412,8 @@ mod row_tests;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 #[cfg(test)]
+mod two_fonts_tests;
+#[cfg(test)]
 mod types_books_tests;
 #[cfg(test)]
 mod types_covers_tests;

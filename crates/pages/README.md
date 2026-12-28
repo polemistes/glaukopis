@@ -376,6 +376,12 @@ read as a word. Nothing is worked out from a name or a language: what
 fonts. So nothing may come of the order of a `HashMap`, of which processor was
 first, or of the time.
 
+**A letter is of one font**, the first of those it may be set in that has it whole (`Fonts::whole`).
+Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and two loose
+signs: so it is not asked for that letter in the fonts before the one that has it. What the writer typed as
+a letter and a sign after it is two, and is put together where the font has both. *Else* an
+accent stands where no font has it.
+
 **It is quick.** All of this is done while one writes. What is done at every change
 is to cost little for a document of hundreds of pages, and what a page keeps is
 multiplied by all of them. `Took` (`served.rs`) says how long each part took, and
@@ -686,6 +692,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json`. So it is with `numberings.json`, which `crates/document/` holds to |
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
+| `two_fonts_tests.rs` | That a letter which a font has not whole is of the first that has, and that it is told of |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |
 | `crates/core/tests/pages_served.rs` | The child process |
 
