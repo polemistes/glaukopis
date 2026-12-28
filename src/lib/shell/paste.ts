@@ -168,6 +168,30 @@ export function pastedFiles(data: DataTransfer | null): string[] {
   }
 }
 
+/**
+ * The words of a paste; none where all that is said is where its files are. Some file managers offer the paths or the
+ * `file://` addresses of what is copied as text beside the files, and then the files are what is meant.
+ */
+export function pastedWords(data: DataTransfer | null): string {
+  const text = data?.getData('text/plain').trim() ?? '';
+  const paths = [...pastedPaths(data).filter((path) => path !== null), ...pastedFiles(data)];
+  // One may be the beginning of another.
+  paths.sort((a, b) => b.length - a.length);
+  const besides = (said: string) =>
+    paths.reduce((rest, path) => rest.replaceAll(`file://${path}`, '').replaceAll(path, ''), said);
+  // An address has signs for spaces and for letters.
+  return besides(text).trim() && besides(unwritten(text)).trim() ? text : '';
+}
+
+/** An address with the letters that its signs stand for; as it is where it is none. */
+function unwritten(address: string): string {
+  try {
+    return decodeURIComponent(address);
+  } catch {
+    return address;
+  }
+}
+
 function dataOf(pasted: Pasted): DataTransfer {
   const data = new DataTransfer();
   if (pasted.html) data.setData('text/html', pasted.html);

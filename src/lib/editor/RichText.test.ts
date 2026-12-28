@@ -429,6 +429,27 @@ describe('what is copied and pasted', () => {
     }
   });
 
+  it('has the image of a file that was copied in a file manager, also where that says where it is as text beside it', async () => {
+    const { pictures } = await import('$lib/files/pictures.svelte');
+    const path = '/home/me/Harbour.png';
+    const image = { hash: 'b'.repeat(64), name: 'Harbour.png', extension: 'png' } as Picture;
+    const taken = vi.spyOn(pictures, 'addFile').mockResolvedValue(image);
+    const file = new File([], 'Harbour.png', { type: 'image/png' });
+    const said = { 'application/x-glaukopis-picture-paths': JSON.stringify([path]) };
+    const wrath = project();
+    for (const text of ['', path, `file://${path}`]) {
+      const { id, view } = editorOf(wrath, []);
+      view.focus();
+      await pasteAll(view, { ...said, 'text/plain': text }, [file]);
+      expect([text, linesOf(wrath, id)[0]]).toEqual([text, 'figure']);
+      expect(taken).toHaveBeenLastCalledWith(path);
+    }
+    // Any other text is what was meant.
+    const { id, view } = editorOf(wrath, []);
+    await pasteAll(view, { ...said, 'text/plain': `See ${path}` }, [file]);
+    expect(linesOf(wrath, id)).toEqual([`text: See ${path}`]);
+  });
+
   describe('an image that is put into one of two texts side by side', () => {
     /** An editor over two texts side by side and a paragraph after them, with the cursor in the first of them or in that. */
     async function sides(where: 'one' | 'after') {

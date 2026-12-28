@@ -70,7 +70,7 @@
   import { besidesImages, imagesDragged } from '$lib/files/dragged';
   import { pictures } from '$lib/files/pictures.svelte';
   import { HeldFileView } from '$lib/figures/file-view';
-  import { pastedPage, pastedPaths } from '$lib/shell/paste';
+  import { pastedPage, pastedPaths, pastedWords } from '$lib/shell/paste';
   import {
     choosePicture,
     CrossRefView,
@@ -520,7 +520,7 @@
       .filter(({ file }) => file.type.startsWith('image/'));
     if (!files.length) return false;
     // With text beside them, as when something is copied from a page, the text is what is wanted.
-    if (event.clipboardData?.getData('text/plain')?.trim()) return false;
+    if (pastedWords(event.clipboardData)) return false;
     event.preventDefault();
     void (async () => {
       for (const { file, path } of files) {

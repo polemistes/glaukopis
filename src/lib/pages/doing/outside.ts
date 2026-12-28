@@ -22,7 +22,13 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema } from '$lib/project/model/schema';
 import { readBody } from '$lib/project/model/text';
 import { behindDialog } from '$lib/shell/keys.svelte';
-import { clipboardNow, pastedByMiddle, pastedPaths, pastesThroughGtk } from '$lib/shell/paste';
+import {
+  clipboardNow,
+  pastedByMiddle,
+  pastedPaths,
+  pastedWords,
+  pastesThroughGtk,
+} from '$lib/shell/paste';
 import { elementWith } from '../adding/picture';
 import { usualAt } from '../adding/usual';
 import type { Way } from '../ways';
@@ -43,7 +49,7 @@ function imagesOf(data: DataTransfer): Outside | null {
   const images = [...data.files]
     .map((file, i) => ({ file, path: paths[i] ?? null }))
     .filter(({ file }) => file.type.startsWith('image/'));
-  if (!images.length || data.getData('text/plain').trim()) return null;
+  if (!images.length || pastedWords(data)) return null;
   const read = async () => {
     const all: Block[][] = [];
     for (const { file, path } of images) {

@@ -50,6 +50,15 @@ describe('what was copied elsewhere and is pasted on the pages', () => {
     expect(outsideOf(pasted([], { 'text/html': '<p>The harbour</p>' }))).toBeNull();
   });
 
+  it('is an image file of a file manager that says where it is as text beside it', () => {
+    const path = '/home/me/Harbour.png';
+    const file = new File([], 'Harbour.png', { type: 'image/png' });
+    const said = { 'application/x-glaukopis-picture-paths': JSON.stringify([path]) };
+    for (const text of ['', path, `file://${path}`])
+      expect(outsideOf(pasted([file], { ...said, 'text/plain': text }))?.sign).toBe(path);
+    expect(outsideOf(pasted([file], { ...said, 'text/plain': `See ${path}` }))).toBeNull();
+  });
+
   it('is one image of a text of Glaukopis with its caption, and nothing where more was copied with it', async () => {
     const project = new Project(null);
     project.begin('The North');
