@@ -11,6 +11,11 @@ What earlier versions collected from outside lies in two documents of the data f
 `updates.log`: in `snippets/`, and in `notebook/` from before there was Snippets. At the first start the program
 asks whether to make documents in the Inbox of what they hold. Both stay on the disk as they were.
 
+**The texts go over as they stand**, with what the program no longer reads: a caption within an image or a table,
+an inline number, how lines were numbered, a sheet of rich text. A document made of such a text has the shape of an
+earlier version, as any older document has, and is refused as they are (`holdsOldShape`) until it is brought into
+the shape of this one. This conversion does not do that.
+
 It was taken out of the program once, in commit `2a434a990`, and is put back as it was: that commit shows all that
 belongs to it, though it took out a way to import dictionaries too, which is not put back.
 
@@ -22,12 +27,14 @@ belongs to it, though it took out a way to import dictionaries too, which is not
 - `crates/core/src/notebook.rs` (`Notebook`) reads both from the disk, `notebook_load` and `snippets_load` in
   `src-tauri/src/commands/notebook.rs` hand them over, and `src/lib/api/notebook.ts` takes them.
 - `src/lib/projects/changes/document-of.ts`: `id`, `keepIds` and `noLinks`, by which two computers make the same
-  documents.
+  documents; and `asWritten`, by which the texts go as they stand, and are not read and written anew. In
+  `src/lib/projects/portable.ts` it is `asWritten` too, with `parts`, `captionsWithin` and `pointAnew`, and
+  `putParts` in `src/lib/project/model/blocks.ts`.
 - `src/lib/sync/sync.svelte.ts`: `untilRoundReached`, which waits for the writer's other computers; and
   `notebook_round` in `crates/core/src/sync/engine.rs`, which exchanges the two documents with the home on the server,
   as `notebook/the` and `snippets/the`.
 - The setting `snippetsConverted`, 1 on a computer that has converted.
 - The words `notebook-converting-…`, `notebook-title`, `notebook-later`, `core-notebook-reading` and
-  `core-sync-problem-notebook`; _From Snippets_ in the guide.
+  `core-sync-problem-notebook`; *From Snippets* in the guide.
 - `e2e/converting.mjs` tries it, on a data folder of the last version that had Snippets
   (`e2e/fixtures/snippets-data`).

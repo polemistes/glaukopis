@@ -14,6 +14,10 @@
  * - with each go its name, its text, its pictures and what was read in
  *   them, where it came from and what is known of it, and when it was
  *   collected, which is the document's day;
+ * - **the texts go as they stand** in Snippets, part for part, and are not
+ *   read and written anew: what an earlier version wrote in them and this
+ *   one no longer reads, as a caption within an image, is in the document as
+ *   it was, for what brings all documents into shape;
  * - **every document is the document of its element's own id**, its
  *   elements keep theirs, and a folder has the id of the folder it was, so
  *   that two computers make the same documents and folders; a document that
@@ -29,10 +33,12 @@
  * made a second time; the writer may go on without it.
  */
 
-import { notebookLoad, snippetsLoad } from '$lib/api/notebook';
+import * as Y from 'yjs';
+import { notebookLoad, snippetsLoad, type LoadedNotebook } from '$lib/api/notebook';
 import { INBOX, projectTrash } from '$lib/api/projects';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
+import { LOAD } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
 import { documentOf } from '$lib/projects/changes/document-of';
 import { PROJECT } from '$lib/project/model/types';
@@ -110,6 +116,24 @@ export function conversionOf(tree: SnippetTree): Conversion {
 }
 
 /**
+ * Puts what the disk has of Snippets into a project. Not by `load`, which
+ * refuses a document with captions or numbers as an earlier version wrote
+ * them, lest an editor take them out of it: no editor is given this one.
+ */
+function putInto(project: Project, { state, updates }: LoadedNotebook) {
+  project.doc.transact(() => {
+    if (state) Y.applyUpdate(project.doc, state, LOAD);
+    for (const update of updates) {
+      try {
+        Y.applyUpdate(project.doc, update, LOAD);
+      } catch (error) {
+        console.error('a stored change to Snippets could not be applied', error);
+      }
+    }
+  }, LOAD);
+}
+
+/**
  * Snippets as the disk has it, read to be converted and kept nowhere:
  * nothing that is done with this tree is written. A computer that still has
  * only the notebook of before has its tree made of that, in memory, as
@@ -120,7 +144,7 @@ export async function readSnippets(): Promise<SnippetTree> {
   const loaded = await snippetsLoad();
   if (formOfStored(loaded.state, loaded.updates) > FORM) throw new LaterForm(t('notebook-later'));
   const project = new Project(null);
-  project.load(loaded.state, loaded.updates);
+  putInto(project, loaded);
   if (!project.yNodes.size) {
     const old = await notebookLoad();
     if (formOfStored(old.state, old.updates) > FORM) throw new LaterForm(t('notebook-later'));
@@ -175,6 +199,7 @@ export async function convert(
           keepIds: true,
           leave: LEFT,
           noLinks: true,
+          asWritten: true,
         });
         out.made++;
       } catch (error) {

@@ -32,6 +32,8 @@ once was.
   says so.
 - Read the head of `model/reshape.ts` before anything of it is changed. Two devices must read the
   same thing the same way.
+- What Snippets and the notebook held goes into documents as it stands, part for part (`asWritten`), also what is
+  no longer read. Nothing of it is left out without a word.
 - The old notebook is read, and never written. What makes one in `model/` is for the tests.
 - `plugin.test.ts` holds the plugin (`extension/firefox/`) and the program to the same.
 

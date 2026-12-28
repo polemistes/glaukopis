@@ -27,7 +27,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import type { When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
-import { writeBody, writeName } from '$lib/project/model/blocks';
+import { putParts, writeBody, writeName } from '$lib/project/model/blocks';
 import { atEnd, keyAt, makeNode, OF_THE_TYPESET } from '$lib/project/model/changing/elements';
 import { timelinePointed, whenPointed } from '$lib/project/model/changing/copied';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
@@ -54,7 +54,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
 import { plain, sourceOf, type NewSource, type Source } from '$lib/project/model/sources';
 import { TARGET } from '$lib/project/model/schema';
-import { inlineText, readTitle } from '$lib/project/model/text';
+import { bodyFacts, inlineText, paragraph, readTitle } from '$lib/project/model/text';
 import type { Block, Inline, InlineText } from '$lib/api/text';
 import { topmost } from '$lib/project/model/tree';
 import {
@@ -72,6 +72,11 @@ export interface PortableElement {
   id: string;
   name: Inline[];
   text: Block[];
+  /**
+   * The parts of its text as they stand in the document it came from, copies to be put in where it
+   * arrives in place of `text`: of a document of an earlier version (`portable`, `asWritten`).
+   */
+  parts?: (Y.XmlElement | Y.XmlText)[];
   /**
    * What else is said of it, as the document holds it: its kind, its
    * time, whether it is folded, how far its writing has come, where it
@@ -228,6 +233,30 @@ function pointedIn(blocks: Block[]): string[] {
   });
 }
 
+/**
+ * The words that a text of an earlier version has in an image and in a table for their captions, which are
+ * passed over as it is read: each caption a paragraph.
+ */
+function captionsWithin(parent: Y.XmlElement | Y.XmlFragment): Block[] {
+  return (parent.toArray() as unknown[]).flatMap((part) => {
+    if (!(part instanceof Y.XmlElement)) return [];
+    if (part.nodeName === 'figure' || part.nodeName === 'table_caption')
+      return [paragraph(readTitle(part))];
+    return captionsWithin(part);
+  });
+}
+
+/** Has the cross-references of a text that was put in as it stood point to what the elements are here. */
+function pointAnew(parent: Y.XmlElement | Y.XmlFragment, point: (id: string) => string) {
+  for (const part of parent.toArray() as unknown[]) {
+    if (!(part instanceof Y.XmlElement)) continue;
+    const target = part.nodeName === 'crossref' ? (part.getAttribute('target') as unknown) : null;
+    if (typeof target === 'string' && point(target) !== target)
+      part.setAttribute('target', point(target));
+    pointAnew(part, point);
+  }
+}
+
 /** Names alike, whatever their case and spaces. */
 const alike = (a: string, b: string) =>
   a.replace(/\s+/g, ' ').trim().toLocaleLowerCase() ===
@@ -236,14 +265,21 @@ const alike = (a: string, b: string) =>
 /**
  * The elements, each with all under it, in a form another project can take;
  * `from`, the id of the project, so that a copy made in another says where
- * it came from.
+ * it came from. With `asWritten` their texts go as they stand, and are not
+ * read and written anew: for a document of an earlier version, whose texts
+ * may hold what is no longer read (`holdsOldShape`) and would be lost.
  */
-export function portable(p: Project, ids: string[], from?: string | null): Portable {
+export function portable(
+  p: Project,
+  ids: string[],
+  from?: string | null,
+  asWritten = false,
+): Portable {
   const tops = topmost(
     p.tree(),
     ids.filter((id) => id !== PROJECT && p.node(id)),
   );
-  return carry(p, tops, from);
+  return carry(p, tops, from, asWritten);
 }
 
 /**
@@ -258,7 +294,7 @@ export function portableWhole(p: Project, from?: string | null): Portable {
 }
 
 /** The elements named, which are none under another of them, each with all under it; the top of the project among them is read as an element. */
-function carry(p: Project, tops: string[], from?: string | null): Portable {
+function carry(p: Project, tops: string[], from?: string | null, asWritten = false): Portable {
   const empty: Portable = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
   const tree = p.tree();
   if (!tops.length) return empty;
@@ -285,10 +321,14 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     const sources = p.sourcesOf(id).map((s) => structuredClone(s));
     const pages = p.pagesCarried(id);
     const comments = p.threadsCarried(id);
+    const body = asWritten ? p.fragment(id, 'body') : null;
     return {
       id,
       name: readTitle(p.fragment(id, 'title') ?? undefined),
       text: structuredClone(p.blocksOf(id)),
+      ...(body
+        ? { parts: body.toArray().map((part) => part.clone() as Y.XmlElement | Y.XmlText) }
+        : {}),
       facts,
       ...(sources.length ? { sources } : {}),
       ...(pages ? { pages } : {}),
@@ -347,10 +387,12 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
       });
       own(kind.begins);
     }
-    for (const used of n.uses) own(used);
+    const body = asWritten ? p.fragment(id, 'body') : null;
+    const old = body ? bodyFacts(captionsWithin(body)) : null;
+    for (const used of [...n.uses, ...(old?.uses ?? [])]) own(used);
     for (const { kinds } of n.numberings)
       for (const counted of Object.keys(kinds ?? {})) own(counted);
-    for (const cited of n.cited) {
+    for (const cited of [...n.cited, ...(old?.cited ?? [])]) {
       const record = p.refs.get(cited);
       if (record) references.set(cited, structuredClone(record));
     }
@@ -638,7 +680,10 @@ export function makePortable(
       const title = n.get('title');
       const body = n.get('body');
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
-      if (body instanceof Y.XmlFragment) writeBody(body, blocks);
+      if (body instanceof Y.XmlFragment && e.parts) {
+        putParts(body, e.parts, blocks);
+        pointAnew(body, point);
+      } else if (body instanceof Y.XmlFragment) writeBody(body, blocks);
       if (e.pages) p.takePages(id, e.pages, point, kindOf);
       // Its numberings count the writer's own kinds by their ids, which may be others here.
       const numberings = numberingsIn(e.facts.numberings);

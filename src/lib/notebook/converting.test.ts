@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
+import { formOf, holdsOldShape } from '$lib/project/model/form';
 import { Project } from '$lib/project/model/project.svelte';
-import { PROJECT } from '$lib/project/model/types';
+import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
 const api = vi.hoisted(() => ({
   projects: {
@@ -25,6 +27,8 @@ const api = vi.hoisted(() => ({
   openProject: vi.fn(),
   projectTrash: vi.fn(),
   filesIntoLibrary: vi.fn(),
+  snippetsLoad: vi.fn(),
+  notebookLoad: vi.fn(),
 }));
 
 vi.mock('$lib/projects/projects.svelte', () => ({
@@ -36,8 +40,13 @@ vi.mock('$lib/sync/sync.svelte', () => ({ sync: api.sync }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
 vi.mock('./to-library', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
+vi.mock('$lib/api/notebook', () => ({
+  snippetsLoad: api.snippetsLoad,
+  notebookLoad: api.notebookLoad,
+}));
 
-const { CONVERTED, conversionOf, convert, convertSnippets } = await import('./converting');
+const { CONVERTED, conversionOf, convert, convertSnippets, readSnippets } =
+  await import('./converting');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 /** The elements under an element, by name, with all under them. */
@@ -188,6 +197,149 @@ describe('Snippets converted', () => {
     api.filesIntoLibrary.mockResolvedValueOnce(false);
     const result = await convert(tree, conversionOf(tree));
     expect(result).toEqual({ made: 2, there: 0, failed: 1 });
+  });
+});
+
+describe('a text as an earlier version wrote it', () => {
+  type Part = Y.XmlElement | Y.XmlText;
+  /** A part of a text, of a name, with what is said of it and what stands in it. */
+  const part = (name: string, attrs: Record<string, unknown> = {}, ...parts: Part[]) => {
+    const made = new Y.XmlElement(name);
+    for (const [key, value] of Object.entries(attrs)) made.setAttribute(key, value as string);
+    made.insert(0, parts);
+    return made;
+  };
+  const words = (text: string, marks: Record<string, unknown> = {}) => {
+    const made = new Y.XmlText();
+    made.insert(0, text, marks);
+    return made;
+  };
+  /** All that a text holds, whether it is read today or not. */
+  const kept = (text: Y.XmlFragment | Y.XmlElement): unknown =>
+    (text.toArray() as Part[]).map((p) =>
+      p instanceof Y.XmlText ? p.toDelta() : [p.nodeName, p.getAttributes(), kept(p)],
+    );
+  /** A caption within an image and one within a table, lines that are numbered, an inline number, a sheet, and a cross-reference to `to`. */
+  const old = (to: string) => [
+    part(
+      'figure',
+      { id: 'f', file: 'a'.repeat(64), extension: 'png', numbered: true },
+      words('An owl, after ', { kind: { name: 'ours' } }),
+      part('citation', { items: [{ id: 'porson' }] }),
+    ),
+    part(
+      'tabular',
+      { id: 't', numbered: null },
+      part('table_caption', {}, words('What owls eat')),
+      part(
+        'table',
+        {},
+        part('table_row', {}, part('table_cell', {}, part('paragraph', {}, words('mice')))),
+      ),
+    ),
+    part(
+      'paragraph',
+      { kind: 'line', numbering: 'counted', every: 5, from: 10 },
+      part('linemark', { number: '12', hidden: true }),
+      words('Sing, goddess'),
+      part('refmark', { label: '1.1' }),
+      part('crossref', { target: to, form: 'name' }),
+    ),
+    part(
+      'rich',
+      {},
+      part(
+        'paragraph',
+        { hand: { heading: 1 } },
+        words('Set by hand', { font: { name: 'Inter' } }),
+      ),
+    ),
+    part('file', { hash: 'b'.repeat(64), name: 'letter.pdf', extension: 'pdf' }),
+  ];
+  const nothing = { state: null, updates: [] };
+
+  it('goes over part for part from Snippets, with what is no longer read, and with the works and the kinds that a caption alone names', async () => {
+    const { tree, loose, stack, parts } = snippets();
+    const p = tree.project;
+    p.transact(() => {
+      for (const id of [loose, parts[1]])
+        p.fragment(id, 'body')!.insert(0, old(id === loose ? loose : stack));
+      p.putReference({ id: 'porson', key: 'porson1812', modified: '2026-12-01' } as RefRecord);
+      const ours = new Y.Map<unknown>([
+        ['name', 'Ours'],
+        ['family', 'words'],
+      ]);
+      p.yPassageKinds.set('ours', ours);
+    });
+    api.snippetsLoad.mockResolvedValue({ state: Y.encodeStateAsUpdate(p.doc), updates: [] });
+    expect(holdsOldShape(p.doc)).toBe(true);
+
+    const read = await readSnippets();
+    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
+    const page = made.get(loose)!;
+    const letters = made.get(stack)!;
+    for (const [there, id, from] of [
+      [page, PROJECT, loose],
+      [letters, parts[1], parts[1]],
+    ] as const) {
+      // What pointed to what is the document now points to its top.
+      const stood = JSON.stringify(kept(p.fragment(from, 'body')!)).replaceAll(
+        `"target":"${id === PROJECT ? loose : stack}"`,
+        `"target":"${PROJECT}"`,
+      );
+      expect(JSON.stringify(kept(there.fragment(id, 'body')!))).toBe(stood);
+      expect(there.refs.has('porson')).toBe(true);
+      expect(there.passageKind('ours')?.name).toBe('Ours');
+      expect(holdsOldShape(there.doc)).toBe(true);
+    }
+    // The form of the texts that the table needs is said, as where one is written.
+    expect(formOf(page.doc)).toBe(5);
+    expect(formOf(made.get(conversionOf(read).things[2].id)!.doc)).toBe(1);
+  });
+
+  it('keeps the words that have the font of a sheet without being on one, and not the font, with which an editor would take them away', async () => {
+    const { tree, loose } = snippets();
+    const off = part('paragraph', {}, words('Off the sheet', { font: { name: 'Inter' }, em: {} }));
+    tree.transact(() => tree.fragment(loose)!.insert(0, [off]));
+    await convert(tree, conversionOf(tree));
+    expect(kept(made.get(loose)!.fragment(PROJECT, 'body')!)).toMatchObject([
+      ['paragraph', {}, [[{ insert: 'Off the sheet', attributes: { em: {} } }]]],
+      {},
+    ]);
+  });
+
+  it('goes over so from the notebook before Snippets, where the words in an image alone are what is known of it', async () => {
+    const doc = new Y.Doc();
+    const notes = doc.getMap<Y.Map<unknown>>('notes');
+    const note = (id: string, ...parts: Part[]) => {
+      const n = new Y.Map<unknown>();
+      notes.set(id, n);
+      const body = new Y.XmlFragment();
+      n.set('name', id);
+      n.set('body', body);
+      body.insert(0, parts);
+    };
+    const [image, table, lines] = old('elsewhere');
+    note('table and lines', table, lines);
+    note('image', image);
+    // An inline number that stands alone is no empty line at the edge of what stands beside an image.
+    note(
+      'several',
+      part('paragraph', {}, part('refmark', { label: '7' })),
+      part('paragraph', {}, words('Beside')),
+      old('')[0],
+    );
+    const stood = kept(notes.get('table and lines')!.get('body') as Y.XmlFragment);
+    api.snippetsLoad.mockResolvedValue(nothing);
+    api.notebookLoad.mockResolvedValue({ state: Y.encodeStateAsUpdate(doc), updates: [] });
+
+    const read = await readSnippets();
+    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
+    expect(kept(made.get('table and lines')!.fragment(PROJECT, 'body')!)).toEqual(stood);
+    expect(made.get('image')!.node(PROJECT)!.about.caption).toBe('An owl, after');
+    const several = made.get('several')!;
+    const first = several.tree().children.get(PROJECT)![0];
+    expect(JSON.stringify(kept(several.fragment(first, 'body')!))).toContain('"label":"7"');
   });
 });
 

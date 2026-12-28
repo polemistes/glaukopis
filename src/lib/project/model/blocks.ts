@@ -15,7 +15,7 @@
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, formOfSaid, raiseForm } from './form';
-import { figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
+import { bodySchema, figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { newId } from '$lib/util/id';
@@ -470,6 +470,45 @@ export function writeBody(fragment: Y.XmlFragment, blocks: Block[]) {
   if (!blocks.length) return;
   const elements = blockElements(blocks);
   replace(fragment, elements.length ? elements : [emptyParagraph()]);
+}
+
+/**
+ * Takes the marks that no text has any more off its words, as the font of a sheet of rich text on words that came out
+ * of it: an editor would take the words out of the document with them. On a sheet they stand until it is made ordinary
+ * text (`sheets.ts`).
+ */
+function unknownMarksOff(parent: Y.XmlElement | Y.XmlFragment) {
+  for (const part of parent.toArray() as unknown[]) {
+    if (part instanceof Y.XmlElement) {
+      if (part.nodeName !== 'rich') unknownMarksOff(part);
+    } else if (part instanceof Y.XmlText) {
+      let at = 0;
+      for (const run of part.toDelta() as { insert: unknown; attributes?: object }[]) {
+        const length = typeof run.insert === 'string' ? run.insert.length : 1;
+        for (const name of Object.keys(run.attributes ?? {}))
+          if (!(name.split('--')[0] in bodySchema.marks)) part.format(at, length, { [name]: null });
+        at += length;
+      }
+    }
+  }
+}
+
+/**
+ * Puts the parts of a text into the place the project has for it as they stand, in place of what stood there: copies of
+ * what a document of an earlier version holds, neither read nor written anew, so that what is no longer read goes along,
+ * but for marks that no text has (`unknownMarksOff`). `blocks` are the same text as it is read, and say what form of the
+ * texts it needs.
+ */
+export function putParts(
+  fragment: Y.XmlFragment,
+  parts: (Y.XmlElement | Y.XmlText)[],
+  blocks: readonly Block[],
+) {
+  if (!parts.length) return;
+  sayFormOf(fragment, blockElements(blocks));
+  if (fragment.length) fragment.delete(0, fragment.length);
+  fragment.insert(0, parts);
+  unknownMarksOff(fragment);
 }
 
 /** Writes a name into the place the project has for it, in place of what stood there. */

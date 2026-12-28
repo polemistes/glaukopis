@@ -50,6 +50,8 @@ export interface DocumentTo {
   leave?: readonly string[];
   /** The associations among the elements do not go with them. */
   noLinks?: boolean;
+  /** The texts go as they stand, and are not read and written anew: of a document of an earlier version (`portable`). */
+  asWritten?: boolean;
 }
 
 /** The elements without what is said of them under these names, at every depth. */
@@ -104,7 +106,7 @@ export function nameOfCarried(carried: Portable): string {
  */
 export async function documentOf(from: Project, id: string, to: DocumentTo = {}): Promise<string> {
   const came = to.came === undefined ? openProjectId(from) : to.came;
-  let carried = portable(from, [id], to.move ? null : came);
+  let carried = portable(from, [id], to.move ? null : came, to.asWritten);
   if (id === PROJECT || carried.elements.length !== 1)
     throw new Error(t('project-send-no-element'));
   if (to.leave?.length) carried = { ...carried, elements: without(carried.elements, to.leave) };

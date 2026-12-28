@@ -24,6 +24,12 @@ export function passageOf(marks: Record<string, Record<string, unknown> | true>)
     : null;
 }
 
+/** Whether a paragraph has an inline number of an earlier version, which is passed over as it is read. */
+const hasInlineNumber = (paragraph: Y.XmlElement): boolean =>
+  (paragraph.toArray() as unknown[]).some(
+    (part) => part instanceof Y.XmlElement && part.nodeName === 'refmark',
+  );
+
 /** Whether a paragraph holds nothing to read: no words, nothing that stands for any. */
 function isEmpty(p: ParagraphBlock): boolean {
   return p.content.every(
@@ -88,7 +94,7 @@ function partOf(child: Y.XmlElement): Part {
     };
   if (child.nodeName === 'paragraph' && blocks.length === 1 && blocks[0].kind === 'paragraph') {
     const p = blocks[0];
-    if (isEmpty(p)) return { kind: 'empty' };
+    if (isEmpty(p) && !hasInlineNumber(child)) return { kind: 'empty' };
     const passage = takenWhole(p);
     if (passage) return { kind: 'passage', blocks, passage };
   }
