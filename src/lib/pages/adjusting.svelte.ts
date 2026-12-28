@@ -212,10 +212,12 @@ const FROM_SIDES = {
 
 /**
  * What is said of each of all boxes that a text runs through by how it is itself, also as it is written or chosen: another
- * edge that they are placed from leaves each where it is, each is turned about its own middle, and of the line at one side
- * each keeps what is not given. Any other number that is written goes for all as it is.
+ * edge that they are placed from leaves each where it is, each is turned about its own middle, one that is no longer as high
+ * as its text is as high as it is now, and of the line at one side each keeps what is not given. Anything else that is
+ * written or chosen goes for all as it is.
  */
-const isOfItself = ({ id, of }: Dial) => id === 'from' || id === 'turn' || of === 'edge';
+const isOfItself = ({ id, of }: Dial) =>
+  ['from', 'turn', 'asContent'].includes(id) || of === 'edge';
 
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
@@ -572,6 +574,8 @@ export class Adjusting {
       const isGiven = (_: string, i: number) =>
         dial.of !== 'edge' || ['width', 'colour'][i] in (to as Partial<Line>);
       this.#sayOfEach(dial, place, (one, _, before) => {
+        // One that is as high as it is said to be stays so.
+        if (one.id === 'asContent' && one.value === to) return { to, saying: before };
         const so = withPart(one, to);
         const said = only(fixed(one, place, so).said, namesAt(one, place).filter(isGiven));
         return { to: so, saying: { said: { ...before.said, ...said } } };

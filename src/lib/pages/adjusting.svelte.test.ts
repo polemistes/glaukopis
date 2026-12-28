@@ -195,7 +195,7 @@ vi.mock('$lib/api/pages', () => ({
             inner: map().margins!.inner,
             width: 400,
             height: 600,
-            ...(asked.box ? { same: false, from: 'margins' } : {}),
+            ...(asked.box ? { same: false, from: 'margins', asContent: false } : {}),
             ...(asked.box && core.sides[asked.box] ? OF_SIDES : {}),
             ...(asked.box ? core.sides[asked.box] : {}),
           },
@@ -1288,6 +1288,27 @@ describe('all boxes that a text runs through', () => {
       project.undo();
       expect(said(name), id).toEqual(before);
     }
+  });
+
+  it('are each as high as they are now, where they are no longer as high as their text', async () => {
+    const { adjusting, project, pages, settled, said } = await both();
+    core.more[1] = { ...core.more[1], height: 40 };
+    const press = async () => {
+      await pages.refresh(true);
+      await settled();
+      show(Row, { adjusting, dial: adjusting.dialOf('asContent')! });
+      pressed(one('input'));
+      await settled();
+      clear();
+    };
+    await press();
+    expect(said('height')).toEqual({ b1: 12, b2: 40 });
+    project.undo();
+    expect(said('height')).toEqual({});
+    // One that is said to reach from the top to the foot is as high as that, and stays so.
+    core.sides.b2.foot = 30;
+    await press();
+    expect(said('height')).toEqual({ b1: 12 });
   });
 
   it('stand each in the panel after its own, or before it, on a page that is folded', async () => {
