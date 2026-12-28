@@ -258,7 +258,7 @@ export const allTicked = (of: Numbering, on: boolean, own: readonly BasedKind[])
   ),
 });
 
-/** What a new numbering is that holds for some paragraphs alone, which have these kinds. */
+/** What a new numbering is that holds for some paragraphs alone, and counts these kinds of them. */
 export const heldDraft = (kinds: readonly string[], own: readonly BasedKind[]): NumberingDraft => {
   const wanted = kinds.map(renamed);
   const said = kindsSaid({ numbers: 'lines' }, (id) => wanted.includes(id), own);

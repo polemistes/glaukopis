@@ -440,6 +440,8 @@ describe('the settings of a numbering, asked for anywhere', () => {
     await say('every', '1');
     await press('[data-numbering-more]');
     await say('again', 'never');
+    // Of the kinds that are marked, those are ticked that are counted where nothing is said of them.
+    expect(one('[data-numbering-setting="kinds"] button .shown').textContent!.trim()).toBe('Text');
     await tick('speaker');
     await press('[data-numbering-add]');
     expect(numbers()).toEqual(['1', '2', '3', '4', '5']);

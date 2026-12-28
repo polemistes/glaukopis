@@ -6,10 +6,10 @@
 
 import Hash from '@lucide/svelte/icons/hash';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
-import { NUMBER_POSITIONS, type NumberSaid } from '$lib/api/numberings';
+import { NUMBER_POSITIONS, TABLES, type NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { countedKind, type BasedKind } from '$lib/project/model/families';
+import { countedKind } from '$lib/project/model/families';
 import {
   countsKind,
   isOnFor,
@@ -190,12 +190,6 @@ export function numberItem(ask: In & { numbers: readonly NumberIn[] }): MenuItem
   return items.length ? { kind: 'submenu', label, icon: Hash, items } : null;
 }
 
-/** Those of some kinds that are counted where nothing is said of them; all of them where none is. */
-function countedOf(kinds: string[], own: readonly BasedKind[]): string[] {
-  const some = kinds.filter((kind) => countedKind(kind, own));
-  return some.length ? some : kinds;
-}
-
 /** A paragraph, by the element whose text it is in and the way to it there. */
 export interface ParagraphAt {
   element: string;
@@ -205,7 +199,8 @@ export interface ParagraphAt {
 /**
  * *Numbering* in the menu of some paragraphs: the numberings that reach them, each ticked where it holds for all of them, and
  * *New…*. Where it holds is said of the paragraphs, and which of them it counts there by its kinds. `kinds` are those that
- * the paragraphs have, which a new one counts. Nothing where there is no paragraph.
+ * the paragraphs have: a new one counts those of them that are counted where nothing is said of a kind, and the others where the
+ * writer ticks them. Nothing where there is no paragraph.
  */
 export function numberingItem({
   project,
@@ -259,7 +254,10 @@ export function numberingItem({
             at,
             element,
             paragraphs: found.map(({ element, steps }) => ({ element, steps })),
-            kinds: countedOf(kinds, own),
+            kinds: [
+              ...kinds.filter((kind) => countedKind(kind, own)),
+              ...(found.some(({ inTable }) => inTable) ? [TABLES] : []),
+            ],
           }),
       },
     ],

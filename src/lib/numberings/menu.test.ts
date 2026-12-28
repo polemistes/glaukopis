@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Numbering, NumberSaid } from '$lib/api/numberings';
+import { TABLES, type Numbering, type NumberSaid } from '$lib/api/numberings';
+import type { Step } from '$lib/api/pages';
+import type { Block, TableCell } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { linemark, paragraph } from '$lib/project/model/text';
@@ -9,6 +11,7 @@ import { sayTyped } from './field.svelte';
 import { makeNumbers, typedLike } from './making';
 import { numberingItem, numberMenu } from './menu';
 import { numberingsAt } from './putting.svelte';
+import { heldDraft } from './settings';
 import { lines, projectOf, shown, verse, words } from './testing';
 import { likeAt } from './typed';
 
@@ -17,6 +20,10 @@ vi.mock('./asking.svelte', () => ({ askNumbering: asked.numbering, askNewNumberi
 beforeEach(() => vi.clearAllMocks());
 
 const L: Numbering = { id: 'L', name: 'Verse', numbers: 'lines' };
+
+const cellOf = (content: Block[]): TableCell => ({
+  ...{ content, colspan: 1, rowspan: 1, header: false },
+});
 
 const label = (item: MenuItem) => ('label' in item ? item.label : '-');
 const itemOf = (menu: MenuItem[], ...names: string[]): MenuItem => {
@@ -272,6 +279,39 @@ describe('Numbering, in the menu of some paragraphs', () => {
     expect(lines(p)).toEqual(['1', '2']);
     press(itemsOf(p, at(id, 0, 1, 2)), 'Verse');
     expect([held(), lines(p)]).toEqual([[undefined, undefined, undefined], []]);
+  });
+
+  it('asks for a new one that counts the kinds that say themselves that they are, and what is in a table where that is marked', () => {
+    const { p, ids } = projectOf([
+      paragraph([words('Nurse')], 'speaker'),
+      paragraph([words('Enter all.')], 'direction'),
+      paragraph([words('a')]),
+      { kind: 'table', id: 't', width: 0, rows: [[cellOf([paragraph([words('b')])])]] },
+    ]);
+    const chorus = p.createPassageKind({
+      ...{ name: 'Chorus', family: 'paragraph', basedOn: 'speaker' },
+    })!;
+    const song = p.createPassageKind({ name: 'Song', family: 'paragraph', basedOn: 'line' })!;
+    const asks = (paragraphs: { element: string; steps: Step[] }[], kinds: string[]) => {
+      const item = numberingItem({ project: p, at: PROJECT, paragraphs, kinds });
+      press((item as { items: MenuItem[] }).items, t('number-new-numbering'));
+      return asked.anew.mock.lastCall![0] as { paragraphs: unknown; kinds: string[] };
+    };
+    const [id] = ids;
+    const all = ['speaker', 'direction', 'text', chorus, song];
+    // It is turned on for all that is marked, so that one that is ticked is counted.
+    expect(asks(at(id, 0, 1, 2), all)).toMatchObject({
+      ...{ paragraphs: at(id, 0, 1, 2), kinds: ['text', song] },
+    });
+    expect(asks(at(id, 0), ['speaker']).kinds).toEqual([]);
+    const cell = { element: id, steps: [{ block: 3 }, { cell: [0, 0] }, { block: 0 }] as Step[] };
+    expect(asks([cell], ['text']).kinds).toEqual(['text', TABLES]);
+    // So it is counted where it stands.
+    const draft = heldDraft(['text', TABLES], p.passageKinds);
+    expect(draft).toMatchObject({ chosen: true, kinds: { [TABLES]: true, line: false } });
+    p.addNumbering(PROJECT, draft, 'N');
+    p.holdNumbering([cell], 'N', true);
+    expect(lines(p)).toEqual(['1']);
   });
 
   it('has one that is turned off for the element in grey, and asks for a new one', () => {

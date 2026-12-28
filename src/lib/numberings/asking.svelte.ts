@@ -25,7 +25,7 @@ export interface NewNumberingAsked {
   element: string;
   /** It is to hold for these paragraphs alone. */
   paragraphs?: { element: string; steps: Step[] }[];
-  /** The kinds that they have. */
+  /** The kinds that it is to count, with `TABLES` among them where they stand in a table. */
   kinds?: string[];
 }
 

@@ -94,8 +94,9 @@ For poems, code or anything else that is to be numbered here and there among oth
   it, each ticked where it holds for the paragraphs that are selected, or for the passage. It is turned on and off there for these
   alone, with what is later written among them. This says where it holds; which of the paragraphs there are counted, *Kinds of
   paragraph* says, and *Tables* of what stands in a table.
-- **New…**, in the same place, adds a numbering that holds for these alone: *Holds* is *Where it is turned on*, the kinds that these
-  paragraphs have are ticked, and *Begin again* is *In each passage*. It is then turned on for other passages in the same way, one by
+- **New…**, in the same place, adds a numbering that holds for these alone: *Holds* is *Where it is turned on*, and *Begin again* is
+  *In each passage*. Of the kinds that these paragraphs have, those are ticked that are counted where nothing is said, so that a
+  speaker or a stage direction is numbered only where the writer ticks it; and *Tables* where they stand in one. It is then turned on for other passages in the same way, one by
   one, or for all of these kinds by choosing *Everywhere*. *Belongs to* says in how much of the tree it is offered.
 - **Begin again here**, in the menu of a number, is ticked at the first line of each passage, and wherever else the count begins
   again. Unticked, the count goes on from the passage before, as for code that is parted by a paragraph of text. At any other line it

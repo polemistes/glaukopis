@@ -1407,7 +1407,8 @@ into one.
 
 **One passage.** Press the name of its bracket, or select the paragraphs and right-click, and choose
 **Numbering** › **New…**. The new numbering is for these paragraphs alone, and begins again in each
-passage. Choose the settings, and press **Add**. What you go on to write among the paragraphs is
+passage. The kinds that they have are checked in **Kinds of paragraph**, but for those that are not
+counted unless you check them, as speakers and stage directions. Choose the settings, and press **Add**. What you go on to write among the paragraphs is
 numbered too.
 
 **A few more.** Open the same menu at another passage, and choose the numbering by its name. It is
