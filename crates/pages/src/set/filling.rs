@@ -475,6 +475,7 @@ impl Maker<'_> {
             given: Vec::new(),
             ending: Ending::default(),
             boxless: None,
+            ahead: 0,
             follows,
         };
         self.look(self.flow.decides(&from.at), from.at.item);
@@ -621,8 +622,8 @@ impl Maker<'_> {
         self.look_at_same(&sheet);
         self.keep_same(&sheet, &mut boxes, for_notes.is_some());
         page.boxes = boxes.into_iter().map(|of| of.placed(self.flow, sheet.left)).collect();
-        page.next =
-            State { waits: left_over, tied: from.tied.clone(), shown: from.shown.clone(), begun, placed, ..next };
+        let (tied, awaited, shown) = (from.tied.clone(), from.awaited.clone(), from.shown.clone());
+        page.next = State { waits: left_over, tied, awaited, shown, begun, placed, ..next };
         if follows.is_some() {
             (page.next.held, page.next.nth, page.next.between) = (from.held, from.nth, from.between[1..].to_vec());
             page.next.pinned = from.pinned.clone();
@@ -869,7 +870,7 @@ impl Maker<'_> {
     /// What boxes that were drawn name, by its id, for which such a box is still to come on a page after
     /// this one: so many of them go with letters, places or what they name that are still to come as are more than
     /// those drawn on this page. One whose page was made before, and whose letter did not stay there, never comes.
-    fn drawn_later(&self, from: &State, alone: Option<&Said>) -> Vec<String> {
+    pub(super) fn drawn_later(&self, from: &State, alone: Option<&Said>) -> Vec<String> {
         let (rows, read) = (&self.flow.rows, &self.flow.read);
         // The first may be a box of the design, as on a page that was laid by hand.
         let is_first = |id: &str| {

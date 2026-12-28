@@ -13,7 +13,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::adjusted;
 use crate::read::design::Design;
 use crate::read::reading_tests::{read_whole, section};
-use glaukopis_document::fixtures::{para, placed};
+use glaukopis_document::fixtures::{para, placed, text};
 use glaukopis_document::{Block, Document};
 
 /// Paragraphs, each with a number at its beginning where they are `marked`, and some longer than others.
@@ -337,5 +337,193 @@ fn a_number_that_one_text_lacks_ties_nothing_to_another_chapter() {
     for n in 11..30 {
         let (a, b) = (page_of(&flow, &pages, "g", n), page_of(&flow, &pages, "t", n - 1));
         assert_eq!(opening(a), opening(b), "{n}: {a} and {b}");
+    }
+}
+
+/// What became of texts in which every word is another.
+#[derive(Debug, PartialEq)]
+struct Came {
+    /// In which boxes each text stands, `g in 1.g`, with how many words of it, and with none for those that stand nowhere.
+    stands: Vec<(String, usize)>,
+    /// The boxes that are told to be full, or where a text is told to have no box from there on, by what is in them.
+    full: Vec<(usize, String)>,
+    pages: usize,
+}
+
+/// Makes the pages of elements in which every word is another, `g0 g1 …`, in paragraphs of sixty, none of which stands
+/// twice. Gives what became of them, and the ties that are told not to hold.
+fn worded(of: &[(&str, usize)], design: &Design, said: Vec<Value>) -> (Came, Vec<Untied>) {
+    use crate::laid_tests::{doc, told as worded};
+    use crate::tell::told::{Trouble, told};
+    let all = doc(of.iter().map(|&(id, words)| worded(id, 1, words)).collect());
+    let read = read_whole(&all, design, &adjusted(json!(said)), "chicago-author-date", None);
+    let book = Book::new(read, design.clone());
+    if std::env::var_os("GLAUKOPIS_TELL").is_some() {
+        crate::page_tests::tell(&book.flow, &book.pages);
+    }
+    let mut stands: Vec<(String, usize)> = Vec::new();
+    let mut come = std::collections::HashSet::new();
+    for page in &book.pages {
+        for (there, piece) in crate::page_tests::pieces(page) {
+            for put in &piece.filled.things {
+                let Stands::Line(line) = &put.what else { continue };
+                let words = book.flow.text(put.of).unwrap().ready.text[line.start..line.end].to_owned();
+                for word in words.split_whitespace().filter(|word| word.ends_with(|c: char| c.is_numeric())) {
+                    let here = format!("{} in {}.{}", &word[..1], page.number, there.name);
+                    match stands.iter_mut().find(|(of, _)| *of == here) {
+                        Some((_, count)) => *count += 1,
+                        None => stands.push((here.clone(), 1)),
+                    }
+                    assert!(come.insert(word.to_owned()), "{word} stands twice, the second time {here}");
+                }
+            }
+        }
+    }
+    let made = told(&book, &[]);
+    let full = made.trouble.iter().filter_map(|trouble| match trouble {
+        Trouble::Over { page, contains, .. } => Some((*page, contains.clone().unwrap_or_default())),
+        _ => None,
+    });
+    let full: Vec<(usize, String)> = full.collect();
+    for &(id, words) in of {
+        let lost = (0..words).filter(|n| !come.contains(&format!("{id}{n}"))).count();
+        assert!(
+            lost == 0 || full.iter().any(|(_, of)| of == id),
+            "{lost} words of {id} stand nowhere, and nothing says so"
+        );
+        stands.extend((lost > 0).then(|| (id.to_owned(), lost)));
+    }
+    (Came { stands, full, pages: made.pages.len() }, made.untied)
+}
+
+/// A box for a text at one side of the page: `g` at the inner, others at the outer.
+fn at_a_side(id: &str) -> Value {
+    let mut place = json!({"width": 140, "top": 0, "height": 300});
+    place[if id == "g" { "inner" } else { "outer" }] = 0.into();
+    element(id, place)
+}
+
+/// Pages that come once, and the last of them again, each with a box for the texts that are named: `r` is the running text.
+fn row_of(pages: &[&[&str]]) -> Design {
+    let boxes_of = |texts: &[&str]| {
+        let one = |id: &&str| match *id {
+            "r" => ("text".to_owned(), json!({"inner": 0, "width": 140, "height": 300})),
+            id => (id.to_owned(), at_a_side(id)),
+        };
+        let mut boxes = serde_json::Map::from_iter([("text".to_owned(), Value::Null)]);
+        boxes.extend(texts.iter().map(one));
+        json!({"width": 340, "height": 420, "top": 20, "foot": 20, "inner": 20, "outer": 20, "boxes": boxes})
+    };
+    let all = pages.iter().enumerate().map(|(n, texts)| (format!("p{n}"), boxes_of(texts)));
+    let then: Vec<String> = (1..pages.len()).map(|n| format!("p{n}")).collect();
+    let mut design =
+        design(json!({"pages": Value::Object(all.collect()), "uses": {"all": {"page": "p0", "then": then}}}));
+    design.single = true;
+    design
+}
+
+/// A tie that cannot hold moves nothing, and is told with why: each text goes on in its own box as if it were not said,
+/// since the one has no box where the other comes to the word that is tied to a word of it.
+#[test]
+fn a_tie_that_cannot_hold_moves_nothing_and_is_told() {
+    // `g` has room for nearly all of it on the first page, and `t` for a quarter. After that there is a box for the running
+    // text, for `t` alone, for both of these; or one for `g` too, but on a page that `t` leaves before it comes so far.
+    let rows: [&[&[&str]]; 5] = [
+        &[&["g", "t"], &["r"]],
+        &[&["g", "t"], &["t"]],
+        &[&["g", "t"], &["r", "t"]],
+        &[&["g", "t"], &["g", "t"], &["t"]],
+        &[&["g", "t"], &["g", "t"], &["t"], &["t"], &["r", "t"]],
+    ];
+    let texts = [("g", 240), ("t", 900), ("r", 300)];
+    for row in rows {
+        let d = row_of(row);
+        let (free, _) = worded(&texts, &d, vec![]);
+        let ties =
+            [("first", by_hand("h", ("g", 0), ("t", 12), false)), ("third", by_hand("h", ("g", 2), ("t", 12), false))];
+        for (what, tie) in ties.into_iter().chain([("in step", in_step("h", "g", "t", &["evenly"]))]) {
+            let (came, untied) = worded(&texts, &d, tie.to_vec());
+            assert_eq!(came, free, "{row:?}, {what}");
+            assert_eq!(untied.iter().map(|tie| tie.why).collect::<Vec<_>>(), [Unheld::Box], "{row:?}, {what}");
+        }
+    }
+}
+
+/// The same where the running text is the one that is ahead.
+#[test]
+fn a_tie_of_the_running_text_that_cannot_hold_moves_nothing_and_is_told() {
+    let texts = [("r", 240), ("t", 900)];
+    for row in [&[&["r", "t"][..], &["t"]][..], &[&["r", "t"], &["r", "t"], &["t"]]] {
+        let d = row_of(row);
+        let (free, _) = worded(&texts, &d, vec![]);
+        for n in [0, 2] {
+            let (came, untied) = worded(&texts, &d, by_hand("h", ("r", n), ("t", 12), false).to_vec());
+            assert_eq!(came, free, "{row:?}, {n}");
+            assert_eq!(untied.iter().map(|tie| tie.why).collect::<Vec<_>>(), [Unheld::Box], "{row:?}, {n}");
+        }
+    }
+}
+
+/// The same as the writer has it who draws the two boxes on a page of a text, and ties a word in the one to a word in the
+/// other that has no room there.
+#[test]
+fn a_tie_that_cannot_hold_moves_nothing_in_boxes_that_were_drawn() {
+    let drawn = |id: &str| {
+        let mut said = at_a_side(id);
+        (said["height"], said["order"], said["away"]) = (160.into(), 1.into(), 8.into());
+        json!({"id": format!("d{id}"), "element": "r", "on": "box", "box": format!("d{id}"), "drawn": true,
+            "from": {"steps": [{"block": 0}], "at": 0}, "said": said})
+    };
+    let d = design(json!({"pages": {"text": {"width": 420, "height": 420, "outer": 20}}}));
+    let texts = [("r", 900), ("g", 110), ("t", 300)];
+    let boxes = || vec![drawn("g"), drawn("t")];
+    let (free, _) = worded(&texts, &d, boxes());
+    let tie = by_hand("h", ("g", 1), ("t", 4), false);
+    let (came, untied) = worded(&texts, &d, boxes().into_iter().chain(tie).collect());
+    assert_eq!(came, free);
+    assert_eq!(untied.iter().map(|tie| tie.why).collect::<Vec<_>>(), [Unheld::Box]);
+}
+
+/// Where the other comes to its word on a page that has a box for both, the one that is ahead waits for it, though a page
+/// between has none for it: the tie holds.
+#[test]
+fn a_text_waits_for_a_tie_that_can_hold_over_a_page_that_has_no_box_for_it() {
+    let texts = [("g", 240), ("t", 900)];
+    let (came, untied) =
+        worded(&texts, &row_of(&[&["g", "t"], &["t"], &["g", "t"]]), by_hand("h", ("g", 2), ("t", 12), false).to_vec());
+    assert_eq!(untied, vec![]);
+    let of_g: Vec<&str> = came.stands.iter().map(|(at, _)| &**at).filter(|at| at.starts_with('g')).collect();
+    assert_eq!(of_g.len(), 2, "{of_g:?}");
+    assert_eq!(of_g[0], "g in 1.g");
+}
+
+/// Whether a tie can hold is found on the pages that come after. So where something is written between, far from the page
+/// that has the first of its two words, and the other comes to stand on a page without a box for that text, that page is
+/// made again as it would be from the start; and so back again. Of two texts in step it is so by where the other ends.
+#[test]
+fn a_text_waits_or_not_as_the_other_comes_to_its_word_on_another_page_after_a_change() {
+    use crate::laid_tests::{doc, told};
+    let hand = by_hand("h", ("g", 2), ("t", 12), false);
+    let step = in_step("h", "g", "t", &["evenly"]);
+    let by_place: &[&[&str]] = &[&["g", "t"], &["t"], &["g", "t"], &["t"]];
+    let by_end: &[&[&str]] = &[&["g", "t"], &["g", "t"], &["t"]];
+    for (row, words, tie) in [(by_place, 900, hand), (by_end, 480, step)] {
+        let d = row_of(row);
+        let read = |more: usize| {
+            let mut all = doc(vec![told("g", 1, 240), told("t", 1, words)]);
+            all.sections[1].blocks[6] = para(vec![text(&"more ".repeat(60 + more))]);
+            read_whole(&all, &d, &adjusted(json!(tie)), "chicago-author-date", None)
+        };
+        let mut book = Book::new(read(0), d.clone());
+        let mut on_first: Vec<usize> = Vec::new();
+        for more in [150, 151, 0, 400, 0] {
+            let made = book.follow(read(more));
+            let fresh = Book::new(read(more), d.clone());
+            assert_eq!(book.pages, fresh.pages, "{row:?}, {more} words more: {made:?} were made");
+            on_first
+                .push(book.pages[0].boxes.iter().flat_map(|b| b.holds.pieces()).map(|p| p.filled.things.len()).sum());
+        }
+        let waits = on_first.iter().map(|lines| *lines < on_first[0]).collect::<Vec<_>>();
+        assert_eq!(waits, [false, false, true, false, true], "{row:?}: {on_first:?}");
     }
 }

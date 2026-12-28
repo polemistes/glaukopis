@@ -60,7 +60,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 ## Texts beside each other
 
 47. **Words in a note or in a table cannot be tied** to a place in another text. Where: `ties.rs`.
-48. **A text told to end early for a tie, with no box on any later page**: not tried. Where: `tied` in `ties.rs`.
 
 ## The PDF and print
 

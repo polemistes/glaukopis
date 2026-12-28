@@ -81,6 +81,9 @@ pub struct Page {
     /// The first thing of the running text that has no box to stand in on this page nor on any that comes after it
     /// for that text, where the design has none: from there it is not printed, up to where other pages begin.
     pub boxless: Option<usize>,
+    /// So many pages after those that are seen together with it were made to see whether a text on it that is tied to
+    /// another has something to wait for (`ties.rs`).
+    pub ahead: usize,
     /// It is a page of the writer's own that follows the text: the letter that stands on the page before it.
     pub follows: Option<Follows>,
 }

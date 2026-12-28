@@ -9,7 +9,7 @@
 //! `book_tests.rs` holds through hundreds of changes.
 
 use super::ending::Made;
-use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
+use super::flow::{Aside, At, Awaited, Called, Flow, Of, Owed, Rest, Stands, State};
 use super::keeping::Why;
 use super::paging::{Maker, Page, PageBox, pages};
 use super::running::{self, Running};
@@ -93,6 +93,11 @@ impl Moved {
         let text = self.rest(&state.rest())?;
         (out.at, out.beside, out.owed, out.put_off) = (text.at, text.beside, text.owed, text.put_off);
         out.tied = state.tied.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
+        let awaited = state.awaited.iter().map(|of| {
+            let [one, other] = of.places.map(|(item, at)| Some((self.item(item)?, at)));
+            Some(Awaited { places: [one?, other?], ..*of })
+        });
+        out.awaited = awaited.collect::<Option<_>>()?;
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.between =
@@ -246,8 +251,7 @@ impl Book {
                     // What faces it was made with it.
                     let facing = rest.peek().filter(|p| self.design.opens(number) && p.number == page.number + 1);
                     let same = !anew
-                        && is_said_so(page.number, number)
-                        && is_said_so(page.number + 1, number + 1)
+                        && (0..=page.ahead + 1).all(|n| is_said_so(page.number + n, number + n))
                         && (number > 1) == (page.number > 1)
                         && aims(&page, number)
                         && facing.is_none_or(|page| aims(page, number + 1))

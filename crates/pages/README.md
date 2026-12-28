@@ -261,7 +261,9 @@ the old lines stand after a change, or two things that differ are printed alike.
 **What decides a later page goes into `State`** (`flow.rs`). Nothing may be
 remembered from page to page in any other way. *Else* a page made again after a
 change differs from one made from the start. What a page further on decides of one before it
-is only for `ending.rs`, which has the pages between kept together.
+is only for `ending.rs`, which has the pages between kept together, and for `ties.rs`, which makes the pages
+after one to see what comes on them: what those looked at the one has looked at too, and how many they were is said of it
+(`Page::ahead`).
 
 - It is written where `page.next` is put together, at the end of `filled` in
   `filling.rs`. On the way there states are made anew from a part of the one before
@@ -352,7 +354,9 @@ and the like), and the last that came out is taken. Every page must bring its
 state further, or be one that is left empty. Where one does not, making stops with
 *pages hold nothing* in the log, and the rest of the document has no pages. What is
 new and lets a text wait must also say when it waits no more (`comes` in `ties.rs`
-is an example). Whether a text has ended on a page is asked of `Maker::has_ended` in `filling.rs`: where what
+is an example). A text waits for one that it is tied to only where it has a box on the page that this comes to its place
+on, which the design says or the pages after are made to see (`can_wait` there): *else* it ends early for nothing, and what
+is left of it has no box. Whether a text has ended on a page is asked of `Maker::has_ended` in `filling.rs`: where what
 comes next is to stand is not enough, since something of what has come may be left, the other of two texts beside each
 other, an image that waits or the rest of a note. *Else* that is left out unsaid, or no page after it is made.
 

@@ -104,6 +104,8 @@ pub struct State {
     /// places have stood on pages before, or of which one did where the other
     /// could not, so that nothing waits for them any more (`ties.rs`).
     pub tied: Vec<(usize, usize)>,
+    /// What was found of the ties that a text has something to wait for by, and that have not come (`ties.rs`).
+    pub awaited: Vec<Awaited>,
     /// What boxes carry and had no room for yet.
     pub waits: Vec<Rest>,
     /// The pictures and the tables that the text has passed, and that had no
@@ -133,6 +135,14 @@ pub struct State {
     /// What boxes name that were drawn on single pages, and that has begun,
     /// by its id: the next such box has what is left of it, and nothing more.
     pub placed: Vec<String>,
+}
+
+/// Two places that are tied, the first of a text that is ahead of the other, and whether it was found that it has a box on
+/// the pages where the other comes: only then it waits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Awaited {
+    pub places: [(usize, usize); 2],
+    pub comes: bool,
 }
 
 /// A box of a design that is not on all pages of it.

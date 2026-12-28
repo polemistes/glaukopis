@@ -13,7 +13,14 @@
 //! What a tie comes to on the pages is `paging.rs`: where one of two places
 //! that are tied would stand on what is being made and the other not, the
 //! text that is ahead ends before its place there and waits, whichever it is.
+//! It waits only where it has a box on the pages that the other comes to its
+//! place on. A tie that cannot hold moves nothing: each text goes on in its own
+//! box as if it were not tied, and the writer is told. Where the boxes of the
+//! design do not say which of the two it is, the pages that come after are made
+//! to see ([`After`]), and what was found is remembered in the state
+//! ([`Awaited`]), so that it is found once for all the pages that a text waits.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
@@ -21,11 +28,13 @@ use std::ops::Range;
 use serde::{Deserialize, Serialize};
 
 use super::book::Book;
-use super::flow::{Flow, Of, Put, Stands, State};
+use super::filling::carries;
+use super::flow::{Awaited, Flow, Of, Put, Stands, State};
 use super::paging::{Holds, Maker, Page};
 use super::rows::{Rows, Way};
 use crate::read::adjusting::{Half, Ways};
 use crate::read::reading::{Read, What};
+use crate::read::sheet::{BoxDesign, Carries};
 
 /// A place in the row: the thing, and how far into its text.
 pub type At = (usize, usize);
@@ -397,9 +406,9 @@ const AHEAD: f64 = 1.5;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Unheld {
-    /// The other text has no box on the pages where one of its words stands.
+    /// One of the two texts has no box on the pages where the word of the other stands.
     Box,
-    /// It has, and another tie asks for what cannot be at the same time.
+    /// Both have, and another tie asks for what cannot be at the same time.
     Ties,
 }
 
@@ -416,7 +425,7 @@ pub struct Untied {
 
 /// The ties whose two places came to stand neither on one page nor, where that is enough, on two that face each other,
 /// read off the pages as they were made; and why: the text of one place has no box on the pages where the other stands,
-/// or it has, and other ties asked for what cannot be at the same time. One whose place stands on no page has no box
+/// or both have, and other ties asked for what cannot be at the same time. One whose place stands on no page has no box
 /// for it either. Of two texts in step, what the ways that are chosen tie is told so all together, with its pages. A
 /// place that a way would tie on the other side of a tie made by hand is none: that goes before the ways.
 pub fn untied(book: &Book) -> Vec<Untied> {
@@ -450,11 +459,13 @@ pub fn untied(book: &Book) -> Vec<Untied> {
         let why = match (a, b) {
             (Some(a), Some(b)) if seen(a, tie.same).contains(&b) => continue,
             (Some(a), Some(b)) => {
-                // The earlier place stood where it did, and the text of the later did not come to it there.
-                let (early, late) = if a <= b { (a, tie.b) } else { (b, tie.a) };
-                let text = flow.rows.text_of(late.0);
-                let has_box = standing(flow, seen(early, tie.same).into_iter().map(|n| &pages[n]));
-                if has_box.texts.contains_key(&text) { Unheld::Ties } else { Unheld::Box }
+                // The text of the later place did not come to it where the earlier stands, and that of the earlier did
+                // not wait for it.
+                let has_box = |n: usize, other: At| {
+                    let there = standing(flow, seen(n, tie.same).into_iter().map(|n| &pages[n]));
+                    there.texts.contains_key(&flow.rows.text_of(other.0))
+                };
+                if has_box(a, tie.b) && has_box(b, tie.a) { Unheld::Ties } else { Unheld::Box }
             }
             (None, None) => continue,
             _ => Unheld::Box,
@@ -480,8 +491,8 @@ pub fn untied(book: &Book) -> Vec<Untied> {
 }
 
 /// The pages on which two texts that are to come evenly do not, by their places in the row of pages: one has come
-/// further than the other is to be ahead there, and the other has no box on the pages seen with that, or has, and is
-/// tied to a third.
+/// further than the other is to be ahead there, and the other has no box on the pages seen with that, or the one has
+/// none where the other ends, and so did not wait for it; or both have, and one is tied to a third.
 fn uneven(book: &Book, even: &Even) -> Vec<(Unheld, usize)> {
     let (flow, pages) = (&book.flow, &book.pages);
     let (one, other) = (flow.rows.text_of(even.a.things.start), flow.rows.text_of(even.b.things.start));
@@ -489,12 +500,30 @@ fn uneven(book: &Book, even: &Even) -> Vec<(Unheld, usize)> {
     let is_in = |item: usize| even.a.things.contains(&item) || even.b.things.contains(&item);
     let thirds = flow.ties.hard.iter().any(|tie| is_in(tie.a.0) != is_in(tie.b.0))
         || flow.ties.even.iter().any(|of| is_in(of.a.things.start) != is_in(of.b.things.start));
+    let seen_from = |n: usize| {
+        let faced = book.design.faced_by(pages[n].number) == Some(pages[n].number + 1);
+        n..(n + 1 + usize::from(faced)).min(pages.len())
+    };
+    // Whether one of them has a box where the other ends.
+    let has_box_at_end = |of: Way, other: &Counted| {
+        let (item, at) = flow.end_of(&other.things);
+        let mut from = 0;
+        while from < pages.len() {
+            let here = seen_from(from);
+            from = here.end;
+            if pages[here.clone()].iter().any(|page| page.has(item, at)) {
+                return standing(flow, &pages[here]).texts.contains_key(&of);
+            }
+        }
+        false
+    };
+    let has_boxes = OnceCell::new();
+    let has_boxes = || *has_boxes.get_or_init(|| [has_box_at_end(one, &even.b), has_box_at_end(other, &even.a)]);
     let mut out = Vec::new();
     let mut come = (0, 0);
     let mut n = 0;
     while n < pages.len() {
-        let faced = book.design.faced_by(pages[n].number) == Some(pages[n].number + 1);
-        let here = n..(n + 1 + usize::from(faced)).min(pages.len());
+        let here = seen_from(n);
         n = here.end;
         let there = standing(flow, pages[here.clone()].iter());
         let (a, b) = (there.reach(&even.a.things), there.reach(&even.b.things));
@@ -512,7 +541,8 @@ fn uneven(book: &Book, even: &Even) -> Vec<(Unheld, usize)> {
         } else {
             continue;
         };
-        let why = match there.texts.contains_key(&behind) {
+        let waits = has_boxes()[usize::from(behind == one)];
+        let why = match there.texts.contains_key(&behind) && waits {
             false => Unheld::Box,
             true if thirds => Unheld::Ties,
             true => continue,
@@ -559,6 +589,45 @@ fn standing<'a>(flow: &Flow, pages: impl IntoIterator<Item = &'a Page> + Clone) 
 /// So many times at most the pages seen together are made again for their ties.
 const AGAIN_TIED: usize = 12;
 
+/// That a text is to end on some pages for a tie: the numbers of those, the text, and the place it is to end before.
+#[derive(Debug)]
+struct Wanted {
+    on: Vec<usize>,
+    text: Way,
+    at: At,
+    /// What it is to wait for, where that is not on these pages: a place of its own, and that of another text which is to
+    /// stand beside it.
+    waits: Option<[At; 2]>,
+}
+
+/// The pages after one, made as far as it is asked what comes on them, as they come where no text waits for another.
+#[derive(Debug)]
+struct After {
+    /// Those that are seen together, one after another; before them the one that they come after.
+    openings: Vec<Vec<Page>>,
+    /// There are no more.
+    all: bool,
+}
+
+/// A page of the design that has a box for a text: in which stretch of the text it is, and by the first of those that it
+/// comes with which of the pages there; and whether it comes again for as long as there is more of that text.
+#[derive(Debug, Clone, Copy)]
+struct Stop {
+    run: usize,
+    unit: usize,
+    again: bool,
+}
+
+impl Flow {
+    /// The end of the last thing that is seen of an element with all that is under it, in the text that this begins in.
+    fn end_of(&self, things: &Range<usize>) -> At {
+        let text = self.rows.text_of(things.start);
+        let last = things.clone().rev().find(|&n| self.is_set(n) && self.rows.text_of(n) == text);
+        let last = last.unwrap_or(things.start);
+        (last, self.text(Of::Item(last)).map_or(0, |text| text.ready.text.len()))
+    }
+}
+
 impl Maker<'_> {
     /// The pages seen together, made again where a place on them is tied to one that is not, and the text of that
     /// stands on them too: the text that is ahead ends before its place there, and waits, whichever it is. Of a tie of
@@ -566,15 +635,26 @@ impl Maker<'_> {
     /// later too. What cannot be so is left as it comes, and waits for nothing after them.
     pub(super) fn tied(&self, number: usize, from: &State, mut pages: Vec<Page>) -> Vec<Page> {
         let first = standing(self.flow, &pages);
+        let mut after = After { openings: vec![pages.last().cloned().into_iter().collect()], all: pages.is_empty() };
+        let mut awaited = from.awaited.clone();
         for _ in 0..AGAIN_TIED {
-            let wanted = self.untied(&pages, &first, from);
+            let mut wanted = self.untied(&pages, &first, from);
+            wanted.sort_by_key(|wanted| wanted.at);
+            // Of the places that a text might end before only the first at which it has something to wait for counts.
+            let mut ends: Vec<Way> = Vec::new();
+            wanted.retain(|wanted| {
+                let waits = |waits| self.can_wait(waits, &pages, &mut after, &mut awaited);
+                let ends_there = !ends.contains(&wanted.text) && wanted.waits.is_none_or(waits);
+                ends.extend(ends_there.then_some(wanted.text));
+                ends_there
+            });
             if std::env::var_os("GLAUKOPIS_TELL_TIES").is_some() {
                 eprintln!("{number}: {wanted:?} of {:?}", first.texts);
             }
             let mut changed = false;
             {
                 let mut limits = self.limits.borrow_mut();
-                for (on, text, at) in wanted {
+                for Wanted { on, text, at, .. } in wanted {
                     for number in on {
                         let limit = limits.entry((number, text));
                         let before = match &limit {
@@ -613,16 +693,116 @@ impl Maker<'_> {
                 tied.insert(at, tie.a);
             }
         }
+        let has_come = |(item, at): At| pages.iter().any(|page| page.has(item, at));
+        awaited.retain(|of| !of.places.into_iter().any(has_come));
+        let ahead = after.openings[1..].iter().map(Vec::len).sum();
         for page in &mut pages {
             page.next.tied.clone_from(&tied);
+            page.next.awaited.clone_from(&awaited);
+            page.ahead = ahead;
         }
         pages
     }
 
-    /// Where texts are to end on which of some pages for the ties there to hold: the numbers of those pages, the
-    /// text, and the place it is to end before. Of the texts, those that stood on them before any was told to end
-    /// earlier are there: a place is tied to another that has not come only where the text of that is there too.
-    fn untied(&self, pages: &[Page], first: &Standing, from: &State) -> Vec<(Vec<usize>, Way, At)> {
+    /// Whether a text that ends early on some pages for a place of its own that is tied to one of another has a box on
+    /// those that the other comes to that on. What the boxes of the design do not say is found on the pages `after` them
+    /// as they come where nothing waits, and is known from there on.
+    fn can_wait(&self, places: [At; 2], pages: &[Page], after: &mut After, awaited: &mut Vec<Awaited>) -> bool {
+        let Some(last) = pages.last() else { return false };
+        let stops = self.stops_after(last, places[0].0);
+        let text = self.flow.rows.text_of(places[0].0);
+        if stops.as_ref().is_some_and(Vec::is_empty) && !self.is_drawn_after(last, text) {
+            return false;
+        }
+        if let Some(known) = awaited.iter().find(|of| of.places == places) {
+            return known.comes;
+        }
+        let others = self.stops_after(last, places[1].0);
+        if stops.zip(others).is_some_and(|(stops, others)| self.is_beside(&stops, &others)) {
+            return true;
+        }
+        let comes = self.comes_beside(text, places[1], after);
+        awaited.push(Awaited { places, comes });
+        comes
+    }
+
+    /// The pages after one that have a box for the text of a thing, as the design has them. Not known of the running
+    /// text where the thing stands on pages of another stretch, nor after a page of an element in a text of its own.
+    fn stops_after(&self, page: &Page, item: usize) -> Option<Vec<Stop>> {
+        let rows = &self.flow.rows;
+        let run = self.run(&page.from).filter(|&run| rows.on_run(run) == page.on)?;
+        let stop = |run: usize, nth: usize, has: &dyn Fn(&BoxDesign) -> bool| {
+            let pages = self.pages_of(rows.on_run(run));
+            let unit = pages.unit(nth);
+            let again = unit.again && pages.has_on(nth, |of| of.adds() && has(of));
+            pages.has_on(nth, has).then_some(Stop { run, unit: unit.first, again })
+        };
+        let pages = self.pages_of(page.on);
+        let nth = pages.nth(if page.opens { 0 } else { page.from.nth });
+        match rows.text_of(item) {
+            Way::Box(of) => {
+                rows.carried(of).into_iter().for_each(|first| self.look(first, first));
+                let cargo = &self.flow.read.carried[of].cargo;
+                let has = |of: &BoxDesign| !of.same && carries(of, cargo);
+                Some(rows.stops_after(of, run, nth).filter_map(|there| stop(there.run, there.nth, &has)).collect())
+            }
+            _ => {
+                self.look(page.from.at.item.min(item), item);
+                let has = |of: &BoxDesign| of.carries == Carries::Text;
+                let is_there = rows.run(item) == Some(run);
+                is_there.then(|| pages.ahead(nth).filter_map(|nth| stop(run, nth, &has)).collect())
+            }
+        }
+    }
+
+    /// A box that was drawn for a text is on a page after one.
+    fn is_drawn_after(&self, page: &Page, text: Way) -> bool {
+        let Way::Box(of) = text else { return false };
+        let id = self.flow.read.carried[of].cargo.id();
+        id.is_some_and(|id| self.drawn_later(&page.next, None).iter().any(|later| later == id))
+    }
+
+    /// A text has a box wherever another has one from here on, and there are pages for as long as there is more of that:
+    /// so it has one where the other comes to any place.
+    fn is_beside(&self, stops: &[Stop], others: &[Stop]) -> bool {
+        let has_one = |other: &Stop| stops.iter().any(|stop| (stop.run, stop.unit) == (other.run, other.unit));
+        // The writer took boxes off some of the pages of a design.
+        let some_off = self.flow.read.pins.iter().any(|pin| pin.here.is_some());
+        !some_off && others.iter().any(|other| other.again) && others.iter().all(has_one)
+    }
+
+    /// Whether a text has a box on the pages where another comes to a place, as they come after some.
+    fn comes_beside(&self, text: Way, (item, at): At, after: &mut After) -> bool {
+        let mut n = 1;
+        while n < after.openings.len() || self.made_next(after) {
+            let there = &after.openings[n];
+            if there.iter().any(|page| page.has(item, at)) {
+                return standing(self.flow, there).texts.contains_key(&text);
+            }
+            n += 1;
+        }
+        false
+    }
+
+    /// Makes the next of the pages after one, where there are more: as if none were kept, since those are kept by their
+    /// numbers.
+    fn made_next(&self, after: &mut After) -> bool {
+        let last = after.openings.last().and_then(|there| there.last());
+        let Some(last) = last.filter(|last| !after.all && !self.has_all(last.number, &last.next)) else { return false };
+        let (limits, tried, free) = (self.limits.take(), self.tried.take(), self.free.replace(true));
+        let next = self.evened(last.number + 1, &last.next);
+        self.free.set(free);
+        self.limits.replace(limits);
+        self.tried.replace(tried);
+        after.all = next.last().is_none_or(|page| page.next == last.next && !page.is_left_empty());
+        after.openings.push(next);
+        true
+    }
+
+    /// Where texts are to end on which of some pages for the ties there to hold. Of the texts, those that stood on them
+    /// before any was told to end earlier are there: a place is tied to another that has not come only where the text of
+    /// that is there too.
+    fn untied(&self, pages: &[Page], first: &Standing, from: &State) -> Vec<Wanted> {
         let (ties, rows) = (&self.flow.ties, &self.flow.rows);
         let all: Vec<usize> = pages.iter().map(|p| p.number).collect();
         let page_of = |at: At| pages.iter().position(|p| p.has(at.0, at.1));
@@ -645,14 +825,18 @@ impl Maker<'_> {
             self.look(tie.b.0, tie.b.0);
             let on = |n: usize| if tie.same { vec![all[n]] } else { all.clone() };
             match (page_of(tie.a), page_of(tie.b)) {
-                (Some(n), None) if first.texts.contains_key(&other) => out.push((on(n), one, tie.a)),
-                (None, Some(n)) if first.texts.contains_key(&one) => out.push((on(n), other, tie.b)),
+                (Some(n), None) if first.texts.contains_key(&other) => {
+                    out.push(Wanted { on: on(n), text: one, at: tie.a, waits: Some([tie.a, tie.b]) });
+                }
+                (None, Some(n)) if first.texts.contains_key(&one) => {
+                    out.push(Wanted { on: on(n), text: other, at: tie.b, waits: Some([tie.b, tie.a]) });
+                }
                 // Of one page, where the text on the earlier can stand on the later too: else they are on two that
                 // face each other, which is all there can be.
                 (Some(a), Some(b)) if tie.same && a != b => {
                     let (early, late, text, at) = if a < b { (a, b, one, tie.a) } else { (b, a, other, tie.b) };
                     if standing(self.flow, &pages[late..=late]).texts.contains_key(&text) {
-                        out.push((vec![all[early]], text, at));
+                        out.push(Wanted { on: vec![all[early]], text, at, waits: None });
                     }
                 }
                 _ => {}
@@ -670,10 +854,13 @@ impl Maker<'_> {
             let (a, b) = (even.a.letters(a), even.b.letters(b));
             let line = |text: &Way| here.texts.get(text).copied().unwrap_or(0).max(1) as f64 * AHEAD;
             let (to_b, to_a) = (even.other(a, true), even.other(b, false));
+            // The one that is ahead waits for the other from here on to the end of that, where both are to end.
+            let ends = [&even.a, &even.b].map(|of| self.flow.end_of(&of.things));
             if b as f64 > to_b as f64 + line(&other) {
-                out.push((all.clone(), other, even.b.place(to_b)));
+                let waits = Some([ends[1], ends[0]]);
+                out.push(Wanted { on: all.clone(), text: other, at: even.b.place(to_b), waits });
             } else if a as f64 > to_a as f64 + line(&one) {
-                out.push((all.clone(), one, even.a.place(to_a)));
+                out.push(Wanted { on: all.clone(), text: one, at: even.a.place(to_a), waits: Some(ends) });
             }
         }
         out

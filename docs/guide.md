@@ -2718,7 +2718,8 @@ says first what it found in the two texts, so that you can judge:
   comes as great a part of its way as the other. *3 ties made by hand* says
   how many places you have tied yourself.
 
-Where one text is ahead of the other, it ends early on its page and waits. The
+Where one text is ahead of the other, it ends early on its page and waits, if it
+has a box where the other comes to the same place. The
 panel then says **In step with** *The speech*, in the boxes of both texts. A text
 can be in step with several; the panel names the first, and the list marks them
 all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
@@ -2751,7 +2752,8 @@ arrow lets it go.
 
 A tie whose two words cannot stand where it says is let be, and says so: where
 the other text has no box on the pages of one word, or where another tie asks
-for what cannot be at the same time. Its mark and its line are then in the
+for what cannot be at the same time. Each text then goes on in its own box as it
+would without the tie. Its mark and its line are then in the
 colour of a warning, and the panel and the list of what was adjusted say **Does
 not hold**, and why.
 
