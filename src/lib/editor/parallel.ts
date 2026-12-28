@@ -1,6 +1,6 @@
 /** Texts side by side: a block of two sides, each a text of its own, as an original and its translation. */
 
-import type { Node } from 'prosemirror-model';
+import type { Node, ResolvedPos, Slice } from 'prosemirror-model';
 import {
   Plugin,
   TextSelection,
@@ -8,10 +8,12 @@ import {
   type EditorState,
   type Transaction,
 } from 'prosemirror-state';
+import { dropPoint } from 'prosemirror-transform';
 import { t } from '$lib/i18n';
 import { notify } from '$lib/ui/toast.svelte';
 import { captionedNode } from './base/captions';
 import { placeForBlock } from './base/commands';
+import { draggedIn } from './base/dragged';
 
 /** The side of a parallel text the cursor is in. */
 function sideAt(
@@ -87,13 +89,14 @@ export function acrossParallel(back: boolean): Command {
 }
 
 /**
- * What stands where the two texts stood that all of what was selected is in, where a change has parted them: the editor puts
- * what cannot stand in one of them between two such pairs. Nothing where they are still the two.
+ * What stands where the two texts stood that all from one place in a text to another is in, where a change has parted them:
+ * the editor puts what cannot stand in one of them between two such pairs. Nothing where they are still the two.
  */
-function partedBy(tr: Transaction, { doc, selection: { $from, $to } }: EditorState): Node[] | null {
+function partedBy(tr: Transaction, $from: ResolvedPos, $to = $from): Node[] | null {
   for (let d = $from.sharedDepth($to.pos); d > 0; d--) {
     if ($from.node(d).type.name !== 'parallel') continue;
-    const [from, to] = [$from.before(d), tr.doc.content.size - doc.content.size + $from.after(d)];
+    const more = tr.doc.content.size - $from.doc.content.size;
+    const [from, to] = [$from.before(d), $from.after(d) + more];
     const all: Node[] = [];
     tr.doc.nodesBetween(from, to, (node) => {
       all.push(node);
@@ -104,25 +107,46 @@ function partedBy(tr: Transaction, { doc, selection: { $from, $to } }: EditorSta
   return null;
 }
 
-/** That something cannot stand in one of two texts side by side: an image, an equation or a table, or else what was copied. */
-function cannotStand(nodes: readonly Node[]): string {
+/** What stands where the two stood that something is dropped into one of, where that would part them; tried as the editor does it. */
+function partedByDrop({ doc, tr }: EditorState, pos: number, slice: Slice): Node[] | null {
+  const at = dropPoint(doc, pos, slice) ?? pos;
+  const { content, openStart, openEnd } = slice;
+  if (openStart || openEnd || content.childCount !== 1) tr.replaceRange(at, at, slice);
+  else tr.replaceRangeWith(at, at, content.firstChild!);
+  return partedBy(tr, doc.resolve(at));
+}
+
+/** That something cannot stand in one of two texts side by side: an image, an equation or a table, or else by `other`. */
+function cannotStand(nodes: readonly Node[], other: string): string {
   const all = nodes.flatMap((node) => (node.type.name === 'row' ? node.children : [node]));
   const of = all.map(captionedNode).find((thing) => thing);
   if (of === 'figure') return t('figures-cannot-stand');
   if (of === 'equation') return t('figures-equation-cannot-stand');
-  return t(of === 'table' ? 'tables-cannot-stand' : 'editor-copied-cannot-stand');
+  return of === 'table' ? t('tables-cannot-stand') : other;
 }
 
 /**
- * Keeps two texts side by side as they are where something is pasted into one of them that cannot stand there, and says so.
- * Nothing of it is put in then, not the words that it stands among either: they would be a part of what was copied.
+ * Keeps two texts side by side as they are where something is pasted or dropped into one of them that cannot stand there,
+ * and says so. Nothing of it is put in then, not the words that it stands among either: they would be a part of what was
+ * copied. What is dragged stays where it stood, since this is asked before that is taken out (`base/dragged.ts`).
  */
 export const staysTwo = (): Plugin =>
   new Plugin({
-    filterTransaction(tr, state) {
+    filterTransaction(tr, { selection: { $from, $to } }) {
       if (!tr.docChanged || tr.getMeta('uiEvent') !== 'paste') return true;
-      const parted = partedBy(tr, state);
-      if (parted) notify(cannotStand(parted));
+      const parted = partedBy(tr, $from, $to);
+      if (parted) notify(cannotStand(parted, t('editor-copied-cannot-stand')));
       return !parted;
+    },
+    props: {
+      handleDrop(view, event, slice) {
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        const held = draggedIn(view);
+        // Words dropped on themselves stay where they are.
+        if (at === undefined || (held && at >= held.from && at <= held.to)) return false;
+        const parted = partedByDrop(view.state, at, slice);
+        if (parted) notify(cannotStand(parted, t('editor-dragged-cannot-stand')));
+        return !!parted;
+      },
     },
   });

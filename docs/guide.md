@@ -964,8 +964,8 @@ every part where the standard script page has it.
 translation: two columns, each a text of its own, in which verse and
 paragraphs are written as anywhere else. Tab goes from the left side to the
 right. An image, a table or an equation cannot stand in either of them, and
-what is pasted there with one in it is not put in. They are printed side by
-side; a word processor gets them as a table without lines.
+what is pasted or dragged there with one in it is not put in. They are printed
+side by side; a word processor gets them as a table without lines.
 
 **Page break** and **Column break**, under *Insert*, begin what follows on a
 new page, or at the top of the next column. Where you write each is a dashed

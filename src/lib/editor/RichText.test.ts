@@ -26,6 +26,7 @@ const { setProject } = await import('./base/references.svelte');
 const { viewsByDom } = await import('./base/ui.svelte');
 const { holderOf } = await import('./project-holder');
 const { default: RichText } = await import('./RichText.svelte');
+const { dragOver } = await import('./testing');
 
 /** A citation in the HTML that Glaukopis copies. */
 const cited = (id: string) =>
@@ -595,5 +596,36 @@ describe('what is copied and pasted', () => {
         expect(after.comes().said).toEqual([]);
       },
     );
+
+    it('is as it was where words with an equation among them are dragged onto it, and so is what was dragged', async () => {
+      const [all] = things['words with an equation among them'];
+      const drag = (from: EditorView, first: number, last: number, to: EditorView) => {
+        from.focus();
+        from.dispatch(
+          from.state.tr.setSelection(TextSelection.create(from.state.doc, first, last)),
+        );
+        dragOver(from, from.dom.querySelector('p')!, to, 5);
+      };
+      const one = await sides('one');
+      const other = editorOf(one.wrath, all);
+      const docs = () => [other.view, one.view].map((view) => view.state.doc.toJSON());
+      let before = docs();
+      const { size } = other.view.state.doc.content;
+      drag(other.view, 2, size - 2, one.view);
+      expect(docs()).toEqual(before);
+      // The same from the text that the two stand in.
+      const { doc, tr } = one.view.state;
+      one.view.dispatch(tr.insert(doc.content.size, other.view.state.doc.content));
+      before = docs();
+      drag(one.view, doc.content.size + 2, doc.content.size + size - 2, one.view);
+      expect(docs()).toEqual(before);
+      const said = t('figures-equation-cannot-stand');
+      expect(one.comes().said.flat()).toEqual([said, said]);
+      // Words alone go into it, and out of where they stood.
+      drag(other.view, 2, 3, one.view);
+      expect(one.wrath.blocksOf(other.id)).toHaveLength(3);
+      expect(one.view.state.doc.child(0).textContent).toBe('SiongMenin');
+      expect(one.comes().said.flat()).toHaveLength(2);
+    });
   });
 });
