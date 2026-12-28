@@ -297,6 +297,40 @@ describe('a line that is copied, cut or dragged', () => {
     expect(shapeOf(view)[0]).toBe('line:  / {L=9}two / {m=x,i=2,L=7}one / |three');
   });
 
+  it('stands with what was said of it before a line that something is said of, which keeps that, where it is pasted there', async () => {
+    const { p, view } = await three();
+    const before = textOf(view);
+    cursor(view, whereIs(view, 'one'), whereIs(view, 'two'));
+    const cut = put(view, 'cut');
+    p.undoManager.stopCapturing();
+    // Where it was, before the one that came after it.
+    paste(view, cut, whereIs(view, 'two'));
+    expect(shapeOf(view)[0]).toBe('line: {m=x,i=2,L=7}one / {L=9}|two / three');
+    p.undo();
+    expect(textOf(view)[0]).toBe('line: {L=9}two / three');
+    paste(view, cut, whereIs(view, 'two'));
+    expect(textOf(view)).toEqual(before);
+    // The words of a line that nothing more is pasted before are of that still, with what is pasted into it.
+    cursor(view, whereIs(view, 'two'), whereIs(view, 'hree'));
+    paste(view, put(view, 'copy'), whereIs(view, 'one'));
+    expect(shapeOf(view)[0]).toBe('line: two / {m=x,i=2,L=7}t|one / {L=9}two / three');
+    cursor(view, whereIs(view, 'tone'));
+    view.pasteText('a\nb', new Event('paste') as ClipboardEvent);
+    expect(shapeOf(view)[0]).toBe('line: two / a / {m=x,i=2,L=7}b|tone / {L=9}two / three');
+  });
+
+  it('does so where it goes with the end of its paragraph, and where it is dropped there', async () => {
+    const first = verse([typed('7'), words('one')]);
+    const { view } = await editor([L], [first, verse('two', [typed('9'), words('three')])]);
+    cursor(view, whereIs(view, 'one'), whereIs(view, 'two'));
+    paste(view, put(view, 'cut'), whereIs(view, 'three'));
+    expect(shapeOf(view)).toEqual(['line: two / {L=7}one', 'line: {L=9}|three']);
+    const { view: other } = await three();
+    cursor(other, whereIs(other, 'two'), whereIs(other, 'three'));
+    dragOver(other, other.dom.querySelector('p')!, other, whereIs(other, 'one'));
+    expect(textOf(other)[0]).toBe('line: {L=9}two / {m=x,i=2,L=7}one / three');
+  });
+
   it('leaves the mark where only some of its words are cut, also after lines that are cut whole', async () => {
     const { view } = await three();
     const one = whereIs(view, 'one');

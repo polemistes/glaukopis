@@ -383,11 +383,38 @@ function marksKept(
   return tr;
 }
 
+/**
+ * Has the mark of a line go along with the words of the line where lines were pasted or dropped before those: the cursor stands
+ * between the two, so that what came there was put after the mark.
+ */
+function marksAlong(transactions: readonly Transaction[], tr: Transaction): Transaction {
+  const maps = transactions.flatMap((t) => t.mapping.maps);
+  let n = 0;
+  for (const t of transactions)
+    for (const doc of t.docs) {
+      const [map, later] = [maps[n], new Mapping(maps.slice(n++))];
+      if (!['paste', 'drop'].includes(t.getMeta('uiEvent'))) continue;
+      map.forEach((from, to) => {
+        const isMark = doc.resolve(from).nodeBefore?.type.name === 'linemark';
+        if (from !== to || !isMark || !lineStartAt(doc, from - 1)) return;
+        const [had, words] = [later.mapResult(from - 1, 1), later.map(from, 1)];
+        const now = lineAtPos(tr.doc, tr.mapping.map(words, 1));
+        const at = tr.mapping.mapResult(had.pos, 1);
+        const mark = had.deletedAfter || at.deletedAfter ? null : tr.doc.nodeAt(at.pos);
+        // What has no end of a line in it stands in the line, whose mark it is still.
+        if (!now || !mark || now.line.start === at.pos) return;
+        const { start } = now.line;
+        tr.replaceWith(start, start + (now.line.mark ? 1 : 0), mark).delete(at.pos, at.pos + 1);
+      });
+    }
+  return tr;
+}
+
 export const lineMarksKey = new PluginKey('line-marks');
 
 /**
  * Keeps the line marks where they belong, after every change the writer
- * makes here: a mark goes with its line (`marksKept`), and one that does not
+ * makes here: a mark goes with its line (`marksKept`, `marksAlong`), and one that does not
  * stand at the start of a line, or says nothing, goes. And the cursor never stands before a mark at the start of
  * a line, where what is typed would stand before the mark: it is put after
  * it, or, coming from after it, on to the line before.
@@ -399,8 +426,8 @@ export function lineMarks(): Plugin {
       let tr: Transaction | null = null;
       const local = transactions.some((t) => t.docChanged && !t.getMeta(ySyncPluginKey));
       if (local) {
-        const kept = marksKept(transactions, before, state);
-        if (kept?.docChanged) tr = kept;
+        const kept = marksAlong(transactions, marksKept(transactions, before, state) ?? state.tr);
+        if (kept.docChanged) tr = kept;
         const now = tr?.doc ?? state.doc;
         // A mark becomes stray only by a change in its own paragraph: the
         // paragraphs the changes touched are looked at, and not the whole
