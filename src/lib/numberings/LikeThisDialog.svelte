@@ -63,21 +63,21 @@
     one.element === selected.element &&
     one.at === selected.at &&
     JSON.stringify(one.steps) === JSON.stringify(selected.steps);
-  /** What the writer ticked and unticked otherwise than it is at first. */
-  let turned = $state.raw<ReadonlyMap<Typed, boolean>>(new Map());
-  const isTicked = (one: Typed) => turned.get(one) ?? (follows.has(one) || isSelected(one));
+  const placeOf = (one: Typed) => `${one.element} ${JSON.stringify(one.steps)} ${one.at}`;
+  /** What the writer ticked and unticked otherwise than it is at first, by where it stands: with another numbering, all are found anew. */
+  let turned = $state.raw<ReadonlyMap<string, boolean>>(new Map());
+  const isTicked = (one: Typed) =>
+    turned.get(placeOf(one)) ?? (follows.has(one) || isSelected(one));
   const ticked = $derived(found.filter(isTicked));
   const numbers = $derived(becomes(project, at, ticked, by));
 
   const turn = (some: readonly Typed[], on: boolean) =>
-    (turned = new Map([...turned, ...some.map((one) => [one, on] as const)]));
+    (turned = new Map([...turned, ...some.map((one) => [placeOf(one), on] as const)]));
 
   function make() {
     makeNumbers(project, at, ticked, by);
     onclose();
   }
-
-  const placeOf = (one: Typed) => `${one.element} ${JSON.stringify(one.steps)} ${one.at}`;
 </script>
 
 {#snippet row(one: Typed)}

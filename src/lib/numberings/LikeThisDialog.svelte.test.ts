@@ -116,6 +116,29 @@ describe('Make numbers of all like this', () => {
     expect(ids.map((id) => textOf(project, id))).toEqual(['[1] a [2] b [1814] c [4] d', '[5] e']);
   });
 
+  it('keeps what was ticked and unticked where another numbering or another element is chosen', () => {
+    const { project, ids, open } = asked('[1] a [2] b [1814] c [4] d', '[5] e');
+    project.addNumberings(PROJECT, [
+      { id: 'V', numbers: 'places' },
+      { id: 'L', numbers: 'lines' },
+    ]);
+    open();
+    const ticked = () => rows().map(([ticked, typed]) => (ticked ? typed : '-'));
+    expect(ticked()).toEqual(['[1]', '[2]', '-', '[4]', '[5]']);
+    press('[data-like-row]:nth-of-type(2) input');
+    press('[data-like-row]:nth-of-type(3) input');
+    choose('[data-like-numbering]', `${PROJECT}/L`);
+    expect(ticked()).toEqual(['[1]', '-', '[1814]', '[4]', '[5]']);
+    // Those that the new one does not reach at first come back as they were.
+    press('[data-like-row]:nth-of-type(5) input');
+    choose('[data-like-numbering]', 'new');
+    expect(ticked()).toEqual(['[1]', '-', '[1814]', '[4]']);
+    choose('[data-like-belongs]', PROJECT);
+    expect(ticked()).toEqual(['[1]', '-', '[1814]', '[4]', '-']);
+    press('[data-like-make]');
+    expect(ids.map((id) => textOf(project, id))).toEqual(['{}a [2] b {1814}c {4}d', '[5] e']);
+  });
+
   it('makes a new numbering with the signs that they had, of the element that is chosen', () => {
     const { project, ids, open } = asked('[1] a', '[2] b');
     open();
