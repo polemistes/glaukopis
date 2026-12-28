@@ -86,8 +86,9 @@ const isNumeral = (letters: string) =>
 /** So long can a sign be that stands for a number: longer, it is words. */
 const SIGN = /^[^\p{L}\p{N}\s]{1,8}$/u;
 
+/** Words as an expression that finds them. A hyphen means nothing outside brackets, and with the flag `u` it may not be escaped there. */
 const literal = (words: string) =>
-  words.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&').replace(/\s+/g, '\\s+');
+  words.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/\s+/g, '\\s+');
 
 /** The shape of a number: figures for figures, letters for letters, and every sign between them itself. */
 const shapeOf = (number: string): string =>

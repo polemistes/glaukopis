@@ -83,6 +83,18 @@ describe('what is like a number that was typed', () => {
     expect(numbers(found([p(letters)], like(letters, '(a)')!))).toEqual(['a', 'b', 'iv', 'c']);
   });
 
+  it('is found whatever signs there are in it or about it, also those that mean something in an expression', () => {
+    const years = 'The war of 1914-1918 was long, as in 4-6, on 2026-12-22 and 2027-01-02.';
+    expect(numbers(found([p(years)], like(years, '1914-1918')!))).toEqual(['1914-1918', '4-6']);
+    expect(numbers(found([p(years)], like(years, '2026-12-22')!))).toHaveLength(2);
+    for (const sign of '-–—.+?$|/\\()[]{}#&~!%,:;<=>@`\'"_') {
+      const words = `a ${sign} b ${sign}7${sign} c 8${sign} d`;
+      expect(numbers(found([p(words)], like(words, sign)!)), sign).toEqual(['', '', '', '']);
+      expect(numbers(found([p(words)], like(words, `${sign}7${sign}`)!)), sign).toEqual(['7']);
+      expect(numbers(found([p(words)], like(words, `8${sign}`)!)), sign).toEqual(['7', '8']);
+    }
+  });
+
   it('is nothing where words are selected, or a text with a number in it', () => {
     const words = 'In the beginning of 1814 they met';
     for (const one of ['beginning', 'of 1814 they', ' ', 'I']) expect(like(words, one)).toBeNull();
