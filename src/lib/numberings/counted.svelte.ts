@@ -13,6 +13,7 @@ import type { Numbering } from '$lib/api/numberings';
 import { documents } from '$lib/document/documents.svelte';
 import { walkPrinted } from '$lib/project/model/document';
 import {
+  compareSpots,
   countText,
   NOTHING_COUNTED,
   refersAt,
@@ -34,6 +35,7 @@ import type { NodeRecord } from '$lib/project/model/types';
 import type { BasedKind } from '$lib/project/model/families';
 import type { Block } from '$lib/api/text';
 import { partOf } from '$lib/project/model/parts';
+import type { SpotAt } from '$lib/project/model/changing/numberings';
 import { sameWay } from '$lib/project/model/spots';
 import { untrack } from 'svelte';
 import { unprintedAt } from './unprinted.svelte';
@@ -303,6 +305,28 @@ export const numbersOfTexts = (project: Project, at: string): NumberedTexts =>
 /** What in the text of an element may have a number, in the document of another. */
 export const unitsOfText = (project: Project, at: string, element: string): readonly Unit[] =>
   followedOf(project, at).keptOf(element)?.units ?? [];
+
+/**
+ * The number that one more of a numbering of places would have, if it was put right after a place in a text, or as the first of a
+ * document: by the count itself, as it would then be. Nothing where that is known on the pages alone.
+ */
+export function labelAfter(
+  project: Project,
+  at: string,
+  { n, of }: Reaching,
+  after: SpotAt | null,
+): string | null {
+  const kept = after?.element ? followedOf(project, at).keptOf(after.element) : undefined;
+  const there = kept && after ? kept.units.filter((one) => compareSpots(one.spot, after) <= 0) : [];
+  const next: Unit = {
+    ...{ n, spot: after ?? { steps: [], at: 0 }, said: {}, holds: true, blank: false },
+    lane: there.at(-1)?.lane ?? 0,
+    run: there.findLast((one) => one.n === n)?.run ?? 0,
+  };
+  const reaching = kept?.numbered.reaching ?? [{ n, of }];
+  const { numbers } = countText([...there, next], reaching, kept?.before);
+  return numbers.find((one) => one.spot === next.spot)?.label ?? null;
+}
 
 /**
  * What a cross-reference to a letter of the text of an element says of a numbering that reaches it (`refersAt`), in the

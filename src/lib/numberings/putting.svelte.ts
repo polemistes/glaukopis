@@ -8,21 +8,22 @@
  * (`editor/place-numbers.svelte.ts`), and so can the pages.
  */
 
+import type { Numbering } from '$lib/api/numberings';
 import type { Spot } from '$lib/api/pages';
 import { documents } from '$lib/document/documents.svelte';
 import { placesIn } from '$lib/project/model/in-lines';
-import { compareSpots, numberAfter } from '$lib/project/model/numberings';
 import {
   holding,
   keyOf,
   numberingsReaching,
   type Reached,
 } from '$lib/project/model/numberings-reach';
+import type { Reaching } from '$lib/project/model/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
 import { menuState } from '$lib/ui/menu.svelte';
 import { ownerIn } from './changing';
-import { numbersOfTexts } from './counted.svelte';
+import { labelAfter, numbersOfTexts } from './counted.svelte';
 
 /** The numberings that hold in the text of an element, in the document of another: also where that is not printed there. */
 export function numberingsAt(project: Project, at: string, element: string): Reached[] {
@@ -142,25 +143,39 @@ class Putting {
     return true;
   }
 
-  /** The number that comes after the one that was put last, or after the last there is. */
+  /**
+   * The number that the next press puts, where that is right after the one that was put last; or else after the last there is of
+   * the numbering, or of the one that it begins again at.
+   */
   get next(): string {
     const there = this.#in;
     if (!there) return '';
     const { project, at, reached } = there;
     const { numberings, texts } = numbersOfTexts(project, at);
-    const n = numberings.findIndex((one) => keyOf(one) === keyOf(reached));
+    const found = numberings.findIndex((one) => keyOf(one) === keyOf(reached));
+    const n = found < 0 ? numberings.length : found;
+    const { of } = numberings[n] ?? reached;
     const last = this.#last;
-    const ids = [...texts.keys()];
-    const from = last?.element ? ids.indexOf(last.element) : -1;
-    for (const id of (from < 0 ? ids : ids.slice(0, from + 1)).reverse())
-      for (const { n: its, label, spot } of [...texts.get(id)!.numbers].reverse()) {
-        if (its !== n || label === null) continue;
-        if (last && last.element === id && compareSpots(spot, last) > 0) continue;
-        const next = numberAfter(label, reached.of);
-        // Where what was typed has no number in it, the count goes on as if it was not there.
-        if (next) return next;
-      }
-    return reached.of.begin ?? '1';
+    const after = last?.element && texts.has(last.element) ? last : this.#lastOf(n, of);
+    // What a page has before it is not known here: it is told as the first of its form then.
+    const first = () => labelAfter(project, at, { n, of: { ...of, again: undefined } }, null);
+    return labelAfter(project, at, { n, of }, after) ?? first() ?? '';
+  }
+
+  /** Where the last number stands of a numbering, or of the one that it begins again at, in the texts that it holds in. */
+  #lastOf(n: number, { again }: Numbering): Spot | null {
+    const { project, at } = this.#in!;
+    for (const [element, { reaching, numbers }] of [
+      ...numbersOfTexts(project, at).texts,
+    ].reverse()) {
+      if (!reaching.some((one) => one.n === n)) continue;
+      const isMeant = ({ of, n: its }: Reaching) =>
+        its === n || (typeof again === 'object' && of.id === again.at);
+      const meant = new Set(reaching.filter(isMeant).map((one) => one.n));
+      const last = numbers.findLast((one) => meant.has(one.n) && one.label !== null);
+      if (last) return { ...last.spot, element };
+    }
+    return null;
   }
 
   /** What is typed is for the number that was put last, and goes nowhere else. */

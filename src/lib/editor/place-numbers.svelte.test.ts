@@ -1,6 +1,6 @@
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { NumberSaid } from '$lib/api/numberings';
+import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 
 // An editor is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
@@ -287,6 +287,44 @@ describe('Place numbers', () => {
     expect(contentOf(project, id)).toBe('{}In the {x}beginning was');
     key('Escape');
     expect([putting.on, press(1)]).toEqual([null, false]);
+  });
+
+  it('says which number the next press puts, by the same count', async () => {
+    /** Has the numbers of a numbering be put; what is then said, and what a press at a letter puts. */
+    const pressed = async (
+      { project, view }: Pick<ReturnType<typeof written>, 'project' | 'view'>,
+      of: Numbering,
+      pos: number,
+      others: Numbering[] = [],
+    ) => {
+      project.addNumberings(PROJECT, [...others, of]);
+      await told();
+      const before = placesOf(view.dom);
+      putting.begin(project, PROJECT, { of, at: PROJECT, off: false });
+      const says = putting.next;
+      view.posAtCoords = () => ({ pos, inside: 0 });
+      pressToPut(view, { left: 0, top: 0 });
+      await told();
+      return [says, placesOf(view.dom).find((one, n) => one !== before[n])];
+    };
+    const letters: Numbering = { id: 'V', numbers: 'places', form: 'a' };
+    const line = t('In the beginning was');
+    expect(await pressed(written([line]), letters, 1)).toEqual(['a', 'number a']);
+    expect(await pressed(written([place(), line]), letters, 6)).toEqual(['b', 'number b']);
+    expect(await pressed(written([place('V', { number: '*' }), line]), letters, 6)).toEqual([
+      ...['a', 'number a'],
+    ]);
+    // Verses that begin again at each chapter, where a chapter was put after the last of them.
+    const all = written(
+      [place('C'), place('V', { number: '31' }), t('and it was good.')],
+      [place('C'), t('Thus the heavens')],
+    );
+    const verse: Numbering = { id: 'V', numbers: 'places', again: { at: 'C' } };
+    // The first paragraph is 18 letters long with its numbers, and has a boundary at each end.
+    expect(await pressed(all, verse, 22, [{ id: 'C', numbers: 'places', text: '%n.' }])).toEqual([
+      ...['1', 'number 1'],
+    ]);
+    expect(putting.next).toBe('2');
   });
 
   it('puts none where the numbering does not hold, and none on one that stands there', () => {

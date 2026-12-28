@@ -65,7 +65,8 @@ itself, and `changing/numberings.ts` all that changes them.
 - **A number at a place is no part of the words.** It is an element with nothing in it, and what it shows is drawn by the style
   sheet, so that spelling, search, the count of words and what reads the page pass over it by themselves.
 - *Place numbers* knows a place as a `Spot` and nothing of where it was pressed. An editor asks it by `pressToPut`
-  (`editor/place-numbers.svelte.ts`), also where the press has only now given the text its editor.
+  (`editor/place-numbers.svelte.ts`), also where the press has only now given the text its editor. Which number it says comes
+  next is told by the count, as if one more stood right after the last (`labelAfter`), and reckoned out nowhere else.
 - A number that was typed is said by hand only where the count comes to another by itself, so that what is written before it
   later moves it along. `countText` tells which (`Wanted`).
 
