@@ -1517,7 +1517,8 @@ place.
 Where numberings of one element have the same margin, each has a column of its own where you write,
 the first in the list nearest the text. On the pages each stands as far out as its **Distance**
 says. Where that says nothing and two of them have a number at one line, the later in the list stands
-outside the other.
+outside the other. **Move up** and **Move down**, by the dots at the right of a numbering in the list, put
+them in another order.
 
 ### How the numbers look
 
