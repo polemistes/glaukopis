@@ -1,21 +1,32 @@
 # Kinds with the document
 
-A plan, written 2026-12-28 from what the owner said that day. **Nothing of it is built**: it waits for the owner's word, and
-for their answers to the questions at its end.
+A plan, written 2026-12-28 and 29 from what the owner said. **Nothing of it is built**: it waits for the owner's word, and for
+their answers to the questions at its end.
 
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
 program does not foresee what a writer will write; every document type can be built from nothing, also those that come with
 the program; what a type assumes lies in the type, and never in the core; and nothing goes by the name of a kind.
 
+## What a kind is
+
+- **A kind is a name** that a paragraph, or some words, can be given: *Quotation*. A kind of the writer's own has what it is
+  based on besides.
+- **All else that is said of a kind is said in one place: where its look is said**, in the design of the document. That is
+  *Look*, which opens the kind beside the pages: its font, its indents, the room about it, what it begins with, its key,
+  whether it stands in the menu, and the four things under *What is said with the look* below.
+- **Each document has a design of its own**, so the same kind can look and behave otherwise in one document than in another.
+- **A document type is a design that a document can be given.** A type brings a kind by its design having it. So *Quotation*
+  in a novel and in an article is one kind, which text keeps when it is pasted from the one into the other or the type is
+  changed, with two looks.
+
 ## What holds afterwards
 
 - **The program has no kinds of its own.** There is no list of them in it, and no rule that asks for a kind by its name.
-- **A kind lives with the document that uses it**, as a kind of the writer's own does today: it has a name, what it is based on,
-  and what it says of itself.
-- **A document type brings kinds.** Choosing a type gives the document the kinds that the type has, each with its name, what it
-  says of itself, how it looks, its key, and whether it stands in the menu. A kind that the document has already stays as the
-  document has it. Given another type, a document keeps the kinds that it has, and gets those of the new type besides.
+- **A kind lives with the document that uses it**, as a kind of the writer's own does today.
+- **Choosing a type gives the document the kinds that the type has**, each with its name and all that the design of the type
+  says of it. A kind that the document has already stays as the document has it. Given another type, a document keeps the
+  kinds that it has, and gets those of the new type besides.
 - **A type is whole by itself.** Its file holds its kinds, so that it can be given to someone, and so that a type of the writer's
   own can be made from nothing with every kind it needs.
 - **The plain document brings no kinds.** The types that come with the program share kinds by being based on one another, as
@@ -25,24 +36,31 @@ the program; what a type assumes lies in the type, and never in the core; and no
 - **A paragraph of a kind that the document does not have** is set as a paragraph of no kind, and keeps what it was called, so
   that it is right again when the kind comes.
 
-## What a kind says of itself
+## What is said with the look
 
-These five are all that the program knows of a kind of paragraph. Each is a setting of the kind, seen and changed where the
-kind is made, with a value that works from the start. A kind that is based on another has what that one says, until it says
-otherwise. A kind of words has a name and a look, and none of these.
+Four things, beside what a kind of paragraph has there today. Each has a value that works from the start, and a kind that is
+based on another has what that one says, until it says otherwise. A kind of words has none of them.
 
 | Setting | What it means | At first |
 | --- | --- | --- |
-| *Counted in numberings* | What a new numbering has ticked for it | Ticked |
-| *Stands among others* | It parts no passage, and goes with what stands about it | Not ticked |
+| *Stands among others* | It ends no passage: paragraphs of another kind before and after it are one passage | Not ticked |
 | *Printed* | Or not, as a note to oneself | Ticked |
 | *Also for words* | It can be given to some words within a paragraph | Not ticked |
 | *Kept as written* | Every space and sign stays as it is typed, and nothing that is typed or pasted is made into anything else | Not ticked |
 
 Paragraphs of a kind that stand together are a passage. Paragraphs of no kind are not.
 
-**A setting is added only where two kinds that are unlike each other need it.** One that would serve a single kind is a look or
-a rule for one sort of text, and stays out.
+**Nothing more is added but where two kinds that are unlike each other need it.** What would serve a single kind is a rule for
+one sort of text, and stays out.
+
+## What is counted is said by the numbering
+
+A kind says nothing of whether it is counted. A numbering has a tick for each kind, set where the numbering is made and
+changed, as today.
+
+- **A new numbering has every kind ticked.** What is not printed is never counted.
+- **A type that would have it otherwise brings a numbering with its ticks**, which the writer turns on from the menu
+  *Numbering* as any other (question 3).
 
 ## What is no kind
 
@@ -54,7 +72,7 @@ looks are set as today:
   name and a look of its own.
 - **A caption**, which is what is said of the image, table or equation that it stands at, with its number.
 
-## What is a look, or a tool for any text
+## What becomes a look, or a tool for any text
 
 What the program does today for one kind by its name becomes one of these, for every kind alike:
 
@@ -70,6 +88,8 @@ What the program does today for one kind by its name becomes one of these, for e
 - **The language of some words** is said at the words themselves, for any kind of words.
 - **No sign that is typed makes a kind.** A kind is given by setting it: `>` and a space, which make a quotation today, stay
   as they were typed. The signs for the points of a list work in every document.
+- **The first words of an element**, which stand for it in a list where it has no name, are its first words that are printed,
+  whatever kind they are of. Today an epigraph and the words under it are passed over, by their names.
 
 ## The kinds that the types bring
 
@@ -79,28 +99,31 @@ the journals are on *Article* and the publishers on *Book*, has what that one br
 | Type | Kinds of paragraph | Kinds of words |
 | --- | --- | --- |
 | *Plain* | | |
-| *Article*, *Paper*, *Report*, *Thesis* | Quotation, Draft note | Foreign, Title of a work, Term, Mention |
-| *Book*, *Textbook* | Quotation, Epigraph, Attribution, Headword, Gloss, Draft note | Foreign, Title of a work, Term, Mention |
-| *Non-fiction* | Quotation, Epigraph, Attribution, Section break, Draft note | Foreign, Title of a work, Term, Mention |
+| *Article*, *Paper*, *Report*, *Thesis* | Quotation, Code, Draft note | Foreign, Title of a work, Term, Mention |
+| *Textbook* | Quotation, Epigraph, Attribution, Headword, Gloss, Code, Draft note | Foreign, Title of a work, Term, Mention |
+| *Book* | Quotation, Epigraph, Attribution, Headword, Gloss, Draft note | Foreign, Title of a work, Term, Mention |
+| *Non-fiction* | Quotation, Epigraph, Attribution, Section break, Code, Draft note | Foreign, Title of a work, Term, Mention |
 | *Novel* | Quotation, Epigraph, Attribution, Section break, Draft note | Foreign, Title of a work |
 | *Manuscript* | Quotation, Section break, Draft note | Foreign, Title of a work |
-| *Magazine*, *News article*, *Blog post* | Quotation, Draft note | Foreign, Title of a work |
+| *Blog post* | Quotation, Code, Draft note | Foreign, Title of a work |
+| *Magazine*, *News article* | Quotation, Draft note | Foreign, Title of a work |
 | *Poems* | Verse, Draft note | |
 | *Play* | Verse, Speaker, Stage direction, Draft note | |
 | *Screenplay* | Scene heading, Action, Character, Dialogue, Parenthetical, Transition, Draft note | |
 | *Letter*, *Leaflet*, *Poster*, *Presentation*, *Book cover*, *Picture book* | | |
 
-*Code* is brought by none of them today, though nearly all give it a key (question 1).
+*Code* is in those seven by the owner's word.
 
 A kind keeps the id that it has today, so that texts which are of it stay of it.
 
 ## In the window
 
-- **Where a kind is made and changed** (*Paragraph kind*, *Words kind*) it has its name, what it is based on, and under *More*
-  what it says of itself, as above.
+- **Where the look of a kind is said**, under *Paragraph kind* beside the pages, it has the four settings above, with what
+  it begins with, its key and whether it stands in the menu, which are there today.
+- **Where a kind is made and changed** it has its name and what it is based on, and *Look*, as today.
 - **The menu of kinds has the kinds of the document.** Under them it has the kinds of the other types, by type: each type that
   has kinds which the document lacks, the writer's own types among them, and under it those kinds. Choosing one brings it
-  into the document, with what it says and how it looks in that type, and gives it to the paragraph or the words. This is in
+  into the document, with all that the design of that type says of it, and gives it to the paragraph or the words. This is in
   the place of *More…*, which has the whole list today.
 - **A kind that a type brings can have one of the program's words for its name**, so that it is called *Speaker* or *Replikk*
   by the language of the window, as the elements of a type are. A kind of the writer's own is called what the writer calls it.
@@ -138,31 +161,27 @@ Seen while the program was gone through for this, and not mended by themselves:
 
 Each step leaves the program whole, and the first two change nothing that is seen.
 
-1. **Everything asks what a kind says, and nothing its name.** The five settings are facts in the two lists that there are
-   (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where three of them
-   stand already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or does
-   for every kind what it did for one: the page engine, the editor, the Org form. The counting of numberings is done already.
-   `.claude/briefs/kinds-inventory.md` has every place, by file and line.
-2. **A project holds what its kinds say.** The map of kinds in the shared document (`passageKinds`) gets the settings; the
-   engine and the core are handed every kind of the document with them (`Document.kinds`), and ask those before the lists.
+1. **Everything asks what is said of a kind, and nothing its name.** The four settings are facts in the two lists that there
+   are (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where three of
+   them stand already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
+   does for every kind what it did for one: the page engine, the editor, the Org form. The fact that a kind is counted goes:
+   a new numbering has every kind ticked. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
+2. **The design holds what is said of each kind**, beside what it begins with (`kinds/<id>/…`). The engine and the core are
+   handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
    by a script, each with its name as a word of the program; choosing a type gives them to the document; a type of the
    writer's own carries all of its kinds.
 4. **The lists go.** Out of the core and the window, with the copies of them in the checks. What the files that are made and
    brought in ask of them moves to lie with those (`crates/core/src/export/`, `crates/core/src/import/`), and what the
    conversion of older projects needs stays with that (`src/lib/project/model/earlier/`).
-5. **The window:** what a kind says of itself where it is made; *Ends with*; the menu with the kinds of the other types.
+5. **The window:** the four settings where the look of a kind is said; *Ends with*; the menu with the kinds of the other
+   types.
 6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.
 
 ## Questions for the owner
 
-1. **Which kinds does each type bring?** The table above is a first laying out. Which types should bring *Quotation*, *Draft
-   note* and the four kinds of words; and which should bring *Code*?
-2. **The names of the settings:** *Counted in numberings*, *Stands among others*, *Printed*, *Also for words*, *Kept as
-   written*.
-3. **The first words of an element**, which stand for it in a list where it has no name, pass over an epigraph and the words
-   under it today, by their names. Should they pass over every kind that is not counted in numberings, should a kind say
-   this of itself, or should they be the first words whatever kind those are of?
-4. **A type can say from how many words a quotation is set off**, and the list of what a document lacks then names the
-   longer ones that stand within a paragraph. It leaves out paragraphs that are quotations already, by the name of the
-   kind. Should that line of the list go, with what the types say for it?
+1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
+   *Quotation*, *Draft note* and the four kinds of words?
+2. **The names of the four settings:** *Stands among others*, *Printed*, *Also for words*, *Kept as written*.
+3. **Should *Play* bring a numbering of lines with *Verse* alone ticked**, so that speakers and stage directions are not
+   counted there without anyone unticking them?
