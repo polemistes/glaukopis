@@ -205,23 +205,25 @@ export function numberUnder(
   );
 }
 
-/** What is copied, with nothing said by hand of the numbers of its lines: a copy of a line is counted as any other. The numbers at places stay. */
+/**
+ * What is copied, with nothing said by hand of the numbers of its lines: a copy of a line is counted as any other. The numbers at
+ * places stay. A paragraph with nothing said in it is the very node that it was, by which it may be known as the name of an element.
+ */
 export function countedAnew(slice: Slice): Slice {
   const { content, openStart, openEnd } = slice;
-  let any = false;
   const without = (inside: Fragment): Fragment => {
-    const out: Node[] = [];
-    inside.forEach((node) => {
+    const out = inside.content.flatMap((node) => {
       if (node.type.name !== 'linemark' || !node.attrs.numbers)
-        return void out.push(node.isLeaf ? node : node.copy(without(node.content)));
-      any = true;
+        return node.isLeaf ? node : node.copy(without(node.content));
       const attrs = { ...node.attrs, numbers: null };
-      if (marksAnything(attrs)) out.push(node.type.create(attrs));
+      return marksAnything(attrs) ? node.type.create(attrs) : [];
     });
-    return Fragment.from(out);
+    const isSame =
+      out.length === inside.childCount && out.every((node, n) => node === inside.child(n));
+    return isSame ? inside : Fragment.from(out);
   };
   const made = without(content);
-  return any ? new Slice(made, openStart, openEnd) : slice;
+  return made === content ? slice : new Slice(made, openStart, openEnd);
 }
 
 /** The paragraphs that are selected, or the one the cursor is in, with the way to each. */

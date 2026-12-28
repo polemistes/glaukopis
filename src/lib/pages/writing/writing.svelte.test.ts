@@ -204,7 +204,7 @@ async function setUp(boxes: MapBox[] = []) {
             : '',
         ),
     at: () => pages().cursor() as { at: TextPlace & { at: number }; part: unknown } | null,
-    selected: () => pages().selected() as Promise<{ text: string }>,
+    selected: () => pages().selected() as Promise<{ text: string; html: string }>,
     /** What the panel is of, with the way in to it. */
     panel: () =>
       [...target.querySelectorAll('[data-step], [data-taken-name]')].map((e) =>
@@ -251,6 +251,26 @@ describe('writing on the pages', () => {
     await settled(30);
     expect(text(one)[0]).toBe('Twice a day the sea rises and falls again.');
     expect(cursor()).toEqual([1, 55, 54]);
+  });
+
+  it('has the names of elements as headings in what is copied over several, also where something is said of the number of a line there', async () => {
+    const { click, key, selected, settled, project, two } = await setUp();
+    project.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines', every: 1 }]);
+    const line = { element: two, steps: [{ block: 0 }], at: 0 };
+    project.sayNumber(line, { id: 'L', numbers: 'lines' }, { number: '7' });
+    await settled(3000);
+    // From the end of the first to the text of the second.
+    await click(1, 65, 116);
+    await click(1, 65, 116);
+    for (let i = 0; i < 2; i++) await key('ArrowDown', { shiftKey: true });
+    const { body } = new DOMParser().parseFromString((await selected()).html, 'text/html');
+    const all = [...body.querySelectorAll('h1, p')].map((el) => [el.tagName, el.textContent]);
+    // The mark of the line, which says its number, is a letter of it to the engine of these tests.
+    expect(all).toEqual([
+      ['P', 'e.'],
+      ['H1', 'Winds'],
+      ['P', 'Th'],
+    ]);
   });
 
   it('does not leave its box where what was written found no room in it', async () => {
