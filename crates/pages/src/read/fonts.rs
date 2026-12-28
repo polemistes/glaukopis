@@ -22,7 +22,7 @@ use typst::text::{
 use typst::utils::LazyHash;
 use typst_kit::fonts::{FontPath, FontSource, FontStore};
 use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::{decompose_canonical, is_combining_mark};
+use unicode_normalization::char::{canonical_combining_class, compose, decompose_canonical, is_combining_mark};
 use unicode_segmentation::UnicodeSegmentation;
 
 /// The folder of the fonts that come with Glaukopis, in its resources.
@@ -216,33 +216,35 @@ impl Fonts {
     ///
     /// Typst asks one family after the other, and a letter is set in the first that has it. But a letter that a font has
     /// not is put together where the font has what it is made of: ἄ of α and two loose signs, which then stand where the
-    /// font was never drawn to have them, the accent on top of the breathing. A letter is to be of one font, so those
-    /// that come before the first that has it whole are not asked for it, nor for the letters beside it that are of the
-    /// same font, so that these are set together. A letter that none has whole is put together, as Typst does.
+    /// font was never drawn to have them, the accent on top of the breathing. And where a letter was typed with an accent
+    /// after it, and a font has the accent and not the letter, only the accent is printed. A letter is to be of one font
+    /// with all that is over and under it, so those that come before the first that has it so are not asked for it, nor
+    /// for the letters beside it that are of the same font, so that these are set together. A letter that none has whole
+    /// is put together, as Typst does.
     pub fn whole(&self, families: &FontList, variant: FontVariant, text: &str) -> Vec<(Range<usize>, usize)> {
         let face = |family: &FontFamily| self.book().info(self.book().select(family.as_str(), variant)?);
-        let has = |face: Option<&FontInfo>, letter: char| {
-            let covers = |letter: char| face.is_some_and(|of| of.coverage.contains(letter.into()));
-            covers(letter) || is_as(letter).is_some_and(covers)
-        };
         let first = families.into_iter().next().and_then(face);
-        let is_in_parts = |letter: char| is_made_of_more(letter) && !has(first, letter);
-        if !text.chars().any(is_in_parts) {
+        let is_apart = |letter: char| {
+            letter >= '\u{c0}' && (is_combining_mark(letter) || is_made_of_more(letter) && !has_whole(first, letter))
+        };
+        if !text.chars().any(is_apart) {
             return vec![(0..text.len(), 0)];
         }
         let faces: Vec<_> = families.into_iter().map(face).collect();
-        // How many are not asked, whether that is for a letter that would be put together, and what stands together so.
+        // How many are not asked, whether that is for a letter that would come apart, and what stands together so.
         let mut parts: Vec<(Range<usize>, usize, bool)> = Vec::new();
         for (at, letter) in text.grapheme_indices(true) {
-            let has_all = |face: &Option<&FontInfo>| letter.chars().all(|c| is_default_ignorable(c) || has(*face, c));
-            let passed = faces.iter().position(has_all).unwrap_or(0);
-            let is_in_parts = letter.chars().any(is_in_parts);
+            let base = letter.chars().next();
+            let has_all = |face: &Option<&FontInfo>| has_letter(*face, letter);
+            let has_base = |face: &Option<&FontInfo>| base.is_some_and(|base| has_whole(*face, base));
+            let passed = faces.iter().position(has_all).or_else(|| faces.iter().position(has_base)).unwrap_or(0);
+            let is_apart = letter.chars().any(is_apart);
             match parts.last_mut() {
                 Some((range, before, any)) if *before == passed => {
                     range.end = at + letter.len();
-                    *any |= is_in_parts;
+                    *any |= is_apart;
                 }
-                _ => parts.push((at..at + letter.len(), passed, is_in_parts)),
+                _ => parts.push((at..at + letter.len(), passed, is_apart)),
             }
         }
         let mut out: Vec<(Range<usize>, usize)> = Vec::new();
@@ -327,16 +329,51 @@ impl Fonts {
 /// Whether a letter is one that Unicode says is made of others: a letter with its accent, and no accent by itself.
 fn is_made_of_more(letter: char) -> bool {
     let mut of = 0;
-    if letter >= '\u{c0}' {
-        decompose_canonical(letter, |_| of += 1);
-    }
+    decompose_canonical(letter, |_| of += 1);
     of > 1 && !is_combining_mark(letter)
 }
 
-/// The letter that Unicode says is the same as this one, where there is such: ά has two numbers.
-fn is_as(letter: char) -> Option<char> {
-    let mut same = std::iter::once(letter).nfc();
-    same.next().filter(|same| *same != letter).filter(|_| same.next().is_none())
+fn has_sign(face: Option<&FontInfo>, letter: char) -> bool {
+    face.is_some_and(|of| of.coverage.contains(letter.into()))
+}
+
+/// Whether a font has one sign for a letter, or for that which Unicode says is the same: ά has two numbers.
+fn has_whole(face: Option<&FontInfo>, letter: char) -> bool {
+    let same = || {
+        let mut same = std::iter::once(letter).nfc();
+        same.next().filter(|_| same.next().is_none())
+    };
+    has_sign(face, letter) || same().is_some_and(|same| has_sign(face, same))
+}
+
+/// Whether a font has a letter with all that was typed over and under it: what was typed as one as one, and a sign for
+/// the rest, or for the letter with it.
+fn has_letter(face: Option<&FontInfo>, letter: &str) -> bool {
+    let has = |letter: char| is_default_ignorable(letter) || has_sign(face, letter);
+    letter.chars().all(has)
+        || letter.chars().all(|c| !is_made_of_more(c) || has_whole(face, c)) && joined(letter, has).into_iter().all(has)
+}
+
+/// A letter and what is over and under it, joined to as few signs as a font has them in: as Typst's shaper does it before
+/// it asks the font for them (rustybuzz, `hb/ot_shape_normalize.rs`), taken apart and put together again.
+pub fn joined(letter: &str, has: impl Fn(char) -> bool) -> Vec<char> {
+    let mut out: Vec<char> = Vec::new();
+    // Where the last is that is no accent, and the kind of the accent after it that was not joined to it.
+    let (mut base, mut kind) = (None, 0);
+    for sign in letter.nfd() {
+        let its = canonical_combining_class(sign);
+        let one = base.filter(|_| its > kind).and_then(|at: usize| Some((at, compose(out[at], sign)?)));
+        if let Some((at, one)) = one.filter(|(_, one)| has(*one)) {
+            out[at] = one;
+            continue;
+        }
+        if its == 0 {
+            base = Some(out.len());
+        }
+        kind = its;
+        out.push(sign);
+    }
+    out
 }
 
 /// The files of a family that a document carries, or is to carry (`Fonts::files_of`).

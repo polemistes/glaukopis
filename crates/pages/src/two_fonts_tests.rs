@@ -1,5 +1,5 @@
-//! Words that a font has not all the letters of, so that they are set in more than one: each letter whole, from the
-//! first of the fonts that has it.
+//! Words that a font has not all the letters of, so that they are set in more than one: each letter whole, with what was
+//! typed over and under it, from the first of the fonts that has it.
 
 use std::sync::Arc;
 
@@ -52,6 +52,24 @@ fn a_letter_is_whole_and_of_the_first_font_that_has_it() {
             of == letter && set_in == family && (*signs == 1 || of.chars().count() > 1)
         };
         assert!(set.iter().any(is_it), "{letter} in {font}: {set:?}");
+    }
+}
+
+#[test]
+fn a_letter_that_was_typed_with_its_accent_after_it_is_of_one_font_with_that() {
+    // Andika has the accents, and α and ω, and none of the other letters here.
+    for (font, words, of) in [
+        ("Andika", "ο\u{301}τι", [("ο\u{301}", "Inter", 1), ("τ", "Inter", 1), ("ι", "Inter", 1)]),
+        ("Andika", "ω\u{314}ς\u{304} ", [("ω\u{314}", "Andika", 2), ("ς\u{304}", "Inter", 2), (" ", "Andika", 1)]),
+        // It has no loose accents, but the letter with one.
+        (
+            "Courier Prime",
+            "e\u{301}te",
+            [("e\u{301}", "Courier Prime", 1), ("t", "Courier Prime", 1), ("e", "Courier Prime", 1)],
+        ),
+    ] {
+        let of = of.map(|(letter, family, signs)| (letter.to_owned(), family.to_owned(), signs));
+        assert_eq!(letters(font, words), of);
     }
 }
 

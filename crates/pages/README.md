@@ -376,11 +376,12 @@ read as a word. Nothing is worked out from a name or a language: what
 fonts. So nothing may come of the order of a `HashMap`, of which processor was
 first, or of the time.
 
-**A letter is of one font**, the first of those it may be set in that has it whole (`Fonts::whole`).
-Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and two loose
-signs: so it is not asked for that letter in the fonts before the one that has it. What the writer typed as
-a letter and a sign after it is two, and is put together where the font has both. *Else* an
-accent stands where no font has it.
+**A letter is of one font** with all that is over and under it, the first of those it may be set in that has it so
+(`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and
+two loose signs; and of a letter that was typed with an accent after it, it prints the accent alone, where the font
+has no more of it. So it is not asked for such a letter in the fonts before the one that has it. A letter typed with
+its accent after it is put together where the font has both, as it was typed. *Else* an accent stands where no font has
+it, or a letter is gone.
 
 **It is quick.** All of this is done while one writes. What is done at every change
 is to cost little for a document of hundreds of pages, and what a page keeps is
@@ -692,7 +693,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `read/counting.rs`, `read/reading_tests.rs`, with the lists in `tests/` of the repository | That a word after an `@`, a number as a letter and the numbers of points are what the window shows where one writes. The window's tests read the same lists: `named-words.json`, `number-forms.json`, `points-of-lists.json`. So it is with `numberings.json`, which `crates/document/` holds to |
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
-| `two_fonts_tests.rs` | That a letter which a font has not whole is of the first that has, and that it is told of |
+| `two_fonts_tests.rs` | That a letter which a font has not whole, or not with its accent, is of the first that has, and that it is told of |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |
 | `crates/core/tests/pages_served.rs` | The child process |
 
