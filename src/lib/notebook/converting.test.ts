@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
   router: { go: vi.fn(), route: { view: 'home' } },
   openProject: vi.fn(),
   projectTrash: vi.fn(),
+  projectLoad: vi.fn(),
   filesIntoLibrary: vi.fn(),
   snippetsLoad: vi.fn(),
   notebookLoad: vi.fn(),
@@ -40,7 +41,11 @@ vi.mock('$lib/projects/projects.svelte', () => ({
 vi.mock('$lib/state/settings.svelte', () => ({ settings: api.settings, authorOf: () => null }));
 vi.mock('$lib/sync/sync.svelte', () => ({ sync: api.sync }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
-vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
+vi.mock('$lib/api/projects', () => ({
+  INBOX: 'inbox',
+  projectTrash: api.projectTrash,
+  projectLoad: api.projectLoad,
+}));
 vi.mock('./to-library', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
 vi.mock('$lib/api/notebook', () => ({
   snippetsLoad: api.snippetsLoad,
@@ -101,6 +106,11 @@ beforeEach(() => {
   });
   api.filesIntoLibrary.mockReset().mockResolvedValue(true);
   api.projectTrash.mockReset().mockResolvedValue([]);
+  // Each document as it was made is what the disk has of it.
+  api.projectLoad.mockReset().mockImplementation(async (id: string) => {
+    const there = made.get(id);
+    return { state: there ? Y.encodeStateAsUpdate(there.doc) : null, updates: [] };
+  });
   api.projects.folder.mockImplementation((id: string) =>
     api.projects.folders.find((f) => f.id === id),
   );
@@ -187,6 +197,11 @@ describe('Snippets converted', () => {
 
   it('a document that is there already, or in the trash, is not made again', async () => {
     const { tree, loose, stack, night } = snippets();
+    // Made on another computer, where its text was deleted since.
+    const page = new Project(null);
+    page.begin('A page');
+    page.transact(() => page.yNodes.get(PROJECT)!.set('made', '2026-03-04T05:06:07Z'));
+    made.set(loose, page);
     api.projects.list = [{ id: loose, name: 'A page' } as ProjectInfo];
     api.projectTrash.mockResolvedValue([{ entry: 'x', info: { id: night } }]);
     const result = await convert(tree, conversionOf(tree));
@@ -439,6 +454,49 @@ describe('the conversion at the start', () => {
     expect(made.size).toBe(0);
     expect(api.settings.value.snippetsConverted).toBe(0);
   });
+
+  it.each(['nothing at all', 'no more than it began with'])(
+    'makes a document at the next start that was begun and could not be written, where the disk has %s of it',
+    async (has) => {
+      const { tree, night } = snippets();
+      tree.addText(night, 'Nightjars churr.');
+      const make = api.projects.create.getMockImplementation()!;
+      api.projects.create.mockImplementation(async (...given: unknown[]) => {
+        const info = await make(...given);
+        api.projects.list = [...api.projects.list, info];
+        const document = made.get(info.id)!;
+        if (info.id === night)
+          vi.spyOn(document, 'transact').mockImplementationOnce(() => {
+            throw new Error('no disk');
+          });
+        return info;
+      });
+      const text = () => JSON.stringify(made.get(night)!.blocksOf(PROJECT));
+      const load = api.projectLoad.getMockImplementation()!;
+      if (has === 'nothing at all')
+        api.projectLoad.mockImplementation(async (id: string) =>
+          id === night && text() === '[]' ? { state: null, updates: [] } : load(id),
+        );
+      const start = () =>
+        convertSnippets(
+          (now) => {
+            if (now?.kind === 'asking') now.answer(true);
+          },
+          async () => tree,
+        );
+      const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await start();
+      said.mockRestore();
+      expect(api.projects.list).toHaveLength(3);
+      expect(api.settings.value.snippetsConverted).toBe(0);
+      expect(text()).not.toContain('Nightjars');
+
+      await start();
+      expect(text()).toContain('Nightjars churr.');
+      expect(api.projects.create).toHaveBeenCalledTimes(3);
+      expect(api.settings.value.snippetsConverted).toBe(CONVERTED);
+    },
+  );
 
   it('asks nothing where Snippets holds nothing, and is done', async () => {
     const shown: string[] = [];

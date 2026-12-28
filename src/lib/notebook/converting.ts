@@ -24,7 +24,8 @@
  * - **every document is the document of its element's own id**, its
  *   elements keep theirs, and a folder has the id of the folder it was, so
  *   that two computers make the same documents and folders; a document that
- *   is there already, or in the trash, is not made again.
+ *   is there already, or in the trash, is not made again. One that was only
+ *   begun, and could not be written, is not there yet.
  *
  * **Not carried**: the tags, whether a thing was looked at, the starting
  * texts, the associations between snippets, where things lay on the surface
@@ -38,7 +39,7 @@
 
 import * as Y from 'yjs';
 import { notebookLoad, snippetsLoad, type LoadedNotebook } from '$lib/api/notebook';
-import { INBOX, projectTrash } from '$lib/api/projects';
+import { INBOX, projectLoad, projectTrash } from '$lib/api/projects';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import { LOAD } from '$lib/project/model/origins';
@@ -159,6 +160,28 @@ export async function readSnippets(): Promise<SnippetTree> {
   return new SnippetTree(project);
 }
 
+/** What is said of the top of a document as it begins, before anything is put into it. */
+const BEGUN = new Set(['parent', 'order', 'title', 'body', 'document']);
+
+/**
+ * Whether a document that is there has anything of what it was to be made of, as the disk has it: not where it was begun, and
+ * writing it failed or the program ended before it was done.
+ */
+async function isMade(id: string): Promise<boolean> {
+  const project = new Project(null);
+  try {
+    putInto(project, await projectLoad(id));
+    const top = project.yNodes.get(PROJECT);
+    return (
+      project.yNodes.size > 1 ||
+      !!project.fragment(PROJECT, 'body')?.length ||
+      [...(top?.keys() ?? [])].some((key) => !BEGUN.has(key))
+    );
+  } finally {
+    await project.close();
+  }
+}
+
 /** Lets the window draw and answer between one document and the next. */
 const pause = () => new Promise<void>((done) => setTimeout(done));
 
@@ -186,30 +209,32 @@ export async function convert(
     await projects.createFolder(folder.name, INBOX, folder.id);
   }
   // A document that is there, or was deleted, is not made again.
-  const there = new Set(projects.list.map((p) => p.id));
-  for (const entry of await projectTrash().catch(() => [])) there.add(entry.info.id);
+  const listed = new Map(projects.list.map((p) => [p.id, p]));
+  const deleted = new Set((await projectTrash().catch(() => [])).map(({ info }) => info.id));
   const out: Converted = { made: 0, there: 0, failed: 0 };
   let done = 0;
   for (const thing of conversion.things) {
-    if (there.has(thing.id)) out.there++;
-    else {
-      try {
+    const begun = listed.get(thing.id);
+    try {
+      if (deleted.has(thing.id) || (begun && (await isMade(thing.id)))) out.there++;
+      else {
         if (!(await filesIntoLibrary(tree, [thing.id]))) throw new Error('its files');
         await documentOf(tree.project, thing.id, {
           folder: thing.folder,
           quiet: true,
           came: null,
           id: thing.id,
+          begun,
           keepIds: true,
           leave: LEFT,
           noLinks: true,
           asWritten: true,
         });
         out.made++;
-      } catch (error) {
-        out.failed++;
-        console.error(`the snippet ${thing.id} could not be made a document`, error);
       }
+    } catch (error) {
+      out.failed++;
+      console.error(`the snippet ${thing.id} could not be made a document`, error);
     }
     told(++done);
     if (done % 10 === 0) await pause();

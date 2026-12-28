@@ -12,6 +12,7 @@
  */
 
 import * as Y from 'yjs';
+import type { ProjectInfo } from '$lib/api/projects';
 import { makeProject } from './changes';
 import { t } from '$lib/i18n';
 import { projects } from '../projects.svelte';
@@ -47,6 +48,8 @@ export interface DocumentTo {
   came?: string | null;
   /** The id the document is to have, where two computers are to make the same document of the same element. */
   id?: string;
+  /** The document of that id, where it is there already with nothing in it: it was begun, and could not be written. */
+  begun?: ProjectInfo;
   /** The elements under the top keep the ids they had, for the same. */
   keepIds?: boolean;
   /** What is said of the elements that does not go with them, by the names it is kept under: what a document has no use for. */
@@ -135,9 +138,10 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
   const name = fitName(nameOfCarried(carried)) || t('project-untitled');
   const folder = to.folder ?? null;
   const info =
-    to.quiet || to.id
+    to.begun ??
+    (to.quiet || to.id
       ? await projects.create(name, folder, to.id)
-      : await makeProject(name, folder, { quietly: to.unsaid });
+      : await makeProject(name, folder, { quietly: to.unsaid }));
   let unshaped: { why: unknown } | null = null;
   try {
     unshaped = await writeElsewhere(info.id, (made) => {

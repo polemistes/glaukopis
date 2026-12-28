@@ -34,7 +34,8 @@ once was.
   same thing the same way.
 - What Snippets and the notebook held goes into documents as it stands, part for part (`asWritten`), and what is
   no longer read is brought forward there before the document is written. Nothing of it is left out without a word: one that
-  cannot be brought forward is made as it stood, and told as one that failed.
+  cannot be brought forward is made as it stood, and told as one that failed. A document that was begun and could not be
+  written is made at the next start, in the same document: it is never deleted, which the writer's other computers would do too.
 - The old notebook is read, and never written. What makes one in `model/` is for the tests.
 - `plugin.test.ts` holds the plugin (`extension/firefox/`) and the program to the same.
 
