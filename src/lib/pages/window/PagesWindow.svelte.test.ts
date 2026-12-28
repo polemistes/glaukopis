@@ -20,10 +20,13 @@ vi.mock('./opener', () => ({
 const { flushSync, mount, unmount } = await import('svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { confirm } = await import('$lib/ui/confirm.svelte');
+const { outsideLeave, outsideOver } = await import('$lib/ui/drag.svelte');
 const { newReference } = await import('$lib/references/references.svelte');
 const { default: References } = await import('$lib/library/ReferenceHost.svelte');
 const { default: PagesWindow } = await import('./PagesWindow.svelte');
 
+// Nothing is over anything in jsdom.
+document.elementFromPoint ??= () => null;
 // A dialog in jsdom opens as an element does.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
@@ -71,4 +74,14 @@ it('a new reference that a citation asks for there has its form there, and is an
   expect(await made).toBeNull();
   flushSync();
   expect(dialog()).toBeNull();
+});
+
+it('what is dragged there is named at the pointer', () => {
+  open();
+  outsideOver({ kind: 'files', data: ['/sea.png'], label: '1 file' }, 10, 10);
+  flushSync();
+  expect(document.body.textContent).toContain('1 file');
+  outsideLeave();
+  flushSync();
+  expect(document.body.textContent).not.toContain('1 file');
 });

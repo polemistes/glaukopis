@@ -34,6 +34,7 @@
   import { paneParts } from '$lib/sides/sides.svelte';
   import { windowPlace } from '$lib/state/window-place';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
+  import DragGhost from '$lib/ui/DragGhost.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { followArrows } from '$lib/ui/arrows';
@@ -298,6 +299,7 @@
 <NumberingHost />
 <NumberField />
 <MenuHost />
+<DragGhost />
 <Toaster />
 
 <style>
