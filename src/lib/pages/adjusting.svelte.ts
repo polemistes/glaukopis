@@ -220,6 +220,15 @@ const isOfItself = ({ id, of }: Dial) =>
   ['from', 'turn', 'asContent'].includes(id) || of === 'edge';
 
 const NOTHING: Saying = { said: {} };
+/** Whether it is said to be so much more than it would be, and not how much it is. */
+const isMore = (value: unknown) => typeof value === 'object' && value !== null;
+/** What a dial comes to with a step more or less: what is said of it then, which the pages may not have come with yet, or else what they tell. */
+const stepped = (dial: Dial, place: Place, way: -1 | 1, { said }: Saying): number => {
+  const is = said[namesAt(dial, place)[0]];
+  return typeof is === 'number'
+    ? rounded(is * (dial.per ?? 1))
+    : rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
+};
 const sign = (saying: Saying) => JSON.stringify(saying);
 /** By what the place of a paragraph is told from that of another. */
 const placeKey = ({ element, from }: Target) => JSON.stringify([element, from?.steps]);
@@ -598,14 +607,35 @@ export class Adjusting {
   #turned({ id, value }: Dial, to: unknown, now: Taken | null): BoxSaid | null {
     const box = now?.there?.box;
     if (id !== 'turn' || !now?.map || !now.page || !box || fromWay(now.way) !== 'box') return null;
-    const [was, turn] = [Number(value ?? 0), Number(to ?? 0)];
+    const byNow = this.#saidByNow(now);
+    const [was, turn] = [Number((byNow ? byNow.turn : value) ?? 0), Number(to ?? 0)];
     if (isOnSide(was) === isOnSide(turn)) return null;
     const { x, y, width, height } = box;
     const rect = { x, y, width, height };
-    const said = now.drawn?.said ?? now.told?.look ?? {};
+    const said = now.drawn?.said ?? byNow ?? now.told?.look ?? {};
     const room = roomOf(rect, was, isHigh(said));
     const on = { ...now.map, panel: box.panel };
     return { turn, ...placeOf(on, now.page, roomOf(rect, turn, true), said, room) };
+  }
+  /**
+   * What a box says as the project has it, where the pages have not come with that yet: how it is turned, how large it is and
+   * where it stands, and all else as they tell it. Nothing where they have come.
+   */
+  #saidByNow(now: Taken): Readonly<Record<string, unknown>> | null {
+    const { madeWith, pages } = this.#pages;
+    const [project, at, { map, there, drawn }] = [this.#project, this.#at, now];
+    if (madeWith >= project.pagesChanged && this.#taking.seen === pages) return null;
+    if (drawn || !map || !there?.box) return drawn?.said ?? null;
+    const within = (map.within ?? []).filter((id) => id !== at).reverse();
+    const design = map.design ?? 'text';
+    const elements = [at, ...within];
+    const typed = boxSaidBy(project, at, design, there.box.name, map.left, elements, {});
+    const said = Object.assign(typed, ...this.#oneOf(now).made.map((one) => one.said));
+    const look = (now.told?.look ?? {}) as Record<string, unknown>;
+    // So much more than it would be is told as what that comes to.
+    const is = (name: string) => (isMore(said[name]) ? look[name] : said[name]) ?? null;
+    const names = ['turn', 'width', 'height', ...Object.keys(FROM_SIDES)];
+    return { ...look, ...Object.fromEntries(names.map((name) => [name, is(name)])) };
   }
   /**
    * The same where how a box is turned is let go of at a place: it is turned as what lies under that has it (`#under`),
@@ -619,8 +649,10 @@ export class Adjusting {
   /** Turns the box that is taken so. Whether it was such. */
   #turnOver(dial: Dial, to: unknown): boolean {
     const said = this.#turned(dial, to, this.#now);
-    if (said) this.sayOfBox(said);
-    return !!said;
+    if (!said) return false;
+    this.sayOfBox(said);
+    this.#ahead = { dial: dial.id, value: to, said: this.#project.pagesChanged };
+    return true;
   }
 
   // ---- all boxes that a text runs through, each by how it is ----
@@ -640,9 +672,10 @@ export class Adjusting {
         const saying = { said: { ...before.said, [name]: width } };
         return width === was ? null : { to: { ...line, width }, saying };
       }
-      const to = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
+      const saying = asked(dial, place, before, way);
+      const to = stepped(dial, place, way, saying);
       const can = way < 0 ? canLess(dial, place, now.told) : within(dial, to);
-      return can ? { to, saying: asked(dial, place, before, way) } : null;
+      return can ? { to, saying } : null;
     });
   }
 
@@ -714,9 +747,9 @@ export class Adjusting {
   /** Asks for less, or for more, of each of several boxes than it has itself. Where one of them cannot have that, nothing is asked. */
   #askAll(way: -1 | 1, of: Dial) {
     const each = this.#each(of.id).map(({ one, dial, place }) => {
-      const now = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
-      const can = way < 0 ? canLess(dial, place, one.now.told) : within(dial, now);
       const saying = asked(dial, place, this.#saying(place, dial, one), way);
+      const now = stepped(dial, place, way, saying);
+      const can = way < 0 ? canLess(dial, place, one.now.told) : within(dial, now);
       return { one, dial, place, can, now, saying };
     });
     if (!isChosen(of) && each.every(({ can }) => can))

@@ -952,6 +952,41 @@ describe('a box that is turned onto its side', () => {
     expect(saidAt['This page']()).toEqual(onSide);
   });
 
+  it('lies as it did also where Rotation is reset before the pages have come with it turned', async () => {
+    const { project, adjusting, settled, to, saidAt, made } = await title();
+    const turn = () => adjusting.dialOf('turn')!;
+    for (const place of ['All pages', 'In “The tides”', 'This page'] as const) {
+      to(place);
+      core.waits = [];
+      adjusting.fix(90, turn());
+      await settled();
+      expect(saidAt[place](), place).toEqual({ turn: 90, ...onSide });
+      show(Row, { adjusting, dial: turn() });
+      pressed(one('[data-let-go]'));
+      clear();
+      expect(saidAt[place](), place).toEqual(lying);
+      // Turned again before they come, it stands on its side as it did.
+      adjusting.fix(90, turn());
+      expect(saidAt[place](), place).toEqual({ turn: 90, ...onSide });
+      for (let i = 0; i < 3; i++) project.undo();
+      expect(saidAt[place](), place).toEqual({});
+      core.waits.forEach((come) => come());
+      core.waits = null;
+      await made();
+    }
+  });
+
+  it('is turned past its side step by step, however soon after each other', async () => {
+    const { adjusting, saidAt, made, to } = await title();
+    to('All pages');
+    adjusting.fix(89, adjusting.dialOf('turn')!);
+    await made();
+    adjusting.ask(1, adjusting.dialOf('turn')!);
+    expect(saidAt['All pages']()).toEqual({ turn: 90, ...onSide });
+    adjusting.ask(1, adjusting.dialOf('turn')!);
+    expect(saidAt['All pages']()).toEqual({ turn: 91, ...lying });
+  });
+
   it('does so too where the turning and something else of it were said of two pages that have become one', async () => {
     const { project, tides, adjusting, to, saidAt, made } = await title();
     const of = (at: number, said: object) =>
@@ -1407,6 +1442,32 @@ describe('all boxes that a text runs through', () => {
       b1: { inner: 0, top: 100, width: 90, turn: 90 },
       b2: { turn: 90, inner: 194, width: 12, top: 6, height: 200 },
     });
+  });
+
+  it('lie each as it did, and go on past their sides, also before the pages have come with them turned', async () => {
+    const set = await both({ turn: 89 }, { turn: 89 });
+    const { adjusting, settled } = set;
+    const { b1, b2 } = stand(set) as Record<string, object>;
+    const turn = () => adjusting.dialOf('turn')!;
+    core.waits = [];
+    adjusting.ask(1, turn());
+    await settled();
+    expect(stand(set)).toMatchObject({
+      b1: { turn: 90, height: 90 },
+      b2: { turn: 90, height: 200 },
+    });
+    adjusting.ask(1, turn());
+    await settled();
+    const lying = (turn?: number) => ({
+      b1: { ...b1, turn, height: 12 },
+      b2: { ...b2, turn, height: 12 },
+    });
+    expect(stand(set)).toEqual(lying(91));
+    adjusting.ask(-1, turn());
+    await settled();
+    adjusting.letGo(turn());
+    await settled();
+    expect(stand(set)).toEqual(lying());
   });
 
   it('that the design has lie as they did, each with its own room, once Rotation is reset', async () => {

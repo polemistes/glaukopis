@@ -380,7 +380,8 @@ wide or so high: as a number is written there, the width or the height is let go
 So it is as that is reset: the box is then placed from what the document type has, or what is said further out (`#under`).
 
 **As how a box is turned is let go of**, it lies or stands as what lies under that has it, about its own middle and with the room that it takes so
-(`#turnedBack`): one box, several that are taken, or all that a text runs through, at every place where it can be said.
+(`#turnedBack`): one box, several that are taken, or all that a text runs through, at every place where it can be said. How it is turned by
+then, and what room it says it has, is read of the project where the pages have not come with that yet (`#saidByNow`).
 
 **Of all boxes that a text runs through** what is written or chosen goes for all, also where the one that is taken has it already (`fields/again.ts`).
 But every number of a box is asked to be less or more from what each has itself (`#askEach`; a field is told so by `each` of `stands`), and what

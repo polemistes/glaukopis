@@ -1997,6 +1997,7 @@ describe('a box turned a quarter', () => {
     await settled();
     expect(saidOf(there, 'side')).toEqual({ inner: 160, width: 100, top: 20, height: 300 });
     project.undo();
+    await settled();
     adjusting.fix(0, adjusting.dialOf('turn')!);
     await settled();
     expect(saidOf(there, 'side')).toEqual({ ...at, turn: 0 });
