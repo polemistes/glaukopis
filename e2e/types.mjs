@@ -1,12 +1,11 @@
-// The three document types that are made for the pages (typesetting anew,
-// step 12), each chosen for a real document in the window: a novel, whose
-// chapters begin their own pages and whose unnamed chapter has its number
-// alone; a textbook, with its chapters and sections numbered and its notes in
-// the margin; and an article in two columns. An element is the level as deep as
-// it stands, and is set as another by Set as in its menu, which has the levels
-// of the type. A larger text takes its quotations and headings
-// with it. And the writer is told, before another type is chosen, what she
-// adjusted in an element that does nothing there.
+// The three document types that are made for the pages, each chosen for a real
+// document in the window: a novel, whose chapters begin their own pages and
+// whose unnamed chapter has its number alone; a textbook, with its chapters and
+// sections numbered and its notes in the margin; and an article in two columns.
+// An element is the level as deep as it stands, and is set as another by Set as
+// in its menu, which has the levels of the type. A larger text takes its
+// quotations and headings with it. And the writer is told, before another type
+// is chosen, what she adjusted in an element that does nothing there.
 //
 //     node e2e/types.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -111,8 +110,8 @@ try {
   await choose('Novel');
   const novel = { pages: await page(), size: await size() };
   check('a novel has small pages, and more of them', near(novel.size, 0.641) && novel.pages > plain.pages, JSON.stringify({ plain, novel }));
-  // An element is the level as deep as it stands (levels.md): at the top of a novel the parts, and under them the
-  // chapters; what stands deeper than its last level, Measured, is a chapter too, and is left out here.
+  // An element is the level as deep as it stands: at the top of a novel the parts, and under them the chapters;
+  // what stands deeper than its last level, Measured, is a chapter too, and is left out here.
   const named = (all) => all.filter((one) => !/^Measured/.test(one.words ?? ''));
   let parts = await texts('heading-part');
   check('what stands at the top are parts, each with its name alone on a page at the right', said(parts) === 'The North | The South' && parts.every((p) => p.page % 2 === 1), JSON.stringify(parts));

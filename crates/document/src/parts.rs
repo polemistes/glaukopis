@@ -5,9 +5,8 @@
 //! catalogue of them, each with the place where it is printed where nothing
 //! puts it elsewhere, and the name of its style in Word and Writer. How each is
 //! set, whether it has its name over it or a page of its own, and which level
-//! it is like, is said by the design of the document, by its id
-//! (`levels.md` of the typesetting). As many of a part as the writer has are
-//! printed.
+//! it is like, is said by the design of the document, by its id. As many of a
+//! part as the writer has are printed.
 //!
 //! The interface has the same catalogue (`src/lib/project/model/parts.ts`) with
 //! the words; the contract test holds the ids alike.

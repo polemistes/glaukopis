@@ -1,11 +1,10 @@
-// Pages laid one by one (typesetting anew, step 18): boxes that each carry one
-// element of the document or one picture of it, said by the design, since the
-// boxes are not drawn in the window before step 19. A text goes on from box
-// to box and from page to page, round a picture over the edges of two; the
-// small text between has no name; what has no box stands on the pages after
-// them. A word in a box is taken by a click and told of with its box, Go to
-// the text selects it there, what is written in the text is seen in the box
-// and on no other page.
+// Pages laid one by one: boxes that each carry one element of the document or
+// one picture of it, said by the design and not drawn in the window. A text
+// goes on from box to box and from page to page, round a picture over the edges
+// of two; the small text between has no name; what has no box stands on the
+// pages after them. A word in a box is taken by a click and told of with its
+// box, Go to the text selects it there, what is written in the text is seen in
+// the box and on no other page.
 // Screenshots in e2e/output/laid-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

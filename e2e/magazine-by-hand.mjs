@@ -1,11 +1,11 @@
-// Two pages of a magazine that face each other, laid by hand (typesetting
-// anew, step 20): pages are added by hand, each with a design of its own, and
-// boxes are drawn on them as the pointer draws them, each given an element.
-// Three texts begin on the two pages and go on on a later page that is laid
-// by hand too; a picture stands over the edges of two of their boxes, with the
-// text of both round it; a small text stands between them. What has no box
-// yet stands after the pages laid. A page added is made though nothing is on
-// it, and taken away again; one is moved; undo takes back what was laid.
+// Two pages of a magazine that face each other, laid by hand: pages are added
+// by hand, each with a design of its own, and boxes are drawn on them as the
+// pointer draws them, each given an element. Three texts begin on the two pages
+// and go on on a later page that is laid by hand too; a picture stands over the
+// edges of two of their boxes, with the text of both round it; a small text
+// stands between them. What has no box yet stands after the pages laid. A page
+// added is made though nothing is on it, and taken away again; one is moved;
+// undo takes back what was laid.
 // Screenshots in e2e/output/magazine-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

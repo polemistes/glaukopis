@@ -1,10 +1,11 @@
 <!--
-  Saves the document as a type of the writer's own (sketch 36): its name, a few
-  words about it, which stand where types are chosen, the
-  levels it has, the other parts that come with it, each with a check, those
-  the document has checked and in the order they stand, those its type has and
-  it has not unchecked, the numberings of its text, those that hold checked, and what its pages are. Whoever chooses the type has
-  these parts under Other parts with Add. Nothing is asked of requirements.
+  Saves the document as a type of the writer's own: its name, a few words about
+  it, which stand where types are chosen, the levels it has, the other parts
+  that come with it, each with a check, those the document has checked and in
+  the order they stand, those its type has and it has not unchecked, the
+  numberings of its text, those that hold checked, and what its pages are.
+  Whoever chooses the type has these parts under Other parts with Add. Nothing
+  is asked of requirements.
 -->
 <script lang="ts">
   import { numbering } from '$lib/figures/numbering.svelte';

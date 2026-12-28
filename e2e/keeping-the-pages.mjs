@@ -1,13 +1,13 @@
-// Keeping the pages (typesetting anew, step 27; sketches 12 and 13). A document
-// of a few pages, justified, is brought in and its pages kept by the switch in
-// the bar: where each page with text begins is remembered, and nothing of it is
-// listed with what was adjusted by hand. A sentence is added to a paragraph in
-// the text beside the pages, a few words at a time until the page it stands on
-// would end elsewhere: the card beside the pages then says that a paragraph was
-// set closer, one line less, and that no page has moved; the paragraph is
-// shaded on its page, and pressing the line goes to it. Turned off, the pages
-// flow again and the card goes; undone, they are kept again. Each picture is
-// looked at. Screenshots in e2e/output/keeping-<what>.png.
+// Keeping the pages. A document of a few pages, justified, is brought in and
+// its pages kept by the switch in the bar: where each page with text begins is
+// remembered, and nothing of it is listed with what was adjusted by hand. A
+// sentence is added to a paragraph in the text beside the pages, a few words at
+// a time until the page it stands on would end elsewhere: the card beside the
+// pages then says that a paragraph was set closer, one line less, and that no
+// page has moved; the paragraph is shaded on its page, and pressing the line
+// goes to it. Turned off, the pages flow again and the card goes; undone, they
+// are kept again. Each picture is looked at. Screenshots in
+// e2e/output/keeping-<what>.png.
 //
 //     node e2e/keeping-the-pages.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

@@ -1,11 +1,11 @@
 // A box that does not show all its text, said before the document is printed
-// or exported (typesetting anew, step 27b): nothing is printed past a box, so
-// a box drawn too small for its element leaves some of it out. Export… with
-// PDF chosen says so before the file is written, by the element and the page,
-// and the line leads to the box on its page; the file is written all the
-// same. Word has the text whole, and nothing is said of the box. Printing
-// asks first, the box said the same way: Print all the same prints it, and the
-// line leads to the box and prints nothing. Print as a booklet… says it too.
+// or exported: nothing is printed past a box, so a box drawn too small for its
+// element leaves some of it out. Export… with PDF chosen says so before the
+// file is written, by the element and the page, and the line leads to the box
+// on its page; the file is written all the same. Word has the text whole, and
+// nothing is said of the box. Printing asks first, the box said the same way:
+// Print all the same prints it, and the line leads to the box and prints
+// nothing. Print as a booklet… says it too.
 // Screenshots in e2e/output/box-short-<what>.png.
 //
 //     node e2e/pages-box-short.mjs

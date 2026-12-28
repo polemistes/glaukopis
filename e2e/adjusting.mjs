@@ -1,8 +1,7 @@
-// Adjusting what stands on the pages (typesetting anew, step 10), sketches 2
-// to 6 of it in the program. In a novel: a margin asked to be wider, written,
-// dragged, pinned and let go of, for all pages, for one and within one element;
-// a line that is too tight asked to be looser; the space between two words
-// fixed; a paragraph larger only where it stands, in its element, and
+// Adjusting what stands on the pages. In a novel: a margin asked to be wider,
+// written, dragged, pinned and let go of, for all pages, for one and within one
+// element; a line that is too tight asked to be looser; the space between two
+// words fixed; a paragraph larger only where it stands, in its element, and
 // everywhere; another font, from those there are, and one that is not there; an image; each step undone and done again. The same in a play
 // with acts and scenes, in a book whose chapters go on counting through its
 // parts, and on a poster, which is one element and has no more than a first
@@ -151,7 +150,7 @@ try {
   // ==== a novel ====
   await broughtIn(app, 'The Sea', join(desk, 'novel.md'));
   // The book came as one element, with those it is divided into under it, each of which begins a page.
-  // Where a name begins a page is said by where it stands (uses), and no more by its style (step 29).
+  // Where a name begins a page is said by where it stands (uses), and no more by its style.
   await design({ 'uses/level-2/begins': 'page' });
 
   // --- a margin ---

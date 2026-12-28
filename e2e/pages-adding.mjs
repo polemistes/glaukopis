@@ -1,12 +1,12 @@
-// Add (typesetting anew, step 19; sketch 14): a box, a line, a shape and a
-// picture drawn on the pages from the menu Add at the end of the bar of the
-// pages, in a novel and on a page whose text stands in two columns. Each is
-// drawn by the pointer, its size shown beside it while it is drawn, takes
-// hold of an edge near it (the margin, a column, the room between two
-// columns), stands where it was drawn on that page alone, and is taken,
-// the panel being of it; Escape gives a drawing up, and nothing is drawn of it. A picture
-// has a box of its own with an element in Boxes. Each is undone, one step for each. And in a new
-// project, where nothing is written yet, a page is put before the one there is.
+// Add: a box, a line, a shape and a picture drawn on the pages from the menu
+// Add at the end of the bar of the pages, in a novel and on a page whose text
+// stands in two columns. Each is drawn by the pointer, its size shown beside it
+// while it is drawn, takes hold of an edge near it (the margin, a column, the
+// room between two columns), stands where it was drawn on that page alone, and
+// is taken, the panel being of it; Escape gives a drawing up, and nothing is
+// drawn of it. A picture has a box of its own with an element in Boxes. Each is
+// undone, one step for each. And in a new project, where nothing is written
+// yet, a page is put before the one there is.
 // Screenshots in e2e/output/adding-<what>.png.
 //
 //     node e2e/pages-adding.mjs

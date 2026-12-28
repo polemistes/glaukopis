@@ -5,8 +5,7 @@
 //! reference style it brings, what it requires, and which files it produces.
 //! It is a delta on the template it is based on, as kinds of passage are.
 //! They come with the application, in `resources/templates/`; and the writer's
-//! own, saved of a document, are in `types/` of the data folder, each whole
-//! (the plan of the typesetting, step 22).
+//! own, saved of a document, are in `types/` of the data folder, each whole.
 
 pub mod file;
 
@@ -158,13 +157,13 @@ pub struct Source {
 }
 
 /// One of the few choices a type names for itself, which make sense for it
-/// and are offered where it is chosen (sketch 1 of the typesetting): *Page*,
-/// *Chapters begin*. Each option is a piece of design, laid over the type's
-/// own when it is taken, in the form of what a type says otherwise than its
-/// base. What it and its options are called the writer says (`name`), of one
-/// that they made or named; else it is words of the interface,
-/// `type-choice-<id>` and `type-choice-<id>-<option>`. Which option a document
-/// has is the one whose design it has whole, and none where it has none.
+/// and are offered where it is chosen: *Page*, *Chapters begin*. Each option is
+/// a piece of design, laid over the type's own when it is taken, in the form of
+/// what a type says otherwise than its base. What it and its options are called
+/// the writer says (`name`), of one that they made or named; else it is words
+/// of the interface, `type-choice-<id>` and `type-choice-<id>-<option>`. Which
+/// option a document has is the one whose design it has whole, and none where
+/// it has none.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Choice {

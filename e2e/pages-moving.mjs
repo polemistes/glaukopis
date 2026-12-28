@@ -1,13 +1,12 @@
-// What is there on the pages, dragged (typesetting anew, step 19; sketches 9,
-// 16 and 23): a box that was drawn is moved by its inside and made larger by a
-// corner, and says its place whole; a box of the design is moved and keeps
-// being said from the sides it was said from (the outer margin and the foot),
-// on all pages; a picture in the text is dragged out of it to the foot of its
-// page, where it has a box of its own that says where it stands, and is deleted
-// there; and the text is brought nearer and farther, by Nearer
-// and Farther and by the dashed line on the page, of a picture in the text and
-// of a box, whose text may also be printed over it or hidden by it. Each is
-// undone. Screenshots in e2e/output/moving-<what>.png.
+// What is there on the pages, dragged: a box that was drawn is moved by its
+// inside and made larger by a corner, and says its place whole; a box of the
+// design is moved and keeps being said from the sides it was said from (the
+// outer margin and the foot), on all pages; a picture in the text is dragged
+// out of it to the foot of its page, where it has a box of its own that says
+// where it stands, and is deleted there; and the text is brought nearer and
+// farther, by Nearer and Farther and by the dashed line on the page, of a
+// picture in the text and of a box, whose text may also be printed over it or
+// hidden by it. Each is undone. Screenshots in e2e/output/moving-<what>.png.
 //
 //     node e2e/pages-moving.mjs
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

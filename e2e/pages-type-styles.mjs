@@ -1,10 +1,10 @@
-// The styles of the type, offered for the text of a box (typesetting anew,
-// step 22). A document brought in as a textbook; a box drawn on its first
-// page is given one of its elements, and the list of styles for its text has,
-// after the kinds of paragraph at hand, those of the type that a paragraph can
-// be set in, as the core tells it: Standfirst among them, and no style of
-// words or of a sign. Chosen, the text in the box is set in it; undone, it is
-// as in the document. Screenshots in e2e/output/type-styles-<what>.png.
+// The styles of the type, offered for the text of a box. A document brought in
+// as a textbook; a box drawn on its first page is given one of its elements,
+// and the list of styles for its text has, after the kinds of paragraph at
+// hand, those of the type that a paragraph can be set in, as the core tells it:
+// Standfirst among them, and no style of words or of a sign. Chosen, the text
+// in the box is set in it; undone, it is as in the document. Screenshots in
+// e2e/output/type-styles-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

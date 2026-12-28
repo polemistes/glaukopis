@@ -1,11 +1,10 @@
 /**
  * The levels and the other parts of the document an element stands in, as its
- * design has them (`levels.md` of the typesetting): each by an id that is never
- * shown and never read as a word, and called what the writer calls it, which is
- * for showing alone. What an element is set as (`as`) is one of these ids; what
- * it is in the document the core tells (`DesignNumbers.is`), and nothing here
- * works it out. A part of the writer's own is added to the document's design
- * with an id that is made up.
+ * design has them: each by an id that is never shown and never read as a word,
+ * and called what the writer calls it, which is for showing alone. What an
+ * element is set as (`as`) is one of these ids; what it is in the document the
+ * core tells (`DesignNumbers.is`), and nothing here works it out. A part of the
+ * writer's own is added to the document's design with an id that is made up.
  */
 
 import { saidIn } from './design-paths';

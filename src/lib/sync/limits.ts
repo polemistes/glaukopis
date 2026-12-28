@@ -1,9 +1,8 @@
 /**
- * What a server takes, said in the settings (step 28b of the typesetting):
- * its limits as `/api/info` tells them (`ServerInfo`), in megabytes, and in
- * gigabytes from 1024 of them, as the server is given them (`--max-file-mb`,
- * `docs/server.md`). A server of an earlier version tells none, and nothing
- * is said of it.
+ * What a server takes, said in the settings: its limits as `/api/info` tells
+ * them (`ServerInfo`), in megabytes, and in gigabytes from 1024 of them, as the
+ * server is given them (`--max-file-mb`, `docs/server.md`). A server of an
+ * earlier version tells none, and nothing is said of it.
  */
 import type { ServerInfo } from '$lib/api/sharing';
 import { languages, t } from '$lib/i18n';

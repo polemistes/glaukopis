@@ -1,12 +1,12 @@
-// From a file to the document that is printed (docs/old/typesetting-anew/plan.md): a Word file with a heading
-// for everything, e2e/fixtures/tides.docx, dropped among the documents. In the dialog the type is chosen, the plain
-// document until then, among the types seen as pages of the file; what each depth of its headings becomes is shown where
-// the type has levels, and can be made another; and the numbers written into the names of its chapters are
-// said by one check, Leave out the numbers, which is off until the writer checks it (step 29), with what becomes of
-// them shown once it is checked; left out, or left where the check is off. The document has the type and the
-// names, also in Document properties and on its pages. Names that are nothing but a number, Chapter 1, go where the
-// type has chapters without a name, a novel, and stay where not. Brought into a document, a file is a part of it and
-// is asked no type. No errors in the page. Screenshots in e2e/output/from-a-file-<n>-<what>.png.
+// From a file to the document that is printed: a Word file with a heading for everything, e2e/fixtures/tides.docx,
+// dropped among the documents. In the dialog the type is chosen, the plain document until then, among the types seen as
+// pages of the file; what each depth of its headings becomes is shown where the type has levels, and can be made
+// another; and the numbers written into the names of its chapters are said by one check, Leave out the numbers, which is
+// off until the writer checks it, with what becomes of them shown once it is checked; left out, or left where the check
+// is off. The document has the type and the names, also in Document properties and on its pages. Names that are nothing
+// but a number, Chapter 1, go where the type has chapters without a name, a novel, and stay where not. Brought into a
+// document, a file is a part of it and is asked no type. No errors in the page. Screenshots in
+// e2e/output/from-a-file-<n>-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

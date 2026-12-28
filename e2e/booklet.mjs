@@ -1,15 +1,14 @@
 // A document printed as a booklet on one's own printer, and written as a PDF
-// for one (typesetting anew, step 26a): the pages two to a sheet on both
-// sides, in the order in which the sheets are folded once, one inside the
-// other, and stapled through the fold. Print as a booklet…, in More of the
-// bar of a side, asks the paper, the moving of the inner pages and the
-// printer, and says what the booklet comes to; A4 pages are made smaller to
-// fit half an A4 sheet, and a novel's are not. Printed on both sides to one
-// file, and on one side, the fronts and then the backs, to two; exported as
-// a booklet with the inner pages moved by the paper's weight. The words of
-// the exported file say which page stands where on each side, and the
-// printed sides are held to it by how they look. The dialogs in Norwegian,
-// with no English in them.
+// for one: the pages two to a sheet on both sides, in the order in which the
+// sheets are folded once, one inside the other, and stapled through the fold.
+// Print as a booklet…, in More of the bar of a side, asks the paper, the moving
+// of the inner pages and the printer, and says what the booklet comes to; A4
+// pages are made smaller to fit half an A4 sheet, and a novel's are not.
+// Printed on both sides to one file, and on one side, the fronts and then the
+// backs, to two; exported as a booklet with the inner pages moved by the
+// paper's weight. The words of the exported file say which page stands where on
+// each side, and the printed sides are held to it by how they look. The dialogs
+// in Norwegian, with no English in them.
 //
 // The system's own print dialog cannot be pressed by WebDriver: the sides
 // are printed to a PDF through GTK's file printer, with no dialog

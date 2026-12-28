@@ -1,8 +1,7 @@
 /**
- * What a document says of its pages (typesetting anew, step 8): what is
- * otherwise than in the design its type gave it, and what was adjusted at
- * one place. These are methods of `Project`, which takes them in (see
- * there).
+ * What a document says of its pages: what is otherwise than in the design its
+ * type gave it, and what was adjusted at one place. These are methods of
+ * `Project`, which takes them in (see there).
  *
  * - The design itself is held with the type (`held-types.ts`). What the
  *   writer changes in it is kept by the element that holds the type, each

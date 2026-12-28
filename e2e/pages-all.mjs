@@ -1,12 +1,11 @@
-// All pages of a document, small (typesetting anew, step 20; sketches 17, 24, 24a
-// and 24b): chosen in the menu of the zoom and by its key, left by Escape and by
-// a page pressed, which is then read where it was; pages laid by hand from the
-// menu of a page, added after and before, their boxes copied, given elements,
-// moved by a drag (and by the hook of the drag), taken away; the pages in
-// groups, *Laid by hand* and *Not placed yet* with what stands there; a page
-// found by its number and by words of its text; *Look at these* where a box
-// has more than room; and a document of some hundred pages, which stays quick,
-// with only what is in view drawn.
+// All pages of a document, small: chosen in the menu of the zoom and by its
+// key, left by Escape and by a page pressed, which is then read where it was;
+// pages laid by hand from the menu of a page, added after and before, their
+// boxes copied, given elements, moved by a drag (and by the hook of the drag),
+// taken away; the pages in groups, *Laid by hand* and *Not placed yet* with
+// what stands there; a page found by its number and by words of its text; *Look
+// at these* where a box has more than room; and a document of some hundred
+// pages, which stays quick, with only what is in view drawn.
 // Screenshots in e2e/output/all-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

@@ -1,10 +1,10 @@
-// How a kind looks, said in one place (step 28b of the typesetting): a kind of
-// one's own is made from the kind menu, and Look in its dialog opens everything
-// that can be said of it on the pages, of the kind itself and of the whole
-// document; it is given italics and bold there. The paragraph that the cursor
-// was in is given the kind, and is italic and bold in the text, on the pages
-// and in a Word file. And the look of a quotation is said from the submenu Look
-// of the kinds, in a document that has none, and the paragraph made one has it.
+// How a kind looks, said in one place: a kind of one's own is made from the
+// kind menu, and Look in its dialog opens everything that can be said of it on
+// the pages, of the kind itself and of the whole document; it is given italics
+// and bold there. The paragraph that the cursor was in is given the kind, and
+// is italic and bold in the text, on the pages and in a Word file. And the look
+// of a quotation is said from the submenu Look of the kinds, in a document that
+// has none, and the paragraph made one has it.
 //
 //     node e2e/kind-look.mjs
 import { execFileSync } from 'node:child_process';

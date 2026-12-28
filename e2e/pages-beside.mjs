@@ -1,11 +1,11 @@
-// The width of one of several images beside each other, asked on the pages
-// (typesetting anew, step 27c): three images are put beside each other in the
-// text, the second is taken on the pages and made wider in the panel, and then
-// narrower than it was. It is as wide as asked, and the other two share what
-// is left, the row as wide as before; the text's view of the row is as it was.
-// Then the first is said to be half the width in its panel in the text: the
-// others give way there as they do on the pages, and the pages follow. At last the
-// second is dragged out of the row to a place of its own, and back by an undo.
+// The width of one of several images beside each other, asked on the pages:
+// three images are put beside each other in the text, the second is taken on
+// the pages and made wider in the panel, and then narrower than it was. It is
+// as wide as asked, and the other two share what is left, the row as wide as
+// before; the text's view of the row is as it was. Then the first is said to be
+// half the width in its panel in the text: the others give way there as they do
+// on the pages, and the pages follow. At last the second is dragged out of the
+// row to a place of its own, and back by an undo.
 //
 //     node e2e/pages-beside.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

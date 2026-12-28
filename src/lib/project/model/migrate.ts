@@ -7,10 +7,10 @@
  * contributors in the role of author; and how a document was made to look
  * otherwise than its type is let go, but for its reference style and that it
  * was anonymized, which its document says itself now. What an element was by its kind becomes
- * what it is set as (`labelsOut`, step 29 of the typesetting), once. Texts are not written anew, what is read of
- * them taking old shapes without falling over (`text.ts`), but for their sheets
- * of rich text, which are made ordinary text (`sheets.ts`). Done within a
- * transaction of the caller's; nothing happens to a project that is in
+ * what it is set as (`labelsOut`), once. Texts are not written anew, what is
+ * read of them taking old shapes without falling over (`text.ts`), but for
+ * their sheets of rich text, which are made ordinary text (`sheets.ts`). Done
+ * within a transaction of the caller's; nothing happens to a project that is in
  * shape, so it can be asked of every document that is read.
  */
 
@@ -267,16 +267,16 @@ function levelWords(
 
 /**
  * What an element was by its kind becomes what it is set as (`as`), once, so
- * that nothing printed is lost (step 29 of the typesetting): an element of a
- * part of the catalogue is set as that part, which was no label of the
- * writer's, and has no kind after; one of a label of the writer's that was
- * based on a part is set as that part; one of a label by the name of a level
- * of its type (*Chapter*, *Del*, whatever the case and the language) is set as
- * that level, which is the one conversion that reads a word, since it reads
- * what the earlier version read; and one of a part that is no more is an
- * ordinary element with its text, set as nothing. The labels themselves stay,
- * and say nothing more of what is printed. Where `word` is not given, the levels are not
- * looked for. Done where an element is set as nothing yet.
+ * that nothing printed is lost: an element of a part of the catalogue is set as
+ * that part, which was no label of the writer's, and has no kind after; one of
+ * a label of the writer's that was based on a part is set as that part; one of
+ * a label by the name of a level of its type (*Chapter*, *Del*, whatever the
+ * case and the language) is set as that level, which is the one conversion that
+ * reads a word, since it reads what the earlier version read; and one of a part
+ * that is no more is an ordinary element with its text, set as nothing. The
+ * labels themselves stay, and say nothing more of what is printed. Where `word`
+ * is not given, the levels are not looked for. Done where an element is set as
+ * nothing yet.
  */
 function labelsOut(
   doc: Y.Doc,

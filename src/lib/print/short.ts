@@ -1,13 +1,12 @@
 /**
  * The boxes of a document's pages that do not show all their text, said
- * before the document is printed or written as a file of its pages (step 27b
- * of the typesetting anew): nothing is printed past a box, so what one has no
- * room for is left out of what is printed. Each is said by what it contains,
- * as the window calls that elsewhere, and its page, and leads to its place on
- * the page. So is what of the running text nothing can hold, which stands
- * past the foot of its page all the same, or past its side where it is
- * turned (step 28b). Nothing is held back by it. Plain functions, tested on
- * their own.
+ * before the document is printed or written as a file of its pages: nothing is
+ * printed past a box, so what one has no room for is left out of what is
+ * printed. Each is said by what it contains, as the window calls that
+ * elsewhere, and its page, and leads to its place on the page. So is what of
+ * the running text nothing can hold, which stands past the foot of its page all
+ * the same, or past its side where it is turned. Nothing is held back by it.
+ * Plain functions, tested on their own.
  */
 
 import type { Found, MapBox, PageMap, PageOf, PastThing, TextPlace, Trouble } from '$lib/api/pages';

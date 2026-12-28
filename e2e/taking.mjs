@@ -1,9 +1,9 @@
-// What is taken of a page by clicking it (typesetting anew, step 9): nothing
-// stands on the pages at first; what a click would take is marked under the
-// pointer; the first click takes the box, the next puts the cursor in a paragraph,
-// of which the panel then is; the line that the cursor is on is taken from the panel, and
-// what is marked is words, or the space between two; the panel has the way in to it, which leads out
-// again to the page and the document, and what is asked for most of it. A
+// What is taken of a page by clicking it: nothing stands on the pages at first;
+// what a click would take is marked under the pointer; the first click takes
+// the box, the next puts the cursor in a paragraph, of which the panel then is;
+// the line that the cursor is on is taken from the panel, and what is marked is
+// words, or the space between two; the panel has the way in to it, which leads
+// out again to the page and the document, and what is asked for most of it. A
 // heading, a note, an image and what is said of it, a margin and a box with
 // the number of the page are taken too; in a design with notes in a wide
 // margin and pages of its own for what stands first in the document, an

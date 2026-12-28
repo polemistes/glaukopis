@@ -1,15 +1,15 @@
-// What a box contains, chosen in its panel (typesetting anew, step 19; sketches
-// 18, 18a, 18b, 19 and 14a). A box drawn on the first page, for an element of
-// the document, is taken; the list of what it can contain has a new text first,
-// and the elements of the document in the order of the tree, those that another
-// box has grey. One is found by a part of its name and chosen: it stands in the box,
-// and the list of documents says on which page. The switch Heading prints the name
-// of that element over its text; the box is given a style for its text, and a new
-// style made by its name. Given the number of the page, an element with that is
-// made in Boxes; given a new text, the cursor is in it, and what one writes is on the
-// page. New texts can be said to go elsewhere. Deleted, the box is gone, and its
-// element is on no page and still in the document. Each is undone, one step at a
-// time. Screenshots in e2e/output/contains-<what>.png.
+// What a box contains, chosen in its panel. A box drawn on the first page, for
+// an element of the document, is taken; the list of what it can contain has a
+// new text first, and the elements of the document in the order of the tree,
+// those that another box has grey. One is found by a part of its name and
+// chosen: it stands in the box, and the list of documents says on which page.
+// The switch Heading prints the name of that element over its text; the box is
+// given a style for its text, and a new style made by its name. Given the
+// number of the page, an element with that is made in Boxes; given a new text,
+// the cursor is in it, and what one writes is on the page. New texts can be
+// said to go elsewhere. Deleted, the box is gone, and its element is on no page
+// and still in the document. Each is undone, one step at a time. Screenshots in
+// e2e/output/contains-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -137,7 +137,7 @@ export interface Template {
   kindKeys?: Record<string, string>;
   requirements: Requirements;
   outputs: Output[];
-  /** The few choices it names for itself, offered where it is chosen (sketch 1 of the typesetting). */
+  /** The few choices it names for itself, offered where it is chosen. */
   choices?: Choice[];
   /**
    * The files of the fonts it carries, by their hashes among the library's

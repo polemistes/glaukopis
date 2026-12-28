@@ -1,11 +1,10 @@
-// The folds of a page and the spine of a book (step 24 of the typesetting anew), through the
-// panel where everything about a thing is said. A page is given three panels, one added
-// after another and each written 99 mm wide: the page becomes as wide as they are, and the
-// folds are seen on it, a dashed line at each, where they are said. A box of words is put in
-// the second panel by its Panel and stands there. The second panel is made the spine: the
-// page is as wide as its two others and the spine, which the book's spine settings of the
-// document make wider, by the pages, by the paper weight, by the thickness of a leaf and by
-// a width of its own.
+// The folds of a page and the spine of a book, through the panel where everything about a
+// thing is said. A page is given three panels, one added after another and each written 99
+// mm wide: the page becomes as wide as they are, and the folds are seen on it, a dashed line
+// at each, where they are said. A box of words is put in the second panel by its Panel and
+// stands there. The second panel is made the spine: the page is as wide as its two others
+// and the spine, which the book's spine settings of the document make wider, by the pages,
+// by the paper weight, by the thickness of a leaf and by a width of its own.
 //
 //     node e2e/pages-folds.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

@@ -1,17 +1,17 @@
-// A document carries the fonts it is set in (typesetting anew, step 16): the
-// real server, and the application running twice, each with a data directory
-// and with fonts of its own. The one has a font that no other computer has,
-// installed; the other has no fonts at all, as its file of fontconfig says,
-// which the core and the web view both go by. A document set in that font
-// comes to carry it, once, with its pages as they were; it is among the files,
-// as a font, used in the document; shared, the one who joins is given the
-// file, and the pages there are the same, page by page; and where the font is
-// no longer asked for and nothing can be undone, it is let go. A font whose
-// maker does not let it be handed on (its OS/2 fsType says *restricted*) is
-// asked of, in a message and at its line in the bar over the pages, and kept
-// only after the yes; and one larger than the server takes (which is given a
-// limit of 1 MB for the trial, as `file-too-large` does) is kept with a
-// warning that the others do not get it, and left out when the writer says so.
+// A document carries the fonts it is set in: the real server, and the
+// application running twice, each with a data directory and with fonts of its
+// own. The one has a font that no other computer has, installed; the other has
+// no fonts at all, as its file of fontconfig says, which the core and the web
+// view both go by. A document set in that font comes to carry it, once, with
+// its pages as they were; it is among the files, as a font, used in the
+// document; shared, the one who joins is given the file, and the pages there
+// are the same, page by page; and where the font is no longer asked for and
+// nothing can be undone, it is let go. A font whose maker does not let it be
+// handed on (its OS/2 fsType says *restricted*) is asked of, in a message and
+// at its line in the bar over the pages, and kept only after the yes; and one
+// larger than the server takes (which is given a limit of 1 MB for the trial,
+// as `file-too-large` does) is kept with a warning that the others do not get
+// it, and left out when the writer says so.
 // Screenshots in e2e/output/fonts-carried-<what>.png.
 
 import { spawn } from 'node:child_process';

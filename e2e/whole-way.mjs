@@ -1,13 +1,12 @@
-// The whole way from a file to the document that is printed, in as few steps as it takes a writer, by which the
-// plan measures it (docs/old/typesetting-anew/plan.md, *From a file to the document that is printed*): a Word file
-// with a heading for everything, e2e/fixtures/tides.docx, made a book with a title block, an abstract, a table of
+// The whole way from a file to the document that is printed, in as few steps as it takes a writer: a Word file with
+// a heading for everything, e2e/fixtures/tides.docx, made a book with a title block, an abstract, a table of
 // contents, an introduction, nine chapters in three parts, a conclusion and a bibliography. The type is chosen as
 // the file is brought in, and the numbers written into the names are left out; the title block and the contents are
 // added in the panel of levels that Levels and parts… opens where the type is chosen; the introduction and the
 // conclusion, which stand beside the parts, are set as chapters at once, and the abstract as a part of the writer's
-// own where it stands (levels.md: an element is the level as deep as it stands until the writer sets it otherwise);
-// the contents that came written is deleted; and three names are to have no number. Nothing is named anew by hand.
-// The pages are read for all of it, and for the numbers of the chapters, which go on through the parts.
+// own where it stands (an element is the level as deep as it stands until the writer sets it otherwise); the
+// contents that came written is deleted; and three names are to have no number. Nothing is named anew by hand. The
+// pages are read for all of it, and for the numbers of the chapters, which go on through the parts.
 // Screenshots in e2e/output/whole-way-<n>-<what>.png.
 //
 //     node e2e/whole-way.mjs

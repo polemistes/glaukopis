@@ -371,7 +371,7 @@ pub struct Hung {
     pub called: String,
     /// They stand at the end of the document, each with a line in the text
     /// that says where it belongs. No design says so yet: the pages cannot
-    /// have it (`progress.md` of the typesetting, step 14).
+    /// have it.
     pub gathered: bool,
     pub gathered_title: String,
 }

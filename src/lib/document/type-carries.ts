@@ -1,12 +1,11 @@
 /**
- * What a type of the writer's own carries into a document that is given it
- * (step 22 of the typesetting anew): the writer's own kinds of paragraph and
- * of words that the document it was saved of had, where this one has none of
- * the same id; and the files of the fonts it is set in, which the document
- * then carries as it carries a font chosen for its words
- * (`carrying-fonts.ts`), so that its pages are the same on every computer.
- * The elements that its boxes show, with the images in them, are made in the
- * document when the type is chosen (`boxes.ts`).
+ * What a type of the writer's own carries into a document that is given it: the
+ * writer's own kinds of paragraph and of words that the document it was saved
+ * of had, where this one has none of the same id; and the files of the fonts it
+ * is set in, which the document then carries as it carries a font chosen for
+ * its words (`carrying-fonts.ts`), so that its pages are the same on every
+ * computer. The elements that its boxes show, with the images in them, are made
+ * in the document when the type is chosen (`boxes.ts`).
  *
  * Wherever a type comes to be held, the kinds are given in the same change
  * (`kindsCarried`), and the fonts after it (`carryTypeFonts`).

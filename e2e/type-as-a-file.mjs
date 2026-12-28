@@ -1,15 +1,15 @@
-// A type of one's own given to others as a file (typesetting anew, step 22):
-// the application running twice, each with a data directory of its own. The
-// first has a font of its own installed, and a type of the writer's own set
-// in it, which this script writes into `types/` of its data directory (as a
-// type saved of a document would be written there). A document is given the
-// type, and comes to carry the font; the type is saved as a file, which holds
-// the files of the font; it is deleted, and taken in again from the file,
-// listed at once under the writer's own. The second has no fonts at all, as
-// its file of fontconfig says: *Import a type…* stands where the types are
-// listed, the type is taken in from the file, listed at once, its font among
-// the files of the library; and a document given it has the pages of the
-// first, page by page, in the font that came with the type.
+// A type of one's own given to others as a file: the application running twice,
+// each with a data directory of its own. The first has a font of its own
+// installed, and a type of the writer's own set in it, which this script writes
+// into `types/` of its data directory (as a type saved of a document would be
+// written there). A document is given the type, and comes to carry the font;
+// the type is saved as a file, which holds the files of the font; it is
+// deleted, and taken in again from the file, listed at once under the writer's
+// own. The second has no fonts at all, as its file of fontconfig says: *Import
+// a type…* stands where the types are listed, the type is taken in from the
+// file, listed at once, its font among the files of the library; and a document
+// given it has the pages of the first, page by page, in the font that came with
+// the type.
 // Screenshots in e2e/output/type-as-a-file-<n>-<what>.png.
 //
 //     node e2e/type-as-a-file.mjs

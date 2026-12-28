@@ -1,16 +1,15 @@
 // Elements dragged to the pages, and a text
-// through several boxes (typesetting anew, step 19, sketches 18 to 21b). Two
-// pages are laid by the hook, as `laid-pages.mjs` lays them: the first with
-// a box for "The aurora", one for "The bear" and an empty one; the second
-// with two more boxes for "The aurora" and one for the running text. An
-// element of the text is dragged from the list onto the empty box, which
-// then contains it, and another onto the page where no box is, where a box is
-// drawn for it, as wide as the column; one that has a box already is not taken,
-// and nothing is dragged out of the text on the pages. A box of "The aurora" taken, the others
-// of its text are outlined and numbered, and the panel says "Box 2 of 3";
-// pressed, the boxes are pressed in another order, which the text then runs
-// in, and which one undo takes back. A ground said for all boxes of "The
-// aurora" is said of each.
+// through several boxes. Two pages are laid by the hook, as `laid-pages.mjs`
+// lays them: the first with a box for "The aurora", one for "The bear" and an
+// empty one; the second with two more boxes for "The aurora" and one for the
+// running text. An element of the text is dragged from the list onto the empty
+// box, which then contains it, and another onto the page where no box is, where
+// a box is drawn for it, as wide as the column; one that has a box already is
+// not taken, and nothing is dragged out of the text on the pages. A box of "The
+// aurora" taken, the others of its text are outlined and numbered, and the
+// panel says "Box 2 of 3"; pressed, the boxes are pressed in another order,
+// which the text then runs in, and which one undo takes back. A ground said for
+// all boxes of "The aurora" is said of each.
 // Screenshots in e2e/output/through-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

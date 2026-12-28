@@ -377,14 +377,14 @@ const documentFor = (project: Project, id: string, at?: string) =>
   at && id !== at && project.pathTo(id).includes(at) ? at : typesetOver(project, id);
 
 /**
- * The menu *Set as*, for all of some elements (sketch 30 of the typesetting):
- * *As it stands*, with what the first is by its place; the levels of the
- * document, then its other parts, by what the writer calls them; *More…*
- * with the other parts that come with Glaukopis; and *A part of your own…*.
- * Each sets every element as it, by its id (`as`): one step of undo. A check
- * stands at what they are all set as. The top of the project is no part of a
- * document: from its menu a part is put in, as from Insert, and `select` is
- * told of it. `at` is the document they are of, where the view knows it.
+ * The menu *Set as*, for all of some elements: *As it stands*, with what the
+ * first is by its place; the levels of the document, then its other parts, by
+ * what the writer calls them; *More…* with the other parts that come with
+ * Glaukopis; and *A part of your own…*. Each sets every element as it, by its
+ * id (`as`): one step of undo. A check stands at what they are all set as. The
+ * top of the project is no part of a document: from its menu a part is put in,
+ * as from Insert, and `select` is told of it. `at` is the document they are of,
+ * where the view knows it.
  */
 export function setAsItems(
   project: Project,

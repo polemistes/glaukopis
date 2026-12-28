@@ -1,10 +1,9 @@
 /**
- * Types of the writer's own (step 22 of the typesetting anew): what a
- * document has of its type, its design, its parts and what it requires,
- * saved by a name as a type that is listed first wherever types are chosen.
- * The core keeps them whole, a file each, in `types/` of the data folder
- * (`Templates::save_own`), and never writes or takes away a type that comes
- * with Glaukopis.
+ * Types of the writer's own: what a document has of its type, its design, its
+ * parts and what it requires, saved by a name as a type that is listed first
+ * wherever types are chosen. The core keeps them whole, a file each, in
+ * `types/` of the data folder (`Templates::save_own`), and never writes or
+ * takes away a type that comes with Glaukopis.
  *
  * What is saved of the document of an element is what everything reads of
  * it (`holderOf`, `typeAt`): the type it holds, with its parts in their
@@ -98,13 +97,13 @@ const GENERATED: ReadonlySet<string> = new Set<GeneratedPart>([
 ]);
 
 /**
- * The other parts a document can be saved as a type with (sketch 36): those it
- * has, in the order they stand, and after them those its type has and it has
- * not. It has one wherever it stands, under a chapter too, and though it is not
- * printed for the moment: the document holds the type afterwards, and an element
- * set as a part that is gone would be set as nothing. `order` is the same with
- * `body` where its text begins, the first element right under it that is a level
- * or no part at all. `is` is what the core told each element is.
+ * The other parts a document can be saved as a type with: those it has, in the
+ * order they stand, and after them those its type has and it has not. It has
+ * one wherever it stands, under a chapter too, and though it is not printed for
+ * the moment: the document holds the type afterwards, and an element set as a
+ * part that is gone would be set as nothing. `order` is the same with `body`
+ * where its text begins, the first element right under it that is a level or no
+ * part at all. `is` is what the core told each element is.
  */
 export function partsForType(
   project: Project,

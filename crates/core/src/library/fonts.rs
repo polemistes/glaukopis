@@ -77,8 +77,8 @@ fn take_in_one(library: &Mutex<Library>, path: &Path) -> Result<Option<FontFile>
 
 /// The files of fonts among those of the library, by their hashes, as a
 /// document carries them: for a type of the writer's own, which names the
-/// fonts it carries by their hashes alone (step 22 of the typesetting). What
-/// is not there, or is no font, is left out.
+/// fonts it carries by their hashes alone. What is not there, or is no font, is
+/// left out.
 pub fn of_library(library: &Mutex<Library>, hashes: &[String]) -> Vec<FontFile> {
     let mut out = Vec::new();
     for hash in hashes {

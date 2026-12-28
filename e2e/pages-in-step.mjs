@@ -1,16 +1,16 @@
-// Two texts kept in step all through (typesetting anew, step 21, sketch 27).
-// A document of a speech and its translation, both with numbers at places, is
-// opened from Org; the two elements are given to boxes on the two pages that
-// face each other, by the hook, as `pages-through.mjs` lays pages. The box of
-// the translation taken, the panel has In step with; pressed, the texts it can
-// be in step with are listed, the speech among them; chosen, the three ways
-// are there, each with what the core found under it, which is read against
-// what the core tells by itself. Two ways checked write two halves, one in
-// each element, with the same tie and the ways in their order, and the panel
-// says In step with The speech, as does that of the speech's box. One way
-// taken off keeps the other; the page's list of what was adjusted tells the
-// two once, and its arrow lets both halves go, which one undo brings back.
-// What the ties do to the pages is the engine's, and not held here.
+// Two texts kept in step all through. A document of a speech and its
+// translation, both with numbers at places, is opened from Org; the two
+// elements are given to boxes on the two pages that face each other, by the
+// hook, as `pages-through.mjs` lays pages. The box of the translation taken,
+// the panel has In step with; pressed, the texts it can be in step with are
+// listed, the speech among them; chosen, the three ways are there, each with
+// what the core found under it, which is read against what the core tells by
+// itself. Two ways checked write two halves, one in each element, with the same
+// tie and the ways in their order, and the panel says In step with The speech,
+// as does that of the speech's box. One way taken off keeps the other; the
+// page's list of what was adjusted tells the two once, and its arrow lets both
+// halves go, which one undo brings back. What the ties do to the pages is the
+// engine's, and not held here.
 // Screenshots in e2e/output/in-step-<what>.png.
 
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';

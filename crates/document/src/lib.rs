@@ -583,8 +583,8 @@ pub struct Section {
     /// The element the section was made from, for finding it again.
     pub element: Option<String>,
     /// What the writer set the element as (*Set as*): a level or an other part
-    /// of the design, by its id, which is never read as a word (`levels.md` of
-    /// the typesetting). Where the design has no such id it does nothing.
+    /// of the design, by its id, which is never read as a word. Where the
+    /// design has no such id it does nothing.
     #[serde(rename = "as", skip_serializing_if = "Option::is_none")]
     pub as_: Option<String>,
     /// What the document type that it came with calls it, by which the boxes of the design name it.

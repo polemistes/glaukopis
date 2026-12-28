@@ -1,15 +1,15 @@
-// What is told of a page (typesetting anew, step 20; sketches 9, 11 and 22).
-// A box drawn too small for the element it contains has a red sign, the panel
-// says how many lines of it are left over, and pressed another box is drawn that
-// it goes on in. One that cannot go on is marked as full, says so in words, and is
-// mended by each of its ways: the text made smaller, the box made larger by its
-// corner, and left as it is, the mark staying. A picture placed
-// under a heading that begins its page leaves the heading alone: that is said
-// at once beside it, and mended by making the picture smaller. Lines, words
-// and a space adjusted by hand on a page are listed from the page's own three
-// dots: one is shown on the page while it is pointed at, one is let go from
-// the list, one that no longer applies stands apart with why, and the whole
-// document is listed page by page. Each picture is looked at.
+// What is told of a page. A box drawn too small for the element it contains has
+// a red sign, the panel says how many lines of it are left over, and pressed
+// another box is drawn that it goes on in. One that cannot go on is marked as
+// full, says so in words, and is mended by each of its ways: the text made
+// smaller, the box made larger by its corner, and left as it is, the mark
+// staying. A picture placed under a heading that begins its page leaves the
+// heading alone: that is said at once beside it, and mended by making the
+// picture smaller. Lines, words and a space adjusted by hand on a page are
+// listed from the page's own three dots: one is shown on the page while it is
+// pointed at, one is let go from the list, one that no longer applies stands
+// apart with why, and the whole document is listed page by page. Each picture
+// is looked at.
 // Screenshots in e2e/output/told-<what>.png.
 //
 //     node e2e/pages-told.mjs

@@ -1,24 +1,21 @@
-// Levels, and the writer deciding (typesetting anew, step 29; sketches 29 to
-// 36, `docs/old/typesetting-anew/levels.md`). A plain document, The Sea, is
-// made into an academic book in the window itself: the button Levels opens the
-// panel beside the pages, where three levels are added and named Part, Chapter
-// and Section (29); Introduction and In the end are set as chapters, from the
-// row of the list and from the menu of the element, whose word at the row is
-// then green, and Label stands beside Set as (30); the lines of a chapter are
-// changed where they stand, Number written Chapter 1 and then I, Number shown,
-// From 1 again, and the pages follow (29, 29a, 29b); the other parts, a
-// preface and an appendix like a chapter, and a dedication added by Add (31).
-// The pages then hold the plan's table of examples, read in the PDF that is
-// printed. The number of a chapter stands by itself, by No, each by itself and
-// by being dragged off the name, and goes back by Back to the name (29c). The
-// number of a page is clicked and said from here on as i, ii, iii, and Page
-// numbers… in the menu of an element writes those of an appendix A-1 (32,
-// 32a). A box is made to shrink to fit, and a formula not to be made smaller
-// to fit (33, 34). The document is saved as a type of one's own with its parts
-// checked (36), and a new document of that type has the same levels and
-// numbers. Last a poster, as its type gives it: its frames wait, an element is
-// dragged into one, and an empty one is deleted (35). Screenshots in
-// e2e/output/levels-<sketch>.png.
+// Levels, and the writer deciding. A plain document, The Sea, is made into an
+// academic book in the window itself: the button Levels opens the panel beside
+// the pages, where three levels are added and named Part, Chapter and Section;
+// Introduction and In the end are set as chapters, from the row of the list and
+// from the menu of the element, whose word at the row is then green, and Label
+// stands beside Set as; the lines of a chapter are changed where they stand,
+// Number written Chapter 1 and then I, Number shown, From 1 again, and the
+// pages follow; the other parts, a preface and an appendix like a chapter, and
+// a dedication added by Add. The pages then hold the table of examples, read in
+// the PDF that is printed. The number of a chapter stands by itself, by No,
+// each by itself and by being dragged off the name, and goes back by Back to
+// the name. The number of a page is clicked and said from here on as i, ii,
+// iii, and Page numbers… in the menu of an element writes those of an appendix
+// A-1. A box is made to shrink to fit, and a formula not to be made smaller to
+// fit. The document is saved as a type of one's own with its parts checked, and
+// a new document of that type has the same levels and numbers. Last a poster,
+// as its type gives it: its frames wait, an element is dragged into one, and an
+// empty one is deleted. Screenshots in e2e/output/levels-<n>-<what>.png.
 //
 //     node e2e/levels.mjs
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -45,7 +42,7 @@ const prose = (count, from) => Array.from({ length: count }, (_, n) => words[(fr
 /** The text of an element: paragraphs, each beginning with a word of its own that the pages can be searched for. */
 const text = (mark, count) => Array.from({ length: count }, (_, p) => `${mark}${p} begins, ${prose(90, mark.length + p * 5)}`).join('\n\n');
 
-// The tree of the plan's examples (`levels.md`, *How much is tested*), but the chapter without a name.
+// The tree of the examples, but the chapter without a name.
 const TREE = [
   ['#', 'Before all', 'Fore'],
   ['##', 'Who helped', 'Helped'],
@@ -325,7 +322,7 @@ try {
   await asDocument('The Sea');
   await unfoldAll();
 
-  // ==== 29: the button Levels, and levels added to a plain document ====
+  // ==== the button Levels, and levels added to a plain document ====
   check('the bar of the pages has Levels', await app.exists('[data-pages-levels="off"]'));
   await openPanel();
   check('Levels opens the panel beside the pages', await app.exists(`${L}`) && (await app.exists('[data-pages-levels="on"]')));
@@ -347,7 +344,7 @@ try {
   check('and none of them was set so by hand', Object.values(said).every((one) => !one.byHand));
   await app.screenshot('levels-29-added');
 
-  // ==== 30: Set as, from the row and from the menu of the element ====
+  // ==== Set as, from the row and from the menu of the element ====
   await rowMenu('Introduction');
   const offered = await menuWords();
   check('the menu of a row has As it stands, the levels by what they are called, and the other parts', ['As it stands', 'Part', 'Chapter', 'Section'].every((w) => offered.includes(w)) && offered.includes('A part of your own…'), offered.join(' | '));
@@ -387,7 +384,7 @@ try {
   );
   await app.screenshot('levels-30-rows');
 
-  // ==== 31: the other parts ====
+  // ==== the other parts ====
   // Said before the chapters are numbered: what stands in a preface that is like no level is counted as a chapter.
   await openPanel();
   await app.click(`${L} [data-others]`);
@@ -415,7 +412,7 @@ try {
   check('Add gives the document a dedication, set as one', !!dedication && dedication[1].word === 'Dedication', JSON.stringify(Object.entries(said).filter(([, one]) => one.byHand)));
   check('and the panel says it has one', (await panelRows()).find((row) => row.id === 'dedication')?.aside === '1');
 
-  // ==== 29 and 29a: the lines of a chapter, and the pages following ====
+  // ==== the lines of a chapter, and the pages following ====
   await openPanel();
   await openLines(chapter);
   const shownLines = await app.exec(`return [...document.querySelectorAll('${L} [data-lines="${chapter}"] [data-line]')].map((e) => e.dataset.line)`);
@@ -436,7 +433,7 @@ try {
   all = await printed();
   check('written I, the tides are II', numberedSo(all, 'The tides', 'II') && numberedSo(all, 'Introduction', 'I'), all.slice(0, 400));
 
-  // ==== 29b: what the lines can be ====
+  // ==== what the lines can be ====
   const begins = await choicesOf(chapter, 'begins');
   check('Begins: where it comes, a new page, a right-hand or a left-hand page', begins?.all.join(' | ') === 'Continuous | On a new page | On a right-hand page | On a left-hand page', begins?.all.join(' | '));
   const numbered = await choicesOf(chapter, 'numbered');
@@ -455,7 +452,7 @@ try {
   await menuItem('Add level');
   await app.screenshot('levels-29b');
   await shut();
-  // The plan's levels: Part (`Part I`, on a right-hand page), Chapter (`1`), Section (`1.1`, in each Chapter).
+  // The levels: Part (`Part I`, on a right-hand page), Chapter (`1`), Section (`1.1`, in each Chapter).
   await openLines(part);
   await chooseLine(part, 'numbered', 'always');
   await writeLine(part, 'number', 'Part I');
@@ -468,7 +465,7 @@ try {
   await openLines(chapter);
   await writeLine(chapter, 'number', '1');
 
-  // ---- the plan's table of examples, as the pages print it ----
+  // ---- the table of examples, as the pages print it ----
   const table = [
     ['Before all', 'Preface', ''],
     ['Who helped', 'Section', ''],
@@ -499,7 +496,7 @@ try {
   );
   await chooseLine(chapter, 'again', '');
 
-  // ==== 29c: the number and the name, each by itself ====
+  // ==== the number and the name, each by itself ====
   const numberBox = () => boxWhere((box) => box.carries === 'number' && box.things[0]?.place.steps?.[0] === 'number');
   await openLines(chapter);
   await chooseLine(chapter, 'together', 'apart');
@@ -548,12 +545,12 @@ try {
   }
   await letGo();
 
-  // ==== 32: the number of a page, said where it is ====
+  // ==== the number of a page, said where it is ====
   // The plain type prints no numbers of pages: a box for them is given, as the design of a type gives it.
   await design({ 'pages/text/boxes/number': { ...(await boxWords(app, '{page}', 'Page number')), foot: -40, style: { align: 'middle' } } });
   const pageNumber = await until('the number of a page', async () => {
     const all = await maps(app);
-    // The box that prints the number of the page, by its name; a page after those that 29c laid out.
+    // The box that prints the number of the page, by its name; a page after those laid out above.
     const pageNumberOf = (map) => map?.boxes.find((box) => box.name === 'number' && box.carries === 'element');
     const at = all.findIndex((map, n) => n >= 4 && pageNumberOf(map));
     return at < 0 ? null : { page: at + 1, box: pageNumberOf(all[at]) };
@@ -595,7 +592,7 @@ try {
     check('let go of, they are as they were', (await hook('labels()')).every((label) => !/^[ivxlc]+$/.test(label)), (await hook('labels()')).join(' '));
   }
 
-  // ==== 32a: Page numbers… from the menu of an element ====
+  // ==== Page numbers… from the menu of an element ====
   await rowMenu('Winds by name');
   await menuItem('Page numbers…');
   await app.waitFor('[data-page-numbers-of]', 5000);
@@ -626,7 +623,7 @@ try {
   await app.press('Escape');
   await sleep(300);
 
-  // ==== 33: everything in a box made smaller to fit ====
+  // ==== everything in a box made smaller to fit ====
   await click(app, await wordAt(app, 'Tide1'));
   await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   const shrinks = await app.exists(app.panel.setting('shrink'));
@@ -641,7 +638,7 @@ try {
   }
   await letGo();
 
-  // ==== 34: a formula alone made smaller to fit ====
+  // ==== a formula alone made smaller to fit ====
   // One that stands on its page: what has no room in its box stands past it, and is not printed.
   const sizes = await hook('sizes()');
   const formulas = (await thingsOn(app)).filter((thing) => thing.kind === 'formula');
@@ -666,7 +663,7 @@ try {
   }
   await letGo();
 
-  // ==== 36: saved as a type of one's own, with its parts ====
+  // ==== saved as a type of one's own, with its parts ====
   await app.openChooser();
   await app.click('dialog[open] [data-save-type]');
   await app.waitFor('[data-type-naming] input');
@@ -703,7 +700,7 @@ try {
   );
   await app.click(`${L} [data-levels-close]`);
 
-  // ==== 35: a poster, as the type gives it ====
+  // ==== a poster, as the type gives it ====
   // The document is named otherwise than the element the file comes as, which is typeset by itself.
   await broughtIn(app, 'Poster of the evening', join(desk, 'waves.md'));
   await asDocument('Waves');

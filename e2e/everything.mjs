@@ -361,7 +361,7 @@ try {
   await until('the document', async () => (await panel())?.is === 'document');
   now = await panel();
   check('with nothing taken it is of the document', now.name === 'The Sea' && now.rows.some((one) => one.id === 'colours'));
-  // The levels and how they are numbered are said in the panel of levels, and no more here (step 29).
+  // The levels and how they are numbered are said in the panel of levels, and no more here.
   for (const group of ['fonts', 'notes', 'contents']) await open(group);
   await app.screenshot('everything-11-document.png');
   for (const group of ['fonts', 'notes', 'contents']) await close(group);

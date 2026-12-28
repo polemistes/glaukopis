@@ -10,8 +10,8 @@
 // of the element, which offers the levels and the type's parts, the rest under
 // More…: its label in the text, the checklist, with a limit of the document's
 // own; a second abstract, printed as the first is, since a document has as many
-// of a part as the writer gives it (step 29); a document made of it; and the
-// usual type in the settings.
+// of a part as the writer gives it; a document made of it; and the usual type
+// in the settings.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';

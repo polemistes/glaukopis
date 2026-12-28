@@ -1,12 +1,12 @@
 // Things beside each other that are higher than a page, and what stands past
-// the page (typesetting anew, step 28b). A table of many rows is put beside a
-// picture in the text: on the pages the two are set under each other, the
-// table over as many pages as it needs and the picture after it, nothing
-// stands past the foot of a page, and nothing is told of it. Then the tables
-// are turned on their side in the design: a table whose head and first row
-// are higher than the page is wide stands past the side of its page, and that
-// is told, by a sign at it on the page with its words, and before the
-// document is exported as a PDF or printed, a line that leads to it.
+// the page. A table of many rows is put beside a picture in the text: on the
+// pages the two are set under each other, the table over as many pages as it
+// needs and the picture after it, nothing stands past the foot of a page, and
+// nothing is told of it. Then the tables are turned on their side in the
+// design: a table whose head and first row are higher than the page is wide
+// stands past the side of its page, and that is told, by a sign at it on the
+// page with its words, and before the document is exported as a PDF or printed,
+// a line that leads to it.
 // Screenshots in e2e/output/pages-past-<what>.png.
 //
 //     node e2e/pages-past.mjs

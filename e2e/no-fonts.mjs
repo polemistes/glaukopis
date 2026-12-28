@@ -1,8 +1,8 @@
-// A computer with no font installed (typesetting anew, step 16): a document
-// with Greek, Cyrillic, code, a table and a formula has the same pages, dot by
-// dot, as where fonts are installed, since the fonts come with Glaukopis; the
-// window is read; and nothing is said of fonts. `FONTCONFIG_FILE` names the
-// fonts of a system to the web view and to the core alike.
+// A computer with no font installed: a document with Greek, Cyrillic, code, a
+// table and a formula has the same pages, dot by dot, as where fonts are
+// installed, since the fonts come with Glaukopis; the window is read; and
+// nothing is said of fonts. `FONTCONFIG_FILE` names the fonts of a system to
+// the web view and to the core alike.
 //
 //     node e2e/no-fonts.mjs
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

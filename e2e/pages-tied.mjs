@@ -1,12 +1,12 @@
-// Texts tied by hand on the pages (typesetting anew, step 21; sketches 26, 26a
-// and 28). A speech and its translation are given to boxes on two pages that
-// face each other. A word of the speech is taken, Tie pressed, a word of the
-// same text pressed, which does nothing, and then a word of the translation,
-// which ties the two: two halves, one in each element, each naming the
-// other. The tie is taken by its mark, held on the same page in its panel, shown
-// while a box of the speech is taken, listed with what was adjusted on the
-// page by its two words, and let go from that list, both halves. A line is
-// said to end its page, shown as on in the panel, listed, and let go again.
+// Texts tied by hand on the pages. A speech and its translation are given to
+// boxes on two pages that face each other. A word of the speech is taken, Tie
+// pressed, a word of the same text pressed, which does nothing, and then a word
+// of the translation, which ties the two: two halves, one in each element, each
+// naming the other. The tie is taken by its mark, held on the same page in its
+// panel, shown while a box of the speech is taken, listed with what was
+// adjusted on the page by its two words, and let go from that list, both
+// halves. A line is said to end its page, shown as on in the panel, listed, and
+// let go again.
 //
 // What the pages do with a tie and with where a page ends is the engine's,
 // which this script does not yet look at: it holds what the window writes, by

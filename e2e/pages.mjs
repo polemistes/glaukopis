@@ -1,12 +1,12 @@
-// The pages of a document in the window (typesetting anew, step 8): Pages as a
-// third view of a side; the pages made, drawn and scrolled, only those near the
-// view in the page; two beside each other, one under another, larger and
-// smaller; Go to the text at a word that is marked opens the text beside the pages with that
-// word selected, and with the cursor in a note its note; what is written there
-// is on the pages a moment after, and the page that is read stays where it is;
-// a paragraph of the text shown on its page; the side turned to its text and
-// back at the place that was read; a picture whose file is gone told of; and
-// where the pages were left kept when the application is opened again.
+// The pages of a document in the window: Pages as a third view of a side; the
+// pages made, drawn and scrolled, only those near the view in the page; two
+// beside each other, one under another, larger and smaller; Go to the text at a
+// word that is marked opens the text beside the pages with that word selected,
+// and with the cursor in a note its note; what is written there is on the pages
+// a moment after, and the page that is read stays where it is; a paragraph of
+// the text shown on its page; the side turned to its text and back at the place
+// that was read; a picture whose file is gone told of; and where the pages were
+// left kept when the application is opened again.
 //
 //     node e2e/pages.mjs            a small book
 //     node e2e/pages.mjs long       a book of some 500 pages, measured as well
@@ -20,7 +20,7 @@ const long = process.argv[2] === 'long';
 
 /**
  * Says what the child that makes the pages holds in memory, once it has been asked nothing for a moment and
- * has given back what it holds nothing in (step 27f of the typesetting).
+ * has given back what it holds nothing in.
  */
 async function held(when) {
   await sleep(1500);

@@ -1,9 +1,9 @@
-// The profile of a press that a printer sent, carried as a font is (typesetting
-// anew, step 27f): a document exported for a press of the writer's own, added
-// in the dialog of the export, carries its profile; the files of the library
-// say that the document uses it; the document copied with Ctrl into another,
-// with its settings, takes the profile along, and the other carries it too,
-// so that the files then say two documents use it. No errors in the page.
+// The profile of a press that a printer sent, carried as a font is: a document
+// exported for a press of the writer's own, added in the dialog of the export,
+// carries its profile; the files of the library say that the document uses it;
+// the document copied with Ctrl into another, with its settings, takes the
+// profile along, and the other carries it too, so that the files then say two
+// documents use it. No errors in the page.
 // Screenshots in e2e/output/profiles-carried-<what>.png.
 
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

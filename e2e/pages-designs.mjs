@@ -1,13 +1,13 @@
-// Another design for a page, a new one, and a design made of a page (typesetting
-// anew, step 20; sketches 15, 25 and 25a). A page is taken and the panel says its
-// design; pressed, the designs of the document are shown as small pages, and
-// pointing at one shows the page made by it in its place. Another design is
-// chosen for that page alone and taken back, then for every page like it. A
-// page laid by hand, with three boxes of elements, is made a design by a name;
-// that is chosen for another page, whose boxes then wait with "Choose an
-// element": one is given an element from its own list, one by dragging an
-// element from the list of documents. Last, in a document divided into
-// chapters, a design is chosen for the first page of every chapter.
+// Another design for a page, a new one, and a design made of a page. A page is
+// taken and the panel says its design; pressed, the designs of the document are
+// shown as small pages, and pointing at one shows the page made by it in its
+// place. Another design is chosen for that page alone and taken back, then for
+// every page like it. A page laid by hand, with three boxes of elements, is
+// made a design by a name; that is chosen for another page, whose boxes then
+// wait with "Choose an element": one is given an element from its own list, one
+// by dragging an element from the list of documents. Last, in a document
+// divided into chapters, a design is chosen for the first page of every
+// chapter.
 // Screenshots in e2e/output/designs-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -149,7 +149,7 @@ try {
   });
   await sleep(1500);
 
-  // ---- the design of a page, and the designs as small pages (sketch 15) ----
+  // ---- the design of a page, and the designs as small pages ----
   const n = await takePage(app, 'Table3');
   check('a page of the running text is past the first', n > 1, `page ${n}`);
   check('the panel says its design', JSON.stringify(await designNow(app)) === JSON.stringify(['text', 'Text']), JSON.stringify(await designNow(app)));
@@ -205,7 +205,7 @@ try {
   now = await maps(app);
   check('and taken back', now.every((map) => columnsOf(map) <= 1), now.map(columnsOf).join());
 
-  // ---- a design made of a page laid by hand (sketch 25) ----
+  // ---- a design made of a page laid by hand ----
   const added = await hook(app, 'lay(1, arguments[0])', { do: 'after', id: 'north' });
   await until('the page added', async () => (await hook(app, 'laid()'))[1]?.design === 'page-north', 20000);
   await drawn(app);
@@ -240,7 +240,7 @@ try {
   await app.screenshot('designs-25-made.png');
   await app.press('Escape');
 
-  // ---- chosen for another page, whose boxes wait (sketch 25a) ----
+  // ---- chosen for another page, whose boxes wait ----
   const other = await takePage(app, 'Night1');
   const list = await openDesigns(app);
   check('it stands among the designs of the document', list.some((d) => d[1] === 'Two texts and a song' && /^design-/.test(d[0])), JSON.stringify(list));

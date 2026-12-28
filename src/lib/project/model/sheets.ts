@@ -1,12 +1,11 @@
 /**
  * The sheets of rich text made ordinary text. A text could hold a stretch
  * in which the look was set by hand, a block of its own in the document with
- * the paragraphs in it; there are none any more (the typesetting made anew,
- * 2026-12-12). What stood in one stands where it stood, paragraph by
- * paragraph, each of its own kind, with the comments on its words; the
- * fonts, sizes and colours of words and how a paragraph stood by hand are
- * gone. Done before a text is shown: the binding of the editor takes out of
- * the document whatever its schema does not know.
+ * the paragraphs in it; there are none any more. What stood in one stands where
+ * it stood, paragraph by paragraph, each of its own kind, with the comments on
+ * its words; the fonts, sizes and colours of words and how a paragraph stood by
+ * hand are gone. Done before a text is shown: the binding of the editor takes
+ * out of the document whatever its schema does not know.
  *
  * Two computers of a writer may each do it before they meet. So what is put
  * in is written under a number made of the sheet itself, what is in it and

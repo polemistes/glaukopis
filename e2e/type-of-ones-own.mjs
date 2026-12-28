@@ -1,10 +1,10 @@
-// A document type of one's own (typesetting anew, step 22), made in the window alone, nothing written by hand in a
-// file: a document of the general Manuscript is made into what a journal asks for, on its pages: its font and size,
-// its line spacing, its margins, its lines numbered, the name of the journal at the top of every page, and a
-// reference style of its own made by New style…; and a choice of its own, of which one option has another margin. It is
-// saved by Save as a type of your own… as The Journal of Northern Studies, with a description, and its pages are as they were. A second document of the same text, given that type, has the
-// same pages. The type is renamed from its menu, and deleted, with the second document's pages unchanged and its type
-// kept in it. Screenshots in e2e/output/own-type-<n>-<what>.png.
+// A document type of one's own, made in the window alone, nothing written by hand in a file: a document of the general
+// Manuscript is made into what a journal asks for, on its pages: its font and size, its line spacing, its margins, its
+// lines numbered, the name of the journal at the top of every page, and a reference style of its own made by New style…;
+// and a choice of its own, of which one option has another margin. It is saved by Save as a type of your own… as The
+// Journal of Northern Studies, with a description, and its pages are as they were. A second document of the same text,
+// given that type, has the same pages. The type is renamed from its menu, and deleted, with the second document's pages
+// unchanged and its type kept in it. Screenshots in e2e/output/own-type-<n>-<what>.png.
 //
 //     node e2e/type-of-ones-own.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

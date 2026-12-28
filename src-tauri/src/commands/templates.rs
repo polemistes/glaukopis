@@ -21,8 +21,8 @@ pub fn templates_get(state: State<'_, AppState>, id: String) -> CommandResult<Te
 }
 
 /// Saves a type of the writer's own, whole: under its id where it is one of
-/// theirs, else under a new one made of its name (the plan of the typesetting,
-/// step 22). Returns it as the list has it.
+/// theirs, else under a new one made of its name. Returns it as the list has
+/// it.
 #[tauri::command(async)]
 pub fn templates_save_own(state: State<'_, AppState>, template: Template) -> CommandResult<TemplateSummary> {
     Ok(state.templates.save_own(template)?)
@@ -59,7 +59,7 @@ pub fn templates_design(state: State<'_, AppState>, id: String) -> CommandResult
 }
 
 /// The design of a type with options of the few choices it names taken, by
-/// the ids of the choices (sketch 1 of the typesetting).
+/// the ids of the choices.
 #[tauri::command(async)]
 pub fn templates_design_with(
     state: State<'_, AppState>,

@@ -1,12 +1,11 @@
-// What is copied of a text is as it is seen (step 27a of the typesetting):
-// a text with a line break, italics, a citation, a note, a list within a
-// list, a table and a quotation is copied by Ctrl+C through the system's
-// clipboard; its words are as the text shows them, with no signs; its
-// HTML, read by Pandoc, has the lists, the table and the quotation; and
-// pasted into another element by Ctrl+V it is the text it was. The signs
-// of Org and Markdown in text that is pasted stay as they are written. And
-// an element that is copied in the diagram gives other programs its name and
-// its text, and is pasted there as an element.
+// What is copied of a text is as it is seen: a text with a line break, italics,
+// a citation, a note, a list within a list, a table and a quotation is copied
+// by Ctrl+C through the system's clipboard; its words are as the text shows
+// them, with no signs; its HTML, read by Pandoc, has the lists, the table and
+// the quotation; and pasted into another element by Ctrl+V it is the text it
+// was. The signs of Org and Markdown in text that is pasted stay as they are
+// written. And an element that is copied in the diagram gives other programs
+// its name and its text, and is pasted there as an element.
 
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';

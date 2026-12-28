@@ -1,12 +1,12 @@
-// What stands at the edge of the page (typesetting anew, step 27b). A magazine
-// whose article has a whole page of picture, the picture to the cut and past
-// it, and the words said of it under it; each box of a picture names the
-// picture it has, since none goes into a box by itself (step 29). A picture across two pages
-// that face each other is in the map of both: clicked on the second, it is the
-// picture of the first that is taken, marked on both, and what is adjusted
-// there is adjusted of it. And the export for a printing press says where
-// words stand so near the edge that they may be cut off, a line leading to
-// the page. Screenshots in e2e/output/edge-<what>.png.
+// What stands at the edge of the page. A magazine whose article has a whole
+// page of picture, the picture to the cut and past it, and the words said of it
+// under it; each box of a picture names the picture it has, since none goes
+// into a box by itself. A picture across two pages that face each other is in
+// the map of both: clicked on the second, it is the picture of the first that
+// is taken, marked on both, and what is adjusted there is adjusted of it. And
+// the export for a printing press says where words stand so near the edge that
+// they may be cut off, a line leading to the page. Screenshots in
+// e2e/output/edge-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -119,7 +119,7 @@ try {
       picture && Math.abs(picture.width - (width + 8.5)) < 1 && picture.y <= -8 && (shown.left ? picture.x <= -8 : picture.x <= 0.5),
       picture && `${picture.x} ${picture.y} ${picture.width}`,
     );
-    // Words stand where their box puts them: no rule moves them in from the edge of the page (levels.md, *Boxes*).
+    // Words stand where their box puts them: no rule moves them in from the edge of the page.
     check('the words said of it stand under the picture', lines.length >= 1 && lines.every((line) => line.y > picture.y + picture.height && line.y + line.height < height));
     await toPage(app, shown.number);
     await app.screenshot('edge-picture-page.png');

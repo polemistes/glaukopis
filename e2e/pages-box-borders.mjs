@@ -1,13 +1,13 @@
-// The borders of all boxes, and a box dragged to another page (typesetting
-// anew, step 27b). The switch in the bar over the pages draws a thin line
-// round every box: the running text, the head, the number and a box with
-// nothing in it, dashed; nothing of it is in the PDF of the pages. A box drawn on
-// the first page, which holds an element written further on, is dragged by its
-// inside down past the foot of the view, the pages scrolling, onto the third
-// page, and stands there where it was let go, said from that page's margins;
-// undo brings it back to the first page; dragged there again, it stays with
-// the text of that page when words are written before it in the first
-// paragraph. Screenshots in e2e/output/borders-<what>.png.
+// The borders of all boxes, and a box dragged to another page. The switch in
+// the bar over the pages draws a thin line round every box: the running text,
+// the head, the number and a box with nothing in it, dashed; nothing of it is
+// in the PDF of the pages. A box drawn on the first page, which holds an
+// element written further on, is dragged by its inside down past the foot of
+// the view, the pages scrolling, onto the third page, and stands there where it
+// was let go, said from that page's margins; undo brings it back to the first
+// page; dragged there again, it stays with the text of that page when words are
+// written before it in the first paragraph. Screenshots in
+// e2e/output/borders-<what>.png.
 //
 //     node e2e/pages-box-borders.mjs
 

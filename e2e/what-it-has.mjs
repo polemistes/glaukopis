@@ -1,12 +1,12 @@
-// What a document has of its type (typesetting anew, step 17; since step 29 in
-// the panel of levels, `levels.md`): under the type in use in the tab Document
-// type of Document properties stands Levels and parts…, which closes the window
-// and opens the panel beside the pages. There stand the levels of the type, each
-// with an example of its number, and the other parts it lists, in its order,
-// each with how many the document has or with Add, which puts it where the type
-// has it, one Undo taking it away. The type in use is in view as the tab is
-// opened; chosen, a type stays where it was pressed. A part set by the writer is
-// counted with those added, and a type with one level, the letter, has it alone.
+// What a document has of its type, in the panel of levels: under the type in
+// use in the tab Document type of Document properties stands Levels and parts…,
+// which closes the window and opens the panel beside the pages. There stand the
+// levels of the type, each with an example of its number, and the other parts
+// it lists, in its order, each with how many the document has or with Add,
+// which puts it where the type has it, one Undo taking it away. The type in use
+// is in view as the tab is opened; chosen, a type stays where it was pressed. A
+// part set by the writer is counted with those added, and a type with one
+// level, the letter, has it alone.
 // Screenshots in e2e/output/what-it-has-<n>-<what>.png.
 //
 //     node e2e/what-it-has.mjs

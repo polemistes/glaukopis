@@ -1,12 +1,12 @@
-// Choosing a document type on the pages (sketch 1 of the typesetting, step 22):
-// a novel of a few chapters with a title block, opened with its pages; the
-// choosing opened from the tab Document type of Document properties, which
-// closes; every general type as a page of the document set in it, the novel
-// taken with the options it has, and the page that stands for a type the first
-// on which the running text stands, not the title block's; the textbook taken
-// and three of its choices changed, its page seen to change with the page size and the numbers; Use this,
-// the pages of the side then those of the textbook with the options taken, and
-// the choosing opened anew from Document type, first in the panel, telling them again;
+// Choosing a document type on the pages: a novel of a few chapters with a title
+// block, opened with its pages; the choosing opened from the tab Document type
+// of Document properties, which closes; every general type as a page of the
+// document set in it, the novel taken with the options it has, and the page
+// that stands for a type the first on which the running text stands, not the
+// title block's; the textbook taken and three of its choices changed, its page
+// seen to change with the page size and the numbers; Use this, the pages of the
+// side then those of the textbook with the options taken, and the choosing
+// opened anew from Document type, first in the panel, telling them again;
 // Escape back to the pages, nothing chosen; undone, the novel's pages again;
 // and a double click on a type, which chooses it. Every type with pages of its own looks
 // otherwise than the plain document; with `options`, every type that names its choices is taken with other options.
@@ -42,7 +42,7 @@ const otherwise = {
     { font: 'liberation-sans', numbers: 'none' },
   ],
 };
-// Every other type that names its own choices is taken once with the second option of each (step 23).
+// Every other type that names its own choices is taken once with the second option of each.
 for (const file of readdirSync(join(import.meta.dirname, '../resources/templates'))) {
   if (!file.endsWith('.json')) continue;
   const type = JSON.parse(readFileSync(join(import.meta.dirname, '../resources/templates', file), 'utf8'));

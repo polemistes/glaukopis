@@ -1,11 +1,11 @@
-// A PDF exported for a printing press and for an archive (typesetting anew,
-// step 26): a letter whose pages have a ground that reaches their edges and
-// a photograph of few dots. Export… asks what a PDF is made for; for a press,
-// what the document lacks is said before the file is written, a line taking
-// the writer to its page; the file for a press has the profile of the press
-// and the marks, the one for an archive says that it is PDF/A. A profile of
-// one's own is added and chosen, and is the press the next time, also when
-// the dialog is in Norwegian, which has no English in it.
+// A PDF exported for a printing press and for an archive: a letter whose pages
+// have a ground that reaches their edges and a photograph of few dots. Export…
+// asks what a PDF is made for; for a press, what the document lacks is said
+// before the file is written, a line taking the writer to its page; the file
+// for a press has the profile of the press and the marks, the one for an
+// archive says that it is PDF/A. A profile of one's own is added and chosen,
+// and is the press the next time, also when the dialog is in Norwegian, which
+// has no English in it.
 // Screenshots in e2e/output/print-<what>.png.
 
 import { spawnSync } from 'node:child_process';

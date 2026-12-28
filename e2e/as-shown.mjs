@@ -1,9 +1,9 @@
-// What is seen is what is printed (typesetting anew, step 13): a document
-// whose pages were adjusted by hand, a margin for all of them and the size of
-// one paragraph, is exported as a PDF and printed, and each page of both is
-// laid over the page that the window shows. What the file says of the
-// document besides, its bookmarks and where its words lead; that an
-// anonymized one names nobody; and that nothing is written for Typst on the way.
+// What is seen is what is printed: a document whose pages were adjusted by
+// hand, a margin for all of them and the size of one paragraph, is exported as
+// a PDF and printed, and each page of both is laid over the page that the
+// window shows. What the file says of the document besides, its bookmarks and
+// where its words lead; that an anonymized one names nobody; and that nothing
+// is written for Typst on the way.
 //
 //     node e2e/as-shown.mjs
 import { execFileSync, spawnSync } from 'node:child_process';

@@ -1,6 +1,6 @@
 //! A document type of the writer's own as one file, to be given to others
-//! and taken in from (the plan of the typesetting, step 22): written and
-//! read by the means a project as one file is (`onefile.rs`), a zip:
+//! and taken in from: written and read by the means a project as one file is
+//! (`onefile.rs`), a zip:
 //!
 //! ```text
 //! manifest.json            the form, the type's name, when and by what it was written

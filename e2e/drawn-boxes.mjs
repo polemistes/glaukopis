@@ -1,11 +1,11 @@
-// Boxes that are drawn on single pages (typesetting anew, step 19), as the
-// engine keeps them: drawn here by the hook, as the pointer draws them, each
-// kept as one adjustment. A box that names an element written elsewhere
-// stands on the page it was drawn on, with that element in it and out of the
-// text; one that names an element which begins on its page goes with that;
-// what has no room goes on in the next box that names it; a box says which
-// style its text is of; undone, the text is as it was. And a poster: a
-// document of a few elements, each given to a box, is one page.
+// Boxes that are drawn on single pages, as the engine keeps them: drawn here by
+// the hook, as the pointer draws them, each kept as one adjustment. A box that
+// names an element written elsewhere stands on the page it was drawn on, with
+// that element in it and out of the text; one that names an element which
+// begins on its page goes with that; what has no room goes on in the next box
+// that names it; a box says which style its text is of; undone, the text is as
+// it was. And a poster: a document of a few elements, each given to a box, is
+// one page.
 // Screenshots in e2e/output/drawn-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

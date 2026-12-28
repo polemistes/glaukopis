@@ -1,13 +1,13 @@
-// The rest of what stands in a document, on its pages (typesetting anew, step
-// 11). A book that is brought in with tables, formulas, code, an image and
-// notes, and given a title page, a contents, a list of tables (whose numbers
-// are left out as it is brought in, and counted) and a bibliography: a table is
-// whole on a page, and one that is higher than a page goes on with its head
-// again; a word in a cell is taken with its cell and its table on the path, the
-// table is made narrower and a column wider, and that undone; an entry of the
-// contents has the number of the page its chapter begins on, also when that has
-// moved, and leads there, from the bar and by Ctrl and a click; what points to
-// the page of a table says it; a double click in a cell opens its text.
+// The rest of what stands in a document, on its pages. A book that is brought
+// in with tables, formulas, code, an image and notes, and given a title page, a
+// contents, a list of tables (whose numbers are left out as it is brought in,
+// and counted) and a bibliography: a table is whole on a page, and one that is
+// higher than a page goes on with its head again; a word in a cell is taken
+// with its cell and its table on the path, the table is made narrower and a
+// column wider, and that undone; an entry of the contents has the number of the
+// page its chapter begins on, also when that has moved, and leads there, from
+// the bar and by Ctrl and a click; what points to the page of a table says it;
+// a double click in a cell opens its text.
 //
 //     node e2e/whole-document.mjs
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
