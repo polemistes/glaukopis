@@ -270,6 +270,37 @@ describe('where it stands', () => {
     expect(thereOn(note, map, size).map((there) => there.area.y)).toEqual([420]);
   });
 
+  it('a note that stands after another by its lines, from where it begins to where it ends', () => {
+    // Three on three lines: "one two | a b c", "d e | x y", "z".
+    const note = (n: number, y: number, height: number, lines: MapLine[]): MapThing => ({
+      ...text(0, y, lines),
+      kind: 'note',
+      place: { element: 'a', steps: [{ block: 0 }, { note: n }] },
+      style: 'note',
+      height,
+    });
+    const single = { ...note(1, 400, 12, [line(50, 400, 0, 2)]), width: 90 };
+    const over = note(2, 400, 26, [line(200, 400, 0, 3), line(50, 414, 18, 2)]);
+    const last = note(3, 414, 26, [line(200, 414, 0, 2), line(50, 428, 12, 1)]);
+    const map = page(1, box([first, single, over, last]));
+    const areaOf = ({ place, kind, style }: MapThing, on = map) =>
+      thereOn(
+        { page: 1, box: { name: 'text', nth: 0 }, thing: { place, kind, style } },
+        on,
+        size,
+      )[0].area;
+    const rooms = (...of: [x: number, y: number, width: number][]) =>
+      of.map(([x, y, width]) => ({ x, y, width, height: 12 }));
+    expect(areaOf(over).lines).toEqual(rooms([200, 400, 140], [50, 414, 90]));
+    expect(areaOf(last).lines).toEqual(rooms([200, 414, 90], [50, 428, 40]));
+    // One on a single line has the room of its words already, and a paragraph with lines of its own all of its room.
+    expect([areaOf(single).lines, areaOf(first).lines]).toEqual([undefined, undefined]);
+    expect(areaOf(over, page(1, box([over]))).lines).toBeUndefined();
+    // In another column stand other lines at the same height.
+    const beside = { ...single, x: 370, lines: [line(370, 414, 0, 2)] };
+    expect(areaOf(over, page(1, box([over, beside]))).lines).toBeUndefined();
+  });
+
   it('words that are marked on every line that they go over, as far into a word as their letters', () => {
     const marked: Way = { ...into(one, [110, 66]), word: { from: 33, to: 47 } };
     const areas = thereOn(marked, one, size).map(({ area }) => [area.y, area.x, area.width]);

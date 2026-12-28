@@ -326,13 +326,19 @@ export interface PageSize {
   on?: string;
 }
 
-/** A part of a page, in points from its top left corner, and what it is turned about, the outermost first. */
-export interface Area {
+/** A room on a page, in points from its top left corner. */
+export interface Room {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+/** A part of a page, and what it is turned about, the outermost first. */
+export interface Area extends Room {
   turns?: { x: number; y: number; by: number }[];
+  /** Of a text that begins or ends on a line with another, as a note after a note: its lines, from the first to the last. The rest of the room is not all of it. */
+  lines?: Room[];
 }
 
 /** The way to a box of a page. */
@@ -459,6 +465,9 @@ export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
     ...(area.turns
       ? { turns: area.turns.map((turn) => ({ ...turn, x: turn.x - facing.left })) }
       : {}),
+    ...(area.lines
+      ? { lines: area.lines.map((line) => ({ ...line, x: line.x - facing.left })) }
+      : {}),
   });
   return [
     ...own,
@@ -510,7 +519,8 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
         continue;
       }
       if (!way.line) {
-        out.push({ area: { ...plain(thing), ...turns }, box, thing });
+        const lines = linesAmong(thing, box.things);
+        out.push({ area: { ...plain(thing), ...turns, ...(lines && { lines }) }, box, thing });
         continue;
       }
       const line = lineFrom(thing, way);
@@ -532,6 +542,41 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
       } else out.push({ ...there, area: { x, y, width, height, ...turns } });
     }
   return out;
+}
+
+/** Two lines whose letters stand at one height, but for what is lost as that is told. */
+const ON_ONE = 0.05;
+const level = (a: MapLine, b: MapLine) => Math.abs(a.base - b.base) < ON_ONE;
+
+/**
+ * The lines of a text that goes over more than one, where another of the same box stands on its first or its last: beside
+ * its words, and in the room that it takes. Nothing of a text that has its lines for itself, nor of one on a single line,
+ * whose room is told as no more than its own.
+ */
+function linesAmong(thing: MapThing, all: readonly MapThing[]): Room[] | undefined {
+  const lines = thing.lines ?? [];
+  const [first, last] = [lines[0], lines[lines.length - 1]];
+  // What is turned by itself is told of as if it were not, and says nothing of what it stands beside.
+  if (!first || level(first, last) || thing.turn) return undefined;
+  const beside = (line: MapLine | undefined) =>
+    !!line &&
+    (level(line, first) || level(line, last)) &&
+    line.x > thing.x - ON_ONE &&
+    line.x + line.width < thing.x + thing.width + ON_ONE;
+  if (!all.some((one) => one !== thing && (beside(one.lines?.[0]) || beside(one.lines?.at(-1)))))
+    return undefined;
+  const rooms: Room[] = [];
+  lines.forEach((line, n) => {
+    const { x, y, width, height } = line;
+    const before = rooms[rooms.length - 1];
+    // On both sides of an image that it goes round there are two at one height.
+    if (before && level(line, lines[n - 1])) {
+      const right = Math.max(before.x + before.width, x + width);
+      before.x = Math.min(before.x, x);
+      before.width = right - before.x;
+    } else rooms.push({ x, y, width, height });
+  });
+  return rooms;
 }
 
 /** Where some letters of a text stand on a line of it, from the first of them there to the last; nothing where none do. */

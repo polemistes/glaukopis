@@ -103,7 +103,9 @@ The way in at the head of the panel (`pathOf`) leads outwards again, to the page
 document; and *Layers* takes any box of a page, and brings it into view.
 
 `thereOn` goes the other way, from a way to where it stands on a page. What is marked
-(`Marked.svelte`) and what can be dragged is worked out by it.
+(`Marked.svelte`) and what can be dragged is worked out by it. A text that begins or ends on a line with
+another, as a note that stands after a note, or what a heading is run into, has its lines there too (`Area.lines`), and
+is marked along them, over nothing of the other.
 
 Other things done with the pointer, all begun in `PagesView.svelte`: Ctrl and a click follows what
 the words lead to (`leading.ts`); a drag moves something, marks words or draws round boxes (see *What is moved*); a
