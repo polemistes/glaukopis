@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Numbering } from '$lib/api/numberings';
 import { nameOf, namesOf } from './names';
-import { namesIn, patternKept, patternShown } from './patterns';
+import { namesIn as namesAmong, patternKept, patternShown } from './patterns';
 
 const chapter: Numbering = { id: 'c', name: 'Chapter', numbers: 'places' };
 const lines: Numbering = { id: 'l', numbers: 'lines' };
@@ -25,6 +25,8 @@ describe('what a numbering is called', () => {
 
 describe('the text of a number', () => {
   const kept = '%% %{c}:%n';
+  const namesIn = (pattern: string, others: Numbering[], all = others) =>
+    namesAmong(pattern, others, namesOf(all));
 
   it('is shown with the names of others, and kept with their ids', () => {
     const names = namesIn(kept, [chapter, lines]);
@@ -44,6 +46,8 @@ describe('the text of a number', () => {
     const names = namesIn('%{m}', [lines, more]);
     expect(patternShown('%{m}', names)).toBe('%{Lines (2)}');
     expect(patternKept('%{Lines}%{Lines (2)}', names)).toBe('%{l}%{m}');
+    // Also where the first of them is the one whose text it is.
+    expect(patternShown('%{m}', namesIn('%{m}', [more], [lines, more]))).toBe('%{Lines (2)}');
   });
 
   it('keeps one that is gone as it is, and is not kept with a name that is that of none', () => {

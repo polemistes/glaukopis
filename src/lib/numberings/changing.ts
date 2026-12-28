@@ -6,6 +6,7 @@
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { numberingsReaching, type Reached } from '$lib/project/model/numberings-reach';
+import { namesOf } from './names';
 import { ofTypeAt, sayOfType } from './of-type';
 import type { Change } from './settings';
 
@@ -28,6 +29,10 @@ export function reachingAt(project: Project, at: string, element: string): Reach
   const { way, inBox } = wayTo(project, element);
   return numberingsReaching(project, element, ofTypeAt(project, at), inBox ? way[0] : null);
 }
+
+/** What each of those is called, by its id: as the list *Numbering* of the element has it, and so everywhere one of several is named. Reactive. */
+export const namesAt = (project: Project, at: string, element: string): Map<string, string> =>
+  namesOf(reachingAt(project, at, element).map(({ of }) => of));
 
 /** Does something to a project as one step of undo. */
 export function step(project: Project, does: () => void) {

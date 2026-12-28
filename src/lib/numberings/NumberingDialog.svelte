@@ -5,8 +5,7 @@
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import type { NumberingAsked } from './asking.svelte';
-  import { belongsOf, changeReached, reachingAt, step } from './changing';
-  import { nameOf } from './names';
+  import { belongsOf, changeReached, namesAt, reachingAt, step } from './changing';
   import NumberingSettings from './NumberingSettings.svelte';
   import { asInType, isOtherwise } from './of-type';
 
@@ -36,7 +35,7 @@
   <Dialog
     open
     title={t('numberings-title')}
-    subtitle={nameOf(reached.of)}
+    subtitle={namesAt(project, at, element).get(id)}
     width={540}
     written={false}
     {onclose}

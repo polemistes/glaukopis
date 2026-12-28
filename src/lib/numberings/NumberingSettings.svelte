@@ -181,6 +181,7 @@
         label={t('numberings-text')}
         pattern={of.text}
         {others}
+        called={names}
         onsay={(text) => change({ text })}
       />
     </div>
@@ -190,6 +191,7 @@
         label={t('numberings-refers')}
         pattern={of.refers}
         {others}
+        called={names}
         onsay={(refers) => change({ refers })}
       />
     </div>

@@ -145,6 +145,18 @@ describe('the menu of a number', () => {
     });
   });
 
+  it('calls two that have no name as the list of them does', () => {
+    const { p, ids } = projectOf([verse('a', 'b')]);
+    p.addNumberings(PROJECT, [
+      { id: 'L', numbers: 'lines' },
+      { id: 'M', numbers: 'lines' },
+    ]);
+    expect(menuOf(p, ids[0], 0, 1).map(label)).toEqual(['Lines', 'Lines (2)']);
+    const paragraphs = [{ element: ids[0], steps: [{ block: 0 }] }];
+    const held = numberingItem({ project: p, at: PROJECT, paragraphs, kinds: ['line'] });
+    expect(stands((held as { items: MenuItem[] }).items)).toEqual(['+Lines', '+Lines (2)', 'New…']);
+  });
+
   it('takes a number at a place away where it is to be none', () => {
     const place = { kind: 'place' as const, numbering: 'P' };
     const { p, ids } = projectOf([paragraph([words('a'), place, words('b'), place])]);

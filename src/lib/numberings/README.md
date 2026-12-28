@@ -47,6 +47,8 @@ itself, and `changing/numberings.ts` all that changes them.
   them is another, or stands elsewhere: who shows them does nothing then.
 - **A text that is drawn is not made anew for its numbers**: with each line that is written in one, those of all texts after it are others.
 - A number is an empty element, whose words the style sheet writes (`data-n`): so what reads the text in the page passes over it.
+- **A numbering has one name in an element**, that by which the list there has it: where several are called the same, the later have
+  a number after it. Who names one asks `namesAt` (`changing.ts`), and never tells some of them apart by themselves.
 - A numbering is known by its id, and the nearest over a text is meant: so a copy of an element keeps what is said in its
   text, and is counted by its own.
 - What is said by hand of a passage or a paragraph stands at its first line.

@@ -14,12 +14,14 @@
     pattern: string | undefined;
     /** The others whose number it can have. */
     others: readonly Numbering[];
+    /** What each is called, by its id. */
+    called: ReadonlyMap<string, string>;
     onsay: (pattern: string | undefined) => void;
   }
 
-  let { label, pattern, others, onsay }: Props = $props();
+  let { label, pattern, others, called, onsay }: Props = $props();
 
-  const names = $derived(namesIn(pattern, others));
+  const names = $derived(namesIn(pattern, others, called));
   const shown = $derived(patternShown(pattern ?? NUMBER_ALONE, names));
   let field = $state<HTMLInputElement>();
 

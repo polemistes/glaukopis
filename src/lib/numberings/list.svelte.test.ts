@@ -187,6 +187,29 @@ describe('the list of the numberings of an element', () => {
     expect(project.node(PROJECT)!.numberings[1].refers).toBe('%{c}:%n');
   });
 
+  it('calls each the same wherever one is named, also where several have no name', async () => {
+    const { project } = sea();
+    for (const id of ['p1', 'p2', 'p3']) project.addNumbering(PROJECT, { numbers: 'places' }, id);
+    await list(project);
+    const listed = all('[data-numbering] .name > span').map((el) => el.textContent);
+    expect(listed).toEqual(['Places', 'Places (2)', 'Places (3)']);
+    await press('[data-numbering="p1"] [data-numbering-open]');
+    await press('[data-numbering-more]');
+    const again = [
+      ...one<HTMLSelectElement>('[data-numbering-setting="again"] select').options,
+    ].map((option) => option.textContent!.trim());
+    expect(again.slice(-2)).toEqual(['At each “Places (2)”', 'At each “Places (3)”']);
+    await press('[data-numbering-setting="text"] [data-numbering-put]');
+    const offered = menuState.current!.items.map((item) => ('label' in item ? item.label : '-'));
+    expect(offered).toEqual(['Places (2)', 'Places (3)']);
+    await choose('Places (3)');
+    expect(project.node(PROJECT)!.numberings[0].text).toBe('%n%{p3}');
+    const field = () => one<HTMLInputElement>('[data-numbering-setting="text"] input').value;
+    expect(field()).toBe('%n%{Places (3)}');
+    await say('text', '%{Places (2)}%n');
+    expect(project.node(PROJECT)!.numberings[0].text).toBe('%{p2}%n');
+  });
+
   it('has them put in another order and taken away, and those from over it turned off alone', async () => {
     const { project, chapter } = sea();
     project.addNumbering(PROJECT, { numbers: 'places', name: 'Chapter' }, 'c');

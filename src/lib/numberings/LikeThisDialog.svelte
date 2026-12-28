@@ -12,9 +12,10 @@
   import FixedRows from '$lib/ui/FixedRows.svelte';
   import Select from '$lib/ui/Select.svelte';
   import { truncate } from '$lib/references/format';
+  import { namesAt } from './changing';
   import type { LikeAsked } from './like.svelte';
   import { becomes, makeNumbers, typedLike, type ToBe } from './making';
-  import { namesOf } from './names';
+  import { nameOf } from './names';
   import { numberingsAt } from './putting.svelte';
   import { followingOf, numberingFor, type Typed } from './typed';
 
@@ -32,7 +33,7 @@
   const NEW = 'new';
 
   const there = $derived(numberingsAt(project, at, element));
-  const names = $derived(namesOf(there.map(({ of }) => of)));
+  const names = $derived(namesAt(project, at, element));
   let chosen = $state(
     untrack(() => {
       // The nearest of places, since what is typed in the midst of a text is mostly that.
@@ -111,7 +112,10 @@
         label={t('editor-like-numbering')}
         bind:value={chosen}
         options={[
-          ...there.map((one) => ({ value: keyOf(one), label: names.get(one.of.id)! })),
+          ...there.map((one) => ({
+            value: keyOf(one),
+            label: names.get(one.of.id) ?? nameOf(one.of),
+          })),
           { value: NEW, label: t('editor-like-new') },
         ]}
         data-like-numbering

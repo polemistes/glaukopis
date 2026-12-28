@@ -23,8 +23,9 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { askNewNumbering, askNumbering } from './asking.svelte';
+import { namesAt } from './changing';
 import { numbersOfTexts } from './counted.svelte';
-import { nameOf } from './names';
+import { nameOf, namesOf } from './names';
 import { comesFirst, isFixed, numberingOf, spotOf, type NumberIn } from './numbers';
 
 /** Something that is asked about in a document. */
@@ -168,7 +169,8 @@ export function numberMenu({
       const items = changed.length
         ? itemsOf({ project, at }, reached, changed)
         : [settingsOf({ project, at }, reached, some[0].element)];
-      return [{ label: nameOf(reached.of), items }];
+      const names = namesAt(project, at, some[0].element);
+      return [{ label: names.get(reached.of.id) ?? nameOf(reached.of), items }];
     });
   if (menus.length === 1) return menus[0].items;
   return menus.map((one) => ({ kind: 'submenu', ...one }));
@@ -219,6 +221,7 @@ export function numberingItem({
     other === element ||
     !!texts.get(other)?.reached.some((theirs) => keyOf(theirs) === keyOf(one) && !theirs.off);
   const own = project.passageKinds;
+  const names = namesOf(reached.map(({ of }) => of));
   const items = reached.map((one): MenuItem => {
     const holds = ({ p, inTable }: ParagraphIn) => holdsFor(one.of, p, inTable, own);
     const can = !one.off && found.every((paragraph) => reaches(paragraph, one));
@@ -229,7 +232,7 @@ export function numberingItem({
     );
     const checked = can && meant.every(holds);
     return {
-      label: nameOf(one.of),
+      label: names.get(one.of.id)!,
       checked,
       disabled: !can,
       action: () =>

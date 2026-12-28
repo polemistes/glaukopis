@@ -8,7 +8,6 @@
   import History from '@lucide/svelte/icons/history';
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import X from '@lucide/svelte/icons/x';
-  import { documents } from '$lib/document/documents.svelte';
   import type { ElementChange, Piece, Version } from '$lib/history/types';
   import { languages, t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
@@ -19,8 +18,8 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
+  import { namesAt } from '$lib/numberings/changing';
   import { nameOf, settingName } from '$lib/numberings/names';
-  import { numberingsReaching } from '$lib/project/model/numberings-reach';
   import { saysSame } from '$lib/project/model/numberings-read';
   import { changed, changedBy, isOfNumbers, type Change } from './grouping';
   import { colour, type Review } from './review.svelte';
@@ -108,12 +107,11 @@
     if (!numbering) return null;
     const { id, was, is } = numbering;
     const said = is ?? was;
-    const ofType = documents.shownAt(project, element)?.numberings;
-    const reached = said ? [] : numberingsReaching(project, element, ofType);
-    const of = said ?? reached.find((one) => one.of.id === id)?.of;
+    // One that is taken away is called what it was; any other as it is listed.
+    const listed = was && !is ? undefined : namesAt(project, element, element).get(id);
     const how =
       kind === 'numbering' ? (!was ? 'added' : is ? 'changed' : 'removed') : kind.slice(10);
-    return t(`review-numbering-${how}`, { name: of ? nameOf(of) : '?' });
+    return t(`review-numbering-${how}`, { name: listed ?? (said ? nameOf(said) : '?') });
   }
 
   /** Which settings of a numbering were changed. */

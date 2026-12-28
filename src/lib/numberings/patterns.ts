@@ -6,7 +6,7 @@
 
 import type { Numbering } from '$lib/api/numberings';
 import { namedIn } from '$lib/project/model/numberings';
-import { nameOf, toldApart } from './names';
+import { toldApart } from './names';
 
 /** What is printed where nothing is said: the number alone. */
 export const NUMBER_ALONE = '%n';
@@ -16,12 +16,21 @@ const GONE = '?';
 
 const SIGNS = /%(%|n|\{([^}]*)\})/g;
 
-/** The names that a pattern can have in it, by the ids of the numberings. What one names that is not among them is `?`. */
-export function namesIn(pattern: string | undefined, others: readonly Numbering[]) {
+/**
+ * The names that a pattern can have in it, by the ids of the numberings: `called` is what each is called where they are listed.
+ * What one names that is not among the others is `?`.
+ */
+export function namesIn(
+  pattern: string | undefined,
+  others: readonly Numbering[],
+  called: ReadonlyMap<string, string>,
+) {
   const known = others.map(({ id }) => id);
   return toldApart([
     // A bracket in a name would end it.
-    ...others.map((of) => [of.id, nameOf(of).replace(/\{/g, '(').replace(/\}/g, ')')] as const),
+    ...known.map(
+      (id) => [id, (called.get(id) ?? GONE).replace(/\{/g, '(').replace(/\}/g, ')')] as const,
+    ),
     ...namedIn(pattern)
       .filter((id) => !known.includes(id))
       .map((id) => [id, GONE] as const),
