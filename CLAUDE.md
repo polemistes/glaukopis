@@ -37,6 +37,10 @@ written. A clone stays an empty element with its name, and a heading set by hand
 the need is over, all of it goes out of the program in one move. It is tried on data folders that the program of 0.3.3
 itself wrote (`e2e/earlier-versions.mjs`).
 
+**The kinds of paragraph and of words are to live with the document**, and a document type is to bring them
+(`docs/plans/kinds-with-the-document.md`, written 2026-12-28): it waits for the owner's word and their answers to its
+questions, and nothing of it is built before.
+
 **The first production release is 1.0.0** (the owner, 2026-12-28). Every release before it says clearly that much may
 not work as expected and may break things. Before 1.0.0 a printer, and someone with Acrobat, look at the files for a press
 and for an archive; until one can, that waits (`docs/plans/page-engine-doubts.md`, 7).
@@ -85,7 +89,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the fourteen named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the fifteen named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
