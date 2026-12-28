@@ -1,0 +1,11 @@
+#+TITLE: Wrath
+#+LANGUAGE: en-US
+#+BIBLIOGRAPHY: references.bib
+
+* Wrath
+:PROPERTIES:
+:ID:       project
+:LANGUAGE: en-US
+:END:
+
+Nothing. And more.

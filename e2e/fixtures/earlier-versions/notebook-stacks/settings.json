@@ -1,0 +1,30 @@
+{
+  "favouritesUnfolded": true,
+  "lastPlace": "#/notebook",
+  "newProjectView": "text",
+  "notebookView": {
+    "asList": false,
+    "box": null,
+    "camera": {
+      "cx": 1018,
+      "cy": 217,
+      "k": 0.491
+    },
+    "descending": true,
+    "list": 320,
+    "note": 460,
+    "sortBy": "made",
+    "stack": null,
+    "stackAs": "stack",
+    "tags": []
+  },
+  "person": "f36e3c55-af02-45e4-8ad6-1a41d0c7da78",
+  "projectsShaped": 1,
+  "snippetsList": {
+    "unfolded": [
+      "first",
+      "dOx4spRaGFqn"
+    ]
+  },
+  "snippetsUnfolded": true
+}

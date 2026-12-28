@@ -1,0 +1,24 @@
+{
+  "id": "ac767a14-ca09-4634-9f4a-d7690c707c51",
+  "name": "Medea (2)",
+  "description": "",
+  "created": "2026-12-28T17:09:30Z",
+  "modified": "2026-12-28T17:09:30Z",
+  "maps": [
+    {
+      "id": "5tiUzW0xZpw6",
+      "name": "The prologue",
+      "elements": 1
+    },
+    {
+      "id": "mxAyWHOzy2V1",
+      "name": "Nurse",
+      "elements": 1
+    }
+  ],
+  "words": 42,
+  "references": 1,
+  "cited": [
+    "ebd4c954-3b14-46e3-83e0-b26022f98c4b"
+  ]
+}

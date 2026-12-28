@@ -1,0 +1,35 @@
+#+TITLE: Snippets
+
+* Unsorted
+
+** Herons
+:PROPERTIES:
+:ID:   herons
+:MADE: 2026-11-02T10:00:00.000Z
+:END:
+
+*** Grey heron
+:PROPERTIES:
+:ID:   grey
+:MADE: 2026-11-03T10:00:00.000Z
+:END:
+
+Stands in the shallows.
+
+*** Purple heron
+:PROPERTIES:
+:ID:   purple
+:MADE: 2026-11-04T10:00:00.000Z
+:END:
+
+Hides in the reeds.
+
+* Birds
+
+** Owls :night:
+:PROPERTIES:
+:ID:   owls
+:MADE: 2026-11-01T10:00:00.000Z
+:END:
+
+Owls hunt by night.

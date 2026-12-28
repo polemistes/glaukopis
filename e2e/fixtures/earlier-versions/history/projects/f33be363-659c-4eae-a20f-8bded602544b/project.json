@@ -1,0 +1,19 @@
+{
+  "id": "f33be363-659c-4eae-a20f-8bded602544b",
+  "name": "Wrath",
+  "description": "Nothing. And more.",
+  "created": "2026-12-28T17:09:49Z",
+  "modified": "2026-12-28T17:10:08Z",
+  "maps": [],
+  "words": 3,
+  "references": 0,
+  "cited": [],
+  "view": {
+    "at": "project",
+    "cameras": {},
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

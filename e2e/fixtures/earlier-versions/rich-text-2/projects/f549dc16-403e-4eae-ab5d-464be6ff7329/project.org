@@ -1,0 +1,15 @@
+#+TITLE: Set by hand
+#+LANGUAGE: en-US
+#+BIBLIOGRAPHY: references.bib
+
+* Set by hand
+:PROPERTIES:
+:ID:       project
+:LANGUAGE: en-US
+:END:
+
+Before.
+
+Dear all,
+
+*welcome*

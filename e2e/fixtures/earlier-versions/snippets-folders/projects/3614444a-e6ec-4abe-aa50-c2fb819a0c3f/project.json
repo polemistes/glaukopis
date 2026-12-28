@@ -1,0 +1,25 @@
+{
+  "id": "3614444a-e6ec-4abe-aa50-c2fb819a0c3f",
+  "name": "Dusk",
+  "description": "",
+  "created": "2026-12-28T17:09:52Z",
+  "modified": "2026-12-28T17:09:54Z",
+  "maps": [
+    {
+      "id": "oicA8DZ32RVN",
+      "name": "Hunting at dusk",
+      "elements": 1
+    }
+  ],
+  "words": 0,
+  "references": 0,
+  "cited": [],
+  "view": {
+    "at": "project",
+    "cameras": {},
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

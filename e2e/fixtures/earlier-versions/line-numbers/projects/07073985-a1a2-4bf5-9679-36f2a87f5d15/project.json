@@ -1,0 +1,26 @@
+{
+  "id": "07073985-a1a2-4bf5-9679-36f2a87f5d15",
+  "name": "Medea",
+  "description": "",
+  "created": "2026-12-28T17:08:43Z",
+  "modified": "2026-12-28T17:08:43Z",
+  "maps": [],
+  "words": 0,
+  "references": 0,
+  "view": {
+    "at": "project",
+    "cameras": {
+      "project": {
+        "cx": 0,
+        "cy": 0,
+        "k": 1
+      }
+    },
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {
+      "project": "p75goEapELi1"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "13b8c86a-284e-4d0f-94f7-1e9bef1a9b0c",
+  "name": "Plates",
+  "description": "",
+  "created": "2026-12-28T17:08:38Z",
+  "modified": "2026-12-28T17:08:38Z",
+  "maps": [],
+  "words": 0,
+  "references": 0,
+  "view": {
+    "at": "project",
+    "cameras": {
+      "project": {
+        "cx": 0,
+        "cy": 0,
+        "k": 1
+      }
+    },
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

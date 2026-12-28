@@ -1,0 +1,24 @@
+{
+  "id": "85cfb917-936e-462e-acd8-465aeab1070d",
+  "name": "Wrath and the hero",
+  "description": "",
+  "created": "2026-12-28T17:09:28Z",
+  "modified": "2026-12-28T17:09:28Z",
+  "maps": [],
+  "words": 0,
+  "references": 0,
+  "view": {
+    "at": "project",
+    "cameras": {
+      "project": {
+        "cx": 5,
+        "cy": 0,
+        "k": 0.389
+      }
+    },
+    "folded": [],
+    "mode": "diagram",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

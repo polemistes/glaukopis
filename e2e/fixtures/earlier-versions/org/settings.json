@@ -1,0 +1,43 @@
+{
+  "arrangement": {
+    "document": true,
+    "documentWidth": 0,
+    "focused": 0,
+    "lastProject": "ac767a14-ca09-4634-9f4a-d7690c707c51",
+    "look": false,
+    "lookWidth": 0,
+    "marks": true,
+    "mirrored": false,
+    "sides": [
+      {
+        "at": "project",
+        "key": "smy7j89c52",
+        "kind": "map",
+        "mode": "diagram",
+        "outline": false,
+        "project": "ac767a14-ca09-4634-9f4a-d7690c707c51"
+      }
+    ],
+    "split": 0.5,
+    "tab": "comments",
+    "typesetting": null,
+    "typesettingWidth": 0,
+    "zoom": null
+  },
+  "favouritesUnfolded": true,
+  "kinds": [
+    {
+      "colour": "teal",
+      "name": "Character"
+    }
+  ],
+  "lastPlace": "#/project/ac767a14-ca09-4634-9f4a-d7690c707c51/project?mode=diagram",
+  "newProjectView": "text",
+  "person": "b4f3b0ea-9e8d-4ba2-81f2-bccd26cfa9b4",
+  "projectsShaped": 1,
+  "recentProjects": [
+    "ac767a14-ca09-4634-9f4a-d7690c707c51",
+    "8a3941cf-31a1-4b13-9c0f-b6549706b337"
+  ],
+  "snippetsUnfolded": true
+}

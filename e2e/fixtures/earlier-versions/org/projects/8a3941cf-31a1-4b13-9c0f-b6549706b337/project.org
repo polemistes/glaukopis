@@ -1,0 +1,44 @@
+#+TITLE: Medea
+#+LANGUAGE: en-US
+#+BIBLIOGRAPHY: references.bib
+
+* Medea
+:PROPERTIES:
+:ID:       project
+:LANGUAGE: en-US
+:END:
+:ELEMENT_KINDS:
+- Character :: id=cTOt0o9vF7Yq colour=teal order=a0
+:END:
+
+** The prologue
+:PROPERTIES:
+:ID: 5tiUzW0xZpw6
+:END:
+:COMMENTS:
+- [2026-12-28 writer] on "before men.": Is this Nagy’s phrase?
+:END:
+
+#+ATTR_GLAUKOPIS: :numbering counted :every 5
+#+BEGIN_VERSE
+@ Nurse
+If only the Argo had never flown
+through the dark Clashing Rocks
+#+END_VERSE
+
+#+BEGIN_QUOTE
+Sing, goddess, the wrath of Achilles.
+#+END_QUOTE
+
+- The ship
+- The fleece
+
+As Nagy says [cite:@nagy1979 73], the gods came first.[fn::So Nagy, who is not alone.]
+
+It belongs to gods before men.
+
+** Nurse
+:PROPERTIES:
+:ID:   mxAyWHOzy2V1
+:KIND: Character
+:END:

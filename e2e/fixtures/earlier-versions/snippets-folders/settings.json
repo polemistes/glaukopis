@@ -1,0 +1,58 @@
+{
+  "arrangement": {
+    "document": false,
+    "documentWidth": 0,
+    "focused": 0,
+    "lastProject": "3614444a-e6ec-4abe-aa50-c2fb819a0c3f",
+    "look": false,
+    "lookWidth": 0,
+    "marks": true,
+    "mirrored": false,
+    "sides": [
+      {
+        "at": "project",
+        "key": "smy7j8q0y0",
+        "kind": "map",
+        "mode": "text",
+        "outline": false,
+        "project": "3614444a-e6ec-4abe-aa50-c2fb819a0c3f"
+      }
+    ],
+    "split": 0.5,
+    "tab": "references",
+    "typesetting": null,
+    "typesettingWidth": 0,
+    "zoom": null
+  },
+  "favouritesUnfolded": true,
+  "lastPlace": "#/notebook",
+  "newProjectView": "text",
+  "notebookView": {
+    "asList": true,
+    "box": "DRQGBHK3dm6B",
+    "camera": null,
+    "descending": true,
+    "list": 320,
+    "note": 460,
+    "sortBy": "made",
+    "stack": "1I3eKM6zvMeS",
+    "stackAs": "stack",
+    "tags": []
+  },
+  "person": "b5a9ea43-3070-4cea-9f7c-781cefe72ed1",
+  "projectsShaped": 1,
+  "recentProjects": [
+    "3614444a-e6ec-4abe-aa50-c2fb819a0c3f"
+  ],
+  "snippetsList": {
+    "unfolded": []
+  },
+  "snippetsUnfolded": false,
+  "window": {
+    "height": 880,
+    "maximized": false,
+    "width": 1360,
+    "x": 0,
+    "y": 0
+  }
+}

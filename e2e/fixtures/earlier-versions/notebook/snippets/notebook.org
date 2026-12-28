@@ -1,0 +1,59 @@
+#+TITLE: Snippets
+
+* Unsorted
+
+** 2026-12-28 18:09:43
+:PROPERTIES:
+:ID:   0ir62o7fbH9G
+:MADE: 2026-12-28T17:09:43.238Z
+:END:
+
+Written in the second window.
+
+** 2026-12-28 18:09:42
+:PROPERTIES:
+:ID:   DkMxJYcOSpad
+:MADE: 2026-12-28T17:09:42.172Z
+:END:
+
+Dear Porson, the edition is late.
+
+— Letter.txt
+
+** 2026-12-28 18:09:41
+:PROPERTIES:
+:ID:   21eD6Ej9Vpwu
+:MADE: 2026-12-28T17:09:41.660Z
+:END:
+
+#+NAME: fig:21eD6Ej9Vpwu
+#+ATTR_GLAUKOPIS: :width 100 :file-name Dot.png
+[[file:pictures/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5.png]]
+
+— Dot.png
+
+** 2026-12-28 18:09:40
+:PROPERTIES:
+:ID:   2oT7VFe2l4G0
+:MADE: 2026-12-28T17:09:40.910Z
+:END:
+
+The owl of Minerva spreads its wings only with the falling of the dusk.
+
+— Philosophy of Right, preface, https://example.org/hegel
+
+** 2026-12-28 18:09:39
+:PROPERTIES:
+:ID:   Uk5TapcMcZdQ
+:MADE: 2026-12-28T17:09:39.902Z
+:END:
+
+Hermes carries messages.
+
+** Owls of Athens
+:PROPERTIES:
+:ID:   T5lpIaUWg08K
+:MADE: 2026-12-28T17:09:38.871Z
+:END:
+
+Athena is grey-eyed, and the owl is hers.

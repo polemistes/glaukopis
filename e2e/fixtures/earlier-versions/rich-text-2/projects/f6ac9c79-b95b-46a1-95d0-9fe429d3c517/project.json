@@ -1,0 +1,19 @@
+{
+  "id": "f6ac9c79-b95b-46a1-95d0-9fe429d3c517",
+  "name": "Around a selection",
+  "description": "One",
+  "created": "2026-12-28T17:09:07Z",
+  "modified": "2026-12-28T17:09:08Z",
+  "maps": [],
+  "words": 1,
+  "references": 0,
+  "cited": [],
+  "view": {
+    "at": "project",
+    "cameras": {},
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

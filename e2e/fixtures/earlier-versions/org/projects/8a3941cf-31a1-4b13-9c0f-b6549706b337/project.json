@@ -1,0 +1,38 @@
+{
+  "id": "8a3941cf-31a1-4b13-9c0f-b6549706b337",
+  "name": "Medea",
+  "description": "",
+  "created": "2026-12-28T17:09:25Z",
+  "modified": "2026-12-28T17:09:30Z",
+  "maps": [
+    {
+      "id": "5tiUzW0xZpw6",
+      "name": "The prologue",
+      "elements": 1
+    },
+    {
+      "id": "mxAyWHOzy2V1",
+      "name": "Nurse",
+      "elements": 1
+    }
+  ],
+  "words": 42,
+  "references": 1,
+  "cited": [
+    "ebd4c954-3b14-46e3-83e0-b26022f98c4b"
+  ],
+  "view": {
+    "at": "project",
+    "cameras": {
+      "project": {
+        "cx": 0,
+        "cy": 0,
+        "k": 1
+      }
+    },
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

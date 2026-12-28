@@ -1,0 +1,24 @@
+{
+  "id": "5593b4c8-84e7-47d5-b598-d8bb59e257cf",
+  "name": "Letters from the island",
+  "description": "",
+  "created": "2026-12-28T17:09:13Z",
+  "modified": "2026-12-28T17:09:13Z",
+  "maps": [],
+  "words": 0,
+  "references": 0,
+  "view": {
+    "at": "project",
+    "cameras": {
+      "project": {
+        "cx": 0,
+        "cy": 0,
+        "k": 1
+      }
+    },
+    "folded": [],
+    "mode": "text",
+    "outlineWidth": 240,
+    "tops": {}
+  }
+}

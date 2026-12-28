@@ -1,0 +1,44 @@
+{
+  "arrangement": {
+    "document": false,
+    "documentWidth": 0,
+    "focused": 0,
+    "lastProject": "5593b4c8-84e7-47d5-b598-d8bb59e257cf",
+    "look": false,
+    "lookWidth": 0,
+    "marks": true,
+    "mirrored": false,
+    "sides": [
+      {
+        "at": "project",
+        "key": "smy7j7w7w0",
+        "kind": "map",
+        "mode": "text",
+        "outline": false,
+        "project": "5593b4c8-84e7-47d5-b598-d8bb59e257cf"
+      }
+    ],
+    "split": 0.5,
+    "tab": "references",
+    "typesetting": 0,
+    "typesettingWidth": 0,
+    "zoom": null
+  },
+  "favouritesUnfolded": true,
+  "lastPlace": "#/project/5593b4c8-84e7-47d5-b598-d8bb59e257cf/project?mode=text",
+  "newProjectView": "text",
+  "passageKinds": [
+    {
+      "basedOn": "epigraph",
+      "family": "paragraph",
+      "look": {},
+      "name": "Letter"
+    }
+  ],
+  "person": "6cc202b9-fa34-4916-9b20-64ee2b1445cf",
+  "projectsShaped": 1,
+  "recentProjects": [
+    "5593b4c8-84e7-47d5-b598-d8bb59e257cf"
+  ],
+  "snippetsUnfolded": true
+}

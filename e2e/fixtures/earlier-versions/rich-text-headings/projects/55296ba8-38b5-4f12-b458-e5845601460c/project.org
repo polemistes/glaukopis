@@ -1,0 +1,24 @@
+#+TITLE: A headed letter
+#+LANGUAGE: en-US
+#+BIBLIOGRAPHY: references.bib
+
+* A headed letter
+:PROPERTIES:
+:ID:       project
+:LANGUAGE: en-US
+:LOOK:     {"headings":{"levels":[{"size":26,"align":"left","spaceBefore":"26pt","spaceAfter":"10pt","bold":true,"italic":false,"case":"none","runIn":false,"indent":false,"begins":"text","numbering":"as-above","counted":"under","printed":true},{"size":12.5,"align":"left","spaceBefore":"18pt","spaceAfter":"6pt","bold":true,"italic":false,"case":"none","runIn":false,"indent":false,"begins":"text","numbering":"as-above","counted":"under","printed":true},{"size":11.5,"align":"left","spaceBefore":"12pt","spaceAfter":"4pt","bold":false,"italic":true,"case":"none","runIn":false,"indent":false,"begins":"text","numbering":"as-above","counted":"under","printed":true}]}}
+:END:
+
+Before the sheet.
+
+#+BEGIN_rich
+#+ATTR_GLAUKOPIS: :heading 1
+The opening
+
+Dear all, welcome.
+
+#+ATTR_GLAUKOPIS: :heading 2 :align right
+The programme
+
+First this, then that.
+#+END_rich

@@ -1,0 +1,29 @@
+{
+  "folders": [],
+  "files": [
+    {
+      "hash": "4ddd0aad519a021235df67caef4993e499f3d87ca6f97386ed57843a5d17d0c4",
+      "path": "attachments/4d/4ddd0aad519a021235df67caef4993e499f3d87ca6f97386ed57843a5d17d0c4/The shield.png",
+      "name": "The shield.png",
+      "origin": "/tmp/glaukopis-earlier/data/figures/glaukopis-e2e-desk-FYJ0xk/The shield.png",
+      "added": "2026-12-28T17:08:37Z",
+      "width": 480,
+      "height": 300
+    },
+    {
+      "hash": "050b9ee5381b8ec203d3d31aa287c1f3f34bd7f8167c95b205f819969e7133e5",
+      "path": "attachments/05/050b9ee5381b8ec203d3d31aa287c1f3f34bd7f8167c95b205f819969e7133e5/pasted.png",
+      "name": "pasted.png",
+      "added": "2026-12-28T17:08:40Z",
+      "width": 200,
+      "height": 120
+    },
+    {
+      "hash": "f58711090dbce82313c32704e93cf38771570aab4cf257fd13d7cc64bee54e4f",
+      "path": "attachments/f5/f58711090dbce82313c32704e93cf38771570aab4cf257fd13d7cc64bee54e4f/forms.svg",
+      "name": "forms.svg",
+      "origin": "/tmp/glaukopis-earlier/data/figures/glaukopis-e2e-desk-FYJ0xk/forms.svg",
+      "added": "2026-12-28T17:08:41Z"
+    }
+  ]
+}
