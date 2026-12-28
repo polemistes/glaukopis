@@ -61,9 +61,30 @@ fn copy(of: &mut Copies, sign: u16, says: &str) -> usize {
     of.len() - 1
 }
 
+/// The fonts that are in a file.
+#[derive(Default)]
+struct Fonts(HashMap<FontInstance, Copies>);
+
+impl Fonts {
+    fn of(&mut self, of: &FontInstance) -> Result<&mut Copies> {
+        match self.0.entry(of.clone()) {
+            Entry::Occupied(known) => Ok(known.into_mut()),
+            Entry::Vacant(new) => {
+                let data: Arc<dyn AsRef<[u8]> + Send + Sync> = Arc::new(of.data().clone());
+                // One that is made as bold or as wide as is asked says how much of each.
+                let asked = of.variations().0.iter();
+                let asked: Vec<(Tag, f32)> = asked.map(|(tag, value)| (Tag::new(&tag.to_bytes()), value.0)).collect();
+                let font = text::Font::new_variable(data.into(), of.index(), &asked);
+                let font = font.ok_or_else(|| failed(format!("the font {}", of.info().family)))?;
+                Ok(new.insert(vec![(font, HashMap::new())]))
+            }
+        }
+    }
+}
+
 /// What is there once in a file, however often it is drawn.
 pub(super) struct Drawing {
-    fonts: HashMap<FontInstance, Copies>,
+    fonts: Fonts,
     /// By what each shows: the same picture may have other words said of it.
     pub(super) pictures: HashMap<u128, pictures::Made>,
     /// No picture may say anything of itself.
@@ -94,7 +115,7 @@ impl At {
 impl Drawing {
     pub fn new(anonymous: bool, press: Option<Arc<Press>>) -> Drawing {
         Drawing {
-            fonts: HashMap::new(),
+            fonts: Fonts::default(),
             pictures: HashMap::new(),
             anonymous,
             press,
@@ -166,7 +187,7 @@ impl Drawing {
         if fill.is_none() && stroke.is_none() {
             return Ok(());
         }
-        let fonts = font(&mut self.fonts, &text.font)?;
+        let fonts = self.fonts.of(&text.font)?;
         let glyphs = letters(text, fonts);
         on.push_transform(&matrix(&at.by));
         if let Some(press) = &self.press {
@@ -182,21 +203,6 @@ impl Drawing {
         }
         on.pop();
         Ok(())
-    }
-}
-
-fn font<'a>(fonts: &'a mut HashMap<FontInstance, Copies>, of: &FontInstance) -> Result<&'a mut Copies> {
-    match fonts.entry(of.clone()) {
-        Entry::Occupied(known) => Ok(known.into_mut()),
-        Entry::Vacant(new) => {
-            let data: Arc<dyn AsRef<[u8]> + Send + Sync> = Arc::new(of.data().clone());
-            // One that is made as bold or as wide as is asked says how much of each.
-            let asked = of.variations().0.iter();
-            let asked: Vec<(Tag, f32)> = asked.map(|(tag, value)| (Tag::new(&tag.to_bytes()), value.0)).collect();
-            let font = text::Font::new_variable(data.into(), of.index(), &asked);
-            let font = font.ok_or_else(|| failed(format!("the font {}", of.info().family)))?;
-            Ok(new.insert(vec![(font, HashMap::new())]))
-        }
     }
 }
 
