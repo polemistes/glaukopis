@@ -6,8 +6,8 @@
  * known as one writes, as the numbers in the text are. Of what only the pages count it is said which number it is.
  */
 
-import type { Numbering } from '$lib/api/numberings';
 import { t } from '$lib/i18n';
+import { namesAt } from '$lib/numberings/changing';
 import { numbersOfTexts, refersIn } from '$lib/numberings/counted.svelte';
 import { nameOf } from '$lib/numberings/names';
 import { targetsIn } from '$lib/project/model/in-lines';
@@ -25,23 +25,26 @@ export interface InDocument {
 }
 
 /** The number that is not known here, by what it is called and the words that it is the number of. */
-const unknownNumber = (of: Numbering, words: string) =>
-  t('figures-number-of-words', { name: nameOf(of), words: inShort(words) || '…' });
+const unknownNumber = (name: string, words: string) =>
+  t('figures-number-of-words', { name, words: inShort(words) || '…' });
 
-/** What the numberings that hold where some words begin say of them; nothing of one by which they have no number. */
+/** What the numberings that hold where some words begin are called and say of them; nothing of one by which they have no number. */
 function numbersThere({ project, at }: InDocument, { id, element, words }: Pointed) {
   const text = numbersOfTexts(project, at).texts.get(element);
   // That it is read of the element as it is now, which is told of when its words are changed.
   const spot = project.node(element) && targetsIn(project.blocksOf(element)).get(id);
   if (!text || !spot) return [];
   const all = text.reaching.map(({ of }) => of);
+  const names = namesAt(project, at, element);
   return text.reaching.flatMap((one) => {
-    if (!isReferredOnPages(one.of, all)) {
+    const { of } = one;
+    const name = names.get(of.id) ?? nameOf(of);
+    if (!isReferredOnPages(of, all)) {
       const says = refersIn(project, at, element, one, spot);
-      return says === null ? [] : [{ of: one.of, says }];
+      return says === null ? [] : [{ of, name, says }];
     }
-    const holds = holdsAt(one.of, project.blocksOf(element), spot, project.passageKinds);
-    return holds ? [{ of: one.of, says: unknownNumber(one.of, words) }] : [];
+    const holds = holdsAt(of, project.blocksOf(element), spot, project.passageKinds);
+    return holds ? [{ of, name, says: unknownNumber(name, words) }] : [];
   });
 }
 
@@ -73,9 +76,9 @@ export function waysTo(document: InDocument, pointed: Pointed): Way[] {
       label,
       shown: shownBy(pointed, form),
     })),
-    ...(kind === 'words' ? numbersThere(document, pointed) : []).map(({ of, says }) => ({
+    ...(kind === 'words' ? numbersThere(document, pointed) : []).map(({ of, name, says }) => ({
       by: { form: 'numbering' as const, numbering: of.id },
-      label: nameOf(of),
+      label: name,
       shown: { text: says },
     })),
   ];

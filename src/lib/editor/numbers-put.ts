@@ -10,10 +10,10 @@ import type { EditorView } from 'prosemirror-view';
 import type { Spot } from '$lib/api/pages';
 import type { ParagraphBlock } from '$lib/api/text';
 import { t } from '$lib/i18n';
-import { ownerIn } from '$lib/numberings/changing';
+import { namesAt, ownerIn } from '$lib/numberings/changing';
 import { askLike } from '$lib/numberings/like.svelte';
 import { makeNumbers } from '$lib/numberings/making';
-import { namesOf } from '$lib/numberings/names';
+import { nameOf } from '$lib/numberings/names';
 import {
   asOneStep,
   nextPlace,
@@ -93,10 +93,9 @@ function chosenAmong(
   does: (of: Reached) => void,
   isChecked: (of: Reached) => boolean = () => false,
 ): MenuItem[] {
-  const all = placingsAt(project, at, element);
-  const names = namesOf(all.map(({ of }) => of));
-  return all.map((one) => ({
-    label: names.get(one.of.id)!,
+  const names = namesAt(project, at, element);
+  return placingsAt(project, at, element).map((one) => ({
+    label: names.get(one.of.id) ?? nameOf(one.of),
     checked: isChecked(one) || undefined,
     action: () => does(one),
   }));
@@ -133,7 +132,7 @@ function placeNumbers({ project, at, element }: TextOf, of?: Reached) {
   if (reached && isPlacing(reached)) return putting.end();
   const which =
     reached ?? asOneStep(project, () => placingMade(project, ownerIn(project, at, element)));
-  if (which) putting.begin(project, at, which);
+  if (which) putting.begin(project, at, which, element);
 }
 const isPlacing = ({ of, at }: Reached) => putting.on?.of.id === of.id && putting.on.at === at;
 

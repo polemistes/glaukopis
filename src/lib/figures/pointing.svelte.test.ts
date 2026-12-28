@@ -107,6 +107,23 @@ describe('a cross-reference to the number of a place', () => {
     expect(ways(two).map(([label]) => label)).not.toContain('Line');
   });
 
+  it('names several that have no name as the list of the element has them', () => {
+    const { project, document, two } = written();
+    project.addNumberings(PROJECT, [
+      { id: 'L1', numbers: 'lines' },
+      { id: 'L2', numbers: 'lines' },
+      { id: 'P1', numbers: 'page-lines' },
+      { id: 'P2', numbers: 'page-lines' },
+    ]);
+    for (const id of ['L1', 'P1']) project.turnNumbering(two, id, false);
+    const { byId } = numbering.of(project, PROJECT);
+    const ways = waysTo(document, byId.get('woes')!).slice(-2);
+    expect(ways.map((way) => [way.label, way.shown.text])).toEqual([
+      ['Lines (2)', '4'],
+      ['Lines on the page (2)', 'Lines on the page (2) at “woes”'],
+    ]);
+  });
+
   it('follows the words to another line, and what is said of a number', async () => {
     const { project, document, one, two } = written();
     const said: string[] = [];

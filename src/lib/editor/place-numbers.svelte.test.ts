@@ -2,6 +2,7 @@ import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 // An editor is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
 vi.mock(
@@ -32,6 +33,7 @@ const { menuState } = await import('$lib/ui/menu.svelte');
 const { setProject } = await import('./base/references.svelte');
 const { insertNumber, likeThisItems, numberItems, numberKey } = await import('./numbers-put');
 const { pressToPut } = await import('./place-numbers.svelte');
+const { default: EditorHost } = await import('./EditorHost.svelte');
 const { openSelected } = await import('./plugins');
 const { holderOf } = await import('./project-holder');
 const { default: RichText } = await import('./RichText.svelte');
@@ -219,6 +221,27 @@ describe('Insert › Number', () => {
     expect(project.blocksOf(id)[0]).toMatchObject({ content: [{ numbering: 'V' }, {}] });
     const [number, placing] = numberItems(view);
     expect([number.kind, placing.kind]).toEqual(['submenu', 'submenu']);
+  });
+
+  it('calls several that have no name as the list of them does, also while numbers are placed', () => {
+    const { project, id, view } = written([t('In the beginning')]);
+    const all = ['A', 'B', 'C'].map((id) => ({ id, numbers: 'places' as const }));
+    project.addNumberings(PROJECT, all);
+    // The list has the first too, where it is turned off.
+    project.turnNumbering(id, 'A', false);
+    cursor(view, 1);
+    const [number, placing] = numberItems(view).map(
+      (item) => (item as { items: MenuItem[] }).items,
+    );
+    const names = (items: MenuItem[]) => items.map((one) => 'label' in one && one.label);
+    expect(names(number)).toEqual(['Places (2)', 'Places (3)']);
+    expect(names(placing)).toEqual(['Places (2)', 'Places (3)']);
+    const host = mount(EditorHost, { target: document.body, props: { project } });
+    done.push(() => void unmount(host));
+    flushSync();
+    if ('action' in placing[1]) placing[1].action();
+    flushSync();
+    expect(document.querySelector('[data-asked] span')!.textContent).toBe('Places (3): 1');
   });
 
   it('makes a number of one that was typed and is selected, with what was typed, and stands in no note', () => {

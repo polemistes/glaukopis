@@ -22,8 +22,9 @@ import type { Reaching } from '$lib/project/model/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
 import { menuState } from '$lib/ui/menu.svelte';
-import { ownerIn } from './changing';
+import { namesAt, ownerIn } from './changing';
 import { labelAfter, numbersOfTexts } from './counted.svelte';
+import { nameOf } from './names';
 
 /** The numberings that hold in the text of an element, in the document of another: also where that is not printed there. */
 export function numberingsAt(project: Project, at: string, element: string): Reached[] {
@@ -79,7 +80,12 @@ export function placingMade(
 }
 
 class Putting {
-  #in = $state.raw<{ project: Project; at: string; reached: Reached } | null>(null);
+  #in = $state.raw<{
+    project: Project;
+    at: string;
+    reached: Reached;
+    element: string;
+  } | null>(null);
   /** The number that was put last, for as long as what is typed is for that. */
   #last = $state.raw<Spot | null>(null);
   #typed = '';
@@ -89,13 +95,22 @@ class Putting {
     return this.#in?.reached ?? null;
   }
 
+  /** What that is called, as the list of the element has it that it was turned on in. */
+  get name(): string {
+    const there = this.#in;
+    if (!there) return '';
+    const { of } = there.reached;
+    return namesAt(there.project, there.at, there.element).get(of.id) ?? nameOf(of);
+  }
+
   /** Whether that is so in a project. */
   isOn = (project: Project | null | undefined): boolean =>
     !!project && this.#in?.project === project;
 
-  begin(project: Project, at: string, reached: Reached) {
+  /** Turns it on for a numbering, in the text of an element. */
+  begin(project: Project, at: string, reached: Reached, element = reached.at ?? at) {
     this.end();
-    this.#in = { project, at, reached };
+    this.#in = { project, at, reached, element };
     window.addEventListener('keydown', this.#keys, true);
     document.documentElement.dataset.putting = '';
   }

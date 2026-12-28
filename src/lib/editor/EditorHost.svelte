@@ -9,7 +9,6 @@
   import { t } from '$lib/i18n';
   import LikeThisDialog from '$lib/numberings/LikeThisDialog.svelte';
   import { likeThis } from '$lib/numberings/like.svelte';
-  import { nameOf } from '$lib/numberings/names';
   import { putting } from '$lib/numberings/putting.svelte';
   import Asked from '$lib/ui/Asked.svelte';
 
@@ -90,7 +89,7 @@
   <div class="placing">
     <Asked
       id="place-numbers"
-      words={t('editor-placing', { name: nameOf(putting.on.of), number: putting.next })}
+      words={t('editor-placing', { name: putting.name, number: putting.next })}
       out={t('common-done')}
       onout={() => putting.end()}
     />
