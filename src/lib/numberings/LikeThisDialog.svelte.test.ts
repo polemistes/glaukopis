@@ -29,6 +29,7 @@ const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
+const { shown, words } = await import('./testing');
 const { foundIn, likeAt } = await import('./typed');
 const { default: LikeThisDialog } = await import('./LikeThisDialog.svelte');
 
@@ -164,5 +165,35 @@ describe('Make numbers of all like this', () => {
     expect(project.blocksOf(ids[0])).toMatchObject([
       { content: [{ kind: 'linemark', numbers: { L: { number: '7' } } }, { text: 'a' }] },
     ]);
+  });
+
+  it.each([
+    ['its first stanza', [['Sing goddess [12]'], ['of Achilles']]],
+    ['another of its stanzas', [['Sing goddess'], ['of Achilles [12]']]],
+    ['a line of its own before it', [['[12]', 'text'], ['Sing goddess'], ['of Achilles']]],
+    ['a line of its own in it', [['[12]'], ['Nurse', 'speaker'], ['of Achilles']]],
+    ['what a speaker is called', [['Nurse [12]', 'speaker'], ['of Achilles']]],
+  ])('gives a passage the number that stood in %s', (_, poem) => {
+    const { project, ids, open } = asked('[12] a', '');
+    const body = (id: string, of: string[][]) =>
+      writeBody(
+        project.fragment(id, 'body')!,
+        of.map(([text, kind = 'line']) => paragraph([words(text)], kind)),
+      );
+    body(ids[0], poem);
+    body(ids[1], [['Tell me, muse']]);
+    project.addNumberings(PROJECT, [{ id: 'S', numbers: 'passages' }]);
+    const numbers = () => ids.map((id) => shown(project, id).map((one) => one.label));
+    expect(numbers()).toEqual([['1'], ['2']]);
+    open();
+    choose('[data-like-numbering]', `${PROJECT}/S`);
+    press('[data-like-all]');
+    expect(rows()).toEqual([[true, '[12]', '12']]);
+    press('[data-like-make]');
+    expect(numbers()).toEqual([['12'], ['13']]);
+    expect(textOf(project, ids[0])).not.toContain('12');
+    project.undo();
+    expect(numbers()).toEqual([['1'], ['2']]);
+    expect(textOf(project, ids[0])).toContain('[12]');
   });
 });

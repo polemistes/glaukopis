@@ -12,7 +12,7 @@
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block, Inline, InlineText } from '$lib/api/text';
-import { isDraft, type BasedKind } from '$lib/project/model/families';
+import { baseOf, isDraft, type BasedKind } from '$lib/project/model/families';
 import { longOf } from '$lib/project/model/in-lines';
 import {
   compareSpots,
@@ -22,9 +22,12 @@ import {
   readNumber,
   stepOf,
   unitsOf,
+  type ParagraphIn,
   type Reaching,
   type Unit,
 } from '$lib/project/model/numberings';
+import { sameWay } from '$lib/project/model/spots';
+import { linemark } from '$lib/project/model/text';
 
 /** What is looked for. */
 export interface Like {
@@ -326,6 +329,8 @@ export interface TextCounted {
 export interface Becomes {
   label: string | null;
   said: NumberSaid | null;
+  /** The way to the paragraph at which that is said, of a passage: to its first. Nothing where it is the one that the number stood in. */
+  at?: Step[];
 }
 
 /**
@@ -353,16 +358,20 @@ export function becomingOf(
       units = unitsOf(made.blocks, isNamed, reaching, own);
       const mine = units.filter((unit) => unit.n === n);
       const byWay = grouped(mine, ({ spot }) => wayOf(spot.steps));
+      const passageOf = of.numbers === 'passages' && passagesIn(made.blocks, mine, own);
       for (const [one, spot] of made.at) {
         const begins = (u: Unit) => compareSpots(u.spot, spot) <= 0;
         const inWay = byWay.get(wayOf(spot.steps)) ?? [];
-        const unit =
-          of.numbers === 'places'
+        const unit = passageOf
+          ? passageOf(spot.steps)
+          : of.numbers === 'places'
             ? inWay.find((u) => u.spot.at === spot.at)
-            : of.numbers === 'passages'
-              ? mine.findLast((u) => begins(u) && isWithin(spot, u))
-              : inWay.findLast(begins);
-        if (!unit) continue;
+            : inWay.findLast(begins);
+        if (!unit) {
+          // No passage is there that could have it, and nothing comes of it.
+          if (passageOf) out.set(one, { label: null, said: null });
+          continue;
+        }
         its.set(one, unit);
         if (one.number) wanted.number.set(unit, one.number);
         // Of a kind that is not counted, it is counted where a number was typed.
@@ -374,7 +383,8 @@ export function becomingOf(
     for (const [one, unit] of its) {
       const label = numbers.find((number) => number.n === n && number.spot === unit.spot)?.label;
       const said: NumberSaid = {
-        ...(wanted.said.has(unit) ? { number: one.number } : {}),
+        // Of several in one line, or in one passage, the last is what it becomes.
+        ...(wanted.said.has(unit) ? { number: wanted.number.get(unit) } : {}),
         ...(!unit.holds && one.number ? { counted: true } : {}),
       };
       // Of the lines of the page nothing is known here, but what was typed.
@@ -382,6 +392,7 @@ export function becomingOf(
       out.set(one, {
         label: isKnown ? (label ?? null) : one.number || null,
         said: Object.keys(said).length ? said : null,
+        ...(of.numbers === 'passages' ? { at: unit.spot.steps } : {}),
       });
     }
   }
@@ -393,10 +404,54 @@ export function becomingOf(
 
 const wayOf = (steps: readonly Step[]) => JSON.stringify(steps);
 
-/** Whether a place is in a paragraph of a passage that begins before it. */
-const isWithin = ({ steps }: { steps: Step[] }, { spot, upto }: Unit) =>
+/** Whether a paragraph is one of those of a passage. */
+const isOf = ({ spot, upto }: Unit, steps: Step[]) =>
   steps.length === spot.steps.length &&
+  compareSpots(spot, { steps, at: 0 }) <= 0 &&
   compareSpots({ steps, at: 0 }, { steps: upto ?? spot.steps, at: 0 }) <= 0;
+
+/** Whether one paragraph stands right after another in the same text. */
+function isNext(steps: readonly Step[], after: readonly Step[]): boolean {
+  const [last, before] = [steps.at(-1), after.at(-1)];
+  return (
+    typeof last === 'object' &&
+    typeof before === 'object' &&
+    'block' in last &&
+    'block' in before &&
+    last.block === before.block + 1 &&
+    sameWay(steps.slice(0, -1), after.slice(0, -1))
+  );
+}
+
+const isBlank = (content: readonly Inline[]): boolean =>
+  content.every((i) =>
+    i.kind === 'text' ? !i.text.trim() : ['linemark', 'break', 'place'].includes(i.kind),
+  );
+
+/**
+ * Tells which passage a number is of that was typed in a paragraph, once it is gone from that: the one that the paragraph is
+ * in. Where nothing is left in it, as where the number stood on a line of its own, it is the one that begins right after.
+ */
+function passagesIn(
+  blocks: readonly Block[],
+  passages: readonly Unit[],
+  own: readonly BasedKind[],
+) {
+  const all: ParagraphIn[] = [...paragraphsOf(blocks)];
+  const nth = new Map(all.map(({ steps }, n) => [wayOf(steps), n]));
+  const isPassed = ({ p }: ParagraphIn) =>
+    isBlank(p.content) || ['draft', 'speaker', 'direction'].includes(baseOf(p.name, own));
+  return (steps: Step[]): Unit | undefined => {
+    const its = passages.findLast((passage) => isOf(passage, steps));
+    let n = nth.get(wayOf(steps))!;
+    if (its || !isBlank(all[n].p.content)) return its;
+    for (; n + 1 < all.length && isNext(all[n + 1].steps, all[n].steps); n++) {
+      const next = passages.find((passage) => sameWay(passage.spot.steps, all[n + 1].steps));
+      if (next || !isPassed(all[n + 1])) return next;
+    }
+    return undefined;
+  };
+}
 
 function grouped<T>(all: Iterable<T>, by: (one: T) => string): Map<string, T[]> {
   const out = new Map<string, T[]>();
@@ -408,7 +463,18 @@ function grouped<T>(all: Iterable<T>, by: (one: T) => string): Map<string, T[]> 
   return out;
 }
 
-/** A text with what was typed in it gone, and with places in its stead where the numbering is one of those; and where each stands then. */
+/** What is in a paragraph, with its first line said to be numbered, where nothing is said of that. */
+function numbered(content: readonly Inline[], id: string): Inline[] {
+  const [first, ...rest] = content;
+  const { kind: _, ...said } = first?.kind === 'linemark' ? first : linemark();
+  const numbers = { ...said.numbers, [id]: { counted: true, ...said.numbers?.[id] } };
+  return [linemark({ ...said, numbers }), ...(first?.kind === 'linemark' ? rest : content)];
+}
+
+/**
+ * A text with what was typed in it gone, and with places in its stead where the numbering is one of those; and where each stands
+ * then. Of a kind that is no passage, a paragraph is one where a number was typed in it.
+ */
 function withPlaces(blocks: readonly Block[], typed: readonly Typed[], of: Numbering) {
   const at = new Map<Typed, { steps: Step[]; at: number }>();
   const contents = new Map<object, Inline[]>();
@@ -446,7 +512,8 @@ function withPlaces(blocks: readonly Block[], typed: readonly Typed[], of: Numbe
       so += i.text.length;
       left = left.filter((one) => one.to > so);
     }
-    contents.set(p, content);
+    const isPassage = of.numbers === 'passages' && here.some((one) => one.number);
+    contents.set(p, isPassage ? numbered(content, of.id) : content);
   }
   const block = (b: Block): Block => {
     if (b.kind === 'paragraph') {

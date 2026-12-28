@@ -291,6 +291,18 @@ describe('what is said of a number by hand', () => {
     ]);
   });
 
+  it('leaves the words about several that were typed in one line as they are', () => {
+    const { p, one } = project([paragraph([words('a'), br, words('[5] b [7]')])]);
+    const typed = (from: number, to: number) => ({ ...at(one, from), to, said: { number: '7' } });
+    p.placesForTyped([typed(2, 6), typed(7, 11)], L);
+    expect(contentOf(p, one)).toEqual([
+      words('a'),
+      br,
+      linemark({ numbers: { L: { number: '7' } } }),
+      words('b'),
+    ]);
+  });
+
   it('comes over to another who has the project, as it is', () => {
     const { p, one } = project([paragraph([words('abcd')])]);
     p.putPlace(at(one, 2), 'P', { number: '9' });

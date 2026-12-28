@@ -86,7 +86,8 @@ export function makeNumbers(
     if (!reached) return;
     const made = typed.map((one) => {
       const { element, steps, to } = one;
-      return { element, steps, at: one.at, to, said: all.get(one)?.said ?? null };
+      const becoming = all.get(one);
+      return { element, steps, at: one.at, to, said: becoming?.said ?? null, saidAt: becoming?.at };
     });
     project.placesForTyped(made, reached.of);
   });

@@ -240,6 +240,25 @@ describe('what the numbers that were typed become', () => {
     expect(made([[marked]], like('[7]', '[7]')!, lines)).toEqual(['7 {"number":"7"}']);
   });
 
+  it('are those of the passages they stand in, or that begin right after where nothing else is there', () => {
+    const passages: Numbering = { id: 'S', numbers: 'passages' };
+    const poem = (...stanzas: string[]) => stanzas.map((stanza) => p(stanza, 'line'));
+    const found = (...blocks: Block[]) => made([blocks], like('[1]', '[1]')!, passages);
+    expect(found(...poem('a', 'b [3]'), p('Text.'), ...poem('c', 'd [4]'))).toEqual([
+      '3 {"number":"3"}',
+      '4',
+    ]);
+    // Of two in one passage it is the last, for both.
+    expect(found(...poem('a [3]', 'b [5]'))).toEqual(['5 {"number":"5"}', '5 {"number":"5"}']);
+    expect(found(p('[3]'), p(''), ...poem('a'))).toEqual(['3 {"number":"3"}']);
+    // Text is no passage by itself: it is one where it has a number of its own.
+    expect(found(p('So it goes [3]'), ...poem('a [4]'))).toEqual([
+      '3 {"number":"3","counted":true}',
+      '4',
+    ]);
+    expect(found(p('[3]'), p('So it goes'), ...poem('a'))).toEqual(['null']);
+  });
+
   it('can be a numbering of their own, which prints them as they were typed', () => {
     expect(numberingFor(like('[1094a]', '[1094a]')!, ['1094a', '1094b'])).toEqual({
       numbers: 'places',
