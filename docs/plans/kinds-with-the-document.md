@@ -59,8 +59,8 @@ A kind says nothing of whether it is counted. A numbering has a tick for each ki
 changed, as today.
 
 - **A new numbering has every kind ticked.** What is not printed is never counted.
-- **A type that would have it otherwise brings a numbering with its ticks**, which the writer turns on from the menu
-  *Numbering* as any other (question 3).
+- **No type brings a numbering to say which kinds are counted.** What is to be counted differs from one document to the
+  next, and is set by hand.
 
 ## What is no kind
 
@@ -183,5 +183,3 @@ Each step leaves the program whole, and the first two change nothing that is see
 1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
    *Quotation*, *Draft note* and the four kinds of words?
 2. **The names of the four settings:** *Stands among others*, *Printed*, *Also for words*, *Kept as written*.
-3. **Should *Play* bring a numbering of lines with *Verse* alone ticked**, so that speakers and stage directions are not
-   counted there without anyone unticking them?
