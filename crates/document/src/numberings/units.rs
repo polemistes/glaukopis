@@ -45,6 +45,8 @@ pub struct Unit {
     pub with: u32,
     /// Up to where there is something to read before it in its line; where the line begins, where there is nothing.
     pub(super) before: u32,
+    /// Of a line of the page, by which the pages tell that from the other lines of its paragraph; nothing of anything else.
+    pub line: Option<u32>,
     pub said: NumberSaid,
     /// Whether the numbering holds for the paragraph.
     pub holds: bool,
@@ -253,6 +255,7 @@ impl<'a> Finder<'a> {
                     upto: u32::MAX,
                     with: 0,
                     before: 0,
+                    line: None,
                     said: NumberSaid::default(),
                     holds: !of.chosen,
                     blank: false,
@@ -300,6 +303,7 @@ impl<'a> Finder<'a> {
                 upto: line.to,
                 with: line.reads.unwrap_or(line.to),
                 before: line.at,
+                line: None,
                 said: said.unwrap_or_default(),
                 holds,
                 blank,
@@ -369,6 +373,7 @@ impl<'a> Finder<'a> {
                         upto: place.at,
                         with,
                         before: place.before,
+                        line: None,
                         said: place.said.clone(),
                         holds: para.numberings.get(&self.of(n).id) != Some(&false),
                         blank: false,

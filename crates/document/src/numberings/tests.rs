@@ -251,7 +251,7 @@ impl OnPages for Fell<'_> {
 
     fn lines(&self, element: Option<&str>, steps: &[Step]) -> Vec<LineOnPage> {
         let its = self.lines.iter().find(|(id, way, _)| element == Some(*id) && way == steps);
-        let line = |&(from, page): &(u32, u32)| LineOnPage { from, page, blank: false, on: false };
+        let line = |&(from, page): &(u32, u32)| LineOnPage { from, key: from, page, blank: false, on: false };
         its.map(|(.., lines)| lines.iter().map(line).collect()).unwrap_or_default()
     }
 

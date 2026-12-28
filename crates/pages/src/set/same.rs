@@ -156,8 +156,9 @@ impl Same {
                 && let Some(numbered) = running.along.text(element)
             {
                 for (steps, numbers) in numbered.by_paragraph() {
-                    // At which letters of its text they stand: at which of its lines that is, is not known here.
-                    (steps, numbers.iter().map(|one| one.with).collect::<Vec<_>>()).hash(h);
+                    // At which letters of its text they stand: at which of its lines that is, is not known here, but of
+                    // those of the lines of the page, which are each of a line.
+                    (steps, numbers.iter().map(|one| (one.with, one.line)).collect::<Vec<_>>()).hash(h);
                     along::seen(flow, running, numbers, h);
                 }
             }

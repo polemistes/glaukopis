@@ -87,6 +87,8 @@ pub struct NumberAt {
     pub upto: u32,
     /// The letter it stands with: the first thing to read in that or after it in its line.
     pub with: u32,
+    /// Of a line of the page, by which the pages tell that from the other lines of its paragraph ([`LineOnPage::key`]).
+    pub line: Option<u32>,
     pub number: Number,
     run: u64,
 }
@@ -124,6 +126,9 @@ pub struct Paragraph {
 pub struct LineOnPage {
     /// The letter that it begins with.
     pub from: u32,
+    /// By which the pages tell it from the other lines of its paragraph: two begin with the same letter where one thing of
+    /// the text, as a citation, goes over more lines than one.
+    pub key: u32,
     pub page: u32,
     /// There is nothing in it to read.
     pub blank: bool,
@@ -541,8 +546,8 @@ impl<'a> Counting<'a> {
                 lane => last[lane as usize] = Some(said.to_owned()),
             }
         }
-        let &Unit { n, at, from, upto, with, run, .. } = unit;
-        Some(NumberAt { n, at, from, upto, with, number, run })
+        let &Unit { n, at, from, upto, with, line, run, .. } = unit;
+        Some(NumberAt { n, at, from, upto, with, line, number, run })
     }
 
     /// Counts a paragraph with its lines as they fell on the pages, last in a text.
@@ -596,11 +601,11 @@ fn among(
         for &(n, holds, run) in stood.lines.iter().filter(|(n, ..)| rank.contains_key(n)) {
             // Where two fall in one line, the last holds.
             let said = stood.said.iter().rev().find(|said| said.n == n && line_of(said.with) == nth);
-            let &LineOnPage { from, blank, .. } = line;
+            let &LineOnPage { from, key, blank, .. } = line;
             let at = said.map_or(from, |said| said.at);
             let said = said.map(|SaidOfLine { said, .. }| said.clone()).unwrap_or_default();
-            let lane = stood.lane;
-            first.push(Unit { n, at, from, upto, with: from, before: from, said, holds, blank, lane, run });
+            let (lane, line) = (stood.lane, Some(key));
+            first.push(Unit { n, at, from, upto, with: from, before: from, line, said, holds, blank, lane, run });
         }
         first.sort_by_key(|unit| rank[&unit.n]);
         out.extend(first.into_iter().chain(after).map(|unit| (unit, Some(line.page))));

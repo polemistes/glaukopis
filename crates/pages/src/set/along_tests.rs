@@ -6,7 +6,7 @@ use super::along::placed;
 use super::book::Book;
 use super::flow::{Of, Stands};
 use super::flow_tests::{lines_of, prose, put, say, small};
-use super::lines::Bit;
+use super::lines::{Bit, Line};
 use crate::page_tests::{STYLE, nothing_is_lost};
 use crate::read::design::Design;
 use crate::read::reading::What;
@@ -306,6 +306,31 @@ fn the_lines_of_the_page_are_counted_as_they_fall() {
     assert!(at_right > 2 && at_left > at_right);
     assert_eq!(words(&left), expected.map(|n| n.to_string()).collect::<Vec<_>>());
     assert_eq!(words(&right), (1..=at_right).map(|n| n.to_string()).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_line_that_begins_within_one_thing_of_the_text_is_counted_as_any_other() {
+    let one = json!({"numbers": "page-lines", "every": 1, "position": "left"});
+    // Words that point to an element by its name are one thing of the writer's text, and go over several lines here: all
+    // of these but the first begin with the same letter of that text.
+    let long = "A name of an element that is so long that it goes over more than two whole lines of a narrow page \
+        when words point to it by its name and then it still goes on for a while after that";
+    let to = Inline::CrossRef { target: "e2".into(), form: RefForm::Name, numbering: None, marks: Default::default() };
+    let said = vec![text("See what is said in "), to, text(" and then go on reading here for some more words.")];
+    let sections = vec![section("e1", 1, "One", vec![para(said)]), section("e2", 1, long, vec![prose(10, 1)])];
+    let doc = Document { language: Some("en".into()), sections, ..Default::default() };
+    let book = made(&doc, &numbered(small(200.0, 400.0, json!({})), one));
+    let pages = 0..book.pages.len();
+    let there: Vec<_> = pages.clone().flat_map(|n| beside(&book, n).into_iter().map(move |of| (n, of))).collect();
+    let is_of_text = |line: &(usize, f64, Line)| !book.flow.read.items[line.0].opens;
+    let lines =
+        pages.flat_map(|n| lines_of(&book.pages[n]).into_iter().filter(is_of_text).map(move |line| (n, line.1)));
+    let lines: Vec<(usize, f64)> = lines.collect();
+    assert!(lines.len() >= 6, "{lines:?}");
+    let numbers: Vec<&str> = there.iter().map(|(_, of)| of.0.as_str()).collect();
+    assert_eq!(numbers, (1..=lines.len()).map(|n| n.to_string()).collect::<Vec<_>>());
+    // Each beside the line that it is of.
+    assert!(there.iter().zip(&lines).all(|((page, of), (on, y))| page == on && near(of.3, *y)), "{there:?} {lines:?}");
 }
 
 #[test]

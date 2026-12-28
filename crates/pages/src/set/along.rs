@@ -60,6 +60,11 @@ fn letters_of(ready: &Ready, line: &Numbers) -> (u32, u32) {
     (from, if line.last { u32::MAX } else { ready.source(line.next) })
 }
 
+/// By which a line is told from the others of its paragraph: where it begins in the text as that is set.
+fn key_of_line(line: &Numbers) -> u32 {
+    line.from as u32
+}
+
 /// The numbers that a line has beside it or over it, in the order they were counted: those that are printed, and those that
 /// are not, each of which has its room in a margin. Those that are printed in the text are among its letters.
 pub(crate) fn along<'a>(flow: &Flow, running: &'a Running, put: &Put) -> Vec<&'a NumberAt> {
@@ -75,7 +80,10 @@ fn here<'a>(flow: &Flow, running: &'a Running, put: &Put) -> Vec<&'a NumberAt> {
     };
     let (from, to) = letters_of(&text.ready, line);
     let numbers = running.along.numbers(place.element.as_deref(), &place.steps);
-    numbers.iter().filter(|one| (from..to).contains(&one.with)).collect()
+    // That of a line of the page is of this line and no other: the lines within one thing of the text, as a citation that goes
+    // over several, all begin with the same letter.
+    let is_here = |one: &&NumberAt| one.line.map_or((from..to).contains(&one.with), |key| key == key_of_line(line));
+    numbers.iter().filter(is_here).collect()
 }
 
 /// Where a number stands: those of the lines of the page can stand in a margin alone.
@@ -235,13 +243,13 @@ impl<'a> Fell<'a> {
             let to = line.next.min(text.ready.text.len());
             let blank = text.ready.is_blank(line.from.min(to)..to);
             let element = place.element.as_deref().and_then(|id| ids.get(id).copied());
-            let one = LineOnPage { from, page: at.page as u32 + 1, blank, on: line.on };
+            let one = LineOnPage { from, key: key_of_line(line), page: at.page as u32 + 1, blank, on: line.on };
             out.lines.entry((element, place.steps)).or_default().push(one);
         }
         for lines in out.lines.values_mut() {
-            lines.sort_by_key(|line| line.from);
+            lines.sort_by_key(|line| line.key);
             // What is printed again, as the head of a table, is counted where it stands first.
-            lines.dedup_by_key(|line| line.from);
+            lines.dedup_by_key(|line| line.key);
         }
         out
     }

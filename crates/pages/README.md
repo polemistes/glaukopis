@@ -307,7 +307,9 @@ and in its key by them: there a number that comes to be another may have the lin
 first letter is set with that (`Initial`), small and as high as over the first line. All numbers of a
 document are counted by one rule, which the window has too (`numberings/` in `crates/document/src/`, held to
 `tests/numberings.json`): first as the document is read, and once more when all pages are made where some are of the
-lines of the page or begin again on each (`Numbered::on_pages`).
+lines of the page or begin again on each (`Numbered::on_pages`). A line of the page is told there by where it
+begins in the text as it is set (`LineOnPage::key`), and not by the letter of the writer's that it begins with: the lines within
+one thing of that text, as a citation that goes over several, all begin with the same.
 
 **What is asked of the writer's text is asked of the paragraph as it was read**
 (`source::as_read`, `source::source_of`), never of its `Block`, which every paragraph
