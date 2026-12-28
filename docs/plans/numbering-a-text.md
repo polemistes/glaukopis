@@ -179,7 +179,8 @@ The program cannot know where these numbers are to stand. What it does is make i
   space under it, are among the *Format*. A number of *Places* cannot stand there where it is in the middle of a line, and stands
   over the line it is in.
 - Several numbers at the same line in the same margin stand beside each other: those of one numbering in the order of the
-  text, those of different ones by the *Distance* of each.
+  text, those of different ones by the *Distance* of each. Where no distance is said, the number of the later in the list stands outside
+  that of the first, and never on it.
 - In the text, outside the pages, *Passages*, *Paragraphs*, *Lines* and *Places* are seen and changed as on the pages. *Lines on the page*
   is seen on the pages alone, as it is not known elsewhere.
 

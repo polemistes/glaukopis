@@ -95,7 +95,8 @@ fn stands(numbered: &Numbered, one: &NumberAt) -> NumberPosition {
 }
 
 /// The same with where each stands: in its margin as far from the text as its numbering says, those of one numbering beside
-/// each other in the order of the text; or over the line, each numbering on a line of its own.
+/// each other in the order of the text; or over the line, each numbering on a line of its own. Where a numbering says nothing
+/// of that, its number stands clear of what is there already: of two at one line the first numbering stands nearest to the text.
 pub(crate) fn placed<'a>(flow: &Flow, running: &'a Running, put: &Put) -> Vec<Along<'a>> {
     let Stands::Numbers(line) = &put.what else { return Vec::new() };
     let numbered = &running.along;
@@ -109,10 +110,16 @@ pub(crate) fn placed<'a>(flow: &Flow, running: &'a Running, put: &Put) -> Vec<Al
             None => groups.push((one.n, position, printed, vec![one])),
         }
     }
-    // Over a line, the last of the numberings stands nearest to it.
+    // Over a line, the last of the numberings stands nearest to it, and beside it the first. What is not printed gives room
+    // for what is.
     let mut over = 0.0;
     let mut out = Vec::new();
-    groups.sort_by_key(|of| std::cmp::Reverse(of.0));
+    // How far out each margin is taken at the line: from where at the left, and up to where at the right.
+    let mut taken: [Option<f64>; 2] = [None, None];
+    groups.sort_by_key(|(n, position, printed, _)| match position {
+        NumberPosition::Above => (false, false, usize::MAX - n),
+        _ => (true, !printed, *n),
+    });
     for (n, position, _, ones) in groups {
         let (of, look) = (&numbered.numberings()[n], flow.aside_look(Aside::Number(n)).clone());
         let widths: Vec<f64> = ones.iter().map(|one| flow.aside(words_of(one), Aside::Number(n)).width).collect();
@@ -140,9 +147,20 @@ pub(crate) fn placed<'a>(flow: &Flow, running: &'a Running, put: &Put) -> Vec<Al
                 let band = look.line_spacing - letters::reach(&look).1;
                 (from + left, put.y - line.up - over + band)
             }
-            _ if is_right => (from + wide + distance, put.y),
-            _ => (from - distance - whole, put.y),
+            _ if is_right => {
+                let clear = taken[1].filter(|_| of.distance.is_none()).map_or(f64::MIN, |to| to + gap);
+                ((from + wide + distance).max(clear), put.y)
+            }
+            _ => {
+                let clear = taken[0].filter(|_| of.distance.is_none()).map_or(f64::MAX, |to| to - gap);
+                ((from - distance).min(clear) - whole, put.y)
+            }
         };
+        if position != NumberPosition::Above {
+            let side = &mut taken[usize::from(is_right)];
+            let to = if is_right { x + whole } else { x };
+            *side = Some(side.map_or(to, |was| if is_right { was.max(to) } else { was.min(to) }));
+        }
         for (one, width) in ones.into_iter().zip(widths) {
             out.push(Along { one, x: put.x + x, y, width });
             x += width + gap;

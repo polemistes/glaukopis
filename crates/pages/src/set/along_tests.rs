@@ -148,6 +148,38 @@ fn the_numbers_of_two_numberings_stand_each_in_a_place_of_its_own() {
     }
 }
 
+/// Where nothing is said of how far out they stand, none is printed on another.
+#[test]
+fn numbers_of_two_numberings_that_meet_at_a_line_stand_clear_of_each_other() {
+    let verse = |words: [&'static str; 2]| lines("line", words.map(|words| (None, words)).to_vec());
+    let doc = of(vec![verse(["one", "two"]), verse(["three", "four"])]);
+    for position in ["left", "right"] {
+        let design = |far: Value| {
+            let plain = small(200.0, 400.0, json!({}));
+            let mut design = numbered(plain, json!({"numbers": "lines", "every": 1, "position": position}));
+            let mut said = json!({"numbers": "paragraphs", "text": "§ %n", "position": position});
+            if !far.is_null() {
+                said["distance"] = far;
+            }
+            number_by(&mut design, "o", said);
+            design
+        };
+        let all = beside(&made(&doc, &design(Value::Null)), 0);
+        let at = |words: &str| all.iter().find(|of| of.0 == words).unwrap_or_else(|| panic!("no {words} in {all:?}"));
+        for (line, paragraph) in [("1", "§ 1"), ("3", "§ 2")] {
+            let (near_by, out) = (at(line), at(paragraph));
+            assert!(near(near_by.3, out.3), "{all:?}");
+            assert!(if position == "left" { out.2 < near_by.1 } else { out.1 > near_by.2 }, "{all:?}");
+        }
+        // The lines keep their place, whatever stands farther out.
+        assert!(near(at("1").1, at("2").1) && near(at("1").2, at("3").2), "{all:?}");
+        // What is said of it holds.
+        let all = beside(&made(&doc, &design(json!(40.0))), 0);
+        let (one, two) = (all.iter().find(|of| of.0 == "§ 1").unwrap(), all.iter().find(|of| of.0 == "1").unwrap());
+        assert!(if position == "left" { two.1 - one.2 > 20.0 } else { one.1 - two.2 > 20.0 }, "{all:?}");
+    }
+}
+
 #[test]
 fn a_number_in_the_text_is_never_parted_from_the_word_that_it_is_of() {
     let mut said = Vec::new();
