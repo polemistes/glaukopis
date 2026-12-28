@@ -37,6 +37,10 @@ written. A clone stays an empty element with its name, and a heading set by hand
 the need is over, all of it goes out of the program in one move. It is tried on data folders that the program of 0.3.3
 itself wrote (`e2e/earlier-versions.mjs`).
 
+**The first production release is 1.0.0** (the owner, 2026-12-28). Every release before it says clearly that much may
+not work as expected and may break things. Before 1.0.0 a printer, and someone with Acrobat, look at the files for a press
+and for an archive; until one can, that waits (`docs/plans/page-engine-doubts.md`, 7).
+
 **The program is not used before all of it is finished** (the owner, 2026-12-23):
 the order is the one that finishes the whole soonest and most safely, and nothing
 is made to be of use by itself on the way.

@@ -16,7 +16,9 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 ## What I would look at first
 
 7. **No printer, and nobody with Acrobat, has looked at a file for a press or an archive.** Until then it is not to be
-   promised that they are of the standards. Where: `pdf/standard.rs`.
+   promised that they are of the standards. Where: `pdf/standard.rs`. **It waits** (the owner, 2026-12-28): nobody can look at such a file for a
+   while. It is taken up again when one can be tried, and is to be settled before the first production release, 1.0.0; the
+   releases until then say that much may not work as expected. 50 and 51 wait with it.
 
 ## Lines and paragraphs
 
@@ -43,10 +45,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     says of their numbers. Not tried. Where: `asking.rs`.
 26. **For the form of the number before a caption, *None* is still offered**, and gives an empty sign rather than taking
     the label away. Not tried. Where: the window's `everything/Row.svelte`.
-
-## Contents, and words that the design puts in
-
-30. **All lines of the words of a box have one look**, and it takes no text style. Where: `Words` in `running.rs`.
 
 ## Boxes
 
