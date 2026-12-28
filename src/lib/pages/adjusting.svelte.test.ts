@@ -50,6 +50,8 @@ const core = {
   sides: {} as Record<string, Record<string, number>>,
   /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
   laid: undefined as { design: string } | undefined,
+  /** Where the page is folded: it has a panel more than that. */
+  folds: undefined as number[] | undefined,
   full: () => [] as string[],
   /** Where a place in the text is found on the pages. */
   found: null as { page: number } | null,
@@ -131,7 +133,12 @@ vi.mock('$lib/api/pages', () => ({
     if (core.waits) await new Promise<void>((done) => core.waits!.push(done));
     core.made.push(structuredClone(request));
     return {
-      pages: [{ stamp: ++core.stamp, width: 400, height: 600, label: '1', laid: core.laid }],
+      pages: [
+        {
+          ...{ stamp: ++core.stamp, width: 400, height: 600, label: '1', laid: core.laid },
+          ...(core.folds ? { folds: core.folds } : {}),
+        },
+      ],
       single: false,
       trouble: core.full().map((box) => ({ kind: 'over', page: 1, box, lines: 9 })),
       asleep: core.asleep,
@@ -312,6 +319,7 @@ beforeEach(() => {
     more: [],
     sides: {},
     laid: undefined,
+    folds: undefined,
     full: () => [],
     paths: {},
     boxes: undefined,
@@ -906,7 +914,14 @@ describe('all boxes that a text runs through', () => {
     to('All boxes of “The tides”');
     const said = (name: string) =>
       Object.fromEntries(project.adjustmentsOf(PROJECT).map(({ box, said }) => [box, said[name]]));
-    return { ...set, said };
+    /** Presses − or + at a setting as it stands in the panel. */
+    const press = async (id: string, way: 'less' | 'more') => {
+      const { target } = show(Row, { adjusting, dial: adjusting.dialOf(id)! });
+      target.querySelector<HTMLButtonElement>(`[data-${way}]`)!.click();
+      await settled();
+      clear();
+    };
+    return { ...set, said, press };
   }
 
   it('are made wider and moved each from what it has itself, and a number that is written goes for all', async () => {
@@ -930,17 +945,10 @@ describe('all boxes that a text runs through', () => {
   });
 
   it('come each before others, stand turned and are as high as they have it themselves, a little less or more', async () => {
-    const { adjusting, project, settled, said } = await both(
+    const { adjusting, project, press, said } = await both(
       { order: 1, textOrder: 1, turn: 0, most: 0.5 },
       { order: 5, textOrder: 4, turn: 30, most: 0.8 },
     );
-    /** Presses − or + at a setting as it stands in the panel. */
-    const press = async (id: string, way: 'less' | 'more') => {
-      const { target } = show(Row, { adjusting, dial: adjusting.dialOf(id)! });
-      target.querySelector<HTMLButtonElement>(`[data-${way}]`)!.click();
-      await settled();
-      clear();
-    };
     await press('order', 'more');
     expect(said('order')).toEqual({ b1: 2, b2: 6 });
     await press('textOrder', 'more');
@@ -959,6 +967,17 @@ describe('all boxes that a text runs through', () => {
     show(Row, { adjusting, dial: adjusting.dialOf('order')! });
     say(one<HTMLInputElement>('[data-setting="order"] input'), '7');
     expect(said('order')).toEqual({ b1: 7, b2: 7 });
+  });
+
+  it('stand each in the panel after its own, or before it, on a page that is folded', async () => {
+    core.folds = [100, 200, 300];
+    const { project, press, said } = await both({ panel: 1 }, { panel: 3 });
+    await press('panel', 'more');
+    expect(said('panel')).toEqual({ b1: 2, b2: 4 });
+    project.undo();
+    expect(said('panel')).toEqual({ b1: 1, b2: 3 });
+    await press('panel', 'less');
+    expect(said('panel')).toEqual({ b1: 0, b2: 2 });
   });
 
   it('stay each where it is, placed from other edges', async () => {

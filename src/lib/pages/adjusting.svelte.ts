@@ -214,7 +214,7 @@ const FROM_SIDES = {
  * and turned by it each is so about its own middle.
  */
 const OF_EACH: ReadonlySet<DialId> = new Set([
-  ...['boxWidth', 'boxHeight', 'from', ...Object.values(FROM_SIDES)],
+  ...['boxWidth', 'boxHeight', 'from', 'panel', ...Object.values(FROM_SIDES)],
   ...['boxMost', 'order', 'textOrder', 'turn'],
 ]);
 
