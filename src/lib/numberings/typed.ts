@@ -334,6 +334,7 @@ type Place = Pick<Spot, 'steps' | 'at'>;
 export interface Becomes {
   /** Nothing where only the pages know it. */
   label: string | null;
+  /** What is in it and is nothing is to be said no more. */
   said: NumberSaid | null;
   /** Where that is said, once all that was typed is gone: at its passage, its paragraph or its line, or where it stood. */
   at: Place;
@@ -389,6 +390,9 @@ export function becomingOf(
       const number = isOfPage ? one.number : wanted.number.get(unit);
       const isSaid = number && (apart || isOfPage || wanted.said.has(unit));
       const said: NumberSaid = {
+        // What was said by hand of its number before is so no more.
+        ...(number && unit.said.number ? { number: undefined } : {}),
+        ...(number && unit.said.joined ? { joined: undefined } : {}),
         ...(isSaid ? { number } : {}),
         ...(!unit.holds && one.number ? { counted: true } : {}),
       };

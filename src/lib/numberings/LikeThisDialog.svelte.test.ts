@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { NumberSaid } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 
 // The window is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
@@ -27,7 +28,7 @@ vi.stubGlobal(
 const { flushSync, mount, unmount } = await import('svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
-const { paragraph } = await import('$lib/project/model/text');
+const { linemark, paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { shown, words } = await import('./testing');
 const { foundIn, likeAt } = await import('./typed');
@@ -165,6 +166,30 @@ describe('Make numbers of all like this', () => {
     expect(project.blocksOf(ids[0])).toMatchObject([
       { content: [{ kind: 'linemark', numbers: { L: { number: '7' } } }, { text: 'a' }] },
     ]);
+  });
+
+  it('gives a line the number that is shown, also where another was said of it by hand, or that it was part of the one before', () => {
+    const { project, ids, open } = asked('[1] a');
+    const said: (NumberSaid | undefined)[] = [
+      undefined,
+      { number: '50' },
+      { joined: true },
+      { number: '60', joined: true },
+    ];
+    const typed = ['[1] a', '[2] b', '[3] c', '[9] d'].map((text, n) =>
+      paragraph([...(said[n] ? [linemark({ numbers: { L: said[n] } })] : []), words(text)]),
+    );
+    writeBody(project.fragment(ids[0], 'body')!, typed as Block[]);
+    project.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines' }]);
+    open();
+    choose('[data-like-numbering]', `${PROJECT}/L`);
+    press('[data-like-all]');
+    const becomes = rows().map(([, , number]) => number);
+    expect(becomes).toEqual(['1', '2', '3', '9']);
+    press('[data-like-make]');
+    expect(shown(project, ids[0]).map((one) => one.label)).toEqual(becomes);
+    // Nothing is said of those that the count comes to by itself.
+    expect(shown(project, ids[0]).map((one) => one.set)).toEqual([false, false, false, true]);
   });
 
   it.each(['lines', 'paragraphs'] as const)(
