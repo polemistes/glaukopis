@@ -5,11 +5,17 @@
  * wait for them as it starts. All else is in `index.ts`.
  */
 
+import type { Component } from 'svelte';
 import { showsLooks } from '$lib/sides/looks';
 
-/** Mounts the page of the window that shows the pages of a document by themselves. */
-export const mountPagesWindow = (target: HTMLElement) =>
-  import('./window/mount').then((page) => page.mountPagesWindow(target));
+/**
+ * Mounts the page of the window that shows the pages of a document by themselves. The dialogs of references lie over the
+ * pages, and are handed in.
+ */
+export const mountPagesWindow = (
+  target: HTMLElement,
+  references: () => Promise<{ default: Component }>,
+) => import('./window/mount').then((page) => page.mountPagesWindow(target, references));
 
 // How a kind looks is shown on the pages, in the panel of everything about it.
 showsLooks((project, kind) =>

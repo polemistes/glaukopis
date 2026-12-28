@@ -61,8 +61,10 @@ if (inTauri && !/\bAndroid\b/i.test(navigator.userAgent))
 // the windows that mark a part of the screen and those that show the
 // pages of a document (lib/pages/window/)
 // have pages of their own, and nothing else of the application: each is loaded
-// only where it is shown. A web view too old for any of them is told of in
-// their place (shell/web-view.ts), rather than failing here and there.
+// only where it is shown. The last of them is handed the dialogs of
+// references, which lie over the pages. A web view too old for any of them is
+// told of in their place (shell/web-view.ts), rather than failing here and
+// there.
 const target = document.getElementById('app')!;
 const missing = missingFromWebView();
 const app = missing.length
@@ -74,7 +76,7 @@ const app = missing.length
       : isCutWindow()
         ? import('$lib/cut/mount').then((page) => page.mountCutWindow(target))
         : isPagesWindow()
-          ? mountPagesWindow(target)
+          ? mountPagesWindow(target, () => import('$lib/library/ReferenceHost.svelte'))
           : import('./App.svelte').then(({ default: App }) => mount(App, { target }));
 
 export default app;

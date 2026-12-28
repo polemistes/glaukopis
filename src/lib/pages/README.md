@@ -534,7 +534,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |
 | `borders/` | The borders of all boxes, on the screen alone |
 | `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time; also where a document is begun or a file is brought in, in a window of its own (`documents/TypeField.svelte`). A document without text has grey lines there, where the type has a text stand (`standing-in.ts`; the engine draws them, `UNWRITTEN` in `set/lines.rs`). And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
-| `window/` | The pages in a window of their own, and what the two windows say to each other |
+| `window/` | The pages in a window of their own, and what the two windows say to each other. The dialogs of references, which a citation asks for, lie over the pages, and are handed in by `main.ts` |
 
 ## Rules that must be kept
 

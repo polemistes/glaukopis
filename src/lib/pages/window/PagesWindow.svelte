@@ -10,7 +10,7 @@
    * text there. The project is opened here as in any window, so that what is
    * adjusted on the pages goes to all of them, and is undone here.
    */
-  import { flushSync, onMount, tick, untrack } from 'svelte';
+  import { flushSync, onMount, tick, untrack, type Component } from 'svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import PictureInPicture from '@lucide/svelte/icons/picture-in-picture';
@@ -53,7 +53,13 @@
   import type { Shown } from '$lib/api/pages';
   import { pagesOpener } from './opener';
 
-  let { made }: { made: MadeWith } = $props();
+  interface Props {
+    made: MadeWith;
+    /** The dialogs of references, as a citation asks for them: they lie over the pages, and are handed in (`main.ts`). */
+    References: Component;
+  }
+
+  let { made, References }: Props = $props();
   const { of } = untrack(() => made);
 
   /** What the pages are in, as a side has a key. */
@@ -287,6 +293,7 @@
 </div>
 
 <EditorHost {project} />
+<References />
 <ConfirmHost />
 <NumberingHost />
 <NumberField />
