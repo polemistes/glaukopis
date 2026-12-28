@@ -14,6 +14,7 @@ import { DOMParser as SchemaParser } from 'prosemirror-model';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { Block } from '$lib/api/text';
+import { marksHeld } from '$lib/editor/base/field-marks';
 import { pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
 import { captionSide } from '$lib/project/model/families';
@@ -64,7 +65,9 @@ function thingOf(data: DataTransfer, own: Project['passageKinds']): Outside | nu
   if (!html.includes('data-id="')) return null;
   const { body } = new DOMParser().parseFromString(html, 'text/html');
   const text = new Y.Doc().getXmlFragment('body');
-  prosemirrorToYXmlFragment(SchemaParser.fromSchema(bodySchema).parse(body), text);
+  // Read as an editor reads what it copied itself: every space is one, and what is no word has its marks.
+  const read = SchemaParser.fromSchema(bodySchema).parse(body, { preserveWhitespace: true });
+  prosemirrorToYXmlFragment(marksHeld(read), text);
   const blocks = readBody(text).filter(
     (block) => block.kind !== 'paragraph' || block.content.length,
   );

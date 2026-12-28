@@ -95,6 +95,14 @@ export function fieldsMarked(node: Node): Node {
   return node.copy(Fragment.from(children));
 }
 
+/** The other way: a text read by no editor, to be put into the shared document, with each of those saying the marks that it has. */
+export function marksHeld(node: Node): Node {
+  if (!saidIn(node)) return node;
+  if (saysMarks(node))
+    return node.type.create({ ...node.attrs, marks: marksSaid(node.marks) }, null, node.marks);
+  return node.copy(Fragment.from(node.children.map(marksHeld)));
+}
+
 /** Where marks were given or taken away, in the text that some changes made: the changes of the letters do not say it. */
 function markedRanges(transactions: readonly Transaction[]): [number, number][] {
   const out: [number, number][] = [];

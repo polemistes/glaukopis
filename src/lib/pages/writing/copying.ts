@@ -1,18 +1,17 @@
 /**
  * What is marked on the pages put on the clipboard as a copy from the text is,
  * from the text itself (`copied.ts`): where that goes over several elements, of
- * which no editor has all.
+ * which no editor has all. And an image, a table or an equation that is selected there.
  */
 
-import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
-import { Slice, type Node } from 'prosemirror-model';
-import * as Y from 'yjs';
-import type { Block } from '$lib/api/text';
+import { Fragment, Slice, type Node } from 'prosemirror-model';
+import type { TextPlace } from '$lib/api/pages';
+import { selectedAt } from '$lib/editor/base/places';
 import { copiedOf } from '$lib/editor/clipboard';
 import { countedAnew } from '$lib/editor/numbered';
 import { pointedAt, seenIn, textRead } from '$lib/editor/copied-texts';
 import { imagesIn } from '$lib/figures/copied-images';
-import { writeBody } from '$lib/project/model/blocks';
+import { withCaptions } from '$lib/project/model/captions';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema } from '$lib/project/model/schema';
 import type { Pages } from '../pages.svelte';
@@ -30,6 +29,22 @@ async function portionsOn(
   return numbers.flatMap((n) => {
     const map = pages.mapNow(n);
     return map ? markedOf(piecesOf(map, stream, order), mark, order) : [];
+  });
+}
+
+/** A slice as words and as HTML, seen as the document of `at` has it, with what the fields in it say. */
+async function written(
+  project: Project,
+  at: string,
+  slice: Slice,
+  fields: ReadonlyMap<Node, string>,
+  headings?: ReadonlyMap<Node, number>,
+): Promise<{ text: string; html: string }> {
+  const pointed = pointedAt(project, at);
+  const field = (one: Node) => fields.get(one) ?? '';
+  const image = await imagesIn(slice.content.content);
+  return copiedOf(countedAnew(slice), {
+    ...{ ...seenIn(project, at), pointed, field, headings, image },
   });
 }
 
@@ -75,24 +90,25 @@ export async function copiedFrom(
   const stretches = stretchesOf(await portionsOn(pages, mark, over));
   const headings = new Map<Node, number>();
   const slice = await sliceOf(textsOf(project, at, pages, fields), stretches, headings);
-  if (!slice) return { text: '', html: '' };
-  const pointed = pointedAt(project, at);
-  const field = (one: Node) => fields.get(one) ?? '';
-  const image = await imagesIn(slice.content.content);
-  return copiedOf(countedAnew(slice), {
-    ...{ ...seenIn(project, at), pointed, field, headings, image },
-  });
+  return slice ? written(project, at, slice, fields, headings) : { text: '', html: '' };
 }
 
-/** Some blocks of a text, as words and as HTML, as a copy from the text is made. */
-export async function blocksCopied(
+/** An image, a table or an equation of a text with its captions, as words and as HTML, as a copy from the text is made. */
+export async function thingCopied(
   project: Project,
   at: string,
-  blocks: readonly Block[],
+  { element, steps }: TextPlace,
 ): Promise<{ text: string; html: string }> {
-  const body = new Y.Doc().getXmlFragment('body');
-  writeBody(body, [...blocks]);
-  const doc = yXmlFragmentToProseMirrorRootNode(body, bodySchema);
-  const image = await imagesIn(doc.content.content);
-  return copiedOf(countedAnew(new Slice(doc.content, 0, 0)), { ...seenIn(project, at), image });
+  const fields = new Map<Node, string>();
+  // The whole text is read, since what is counted in a caption is counted in all of it.
+  const text = element ? textRead(project, at, element, 'body', fields) : null;
+  const there = text && selectedAt(text, steps, 0, 0);
+  if (!text || !there?.thing) return { text: '', html: '' };
+  const $at = text.resolve(there.from);
+  const { children } = $at.parent;
+  const kindOf = (n: number) =>
+    children[n].type.name === 'paragraph' ? String(children[n].attrs.kind) : null;
+  const { from, to } = withCaptions(children.length, $at.index(), kindOf, project.passageKinds);
+  const things = Fragment.from(children.slice(from, to));
+  return written(project, at, new Slice(things, 0, 0), fields);
 }

@@ -56,7 +56,7 @@ import {
 import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
 import { AWAY } from '../moving/placing';
 import { heldBy, isPictureBox, stepOf, type Way } from '../ways';
-import { blocksCopied } from '../writing/copying';
+import { thingCopied } from '../writing/copying';
 import type { Lent } from './lent';
 import { clip, type BoxHeld, type Held, type PageHeld, type ThingHeld } from './clip.svelte';
 
@@ -242,9 +242,9 @@ export async function copyWays(on: On, ways: readonly Way[], cut = false): Promi
 export function copyForTexts({ project, at }: On, way: Way): boolean {
   const place = heldBy(way)?.place;
   const blocks = place?.element ? project.thingAt(place.element, place.steps) : [];
-  if (!blocks.length) return false;
+  if (!place || !blocks.length) return false;
   clip.seen(idOf(blocks));
-  putWritten(blocksCopied(project, at, blocks)).catch((error) =>
+  putWritten(thingCopied(project, at, place)).catch((error) =>
     console.warn('it was not put on the clipboard', error),
   );
   return true;
