@@ -12,8 +12,8 @@ core-export-files-not-placed = { $count ->
 core-export-cover-left-out = The image of the cover could not be put where the book is made, and the book has no cover: { $error }
 core-export-pages-uncounted = Some pages are not counted. This kind of file counts every page, so the numbers after them are higher than on the pages.
 core-export-astray = { $count ->
-    [one] A cross-reference in the text refers to something that is not typeset. It is set as [?].
-   *[other] { $count } cross-references in the text refer to what is not typeset. They are set as [?].
+    [one] A cross-reference in the text refers to something that is not typeset, or to the number of something that has none. It is set as [?].
+   *[other] { $count } cross-references in the text refer to what is not typeset, or to the number of what has none. They are set as [?].
 }
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } texts of the document were not sent, and are not kept.

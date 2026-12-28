@@ -121,7 +121,7 @@ export function inShort(words: string): string {
  * a page, which the text does not know: the braces stand for what is on it.
  */
 export function pointerText(
-  pointed: { kind: PointedKind; number: string | null; called: string; words: string } | undefined,
+  pointed: Pick<Pointed, 'kind' | 'number' | 'called' | 'words' | 'unnumbered'> | undefined,
   form: RefForm,
   on: PageOf,
 ): string {
@@ -141,6 +141,8 @@ export function pointerText(
   }
   if (kind === 'part' && (number === null || form === 'name')) return words;
   if (kind === 'equation' && number === null) return '';
+  // The number alone of what has none is nothing. Where none is told of yet, or is known, it is what such things are called.
+  if (form === 'number' && pointed.unnumbered) return '';
   return form === 'number' && number !== null ? number : called;
 }
 
@@ -211,6 +213,8 @@ export interface Pointed {
   kind: PointedKind;
   /** Its number in the document, if it has one. */
   number: string | null;
+  /** The document has told that it has none, as an image without a *Count* in its caption. */
+  unnumbered?: true;
   /** What the document calls it: *Figure 2*, *(3)*, *Chapter 1*. Of one without a number, what such things are called. */
   called: string;
   /** What tells it from the others: what is said of a figure, the formula, the name of a part. */

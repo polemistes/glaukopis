@@ -129,6 +129,8 @@ figures-page-of-words = page of “{ $words }”
 figures-number-of-words = { $name } at “{ $words }”
 figures-go-to = Go to what it refers to
 figures-pointed-gone = What this refers to is no longer in the document
+# The same where it is there, but has no number, which the cross-reference is to show.
+figures-pointed-unnumbered = What this refers to has no number
 figures-point-elsewhere = Refer to something else…
 
 ## Choosing what a cross-reference refers to.

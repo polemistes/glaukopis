@@ -45,6 +45,9 @@ vi.mock('$lib/api/design', () => ({
     for (const { heading, blocks } of sections)
       for (const b of blocks)
         if (b.kind === 'paragraph') line(b.content, inlineText(heading ?? []));
+        // The images here have no captions: of these it is told what such things are called.
+        else if (b.kind === 'figure')
+          out.things[b.id] = { whole: '', called: 'Figure', number: '', label: '' };
     return out;
   },
 }));
@@ -71,6 +74,7 @@ const { menuState } = await import('$lib/ui/menu.svelte');
 const { fieldItems, fieldsShown, FieldView } = await import('./field-view.svelte');
 const { fieldName, fieldsThere } = await import('./fields');
 const { blocksHtml } = await import('./html');
+const { CrossRefView } = await import('./views.svelte');
 const { hydrate } = await import('./hydrate.svelte');
 const { numbering, pointerShown, pointerText } = await import('./numbering.svelte');
 const { inBrackets } = await import('./counted');
@@ -116,6 +120,7 @@ function edited(p: Project, element: string, at: string): EditorView {
     state,
     nodeViews: {
       field: (node, v, getPos) => new FieldView(node, v, getPos),
+      crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
       footnote: (node, v, getPos) => new FootnoteView(node, v, getPos),
     },
   });
@@ -130,8 +135,8 @@ function edited(p: Project, element: string, at: string): EditorView {
 const inline = (i: Inline): ReturnType<typeof bodySchema.text> => {
   if (i.kind === 'text') return bodySchema.text(i.text);
   if (i.kind === 'footnote') return bodySchema.nodes.footnote.create(null, i.content.map(inline));
-  const { kind: _kind, ...attrs } = i;
-  return bodySchema.nodes.field.create(attrs);
+  const { kind, ...attrs } = i;
+  return bodySchema.nodes[kind].create(attrs);
 };
 const docOf = (blocks: Block[]) =>
   bodySchema.node(
@@ -378,5 +383,26 @@ describe('words that point to a count', () => {
       'Figure\u00a02',
       '2',
     ]);
+  });
+});
+
+describe('a cross-reference to an image that has no number', () => {
+  it('shows the word for such things, and that it finds nothing where the number alone is to stand there', async () => {
+    const image = { kind: 'figure', id: 'owl', file: 'f', extension: 'png', name: '', alt: '' };
+    const refers = (target: string, form: string) => ({ kind: 'crossref', target, form }) as Inline;
+    const line = [refers('owl', 'full'), refers('owl', 'number'), refers('gone', 'number')];
+    const { p, top, b } = novel([{ ...image, width: 50 } as Block], [paragraph(line)]);
+    const view = edited(p, b, top);
+    const shown = () =>
+      [...view.dom.querySelectorAll<HTMLElement>('.crossref')].map((el) => [
+        el.textContent,
+        ...(el.classList.contains('missing') ? [el.title] : []),
+      ]);
+    const gone = ['?', 'What this refers to is no longer in the document'];
+    // Until the numbers are told it is not known that it has none.
+    flushSync();
+    expect(shown()).toEqual([['Figure'], ['Figure'], gone]);
+    await told();
+    expect(shown()).toEqual([['Figure'], ['?', 'What this refers to has no number'], gone]);
   });
 });

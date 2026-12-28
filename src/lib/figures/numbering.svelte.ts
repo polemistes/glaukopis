@@ -183,6 +183,7 @@ export function numbersOf(
         id: s.id,
         kind: s.kind,
         number: written?.number || null,
+        ...(written && !written.number ? { unnumbered: true as const } : {}),
         called: unbroken(
           written?.called || (s.kind === 'count' ? (s.before ?? '') : usually[s.kind]),
         ),
@@ -264,6 +265,7 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     x.id === y.id &&
     x.kind === y.kind &&
     x.number === y.number &&
+    x.unnumbered === y.unnumbered &&
     x.called === y.called &&
     x.words === y.words &&
     x.element === y.element &&

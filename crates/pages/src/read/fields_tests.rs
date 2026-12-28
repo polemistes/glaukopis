@@ -317,3 +317,27 @@ fn a_sign_is_nothing_to_a_caption() {
     read(&doc, &design).each_text(&mut |_, text| said.push(text.ready.text.clone()));
     assert_eq!(said[1..], ["Figure 1. Storms", "1."]);
 }
+
+/// What refers to an image without a number has the word for such things, but where it is to show the number alone, which is
+/// told of as something that is gone is.
+#[test]
+fn the_number_alone_of_what_has_none_is_not_there() {
+    let doc = tree("Waves", |_| {
+        let to = |id: &str| [refers(id, RefForm::Full), text(", "), refers(id, RefForm::Number), text("; ")];
+        vec![
+            para([to("a"), to("b"), to("t")].concat()),
+            image("a"),
+            kind("caption", vec![text("Harbour")]),
+            image("b"),
+            caption("Figure ", "", ". Storms"),
+            serde_json::from_value(json!({"kind": "table", "id": "t", "rows": [[{"content": []}]]})).unwrap(),
+        ]
+    });
+    let read = read(&doc, &chapters(json!({})));
+    assert_eq!(printed(&read)[1], "Figure, [?]; Figure 1, 1; Table, [?]; ");
+    assert_eq!(read.said.len(), 1, "{:?}", read.said);
+    // Each leads to what it refers to but the two that say nothing.
+    let mut leads = Vec::new();
+    read.each_text(&mut |_, text| leads.extend(text.ready.links.iter().map(|(_, to)| to.clone())));
+    assert_eq!(leads, ["a", "b", "b", "t"].map(|id| To::Thing(id.into())));
+}

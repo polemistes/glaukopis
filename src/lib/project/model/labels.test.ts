@@ -82,7 +82,13 @@ describe('words that point', () => {
     expect(pointerText(figure, 'number', PAGE)).toBe('3');
     const table = { kind: 'table' as const, number: null, called: 'Tabelle', words: '' };
     expect(pointerText(table, 'full', PAGE)).toBe('Tabelle');
+    // The number alone of one that has none is nothing, once that is told.
     expect(pointerText(table, 'number', PAGE)).toBe('Tabelle');
+    const unnumbered = { ...table, unnumbered: true as const };
+    const forms = ['full', 'number', 'page'] as const;
+    expect(forms.map((form) => pointerText(unnumbered, form, PAGE))).toEqual([
+      ...['Tabelle', '', 'siden til Tabelle'],
+    ]);
     const chapter = { kind: 'part' as const, number: '1', called: 'Kapitel 1', words: 'In Homer' };
     expect(pointerText(chapter, 'full', PAGE)).toBe('Kapitel 1');
     expect(pointerText(chapter, 'name', PAGE)).toBe('In Homer');

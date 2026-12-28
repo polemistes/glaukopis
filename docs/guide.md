@@ -1247,7 +1247,8 @@ The cross-reference then says what the document calls the thing:
 
 - an **image** or a **table** by the words and the number that its caption begins with,
   *Figure 2*, *Table 1*, *Map 3*, or by the number alone; one without a *Count* in a
-  caption by the word the document has for such things, or by the number of its page;
+  caption by the word the document has for such things, or by the number of its page, and
+  the number alone of such a one is not there;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
 - a **count** by the words before it and its number, *Plate 3*, or by the number
@@ -1279,7 +1280,7 @@ to something else. It is set in bold or in italics as the words about it are.
 In a PDF and on a web page a cross-reference leads to what it refers to when
 it is pressed. If that is taken away, or is not printed, it is shown as **?**
 in red where you write and as **[?]** on the page, and the export remarks on
-it.
+it. So it is too where the number alone is to stand there, and what it refers to has none.
 
 ### Fields
 

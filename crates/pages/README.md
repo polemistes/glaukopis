@@ -526,7 +526,8 @@ what the writer wrote before it, with the count. All
 texts are counted together, but one in a box that is counted `anew`. What a list of
 figures lists is what has the word for a figure before its count, or the word that it
 says (`contents/label`), by what the caption says, or by its shorter one (`short`). A picture, a table and a formula have no number of their own: what points to
-one says the first count in what is kept with it.
+one says the first count in what is kept with it. Where there is none it says the word for such things, and `[?]`
+where the number alone is to stand there.
 
 **A box** (`BoxDesign`, `sheet.rs`):
 

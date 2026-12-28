@@ -2963,10 +2963,10 @@ impl<'a> Reader<'a> {
                 RefForm::Number => self.count_alone(ready, n, &look, here),
                 _ => self.count_called(ready, n, &look, here),
             },
-            // Of one without a number, what such things are called is all that there is to say.
+            // Of one without a number, what such things are called is all that there is to say, and nothing where the number
+            // alone is to stand there.
             Some(Target::Thing(written)) => {
-                let is_number = form == RefForm::Number && !written.number.is_empty();
-                let words = if is_number { &written.number } else { &written.called };
+                let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();
                 self.made(ready, &words, &look, here);
             }

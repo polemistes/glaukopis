@@ -805,8 +805,9 @@ export class CrossRefView implements NodeView {
         const { text } = shown;
         showWords(this.dom, text ? shown : { text: '?' });
         this.dom.classList.toggle('missing', !text);
+        const isThere = !!of?.numbers.byId.has(target);
         if (text) this.dom.removeAttribute('title');
-        else this.dom.title = t('figures-pointed-gone');
+        else this.dom.title = t(isThere ? 'figures-pointed-unnumbered' : 'figures-pointed-gone');
       });
     });
     this.dom.addEventListener('click', this.#open);
