@@ -73,6 +73,69 @@ describe('the numbers of the texts of a document', () => {
     expect(labels(p, PROJECT, ids[2])).toEqual(['4', '5']);
   });
 
+  it('go on from what is before them once an element is deleted, moved or left out of the document', () => {
+    const texts = () => [[verse('a', 'b')], [verse('c', 'd', 'e')], [verse('f', 'g')]];
+    const counted = () => {
+      const { p, ids } = project(...texts());
+      p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines' }]);
+      const all = () => ids.map((id) => labels(p, PROJECT, id));
+      const begun = [
+        ['1', '2'],
+        ['3', '4', '5'],
+        ['6', '7'],
+      ];
+      expect(all()).toEqual(begun);
+      p.undoManager.clear();
+      return { p, ids, all, begun };
+    };
+    const deleted = counted();
+    deleted.p.remove([deleted.ids[1]]);
+    expect(deleted.all()).toEqual([['1', '2'], undefined, ['3', '4']]);
+    deleted.p.undo();
+    expect(deleted.all()).toEqual(deleted.begun);
+
+    const moved = counted();
+    moved.p.move([moved.ids[1]], PROJECT, 0);
+    expect(moved.all()).toEqual([
+      ['4', '5'],
+      ['1', '2', '3'],
+      ['6', '7'],
+    ]);
+    moved.p.move([moved.ids[1]], PROJECT);
+    expect(moved.all()).toEqual([
+      ['1', '2'],
+      ['5', '6', '7'],
+      ['3', '4'],
+    ]);
+
+    const leftOut = counted();
+    leftOut.p.setExcluded(leftOut.ids[0], true);
+    expect(leftOut.all()).toEqual([undefined, ['1', '2', '3'], ['4', '5']]);
+    leftOut.p.setExcluded(leftOut.ids[0], false);
+    expect(leftOut.all()).toEqual(leftOut.begun);
+  });
+
+  it('are the same objects after one that is moved or deleted where the count before them is as it was', () => {
+    const { p, ids } = project([verse('a')], [verse('b', 'c')], [verse('d')], [verse('e')]);
+    p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines' }]);
+    const at = (n: number) => numbersOfTexts(p, PROJECT).texts.get(ids[n]);
+    const before = ids.map((_, n) => at(n));
+    p.move([ids[1]], PROJECT, 0);
+    expect(at(2)).toBe(before[2]);
+    expect(at(3)).toBe(before[3]);
+    p.remove([ids[3]]);
+    expect(at(2)).toBe(before[2]);
+  });
+
+  it('are in the order of the document, also where a move changes none of them', () => {
+    const { p, ids } = project([verse('[1] a')], [verse('[2] b')]);
+    p.addNumberings(PROJECT, [{ id: 'V', numbers: 'places' }]);
+    const order = () => [...numbersOfTexts(p, PROJECT).texts.keys()].filter((id) => id !== PROJECT);
+    expect(order()).toEqual(ids);
+    p.move([ids[1]], PROJECT, 0);
+    expect(order()).toEqual([ids[1], ids[0]]);
+  });
+
   it('are the same object where words were written in a line, and another where that moves what comes after it', () => {
     const { p, ids } = project([verse('a'), verse('b', 'c')]);
     p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines' }]);

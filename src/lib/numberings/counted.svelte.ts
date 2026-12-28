@@ -216,17 +216,20 @@ class Followed {
       return NONE;
     }
     const texts = new Map<string, NumberedText>();
-    /** How far the count has come, and whether that is known to be as far as it came there before. */
+    /** How far the count has come. */
     let counted = NOTHING_COUNTED;
-    let isAsBefore = false;
     for (const { id, heading, by, reached, reaching, isBoxed } of counts) {
-      if (isBoxed) [counted, isAsBefore] = [NOTHING_COUNTED, false];
+      if (isBoxed) counted = NOTHING_COUNTED;
       const blocks = project.blocksOf(id);
       const last = this.#kept.get(id);
       const isSame = last?.blocks === blocks && last.by === by;
       let numbered: NumberedText;
-      if (isSame && (isAsBefore || sameCounted(last.before, counted))) numbered = last.numbered;
-      else {
+      // Where nothing before it is another, the count before it is the same object, and nothing is compared. After an
+      // element that was moved or is gone it need not be, though the text before is as it was.
+      if (isSame && sameCounted(last.before, counted)) {
+        numbered = last.numbered;
+        last.before = counted;
+      } else {
         const units = isSame ? last.units : unitsOf(blocks, heading, reaching, own);
         numbered = { reaching, ...countText(units, reaching, counted), reached };
         // Words written in a line give none of its numbers another place: what follows them is not told.
@@ -238,7 +241,6 @@ class Followed {
         this.#kept.set(id, { ...this.#kept.get(id)!, numbered });
       }
       texts.set(id, numbered);
-      isAsBefore = !!last && last.numbered.after === numbered.after;
       counted = numbered.after;
     }
     for (const id of this.#kept.keys()) if (!texts.has(id)) this.#kept.delete(id);
@@ -270,10 +272,14 @@ const sameReached = (a: readonly Reached[], b: readonly Reached[]): boolean =>
   a.length === b.length &&
   a.every((one, n) => one.of === b[n].of && one.at === b[n].at && one.off === b[n].off);
 
-/** Whether two counts of a document give the same numbers: each text that says the same is the same object. */
+/** Whether two counts of a document give the same numbers, in texts that stand in the same order: each text that says the same is the same object. */
 function same(a: NumberedTexts, b: NumberedTexts): boolean {
   if (a.texts.size !== b.texts.size || !sameReached(a.numberings, b.numberings)) return false;
-  for (const [id, text] of b.texts) if (a.texts.get(id) !== text) return false;
+  const were = a.texts.entries();
+  for (const [id, text] of b.texts) {
+    const [was, its] = were.next().value!;
+    if (was !== id || its !== text) return false;
+  }
   return true;
 }
 
