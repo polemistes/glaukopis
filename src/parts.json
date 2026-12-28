@@ -473,6 +473,7 @@
       "chat-read.ts",
       "composition.ts",
       "document.ts",
+      "earlier/earlier.ts",
       "families.ts",
       "files.ts",
       "form.ts",

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { FORM } from '$lib/project/model/form';
+import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
+import { EarlierForm, FORM } from '$lib/project/model/form';
 import { needsMigration } from '$lib/project/model/migrate';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillTitle } from '$lib/project/model/text';
@@ -103,6 +104,32 @@ describe('a project brought into shape', () => {
     Y.applyUpdate(later, oldState());
     later.getMap('form').set(String(FORM + 1), true);
     expect(shapingOf('Wrath', Y.encodeStateAsUpdate(later), [])).toBeNull();
+  });
+});
+
+describe('a project of v0.3.3', () => {
+  const state = Uint8Array.from(atob(CAPTIONS.state), (c) => c.charCodeAt(0));
+
+  it('that this version does not open is one after what is given for it', () => {
+    expect(() => new Project().load(state, [])).toThrow(EarlierForm);
+    const shaping = shapingOf('Captions', state, [])!;
+    expect(shaping.before).toEqual(state);
+    const project = new Project();
+    project.load(shaping.before, [shaping.change]);
+    expect(project.tree().sequence).toHaveLength(2);
+    // Another time there is nothing to do.
+    expect(shapingOf('Captions', shaping.before, [shaping.change])).toBeNull();
+  });
+
+  it('gives nothing to write where it could not be brought forward whole', () => {
+    // An editor of this version cannot show the block, and would take it out with its words.
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, state);
+    const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([one]) => one !== PROJECT)!;
+    const unknown = new Y.XmlElement('of-another-program');
+    unknown.insert(0, [new Y.XmlText('Words')]);
+    (n.get('body') as Y.XmlFragment).insert(0, [unknown]);
+    expect(() => shapingOf('Captions', Y.encodeStateAsUpdate(doc), [])).toThrow(id);
   });
 });
 

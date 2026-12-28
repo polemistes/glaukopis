@@ -19,8 +19,9 @@ import { holding, keyOf, numberingsReaching } from '../numberings-reach';
 import { Project } from '../project.svelte';
 import { blocksText, inlineText, paragraph, readBody } from '../text';
 import { PROJECT } from '../types';
-import { bringForward, isEarlier, NotAllThere, stillHolds } from './earlier';
+import { bringForward, bringInto, isEarlier, NotAllThere, stillHolds } from './earlier';
 import { CAPTIONS, FIRST, LABELS, LINES, NOTHING, NUMBERED, REST } from './fixtures';
+import { countedBefore } from './lines';
 import { wordsOf } from './words';
 
 const ALL = { CAPTIONS, FIRST, LABELS, LINES, NOTHING, NUMBERED, REST };
@@ -35,12 +36,7 @@ function docOf({ state }: { state: string }): Y.Doc {
 }
 
 /** All that brings a document into the shape of this version, as the pass over the projects does it. */
-function convert(doc: Y.Doc) {
-  const before = wordsOf(doc);
-  bringForward(doc, term);
-  doc.transact(() => migrate(doc, 'A project', 'en', term));
-  stillHolds(doc, before);
-}
+const convert = (doc: Y.Doc) => bringInto(doc, () => migrate(doc, 'A project', 'en', term), term);
 
 /** A document of an earlier version as a project of this one. */
 function opened(of: { state: string }): Project {
@@ -399,6 +395,61 @@ describe('the numbers of lines of an earlier version', () => {
       expect([title, now[title]]).toEqual([title, lines]);
   });
 
+  it('are the same as well where anything at all was said of them', () => {
+    // The same throws of the dice each time.
+    let seed = 7;
+    const dice = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const one = <T>(...of: T[]): T => of[dice(of.length)];
+    for (let round = 0; round < 60; round++) {
+      const doc = docOf(NOTHING);
+      const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([at]) => at !== PROJECT)!;
+      const body = n.get('body') as Y.XmlFragment;
+      const expected: string[] = [];
+      const paragraphs: Y.XmlElement[] = [];
+      for (let stretch = 0; stretch < 4; stretch++) {
+        const every = one(1, 2, 3, 5);
+        const from = one('', '', '1', '4', '40', '0098', '4-6', '1094a3', 'x');
+        const only = one('', '', '', 'line');
+        const side = stretch % 2 ? 'left' : 'right';
+        const lines: Parameters<typeof countedBefore>[0][number][] = [];
+        for (let p = 0; p < 1 + dice(3); p++) {
+          const kind = one('line', 'line', 'text', 'speaker');
+          const paragraph = new Y.XmlElement('paragraph');
+          const said = { kind, indent: 0, numbering: 'counted', every, side, from, only };
+          for (const [name, value] of Object.entries(said))
+            if (value !== '') paragraph.setAttribute(name, value as string);
+          const parts: (Y.XmlElement | Y.XmlText)[] = [];
+          for (let l = 0; l < 1 + dice(5); l++) {
+            if (l) parts.push(new Y.XmlElement('hard_break'));
+            const number = one('', '', '', '', '', '3', '12', '4-6', '0099', '7b', '*', '1094a1');
+            const [isOut, isHidden, isShown] = [!dice(8), !dice(8), !dice(8)];
+            const words = one('words', 'words', 'words', '', ' ');
+            const mark = new Y.XmlElement('linemark');
+            if (number) mark.setAttribute('number', number);
+            if (isOut) mark.setAttribute('counted', false as never);
+            if (isHidden) mark.setAttribute('hidden', true as never);
+            if (isShown) mark.setAttribute('shown', true as never);
+            if (number || isOut || isHidden || isShown) parts.push(mark);
+            if (words) parts.push(new Y.XmlText(words));
+            const isCounted =
+              kind !== 'speaker' && (!only || only === kind) && !isOut && !!words.trim();
+            lines.push({ isCounted, number, isHidden, isShown: isShown && !isHidden });
+          }
+          paragraph.insert(0, parts);
+          paragraphs.push(paragraph);
+        }
+        for (const { label, isPrinted } of countedBefore(lines, every, from))
+          expected.push(isPrinted ? (side === 'left' ? 'L' : 'R') + label : '');
+      }
+      body.delete(0, body.length);
+      body.insert(0, paragraphs);
+      convert(doc);
+      const project = new Project(null);
+      project.load(Y.encodeStateAsUpdate(doc), []);
+      expect([round, linesPrinted(project)[project.node(id)!.title]]).toEqual([round, expected]);
+    }
+  });
+
   it('are of numberings of the project that hold where they are turned on', () => {
     const project = opened(LINES);
     const all = project.node(PROJECT)!.numberings;
@@ -504,6 +555,31 @@ describe('what else an earlier version had', () => {
       paragraph([t('Some words here', { em: {} })]),
     ]);
     expect(commented(project, 'words')).toBe('words');
+  });
+
+  it('a copy that is as its original was made is not said to be behind it', () => {
+    const doc = docOf(REST);
+    const nodes = doc.getMap<Y.Map<unknown>>('nodes');
+    const project = opened(REST);
+    // The two copies have got other names than their originals, and one original was written in since.
+    const [copy, behind] = ['A copy', 'A copy that is behind'].map((title) =>
+      named(project, title),
+    );
+    for (const id of [copy, behind]) {
+      const title = nodes.get(id)!.get('title') as Y.XmlFragment;
+      const { node } = nodes.get(id)!.get('origin') as { node: string };
+      title.delete(0, title.length);
+      title.insert(
+        0,
+        (nodes.get(node)!.get('title') as Y.XmlFragment)
+          .toArray()
+          .map((one) => one.clone() as Y.XmlElement),
+      );
+    }
+    convert(doc);
+    const now = new Project(null);
+    now.load(Y.encodeStateAsUpdate(doc), []);
+    expect([copy, behind].map((id) => now.copyOf(id)!.changed)).toEqual([false, true]);
   });
 
   it('a clone and a copy that remembers its original are left as they are', () => {

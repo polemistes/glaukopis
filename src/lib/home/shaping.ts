@@ -2,7 +2,8 @@
  * Every project on this computer brought into the shape of this version,
  * once, at the start of the first window: what opening a project does
  * (`project/model/migrate.ts`), done for those that are not opened too, so
- * that none is left in the shape of an earlier version. The project as it
+ * that none is left in the shape of an earlier version; and what no opening
+ * does, for those that cannot be opened before it is done. The project as it
  * stood is kept first among its earlier versions; the change is written
  * into its log as the application's own, which the writer did not write.
  *
@@ -26,6 +27,7 @@ import {
   projectLoad,
   type ProjectInfo,
 } from '$lib/api/projects';
+import { bringInto, isEarlier } from '$lib/project/model/earlier/earlier';
 import { FORM, formOfStored } from '$lib/project/model/form';
 import { newTextLanguage, t, term } from '$lib/i18n';
 import { openProjects } from '$lib/opened/open-projects.svelte';
@@ -55,7 +57,10 @@ export interface Shaping {
 /**
  * What brings a project, as the disk keeps it, into shape; null for one in
  * shape, one with nothing in it (new, or joined and not yet fetched), and
- * one of a later form of the texts, which this version does not touch.
+ * one of a later form of the texts, which this version does not touch. What
+ * an earlier version wrote otherwise is brought forward first
+ * (`project/model/earlier/earlier.ts`). Fails where what comes of it would not
+ * hold all that the project holds, so that nothing of it is written.
  */
 export function shapingOf(
   name: string,
@@ -74,10 +79,10 @@ export function shapingOf(
       }
     }
     if (doc.getMap('nodes').size === 0 && doc.getMap('maps').size === 0) return null;
-    if (!needsMigration(doc)) return null;
+    if (!needsMigration(doc) && !isEarlier(doc)) return null;
     const before = Y.encodeStateAsUpdate(doc);
     const vector = Y.encodeStateVector(doc);
-    doc.transact(() => migrate(doc, name, newTextLanguage(), term));
+    bringInto(doc, () => migrate(doc, name, newTextLanguage(), term), term);
     return { before, change: Y.encodeStateAsUpdate(doc, vector) };
   } finally {
     doc.destroy();

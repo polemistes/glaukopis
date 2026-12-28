@@ -15,7 +15,7 @@
  * - It is written so that two copies which do it apart have written the very same (`batch.ts`), and so of the content alone:
  *   the elements are gone through in the order of their ids, and every id that is made is made of what it is for.
  * - Where there is nothing to do, nothing is written, also when it was done before.
- * - Whoever writes the result to a disk asks first whether it holds all that was there (`stillHolds`).
+ * - What comes of it is held against what was there, before anything is given out (`bringInto`).
  *
  * A clone (`include`) and a heading set by hand on a sheet of rich text are left as they are: what they are to be is not decided.
  */
@@ -28,12 +28,13 @@ import { readBasedKinds } from '../text';
 import { Batch } from './batch';
 import { blocksIn } from './blocks';
 import { captionsIn } from './captions';
+import { settleCopies } from './copies';
 import { byHandOut, inlineNumbersIn } from './inline';
 import { linesIn } from './lines';
 import { Looks } from './looks';
 import { linesOfPagesIn } from './pages';
 import type { Text } from './text';
-import { changedSince, notShown, type Words } from './words';
+import { changedSince, notShown, wordsOf, type Words } from './words';
 
 type Values = Y.Map<unknown>;
 
@@ -115,4 +116,29 @@ export function stillHolds(doc: Y.Doc, before: Words) {
   const hidden = notShown(doc);
   if (hidden) throw new NotAllThere(hidden, 'would hold what cannot be shown');
   if (holdsOldShape(doc)) throw new NotAllThere('', 'would hold a shape that is no longer read');
+}
+
+/**
+ * All of it, for whoever writes what comes of it to a disk: a document brought forward, and then into the shape of this
+ * version by `shape` (`migrate`). Fails where not all that was there is there still, and then nothing of it is to be written.
+ */
+export function bringInto(
+  doc: Y.Doc,
+  shape: () => void,
+  word?: (language: string | null | undefined, id: string) => string | null,
+) {
+  const before = wordsOf(doc);
+  const isBrought = bringForward(doc, word);
+  doc.transact(shape);
+  if (isBrought) {
+    const nodes = doc.getMap<unknown>('nodes');
+    const batch = new Batch(doc);
+    settleCopies(
+      nodes,
+      valuesIn(nodes).map(([, n]) => n),
+      batch,
+    );
+    if (!batch.empty) doc.transact(() => batch.write());
+  }
+  stillHolds(doc, before);
 }
