@@ -215,7 +215,7 @@ const { Pages } = await import('./pages.svelte');
 const { Taking } = await import('./taking.svelte');
 const { PT_PER } = await import('./adjusting');
 const { default: Row } = await import('./everything/Row.svelte');
-const { clear, one, say, show } = await import('./fields/testing');
+const { clear, key, one, say, show } = await import('./fields/testing');
 type Way = import('./ways').Way;
 
 let close = () => {};
@@ -967,6 +967,34 @@ describe('all boxes that a text runs through', () => {
     show(Row, { adjusting, dial: adjusting.dialOf('order')! });
     say(one<HTMLInputElement>('[data-setting="order"] input'), '7');
     expect(said('order')).toEqual({ b1: 7, b2: 7 });
+  });
+
+  it('all get the number that is written, also where the one that is selected has it already', async () => {
+    const { adjusting, project, settled, said } = await both(
+      { order: 1, turn: 30, most: 0.5, width: 72 },
+      { order: 5, turn: 0, most: 0.8 },
+    );
+    const rows = [
+      ['order', 'order', 1, 5],
+      ['turn', 'turn', 30, 0],
+      ['boxMost', 'most', 0.5, 0.8],
+      ['boxWidth', 'width', 72, 200],
+    ] as const;
+    for (const [id, name, own, other] of rows) {
+      show(Row, { adjusting, dial: adjusting.dialOf(id)! });
+      const field = one<HTMLInputElement>(`[data-setting="${id}"] input`);
+      // Only entered, and given Enter, nothing was written.
+      field.focus();
+      key('Enter', field);
+      await settled();
+      expect(said(name), id).toEqual({ b1: own, b2: other });
+      say(field, field.value);
+      await settled();
+      expect(said(name), id).toEqual({ b1: own, b2: own });
+      clear();
+      project.undo();
+      expect(said(name), id).toEqual({ b1: own, b2: other });
+    }
   });
 
   it('stand each in the panel after its own, or before it, on a page that is folded', async () => {

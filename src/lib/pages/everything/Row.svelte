@@ -19,6 +19,7 @@
   import { untrack } from 'svelte';
   import type { CaptionSaid } from '$lib/document/captions';
   import { namesIn } from '$lib/document/words';
+  import { goesForMore } from '../fields/again';
   import type { InRow } from '../fields/in-row';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines, type Edge } from '../fields/sides';
@@ -74,6 +75,7 @@
   let { adjusting, dial, alone = false }: Props = $props();
 
   const stands = $derived(adjusting.stands(dial));
+  goesForMore(() => stands.forAll);
   /** Where it holds, where that is another place than the one that is shown. */
   const elsewhere = $derived(
     !dial.ofAll && stands.place && adjusting.place && keyOf(stands.place) !== keyOf(adjusting.place)

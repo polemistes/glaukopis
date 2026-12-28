@@ -2,6 +2,7 @@
   /** A part of something, kept as a share of one and told in per cent: `1.45` is 145 %. */
   import { t } from '$lib/i18n';
   import { numberRead, numberTold, rounded, shareTold } from './numbers';
+  import { toldAgain } from './again';
   import Stepped from './Stepped.svelte';
 
   interface Props {
@@ -44,8 +45,9 @@
 
   let now = $derived(value);
 
+  const again = toldAgain();
   function say(next: number | null) {
-    if (next === now) return;
+    if (next === now && !again()) return;
     now = next;
     onchange(next);
   }

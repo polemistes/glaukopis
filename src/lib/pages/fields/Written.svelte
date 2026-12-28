@@ -7,6 +7,7 @@
    * arrows down and up, where there is such a thing.
    */
   import { tick } from 'svelte';
+  import { toldAgain } from './again';
 
   interface Props {
     label: string;
@@ -53,6 +54,7 @@
     el = $bindable(),
   }: Props = $props();
 
+  const again = toldAgain();
   const stands = $derived(written ?? told);
   let within = $state(false);
   /** What was written in it since it was last told. */
@@ -75,7 +77,8 @@
   /** Tells what was written, where something was; whether it could be read. */
   function tell(): boolean {
     const text = said;
-    if (text === null || (exact ? text === stands : text.trim() === stands.trim())) {
+    const isSame = text !== null && (exact ? text === stands : text.trim() === stands.trim());
+    if (text === null || (isSame && !again())) {
       said = null;
       return true;
     }

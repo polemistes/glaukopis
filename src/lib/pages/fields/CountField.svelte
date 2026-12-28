@@ -1,6 +1,7 @@
 <script lang="ts">
   /** A whole number: written, or one less and one more. */
   import { numberRead, numberTold } from './numbers';
+  import { toldAgain } from './again';
   import Stepped from './Stepped.svelte';
 
   interface Props {
@@ -46,8 +47,9 @@
   /** As it is, and as it was just said to be until that comes back. */
   let now = $derived(value);
 
+  const again = toldAgain();
   function say(next: number | null) {
-    if (next === now) return;
+    if (next === now && !again()) return;
     now = next;
     onchange(next);
   }

@@ -382,9 +382,10 @@ So it is as that is reset: the box is then placed from what the document type ha
 **As how a box is turned is let go of**, it lies or stands as what lies under that has it, about its own middle and with the room that it takes so
 (`#turnedBack`): one box, several that are taken, or all that a text runs through, at every place where it can be said.
 
-**Of all boxes that a text runs through** what is written goes for all, but how large each is, where it stands, how it is turned and what it comes
-before is asked to be less or more from what it has itself (`OF_EACH`, `#sayOfEach`; a field of a number is told so by `each` of `stands`), and each is
-turned about its own middle, also as that is let go of: how each is, is asked of the engine first, since most of them are on pages that are not in view.
+**Of all boxes that a text runs through** what is written goes for all, also where the one that is taken has it already (`fields/again.ts`).
+But how large each is, where it stands, how it is turned and what it comes before is asked to be less or more from what it has itself
+(`OF_EACH`, `#sayOfEach`; a field of a number is told so by `each` of `stands`), and each is turned about its own middle, also as that is
+let go of: how each is, is asked of the engine first, since most of them are on pages that are not in view.
 
 **What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
 `everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
