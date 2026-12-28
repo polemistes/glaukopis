@@ -43,6 +43,7 @@
     copiedHtml,
     copiedOf,
     hasList,
+    inCode,
     loneCitation,
     pastedTextSlice,
     seenText,
@@ -286,7 +287,7 @@
 
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
-    pastedTextSlice(text, $context, bodySchema);
+    pastedTextSlice(text, $context, bodySchema, holder.passageKinds);
 
   /** What is copied is seen with, beside itself. */
   const seenIn = (v: EditorView): Seen => ({
@@ -322,6 +323,8 @@
     const { empty } = v.state.selection;
     const at = v.state.selection.$from;
     if (!empty || at.depth !== 1 || !at.parent.isTextblock || at.parent.content.size) return false;
+    // In code it is no list, but lines that are kept as they are written.
+    if (inCode(at, holder.passageKinds)) return false;
     event.preventDefault();
     put(v, pastedText(text, at), cameOf(event));
     return true;

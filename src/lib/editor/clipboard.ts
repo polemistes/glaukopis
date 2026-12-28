@@ -9,7 +9,8 @@
  * it is read. It keeps every line break: a lone one is a break in the
  * paragraph, a blank line parts paragraphs, and each further blank line is
  * an empty paragraph. Only lines that begin with a hyphen or with a number
- * are a list, where they can be nothing else (`listEnd`). Where only inline text can
+ * are a list, where they can be nothing else (`listEnd`). In code it stays as it is written,
+ * the empty lines too, in the paragraph that it is pasted into. Where only inline text can
  * stand, as in a note, every line break is a break, and so is the end of a paragraph; and the
  * words of a note that is pasted into a note stand in brackets.
  * In a name, which is one line, both are a space, and nothing comes there of a note or of a number at a place.
@@ -30,7 +31,9 @@ import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { pointingOf, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { inBrackets } from './base/commands';
+import { catalogueKindOf } from './base/kinds';
 import { citationLabel } from './base/references.svelte';
+import { kindOfNode } from './base/shape';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
 
 const isBlank = (line: string | undefined) => !line?.trim();
@@ -163,6 +166,17 @@ export function hasList(text: string): boolean {
   return pastedParagraphs(text).some((p) => p.kind !== 'text');
 }
 
+/** Lines of text as a paragraph holds them, with a break between them. */
+const brokenLines = (
+  lines: readonly string[],
+  schema: Schema,
+  marks: ReturnType<ResolvedPos['marks']>,
+): Node[] =>
+  lines.flatMap((line, i) => [
+    ...(i ? [schema.nodes.hard_break.create()] : []),
+    ...(line ? [schema.text(line, marks)] : []),
+  ]);
+
 /**
  * The paragraphs of pasted text as an editor holds them. A point has the
  * number that it had: it is given it by hand where the count comes to another.
@@ -175,10 +189,7 @@ function paragraphNodes(
   /** How far each depth is counted, as `project/model/points.ts` counts them. */
   let counts: number[] = [];
   return paragraphs.map(({ kind, indent, number, lines }) => {
-    const words = lines.flatMap((line, i) => [
-      ...(i ? [schema.nodes.hard_break.create()] : []),
-      ...(line ? [schema.text(line, marks)] : []),
-    ]);
+    const words = brokenLines(lines, schema, marks);
     if (kind === 'text') counts = [];
     else {
       counts.length = Math.min(counts.length, indent + 1);
@@ -191,8 +202,21 @@ function paragraphNodes(
   });
 }
 
-/** Text pasted as text, as an editor takes it: line by line, with its lists as lists. */
-export function pastedTextSlice(text: string, $context: ResolvedPos, schema: Schema): Slice {
+/** Whether a place is in a paragraph that is kept letter for letter: code, and the writer's own kinds based on it. */
+export const inCode = ({ parent }: ResolvedPos, own: readonly BasedKind[]): boolean =>
+  parent.type.name === 'paragraph' && catalogueKindOf(kindOfNode(parent), own) === 'code';
+
+/** Text pasted as text, as an editor takes it: line by line, with its lists as lists; but in code as it is written, in the paragraph that it is pasted into. */
+export function pastedTextSlice(
+  text: string,
+  $context: ResolvedPos,
+  schema: Schema,
+  own: readonly BasedKind[] = [],
+): Slice {
+  if (inCode($context, own)) {
+    const written = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+    return new Slice(Fragment.from(brokenLines(written, schema, $context.marks())), 0, 0);
+  }
   const inline = $context.depth === 0 && $context.parent.inlineContent;
   if (!inline && schema.nodes.paragraph && hasList(text)) {
     const nodes = paragraphNodes(pastedParagraphs(text), schema, $context.marks());

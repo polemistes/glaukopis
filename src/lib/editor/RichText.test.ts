@@ -404,4 +404,26 @@ describe('what is copied and pasted', () => {
     await pasteAll(into.view, clipboard);
     expect(wrath.node(into.id)!.titleHtml).toBe('The wrath of Achilles');
   });
+
+  it.each([
+    ['empty', ''],
+    ['begun', 'steps:'],
+  ])('has plain text as it was written in a paragraph of code that is %s', async (_, begun) => {
+    const wrath = project();
+    const mine = wrath.createPassageKind({
+      name: 'Listing',
+      family: 'paragraph',
+      basedOn: 'code',
+    })!;
+    for (const kind of ['code', mine]) {
+      const { id, view } = editorOf(wrath, [paragraph(begun ? [words(begun)] : [], kind)]);
+      view.focus();
+      const { doc, tr } = view.state;
+      view.dispatch(tr.setSelection(TextSelection.create(doc, doc.content.size - 1)));
+      const text = '- name: x\n  - 1. y\n\n\n\ta\r\n- z\n';
+      await pasteAll(view, { 'text/plain': text });
+      const has = '- name: x\n  - 1. y\n\n\n\ta\n- z';
+      expect(linesOf(wrath, id)).toEqual([`${kind}: ${begun}${has}`]);
+    }
+  });
 });
