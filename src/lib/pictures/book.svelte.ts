@@ -1,13 +1,10 @@
 /**
- * A book from a stack (`docs/plans/snippets-and-stacks.md`, stage 6), of any
- * element from stage 8 of `docs/plans/a-general-writing-program.md`: the
- * words read in many pictures made text, an element of words after each
- * picture; and a PDF made of what lies under an element, a page for each
- * picture with the words read in it laid unseen under it and a page or more
- * for each element of words,
- * kept among the files of the library (the core's `ocr::book`; the texts are
- * stage 6 of `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`).
- * The reading of the images is `reading.svelte.ts`.
+ * A book from a stack, and from any element: the words read in many pictures
+ * made text, an element of words after each picture; and a PDF made of what
+ * lies under an element, a page for each picture with the words read in it laid
+ * unseen under it and a page or more for each element of words, kept among the
+ * files of the library (the core's `ocr::book`). The reading of the images is
+ * `reading.svelte.ts`.
  */
 
 import { isBackendError } from '$lib/api/backend';

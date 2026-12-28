@@ -1,8 +1,7 @@
 /**
- * What is taken in from outside made documents
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 4): everything that made a
- * snippet or a stack makes a document in the folder of the Inbox that
- * receives (`projects/changes/inbox.ts`). The thing is made as it always was, a snippet
+ * What is taken in from outside made documents: everything that made a snippet
+ * or a stack makes a document in the folder of the Inbox that receives
+ * (`projects/changes/inbox.ts`). The thing is made as it always was, a snippet
  * or a stack of them, in a tree of its own that is kept nowhere; what that
  * tree alone holds of the files it shows is put among the library's files;
  * and each thing at its top is then made a document (`documentOf`): a

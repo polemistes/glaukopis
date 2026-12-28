@@ -1,15 +1,12 @@
 <script lang="ts">
   /**
-   * A text written on the phone (stage 6 of
-   * `docs/plans/a-general-writing-program.md`), as the window of a snippet
-   * writes one (`notebook/window/`): the editor of the texts
-   * over the body schema, with the one row of tools over the keyboard
-   * (`ToolRow`), a picture or a photograph put in where the
-   * cursor is. What is written is
-   * kept a moment after each change, and is there when the place is next
-   * opened; *Done* makes it a document in the folder of the Inbox that
-   * receives (`making.ts`), and goes back to the Inbox. An empty text makes
-   * nothing.
+   * A text written on the phone, as the window of a snippet writes one
+   * (`notebook/window/`): the editor of the texts over the body schema, with
+   * the one row of tools over the keyboard (`ToolRow`), a picture or a
+   * photograph put in where the cursor is. What is written is kept a moment
+   * after each change, and is there when the place is next opened; *Done* makes
+   * it a document in the folder of the Inbox that receives (`making.ts`), and
+   * goes back to the Inbox. An empty text makes nothing.
    */
   import { onMount } from 'svelte';
   import { Node } from 'prosemirror-model';

@@ -1,7 +1,6 @@
 /**
- * The surfaces on disk (the plan `docs/plans/the-inbox-and-surfaces.md`,
- * stage 2): each a document of a project's shape, kept as a project's is,
- * and no project. Mirrors `src-tauri/src/commands/surfaces.rs`.
+ * The surfaces on disk: each a document of a project's shape, kept as a
+ * project's is, and no project. Mirrors `src-tauri/src/commands/surfaces.rs`.
  */
 
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';

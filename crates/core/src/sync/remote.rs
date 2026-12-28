@@ -1,5 +1,5 @@
-//! The calls to the server that keeps a home (the table of
-//! calls is in the plan, and the server's side is `crates/server`).
+//! The calls to the server that keeps a home (the server's side is
+//! `crates/server`).
 //!
 //! The token of this computer is used here and nowhere else. Refusals come
 //! as those of sharing do, and are said in the same words (`sharing`).

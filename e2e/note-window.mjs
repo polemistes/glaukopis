@@ -1,28 +1,26 @@
-// A thing written in the window Quick document (the Inbox,
-// docs/plans/the-inbox-and-surfaces.md, stage 4): the program is launched
-// with --snippet in a data folder of the run, with the application not
-// running. The window opens with its title, the row over the field (the one
-// row of every text: the menus of kinds, Bold and Italic, the
-// menu of marks, the highlighter, undo and redo, Insert, and at its end Add
-// a file, Clear and To the Inbox, in one line in a window of 500 by 320; no
-// spelling and no breaks, which write the settings), an
-// empty Name, and To the Inbox pressed by nothing while it is empty; a name
-// is written, and Enter goes to the text; a list is typed with
-// "- ", a word made bold by Ctrl+B and one italic by the button Italic, a picture and a file added through the
-// hook of the system's dialog, and Ctrl+S sends it: the window is gone, the
-// process ended, and a thing lies in the inbox of that folder with its text
-// and both files beside it. Opened again, words written and the window
-// closed by its × are kept, and are there when it is opened once more;
-// emptied, Escape closes it and nothing is kept. The application started in
-// the same folder then makes a document of it in the Inbox, named as the
-// window named it, with an element for its text and one for its picture, in
-// that order (read by the hook `__glaukopisTakingIn.read`): Show opens the
-// document, whose text has the list and the bold
-// word; neither element has a source, and both came by the window; the
-// file, which is neither text nor image, is put in Files, said in a
-// message; while the application runs, a thing sent from another such
-// window is a document in the Inbox within a few seconds. With the settings
-// in Norwegian the window's words are Norwegian.
+// A thing written in the window Quick document: the program is launched with
+// --snippet in a data folder of the run, with the application not running. The
+// window opens with its title, the row over the field (the one row of every
+// text: the menus of kinds, Bold and Italic, the menu of marks, the
+// highlighter, undo and redo, Insert, and at its end Add a file, Clear and To
+// the Inbox, in one line in a window of 500 by 320; no spelling and no breaks,
+// which write the settings), an empty Name, and To the Inbox pressed by nothing
+// while it is empty; a name is written, and Enter goes to the text; a list is
+// typed with "- ", a word made bold by Ctrl+B and one italic by the button
+// Italic, a picture and a file added through the hook of the system's dialog,
+// and Ctrl+S sends it: the window is gone, the process ended, and a thing lies
+// in the inbox of that folder with its text and both files beside it. Opened
+// again, words written and the window closed by its × are kept, and are there
+// when it is opened once more; emptied, Escape closes it and nothing is kept.
+// The application started in the same folder then makes a document of it in the
+// Inbox, named as the window named it, with an element for its text and one for
+// its picture, in that order (read by the hook `__glaukopisTakingIn.read`):
+// Show opens the document, whose text has the list and the bold word; neither
+// element has a source, and both came by the window; the file, which is neither
+// text nor image, is put in Files, said in a message; while the application
+// runs, a thing sent from another such window is a document in the Inbox within
+// a few seconds. With the settings in Norwegian the window's words are
+// Norwegian.
 // No errors in the pages. Screenshots in e2e/output/note-window-<n>-<what>.png.
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

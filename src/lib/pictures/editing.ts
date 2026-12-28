@@ -107,7 +107,7 @@ export function cssFilter(edit: Edit): string {
   return `brightness(${edit.brightness / 100}) contrast(${edit.contrast / 100}) saturate(${edit.saturation / 100})`;
 }
 
-// ---- an image straightened (the plan of the pages of a scan, stage 7) ----
+// ---- an image straightened ----
 
 /** The most the image is turned by to straighten it, in tenths of a degree, either way. */
 export const ANGLE_MOST = 100;
@@ -150,7 +150,7 @@ export function cutSize(edit: Edit, width: number, height: number): [number, num
   ];
 }
 
-// ---- an image split in two (the plan of the pages of a scan, stage 4) ----
+// ---- an image split in two ----
 
 /** What is cut away on each side of the line, by the names the row gives them: as a fraction of the frame's width. */
 export const CUTS = { none: 0, little: 0.01, more: 0.02 } as const;

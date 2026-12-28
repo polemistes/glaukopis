@@ -1,7 +1,6 @@
 <script lang="ts">
   /**
-   * A card that lies on the ground of a surface of cards
-   * (`docs/plans/the-inbox-and-surfaces.md`, stage 2), at the place and of
+   * A card that lies on the ground of a surface of cards, at the place and of
    * the size the layout gave it (`model/cards.ts`). **Collapsed** it is a card as
    * cards are: its name, how its text begins, how many it holds; a picture,
    * the picture whole. **Expanded** it scrolls, and is the one card that

@@ -1,10 +1,9 @@
 /**
- * Where things lie on a surface, and how large their cards are drawn
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 2): a surface is a document
- * of a project's shape, and where the things under its top lie is one map
- * kept with the top by their ids (`surface`), apart from where each stands
- * in a diagram; the size of a card is kept with its element (`card`). What
- * is done on a surface is `surfaces/arranging.ts`; these are the writes it
+ * Where things lie on a surface, and how large their cards are drawn: a surface
+ * is a document of a project's shape, and where the things under its top lie is
+ * one map kept with the top by their ids (`surface`), apart from where each
+ * stands in a diagram; the size of a card is kept with its element (`card`).
+ * What is done on a surface is `surfaces/arranging.ts`; these are the writes it
  * rests on, as methods of `Project`, which takes them in (see there).
  *
  * The surface was once a view of every element of a document,

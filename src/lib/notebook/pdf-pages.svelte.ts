@@ -1,8 +1,6 @@
 /**
  * The pages of a PDF made pictures, in a document of the Inbox (the core's
- * `pdf/pages.rs`; stage 3 of
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, and stage 4
- * of `docs/plans/the-inbox-and-surfaces.md`).
+ * `pdf/pages.rs`).
  *
  * *Pages to the Inbox…* is in the menu of a PDF wherever one stands
  * (`pagesItems`): it opens a dialog that asks which pages and at what

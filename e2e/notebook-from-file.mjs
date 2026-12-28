@@ -1,20 +1,16 @@
-// From a file read in Glaukopis to the Inbox (docs/plans/the-notebook.md, stage 3, and
-// docs/plans/the-inbox-and-surfaces.md, stage 4): a PDF with text (structure.pdf) is taken into
-// the library and attached to a reference (Lord 1960), and shown in a side of a document; two
-// lines of its first page selected by script and To the Inbox pressed in the bar: a message says
-// it was added to the Inbox, with Show, which opens the document made of it; its text is the
-// lines joined into running text, it came as read in Glaukopis (how its words first read is not
-// kept by a document made of one thing, and is not looked for), and has the reference with the page as its source (what the document holds is read by the hook
-// `__glaukopisTakingIn.read`); back in the file, with nothing selected, the button lets a part of
-// the page be marked (a crosshair layer over the pages, the button pressed), and a rectangle
-// dragged on the page is a document whose text is the picture, with the same source, kept as a
-// PNG as nothing is set; Settings › Inbox then has PNG chosen, JPEG is chosen there with its
-// quality set to 80 (written into the settings), and a part marked of a picture with grain, which
-// a JPEG is smaller than its PNG of, is kept as a JPEG, a file whose first bytes are a JPEG's,
-// named with .jpg (the images Glaukopis cuts out follow that setting); Escape gives a marking up;
-// a PDF with no reference (shape.pdf) gives its own name as the source, and the page with it; the
-// reader of the library's files has the button too; no errors in the page. Screenshots into
-// e2e/output/notebook-from-file-<n>-<what>.png.
+// From a file read in Glaukopis to the Inbox: a PDF with text (structure.pdf) is taken into the library and attached to a
+// reference (Lord 1960), and shown in a side of a document; two lines of its first page selected by script and To the
+// Inbox pressed in the bar: a message says it was added to the Inbox, with Show, which opens the document made of it; its
+// text is the lines joined into running text, it came as read in Glaukopis (how its words first read is not kept by a
+// document made of one thing, and is not looked for), and has the reference with the page as its source (what the
+// document holds is read by the hook `__glaukopisTakingIn.read`); back in the file, with nothing selected, the button
+// lets a part of the page be marked (a crosshair layer over the pages, the button pressed), and a rectangle dragged on
+// the page is a document whose text is the picture, with the same source, kept as a PNG as nothing is set; Settings ›
+// Inbox then has PNG chosen, JPEG is chosen there with its quality set to 80 (written into the settings), and a part
+// marked of a picture with grain, which a JPEG is smaller than its PNG of, is kept as a JPEG, a file whose first bytes
+// are a JPEG's, named with .jpg (the images Glaukopis cuts out follow that setting); Escape gives a marking up; a PDF
+// with no reference (shape.pdf) gives its own name as the source, and the page with it; the reader of the library's files
+// has the button too; no errors in the page. Screenshots into e2e/output/notebook-from-file-<n>-<what>.png.
 
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

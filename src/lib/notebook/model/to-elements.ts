@@ -1,8 +1,7 @@
 /**
- * Snippets made elements (stage 5 of `docs/plans/a-general-writing-program.md`):
- * the notebook, as its rules of reading have it, written as a
- * tree of a project's document. Its top is Snippets; each box an element
- * directly under it, each stack an element with elements under it, each
+ * Snippets made elements: the notebook, as its rules of reading have it,
+ * written as a tree of a project's document. Its top is Snippets; each box an
+ * element directly under it, each stack an element with elements under it, each
  * snippet one with none, every one the element of its own id, so that two
  * devices make the same. A text snippet's text is the element's; an image
  * snippet's text is one figure, its picture.
@@ -16,8 +15,9 @@
  * the links between snippets and stacks keep their ids; the sources, the
  * files Snippets holds (with what was read in each), the settings of
  * Snippets, its starting texts and the files waiting for Files are carried
- * as they are, and the box that receives is a setting (`receiving`). What became of a snippet (`went`) is left, as
- * the plan says (proposal 9), and so is whether a stack's head was folded.
+ * as they are, and the box that receives is a setting (`receiving`). What
+ * became of a snippet (`went`) is left, and so is whether a stack's head was
+ * folded.
  *
  * Pure: it reads the notebook and writes the project given, and asks
  * nothing of anything else. The notebook must be of the shape of snippets

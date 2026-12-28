@@ -1,8 +1,8 @@
 // The Inbox on the phone, seen on a computer of the same home and the
-// other way about (docs/plans/the-inbox-on-the-phone.md): the real server,
-// the application as a computer and `glaukopis --phone`, each in a folder of
-// the run. The phone joins the computer's home, and after each step both
-// make rounds until the other has what was done.
+// other way about: the real server, the application as a computer and
+// `glaukopis --phone`, each in a folder of the run. The phone joins the
+// computer's home, and after each step both make rounds until the other has
+// what was done.
 //
 // 1. folders: Letters made on the phone (its menu, New folder) is a folder
 //    of the computer's Inbox; Recipes made on the computer comes to the

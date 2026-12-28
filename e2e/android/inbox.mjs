@@ -1,6 +1,5 @@
-// The Inbox on the emulator (docs/plans/the-inbox-on-the-phone.md, part C,
-// *The emulator*): what only a real Android tries of the app that holds the
-// Inbox.
+// The Inbox on the emulator: what only a real Android tries of the app that
+// holds the Inbox.
 //
 // On the new Android (emulator-5584, the default):
 // 1. the app started clean opens at the Inbox, with no Collected;

@@ -1,5 +1,4 @@
-//! A PDF made smaller by its images (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 2).
+//! A PDF made smaller by its images.
 //!
 //! A scan is made of images, and they are large far beyond what they show:
 //! 600 dots to the inch where 200 are enough to read, colour where the page

@@ -8,9 +8,8 @@
    *
    * The one section for a computer and for a phone: `takes`
    * says what the device takes of what is synchronized, as the engine names
-   * it. A phone takes the Inbox, its documents and the files they show
-   * (`docs/plans/the-inbox-on-the-phone.md`), and says so in its own words;
-   * it is made to fit a narrow page, from 320 pixels.
+   * it. A phone takes the Inbox, its documents and the files they show, and
+   * says so in its own words; it is made to fit a narrow page, from 320 pixels.
    *
    * What the server takes stands under it, as it says it: between the
    * writer's own devices, and on a computer of documents shared through it

@@ -1,10 +1,9 @@
 /**
- * A document made of an element (`docs/plans/the-inbox-and-surfaces.md`,
- * stage 4): a new document whose top is the element, with all that stands
- * under it, its sources and what is known of it, and what the document it
- * stood in knew of the files its texts show. It is the one way a thing
- * becomes a document of its own: what is taken in from outside, an element
- * of a surface saved as a document, an element dropped on a folder.
+ * A document made of an element: a new document whose top is the element, with
+ * all that stands under it, its sources and what is known of it, and what the
+ * document it stood in knew of the files its texts show. It is the one way a
+ * thing becomes a document of its own: what is taken in from outside, an
+ * element of a surface saved as a document, an element dropped on a folder.
  *
  * The document is named as the element is, by the beginning of a name that
  * is too long for a document; one without a name by its first words, and one

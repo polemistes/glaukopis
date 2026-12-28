@@ -1,9 +1,8 @@
 /**
- * What the list at the left takes in from outside
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 4): files added from the
- * menu of a folder, or dropped from the desktop on the row of a folder or
- * on the list itself, and a paste while a row of the list has the focus.
- * Each is made documents as everything that comes from outside is
+ * What the list at the left takes in from outside: files added from the menu of
+ * a folder, or dropped from the desktop on the row of a folder or on the list
+ * itself, and a paste while a row of the list has the focus. Each is made
+ * documents as everything that comes from outside is
  * (`notebook/into-documents.ts`): a text file a document of its words, an
  * image a document whose text is the picture, any other file put in Files;
  * in the folder it was added to or dropped on, else in the folder of the

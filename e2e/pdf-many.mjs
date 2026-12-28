@@ -1,9 +1,7 @@
-// Many PDFs made smaller and copied together (stage 4 of
-// docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md). A
-// folder Scans is made here with four files: two scans (one JPEG each of many
-// small rectangles of random colours at 600 dots to the inch, one larger than
-// the other), two PDFs of text with links and no image (one with a comment),
-// and an image, which is no PDF.
+// Many PDFs made smaller and copied together. A folder Scans is made here with
+// four files: two scans (one JPEG each of many small rectangles of random
+// colours at 600 dots to the inch, one larger than the other), two PDFs of text
+// with links and no image (one with a comment), and an image, which is no PDF.
 //
 // 1. the menu of the folder has Make smaller… and Unclutter files…;
 // 2. Make smaller… opens the window for the four PDFs, with 300, Medium and As
@@ -24,9 +22,6 @@
 //    the copies makes Text (copy).pdf and Notes (copy).pdf beside them, the
 //    message with Undo and Show;
 // 7. no errors in the page.
-//
-// Written before it was run (stage 4 was built where the application could
-// not be built); the main thread runs it.
 //
 // Screenshots in e2e/output/pdf-many-<n>-<what>.png.
 

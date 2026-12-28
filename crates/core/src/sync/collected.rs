@@ -1,8 +1,7 @@
-//! What a device that collects sends to the writer's computers (stage 6 of
-//! `docs/plans/a-general-writing-program.md`): the app *Glaukopis
-//! snippets* holds no Snippets. What it collects is written into its own
-//! inbox on its disk (`notebook::inbox`), as on a computer, and sent through
-//! the inbox of the home, the map `inbox` of the home document:
+//! What a device that collects sends to the writer's computers: the app
+//! *Glaukopis snippets* holds no Snippets. What it collects is written into its
+//! own inbox on its disk (`notebook::inbox`), as on a computer, and sent
+//! through the inbox of the home, the map `inbox` of the home document:
 //!
 //! | Name | Value |
 //! | --- | --- |

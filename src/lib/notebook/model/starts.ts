@@ -1,10 +1,9 @@
 /**
- * The starting texts of new snippets (`docs/plans/the-notebook.md`, stage 4):
- * the notebook's own, kept in its document under `starts`, by id, each a
- * map of its `name`, its `text` (lines, each a paragraph), the kind of
- * paragraph its lines are (`begins`: an id of the editor's catalogue, none
- * for text) and an `order` that sorts among them, made as the boxes are
- * ordered.
+ * The starting texts of new snippets: the notebook's own, kept in its document
+ * under `starts`, by id, each a map of its `name`, its `text` (lines, each a
+ * paragraph), the kind of paragraph its lines are (`begins`: an id of the
+ * editor's catalogue, none for text) and an `order` that sorts among them, made
+ * as the boxes are ordered.
  */
 
 import * as Y from 'yjs';

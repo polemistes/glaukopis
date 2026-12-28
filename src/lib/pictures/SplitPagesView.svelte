@@ -1,17 +1,15 @@
 <script lang="ts">
   /**
-   * The images of a stack split together (the plan
-   * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5),
-   * in the place of the page of Snippets while it goes on. At
-   * its top: what it is of, how many images are to be split, how many of
-   * those the fold was not sure of (pressed, it goes to the next), *Same
-   * place for all*, the order of the pages and what is cut away, for all, and
-   * *Cancel* and *Split*. Under it every image small, in a grid drawn row by
-   * row as it scrolls (`ui/FixedRows.svelte`: a stack may hold hundreds), each
-   * with its line where the fold was found, dragged where it is wrong. The
-   * mark in the corner of an image says whether it is to be split, and
-   * changes by a press; a sign says the finding was not sure. Two presses on
-   * an image, or its button, show it large in the same view, to put the line
+   * The images of a stack split together, in the place of the page of Snippets
+   * while it goes on. At its top: what it is of, how many images are to be
+   * split, how many of those the fold was not sure of (pressed, it goes to the
+   * next), *Same place for all*, the order of the pages and what is cut away,
+   * for all, and *Cancel* and *Split*. Under it every image small, in a grid
+   * drawn row by row as it scrolls (`ui/FixedRows.svelte`: a stack may hold
+   * hundreds), each with its line where the fold was found, dragged where it is
+   * wrong. The mark in the corner of an image says whether it is to be split,
+   * and changes by a press; a sign says the finding was not sure. Two presses
+   * on an image, or its button, show it large in the same view, to put the line
    * exactly, with the one before and the one after; back, or Escape, leave it.
    * Where *Straighten each page* is on, each image is drawn turned by the
    * angle found for it, and large its angle can be set by hand

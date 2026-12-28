@@ -1,14 +1,12 @@
 /**
- * A file the page holds, sent to the core of the app that collects (stage 3
- * of `docs/plans/an-app-for-android.md`; stage 6 of
- * `docs/plans/a-general-writing-program.md`): a picture or a file chosen in
- * the system's picker, a photograph the phone's camera took. On Android the
- * page is given files and no paths, and every call of the page reaches Rust
- * as one string of JSON, through Java: a photograph of 30 MB in one call is
- * a string of 40 MB three times over, and a file of 50 MB ends the app on a
- * phone with little memory. So a file goes in pieces of half a megabyte,
- * each read when it is its turn, and the page never holds more of it than
- * one; then the files sent are taken in as one thing collected
+ * A file the page holds, sent to the core of the app that collects: a picture
+ * or a file chosen in the system's picker, a photograph the phone's camera
+ * took. On Android the page is given files and no paths, and every call of the
+ * page reaches Rust as one string of JSON, through Java: a photograph of 30 MB
+ * in one call is a string of 40 MB three times over, and a file of 50 MB ends
+ * the app on a phone with little memory. So a file goes in pieces of half a
+ * megabyte, each read when it is its turn, and the page never holds more of it
+ * than one; then the files sent are taken in as one thing collected
  * (`collectedTake`), where a photograph is made smaller as the setting says.
  */
 

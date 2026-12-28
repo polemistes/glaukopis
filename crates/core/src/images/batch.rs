@@ -1,7 +1,6 @@
-//! The images of a stack worked on together (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stages 5, 7 and 8): the fold and the angle of each of many images found,
-//! and each of many images edited, and split in two along a line where it was
-//! given one, one after another.
+//! The images of a stack worked on together: the fold and the angle of each of
+//! many images found, and each of many images edited, and split in two along a
+//! line where it was given one, one after another.
 //!
 //! Both are done in a process of its own ([`isolated`]): an image from
 //! anywhere is decoded, and what decodes it can be led into work without end

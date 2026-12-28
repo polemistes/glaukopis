@@ -31,7 +31,7 @@
 //! app that collects, *Glaukopis snippets*; `Takes`). The app keeps the
 //! home document and the library's as a computer does, and its stores
 //! speak only of the Inbox: its folders, its documents and the files they
-//! show (`docs/plans/the-inbox-on-the-phone.md`).
+//! show.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -58,10 +58,9 @@ pub enum Takes {
     /// Everything: a computer.
     #[default]
     Everything,
-    /// The Inbox: the app that collects, *Glaukopis snippets*
-    /// (`docs/plans/the-inbox-on-the-phone.md`). It holds the Inbox's
-    /// folders and documents and a library of its own for what they show,
-    /// and nothing else of the home. A phone joined when the app only
+    /// The Inbox: the app that collects, *Glaukopis snippets*. It holds the
+    /// Inbox's folders and documents and a library of its own for what they
+    /// show, and nothing else of the home. A phone joined when the app only
     /// collected said `nothing`, and is read as one that takes the Inbox:
     /// nothing is joined anew.
     #[serde(alias = "nothing")]

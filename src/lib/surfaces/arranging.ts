@@ -1,8 +1,7 @@
 /**
- * What is changed on a surface of cards
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *On a surface*), each
- * one step of undo in the surface's own document. **What is seen is the
- * surface's own tree**, so a drop changes where a thing stands:
+ * What is changed on a surface of cards, each one step of undo in the surface's
+ * own document. **What is seen is the surface's own tree**, so a drop changes
+ * where a thing stands:
  *
  * - on the **ground**, it stands under the top from then, last, so that it
  *   lies over the others, at the point it was let go;

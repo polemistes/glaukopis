@@ -595,9 +595,8 @@ pub fn file_edit_keep(state: State<'_, AppState>, hash: String, edit: Edit) -> C
 }
 
 /// Where the fold of an image is, in the frame that shows once it is turned
-/// and flipped as the edit says, and how sure that is (the plan of the pages
-/// of a scan, stage 4). Run on the threads for blocking work: the image is
-/// read whole.
+/// and flipped as the edit says, and how sure that is. Run on the threads for
+/// blocking work: the image is read whole.
 #[tauri::command]
 pub async fn file_edit_fold(app: AppHandle, hash: String, edit: Edit) -> CommandResult<figures::fold::Fold> {
     super::viewer::blocking(move || {
@@ -609,9 +608,8 @@ pub async fn file_edit_fold(app: AppHandle, hash: String, edit: Edit) -> Command
 
 /// How crooked an image lies, in the frame that shows once it is turned and
 /// flipped as the edit says: the turn in tenths of a degree that straightens
-/// it, where lines of text were found, and how sure that is (the plan of the
-/// pages of a scan, stage 7). Run on the threads for blocking work: the image
-/// is read whole.
+/// it, where lines of text were found, and how sure that is. Run on the threads
+/// for blocking work: the image is read whole.
 #[tauri::command]
 pub async fn file_edit_skew(app: AppHandle, hash: String, edit: Edit) -> CommandResult<figures::skew::Skew> {
     super::viewer::blocking(move || {
@@ -968,9 +966,9 @@ pub async fn files_pdf_copy_without(
     .await
 }
 
-/// A copy of an image without what it says of itself, kept beside it
-/// (the plan of Snippets, stage 7). Read and written on the threads for
-/// blocking work: a TIFF is decoded and written again.
+/// A copy of an image without what it says of itself, kept beside it. Read and
+/// written on the threads for blocking work: a TIFF is decoded and written
+/// again.
 #[tauri::command]
 pub async fn file_without_details(app: AppHandle, hash: String) -> CommandResult<FileView> {
     super::viewer::blocking(move || {

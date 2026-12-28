@@ -1,7 +1,6 @@
-// Import notes… in the menu of the Inbox (docs/plans/the-notebook.md, stage 5, and
-// docs/plans/the-inbox-and-surfaces.md, stage 4): a folder written by the script, Owls, with
-// three Markdown files (Athena.md with lines before its text giving its title, its tags and the
-// page it was clipped from; Glaux.md with [[Night]] and #little-owl in its text; Night.md with a
+// Import notes… in the menu of the Inbox: a folder written by the script, Owls, with three
+// Markdown files (Athena.md with lines before its text giving its title, its tags and the page
+// it was clipped from; Glaux.md with [[Night]] and #little-owl in its text; Night.md with a
 // picture beside it, night.png, a small PNG made by the script) is handed to the window through
 // the page's hook (`__glaukopisNotes.import`), as the system's dialog would hand it; the window
 // shows what was found before anything is made (Markdown or Obsidian, Owls, three notes, one

@@ -1,8 +1,7 @@
 /**
- * What a project knows of the files its elements hold (stage 8 of
- * `docs/plans/a-general-writing-program.md`): each kept once in the map
- * `files` of the document, by its hash, with what it is called, the source it
- * came from, when it was taken in, the file it was made from, and the words
+ * What a project knows of the files its elements hold: each kept once in the
+ * map `files` of the document, by its hash, with what it is called, the source
+ * it came from, when it was taken in, the file it was made from, and the words
  * read in it. Snippets kept this first, for its snippets; any project keeps
  * it now, so that a picture of any element can be read and keep what was
  * read. The changes are `changing/files.ts`.

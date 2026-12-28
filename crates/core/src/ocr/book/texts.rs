@@ -1,5 +1,4 @@
-//! The text snippets of a book, set into pages (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 6).
+//! The text snippets of a book, set into pages.
 //!
 //! A text is a document of its own in the plainest look a document has: its
 //! name as the heading over it, its paragraphs as they were handed over

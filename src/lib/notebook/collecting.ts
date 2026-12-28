@@ -1,10 +1,9 @@
 /**
- * What the ways into Snippets share (`docs/plans/snippets-and-stacks.md`,
- * stage 3, *The ways in*): what is known of an image taken in as a file,
- * when a photograph was taken, a text written into a text snippet as plain
- * words or as a document, a document parted into its texts and its
+ * What the ways into Snippets share: what is known of an image taken in as a
+ * file, when a photograph was taken, a text written into a text snippet as
+ * plain words or as a document, a document parted into its texts and its
  * pictures in their order, and a file that is neither text nor image put in
- * Files, said in a message with **Show** (decision 3).
+ * Files, said in a message with **Show**.
  */
 
 import { Fragment, type Node as PMNode } from 'prosemirror-model';

@@ -1,14 +1,13 @@
 /**
- * An image being edited (the plans of the pages of a scan, and
- * of the surface anew, part 5): what the editor of images knows and does,
- * apart from where it is shown, so that a side of files and the page of
- * Snippets edit an image the same way (`ImageEditor.svelte` draws it). Given
- * a file, it begins with a lighter copy of it (a smaller copy first, where it
- * is too large, after asking); it holds the edit, the crop, the line that
- * splits a double page and the straightening, finds the fold and the angle
- * in the core, and keeps the edit as a new file of the library, or as two
- * where it is split. What is done with what was kept, or with its being
- * left, is told to whoever edits (`EditingTold`).
+ * An image being edited: what the editor of images knows and does, apart from
+ * where it is shown, so that a side of files and the page of Snippets edit an
+ * image the same way (`ImageEditor.svelte` draws it). Given a file, it begins
+ * with a lighter copy of it (a smaller copy first, where it is too large, after
+ * asking); it holds the edit, the crop, the line that splits a double page and
+ * the straightening, finds the fold and the angle in the core, and keeps the
+ * edit as a new file of the library, or as two where it is split. What is done
+ * with what was kept, or with its being left, is told to whoever edits
+ * (`EditingTold`).
  */
 
 import {

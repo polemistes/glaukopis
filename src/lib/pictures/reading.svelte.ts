@@ -1,14 +1,12 @@
 /**
- * Words read from the pictures of elements (`docs/plans/the-notebook.md`,
- * "Finding" and stage 4, for snippets; any element from stage 8 of
- * `docs/plans/a-general-writing-program.md`): read when asked for, never by themselves, with
- * the reading of text Glaukopis has, in the languages the settings choose
- * as the window of the reading chooses them; one image after another, said
- * in a line at the foot of the window that can stop it; what was read kept
- * with what the project knows of the file (`project/model/files.ts`), in the
- * place of what was read before. Where Tesseract is not
- * installed, or has no language, it is said as the reading of text says
- * it, and nothing is read.
+ * Words read from the pictures of elements: read when asked for, never by
+ * themselves, with the reading of text Glaukopis has, in the languages the
+ * settings choose as the window of the reading chooses them; one image after
+ * another, said in a line at the foot of the window that can stop it; what was
+ * read kept with what the project knows of the file (`project/model/files.ts`),
+ * in the place of what was read before. Where Tesseract is not installed, or
+ * has no language, it is said as the reading of text says it, and nothing is
+ * read.
  */
 
 import { isBackendError } from '$lib/api/backend';

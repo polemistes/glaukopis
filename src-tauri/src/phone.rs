@@ -1,10 +1,9 @@
-//! The application on a phone (`docs/plans/an-app-for-android.md`, stage 1):
-//! the same core and the same page, in a role of their own, as the window
-//! of a note is one. From stage 6 of `docs/plans/a-general-writing-program.md`
-//! it is the app that collects, *Glaukopis snippets*: it holds no Snippets,
-//! and sends what it collected through the inbox of the home. On Android it is what the app starts; on a computer it
-//! is `glaukopis --phone`, the same role in a window as narrow as a phone,
-//! for trying it, in no launcher and not in the guide.
+//! The application on a phone: the same core and the same page, in a role of
+//! their own, as the window of a note is one. It is the app that collects,
+//! *Glaukopis snippets*: it holds no Snippets, and sends what it collected
+//! through the inbox of the home. On Android it is what the app starts; on a
+//! computer it is `glaukopis --phone`, the same role in a window as narrow as a
+//! phone, for trying it, in no launcher and not in the guide.
 //!
 //! The data folder is made, claimed and read as the application's is, into
 //! the same state, which the engine of the synchronization shares, told

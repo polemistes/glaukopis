@@ -1,10 +1,9 @@
 //! The app that collects among a writer's computers: a device that takes
-//! the Inbox of its home (`docs/plans/the-inbox-on-the-phone.md`), tried
-//! with the application's own engine on each device and the server between
-//! them, over HTTP, as `synchronization.rs` and `synchronized_library.rs`
-//! try two computers. What it does with the Inbox is tried in
-//! `inbox_on_the_phone.rs`; here, what it must not do, and what is left of
-//! the way an earlier version of it sent what it collected.
+//! the Inbox of its home, tried with the application's own engine on each
+//! device and the server between them, over HTTP, as `synchronization.rs` and
+//! `synchronized_library.rs` try two computers. What it does with the Inbox is
+//! tried in `inbox_on_the_phone.rs`; here, what it must not do, and what is
+//! left of the way an earlier version of it sent what it collected.
 //!
 //! What a phone must not do: it lacks everything of the home outside the
 //! Inbox, so nothing it lacks may be taken for deleted; it takes no document
@@ -12,15 +11,15 @@
 //! and nothing of its own projects outside the Inbox, its settings or its
 //! styles reaches the home.
 //!
-//! What an earlier version sent through the inbox of the home (stage 6 of
-//! `docs/plans/a-general-writing-program.md`) a computer still takes in: once,
-//! under its own id, its files byte for byte, and its files leave the
-//! server; a thing whose files are not all there waits, and nothing of it is
-//! taken off meanwhile; of two computers one takes it; a thing withdrawn is
-//! taken out of the home. Such a phone is played here by the calls it made
-//! (`Device::send_as_before`). And where the form has changed, a computer
-//! that meets a document of its home in a later form than its version knows
-//! stops (the owner's rule of 2026-11-23), and goes on when it is updated.
+//! What an earlier version sent through the inbox of the home a computer still
+//! takes in: once, under its own id, its files byte for byte, and its files
+//! leave the server; a thing whose files are not all there waits, and nothing
+//! of it is taken off meanwhile; of two computers one takes it; a thing
+//! withdrawn is taken out of the home. Such a phone is played here by the calls
+//! it made (`Device::send_as_before`). And where the form has changed, a
+//! computer that meets a document of its home in a later form than its version
+//! knows stops (the owner's rule of 2026-11-23), and goes on when it is
+//! updated.
 //!
 //! A device is a folder of data with the stores the application opens in
 //! it, and an engine that is told what the device takes: that is the one
@@ -866,7 +865,7 @@ async fn a_phone_takes_no_document_off_the_server_and_says_none_gone_that_lies_o
     .await;
 }
 
-// ---- the inbox of the home (stage 6 of `docs/plans/a-general-writing-program.md`) ----
+// ---- the inbox of the home ----
 
 /// A picture, as a phone's camera would give one.
 const PICTURE: &[u8] = b"\x89PNG a photograph";

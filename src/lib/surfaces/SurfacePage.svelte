@@ -8,12 +8,11 @@
 
 <script lang="ts">
   /**
-   * A surface (`docs/plans/the-inbox-and-surfaces.md`, stage 2): a thing of
-   * its own, on which copies of documents and of their elements lie as cards,
-   * to be laid out, gathered, ordered and put into one another for an
-   * overview. It is given open as a document of a project's shape: the top
-   * is the surface, and **what is seen is that tree** (`model/cards.ts`,
-   * `arranging.ts`). Nothing done here changes any document.
+   * A surface: a thing of its own, on which copies of documents and of their
+   * elements lie as cards, to be laid out, gathered, ordered and put into one
+   * another for an overview. It is given open as a document of a project's
+   * shape: the top is the surface, and **what is seen is that tree**
+   * (`model/cards.ts`, `arranging.ts`). Nothing done here changes any document.
    *
    * - **Onto it** comes what is dragged from the list at the left or out of
    *   a document's views, always as a copy (`taking.ts`).

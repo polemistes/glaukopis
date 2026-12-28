@@ -36,9 +36,8 @@ pub struct AppState {
     /// synchronization holds it too (`commands::sync`), and writes in it what
     /// comes from another computer.
     pub notebook: Arc<Notebook>,
-    /// The tree of elements Snippets became (stage 5 of
-    /// `docs/plans/a-general-writing-program.md`), kept as the notebook is,
-    /// in a folder of its own; the engine holds it too.
+    /// The tree of elements Snippets became, kept as the notebook is, in a
+    /// folder of its own; the engine holds it too.
     pub snippets: Arc<Notebook>,
     /// What the plugin for Firefox handed to the helper, until it is taken in.
     pub inbox: Inbox,

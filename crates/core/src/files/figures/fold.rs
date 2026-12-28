@@ -1,5 +1,4 @@
-//! Finding the fold of a double page (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 4): where a scan of two facing pages is to be cut in two.
+//! Finding the fold of a double page: where a scan of two facing pages is to be cut in two.
 //!
 //! The image is made small and grey, and in its middle third each column is
 //! measured: how bright it is on the average and how much it varies from top
@@ -75,9 +74,9 @@ pub fn find(picture: &DynamicImage) -> Fold {
 }
 
 /// The fold of a picture of any size once it is turned clockwise by `angle`
-/// tenths of a degree (the slight turn that straightens a crooked scan, stage
-/// 7): made small first, then turned, as the image is. Where the angle is
-/// none, the fold of the picture as it is.
+/// tenths of a degree (the slight turn that straightens a crooked scan): made
+/// small first, then turned, as the image is. Where the angle is none, the fold
+/// of the picture as it is.
 pub fn find_straightened(picture: &DynamicImage, angle: i16) -> Fold {
     let longer = picture.width().max(picture.height());
     let small = if longer > WORKING { picture.resize(WORKING, WORKING, FilterType::Triangle) } else { picture.clone() };

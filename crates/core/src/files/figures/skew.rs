@@ -1,5 +1,5 @@
-//! Finding how crooked a scanned page lies (the plan of the pages of a scan,
-//! stage 7): the slight turn at which its lines of text are straightest.
+//! Finding how crooked a scanned page lies: the slight turn at which its lines
+//! of text are straightest.
 //!
 //! The picture is made small and grey (its longer side about a thousand
 //! dots) and what is dark in it, by a threshold found from the picture

@@ -274,7 +274,7 @@ export interface NodeRecord {
    */
   surface: Record<string, Position>;
 
-  // What a snippet had, and every element now may (stage 5 of the plan of a general writing program).
+  // What a snippet had, and every element now may.
   /** When it was collected: an ISO date-time; none for an element written where it stands. */
   made: string | null;
   /** Its tags, sorted as words are sorted. */

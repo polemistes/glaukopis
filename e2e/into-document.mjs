@@ -1,5 +1,4 @@
-// One rule for every drag between documents (stage 1 of
-// docs/plans/the-inbox-and-surfaces.md; src/lib/home/into-document.ts): it
+// One rule for every drag between documents (src/lib/home/into-document.ts): it
 // moves, and Ctrl copies. A document dragged by its row in the list at the
 // left onto the row of another is asked about first, and left alone where
 // the answer is Cancel; with Move it is an element of the other, with its

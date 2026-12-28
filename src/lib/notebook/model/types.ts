@@ -1,7 +1,7 @@
 /**
  * What the notebook is made of, as the interface reads it: its snippets, the
  * sources of what was taken in, the passages taken, the files its snippets
- * hold, and the boxes the snippets lie in (`docs/plans/the-notebook.md`).
+ * hold, and the boxes the snippets lie in.
  */
 
 import type { Block } from '$lib/api/text';
@@ -77,9 +77,8 @@ export interface Holds {
 }
 
 /**
- * The two kinds of snippet (`docs/plans/snippets-and-stacks.md`, stage 3): a
- * piece of text, written in the editor of the texts, and an image of the
- * store.
+ * The two kinds of snippet: a piece of text, written in the editor of the
+ * texts, and an image of the store.
  */
 export type SnippetKind = 'text' | 'image';
 
@@ -169,9 +168,9 @@ export interface SnippetRecord {
 }
 
 /**
- * A stack as the interface reads it (`docs/plans/snippets-and-stacks.md`,
- * stage 2): a name and what lies in it in order, its snippets first and then
- * the stacks in it, as an element's text stands before its sub-elements.
+ * A stack as the interface reads it: a name and what lies in it in order, its
+ * snippets first and then the stacks in it, as an element's text stands before
+ * its sub-elements.
  */
 export interface StackRecord {
   id: string;
@@ -248,7 +247,7 @@ export interface NewSnippet {
   seen?: boolean;
 }
 
-/** What a snippet of the new shape is made with, beside what every snippet is made with (stage 3). */
+/** What a snippet of the new shape is made with, beside what every snippet is made with. */
 export interface NewShapedSnippet extends NewSnippet {
   /** Its sources, in their order. */
   sources?: string[];

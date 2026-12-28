@@ -1,14 +1,12 @@
 <script lang="ts">
   /**
-   * The settings of the phone (stage 2 of `docs/plans/an-app-for-android.md`,
-   * part E): the row at the top, with Back, and under it, one under another,
-   * the synchronization (the one section of the computers, told that this
-   * device takes the Inbox), what is done with photographs before they are
-   * kept, as they are or smaller, the language,
-   * the colours, and what this is. Only what a phone can choose is here: the
-   * language, and the colours of the system, light or dark; not *Mellow*, nor
-   * *Your own*. All of it is the phone's own, and stays on it (stage 6 of
-   * `docs/plans/a-general-writing-program.md`).
+   * The settings of the phone: the row at the top, with Back, and under it, one
+   * under another, the synchronization (the one section of the computers, told
+   * that this device takes the Inbox), what is done with photographs before
+   * they are kept, as they are or smaller, the language, the colours, and what
+   * this is. Only what a phone can choose is here: the language, and the
+   * colours of the system, light or dark; not *Mellow*, nor *Your own*. All of
+   * it is the phone's own, and stays on it.
    */
   import { onMount } from 'svelte';
   import { systemInfo, type Theme } from '$lib/api/system';

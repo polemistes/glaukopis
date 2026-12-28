@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * The surfaces in the list at the left (the plan
-   * `docs/plans/the-inbox-and-surfaces.md`, stage 2): the row *Surfaces*,
-   * first in the list, and under it, where it is unfolded (by hand, or at
-   * the start where its menu says *Unfolded at start*, as a folder's does),
-   * the surfaces by name. A press on a surface shows it in the window, as a
-   * press on a document shows the document; those the sides show are marked.
+   * The surfaces in the list at the left: the row *Surfaces*, first in the
+   * list, and under it, where it is unfolded (by hand, or at the start where
+   * its menu says *Unfolded at start*, as a folder's does), the surfaces by
+   * name. A press on a surface shows it in the window, as a press on a document
+   * shows the document; those the sides show are marked.
    *
    * *New surface*, from the menu of the row, its +, and the menu at the head
    * of the list, names the new surface at once, in its row, and shows it. A

@@ -1,5 +1,4 @@
-//! A part of the screen cut as an image snippet (stage 2 of
-//! `docs/plans/a-part-of-the-screen-cut.md`): the application in another
+//! A part of the screen cut as an image snippet: the application in another
 //! role, started with `--cut`, reads the whole screen once by the way the
 //! system gives every program (the shell's `screen`), shows that picture
 //! still over the monitors, and the rectangle marked on it is cut out of
@@ -23,18 +22,18 @@
 //!                                          the frame of the same part again is shown
 //! ```
 //!
-//! **The same part again** (stage 3, `--cut-again`): the rectangle last
-//! marked is remembered in the data folder (`cut.json`, which stays on this
-//! computer), with the size of the picture it was marked on, its monitors,
-//! and its series; the screen is read and that rectangle cut from it, with
-//! no window, where the screen is still what it was marked on. Every cut of
-//! one marking has its series, as the plugin's cuts of one area have, and
-//! the application lays them in one stack.
+//! **The same part again** (`--cut-again`): the rectangle last marked is
+//! remembered in the data folder (`cut.json`, which stays on this computer),
+//! with the size of the picture it was marked on, its monitors, and its series;
+//! the screen is read and that rectangle cut from it, with no window, where the
+//! screen is still what it was marked on. Every cut of one marking has its
+//! series, as the plugin's cuts of one area have, and the application lays them
+//! in one stack.
 //!
-//! **The windows under the part** (stage 4): where the system says what
-//! windows there are (Windows, macOS, X11; never Wayland), the shell reads
-//! them with the screen, and the part is told the programs and titles of
-//! those that show in it, the one in front first.
+//! **The windows under the part**: where the system says what windows there are
+//! (Windows, macOS, X11; never Wayland), the shell reads them with the screen,
+//! and the part is told the programs and titles of those that show in it, the
+//! one in front first.
 
 use std::ffi::OsString;
 use std::fs::{self, File};

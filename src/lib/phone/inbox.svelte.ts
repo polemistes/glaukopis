@@ -1,13 +1,13 @@
 /**
- * The Inbox on the phone (`docs/plans/the-inbox-on-the-phone.md`, part B):
- * the folders and documents of the Inbox as the page reads them, the same
- * list a computer reads (`projects/projects.svelte.ts`), and which documents
- * hold something the server was not sent, which the list colours. The list
- * is read when the page begins, when it comes back to the front, and when
- * a round of the synchronization has ended, which may have brought what
- * another device made or changed; the settings with it, among them the
- * folder that receives, which may have been chosen on another device. What is pure is apart, for the tests:
- * the rows of a folder, the path to it, the tree of the Inbox.
+ * The Inbox on the phone: the folders and documents of the Inbox as the page
+ * reads them, the same list a computer reads (`projects/projects.svelte.ts`),
+ * and which documents hold something the server was not sent, which the list
+ * colours. The list is read when the page begins, when it comes back to the
+ * front, and when a round of the synchronization has ended, which may have
+ * brought what another device made or changed; the settings with it, among them
+ * the folder that receives, which may have been chosen on another device. What
+ * is pure is apart, for the tests: the rows of a folder, the path to it, the
+ * tree of the Inbox.
  */
 
 import { INBOX, type Folder, type ProjectInfo } from '$lib/api/projects';

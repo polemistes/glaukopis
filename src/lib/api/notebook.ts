@@ -79,10 +79,8 @@ export async function notebookLoad(): Promise<LoadedNotebook> {
 }
 
 /**
- * The tree of elements Snippets became (stage 5 of
- * `docs/plans/a-general-writing-program.md`), as it is on disk: kept as the
- * notebook is, in a folder of its own. Nothing written yet is no state and
- * no changes.
+ * The tree of elements Snippets became, as it is on disk: kept as the notebook
+ * is, in a folder of its own. Nothing written yet is no state and no changes.
  */
 export async function snippetsLoad(): Promise<LoadedNotebook> {
   return loadedOf(await call<ArrayBuffer>('snippets_load'));
@@ -193,7 +191,7 @@ export const notebookToLibrary = (hash: string, origin: string | null) =>
  * What a thing in the inbox is: of the plugin, the page, what was selected
  * in it, an image of it, a part of it as a picture; a note written in a
  * window of its own; or what another app handed over on a
- * phone (stage 3 of `docs/plans/an-app-for-android.md`).
+ * phone.
  */
 export type InboxKind =
   'page' | 'selection' | 'image' | 'region' | 'note' | 'shared' | 'camera' | 'screen';
@@ -302,9 +300,8 @@ export const notebookInboxMade = (ids: string[]) => call<void>('notebook_inbox_m
 export const notebookInboxWaiting = () => call<number>('notebook_inbox_waiting');
 
 /**
- * A file the page holds, taken in piece by piece (stage 3 of
- * `docs/plans/an-app-for-android.md`): a piece in base64, put at the end of
- * what was sent before under the same ticket.
+ * A file the page holds, taken in piece by piece: a piece in base64, put at the
+ * end of what was sent before under the same ticket.
  */
 export const notebookTakePiece = (ticket: string, name: string, content: string) =>
   call<void>('notebook_take_piece', { ticket, name, content });

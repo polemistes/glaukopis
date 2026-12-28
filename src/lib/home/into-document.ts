@@ -1,10 +1,9 @@
 /**
  * What is dropped on the row of a document, or of one of its elements, in
- * the list at the left (`docs/plans/the-inbox-and-surfaces.md`, stage 1):
- * a whole document, and elements of another document dragged by their rows,
- * are made elements there, at the end of what stands under the row. The
- * one rule of every drag between documents holds: **it moves, and Ctrl
- * copies**.
+ * the list at the left: a whole document, and elements of another document
+ * dragged by their rows, are made elements there, at the end of what stands
+ * under the row. The one rule of every drag between documents holds: **it
+ * moves, and Ctrl copies**.
  *
  * A whole document moved into another is no document of its own from then:
  * it goes to the trash, from which it is brought back. That is asked first,

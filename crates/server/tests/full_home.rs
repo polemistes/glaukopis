@@ -1,7 +1,6 @@
-//! A home that is full, and a file that cannot be sent (items 8 and 10 of *After stage 2* in the plan
-//! `docs/plans/an-app-for-android.md`), tried with the application's own
-//! engine on each device and the server between them, over HTTP, as
-//! `synchronized_library.rs` and `collecting.rs` try the rest.
+//! A home that is full, and a file that cannot be sent, tried with the
+//! application's own engine on each device and the server between them, over
+//! HTTP, as `synchronized_library.rs` and `collecting.rs` try the rest.
 //!
 //! What was found on the owner's computer: a home that holds less than the
 //! library. The server refused each file that did not fit before all of it
@@ -26,8 +25,7 @@
 //! meanwhile; a file that cannot be fetched does not hold back what is to
 //! be sent; and what was taken off the server in a round that ended at a
 //! file is told by the next. (A phone that held the notes was tried here
-//! until the app that collects took its place, stage 6 of
-//! `docs/plans/a-general-writing-program.md`: the pictures of the notes now
+//! until the app that collects took its place: the pictures of the notes now
 //! reach another computer.)
 
 use std::path::PathBuf;

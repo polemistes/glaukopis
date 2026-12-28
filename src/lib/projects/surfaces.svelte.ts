@@ -1,11 +1,10 @@
 /**
- * The surfaces there are, by name (the plan
- * `docs/plans/the-inbox-and-surfaces.md`, stage 2): things of their own,
- * made and named, which the list at the left shows above the documents.
- * What every window holds of them: read when the list first shows them, and
- * again when the core says they changed, by another window or a round of
- * the synchronization (`state/changes.svelte.ts`). A surface is no project,
- * and is in no list of projects.
+ * The surfaces there are, by name: things of their own, made and named, which
+ * the list at the left shows above the documents. What every window holds of
+ * them: read when the list first shows them, and again when the core says they
+ * changed, by another window or a round of the synchronization
+ * (`state/changes.svelte.ts`). A surface is no project, and is in no list of
+ * projects.
  */
 
 import {

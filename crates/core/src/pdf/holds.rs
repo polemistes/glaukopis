@@ -1,6 +1,5 @@
 //! What a PDF holds besides its pages, each kind counted and weighed in
-//! bytes (stage 2 of
-//! `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
+//! bytes.
 //!
 //! The kinds are those a copy can be made without ([`without`](super::without)),
 //! in the order the window lists them. A kind is weighed by taking it out of

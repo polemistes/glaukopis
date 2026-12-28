@@ -1,12 +1,11 @@
 /**
  * Where the cards of snippets lie on the surface of their box, and how large
- * they are (`docs/plans/the-notebook.md`, stage 2). A snippet keeps `at`, the
- * top left corner of its card in pixels of the surface, and none where it is
- * not yet put and stands in the strip; `width`, none for the usual; and
- * `height`, the most its card is high, none where the card is as high as
- * what it holds, up to the usual. All are whole numbers. A stack
- * (`stacks.ts`) lies on the surface as a snippet does, by its `at` and
- * `width`.
+ * they are. A snippet keeps `at`, the top left corner of its card in pixels of
+ * the surface, and none where it is not yet put and stands in the strip;
+ * `width`, none for the usual; and `height`, the most its card is high, none
+ * where the card is as high as what it holds, up to the usual. All are whole
+ * numbers. A stack (`stacks.ts`) lies on the surface as a snippet does, by its
+ * `at` and `width`.
  */
 
 import type { Notebook } from './notebook.svelte';

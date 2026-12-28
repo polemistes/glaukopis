@@ -1,6 +1,5 @@
 /**
- * Copies of many PDFs without what is chosen (stage 4 of
- * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
+ * Copies of many PDFs without what is chosen.
  *
  * *Make a copy without…* in the menu of several files chosen, or of a folder,
  * opens the window of one PDF for many: what each file holds is read by the

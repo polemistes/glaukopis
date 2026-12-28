@@ -1,9 +1,8 @@
 //! Photographs made smaller before they are kept, where the phone's setting
-//! says so (stage 5 of `docs/plans/snippets-and-stacks.md`, *Photographs on
-//! the phone*). The page does it for the photographs it takes and the ones
-//! chosen (`src/lib/phone/smaller.ts`, with the web view's own reading of
-//! images and a canvas); this is the same for what another app shares, which
-//! is kept with no page running, and so by the core.
+//! says so. The page does it for the photographs it takes and the ones chosen
+//! (`src/lib/phone/smaller.ts`, with the web view's own reading of images and a
+//! canvas); this is the same for what another app shares, which is kept with no
+//! page running, and so by the core.
 //!
 //! The rule is the page's: a JPEG of the longest side and the quality the
 //! setting says, turned upright as the photograph was to be seen, never

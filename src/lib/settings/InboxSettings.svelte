@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * The Inbox in the settings (`docs/plans/the-inbox-and-surfaces.md`, stage
-   * 4): what the names of the documents made of what comes without a name
-   * begin with, before the time it came (`inboxPrefix`, which follows the
-   * writer to their other computers), and what the images Glaukopis cuts
-   * out are kept as. Which folder receives is said in the list at the left,
-   * in the menu of the Inbox and of the folders in it.
+   * The Inbox in the settings: what the names of the documents made of what
+   * comes without a name begin with, before the time it came (`inboxPrefix`,
+   * which follows the writer to their other computers), and what the images
+   * Glaukopis cuts out are kept as. Which folder receives is said in the list
+   * at the left, in the menu of the Inbox and of the folders in it.
    */
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';

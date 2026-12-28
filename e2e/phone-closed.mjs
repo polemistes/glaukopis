@@ -1,11 +1,10 @@
 // A thing shared and a round of the synchronization with the phone's app
-// closed (docs/plans/the-inbox-on-the-phone.md; the door of the shell,
-// src-tauri/src/door.rs): as Android's part hands over what another app
-// shared and WorkManager runs a round, tried on a computer as `glaukopis
-// --phone --share <said> <from>` and `glaukopis --phone --round`, which end
-// with what the door gives (a round: 0 for done, 1 for to be tried again).
-// With the real server, the application as a computer and the phone's role,
-// each in a folder of the run.
+// closed (the door of the shell, src-tauri/src/door.rs): as Android's part
+// hands over what another app shared and WorkManager runs a round, tried on a
+// computer as `glaukopis --phone --share <said> <from>` and `glaukopis --phone
+// --round`, which end with what the door gives (a round: 0 for done, 1 for to
+// be tried again). With the real server, the application as a computer and the
+// phone's role, each in a folder of the run.
 //
 // In a folder that is in no home, the round ends with 0 and the folder
 // holds nothing new. The phone joins the computer's home, and both settle.

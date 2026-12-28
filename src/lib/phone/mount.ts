@@ -1,12 +1,11 @@
 /**
- * The phone's page (stage 2 of `docs/plans/an-app-for-android.md`), mounted
- * by `main.ts` in the window the shell labels `phone`, on Android and in
- * `glaukopis --phone` on a computer, instead of the application: nothing of
- * the projects, the diagram, the typesetting or the library's pane. What it
- * knows before it is drawn is in `starting.ts`; once it is drawn, and none
- * of it waited for, the notebook is opened, the references are read, the
- * status of the synchronization is followed, what the core has to tell is
- * taken, and what waits in the inbox is taken in.
+ * The phone's page, mounted by `main.ts` in the window the shell labels
+ * `phone`, on Android and in `glaukopis --phone` on a computer, instead of the
+ * application: nothing of the projects, the diagram, the typesetting or the
+ * library's pane. What it knows before it is drawn is in `starting.ts`; once it
+ * is drawn, and none of it waited for, the notebook is opened, the references
+ * are read, the status of the synchronization is followed, what the core has to
+ * tell is taken, and what waits in the inbox is taken in.
  */
 
 import { mount } from 'svelte';

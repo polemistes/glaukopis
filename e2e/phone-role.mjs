@@ -1,8 +1,7 @@
-// The phone's role on a computer, the app that collects
-// (docs/plans/the-inbox-on-the-phone.md): `glaukopis --phone` with the
-// phone's own page, in no home. Before it starts, a thing is laid into its
-// inbox as the Android part lays what is shared while the app runs (the kind
-// `shared`, its words, the app it came from). The role starts with one
+// The phone's role on a computer, the app that collects: `glaukopis --phone`
+// with the phone's own page, in no home. Before it starts, a thing is laid into
+// its inbox as the Android part lays what is shared while the app runs (the
+// kind `shared`, its words, the app it came from). The role starts with one
 // window, labelled `phone`, no wider than 420, at its first place, the
 // Inbox: the thing is made a document in the folder that receives, the
 // Inbox itself, its top holding the words, and listed there; the phone's

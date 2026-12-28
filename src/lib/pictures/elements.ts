@@ -1,10 +1,9 @@
 /**
- * What the tools of pictures see of the elements of any tree (stage 8 of
- * `docs/plans/a-general-writing-program.md`): Snippets' tools, which read
- * its snippets and stacks, read elements of any project through this. An
- * element *is a picture* where its text is one figure of a file and nothing
- * else (`Project.pictureOf`); what lies under elements is read in the order
- * of the tree, each element before what is under it, each once, as the
+ * What the tools of pictures see of the elements of any tree: Snippets' tools,
+ * which read its snippets and stacks, read elements of any project through
+ * this. An element *is a picture* where its text is one figure of a file and
+ * nothing else (`Project.pictureOf`); what lies under elements is read in the
+ * order of the tree, each element before what is under it, each once, as the
  * text and the outline show it. A *group* is an element with elements
  * under it, but for the top of a tree and Snippets' boxes, which hold
  * everything and are no group of pictures.

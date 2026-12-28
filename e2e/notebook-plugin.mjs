@@ -9,10 +9,9 @@
 // answered with the version; a kind it does not know is not-understood; a
 // selection with HTML that holds a link, a script and an image with an
 // onerror is answered ok, the application says Added to the Inbox within a
-// few seconds, Show opens the document made of it in the Inbox
-// (docs/plans/the-inbox-and-surfaces.md, stage 4), whose text holds the
-// words and the link made whole and nothing of the script, which says it
-// came as a selection (how its words first read is not kept by a document
+// few seconds, Show opens the document made of it in the Inbox, whose text
+// holds the words and the link made whole and nothing of the script, which says
+// it came as a selection (how its words first read is not kept by a document
 // made of one thing, and is not looked for), and whose source is the
 // page, and which knows what the page said of itself (its author, when it was
 // published, its site, its language, its DOI) and the address back to the

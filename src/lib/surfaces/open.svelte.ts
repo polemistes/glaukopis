@@ -1,13 +1,12 @@
 /**
- * A surface open in the window, as a `Project` (the plan
- * `docs/plans/the-inbox-and-surfaces.md`, stage 2): a surface is a document
- * of a project's shape, and is read, written and saved by the project's own
- * code, as the tree of Snippets is (`notebook/tree/open.svelte.ts`), without
- * what is Snippets' own. It is read from disk once; what is written in it
- * is appended to its log and its whole saved now and then; what another
- * window writes into it, or a round of the synchronization brings, comes to
- * it. It is no project of the list (`markUnlisted`): what is carried out of
- * it says it came from no project. No readable copy of it is written.
+ * A surface open in the window, as a `Project`: a surface is a document of a
+ * project's shape, and is read, written and saved by the project's own code, as
+ * the tree of Snippets is (`notebook/tree/open.svelte.ts`), without what is
+ * Snippets' own. It is read from disk once; what is written in it is appended
+ * to its log and its whole saved now and then; what another window writes into
+ * it, or a round of the synchronization brings, comes to it. It is no project
+ * of the list (`markUnlisted`): what is carried out of it says it came from no
+ * project. No readable copy of it is written.
  *
  * A surface is open while something holds it, the view that shows it or a
  * drop that writes on it, and each surface is open once however many hold

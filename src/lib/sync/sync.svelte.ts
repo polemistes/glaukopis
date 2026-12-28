@@ -1,8 +1,7 @@
 /**
  * What the window knows of the synchronization between the writer's
- * computers (the plan is `docs/plans/the-same-on-every-device.md`):
- * the status, asked once and then kept as the event `sync` tells it; the
- * computers, asked of the server when the settings show them; and what is
+ * computers: the status, asked once and then kept as the event `sync` tells it;
+ * the computers, asked of the server when the settings show them; and what is
  * done from the settings. One for the window.
  *
  * The engine runs in the shell, whether the settings are open or not: this

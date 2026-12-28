@@ -1,12 +1,11 @@
 /**
- * What goes from a file read in Glaukopis to the Inbox (the plan of the
- * notebook, stage 3, and `docs/plans/the-inbox-and-surfaces.md`, stage 4):
- * words selected in the pages of a PDF, joined into running text, or a part
- * of a page or of an image marked with the pointer, its picture. Each is a
- * new document in the folder that receives (`into-documents.ts`), with the
- * file's reference and the page as its source, or the file itself and the
- * page where it belongs to no reference. The document does not come to hold
- * the file read: only the words, or the picture of the part marked.
+ * What goes from a file read in Glaukopis to the Inbox: words selected in the
+ * pages of a PDF, joined into running text, or a part of a page or of an image
+ * marked with the pointer, its picture. Each is a new document in the folder
+ * that receives (`into-documents.ts`), with the file's reference and the page
+ * as its source, or the file itself and the page where it belongs to no
+ * reference. The document does not come to hold the file read: only the words,
+ * or the picture of the part marked.
  */
 
 import { notebookTakeImage, type NotebookFile } from '$lib/api/notebook';

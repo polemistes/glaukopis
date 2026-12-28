@@ -1,6 +1,5 @@
 /**
- * What is taken into the notebook as whole snippets
- * (`docs/plans/snippets-and-stacks.md`, stage 3): files added or dropped,
+ * What is taken into the notebook as whole snippets: files added or dropped,
  * each a snippet of one kind, and a paste outside any text. A text file is a
  * text snippet of its words, an image an image snippet with what the core
  * read of it; any other file goes to Files. What is pasted or dropped into a

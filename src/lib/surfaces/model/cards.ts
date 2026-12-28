@@ -1,6 +1,5 @@
 /**
- * A surface of cards, laid out (`docs/plans/the-inbox-and-surfaces.md`,
- * stage 2, *On a surface*): what lies where on the ground and how large,
+ * A surface of cards, laid out: what lies where on the ground and how large,
  * from the surface's own tree, the places and the sizes alone.
  *
  * **What is seen is the surface's own tree.** The top is the surface; each

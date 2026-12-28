@@ -1,8 +1,7 @@
-// A PDF made smaller by its images (stage 2 of
-// docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A scan is made
-// here: one JPEG of 1200 by 1600 dots, drawn in the page's canvas from many
-// small rectangles of random colours, laid in a PDF of a page of two inches
-// by two and two thirds (600 dots to the inch), taken into Files.
+// A PDF made smaller by its images. A scan is made here: one JPEG of 1200 by
+// 1600 dots, drawn in the page's canvas from many small rectangles of random
+// colours, laid in a PDF of a page of two inches by two and two thirds (600
+// dots to the inch), taken into Files.
 //
 // 1. the menu of the PDF in Files has Make smaller…; that of an image has not;
 // 2. the dialog opens with 300 dots, Medium and Unchanged chosen, and says

@@ -1,8 +1,7 @@
 /**
  * Where a snippet was collected, and by whom, as every way into Snippets
- * says it (`docs/plans/snippets-and-stacks.md`, *What is known of a
- * snippet*): the way it came, the name of this device, and the writer's name
- * as the settings have it. Never the email.
+ * says it: the way it came, the name of this device, and the writer's name as
+ * the settings have it. Never the email.
  *
  * The device's name is asked of the core once and kept for the run: its
  * name among the writer's devices where it has joined a home, else what the

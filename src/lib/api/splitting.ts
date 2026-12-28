@@ -1,9 +1,7 @@
 /**
- * The images of a stack worked on together (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 5, 7 and 8):
- * how crooked each of many images lies and where its fold is, many images split along the lines
- * given and straightened, and many images given one edit. Mirrors
- * `src-tauri/src/commands/splitting.rs`.
+ * The images of a stack worked on together: how crooked each of many images lies and where its
+ * fold is, many images split along the lines given and straightened, and many images given one
+ * edit. Mirrors `src-tauri/src/commands/splitting.rs`.
  */
 
 import type { Edit, FileView, Fold } from './files';

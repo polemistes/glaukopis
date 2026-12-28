@@ -1,6 +1,5 @@
-//! A file the page holds, taken in piece by piece (stage 3 of
-//! `docs/plans/an-app-for-android.md`). On Android every call of the page
-//! reaches Rust as one string of JSON, through Java: a photograph of 30 MB
+//! A file the page holds, taken in piece by piece. On Android every call of the
+//! page reaches Rust as one string of JSON, through Java: a photograph of 30 MB
 //! in one call is a string of 40 MB three times over, and a file of 50 MB
 //! ends the app on a phone with little memory. So the page sends a file in
 //! pieces, each under a ticket, and says when it is whole.

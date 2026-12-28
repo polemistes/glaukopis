@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * The head of a card on a surface of cards
-   * (`docs/plans/the-inbox-and-surfaces.md`, stage 2): the arrow that expands
-   * the card or collapses it, where it has more to show; its name, which two
-   * presses on it or F2 change where it stands; and, of one with elements
-   * under it, how many. A card is dragged by its head; the arrow and the
-   * field of the name keep their presses to themselves.
+   * The head of a card on a surface of cards: the arrow that expands the card
+   * or collapses it, where it has more to show; its name, which two presses on
+   * it or F2 change where it stands; and, of one with elements under it, how
+   * many. A card is dragged by its head; the arrow and the field of the name
+   * keep their presses to themselves.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';

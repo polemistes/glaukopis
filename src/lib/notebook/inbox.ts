@@ -1,13 +1,12 @@
 /**
- * What comes through the notebook's inbox, made snippets of one kind each
- * (`docs/plans/snippets-and-stacks.md`, stage 3), with what is known of
- * them (`whence.svelte.ts`): what the plugin for Firefox handed over,
- * a snippet written in a window of its own, and what
- * another app handed over on a phone. Words taken in are a
- * text snippet that keeps how they first read (`first`) and the page they
- * came from as its source; no passage is made and no word marked. A picture
- * is an image snippet. A thing that holds several is a stack of them in
- * their order; a file that is neither text nor image goes to Files.
+ * What comes through the notebook's inbox, made snippets of one kind each, with
+ * what is known of them (`whence.svelte.ts`): what the plugin for Firefox
+ * handed over, a snippet written in a window of its own, and what another app
+ * handed over on a phone. Words taken in are a text snippet that keeps how they
+ * first read (`first`) and the page they came from as its source; no passage is
+ * made and no word marked. A picture is an image snippet. A thing that holds
+ * several is a stack of them in their order; a file that is neither text nor
+ * image goes to Files.
  *
  * The HTML the plugin gives is not to be trusted. It is read without being
  * run, in a document of its own that is never put into the page; every
@@ -397,7 +396,7 @@ interface Making {
   /**
    * The id of the next thing made of it: the thing's own first, then the
    * thing's with a number, so that a thing taken in on two computers is the
-   * same elements twice (stage 6 of the plan of a general writing program).
+   * same elements twice.
    */
   next: () => string;
   /** What else is done with what is neither text nor image: put in Files. */

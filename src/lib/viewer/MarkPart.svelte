@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * A part of a page marked with the pointer, to go to the notebook (the
-   * plan of the notebook, stage 3): laid over what holds the pages of a PDF,
-   * or over the frame of an image, it shows a crosshair; a rectangle is
-   * drawn by pressing on a page and dragging, kept within that page, the
-   * rest of the page shaded faintly. Let go, the part is given as the
-   * rectangle in the pixels of the page's canvas, as they are drawn. A press
-   * beside every page, or a rectangle too small to see, is nothing. Escape
-   * gives it up; so does the button that began it, by its owner.
+   * A part of a page marked with the pointer, to go to the notebook: laid over
+   * what holds the pages of a PDF, or over the frame of an image, it shows a
+   * crosshair; a rectangle is drawn by pressing on a page and dragging, kept
+   * within that page, the rest of the page shaded faintly. Let go, the part is
+   * given as the rectangle in the pixels of the page's canvas, as they are
+   * drawn. A press beside every page, or a rectangle too small to see, is
+   * nothing. Escape gives it up; so does the button that began it, by its
+   * owner.
    */
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';

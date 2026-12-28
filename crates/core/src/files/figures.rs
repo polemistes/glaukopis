@@ -192,11 +192,10 @@ pub fn svg_size(bytes: &[u8]) -> Option<(f32, f32)> {
 /// ending that says what kind that is, and how large the picture is.
 pub type Prepared = (Vec<u8>, &'static str, Option<(u32, u32)>);
 
-/// How an image Glaukopis makes is kept (the plan of Snippets, decision 13):
-/// as it came, or as a JPEG of a quality. What Glaukopis cuts out of a page
-/// or of a picture has no original: what it keeps is all there is, so how
-/// it is kept is the writer's to say. A file that came as a file is never
-/// handed to this: it is kept as it came.
+/// How an image Glaukopis makes is kept: as it came, or as a JPEG of a quality.
+/// What Glaukopis cuts out of a page or of a picture has no original: what it
+/// keeps is all there is, so how it is kept is the writer's to say. A file that
+/// came as a file is never handed to this: it is kept as it came.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Keep {
     /// As it came: PNG stays PNG, which loses nothing.

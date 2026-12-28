@@ -1,15 +1,14 @@
 <script lang="ts">
   /**
-   * The Inbox, the first place of the app
-   * (`docs/plans/the-inbox-on-the-phone.md`, part B): the same Inbox as on
-   * the writer's computers. In the row at the top *New folder* (in its menu)
-   * and the settings; under it, in a folder of the Inbox, the path from the
-   * Inbox, each step of which goes there. Then the folders of the folder
-   * shown, by name, the one that receives marked, and its documents, the
-   * newest first, each with its first picture small where it has one, how
-   * many pictures a document of pictures holds, and coloured where it holds
-   * something the server was not sent. At the foot the ways to collect,
-   * each making a document in the folder that receives.
+   * The Inbox, the first place of the app: the same Inbox as on the writer's
+   * computers. In the row at the top *New folder* (in its menu) and the
+   * settings; under it, in a folder of the Inbox, the path from the Inbox, each
+   * step of which goes there. Then the folders of the folder shown, by name,
+   * the one that receives marked, and its documents, the newest first, each
+   * with its first picture small where it has one, how many pictures a document
+   * of pictures holds, and coloured where it holds something the server was not
+   * sent. At the foot the ways to collect, each making a document in the folder
+   * that receives.
    *
    * A long press chooses a folder or a document, and then each tap chooses
    * or lets go; the row at the top then says how many are chosen, with

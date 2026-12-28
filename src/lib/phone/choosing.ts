@@ -1,9 +1,9 @@
 /**
- * Choosing in the Inbox on the phone (`docs/plans/the-inbox-on-the-phone.md`,
- * part B, item 3): a long press chooses a folder or a document, and then each
- * tap chooses it or lets it go. What is offered over what is chosen follows
- * from it: *Move to…* for documents alone, *Delete* for anything, *Rename*
- * for one, *Receive here* for one folder. Pure, for the tests.
+ * Choosing in the Inbox on the phone: a long press chooses a folder or a
+ * document, and then each tap chooses it or lets it go. What is offered over
+ * what is chosen follows from it: *Move to…* for documents alone, *Delete* for
+ * anything, *Rename* for one, *Receive here* for one folder. Pure, for the
+ * tests.
  */
 
 /** What is chosen, by id: documents and folders. */

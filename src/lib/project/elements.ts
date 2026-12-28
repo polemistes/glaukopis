@@ -854,7 +854,7 @@ export function elementMenu(
         action: () => actions.paste?.(one.id),
       });
   }
-  // Join: two or more elements with nothing under them, the first keeping the rest (stage 8 of the plan of a general writing program).
+  // Join: two or more elements with nothing under them, the first keeping the rest.
   if (canJoinElements(project, ids))
     items.push({
       label: t('project-join'),

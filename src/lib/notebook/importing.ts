@@ -1,9 +1,8 @@
 /**
- * Notes brought in from other programs, made snippets of one kind each
- * (`docs/plans/snippets-and-stacks.md`, stage 3): what the core read of a
- * folder or a file of notes (`notesRead`) becomes a box of its own, with a
- * snippet for each note of one kind and a stack for each note of text and
- * pictures, all in one step of undo.
+ * Notes brought in from other programs, made snippets of one kind each: what
+ * the core read of a folder or a file of notes (`notesRead`) becomes a box of
+ * its own, with a snippet for each note of one kind and a stack for each note
+ * of text and pictures, all in one step of undo.
  *
  * Each keeps the name of its note, when it was made, and its tags (on each
  * snippet); a text is written as the editors write one, without an editor

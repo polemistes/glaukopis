@@ -14,11 +14,10 @@
 //!    where this computer holds more of it than the deleter saw. Then each
 //!    surface, by the same steps (`Shelf`): its document under a kind of
 //!    its own in the home, and what is gone of them in a map of their own.
-//! 4. Snippets: on a computer the tree of elements Snippets became (stage 5
-//!    of `docs/plans/a-general-writing-program.md`), a document of its own,
-//!    `snippets/the`; the notebook's document as it was, `notebook/the`,
-//!    only while this computer has no tree yet, so that what it is made from
-//!    is the latest.
+//! 4. Snippets: on a computer the tree of elements Snippets became, a document
+//!    of its own, `snippets/the`; the notebook's document as it was,
+//!    `notebook/the`, only while this computer has no tree yet, so that what it
+//!    is made from is the latest.
 //! 5. The library (`library`): its stores and the library's document, where
 //!    either changed; then the files of the store follow their records
 //!    (`files`), where they are due.
@@ -41,9 +40,9 @@
 //! (`exchange_maps`), and nothing of a later one is kept.
 //!
 //! That is the round of a device that takes everything of its home: a
-//! computer. A device that takes the Inbox, the app that collects (`Takes`;
-//! the plan `docs/plans/the-inbox-on-the-phone.md`), makes a computer's
-//! round narrowed to the Inbox (`inbox_round`, and `sync::inbox`):
+//! computer. A device that takes the Inbox, the app that collects (`Takes`),
+//! makes a computer's round narrowed to the Inbox (`inbox_round`, and
+//! `sync::inbox`):
 //!
 //! - of the home document, its stores speak only of the folders of the
 //!   Inbox, of where each of its documents is and what the list shows of
@@ -396,7 +395,7 @@ struct Shelf<'a> {
     hears: &'a HearsProject,
     /// On a device that takes the Inbox, what lies in it: only those
     /// documents are fetched and exchanged, one that leaves the Inbox is
-    /// let go, and nothing is taken off the server (`docs/plans/the-inbox-on-the-phone.md`).
+    /// let go, and nothing is taken off the server.
     inbox: Option<&'a Reach<'a>>,
 }
 
@@ -1660,11 +1659,10 @@ impl Sync {
     // ---- the round of a device that takes the Inbox ----
 
     /// The round of the app that collects, *Glaukopis snippets*, which
-    /// holds the Inbox (`docs/plans/the-inbox-on-the-phone.md`): a
-    /// computer's round, narrowed to the Inbox. The home document is brought
-    /// to be the same through the stores of the folders, of where each
-    /// document is, of what the list shows of each and of the folder that
-    /// receives, each speaking only of the Inbox (`sync::inbox`); the
+    /// holds the Inbox: a computer's round, narrowed to the Inbox. The home
+    /// document is brought to be the same through the stores of the folders, of
+    /// where each document is, of what the list shows of each and of the folder
+    /// that receives, each speaking only of the Inbox (`sync::inbox`); the
     /// folders that left the Inbox elsewhere are let go here; the documents
     /// of the Inbox are exchanged as a computer exchanges them, and those
     /// that left it are let go; and the library's records of the files they

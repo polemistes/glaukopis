@@ -1,10 +1,9 @@
 /**
- * Snippets converted into the Inbox (`docs/plans/the-inbox-and-surfaces.md`,
- * stage 5), once on each computer, at the start of the first window after
- * the documents of an earlier version were brought into shape
- * (`home/shaping.ts`), and asked first as that is. What comes from outside
- * is a document and nothing else, so what Snippets holds becomes documents
- * in the Inbox:
+ * Snippets converted into the Inbox, once on each computer, at the start of the
+ * first window after the documents of an earlier version were brought into
+ * shape (`home/shaping.ts`), and asked first as that is. What comes from
+ * outside is a document and nothing else, so what Snippets holds becomes
+ * documents in the Inbox:
  *
  * - each **folder** of Snippets is a folder in the Inbox, by its name; the
  *   first, where the writer never named it, is the Inbox itself; the one

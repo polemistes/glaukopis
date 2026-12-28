@@ -1,12 +1,11 @@
 /**
- * One edit to all the images of a stack (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, later stage
- * 8). In the image editor opened for an image snippet that lies
- * in a stack with more than one image of pixels in it, **Keep for all in the
- * stack** gives every one of those images, at every depth, the edit that was
- * set on this one: the turns, the flips, the slight turn that straightens,
- * the crop (as fractions, so of each image's own frame) and the colours; no
- * split, which is two pages of one image and not what is done to a stack's.
+ * One edit to all the images of a stack. In the image editor opened for an
+ * image snippet that lies in a stack with more than one image of pixels in it,
+ * **Keep for all in the stack** gives every one of those images, at every
+ * depth, the edit that was set on this one: the turns, the flips, the slight
+ * turn that straightens, the crop (as fractions, so of each image's own frame)
+ * and the colours; no split, which is two pages of one image and not what is
+ * done to a stack's.
  *
  * The core edits the images one after another in a process of its own, said
  * in the line at the foot of the window with Stop (`notebook_edit_images`;

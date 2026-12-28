@@ -1,8 +1,7 @@
 /**
- * The rows of the surfaces in the list at the left (the plan
- * `docs/plans/the-inbox-and-surfaces.md`, stage 2): the row *Surfaces*,
- * first in the list, and under it, where it is unfolded, the surfaces by
- * name. Pure, so that it can be tested without the interface.
+ * The rows of the surfaces in the list at the left: the row *Surfaces*, first
+ * in the list, and under it, where it is unfolded, the surfaces by name. Pure,
+ * so that it can be tested without the interface.
  */
 
 import type { ListRow } from './list-keys';

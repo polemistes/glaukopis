@@ -238,8 +238,7 @@ const ENTRIES = [
   { id: 'writing-redo', keys: 'Ctrl+Shift+Z', place: 'writing', over: ['redo'] },
   { id: 'writing-redo-y', keys: 'Ctrl+Y', place: 'writing', over: ['redo-y'] },
 
-  // Stage 4 of the settings, the zoom and the keys of the kinds: the kinds
-  // of paragraph the document type gives the digits, 0 being text.
+  // The kinds of paragraph the document type gives the digits, 0 being text.
   // Done by the editor (`kindKeyOf`), as Word and Google Docs have them.
   { id: 'writing-kind-0', keys: 'Ctrl+Alt+0', place: 'writing' },
   { id: 'writing-kind-1', keys: 'Ctrl+Alt+1', place: 'writing' },
@@ -264,7 +263,7 @@ const ENTRIES = [
   // In the window Quick document, a window of its own, done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'everywhere' },
 
-  // On a surface, a thing of its own (the plan of the Inbox and surfaces, stage 2): done by its page (`surfaces/keys.ts`), and shown here.
+  // On a surface, a thing of its own: done by its page (`surfaces/keys.ts`), and shown here.
   { id: 'surface-expand', keys: 'Enter', place: 'surface' },
   { id: 'surface-copy', keys: 'Ctrl+C', place: 'surface' },
   { id: 'surface-gather', keys: 'Ctrl+G', place: 'surface' },
@@ -315,7 +314,7 @@ const ENTRIES = [
   { id: 'viewer-tab-next', keys: 'Ctrl+PageDown', place: 'viewer', bound: true },
   { id: 'viewer-tab-previous', keys: 'Ctrl+PageUp', place: 'viewer', bound: true },
   { id: 'viewer-bookmark', keys: 'Ctrl+Shift+B', place: 'viewer', bound: true },
-  // What is selected, or a part of a page marked, to the notebook (the plan of the notebook, stage 3): a key free wherever a file is read.
+  // What is selected, or a part of a page marked, to the notebook: a key free wherever a file is read.
   { id: 'viewer-to-notebook', keys: 'Ctrl+Shift+J', place: 'viewer', bound: true },
 ] as const satisfies readonly KeyEntry[];
 

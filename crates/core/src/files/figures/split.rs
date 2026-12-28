@@ -1,5 +1,4 @@
-//! An image split in two (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 4): a scan of two facing pages cut along a vertical line into the
+//! An image split in two: a scan of two facing pages cut along a vertical line into the
 //! two pages.
 //!
 //! The line is given in the frame that shows, the image after its turns,

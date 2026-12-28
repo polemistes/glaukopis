@@ -1,5 +1,4 @@
-// What an element remembers (stage 3 of the plan of a general
-// writing program): an element written where it stands says nothing of
+// What an element remembers: an element written where it stands says nothing of
 // where it came from, and its menu offers nothing of it; copied in one
 // document and pasted in another, the copy's menu has Where it came from…,
 // whose window names the document and the element it was copied from and

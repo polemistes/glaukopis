@@ -1,7 +1,6 @@
-//! Commands for the surfaces (the plan `docs/plans/the-inbox-and-surfaces.md`,
-//! stage 2): things of their own, each a document kept as a project's is
-//! (`glaukopis_core::surfaces`), which passes through as bytes as a
-//! project's does. A computer's alone. Mirrors `src/lib/api/surfaces.ts`.
+//! Commands for the surfaces: things of their own, each a document kept as a
+//! project's is (`glaukopis_core::surfaces`), which passes through as bytes as
+//! a project's does. A computer's alone. Mirrors `src/lib/api/surfaces.ts`.
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;

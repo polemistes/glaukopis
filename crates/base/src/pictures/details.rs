@@ -1,4 +1,4 @@
-//! An image without what it says of itself (the plan of Snippets, stage 7).
+//! An image without what it says of itself.
 //!
 //! A photograph carries, inside its file, where and when it was taken and
 //! with what; other images carry who made them and with which program, in

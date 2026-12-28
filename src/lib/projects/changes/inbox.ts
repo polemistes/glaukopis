@@ -1,10 +1,9 @@
 /**
- * The Inbox (`docs/plans/the-inbox-and-surfaces.md`, stage 4): the folder
- * of the list that is always there, first among the folders, which the
- * core keeps and refuses to rename, move or delete. What comes from outside
- * is put in it as documents: in the Inbox itself, or in the folder in it
- * that the writer chose to receive, which follows the writer to their other
- * computers as a setting does.
+ * The Inbox: the folder of the list that is always there, first among the
+ * folders, which the core keeps and refuses to rename, move or delete. What
+ * comes from outside is put in it as documents: in the Inbox itself, or in the
+ * folder in it that the writer chose to receive, which follows the writer to
+ * their other computers as a setting does.
  */
 
 import { INBOX, type Folder } from '$lib/api/projects';

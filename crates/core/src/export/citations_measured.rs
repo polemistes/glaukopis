@@ -1,8 +1,7 @@
-//! The citations of two engines measured against each other (stage 2 of
-//! `docs/plans/a-general-writing-program.md`): for every reference style
-//! that comes with Glaukopis, the same citations, of the same BibLaTeX
-//! file, set once by Pandoc's citeproc and once by Typst's own `cite` and
-//! `bibliography`. Nothing of the application uses this. What matters is
+//! The citations of two engines measured against each other: for every
+//! reference style that comes with Glaukopis, the same citations, of the same
+//! BibLaTeX file, set once by Pandoc's citeproc and once by Typst's own `cite`
+//! and `bibliography`. Nothing of the application uses this. What matters is
 //! whether a style is followed correctly (the owner, 2026-11-29); where the
 //! two engines differ, one of them follows it wrongly, and the report says
 //! where to look.

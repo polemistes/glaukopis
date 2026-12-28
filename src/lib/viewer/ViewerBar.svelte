@@ -5,8 +5,7 @@
    * by either; and the zoom, in a field that takes any percent and a menu
    * of steps. Nothing of a map: no views, no writing tools. An image that
    * has pixels has *Edit* after the zoom. *To the notebook*
-   * sends what is selected, or a part marked, to the notebook (its plan,
-   * stage 3).
+   * sends what is selected, or a part marked, to the notebook.
    */
   import BookmarkIcon from '@lucide/svelte/icons/bookmark';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';

@@ -7,11 +7,10 @@
 
 <script lang="ts">
   /**
-   * A document of the Inbox opened on the phone
-   * (`docs/plans/the-inbox-on-the-phone.md`, part B, item 4), with the
-   * computer's model of a document and the holder of its texts, so that what
-   * is written is kept as on a computer and goes at the next round. Its name
-   * at the head, pressed, is renamed there.
+   * A document of the Inbox opened on the phone, with the computer's model of a
+   * document and the holder of its texts, so that what is written is kept as on
+   * a computer and goes at the next round. Its name at the head, pressed, is
+   * renamed there.
    *
    * A document of pictures (`pictures.ts`) shows its pictures in a grid; one
    * pressed is shown whole, with *Delete*; *Photograph* and *Picture from the

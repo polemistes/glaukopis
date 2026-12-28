@@ -1,12 +1,10 @@
 /**
- * Many PDFs together (stage 4 of
- * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`):
- * what the windows for many show, worked out from what the core told of each
- * file. *Make smaller* for many lists each PDF with what it would come to, the
- * most to gain first, those with little to gain and those that could not be
- * read folded each into a row that unfolds, and the sum of those ticked at
- * the foot. *Make a copy without* for many sums the kinds the files hold, and
- * shows the pictures repeated file by file.
+ * Many PDFs together: what the windows for many show, worked out from what the
+ * core told of each file. *Make smaller* for many lists each PDF with what it
+ * would come to, the most to gain first, those with little to gain and those
+ * that could not be read folded each into a row that unfolds, and the sum of
+ * those ticked at the foot. *Make a copy without* for many sums the kinds the
+ * files hold, and shows the pictures repeated file by file.
  *
  * Nothing here is done for each file more than once for a change: a list of
  * thousands is ordered once when an answer comes, and drawn by the rows in

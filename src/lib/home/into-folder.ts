@@ -1,7 +1,6 @@
 /**
- * Elements dropped on the row of a folder in the list at the left
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 4): each becomes a
- * document of its own in that folder, whose top it is (`documentOf`), by the
+ * Elements dropped on the row of a folder in the list at the left: each becomes
+ * a document of its own in that folder, whose top it is (`documentOf`), by the
  * one rule of a drag between documents: moved out of the document it stood
  * in, or copied where Ctrl was held. One change of the list, undone as one:
  * the documents go to the trash, and what was moved stands where it stood.

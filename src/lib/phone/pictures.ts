@@ -1,10 +1,9 @@
 /**
- * A document of pictures on the phone (`docs/plans/the-inbox-on-the-phone.md`,
- * part B, item 4): one in which every text holds one picture and nothing
- * else, the text of its top possibly empty. What the phone collects is made
- * so: a photograph alone is the top's own text, several are a part each. On
- * the phone such a document shows its pictures in a grid, one can be
- * deleted, and more added at the end, each a part of its own; where the one
+ * A document of pictures on the phone: one in which every text holds one
+ * picture and nothing else, the text of its top possibly empty. What the phone
+ * collects is made so: a photograph alone is the top's own text, several are a
+ * part each. On the phone such a document shows its pictures in a grid, one can
+ * be deleted, and more added at the end, each a part of its own; where the one
  * picture was the top's own, it moves into a part first, so that all are
  * alike, as the owner asked. Pure but for the project it is given, for the
  * tests.

@@ -1,8 +1,8 @@
 /**
- * What the phone's page knows before anything of it is drawn (stage 2 of
- * `docs/plans/an-app-for-android.md`): the measures of a finger, the
- * settings and the languages, the words of the language of the interface,
- * and the notebook as a phone opens it. Then the places begin, at the snippets.
+ * What the phone's page knows before anything of it is drawn: the measures of a
+ * finger, the settings and the languages, the words of the language of the
+ * interface, and the notebook as a phone opens it. Then the places begin, at
+ * the snippets.
  */
 
 import './phone.css';

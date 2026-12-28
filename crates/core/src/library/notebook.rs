@@ -55,11 +55,11 @@ impl Library {
     }
 
     /// Enters files that were copied into the store, each made from a file
-    /// of the store (the halves of an image split, the plan of the pages of
-    /// a scan, stage 5), as `notebook_take` enters them, and each given the
-    /// file it was made from where it had none, the record written once.
-    /// Gives each as `file_view` shows it, in the order given. An image that
-    /// was in the store already, by its hash, is that file, as it is.
+    /// of the store (the halves of an image split), as `notebook_take` enters
+    /// them, and each given the file it was made from where it had none, the
+    /// record written once. Gives each as `file_view` shows it, in the order
+    /// given. An image that was in the store already, by its hash, is that
+    /// file, as it is.
     pub fn notebook_take_made(&mut self, taken: &[(files::Taken, String)]) -> Result<Vec<FileView>> {
         let mut changed = false;
         for (t, from) in taken {

@@ -1,8 +1,8 @@
 /*
- * The measures of a finger, on the phone's page alone (stage 2 of
- * docs/plans/an-app-for-android.md): what is pressed is at least 44 pixels
- * high and wide. The shared buttons, fields and segmented controls read
- * their heights from these, and are as they were where nothing sets them.
+ * The measures of a finger, on the phone's page alone: what is pressed is at
+ * least 44 pixels high and wide. The shared buttons, fields and segmented
+ * controls read their heights from these, and are as they were where nothing
+ * sets them.
  */
 :root[data-phone] {
   --control-h: 44px;

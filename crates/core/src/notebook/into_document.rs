@@ -1,7 +1,6 @@
 //! What comes into the inbox on a phone made a document of the Inbox by the
-//! core (`docs/plans/the-inbox-on-the-phone.md`, part A): what another app
-//! shares is kept with no page running, and so the core makes of it the
-//! document the page makes of the same (`documentsOf` of
+//! core: what another app shares is kept with no page running, and so the core
+//! makes of it the document the page makes of the same (`documentsOf` of
 //! `src/lib/notebook/into-documents.ts`, which makes a snippet or a stack of
 //! it as `ofShared` and `ofWindow` of `src/lib/notebook/inbox.ts` say, and
 //! then a document of that, `documentOf`). What the phone collected with an

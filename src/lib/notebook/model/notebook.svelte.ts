@@ -13,23 +13,21 @@
  * taken; `files`, by the hash of a file a snippet holds, what it is called and
  * where it came from; `boxes`, by id, what snippets lie in (`boxes.ts`); and
  * `links`, by id, between snippets and stacks, as a project's (`links.ts`).
- * From stage 4 a seventh: `starts`, the starting texts of new snippets
- * (`starts.ts`); a snippet taken in from elsewhere says it has not been
- * looked at (`seen`), and a file what was read in it (`text`). And
- * `stacks`, by id, in which snippets and stacks lie in order (`stacks.ts`,
- * which has the rules the document is read by); a snippet says which stack
- * it lies in (`in`) and where (`order`).
+ * A seventh: `starts`, the starting texts of new snippets (`starts.ts`); a
+ * snippet taken in from elsewhere says it has not been looked at (`seen`), and
+ * a file what was read in it (`text`). And `stacks`, by id, in which snippets
+ * and stacks lie in order (`stacks.ts`, which has the rules the document is
+ * read by); a snippet says which stack it lies in (`in`) and where (`order`).
  *
- * From stage 3 of `docs/plans/snippets-and-stacks.md` a snippet is one
- * thing and says which (`kind`, `text` or `image`): a text keeps its `body`,
- * an image its `image` of the store; each keeps its own `sources`, what is
- * known of it (`about`), and a text taken in its `first` reading. A map of
- * `notes` without a kind is a note of the old shape, brought to the new by
- * the rule of reading (`reshape.ts`) when the notebook is loaded and when one
- * arrives from elsewhere. Two more parts stand at the top: `settings`, what
- * is the same on every device (what names begin with, `prefix`), and
- * `toFiles`, the files of old notes that wait to be put in Files.
- * `passages` is no longer written for a snippet of the new shape.
+ * A snippet is one thing and says which (`kind`, `text` or `image`): a text
+ * keeps its `body`, an image its `image` of the store; each keeps its own
+ * `sources`, what is known of it (`about`), and a text taken in its `first`
+ * reading. A map of `notes` without a kind is a note of the old shape, brought
+ * to the new by the rule of reading (`reshape.ts`) when the notebook is loaded
+ * and when one arrives from elsewhere. Two more parts stand at the top:
+ * `settings`, what is the same on every device (what names begin with,
+ * `prefix`), and `toFiles`, the files of old notes that wait to be put in
+ * Files. `passages` is no longer written for a snippet of the new shape.
  *
  * What is known of boxes, places, links and stacks stands in modules of its
  * own beside this, whose changes are taken in below.
@@ -130,7 +128,7 @@ export function imageOf(value: unknown): SnippetImage | null {
   return image;
 }
 
-/** Whether a part of the document is a snippet of the new shape: it says its kind (stage 3). */
+/** Whether a part of the document is a snippet of the new shape: it says its kind. */
 export function isShaped(snippet: Y.Map<unknown>): boolean {
   return snippet.has('kind');
 }
@@ -848,9 +846,9 @@ export class Notebook {
   }
 
   /**
-   * Makes a text snippet of the new shape (stage 3), with one empty
-   * paragraph to write in, and gives its id; words are put in after, as into
-   * any snippet (`addText`). Its first reading is kept where one is given.
+   * Makes a text snippet of the new shape, with one empty paragraph to write
+   * in, and gives its id; words are put in after, as into any snippet
+   * (`addText`). Its first reading is kept where one is given.
    */
   addTextSnippet(options: NewTextSnippet = {}): string {
     return this.#makeShaped('text', options, (n) => {
@@ -862,8 +860,8 @@ export class Notebook {
   }
 
   /**
-   * Makes an image snippet of the new shape (stage 3): one image of the
-   * store, which the notebook is to hold (`holdFile`); gives its id.
+   * Makes an image snippet of the new shape: one image of the store, which the
+   * notebook is to hold (`holdFile`); gives its id.
    */
   addImageSnippet(image: SnippetImage, options: NewShapedSnippet = {}): string {
     const kept = imageOf(image);

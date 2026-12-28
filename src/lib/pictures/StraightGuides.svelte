@@ -1,10 +1,9 @@
 <script lang="ts">
   /**
    * Thin lines across the frame, level, for the eye to judge by while the
-   * slight turn that straightens an image is set (the plan of the pages of a
-   * scan, stage 7): lines of text are straight where they lie along them.
-   * Drawn over the frame that shows, as the crop's frame is, and touched by
-   * nothing.
+   * slight turn that straightens an image is set: lines of text are straight
+   * where they lie along them. Drawn over the frame that shows, as the crop's
+   * frame is, and touched by nothing.
    */
 </script>
 

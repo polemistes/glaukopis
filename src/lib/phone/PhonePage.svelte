@@ -1,16 +1,12 @@
 <script lang="ts">
   /**
-   * The frame of the phone's page (stage 2 of
-   * `docs/plans/an-app-for-android.md`): the place the steps name, and
-   * nothing else of it kept alive; the toasts and the questions. It holds
-   * what goes on whatever place is shown: the language, the look and the
-   * ground behind the system's bars, what is written when the app leaves
-   * the front and what is done when it comes back. From stage 6 of
-   * `docs/plans/a-general-writing-program.md` the places are those of the
-   * app that collects, and from `docs/plans/the-inbox-on-the-phone.md`
-   * those of the Inbox: the list is followed from here, and what lies in the
-   * phone's own inbox is made documents when the page begins and whenever
-   * it comes back to the front.
+   * The frame of the phone's page: the place the steps name, and nothing else
+   * of it kept alive; the toasts and the questions. It holds what goes on
+   * whatever place is shown: the language, the look and the ground behind the
+   * system's bars, what is written when the app leaves the front and what is
+   * done when it comes back. The places are those of the Inbox: the list is
+   * followed from here, and what lies in the phone's own inbox is made
+   * documents when the page begins and whenever it comes back to the front.
    */
   import { onMount, tick } from 'svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';

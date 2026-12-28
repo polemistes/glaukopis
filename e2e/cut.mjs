@@ -13,20 +13,19 @@
 // by RandR (1920×1080 and 1280×1024 side by side, as set-monitors.py of the
 // trial sets them), a window lies over each, showing its part, and a
 // rectangle marked on the second is cut from the picture where that monitor
-// lies. The same part again (stage 3): after the first cut the background
-// is changed and `glaukopis --cut-again` started twice with no window to
-// mark in; each cuts the rectangle remembered from the screen as it is
-// then, of the first cut's series, and frames it for a moment in a window
-// of its own, the focus left where it was; with the monitors changed it
-// marks anew, and cuts nothing. The windows under the part (stage 4): with
-// a window of a known title over the part and another beside it, a cut
-// again is told the one over it, its program and title, and not the other.
-// The application started in the same folder makes documents of the parts
-// in the Inbox (docs/plans/the-inbox-and-surfaces.md, stage 4), each part a
-// picture cut from the screen, with no source, of the part's size: the
-// four cuts of one part one document, with an element for each in the order
-// they were cut, the cut on the second monitor a document of its own. No
-// errors in the pages. Screenshots in e2e/output/cut-<n>-<what>.png.
+// lies. The same part again: after the first cut the background is changed and
+// `glaukopis --cut-again` started twice with no window to mark in; each cuts
+// the rectangle remembered from the screen as it is then, of the first cut's
+// series, and frames it for a moment in a window of its own, the focus left
+// where it was; with the monitors changed it marks anew, and cuts nothing. The
+// windows under the part: with a window of a known title over the part and
+// another beside it, a cut again is told the one over it, its program and
+// title, and not the other. The application started in the same folder makes
+// documents of the parts in the Inbox, each part a picture cut from the screen,
+// with no source, of the part's size: the four cuts of one part one document,
+// with an element for each in the order they were cut, the cut on the second
+// monitor a document of its own. No errors in the pages. Screenshots in
+// e2e/output/cut-<n>-<what>.png.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

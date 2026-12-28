@@ -1,10 +1,10 @@
 /**
- * The names of snippets and stacks (`docs/plans/snippets-and-stacks.md`,
- * *Names*). Every snippet has one: where none is given, what the setting says
- * names begin with, a space, and the time, `2026-11-24 14:32:07`, in the time
- * of the device; the second and later of one second get ` 2`, ` 3`. Names
- * are sorted with the numbers in them compared as numbers, so that the time
- * names stand in the order of their times and `… 10` after `… 9`.
+ * The names of snippets and stacks. Every snippet has one: where none is given,
+ * what the setting says names begin with, a space, and the time,
+ * `2026-11-24 14:32:07`, in the time of the device; the second and later of one
+ * second get ` 2`, ` 3`. Names are sorted with the numbers in them compared as
+ * numbers, so that the time names stand in the order of their times and `… 10`
+ * after `… 9`.
  */
 
 const two = (n: number) => String(n).padStart(2, '0');

@@ -1,10 +1,8 @@
 /**
- * The images of a stack split together (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 5 and
- * 7): what is decided of each image before the core cuts them, and the new
- * stack made of what the core made. The view is `SplitPagesView.svelte`; what
- * goes on, with the line at the foot of the window, is
- * `split-pages.svelte.ts`.
+ * The images of a stack split together: what is decided of each image before
+ * the core cuts them, and the new stack made of what the core made. The view is
+ * `SplitPagesView.svelte`; what goes on, with the line at the foot of the
+ * window, is `split-pages.svelte.ts`.
  *
  * Each image is a card: wider than high it is to be split, higher than wide
  * it is not (a cover, a single page); the line stands where the core found
@@ -13,11 +11,11 @@
  * been put by hand, or all of them by *Same place for all*, is no longer
  * marked.
  *
- * Each image has an angle too (stage 7): the one the core found
- * for it, which is used where *Straighten each page* is on, or the one the
- * writer put by hand, which is always. An image to be split is straightened
- * before it is cut, and one that is not split is made again, straightened,
- * as a new file, where it has an angle.
+ * Each image has an angle too: the one the core found for it, which is used
+ * where *Straighten each page* is on, or the one the writer put by hand, which
+ * is always. An image to be split is straightened before it is cut, and one
+ * that is not split is made again, straightened, as a new file, where it has an
+ * angle.
  */
 
 import type { Fold } from '$lib/api/files';

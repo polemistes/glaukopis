@@ -1832,10 +1832,9 @@ pub fn edited(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Res
 }
 
 /// Where the fold of the image with this hash is, in the frame that shows
-/// once it is turned and flipped as `edit` says (the plan of the pages of a
-/// scan, stage 4): a fraction of its width, and how sure it is. The library
-/// is held only while the file is looked up. An error where it is larger
-/// than an image may be, a drawing, or no image.
+/// once it is turned and flipped as `edit` says: a fraction of its width, and
+/// how sure it is. The library is held only while the file is looked up. An
+/// error where it is larger than an image may be, a drawing, or no image.
 pub fn edit_fold(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Result<figures::fold::Fold> {
     let (_, path) = held(library).copy_source(hash)?;
     let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
@@ -1846,11 +1845,10 @@ pub fn edit_fold(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> 
 }
 
 /// How crooked the image with this hash lies, in the frame that shows once
-/// it is turned and flipped as `edit` says (the plan of the pages of a scan,
-/// stage 7): the turn that straightens it, in tenths of a degree, and how
-/// sure it is that there are lines of text to go by. The library is held
-/// only while the file is looked up. An error where it is larger than an
-/// image may be, a drawing, or no image.
+/// it is turned and flipped as `edit` says: the turn that straightens it, in
+/// tenths of a degree, and how sure it is that there are lines of text to go
+/// by. The library is held only while the file is looked up. An error where it
+/// is larger than an image may be, a drawing, or no image.
 pub fn edit_skew(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Result<figures::skew::Skew> {
     let (_, path) = held(library).copy_source(hash)?;
     let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
@@ -1861,13 +1859,12 @@ pub fn edit_skew(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> 
 }
 
 /// The image with this hash edited and split in two along a line, kept as
-/// two new files of the library beside it (the plan of the pages of a scan,
-/// stage 4), each made from it: named after it with *left* and *right*, by
-/// where each lay, and given in the order they are to be read, as `split`
-/// says. The other settings of the edit apply to both. The image itself is
-/// never changed. The library is held only while the file is looked up and
-/// while each copy is kept. An error where it is larger than an image may
-/// be, a drawing, or too narrow to be split.
+/// two new files of the library beside it, each made from it: named after it
+/// with *left* and *right*, by where each lay, and given in the order they are
+/// to be read, as `split` says. The other settings of the edit apply to both.
+/// The image itself is never changed. The library is held only while the file
+/// is looked up and while each copy is kept. An error where it is larger than
+/// an image may be, a drawing, or too narrow to be split.
 pub fn split_edited(
     library: &Mutex<Library>,
     hash: &str,
@@ -1906,13 +1903,12 @@ pub fn smaller_copy(library: &Mutex<Library>, hash: &str) -> Result<FileView> {
 }
 
 /// A copy of the image with this hash that shows the same and says nothing
-/// of itself (the plan of Snippets, stage 7), kept beside it as an edit is
-/// and named with *without metadata*: what a photograph says of where and
-/// when it was taken and with what, and what any image says of who made
-/// it. The image itself is not changed. One that says nothing already is
-/// given back as it is, since the copy would be that file. The library is
-/// not held while the copy is made. An error where the image is larger than
-/// an image may be, or cannot be read.
+/// of itself, kept beside it as an edit is and named with *without metadata*:
+/// what a photograph says of where and when it was taken and with what, and
+/// what any image says of who made it. The image itself is not changed. One
+/// that says nothing already is given back as it is, since the copy would be
+/// that file. The library is not held while the copy is made. An error where
+/// the image is larger than an image may be, or cannot be read.
 pub fn without_details_copy(library: &Mutex<Library>, hash: &str) -> Result<FileView> {
     let (_, path) = held(library).copy_source(hash)?;
     let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();

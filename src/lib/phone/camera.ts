@@ -1,15 +1,13 @@
 /**
- * The camera the camera screen takes photographs with (stage 5 of
- * `docs/plans/snippets-and-stacks.md`, *Catching on the phone*): the one the
- * web view gives (`getUserMedia`), the back one, at the largest size it
- * gives. Its photographs are taken by `ImageCapture` where the web view has
- * it, which gives the camera's own photograph, else drawn from what the
- * camera shows. Where the web view gives no camera, the writer refuses it,
- * or its photographs are smaller than `LEAST` on their longest side, there is
- * none, and Photograph hands over to the system's camera as before; that the
- * camera is too small is remembered on the phone, so that the next press of
- * Photograph goes there at once, within the press, which the system's camera
- * is opened only by.
+ * The camera the camera screen takes photographs with: the one the web view
+ * gives (`getUserMedia`), the back one, at the largest size it gives. Its
+ * photographs are taken by `ImageCapture` where the web view has it, which
+ * gives the camera's own photograph, else drawn from what the camera shows.
+ * Where the web view gives no camera, the writer refuses it, or its photographs
+ * are smaller than `LEAST` on their longest side, there is none, and Photograph
+ * hands over to the system's camera as before; that the camera is too small is
+ * remembered on the phone, so that the next press of Photograph goes there at
+ * once, within the press, which the system's camera is opened only by.
  *
  * The scripts put a camera of their own in its place (`cameras.open`).
  */

@@ -187,9 +187,8 @@ pub struct Folder {
 }
 
 /// The id of the Inbox: the folder that is always among the folders, at the
-/// top, in which what comes from outside is put as documents
-/// (`docs/plans/the-inbox-and-surfaces.md`, stage 4). It is the same on every
-/// computer, so that a document says the same folder everywhere.
+/// top, in which what comes from outside is put as documents. It is the same on
+/// every computer, so that a document says the same folder everywhere.
 pub const INBOX: &str = "inbox";
 
 /// What the Inbox is called where nothing better is at hand: the interface
@@ -602,9 +601,8 @@ impl Projects {
 
     /// Says when a project was made and last changed, where that is another
     /// day than the one it was written on this computer: a thing collected
-    /// then and made a document now (`docs/plans/the-inbox-and-surfaces.md`,
-    /// stage 4). It is its day in the list until it is written in. A time
-    /// that is none, or lies ahead, changes nothing.
+    /// then and made a document now. It is its day in the list until it is
+    /// written in. A time that is none, or lies ahead, changes nothing.
     pub fn date(&self, id: &str, made: &str) -> Result<ProjectInfo> {
         let rfc3339 = &time::format_description::well_known::Rfc3339;
         let Ok(when) = time::OffsetDateTime::parse(made.trim(), rfc3339) else {
@@ -890,8 +888,8 @@ impl Projects {
 
     /// Takes a project off this device wholly, not into the trash: a
     /// document of a phone's Inbox that left it on another device, or was
-    /// deleted there (`docs/plans/the-inbox-on-the-phone.md`). It is kept
-    /// in the home, and on the computers. One that is not here is let be.
+    /// deleted there. It is kept in the home, and on the computers. One that is
+    /// not here is let be.
     pub fn let_go(&self, id: &str) -> Result<()> {
         let dir = self.dir(id)?;
         match fs::remove_dir_all(&dir) {

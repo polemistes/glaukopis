@@ -1,27 +1,25 @@
-// What the app that collects collects (docs/plans/the-inbox-on-the-phone.md),
-// through `glaukopis --phone` at 412 by 915, in no home: each thing is made
-// a document in the folder of the Inbox that receives. Before the role
-// starts, a thing is laid into its inbox as the Android part lays what is
-// shared while the app runs: a subject, words, and a picture under files/
-// by the SHA-256 of what it holds. The role starts at the Inbox: the thing
-// is a document there of a part for the words and a part for the picture
-// (the subject names only an address shared alone), its picture byte for
-// byte in the phone's library, listed by its name with its picture small,
-// and opened it shows its text: each part under its name. New snippet: words
-// written; the row over the keyboard is the one row of every text,
-// for a finger, in one line that cannot be scrolled: the kinds,
-// Bold, Italic, Undo, Redo, More, Picture and Photograph, whole within the
-// window at 412 and at 360; a word made bold by the button Bold, at one
-// press, the text keeping the cursor; the highlighter reached through More,
-// whose submenu opens at a press, the text keeping the cursor while the
-// menus are open. Done: back at the Inbox, the text is the newest document,
-// and opened it shows its words with the word bold and the highlight. A
-// picture collected as the picker hands one over (the hook `collect`): a
-// document of its own, listed with its picture small. The document of the
-// thing shared chosen by a long press and deleted, after the question,
-// which says the trash is on the computers: gone from the list. The
-// settings have no section Collected (*Keep on the phone* / *Remove once
-// sent*). Then at 320 by 568: nothing of the list lies outside the window.
+// What the app that collects collects, through `glaukopis --phone` at 412 by
+// 915, in no home: each thing is made a document in the folder of the Inbox
+// that receives. Before the role starts, a thing is laid into its inbox as the
+// Android part lays what is shared while the app runs: a subject, words, and a
+// picture under files/ by the SHA-256 of what it holds. The role starts at the
+// Inbox: the thing is a document there of a part for the words and a part for
+// the picture (the subject names only an address shared alone), its picture
+// byte for byte in the phone's library, listed by its name with its picture
+// small, and opened it shows its text: each part under its name. New snippet:
+// words written; the row over the keyboard is the one row of every text, for a
+// finger, in one line that cannot be scrolled: the kinds, Bold, Italic, Undo,
+// Redo, More, Picture and Photograph, whole within the window at 412 and at
+// 360; a word made bold by the button Bold, at one press, the text keeping the
+// cursor; the highlighter reached through More, whose submenu opens at a press,
+// the text keeping the cursor while the menus are open. Done: back at the
+// Inbox, the text is the newest document, and opened it shows its words with
+// the word bold and the highlight. A picture collected as the picker hands one
+// over (the hook `collect`): a document of its own, listed with its picture
+// small. The document of the thing shared chosen by a long press and deleted,
+// after the question, which says the trash is on the computers: gone from the
+// list. The settings have no section Collected (*Keep on the phone* / *Remove
+// once sent*). Then at 320 by 568: nothing of the list lies outside the window.
 // No errors in the page. Screenshots in
 // e2e/output/phone-collect-<n>-<what>.png.
 

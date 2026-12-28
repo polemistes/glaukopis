@@ -1,14 +1,13 @@
 <script lang="ts">
   /**
-   * The slight turn that straightens a crooked scan (the plan of the pages of
-   * a scan, stage 7): a slider from −10° to 10° in tenths with the
-   * angle shown, moved a tenth by the arrow keys (a degree with Shift) and put
-   * back to nothing by the small button, and, where something can look for the
-   * angle, *Find*, which sets it by the lines of text. Where none are found
-   * the slider stays and a short word says so. While the slider is held or
-   * moved, `ongrid` says so, so that a grid of lines can be drawn over the
-   * image for the eye to judge by. The same control is in the row of the
-   * image editor and over a page of Split the pages.
+   * The slight turn that straightens a crooked scan: a slider from −10° to 10°
+   * in tenths with the angle shown, moved a tenth by the arrow keys (a degree
+   * with Shift) and put back to nothing by the small button, and, where
+   * something can look for the angle, *Find*, which sets it by the lines of
+   * text. Where none are found the slider stays and a short word says so. While
+   * the slider is held or moved, `ongrid` says so, so that a grid of lines can
+   * be drawn over the image for the eye to judge by. The same control is in the
+   * row of the image editor and over a page of Split the pages.
    */
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import { languages, t } from '$lib/i18n';

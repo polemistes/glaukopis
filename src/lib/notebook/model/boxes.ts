@@ -1,11 +1,10 @@
 /**
- * The boxes of the notebook (`docs/plans/the-notebook.md`, stage 2): a
- * snippet lies in one box. The document keeps them under `boxes`, by id, each
- * a map of its `name` and an `order` that sorts among them, made as the
- * project orders its kinds (`fractional-indexing`). The first box, where
- * everything lands, has the fixed id `first`: it is always there, whether
- * or not the document holds a record of it, stands first, cannot be
- * deleted, and is named by the interface until it is given a name. A snippet
+ * The boxes of the notebook: a snippet lies in one box. The document keeps them
+ * under `boxes`, by id, each a map of its `name` and an `order` that sorts
+ * among them, made as the project orders its kinds (`fractional-indexing`). The
+ * first box, where everything lands, has the fixed id `first`: it is always
+ * there, whether or not the document holds a record of it, stands first, cannot
+ * be deleted, and is named by the interface until it is given a name. A snippet
  * keeps its box under `box`, and none for the first; a stack does the same
  * (`stacks.ts`).
  *

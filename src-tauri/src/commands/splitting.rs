@@ -1,10 +1,9 @@
-//! Commands for the images of a stack worked on together (the plan of the
-//! pages of a scan, stages 5, 7 and 8): how crooked each of many images lies
-//! and where its fold is, each of many images split in two and straightened,
-//! and many images given one edit, in a process of the core's own, one after
-//! another, told by `ocr-progress` with a ticket and stopped by `ocr_stop`.
-//! What is made is taken into the library, each file made from
-//! the image it is made of. Mirrors `src/lib/api/splitting.ts`.
+//! Commands for the images of a stack worked on together: how crooked each of
+//! many images lies and where its fold is, each of many images split in two and
+//! straightened, and many images given one edit, in a process of the core's
+//! own, one after another, told by `ocr-progress` with a ticket and stopped by
+//! `ocr_stop`. What is made is taken into the library, each file made from the
+//! image it is made of. Mirrors `src/lib/api/splitting.ts`.
 
 use std::path::PathBuf;
 
@@ -180,11 +179,10 @@ pub struct ImageEdited {
 }
 
 /// Gives each of the images, by their hashes, the same edit, one after
-/// another, in a process of its own (the plan of the pages of a scan, stage
-/// 8): the turns and flips, the slight turn, the crop in each image's own
-/// frame and the colours; no split. What is made is taken into the library,
-/// each file made from its image. Nothing is kept where the
-/// work is stopped. Run on the threads for blocking work.
+/// another, in a process of its own: the turns and flips, the slight turn, the
+/// crop in each image's own frame and the colours; no split. What is made is
+/// taken into the library, each file made from its image. Nothing is kept where
+/// the work is stopped. Run on the threads for blocking work.
 #[tauri::command]
 pub async fn notebook_edit_images(
     app: AppHandle,

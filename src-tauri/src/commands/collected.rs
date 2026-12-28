@@ -1,9 +1,8 @@
-//! What the phone collects (`docs/plans/the-inbox-on-the-phone.md`):
-//! pictures and files taken in from what the page holds, sent to it in
-//! pieces (`notebook_take_piece`), put into the phone's own inbox as one
-//! thing, from which the page makes a document (`src/lib/phone/making.ts`),
-//! as it makes one of a text written (`notewindow`). Mirrors
-//! `src/lib/api/collected.ts`.
+//! What the phone collects: pictures and files taken in from what the page
+//! holds, sent to it in pieces (`notebook_take_piece`), put into the phone's
+//! own inbox as one thing, from which the page makes a document
+//! (`src/lib/phone/making.ts`), as it makes one of a text written
+//! (`notewindow`). Mirrors `src/lib/api/collected.ts`.
 
 use std::fs;
 

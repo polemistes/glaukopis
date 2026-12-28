@@ -5,7 +5,7 @@
    * crop, the line that splits a double page and the level lines of the
    * straightening over it. What it knows and does is `ImageEditing`'s; where
    * it stands is whoever shows it: a side of files, or beside the surface of
-   * Snippets (the plan of the surface anew, part 5).
+   * Snippets.
    */
   import type { Snippet } from 'svelte';
   import CropFrame from './CropFrame.svelte';

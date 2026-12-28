@@ -1,5 +1,4 @@
-// The ways in that make documents in the Inbox (stage 4 of
-// docs/plans/the-inbox-and-surfaces.md; src/lib/home/taking-in.ts,
+// The ways in that make documents in the Inbox (src/lib/home/taking-in.ts,
 // src/lib/notebook/into-documents.ts). The script writes a text file, two
 // pictures, a file that is neither, a PDF of two pages of text and a folder
 // of two notes, and makes a folder Letters at the top of the list and a

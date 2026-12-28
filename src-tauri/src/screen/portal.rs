@@ -6,8 +6,7 @@
 //! asked again interactively, and the desktop's own window gives what the
 //! user chose there. Glaukopis says who it is at the portal's registry
 //! first, by the name of its desktop file, so that the question names it
-//! and the answer is kept for it alone (*Found* in
-//! `docs/plans/a-part-of-the-screen-cut.md`).
+//! and the answer is kept for it alone.
 
 use std::collections::HashMap;
 

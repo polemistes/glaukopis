@@ -1,7 +1,5 @@
-//! The trial of stage 1 of `docs/plans/a-part-of-the-screen-cut.md`: asks
-//! the system it runs on for the screen, by the way the plan names for that
-//! system, and writes down what came. Nothing of it goes into the
-//! application.
+//! A trial of its own: asks the system it runs on for the screen, and writes
+//! down what came. Nothing of it goes into the application.
 //!
 //!     try-screen [--way <way>] [--report <path>] [--keep <picture>] [--interactive] [--no-register] [--timeout <seconds>]
 //!

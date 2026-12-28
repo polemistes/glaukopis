@@ -1,11 +1,10 @@
 /**
  * The rule of reading that brings a note of the old shape to a snippet of
- * the new (`docs/plans/snippets-and-stacks.md`, stage 3, *The rule of
- * reading*). A note of the old shape is a sheet of anything: its text holds
- * the writer's own words, passages taken in, figures and files, read as
- * pieces (`pieces.ts`). A snippet of the new shape is one thing, a text or an
- * image, and says which (`kind`); a map of `notes` without a kind is a note
- * of the old shape.
+ * the new. A note of the old shape is a sheet of anything: its text holds the
+ * writer's own words, passages taken in, figures and files, read as pieces
+ * (`pieces.ts`). A snippet of the new shape is one thing, a text or an image,
+ * and says which (`kind`); a map of `notes` without a kind is a note of the old
+ * shape.
  *
  * What a note becomes:
  *

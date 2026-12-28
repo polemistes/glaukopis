@@ -1,15 +1,13 @@
 <script lang="ts">
   /**
-   * The camera screen (stage 5 of `docs/plans/snippets-and-stacks.md`,
-   * *Catching on the phone*): what the camera sees, the shutter, how many
-   * photographs have been taken and the last one small, which pressed is
-   * looked at and can be deleted. The camera stays open: each press of the
-   * shutter takes a photograph, which is sent to the core at once, so that
-   * the page never holds more than the last. Done and Back lead back to
-   * where the screen was opened from, and both keep what was taken: the
-   * photographs are one document in the folder of the Inbox that receives,
-   * or are added to the end of the document of pictures the screen was
-   * opened from (`making.ts`). Nothing is asked.
+   * The camera screen: what the camera sees, the shutter, how many photographs
+   * have been taken and the last one small, which pressed is looked at and can
+   * be deleted. The camera stays open: each press of the shutter takes a
+   * photograph, which is sent to the core at once, so that the page never holds
+   * more than the last. Done and Back lead back to where the screen was opened
+   * from, and both keep what was taken: the photographs are one document in the
+   * folder of the Inbox that receives, or are added to the end of the document
+   * of pictures the screen was opened from (`making.ts`). Nothing is asked.
    *
    * Where the web view gives no camera, it is refused, or its photographs are
    * too small (`camera.ts`), the system's camera is opened in its place, one

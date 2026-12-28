@@ -7,8 +7,8 @@
    * a row of controls under the bar, the image showing the edit over
    * a lighter copy, kept as a new file of the library made from the one in
    * view, which the side then shows. A scan of two facing pages is split in
-   * two there too (the plan of the pages of a scan, stage 4): a line over
-   * the image where its fold is found, and what is kept is two files.
+   * two there too: a line over the image where its fold is found, and what is
+   * kept is two files.
    */
   import { onDestroy, onMount, untrack } from 'svelte';
   import { fileEnding } from '$lib/util/file-name';
@@ -307,7 +307,7 @@
     );
   });
 
-  // ---- to the notebook (the plan of the notebook, stage 3) ----
+  // ---- to the notebook ----
 
   const toNotebook = new ToNotebook(() => ({ file, facts, root: pane }));
   /** Nothing is sent from an image being edited, or from a drawing, which has no pixels to mark. */

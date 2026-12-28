@@ -1,11 +1,10 @@
 /**
- * What things of a surface are dragged off it as
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *Off a surface*): the
- * surface's own document and the ids of the topmost of what is dragged, each
- * going with all that stands under it. The rows of the list at the left take
- * it: onto a document's row or an element's row it is copied there, onto a
- * folder's row it is a new document in that folder. Nothing is ever moved
- * off a surface: whoever takes it copies.
+ * What things of a surface are dragged off it as: the surface's own document
+ * and the ids of the topmost of what is dragged, each going with all that
+ * stands under it. The rows of the list at the left take it: onto a document's
+ * row or an element's row it is copied there, onto a folder's row it is a new
+ * document in that folder. Nothing is ever moved off a surface: whoever takes
+ * it copies.
  */
 
 import type { Project } from '$lib/project/model/project.svelte';

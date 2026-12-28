@@ -1,18 +1,17 @@
-// Snippets converted into the Inbox at the first start (stage 5 of
-// docs/plans/the-inbox-and-surfaces.md; src/lib/notebook/converting.ts), on
-// a copy of a data folder written by the last version that had Snippets
-// (e2e/fixtures/snippets-data: three folders, the first without a name and
-// Owls receiving; a stack of three, loose snippets, a picture and a text
-// file taken in; the window left on the page of Snippets). Before anything
-// else is shown the window asks, saying how many things there are and what
-// is not kept; Quit leaves the program with nothing made, and it asks again
-// at the next start; Convert makes the folders of Snippets folders of the
-// Inbox, the first the Inbox itself, each snippet a document and the stack
-// a document with its snippets as elements, the folder that received still
-// receiving; a picture is shown in its document; the tree of Snippets on
-// the disk is byte for byte as it was; and at the start after, nothing is
-// asked and nothing made twice. No errors in the page. Screenshots in
-// e2e/output/converting-<n>-<what>.png.
+// Snippets converted into the Inbox at the first start
+// (src/lib/notebook/converting.ts), on a copy of a data folder written by the
+// last version that had Snippets (e2e/fixtures/snippets-data: three folders,
+// the first without a name and Owls receiving; a stack of three, loose
+// snippets, a picture and a text file taken in; the window left on the page of
+// Snippets). Before anything else is shown the window asks, saying how many
+// things there are and what is not kept; Quit leaves the program with nothing
+// made, and it asks again at the next start; Convert makes the folders of
+// Snippets folders of the Inbox, the first the Inbox itself, each snippet a
+// document and the stack a document with its snippets as elements, the folder
+// that received still receiving; a picture is shown in its document; the tree
+// of Snippets on the disk is byte for byte as it was; and at the start after,
+// nothing is asked and nothing made twice. No errors in the page. Screenshots
+// in e2e/output/converting-<n>-<what>.png.
 
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';

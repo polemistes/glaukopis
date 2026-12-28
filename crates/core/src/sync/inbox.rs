@@ -1,8 +1,7 @@
-//! What a device that takes the Inbox holds of its home
-//! (`docs/plans/the-inbox-on-the-phone.md`): the app *Glaukopis snippets*
-//! is a device of the home as a computer is, for the Inbox alone. Its round
-//! is a computer's, with each store narrowed so that it speaks only of the
-//! Inbox (`OfInbox`):
+//! What a device that takes the Inbox holds of its home: the app *Glaukopis
+//! snippets* is a device of the home as a computer is, for the Inbox alone. Its
+//! round is a computer's, with each store narrowed so that it speaks only of
+//! the Inbox (`OfInbox`):
 //!
 //! - the folders whose chain of parents reaches the Inbox;
 //! - where each document of the Inbox is, and what the list shows of it: a

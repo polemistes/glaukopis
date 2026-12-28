@@ -1,8 +1,7 @@
 /**
- * The elements that tools make and change, in any project (stage 8 of
- * `docs/plans/a-general-writing-program.md`): an element whose text is a
- * picture, or words, after an element or under one; elements made in one
- * change laid under another; the picture of an element set to another file
+ * The elements that tools make and change, in any project: an element whose
+ * text is a picture, or words, after an element or under one; elements made in
+ * one change laid under another; the picture of an element set to another file
  * made from it. Snippets makes its snippets and stacks through these, adding
  * what is its own (the box, the name of the time). An element *is a picture*
  * where its text is one figure of a file and nothing else but empty

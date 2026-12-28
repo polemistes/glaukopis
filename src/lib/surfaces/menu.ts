@@ -1,6 +1,5 @@
 /**
- * The menu of what is chosen on a surface of cards
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 2): expanded or collapsed,
+ * The menu of what is chosen on a surface of cards: expanded or collapsed,
  * named, gathered; where it came from; saved as a document, copied, or copied into
  * one, the copy staying on the surface; and taken off the surface, which has
  * no key. What it does not have is what a surface does not do: nothing

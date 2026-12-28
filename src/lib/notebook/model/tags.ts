@@ -1,9 +1,8 @@
 /**
- * The tags of snippets (`docs/plans/the-notebook.md`, stage 2): words a snippet
- * has any number of, kept on it as a `Y.Map` used as a set (the tag to
- * `true`). Tags are compared as they are written: `Homer` and `homer` are
- * two. The list of all tags with how many snippets have each is kept by
- * `Notebook`, as snippets are read.
+ * The tags of snippets: words a snippet has any number of, kept on it as a
+ * `Y.Map` used as a set (the tag to `true`). Tags are compared as they are
+ * written: `Homer` and `homer` are two. The list of all tags with how many
+ * snippets have each is kept by `Notebook`, as snippets are read.
  */
 
 import * as Y from 'yjs';

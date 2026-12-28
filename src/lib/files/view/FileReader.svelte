@@ -114,7 +114,7 @@
 
   let root = $state<HTMLElement>();
 
-  // ---- to the notebook (the plan of the notebook, stage 3): as from a file in a view ----
+  // ---- to the notebook: as from a file in a view ----
 
   const toNotebook = new ToNotebook(() => ({ file: hash, facts, root }));
   /** A drawing has no pixels to mark. */

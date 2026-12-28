@@ -132,9 +132,9 @@ export function share({ text, subject }) {
 /**
  * A file of the shared storage, under `Download`, shared to the app by taps
  * in the app of files, as a person shares one: the shell cannot give the
- * app leave to read another app's file (the fifth trial of stage 3). The
- * file is held down, then *Share*, then the app by its name, *Glaukopis
- * snippets* (an emulator may hold an app of an earlier id named *Glaukopis*).
+ * app leave to read another app's file. The file is held down, then *Share*,
+ * then the app by its name, *Glaukopis snippets* (an emulator may hold an app
+ * of an earlier id named *Glaukopis*).
  */
 export async function shareFile(name) {
   // Google's app of files where the device has it, else Android's own (an image without Google's apps).
@@ -157,7 +157,7 @@ export async function task() {
 /**
  * The page ended as an app swiped out of the recent ones ends: its task
  * removed, the page's activity destroyed and the process with it.
- * `always_finish_activities` does nothing on Android 16 (the third trial).
+ * `always_finish_activities` does nothing on Android 16.
  */
 export async function endPage() {
   const number = await task();

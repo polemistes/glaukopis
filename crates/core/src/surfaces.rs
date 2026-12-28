@@ -1,6 +1,5 @@
-//! The surfaces on disk (the plan `docs/plans/the-inbox-and-surfaces.md`,
-//! stage 2): things of their own, made and named by the writer, on which
-//! copies of documents and elements are laid out.
+//! The surfaces on disk: things of their own, made and named by the writer, on
+//! which copies of documents and elements are laid out.
 //!
 //! A surface is a document of a project's shape, owned by the interface
 //! (`src/lib/surfaces/`) and kept here as a project's is, by the same code

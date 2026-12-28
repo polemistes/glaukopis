@@ -1,12 +1,10 @@
 /**
- * The picture of an element edited (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3):
- * *Edit* on a picture opens it in a side of the window, in the image editor
- * that files have (`viewer/TabsSide.svelte`), editing begun at
- * once. There *Keep* makes the edited image a new file of the store, made
- * from the first, and the element shows that in the place of the first, in
- * one step of undo; the words read in the first are not carried to it,
- * since they were of the image as it was. The first image stays in the
+ * The picture of an element edited: *Edit* on a picture opens it in a side of
+ * the window, in the image editor that files have (`viewer/TabsSide.svelte`),
+ * editing begun at once. There *Keep* makes the edited image a new file of the
+ * store, made from the first, and the element shows that in the place of the
+ * first, in one step of undo; the words read in the first are not carried to
+ * it, since they were of the image as it was. The first image stays in the
  * store. Where the editing was begun from is where the window comes back
  * to, whether it was kept or not.
  *
@@ -168,11 +166,10 @@ class SnippetImageEdit {
   }
 
   /**
-   * The edit was kept as two images, in the order they are to be read (the
-   * plan of the pages of a scan, stage 4): the element becomes two in its
-   * place, one step of undo, and the window comes back to where the editing
-   * was asked for, which is said with Undo. The words read in the image are
-   * not carried.
+   * The edit was kept as two images, in the order they are to be read: the
+   * element becomes two in its place, one step of undo, and the window comes
+   * back to where the editing was asked for, which is said with Undo. The words
+   * read in the image are not carried.
    */
   async keptSplit(halves: readonly [FileView, FileView]) {
     const now = this.now;

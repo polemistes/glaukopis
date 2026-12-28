@@ -1,10 +1,9 @@
 /**
- * Off a surface (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *Off a
- * surface*): a thing of a surface is saved as a new document, copied into
- * a document at a place in its tree, or copied to be pasted. **The copy stays on the surface**:
- * nothing is ever moved off one. What goes is the thing with all that stands
- * under it and what it remembers of where it came from, without how it lay
- * and was drawn on the surface.
+ * Off a surface: a thing of a surface is saved as a new document, copied into a
+ * document at a place in its tree, or copied to be pasted. **The copy stays on
+ * the surface**: nothing is ever moved off one. What goes is the thing with all
+ * that stands under it and what it remembers of where it came from, without how
+ * it lay and was drawn on the surface.
  */
 
 import { t } from '$lib/i18n';

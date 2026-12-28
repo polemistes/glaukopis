@@ -1,6 +1,5 @@
 /**
- * A PDF made smaller by its images (the core's `pdf/smaller.rs`; stage 2 of
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`).
+ * A PDF made smaller by its images (the core's `pdf/smaller.rs`).
  *
  * *Make smaller…* is in the menu of a PDF wherever one stands (`smallerItems`):
  * it opens a dialog with the three choices, and under them what the choices

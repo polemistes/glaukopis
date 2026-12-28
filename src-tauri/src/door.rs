@@ -1,7 +1,6 @@
-//! The door of the phone (stage 3 of `docs/plans/an-app-for-android.md`,
-//! part C): what the part of the app in Kotlin calls with no window. One
-//! function puts what another app handed over into the notebook's inbox;
-//! one makes a round of the synchronization, which Android runs when the
+//! The door of the phone: what the part of the app in Kotlin calls with no
+//! window. One function puts what another app handed over into the notebook's
+//! inbox; one makes a round of the synchronization, which Android runs when the
 //! phone has a network and the app may be closed (WorkManager, `Round.kt`).
 //! Each is reached from Java by its name (JNI), below; on a computer the
 //! round is `glaukopis --phone --round`, and what is shared `glaukopis

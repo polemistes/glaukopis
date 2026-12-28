@@ -1,8 +1,7 @@
-// A surface of cards (stage 2 of docs/plans/the-inbox-and-surfaces.md;
-// src/lib/surfaces/): a surface is made and filled from the list at the
-// left, with a whole document, an element of a document that is not open,
-// and a folder, each a copy that lies where it was let go; a card of text is
-// expanded by the arrow in its head, and the wheel is its own where it is
+// A surface of cards (src/lib/surfaces/): a surface is made and filled from the
+// list at the left, with a whole document, an element of a document that is not
+// open, and a folder, each a copy that lies where it was let go; a card of text
+// is expanded by the arrow in its head, and the wheel is its own where it is
 // chosen and the surface's otherwise; a card with elements under
 // it is expanded, wider and higher, with their cards inside, and one of them
 // expanded shows its own inside it; a card inside is dragged out onto the

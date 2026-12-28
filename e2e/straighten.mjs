@@ -1,6 +1,5 @@
-// A crooked scan straightened in the image editor (later stage 7
-// of docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A page of
-// lines of text is drawn lying three degrees clockwise, taken into Files, and:
+// A crooked scan straightened in the image editor. A page of lines of text is
+// drawn lying three degrees clockwise, taken into Files, and:
 //
 // 1. Edit: the row has Straighten, a slider at nothing, and Find;
 // 2. Find sets the slider to about minus three degrees, in tenths, and the

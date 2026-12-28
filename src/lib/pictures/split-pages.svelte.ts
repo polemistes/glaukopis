@@ -1,16 +1,14 @@
 /**
- * The images of a stack split together (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5;
- * and straightened, stage 7): *Split the pages…* in the menu of a stack of
- * pictures begins it (the plan of the surface anew, part 6: of a stack alone). First the core looks for the fold of each image, one
- * after another in a process of its own, said in the line at the foot of
- * the window with Stop (a run that is stopped here ends all of it). Then the
- * view (`SplitPagesView.svelte`) shows every image small with its fold drawn
- * on it, for the writer to put right; and **Split** has the core cut the
- * images that are to be split, one after another, said in the same line
- * (stopped, it keeps nothing, and the view stays as it was), and makes a
- * new stack of what came of it beside the old, which is not touched
- * (`stackOfPages`).
+ * The images of a stack split together, and straightened: *Split the pages…* in
+ * the menu of a stack of pictures begins it (of a stack alone). First the core
+ * looks for the fold of each image, one after another in a process of its own,
+ * said in the line at the foot of the window with Stop (a run that is stopped
+ * here ends all of it). Then the view (`SplitPagesView.svelte`) shows every
+ * image small with its fold drawn on it, for the writer to put right; and
+ * **Split** has the core cut the images that are to be split, one after
+ * another, said in the same line (stopped, it keeps nothing, and the view stays
+ * as it was), and makes a new stack of what came of it beside the old, which is
+ * not touched (`stackOfPages`).
  *
  * What the writer sets for all, the order of the pages, what is cut away and
  * whether each page is straightened by the angle found for it, is here with the cards. The view shows this state and changes it.

@@ -1,11 +1,9 @@
 //! The screen read once, whole, by the way each kind of system gives every
-//! program (*What a system gives* in
-//! `docs/plans/a-part-of-the-screen-cut.md`): Windows by its drawing
-//! interface (GDI), macOS by `screencapture`, Linux on X11 through X, and
-//! Linux on Wayland through the desktop portal, or `grim` where the desktop
-//! has no piece of the portal for the screen. Nothing is made for one
-//! desktop. What comes is a picture held in memory (the core's `Screen`);
-//! a file a system wrote it to is deleted as soon as it is read.
+//! program: Windows by its drawing interface (GDI), macOS by `screencapture`,
+//! Linux on X11 through X, and Linux on Wayland through the desktop portal, or
+//! `grim` where the desktop has no piece of the portal for the screen. Nothing
+//! is made for one desktop. What comes is a picture held in memory (the core's
+//! `Screen`); a file a system wrote it to is deleted as soon as it is read.
 
 use glaukopis_core::notebook::cut::Screen;
 

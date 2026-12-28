@@ -251,9 +251,8 @@ pub fn notebook_take_image(
 }
 
 /// Puts a piece of a file the page holds at the end of what was sent before
-/// under the same ticket, the piece in base64 (stage 3 of
-/// `docs/plans/an-app-for-android.md`): on Android a call reaches Rust as
-/// one string of JSON, so a file is sent in pieces, and never whole.
+/// under the same ticket, the piece in base64: on Android a call reaches Rust
+/// as one string of JSON, so a file is sent in pieces, and never whole.
 #[tauri::command(async)]
 pub fn notebook_take_piece(
     state: State<'_, AppState>,

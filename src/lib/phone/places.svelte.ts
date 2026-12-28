@@ -1,24 +1,20 @@
 /**
- * The phone's places, and their steps (stage 2 of
- * `docs/plans/an-app-for-android.md`, part C; from
- * `docs/plans/the-inbox-on-the-phone.md` those of the Inbox): a folder of
- * the Inbox, the first being the Inbox itself; a document opened; a text
- * being written; the camera screen, for a new document or for a document
- * of pictures; the settings. The steps are a list kept here: the places
- * gone to, and over them what lies over a place (a sheet, a question).
- * Android's Back, which Tauri tells the page as the event `back-button`,
- * takes the last step away: it closes what lies over the place, or goes to
- * the place before, which from a folder is the folder it lies in; at the
- * Inbox with nothing over it it puts the app behind the others.
- * The web view's history is not used: on Android it does not count, and
- * Back with it left the app (the trial of 2026-11-23). Every change happens
- * at once. The place is not kept from one start to the next.
+ * The phone's places, and their steps: a folder of the Inbox, the first being
+ * the Inbox itself; a document opened; a text being written; the camera screen,
+ * for a new document or for a document of pictures; the settings. The steps are
+ * a list kept here: the places gone to, and over them what lies over a place (a
+ * sheet, a question). Android's Back, which Tauri tells the page as the event
+ * `back-button`, takes the last step away: it closes what lies over the place,
+ * or goes to the place before, which from a folder is the folder it lies in; at
+ * the Inbox with nothing over it it puts the app behind the others. The web
+ * view's history is not used: on Android it does not count, and Back with it
+ * left the app (the trial of 2026-11-23). Every change happens at once. The
+ * place is not kept from one start to the next.
  *
- * A place can also be arrived at from outside the page (stage 3: what
- * another app shared, a new snippet asked for from the icon). Back from it
- * then leaves the app, so that the app the writer came from is in front
- * again; the arrow at the head of the place goes to the place before
- * without leaving (`up`).
+ * A place can also be arrived at from outside the page (what another app
+ * shared, a new snippet asked for from the icon). Back from it then leaves the
+ * app, so that the app the writer came from is in front again; the arrow at the
+ * head of the place goes to the place before without leaving (`up`).
  */
 
 import { onBackButtonPress } from '@tauri-apps/api/app';

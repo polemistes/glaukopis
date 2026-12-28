@@ -1,7 +1,6 @@
 /**
  * What a drag on a surface of cards will do, and what the surface shows of
- * it before it is let go (`docs/plans/the-inbox-and-surfaces.md`, stage 2,
- * *On a surface*). What is seen is the surface's own tree, so every drop
+ * it before it is let go. What is seen is the surface's own tree, so every drop
  * says where a thing stands from then:
  *
  * | Over                                  | Shown                        | Let go                                        |

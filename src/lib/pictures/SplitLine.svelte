@@ -1,13 +1,12 @@
 <script lang="ts">
   /**
-   * The line an image is to be split along (the plan of the pages of a scan,
-   * stage 4), drawn over the frame that shows, as the crop is
-   * (`viewer/CropFrame.svelte`): a line from the top to the bottom of the frame,
-   * dragged sideways, or moved by the arrow keys; what is cut away on both
-   * sides of it shaded; and over each page the number it will have, 1 and 2,
-   * so that the order can be seen. Given and changed as a fraction of the
-   * frame's width, so that it means the same on the lighter copy and on the
-   * full image.
+   * The line an image is to be split along, drawn over the frame that shows, as
+   * the crop is (`viewer/CropFrame.svelte`): a line from the top to the bottom
+   * of the frame, dragged sideways, or moved by the arrow keys; what is cut
+   * away on both sides of it shaded; and over each page the number it will
+   * have, 1 and 2, so that the order can be seen. Given and changed as a
+   * fraction of the frame's width, so that it means the same on the lighter
+   * copy and on the full image.
    */
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import { t } from '$lib/i18n';

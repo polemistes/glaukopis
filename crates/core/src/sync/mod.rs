@@ -1,5 +1,4 @@
-//! The same on every computer of the writer (the plan is
-//! `docs/plans/the-same-on-every-device.md`).
+//! The same on every computer of the writer.
 //!
 //! A writer's computers share a home on a server: the computers that may
 //! enter it, the documents it keeps, and one store of files. This computer
@@ -77,12 +76,10 @@ pub fn device() -> String {
 }
 
 /// The name of this device, as what is collected on it says where it was
-/// collected (`docs/plans/snippets-and-stacks.md`, *What is known of a
-/// snippet*): its name among the writer's devices where it has joined a home
-/// of synchronization, else what the system calls it ([`device`]: the
-/// host's name on a computer, the model on a phone). Empty where neither
-/// says one; what is kept of the home is read, and a fault in it is the
-/// same as no home.
+/// collected: its name among the writer's devices where it has joined a home of
+/// synchronization, else what the system calls it ([`device`]: the host's name
+/// on a computer, the model on a phone). Empty where neither says one; what is
+/// kept of the home is read, and a fault in it is the same as no home.
 pub fn device_of(data: &DataDir) -> String {
     let joined = kept::Kept::new(data)
         .joined()

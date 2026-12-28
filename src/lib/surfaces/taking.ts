@@ -1,6 +1,5 @@
 /**
- * Onto a surface (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *Onto a
- * surface*): what is dragged there from the list at the left or out of a
+ * Onto a surface: what is dragged there from the list at the left or out of a
  * document's own views is **always a copy**, with all that stands under it,
  * whatever key is held. A document, each document of a folder, and elements
  * of a document open or not.

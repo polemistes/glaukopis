@@ -174,9 +174,8 @@ export interface MoreSettings {
   snippetImages: SnippetImages;
   /**
    * What is done on a phone with its photographs before they go into the
-   * store (stage 5 of `docs/plans/snippets-and-stacks.md`, *Photographs on
-   * the phone*): kept as they are, unless made smaller, as JPEGs of this
-   * longest side and quality. A setting of the phone, which stays there.
+   * store: kept as they are, unless made smaller, as JPEGs of this longest side
+   * and quality. A setting of the phone, which stays there.
    */
   phonePhotographs: PhonePhotographs;
   /**

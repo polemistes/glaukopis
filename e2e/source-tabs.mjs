@@ -1,8 +1,7 @@
-// Sources in tabs (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md): the
-// files read beside a text are the tabs of a side with tabs, each at a place of its own, the sources
-// of the document beside it; they follow the document beside, stay when its map closes, and come
-// back with the window. Bookmarks are of the file, the same in every document; the file's own
-// contents beside them.
+// Sources in tabs: the files read beside a text are the tabs of a side with tabs, each at a place of
+// its own, the sources of the document beside it; they follow the document beside, stay when its map
+// closes, and come back with the window. Bookmarks are of the file, the same in every document; the
+// file's own contents beside them.
 
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

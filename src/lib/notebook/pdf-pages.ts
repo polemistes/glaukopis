@@ -1,12 +1,10 @@
 /**
- * The pages of a PDF made a stack of image snippets (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3): what
- * the core made of each page (`notebookPdfPages`) laid in a stack named as
- * the file, one snippet to a page in the order of the pages, each named by
- * its page and given the PDF as its source with the page as its place. The
- * words a page had already are kept with its picture, as the words read in
- * it. All in one step of undo. Making the pictures and saying how it went
- * is `pdf-pages.svelte.ts`.
+ * The pages of a PDF made a stack of image snippets: what the core made of each
+ * page (`notebookPdfPages`) laid in a stack named as the file, one snippet to a
+ * page in the order of the pages, each named by its page and given the PDF as
+ * its source with the page as its place. The words a page had already are kept
+ * with its picture, as the words read in it. All in one step of undo. Making
+ * the pictures and saying how it went is `pdf-pages.svelte.ts`.
  */
 
 import type { FileView } from '$lib/api/files';

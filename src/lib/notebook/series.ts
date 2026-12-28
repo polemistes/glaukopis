@@ -1,8 +1,7 @@
 /**
- * The cuts of one marked area of a page, laid in one stack
- * (`docs/plans/snippets-and-stacks.md`, stage 5, *The same area again*).
- * The plugin for Firefox gives every cut of an area it marked the same
- * series, the first and each cut again; here they come together.
+ * The cuts of one marked area of a page, laid in one stack. The plugin for
+ * Firefox gives every cut of an area it marked the same series, the first and
+ * each cut again; here they come together.
  *
  * The first cut of a series lies alone, as any part of a page cut as a
  * picture does, and keeps its series (a key `series` on the snippet). The
@@ -32,9 +31,8 @@ const SERIES = 'series';
  * the first cut, where it lies alone, in a new stack named `name` where the
  * first lay; else alone, keeping its series. The series is kept on the
  * element of the first cut while it has nothing under it, and on the stack
- * once there is one (the tree of Snippets, stage 5 of the plan of a general
- * writing program). Gives what the cut now stands as: the stack, or the
- * element itself.
+ * once there is one (the tree of Snippets). Gives what the cut now stands as:
+ * the stack, or the element itself.
  */
 export function inSeries(
   tree: SnippetTree,

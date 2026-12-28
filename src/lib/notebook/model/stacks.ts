@@ -1,12 +1,11 @@
 /**
- * The stacks of Snippets (`docs/plans/snippets-and-stacks.md`, stage 2): a
- * name and what lies in it in order, snippets and stacks, as a branch of a
- * map has the shape of one and nothing else of one. The document keeps them
- * under `stacks`, by id, each a map of its `name`, when it was made
- * (`made`), its `box`, its place on the surface (`at`) and width, whether its
- * head was folded (`folded`), and where it lies in another stack, `in` (that
- * stack's id) and `order`. A snippet that lies in a stack keeps `in` and
- * `order` in the same way, and loses its `at`; its `box` is the stack's,
+ * The stacks of Snippets: a name and what lies in it in order, snippets and
+ * stacks, as a branch of a map has the shape of one and nothing else of one.
+ * The document keeps them under `stacks`, by id, each a map of its `name`, when
+ * it was made (`made`), its `box`, its place on the surface (`at`) and width,
+ * whether its head was folded (`folded`), and where it lies in another stack,
+ * `in` (that stack's id) and `order`. A snippet that lies in a stack keeps `in`
+ * and `order` in the same way, and loses its `at`; its `box` is the stack's,
  * written whenever the stack moves, so that a device that does not know of
  * stacks shows it in the right box. `order` is a key of
  * `fractional-indexing`, among all that lie directly in one stack, snippets

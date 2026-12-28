@@ -1,16 +1,13 @@
 /**
- * What the Android part of the app asked of the page (stage 3 of
- * `docs/plans/an-app-for-android.md`): that a new snippet is begun, as the
- * icon's *New snippet* asks for, and, of what another app shared while the
- * page ran, that the Inbox shows it. What is shared is kept silently (stage
- * 5 of `docs/plans/snippets-and-stacks.md`): the Android part hands it to the
- * core, which makes it a document in the folder that receives
- * (`docs/plans/the-inbox-on-the-phone.md`), and the writer stays in the app
- * they were in. The page reads the list again, and makes documents of what
- * may lie in the phone's inbox. The Android part keeps what it was started or brought to
- * the front for until the page asks (`window.glaukopisAndroid.asked()`),
- * and sends the event `glaukopis-asked` to the window where the page runs
- * while it is asked.
+ * What the Android part of the app asked of the page: that a new snippet is
+ * begun, as the icon's *New snippet* asks for, and, of what another app shared
+ * while the page ran, that the Inbox shows it. What is shared is kept silently:
+ * the Android part hands it to the core, which makes it a document in the
+ * folder that receives, and the writer stays in the app they were in. The page
+ * reads the list again, and makes documents of what may lie in the phone's
+ * inbox. The Android part keeps what it was started or brought to the front for
+ * until the page asks (`window.glaukopisAndroid.asked()`), and sends the event
+ * `glaukopis-asked` to the window where the page runs while it is asked.
  */
 
 import { inbox } from './inbox.svelte';

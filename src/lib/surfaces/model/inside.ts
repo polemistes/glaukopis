@@ -1,9 +1,8 @@
 /**
- * An expanded card on a surface of cards, laid out inside
- * (`docs/plans/the-inbox-and-surfaces.md`, stage 2, *On a surface*): under
- * its own text the elements it holds, as cards inside it in their order,
- * each collapsed or expanded by itself, and an expanded one showing those
- * under it inside it the same way, as deep as it goes.
+ * An expanded card on a surface of cards, laid out inside: under its own text
+ * the elements it holds, as cards inside it in their order, each collapsed or
+ * expanded by itself, and an expanded one showing those under it inside it the
+ * same way, as deep as it goes.
  *
  * A card may hold a book, or the three hundred pages of a scan, so only
  * what is in view inside it is drawn (`CLAUDE.md`, *Many of a thing*). For

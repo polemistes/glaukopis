@@ -104,9 +104,9 @@ pub enum Kind {
     /// other app gave in `title`, and nothing else is said: whether the
     /// words are an address is read where the thing is taken in.
     Shared,
-    /// Photographs taken with the camera of the app that collects (stage 6
-    /// of `docs/plans/a-general-writing-program.md`): its files are the
-    /// pictures, as those of a thing shared lie, and it says nothing else.
+    /// Photographs taken with the camera of the app that collects: its files
+    /// are the pictures, as those of a thing shared lie, and it says nothing
+    /// else.
     Camera,
     /// A part of the screen cut (`cut`): its one file is the
     /// part, as a PNG, lying as a note's files do; it says when, and of no
@@ -189,9 +189,8 @@ pub struct FromPage {
 
 /// What is known of the screen a part of it was cut from (`cut`), every part
 /// of it optional: room for the windows that showed in the part, where the
-/// system says them (stage 4 of `docs/plans/a-part-of-the-screen-cut.md`),
-/// which nothing says yet. The series of cuts of one part is `FromPage::series`,
-/// as the plugin's is.
+/// system says them, which nothing says yet. The series of cuts of one part is
+/// `FromPage::series`, as the plugin's is.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FromScreen {
     /// The windows that showed in the part, the one in front first.

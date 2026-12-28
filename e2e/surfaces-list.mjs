@@ -1,7 +1,6 @@
-// The surfaces as things of their own in the list at the left
-// (docs/plans/the-inbox-and-surfaces.md, stage 2): the row Surfaces stands
-// first, above the Inbox, folded at the start. New surface, from the + at
-// the head of the list, from the menu of the row and from the row's own +,
+// The surfaces as things of their own in the list at the left: the row Surfaces
+// stands first, above the Inbox, folded at the start. New surface, from the +
+// at the head of the list, from the menu of the row and from the row's own +,
 // names the surface at once in its row and shows it in the window; the
 // surfaces stand by name, the one shown marked. A press on a surface shows
 // it. The keys of the list walk through these rows: F2 renames in the row,

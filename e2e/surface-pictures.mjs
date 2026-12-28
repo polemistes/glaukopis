@@ -1,7 +1,6 @@
-// Pictures on a surface (the cards of docs/plans/the-inbox-and-surfaces.md,
-// stage 2): eight pictures of three shapes, wide, tall and square, drawn in
-// the page's canvas, are each dropped on an element in the diagram of a
-// document, whose text they are from then. The document laid on a surface is
+// Pictures on a surface: eight pictures of three shapes, wide, tall and square,
+// drawn in the page's canvas, are each dropped on an element in the diagram of
+// a document, whose text they are from then. The document laid on a surface is
 // one card; expanded, its eight pictures are cards inside it; two of them dragged out onto the ground are cards as
 // high as their pictures at the card's width, with nothing round the picture
 // but the name over it; a card made wider by its edge is higher with it,

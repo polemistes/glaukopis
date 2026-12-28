@@ -1,6 +1,5 @@
 /**
- * Many PDFs made smaller together (stage 4 of
- * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
+ * Many PDFs made smaller together.
  *
  * *Make smaller…* in the menu of several files chosen, or of a folder, opens
  * a window with the three choices of one PDF's dialog, one choice for all,

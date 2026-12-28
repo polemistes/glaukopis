@@ -397,7 +397,7 @@ fn exchange_answer(done: Exchanged) -> Response {
     ([(header::CONTENT_TYPE, "application/octet-stream")], answer).into_response()
 }
 
-/// The exchange of one document: see the plan, and `Room::exchange`.
+/// The exchange of one document: see `Room::exchange`.
 async fn exchange(
     State(server): State<Shared>,
     Path((home, kind, id)): Path<(String, String, String)>,

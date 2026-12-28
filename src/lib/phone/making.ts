@@ -1,15 +1,14 @@
 /**
  * What is collected on the phone made documents in the folder of the Inbox
- * that receives (`docs/plans/the-inbox-on-the-phone.md`, part B, item 2), as
- * a computer's page makes them of what comes in: a text written, photographs
- * and pictures or files chosen are put into the phone's own inbox, as the
- * window *Quick document* puts what it writes into a computer's (a text by
- * `noteWindowSend`, files by `collectedTake`, where a photograph is made
- * smaller as the setting says); the page then takes what lies there and makes
- * documents of it with the same `documentsOfInbox` a computer's first window
- * uses (`notebook/of-inbox.ts`), each saying that it came from this phone. A
- * thing lies in the phone's inbox until it is made: Android may end the page
- * at any time.
+ * that receives, as a computer's page makes them of what comes in: a text
+ * written, photographs and pictures or files chosen are put into the phone's
+ * own inbox, as the window *Quick document* puts what it writes into a
+ * computer's (a text by `noteWindowSend`, files by `collectedTake`, where a
+ * photograph is made smaller as the setting says); the page then takes what
+ * lies there and makes documents of it with the same `documentsOfInbox` a
+ * computer's first window uses (`notebook/of-inbox.ts`), each saying that it
+ * came from this phone. A thing lies in the phone's inbox until it is made:
+ * Android may end the page at any time.
  * Photographs and pictures for a document of pictures are made the same
  * way, and their parts then carried to the end of that document, each a
  * part of its own (`addToDocument`).

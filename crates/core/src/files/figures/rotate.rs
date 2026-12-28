@@ -1,5 +1,5 @@
-//! A picture turned by a small angle about its middle (the plan of the pages
-//! of a scan, stage 7): a scan that lies a little askew, made straight.
+//! A picture turned by a small angle about its middle: a scan that lies a
+//! little askew, made straight.
 //!
 //! The angle is in tenths of a degree, from −10° to 10°, clockwise where it
 //! is positive, as a turn of the picture on the screen. The picture keeps its

@@ -1,9 +1,8 @@
 //! What another app handed to Glaukopis on a phone (Share, and the menu
 //! over selected words), written into the notebook's inbox as one thing of
-//! the kind `shared` (stage 3 of `docs/plans/an-app-for-android.md`). The
-//! part of the app in Kotlin reads what was handed over, copies each file
-//! into a folder of its own, and calls the door of the shell, which calls
-//! `put`. Nothing here knows of Android.
+//! the kind `shared`. The part of the app in Kotlin reads what was handed over,
+//! copies each file into a folder of its own, and calls the door of the shell,
+//! which calls `put`. Nothing here knows of Android.
 //!
 //! Nothing is read of what came: the words are kept as they were handed
 //! over, the subject whatever it says, and each file under the name the
@@ -32,8 +31,8 @@ pub struct Shared {
     pub subject: String,
     /// The files, in their order, each copied into the folder `put` is given.
     pub files: Vec<SharedFile>,
-    /// The app it was shared from, where Android says it (stage 5 of the
-    /// plan for Snippets): kept with the snippets, not in the inbox.
+    /// The app it was shared from, where Android says it: kept with the
+    /// snippets, not in the inbox.
     pub app: String,
 }
 

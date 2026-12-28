@@ -89,7 +89,7 @@ export const syncRemove = (device: string) => call<SyncHome>('sync_remove', { de
 /** This computer is synchronized no more. What it holds stays. */
 export const syncStop = () => call<SyncStatus>('sync_stop');
 export const syncNow = () => call<void>('sync_now');
-/** What the system calls this device: offered as its name. (The phone's role answers it from stage 2.) */
+/** What the system calls this device: offered as its name. (The phone's role answers it too.) */
 export const syncDevice = () => call<string>('sync_device');
 /** Tells the engine whether the app is in front: a phone's rests where it is not. */
 export const syncFront = (front: boolean) => call<void>('sync_front', { front });

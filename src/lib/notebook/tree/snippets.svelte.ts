@@ -15,8 +15,8 @@
  * when it was collected, tags, looked at, first reading, the size of its
  * card, sources, what is known of it) and from where it stands in the tree.
  * Where a snippet or a stack lies on the one surface of Snippets is kept with
- * its top (`surface`, `docs/plans/the-surface-without-frames.md`), whatever
- * it is kept in: a thing put into a stack lies on the surface no more.
+ * its top (`surface`), whatever it is kept in: a thing put into a stack lies on
+ * the surface no more.
  *
  * Beside the elements the document keeps, at its top, what Snippets keeps of
  * its own: `files`, by hash, the files its snippets hold, what they are

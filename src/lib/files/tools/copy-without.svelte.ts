@@ -1,7 +1,6 @@
 /**
  * A copy of a PDF without what is chosen (the core's `pdf/holds.rs` and
- * `pdf/without.rs`; stage 2 of
- * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
+ * `pdf/without.rs`).
  *
  * *Make a copy without…* stands beside *Make smaller…* in every menu of a PDF
  * (`copyWithoutItems`). It opens a window that lists what the file holds

@@ -1,6 +1,5 @@
 //! The pages of a PDF made pictures, one after another, to be kept as the
-//! images of a stack (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 3).
+//! images of a stack.
 //!
 //! A page that is **one image and nothing else** (a scan: the page draws one
 //! image, which covers it, and nothing that is seen besides; words laid

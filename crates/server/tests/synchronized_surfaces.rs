@@ -1,7 +1,7 @@
 //! The surfaces of a writer kept the same on their computers through a home
-//! on the server (the plan `docs/plans/the-inbox-and-surfaces.md`, stage 2),
-//! tried as `synchronization.rs` tries the projects: the application's own
-//! engine on each computer, and the server between them, over HTTP.
+//! on the server, tried as `synchronization.rs` tries the projects: the
+//! application's own engine on each computer, and the server between them, over
+//! HTTP.
 //!
 //! A computer here is a folder of data with the stores the application
 //! opens in it. What the interface would write into a surface is written by

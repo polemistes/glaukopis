@@ -718,7 +718,7 @@ export class App {
   /**
    * The documents in the Inbox and in the folders in it, as the list of
    * documents has them: id, name and folder. What comes from outside is put
-   * there as documents (docs/plans/the-inbox-and-surfaces.md, stage 4).
+   * there as documents.
    */
   async inInbox() {
     return this.execAsync(

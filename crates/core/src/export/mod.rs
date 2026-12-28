@@ -334,9 +334,8 @@ impl Placed {
 /// Puts the files of the figures into a directory beside what is made.
 ///
 /// Where the document is anonymized, every picture is put there without
-/// what it says of itself (the plan of Snippets, stage 7): a photograph
-/// would otherwise say where it was taken and with what, and a drawing who
-/// made it. The store is not touched.
+/// what it says of itself: a photograph would otherwise say where it was taken
+/// and with what, and a drawing who made it. The store is not touched.
 ///
 /// With `drawings_as_pdf`, for LaTeX, a drawing is put there as a PDF of one
 /// page, drawn as the pages draw it, under its own name with the ending

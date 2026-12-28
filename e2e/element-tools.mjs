@@ -1,9 +1,8 @@
-// The tools of pictures on the elements of a document (stage 8 of the plan of
-// a general writing program): two pictures of printed words, drawn in the
-// page's canvas, each dropped on an element in the diagram of a document,
-// are the text of that element, which is a picture from then, and their
-// files are among the library's; the menu of a picture offers Edit and
-// Remove metadata; the menu of the element they stand under, a group,
+// The tools of pictures on the elements of a document: two pictures of printed
+// words, drawn in the page's canvas, each dropped on an element in the diagram
+// of a document, are the text of that element, which is a picture from then,
+// and their files are among the library's; the menu of a picture offers Edit
+// and Remove metadata; the menu of the element they stand under, a group,
 // offers Read the text, Convert to text, Make a PDF and Split the pages…;
 // Convert to text puts an element of the words read after each picture
 // (where Tesseract with English is installed; else it says so); two

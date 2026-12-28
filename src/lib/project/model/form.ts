@@ -28,9 +28,8 @@ import * as Y from 'yjs';
  * the ground of words, a highlight, and the sheets of rich text,
  * which are no more: one in a document is made ordinary text before a text
  * is shown (`project/model/sheets.ts`). The third is the notebook reshaped into
- * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no mark
- * came with it, so nothing below names it; the document of Snippets says it
- * before the first snippet of the new shape is in it
+ * snippets: no mark came with it, so nothing below names it; the document of
+ * Snippets says it before the first snippet of the new shape is in it
  * (`notebook/model/notebook.svelte.ts`, `SNIPPETS_FORM`), since what an
  * earlier version must not do is write notes of the old shape into such a
  * document, or read its snippets as notes. A project never says it. The

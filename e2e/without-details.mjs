@@ -1,13 +1,12 @@
-// An image without what it says of itself (stage 7 of docs/plans/snippets-and-stacks.md): a
-// photograph whose file says where, when, with what and by whom it was taken (an Exif with GPS,
-// Make and Model, XMP, IPTC, a remark, and a second picture after its end with an Exif of its own,
-// as a telephone writes one: e2e/fixtures/photograph.jpg, made by the core's
-// `figures::fixtures::photograph(1)`) is taken into Files; its pane offers Copy without metadata,
-// which keeps a copy named "Harbour (without metadata).jpg", made from it, and chooses it: the
-// copy's bytes in the store have no Exif and none of what was said, and the photograph's still
-// have; Copy without metadata on the copy makes no copy and says so; an
-// anonymized document exported to Word holds the photograph without its Exif, and one not
-// anonymized holds it as it is; no errors in the page. Screenshots in
+// An image without what it says of itself: a photograph whose file says where, when, with what and
+// by whom it was taken (an Exif with GPS, Make and Model, XMP, IPTC, a remark, and a second
+// picture after its end with an Exif of its own, as a telephone writes one:
+// e2e/fixtures/photograph.jpg, made by the core's `figures::fixtures::photograph(1)`) is taken
+// into Files; its pane offers Copy without metadata, which keeps a copy named "Harbour (without
+// metadata).jpg", made from it, and chooses it: the copy's bytes in the store have no Exif and
+// none of what was said, and the photograph's still have; Copy without metadata on the copy makes
+// no copy and says so; an anonymized document exported to Word holds the photograph without its
+// Exif, and one not anonymized holds it as it is; no errors in the page. Screenshots in
 // e2e/output/without-details-<n>-<what>.png.
 
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

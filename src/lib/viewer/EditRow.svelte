@@ -5,9 +5,9 @@
    * crooked scan (`pictures/StraightenControl.svelte`), the three colours
    * in percent with 100 as the image is, and at the end the keeping and the
    * leaving. And, beside
-   * the crop, the split of a double page in two (the plan of the pages of a
-   * scan, stage 4), which has the order of the pages and what is cut away
-   * beside it while it is on. The two tools are not on together.
+   * the crop, the split of a double page in two, which has the order of the
+   * pages and what is cut away beside it while it is on. The two tools are not
+   * on together.
    */
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';

@@ -1,7 +1,6 @@
-// An image split in two in the image editor (stage 4 of
-// docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A double page
-// is drawn (two blocks of text with a white gutter between them at 0.46 of
-// the width), taken into Files, and:
+// An image split in two in the image editor. A double page is drawn (two blocks
+// of text with a white gutter between them at 0.46 of the width), taken into
+// Files, and:
 //
 // 1. Edit, Split: a line stands over the image where the fold is found, and
 //    over the two pages the numbers 1 and 2;

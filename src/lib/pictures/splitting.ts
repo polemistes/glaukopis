@@ -1,14 +1,12 @@
 /**
- * A picture split in two (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 4 and
- * 5): the core made two images of the image of a snippet (a scan of two
- * facing pages), and the snippet **becomes two in its place**, in the order
- * the writer chose, the first where it stood and the second after it. They are named as it with
- * *1* and *2* after (*Page 12* gives *Page 12 1* and *Page 12 2*, which
- * stays clear whichever page comes first), and they have its sources and
- * what is known of it, and its tags; the words read in the image are not
- * carried to them, since they were of the image as it was. One step of undo
- * brings the one snippet back.
+ * A picture split in two: the core made two images of the image of a snippet (a
+ * scan of two facing pages), and the snippet **becomes two in its place**, in
+ * the order the writer chose, the first where it stood and the second after it.
+ * They are named as it with *1* and *2* after (*Page 12* gives *Page 12 1* and
+ * *Page 12 2*, which stays clear whichever page comes first), and they have its
+ * sources and what is known of it, and its tags; the words read in the image
+ * are not carried to them, since they were of the image as it was. One step of
+ * undo brings the one snippet back.
  *
  * What is made of one snippet that is split is the same in the batch of the
  * images of a stack (`splitting-pages.ts`): `addHalf`.

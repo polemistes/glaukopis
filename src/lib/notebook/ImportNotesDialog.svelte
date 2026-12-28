@@ -1,16 +1,14 @@
 <script lang="ts">
   /**
-   * Import notes… (`docs/plans/the-notebook.md`, stage 5, and
-   * `docs/plans/the-inbox-and-surfaces.md`, stage 4), made as the library's
-   * import from Zotero is: a folder or a file of notes of another program
-   * is chosen with the system's dialog, or handed in by whoever opens the
-   * window; what was found there is shown before anything is made; Import
-   * reads it, with the count said here and Stop, and a document is made of
-   * each note (`importing.ts`, `into-documents.ts`), in a folder of their
-   * own in the Inbox, named after what was imported. Then the window closes
-   * and a message says what was done, with Show, which shows the folder in
-   * the list. Stopped, nothing is made and the window stays; what fails is
-   * said here, with the choice offered again.
+   * Import notes…, made as the library's import from Zotero is: a folder or a
+   * file of notes of another program is chosen with the system's dialog, or
+   * handed in by whoever opens the window; what was found there is shown before
+   * anything is made; Import reads it, with the count said here and Stop, and a
+   * document is made of each note (`importing.ts`, `into-documents.ts`), in a
+   * folder of their own in the Inbox, named after what was imported. Then the
+   * window closes and a message says what was done, with Show, which shows the
+   * folder in the list. Stopped, nothing is made and the window stays; what
+   * fails is said here, with the choice offered again.
    */
   import { onMount, untrack } from 'svelte';
   import FileText from '@lucide/svelte/icons/file-text';

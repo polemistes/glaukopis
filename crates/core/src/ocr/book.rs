@@ -1,7 +1,5 @@
 //! A PDF made of images and texts, in their order, with the words read in
-//! each image laid unseen under it (`docs/plans/snippets-and-stacks.md`,
-//! stage 6: a book from a stack; and stage 6 of
-//! `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, the texts).
+//! each image laid unseen under it.
 //!
 //! Each image is a page of its own size: its pixels at the density it says,
 //! else at 300 dots to the inch, turned upright where it says it is to be

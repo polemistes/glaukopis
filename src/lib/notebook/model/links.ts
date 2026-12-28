@@ -1,12 +1,11 @@
 /**
- * Links between snippets (`docs/plans/the-notebook.md`, stage 2): the same
- * thing as an association of a project, kept under `links` as a project
- * keeps them (`project/model/changing/links.ts`), with `from`, `to`, its
- * words, arrow and colour. One for a pair of snippets, whichever way it was
- * drawn; none from a snippet to itself. A link ends at a snippet or at a
- * stack (`stacks.ts`), and the ids of both are ids of the one kind. What changes a link once it is made is
- * the project's own, taken in as it is. These are methods of `Notebook`,
- * which takes them in (see there).
+ * Links between snippets: the same thing as an association of a project, kept
+ * under `links` as a project keeps them (`project/model/changing/links.ts`),
+ * with `from`, `to`, its words, arrow and colour. One for a pair of snippets,
+ * whichever way it was drawn; none from a snippet to itself. A link ends at a
+ * snippet or at a stack (`stacks.ts`), and the ids of both are ids of the one
+ * kind. What changes a link once it is made is the project's own, taken in as
+ * it is. These are methods of `Notebook`, which takes them in (see there).
  */
 
 import * as Y from 'yjs';

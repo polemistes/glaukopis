@@ -1,9 +1,8 @@
-//! The Inbox on the phone (`docs/plans/the-inbox-on-the-phone.md`, part A):
-//! the app that collects holds the Inbox of its home, its folders, its
-//! documents and the pictures they show, and nothing else, kept the same as
-//! on the computers by the application's own engine on each device and the
-//! server between them, over HTTP, as `synchronization.rs` tries two
-//! computers.
+//! The Inbox on the phone: the app that collects holds the Inbox of its home,
+//! its folders, its documents and the pictures they show, and nothing else,
+//! kept the same as on the computers by the application's own engine on each
+//! device and the server between them, over HTTP, as `synchronization.rs` tries
+//! two computers.
 //!
 //! What is held here: the phone gets the folders and the documents of the
 //! Inbox and the pictures they show, byte for byte, and nothing else; what

@@ -1,10 +1,9 @@
-// Collecting on the phone and finding it on a computer
-// (docs/plans/the-inbox-on-the-phone.md): `glaukopis --phone` beside the
-// application as a computer of the same writer and the real server, each in
-// a folder of the run. The phone joins the computer's home; its settings
-// list it as this device, beside the computer. A text written on the phone
-// (New snippet, Done) and a picture collected as the picker hands one over
-// are made documents on the phone, in its Inbox, and at the rounds of both
+// Collecting on the phone and finding it on a computer: `glaukopis --phone`
+// beside the application as a computer of the same writer and the real server,
+// each in a folder of the run. The phone joins the computer's home; its
+// settings list it as this device, beside the computer. A text written on the
+// phone (New snippet, Done) and a picture collected as the picker hands one
+// over are made documents on the phone, in its Inbox, and at the rounds of both
 // they are on the computer as those same documents, in its Inbox: the text
 // a document of its words, the picture a document whose text is the
 // picture, its file the picture byte for byte, each saying the phone it was
