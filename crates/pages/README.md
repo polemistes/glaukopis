@@ -303,7 +303,8 @@ others made again.
 (`Stands::Numbers`), and what stands there is asked of `along.rs` by the drawing, the map and the stamp alike.
 *Else* a line that is put in has all pages after it made again for the numbers there. A number over a line has its
 room kept by its height (`Paragraph::above`), whatever it says. One in the text is in the words of its paragraph,
-and in its key by them: there a number that comes to be another may have the lines fall otherwise. All numbers of a
+and in its key by them: there a number that comes to be another may have the lines fall otherwise. One before a large
+first letter is set with that (`Initial`), small and as high as over the first line. All numbers of a
 document are counted by one rule, which the window has too (`numberings/` in `crates/document/src/`, held to
 `tests/numberings.json`): first as the document is read, and once more when all pages are made where some are of the
 lines of the page or begin again on each (`Numbered::on_pages`).

@@ -174,7 +174,8 @@ The program cannot know where these numbers are to stand. What it does is make i
 - In a margin the number stands on the baseline of its line. Where the page has columns, the margin is the space beside the
   column.
 - *In the text* it stands where it belongs in the line, takes the space it needs, and is never parted from the word after it at
-  the end of a line.
+  the end of a line. Before a large first letter (*Drop cap*) it stands as small as before any word: the letter that is
+  made large is the first of the text, and never the number.
 - *Above* it stands on a line of its own over the line, paragraph or passage it belongs to, on the same page as that. Where on the line, and the
   space under it, are among the *Format*. A number of *Places* cannot stand there where it is in the middle of a line, and stands
   over the line it is in.

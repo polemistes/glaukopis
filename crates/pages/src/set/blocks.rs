@@ -621,6 +621,8 @@ impl Initial {
         if lines < 2 || look.drop_letters == 0 {
             return None;
         }
+        // The number of a numbering is no letter of the text, and stands as small before them as it does before any word.
+        let number_at = |at: usize| ready.numbers.iter().find(|number| number.range.contains(&at));
         // So many letters, with the signs that open before them.
         let (mut end, mut letters) = (0, 0);
         for (at, letter) in ready.text.grapheme_indices(true) {
@@ -632,7 +634,7 @@ impl Initial {
                 break;
             }
             end = at + letter.len();
-            letters += u32::from(letter.chars().any(char::is_alphanumeric));
+            letters += u32::from(number_at(at).is_none() && letter.chars().any(char::is_alphanumeric));
             if letters == look.drop_letters {
                 break;
             }
@@ -652,7 +654,22 @@ impl Initial {
         large.size = high / letters::capital(&large);
         let large = Arc::new(large);
         let mut of = Ready::new(large.clone());
-        of.words(&ready.text[..end], &large, ready.source(0));
+        let mut from = 0;
+        while from < end {
+            let number = number_at(from);
+            let next = ready.numbers.iter().map(|number| number.range.start).filter(|&at| at > from);
+            let to = number.map_or_else(|| next.min().unwrap_or(end), |number| number.range.end).min(end);
+            let words = &ready.text[from..to];
+            if number.is_some() {
+                // As high as it is over the first of the lines, which stands so much over the foot of the letters.
+                let look = ready.look_at(from);
+                let raise = look.raise + (lines - 1) as f64 * ready.look.line_spacing / look.size;
+                of.given(words, &Arc::new(Look { raise, ..(**look).clone() }), ready.source(from));
+            } else {
+                of.words(words, &large, ready.source(from));
+            }
+            from = to;
+        }
         let letters = Single::of(of.done());
         let (mut from, mut to) = (f64::INFINITY, f64::NEG_INFINITY);
         for bit in letters.set.set(&letters.line).bits {

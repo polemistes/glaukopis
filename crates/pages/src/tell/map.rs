@@ -1505,7 +1505,9 @@ fn numbers_at(
             here.flat_map(|sign| &sign.on).filter(|on| on.0 == nth as u32).map(|on| (on.1, on.2)).collect();
         here.sort_unstable();
         let words = &standing.lines[nth].words;
-        let within = text.ready.numbers.iter().filter(|of| (line.from..line.next).contains(&of.range.start));
+        // The first has those before a large letter as well.
+        let from = if line.first { 0 } else { line.from };
+        let within = text.ready.numbers.iter().filter(|of| (from..line.next).contains(&of.range.start));
         let numbers = along.numbers(standing.place.element.as_deref(), &standing.place.steps);
         let mut in_text = Vec::new();
         for (of, (from, to)) in within.zip(here) {

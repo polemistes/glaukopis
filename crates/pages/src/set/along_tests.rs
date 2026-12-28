@@ -6,9 +6,12 @@ use super::along::placed;
 use super::book::Book;
 use super::flow::{Of, Stands};
 use super::flow_tests::{lines_of, prose, put, say, small};
+use super::lines::Bit;
 use crate::page_tests::{STYLE, nothing_is_lost};
 use crate::read::design::Design;
+use crate::read::reading::What;
 use crate::read::reading_tests::{number_by, of, read_in, section, shows, with_number};
+use crate::tell::drawing::svg;
 use crate::tell::map::{MapNumber, map};
 use crate::tell::map_tests::{looks_are_told, maps_are_right};
 use crate::tell::told::stamp_of;
@@ -197,6 +200,63 @@ fn a_number_in_the_text_is_never_parted_from_the_word_that_it_is_of() {
             let ends = ready.numbers.iter().any(|of| of.range.start < line.end && of.range.end >= line.end);
             assert!(!ends, "{line:?}");
         }
+    }
+}
+
+#[test]
+fn a_number_stands_small_before_a_large_first_letter_and_is_never_made_one_itself() {
+    let doc = of(vec![prose(60, 1), prose(30, 2)]);
+    let said = json!({"numbers": "paragraphs", "position": "text"});
+    let of_lines = |lines: u32| small(240.0, 400.0, json!({"text-after-heading-1": {"dropLines": lines}}));
+    let plain = made(&doc, &of_lines(3));
+    let (book, without) = (made(&doc, &numbered(of_lines(3), said.clone())), made(&doc, &numbered(of_lines(0), said)));
+    let large = |book: &Book| {
+        let all = put(&book.pages[0]);
+        let at = all.iter().find(|put| matches!(put.what, Stands::Initial { .. })).unwrap();
+        let line = lines_of(&book.pages[0]).into_iter().find(|line| Of::Item(line.0) == at.of).unwrap();
+        let letters = &book.flow.initial(at.of).unwrap().letters;
+        let bits = letters.set.set(&letters.line).bits.into_iter().filter_map(|bit| match bit {
+            Bit::Text { x, y, item } => Some((at.x + x, at.y + y - line.1, item.size.to_pt())),
+            _ => None,
+        });
+        (letters.set.ready.text.clone(), bits.collect::<Vec<_>>())
+    };
+    let ((letter, alone), (both, bits)) = (large(&plain), large(&book));
+    assert_eq!(both, format!("1{letter}"));
+    let (&[number, first], &[usual]) = (&bits[..], &alone[..]) else { panic!("{bits:?} and {alone:?}") };
+    // The letter is as large as it is without the number, and stands after it.
+    assert!(near(first.2, usual.2) && near(first.1, usual.1) && first.0 > usual.0 + 2.0, "{first:?} for {usual:?}");
+    // The number is where it is before any word: raised over the first line, and so the map tells it.
+    let look = book.flow.read.items.iter().find_map(|item| match &item.what {
+        What::Text(text) => text.ready.signs.first().map(|sign| sign.look.clone()),
+        _ => None,
+    });
+    let look = look.unwrap();
+    assert!(near(number.1, -look.raise * look.size) && near(number.2, look.size) && number.2 < 8.0, "{number:?}");
+    let of_first = |book: &Book| told(book, 0).into_iter().find(|one| one.label.as_deref() == Some("1")).unwrap();
+    let (there, usual) = (of_first(&book), of_first(&without));
+    assert_eq!((there.line, there.y, there.height), (usual.line, usual.y, usual.height));
+    assert!((there.x - usual.x).abs() < 1.0 && (there.width - usual.width).abs() < 1.0, "{there:?} for {usual:?}");
+}
+
+#[test]
+fn a_text_that_is_the_same_on_every_page_is_drawn_again_where_a_number_beside_it_comes_to_another_line() {
+    let words = "The owls that were counted here are those that were seen by all who came to the wood at night";
+    let of_place = |at: usize| {
+        let mut doc = with_number(&of((0..6).map(|n| prose(60, n)).collect()));
+        let (before, after) = words.split_at(at);
+        doc.sections.push(section("head", 1, "", vec![para(vec![text(before), Inline::place("n"), text(after)])]));
+        let mut design = numbered(small(200.0, 200.0, json!({})), json!({"numbers": "places", "position": "left"}));
+        let shown = json!({"carries": {"element": "head"}, "same": true, "top": -60, "height": 50, "heading": false});
+        say(&mut design, json!({"top": 80, "boxes": {"head": shown}}));
+        made(&doc, &design)
+    };
+    let (first, second) = (of_place(4), of_place(words.len() - 5));
+    assert!(first.pages.len() > 1 && first.pages.len() == second.pages.len());
+    for n in 0..first.pages.len() {
+        let drawn = |book: &Book| format!("{:?}", svg(&book.flow, &book.pages[n], &book.running[n]));
+        assert_ne!(drawn(&first), drawn(&second));
+        assert_ne!(stamp_of(&first, n), stamp_of(&second, n));
     }
 }
 

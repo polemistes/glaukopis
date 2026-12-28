@@ -155,7 +155,11 @@ impl Same {
             if before.replace(element) != Some(element)
                 && let Some(numbered) = running.along.text(element)
             {
-                along::seen(flow, running, numbered.all_numbers(), h);
+                for (steps, numbers) in numbered.by_paragraph() {
+                    // At which letters of its text they stand: at which of its lines that is, is not known here.
+                    (steps, numbers.iter().map(|one| one.with).collect::<Vec<_>>()).hash(h);
+                    along::seen(flow, running, numbers, h);
+                }
             }
             each_text(&flow.read.items[n], &mut |text| {
                 // One that is not printed there may have the words of one that is.

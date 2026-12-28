@@ -471,8 +471,15 @@ impl NumberedText {
     }
 
     /// All that have a number or are counted by none, in the order they were counted.
-    pub fn all_numbers(&self) -> &[NumberAt] {
+    #[cfg(test)]
+    pub(super) fn all_numbers(&self) -> &[NumberAt] {
         &self.numbers
+    }
+
+    /// The way to each paragraph that has numbers, or lines of it that show none, with these in the order they were counted.
+    pub fn by_paragraph(&self) -> impl Iterator<Item = (&[Step], &[NumberAt])> {
+        let all = self.paragraphs.iter().map(|one| (&one.stood.steps[..], &self.numbers[one.numbers.clone()]));
+        all.filter(|(_, numbers)| !numbers.is_empty())
     }
 
     /// The numbers in a paragraph, and of the lines of it that show none, in the order they were counted.

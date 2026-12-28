@@ -1528,7 +1528,8 @@ them in another order.
 **Format**, last under **More**, has the **Font**, the **Size**, in per cent of the text or in
 points, the **Colour**, and under **Style** bold, italic, small capitals and raised. Numbers that
 stand **Above** have **Alignment** and **Space below** as well. At first the numbers in a margin are
-a little smaller than the text, and those in the text are small and raised. **Format** is seen on
+a little smaller than the text, and those in the text are small and raised, also before a large
+first letter (*Drop cap*). **Format** is seen on
 the pages; where you write, the numbers look the same whatever you choose.
 
 How all numbers of a document look, where the numbering says nothing else, is said under **Styles**,
