@@ -556,12 +556,7 @@ impl Flow {
         let held = from.1.most;
         let (from, kept) = Cut::read((from.0.saturating_sub(apart), from.1));
         let column = self.room_of(c, item, space);
-        // A row divided in a room wider than this column cannot go on in it as its lines began: it begins again,
-        // whole, in the width of the column, and what of it stood before stands twice rather than past the column.
-        let (from, kept) = match kept {
-            Some(kept) if kept > column.1 + 0.01 => (Cut { heights: 0, ..from }, None),
-            _ => (from, kept),
-        };
+        let (from, kept) = self.left_in(item, c.shot, (from, kept, held), column.1);
         let mut top = c.y;
         let mut room = column;
         let least = self.grid_in(item, c.shot).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
@@ -595,7 +590,8 @@ impl Flow {
         let room = (room.0, kept.unwrap_or(room.1.min(most)));
         // What is left of a row keeps its images as they were too.
         let most = if kept.is_some() { held } else { highest(space) };
-        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, c.shot, (room.1, most)) else {
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, c.shot, (room.1, most), from)
+        else {
             unreachable!("only a table is divided");
         };
         let over = pad_top + if from == Cut::default() { over } else { 0.0 };
@@ -612,6 +608,23 @@ impl Flow {
         let free = (room.1 - sides - width).max(0.0);
         let x = room.0 + look.indent_start + free * look.align.part();
         Strips { from, all, top, x, width, column: room, most, end, apart }
+    }
+
+    /// Where a table goes on in a room, from a place in it that is within a row where it says how wide the room was that
+    /// this was divided in. What is left of the row keeps that width; but in a room that is narrower it cannot go on as
+    /// its lines began, and is set anew as wide as that.
+    pub(super) fn left_in(
+        &self,
+        item: usize,
+        shot: Option<usize>,
+        (from, kept, most): (Cut, Option<f64>, f64),
+        room: f64,
+    ) -> (Cut, Option<f64>) {
+        let left = kept.filter(|kept| *kept > room + 0.01).and_then(|kept| {
+            let (grid, set, _) = self.divided_in(item, shot, (kept, most), from)?;
+            Some(grid.left_of(&set, from))
+        });
+        left.map_or((from, kept), |left| (left, None))
     }
 
     /// One strip of a table that is divided.
@@ -830,7 +843,7 @@ impl Flow {
         let called = match (&row.line, row.part) {
             (Some(line), _) => self.called(item, line, row.from_start && row.nth == 0).collect(),
             (None, Some(part)) if !self.calls(item).is_empty() => {
-                let Some((grid, set, _)) = self.divided_in(item, row.shot, (row.column.1, row.most)) else {
+                let Some((grid, set, _)) = self.divided_in(item, row.shot, (row.column.1, row.most), part.from) else {
                     return Vec::new();
                 };
                 self.called_between(item, grid, &set, (part.after, part.to))

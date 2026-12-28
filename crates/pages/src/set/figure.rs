@@ -312,7 +312,7 @@ impl Flow {
                     let width = if alone {
                         table_width(shot, stands, (room, most))
                     } else {
-                        Width { room, said, more: 0.0, most }
+                        Width { room, said, more: 0.0, most, begun: 0 }
                     };
                     let part = within.part.filter(|_| alone);
                     // Made smaller to fit only where it is said to be, and stands whole and by itself.
@@ -492,7 +492,8 @@ impl Flow {
         // One that is made smaller to fit is that with the images in it.
         let most = if fits.is_some() { f64::INFINITY } else { width.most };
         let said = width.said.map(|said| said / scale);
-        let width = Width { room: width.room / scale, said, more: width.more / scale, most };
+        let begun = part.map_or(0, |(from, _)| from.begun);
+        let width = Width { room: width.room / scale, said, more: width.more / scale, most, begun };
         let set = self.set_to_fit(item, grid, &width, self.about_table((item, nth), stands, width.room));
         let (from, to) = part.unwrap_or((Cut::default(), set.end()));
         // What is said over it stands where it begins, and what is said under it where it ends.
@@ -565,12 +566,13 @@ impl Flow {
 
     /// How a table stands that is divided, in a room so wide, where a page has so much of the height: the table in
     /// its width, and what stands over it where it begins, under it where it
-    /// ends, and about any part of it.
+    /// ends, and about any part of it. The part that it is asked for begins `from` a place in it.
     pub(super) fn divided_in(
         &self,
         item: usize,
         shot: Option<usize>,
         (room, most): (f64, f64),
+        from: Cut,
     ) -> Option<(&Grid, std::sync::Arc<Set>, [f64; 4])> {
         let grid = self.grid_in(item, shot)?;
         let Kind::Hung { all, stands, .. } = &self.block(Of::Item(item)).kind else { return None };
@@ -579,6 +581,7 @@ impl Flow {
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
         let width = table_width(&all[nth], stands, (room, (most - pad.top - pad.foot).max(1.0)));
+        let width = Width { begun: from.begun, ..width };
         let set = self.set_to_fit(item, grid, &width, self.about_table((item, nth), stands, room));
         let (over, under, wide) = self.said_of_table((item, nth), stands, set.width, room);
         let takes = |(rows, high): Said| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
@@ -777,7 +780,7 @@ fn tall(shot: &Shot) -> f64 {
 /// How wide a table is to be in a room, so wide and so high: as the writer said, or the style; else as it needs.
 fn table_width(shot: &Shot, stands: &Standing, (room, most): (f64, f64)) -> Width {
     let said = stands.width.or(shot.wide.map(|wide| wide * room)).map(|width| width.min(room));
-    Width { room, said, more: stands.more.get("width").copied().unwrap_or(0.0), most }
+    Width { room, said, more: stands.more.get("width").copied().unwrap_or(0.0), most, begun: 0 }
 }
 
 /// How wide each of some pictures is: as the writer said, or else as high as

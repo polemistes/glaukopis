@@ -198,7 +198,7 @@ fn a_row_is_divided_only_where_it_is_high() {
 }
 
 #[test]
-fn a_row_divided_where_the_next_column_is_narrower_begins_again_there_whole() {
+fn a_row_divided_where_the_next_column_is_narrower_goes_on_there_as_narrow_as_that() {
     // The first page has one column, those after it two.
     let mut d = design(json!({}));
     let page = d.pages.get_mut("text").unwrap();
@@ -207,17 +207,173 @@ fn a_row_divided_where_the_next_column_is_narrower_begins_again_there_whole() {
     d.pages.insert("first".into(), first.as_object().cloned().unwrap());
     d.uses.insert("all".into(), serde_json::from_value(json!({"page": "first", "then": ["text"]})).unwrap());
     let high = table(2, 2, |r, c| vec![text(&words(if r == 1 { 400 + 60 * c } else { 3 }, r + c))]);
-    // Nothing stands past its column, nor is lost, which every making of pages in a test is held to.
-    let (flow, pages) = made(&of(vec![prose(40, 1), shown(high)]), &d);
-    let first_line = |page: &Page| {
-        pieces(page).flat_map(|(_, piece)| &piece.filled.things).any(|put| {
-            matches!((put.of, &put.what), (Of::Cell { nth: 2, .. }, Stands::Line(line)) if line.start == 0)
-                && flow.text(put.of).is_some()
-        })
+    // Nothing stands past its column, nor is lost, nor twice, which every making of pages in a test is held to.
+    let (_, pages) = made(&of(vec![prose(40, 1), shown(high)]), &d);
+    // Of the first cell of the row: on which page each of its lines stands, how far into it, and how wide the table is.
+    let lines = |page: &Page| -> Vec<(usize, usize)> {
+        let puts = pieces(page).flat_map(|(_, piece)| &piece.filled.things);
+        let of_cell = puts.filter(|put| matches!(put.of, Of::Cell { nth: 2, .. }));
+        of_cell
+            .filter_map(|put| if let Stands::Line(line) = &put.what { Some((line.start, line.next)) } else { None })
+            .collect()
     };
-    // The row was divided at the foot of the first page, and begins again on the next.
-    let with: Vec<usize> = pages.iter().filter(|page| first_line(page)).map(|page| page.number).collect();
-    assert_eq!(with, [1, 2]);
+    let wide = |page: &Page| {
+        let puts = pieces(page).flat_map(|(_, piece)| &piece.filled.things);
+        puts.filter_map(|put| if let Stands::Table { width, .. } = put.what { Some(width) } else { None })
+            .fold(0.0, f64::max)
+    };
+    // The row was divided at the foot of the first page, and goes on on the next where it had come.
+    let (first, second) = (lines(&pages[0]), lines(&pages[1]));
+    assert!(first.len() > 5 && second.len() > 5, "{first:?} {second:?}");
+    assert_eq!((first[0].0, first.last().unwrap().1), (0, second[0].0));
+    assert!(wide(&pages[0]) > 200.0 && wide(&pages[1]) < 150.0, "{} {}", wide(&pages[0]), wide(&pages[1]));
+}
+
+/// The pages of one text with a box each, or two of them beside each other, which are so wide in turn.
+fn of_widths(carries: &Value, widths: &[f64], together: bool, table: &Value) -> Design {
+    let of = |n: usize| {
+        let mut of = json!({"carries": carries, "width": widths[n], "top": 0, "height": 320, "textOrder": n});
+        of[if n == 0 { "inner" } else { "outer" }] = 0.into();
+        of
+    };
+    let page = |boxes: Vec<usize>| {
+        let named = boxes.into_iter().map(|n| (format!("b{}", widths[n]), of(n)));
+        let mut boxes: serde_json::Map<String, Value> = named.collect();
+        boxes.extend(["number", "text"].map(|name| (name.to_owned(), Value::Null)));
+        json!({"width": 420, "height": 360, "top": 20, "foot": 20, "inner": 20, "outer": 20, "boxes": boxes})
+    };
+    let all = (0..widths.len()).map(|n| page(if together { (0..widths.len()).collect() } else { vec![n] }));
+    let pages: serde_json::Map<String, Value> = all.enumerate().map(|(n, page)| (format!("p{n}"), page)).collect();
+    let then: Vec<String> = (1..=30).map(|n| format!("p{}", n % widths.len())).collect();
+    let mut design = crate::page_tests::design(json!({
+        "pages": pages,
+        "uses": {"all": {"page": "p0", "then": then}},
+        "styles": {"text": {"size": 10, "lineSpacing": 14}, "table": table},
+    }));
+    design.single = true;
+    design
+}
+
+/// Tables as wide as a wide box, or that are divided at their rows and within them. Each cell begins with its row and column.
+fn wide_tables() -> Vec<(&'static str, Table, Value)> {
+    let said = |r: usize, c: usize, words: usize| {
+        vec![text(&(0..words).map(|n| format!("r{r}c{c}w{n}")).collect::<Vec<_>>().join(" "))]
+    };
+    let long = |r: usize, c: usize| vec![text(&format!("r{r}c{c}lighthousekeepers"))];
+    let mut over_rows = table(9, 3, |r, c| said(r, c, if c == 0 && r > 0 { 30 } else { 3 }));
+    over_rows.rows[2][0].rowspan = 2;
+    over_rows.rows[3].remove(0);
+    let noted = table(14, 3, |r, c| {
+        let mut all = said(r, c, if c == 1 && r % 4 == 1 { 60 } else { 3 });
+        all.extend((c == 1 && r > 0).then(|| note(12, r)));
+        all
+    });
+    let mut in_parts = table(5, 2, |r, c| said(r, c, if r == 0 { 1 } else { 20 }));
+    for (r, row) in in_parts.rows.iter_mut().enumerate().skip(1) {
+        row[r % 2].content.extend([shot(40, None, None, ""), para(said(r, 5, 25)), para(said(r, 6, 40))]);
+        row[(r + 1) % 2].content.push(para(said(r, 7, 9 * r)));
+    }
+    let widths = json!({"column-1:columnWidth": 100, "column-2:columnWidth": 70, "column-3:columnWidth": 60});
+    let lined = json!({"lines": "top head foot rows columns sides", "row-3:ground": "#dddddd", "cellRoom": 5});
+    vec![
+        ("rows of some words", table(26, 3, |r, c| said(r, c, 1 + (r + c) % 3)), json!({})),
+        ("columns of a width that is said", table(26, 3, |r, c| said(r, c, 2)), widths),
+        ("a width that is said", table(26, 3, |r, c| said(r, c, 2)), json!({"width": 230})),
+        ("as wide as its box", table(26, 3, |r, c| said(r, c, 2)), json!({"stretch": true})),
+        ("rows higher than a box", table(3, 2, |r, c| said(r, c, if r == 0 { 1 } else { 150 })), json!({})),
+        ("rows of many lines", table(9, 2, |r, c| said(r, c, if r == 0 { 1 } else { 40 + 9 * c })), lined),
+        ("a cell over two rows", over_rows, json!({})),
+        ("notes in it", noted, json!({})),
+        ("paragraphs and images in a cell", in_parts, json!({})),
+        ("words wider than a column", table(12, 4, long), json!({})),
+        ("made smaller to fit", table(12, 4, long), json!({"fits": true})),
+    ]
+}
+
+/// A text that goes on in a narrower box than it comes from, with a table in it that is divided there, wherever that begins:
+/// each line of the table is printed once, and nothing of it stands past the side of its box. So it is of the running text
+/// and of an element, whose boxes are known beforehand, so that a row divided in it is as narrow as the narrowest from its
+/// beginning.
+#[test]
+fn a_table_that_goes_on_in_a_narrower_box_is_printed_once_and_stands_within_that() {
+    use super::book::Book;
+    use crate::tell::told::{Trouble, told};
+    for (name, of_table, said) in wide_tables() {
+        for carries in [json!("text"), json!({"element": "e1"})] {
+            // How often a row that was divided went on in a narrower box, set as narrow as that.
+            let mut narrower = 0;
+            let ways = [
+                (&[240.0, 110.0][..], false),
+                (&[240.0, 80.0], true),
+                (&[110.0, 240.0], false),
+                (&[250.0, 150.0, 90.0], false),
+            ];
+            for ((widths, together), before) in
+                ways.into_iter().flat_map(|way| (0..220).step_by(44).map(move |n| (way, n)))
+            {
+                let d = of_widths(&carries, widths, together, &said);
+                let mut doc = of(vec![prose(before + 1, 1), shown(of_table.clone()), prose(60, 2)]);
+                if carries != "text" {
+                    doc.sections.push(crate::read::reading_tests::section("after", 1, "After", vec![prose(3, 1)]));
+                }
+                let here = format!("{name} of {carries}, {widths:?}, {together}, after {before} words");
+                let book =
+                    Book::new(crate::read::reading_tests::read_in(&doc, &d, crate::page_tests::STYLE), d.clone());
+                let held = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    crate::page_tests::nothing_is_lost(&book.flow, &book.pages);
+                    crate::tell::map_tests::maps_are_right(&doc, &book);
+                    super::book_tests::letters_are_within(&book.flow, &book.pages);
+                }));
+                assert!(held.is_ok(), "{here}");
+                // The text after the element has no box on these pages.
+                let is_full = |of: &Trouble| match of {
+                    Trouble::Over { contains, .. } => contains.as_deref() != Some("after"),
+                    of => matches!(of, Trouble::Past { .. }),
+                };
+                let full: Vec<Trouble> = told(&book, &[]).trouble.into_iter().filter(is_full).collect();
+                assert!(full.is_empty(), "{here}: {full:?}");
+                let mut from = 0.0;
+                for (_, piece) in book.pages.iter().flat_map(pieces) {
+                    for put in &piece.filled.things {
+                        let Stands::Table { width, begins, .. } = put.what else { continue };
+                        assert!(
+                            put.x > -0.5 && put.x + width < piece.space.width + 0.5,
+                            "{here}: {width} at {}",
+                            put.x
+                        );
+                        narrower += usize::from(!begins && width < from - 5.0);
+                        from = width;
+                    }
+                }
+            }
+            let is_divided = ["rows higher than a box", "rows of many lines", "a cell over two rows"].contains(&name);
+            assert!(narrower > 5 || !is_divided || carries != "text", "{name} of {carries}: {narrower}");
+        }
+    }
+}
+
+/// The same of a table that stands sideways, for which a page is as wide as it is high.
+#[test]
+fn a_table_that_stands_sideways_goes_on_on_a_lower_page_within_that() {
+    let high = table(3, 2, |r, c| vec![text(&words(if r == 0 { 1 } else { 260 }, r + c))]);
+    let mut d = design(json!({"sideways": true, "stretch": true}));
+    d.single = true;
+    let page = |height: usize| json!({"height": height}).as_object().cloned().unwrap();
+    d.pages.extend([("high".to_owned(), page(460)), ("low".to_owned(), page(360))]);
+    let row = json!({"page": "low", "then": ["high", "low", "high", "low", "high", "low"]});
+    d.uses.insert("all".into(), serde_json::from_value(row).unwrap());
+    let (_, pages) = made(&of(vec![prose(9, 1), shown(high)]), &d);
+    // Turned a quarter it reaches up the page from where it stands as far as it is wide.
+    let up = |(_, piece): (_, &super::paging::Piece)| {
+        let tables = piece.filled.things.iter().filter_map(|put| match put.what {
+            Stands::Table { width, .. } => Some((put.y - width, width)),
+            _ => None,
+        });
+        tables.collect::<Vec<_>>()
+    };
+    let all: Vec<(f64, f64)> = pages.iter().flat_map(pieces).flat_map(up).collect();
+    assert!(all.len() > 3 && all.iter().all(|(top, _)| *top > -0.5), "{all:?}");
+    assert!(all[0].1 > all[1].1 + 50.0, "as wide on the first as that has room for: {all:?}");
 }
 
 #[test]

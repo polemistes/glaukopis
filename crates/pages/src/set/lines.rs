@@ -142,6 +142,10 @@ pub struct Carry {
     /// its lines end are before this, and how wide the room of the table was
     /// there and how high an image in it might be (`table.rs`).
     pub heights: u32,
+    /// And what was left of the row that they are the heights of, where it went on in a narrower box ([`Cut::begun`]).
+    ///
+    /// [`Cut::begun`]: super::table::Cut
+    pub begun: u32,
     pub width: f64,
     pub most: f64,
 }

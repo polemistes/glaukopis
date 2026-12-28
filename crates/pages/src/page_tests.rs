@@ -116,8 +116,8 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
     shown.sort_by_key(|of| (of.item(), format!("{of:?}")));
     let is_picture = |shot: &crate::set::blocks::Shot| matches!(shot.what, crate::set::blocks::Hanging::Picture(_));
-    // Those in the head of a table stand again with that, and so does one in a row that is begun again.
-    shown.dedup_by(|a, b| a == b && matches!(a, Of::Cell { .. }));
+    // Those in the head of a table stand again with that.
+    shown.dedup_by(|a, b| a == b && stands_again(flow, *a));
     let shots = |item: usize| {
         let all = flow.shots(item).iter().enumerate().filter(|(_, shot)| is_picture(shot));
         let in_cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
@@ -138,8 +138,6 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
         let mut pieces: Vec<(&PageBox, &Piece)> = pieces(page).collect();
         pieces.sort_by(|a, b| a.0.comes.total_cmp(&b.0.comes));
         for (_, piece) in pieces {
-            // The texts that have a line in this box, which may be the next of the same page.
-            let mut here = std::collections::HashSet::new();
             // The tables turned a quarter of which no part had room across the page, which then stand past it, as an
             // upright one stands past the foot: each is told.
             let past: std::collections::HashSet<usize> = (piece.filled.things.iter())
@@ -159,15 +157,6 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 if *come == text.len() && line.start == 0 && stands_again(flow, put.of) {
                     *come = 0;
                 }
-                // A row divided in a room wider than the column it goes on in begins again there, whole, with its notes.
-                let of_cell = match put.of {
-                    Of::Note { item, nth } => matches!(flow.calls(item)[nth].of, Of::Cell { .. }),
-                    of => matches!(of, Of::Cell { .. }),
-                };
-                if line.start == 0 && of_cell && !here.contains(&put.of) {
-                    *come = 0;
-                }
-                here.insert(put.of);
                 let before = text[(*come).min(line.start)..line.start].trim();
                 let initial = flow.initial(put.of).is_some() && *come == 0;
                 assert!(
@@ -351,7 +340,11 @@ fn stands_again(flow: &Flow, of: Of) -> bool {
     let Some(item) = flow.in_cell_of(of) else { return false };
     let row =
         item.place.steps.iter().rev().find_map(|step| if let Step::Cell(row, _) = step { Some(*row) } else { None });
-    flow.grid(of.item()).zip(row).is_some_and(|(grid, row)| (row as usize) < grid.heads)
+    let is_head = |shot: &crate::set::blocks::Shot| match &shot.what {
+        crate::set::blocks::Hanging::Table(grid) => row.is_some_and(|row| (row as usize) < grid.heads),
+        _ => false,
+    };
+    flow.shots(of.item()).iter().any(is_head)
 }
 
 /// Nothing stands past the end of its box, or over another that takes room.

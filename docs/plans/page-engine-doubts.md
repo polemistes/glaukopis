@@ -54,8 +54,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 41. **A drawing (SVG) on a white ground has that ground for its outline**, and no colour of it can be made transparent, since
     that is done dot by dot. Where: `cleared.rs`.
-45. **A text that goes on into a narrower box, with a table made for the wider one**, might stand past the narrower.
-    The code seems written for it, but no test has boxes of two widths. Not tried. Where: `narrowest` in `filling.rs`.
 
 ## Texts beside each other
 

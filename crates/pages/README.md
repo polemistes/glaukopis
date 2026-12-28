@@ -269,6 +269,9 @@ after one to see what comes on them: what those looked at the one has looked at 
   `filling.rs`. On the way there states are made anew from a part of the one before
   (`State::rest`, `Rest::state`, `Flow::fill`), with all else as `State::default()`:
   what is not written in `filled` is lost, and nothing says so.
+- What is left of a row of a table that was divided in a wider room, as it goes on in a narrower one, is as many places as
+  the row has cells. The state has the number of that (`Carry::begun`), which is made of all it is, so that the same is
+  always the same number; what it stands for is kept with the table (`Grid::left_of`).
 - What does not decide how a box is filled stays out of the state that boxes are
   filled from. It is asked there whether the state is as it was, and so whether the
   text came further.

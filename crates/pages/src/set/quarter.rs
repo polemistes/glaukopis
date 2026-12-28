@@ -110,8 +110,9 @@ impl Flow {
         let shot = self.apart_at(item, from.0);
         let apart = shot.map_or(0, |shot| shot * APART);
         let (cut, kept) = Cut::read((from.0 - apart, from.1));
+        let (cut, kept) = self.left_in(item, shot, (cut, kept, from.1.most), room.height);
         // What is left of a table is as wide as it was on the page before, where notes took less or more of the
-        // height; but as a row was divided it stays, also where a page has less room than that.
+        // height, or as the page has room for.
         let before = Some(from.1.width).filter(|width| *width > 0.0);
         let wide = kept.unwrap_or_else(|| before.unwrap_or(room.height).min(room.height));
         let high =
@@ -144,7 +145,8 @@ impl Flow {
             return whole;
         }
         let highest = if kept.is_some() { from.1.most } else { room.width };
-        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, shot, (wide, highest)) else {
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, shot, (wide, highest), cut)
+        else {
             return whole;
         };
         let over = pad_top + if cut == Cut::default() { over } else { 0.0 };

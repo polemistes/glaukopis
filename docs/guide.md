@@ -1730,10 +1730,10 @@ in the panel beside the pages.
 A table stands whole on its page, and waits for the next where it has no room,
 while the text goes on before it. One that is higher than a page goes on from
 page to page with its heading rows again at the top of each, and is divided
-between two rows, or within one that is high. A row divided so that goes on in
-the width it was divided in; where the column on the next page is narrower, the
-row begins again there whole, and its first lines stand on both pages. Its
-columns are as wide as what is in them needs.
+between two rows, or within one that is high. A row divided so goes on in the
+width it was divided in; where the column on the next page is narrower, what is
+left of it goes on there as wide as that column. The columns of a table are as
+wide as what is in them needs.
 
 **Make smaller to fit**, a switch in the panel of an image, a table or an equation,
 makes it smaller where it is larger than the room where it stands, and no more
