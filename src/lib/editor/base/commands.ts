@@ -22,6 +22,8 @@ import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { captionSide, renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField } from '$lib/api/text';
+import { t } from '$lib/i18n';
+import { notify } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { beginAs } from './begins';
 import {
@@ -592,12 +594,21 @@ export function goOnAfter(view: EditorView, pos: number | undefined) {
 /** What stood where an equation was put in, and where the cursor was, by the id of the equation. */
 const before = new Map<string, { was: Fragment; cursor: number }>();
 
-/** An equation on a line of its own, with its number where the document says one. It is left selected, which opens it. */
+/** Says that something has no place where it was put, as in one of two texts side by side; not where it is only asked whether it has. */
+function noPlace(dispatch: unknown, message: string): false {
+  if (dispatch) notify(message);
+  return false;
+}
+
+/**
+ * An equation on a line of its own, with its number where the document says one. It is left selected, which opens it.
+ * Where none can stand it is said.
+ */
 export const insertEquation: Command = (state, dispatch) => {
   const type = state.schema.nodes.equation;
   if (!type) return false;
   const at = placeForBlock(state, type);
-  if (!at) return false;
+  if (!at) return noPlace(dispatch, t('figures-equation-cannot-stand'));
   if (dispatch) {
     const id = newId();
     const made = withNewCaption(state, type.create({ id }));
@@ -647,7 +658,8 @@ function placeAfterFigure(state: EditorState): { from: number; to: number } | nu
  * A figure with this picture, and with a caption where the document says what
  * one begins with. `at` is where in the text, when that is not where the
  * cursor is. The cursor is put into the caption, or else into the text after
- * the figure.
+ * the figure. Where none can stand it is said, and what would follow it is not
+ * to be put in either.
  */
 export function insertFigure(picture: FigureOf, at?: number): Command {
   return (state, dispatch) => {
@@ -657,7 +669,7 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
       at === undefined
         ? (placeAfterFigure(state) ?? placeForBlock(state, type))
         : placeLetGo(state, type, at);
-    if (!where) return false;
+    if (!where) return noPlace(dispatch, t('figures-cannot-stand'));
     if (dispatch) {
       // As large as it would be in the text: in a cell its width is of that.
       const share = shareAt(state.doc.resolve(where.from));

@@ -25,6 +25,8 @@ figures-picture-files = Images
 ## The images of the library, as the text reads them.
 
 figures-picture-not-taken = The image could not be added
+# It was put where none can be, as in one of two texts side by side.
+figures-cannot-stand = An image cannot stand here
 figures-picture-not-kept = The caption could not be kept
 
 ## Where a figure, a table or an equation stands.
@@ -69,6 +71,8 @@ figures-beside = Put it beside the one before it
 
 figures-formula = Formula
 figures-equation = Equation
+# As of an image, figures-cannot-stand.
+figures-equation-cannot-stand = An equation cannot stand here
 figures-formula-field = Formula (TeX)
 figures-formula-empty = What is written is shown here as it will stand.
 figures-formula-hint = Written as in TeX. Enter when done, Escape to leave it as it was.

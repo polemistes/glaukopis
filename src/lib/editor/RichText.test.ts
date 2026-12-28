@@ -1,6 +1,7 @@
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Block, Inline } from '$lib/api/text';
+import type { Picture } from '$lib/files/pictures.svelte';
 
 // An editor is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
 vi.mock(
@@ -283,6 +284,7 @@ describe('what is copied and pasted', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     for (const one of shown.splice(0)) void unmount(one);
+    Reflect.deleteProperty(document, 'elementFromPoint');
     setProject(null);
     document.body.innerHTML = '';
   });
@@ -425,5 +427,67 @@ describe('what is copied and pasted', () => {
       const has = '- name: x\n  - 1. y\n\n\n\ta\n- z';
       expect(linesOf(wrath, id)).toEqual([`${kind}: ${begun}${has}`]);
     }
+  });
+
+  describe('an image that is put into one of two texts side by side', () => {
+    /** An editor over two texts side by side and a paragraph after them, with the cursor in the first of them or in that. */
+    async function sides(where: 'one' | 'after') {
+      const { pictures } = await import('$lib/files/pictures.svelte');
+      const { toasts } = await import('$lib/ui/toast.svelte');
+      const image = { hash: 'b'.repeat(64), name: 'Harbour.png', extension: 'png' } as Picture;
+      for (const of of ['addBlob', 'addFile', 'forFigure'] as const)
+        vi.spyOn(pictures, of).mockResolvedValue(image);
+      const wrath = project();
+      const side = (text: string) => [paragraph([words(text)])];
+      const beside: Block = { kind: 'parallel', left: side('Sing'), right: side('Menin') };
+      const { id, view } = editorOf(wrath, [beside, ...side('After')]);
+      const at = where === 'one' ? 5 : view.state.doc.content.size - 3;
+      view.focus();
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at)));
+      view.posAtCoords = () => ({ pos: at, inside: 0 });
+      Object.assign(document, { elementFromPoint: () => view.dom });
+      toasts.list = [];
+      const comes = () => ({
+        text: linesOf(wrath, id),
+        said: toasts.list.map(({ message, more }) => [message, ...(more ?? [])]),
+      });
+      return { wrath, view, comes };
+    }
+    const file = (n: number) => new File(['a'], `Harbour ${n}.png`, { type: 'image/png' });
+    /** The ways that two come in. */
+    const ways = {
+      pasted: ({ view }: Sides) => pasteAll(view, {}, [file(1), file(2)]),
+      'dropped from the images': async () => {
+        const { outsideDrop } = await import('$lib/ui/drag.svelte');
+        const { PICTURES_DRAGGED } = await import('$lib/files/pictures.svelte');
+        const data = ['a'.repeat(64), 'b'.repeat(64)];
+        outsideDrop({ kind: PICTURES_DRAGGED, data, label: '' }, 5, 5);
+        await settled();
+      },
+      'dropped from the desktop': async ({ wrath, view }: Sides) => {
+        const { filesDropped } = await import('$lib/project/drops');
+        const payload = { kind: 'os-files', data: ['/One.png', '/Two.png'], label: '' };
+        await filesDropped(
+          { payload, x: 5, y: 5, copy: true, alone: false, target: view.dom },
+          { project: wrath, documentsIn: async () => {}, keep: () => {} },
+        );
+        await settled();
+      },
+    };
+    type Sides = Awaited<ReturnType<typeof sides>>;
+
+    it.each(Object.entries(ways))('is not lost without a word, %s', async (_, put) => {
+      const one = await sides('one');
+      await put(one);
+      expect(one.comes()).toEqual({
+        text: ['parallel', 'text: After'],
+        said: [[t('figures-cannot-stand')]],
+      });
+      const after = await sides('after');
+      await put(after);
+      const { text, said } = after.comes();
+      expect(text.filter((kind) => kind === 'figure')).toHaveLength(2);
+      expect(said).toEqual([]);
+    });
   });
 });

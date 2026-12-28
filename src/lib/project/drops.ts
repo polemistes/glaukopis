@@ -86,7 +86,7 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
       p.checkpoint();
       for (const picture of taken) {
         if (view && !view.isDestroyed) {
-          insertFigure(picture, where)(view.state, view.dispatch);
+          if (!insertFigure(picture, where)(view.state, view.dispatch)) break;
           where = undefined;
         } else if (element)
           p.addFigure(element, picture, widthFor(picture), captionFor(p, element, 'figure'));

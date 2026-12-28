@@ -530,7 +530,7 @@
         if (!taken || v.isDestroyed) continue;
         // Where the holder keeps pictures apart from its texts, it is put there.
         if (holder.pictureElsewhere) holder.pictureElsewhere(taken, fragment, 'pasted');
-        else insertFigure(taken)(v.state, v.dispatch);
+        else if (!insertFigure(taken)(v.state, v.dispatch)) break;
       }
     })();
     return true;
@@ -882,7 +882,7 @@
             if (!known || v.isDestroyed) continue;
             // Where the holder keeps pictures apart from its texts, it is put there.
             if (holder.pictureElsewhere) holder.pictureElsewhere(known, fragment, 'dropped');
-            else insertFigure(known, where)(v.state, v.dispatch);
+            else if (!insertFigure(known, where)(v.state, v.dispatch)) break;
             where = undefined;
           }
           if (!v.isDestroyed) v.focus();

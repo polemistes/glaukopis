@@ -3,6 +3,7 @@ import { EditorView } from 'prosemirror-view';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import { insertEquation, insertFigure, insertMath } from '$lib/editor/base/commands';
+import { t } from '$lib/i18n';
 import { widthFor } from '$lib/project/model/picture-width';
 import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';
@@ -10,6 +11,7 @@ import { blocksHtml } from './html';
 import { Project } from '$lib/project/model/project.svelte';
 import { bodyFacts, paragraph, readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
+import { toasts } from '$lib/ui/toast.svelte';
 import { sanitise } from './math.svelte';
 
 const HASH = 'a'.repeat(64);
@@ -64,6 +66,19 @@ describe('figures and formulas in the text', () => {
     insertEquation(w.state, w.dispatch);
     expect(shape(w)).toBe('equation');
     w.destroy();
+  });
+
+  it('an equation has no place in one of two texts side by side, which is said', () => {
+    toasts.list = [];
+    const v = editor();
+    const { paragraph, parallel, parallel_side } = bodySchema.nodes;
+    const side = () => parallel_side.create(null, paragraph.create());
+    v.dispatch(v.state.tr.replaceWith(0, 2, parallel.create(null, [side(), side()])));
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 3)));
+    const { doc } = v.state;
+    expect(insertEquation(v.state, v.dispatch)).toBe(false);
+    expect(v.state.doc).toBe(doc);
+    expect(toasts.list.map(({ message }) => message)).toEqual([t('figures-equation-cannot-stand')]);
   });
 
   it('a figure is put in without a caption where the document says nothing of them, and the writing goes on after it', () => {
