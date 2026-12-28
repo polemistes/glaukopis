@@ -114,8 +114,11 @@
     canRedo = holder.undoManager.redoStack.length > 0;
   };
   holder.undoManager.on('stack-item-added', undoable);
-  holder.undoManager.on('stack-item-popped', undoable);
   holder.undoManager.on('stack-cleared', undoable);
+  // After every undo and redo, also one that found nothing to do: such a step is gone and is told by no `stack-item-popped`.
+  doc.on('afterTransaction', ({ origin }: Y.Transaction) => {
+    if (origin === holder.undoManager) undoable();
+  });
   // A name brought back by undo, or taken away with the snippet, is shown; and kept, as any change is.
   named.observe(() => {
     const now = named.toString();

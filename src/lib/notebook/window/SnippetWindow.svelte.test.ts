@@ -282,6 +282,31 @@ describe('the window of a snippet', () => {
     expect(name().value).toBe('A name');
   });
 
+  it('has Undo grey once it found nothing to take back, as where a letter was written and deleted at once', async () => {
+    const doc = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'The owl' }] }],
+    };
+    const { target, view } = await setUp({ doc, words: 'The owl', files: [], title: '' });
+    const undo = () => target.querySelector<HTMLButtonElement>('[data-note-window-undo]')!;
+    const does = (change: (tr: EditorView['state']['tr']) => EditorView['state']['tr']) => {
+      view.dispatch(change(view.state.tr));
+      flushSync();
+    };
+    expect(undo().disabled).toBe(true);
+    does((tr) => tr.insertText('s', 8));
+    does((tr) => tr.delete(8, 9));
+    expect(undo().disabled).toBe(false);
+    undo().click();
+    flushSync();
+    expect([view.state.doc.textContent, undo().disabled]).toEqual(['The owl', true]);
+    // What is written then can be taken back as before.
+    does((tr) => tr.insertText('s', 8));
+    undo().click();
+    flushSync();
+    expect([view.state.doc.textContent, undo().disabled]).toEqual(['The owl', true]);
+  });
+
   it('closes with Escape where the snippet is empty, and does nothing where it is not', async () => {
     const { press, write } = await setUp();
     press('Escape');
