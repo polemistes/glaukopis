@@ -1,5 +1,4 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { TextHolder } from '$lib/editor/holder';
 
 // The places are mounted and pressed, so with the browser's Svelte.
 vi.mock(
@@ -25,15 +24,6 @@ vi.mock('$lib/api/notewindow', async (original) => ({
   noteWindowStart: async () => ({ unsent: before }),
   noteWindowKeep: async () => {},
 }));
-/** The holder of the text that is written, as the place has it. */
-const held = vi.hoisted(() => ({ holder: null as TextHolder | null }));
-vi.mock('$lib/notebook/window/holder', async (original) => {
-  const { snippetHolder } = await original<typeof import('$lib/notebook/window/holder')>();
-  return {
-    snippetHolder: (...of: Parameters<typeof snippetHolder>) =>
-      (held.holder = snippetHolder(...of)),
-  };
-});
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { viewsByDom } = await import('$lib/editor/base/ui.svelte');
@@ -109,9 +99,9 @@ it('Undo is grey in a document once it found nothing to take back', async () => 
   closedHere('owls', project);
 });
 
-it('Undo is grey in a text that is written once it found nothing to take back', async () => {
+it('Undo is grey in a text that is written once it found nothing to take back, and as what was kept of it is opened', async () => {
   const place = await shown((target) => mount(WritePlace, { target }));
   // What was there as the place was opened is no step here.
-  held.holder!.undoManager.clear();
+  expect(place.can()).toEqual([false, false]);
   writtenAndDeleted(place);
 });

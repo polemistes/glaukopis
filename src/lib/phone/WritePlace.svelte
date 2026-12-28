@@ -53,6 +53,7 @@
     canRedo = holder.undoManager.redoStack.length > 0;
   };
   holder.undoManager.on('stack-item-added', undoable);
+  holder.undoManager.on('stack-cleared', undoable);
   // After each undo and redo: a step that found nothing to do is gone, and is told by no `stack-item-popped`.
   doc.on('afterTransaction', ({ origin }: Y.Transaction) => {
     if (origin === holder.undoManager) undoable();
@@ -83,6 +84,8 @@
         const before = unsent ? shownOf(unsent) : null;
         if (before) {
           prosemirrorToYXmlFragment(before, fragment);
+          // The history begins here: what was there is not undone, as in the window of a snippet.
+          holder.undoManager.clear();
           empty = isEmptySnippet(unsent!);
         }
       })
