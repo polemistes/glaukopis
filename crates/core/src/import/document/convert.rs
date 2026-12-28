@@ -212,6 +212,26 @@ pub(super) fn join(line: Vec<Inline>) -> Vec<Inline> {
     out
 }
 
+/// What a note holds, with the words of a note that stands in it in brackets there, since no note can stand within
+/// another. The window reads one that has come there so too (`notesInBrackets` in `src/lib/project/model/text.ts`).
+fn notes_in_brackets(content: Vec<Inline>) -> Vec<Inline> {
+    let mut out: Vec<Inline> = Vec::with_capacity(content.len());
+    for i in content {
+        let Inline::Footnote { content: within, .. } = i else {
+            out.push(i);
+            continue;
+        };
+        let is_apart = match out.last() {
+            Some(Inline::Text { text, .. }) => text.ends_with(char::is_whitespace),
+            before => matches!(before, None | Some(Inline::Break)),
+        };
+        out.push(text_of(if is_apart { "[" } else { " [" }));
+        out.extend(within);
+        out.push(text_of("]"));
+    }
+    join(out)
+}
+
 /// Blocks as one line: the paragraphs joined. Figures cannot stand in a
 /// line, and are set aside.
 /// The mark that gives a point of a numbered list its number, where the count is not to begin at one.
@@ -608,9 +628,7 @@ impl Reading<'_, '_> {
                     let around = self.within.take();
                     let blocks = self.blocks(list(c));
                     self.within = around;
-                    let mut content = line_of(blocks, &mut self.hoisted);
-                    // A note within a note is not a thing.
-                    content.retain(|i| !matches!(i, Inline::Footnote { .. }));
+                    let mut content = notes_in_brackets(line_of(blocks, &mut self.hoisted));
                     trim(&mut content);
                     if !content.is_empty() {
                         out.push(Piece::Inline(Inline::Footnote { content, place: None }));

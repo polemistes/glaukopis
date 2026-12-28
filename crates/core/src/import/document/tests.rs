@@ -316,6 +316,30 @@ fn notes_are_one_line() {
     assert_eq!(read.counts.words, 5);
 }
 
+/// No note can stand within another: the words of one that does stand in brackets where it stood, as the window reads one
+/// that has come there, with what is marked in them.
+#[test]
+fn the_words_of_a_note_within_a_note_stand_in_brackets_in_it() {
+    let plain = |text: &str| format!(r#"{{"t":"Str","c":"{text}"}}"#);
+    let note = |inlines: &[String]| format!(r#"{{"t":"Note","c":[{{"t":"Para","c":[{}]}}]}}"#, inlines.join(","));
+    let marked_word = r#"{"t":"Emph","c":[{"t":"Str","c":"second"}]}"#.to_owned();
+    let third = note(&[plain("The third.")]);
+    let second = note(&[plain("The "), marked_word, plain(" note."), third]);
+    let first = note(&[plain("The first "), second, plain(" goes on."), note(&[])]);
+    let alone = note(&[note(&[plain("Within.")])]);
+    let read = read_json(&doc("{}", &[format!(r#"{{"t":"Para","c":[{},{first},{alone}]}}"#, plain("Text."))]), &none);
+    let within = |content: Vec<Inline>| Inline::Footnote { content, place: None };
+    assert_eq!(
+        read.sections[0].blocks,
+        vec![paragraph(vec![
+            text("Text."),
+            within(vec![text("The first [The "), marked("second", &["em"]), text(" note. [The third.]] goes on."),]),
+            within(vec![text("[Within.]")]),
+        ])]
+    );
+    assert_eq!(read.counts.notes, 2);
+}
+
 #[test]
 fn a_note_on_a_heading_stands_under_it() {
     let read = read_json(
