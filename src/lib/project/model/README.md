@@ -27,6 +27,7 @@ reads it.
 | `saving.svelte.ts`, `copying.ts` | Written to the disk, and the readable copy after |
 | `sources.ts`, `files.ts`, `whence.ts` | Where a thing came from, and what is known of its files |
 | `migrate.ts`, `import.ts`, `sheets.ts` | An earlier version's project brought into shape, and what was read from a file made elements |
+| `earlier/` | What a document of an earlier version holds that this one does not read, made what this one has for it: `earlier/earlier.ts` says at its head what becomes what. It is here for as long as there are such documents, uses only what is beside it, and can be taken out whole |
 | `made-alike.ts` | What every copy of a document writes alike, so that it stands once where two did the same before they met |
 | `people.ts`, `presence.svelte.ts`, `threads.ts`, `chat-read.ts` | Who wrote what, who is there, comments and chat |
 

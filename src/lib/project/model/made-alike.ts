@@ -35,8 +35,14 @@ export function heldBy(part: Part, without: readonly string[] = []): Held {
   };
 }
 
-/** A part that holds that, to be put into a text. */
-export function made(held: Held): Part {
+/** A part that holds that, to be put into a text; with `parts`, each part of it is told there by what it holds. */
+export function made(held: Held, parts?: Map<Held, Part>): Part {
+  const part = partOf(held, parts);
+  parts?.set(held, part);
+  return part;
+}
+
+function partOf(held: Held, parts?: Map<Held, Part>): Part {
   if ('runs' in held) {
     const text = new Y.XmlText();
     let at = 0;
@@ -48,7 +54,11 @@ export function made(held: Held): Part {
   }
   const element = new Y.XmlElement(held.name);
   for (const [name, value] of held.attrs) element.setAttribute(name, value as string);
-  if (held.parts.length) element.insert(0, held.parts.map(made));
+  if (held.parts.length)
+    element.insert(
+      0,
+      held.parts.map((one) => made(one, parts)),
+    );
   return element;
 }
 

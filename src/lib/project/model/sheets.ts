@@ -51,7 +51,12 @@ function leave(doc: Y.Doc, text: Y.XmlFragment, sheet: Y.XmlElement, threads: Y.
 
   // Already there, where another copy that did the same has sent it.
   if (held.length && !isWritten(doc, number))
-    writeUnder(doc, number, () => text.insertAfter(sheet, held.map(made)));
+    writeUnder(doc, number, () =>
+      text.insertAfter(
+        sheet,
+        held.map((one) => made(one)),
+      ),
+    );
   const first = (text.toArray() as unknown[]).indexOf(sheet);
   for (const { thread, passage, from, to } of places) {
     // An end that stands outside the sheet stays where it is.

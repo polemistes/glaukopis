@@ -5,9 +5,9 @@
  * began there.
  *
  * How they were made: `git worktree add --detach ../earlier-v033 v0.3.3`, and in that `pnpm install --frozen-lockfile`; the test
- * that `earlier.fixtures.v033.txt` has, put there as `src/lib/project/model/earlier.fixtures.test.ts`, and run with `pnpm
+ * that `fixtures.v033.txt` has, put there as `src/lib/project/model/earlier.fixtures.test.ts`, and run with `pnpm
  * vitest run` on it. It makes the projects with the `Project` and the `writeBody` of v0.3.3, and asks its `stretchNumbers`,
- * `count` and `blocksText`. In the same way at the tag v0.1.0 with `earlier.fixtures.v010.txt`. Neither can be run in the
+ * `count` and `blocksText`. In the same way at the tag v0.1.0 with `fixtures.v010.txt`. Neither can be run in the
  * tree of this version. Two things in them are done past the old editor, and said there: the font, the size and the colour of
  * words that stand on no sheet, which the old program let nobody set; and the words of a caption deleted in the shared text.
  */

@@ -42,6 +42,8 @@ import * as Y from 'yjs';
  */
 export const FORM = 8;
 
+/** That of the captions that are paragraphs. */
+export const FORM_OF_CAPTIONS = 5;
 /** That of the numberings of a text, with all that is said of them. */
 const FORM_OF_NUMBERINGS = 8;
 
@@ -54,8 +56,8 @@ export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;
 /** So with what stands in a text and is not words. */
 const SINCE_NODES: Readonly<Record<string, number>> = {
   field: 4,
-  tabular: 5,
-  row: 5,
+  tabular: FORM_OF_CAPTIONS,
+  row: FORM_OF_CAPTIONS,
   place: FORM_OF_NUMBERINGS,
 };
 
