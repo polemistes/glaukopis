@@ -15,6 +15,11 @@
 //! width to go on in under that, so a line may be shorter there than beside a
 //! thing, and one that has a word too wide for its room goes further down, to
 //! where there is room for it.
+//!
+//! Where there is room at both sides of what is in the way, a line is parted in
+//! two, and the lines are chosen with that said of them (`Want::followed`): no
+//! word is divided from the one part to the other, and a part that no word has
+//! room in is left empty, and is then none (`without_the_empty`).
 
 use std::sync::Arc;
 
@@ -107,6 +112,26 @@ fn sides(block: &Block) -> f64 {
     block.look.indent_start + block.look.indent_end + block.pad.start + block.pad.end
 }
 
+/// The lines without the parts that were left empty, and the rooms of the others: where the first part of a line is
+/// left out, the next begins it.
+fn without_the_empty(lines: &[Line], slots: Vec<Slot>, high: impl Fn(&Line) -> f64) -> (Arc<Vec<Line>>, Vec<Slot>) {
+    let mut out = Vec::with_capacity(slots.len());
+    let mut before: Option<Slot> = None;
+    for (n, slot) in slots.into_iter().enumerate() {
+        let slot = match before.take() {
+            Some(empty) if slot.level => Slot { level: empty.level, ..slot },
+            // Where lines and rooms did not come to agree, nothing may follow it at its height: that stays free.
+            Some(empty) => Slot { down: empty.down + high(&lines[n - 1]) + slot.down, ..slot },
+            None => slot,
+        };
+        match lines.get(n).filter(|line| line.is_left_empty()) {
+            Some(_) => before = Some(slot),
+            None => out.push(slot),
+        }
+    }
+    (Arc::new(lines.iter().filter(|line| !line.is_left_empty()).copied().collect()), out)
+}
+
 impl Flow {
     /// How far apart the lines of a paragraph stand: as its look says, or as many steps of the grid as that needs. The
     /// notes stand from the foot up, on no grid.
@@ -192,7 +217,8 @@ impl Flow {
             let mut y = way.y;
             while out.len() < 10_000 {
                 let nth = out.len();
-                let line = lines.get(nth);
+                // Where a part of a line is left empty, it is as high as what stands in the next.
+                let line = lines.iter().skip(nth).find(|line| !line.is_left_empty());
                 let more = if nth == 0 { (beside - 1) as f64 * self.apart(of, space) } else { 0.0 };
                 // Lines beside a large first letter have one room each, as far in as each other.
                 let sides = beside == 1;
@@ -226,12 +252,15 @@ impl Flow {
         for _ in 0..if within { AGAIN_WITHIN } else { AGAIN } {
             let rooms: Vec<(f64, f64)> =
                 there.iter().map(|s| s.room).chain([usual]).map(|(x, width)| (x - way.x, width)).collect();
-            lines = self.lines_in(of, from, &rooms, whole, first);
+            let followed: Vec<usize> = (1..there.len()).filter(|&n| there[n].level).map(|n| n - 1).collect();
+            lines = self.lines_in(of, from, &rooms, Bounds { followed: &followed, ..whole }, first);
             let narrow = |n: &usize| lines[*n].too_wide() && there.get(*n).is_some_and(|s| s.room.1 < word());
             if within
                 && let Some(n) = (0..lines.len()).find(narrow)
                 && has_room(word())
             {
+                // The parts of its line that it had no room in either are before it.
+                let n = (0..n).rev().take_while(|&n| lines[n].is_left_empty()).last().unwrap_or(n);
                 more_wide.resize(more_wide.len().max(n + 1), 0.0);
                 more_wide[n] = word();
             }
@@ -245,6 +274,10 @@ impl Flow {
             if agreed {
                 break;
             }
+        }
+        if lines.iter().any(Line::is_left_empty) {
+            let high = |line: &Line| self.line_high(block, line, space);
+            (lines, there) = without_the_empty(&lines, there, high);
         }
         let shift = there.first().filter(|_| way.run.is_none()).map_or(0.0, |s| s.room.0 - way.x);
         let level = there.iter().map(|s| s.level).collect();

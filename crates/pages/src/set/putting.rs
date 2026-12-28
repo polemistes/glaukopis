@@ -115,6 +115,7 @@ impl Flow {
             beside: (0.0, 0.0),
             carry: Default::default(),
             rooms: &rooms,
+            followed: &[],
             whole: &[],
             stop: None,
             more: 0,

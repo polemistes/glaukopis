@@ -37,6 +37,7 @@ fn want(rooms: &[Room]) -> Want<'_> {
         beside: (0.0, 0.0),
         carry: Carry::default(),
         rooms,
+        followed: &[],
         whole: &[],
         stop: None,
         more: 0,
@@ -199,6 +200,105 @@ fn every_line_has_a_room_of_its_own() {
     for (n, l) in lines[..lines.len() - 1].iter().enumerate() {
         assert_eq!(l.room, rooms[n.min(6)]);
         assert!((end_of(&m, l) - l.room.width).abs() < 0.02);
+    }
+}
+
+/// Lines with something in their way: so many are parted in two, so wide each, and the rest are whole. With the rooms
+/// it is said which of them another follows at its height.
+fn parted(count: usize, [left, right]: [f64; 2], width: f64) -> (Vec<Room>, Vec<usize>) {
+    let two = [Room { x: 0.0, width: left }, Room { x: width - right, width: right }];
+    let rooms = (0..count).flat_map(|_| two).chain(wide(width)).collect();
+    (rooms, (0..count).map(|n| n * 2).collect())
+}
+
+/// Whether a line ends within a word, between two of its letters.
+fn ends_in_a_word(m: &Measured, l: &Line) -> bool {
+    let text = &m.ready.text;
+    let is_letter = |c: Option<char>| c.is_some_and(char::is_alphabetic);
+    l.end > l.start
+        && l.end == l.next
+        && is_letter(text[..l.end].chars().next_back())
+        && is_letter(text[l.end..].chars().next())
+}
+
+#[test]
+fn no_word_is_divided_from_one_part_of_a_line_to_the_other() {
+    let (mut before, mut after) = (0, 0);
+    for (text, lang) in [(ENGLISH, "en"), (NORWEGIAN, "nb")] {
+        for align in [Align::Justified, Align::Start] {
+            let of = |hyphenate: bool| Look { hyphenate, align, language: Some(lang.into()), ..look() };
+            let (m, never) = (measured(text, of(true)), measured(text, of(false)));
+            for left in (64..150).step_by(9).map(f64::from) {
+                let (rooms, followed) = parted(7, [left, 170.0 - left], 230.0);
+                let said = Want { followed: &followed, ..want(&rooms) };
+                let lines = m.lines(&said);
+                covers(&m, &lines);
+                for (n, l) in lines.iter().enumerate() {
+                    assert!(
+                        !(followed.contains(&n) && ends_in_a_word(&m, l)),
+                        "{left}: {n} {:?}",
+                        &text[l.start..l.end]
+                    );
+                    // It is left empty only where the word that comes next has no room in it.
+                    let next = text[l.next..].split(' ').next().unwrap();
+                    let word = measured(next, of(true)).wants().0;
+                    assert!(
+                        !l.is_left_empty() || (followed.contains(&n) && word > l.room.width - 3.0),
+                        "{left}: {next}"
+                    );
+                }
+                after += lines.iter().filter(|l| ends_in_a_word(&m, l)).count();
+                let as_if_whole = m.lines(&want(&rooms));
+                before += followed.iter().filter(|&&n| as_if_whole.get(n).is_some_and(|l| l.hyphen)).count();
+                // Where no words are divided, and each has room, all is as if nothing were said of it.
+                if never.wants().0 <= left.min(170.0 - left) {
+                    assert_eq!(never.lines(&said), never.lines(&want(&rooms)), "{left}");
+                }
+            }
+        }
+    }
+    // Else words would be, and at the end of a whole line and of the last part of one they are.
+    assert!(before > 20 && after > 20, "{before} {after}");
+}
+
+#[test]
+fn a_part_of_a_line_that_a_word_has_no_room_in_is_left_empty() {
+    let text = "Extraordinarily, the well-known characteristics of an owl are seen.";
+    let words = |m: &Measured, lines: &[Line]| -> Vec<String> {
+        lines.iter().map(|l| format!("{}{}", &m.ready.text[l.start..l.end], if l.hyphen { "-" } else { "" })).collect()
+    };
+    let set = |text: &str, look: Look, say: &dyn Fn(&mut Ready), [left, right]: [f64; 2]| {
+        let look = Arc::new(look);
+        let mut r = Ready::new(look.clone());
+        r.words(text, &look, 0);
+        say(&mut r);
+        let m = Measured::new(r.done());
+        let (rooms, followed) = parted(3, [left, right], 300.0);
+        let lines = m.lines(&Want { followed: &followed, ..want(&rooms) });
+        covers(&m, &lines);
+        words(&m, &lines)
+    };
+    let nothing = |_: &mut Ready| {};
+    for hyphenate in [true, false] {
+        let of = || Look { hyphenate, align: Align::Start, ..look() };
+        // The first word has no room in the first part of the line, and stands in the next.
+        let lines = set(text, of(), &nothing, [50.0, 120.0]);
+        assert_eq!(lines[..2], ["", "Extraordinarily, the well-"], "{hyphenate}");
+        // A word that has a hyphen of its own may part there.
+        let lines = set("The well-known owl", of(), &nothing, [50.0, 120.0]);
+        assert_eq!(lines, ["The well-", "known owl"], "{hyphenate}");
+        // Where a word may be divided, as the writer said, it is not from the one part to the other.
+        let may = |r: &mut Ready| r.places.divided.push((0..15, vec![5]));
+        assert_eq!(set(text, of(), &may, [50.0, 120.0])[..2], ["", "Extraordinarily, the well-"], "{hyphenate}");
+        let soft = set("Extra\u{ad}ordinarily, the owl", of(), &nothing, [50.0, 120.0]);
+        assert_eq!(soft[..2], ["", "Extra\u{ad}ordinarily, the owl"], "{hyphenate}");
+        // But where they had the line end there, it does.
+        let must = |r: &mut Ready| r.places.ends.push(5);
+        let lines = set(text, of(), &must, [50.0, 120.0]);
+        assert!(lines[0] == "Extra-" && lines[1].starts_with("ordinarily, the"), "{hyphenate}: {lines:?}");
+        // One with no room in either is divided at the end of the line.
+        let lines = set(text, of(), &nothing, [40.0, 60.0]);
+        assert!(lines[0].is_empty() && lines[1].ends_with('-') && lines[1].len() > 4, "{hyphenate}: {lines:?}");
     }
 }
 

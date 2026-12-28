@@ -235,7 +235,8 @@ impl Flow {
             let (x, width) = self.rest_of((a, line, column.0), b, there, FEW_WORDS)?;
             let run = Run { x, width, base, beside, opened: Opened::default() };
             let way = Way { x: column.0, width: column.1, y: base.y + base.down, top: false, run: Some(run) };
-            let lines = self.round(b, Default::default(), &way, away, space, Bounds { whole, stop: None }).lines;
+            let lines =
+                self.round(b, Default::default(), &way, away, space, Bounds { whole, ..Bounds::default() }).lines;
             let first = lines.first().filter(begins_well)?;
             let now = under.takes(Some(first));
             if now == takes {

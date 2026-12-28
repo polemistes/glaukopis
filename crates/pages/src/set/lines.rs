@@ -49,6 +49,13 @@ struct End {
     forced: f64,
 }
 
+impl End {
+    /// A word is divided here, with a hyphen or without, and not because the writer had the line end here.
+    fn divides(&self) -> bool {
+        !self.must && (self.hyphen || self.forced >= BY_LANGUAGE)
+    }
+}
+
 /// A paragraph with its letters measured, and the places where its lines may end.
 #[derive(Debug)]
 pub struct Measured {
@@ -96,6 +103,7 @@ struct Wanted {
     beside: (f64, f64),
     carry: Carry,
     rooms: Vec<Room>,
+    followed: Vec<usize>,
     whole: Vec<usize>,
     stop: Option<usize>,
     more: i32,
@@ -103,13 +111,15 @@ struct Wanted {
 
 impl Wanted {
     fn of(want: &Want) -> Wanted {
-        let Want { start, first, beside, carry, rooms, whole, stop, more } = *want;
-        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec(), stop, more }
+        let Want { start, first, beside, carry, rooms, followed, whole, stop, more } = *want;
+        let (rooms, followed, whole) = (rooms.to_vec(), followed.to_vec(), whole.to_vec());
+        Wanted { start, first, beside, carry, rooms, followed, whole, stop, more }
     }
     fn is(&self, want: &Want) -> bool {
         (self.start, self.first, self.beside, self.carry, self.stop, self.more)
             == (want.start, want.first, want.beside, want.carry, want.stop, want.more)
             && self.rooms == want.rooms
+            && self.followed == want.followed
             && self.whole == want.whole
     }
 }
@@ -163,6 +173,9 @@ pub struct Want<'a> {
     pub carry: Carry,
     /// The rooms of its lines in order, the last being that of all the rest.
     pub rooms: &'a [Room],
+    /// Which of its lines, in order, another follows at the same height, on the other side of what is in the way: a
+    /// part of a line, at the end of which no word is divided, and which is left empty where no word has room in it.
+    pub followed: &'a [usize],
     /// Where no word may be divided though it might.
     pub whole: &'a [usize],
     /// Where the lines end, as if the paragraph ended there: where the next line would begin, at a place
@@ -173,10 +186,11 @@ pub struct Want<'a> {
     pub more: i32,
 }
 
-/// What is asked of where the lines of a paragraph end, besides their rooms: where no word may be divided though
-/// it might, and where they stop (`Want::stop`).
+/// What is asked of where the lines of a paragraph end, besides their rooms: which of them others follow at the same
+/// height (`Want::followed`), where no word may be divided though it might, and where they stop (`Want::stop`).
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Bounds<'a> {
+    pub followed: &'a [usize],
     pub whole: &'a [usize],
     pub stop: Option<usize>,
 }
@@ -222,6 +236,11 @@ impl Line {
     /// is made smaller until it has room, it has none yet.
     pub fn too_wide(&self) -> bool {
         self.too_full() || self.broken
+    }
+
+    /// The part of a line that no word had room in, and that another follows at its height (`Want::followed`).
+    pub fn is_left_empty(&self) -> bool {
+        self.next == self.start && !self.end_of_paragraph
     }
 
     /// How much more room the writer asked for over it, or less; nothing
@@ -277,6 +296,9 @@ const BETWEEN_WORDS: f64 = 4.0e6;
 const BY_LANGUAGE: f64 = 5.0e6;
 const AT_THE_SIDE: f64 = 7.0e6;
 const BEFORE_A_SIGN: f64 = 9.0e6;
+/// What it costs that a part of a line is left empty, as no word has room in it: more than that words which were to
+/// stand together do not, and less than that a word is divided which was not to be.
+const LEFT_EMPTY: f64 = 4.5e6;
 
 impl Measured {
     pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
@@ -476,11 +498,14 @@ impl Measured {
             return as_it_is.to_vec();
         };
         let given = self.chosen(want, Some(count));
+        // A part of a line that is left empty is no line more.
+        let empty = |lines: &[Line]| lines.iter().filter(|line| line.is_left_empty()).count();
         let worst = |lines: &[Line]| {
             let open = lines.iter().filter(|line| !line.last).map(|line| line.ratio.abs());
             open.fold(0.0, f64::max)
         };
         let fits = given.len() == count
+            && empty(&given) <= empty(&as_it_is)
             && !given.iter().any(Line::too_full)
             && worst(&given) <= worst(&as_it_is).max(1.0) + 1e-6;
         if fits { given } else { as_it_is.to_vec() }
@@ -531,11 +556,41 @@ impl Measured {
             carry: Carry,
             made: Option<Line>,
         }
+        let is_followed = |line: usize| want.followed.binary_search(&line).is_ok();
+        // Whether no word has room in the line from a node on, where another follows that: the n-th of the ends is the
+        // first after it.
+        let none_fits = |node: &Node, n: usize| {
+            if !is_followed(node.line) {
+                return false;
+            }
+            let Some(end) = ends[n..].iter().find(|end| end.next > node.at && !end.divides()) else { return false };
+            let from = self.first_at(node.at);
+            let to = self.first_at(end.at).max(from);
+            let (a, b) = (self.sums[from], self.sums[to]);
+            let (hung, wide) = (self.hanging(from, to, None), room(node.line).width - self.indent(node.at, want));
+            let (left, closer) = match b.tabs > a.tabs {
+                true => (self.left_by_tabs(from, to, wide), 0.0),
+                false if look.align == Align::Justified => (wide - (b.width - a.width), b.closer - a.closer),
+                false => (wide - (b.width - a.width), 0.0),
+            };
+            left + hung.0 + hung.1 < -closer.max(0.01)
+        };
+        // The node after one that has its line left empty: the text goes on from the same place on the line that follows.
+        let left_empty = |nodes: &[Node], from: usize| {
+            let node = &nodes[from];
+            let (at, carry, room) = (node.at, node.carry, room(node.line));
+            let made = Line { start: at, end: at, next: at, room, wide: room.width, carry, ..Line::default() };
+            let cost = node.cost + (1.0 + LEFT_EMPTY).powi(2);
+            Node { at, line: (node.line + 1).min(last), cost, from, carry, made: Some(made) }
+        };
         let first = self.first_at(start);
         let mut nodes = vec![Node { at: start, line: 0, cost: 0.0, from: usize::MAX, carry, made: None }];
+        while none_fits(&nodes[nodes.len() - 1], 0) {
+            nodes.push(left_empty(&nodes, nodes.len() - 1));
+        }
         // The nodes a line may still begin from.
-        let mut live = vec![0usize];
-        let mut firsts = vec![first];
+        let mut live: Vec<usize> = (0..nodes.len()).collect();
+        let mut firsts = vec![first; nodes.len()];
         for (n, end) in ends.iter().enumerate() {
             let to = self.first_at(end.at);
             let hyphen = end.hyphen.then_some(end.width);
@@ -546,6 +601,10 @@ impl Measured {
             for (k, &from) in live.iter().enumerate() {
                 let node = &nodes[from];
                 if node.at >= end.next && !(end.must && node.at == end.at) || !leads_on(node.line + 1, begins_next) {
+                    continue;
+                }
+                // No word is divided across what is in the way.
+                if end.divides() && is_followed(node.line) {
                     continue;
                 }
                 let begin = firsts[from];
@@ -688,6 +747,11 @@ impl Measured {
                 live.push(nodes.len());
                 firsts.push(begins_next);
                 nodes.push(Node { at: end.next, line, cost, from, carry: made.carry, made: Some(made) });
+                while none_fits(&nodes[nodes.len() - 1], n + 1) {
+                    live.push(nodes.len());
+                    firsts.push(begins_next);
+                    nodes.push(left_empty(&nodes, nodes.len() - 1));
+                }
             }
         }
         // The last of the nodes are those of the end of the paragraph.

@@ -2278,7 +2278,7 @@ move it in the text. **In line** puts it back where it was written.
 - **Along its shape** or **Along a square** about it, and of a box that is a square
   itself **Around it**; where
   there is room for the text at both sides, it goes on at both, from the one side to the
-  other on each line;
+  other on each line, and no word is divided between them;
 - **Above and below** only;
 - of a box, **Is printed over it**, or **Is hidden by it**: the text of another box that it
   reaches is printed over the box, or the box over the text.

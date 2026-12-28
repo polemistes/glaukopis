@@ -106,7 +106,8 @@ told.
      that is in its way too, so it goes along the shape by the same code (`shaped.rs`).
    - `down.rs` takes a text down one box, line after line until one has no room, and
      then seeks backwards for the best place to end.
-   - `lines.rs` chooses where the lines of a paragraph end, all of them together.
+   - `lines.rs` chooses where the lines of a paragraph end, all of them together. It is told which of them another
+     follows at the same height, on the other side of what is in the way (`Want::followed`): no word is divided there.
    - `ending.rs` looks back, when the last page but one of a division is there: where the last would have too few
      lines and that page cannot mend it, up to five pages before it are made again, with paragraphs on them a line
      longer or shorter.

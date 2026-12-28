@@ -88,7 +88,7 @@ impl Chosen {
     /// What is asked of where the lines of a thing of the row end.
     pub(super) fn of(&self, item: usize) -> Bounds<'_> {
         let whole = self.whole.get(&item).map_or(&[][..], Vec::as_slice);
-        Bounds { whole, stop: self.stop.filter(|stop| stop.0 == item).map(|stop| stop.1) }
+        Bounds { whole, followed: &[], stop: self.stop.filter(|stop| stop.0 == item).map(|stop| stop.1) }
     }
 }
 
@@ -1335,7 +1335,7 @@ impl Flow {
         let before = worst(&set.lines);
         let mut whole = vec![last.line.map_or(0, |l| l.end)];
         for _ in 0..3 {
-            let bounds = Bounds { whole: &whole, stop: None };
+            let bounds = Bounds { whole: &whole, ..Bounds::default() };
             let lines = self.round(last.of, set.from, &set.way, &laid.away[..set.away], space, bounds).lines;
             if worst(&lines) > before.max(1.0) + 0.1 {
                 break;

@@ -3,9 +3,11 @@ use serde_json::{Value, json};
 use super::book::Book;
 use super::feet_tests::noted;
 use super::flow::*;
-use super::flow_tests::{chapter, prose, small};
+use super::flow_tests::{chapter, prose, put_to_look_at, small};
 use super::paging::{Holds, Page, Piece};
-use crate::page_tests::{STYLE, corners, design, figure, figure_with, gallery, in_box, made, made_of, pieces, quoted};
+use crate::page_tests::{
+    STYLE, corners, design, figure, figure_with, gallery, in_box, made, made_of, nothing_is_lost, pieces, quoted,
+};
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
@@ -16,8 +18,8 @@ use crate::read::reading_tests::{
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
 use crate::tell::map_tests::maps_are_right;
-use glaukopis_document::fixtures::{captioned, count, kind, para, text};
-use glaukopis_document::{Block, Document, Inline, Stand};
+use glaukopis_document::fixtures::{boxed, captioned, count, kind, para, text};
+use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
 /// A picture that is not there, so wide, at a side or in the middle, with or without text beside it.
 pub(crate) fn shot(wide: u8, side: Option<Stand>, around: Option<bool>, caption: &str) -> Block {
@@ -1001,4 +1003,61 @@ fn a_formula_that_is_wider_than_its_box_is_told_of_where_it_is_not_made_smaller(
     assert!(told(true).is_empty(), "{:?}", told(true));
     let all = told(false);
     assert!(matches!(&all[..], [Trouble::Past { wide: true, turned: false, page: 1, .. }]), "{all:?}");
+}
+
+#[test]
+fn no_word_is_divided_across_a_round_image() {
+    let (folder, all) = gallery();
+    let list = |words: &str| kind("numbered", vec![text(words)]);
+    let long =
+        "Extraordinarily philosophical characteristics were unexplained by battlements notwithstanding everything.";
+    let blocks = (0..9).flat_map(|n| [prose(40 + n * 23, n), list(long)]).collect();
+    let mut doc = of(blocks);
+    doc.boxed.push(Section { blocks: vec![figure(&all[3], "")], ..boxed("seen", "") });
+    // A narrow column and a wide one, with an image so large; which stands in the middle, and at either side, where the
+    // corners over it and under it have text too as it is large.
+    for (width, size) in [(178.0, 56.0), (369.0, 224.0)] {
+        for hyphenate in [true, false] {
+            let (mut pairs, mut divided) = ([0, 0], 0);
+            for (which, at) in [(0, (width - size) / 2.0), (1, 0.0), (1, width - size)] {
+                let image = |top: f64| {
+                    shows(
+                        "seen",
+                        json!({"shape": "round", "away": 8, "order": 1,
+                        "inner": at, "top": top, "width": size, "height": size}),
+                    )
+                };
+                let boxes = json!({"high": image(31.0), "low": image(320.0)});
+                let page = json!({"width": width + 40.0, "height": 620, "inner": 20, "outer": 20, "boxes": boxes});
+                let d = design(json!({"pages": {"text": page}, "styles": {"text": {"hyphenate": hyphenate}}}));
+                let book = Book::new(read_with_pictures(&doc, &d, STYLE, Some(folder.path().into())), d);
+                // Every word is printed, once.
+                nothing_is_lost(&book.flow, &book.pages);
+                maps_are_right(&doc, &book);
+                for piece in book.pages.iter().flat_map(Page::text) {
+                    let lines = piece.filled.things.iter().filter_map(|put| match &put.what {
+                        Stands::Line(line) => Some((put, *line)),
+                        _ => None,
+                    });
+                    let lines: Vec<_> = lines.collect();
+                    for (n, (put, line)) in lines.iter().enumerate() {
+                        let words = &book.flow.text(put.of).unwrap().ready.text;
+                        assert!(line.next > line.start, "a part with nothing in it is none");
+                        let is_followed = lines.get(n + 1).is_some_and(|(next, _)| (next.y - put.y).abs() < 0.01);
+                        pairs[which] += usize::from(is_followed);
+                        divided += usize::from(line.hyphen);
+                        assert!(
+                            !is_followed || words[..line.next].ends_with([' ', '-']),
+                            "{:?}",
+                            &words[line.start..line.end]
+                        );
+                    }
+                }
+                let name = format!("round-image-{width}-{at}-{hyphenate}");
+                put_to_look_at(&book.flow, &book.pages, &book.design, &name);
+            }
+            assert!(pairs[0] > 12 && (pairs[1] > 12) == (size > 100.0), "{width}: {pairs:?}");
+            assert_eq!(divided > 12, hyphenate, "{width}: {divided}");
+        }
+    }
 }

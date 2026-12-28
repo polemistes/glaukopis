@@ -1315,7 +1315,7 @@ impl Flow {
         of: Of,
         (at, carry): (usize, Carry),
         rooms: &[(f64, f64)],
-        Bounds { whole, stop }: Bounds,
+        Bounds { followed, whole, stop }: Bounds,
         First { within, beside, large }: First,
     ) -> Arc<Vec<Line>> {
         let block = self.block(of);
@@ -1346,7 +1346,7 @@ impl Flow {
             Of::Item(item) if at == 0 => look.more_lines + self.given_to(item),
             _ => 0,
         };
-        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole, stop, more });
+        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, followed, whole, stop, more });
         if lines.is_empty() {
             // Nothing is written in it, or no more than its first letter: what is before its lines stands alone.
             let end = text.ready.text.len();
