@@ -467,6 +467,8 @@
         value={dial.value as Edge | null}
         step={dial.step}
         least={dial.least ?? 0}
+        each={stands.each}
+        onask={(way) => adjusting.ask(way, dial)}
         onchange={fix}
       />
     {:else if dial.of === 'tabs'}

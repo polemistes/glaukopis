@@ -17,15 +17,18 @@
     least: number;
     /** Of several that are not alike it gives what was said alone. */
     onchange: (value: Partial<Edge>) => void;
+    /** It is of each of several, of which it tells one: it gives what was said alone too, and less and more are asked of each. */
+    each?: boolean;
+    onask?: (way: -1 | 1) => void;
   }
 
-  let { label, value, colours, step, least, onchange }: Props = $props();
+  let { label, value, colours, step, least, onchange, each = false, onask }: Props = $props();
 
   let now = $derived<Partial<Edge>>(value ?? {});
 
   function say(change: Partial<Edge>) {
     now = { ...now, ...change };
-    onchange(now);
+    onchange(each ? change : now);
   }
 </script>
 
@@ -36,7 +39,10 @@
     mixed={now.width === undefined}
     unit="pt"
     {least}
-    onask={(way) => say({ width: Math.max(least, (now.width ?? least) + way * step) })}
+    onask={(way) =>
+      each && onask
+        ? onask(way)
+        : say({ width: Math.max(least, (now.width ?? least) + way * step) })}
     onfix={(width) => width !== null && say({ width })}
   />
   <ColourField

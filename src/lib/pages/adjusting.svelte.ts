@@ -94,6 +94,7 @@ import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
 import { sharedBy, withPart } from './everything/shared';
+import type { Edge as Line } from './fields/sides';
 import { writeLaid } from './laying';
 import {
   backFrom,
@@ -210,14 +211,11 @@ const FROM_SIDES = {
 } as const;
 
 /**
- * How large a box is and where it stands: of all boxes that a text runs through less and more are asked of each, from what
- * it has itself, and another edge that they are placed from leaves each where it is. A number that is written goes for all,
- * and turned by it each is so about its own middle.
+ * What is said of each of all boxes that a text runs through by how it is itself, also as it is written or chosen: another
+ * edge that they are placed from leaves each where it is, each is turned about its own middle, and of the line at one side
+ * each keeps what is not given. Any other number that is written goes for all as it is.
  */
-const OF_EACH: ReadonlySet<DialId> = new Set([
-  ...['boxWidth', 'boxHeight', 'from', 'panel', ...Object.values(FROM_SIDES)],
-  ...['boxMost', 'order', 'textOrder', 'turn'],
-]);
+const isOfItself = ({ id, of }: Dial) => id === 'from' || id === 'turn' || of === 'edge';
 
 const NOTHING: Saying = { said: {} };
 const sign = (saying: Saying) => JSON.stringify(saying);
@@ -536,8 +534,8 @@ export class Adjusting {
   ask(way: -1 | 1, of: Dial) {
     if (this.#all.length) return this.#askAll(way, of);
     const { dial, place, before } = this.#where(of);
+    if (place && this.#isOfEach(dial, place)) return this.#askEach(way, dial, place);
     if (!place || isChosen(dial)) return;
-    if (this.#isOfEach(dial, place)) return this.#askEach(way, dial, place);
     if (way < 0 && !canLess(dial, place, this.#now?.told)) return;
     const around = this.#askedIn(dial);
     const line = this.#lineNow(around);
@@ -570,9 +568,11 @@ export class Adjusting {
     if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
-    // Placed from other edges each box of a text stays where it is, and each is turned about its own middle.
-    if ((dial.id === 'from' || dial.id === 'turn') && this.#isOfEach(dial, place)) {
-      this.#sayOfEach(dial, place, (one) => ({ to, saying: fixed(one, place, to) }));
+    if (place.at === 'through' && isOfItself(dial)) {
+      this.#sayOfEach(dial, place, (one, _, before) => {
+        const so = withPart(one, to);
+        return { to: so, saying: { said: { ...before.said, ...fixed(one, place, so).said } } };
+      });
       return true;
     }
     if (this.#turnOver(dial, to)) return true;
@@ -618,12 +618,21 @@ export class Adjusting {
 
   // ---- all boxes that a text runs through, each by how it is ----
 
-  /** Whether a dial is said of each of the boxes of a text by how that is itself, and not the same of all. */
-  readonly #isOfEach = ({ id }: Dial, { at }: Place) => at === 'through' && OF_EACH.has(id);
+  /** Whether less and more of a dial are asked of each of the boxes of a text, from what that has itself: of every number of a box. */
+  readonly #isOfEach = (dial: Dial, { at }: Place) =>
+    at === 'through' && (!isChosen(dial) || dial.of === 'edge');
 
   /** Asks for less, or for more, of each box of a text than it has itself. Where one of them cannot have that, nothing is asked. */
   #askEach(way: -1 | 1, of: Dial, place: Place) {
     this.#sayOfEach(of, place, (dial, { now }, before) => {
+      if (dial.of === 'edge') {
+        const line = dial.value as Line;
+        const [name] = namesAt(dial, place);
+        const was = Number(before.said[name] ?? line.width);
+        const width = Math.max(dial.least ?? 0, rounded(was + way * dial.step));
+        const saying = { said: { ...before.said, [name]: width } };
+        return width === was ? null : { to: { ...line, width }, saying };
+      }
       const to = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
       const can = way < 0 ? canLess(dial, place, now.told) : within(dial, to);
       return can ? { to, saying: asked(dial, place, before, way) } : null;
@@ -632,8 +641,8 @@ export class Adjusting {
 
   /**
    * Says something of each box that the text of the box that is taken runs through: what `say` makes of its dial, of how it is
-   * and of what is said of it already, all in one step of undo; where that comes `to` nothing, it is let go of. How each is, is
-   * asked first: one time after another.
+   * and of what is said of it already, all in one step of undo; where that comes `to` nothing, it is let go of. Those that it
+   * does nothing to stay as they are, unless that are all. How each is, is asked first: one time after another.
    */
   #sayOfEach(
     of: Dial,
@@ -644,12 +653,15 @@ export class Adjusting {
     this.#line = this.#line
       .then(async () => {
         const taken = this.#takenBox();
-        const all = (await this.#eachThrough()).flatMap(({ box, one }) => {
+        const have = (await this.#eachThrough()).flatMap(({ box, one }) => {
           const dial = one.dials.find((dial) => dial.id === of.id);
-          if (!dial) return [];
+          return dial ? [{ box, one, dial }] : [];
+        });
+        const does = have.filter(({ dial }) => !dial.off);
+        const all = (does.length ? does : have).map(({ box, one, dial }) => {
           const names = withParts(namesAt(dial, place));
           const said = say(dial, one, { said: saidOf(this.#project, this.#at, box, names) });
-          return [{ box, one, dial, said }];
+          return { box, one, dial, said };
         });
         if (takes !== this.#taking.takes || !all.every(({ said }) => said)) return;
         this.change(() => {
@@ -778,7 +790,7 @@ export class Adjusting {
     }
     const { dial, place, before } = this.#where(of);
     if (!place || !isSaid(before)) return;
-    if ((dial.id === 'from' || dial.id === 'turn') && this.#isOfEach(dial, place))
+    if ((dial.id === 'from' || dial.id === 'turn') && place.at === 'through')
       return this.#sayOfEach(dial, place, () => ({ to: undefined, saying: NOTHING }));
     const said = this.#turnedBack(dial, place, this.#now);
     if (said) return this.sayOfBox(said);

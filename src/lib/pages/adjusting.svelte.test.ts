@@ -47,7 +47,7 @@ const core = {
   /** The boxes that lie on it besides that of the text; and which of them have no room, by what they contain. */
   more: [] as MapBox[],
   /** What is said of how large some of them are and where they stand, by their names; of any other the same is told of each. */
-  sides: {} as Record<string, Record<string, number>>,
+  sides: {} as Record<string, Record<string, unknown>>,
   /** The design that the page is told to be of; where it is not told, no other is of its design yet. */
   laid: undefined as { design: string } | undefined,
   /** Where the page is folded: it has a panel more than that. */
@@ -58,7 +58,10 @@ const core = {
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
-const OF_SIDES = { inner: null, outer: null, top: null, foot: null, width: null, height: null };
+const OF_SIDES = {
+  ...{ inner: null, outer: null, top: null, foot: null, width: null, height: null },
+  ...{ borderWidthTop: null, borderTop: null },
+};
 const steps = [{ block: 0 }];
 /** Past the last letter of any text: all the words of a paragraph are asked for. */
 const LAST = 2 ** 32 - 1;
@@ -1028,7 +1031,7 @@ describe('where a box is placed from', () => {
 
 describe('all boxes that a text runs through', () => {
   /** Two boxes with one text, the one wider than the other and further from the inner margin, each with what else it says; the first is taken. */
-  async function both(b1: Record<string, number> = {}, b2: Record<string, number> = {}) {
+  async function both(b1: Record<string, unknown> = {}, b2: Record<string, unknown> = {}) {
     const set = await setUp();
     const { project, tides, take, to, adjusting, settled } = set;
     const carries = { element: tides };
@@ -1104,6 +1107,107 @@ describe('all boxes that a text runs through', () => {
     show(Row, { adjusting, dial: adjusting.dialOf('order')! });
     say(one<HTMLInputElement>('[data-setting="order"] input'), '7');
     expect(said('order')).toEqual({ b1: 7, b2: 7 });
+  });
+
+  it('have each a little less or more than it has itself at every number of a box, in one step of undo', async () => {
+    const half = PT_PER.mm / 2;
+    const line = { border: '#000000', borderTop: '#000000' };
+    const { project, press, said } = await both(
+      {
+        ...{
+          away: 5,
+          shrink: 0.5,
+          inset: 4,
+          insetTop: 2,
+          insetBottom: 2,
+          insetStart: 2,
+          insetEnd: 2,
+        },
+        ...{
+          ...line,
+          columns: 2,
+          gap: 10,
+          gapLine: 1,
+          borderWidth: 1,
+          corners: 3,
+          borderWidthTop: 2,
+        },
+      },
+      {
+        ...{
+          away: 8,
+          shrink: 0.8,
+          inset: 6,
+          insetTop: 7,
+          insetBottom: 8,
+          insetStart: 9,
+          insetEnd: 5,
+        },
+        ...{
+          ...line,
+          columns: 4,
+          gap: 20,
+          gapLine: 3,
+          borderWidth: 4,
+          corners: 9,
+          borderWidthTop: 5,
+        },
+      },
+    );
+    const rows = [
+      ['boxAway', 'away', half],
+      ['shrink', 'shrink', 0.05],
+      ['inset', 'inset', half],
+      ['insetTop', 'insetTop', half],
+      ['insetBottom', 'insetBottom', half],
+      ['insetStart', 'insetStart', half],
+      ['insetEnd', 'insetEnd', half],
+      ['columns', 'columns', 1],
+      ['gap', 'gap', half],
+      ['gapLine', 'gapLine', 0.1],
+      ['corners', 'corners', half],
+      ['borderWidth', 'borderWidth', 0.25],
+      ['borderAtTop', 'borderWidthTop', 0.25],
+    ] as const;
+    for (const [id, name, step] of rows) {
+      const { b1, b2 } = said(name) as Record<string, number>;
+      for (const [way, by] of [
+        ['more', step],
+        ['less', -step],
+      ] as const) {
+        await press(id, way);
+        expect(said(name), `${id} ${way}`).toEqual({
+          ...{ b1: expect.closeTo(b1 + by, 2), b2: expect.closeTo(b2 + by, 2) },
+        });
+        project.undo();
+        expect(said(name), id).toEqual({ b1, b2 });
+      }
+    }
+  });
+
+  it('are asked for no less where a number is nothing to one of them, which does not hold the others back', async () => {
+    const ground = { ground: '#eeeeee' };
+    const { press, said } = await both({ ...ground, corners: 9 }, { ground: null, corners: 0 });
+    await press('corners', 'less');
+    expect(said('corners')).toEqual({ b1: expect.closeTo(9 - PT_PER.mm / 2, 2), b2: 0 });
+  });
+
+  it('keep each the colour of its line at one side, as that is made thicker for all', async () => {
+    const { adjusting, project, settled, press, said } = await both(
+      { border: '#000000', borderWidth: 1 },
+      { border: '#000000', borderWidth: 1, borderWidthTop: 5, borderTop: '#8a1c1c' },
+    );
+    await press('borderAtTop', 'more');
+    await press('borderAtTop', 'more');
+    expect(said('borderWidthTop')).toEqual({ b1: 1.5, b2: 5.5 });
+    expect(said('borderTop')).toEqual({ b1: undefined, b2: '#8a1c1c' });
+    project.undo();
+    project.undo();
+    show(Row, { adjusting, dial: adjusting.dialOf('borderAtTop')! });
+    say(one<HTMLInputElement>('[data-setting="borderAtTop"] input'), '3');
+    await settled();
+    expect(said('borderWidthTop')).toEqual({ b1: 3, b2: 3 });
+    expect(said('borderTop')).toEqual({ b1: undefined, b2: '#8a1c1c' });
   });
 
   it('all get the number that is written, also where the one that is selected has it already', async () => {
