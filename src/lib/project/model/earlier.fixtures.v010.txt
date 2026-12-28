@@ -1,0 +1,194 @@
+/**
+ * Writes `earlier.fixtures.v010.json`: a project made by the code of v0.1.0, as `Y.encodeStateAsUpdate` gives it, and what
+ * that same code said of the words of each text.
+ */
+
+import { writeFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { writeBody } from './blocks';
+import { Project } from './project.svelte';
+import { blocksText, readBody, type Block, type Inline } from './text';
+
+const HASH = 'a'.repeat(64);
+const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
+  kind: 'text',
+  text,
+  marks,
+});
+const p = (...content: Inline[]): Block => ({ kind: 'paragraph', content });
+const line = (text: string, indent = 0, kind: 'line' | 'speaker' | 'direction' = 'line') => ({
+  kind,
+  indent,
+  content: text ? [t(text)] : [],
+});
+const figure = (id: string, numbered: boolean, ...caption: Inline[]): Block => ({
+  kind: 'figure',
+  id,
+  file: HASH,
+  extension: 'png',
+  name: `${id}.png`,
+  caption,
+  alt: '',
+  width: 60,
+  numbered,
+});
+const table = (id: string, ...caption: Inline[]): Block => ({
+  kind: 'table',
+  id,
+  caption,
+  rows: [[{ content: [p(t('A cell'))], colspan: 1, rowspan: 1, header: false }]],
+  numbered: true,
+  width: 0,
+});
+
+function find(at: Y.XmlFragment, words: string): { text: Y.XmlText; index: number } {
+  for (const part of at.toArray()) {
+    if (part instanceof Y.XmlText) {
+      const index = (part.toDelta() as { insert: string }[])
+        .map((run) => run.insert)
+        .join('')
+        .indexOf(words);
+      if (index >= 0) return { text: part, index };
+    } else if (part instanceof Y.XmlElement) {
+      const found = find(part, words);
+      if (found) return found;
+    }
+  }
+  return null as never;
+}
+
+const texts: Record<string, Block[]> = {
+  Quoted: [
+    p(t('Before.')),
+    {
+      kind: 'blockquote',
+      content: [
+        p(t('Sing, goddess, the wrath.')),
+        { kind: 'blockquote', content: [p(t('Of Achilles.', { em: {} }))] },
+        { kind: 'bullet_list', items: [[p(t('A point quoted'))]] },
+        figure('quoted', false, t('An owl')),
+        { kind: 'verse', start: null, by: 5, lines: [line('A verse quoted', 2)] },
+      ],
+    },
+    p(t('After.')),
+  ],
+  Verse: [
+    {
+      kind: 'verse',
+      start: 1,
+      by: 5,
+      lines: [
+        line('Nurse', 0, 'speaker'),
+        line('If only the Argo had never flown'),
+        line('through the dark Clashing Rocks', 1),
+        line('She weeps.', 0, 'direction'),
+        line(''),
+        line('three'),
+        line('four'),
+        line('five'),
+        line('six'),
+      ],
+    },
+    { kind: 'verse', start: 41, by: 2, lines: ['a', 'b', 'c', 'd'].map((one) => line(one)) },
+    { kind: 'verse', start: null, by: 5, lines: ['a', 'b'].map((one) => line(one)) },
+    p(
+      t('Prose with a note'),
+      { kind: 'footnote', content: [t('The note.')] },
+      t(' and '),
+      { kind: 'math', tex: 'x' },
+      t('.'),
+    ),
+  ],
+  Script: [
+    { kind: 'script', part: 'scene', content: [t('Int. Palace – night')] },
+    { kind: 'script', part: 'action', content: [t('She enters.')] },
+    { kind: 'script', part: 'character', content: [t('Nurse')] },
+    { kind: 'script', part: 'dialogue', content: [t('If only.')] },
+    { kind: 'passage', name: 'epigraph', content: [t('An epigraph')] },
+    { kind: 'passage', name: 'k1', content: [t('A kind of the writer')] },
+    { kind: 'passage', name: '', content: [t('Of no kind')] },
+  ],
+  Lists: [
+    {
+      kind: 'bullet_list',
+      items: [
+        [p(t('one'))],
+        [
+          p(t('two')),
+          { kind: 'ordered_list', start: 3, items: [[p(t('nested'))], [p(t('more'))]] },
+        ],
+        [p(t('three'))],
+      ],
+    },
+    { kind: 'ordered_list', start: 1, items: [[p(t('first'))], [p(t('second'))]] },
+    { kind: 'ordered_list', start: 1, items: [[p(t('another first'))]] },
+    p(t('Between.')),
+    {
+      kind: 'ordered_list',
+      start: 1,
+      items: [
+        [p(t('a')), p(t('a goes on'))],
+        [p(t('b')), { kind: 'blockquote', content: [p(t('a quotation in b'))] }],
+        [p(t('c')), figure('inlist', false)],
+        [p(t('d'))],
+      ],
+    },
+  ],
+  Beside: [
+    {
+      kind: 'parallel',
+      left: [{ kind: 'verse', start: 1, by: 1, lines: [line('Εἴθ᾽ ὤφελ᾽'), line('μὴ')] }],
+      right: [
+        p(t('If only.')),
+        { kind: 'bullet_list', items: [[p(t('a point'))]] },
+        { kind: 'blockquote', content: [p(t('a quotation'))] },
+      ],
+    },
+    // What the editor of v0.1.0 let stand in a side, and one of today does not.
+    {
+      kind: 'parallel',
+      left: [p(t('An image:')), figure('inside', true, t('Its caption')), p(t('and on'))],
+      right: [
+        table('tinside', t('What it says')),
+        { kind: 'equation', id: 'einside', tex: 'x = 1', numbered: true },
+      ],
+    },
+    p(t('After.')),
+  ],
+  Things: [
+    figure('f1', true, t('The shield')),
+    figure('f2', true),
+    table('t1', t('Forms')),
+    table('t2'),
+    { kind: 'equation', id: 'e1', tex: 'a = 1', numbered: true },
+    {
+      kind: 'row',
+      items: [figure('f3', true, t('One')), figure('f4', false, t('Two'))],
+    },
+  ],
+};
+
+it('a project of v0.1.0', () => {
+  const project = new Project(null);
+  const map = project.createMap('Old');
+  const { root } = project.map(map)!;
+  const told: Record<string, string> = {};
+  for (const [title, blocks] of Object.entries(texts)) {
+    const id = project.addChild(root, { title })!;
+    const body = project.fragment(id, 'body')!;
+    writeBody(body, blocks);
+    told[title] = blocksText(readBody(body), true);
+    const on = { Quoted: 'Achilles', Verse: 'Argo', Lists: 'nested', Beside: 'Its caption' }[title];
+    if (!on) continue;
+    const { text, index } = find(body, on);
+    const place = (at: number) =>
+      Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(text, at));
+    project.comment(id, { from: place(index), to: place(index + on.length), text: on }, `On ${on}`);
+  }
+  // A second map, and an element that stood loose beside the first.
+  project.createMap('Another');
+  const state = Buffer.from(Y.encodeStateAsUpdate(project.doc)).toString('base64');
+  expect(state.length).toBeGreaterThan(100);
+  writeFileSync('earlier.fixtures.v010.json', JSON.stringify({ state, told }, null, 1));
+});

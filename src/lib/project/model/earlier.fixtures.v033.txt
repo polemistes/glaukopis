@@ -1,0 +1,471 @@
+/**
+ * Writes `earlier.fixtures.v033.json`: projects made by the code of v0.3.3, each as `Y.encodeStateAsUpdate` gives it,
+ * and what that same code said of them: the words of each text, the numbers of its lines and of what is set off in it.
+ */
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import * as Y from 'yjs';
+import type { DocumentFormat } from '$lib/api/documents';
+import type { Template } from '$lib/api/templates';
+import { count, countingOf } from '$lib/figures/numbering.svelte';
+import { laidOver } from '$lib/look/changes';
+import { blockElements, writeBody } from './blocks';
+import { linesOf, stretches, stretchNumbers } from './lines';
+import { Project } from './project.svelte';
+import {
+  blocksText,
+  linemark as mark,
+  readBody,
+  paragraph,
+  type Block,
+  type Inline,
+  type ParagraphBlock,
+} from './text';
+import { PROJECT } from './types';
+
+const HASH = 'a'.repeat(64);
+
+const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
+  kind: 'text',
+  text,
+  marks,
+});
+const br: Inline = { kind: 'break' };
+const p = (...content: Inline[]): ParagraphBlock => paragraph(content);
+
+const figure = (id: string, numbered: boolean | null | undefined, ...caption: Inline[]): Block => ({
+  kind: 'figure',
+  id,
+  file: HASH,
+  extension: 'png',
+  name: `${id}.png`,
+  caption,
+  alt: '',
+  width: 60,
+  ...(numbered === undefined ? {} : { numbered }),
+}) as Block;
+const table = (id: string, numbered: boolean | null | undefined, ...caption: Inline[]): Block => ({
+  kind: 'table',
+  id,
+  caption,
+  rows: [
+    [
+      { content: [p(t('Form'))], colspan: 1, rowspan: 1, header: true },
+      { content: [p(t('Where'))], colspan: 1, rowspan: 1, header: true },
+    ],
+    [
+      { content: [p(t('mênis'))], colspan: 1, rowspan: 1, header: false },
+      { content: [p(t('Iliad')), p(t('1.1'))], colspan: 1, rowspan: 1, header: false },
+    ],
+  ],
+  width: 0,
+  ...(numbered === undefined ? {} : { numbered }),
+}) as Block;
+const equation = (id: string, numbered: boolean): Block => ({
+  kind: 'equation',
+  id,
+  tex: `${id} = 1`,
+  numbered,
+});
+
+/** What the core knows of a layout where a type says nothing, as much of it as the numbers go by. */
+const NOTHING = {
+  headings: { numbered: false, levels: [] },
+  figures: { numbered: false, label: 'Figure', reference: '', separator: '. ' },
+  tables: { numbered: false, label: 'Table', reference: '', separator: '. ' },
+  equations: { beforeNumber: '(', afterNumber: ')' },
+  verse: { every: 5, side: 'left' },
+  text: { refmarks: 'raised' },
+} as unknown as DocumentFormat;
+
+/** What the types that came with v0.3.3 come to (`crates/core/src/templates/come-to.json`). */
+const comeTo = JSON.parse(readFileSync('crates/core/src/templates/come-to.json', 'utf8'));
+
+function formatOf(project: Project, at: string): DocumentFormat {
+  const type = (id: string): DocumentFormat => {
+    const copy = project.templateCopy(id);
+    if (copy) return laidOver(type(copy.basedOn || 'plain'), copy.look as never);
+    return laidOver(NOTHING, comeTo[id] ?? comeTo.plain);
+  };
+  const { settings } = project.documentOf(at);
+  return laidOver(type(settings.template || 'plain'), project.lookOf(at).changes);
+}
+
+/** What was printed beside each line of a text, in the order of the text: *L5*, *R1234*; nothing beside most. */
+function linesTold(project: Project, blocks: readonly Block[], format: DocumentFormat): string[] {
+  const out: string[] = [];
+  const shown = new Map<number, (string | null)[]>();
+  for (const s of stretches(blocks)) {
+    const paragraphs = blocks.slice(s.from, s.to) as ParagraphBlock[];
+    const side = (s.side ?? format.verse.side) === 'right' ? 'R' : 'L';
+    stretchNumbers(
+      paragraphs,
+      s.numbering,
+      s.every || format.verse.every,
+      project.passageKinds,
+      s.only,
+      s.begins,
+    ).forEach((lines, i) =>
+      shown.set(
+        s.from + i,
+        lines.map((one) => one && side + one.label),
+      ),
+    );
+  }
+  blocks.forEach((b, i) => {
+    if (b.kind === 'paragraph')
+      out.push(...linesOf(b.content).map((_, nth) => shown.get(i)?.[nth] ?? ''));
+    else if (b.kind === 'parallel')
+      out.push(...linesTold(project, b.left, format), ...linesTold(project, b.right, format));
+    else if (b.kind === 'table')
+      for (const row of b.rows)
+        for (const cell of row) out.push(...linesTold(project, cell.content, format));
+    else if (b.kind === 'row') out.push(...linesTold(project, b.items, format));
+  });
+  return out;
+}
+
+/** What the old program said of every element, by the name of it. */
+function told(project: Project) {
+  const out: Record<string, unknown> = {};
+  for (const id of project.tree().sequence) {
+    const format = formatOf(project, id);
+    const counting = countingOf(format, project.documentOf(id).settings.language);
+    const numbers = count(project, id, counting);
+    const blocks = readBody(project.fragment(id, 'body')!);
+    out[project.node(id)!.title] = {
+      words: blocksText(blocks, true),
+      lines: linesTold(project, blocks, format),
+      things: numbers.all
+        .filter((one) => one.element === id && one.kind !== 'part')
+        .map(({ id, kind, number }) => [kind, id, number]),
+      label: [counting.label, counting.separator],
+      tableLabel: [counting.tableLabel, counting.tableSeparator],
+    };
+  }
+  return out;
+}
+
+const made: Record<string, { state: string; told: unknown }> = {};
+function keep(name: string, project: Project) {
+  made[name] = {
+    state: Buffer.from(Y.encodeStateAsUpdate(project.doc)).toString('base64'),
+    told: told(project),
+  };
+}
+
+const begun = (name: string) => {
+  const project = new Project(null);
+  project.begin(name);
+  return project;
+};
+function add(project: Project, title: string, blocks: Block[], under = PROJECT): string {
+  const id = project.addChild(under, { title })!;
+  writeBody(project.fragment(id, 'body')!, blocks);
+  return id;
+}
+
+/** The first run of words in a text that holds some words, and where in it they begin. */
+function find(at: Y.XmlFragment, words: string): { text: Y.XmlText; index: number } {
+  for (const part of at.toArray()) {
+    if (part instanceof Y.XmlText) {
+      const index = (part.toDelta() as { insert: string }[])
+        .map((run) => run.insert)
+        .join('')
+        .indexOf(words);
+      if (index >= 0) return { text: part, index };
+    } else if (part instanceof Y.XmlElement) {
+      const found = find(part, words);
+      if (found) return found;
+    }
+  }
+  return null as never;
+}
+
+/** A comment on some words of a text. */
+function comment(project: Project, element: string, words: string) {
+  const { text, index } = find(project.fragment(element, 'body')!, words);
+  const place = (at: number) =>
+    Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(text, at));
+  project.comment(
+    element,
+    { from: place(index), to: place(index + words.length), text: words },
+    `On ${words}`,
+  );
+}
+
+/** Things that have a number and a caption, in every way they could. */
+const things = (n: string): Block[] => [
+  p(t('As in '), { kind: 'crossref', target: `f1${n}`, form: 'full' }, t('.')),
+  figure(`f1${n}`, undefined, t('The shield of '), t('Achilles', { em: {} }), t(', '), {
+    kind: 'math',
+    tex: 'x',
+  }),
+  figure(`f2${n}`, undefined),
+  figure(`f3${n}`, true, t('One that is numbered'), br, t('in two lines '), {
+    kind: 'citation',
+    items: [{ id: 'r1', locator: '73' }],
+    mode: 'normal',
+  }),
+  figure(`f4${n}`, true),
+  figure(`f5${n}`, false, t('One that is not')),
+  figure(`f6${n}`, false),
+  figure(`f7${n}`, undefined, t('Written and emptied')),
+  p(t('Between.')),
+  table(`t1${n}`, undefined, t('Forms of the word')),
+  table(`t2${n}`, undefined),
+  table(`t3${n}`, true, t('Numbered '), { kind: 'crossref', target: `t1${n}`, form: 'number' }),
+  table(`t4${n}`, true),
+  table(`t5${n}`, false, t('Not numbered')),
+  table(`t6${n}`, false),
+  equation(`e1${n}`, true),
+  equation(`e2${n}`, false),
+  {
+    kind: 'row',
+    items: [
+      figure(`f8${n}`, undefined, t('Left')),
+      table(`t7${n}`, undefined, t('Right')),
+      equation(`e3${n}`, true),
+    ],
+  },
+  p(t('After it all.')),
+];
+
+/** Empties the caption of an image, as deleting its words does. */
+function empty(project: Project, element: string, words: string) {
+  const { text } = find(project.fragment(element, 'body')!, words);
+  text.delete(0, text.length);
+}
+
+const own = (id: string, basedOn: string, look: unknown): Template =>
+  ({
+    id,
+    name: id,
+    group: 'own',
+    description: '',
+    basedOn,
+    look,
+    contents: [{ part: 'body' }],
+    kinds: [],
+    passageKinds: [],
+    requirements: { words: null, abstractWords: null, keywords: null, anonymous: false, note: '' },
+    outputs: [],
+  }) as unknown as Template;
+
+/** A moment that was given a name. */
+const named = (project: Project) =>
+  project.doc.getMap('moments').set('m1', {
+    name: 'Before all',
+    time: 1765000000000,
+    by: null,
+    snapshot: Y.encodeSnapshot(Y.snapshot(project.doc)),
+  });
+
+it('captions, in a document of a type that numbers nothing', () => {
+  const project = begun('Captions');
+  named(project);
+  const a = add(project, 'Things', things(''));
+  empty(project, a, 'Written and emptied');
+  comment(project, a, 'shield');
+  comment(project, a, 'the word');
+  comment(project, a, 'After it');
+  keep('CAPTIONS', project);
+});
+
+it('captions, in documents of types that number them', () => {
+  const project = begun('Numbered');
+  project.setDocument(PROJECT, { template: 'nature', language: 'nb' });
+  for (const [title, document] of [
+    ['By the type', {}],
+    ['By a type that does not', { template: 'novel' }],
+    ['By the look', { look: { figures: { numbered: false }, tables: { separator: ': ' } } }],
+    ['On a line of its own', { template: 'apa-7-student', language: 'en-GB' }],
+    ['By a type of the writer', { template: 'mine', language: 'en-GB' }],
+  ] as const) {
+    const id = add(project, title, things(title));
+    empty(project, id, 'Written and emptied');
+    if (Object.keys(document).length) project.setDocument(id, document as never);
+  }
+  project.keepTemplate(own('mine', 'house', { tables: { label: 'Chart' } }));
+  project.keepTemplate(own('house', 'mla-9', { figures: { numbered: true }, tables: { numbered: false } }));
+  const cover = add(project, 'The cover', [figure('front', undefined)]);
+  project.setKind([cover], 'cover');
+  keep('NUMBERED', project);
+});
+
+type Said = Partial<ParagraphBlock>;
+const C: Said = { numbering: 'counted' };
+/** A paragraph of lines, each with what is said of it. */
+const lines = (said: Said, name: string, ...of: (string | [string, Parameters<typeof mark>[0]])[]) =>
+  paragraph(
+    of.flatMap((line, n) => [
+      ...(n ? [br] : []),
+      ...(typeof line === 'string' ? [t(line)] : [mark(line[1]), t(line[0])]),
+    ]),
+    name,
+    said as never,
+  );
+const plain = (n: number, word = 'line') => Array.from({ length: n }, (_, k) => `${word} ${k + 1}`);
+
+it('lines that are numbered', () => {
+  const project = begun('Lines');
+  const speaker = project.createPassageKind({
+    name: 'Chorus',
+    family: 'paragraph',
+    basedOn: 'speaker',
+    look: {},
+  } as never)!;
+  const verse = add(project, 'Verse', [
+    p(t('Before.')),
+    lines(C, 'line', ['one', { number: '1' }], ...plain(6)),
+    lines(C, 'speaker', 'Nurse'),
+    lines(C, speaker, 'All'),
+    lines(C, 'line', 'on', '', ['not counted', { counted: false, margin: 'ia. trim.' }], ...plain(4)),
+    lines(C, 'line', ['hidden', { hidden: true }], ['shown', { shown: true }], ['on', { continues: true, indent: 2 }]),
+    lines(C, 'line', ['1094a1', { number: '1094a1' }], ...plain(5)),
+    p(t('Between.')),
+    lines({ ...C, from: '41' }, 'line', ...plain(6)),
+    lines({ ...C, from: '45', every: 5 }, 'line', ...plain(6)),
+    lines({ ...C, from: '1', every: 2, side: 'right' }, 'line', ...plain(5)),
+    lines({ ...C, from: '1', only: 'line' }, 'line', ...plain(4)),
+    lines({ ...C, from: '1', only: 'line' }, 'quote', 'A quotation', 'passed over'),
+    lines({ ...C, from: '1', only: 'line' }, 'line', ...plain(2)),
+  ]);
+  comment(project, verse, 'Nurse');
+  comment(project, verse, 'not counted');
+  add(project, 'Odd', [
+    // Nothing is counted before the first number.
+    lines(C, 'line', 'nothing', 'nothing', ['10', { number: '10' }], ...plain(6)),
+    p(t('Between.')),
+    // Nothing is counted at all: no number was ever given.
+    lines({ ...C, every: 2 }, 'line', ...plain(4)),
+    p(t('Between.')),
+    // Ranges, noughts, letters, and what has no number in it.
+    lines({ ...C, every: 1 }, 'line', ['a', { number: '4-6' }], 'b', 'c', ['d', { number: '0098' }], 'e', 'f'),
+    lines({ ...C, every: 1 }, 'line', ['g', { number: '11b' }], 'h', ['i', { number: '*' }], 'j'),
+    p(t('Between.')),
+    lines({ ...C, every: 1, from: '7' }, 'line', ['a', { number: '*' }], 'b', ['c', { number: '3' }], 'd'),
+    p(t('Between.')),
+    // A number given to what is not counted, before the count began and after.
+    lines({ ...C, every: 1 }, 'speaker', ['Nurse', { number: '9' }]),
+    lines({ ...C, every: 1 }, 'line', ['a', { number: '20' }], 'b'),
+    lines({ ...C, every: 1 }, 'direction', ['She weeps', { number: '30' }]),
+    lines({ ...C, every: 1 }, 'line', 'c', ['d', { number: '40', counted: false }], 'e', ['', { number: '50' }], 'f'),
+    // Numbers that are hidden though they were given.
+    lines({ ...C, every: 1 }, 'line', ['g', { number: '60', hidden: true }], 'h', [
+      'i',
+      { number: '70', hidden: true, counted: false },
+    ]),
+    lines({ ...C, every: 1, from: 'x' }, 'line', 'no number to begin from'),
+    // A line with an inline number and nothing else is counted.
+    paragraph([t('a'), br, { kind: 'refmark', label: '327a' }, br, t('c')], 'line', { ...C, every: 1, from: '1' } as never),
+    // The first of a list that is given its number, in a stretch and out of one.
+    lines({ ...C, every: 1, from: '1' }, 'numbered', ['third', { number: '3' }], 'more'),
+    lines({}, 'numbered', ['fifth', { number: '5' }]),
+    // Said of a paragraph that is not numbered.
+    lines({ every: 3, side: 'right' }, 'line', ['a', { number: '8', shown: true }]),
+  ]);
+  add(project, 'Given', [
+    lines({ numbering: 'given' }, 'line', ['a', { number: '1' }], 'b', ['c', { number: '12', margin: 'note' }]),
+    lines({ numbering: 'given', side: 'right' }, 'text', ['Prose', { number: '1094a', hidden: true }], [
+      'more',
+      { number: 'b5', counted: false },
+    ]),
+  ]);
+  add(project, 'Beside', [
+    {
+      kind: 'parallel',
+      left: [lines({ ...C, from: '1', every: 2 }, 'line', ...plain(3)), lines({ ...C, from: '1', every: 2 }, 'line', 'on')],
+      right: [lines({ ...C, from: '1', every: 2 }, 'line', ...plain(5)), lines({ numbering: 'given' }, 'line', ['g', { number: '3' }])],
+    },
+    lines({ ...C, from: '1', every: 2 }, 'line', ...plain(3)),
+    {
+      kind: 'table',
+      id: 'cells',
+      caption: [],
+      rows: [
+        [
+          { content: [lines({ ...C, from: '1', every: 2 }, 'line', ...plain(3))], colspan: 1, rowspan: 1, header: false },
+          { content: [lines({ ...C, from: '1', every: 2 }, 'line', ...plain(2)), p(t('x'))], colspan: 1, rowspan: 1, header: false },
+        ],
+      ],
+      width: 0,
+    } as Block,
+    { ...lines({ ...C, from: '1', every: 2 }, 'line', ...plain(3)), rich: 'first' } as Block,
+    lines({ ...C, from: '1', every: 2 }, 'line', 'on after the sheet', 'and on'),
+  ]);
+  const look = add(project, 'By the look', [
+    lines({ ...C, from: '1' }, 'line', ...plain(4)),
+    lines({ ...C, from: '1', side: 'left' }, 'line', ...plain(4)),
+  ]);
+  project.setDocument(look, { look: { verse: { every: 3, side: 'right' } } } as never);
+  keep('LINES', project);
+});
+
+it('inline numbers, lines of the page, sheets, clones and copies', () => {
+  const project = begun('Rest');
+  named(project);
+  const inline = add(project, 'Inline', [
+    p({ kind: 'refmark', label: '3:16' }, t('For God so loved '), { kind: 'refmark', label: '17' }, t('the world'), {
+      kind: 'footnote',
+      content: [t('As in '), { kind: 'refmark', label: '327a' }, t(' there.')],
+    }),
+    lines({ ...C, from: '1', every: 1 }, 'line', 'sing', 'goddess'),
+  ]);
+  comment(project, inline, 'loved');
+  comment(project, inline, 'the world');
+  const margin = add(project, 'In the margin', [p(t('Of justice '), { kind: 'refmark', label: '327b' }, t('and more'))]);
+  project.setDocument(margin, { look: { text: { refmarks: 'margin' } } } as never);
+  const pages = add(project, 'Lines of the page', [p(t('Prose.'))]);
+  project.setDocument(pages, { lineNumbers: true });
+  const off = add(project, 'No lines of the page', [p(t('Prose.'))]);
+  project.setDocument(off, { template: 'mind', lineNumbers: false });
+  const sheet = add(project, 'A sheet', [
+    p(t('Before.')),
+    ...([
+      { ...p(t('Come '), t('one', { font: { family: 'Futura' } }), t(' and all', { size: { pt: 20 }, colour: { value: '#a02020' }, strong: {} })), rich: 'first', hand: { align: 'center' } },
+      { ...p(t('A heading by hand')), rich: 'in', hand: { heading: 1 } },
+      { ...(table('insheet', true, t('In a sheet')) as object), rich: 'in' },
+      { ...(figure('infigure', false, t('An owl')) as object), rich: 'in' },
+      { ...p(t('Words '), { kind: 'refmark', label: '5' }, t('and more')), rich: 'in' },
+    ] as unknown as Block[]),
+    p(t('After.')),
+  ]);
+  comment(project, sheet, 'In a sheet');
+  comment(project, sheet, 'one');
+  // Set by hand on words that stand on no sheet: the old program let nobody do that, and it is done by hand here.
+  const out = add(project, 'Out of a sheet', [p(t('Some words here', { em: {} }))]);
+  project.transact(() =>
+    find(project.fragment(out, 'body')!, 'words').text.format(5, 5, {
+      font: { family: 'Futura' },
+      size: { pt: 9 },
+      colour: { value: '#111111' },
+    }),
+  );
+  comment(project, out, 'words');
+  const [copy] = project.copy([inline], PROJECT);
+  project.setTitle(copy, 'A copy');
+  const [behind] = project.copy([margin], PROJECT);
+  project.setTitle(behind, 'A copy that is behind');
+  find(project.fragment(margin, 'body')!, 'and more').text.insert(0, 'now ');
+  const clone = project.addChild(PROJECT, { title: 'A clone' })!;
+  expect(project.setInclude(clone, inline)).toBe(true);
+  keep('REST', project);
+});
+
+it('nothing that is read otherwise now', () => {
+  const project = begun('Nothing');
+  add(project, 'Plain', [
+    p(t('Words with '), t('marks', { em: {} }), { kind: 'footnote', content: [t('A note.')] }),
+    lines({}, 'line', ['a', { margin: 'ia.', indent: 2 }], 'b'),
+    lines({}, 'numbered', ['third', { number: '3' }]),
+  ]);
+  keep('NOTHING', project);
+});
+
+it('are written', () => {
+  expect(Object.keys(made)).toHaveLength(5);
+  expect(blockElements).toBeDefined();
+  writeFileSync('earlier.fixtures.v033.json', JSON.stringify(made, null, 1));
+});
