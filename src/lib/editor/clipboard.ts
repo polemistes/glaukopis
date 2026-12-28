@@ -611,31 +611,35 @@ function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): D
  * their words inside their span, and all with the look that it has where it is written
  * (`copied-looks.ts`), so that what is pasted elsewhere reads as the text does; pasted
  * back here, all is read by what is said of each paragraph and citation as
- * before. `seen` is asked anew at each copy.
+ * before. `seen` is asked anew at each copy, and once for all of it: what it
+ * says may be gathered from the whole text.
  */
 export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
   const base = DOMSerializer.fromSchema(schema);
   const nodes = { ...base.nodes };
   const { citation, field, crossref, place, figure, paragraph } = nodes;
+  /** What the copy that is being written is seen with. */
+  let copying: Seen | null = null;
+  const now = () => copying ?? seen();
   /** What is written of a node, with its words in it. */
   const saying = (written: DOMOutputSpec, words: string) =>
     [...(written as [string, object]), words] as DOMOutputSpec;
   if (citation)
-    nodes.citation = (node) => saying(citation(node), citationText(node, seen().language));
-  if (field) nodes.field = (node) => saying(field(node), seen().field?.(node) ?? '');
+    nodes.citation = (node) => saying(citation(node), citationText(node, now().language));
+  if (field) nodes.field = (node) => saying(field(node), now().field?.(node) ?? '');
   if (crossref)
     nodes.crossref = (node) => {
-      const says = seen().pointed?.(String(node.attrs.target), pointingIn(node));
+      const says = now().pointed?.(String(node.attrs.target), pointingIn(node));
       return saying(crossref(node), says ?? '');
     };
-  if (place) nodes.place = (node) => saying(place(node), seen().field?.(node) ?? '');
+  if (place) nodes.place = (node) => saying(place(node), now().field?.(node) ?? '');
   // What has no letter is nothing to the web view, which puts no HTML on the clipboard where all of it is so: an image
   // that was copied or cut by itself was then gone. A space in it is read back as nothing.
   if (figure) nodes.figure = (node) => saying(figure(node), '\u00a0');
   // The name of an element that is copied with its text is a heading there, and a paragraph where it is pasted here.
   if (paragraph)
     nodes.paragraph = (node) => {
-      const level = seen().headings?.get(node);
+      const level = now().headings?.get(node);
       return level ? [`h${Math.min(6, level)}`, 0] : paragraph(node);
     };
   return new (class extends DOMSerializer {
@@ -645,11 +649,17 @@ export function copiedHtml(schema: Schema, seen: () => Seen): DOMSerializer {
       options?: { document?: Document },
       target?: HTMLElement | DocumentFragment,
     ): HTMLElement | DocumentFragment {
-      const out = super.serializeFragment(fragment, options, target);
-      const { language, own = [], design, image, notes } = seen();
-      grouped(out, own);
-      if (!target) showToOthers(out, { language, own, design, image, notes });
-      return out;
+      const outer = copying;
+      const all = (copying ??= seen());
+      try {
+        const out = super.serializeFragment(fragment, options, target);
+        const { language, own = [], design, image, notes } = all;
+        grouped(out, own);
+        if (!target) showToOthers(out, { language, own, design, image, notes });
+        return out;
+      } finally {
+        copying = outer;
+      }
     }
   })(nodes, base.marks);
 }

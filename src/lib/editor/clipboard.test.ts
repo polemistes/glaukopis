@@ -257,6 +257,40 @@ describe('what is copied', () => {
     expect(back(html)).toEqual(text.toJSON());
   });
 
+  it('asks once for each copy what it is seen with, however long it is, and anew for the next', () => {
+    const paragraphs = Array.from({ length: 50 }, (_, n) =>
+      p(
+        { kind: n % 2 ? 'item' : 'text' },
+        `${n}: `,
+        nodes.field.create({ says: 'count' }),
+        nodes.place.create({ numbering: 'P' }),
+        nodes.crossref.create({ target: 'f', form: 'number' }),
+      ),
+    );
+    const text = bodySchema.node('doc', null, [...paragraphs, ...doc().content.content]);
+    let asked = 0;
+    const serializer = copiedHtml(bodySchema, () => {
+      const nth = ++asked;
+      return {
+        language: 'en',
+        field: (one) => `[${one.type.name} ${nth}]`,
+        pointed: (target) => `[${target} ${nth}]`,
+      };
+    });
+    const copied = () => {
+      const holder = document.createElement('div');
+      holder.append(serializer.serializeFragment(text.content));
+      return [...holder.querySelectorAll('p')].slice(0, 50).map((one) => one.textContent);
+    };
+    const says = (nth: number) =>
+      paragraphs.map((_, n) => `${n}: [field ${nth}][place ${nth}][f ${nth}]`);
+    expect(copied()).toEqual(says(1));
+    expect(asked).toBe(1);
+    // What was seen at the first copy is not kept for the next.
+    expect(copied()).toEqual(says(2));
+    expect(asked).toBe(2);
+  });
+
   it('pasted back from the HTML that the pages copy, it is the text it was', () => {
     expect(back(copiedOf(new Slice(doc().content, 0, 0), { language: 'en' }).html)).toEqual(
       doc().toJSON(),
