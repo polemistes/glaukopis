@@ -98,6 +98,11 @@ written where it holds, in the text of the part, as if it had always been so.
   never changes or translates what they wrote, and puts nothing on a page they
   did not place. A default is seen and changed at the thing itself. No rule is
   made for one type of document.
+- **Nothing goes by the name of a kind.** What a kind of paragraph or of words is to a rule, it says
+  itself, as a fact that a document type can hold; no rule asks whether a kind is *speaker*, *text* or
+  any other by its name, least of all in the core (the owner, 2026-12-28). The kinds that come with the
+  program still lie as a list in the core (`crates/document/src/kinds.rs`), and a few rules of the numbering
+  still name one: nothing more is added to either, and what becomes of them the owner decides.
 - **The plain, conventional interface first.** Things are named, not
   described: *Caption*, *Zoom in*. Few words, no hints, no tooltip that
   repeats its button. A help text is there only where one could not use the
