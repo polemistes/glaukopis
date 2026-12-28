@@ -209,7 +209,8 @@ const FROM_SIDES = {
 
 /**
  * How large a box is and where it stands: of all boxes that a text runs through less and more are asked of each, from what
- * it has itself, and another edge that they are placed from leaves each where it is. A number that is written goes for all.
+ * it has itself, and another edge that they are placed from leaves each where it is. A number that is written goes for all,
+ * and turned by it each is so about its own middle.
  */
 const OF_EACH: ReadonlySet<DialId> = new Set([
   ...['boxWidth', 'boxHeight', 'from', ...Object.values(FROM_SIDES)],
@@ -559,11 +560,12 @@ export class Adjusting {
     if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
-    if (this.#turnOver(dial, to)) return true;
-    if (dial.id === 'from' && this.#isOfEach(dial, place)) {
+    // Placed from other edges each box of a text stays where it is, and each is turned about its own middle.
+    if ((dial.id === 'from' || dial.id === 'turn') && this.#isOfEach(dial, place)) {
       this.#sayOfEach(dial, place, (one) => ({ to, saying: fixed(one, place, to) }));
       return true;
     }
+    if (this.#turnOver(dial, to)) return true;
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
@@ -585,6 +587,11 @@ export class Adjusting {
     const room = roomOf(rect, was, isHigh(said));
     const on = { ...now.map, panel: box.panel };
     return { turn, ...placeOf(on, now.page, roomOf(rect, turn, true), said, room) };
+  }
+  /** The same where it is let go of how a box is turned. One that was drawn is then turned by nothing, as where that is written. */
+  #turnedBack(dial: Dial, now: Taken | null): BoxSaid | null {
+    const said = now?.drawn ? this.#turned(dial, 0, now) : null;
+    return said && { ...said, turn: undefined };
   }
   /** Turns the box that is taken so. Whether it was such. */
   #turnOver(dial: Dial, to: unknown): boolean {
@@ -609,7 +616,8 @@ export class Adjusting {
 
   /**
    * Says something of each box that the text of the box that is taken runs through: what `say` makes of its dial, of how it is
-   * and of what is said of it already, all in one step of undo. How each is, is asked first: one time after another.
+   * and of what is said of it already, all in one step of undo; where that comes `to` nothing, it is let go of. How each is, is
+   * asked first: one time after another.
    */
   #sayOfEach(
     of: Dial,
@@ -631,7 +639,8 @@ export class Adjusting {
         this.change(() => {
           for (const { box, one, dial, said } of all) {
             const { to, saying } = said!;
-            const turned = this.#turned(dial, to, one.now);
+            const turned =
+              to === undefined ? this.#turnedBack(dial, one.now) : this.#turned(dial, to, one.now);
             const says = [{ dial, saying }, ...this.#goesWith(dial, place, to, one)];
             if (turned) sayOfAll(this.#project, this.#at, [box], turned);
             else this.#writeThrough([box], place, says);
@@ -640,9 +649,9 @@ export class Adjusting {
         this.#choose(keyOf(place));
         this.#sinceNow().delete(of.id);
         const own = all.find(({ box }) => box.page === taken?.page && box.name === taken.name);
-        this.#ahead = own?.said
-          ? { dial: of.id, value: own.said.to, said: this.#project.pagesChanged }
-          : null;
+        const value = own?.said?.to;
+        const { pagesChanged } = this.#project;
+        this.#ahead = value === undefined ? null : { dial: of.id, value, said: pagesChanged };
       })
       .catch((error) => console.warn('the boxes of a text were not changed', error));
   }
@@ -748,9 +757,10 @@ export class Adjusting {
     }
     const { dial, place, before } = this.#where(of);
     if (!place || !isSaid(before)) return;
-    // One that was drawn is then turned by nothing, as where that is written.
-    const said = this.#now?.drawn ? this.#turned(dial, 0, this.#now) : null;
-    if (said) return this.sayOfBox({ ...said, turn: undefined });
+    if (dial.id === 'turn' && this.#isOfEach(dial, place))
+      return this.#sayOfEach(dial, place, () => ({ to: undefined, saying: NOTHING }));
+    const said = this.#turnedBack(dial, this.#now);
+    if (said) return this.sayOfBox(said);
     this.#say(dial, place, NOTHING, null);
   }
 

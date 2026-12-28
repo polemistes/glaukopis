@@ -714,8 +714,8 @@ describe('all boxes that a text runs through', () => {
       ({ ...box, name, path: `pages/text/boxes/${name}`, x, y: 150, width, height: 12 }) as const;
     core.more = [at('b1', 50, 90), at('b2', 150, 200)];
     core.sides = {
-      b1: { inner: 0, top: 100, width: 90 },
-      b2: { inner: 100, top: 100, width: 200 },
+      b1: { inner: 0, top: 100, width: 90, turn: 0 },
+      b2: { inner: 100, top: 100, width: 200, turn: 0 },
     };
     await settled();
     await take({ box: { name: 'b1', nth: 0 } });
@@ -757,6 +757,72 @@ describe('all boxes that a text runs through', () => {
       { b1: 50, b2: 150 },
       { b1: 150, b2: 150 },
     ]);
+  });
+
+  /** What is said of where each stands, how large it is and how it is turned. */
+  const stand = ({ project }: Awaited<ReturnType<typeof both>>) =>
+    Object.fromEntries(
+      project
+        .adjustmentsOf(PROJECT)
+        .map(({ box, said: { carries: _, ...rest } }): [string, object] => [box!, rest]),
+    );
+  /** As the pages tell of the two once they are turned so: where they stand before that, and what is said of them. */
+  const turned = async (set: Awaited<ReturnType<typeof both>>, b1: number, b2: number) => {
+    const turns = { b1, b2 };
+    const on = Object.entries(stand(set)).map(([name, said]) => {
+      const turn = turns[name as 'b1' | 'b2'];
+      return [name, { ...core.sides[name], ...said, turn }];
+    });
+    core.sides = Object.fromEntries(on);
+    core.more = core.more.map((box) => ({ ...box, turn: turns[box.name as 'b1' | 'b2'] }));
+    await set.pages.refresh(true);
+    await set.settled();
+  };
+
+  it('are turned each about its own middle, with the room that it takes there, in one step of undo', async () => {
+    const set = await both();
+    const { adjusting, project, settled } = set;
+    const before = stand(set);
+    expect(adjusting.fix(90, adjusting.dialOf('turn')!)).toBe(true);
+    await settled();
+    // Both 12 high, their middles 95 and 250 across the page and 156 down it.
+    const onSide = {
+      b1: { turn: 90, inner: 39, width: 12, top: 61, height: 90 },
+      b2: { turn: 90, inner: 194, width: 12, top: 6, height: 200 },
+    };
+    expect(stand(set)).toEqual(onSide);
+    // Reset, each lies where it did.
+    await turned(set, 90, 90);
+    adjusting.letGo(adjusting.dialOf('turn')!);
+    await settled();
+    expect(stand(set)).toEqual({
+      b1: { ...before.b1, height: 12 },
+      b2: { ...before.b2, height: 12 },
+    });
+    project.undo();
+    expect(stand(set)).toEqual(onSide);
+    project.undo();
+    expect(stand(set)).toEqual(before);
+    // By any other angle they are turned where they stand.
+    await turned(set, 0, 0);
+    adjusting.fix(30, adjusting.dialOf('turn')!);
+    await settled();
+    expect(stand(set)).toEqual({
+      b1: { ...before.b1, turn: 30 },
+      b2: { ...before.b2, turn: 30 },
+    });
+  });
+
+  it('are turned so also where the one that is selected stands on its side already', async () => {
+    const set = await both();
+    const { adjusting, settled } = set;
+    await turned(set, -90, 0);
+    adjusting.fix(90, adjusting.dialOf('turn')!);
+    await settled();
+    expect(stand(set)).toEqual({
+      b1: { inner: 0, top: 100, width: 90, turn: 90 },
+      b2: { turn: 90, inner: 194, width: 12, top: 6, height: 200 },
+    });
   });
 });
 

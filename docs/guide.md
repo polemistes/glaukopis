@@ -2472,6 +2472,7 @@ takes the whole order back at once.
 What you say of a box that contains an element, its size or its ground, can
 hold for all its boxes: choose **All boxes of “The aurora”** under **Applies to**. At **Width**, **Height** and what stands under
 *Place*, **−** and **+** then give each of them a little less or more than it has itself. A number that you write goes for all.
+At **Rotation** each of them is turned about its own middle.
 
 #### A box that is full
 

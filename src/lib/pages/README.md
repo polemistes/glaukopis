@@ -379,7 +379,8 @@ wide or so high: as a number is written there, the width or the height is let go
 **Placed from other edges a box stays where it is**, and how far it is from each side is another number, said in the same step (`placedFrom` in `moving/sizing.ts`).
 
 **Of all boxes that a text runs through** what is written goes for all, but how large each is and where it stands is asked to be less or more
-from what it has itself (`OF_EACH`, `#sayOfEach`): how each is, is asked of the engine first, since most of them are on pages that are not in view.
+from what it has itself (`OF_EACH`, `#sayOfEach`), and each is turned about its own middle, also as that is let go of: how each is, is asked of the engine
+first, since most of them are on pages that are not in view.
 
 **What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
 `everything/settings.ts`: it is said in the design whatever place is shown, or in the element that alone has the box
