@@ -7489,7 +7489,16 @@ next start asks again. Where no document is from an earlier version, nothing
 is asked.
 
 What is written in such a document stays: its texts, references, images,
-notes and parts. How it was made to look does not: it gets the pages of its
+notes and parts. A caption that stood in its image or its table is a paragraph
+before or after it, with its number where it had one. Numbered lines and
+numbers in the text are numbers of a numbering, and show what they showed.
+A sheet of rich text is ordinary text, and a heading set by hand in one is a
+paragraph. What was a clone of another element is an element with its name,
+and nothing in it. Every word is held against the document as it was before
+anything is written; a document in which not all are found again is left as
+it was, and Glaukopis says so.
+
+How it was made to look does not stay: it gets the pages of its
 document type as this version makes them. A document type of your own made by
 an earlier version is not read; a document that has one is a plain document
 until you choose another type.

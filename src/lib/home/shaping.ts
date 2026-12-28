@@ -36,8 +36,12 @@ import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 
-/** The pass of this version: a later one with a pass of its own raises it. */
-export const SHAPED = 1;
+/**
+ * The pass of this version: a later one with a pass of its own raises it. The second came with what brings forward the
+ * captions and numbers of earlier versions (`project/model/earlier/`): a computer that v0.3.3 marked with the first is gone
+ * through once more.
+ */
+export const SHAPED = 2;
 
 /** What the pass shows of itself, in the window that has nothing else in it yet. */
 export type ShapingNow =

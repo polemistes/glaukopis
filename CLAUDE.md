@@ -29,6 +29,14 @@ before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
 mended before.
 
+**What older versions wrote is converted, for a time** (the owner, 2026-12-28): at the first start, asked first, and each
+document is kept as it was among its earlier versions (`src/lib/home/shaping.ts`, `src/lib/project/model/earlier/`). Text and
+structure come first; looks and other formatting only where that is easy. A small risk of loss is accepted, since backups
+are made first, but it is kept as low as it can be: every word is held against the document as it was before anything is
+written. A clone stays an empty element with its name, and a heading set by hand in a sheet of rich text is plain text. When
+the need is over, all of it goes out of the program in one move. It is tried on data folders that the program of 0.3.3
+itself wrote (`e2e/earlier-versions.mjs`).
+
 **The program is not used before all of it is finished** (the owner, 2026-12-23):
 the order is the one that finishes the whole soonest and most safely, and nothing
 is made to be of use by itself on the way.
@@ -96,7 +104,9 @@ written where it holds, in the text of the part, as if it had always been so.
 - **Large documents stay quick**: nothing works in proportion to the whole
   text at every keystroke.
 - **What is already written does not count.** No compatible code, nothing
-  converted, and never a reason for or against a change, nor a cost of one.
+  converted, and never a reason for or against a change, nor a cost of one;
+  but what a version that was given out wrote is brought forward once, by the
+  conversion at the first start, for as long as that is there.
   Where a project could no longer be opened, the owner is told when the work
   is finished, and the program never writes over what it cannot read.
 - What can crash or hang runs in a child process with limits. Icons come from

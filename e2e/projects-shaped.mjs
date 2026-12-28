@@ -54,9 +54,10 @@ function oldShape() {
       n.set('title', title);
       n.set('body', new Y.XmlFragment());
       doc.getMap('nodes').set(id, n);
-      const paragraph = new Y.XmlElement('paragraph');
-      paragraph.insert(0, [new Y.XmlText(name)]);
-      title.insert(0, [paragraph]);
+      // A name is one line, `title`, in every version: anything else in it no editor shows, and such a document is left as it is.
+      const line = new Y.XmlElement('title');
+      line.insert(0, [new Y.XmlText(name)]);
+      title.insert(0, [line]);
     };
     node('c1', null, 'a0', 'Wrath');
     node('c2', 'c1', 'a0', 'Achilles sulks');
@@ -109,7 +110,7 @@ try {
     writeFileSync(settingsFile, JSON.stringify(settings));
     return was;
   };
-  check('the pass was marked done at the first start', forget() === 1);
+  check('the pass was marked done at the first start', forget() === 2);
 
   // ---- asked first, and Quit: the program ends with nothing written ----
   app = await App.launch({ dataDir });
