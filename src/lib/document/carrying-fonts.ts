@@ -29,6 +29,7 @@ import { isPagesWindow } from '$lib/shell/windows/pages';
 import { isOfPages } from '$lib/project/model/changing/designs';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
+import { isOfNumbering } from '$lib/project/model/numberings-kept';
 import { hasBoxes } from '$lib/project/model/changing/in-boxes';
 import type { Project } from '$lib/project/model/project.svelte';
 import { letGoProfiles } from './profiles';
@@ -50,8 +51,7 @@ function named(project: Project): Set<string> | null {
     const held = node.get(HELD_TYPE) as HeldType | undefined;
     // An option of a choice that is not taken now may be so again.
     textsIn([held?.design, optionDesigns(held?.type.choices)], out);
-    for (const [key, value] of node)
-      if (isOfPages(key) || key === 'numberings') textsIn(value, out);
+    for (const [key, value] of node) if (isOfPages(key) || isOfNumbering(key)) textsIn(value, out);
   }
   return out;
 }

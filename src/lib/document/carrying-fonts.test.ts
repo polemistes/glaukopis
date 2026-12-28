@@ -122,6 +122,15 @@ describe('the fonts a document carries', () => {
     expect(unread.fonts).toHaveLength(1);
   });
 
+  it('are kept where only what a numbering says of how its numbers look names them', async () => {
+    const p = book();
+    p.keepFonts([taken('a', 'Own'), taken('c', 'Gentium')]);
+    p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines', look: { font: 'gentium' } }]);
+    const later = await again(p);
+    await carryFonts(later);
+    expect(later.fonts.map((font) => font.families[0])).toEqual(['Own', 'Gentium']);
+  });
+
   it('are kept where only another option of a choice names them, which is chosen later', async () => {
     const p = book('Brill');
     const { type, design } = p.node(PROJECT)!.heldType!;
