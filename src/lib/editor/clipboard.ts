@@ -10,7 +10,8 @@
  * paragraph, a blank line parts paragraphs, and each further blank line is
  * an empty paragraph. Only lines that begin with a hyphen or with a number
  * are a list, where they can be nothing else (`listEnd`). Where only inline text can
- * stand, as in a note, every line break is a break, and so is the end of a paragraph.
+ * stand, as in a note, every line break is a break, and so is the end of a paragraph; and the
+ * words of a note that is pasted into a note stand in brackets.
  * In a name, which is one line, both are a space.
  */
 
@@ -28,6 +29,7 @@ import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { pointingOf, type Pointing } from '$lib/project/model/schema';
+import { inBrackets } from './base/commands';
 import { citationLabel } from './base/references.svelte';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
 
@@ -263,17 +265,19 @@ export function pastedInName(pasted: Slice): Slice {
   return new Slice(Fragment.from(first.copy(Fragment.from(words))), 1, 1);
 }
 
-/** The same without the numbers at places in it: nothing in a note is counted. */
-function withoutPlaces(fragment: Fragment): Fragment {
-  const nodes = fragment.content.filter((node) => node.type.name !== 'place');
-  return Fragment.from(
-    nodes.map((node) => (node.isLeaf ? node : node.copy(withoutPlaces(node.content)))),
-  );
+/** The same as a note can have it: without the numbers at places, since nothing in a note is counted, and with the words of a note in it in brackets. */
+function withinNote({ content }: Fragment): Fragment {
+  const nodes = content.flatMap((node) => {
+    if (node.type.name === 'place') return [];
+    const within = node.isLeaf ? node : node.copy(withinNote(node.content));
+    return node.type.name === 'footnote' ? inBrackets(within) : within;
+  });
+  return Fragment.from(nodes);
 }
 
 /** What is pasted into a note, which has no paragraphs: a break stands where one ended. */
 export function pastedInNote(pasted: Slice): Slice {
-  const slice = new Slice(withoutPlaces(pasted.content), pasted.openStart, pasted.openEnd);
+  const slice = new Slice(withinNote(pasted.content), pasted.openStart, pasted.openEnd);
   const lines = paragraphsIn(slice);
   while (lines.length && !lines[0].content.size) lines.shift();
   while (lines.length && !lines.at(-1)!.content.size) lines.pop();

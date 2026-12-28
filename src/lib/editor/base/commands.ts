@@ -417,10 +417,14 @@ export function splitCitation(pos: number): Command {
   };
 }
 
+/** What stands in the place of a note where none can stand, as in another note: its words in brackets, as where text is copied. */
+export const inBrackets = ({ content, children, type: { schema } }: Node): Node[] =>
+  content.size ? [schema.text(' ['), ...children, schema.text(']')] : [];
+
 /**
  * Puts a note at the cursor. Text that is selected becomes the text of the
- * note; the words of a note in it stand in brackets where that note was, as
- * where text is copied. The note is left selected, which opens it.
+ * note; the words of a note in it stand in brackets where that note was.
+ * The note is left selected, which opens it.
  */
 export const insertFootnote = inParagraph((state, dispatch) => {
   const type = state.schema.nodes.footnote;
@@ -433,14 +437,8 @@ export const insertFootnote = inParagraph((state, dispatch) => {
   if (dispatch) {
     let content = Fragment.empty;
     if (!empty) {
-      const slice = state.doc.slice($from.pos, $to.pos).content;
-      const kept: Node[] = [];
-      slice.forEach((n) => {
-        if (n.type !== type) kept.push(n);
-        else if (n.content.size)
-          kept.push(state.schema.text(' ['), ...n.children, state.schema.text(']'));
-      });
-      content = Fragment.fromArray(kept);
+      const selected = state.doc.slice($from.pos, $to.pos).content.content;
+      content = Fragment.from(selected.flatMap((n) => (n.type === type ? inBrackets(n) : n)));
     }
     const node = type.create(null, content);
     const tr = state.tr.replaceSelectionWith(node, false);

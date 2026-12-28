@@ -1,5 +1,6 @@
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Block, Inline } from '$lib/api/text';
 
 // An editor is mounted, so with the browser's Svelte: the tests otherwise run with the server's.
 vi.mock(
@@ -15,9 +16,13 @@ vi.mock(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
+const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
+const { paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { NodeSelection, TextSelection } = await import('prosemirror-state');
+const { setProject } = await import('./base/references.svelte');
+const { viewsByDom } = await import('./base/ui.svelte');
 const { holderOf } = await import('./project-holder');
 const { default: RichText } = await import('./RichText.svelte');
 
@@ -84,7 +89,6 @@ describe('a text that is written in', () => {
     const { footnote } = view.state.schema.nodes;
     view.dispatch(view.state.tr.insert(1, footnote.create()));
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
-    const { viewsByDom } = await import('./base/ui.svelte');
     const note = viewsByDom.get(document.querySelector<HTMLElement>('.note-panel .prose')!)!;
     // jsdom has no places for the editor to ask for.
     note.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
@@ -181,7 +185,6 @@ describe('a text that is written in', () => {
 
   it('has a note stay open while a formula in it is written, which is kept in it as both are left by a press elsewhere', async () => {
     const { insertMath } = await import('./base/commands');
-    const { viewsByDom } = await import('./base/ui.svelte');
     const { view } = editor();
     const { schema } = view.state;
     view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
@@ -272,5 +275,113 @@ describe('a text that is written in', () => {
       expect([thing.type.name, from, empty]).toEqual([thing.type.name, 5, true]);
       expect(document.activeElement).toBe(view.dom);
     }
+  });
+});
+
+describe('what is copied and pasted', () => {
+  const shown: ReturnType<typeof mount>[] = [];
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const one of shown.splice(0)) void unmount(one);
+    setProject(null);
+    document.body.innerHTML = '';
+  });
+
+  function project() {
+    const made = new Project(null);
+    made.begin('Wrath');
+    setProject(made);
+    return made;
+  }
+  /** jsdom has no places for an editor to ask for. */
+  function placeless(view: EditorView) {
+    view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+    return view;
+  }
+  /** An editor over the text of a new element, with these blocks in it, or over its name. */
+  function editorOf(
+    of: InstanceType<typeof Project>,
+    blocks: Block[],
+    kind: 'body' | 'title' = 'body',
+  ) {
+    const id = of.addChild(PROJECT, { title: '' })!;
+    if (blocks.length) writeBody(of.fragment(id, 'body')!, blocks);
+    const text = mount(RichText, {
+      target: document.body,
+      props: {
+        holder: holderOf(of),
+        fragment: of.fragment(id, kind)!,
+        kind,
+        ...(kind === 'body' ? { element: id } : {}),
+      },
+    });
+    shown.push(text);
+    flushSync();
+    return { id, view: placeless(text.getView()!) };
+  }
+  const settled = async () => {
+    await new Promise((done) => setTimeout(done, 20));
+    flushSync();
+  };
+
+  /** What the clipboard has as something is copied in an editor. */
+  function copied(view: EditorView): Record<string, string> {
+    const event = new Event('copy', { bubbles: true, cancelable: true });
+    const said: Record<string, string> = {};
+    const setData = (as: string, words: string) => void (said[as] = words);
+    Object.defineProperty(event, 'clipboardData', { value: { clearData: () => {}, setData } });
+    view.dom.dispatchEvent(event);
+    return said;
+  }
+  /** The same of all the words of a text of one paragraph. */
+  function allCopied(view: EditorView) {
+    view.focus();
+    const { doc, tr } = view.state;
+    view.dispatch(tr.setSelection(TextSelection.create(doc, 1, doc.content.size - 1)));
+    return copied(view);
+  }
+  /** Pastes what the clipboard has, as a web view hands it over. */
+  async function pasteAll(view: EditorView, said: Record<string, string>, files: File[] = []) {
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    const data = { files, types: Object.keys(said), getData: (as: string) => said[as] ?? '' };
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    view.dom.dispatchEvent(event);
+    await settled();
+  }
+
+  const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+  const note = (text: string): Inline => ({ kind: 'footnote', content: [words(text)] });
+  /** What stands in a line: a note between strokes, a break as one. */
+  const lineOf = (content: readonly Inline[]): string =>
+    content
+      .map((i) => {
+        if (i.kind === 'text') return i.text;
+        if (i.kind === 'footnote') return `|${lineOf(i.content)}|`;
+        return i.kind === 'break' ? '\n' : `<${i.kind}>`;
+      })
+      .join('');
+  /** What stands in the text of an element: the kind of each paragraph with its line, and all else by what it is. */
+  const linesOf = (of: InstanceType<typeof Project>, id: string) =>
+    of
+      .blocksOf(id)
+      .map((b) => (b.kind === 'paragraph' ? `${b.name}: ${lineOf(b.content)}` : b.kind));
+
+  it('has the words of a note in brackets where its text is pasted into a note, and in every copy of that', async () => {
+    const { copyElements, pasteElements } = await import('$lib/project/clipboard.svelte');
+    const wrath = project();
+    const text = [words('The wrath'), note('So Homer.'), words(' of Achilles')];
+    const from = editorOf(wrath, [paragraph(text)]);
+    const into = editorOf(wrath, [paragraph([words('Sing'), note('See: ')])]);
+    const clipboard = allCopied(from.view);
+    into.view.dispatch(
+      into.view.state.tr.setSelection(NodeSelection.create(into.view.state.doc, 5)),
+    );
+    const panel = document.querySelector<HTMLElement>('.note-panel .prose')!;
+    await pasteAll(placeless(viewsByDom.get(panel)!), clipboard);
+    const has = ['text: Sing|See: The wrath [So Homer.] of Achilles|'];
+    expect(linesOf(wrath, into.id)).toEqual(has);
+    const other = project();
+    copyElements(wrath, [into.id]);
+    expect(linesOf(other, pasteElements(other, { under: PROJECT })[0])).toEqual(has);
   });
 });
