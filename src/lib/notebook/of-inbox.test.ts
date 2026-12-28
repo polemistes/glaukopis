@@ -3,7 +3,9 @@ import type { FileView } from '$lib/api/files';
 import type { InboxItem } from '$lib/api/notebook';
 import type { ProjectInfo } from '$lib/api/projects';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
+import { holdsOldShape } from '$lib/project/model/form';
 import { Project } from '$lib/project/model/project.svelte';
+import { blocksText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 
 const api = vi.hoisted(() => ({
@@ -38,6 +40,7 @@ vi.mock('$lib/state/settings.svelte', () => ({ settings: api.settings, authorOf:
 vi.mock('./to-library', () => ({ filesIntoLibrary: async () => true }));
 
 const { documentsOfInbox } = await import('./of-inbox');
+const { numbersOfTexts } = await import('$lib/numberings/counted.svelte');
 
 /** The documents made, as the core would make them: open, so that they are written in as they stand. */
 let made: Map<string, Project>;
@@ -175,5 +178,131 @@ describe('the cuts of one marked area', () => {
     expect(api.gone).not.toContain(next.id);
     broken.mockRestore();
     expect((await take(next)).made).toEqual(['new2']);
+  });
+});
+
+describe('a note that an earlier version left in the inbox', () => {
+  const [OWL, LETTER] = ['a'.repeat(64), 'b'.repeat(64)];
+  const view = (hash: string, name: string) =>
+    ({ hash, name, path: `files/${hash}/${name}`, width: 100, alt: '' }) as FileView;
+  const about = { time: null, taken: null, place: null };
+  const owl = { file: view(OWL, 'owl.png'), shown: view(OWL, 'owl.png'), ...about };
+  const letter = { file: view(LETTER, 'letter.pdf'), shown: null, ...about };
+
+  const words = (text: string, ...marks: object[]) => ({ type: 'text', text, marks });
+  const line = (kind: string, ...content: object[]) => ({
+    type: 'paragraph',
+    attrs: { kind, indent: 0, numbering: null, every: null, hand: null },
+    content,
+  });
+  const image = (...content: object[]) => ({
+    type: 'figure',
+    attrs: { file: OWL, extension: 'png', name: 'owl.png', numbered: null },
+    content,
+  });
+  const note = (content: object[], over: Partial<InboxItem> = {}) =>
+    cut('', {
+      kind: 'note',
+      url: '',
+      title: 'Owls',
+      text: 'The words by themselves',
+      image: null,
+      doc: { type: 'doc', content },
+      files: [owl, letter],
+      ...over,
+    });
+  /** The words of a document, those of its top first, with what else stands in its texts. */
+  const wordsOf = (p: Project) => p.tree().sequence.map((id) => blocksText(p.blocksOf(id)));
+  const put = vi.fn(async (files: { hash: string }[]) => files.length);
+
+  beforeEach(() => void put.mockClear());
+
+  it('with a sheet of rich text is a document of all that stood on it, as ordinary text', async () => {
+    const sheet = {
+      type: 'rich',
+      content: [
+        line('item', words('A point', { type: 'font', attrs: { family: 'Gentium' } })),
+        line('text', words('in '), words('bold', { type: 'strong' })),
+        { type: 'file', attrs: { hash: LETTER, name: 'letter.pdf', extension: 'pdf' } },
+        image(words('The owl')),
+        line('text', words('under the image')),
+      ],
+    };
+    const one = note([line('text', words('Before')), sheet, line('text', words('After'))]);
+    const { made: ids, failed } = await documentsOfInbox([one], put);
+    expect(failed).toEqual([]);
+    const p = made.get(ids[0])!;
+    expect(wordsOf(p)).toEqual(['', 'Before\nA point\nin bold', '', 'under the image\nAfter']);
+    const [, before, shown] = p.tree().sequence;
+    const marks = p.blocksOf(before).flatMap((b) => ('content' in b ? b.content : []));
+    expect(marks).toMatchObject([{}, { marks: {} }, {}, { text: 'bold', marks: { strong: {} } }]);
+    expect(p.blocksOf(shown)).toMatchObject([{ kind: 'figure', file: OWL }]);
+    expect(p.node(shown)!.about).toMatchObject({ caption: 'The owl' });
+    expect(put).toHaveBeenCalledWith([expect.objectContaining({ hash: LETTER })]);
+    expect(api.gone).toEqual([one.id]);
+  });
+
+  it('with captions, numbers and lines that are numbered has them all as this version writes them', async () => {
+    const cell = {
+      type: 'table_cell',
+      attrs: { colspan: 1, rowspan: 1, colwidth: null, align: '' },
+      content: [line('text', words('Drachma'))],
+    };
+    const table = {
+      type: 'tabular',
+      attrs: { id: 't1', numbered: null },
+      content: [
+        { type: 'table_caption', content: [words('Coins with an owl')] },
+        { type: 'table', content: [{ type: 'table_row', content: [cell] }] },
+      ],
+    };
+    const cited = { type: 'citation', attrs: { items: [{ id: 'homer' }], mode: 'normal' } };
+    const verse = (text: string) => ({
+      ...line('line', words(text)),
+      attrs: { kind: 'line', indent: 0, numbering: 'counted', every: 1, from: '1' },
+    });
+    const one = note([
+      line('text', { type: 'refmark', attrs: { label: '3:16' } }, words('In the wood')),
+      { type: 'row', content: [image(words('The owl, after '), cited), table] },
+      { type: 'equation', attrs: { id: 'e1', tex: 'a = b', numbered: true, align: '' } },
+      verse('The owl of night'),
+      verse('begins to fly'),
+      image(words('An image by itself')),
+    ]);
+    const { made: ids, failed } = await documentsOfInbox([one], put);
+    expect(failed).toEqual([]);
+    const p = made.get(ids[0])!;
+    expect(holdsOldShape(p.doc)).toBe(false);
+    const all = wordsOf(p).join('\n');
+    for (const there of ['In the wood', 'The owl, after', 'Coins with an owl', 'Drachma'])
+      expect(all).toContain(there);
+    const blocks = p.tree().sequence.flatMap((id) => p.blocksOf(id));
+    const inline = blocks.flatMap((b) => ('content' in b ? b.content : []));
+    expect(inline).toContainEqual(expect.objectContaining({ kind: 'citation' }));
+    expect(inline).toContainEqual(expect.objectContaining({ kind: 'field', says: 'count' }));
+    // Their numbers stand beside them, by numberings that came with them.
+    const { texts } = numbersOfTexts(p, PROJECT);
+    const labels = [...texts.values()].flatMap(({ numbers }) => numbers.map((n) => n.printed));
+    expect(labels).toEqual(['3:16', '1', '2']);
+    expect(p.files.has(OWL)).toBe(true);
+  });
+
+  it('that cannot be read whole lies where it lay, and that is told', async () => {
+    const strange = { type: 'of-another-program', content: [words('Words of its own')] };
+    const [one, two] = [note([line('text', words('Before')), strange]), note([])];
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const got = await documentsOfInbox([one, two], put);
+    said.mockRestore();
+    expect(got.failed).toHaveLength(1);
+    expect(got.items).toEqual([two]);
+    expect(api.gone).toEqual([two.id]);
+  });
+
+  it('whose image cannot be shown has the file of it put in Files', async () => {
+    const broken = { ...owl, shown: null };
+    const one = note([line('text', words('Before')), image()], { files: [broken] });
+    await documentsOfInbox([one], put);
+    expect(put).toHaveBeenCalledWith([expect.objectContaining({ hash: OWL })]);
+    expect(api.gone).toEqual([one.id]);
   });
 });

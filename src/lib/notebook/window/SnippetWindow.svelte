@@ -62,7 +62,7 @@
   import { addBlob, addPaths, CLEARED, figureOfAdded, snippetHolder } from './holder';
   import { isEmptySnippet, snippetTextOf } from './text';
 
-  let { unsent }: { unsent: NoteText | null } = $props();
+  let { unsent, isSent = false }: { unsent: NoteText | null; isSent?: boolean } = $props();
 
   // ---- the text ----
 
@@ -127,7 +127,7 @@
   let problem = $state<string | null>(null);
   let sending = $state(false);
   /** Whether the window says that a snippet was sent: where it stayed, until the next is begun. */
-  let told = $state(false);
+  let told = $state(untrack(() => isSent));
 
   const view = (): EditorView | undefined => editor?.getView();
 

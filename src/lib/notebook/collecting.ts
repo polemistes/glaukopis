@@ -85,7 +85,10 @@ export type DocPart =
   { kind: 'text'; doc: PMNode } | PicturePart | { kind: 'file'; hash: string; name: string };
 
 /** What a text can hold that is no word, and is not nothing. */
-const NO_WORDS = new Set(['figure', 'math', 'equation', 'citation', 'place']);
+const NO_WORDS = new Set([
+  ...['figure', 'math', 'equation', 'citation', 'place'],
+  ...['crossref', 'field', 'tabular'],
+]);
 
 /** The captions that stand after a figure among the parts of a document. */
 function captionsOf(parent: PMNode, at: number): PMNode[] {
@@ -113,10 +116,18 @@ function pictureOf(parent: PMNode, at: number): PicturePart {
   };
 }
 
+/** Whether captions are words and nothing else, which is all that is kept of those of a picture. */
+const areWords = (captions: readonly PMNode[]): boolean =>
+  captions.every((caption) =>
+    caption.children.every((part) => part.isText || part.type.name === 'hard_break'),
+  );
+
 /**
  * A document of the body schema parted into what snippets of one kind are
  * made of, in the order it holds them: each run of text between pictures a
- * text, each picture (one of a row too) a picture, each file a file. A text
+ * text, each picture (one of a row too) a picture, each file a file. A
+ * picture stays in the text where its caption holds more than words, as a
+ * number or a citation; what else stands in a row with one is text. A text
  * that holds no words is left out, but for one that holds what is no word:
  * a table with images in its cells, a formula, a citation.
  */
@@ -130,27 +141,29 @@ export function partsOfDoc(doc: PMNode): DocPart[] {
     if (run.length && holds) parts.push({ kind: 'text', doc: text });
     run = [];
   };
-  /** Takes the pictures among some parts, and gives how far the captions of the last of them go. */
+  /** Takes a picture among some parts, and gives how many captions it has after it. */
   const picture = (parent: PMNode, at: number): number => {
-    if (parent.child(at).attrs.file) parts.push(pictureOf(parent, at));
-    return captionsOf(parent, at).length;
+    const captions = captionsOf(parent, at);
+    if (areWords(captions)) {
+      endRun();
+      if (parent.child(at).attrs.file) parts.push(pictureOf(parent, at));
+    } else run.push(parent.child(at), ...captions);
+    return captions.length;
   };
-  for (let at = 0; at < doc.childCount; at++) {
-    const node = doc.child(at);
-    if (node.type.name === 'figure') {
-      endRun();
-      at += picture(doc, at);
-    } else if (node.type.name === 'row') {
-      endRun();
-      node.forEach((item, _, n) => {
-        if (item.type.name === 'figure') picture(node, n);
-      });
-    } else if (node.type.name === 'file') {
-      endRun();
-      if (node.attrs.hash)
-        parts.push({ kind: 'file', hash: String(node.attrs.hash), name: String(node.attrs.name) });
-    } else run.push(node);
-  }
+  const isPicture = (node: PMNode) => node.type.name === 'figure';
+  const partsIn = (parent: PMNode) => {
+    for (let at = 0; at < parent.childCount; at++) {
+      const node = parent.child(at);
+      if (isPicture(node)) at += picture(parent, at);
+      else if (node.type.name === 'row' && node.children.some(isPicture)) partsIn(node);
+      else if (node.type.name === 'file') {
+        endRun();
+        const { hash, name } = node.attrs;
+        if (hash) parts.push({ kind: 'file', hash: String(hash), name: String(name) });
+      } else run.push(node);
+    }
+  };
+  partsIn(doc);
   endRun();
   return parts;
 }

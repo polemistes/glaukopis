@@ -8,11 +8,19 @@
  * holds. The window has no tools for a table, a formula, a note or a
  * citation, but one that was pasted stands in it and can be written in, and
  * so it is in the document too.
+ *
+ * An earlier version may have written it, and let it wait: what that wrote
+ * otherwise is brought forward as in a document (`earlier/alone.ts`).
+ * Nothing in it is left out without a word: one that cannot be read whole
+ * is not read, and lies where it lay.
  */
 
 import { Node } from 'prosemirror-model';
 import type { NotebookFile } from '$lib/api/notebook';
 import type { NoteText } from '$lib/api/notewindow';
+import type { Numbering } from '$lib/api/numberings';
+import { t } from '$lib/i18n';
+import { textForward } from '$lib/project/model/earlier/alone';
 import { bodySchema, citeItems, safeHref } from '$lib/project/model/schema';
 import { fileEnding } from '$lib/util/file-name';
 
@@ -96,18 +104,18 @@ function keptMarks(marks: unknown): Json[] {
 }
 
 /**
- * A node of the JSON of a snippet as it is read: of a kind that a text
- * holds, a picture or a file pointing to what was taken into the store;
- * none where nothing is left.
+ * A node of the JSON of a snippet as it is read: a picture or a file
+ * pointing to what was taken into the store; none where nothing is left.
+ * Fails at one of a kind that no text holds.
  */
 function kept(
   value: unknown,
   files: ReadonlyMap<string, NotebookFile>,
   depth: number,
 ): Json | null {
-  if (depth > DEEPEST || !isObject(value) || typeof value.type !== 'string') return null;
-  const type = value.type;
-  if (!Object.hasOwn(bodySchema.nodes, type)) return null;
+  const type = isObject(value) ? String(value.type) : '';
+  if (depth > DEEPEST || !isObject(value) || !Object.hasOwn(bodySchema.nodes, type))
+    throw new RangeError(`no text holds ${type || typeof value} at this place`);
   const attrs = isObject(value.attrs) ? { ...value.attrs } : {};
   if (type === 'text') {
     if (typeof value.text !== 'string' || !value.text) return null;
@@ -145,24 +153,34 @@ function kept(
   return { type, attrs, content };
 }
 
+/** A text as it was read, and the numberings that its numbers are of, for the element that is to have it. */
+export interface SnippetRead {
+  doc: Node;
+  numberings: readonly Numbering[];
+}
+
 /**
  * The text of a snippet that came through the inbox, read with care: only
  * what a text can hold, its pictures and files pointing to what was taken
  * into the store (by the hash the snippet names each by; a picture to what a
- * figure shows of it). None where it is no text of the body schema, or
- * nothing is left of it: the words, line by line, are what is had then.
+ * figure shows of it). None where there is no text, or nothing is left of
+ * it: the words, line by line, are what is had then. Fails where there is
+ * one, and it cannot be read with all that is in it.
  */
 export function readSnippetDoc(
   json: unknown,
   files: ReadonlyMap<string, NotebookFile>,
-): Node | null {
-  const doc = kept(json, files, 0);
-  if (!doc || doc.type !== 'doc') return null;
+): SnippetRead | null {
+  if (!isObject(json) || json.type !== 'doc') return null;
   try {
-    const node = Node.fromJSON(bodySchema, doc);
-    node.check();
-    return node.content.size ? node : null;
-  } catch {
-    return null;
+    const { text, numberings } = textForward(json);
+    const read = kept(text, files, 0);
+    if (!(read?.content as unknown[]).length) return null;
+    const doc = Node.fromJSON(bodySchema, read);
+    doc.check();
+    return { doc, numberings };
+  } catch (error) {
+    console.error('the text of a note could not be read whole', error);
+    throw new Error(t('notebook-note-unreadable'), { cause: error });
   }
 }

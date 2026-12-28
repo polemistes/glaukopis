@@ -30,6 +30,10 @@ once was.
   (`notebookInboxMade`). What cannot be made stays, stops no other, and is tried again with the next
   that comes and when the application starts. What the core cannot read it sets aside, and the window
   says so.
+- **Nothing that a note holds is left out without a word** (`window/text.ts`). An earlier version may have written it: what
+  that wrote otherwise, as a sheet of rich text or a caption in an image, is brought forward as in a document
+  (`project/model/earlier/alone.ts`). One that cannot be read whole is not made. A note that was not sent is brought
+  forward as its window opens, and one that cannot stand there whole is sent as it was kept (`window/unsent.ts`).
 - Read the head of `model/reshape.ts` before anything of it is changed. Two devices must read the
   same thing the same way.
 - What Snippets and the notebook held goes into documents as it stands, part for part (`asWritten`), and what is

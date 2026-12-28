@@ -501,29 +501,33 @@ function inStack(m: Making, stack: string | null, parts: string[]): Made {
  * window named it, else by its time; several are a stack, named so, its
  * parts named by their time. A text is the writer's own, with no source; a picture has none
  * either, and what the core read of it; a file that is neither goes to
- * Files. Where the text cannot be read, its words are one text, and its
- * pictures follow.
+ * Files, and so does an image that no figure can show. Where there is no
+ * text beside them, its words are one text, and its pictures follow. Fails
+ * where there is one, and it cannot be read whole.
  */
 function ofWindow(m: Making, item: InboxItem): Made {
   const files = new Map(item.files.map((f) => [f.file.hash, f]));
-  const doc = readSnippetDoc(item.doc, files);
+  const read = readSnippetDoc(item.doc, files);
   // By the hash a figure shows, the file taken in: what is known of it.
   const shownOf = new Map(item.files.flatMap((f) => (f.shown ? [[f.shown.hash, f] as const] : [])));
   type Part =
     | { kind: 'text'; doc: Node | null; text: string }
     | { kind: 'picture'; taken: NotebookFile; alt: string; caption: string };
   const parts: Part[] = [];
-  if (doc) {
-    for (const part of partsOfDoc(doc)) {
+  if (read) {
+    for (const part of partsOfDoc(read.doc)) {
       if (part.kind === 'text') parts.push({ kind: 'text', doc: part.doc, text: '' });
       else if (part.kind === 'picture') {
         const taken = shownOf.get(part.hash);
         if (taken) parts.push({ kind: 'picture', taken, alt: part.alt, caption: part.caption });
-      } else {
-        const taken = files.get(part.hash);
-        if (taken) m.others.push(forFiles(taken));
       }
     }
+    const shown = new Set<NotebookFile | undefined>();
+    read.doc.descendants((node) => {
+      if (node.type.name === 'figure') shown.add(shownOf.get(String(node.attrs.file)));
+    });
+    // The files that stand in the text by their names, and those that no figure shows.
+    for (const taken of item.files) if (!shown.has(taken)) m.others.push(forFiles(taken));
   } else {
     if (plainLines(item.text)) parts.push({ kind: 'text', doc: null, text: item.text });
     for (const taken of item.files)
@@ -569,7 +573,9 @@ function ofWindow(m: Making, item: InboxItem): Made {
     } else m.notebook.addText(id, plainLines(part.text));
     return [id];
   });
-  return inStack(m, stack, made);
+  const all = inStack(m, stack, made);
+  if (all && read) m.notebook.project.addNumberings(all, read.numberings);
+  return all;
 }
 
 /**

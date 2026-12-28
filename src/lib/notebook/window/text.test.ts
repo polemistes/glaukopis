@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
+import { t } from '$lib/i18n';
 import { bodySchema } from '$lib/project/model/schema';
 import { isEmptySnippet, isPictureEnding, snippetTextOf, readSnippetDoc } from './text';
 
@@ -78,7 +79,7 @@ describe('the text of a snippet as the application reads it', () => {
       s.node('figure', { file: PNG, extension: 'png', name: 'owl.png' }),
       s.node('file', { hash: PDF, name: 'letter.pdf', extension: 'pdf' }),
     ]);
-    expect(readSnippetDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
+    expect(readSnippetDoc(doc.toJSON(), files)!.doc.eq(doc)).toBe(true);
   });
 
   it('reads what was pasted with the words: a table, a note, a formula, a citation, texts side by side', () => {
@@ -112,13 +113,13 @@ describe('the text of a snippet as the application reads it', () => {
         s.node('parallel_side', null, [p('the wrath')]),
       ]),
     ]);
-    const read = readSnippetDoc(doc.toJSON(), files)!;
+    const { doc: read } = readSnippetDoc(doc.toJSON(), files)!;
     for (const words of ['Owl', 'Coin', 'said once', 'μῆνιν', 'the wrath'])
       expect(read.textContent).toContain(words);
     expect(read.eq(doc)).toBe(true);
     expect(snippetTextOf(doc).words).toContain('a = b');
     // The image of a cell that was not taken in leaves the cell empty, and the table as it is.
-    expect(readSnippetDoc(doc.toJSON(), new Map())!.textContent).toBe(doc.textContent);
+    expect(readSnippetDoc(doc.toJSON(), new Map())!.doc.textContent).toBe(doc.textContent);
   });
 
   it('leaves out a picture or a file that was not taken in, and a row that is left empty', () => {
@@ -132,15 +133,25 @@ describe('the text of a snippet as the application reads it', () => {
         { type: 'figure', attrs: { file: PDF } },
       ],
     };
-    const read = readSnippetDoc(json, files)!;
+    const { doc: read } = readSnippetDoc(json, files)!;
     expect(read.childCount).toBe(1);
     expect(read.textContent).toBe('Words');
   });
 
-  it('reads nothing of what is too deep, and nothing of what is no document', () => {
-    let deep: unknown = { type: 'text', text: 'x' };
+  it('fails at what it cannot read, and leaves nothing of it out: a block of another program, or one too deep', () => {
+    const words = { type: 'text', text: 'x' };
+    let deep: unknown = words;
     for (let i = 0; i < 100; i++) deep = { type: 'paragraph', content: [deep] };
-    expect(readSnippetDoc({ type: 'doc', content: [deep] }, files)).toBe(null);
+    const line = { type: 'paragraph', content: [words] };
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const strange of [deep, { type: 'of-another-program', content: [words] }, words, 'x'])
+      expect(() => readSnippetDoc({ type: 'doc', content: [line, strange] }, files)).toThrow(
+        t('notebook-note-unreadable'),
+      );
+    said.mockRestore();
+  });
+
+  it('reads nothing of what is no document', () => {
     expect(readSnippetDoc({ type: 'paragraph' }, files)).toBe(null);
     expect(readSnippetDoc({ type: 'doc', content: [] }, files)).toBe(null);
     expect(readSnippetDoc('doc', files)).toBe(null);

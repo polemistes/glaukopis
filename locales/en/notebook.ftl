@@ -5,6 +5,8 @@
 notebook-title = Snippets
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = What came in could not be read
+# Said under notebook-unreadable of a text written in the window Quick document, by an earlier version or a later one: no document is made of it, and it is tried again at the next start.
+notebook-note-unreadable = A quick document holds something that this version of Glaukopis cannot read. It is kept, and nothing in it is changed.
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
 notebook-redo = Redo

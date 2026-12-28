@@ -188,7 +188,8 @@
       "whence.svelte.ts",
       "window/holder.ts",
       "window/mount.ts",
-      "window/text.ts"
+      "window/text.ts",
+      "window/unsent.ts"
     ],
     "sync": ["SyncSettings.svelte", "sync.svelte.ts"],
     "surfaces/model": ["cards.ts", "inside.ts", "layout.ts", "shapes.svelte.ts", "source.ts"],
@@ -475,6 +476,7 @@
       "chat-read.ts",
       "composition.ts",
       "document.ts",
+      "earlier/alone.ts",
       "earlier/earlier.ts",
       "earlier/shaping.ts",
       "families.ts",

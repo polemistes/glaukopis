@@ -28,6 +28,7 @@
   import { t } from '$lib/i18n';
   import { snippetHolder } from '$lib/notebook/window/holder';
   import { isEmptySnippet, snippetTextOf } from '$lib/notebook/window/text';
+  import { begunWith } from '$lib/notebook/window/unsent';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { takeInbox } from './making';
@@ -76,11 +77,13 @@
 
   onMount(() => {
     noteWindowStart()
-      .then((start) => {
-        const before = start.unsent ? shownOf(start.unsent) : null;
+      .then(async (start) => {
+        const { unsent, isSent } = await begunWith(start.unsent);
+        if (isSent) void takeInbox();
+        const before = unsent ? shownOf(unsent) : null;
         if (before) {
           prosemirrorToYXmlFragment(before, fragment);
-          empty = isEmptySnippet(start.unsent!);
+          empty = isEmptySnippet(unsent!);
         }
       })
       .catch((error) => console.warn('what was written before could not be read', error))

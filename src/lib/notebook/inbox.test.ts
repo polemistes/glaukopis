@@ -701,7 +701,7 @@ describe('a snippet written in a window of its own', () => {
     expect(nb.files.get(SHOWN)).toMatchObject({ madeFrom: PNG });
   });
 
-  it('what was pasted with the words is of the snippet too, and what is no part of a text is left out', () => {
+  it('what was pasted with the words is of the snippet too, and what no program of ours wrote in it is left out', () => {
     const nb = treeKeptNowhere();
     const cell = (content: unknown) => ({ type: 'table_cell', content: [content] });
     const pasted = {
@@ -742,7 +742,6 @@ describe('a snippet written in a window of its own', () => {
         },
         { type: 'equation', attrs: { tex: 'y' } },
         { type: 'file', attrs: { hash: 'a'.repeat(64), name: 'not taken in' } },
-        { type: 'script', content: [{ type: 'text', text: 'no part of a text' }] },
       ],
     };
     const others = vi.fn();
@@ -756,7 +755,7 @@ describe('a snippet written in a window of its own', () => {
     const kept = json(nb, id);
     for (const there of ['"x"', 'footnote', 'math', 'equation', 'tabular', 'figure'])
       expect(kept).toContain(there);
-    for (const gone of ['no works', '"taken"', 'javascript', '"type":"file"', 'script'])
+    for (const gone of ['no works', '"taken"', 'javascript', '"type":"file"'])
       expect(kept).not.toContain(gone);
     // The image of the cell is held, so that it goes among the files with the document.
     expect(nb.files.has(PNG)).toBe(true);

@@ -15,6 +15,7 @@ import { files } from '$lib/files/store.svelte';
 import { look, speak } from '$lib/fonts/page-start';
 import { settings } from '$lib/state/settings.svelte';
 import SnippetWindow from './SnippetWindow.svelte';
+import { begunWith } from './unsent';
 
 /** Mounts the window of a snippet in `target`, once its settings are read and its words loaded. */
 export async function mountSnippetWindow(target: HTMLElement) {
@@ -38,5 +39,5 @@ export async function mountSnippetWindow(target: HTMLElement) {
   // what would list the library's files has nothing to list.
   pictures.readFrom = async (hash) => fileRead(await noteWindowFilePath(hash));
   files.loaded = true;
-  return mount(SnippetWindow, { target, props: { unsent: start.unsent } });
+  return mount(SnippetWindow, { target, props: await begunWith(start.unsent) });
 }
