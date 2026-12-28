@@ -121,7 +121,8 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await sleep(300);
   await app.click('.text-view .section .body');
-  await app.waitFor(`${PROSE}[contenteditable="true"]`);
+  // The text has the cursor a moment after it can be written in, and the menu gives it back only to what had it.
+  await app.waitFor('.text-view .ProseMirror-focused');
   const again = await menu(app);
   const written = JSON.parse(readFileSync(join(app.dataDir, 'settings.json'), 'utf8')).enterBreaks;
   check('the choice is kept, with the settings', again.includes('✓ Line break') && written === 'line', `${again.join(' | ')}; ${written}`);
