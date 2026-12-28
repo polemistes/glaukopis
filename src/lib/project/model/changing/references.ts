@@ -168,6 +168,7 @@ export const referenceChanges = {
 
   /**
    * Keeps a copy of a reference in the project, in place of an older one.
+   * One that does not say when it was changed is taken as it is.
    * Not part of undo: it is not the user's writing.
    */
   putReference(this: Project, record: RefRecord) {
@@ -175,8 +176,10 @@ export const referenceChanges = {
     // It may have been changed twice within the second that is said of it.
     const said = ({ key, type, fields, names }: RefRecord) =>
       JSON.stringify([key, type, fields, names]);
-    if (existing && existing.modified > record.modified) return;
-    if (existing?.modified === record.modified && said(existing) === said(record)) return;
+    if (existing) {
+      if (existing.modified > record.modified) return;
+      if (existing.modified === record.modified && said(existing) === said(record)) return;
+    }
     this.doc.transact(
       () => this.yRefs.set(record.id, record),
       existing ? REFERENCE_COPY : 'references',
