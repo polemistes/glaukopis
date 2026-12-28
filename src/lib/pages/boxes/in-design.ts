@@ -40,6 +40,30 @@ export function boxSaidIn(
   return both && left ? { ...both, ...atLeft } : both;
 }
 
+/**
+ * The same as some elements alone have it, the document first and each laid over those before it, but for what the last of
+ * them is to say no more, by its path: so what holds once that is let go of.
+ */
+export function boxSaidBy(
+  project: Project,
+  at: string,
+  design: string,
+  name: string,
+  left: boolean,
+  elements: readonly string[],
+  goes: Readonly<Said>,
+): Said {
+  const { design: typed = {} } = designOf(project, at);
+  const changes = elements.map((element, i) => {
+    const said = Object.entries(designSaidIn(project, at, element));
+    const isLast = i === elements.length - 1;
+    return Object.fromEntries(said.filter(([path]) => !isLast || !(path in goes)));
+  });
+  const { pages } = laidPieces(typed as Said, changes, ['pages']);
+  const { both, left: atLeft } = sidesOf(pages, design, name);
+  return { ...both, ...(left ? atLeft : {}) };
+}
+
 /** What is said of a box in a design itself, for both sides or at the left of the spine alone. */
 export const boxSaidAt = (
   pages: Said,

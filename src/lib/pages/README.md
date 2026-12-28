@@ -377,6 +377,7 @@ its own dial, on its page alone, or for all like it where that is the only one y
 wide or so high: as a number is written there, the width or the height is let go of, in the same step (`GIVES_WAY`, `Adjusting`).
 
 **Placed from other edges a box stays where it is**, and how far it is from each side is another number, said in the same step (`placedFrom` in `moving/sizing.ts`).
+So it is as that is reset: the box is then placed from what the document type has, or what is said further out (`#fromUnder`).
 
 **Of all boxes that a text runs through** what is written goes for all, but how large each is, where it stands, how it is turned and what it comes
 before is asked to be less or more from what it has itself (`OF_EACH`, `#sayOfEach`; a field of a number is told so by `each` of `stands`), and each is

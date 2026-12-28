@@ -201,6 +201,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { sayDesignIn } = await import('$lib/document/designs');
+const { cleanType } = await import('$lib/project/model/changing/held-types');
 const { tableAt } = await import('./fixtures');
 const { Adjusting } = await import('./adjusting.svelte');
 const { Pages } = await import('./pages.svelte');
@@ -695,6 +696,52 @@ describe('where a box is placed from', () => {
     project.undo();
     expect([said(), project.designSaid(PROJECT)]).toEqual([[], carries]);
   });
+
+  it('leaves it where it is too as that is reset, placed as the document type has it, or the document', async () => {
+    const { project, tides, take, to, adjusting, settled } = await setUp();
+    // The type places it from the page: 60 and 90 from its edges, while the margins are 50.
+    const typed = { from: 'page', inner: 60, top: 90, width: 100 };
+    const pages = { text: { boxes: { title: { carries: { element: tides }, ...typed } } } };
+    const type = cleanType({ id: 'poster', name: 'Poster' })!;
+    project.holdType(PROJECT, { type, design: { pages } } as never);
+    const path = 'pages/text/boxes/title';
+    const title = { name: 'title', carries: 'element' as const, said: tides, path, things: [] };
+    core.more = [{ ...title, x: 60, y: 90, width: 100, height: 12 }];
+    core.laid = { design: 'text' };
+    const byName = (said: object) =>
+      Object.fromEntries(Object.entries(said).map(([at, so]) => [at.slice(path.length + 1), so]));
+    /** What is said of it at each place, the widest first. */
+    const saidAt = {
+      'All pages': () => byName(project.designSaid(PROJECT)),
+      'In “The tides”': () => byName(project.withinSaid(tides)),
+      'This page': () => ({ ...project.adjustmentsOf(tides)[0]?.said }),
+    };
+    /** Placed from other edges, or let go of, at a place; and what is said of it there then, as the pages come with it. */
+    const placed = async (place: keyof typeof saidAt, from?: string) => {
+      to(place);
+      if (from) adjusting.fix(from, adjusting.dialOf('from')!);
+      else adjusting.letGo(adjusting.dialOf('from')!);
+      core.sides = { title: Object.assign({}, typed, ...Object.values(saidAt).map((of) => of())) };
+      await settled();
+      return saidAt[place]();
+    };
+    core.sides = { title: typed as never };
+    await settled();
+    await take({ box: { name: 'title', nth: 0 } });
+    const fromMargins = { inner: 10, top: 40 };
+    for (const place of ['All pages', 'In “The tides”', 'This page'] as const) {
+      expect(await placed(place, 'margins')).toEqual({ from: 'margins', ...fromMargins });
+      expect(await placed(place)).toEqual({ inner: 60, top: 90 });
+      // One step of undo.
+      project.undo();
+      expect(saidAt[place]()).toEqual({ from: 'margins', ...fromMargins });
+      project.undo();
+    }
+    // Over what the document says it is placed as that has it.
+    await placed('All pages', 'margins');
+    await placed('This page', 'page');
+    expect(await placed('This page')).toEqual(fromMargins);
+  });
 });
 
 describe('all boxes that a text runs through', () => {
@@ -778,13 +825,23 @@ describe('all boxes that a text runs through', () => {
   });
 
   it('stay each where it is, placed from other edges', async () => {
-    const { adjusting, settled, said } = await both();
+    const { adjusting, pages, settled, said } = await both();
     adjusting.fix('page', adjusting.dialOf('from')!);
     await settled();
     expect([said('from'), said('inner'), said('top')]).toEqual([
       { b1: 'page', b2: 'page' },
       { b1: 50, b2: 150 },
       { b1: 150, b2: 150 },
+    ]);
+    // Reset, they are placed from the margins again, and stay as well.
+    await pages.refresh(true);
+    await settled();
+    adjusting.letGo(adjusting.dialOf('from')!);
+    await settled();
+    expect([said('from'), said('inner'), said('top')]).toEqual([
+      { b1: undefined, b2: undefined },
+      { b1: 0, b2: 100 },
+      { b1: 100, b2: 100 },
     ]);
   });
 

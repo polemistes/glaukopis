@@ -115,6 +115,7 @@ import type { Taking } from './taking.svelte';
 import {
   eachOnce,
   keptOf,
+  saidForAll,
   saidOf,
   sayOfAll,
   type BoxesOfText,
@@ -126,7 +127,7 @@ import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, pageToDrawOn, stayOnPage } from './boxes/following';
 import { isOnly } from './boxes/here';
-import { boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
+import { boxSaidBy, boxSaidIn, inEveryDesign, settingsSaid } from './boxes/in-design';
 import { goesOnWhereFull, sameFromOne, sameOnMany } from './boxes/same';
 import { stayingOnFirst, takenOut } from './boxes/staying';
 import {
@@ -760,7 +761,7 @@ export class Adjusting {
     }
     const { dial, place, before } = this.#where(of);
     if (!place || !isSaid(before)) return;
-    if (dial.id === 'turn' && this.#isOfEach(dial, place))
+    if ((dial.id === 'from' || dial.id === 'turn') && this.#isOfEach(dial, place))
       return this.#sayOfEach(dial, place, () => ({ to: undefined, saying: NOTHING }));
     const said = this.#turnedBack(dial, this.#now);
     if (said) return this.sayOfBox(said);
@@ -990,8 +991,29 @@ export class Adjusting {
     const now = one?.now ?? this.#now;
     const dials = one?.dials ?? this.dials;
     return dial.id === 'from'
-      ? this.#staysAt(place, to, now, dials)
+      ? this.#staysAt(place, to === undefined ? this.#fromUnder(dial, place, now) : to, now, dials)
       : this.#givesWay(dial, place, to, now, dials);
+  }
+
+  /**
+   * What a box is placed from once that is let go of at a place: as all that this is laid over has it, the document type,
+   * the document and what is said within the elements further out. One that was drawn says all of it itself.
+   */
+  #fromUnder(dial: Dial, place: Place, now: Taken | null): unknown {
+    const [project, at, map, box] = [this.#project, this.#at, now?.map, now?.there?.box];
+    if (!map || !box || now?.drawn) return undefined;
+    const names = Object.fromEntries(namesAt(dial, place).map((name) => [name, undefined]));
+    const goes =
+      place.at === 'here'
+        ? {}
+        : place.at === 'through'
+          ? saidForAll(project, at, keptOf(map, box), names)
+          : this.#fromHere(place, names);
+    const design = designOfPath(Object.keys(goes)[0] ?? '') ?? map.design ?? 'text';
+    const all = (map.within ?? []).filter((id) => id !== at).reverse();
+    const last = place.at === 'within' ? all.indexOf(place.element) + 1 : 0;
+    const within = place.at === 'here' ? all : all.slice(0, last);
+    return boxSaidBy(project, at, design, box.name, map.left, [at, ...within], goes).from;
   }
 
   /** Placed from other edges a box stays where it is, and how far it is from each side is another number. */
