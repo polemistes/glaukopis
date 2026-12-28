@@ -1214,7 +1214,8 @@ fn remove_copies(dir: &Path) {
 
 /// Keeps the state in `dir` (`state.bin`) in its `history/` before it is
 /// replaced, now and then: not within ten minutes of the newest kept, and
-/// the history thinned to forty, the old sparse and the recent dense.
+/// the history thinned to forty, the old sparse and the recent dense. A
+/// project's document and the notebook's are kept so.
 pub(crate) fn keep_history(dir: &Path) -> Result<()> {
     let state = dir.join(STATE);
     if !state.is_file() {

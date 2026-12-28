@@ -10,6 +10,7 @@ use glaukopis_core::import::searched::PdfsRead;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
 use glaukopis_core::net::Client;
+use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
 use glaukopis_core::notebook::pieces::Pieces;
 use glaukopis_core::notebook::smaller::Setting as Smaller;
@@ -31,6 +32,14 @@ pub struct AppState {
     /// The surfaces, each a document kept as a project's is, in a folder of
     /// their own; the engine of the synchronization exchanges them too.
     pub surfaces: Surfaces,
+    /// The notebook's document, read to be converted. The engine of the
+    /// synchronization holds it too (`commands::sync`), and writes in it what
+    /// comes from another computer.
+    pub notebook: Arc<Notebook>,
+    /// The tree of elements Snippets became (stage 5 of
+    /// `docs/plans/a-general-writing-program.md`), kept as the notebook is,
+    /// in a folder of its own; the engine holds it too.
+    pub snippets: Arc<Notebook>,
     /// What the plugin for Firefox handed to the helper, until it is taken in.
     pub inbox: Inbox,
     /// What of the inbox was given to a window in this run and still lies
@@ -179,6 +188,8 @@ impl AppState {
         let state = AppState {
             projects,
             surfaces: Surfaces::new(&data),
+            notebook: Arc::new(Notebook::new(&data)),
+            snippets: Arc::new(Notebook::at(data.snippets())),
             inbox: Inbox::new(&data),
             inbox_given: Mutex::default(),
             pieces,

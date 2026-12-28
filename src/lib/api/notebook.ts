@@ -1,6 +1,10 @@
 /**
  * What is collected: the inbox on the disk, and the files that are taken in,
  * which are the library's. Mirrors `src-tauri/src/commands/notebook.rs`.
+ *
+ * The notebook and Snippets, which were there before, are a document each,
+ * kept as a project's is: a state and a log of the changes after it. They
+ * pass as bytes, as they are, to be converted, and are never written.
  */
 
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -8,6 +12,12 @@ import { listen } from '@tauri-apps/api/event';
 import type { Block } from './text';
 import { call, inTauri, type Count, type Told } from './backend';
 import type { FileView } from './files';
+
+/** The notebook as it is on disk: its state, none where nothing was written yet, and the changes after it. */
+export interface LoadedNotebook {
+  state: Uint8Array | null;
+  updates: Uint8Array[];
+}
 
 /** Where on the earth a photograph was taken, in degrees: north and east are positive. */
 export interface Place {
@@ -62,6 +72,40 @@ export interface NotebookFile {
 export interface TakenFiles {
   files: NotebookFile[];
   problems: string[];
+}
+
+export async function notebookLoad(): Promise<LoadedNotebook> {
+  return loadedOf(await call<ArrayBuffer>('notebook_load'));
+}
+
+/**
+ * The tree of elements Snippets became (stage 5 of
+ * `docs/plans/a-general-writing-program.md`), as it is on disk: kept as the
+ * notebook is, in a folder of its own. Nothing written yet is no state and
+ * no changes.
+ */
+export async function snippetsLoad(): Promise<LoadedNotebook> {
+  return loadedOf(await call<ArrayBuffer>('snippets_load'));
+}
+
+/** A document as the shell hands it over: its state, and the changes after it, each with its length before it. */
+function loadedOf(buffer: ArrayBuffer): LoadedNotebook {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 0;
+  const number = () => {
+    const n = view.getUint32(at, true);
+    at += 4;
+    return n;
+  };
+  const part = () => {
+    const n = number();
+    at += n;
+    return bytes.subarray(at - n, at);
+  };
+  const state = part();
+  const updates = Array.from({ length: number() }, part);
+  return { state: state.length ? state : null, updates };
 }
 
 /**

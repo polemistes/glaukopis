@@ -2,8 +2,11 @@
 
 ## Plassen i raden, og siden
 
+notebook-title = Snutter
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = Det som kom inn, kunne ikke leses
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne dem.
 notebook-redo = Gjør om
 notebook-name = Navn
 notebook-write = Skriv, eller lim inn det du har funnet
@@ -290,3 +293,17 @@ notebook-edit-all-left = { $count ->
     [one] Ett bilde kunne ikke redigeres og er som det var.
    *[other] { $count } bilder kunne ikke redigeres og er som de var.
 }
+
+## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = Snutter blir innboksen
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [one] Det som kommer utenfra, er et dokument nå, i mappen Innboks. Den ene tingen i Snutter blir et dokument der.
+   *[other] Det som kommer utenfra, er et dokument nå, i mappen Innboks. De { $count } snuttene og bunkene i Snutter blir dokumenter der: en snutt et dokument, en bunke et dokument med snuttene som elementer.
+}
+notebook-converting-not-kept = Merkelappene, starttekstene, assosiasjonene mellom snutter og hvor de lå på flaten, blir ikke med. Hver tekst, hvert bilde og hver kilde blir det.
+notebook-converting-looking = Leser Snutter
+notebook-converting-waiting = Venter på de andre datamaskinene dine, så ingenting konverteres to ganger
+notebook-converting-go-on = Konverter uten å vente
+notebook-converting-going = Konverterer Snutter: { $done } av { $count }

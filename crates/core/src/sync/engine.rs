@@ -14,7 +14,12 @@
 //!    where this computer holds more of it than the deleter saw. Then each
 //!    surface, by the same steps (`Shelf`): its document under a kind of
 //!    its own in the home, and what is gone of them in a map of their own.
-//! 4. The library (`library`): its stores and the library's document, where
+//! 4. Snippets: on a computer the tree of elements Snippets became (stage 5
+//!    of `docs/plans/a-general-writing-program.md`), a document of its own,
+//!    `snippets/the`; the notebook's document as it was, `notebook/the`,
+//!    only while this computer has no tree yet, so that what it is made from
+//!    is the latest.
+//! 5. The library (`library`): its stores and the library's document, where
 //!    either changed; then the files of the store follow their records
 //!    (`files`), where they are due.
 //!
@@ -24,12 +29,12 @@
 //! Where the form has changed, the synchronization stops (the owner's rule
 //! of 2026-11-23). A device that
 //! meets any document of its home in a later form than its version knows,
-//! the home document, the library's or a project, ends its
+//! the home document, the library's, the notebook or a project, ends its
 //! round there and makes no other: nothing more is sent, fetched or taken
 //! off the server, and it says that an update is needed
 //! (`State::Outdated`). It keeps what its version knew
 //! (`sync/outdated.json`), and goes on when it is another version. A
-//! computer and a phone alike. The form of a project is
+//! computer and a phone alike. The form of a project or the notebook is
 //! guarded by the server, which sends nothing of one in a later form and
 //! takes nothing into it; the form of a document of maps is said within
 //! it, so such a document is asked for before anything is sent into it
@@ -48,6 +53,7 @@
 //!   elsewhere, is taken off the device and not into a trash, and one
 //!   deleted here is said to be gone, and is in the trash on the computers;
 //!   no surface is exchanged;
+//! - step 4 is not done: the notebook and Snippets are not exchanged;
 //! - of the library, the records of the files the Inbox's documents show,
 //!   and of those the device added until the home holds them; the files
 //!   follow, none is taken off the server, and a file no document of the
@@ -84,12 +90,13 @@ use crate::changes::Area;
 use crate::error::{Error, Result};
 use crate::library::Library;
 use crate::net::Client;
+use crate::notebook::Notebook;
 use crate::notebook::inbox::Inbox;
 use crate::notebook::into_document::{self, Zone};
 use crate::paths::DataDir;
 use crate::projects::history::{Record, now_ms};
 use crate::projects::whole::{self, Lies};
-use crate::projects::{ProjectInfo, Projects};
+use crate::projects::{ProjectInfo, Projects, keep_whole};
 use crate::spelling::Spelling;
 use crate::surfaces::Surfaces;
 use crate::tr;
@@ -149,7 +156,7 @@ pub enum State {
 pub struct Knows {
     /// The version of the application.
     pub version: String,
-    /// The form of the texts (`FORM`): of the projects.
+    /// The form of the texts (`FORM`): of the projects and the notebook.
     pub texts: u32,
     /// The form of the home document (`HOME_FORM`).
     pub home: u32,
@@ -194,7 +201,7 @@ pub struct Status {
     pub last: Option<String>,
     /// What is wrong, in words.
     pub problem: Option<String>,
-    /// Whether the library here holds what the server was
+    /// Whether the notebook or the library here holds what the server was
     /// not sent, as far as the disk says without asking it: worked out
     /// where a round could not reach the server, and false where it ended
     /// in any other way. Of the projects it says nothing.
@@ -283,6 +290,13 @@ impl Meeting for OfLibrary<'_> {
         Ok(wrote)
     }
 }
+
+/// The notebook's document, as the home keeps it.
+const NOTEBOOK: &str = "notebook/the";
+/// The tree of Snippets, as the home keeps it: a document of another name
+/// than the notebook's, which a version that knows only the notebook never
+/// reads or writes.
+const SNIPPETS: &str = "snippets/the";
 
 /// Under what name the round keeps how the library's files lay (`LibraryLies`).
 const LIBRARY_LIES: &str = "library-lies";
@@ -452,6 +466,9 @@ pub struct Sync {
     /// What is done with a change another computer wrote into a surface,
     /// by the surface's id: nothing, until the application says (`with_surfaces`).
     hears_surface: HearsProject,
+    notebook: Arc<Notebook>,
+    /// The tree of Snippets, kept as the notebook is (`DataDir::snippets`).
+    snippets: Arc<Notebook>,
     /// The inbox on this device's disk: on a computer where what the
     /// inbox of the home holds is put, on a device that collects what it
     /// sends (`collected`).
@@ -537,7 +554,7 @@ fn ends_the_round(error: &Error) -> bool {
 }
 
 /// A document of the home is in a later form than this version knows: as
-/// the server says it of a project, which it sends nothing
+/// the server says it of a project or the notebook, which it sends nothing
 /// of and takes nothing into, and as the engine says it of a document of
 /// maps whose form it reads itself.
 fn later() -> Error {
@@ -558,8 +575,23 @@ impl Sync {
     /// The engine of the device whose data is in `data`. `takes` is what
     /// the role that makes it takes of a home: the application everything,
     /// the phone the notes.
-    pub fn new(data: &DataDir, projects: Projects, library: Arc<Mutex<Library>>, takes: Takes, hears: Hears) -> Self {
-        Self::of_version(data, projects, library, takes, hears, Knows::default())
+    pub fn new(
+        data: &DataDir,
+        projects: Projects,
+        notebook: Arc<Notebook>,
+        library: Arc<Mutex<Library>>,
+        takes: Takes,
+        hears: Hears,
+    ) -> Self {
+        Self::of_version(data, projects, notebook, library, takes, hears, Knows::default())
+    }
+
+    /// The same, with the tree of Snippets kept where the application keeps
+    /// it, so that a change is never added to it while its whole state is
+    /// written (`Notebook`, one lock for each document).
+    pub fn with_snippets(mut self, snippets: Arc<Notebook>) -> Self {
+        self.snippets = snippets;
+        self
     }
 
     /// The same, with what is done when another computer wrote into a
@@ -584,6 +616,7 @@ impl Sync {
     pub fn of_version(
         data: &DataDir,
         projects: Projects,
+        notebook: Arc<Notebook>,
         library: Arc<Mutex<Library>>,
         takes: Takes,
         hears: Hears,
@@ -610,6 +643,8 @@ impl Sync {
             projects,
             surfaces: Surfaces::new(data),
             hears_surface: Box::new(|_, _| {}),
+            notebook,
+            snippets: Arc::new(Notebook::at(data.snippets())),
             inbox: Inbox::new(data),
             data: data.clone(),
             library,
@@ -1038,13 +1073,45 @@ impl Sync {
 
     // ---- what waits to be sent ----
 
-    /// Whether the library here holds what the server was
+    /// Whether the notebook or the library here holds what the server was
     /// not sent, as far as the disk says without asking it. Of the projects
     /// it says nothing: it is the phone's page that shows it, and a phone
     /// has none.
     fn waits(&self) -> bool {
         let Ok(Some((joined, _))) = self.kept.joined() else { return false };
-        self.library_waits(&joined)
+        self.notebook_waits(&joined) || self.library_waits(&joined)
+    }
+
+    /// Whether the notebook's files lie otherwise than at its last
+    /// exchange, and the document here holds more than it held at the
+    /// moment kept then (`sync.had`, kept with what was last seen of the
+    /// server's document): a change, or a deletion, made since. All it held
+    /// at that moment the server holds: what it had was sent, and what came
+    /// was taken in. The document is read only where the files lie
+    /// otherwise.
+    ///
+    /// It is not asked what the document holds beyond the state vector the
+    /// server was last seen at (`whole::beyond`): what was deleted is in
+    /// that always, so a notebook in which anything was ever deleted would
+    /// be said to wait whenever its files were written since, as when its
+    /// page saves the whole with nothing new in it.
+    fn notebook_waits(&self, joined: &Joined) -> bool {
+        let dir = self.notebook.dir();
+        let cursor = kept::cursor(dir, &joined.home, NOTEBOOK);
+        // As they lay then, or never written to and never exchanged: nothing was written since.
+        if whole::lies(dir) == cursor.as_ref().map(|c| c.lies).unwrap_or_default() {
+            return false;
+        }
+        // The moment is of the exchange with this home, as what was seen then is; of a notebook never exchanged there is none.
+        let then = cursor.and_then(|_| kept::had(dir)).filter(|moment| !moment.is_empty());
+        match (whole::read(dir), then) {
+            // A moment that cannot be read says nothing of what was sent.
+            (Ok(Some(here)), Some(then)) => whole::holds_more(&here, &then).unwrap_or(true),
+            (Ok(Some(here)), None) => !whole::nothing(&here),
+            (Ok(None), _) => false,
+            // Written to since, and not readable: what it holds cannot be said to have been sent.
+            (Err(_), _) => true,
+        }
     }
 
     /// Whether the library's files lie otherwise than when it was last
@@ -1065,8 +1132,8 @@ impl Sync {
 
     /// The projects here that hold something the server was not sent, by
     /// their ids: one never exchanged with this home, or one whose document
-    /// holds more than it held at the moment kept at its last exchange
-    /// (`sync.had`): a change, or a deletion, made since. A document is read only
+    /// holds more than it held at the moment kept at its last exchange, as
+    /// the notebook is told of in `notebook_waits`. A document is read only
     /// where its files lie otherwise than then. Nothing, on a device in no
     /// home: nothing there is for a server.
     ///
@@ -1228,6 +1295,21 @@ impl Sync {
                 return Ok(problems);
             }
         };
+        // A computer exchanges the notebook only while it has no tree of
+        // Snippets: until then the tree is made from it, after a round.
+        let tree = matches!(takes, Takes::Everything);
+        let notebook = !tree || whole::lies(self.snippets.dir()) == Lies::default();
+        for (exchanged, name) in [(notebook, NOTEBOOK), (tree, SNIPPETS)] {
+            if !exchanged {
+                continue;
+            }
+            match self.notebook_round(&home, joined, docs, name) {
+                Ok(()) => {}
+                Err(error) if ends_the_round(&error) => return Err(error),
+                // Too large, not readable here: the notes of others are not on this device.
+                Err(error) => problems.push(tr!("core-sync-problem-notebook", why = error.to_string())),
+            }
+        }
         if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, None, &mut problems) {
             if ends_the_round(&error) {
                 return Err(error);
@@ -1586,7 +1668,7 @@ impl Sync {
     /// folders that left the Inbox elsewhere are let go here; the documents
     /// of the Inbox are exchanged as a computer exchanges them, and those
     /// that left it are let go; and the library's records of the files they
-    /// show follow, with the files. Nothing of the
+    /// show follow, with the files. Nothing of the notebook, Snippets, the
     /// surfaces, the favourites, the styles or the references is read or
     /// written, and nothing is taken off the server.
     #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
@@ -2339,6 +2421,43 @@ impl Sync {
         Ok(())
     }
 
+    // ---- the notebook ----
+
+    /// Exchanges the notebook (`NOTEBOOK`) or the tree of Snippets
+    /// (`SNIPPETS`), each a document kept as the notebook is.
+    fn notebook_round(
+        &self,
+        home: &Home,
+        joined: &Joined,
+        docs: &mut BTreeMap<String, String>,
+        name: &str,
+    ) -> Result<()> {
+        let notebook = if name == SNIPPETS { &self.snippets } else { &self.notebook };
+        let (kind, id) = name.split_once('/').expect("a document's name is its kind and its id");
+        let dir = notebook.dir().to_owned();
+        // A notebook that nothing was written in, on a server that has none, is nobody's to send.
+        if !docs.contains_key(name) && whole::lies(&dir) == Lies::default() {
+            return Ok(());
+        }
+        if !self.needs(joined, name, &dir, docs) {
+            return Ok(());
+        }
+        let got = self.exchange_doc(home, joined, kind, id, &dir)?;
+        let mut appended = 0;
+        if !whole::nothing(&got.answer.news) {
+            let news = &got.answer.news;
+            if let Some(before) = &got.before {
+                keep_whole(&dir, before, got.answer.apart)?;
+            }
+            let time = now_ms();
+            appended = Record::change(news.clone(), false, time).encode().len() as u64;
+            notebook.append_change(news, false, time)?;
+        }
+        self.settle(joined, name, &dir, &got, appended)?;
+        docs.insert(name.to_owned(), got.answer.digest.clone());
+        Ok(())
+    }
+
     // ---- what was written apart ----
 
     /// What is kept of a project having been written in on two computers
@@ -2375,6 +2494,7 @@ mod tests {
         let sync = Sync::new(
             &data,
             Projects::new(&data),
+            Arc::new(Notebook::new(&data)),
             Arc::new(Mutex::new(Library::open(&data).unwrap())),
             Takes::Inbox,
             Hears::default(),
@@ -2401,7 +2521,14 @@ mod tests {
         let data = DataDir::open(tmp.path().join("data")).unwrap();
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
         let made = |library: &Arc<Mutex<Library>>| {
-            Sync::new(&data, Projects::new(&data), library.clone(), Takes::Inbox, Hears::default())
+            Sync::new(
+                &data,
+                Projects::new(&data),
+                Arc::new(Notebook::new(&data)),
+                library.clone(),
+                Takes::Inbox,
+                Hears::default(),
+            )
         };
         // A device in a home, which had agreed with it on a reference and a record, and on no collection.
         let kept = Kept::new(&data);
@@ -2448,7 +2575,7 @@ mod tests {
     #[test]
     fn a_device_in_no_home_says_that_nothing_waits() {
         let (_tmp, sync) = engine();
-        held(&sync.library).notebook_take_image("owl.png", &crate::files::figures::fixtures::PNG).unwrap();
+        sync.notebook.append_change(b"written here", true, 1).unwrap();
         assert!(!sync.waits());
         let status = sync.status();
         assert_eq!((status.state, status.waiting), (State::Off, false));
@@ -2533,6 +2660,7 @@ mod tests {
             Sync::of_version(
                 &data,
                 Projects::new(&data),
+                Arc::new(Notebook::new(&data)),
                 Arc::new(Mutex::new(Library::open(&data).unwrap())),
                 Takes::Inbox,
                 Hears::default(),

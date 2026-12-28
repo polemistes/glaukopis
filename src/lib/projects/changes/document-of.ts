@@ -42,8 +42,14 @@ export interface DocumentTo {
    * view. Where nothing is said, the document open in the view that it is.
    */
   came?: string | null;
+  /** The id the document is to have, where two computers are to make the same document of the same element. */
+  id?: string;
+  /** The elements under the top keep the ids they had, for the same. */
+  keepIds?: boolean;
   /** What is said of the elements that does not go with them, by the names it is kept under: what a document has no use for. */
   leave?: readonly string[];
+  /** The associations among the elements do not go with them. */
+  noLinks?: boolean;
 }
 
 /** The elements without what is said of them under these names, at every depth. */
@@ -102,20 +108,23 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
   if (id === PROJECT || carried.elements.length !== 1)
     throw new Error(t('project-send-no-element'));
   if (to.leave?.length) carried = { ...carried, elements: without(carried.elements, to.leave) };
+  if (to.noLinks) carried = { ...carried, links: [] };
   const name = fitName(nameOfCarried(carried)) || t('project-untitled');
   const folder = to.folder ?? null;
-  const info = to.quiet
-    ? await projects.create(name, folder)
-    : await makeProject(name, folder, { quietly: to.unsaid });
+  const info =
+    to.quiet || to.id
+      ? await projects.create(name, folder, to.id)
+      : await makeProject(name, folder, { quietly: to.unsaid });
   try {
     await writeElsewhere(info.id, (made) =>
       makePortable(made, carried, { under: PROJECT }, info.id, {
         fill: true,
+        keepIds: to.keepIds,
         moved: to.move,
       }),
     );
   } catch (error) {
-    if (to.quiet)
+    if (to.quiet && !to.id)
       await projects
         .remove(info.id)
         .catch((e) => console.warn('a document that was not written could not be put away', e));

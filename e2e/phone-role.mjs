@@ -80,7 +80,7 @@ try {
   check('nothing of Snippets is written', !existsSync(join(dataDir, 'snippets', 'state.bin')) && !existsSync(join(dataDir, 'notebook', 'state.bin')));
   await phone.screenshot('phone-role-1-inbox');
 
-  for (const command of ['library_list', 'project_trash', 'surface_list']) {
+  for (const command of ['library_list', 'project_trash', 'surface_list', 'notebook_load', 'snippets_load']) {
     const got = await tryInvoke(phone, command, {});
     check(`${command} is not the phone's`, !!got.refused && /not found/i.test(got.refused), got.refused ?? 'answered');
   }

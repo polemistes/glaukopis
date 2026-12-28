@@ -102,6 +102,8 @@ pub const STAY: &[&str] = &[
     "versionTold",
     // Whether every project here was brought into the shape of this version.
     "projectsShaped",
+    // Whether Snippets was converted into the Inbox on this computer.
+    "snippetsConverted",
 ];
 
 /// The file of the settings, as the store of those that follow.

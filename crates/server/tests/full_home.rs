@@ -40,6 +40,7 @@ use glaukopis_core::files::attachments;
 use glaukopis_core::files::store_paths;
 use glaukopis_core::library::Library;
 use glaukopis_core::net::Client;
+use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notices;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
@@ -70,8 +71,9 @@ impl Device {
         let tmp = tempfile::tempdir().unwrap();
         let data = DataDir::open(tmp.path().join("data")).unwrap();
         let projects = Projects::new(&data);
+        let notebook = Arc::new(Notebook::new(&data));
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
-        let sync = Sync::new(&data, projects, library.clone(), takes, Hears::default());
+        let sync = Sync::new(&data, projects, notebook, library.clone(), takes, Hears::default());
         Device { tmp, data, library, sync }
     }
 

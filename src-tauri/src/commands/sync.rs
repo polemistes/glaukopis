@@ -4,8 +4,8 @@
 //!
 //! The engine is the core's (`glaukopis_core::sync`), one thread that brings
 //! this computer to be the same as its home. What it has to tell goes to
-//! every window as an event; what another computer wrote into a project
-//! is handed to the windows as a change of another window is,
+//! every window as an event; what another computer wrote into a project or
+//! the notebook is handed to the windows as a change of another window is,
 //! and is in the log already.
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
@@ -89,8 +89,10 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
         }),
     };
     // What the role says this device takes of its home.
-    let sync = Sync::new(&state.data, state.projects.clone(), state.library_shared(), takes, hears)
-        .with_spelling(state.spelling.clone());
+    let sync =
+        Sync::new(&state.data, state.projects.clone(), state.notebook.clone(), state.library_shared(), takes, hears)
+            .with_snippets(state.snippets.clone())
+            .with_spelling(state.spelling.clone());
     // What another computer wrote into a surface: a computer's alone, since the app that collects holds none.
     #[cfg(desktop)]
     let sync = sync.with_surfaces(move |id, update| {

@@ -55,7 +55,7 @@ in [docs/server.md](docs/server.md).
 | `resources/` | What comes with the application: reference styles, document types, filters for Pandoc. |
 | `e2e/` | Scripts that exercise the real application, off-screen. |
 | `packaging/` | The package for Arch Linux, the desktop entry, the service of the server. |
-| `converter/` | What read the documents of earlier versions, kept for a converter of them. Nothing of it is built. |
+| `converter/` | What in the program is there only to convert the documents of earlier versions, and where it lies. |
 
 ## What it is made with
 

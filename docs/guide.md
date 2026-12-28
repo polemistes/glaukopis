@@ -5012,6 +5012,22 @@ from…** (see *Where an element came from*). **Show**, in the message that
 says what was taken in, opens the document as its text. A message also says
 so where something came in and could not be read.
 
+### From Snippets
+
+Snippets, where earlier versions of Glaukopis collected these things, is
+made the Inbox the first time this version starts, after it has asked:
+each folder of Snippets is a folder in the Inbox, by its name and in its
+order, and the one that received still receives; each snippet is a
+document, and each stack a document with its snippets as elements under
+it, in their order. Every text, image and source goes with them, and when
+each was collected. The tags, the starting texts, the associations between
+snippets and where they lay on the surface are not kept. Where this
+computer is synchronized with your other computers, Glaukopis first waits
+for them, **Waiting for your other computers**, so that nothing is
+converted twice; **Convert without waiting** converts at once. The folder
+Snippets was kept in stays on the disk as it was, and Glaukopis does not
+write in it again.
+
 ### What is taken in
 
 - **Add files…**, in the menu of any folder, makes documents in that

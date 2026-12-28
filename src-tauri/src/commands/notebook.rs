@@ -1,6 +1,8 @@
 //! Commands for what is collected (`glaukopis_core::notebook`): the inbox on
-//! the disk, and the files that are taken in, which are the library's
-//! (`library/notebook.rs`). Mirrors `src/lib/api/notebook.ts`.
+//! the disk, the files that are taken in, which are the library's
+//! (`library/notebook.rs`), and the documents of the notebook and of
+//! Snippets, which are read, as bytes, and never written. Mirrors
+//! `src/lib/api/notebook.ts`.
 
 use std::path::PathBuf;
 use std::sync::PoisonError;
@@ -10,6 +12,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
 use serde::Serialize;
+use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, State};
 
 use glaukopis_core::files::figures::Keep;
@@ -25,6 +28,7 @@ use glaukopis_core::notebook::{self, Facts};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::pages;
 
+use super::projects::put_part;
 use super::viewer::blocking;
 use super::work::{self, Work};
 use crate::error::CommandResult;
@@ -78,6 +82,34 @@ fn shown(library: &mut Library, hash: &str, keep: Keep) -> Option<FileView> {
 fn kept_facts(dir: &std::path::Path, file: &FileView) -> Facts {
     let Ok(path) = attachments::absolute(dir, &file.path) else { return Facts::default() };
     Facts { time: None, ..notebook::facts_of(&path, &file.path) }
+}
+
+/// The notebook as it is on disk, as bytes: its state, empty where there is
+/// none, and the changes after it. Each part has its length before it, and
+/// the changes their number.
+#[tauri::command(async)]
+pub fn notebook_load(state: State<'_, AppState>) -> CommandResult<Response> {
+    loaded_bytes(&state.notebook)
+}
+
+/// The tree of Snippets as it is on disk, as `notebook_load` gives the notebook.
+#[tauri::command(async)]
+pub fn snippets_load(state: State<'_, AppState>) -> CommandResult<Response> {
+    loaded_bytes(&state.snippets)
+}
+
+/// A document kept as the notebook is, as bytes: its state, empty where
+/// there is none, and the changes after it.
+fn loaded_bytes(notebook: &notebook::Notebook) -> CommandResult<Response> {
+    let loaded = notebook.load()?;
+    let size = loaded.state.as_ref().map_or(0, Vec::len) + loaded.updates.iter().map(Vec::len).sum::<usize>();
+    let mut out = Vec::with_capacity(size + 4 * (loaded.updates.len() + 2));
+    put_part(&mut out, loaded.state.as_deref().unwrap_or_default());
+    out.extend_from_slice(&(loaded.updates.len() as u32).to_le_bytes());
+    for update in &loaded.updates {
+        put_part(&mut out, update);
+    }
+    Ok(Response::new(out))
 }
 
 /// Takes in files of this computer, and every file in the

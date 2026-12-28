@@ -16,7 +16,8 @@ once was.
 | `to-library.ts` | Its files, which are the library's, given where they came from |
 | `window/` | The window *Quick document*, mounted where the window is labelled `note` |
 | `tree/`, `model/` | The tree in which things are taken in, and what it is made of. Surfaces and images read a text by its pieces, `model/pieces.ts`, too |
-| `model/notebook.svelte.ts`, `reshape.ts`, `to-elements.ts` | The notebook that was there before Snippets, its reading, and what makes the tree of Snippets of it. Nothing here starts it: what does lies in `converter/` |
+| `converting.ts`, `ConvertingFirst.svelte` | What Snippets held made documents in the Inbox, asked at the first start. For a time: `converter/README.md` says what belongs to it |
+| `model/notebook.svelte.ts`, `reshape.ts`, `to-elements.ts` | The notebook that was there before Snippets, its reading, and what makes the tree of Snippets of it. The conversion alone reads it |
 
 ## What must be kept
 
@@ -35,4 +36,4 @@ once was.
 - `plugin.test.ts` holds the plugin (`extension/firefox/`) and the program to the same.
 
 Tests beside the files. Scripts: `inbox-taking`, `note-window`, `notebook-plugin`,
-`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `cut`.
+`notebook-from-file`, `notes-import`, `pdf-pages-inbox`, `converting`, `cut`.

@@ -42,10 +42,47 @@ class Synchronization {
   #following: Promise<void> | null = null;
   /** Whether the event has told the status: an answer asked for before it is older. */
   #heard = false;
+  /** What waits for a round of this run to have reached the server (`roundReached`). */
+  #waiting: (() => void)[] = [];
 
   /** Whether this computer is synchronized. */
   get on(): boolean {
     return !!this.status?.on;
+  }
+
+  /**
+   * Whether nothing of what this device's home holds is still to come in
+   * this run before its own copy is changed by itself (the notebook brought
+   * to the shape of snippets: `notebook/model/reshape.ts`): true where the
+   * device is in no home, or let into it no more, or nothing is known of it
+   * (no engine, as outside the application); and where a round since the
+   * application started has ended having reached the server, everything the
+   * same (`last`, which the engine says only of a round of this run) or with
+   * a problem said and the state `idle`. A round that did not reach the
+   * server ends `offline`, and lets nothing go; nor does a device stopped for
+   * a later form (`outdated`), where no round comes.
+   */
+  get roundReached(): boolean {
+    const status = this.status;
+    if (!status || !status.on) return true;
+    switch (status.state) {
+      case 'off':
+      case 'refused':
+        return true;
+      case 'idle':
+        return status.last !== null || status.problem !== null;
+      default:
+        return false;
+    }
+  }
+
+  /** Settles once `roundReached` is true: at once where it is. Asks for the status first (`follow`). */
+  async untilRoundReached(): Promise<void> {
+    await this.follow().catch((error) =>
+      console.warn('The status of the synchronization is not followed', error),
+    );
+    if (this.roundReached) return;
+    await new Promise<void>((resolve) => this.#waiting.push(resolve));
   }
 
   /** Asks the status once, and keeps it from then on as the event tells it. */
@@ -67,6 +104,11 @@ class Synchronization {
 
   #told(status: SyncStatus) {
     this.status = status;
+    if (this.#waiting.length && this.roundReached) {
+      const waiting = this.#waiting;
+      this.#waiting = [];
+      for (const go of waiting) go();
+    }
     // What was told of the computers belongs to the home this computer has left.
     if (!status.on) {
       this.home = null;

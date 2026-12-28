@@ -2,6 +2,9 @@
 
 ## The place in the row, and the page
 
+notebook-title = Snuttar
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = Snuttarna skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna dem.
 notebook-redo = Gör om
 notebook-name = Namn
 notebook-write = Skriv, eller klistra in det du har hittat

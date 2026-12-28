@@ -1,31 +1,33 @@
 # What reads the documents of earlier versions
 
-Kept for the converter of earlier versions that is to be made some time. **Nothing here is built, tested
-or given out with the program**, and nothing in the program uses it.
+For a time, older documents of Glaukopis are to be converted so that the program as it is now reads them (the
+owner, 2026-12-28). What does it is part of the program, and lies in the places that are named here. **Nothing
+lies in this folder but this page**: it says what is in the program for that alone, so that it can be taken out
+again when it is needed no more.
 
-## `snippets/`
+## Snippets, and the notebook before it
 
-What made documents in the Inbox of what Snippets held, and of the notebook that was there before it. It
-was taken out of the program on 2026-12-27, as it stood in commit `9af48fab5`, and each file lies under
-the path it had there.
+What earlier versions collected from outside lies in two documents of the data folder, each a `state.bin` and an
+`updates.log`: in `snippets/`, and in `notebook/` from before there was Snippets. At the first start the program
+asks whether to make documents in the Inbox of what they hold. Both stay on the disk as they were.
 
-- `src/lib/notebook/converting.ts` is where one begins; `ConvertingFirst.svelte` is what the window showed.
-- What reads the notebook and the tree of Snippets, `src/lib/notebook/model/` and `tree/`, lies in its place
-  in the program again.
-- `crates/core/src/notebook.rs` read both from the disk: `state.bin` and `updates.log` in `notebook/` and in
-  `snippets/` of the data folder. They lie there still on a computer that never converted them.
-- `locales/` has the words, `e2e/` the script that tried it, with a data folder of the last version that
-  had Snippets.
+It was taken out of the program once, in commit `2a434a990`, and is put back as it was: that commit shows all that
+belongs to it, though it took out a way to import dictionaries too, which is not put back.
 
-It needs the program's own project (`src/lib/project/model/`), its list of documents
-(`src/lib/projects/`) and its files, as they were in that commit. What was taken out beside it is seen
-by `git show 9af48fab5:<path>`:
-
-- `src-tauri/src/commands/notebook.rs`: `notebook_load` and `snippets_load`, and `loadedOf` in
-  `src/lib/api/notebook.ts`, by which the window got the two documents.
-- `src/lib/projects/changes/document-of.ts`: `id`, `keepIds` and `noLinks`, by which two computers made the
-  same documents.
-- `src/lib/sync/sync.svelte.ts`: `untilRoundReached`, which waited for the writer's other computers.
-- `crates/core/src/sync/engine.rs`: `notebook_round`, which exchanged `notebook/the` and `snippets/the` with the
-  home on the server. What a home had of them lies there still.
-- The setting `snippetsConverted`, 1 on a computer that has converted. It stays in its `settings.json`.
+- `src/lib/notebook/converting.ts` is where one begins; `ConvertingFirst.svelte` is what the window shows, and
+  `App.svelte` starts it (`snippetsFirst`).
+- `src/lib/notebook/model/` reads the notebook (`notebook.svelte.ts`, `reshape.ts`) and makes the tree of Snippets
+  of it (`to-elements.ts`); `tree/snippets.svelte.ts` reads that tree. What is taken in from outside uses the tree
+  too, but neither its folders nor which of them receives.
+- `crates/core/src/notebook.rs` (`Notebook`) reads both from the disk, `notebook_load` and `snippets_load` in
+  `src-tauri/src/commands/notebook.rs` hand them over, and `src/lib/api/notebook.ts` takes them.
+- `src/lib/projects/changes/document-of.ts`: `id`, `keepIds` and `noLinks`, by which two computers make the same
+  documents.
+- `src/lib/sync/sync.svelte.ts`: `untilRoundReached`, which waits for the writer's other computers; and
+  `notebook_round` in `crates/core/src/sync/engine.rs`, which exchanges the two documents with the home on the server,
+  as `notebook/the` and `snippets/the`.
+- The setting `snippetsConverted`, 1 on a computer that has converted.
+- The words `notebook-converting-…`, `notebook-title`, `notebook-later`, `core-notebook-reading` and
+  `core-sync-problem-notebook`; _From Snippets_ in the guide.
+- `e2e/converting.mjs` tries it, on a data folder of the last version that had Snippets
+  (`e2e/fixtures/snippets-data`).

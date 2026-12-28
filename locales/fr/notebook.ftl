@@ -2,6 +2,9 @@
 
 ## The place in the row, and the page
 
+notebook-title = Extraits
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = Les extraits ont été écrits par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour les ouvrir.
 notebook-redo = Rétablir
 notebook-name = Nom
 notebook-write = Écrivez, ou collez ce que vous avez trouvé

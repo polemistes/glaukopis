@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use glaukopis_core::library::Library;
+use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
 use glaukopis_core::projects::history::now_ms;
@@ -50,9 +51,15 @@ impl Computer {
         let (of_surfaces, of_apart) = (heard.clone(), apart.clone());
         let hears =
             Hears { apart: Box::new(move |id, _| of_apart.lock().unwrap().push(id.to_owned())), ..Hears::default() };
-        let sync =
-            Sync::new(&data, Projects::new(&data), Arc::new(Mutex::new(Library::open(&data).unwrap())), takes, hears)
-                .with_surfaces(move |id, update| of_surfaces.lock().unwrap().push((id.to_owned(), update.to_vec())));
+        let sync = Sync::new(
+            &data,
+            Projects::new(&data),
+            Arc::new(Notebook::new(&data)),
+            Arc::new(Mutex::new(Library::open(&data).unwrap())),
+            takes,
+            hears,
+        )
+        .with_surfaces(move |id, update| of_surfaces.lock().unwrap().push((id.to_owned(), update.to_vec())));
         Computer { _tmp: tmp, surfaces: Surfaces::new(&data), data, sync, heard, apart }
     }
 

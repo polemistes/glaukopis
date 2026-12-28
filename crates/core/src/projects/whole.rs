@@ -1,8 +1,8 @@
 //! A document from its bytes on disk: what it holds, as one
 //! update; what it holds beyond what another has; and the moment it is at.
 //!
-//! A project's document is kept as a state and the
-//! changes after it (`projects`), which the interface owns and
+//! A project's document and the notebook's are kept as a state and the
+//! changes after it (`projects`, `notebook`), which the interface owns and
 //! the core keeps as bytes. They are brought to be the same as the server's
 //! without being made documents here: what Yjs calls an update can be merged
 //! with others, compared with a state vector and asked for its deletions as

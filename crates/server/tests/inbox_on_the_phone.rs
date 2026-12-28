@@ -26,6 +26,7 @@ use std::time::Duration;
 use glaukopis_core::files::attachments;
 use glaukopis_core::files::store_paths;
 use glaukopis_core::library::Library;
+use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
 use glaukopis_core::notebook::into_document::{self, Came};
 use glaukopis_core::notebook::shared::{self, Shared, SharedFile};
@@ -53,8 +54,9 @@ impl Device {
         let tmp = tempfile::tempdir().unwrap();
         let data = DataDir::open(tmp.path().join("data")).unwrap();
         let projects = Projects::new(&data);
+        let notebook = Arc::new(Notebook::new(&data));
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
-        let sync = Sync::new(&data, projects.clone(), library.clone(), takes, Hears::default());
+        let sync = Sync::new(&data, projects.clone(), notebook, library.clone(), takes, Hears::default());
         Device { tmp, data, projects, library, sync }
     }
 

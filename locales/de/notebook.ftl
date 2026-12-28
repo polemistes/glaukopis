@@ -2,6 +2,9 @@
 
 ## The place in the row, and the page
 
+notebook-title = Schnipsel
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = Die Schnipsel wurden von einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um sie zu öffnen.
 notebook-redo = Wiederherstellen
 notebook-name = Name
 notebook-write = Schreiben Sie, oder fügen Sie ein, was Sie gefunden haben

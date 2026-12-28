@@ -38,9 +38,11 @@ use glaukopis_core::files::attachments;
 use glaukopis_core::files::store_paths;
 use glaukopis_core::library::Library;
 use glaukopis_core::net::Client;
+use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::{Collected, Inbox, Mark};
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
+use glaukopis_core::projects::history::now_ms;
 use glaukopis_core::projects::whole;
 use glaukopis_core::references::{Entry, draft_from_source};
 use glaukopis_core::sync::collected::{self, INBOX};
@@ -59,6 +61,7 @@ struct Device {
     tmp: tempfile::TempDir,
     data: DataDir,
     projects: Projects,
+    notebook: Arc<Notebook>,
     library: Arc<Mutex<Library>>,
     sync: Sync,
     /// What its engine was told that the device takes.
@@ -91,18 +94,19 @@ impl Device {
     fn of_version(tmp: tempfile::TempDir, takes: Takes, knows: Knows) -> Device {
         let data = DataDir::open(tmp.path().join("data")).unwrap();
         let projects = Projects::new(&data);
+        let notebook = Arc::new(Notebook::new(&data));
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
         let hears = Hears::default();
-        let sync = Sync::of_version(&data, projects.clone(), library.clone(), takes, hears, knows);
-        Device { tmp, data, projects, library, sync, takes }
+        let sync = Sync::of_version(&data, projects.clone(), notebook.clone(), library.clone(), takes, hears, knows);
+        Device { tmp, data, projects, notebook, library, sync, takes }
     }
 
     /// The same folder, with all it holds and the home it is in, started
     /// again: by the version it ran, or, with other `knows`, when the
     /// application has been updated to a version that knows those forms.
     fn started_again(self, knows: Knows) -> Device {
-        let Device { tmp, data, projects, library, sync, takes } = self;
-        drop((sync, library, projects, data));
+        let Device { tmp, data, projects, notebook, library, sync, takes } = self;
+        drop((sync, library, notebook, projects, data));
         Self::of_version(tmp, takes, knows)
     }
 
@@ -211,6 +215,35 @@ impl Device {
     /// The reference styles of the writer's own that this device holds, by their names.
     fn styles(&self) -> Vec<String> {
         names_in(&self.data.styles())
+    }
+
+    // ---- the notebook ----
+
+    /// The notebook's document as its page would hold it.
+    fn notebook_open(&self) -> Doc {
+        let doc = Doc::new();
+        if let Some(whole) = whole::read(self.notebook.dir()).unwrap() {
+            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
+        }
+        doc
+    }
+
+    /// Writes into the notebook, as its page would.
+    fn note(&self, words: &str) {
+        let doc = self.notebook_open();
+        let before = doc.transact().state_vector();
+        let notes = doc.get_or_insert_map("notes");
+        notes.insert(&mut doc.transact_mut(), uuid(), words);
+        self.notebook.append_change(&doc.transact().encode_state_as_update_v1(&before), true, now_ms()).unwrap();
+    }
+
+    fn notes(&self) -> Vec<String> {
+        let doc = self.notebook_open();
+        let notes = doc.get_or_insert_map("notes");
+        let txn = doc.transact();
+        let mut out: Vec<String> = notes.iter(&txn).map(|(_, value)| value.to_string(&txn)).collect();
+        out.sort();
+        out
     }
 
     // ---- the library ----
@@ -425,6 +458,12 @@ fn names_in(dir: &Path) -> Vec<String> {
     out
 }
 
+/// A name that no other has, of the letters an id may have.
+fn uuid() -> String {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    format!("n-{}-{}", now_ms(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+}
+
 /// Runs `work` with a server that is taken down after it: its address, and
 /// the folder it keeps its data in. What the engine asks waits for its
 /// answers, so it is done on a thread for such work.
@@ -535,9 +574,10 @@ async fn a_computer_that_meets_a_project_in_a_later_form_stops_as_a_whole_and_go
         desk.write_in_form(&iliad, sync::FORM + 1, "Of a later form. ");
         desk.round();
 
-        // On the laptop meanwhile: words in both projects, a reference with a file, a setting.
+        // On the laptop meanwhile: words in both projects, a note, a reference with a file, a setting.
         laptop.write(&iliad, 0, "Written on the old laptop. ");
         laptop.write(&odyssey, 0, "And here. ");
+        laptop.note("from the laptop");
         let work = laptop.add("@book{w, title={A Work}}");
         let scan = laptop.attach(&work.id, "scan.pdf", SCAN);
         laptop.set("theme", json!("dark"));
@@ -548,13 +588,14 @@ async fn a_computer_that_meets_a_project_in_a_later_form_stops_as_a_whole_and_go
         // was not sent, and nothing went into the project of the later form.
         desk.round();
         assert_eq!(desk.settings().get("theme"), Some(&json!("dark")), "exchanged before the later form was met");
-        assert!(desk.lib().get(&work.id).is_none() && !desk.home_files().contains(&scan), "the library was not sent");
+        assert!(desk.notes().is_empty(), "the note was not sent");
+        assert!(desk.lib().get(&work.id).is_none() && !desk.home_files().contains(&scan), "nor the library");
         assert!(!desk.text(&iliad).contains("old laptop"), "nothing was written into the project of a later form");
         assert!(!laptop.text(&iliad).contains("later form"), "and nothing of it was taken");
         // What the laptop holds is as it was written, and goes on being written.
         assert!(laptop.text(&iliad).starts_with("Written on the old laptop. "));
         assert_eq!(laptop.bytes(&scan).as_deref(), Some(SCAN));
-        laptop.write(&odyssey, 0, "And more. ");
+        laptop.note("and one more");
         let listed = desk.listed();
         laptop.is_stopped();
         for _ in 0..2 {
@@ -567,7 +608,8 @@ async fn a_computer_that_meets_a_project_in_a_later_form_stops_as_a_whole_and_go
         settle(&[&laptop, &desk]);
         assert_eq!(laptop.text(&iliad), desk.text(&iliad));
         assert!(desk.text(&iliad).contains("Written on the old laptop. ") && desk.text(&iliad).contains("later form"));
-        assert!(desk.text(&odyssey).starts_with("And more. And here. "));
+        assert!(desk.text(&odyssey).starts_with("And here. "));
+        assert_eq!(desk.notes(), vec!["and one more".to_owned(), "from the laptop".to_owned()]);
         assert_eq!(desk.bytes(&scan).as_deref(), Some(SCAN));
         assert_eq!(desk.library_as_said(), laptop.library_as_said());
     })
