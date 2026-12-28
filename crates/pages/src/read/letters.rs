@@ -33,6 +33,7 @@ use typst::utils::{LazyHash, Protected};
 use typst::visualize::SvgImage;
 use typst::{Library, LibraryExt, World};
 
+use super::borrowed::{Asked, Part, parts};
 use super::fonts::fonts;
 use super::ready::{Ready, THING};
 use super::settings::{Caps, Figures, Look};
@@ -429,11 +430,16 @@ impl Shaped {
                 (kind, at - range.start, gap.to_bits()).hash(&mut h);
             }
         }
+        let parts = parts(ready, &range);
+        // What stands beside the stretch may have a word at its end be of another font.
+        for part in parts.iter().filter(|part| part.asked != Asked::All) {
+            (part.range.start - range.start, part.range.end - range.start, &part.asked).hash(&mut h);
+        }
         let key = h.finish();
         let begin = self.clusters.len();
         match kept.0.get(&key) {
             Some((text, stretch)) => self.take(text, stretch, range.start, first),
-            None => self.text(ready, range.clone()),
+            None => self.text(ready, &parts),
         }
         self.stretches.push(Stretch { key, at: range.start, piece: first, clusters: begin..self.clusters.len() });
     }
@@ -461,24 +467,11 @@ impl Shaped {
         self.clusters.push(cluster);
     }
 
-    /// Has Typst set a stretch.
-    fn text(&mut self, ready: &Ready, range: Range<usize>) {
-        // Each part with its piece, and where in the text it begins: found again by its mark.
-        let (mut parts, mut contents): (Vec<(usize, usize)>, _) = (Vec::new(), Vec::new());
-        let first = ready.pieces.partition_point(|p| p.range.end <= range.start);
-        for (n, p) in ready.pieces.iter().enumerate().skip(first) {
-            if p.range.start >= range.end {
-                break;
-            }
-            let here = p.range.start.max(range.start)..p.range.end.min(range.end);
-            let text = &ready.text[here.clone()];
-            let set_in = fonts().set_in(&p.look.font);
-            for (range, passed) in fonts().whole(&set_in.families, p.look.variant(), text) {
-                let families = FontList(set_in.families.0[passed..].to_vec());
-                contents.push(dressed(&text[range.clone()], &p.look, families, mark(parts.len())));
-                parts.push((n, here.start + range.start));
-            }
-        }
+    /// Has Typst set the parts of a stretch, each found again by its mark.
+    fn text(&mut self, ready: &Ready, parts: &[Part]) {
+        let contents = parts.iter().enumerate().map(|(n, part)| {
+            dressed(&ready.text[part.range.clone()], &ready.pieces[part.piece].look, part.families(), mark(n))
+        });
         let content = typst::model::ParElem::new(Content::sequence(contents)).pack();
         let frame = match lay(&content, f64::INFINITY, f64::INFINITY, false) {
             Ok(frame) => frame,
@@ -495,8 +488,7 @@ impl Shaped {
             let size = item.size.to_pt();
             // The text of an item is all of one look.
             let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| parts.get(n));
-            let of = of.and_then(|(n, _)| ready.pieces.get(*n));
-            let asked = of.map(|piece| piece.look.font.trim());
+            let asked = of.map(|part| ready.pieces[part.piece].look.font.trim());
             let is = |family: &str| item.font.info().family.eq_ignore_ascii_case(family);
             let asked = asked.filter(|family| !is(family)).map(Arc::from);
             let face = self.face(&item.font, size, item.lang, asked.as_ref());
@@ -509,7 +501,9 @@ impl Shaped {
                 while j < item.glyphs.len() && item.glyphs[j].range == of {
                     j += 1;
                 }
-                let Some((piece, begin)) = marked(span.0).and_then(|n| parts.get(n).copied()) else {
+                let Some((piece, begin)) =
+                    marked(span.0).and_then(|n| parts.get(n)).map(|of| (of.piece, of.range.start))
+                else {
                     i = j;
                     continue;
                 };
@@ -590,9 +584,22 @@ fn collect<'a>(frame: &'a Frame, at: Point, out: &mut Vec<(Point, &'a typst::tex
     }
 }
 
+/// The same in another family than the look names, where that has them.
+pub fn sign_of(family: &str, text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)> {
+    let mut h = DefaultHasher::new();
+    (family, key).hash(&mut h);
+    let own = || Arc::new(Look { font: family.to_owned(), ..(**look).clone() });
+    let is_there = |own: &Look| !text.chars().any(|letter| fonts().lacks(own, letter));
+    sign_in(text, h.finish(), || Some(own()).filter(|own| is_there(own)).unwrap_or_else(|| look.clone()))
+}
+
 /// A few letters in a look, as the hyphen at the end of a line: their
 /// glyphs, and how wide they are. Remembered, as they are few.
 pub fn sign(text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)> {
+    sign_in(text, key, || look.clone())
+}
+
+fn sign_in(text: &str, key: u64, look: impl FnOnce() -> Arc<Look>) -> Arc<(Ready, Shaped, f64)> {
     type Signs = Mutex<HashMap<(u64, String), Arc<(Ready, Shaped, f64)>>>;
     static SIGNS: OnceLock<Signs> = OnceLock::new();
     let signs = SIGNS.get_or_init(Default::default);
@@ -600,8 +607,9 @@ pub fn sign(text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)>
     if let Some(s) = signs.lock().unwrap_or_else(|p| p.into_inner()).get(&name) {
         return s.clone();
     }
+    let look = look();
     let mut ready = Ready::new(look.clone());
-    ready.made(text, look, 0);
+    ready.made(text, &look, 0);
     let ready = ready.done();
     let shaped = Shaped::of(&ready, 0..ready.text.len());
     let width = shaped.clusters.iter().map(|c| c.width).sum();

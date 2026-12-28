@@ -5,6 +5,7 @@ pub(crate) mod adjusting;
 pub(crate) mod adjusting_tests;
 pub(crate) mod asked;
 pub(crate) mod behind;
+mod borrowed;
 pub(crate) mod carried;
 pub(crate) mod cells;
 #[cfg(test)]

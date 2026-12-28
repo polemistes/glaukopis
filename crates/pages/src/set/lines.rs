@@ -335,17 +335,20 @@ impl Measured {
             sums.push(sum);
         }
         let mut ends = ends(&ready);
-        // The hyphen is as wide after every word of one look.
-        let mut hyphens: Vec<Option<f64>> = vec![None; ready.pieces.len() + 1];
-        for end in ends.iter_mut().filter(|e| e.hyphen) {
-            let n = ready.pieces.partition_point(|p| p.range.end <= end.at.saturating_sub(1));
-            end.width = *hyphens[n].get_or_insert_with(|| hyphen(&ready, end.at).2);
-        }
         // Kept as long as the pages are shown, and no larger than they are: of a long book they are most of it.
         let mut shaped = shaped;
         shaped.fit();
         ends.shrink_to_fit();
-        let mut new = Measured { ready, shaped, order, sums, ends, alike: 0, known: Arc::default() };
+        let mut new = Measured { ready, shaped, order, sums, ends: Vec::new(), alike: 0, known: Arc::default() };
+        // The hyphen is as wide after every word of one look, but where some of them are of another font.
+        let mut hyphens: Vec<Option<f64>> = vec![None; new.ready.pieces.len() + 1];
+        let borrows = new.shaped.faces.iter().any(|face| face.asked.is_some());
+        for end in ends.iter_mut().filter(|e| e.hyphen) {
+            let n = new.ready.pieces.partition_point(|p| p.range.end <= end.at.saturating_sub(1));
+            let width = || new.hyphen(end.at).2;
+            end.width = if borrows { width() } else { *hyphens[n].get_or_insert_with(width) };
+        }
+        new.ends = ends;
         new.alike = new.told_apart();
         if let Some(known) = kept.lines.get(&new.alike) {
             new.known = Arc::clone(known);
@@ -409,6 +412,20 @@ impl Measured {
     /// The first cluster, in the order of the text, that begins at a place or after it.
     fn first_at(&self, at: usize) -> usize {
         self.order.partition_point(|&n| self.shaped.clusters[n as usize].start < at)
+    }
+
+    /// The hyphen that stands where a word is divided at a place: of the font of the word, also where that is another than
+    /// its look names.
+    fn hyphen(&self, at: usize) -> Arc<(Ready, Shaped, f64)> {
+        let n = self.ready.pieces.partition_point(|p| p.range.end <= at.saturating_sub(1));
+        let piece = self.ready.pieces.get(n).or(self.ready.pieces.last());
+        let (look, key) = piece.map_or_else(|| (&self.ready.look, key_of(&self.ready.look)), |p| (&p.look, p.key));
+        let before = self.first_at(at).checked_sub(1).map(|n| self.cluster(n));
+        let face = before.and_then(|c| self.shaped.faces.get(usize::from(c.face)));
+        match face.filter(|face| face.asked.is_some()) {
+            Some(face) => letters::sign_of(&face.font.info().family, "-", look, key),
+            None => letters::sign("-", look, key),
+        }
     }
 
     fn look(&self, c: &Cluster) -> &Arc<Look> {
@@ -848,7 +865,7 @@ impl Measured {
                     if !own(at) {
                         continue;
                     }
-                    let width = hyphen(&self.ready, at).2;
+                    let width = self.hyphen(at).2;
                     ends.push(End { at, next: at, hyphen: true, width, forced: BY_LANGUAGE, ..plain });
                 }
             }
@@ -961,7 +978,7 @@ impl Measured {
 
     fn placed(&self, line: &Line, shaped: &Shaped, clusters: &[&Cluster]) -> SetLine {
         let look = &self.ready.look;
-        let hyphen = line.hyphen.then(|| hyphen(&self.ready, line.end));
+        let hyphen = line.hyphen.then(|| self.hyphen(line.end));
         let (from, to) = (self.first_at(line.start), self.first_at(line.end));
         let hung = self.hanging(from, to, hyphen.as_ref().map(|h| h.2));
         let mut natural: f64 = clusters.iter().map(|c| c.width).sum();
@@ -1419,15 +1436,6 @@ impl SetLine {
                 Bit::Rule { .. } => {}
             }
         }
-    }
-}
-
-/// The hyphen that stands where a word is divided at a place.
-fn hyphen(ready: &Ready, at: usize) -> Arc<(Ready, Shaped, f64)> {
-    let n = ready.pieces.partition_point(|p| p.range.end <= at.saturating_sub(1));
-    match ready.pieces.get(n).or(ready.pieces.last()) {
-        Some(piece) => letters::sign("-", &piece.look, piece.key),
-        None => letters::sign("-", &ready.look, key_of(&ready.look)),
     }
 }
 

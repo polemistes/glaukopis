@@ -2999,9 +2999,11 @@ Where a font is not there, as in a document from someone else, another is used: 
 as wide where there is one, as Liberation Serif for Times New Roman, or else one that is
 like it. The same is done with letters that a font does not have: they are taken from
 a font of Glaukopis that has them, one with serifs first for a font with serifs, or else
-from one of your computer, whose files the document then keeps too. A letter with an accent that a font has only in parts, as
-Andika has the α and the accents of ἄ, is taken whole from the other font too. The
-triangle says what is used, and you can choose another font for those words.
+from one of your computer, whose files the document then keeps too. The whole word is
+then set in that font, so that no word is of two fonts. A letter with an accent that a
+font has only in parts, as Andika has the α and the accents of ἄ, is one that it does not
+have. The triangle says which letters are lacking and what is used, and you can choose
+another font for those words.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
 along: the program that opens the file uses what the computer has.

@@ -472,6 +472,12 @@ impl Ready {
         (self.source(range.start), to, first.came)
     }
 
+    /// Whether what stands at a place is of the writer's own letters, and not of a thing in the text or of the program.
+    pub(super) fn is_written(&self, at: usize) -> bool {
+        let n = self.origins.partition_point(|o| o.at <= at);
+        n.checked_sub(1).is_some_and(|n| matches!(self.origins[n].came, Came::Letters | Came::Letter(_)))
+    }
+
     /// Where every letter of this text came from, one after another: the
     /// place in this text where it begins, and what `came` says of it. All
     /// are gone through once, where `came` counts from the beginning of its

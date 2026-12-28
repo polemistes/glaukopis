@@ -584,9 +584,8 @@ impl AllAsked {
         let Some(asked) = asked else { return };
         let asked = self.of(asked);
         asked.asked = true;
-        let before = asked.letters.len();
-        asked.letters.extend(letters.filter(|letter| !letter.is_whitespace()));
-        if asked.letters.len() > before {
+        for letter in letters.filter(|letter| !letter.is_whitespace()) {
+            asked.letters.insert(letter);
             asked.set_in.insert(set_in.to_owned());
         }
     }

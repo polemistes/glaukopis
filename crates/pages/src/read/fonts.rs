@@ -16,8 +16,8 @@ use ttf_parser::Permissions;
 use typst::foundations::Bytes;
 use typst::layout::Abs;
 use typst::text::{
-    AxisValue, Font, FontBook, FontFamily, FontFlags, FontInfo, FontList, FontStretch, FontStyle, FontVariant,
-    FontWeight, StandardAxes, Tag, is_default_ignorable,
+    AxisValue, Coverage, Font, FontBook, FontFamily, FontFlags, FontInfo, FontList, FontStretch, FontStyle,
+    FontVariant, FontWeight, StandardAxes, Tag, is_default_ignorable,
 };
 use typst::utils::LazyHash;
 use typst_kit::fonts::{FontPath, FontSource, FontStore};
@@ -61,7 +61,16 @@ pub struct Fonts {
     faces: Vec<(Whose, PathBuf)>,
     /// What a family is set in, by its name in small letters.
     set_in: Mutex<HashMap<String, Arc<SetIn>>>,
+    /// The same with what its words are to be like.
+    like: Mutex<HashMap<(String, FontVariant), Arc<Faces>>>,
+    /// Of a letter that was looked for among all fonts, the faces that have it.
+    having: Mutex<HashMap<char, Arc<Vec<usize>>>>,
+    /// Of words that none of the families they are set in has whole, the one that was found among all.
+    beyond: Mutex<HashMap<Beyond, Option<FontFamily>>>,
 }
+
+/// The face that some words were to be of first, and the words, each with what it is to be like.
+type Beyond = (Option<usize>, Vec<(FontVariant, String)>);
 
 /// What words are set in that name a family.
 #[derive(Debug)]
@@ -71,6 +80,47 @@ pub struct SetIn {
     pub families: FontList,
     /// The first of them, as it is called.
     pub first: String,
+    kind: Kind,
+}
+
+/// What words are set in that name a family and are to be so bold, so wide, and upright or italic.
+#[derive(Debug)]
+pub struct Faces {
+    pub set_in: Arc<SetIn>,
+    variant: FontVariant,
+    /// Of each of the families the face that is the nearest to that, by its number among the fonts.
+    nearest: Vec<Option<usize>>,
+    signs: Signs,
+}
+
+/// The letters that the first face has, a bit for each as far as they reach that are written now, with what needs no
+/// sign: every letter that is set is asked of it, and nearly every one is there.
+#[derive(Debug, Clone)]
+struct Signs(Box<[u64; 1 << 10]>);
+
+impl Signs {
+    fn of(face: Option<&FontInfo>) -> Signs {
+        static WITHOUT: OnceLock<Signs> = OnceLock::new();
+        let without = WITHOUT.get_or_init(|| {
+            let mut signs = Signs(Box::new([0; 1 << 10]));
+            ('\0'..='\u{ffff}').filter(|letter| needs_no_sign(*letter)).for_each(|letter| signs.put(letter.into()));
+            signs
+        });
+        let mut signs = without.clone();
+        let letters = face.into_iter().flat_map(|of| of.coverage.iter());
+        letters.take_while(|letter| *letter <= 0xffff).for_each(|letter| signs.put(letter));
+        signs
+    }
+
+    fn put(&mut self, letter: u32) {
+        self.0[letter as usize >> 6] |= 1 << (letter & 63);
+    }
+
+    /// Whether a letter is there; nothing of one that is not told of here.
+    fn has(&self, letter: char) -> Option<bool> {
+        let letter = letter as usize;
+        Some(self.0.get(letter >> 6)? >> (letter & 63) & 1 == 1)
+    }
 }
 
 /// What formulas are set in that name a family.
@@ -130,7 +180,14 @@ impl Fonts {
     /// installed. Of one that the document carries, the computer's are there
     /// beside it, for the weights that are not carried yet, and come after it.
     fn gathered(own: &Path, carried: &[PathBuf], computer: impl Iterator<Item = (FontPath, FontInfo)>) -> Fonts {
-        let mut out = Fonts { store: FontStore::new(), faces: Vec::new(), set_in: Mutex::default() };
+        let mut out = Fonts {
+            store: FontStore::new(),
+            faces: Vec::new(),
+            set_in: Mutex::default(),
+            like: Mutex::default(),
+            having: Mutex::default(),
+            beyond: Mutex::default(),
+        };
         for (at, info) in in_order(typst_kit::fonts::scan(own)) {
             out.put(Whose::Glaukopis, at.path.clone(), at, info);
         }
@@ -209,13 +266,100 @@ impl Fonts {
         };
         let rest = kind.then().iter().filter(|other| !other.eq_ignore_ascii_case(first));
         let families = std::iter::once(&first).chain(rest).map(|family| FontFamily::new(family)).collect();
-        let made = Arc::new(SetIn { families: FontList(families), first: first.to_owned() });
+        let made = Arc::new(SetIn { families: FontList(families), first: first.to_owned(), kind });
         known.insert(name, made.clone());
         made
     }
 
-    /// Parts a text by how many of the families that it is set in are not to be asked for its letters: of nearly every
-    /// text it is one part, for which all are asked.
+    /// What the words of a look are set in.
+    pub fn faces(&self, look: &Look) -> Arc<Faces> {
+        let name = (look.font.trim().to_lowercase(), look.variant());
+        let mut known = self.like.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(of) = known.get(&name) {
+            return of.clone();
+        }
+        let (set_in, variant) = (self.set_in(&name.0), name.1);
+        let nearest: Vec<_> =
+            (&set_in.families).into_iter().map(|family| self.book().select(family.as_str(), variant)).collect();
+        let first = nearest.first().copied().flatten();
+        let signs = Signs::of(first.and_then(|index| self.book().info(index)));
+        let made = Arc::new(Faces { set_in, variant, nearest, signs });
+        known.insert(name, made.clone());
+        made
+    }
+
+    /// Whether the first face of a text has every letter of it.
+    pub fn has_all(&self, faces: &Faces, text: &str) -> bool {
+        text.chars().all(|letter| faces.signs.has(letter).unwrap_or_else(|| self.face_has(faces.nearest[0], letter)))
+    }
+
+    fn face_has(&self, face: Option<usize>, letter: char) -> bool {
+        needs_no_sign(letter) || has_sign(face.and_then(|index| self.book().info(index)), letter)
+    }
+
+    /// Which of the families of some words is the first that has all of all of them, the words each like its faces say and
+    /// of the same families; nothing where none has.
+    pub fn first_with(&self, words: &[(&Faces, &str)]) -> Option<usize> {
+        let info = |face: Option<usize>| self.book().info(face?);
+        let has = |n: &usize| words.iter().all(|(faces, word)| has_word(info(faces.nearest[*n]), word));
+        (0..words.first()?.0.nearest.len()).find(has)
+    }
+
+    /// The same among all fonts there are: of those that have it, the one that Typst would take first for a font like the
+    /// first of these.
+    pub fn beyond(&self, words: &[(&Faces, &str)]) -> Option<FontFamily> {
+        let (faces, _) = words.first()?;
+        let first = faces.nearest.first().copied().flatten();
+        let key = (first, words.iter().map(|(faces, word)| (faces.variant, (*word).to_owned())).collect());
+        let mut known = self.beyond.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(of) = known.get(&key) {
+            return of.clone();
+        }
+        let of = self.look_beyond(words, first.and_then(|index| self.book().info(index)));
+        known.insert(key, of.clone());
+        of
+    }
+
+    fn look_beyond(&self, words: &[(&Faces, &str)], first: Option<&FontInfo>) -> Option<FontFamily> {
+        let (book, faces) = (self.book(), words.first()?.0);
+        // One of those that the font lacks, which few others have.
+        let letters = || words.iter().flat_map(|(_, word)| word.chars()).filter(|letter| !needs_no_sign(*letter));
+        let letter = letters().find(|letter| !has_whole(first, *letter)).or_else(|| letters().next())?;
+        let having = self.having(letter);
+        let mut found: Vec<usize> = having
+            .iter()
+            .filter_map(|index| Some(book.info(*index)?.family.to_lowercase()))
+            .filter(|family| {
+                let face = |faces: &Faces| book.info(book.select(family, faces.variant)?);
+                words.iter().all(|(faces, word)| has_word(face(faces), word))
+            })
+            .filter_map(|family| book.select(&family, faces.variant))
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        let like = first.map(|of| {
+            let mut like = without_letters(of, letter);
+            // Typst sees serifs only where the file has them in one place.
+            like.flags.set(FontFlags::SERIF, faces.set_in.kind == Kind::Serif);
+            like
+        });
+        let these =
+            FontBook::from_infos(found.iter().filter_map(|index| Some(without_letters(book.info(*index)?, letter))));
+        let nearest = these.select_fallback(like.as_ref(), faces.variant, letter.encode_utf8(&mut [0; 4]))?;
+        Some(FontFamily::new(&these.info(nearest)?.family))
+    }
+
+    /// The faces that have a letter.
+    fn having(&self, letter: char) -> Arc<Vec<usize>> {
+        let mut known = self.having.lock().unwrap_or_else(PoisonError::into_inner);
+        let has = |index: &usize| {
+            self.book().info(*index).is_some_and(|of| !of.is_last_resort() && has_whole(Some(of), letter))
+        };
+        known.entry(letter).or_insert_with(|| Arc::new((0..self.faces.len()).filter(has).collect())).clone()
+    }
+
+    /// Parts a text that no font has all of by how many of the families that it is set in are not to be asked for its
+    /// letters: of nearly every text it is one part, for which all are asked.
     ///
     /// Typst asks one family after the other, and a letter is set in the first that has it. But a letter that a font has
     /// not is put together where the font has what it is made of: ἄ of α and two loose signs, which then stand where the
@@ -224,16 +368,15 @@ impl Fonts {
     /// with all that is over and under it, so those that come before the first that has it so are not asked for it, nor
     /// for the letters beside it that are of the same font, so that these are set together. A letter that none has whole
     /// is put together, as Typst does.
-    pub fn whole(&self, families: &FontList, variant: FontVariant, text: &str) -> Vec<(Range<usize>, usize)> {
-        let face = |family: &FontFamily| self.book().info(self.book().select(family.as_str(), variant)?);
-        let first = families.into_iter().next().and_then(face);
+    pub fn whole(&self, faces: &Faces, text: &str) -> Vec<(Range<usize>, usize)> {
+        let faces: Vec<_> = faces.nearest.iter().map(|index| self.book().info((*index)?)).collect();
+        let first = faces.first().copied().flatten();
         let is_apart = |letter: char| {
             letter >= '\u{c0}' && (is_combining_mark(letter) || is_made_of_more(letter) && !has_whole(first, letter))
         };
         if !text.chars().any(is_apart) {
             return vec![(0..text.len(), 0)];
         }
-        let faces: Vec<_> = families.into_iter().map(face).collect();
         // How many are not asked, whether that is for a letter that would come apart, and what stands together so.
         let mut parts: Vec<(Range<usize>, usize, bool)> = Vec::new();
         for (at, letter) in text.grapheme_indices(true) {
@@ -342,6 +485,11 @@ fn is_made_of_more(letter: char) -> bool {
     of > 1 && !is_combining_mark(letter)
 }
 
+/// Whether nothing is printed for a letter, or a space that is made where the font has it not.
+fn needs_no_sign(letter: char) -> bool {
+    letter.is_whitespace() || is_default_ignorable(letter)
+}
+
 fn has_sign(face: Option<&FontInfo>, letter: char) -> bool {
     face.is_some_and(|of| of.coverage.contains(letter.into()))
 }
@@ -358,9 +506,21 @@ fn has_whole(face: Option<&FontInfo>, letter: char) -> bool {
 /// Whether a font has a letter with all that was typed over and under it: what was typed as one as one, and a sign for
 /// the rest, or for the letter with it.
 fn has_letter(face: Option<&FontInfo>, letter: &str) -> bool {
-    let has = |letter: char| is_default_ignorable(letter) || has_sign(face, letter);
+    let has = |letter: char| needs_no_sign(letter) || has_sign(face, letter);
     letter.chars().all(has)
         || letter.chars().all(|c| !is_made_of_more(c) || has_whole(face, c)) && joined(letter, has).into_iter().all(has)
+}
+
+/// The same of all the letters of a word.
+fn has_word(face: Option<&FontInfo>, word: &str) -> bool {
+    word.graphemes(true).all(|letter| has_letter(face, letter))
+}
+
+/// What a face is like, for it to be told apart from others that have a letter.
+fn without_letters(face: &FontInfo, letter: char) -> FontInfo {
+    let FontInfo { family, variant, flags, axes, .. } = face;
+    let coverage = Coverage::from_vec(vec![letter.into()]);
+    FontInfo { family: family.clone(), variant: *variant, flags: *flags, axes: axes.clone(), coverage }
 }
 
 /// A letter and what is over and under it, joined to as few signs as a font has them in: as Typst's shaper does it before
@@ -844,6 +1004,20 @@ mod tests {
         };
         assert_eq!([of("Noto Sans Armenian"), of("Noto Serif Armenian")], [Kind::Sans, Kind::Serif]);
         assert_eq!(of("Mekhitar"), Kind::Serif, "nothing says what it is");
+    }
+
+    #[test]
+    fn a_word_that_no_font_of_the_list_has_is_of_the_nearest_of_all_that_have_the_whole_of_it() {
+        let nowhere = tempfile::tempdir().unwrap();
+        let fonts = gathered(&[], nowhere.path());
+        let of = |family: &str| fonts.faces(&Look { font: family.to_owned(), ..Look::default() });
+        let beyond = |family: &str, word: &str| {
+            let faces = of(family);
+            assert_eq!(fonts.first_with(&[(&*faces, word)]), None, "{word}");
+            fonts.beyond(&[(&*faces, word)]).map(|family| family.as_str().to_owned())
+        };
+        assert_eq!(beyond("Literata", "देवनागरी").as_deref(), Some("new computer modern math"));
+        assert_eq!(beyond("Literata", "שلا"), None, "no font has both");
     }
 
     #[test]

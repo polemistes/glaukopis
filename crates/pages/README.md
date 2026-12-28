@@ -172,7 +172,8 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round and of the shape that it stands in, and what is free beside them and within that |
 | `heads.rs` | What stands at the ends of a line: an arrowhead or a dot |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
-| `fonts.rs`, `serifs.rs`, `letters.rs` | The fonts there are, and which of them stand in for one that lacks letters; whether a font has serifs, seen on its H, since many files do not say it; Typst asked for letters |
+| `fonts.rs`, `serifs.rs` | The fonts there are, and which of them stand in for one that lacks letters; whether a font has serifs, seen on its H, since many files do not say it |
+| `borrowed.rs`, `letters.rs` | Which of the fonts each word is set in; Typst asked for letters |
 | `syllables.rs` | Where a word may be divided, by the rules of its language: those of a library, or of a file that was made for TeX (`resources/hyphenation/`) |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
 | `own.rs` | A text of its own in a box: which design holds in it, and what its elements are there |
@@ -377,8 +378,16 @@ read as a word. Nothing is worked out from a name or a language: what
 fonts. So nothing may come of the order of a `HashMap`, of which processor was
 first, or of the time.
 
-**A letter is of one font** with all that is over and under it, the first of those it may be set in that has it so
-(`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and
+**A word is of one font** (`borrowed.rs`): where the font of its look lacks a letter of it, all of it is of the first that
+has all of it, among those that the look is set in (`Fonts::set_in`), and else among all, as Typst would go on to them
+(`Fonts::beyond`). What a word is, is what Unicode says: a comma after it is none of it. It is seen whole also where it goes
+over the end of a stretch, as at a soft hyphen, and what is of another font for that is in the key of the stretch; the
+number of a note after it is no part of it; and the hyphen that it is divided with is of its font (`Measured::hyphen`).
+*Else* a word is set in letters that were never drawn to stand beside each other. Nearly every word has all its letters in
+the font of its look: that is one look into a table for each letter (`Fonts::has_all`), and nothing is made for it.
+
+**A letter is of one font** with all that is over and under it, also in a word that no font has all of: the first of those
+it may be set in that has it so (`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and
 two loose signs; and of a letter that was typed with an accent after it, it prints the accent alone, where the font
 has no more of it. So it is not asked for such a letter in the fonts before the one that has it. A letter typed with
 its accent after it is put together where the font has both, as it was typed. *Else* an accent stands where no font has
@@ -700,7 +709,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
 | `tell/pdf/copied_tests.rs` | That what is copied out of the PDF is the text as it was written, by two ways of reading it. With `GLAUKOPIS_PAGES` its files are written, to be read by `pdftotext` and Ghostscript |
 | `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
-| `two_fonts_tests.rs` | That a letter which a font has not whole, or not with its accent, is of the first that has, and that it is told of |
+| `two_fonts_tests.rs` | That a word which a font has not all of, and a letter which it has not whole, or not with its accent, is of the first that has, and that it is told of |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |
 | `crates/core/tests/pages_served.rs` | The child process |
 
