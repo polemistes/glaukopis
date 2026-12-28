@@ -5,7 +5,7 @@
    * is said at once, and in the dialog of a kind of the writer's own with the rest of that.
    */
   import type { CaptionSaid } from '$lib/document/captions';
-  import { DIGITS, kindKeysAt, type KindSaid } from '$lib/document/kinds-said';
+  import { DIGITS, kindKeysAt, saysBegins, type KindSaid } from '$lib/document/kinds-said';
   import { levelsAt } from '$lib/document/levels';
   import { isInHand, kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
@@ -51,17 +51,19 @@
   });
 </script>
 
-<div data-kind-begins>
-  <Field name={t('editor-kind-begins')} under>
-    <BeginsField
-      label={t('editor-kind-begins')}
-      value={begins.value}
-      fields={beginsFields(levels)}
-      kinds={wordKinds(project)}
-      onchange={(now: CaptionSaid) => onsay({ begins: begins.said(now) })}
-    />
-  </Field>
-</div>
+{#if !kind || saysBegins(kind)}
+  <div data-kind-begins>
+    <Field name={t('editor-kind-begins')} under>
+      <BeginsField
+        label={t('editor-kind-begins')}
+        value={begins.value}
+        fields={beginsFields(levels)}
+        kinds={wordKinds(project)}
+        onchange={(now: CaptionSaid) => onsay({ begins: begins.said(now) })}
+      />
+    </Field>
+  </div>
+{/if}
 <div data-kind-key>
   <Field name={t('editor-kind-key')}>
     <Select

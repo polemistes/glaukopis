@@ -217,7 +217,7 @@
             on: (way) => adjusting.on(way),
             with: doing.on,
             can: (id, on) => doing.can(id, on),
-            ofKind: !!kind,
+            ofKind: kind?.id,
             together: adjusting.together[0],
             groups: adjusting.groups,
           },

@@ -2,13 +2,14 @@
  * What a document says of a kind of paragraph besides how it looks, which its design has: what a paragraph
  * that is given the kind begins with, and whether it stands in the menu of the kinds (`kinds/<id>/begins` and
  * `kinds/<id>/menu`); and which kind Ctrl+Alt with a digit gives (`keys/<digit>`). A type says the last two
- * (`passageKinds`, `kindKeys`), and the core puts them in its design (`Templates::design_of`).
+ * (`passageKinds`, `kindKeys`), and the core puts them in its design (`Templates::design_of`). What a caption begins with
+ * is said for images, tables and equations (`captions.ts`), and not of its kind.
  *
  * What is here writes in the project and makes no step of undo: whoever calls it does.
  */
 
 import type { Inline } from '$lib/api/text';
-import { renamed } from '$lib/project/model/families';
+import { CAPTION_KINDS, renamed } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { beginsOf, captionRead, type CaptionSaid } from './captions';
 import { asStep } from './design-paths';
@@ -48,6 +49,9 @@ export function kindKeysAt(project: Project, element: string): Record<string, st
   );
 }
 
+/** Whether what a paragraph of a kind begins with is said of the kind: not of *Caption* and *Table caption*. */
+export const saysBegins = (kind: string): boolean => !CAPTION_KINDS.includes(renamed(kind));
+
 /** Which kinds are said to stand in the menu, or not to. */
 export function menuSaid(project: Project, element: string): Record<string, boolean> {
   const read = designReader(project, typesetAt(project, element));
@@ -67,7 +71,7 @@ export function kindSaid(project: Project, element: string, kind: string): KindS
   const menu = read(`kinds/${asStep(kind)}/menu`);
   const keys = Object.entries(kindKeysAt(project, at));
   return {
-    begins: captionRead(read(`kinds/${asStep(kind)}/begins`)),
+    begins: captionRead(saysBegins(kind) ? read(`kinds/${asStep(kind)}/begins`) : null),
     key: keys.find(([, of]) => renamed(of) === renamed(kind))?.[0] ?? '',
     menu: typeof menu === 'boolean' ? menu : undefined,
   };
@@ -85,7 +89,7 @@ export function sayKind(
   const changes: Record<string, unknown> = {};
   const path = `kinds/${asStep(kind)}`;
   const typed = heldAt(project, holder)?.design;
-  if (begins)
+  if (begins && saysBegins(kind))
     // What begins with nothing is said no more, but where the type has it otherwise.
     changes[`${path}/begins`] =
       begins.text.trim() || valueAt(typed, `${path}/begins`) ? begins : undefined;

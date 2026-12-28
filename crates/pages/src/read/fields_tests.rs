@@ -291,3 +291,29 @@ fn a_count_in_a_note_is_counted_where_the_note_is_called() {
     let said = printed(&read_plain(&doc));
     assert_eq!(said[1..], ["So1", "Table 2", "1_Table 1"]);
 }
+
+/// The number of a caption is a count among its words: a sign that is said of every caption is printed by none, also not by
+/// one in which nothing is written, nor by one of a kind of the writer's own that is based on a caption.
+#[test]
+fn a_sign_is_nothing_to_a_caption() {
+    let mut doc = tree("Waves", |_| {
+        vec![
+            image("a"),
+            kind("caption", vec![]),
+            image("b"),
+            kind("small", vec![]),
+            image("c"),
+            caption("Figure ", "", ". Storms"),
+            kind("quote", vec![]),
+        ]
+    });
+    doc.kinds = serde_json::from_value(json!([
+        {"id": "small", "name": "Small", "family": "paragraph", "basedOn": "caption"}
+    ]))
+    .unwrap();
+    let sign = json!({"sign": "1."});
+    let design = chapters(json!({"styles": {"caption": sign, "small": sign, "quote": sign}}));
+    let mut said = Vec::new();
+    read(&doc, &design).each_text(&mut |_, text| said.push(text.ready.text.clone()));
+    assert_eq!(said[1..], ["Figure 1. Storms", "1."]);
+}

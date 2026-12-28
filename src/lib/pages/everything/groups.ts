@@ -16,6 +16,7 @@ import {
 } from '$lib/document/captions';
 import type { Inline } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
+import { captionSide } from '$lib/project/model/families';
 import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
@@ -34,7 +35,7 @@ import {
   type Taken,
 } from '../adjusting';
 import { designName, kebab } from '../names';
-import { hundredths, lengthTold, mmBoth, pageName, type About } from '../told';
+import { hundredths, kindOfStyle, lengthTold, mmBoth, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { columnOf } from '../dragging';
 import { isHigh, roomOf } from '../drawn-boxes';
@@ -919,12 +920,22 @@ function numbersIt({ way }: Taken): boolean {
   return way.thing?.place.steps.at(-1) === 'name';
 }
 
+/** Whether it is a caption, or every one of a kind: its number is a field among its own words. */
+function isCaption({ way }: Taken, { project }: About): boolean {
+  const kind = way.over ? way.kind?.id : kindOfStyle(project, way.thing?.style ?? '');
+  return !!kind && !!captionSide(kind, project.passageKinds);
+}
+
+/** What is said of the sign or the number that stands before a paragraph. */
+const OF_SIGNS = new Set(SETS.signs.split(' '));
+
 /**
  * Whether a setting is anything to what is taken: only what has a sign can have
  * another.
  */
-function applies(id: string, taken: Taken): boolean {
+function applies(id: string, taken: Taken, about: About): boolean {
   const { way, told } = taken;
+  if (OF_SIGNS.has(id) && isCaption(taken, about)) return false;
   // Whether the number of a level stands over the name is said of the level (`setTogether`), and no more of the style.
   if (id === 'signOver' && told && 'parts/together' in told.look) return false;
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
@@ -1033,7 +1044,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     ofPage && IN_COLUMNS.has(id) ? OF_COLUMNS + name : name,
   );
   const look = (from?.look ?? {}) as Record<string, unknown>;
-  if (!names.some((name) => name in look) || !applies(id, taken)) return null;
+  if (!names.some((name) => name in look) || !applies(id, taken, about)) return null;
   // A kind is in no one place, nor a level, and a sign has the look of its kind: what is said at one alone is nothing to it.
   if (['kind', 'level', 'sign'].includes(step) && only === 'here') return null;
   const per = bySize ? (lookOf(taken)?.size ?? 10) : undefined;

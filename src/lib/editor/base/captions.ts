@@ -21,10 +21,10 @@ import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Inline } from '$lib/api/text';
 import { captionKind, listedOf, withCaptions, type Captioned } from '$lib/project/model/captions';
-import { captionSide, type BasedKind } from '$lib/project/model/families';
+import { CAPTION_KINDS, captionSide, type BasedKind } from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
 
-/** What an editor is told of captions: what one begins with, and the kinds of the writer's own; and what a paragraph that is given a kind begins with (`begins.ts`). */
+/** What an editor is told of captions: what one begins with, and the kinds of the writer's own; and what a paragraph that is given a kind which is no caption begins with (`begins.ts`). */
 export interface CaptionsSaid {
   begins: (of: Captioned) => Inline[];
   kindBegins?: (kind: string) => Inline[];
@@ -35,9 +35,6 @@ const key = new PluginKey('captions');
 const saidIn = (state: EditorState): CaptionsSaid | undefined =>
   key.get(state)?.spec.said as CaptionsSaid | undefined;
 const ownIn = (state: EditorState) => saidIn(state)?.own() ?? [];
-/** What a paragraph that is given a kind begins with, as the document of the text says it. */
-export const kindBeginsIn = (state: EditorState, kind: string): Inline[] =>
-  saidIn(state)?.kindBegins?.(kind) ?? [];
 
 const THINGS: Readonly<Record<string, Captioned>> = {
   figure: 'figure',
@@ -55,6 +52,58 @@ const kindIn = (parent: Node) => (n: number) => {
 };
 const sideOf = (node: Node | null | undefined, own: readonly BasedKind[]) =>
   node?.type.name === 'paragraph' ? captionSide(String(node.attrs.kind ?? ''), own) : null;
+
+const isCount = ({ type, attrs }: Node) => type.name === 'field' && attrs.says === 'count';
+/** Whether something is counted in a paragraph, or in some of what stands in one. */
+const hasCount = ({ content }: Node): boolean => content.content.some(isCount);
+
+/**
+ * What a paragraph of the kind *Caption* or *Table caption* is a caption of where it stands, and the other captions that
+ * has: where it stands at nothing that can have one, of an image, or of a table. Nothing of any other kind.
+ */
+function captionAt(state: EditorState, doc: Node, pos: number, kind: string) {
+  if (!CAPTION_KINDS.includes(kind)) return null;
+  const own = ownIn(state);
+  const side = captionSide(kind);
+  const $at = doc.resolve(pos);
+  const { parent } = $at;
+  const by = side === 'before' ? 1 : -1;
+  let at = $at.index() + by;
+  while (sideOf(parent.maybeChild(at), own) === side) at += by;
+  const of = captionedNode(parent.maybeChild(at));
+  if (!of) return { of: side === 'before' ? ('table' as const) : ('figure' as const), others: [] };
+  const { from, to } = withCaptions(parent.childCount, at, kindIn(parent), own);
+  const others = parent.children
+    .slice(from, to)
+    .filter((_, n) => ![at, $at.index()].includes(from + n));
+  return { of, others };
+}
+
+/**
+ * What a paragraph at a place in a text begins with that is given a kind, as the document says it: a caption as those of what
+ * it stands at, and any other as those of its kind.
+ */
+export function beginsAt(state: EditorState, doc: Node, pos: number, kind: string): Inline[] {
+  const caption = captionAt(state, doc, pos, kind);
+  const said = saidIn(state);
+  return (caption ? said?.begins(caption.of) : said?.kindBegins?.(kind)) ?? [];
+}
+
+/** Whether a paragraph at a place is by its kind a caption that has a number, in what is written in it, or of what has another with one. */
+export function isNumbered(
+  state: EditorState,
+  doc: Node,
+  pos: number,
+  kind: string,
+  written: Node,
+) {
+  const caption = captionAt(state, doc, pos, kind);
+  return !!caption && [written, ...caption.others].some(hasCount);
+}
+
+/** Whether a kind is one of a caption: *Caption* or *Table caption*, or one of the writer's own that is based on either. */
+export const isCaptionKind = (state: EditorState, kind: string): boolean =>
+  !!captionSide(kind, ownIn(state));
 
 /** Whether a paragraph is a caption. */
 export const isCaption = (state: EditorState, node: Node): boolean => !!sideOf(node, ownIn(state));
@@ -117,10 +166,9 @@ function listedIn(state: EditorState, pos: number): { node: Node; pos: number } 
   if (!group) return undefined;
   let at = group.from;
   const all = group.nodes.map((node) => ({ node, pos: (at += node.nodeSize) - node.nodeSize }));
-  const isCount = ({ type, attrs }: Node) => type.name === 'field' && attrs.says === 'count';
   return listedOf(
     all.filter(({ node }) => node !== group.thing),
-    ({ node }) => node.children.some(isCount),
+    ({ node }) => hasCount(node),
   );
 }
 

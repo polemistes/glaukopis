@@ -166,6 +166,11 @@ impl Facts {
     fn of(e: &'static Entry) -> Facts {
         Facts { group: e.group, counted: e.counted, words: e.words, base: e.id }
     }
+
+    /// A caption, whose number is a count among its own words, and which has no other.
+    pub fn is_caption(&self) -> bool {
+        self.base == CAPTION || self.base == TABLE_CAPTION
+    }
 }
 
 pub fn facts(id: &str, own: &[OwnKind]) -> Facts {

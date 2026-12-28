@@ -86,6 +86,19 @@ describe('what a document says of a kind of paragraph', () => {
     expect(p.designSaid(PROJECT)).toEqual({});
   });
 
+  it('is of a caption said for what it is of, and nothing that stands at its kind is read', async () => {
+    const p = await aDocument();
+    const said = { begins: { text: 'Once {count}.', kind: '' } };
+    for (const kind of ['caption', 'table-caption']) {
+      p.sayDesign(PROJECT, { [`kinds/${kind}/begins`]: said.begins });
+      expect(kindSaid(p, PROJECT, kind).begins).toEqual({ text: '', kind: '' });
+      expect(kindBegins(p, PROJECT, kind)).toEqual([]);
+      const before = p.designSaid(PROJECT);
+      sayKind(p, PROJECT, kind, said);
+      expect(p.designSaid(PROJECT)).toEqual(before);
+    }
+  });
+
   it('goes with the kind where the document is copied into another that has a kind of that name', async () => {
     const p = await aDocument();
     const id = p.createPassageKind({ name: 'Theorem', family: 'paragraph', basedOn: 'text' })!;
@@ -124,5 +137,21 @@ describe('the rows of a kind', () => {
     menu.click();
     flushSync();
     expect(said).toEqual([{ key: '9' }, { menu: false }]);
+  });
+
+  it('have its key and the menu alone of a caption, and all of a kind that is based on one', async () => {
+    const p = await aDocument();
+    const own = p.createPassageKind({ name: 'Map', family: 'paragraph', basedOn: 'caption' })!;
+    const begins = (kind: string) => {
+      show(KindRows, { project: p, at: PROJECT, kind, said: kindSaid(p, PROJECT, kind) });
+      const there = ['begins', 'key', 'menu'].filter((row) =>
+        document.querySelector(`[data-kind-${row}]`),
+      );
+      clear();
+      return there;
+    };
+    expect(begins('caption')).toEqual(['key', 'menu']);
+    expect(begins('table-caption')).toEqual(['key', 'menu']);
+    expect(begins(own)).toEqual(['begins', 'key', 'menu']);
   });
 });

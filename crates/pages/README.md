@@ -420,7 +420,7 @@ for a `/` within a name.
 | `notes`, `contents`, `spine` | Notes, contents, the spine of a cover. `calledBy` of the notes is the id of a numbering: those at the foot are called by the number that it has where they are, and have no sign in the text |
 | `numberings` | The numberings of the document type, by their ids, in the order of their `order`. They hold in every text but those that only boxes show, and an element can say that one does not hold in it. A `null` lets one go |
 | `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, with fields in it (`{number-chapter||.}{count}`: after the upright lines the words before a field and after it, printed where it says something), and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
-| `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it, and whether it stands in the `menu`. The window reads both, and nothing here |
+| `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it of captions, whose kinds say nothing of it, and whether it stands in the `menu`. The window reads both, and nothing here |
 
 **A style** is based on the one it names (`based`), or else on what follows from its
 name (`Design::base`): `heading-chapter` on `heading`, in the end `text`. Some names

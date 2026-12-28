@@ -1910,7 +1910,7 @@ impl<'a> Reader<'a> {
         let depth = depth.unwrap_or(*indent + 1);
         let stands = Stands { style: &style, depth, steps: *indent, point, after: &after };
         let look = self.under_by_hand(stands, &place).look.clone();
-        let sign = (listed || content.is_empty()).then(|| {
+        let sign = (listed || content.is_empty() && !facts.is_caption()).then(|| {
             let sign = Sign::read(&look.sign, self.language);
             match number.filter(|_| look.numbered) {
                 Some(number) => sign.write(&[number]),

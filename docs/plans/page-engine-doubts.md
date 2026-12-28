@@ -41,8 +41,6 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 
 25. **A reference style that says *see note 5* counts the notes from 1 under each bibliography**, whatever the design
     says of their numbers. Not tried. Where: `asking.rs`.
-26. **For the form of the number before a caption, *None* is still offered**, and gives an empty sign rather than taking
-    the label away. Not tried. Where: the window's `everything/Row.svelte`.
 
 ## Boxes
 

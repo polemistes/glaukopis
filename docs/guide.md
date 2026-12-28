@@ -802,6 +802,9 @@ pages, the panel has it under **Captions**: for **Images**, **Tables** and
 that this is of. What you put in after that gets
 a caption that begins so, and from then on it is your own text: it is not changed when
 you say something else there. Where nothing is said, what you put in has no caption.
+A paragraph that you give the kind **Caption** or **Table caption** begins as is said there
+for the image, the table or the equation that it stands at, unless there is a *Count* in the
+paragraph already, or in another caption of the same.
 The journal article, the paper, the report, the thesis, the academic book and the
 textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
 types of journals, publishers and style guides that are based on them; those of
@@ -1151,7 +1154,8 @@ dialog too.
   *Theorem 3.*, and loses it again when it is given another, unless you have changed it.
   **Enter** makes a paragraph of the same kind without it; give that the kind again, and it
   has it. Paragraphs that are of the kind already stay as they are when you say something else
-  there. A count that something refers to stays the same count.
+  there. A count that something refers to stays the same count. What **Caption** and **Table
+  caption** begin with is said under *Captions*, and not here.
 - **Key** is **Ctrl+Alt** and a digit. One that another kind has, whose name stands beside it,
   is taken from that.
 - **In the menu** has the kind stand among those at hand, or only under **More…**.

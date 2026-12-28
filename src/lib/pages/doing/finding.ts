@@ -7,6 +7,7 @@
  * done, and with what.
  */
 
+import { saysBegins } from '$lib/document/kinds-said';
 import { has, t } from '$lib/i18n';
 import {
   found as settingsFound,
@@ -212,8 +213,8 @@ export interface Asked {
   /** What the actions are done with now, and whether one can be done with something. */
   with: On;
   can: (id: ActionId, on: On) => boolean;
-  /** What is taken is of a kind of paragraph, of which something is said besides how it looks. */
-  ofKind?: boolean;
+  /** The kind of paragraph that what is taken is of, of which something is said besides how it looks. */
+  ofKind?: string;
   /** The first of several boxes that are taken together. */
   together?: Taken;
   /** The settings that what is taken has, by its groups. */
@@ -302,9 +303,10 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
     // An image that was given a place on the page is taken as the box that it then is.
     const isPlaced = (i: number) => id === 'position' && boxOf(i)?.carries === 'figure';
     // What is said of a kind is so where that is taken, or a paragraph of it.
+    const says = !!asked.ofKind && (id !== 'kindBegins' || saysBegins(asked.ofKind));
     const at =
       ROWS[id].group === 'kind'
-        ? Number(!!asked.ofKind) - 1
+        ? Number(says) - 1
         : each.findIndex(({ thing }, i) => !!thing && (of.includes(thing) || isPlaced(i)));
     const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
     // Of a box that something stands in, only what it contains is known before it is taken.

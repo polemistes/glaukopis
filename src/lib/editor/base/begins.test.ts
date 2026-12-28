@@ -3,6 +3,7 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Inline } from '$lib/api/text';
+import type { Captioned } from '$lib/project/model/captions';
 import { bodySchema } from '$lib/project/model/schema';
 import { field } from '$lib/project/model/text';
 import { runToText } from '../brackets';
@@ -22,8 +23,23 @@ const label = (text: string): Inline[] => [
 const OWN = [
   { id: 'theorem', name: 'Theorem', basedOn: 'text' },
   { id: 'lemma', name: 'Lemma', basedOn: 'text' },
+  { id: 'small', name: 'Small caption', basedOn: 'caption' },
+  { id: 'map', name: 'Map', basedOn: 'caption' },
 ];
-const SAID: Record<string, Inline[]> = { theorem: label('Theorem'), lemma: label('Lemma') };
+const SAID: Record<string, Inline[]> = {
+  theorem: label('Theorem'),
+  lemma: label('Lemma'),
+  map: label('Map'),
+  // What was once said of the kinds of captions, and is not read.
+  caption: label('Once'),
+  'table-caption': label('Once'),
+};
+/** What the document says of captions: the number of an equation stands alone. */
+const CAPTIONS: Record<Captioned, Inline[]> = {
+  figure: label('Figure'),
+  table: label('Table'),
+  equation: [words('('), field({ says: 'count' })!, words(')')],
+};
 
 let view: EditorView | undefined;
 afterEach(() => {
@@ -32,8 +48,16 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const { paragraph, linemark } = bodySchema.nodes;
-const p = (text: string) => paragraph.create(null, text ? bodySchema.text(text) : undefined);
+const { paragraph, linemark, figure, equation, tabular, table, table_row, table_cell } =
+  bodySchema.nodes;
+const p = (text: string, kind = 'text') =>
+  paragraph.create({ kind }, text ? bodySchema.text(text) : undefined);
+const fig = () => figure.create({ id: 'f', file: 'f'.repeat(64), extension: 'png', name: '' });
+const eq = () => equation.create({ id: 'e', tex: 'a = b' });
+const tab = () =>
+  tabular.create({ id: 't' }, [
+    table.create(null, [table_row.create(null, [table_cell.create(null, p('x'))])]),
+  ]);
 
 function editor(...blocks: Node[]): EditorView {
   const plugins = bodyPlugins(bodySchema, {
@@ -41,6 +65,7 @@ function editor(...blocks: Node[]): EditorView {
     redo: () => {},
     passageKinds: () => OWN,
     kindBegins: (kind) => SAID[kind] ?? [],
+    captionBegins: (of) => CAPTIONS[of],
     kindKeys: () => ({ '1': 'theorem' }),
   });
   view = new EditorView(document.body.appendChild(document.createElement('div')), {
@@ -51,6 +76,7 @@ function editor(...blocks: Node[]): EditorView {
 /** Each paragraph by its kind and its words, a field as `#`, with its id where it has one. */
 const shape = (v: EditorView) =>
   v.state.doc.content.content.map((one) => {
+    if (one.type !== paragraph) return one.type.name;
     let said = '';
     one.forEach((i) => {
       said += i.isText ? i.text : i.type === linemark ? '' : `#${i.attrs.id ?? ''}`;
@@ -137,5 +163,63 @@ describe('what a paragraph of a kind begins with', () => {
     expect(shape(v)).toEqual(['lemma: Lemma #c1. One']);
     give(v, 'text');
     expect(shape(v)).toEqual(['text: Lemma #c1. One']);
+  });
+});
+
+describe('what a caption begins with that is given its kind by hand', () => {
+  /** Gives a kind to the paragraph in which some words stand. */
+  const giveTo = (v: EditorView, text: string, kind: string) => {
+    v.state.doc.forEach((one, pos) => {
+      if (one.type === paragraph && one.textContent.includes(text)) select(v, pos + 1);
+    });
+    give(v, kind);
+  };
+
+  it('is what the document says of what it stands at, and goes again with the kind', () => {
+    const v = editor(fig(), p('Harbour'), eq(), p('Law'), p('Ships'), tab());
+    giveTo(v, 'Harbour', 'caption');
+    giveTo(v, 'Law', 'caption');
+    giveTo(v, 'Ships', 'table-caption');
+    expect(shape(v)).toEqual([
+      'figure',
+      'caption: Figure #. Harbour',
+      'equation',
+      'caption: (#) Law',
+      'table-caption: Table #. Ships',
+      'tabular',
+    ]);
+    for (const words of ['Harbour', 'Law', 'Ships']) giveTo(v, words, 'text');
+    expect(shape(v)).toEqual([
+      ...['figure', 'text: Harbour', 'equation', 'text: Law', 'text: Ships', 'tabular'],
+    ]);
+  });
+
+  it('is that of an image, or of a table, where it stands at nothing', () => {
+    const v = editor(p('One'), p('Two'));
+    giveTo(v, 'One', 'caption');
+    giveTo(v, 'Two', 'table-caption');
+    expect(shape(v)).toEqual(['caption: Figure #. One', 'table-caption: Table #. Two']);
+  });
+
+  it('is not put in where there is a number already: in the caption, or in another of the same', () => {
+    const typed = [bodySchema.text('Map '), bodySchema.nodes.field.create({ says: 'count' })];
+    const v = editor(fig(), p('Harbour'), p('Source'), fig(), paragraph.create(null, typed));
+    select(v, 3, v.state.doc.child(0).nodeSize + 12);
+    give(v, 'caption');
+    giveTo(v, 'Map', 'caption');
+    expect(shape(v)).toEqual([
+      ...['figure', 'caption: Figure #. Harbour', 'caption: Source'],
+      ...['figure', 'caption: Map #'],
+    ]);
+  });
+
+  it('stays where a caption becomes one of a kind that says nothing of it, and is that of the kind where it does', () => {
+    const v = editor(fig(), p('Harbour'));
+    giveTo(v, 'Harbour', 'caption');
+    giveTo(v, 'Harbour', 'small');
+    expect(shape(v)[1]).toBe('small: Figure #. Harbour');
+    giveTo(v, 'Harbour', 'caption');
+    giveTo(v, 'Harbour', 'map');
+    expect(shape(v)[1]).toBe('map: Map #. Harbour');
   });
 });

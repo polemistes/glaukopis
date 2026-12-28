@@ -1166,3 +1166,21 @@ describe('finding a setting', () => {
     expect(found('paragraph', 'caption')).toEqual([]);
   });
 });
+
+describe('the number of a caption', () => {
+  it('is a field among its words, so that no sign or number is said of one, nor of every one', () => {
+    const own = p.createPassageKind({ name: 'Small', family: 'paragraph', basedOn: 'caption' })!;
+    const signs = (of: Taken) =>
+      groupsOf(of, about).some(({ id }) => id === 'signs') || !!dial(of, 'number');
+    // Also where a sign was said of them.
+    const said = { sign: '1.' };
+    for (const id of ['caption', 'table-caption', own]) {
+      const way: Partial<Way> = { over: 'kind', kind: { id, family: 'paragraph' } };
+      expect([id, signs(taken(way, told(said, { path: `styles/${id}` })))]).toEqual([id, false]);
+      const one = thing({ style: id });
+      expect(signs(taken(textOf(one), told(said), page({ boxes: [box([one])] })))).toBe(false);
+    }
+    const quote: Partial<Way> = { over: 'kind', kind: { id: 'quote', family: 'paragraph' } };
+    expect(signs(taken(quote, told(said, { path: 'styles/quote' })))).toBe(true);
+  });
+});

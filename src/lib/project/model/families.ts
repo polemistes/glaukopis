@@ -108,6 +108,8 @@ export const isDraft = (kind: string, own: readonly BasedKind[] = []): boolean =
 /** The kinds of what is said of something beside it: after an image or an equation, and before a table. */
 export const CAPTION = 'caption';
 export const TABLE_CAPTION = 'table-caption';
+/** The two. What these begin with the document says for images, tables and equations (`document/captions.ts`), and of no kind. */
+export const CAPTION_KINDS: readonly string[] = [CAPTION, TABLE_CAPTION];
 /** The kind of words that a caption begins with from the start: *Figure 1.* */
 export const CAPTION_NUMBER = 'caption-number';
 
