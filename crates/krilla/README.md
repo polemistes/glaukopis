@@ -87,3 +87,6 @@ out of the manifest):
 - The last of several glyphs that have one `ActualText` is followed by as much room between letters (`Tc`) as
   is left of what they are wide together (`ContentBuilder::encode_consecutive_glyph_run`, `src/content.rs`):
   Poppler has the letter end where its last glyph ends, and read a space after one whose accent is last.
+- A font can be in a file more than once (`Font::copy`, `src/text/font.rs`), so that a glyph that stands for two
+  letters, as the one that many fonts have for a space and a space where no line ends, stands for one of them in
+  each: a file says once of each glyph of a font what it stands for, and not everyone reads `ActualText`.

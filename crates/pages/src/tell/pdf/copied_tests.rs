@@ -178,3 +178,11 @@ fn a_letter_with_loose_accents_is_read_once_and_with_no_space_after_it() {
         assert_eq!(read.graphemes(true).rev().collect::<String>(), points, "{font}");
     }
 }
+
+#[test]
+fn a_sign_that_stands_for_two_letters_is_read_as_the_one_that_was_written() {
+    // Inter has one sign for each two of these; more than a font is ever in the file for is said where it stands.
+    let words = "Hawai\u{2bc}i ’tis Hawai\u{2bc}i, ’tis: \u{2206}x Δx \u{2206}x";
+    let file = file("two", "Inter", words);
+    assert_eq!((by_its_signs(&file), as_poppler_reads(&file)), (words.to_owned(), words.to_owned()));
+}

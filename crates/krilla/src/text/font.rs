@@ -71,6 +71,14 @@ impl Font {
         }))))
     }
 
+    /// The same font as another, which a file has once more beside this one: so that a
+    /// glyph that stands for two letters can stand for one of them in each, for those who do
+    /// not read `ActualText`. The font itself is the copy 0 (a change of Glaukopis).
+    pub fn copy(&self, copy: u32) -> Option<Self> {
+        let font_info = FontInfo { copy, ..FontInfo::clone(&self.0.font_info) };
+        Font::new_with_info(self.0.font_data.clone(), Arc::new(font_info))
+    }
+
     /// The name that the font gives itself, as a PDF has it (public: a change
     /// of Glaukopis, to name a font in what is said of it).
     pub fn postscript_name(&self) -> Option<&str> {
@@ -209,9 +217,11 @@ impl Deref for YokeData {
 /// information, such as the font name and the checksum, and has this instead.
 /// This is much faster, and since we also include the checksum, the odds of two
 /// different fonts ending up with the same hash is pretty much zero.
-#[derive(Debug, Hash, Eq, PartialEq)]
+#[derive(Debug, Clone, Hash, Eq, PartialEq)]
 pub(crate) struct FontInfo {
     index: u32,
+    // Which of the same fonts in a file it is (a change of Glaukopis).
+    copy: u32,
     checksum: u32,
     data_len: usize,
     // `location` is derived from `var_coords`, but we need to store `var_coords` it explicitly
@@ -314,6 +324,7 @@ impl FontInfo {
 
         Some(FontInfo {
             index,
+            copy: 0,
             data_len,
             checksum,
             var_coords: var_coords

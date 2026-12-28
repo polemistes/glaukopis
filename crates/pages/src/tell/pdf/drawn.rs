@@ -30,9 +30,40 @@ use crate::read::fonts::joined;
 use crate::read::picture::shows;
 use glaukopis_base::error::Result;
 
+/// The most often that a font is in a file.
+const COPIES: usize = 4;
+
+/// A font as it is in a file: once, or more where a sign of it stands for several letters, as one for ʼ and ’, or for a
+/// space where a line may end and one where it may not. For a file says once of each sign of a font what it stands for;
+/// that it is another where it stands can be said too, but not every reader knows that. With each is what its signs
+/// stand for.
+type Copies = Vec<(text::Font, HashMap<u16, String>)>;
+
+/// Which copy of a font has a sign stand for these letters: a new one where it stands for others in all there are.
+/// Where that would be too many, and of what is in no font, it is the first.
+fn copy(of: &mut Copies, sign: u16, says: &str) -> usize {
+    if sign == 0 {
+        return 0;
+    }
+    for (n, (_, said)) in of.iter_mut().enumerate() {
+        match said.entry(sign) {
+            Entry::Vacant(new) => {
+                new.insert(says.to_owned());
+                return n;
+            }
+            Entry::Occupied(said) if said.get() == says => return n,
+            Entry::Occupied(_) => {}
+        }
+    }
+    let new = (of.len() < COPIES).then(|| of[0].0.copy(of.len() as u32)).flatten();
+    let Some(new) = new else { return 0 };
+    of.push((new, HashMap::from([(sign, says.to_owned())])));
+    of.len() - 1
+}
+
 /// What is there once in a file, however often it is drawn.
 pub(super) struct Drawing {
-    fonts: HashMap<FontInstance, text::Font>,
+    fonts: HashMap<FontInstance, Copies>,
     /// By what each shows: the same picture may have other words said of it.
     pub(super) pictures: HashMap<u128, pictures::Made>,
     /// No picture may say anything of itself.
@@ -126,7 +157,6 @@ impl Drawing {
 
     /// Letters, each with those of the text that it stands for, so that words are found and copied.
     fn letters(&mut self, text: &TextItem, at: At, on: &mut Surface) -> Result<()> {
-        let font = self.font(&text.font)?;
         let Some(back) = at.by.invert() else { return Ok(()) };
         let (by, size) = at.within;
         let (press, specials) = (self.press.as_deref(), &self.specials);
@@ -136,7 +166,8 @@ impl Drawing {
         if fill.is_none() && stroke.is_none() {
             return Ok(());
         }
-        let glyphs = letters(text);
+        let fonts = font(&mut self.fonts, &text.font)?;
+        let glyphs = letters(text, fonts);
         on.push_transform(&matrix(&at.by));
         if let Some(press) = &self.press {
             let over = |paint: &Paint| paints::printed_over(paint, press);
@@ -144,23 +175,27 @@ impl Drawing {
         }
         on.set_fill(fill);
         on.set_stroke(stroke);
-        on.draw_glyphs(geom::Point::from_xy(0.0, 0.0), &glyphs, font, &text.text, text.size.to_pt() as f32, false);
+        let (size, mut x) = (text.size.to_pt() as f32, 0.0);
+        for run in glyphs.chunk_by(|a, b| a.copy == b.copy) {
+            on.draw_glyphs(geom::Point::from_xy(x, 0.0), run, fonts[run[0].copy].0.clone(), &text.text, size, false);
+            x += run.iter().map(|of| text::Glyph::x_advance(of, size)).sum::<f32>();
+        }
         on.pop();
         Ok(())
     }
+}
 
-    fn font(&mut self, of: &FontInstance) -> Result<text::Font> {
-        match self.fonts.entry(of.clone()) {
-            Entry::Occupied(known) => Ok(known.get().clone()),
-            Entry::Vacant(new) => {
-                let data: Arc<dyn AsRef<[u8]> + Send + Sync> = Arc::new(of.data().clone());
-                // One that is made as bold or as wide as is asked says how much of each.
-                let asked = of.variations().0.iter();
-                let asked: Vec<(Tag, f32)> = asked.map(|(tag, value)| (Tag::new(&tag.to_bytes()), value.0)).collect();
-                let font = text::Font::new_variable(data.into(), of.index(), &asked);
-                let font = font.ok_or_else(|| failed(format!("the font {}", of.info().family)))?;
-                Ok(new.insert(font).clone())
-            }
+fn font<'a>(fonts: &'a mut HashMap<FontInstance, Copies>, of: &FontInstance) -> Result<&'a mut Copies> {
+    match fonts.entry(of.clone()) {
+        Entry::Occupied(known) => Ok(known.into_mut()),
+        Entry::Vacant(new) => {
+            let data: Arc<dyn AsRef<[u8]> + Send + Sync> = Arc::new(of.data().clone());
+            // One that is made as bold or as wide as is asked says how much of each.
+            let asked = of.variations().0.iter();
+            let asked: Vec<(Tag, f32)> = asked.map(|(tag, value)| (Tag::new(&tag.to_bytes()), value.0)).collect();
+            let font = text::Font::new_variable(data.into(), of.index(), &asked);
+            let font = font.ok_or_else(|| failed(format!("the font {}", of.info().family)))?;
+            Ok(new.insert(vec![(font, HashMap::new())]))
         }
     }
 }
@@ -172,6 +207,8 @@ struct Letter<'a> {
     offset: f64,
     /// What it stands for by itself, where it is one of several for a letter.
     own: Option<String>,
+    /// Which copy of its font it is of.
+    copy: usize,
 }
 
 /// The glyphs of a text. Where several stand for one letter together, as a letter and the accent that is put over it,
@@ -180,21 +217,26 @@ struct Letter<'a> {
 ///
 /// The widest of them is drawn first, which it is not where the text runs from the right: a reader has the letter begin
 /// where its first glyph does (Poppler), and what is over it stands somewhere within.
-fn letters(text: &TextItem) -> Vec<Letter<'_>> {
+fn letters<'a>(text: &'a TextItem, fonts: &mut Copies) -> Vec<Letter<'a>> {
     let mut out: Vec<Letter> = Vec::with_capacity(text.glyphs.len());
     for these in text.glyphs.chunk_by(|a, b| a.range == b.range) {
+        let words = &text.text[these[0].range.start.into()..these[0].range.end.into()];
         if let [of] = these {
-            out.push(Letter { of, offset: of.x_offset.get(), own: None });
+            let copy = copy(fonts, of.id, words);
+            out.push(Letter { of, offset: of.x_offset.get(), own: None, copy });
             continue;
         }
-        let words = &text.text[these[0].range.start.into()..these[0].range.end.into()];
         let begin = out.len();
         let (mut widest, mut before) = (0, 0.0);
         for (n, (of, own)) in these.iter().zip(each_by_itself(&text.font, words, these)).enumerate() {
             if of.x_advance > these[widest].x_advance {
                 widest = n;
             }
-            out.push(Letter { of, offset: of.x_offset.get(), own });
+            // They are said to be the letter together, which those of one font alone can be.
+            if let Some(own) = own.as_ref().filter(|own| !own.is_empty()) {
+                fonts[0].1.entry(of.id).or_insert_with(|| own.clone());
+            }
+            out.push(Letter { of, offset: of.x_offset.get(), own, copy: 0 });
         }
         // Each stands where it stood.
         for of in &these[..widest] {

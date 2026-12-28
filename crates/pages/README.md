@@ -384,8 +384,9 @@ its accent after it is put together where the font has both, as it was typed. *E
 it, or a letter is gone.
 
 **A letter is one cluster** (`Cluster`), however many signs it is drawn by and however far each of them is lifted from
-the line, and the PDF says of each sign what it stands for by itself (`letters` in `tell/pdf/drawn.rs`). *Else* the
-letter is counted, and copied out of the PDF, twice, or every α is found as ἄ.
+the line, and the PDF says of each sign what it stands for by itself (`letters` in `tell/pdf/drawn.rs`). A
+sign that stands for several letters is in a copy of its font for each (`Copies`). *Else* the letter is counted, and
+copied out of the PDF, twice, or every α is found as ἄ.
 
 **It is quick.** All of this is done while one writes. What is done at every change
 is to cost little for a document of hundreds of pages, and what a page keeps is
