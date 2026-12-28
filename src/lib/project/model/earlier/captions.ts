@@ -72,7 +72,8 @@ function labelOf(text: Text, of: Captioned, label: string): Label | null {
 /** What the number of a thing was printed with; nothing where it had none. */
 function labelFor(text: Text, thing: Y.XmlElement, of: Captioned, isOld: boolean): Label | null {
   const { looks, element } = text;
-  if (looks.isOnCover(element)) return null;
+  // An equation with no formula in it, and a table with no rows, were nowhere.
+  if (looks.isOnCover(element) || !blocksOfElement(thing).length) return null;
   const said: unknown = thing.getAttribute('label');
   if (typeof said === 'string') return labelOf(text, of, said);
   const numbered: unknown = thing.getAttribute('numbered');
@@ -178,6 +179,7 @@ export function* captionsIn(text: Text): Generator<Batch> {
     // One that has got a caption since is as the writer has it.
     const counts = label && !held.some(holdsCount) && (held.length > 0 || !hasCaption(thing, text));
     const number = counts ? numbered(text, of, label, isSaid) : [];
+    let made: Y.XmlElement | null = null;
     if (isSaid || number.length) {
       const caption = element(
         'paragraph',
@@ -185,17 +187,26 @@ export function* captionsIn(text: Text): Generator<Batch> {
           ['indent', 0],
           ['kind', captionKind(of)],
         ],
-        [...number, ...(isSaid ? held.map((part) => heldBy(part)) : [])],
+        isSaid ? held.map((part) => heldBy(part)) : [],
       );
-      const [made] =
+      const [put] =
         of === 'table'
           ? batch.putBefore(thing, [caption])
           : batch.put(thing.parent as Y.XmlFragment, thing, [caption]);
-      if (isSaid) batch.moveComments(holder!, made as Y.XmlElement, number.length);
+      made = put as Y.XmlElement;
+      if (isSaid) batch.moveComments(holder!, made);
     }
     if (of === 'figure') for (const part of held) batch.take(part);
     else if (holder) batch.take(holder);
     batch.unsay(thing, SAID);
-    if (!batch.empty) yield batch;
+    if (batch.empty) continue;
+    yield batch;
+
+    // By itself: the word is of the words of documents, which the writer may have changed on one computer and not on another.
+    // What they wrote themselves stands once in any case.
+    if (!made || !number.length) continue;
+    const its = text.batch();
+    its.put(made, null, number);
+    yield its;
   }
 }

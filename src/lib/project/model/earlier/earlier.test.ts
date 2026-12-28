@@ -197,6 +197,16 @@ describe('a document of an earlier version', () => {
     expect(a.at(-1)).toMatch(/^(One Other|Other One) After it all\.$/);
   });
 
+  it('has what was written once also where the words of documents are others on one of them', () => {
+    const [one, other] = [docOf(CAPTIONS), docOf(CAPTIONS)];
+    bringForward(one, term);
+    bringForward(other, (language, id) => (id === 'document-figure' ? 'Fig.' : term(language, id)));
+    Y.applyUpdate(one, Y.encodeStateAsUpdate(other));
+    const all = [...wordsOf(one).values()].flatMap((its) => its.body);
+    expect(all.filter((line) => line.startsWith('One that is numbered'))).toHaveLength(1);
+    expect(all).toEqual([...wordsOf(docOf(CAPTIONS)).values()].flatMap((its) => its.body));
+  });
+
   it('keeps the moments that were given a name, and has nothing to undo', () => {
     const old = docOf(CAPTIONS);
     const project = opened(CAPTIONS);

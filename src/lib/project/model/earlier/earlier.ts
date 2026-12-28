@@ -95,12 +95,12 @@ export function bringForward(
   return true;
 }
 
-/** That a document could not be brought forward with all that is in it, and in which element something was otherwise. */
+/** That a document could not be brought forward with all that is in it, and in which element something was otherwise, where that is known. */
 export class NotAllThere extends Error {
-  readonly element: string;
+  readonly element: string | null;
 
-  constructor(element: string, what: string) {
-    super(`the element ${element} ${what}`);
+  constructor(element: string | null, what: string) {
+    super(`${element ? `the element ${element}` : 'the document'} ${what}`);
     this.name = 'NotAllThere';
     this.element = element;
   }
@@ -115,7 +115,7 @@ export function stillHolds(doc: Y.Doc, before: Words) {
   if (changed) throw new NotAllThere(changed, 'would not hold the same words');
   const hidden = notShown(doc);
   if (hidden) throw new NotAllThere(hidden, 'would hold what cannot be shown');
-  if (holdsOldShape(doc)) throw new NotAllThere('', 'would hold a shape that is no longer read');
+  if (holdsOldShape(doc)) throw new NotAllThere(null, 'would hold a shape that is no longer read');
 }
 
 /**
