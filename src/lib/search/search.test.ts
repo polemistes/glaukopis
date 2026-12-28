@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { HASH, cell, list, note, p, project, quote, t } from '$lib/found/testing';
+import { noteInNote } from '$lib/project/model/testing';
 import { linemark, paragraph, readBody, readTitle } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { Matcher, NO_OPTIONS, fold, type SearchOptions } from './matching';
@@ -156,6 +157,24 @@ describe('the passages of a text', () => {
       expect(readTitleDoc(editor(title, 'title').state.doc).passages[0].text).toBe(named);
     },
   );
+
+  it('have the words of a note that stands in a note in brackets, however they are read', () => {
+    const { pr, elements } = project([]);
+    const fragment = pr.fragment(elements[0], 'body')!;
+    noteInNote(fragment, 'So Homer.');
+    const has = ['Sing\ufffc', 'See: The wrath [So Homer.] of Achilles'];
+    const { doc } = editor(fragment).state;
+    const inEditor = readBodyDoc(doc, null);
+    const all = [bodyPassages(readBody(fragment)), readBodyY(fragment).passages, inEditor.passages];
+    expect(all.map((passages) => passages.map((x) => x.text))).toEqual([has, has, has]);
+    const [hit] = matcher('Achilles').find(has[1]);
+    const [from, to] = [positionOf(inEditor, 1, hit.start), positionOf(inEditor, 1, hit.end, true)];
+    expect(doc.textBetween(from, to)).toBe('Achilles');
+    const texts = new Texts(pr);
+    const m = matcher('Homer|Achilles', { regex: true });
+    expect(replaceAll(pr, replacing(search(texts, elements, m), m, 'he', texts))).toBe(2);
+    expect(bodyPassages(readBody(fragment))[1].text).toBe('See: The wrath [So he.] of he');
+  });
 
   it('pass over numbers at places, read from the blocks, from the project and from an editor', () => {
     const marked = [

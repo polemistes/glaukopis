@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { formOf } from './form';
 import { blockElements, writeBody, writeName } from './blocks';
+import { buildDocument } from './document';
+import { Project } from './project.svelte';
+import { noteInNote } from './testing';
 import { bodyFacts, linemark, pagebreak, paragraph, readBody, readTitle } from './text';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
+import { PROJECT } from './types';
 
 const HASH = 'a'.repeat(64);
 
@@ -341,7 +345,7 @@ describe('text written without an editor', () => {
         },
         children: [],
       },
-      { name: 'footnote', attrs: { place: '' }, children: [['Note']] },
+      { name: 'footnote', attrs: { place: '' }, children: [['Note [no]']] },
       { name: 'footnote', attrs: { place: 'end' }, children: [['End']] },
       ['b'],
     ]);
@@ -485,7 +489,8 @@ describe('text written without an editor', () => {
         { kind: 'row', items: [] },
       ]),
     );
-    expect(back[0]).toEqual(p(t('Text.'), { kind: 'footnote', content: [t('Outer')] }));
+    // No note stands within another: its words stand in brackets there.
+    expect(back[0]).toEqual(p(t('Text.'), { kind: 'footnote', content: [t('Outer [A note.]')] }));
     expect(back[1]).toMatchObject({ kind: 'figure', id: 'f' });
     expect(back[2]).toMatchObject({
       rows: [
@@ -493,6 +498,21 @@ describe('text written without an editor', () => {
       ],
     });
     expect(back).toHaveLength(3);
+  });
+
+  it('has a note that came to stand within a note as its words in brackets, and hands them to the pages', () => {
+    const project = new Project(null);
+    project.begin('Wrath');
+    const body = project.fragment(PROJECT, 'body')!;
+    const read = (words: string) => {
+      project.transact(() => noteInNote(body, words));
+      expect(buildDocument(project, PROJECT).sections[0].blocks).toEqual(readBody(body));
+      expect(project.node(PROJECT)!.notes).toBe(1);
+      return readBody(body);
+    };
+    const has = (text: string) => [p(t('Sing'), { kind: 'footnote', content: [t(text)] })];
+    expect(read('So Homer.')).toEqual(has('See: The wrath [So Homer.] of Achilles'));
+    expect(read('')).toEqual(has('See: The wrath of Achilles'));
   });
 
   it('writes nothing of a text that is empty, and replaces what stood there otherwise', () => {

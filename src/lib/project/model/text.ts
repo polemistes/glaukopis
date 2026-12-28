@@ -11,14 +11,14 @@
  * side by side. Old shapes are not read well, only without
  * falling over: a `passage` is read as the paragraphs it holds, standing
  * where it stands, and the number and the margin an old paragraph kept
- * become a line mark at its start. Nothing here reads the words of the
- * interface: it runs in the thread of the search as well.
+ * become a line mark at its start. A note within a note, which no editor makes, is read as its words
+ * (`notesInBrackets`). Nothing here reads the words of the interface: it runs in the thread of the search as well.
  */
 
 import * as Y from 'yjs';
 import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem } from '$lib/api/text';
-import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
+import { numberingsHeldIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
 import { baseOf, factsOf, isDraft, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
@@ -161,6 +161,29 @@ function plainMark(name: string): string {
   return /^(.*)--[a-zA-Z0-9+/=]{8}$/.exec(name)?.[1] ?? name;
 }
 
+/**
+ * What a note holds, with the words of a note that stands in it in brackets there, as where text is copied: no note can stand
+ * within another, but one may have come there. So every text is read, and written; what tells of a place in a note counts
+ * the same (`spots.ts`, and the readers of the search).
+ */
+export function notesInBrackets(content: Inline[]): Inline[] {
+  if (!content.some((i) => i.kind === 'footnote')) return content;
+  const out: Inline[] = [];
+  const put = (i: Inline) => {
+    const last = out.at(-1);
+    if (i.kind === 'text' && last?.kind === 'text' && saysSame(last.marks, i.marks))
+      out[out.length - 1] = { ...last, text: last.text + i.text };
+    else out.push(i);
+  };
+  const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+  for (const i of content) {
+    if (i.kind !== 'footnote') put(i);
+    else if (i.content.length)
+      [words(' ['), ...notesInBrackets(i.content), words(']')].forEach(put);
+  }
+  return out;
+}
+
 function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
   const out: Inline[] = [];
   for (const child of parent.toArray()) {
@@ -190,7 +213,7 @@ function inlinesOf(parent: Y.XmlElement | Y.XmlFragment): Inline[] {
           const place = child.getAttribute('place') as unknown;
           out.push({
             kind: 'footnote',
-            content: inlinesOf(child),
+            content: notesInBrackets(inlinesOf(child)),
             ...(place === 'foot' || place === 'end' ? { place } : {}),
           });
           break;

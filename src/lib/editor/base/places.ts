@@ -65,7 +65,7 @@ export function placesIn(paragraph: Here): Map<number, number> {
   let so = 0;
   for (const child of edited.within(paragraph)) {
     if (!out.has(so)) out.set(so, child.pos);
-    so += longOf(edited, child);
+    so += longOf(edited, paragraph, child);
   }
   if (!out.has(so)) out.set(so, paragraph.pos + paragraph.node.nodeSize - 1);
   return out;
@@ -76,8 +76,8 @@ export function farInto(paragraph: Here, pos: number): number {
   let so = 0;
   for (const child of edited.within(paragraph)) {
     if (child.pos >= pos) break;
-    const in_ = child.node.isText ? Math.min(pos - child.pos, child.node.nodeSize) : 1;
-    so += Math.min(in_, longOf(edited, child));
+    const long = longOf(edited, paragraph, child);
+    so += child.node.isText ? Math.min(pos - child.pos, long) : long;
   }
   return so;
 }

@@ -533,6 +533,14 @@ describe('the Org form of a text', () => {
     ]);
   });
 
+  it('has the words of a note that stands in a note in brackets', () => {
+    const has = p([t('Sing'), { kind: 'footnote', content: [t('The wrath [So Homer.] here')] }]);
+    expect(readBlocks('Sing[fn::The wrath[fn::So Homer.] here]')).toEqual([has]);
+    const inner: Inline = { kind: 'footnote', content: [t('So Homer.')] };
+    const noted: Inline = { kind: 'footnote', content: [t('The wrath'), inner, t(' here')] };
+    expect(readBlocks(written([p([t('Sing'), noted])]))).toEqual([has]);
+  });
+
   it('writes what is said of a line at its end, with its indent in the braces outside verse', () => {
     expect(
       written([

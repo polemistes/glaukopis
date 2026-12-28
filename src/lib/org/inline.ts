@@ -36,6 +36,7 @@
 import { linesOf } from '$lib/project/model/lines';
 import type { CiteItem, Inline, InlineField, InlineLineMark, InlineText } from '$lib/api/text';
 import { saysOf } from '$lib/project/model/schema';
+import { notesInBrackets } from '$lib/project/model/text';
 import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
 import { newId } from '$lib/util/id';
@@ -243,7 +244,8 @@ function marksSaid(had: Marks | undefined): { marks?: Marks } {
 /**
  * Inline content as it is written and read: marks in their plain form,
  * runs of words with the same marks as one, no empty words, line marks and
- * formulas that say something, notes the same within.
+ * formulas that say something, notes the same within, where a note is its
+ * words in brackets.
  */
 export function normalInlines(items: readonly Inline[]): Inline[] {
   const out: Inline[] = [];
@@ -258,7 +260,7 @@ export function normalInlines(items: readonly Inline[]): Inline[] {
     } else if (i.kind === 'footnote') {
       out.push({
         kind: 'footnote',
-        content: normalInlines(i.content).filter((c) => c.kind !== 'linemark'),
+        content: normalInlines(notesInBrackets(i.content)).filter((c) => c.kind !== 'linemark'),
         ...(i.place === 'foot' || i.place === 'end' ? { place: i.place } : {}),
       });
     } else if (i.kind === 'linemark') {

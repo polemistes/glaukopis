@@ -49,9 +49,17 @@ function counted<N>(r: Reading<N>, node: N): boolean {
   }
 }
 
-/** How much something in a line counts for in the places of it: its letters, one, or nothing. */
-export const longOf = <N>(r: Reading<N>, node: N): number =>
-  r.name(node) === 'text' ? r.letters(node) : counted(r, node) ? 1 : 0;
+/**
+ * How much something in a text counts for in the places of that: its letters, one, or nothing. A note that stands in a note
+ * is read as its words in brackets (`notesInBrackets` in `text.ts`), and counts for those.
+ */
+export function longOf<N>(r: Reading<N>, text: N, node: N): number {
+  const name = r.name(node);
+  if (name === 'text') return r.letters(node);
+  if (name !== 'footnote' || r.name(text) !== name) return counted(r, node) ? 1 : 0;
+  const words = lengthOf(r, node);
+  return words && words + ' []'.length;
+}
 
 /** The blocks that a part of a text holds, each as the core counts them; or the first so many of what it holds. */
 function blocks<N>(r: Reading<N>, parent: N, first = Infinity): N[] {
@@ -86,15 +94,12 @@ function* notes<N>(r: Reading<N>, steps: Step[], text: N): Generator<Standing<N>
   let at = 0;
   for (const node of r.within(text)) {
     const name = r.name(node);
-    if (name === 'text') at += r.letters(node);
-    else if (counted(r, node)) {
-      if (name === 'footnote') {
-        const way: Step[] = [...steps, { note: at }];
-        yield { steps: way, node, text: true };
-        yield* notes(r, way, node);
-      }
-      at++;
+    if (name === 'footnote') {
+      const way: Step[] = [...steps, { note: at }];
+      yield { steps: way, node, text: true };
+      yield* notes(r, way, node);
     }
+    at += longOf(r, text, node);
   }
 }
 
@@ -185,8 +190,9 @@ export function into<N>(r: Reading<N>, text: N, far: number, end = false): InLin
   let last: InLine<N> = { node: null, into: 0 };
   for (const node of r.within(text)) {
     const letters = r.name(node) === 'text';
-    const long = letters ? r.letters(node) : counted(r, node) ? 1 : 0;
-    if (left < long || (end && left === long && long > 0)) return { node, into: left };
+    const long = longOf(r, text, node);
+    if (left < long || (end && left === long && long > 0))
+      return { node, into: letters ? left : Math.min(left, 1) };
     left -= long;
     last = { node, into: letters ? long : 1 };
   }
@@ -203,7 +209,7 @@ export function far<N>(
   let before = 0;
   for (const node of r.within(text)) {
     if (stands(node)) return before + (counted(r, node) ? so : 0);
-    before += longOf(r, node);
+    before += longOf(r, text, node);
   }
   return null;
 }
@@ -213,7 +219,7 @@ export function lengthOf<N>(r: Reading<N>, text: N, first = Infinity): number {
   return r
     .within(text)
     .slice(0, first)
-    .reduce((sum, n) => sum + longOf(r, n), 0);
+    .reduce((sum, n) => sum + longOf(r, text, n), 0);
 }
 
 // ---- in the shared document ----

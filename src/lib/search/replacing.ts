@@ -94,14 +94,17 @@ class Reader {
           }
         } else if (child instanceof Y.XmlElement) {
           const at: Kept = { element: child };
+          if (kind === 'note' && child.nodeName === 'footnote') {
+            if (child.length) maker.within(passage, at, () => visit(child));
+            continue;
+          }
           const sign = maker.sign(
             passage,
             child.nodeName,
             (key) => child.getAttribute(key) as unknown,
             at,
           );
-          if (sign?.kind === 'note' && kind === 'line')
-            notes.push({ holder: child, at: passage.text.length - 1 });
+          if (sign?.kind === 'note') notes.push({ holder: child, at: passage.text.length - 1 });
           // Something a later version added: its text is read where it stands.
           else if (sign === undefined) visit(child);
         }

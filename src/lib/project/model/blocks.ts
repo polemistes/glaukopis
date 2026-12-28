@@ -8,8 +8,8 @@
  * written: paragraphs with their kind, indent and stretch
  * settings, line marks at the start of lines, and page and column breaks.
  *
- * What the schema has no place for is not written: a note within a note,
- * anything but paragraphs and images in a cell.
+ * What the schema has no place for is not written, as anything but paragraphs
+ * and images in a cell; of a note within a note its words are (`notesInBrackets`).
  */
 
 import { ySyncPluginKey } from 'y-prosemirror';
@@ -19,7 +19,7 @@ import { bodySchema, figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from 
 import { colourOf } from '$lib/util/colours';
 import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { newId } from '$lib/util/id';
-import { blocksText, indentOf } from './text';
+import { blocksText, indentOf, notesInBrackets } from './text';
 import type {
   Block,
   FigureBlock,
@@ -134,7 +134,7 @@ function element(
 
 /**
  * The children of an element that holds inline content: a text of XML for
- * each run of words, an element for what is not words. In a note, no note.
+ * each run of words, an element for what is not words.
  */
 function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Child[] {
   const out: Child[] = [];
@@ -205,7 +205,11 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
       case 'footnote':
         if (line === 'text')
           out.push(
-            element('footnote', { place: i.place ?? '' }, inlineChildren(i.content, 'note')),
+            element(
+              'footnote',
+              { place: i.place ?? '' },
+              inlineChildren(notesInBrackets(i.content), 'note'),
+            ),
           );
         break;
     }

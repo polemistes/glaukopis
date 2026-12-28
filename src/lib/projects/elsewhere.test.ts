@@ -26,7 +26,8 @@ import type { Inline } from '$lib/api/text';
 import { passageGone } from '$lib/comments/marks';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
-import { paragraph } from '$lib/project/model/text';
+import { noteInNote } from '$lib/project/model/testing';
+import { blocksText, paragraph } from '$lib/project/model/text';
 import { PROJECT, type Thread } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
 
@@ -293,6 +294,17 @@ describe('elements carried from one project to another', () => {
     to.redo();
     expect(titles(to, to.tree().children.get(x) ?? [])).toEqual(['Achilles']);
     expect(from.node(a)).toBeUndefined();
+  });
+
+  it('have in the other project the words of a note that stood within a note, in brackets', () => {
+    const { from, to, a } = two();
+    noteInNote(from.fragment(a, 'body')!, 'So Homer.');
+    copyElements(from, [a]);
+    const [copy] = pasteElements(to, { under: PROJECT });
+    expect(blocksText(to.blocksOf(copy), true)).toBe(
+      'Sing [See: The wrath [So Homer.] of Achilles]',
+    );
+    expect(to.blocksOf(copy)).toEqual(from.blocksOf(a));
   });
 
   describe('with comments on them', () => {

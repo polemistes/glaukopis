@@ -221,6 +221,16 @@ export class PassageMaker<Ref = undefined> {
     return sign;
   }
 
+  /**
+   * Adds what stands in a note within the note that is read, as the text is read without an editor: its words, which `read`
+   * adds, in brackets.
+   */
+  within(passage: Passage, ref: Ref, read: () => void) {
+    this.put(passage, 'note', ' [', ref);
+    read();
+    this.put(passage, 'note', ']', ref);
+  }
+
   /** Begins the passage of an equation, which is its formula where that is taken in, and nothing otherwise. */
   equation(tex: string, ref?: Ref): Passage {
     const passage = this.begin('equation');
@@ -245,7 +255,7 @@ function line(
     }
     const attrs = i as unknown as Record<string, unknown>;
     const sign = maker.sign(passage, NODE_OF[i.kind], (key) => attrs[key], undefined);
-    // A note within a note is not a thing: it is read as nothing more.
+    // A note has none within it: the words of one stand in it as text already (`notesInBrackets` in `project/model/text.ts`).
     if (sign?.kind === 'note' && i.kind === 'footnote' && kind === 'line')
       notes.push({ content: i.content, at: passage.text.length - 1 });
   }

@@ -62,6 +62,8 @@ reads it.
   paragraph that is divided or gets a note put into it: the places kept in the document are written again then (`renewed.ts`).
 - The core reads the same text by the same rules (`crates/document/`): kinds, parts, lines and spots
   each have a test that holds the two alike.
+- No note stands within a note. One that came there is read, written and counted as its words in brackets, here and by the search
+  (`notesInBrackets` in `text.ts`), and is in the document as it was until its text is written anew.
 - **Whether an element is printed, and where, is asked of `standing.ts`** and nowhere else: by the outline, the text and its count, the
   diagram, the checklist, the numbers, the names of an anonymized document and what is handed over. `NodeRecord.excluded` alone is what
   the writer said of the element itself. What boxes show is worked out from what is said of the pages (`Project.inBoxes`), and whoever

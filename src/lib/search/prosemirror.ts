@@ -40,17 +40,19 @@ class Reader {
     const passage = maker.begin(kind, within);
     this.starts[passage.index] = start;
     const notes: { node: Node; pos: number; at: number }[] = [];
-    node.forEach((child, offset) => {
-      const pos = start + offset;
-      const at = { pos, node: child };
-      if (child.isText) {
-        maker.put(passage, 'text', child.text ?? '', at);
-        return;
-      }
-      const sign = maker.sign(passage, child.type.name, (key) => child.attrs[key], at);
-      if (sign?.kind === 'note' && kind === 'line')
-        notes.push({ node: child, pos, at: passage.text.length - 1 });
-    });
+    const visit = (parent: Node, start: number) =>
+      parent.forEach((child, offset) => {
+        const pos = start + offset;
+        const at = { pos, node: child };
+        if (child.isText) maker.put(passage, 'text', child.text ?? '', at);
+        else if (kind === 'note' && child.type.name === 'footnote') {
+          if (child.childCount) maker.within(passage, at, () => visit(child, pos + 1));
+        } else {
+          const sign = maker.sign(passage, child.type.name, (key) => child.attrs[key], at);
+          if (sign?.kind === 'note') notes.push({ node: child, pos, at: passage.text.length - 1 });
+        }
+      });
+    visit(node, start);
     for (const n of notes)
       this.line(n.node, n.pos + 1, 'note', { passage: passage.index, at: n.at });
   }

@@ -5,6 +5,8 @@ import { buildDocument } from './document';
 import { Project } from './project.svelte';
 import { anchored, at, into, name, shared, sharedAt, spotOf, texts } from './spots';
 import { writeBody, writeName } from './blocks';
+import { inLine } from './in-lines';
+import { noteInNote } from './testing';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from './types';
 
@@ -102,6 +104,26 @@ describe('places in the text as the pages know them', () => {
     expect(what(5)).toEqual(['text', 0]);
     expect(what(9)).toEqual(['footnote', 0]);
     expect(what(99)).toEqual(['footnote', 1]);
+  });
+
+  it('finds a letter after a note that stands in a note, which is read as its words in brackets', () => {
+    const { p, body, title } = written([]);
+    p.transact(() => noteInNote(body, 'So Homer.'));
+    const [text] = p.blocksOf(PROJECT) as Extract<Block, { kind: 'paragraph' }>[];
+    const [, read] = text.content as Extract<Inline, { kind: 'footnote' }>[];
+    const all = [...inLine(read.content)]
+      .map(({ i }) => (i.kind === 'text' ? i.text : '?'))
+      .join('');
+    const steps: Step[] = [{ block: 0 }, { note: 4 }];
+    const node = sharedAt({ body, title }, { steps })!.node;
+    expect(p.lengthOfText(PROJECT, steps)).toBe(all.length);
+    const found = into(shared, node, all.indexOf('Achilles'));
+    expect([String(found.node), found.into]).toEqual([' of Achilles', 4]);
+    const kept = anchored(node, all.indexOf('Achilles'));
+    expect(spotOf(p.doc, { body, title }, kept)).toEqual({
+      place: steps,
+      at: all.indexOf('Achilles'),
+    });
   });
 
   it('follows a letter through changes before it, and says when its text is gone', () => {
