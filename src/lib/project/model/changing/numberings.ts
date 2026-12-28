@@ -431,42 +431,48 @@ export const numberingChanges = {
   },
 
   /**
-   * Has numbers stand in the place of what was typed, each from a letter to another; from the end, so that what is before
-   * stays. Of a numbering of places, and of one of the lines of the page, they stand there themselves; of any other what is
-   * said is said of the line, or of the paragraph, that they stood in; of a passage at its first paragraph, the way to
-   * which is `saidAt`.
+   * Has numbers stand in the place of what was typed, each from a letter to another, given in the order that they stand in.
+   * Of a numbering of places they stand there themselves. Of any other what is said is said of the line or of the paragraph
+   * that they stood in, or at another place, `saidAt`, as that is once all of them are gone.
    */
   placesForTyped(
     this: Project,
-    typed: readonly (SpotAt & { to: number; said: NumberSaid | null; saidAt?: Step[] })[],
+    typed: readonly (SpotAt & {
+      to: number;
+      said: NumberSaid | null;
+      saidAt?: Pick<Spot, 'steps' | 'at'>;
+    })[],
     of: Pick<Numbering, 'id' | 'numbers'>,
   ) {
     sayForm(this);
     this.transact(() => {
       /** How much of each paragraph goes out of it. */
       const gone = new Map<Y.XmlElement, number>();
-      const inOrder = [...typed]
-        .sort((a, b) => a.at - b.at)
+      const inOrder = typed
         .flatMap(({ to, said, saidAt, ...spot }) => {
           const paragraph = paragraphAt(this, spot);
           if (!paragraph) return [];
           const before = gone.get(paragraph) ?? 0;
           gone.set(paragraph, before + to - spot.at);
-          return [{ paragraph, at: spot.at, to, left: spot.at - before, said, spot, saidAt }];
+          const at = saidAt ?? { steps: spot.steps, at: spot.at - before };
+          return [{ paragraph, at: spot.at, to, said, saidAt: { element: spot.element, ...at } }];
         })
         .reverse();
       for (const { paragraph, at, to, said } of inOrder) {
         const [first, last] = [partedAt(paragraph, at), partedAt(paragraph, to)];
         // Parted once more at the second place, the first is where it was.
         paragraph.delete(first, last - first);
-        if (of.numbers === 'places' || (of.numbers === 'page-lines' && said))
+        if (of.numbers === 'places')
           paragraph.insert(first, [placeMade(of.id, numberSaidIn(said))]);
       }
-      if (of.numbers === 'places' || of.numbers === 'page-lines') return;
-      // Said once all of them are gone: the mark of a line would move what stands after it.
-      for (const { paragraph, left, said, spot, saidAt } of inOrder) {
-        const its = saidAt ? paragraphAt(this, { ...spot, steps: saidAt }) : paragraph;
-        if (its && said) sayAtLine(its, of.numbers === 'lines' ? left : 0, of.id, said);
+      if (of.numbers === 'places') return;
+      // Said once all of them are gone, and from the end: what is put in to say it moves what stands after it.
+      for (const { said, saidAt } of inOrder.sort((a, b) => b.saidAt.at - a.saidAt.at)) {
+        const its = said && paragraphAt(this, saidAt);
+        if (!its) continue;
+        if (of.numbers === 'page-lines')
+          its.insert(numberAt(its, saidAt.at), [placeMade(of.id, numberSaidIn(said))]);
+        else sayAtLine(its, of.numbers === 'lines' ? saidAt.at : 0, of.id, said);
       }
     });
     saidOfNumber(this);

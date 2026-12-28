@@ -46,8 +46,11 @@ export function typedLike(project: Project, at: string, like: Like, by: Reached 
   return findLike(texts, like, project.passageKinds, reached.of);
 }
 
-/** The texts of a document as they are counted, with a numbering among those that reach them that may not be made yet. */
-function textsWith(project: Project, at: string, reached: Reached) {
+/**
+ * The texts of a document as they are counted, with a numbering among those that reach them that may not be made yet; and
+ * those that something was typed in which the document does not have.
+ */
+function textsWith(project: Project, at: string, reached: Reached, typed: readonly Typed[]) {
   const { numberings, texts } = numbersOfTexts(project, at);
   const there = numberings.findIndex((one) => keyOf(one) === keyOf(reached));
   const n = there < 0 ? numberings.length : there;
@@ -62,32 +65,43 @@ function textsWith(project: Project, at: string, reached: Reached) {
       units: unitsOfText(project, at, element),
     };
   });
+  const known = new Set(ids);
+  const others = new Set(typed.map(({ element }) => element).filter((id) => !known.has(id)));
+  for (const element of others)
+    all.push({
+      element,
+      blocks: project.blocksOf(element),
+      reaching: [{ n, of: reached.of }],
+      units: [],
+      apart: true,
+    });
   return { n, texts: all };
 }
 
-/** Which number each of some that were typed becomes. */
+/** Which number each of some that were typed becomes. One that nothing can have is not in it. */
 export function becomes(project: Project, at: string, typed: readonly Typed[], by: Reached | ToBe) {
   const reached = reachedBy(by);
-  const { n, texts } = textsWith(project, at, reached);
+  const { n, texts } = textsWith(project, at, reached, typed);
   return becomingOf(texts, { n, of: reached.of }, typed, project.passageKinds);
 }
 
-/** Makes them numbers of a numbering, which is made first where it is still to be; what was typed goes out of the texts. */
+/**
+ * Makes them numbers of a numbering, which is made first where it is still to be; what was typed goes out of the texts, but
+ * where nothing can have the number.
+ */
 export function makeNumbers(
   project: Project,
   at: string,
   typed: readonly Typed[],
   by: Reached | ToBe,
 ) {
-  if (!typed.length) return;
-  const all = becomes(project, at, typed, by);
+  const all = [...becomes(project, at, typed, by)];
+  if (!all.length) return;
   asOneStep(project, () => {
     const reached = 'draft' in by ? placingMade(project, by.element, by.draft) : by;
     if (!reached) return;
-    const made = typed.map((one) => {
-      const { element, steps, to } = one;
-      const becoming = all.get(one);
-      return { element, steps, at: one.at, to, said: becoming?.said ?? null, saidAt: becoming?.at };
+    const made = all.map(([{ element, steps, at, to }, { said, at: saidAt }]) => {
+      return { element, steps, at, to, said, saidAt };
     });
     project.placesForTyped(made, reached.of);
   });

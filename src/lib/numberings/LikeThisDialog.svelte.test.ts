@@ -49,11 +49,11 @@ function asked(...texts: string[]) {
   const line: Inline[] = [{ kind: 'text', text: texts[0], marks: {} }];
   const like = likeAt(line, 0, texts[0].indexOf(' '))!;
   const typed = { element: ids[0], steps: [{ block: 0 }], ...foundIn(line, like)[0] };
-  const open = () => {
+  const open = (at = PROJECT) => {
     const onclose = vi.fn();
     const window = mount(LikeThisDialog, {
       target: document.body,
-      props: { asked: { project, at: PROJECT, element: ids[0], like, typed }, onclose },
+      props: { asked: { project, at, element: ids[0], like, typed }, onclose },
     });
     flushSync();
     done = () => {
@@ -166,6 +166,43 @@ describe('Make numbers of all like this', () => {
       { content: [{ kind: 'linemark', numbers: { L: { number: '7' } } }, { text: 'a' }] },
     ]);
   });
+
+  it.each(['lines', 'paragraphs'] as const)(
+    'gives a number that stood alone to what comes right after it, in a numbering of %s, and leaves it where nothing can have it',
+    (numbers) => {
+      const { project, ids, open } = asked('[12] a', '', '[40] a');
+      const body = (id: string, of: string[][]) =>
+        writeBody(
+          project.fragment(id, 'body')!,
+          of.map(([text, kind]) => paragraph([words(text)], kind)),
+        );
+      const poem = [['Sing goddess'], ['[12]'], [''], ['Nurse', 'speaker'], ['of Achilles']];
+      body(ids[0], [...poem, ['[13]'], ['Of the sea', 'caption'], ['Tell me, muse'], ['[14]']]);
+      body(ids[2], [['[40]'], ['And so on']]);
+      project.addNumberings(PROJECT, [{ id: 'L', numbers }]);
+      const labels = (id: string) => shown(project, id).flatMap((one) => one.label ?? []);
+      const before = textOf(project, ids[0]);
+      // The third chapter is not in the document that is shown.
+      open(ids[0]);
+      choose('[data-like-numbering]', `${PROJECT}/L`);
+      press('[data-like-all]');
+      expect(rows()).toEqual([
+        [true, '[12]', '12'],
+        [false, '[13]', ''],
+        [false, '[14]', ''],
+        [true, '[40]', '40'],
+      ]);
+      const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-like-row] input')];
+      expect(boxes.map((box) => box.disabled)).toEqual([false, true, true, false]);
+      press('[data-like-make]');
+      expect(textOf(project, ids[0])).toBe(before.replace('[12]', ''));
+      expect(labels(ids[0])).toEqual(['1', '12', '13', '14', '15']);
+      expect(textOf(project, ids[2])).toBe('And so on');
+      expect(labels(ids[2])).toEqual(['40']);
+      project.undo();
+      expect(textOf(project, ids[0])).toBe(before);
+    },
+  );
 
   it.each([
     ['its first stanza', [['Sing goddess [12]'], ['of Achilles']]],

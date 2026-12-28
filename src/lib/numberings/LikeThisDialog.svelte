@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * All that is typed like a number that was selected (`typed.ts`), in the order it stands in, each with some words about it
-   * and the number that it becomes. Those that do not follow the others are marked, and not ticked. What is ticked is
-   * made numbers of a numbering that is there, or of a new one, in one step.
+   * and the number that it becomes. Those that do not follow the others are marked, and not ticked; and one that nothing
+   * can have cannot be. What is ticked is made numbers of a numbering that is there, or of a new one, in one step.
    */
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
@@ -67,10 +67,15 @@
   const placeOf = (one: Typed) => `${one.element} ${JSON.stringify(one.steps)} ${one.at}`;
   /** What the writer ticked and unticked otherwise than it is at first, by where it stands: with another numbering, all are found anew. */
   let turned = $state.raw<ReadonlyMap<string, boolean>>(new Map());
-  const isTicked = (one: Typed) =>
+  const isWanted = (one: Typed) =>
     turned.get(placeOf(one)) ?? (follows.has(one) || isSelected(one));
-  const ticked = $derived(found.filter(isTicked));
-  const numbers = $derived(becomes(project, at, ticked, by));
+  /** Those of all that something can have the number of: in a numbering of lines nothing may stand after one that is alone in its line. */
+  const possible = $derived(becomes(project, at, found, by));
+  const wanted = $derived(found.filter((one) => possible.has(one) && isWanted(one)));
+  /** What each that is ticked becomes. One may be left without where another that stands after it stays in the text. */
+  const numbers = $derived(becomes(project, at, wanted, by));
+  const ticked = $derived(wanted.filter((one) => numbers.has(one)));
+  const canBe = (one: Typed) => possible.has(one) && (numbers.has(one) || !isWanted(one));
 
   const turn = (some: readonly Typed[], on: boolean) =>
     (turned = new Map([...turned, ...some.map((one) => [placeOf(one), on] as const)]));
@@ -85,7 +90,7 @@
   {@const becoming = numbers.get(one)?.label}
   <label
     class="row"
-    class:off={!isTicked(one)}
+    class:off={!numbers.has(one)}
     class:astray={!follows.has(one)}
     style:height="{ROW}px"
     data-like-row
@@ -93,7 +98,8 @@
   >
     <input
       type="checkbox"
-      checked={isTicked(one)}
+      checked={numbers.has(one)}
+      disabled={!canBe(one)}
       onchange={(event) => turn([one], event.currentTarget.checked)}
     />
     <!-- The end of the words before it is what is seen of them. -->
@@ -192,6 +198,9 @@
   }
   .row:hover {
     background: var(--paper-hover);
+  }
+  .row:has(input:disabled) {
+    cursor: default;
   }
   .before,
   .after {

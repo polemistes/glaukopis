@@ -303,6 +303,33 @@ describe('what is said of a number by hand', () => {
     ]);
   });
 
+  it('is said of another line than the one that it was typed in, as that stands once all are gone', () => {
+    const { p, one } = project([paragraph([words('[5]'), br, words('b [6] c'), br, words('d')])]);
+    const typed = (from: number, to: number, said: number, number: string) => ({
+      ...{ ...at(one, from), to, said: { number } },
+      saidAt: { steps: at(one, 0).steps, at: said },
+    });
+    p.placesForTyped([typed(0, 3, 1, '5'), typed(6, 10, 5, '6')], L);
+    const said = (number: string) => linemark({ numbers: { L: { number } } });
+    const lines = [br, said('5'), words('b c'), br, said('6'), words('d')];
+    expect(contentOf(p, one)).toEqual(lines);
+    p.undo();
+    const place = (number: string) => ({ kind: 'place', numbering: 'G', said: { number } });
+    p.placesForTyped([typed(0, 3, 1, '5'), typed(6, 10, 3, '6')], {
+      id: 'G',
+      numbers: 'page-lines',
+    });
+    expect(contentOf(p, one)).toEqual([
+      br,
+      place('5'),
+      words('b '),
+      place('6'),
+      words('c'),
+      br,
+      words('d'),
+    ]);
+  });
+
   it('comes over to another who has the project, as it is', () => {
     const { p, one } = project([paragraph([words('abcd')])]);
     p.putPlace(at(one, 2), 'P', { number: '9' });

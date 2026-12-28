@@ -68,7 +68,7 @@ itself, and `changing/numberings.ts` all that changes them.
   (`editor/place-numbers.svelte.ts`), also where the press has only now given the text its editor. Which number it says comes
   next is told by the count, as if one more stood right after the last (`labelAfter`), and reckoned out nowhere else.
 - A number that was typed is said by hand only where the count comes to another by itself, so that what is written before it
-  later moves it along. `countText` tells which (`Wanted`).
+  later moves it along. `countText` tells which (`Wanted`). It goes out of the text only where something has the number (`becomingOf`).
 
 ## Tests
 

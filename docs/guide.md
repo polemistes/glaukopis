@@ -1492,8 +1492,9 @@ all that have the same signs around them and the same look, and lists them:
   and are not checked. Check and uncheck as you want; **All** and **None** do it for the whole list.
 - **Numbering** says which numbering they are to be in. **New** makes one of *Places*, with the same
   signs around its numbers. In a numbering of lines, paragraphs or passages, the line, the paragraph or
-  the passage that each stands in gets the number; where one stands alone in a paragraph right before a
-  passage, that passage gets it.
+  the passage that each stands in gets the number; where one stands alone, on a line or in a paragraph of
+  its own, the one that comes right after gets it. One that nothing can have cannot be checked, and stays
+  in the text.
 
 Press **Make 214 numbers**, or as many as are checked. What you had typed goes out of the text, and
 **Ctrl+Z** takes all of it back at once. Where you select a sign without a number, as a stroke or a

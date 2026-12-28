@@ -10,7 +10,7 @@
  */
 
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
-import type { Step } from '$lib/api/pages';
+import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, InlineText } from '$lib/api/text';
 import { baseOf, isDraft, type BasedKind } from '$lib/project/model/families';
 import { longOf } from '$lib/project/model/in-lines';
@@ -323,83 +323,86 @@ export interface TextCounted {
   blocks: readonly Block[];
   reaching: readonly Reaching[];
   units: readonly Unit[];
+  /** It is not in the document that is counted: what the count comes to in it is not known. */
+  apart?: boolean;
 }
+
+/** A place in a text. */
+type Place = Pick<Spot, 'steps' | 'at'>;
 
 /** What becomes of something typed: its number, and what must be said of that by hand for it to be so. */
 export interface Becomes {
+  /** Nothing where only the pages know it. */
   label: string | null;
   said: NumberSaid | null;
-  /** The way to the paragraph at which that is said, of a passage: to its first. Nothing where it is the one that the number stood in. */
-  at?: Step[];
+  /** Where that is said, once all that was typed is gone: at its passage, its paragraph or its line, or where it stood. */
+  at: Place;
 }
 
 /**
  * Which number each of some that were typed becomes in a numbering, as the texts of the document are counted with all of
  * them in it. What was typed is said by hand only where the count comes to another number by itself. `texts` are those of
- * the whole document in its order.
+ * the whole document in its order, and others that something was typed in. One that nothing can have is not in what is given.
  */
 export function becomingOf(
   texts: readonly TextCounted[],
-  { n, of }: Reaching,
+  numbering: Reaching,
   typed: readonly Typed[],
   own: readonly BasedKind[] = [],
 ): Map<Typed, Becomes> {
+  const { n, of } = numbering;
+  const isOfPage = of.numbers === 'page-lines';
   const byElement = grouped(typed, (one) => one.element);
   const out = new Map<Typed, Becomes>();
   let counted = NOTHING_COUNTED;
-  for (const { element, blocks, reaching, units: before } of texts) {
+  for (const { element, blocks, reaching, units: before, apart } of texts) {
     const here = byElement.get(element) ?? [];
     let units = before;
     const wanted = { number: new Map<Unit, string>(), said: new Set<Unit>() };
-    const its = new Map<Typed, Unit>();
+    const its = new Map<Typed, { unit: Unit; at: Place }>();
     if (here.length) {
       const isNamed = before.some(({ spot }) => spot.steps[0] === 'name');
       const made = withPlaces(blocks, here, of);
       units = unitsOf(made.blocks, isNamed, reaching, own);
-      const mine = units.filter((unit) => unit.n === n);
-      const byWay = grouped(mine, ({ spot }) => wayOf(spot.steps));
-      const passageOf = of.numbers === 'passages' && passagesIn(made.blocks, mine, own);
+      // The lines of the page are not known, but a line of the text begins one.
+      const mine = isOfPage
+        ? unitsOf(made.blocks, false, [{ n, of: { ...of, numbers: 'lines' } }], own)
+        : units.filter((unit) => unit.n === n);
+      const unitFor = whichHas(made.blocks, mine, of, own);
       for (const [one, spot] of made.at) {
-        const begins = (u: Unit) => compareSpots(u.spot, spot) <= 0;
-        const inWay = byWay.get(wayOf(spot.steps)) ?? [];
-        const unit = passageOf
-          ? passageOf(spot.steps)
-          : of.numbers === 'places'
-            ? inWay.find((u) => u.spot.at === spot.at)
-            : inWay.findLast(begins);
-        if (!unit) {
-          // No passage is there that could have it, and nothing comes of it.
-          if (passageOf) out.set(one, { label: null, said: null });
-          continue;
-        }
-        its.set(one, unit);
+        const unit = unitFor(spot, one.number);
+        if (!unit) continue;
+        const isIn = isOfPage && compareSpots(unit.spot, spot) <= 0;
+        its.set(one, { unit, at: isIn ? spot : unit.spot });
         if (one.number) wanted.number.set(unit, one.number);
         // Of a kind that is not counted, it is counted where a number was typed.
         if (!unit.holds && one.number) unit.said = { ...unit.said, counted: true };
       }
     }
-    const { numbers, after } = countText(units, reaching, counted, wanted);
-    counted = after;
-    for (const [one, unit] of its) {
+    const last = apart ? NOTHING_COUNTED : counted;
+    const { numbers, after } = countText(units, reaching, last, wanted);
+    if (!apart) counted = after;
+    const isKnown = !apart && !isOfPage && of.again !== 'page';
+    for (const [one, { unit, at }] of its) {
       const label = numbers.find((number) => number.n === n && number.spot === unit.spot)?.label;
+      // Of several in one line, or in one passage, the last is what it becomes. On the pages each may have a line of its own.
+      const number = isOfPage ? one.number : wanted.number.get(unit);
+      const isSaid = number && (apart || isOfPage || wanted.said.has(unit));
       const said: NumberSaid = {
-        // Of several in one line, or in one passage, the last is what it becomes.
-        ...(wanted.said.has(unit) ? { number: wanted.number.get(unit) } : {}),
+        ...(isSaid ? { number } : {}),
         ...(!unit.holds && one.number ? { counted: true } : {}),
       };
-      // Of the lines of the page nothing is known here, but what was typed.
-      const isKnown = of.numbers !== 'page-lines' && of.again !== 'page';
       out.set(one, {
         label: isKnown ? (label ?? null) : one.number || null,
         said: Object.keys(said).length ? said : null,
-        ...(of.numbers === 'passages' ? { at: unit.spot.steps } : {}),
+        at,
       });
     }
   }
-  for (const one of typed)
-    if (!out.has(one))
-      out.set(one, { label: one.number || null, said: one.number ? { number: one.number } : null });
-  return out;
+  if (out.size === typed.length) return out;
+  // What nothing can have stays in the text, and the text is counted with it.
+  const left = typed.filter((one) => out.has(one));
+  return becomingOf(texts, numbering, left, own);
 }
 
 const wayOf = (steps: readonly Step[]) => JSON.stringify(steps);
@@ -429,27 +432,45 @@ const isBlank = (content: readonly Inline[]): boolean =>
   );
 
 /**
- * Tells which passage a number is of that was typed in a paragraph, once it is gone from that: the one that the paragraph is
- * in. Where nothing is left in it, as where the number stood on a line of its own, it is the one that begins right after.
+ * Tells which passage, paragraph or line has a number that was typed at a place, once it is gone from there: the one that the
+ * place is in. Where nothing is left in that, as where the number stood on a line of its own, it is the one that comes right
+ * after; what is empty between them, speakers, directions and draft notes are passed over. Nothing where that is not counted.
  */
-function passagesIn(
+function whichHas(
   blocks: readonly Block[],
-  passages: readonly Unit[],
+  units: readonly Unit[],
+  of: Numbering,
   own: readonly BasedKind[],
-) {
+): (place: Place, number: string) => Unit | undefined {
+  const byWay = grouped(units, ({ spot }) => wayOf(spot.steps));
+  if (of.numbers === 'places')
+    return ({ steps, at }) => byWay.get(wayOf(steps))?.find((unit) => unit.spot.at === at);
   const all: ParagraphIn[] = [...paragraphsOf(blocks)];
   const nth = new Map(all.map(({ steps }, n) => [wayOf(steps), n]));
+  const isCounted = ({ said, holds, blank }: Unit) =>
+    said.counted ?? (holds && (!blank || !!of.empty));
   const isPassed = ({ p }: ParagraphIn) =>
-    isBlank(p.content) || ['draft', 'speaker', 'direction'].includes(baseOf(p.name, own));
-  return (steps: Step[]): Unit | undefined => {
-    const its = passages.findLast((passage) => isOf(passage, steps));
+    ['draft', 'speaker', 'direction'].includes(baseOf(p.name, own));
+  return ({ steps, at }, number) => {
     let n = nth.get(wayOf(steps))!;
-    if (its || !isBlank(all[n].p.content)) return its;
-    for (; n + 1 < all.length && isNext(all[n + 1].steps, all[n].steps); n++) {
-      const next = passages.find((passage) => sameWay(passage.spot.steps, all[n + 1].steps));
-      if (next || !isPassed(all[n + 1])) return next;
+    const here = byWay.get(wayOf(steps)) ?? [];
+    const its =
+      of.numbers === 'passages'
+        ? units.findLast((unit) => isOf(unit, steps))
+        : here.findLast((unit) => unit.spot.at <= at);
+    if (its && (isCounted(its) || (number && !its.holds && !its.blank))) return its;
+    if (its ? !its.blank : !isBlank(all[n].p.content)) return undefined;
+    let after = here.filter((unit) => unit.spot.at > at);
+    for (;;) {
+      const next = after.find((unit) => !unit.blank || isCounted(unit));
+      if (next && isCounted(next)) return next;
+      if (next && !isPassed(all[n])) return undefined;
+      n++;
+      if (n === all.length || !isNext(all[n].steps, all[n - 1].steps)) return undefined;
+      after = byWay.get(wayOf(all[n].steps)) ?? [];
+      // Words that are no passage.
+      if (!after.length && !isBlank(all[n].p.content) && !isPassed(all[n])) return undefined;
     }
-    return undefined;
   };
 }
 
