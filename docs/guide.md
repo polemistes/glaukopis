@@ -2998,8 +2998,8 @@ installed, and the triangle says that the document does not keep it.
 Where a font is not there, as in a document from someone else, another is used: one
 as wide where there is one, as Liberation Serif for Times New Roman, or else one that is
 like it. The same is done with letters that a font does not have: they are taken from
-a font of Glaukopis that has them, or else from one of your computer, whose files the
-document then keeps too. A letter with an accent that a font has only in parts, as
+a font of Glaukopis that has them, one with serifs first for a font with serifs, or else
+from one of your computer, whose files the document then keeps too. A letter with an accent that a font has only in parts, as
 Andika has the α and the accents of ἄ, is taken whole from the other font too. The
 triangle says what is used, and you can choose another font for those words.
 

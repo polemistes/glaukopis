@@ -36,6 +36,7 @@ pub(crate) mod reading;
 #[cfg(test)]
 pub(crate) mod reading_tests;
 pub(crate) mod ready;
+mod serifs;
 pub(crate) mod settings;
 pub(crate) mod shapes;
 pub(crate) mod sheet;

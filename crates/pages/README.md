@@ -172,7 +172,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round and of the shape that it stands in, and what is free beside them and within that |
 | `heads.rs` | What stands at the ends of a line: an arrowhead or a dot |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
-| `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
+| `fonts.rs`, `serifs.rs`, `letters.rs` | The fonts there are, and which of them stand in for one that lacks letters; whether a font has serifs, seen on its H, since many files do not say it; Typst asked for letters |
 | `syllables.rs` | Where a word may be divided, by the rules of its language: those of a library, or of a file that was made for TeX (`resources/hyphenation/`) |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
 | `own.rs` | A text of its own in a box: which design holds in it, and what its elements are there |

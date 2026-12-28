@@ -25,6 +25,7 @@ use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::{canonical_combining_class, compose, decompose_canonical, is_combining_mark};
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::serifs::has_serifs;
 use super::settings::Look;
 
 /// The folder of the fonts that come with Glaukopis, in its resources.
@@ -201,9 +202,9 @@ impl Fonts {
         if let Some(of) = known.get(&name) {
             return of.clone();
         }
-        let there = self.of_family(&name).next().and_then(|index| self.book().info(index));
-        let (first, kind) = match there {
-            Some(info) => (info.family.as_str(), Kind::of(info)),
+        let there = self.book().select(&name, FontVariant::default());
+        let (first, kind) = match there.and_then(|index| Some((index, self.book().info(index)?))) {
+            Some((index, info)) => (info.family.as_str(), Kind::of(info, self.font(index).as_ref())),
             None => stands_in(&name),
         };
         let rest = kind.then().iter().filter(|other| !other.eq_ignore_ascii_case(first));
@@ -413,13 +414,28 @@ enum Kind {
 }
 
 impl Kind {
-    fn of(info: &FontInfo) -> Kind {
+    /// What a font is, which its file seldom says: Literata, Inter and Andika say nothing of serifs, in any of the
+    /// places for it. So it is asked of the letters themselves; where they cannot tell, of the numbers in the file; and
+    /// where nothing says it, of the name, as of a font that is not there.
+    fn of(info: &FontInfo, font: Option<&Font>) -> Kind {
         if info.flags.contains(FontFlags::MONOSPACE) {
-            Kind::Mono
-        } else if info.flags.contains(FontFlags::SERIF) {
-            Kind::Serif
-        } else {
-            Kind::Sans
+            return Kind::Mono;
+        }
+        let by_name = || stands_in(&info.family.to_lowercase()).1;
+        let Some(font) = font else { return by_name() };
+        let font = font.clone().instantiate(FontVariant::default(), Abs::pt(10.0), &Default::default());
+        let face = font.ttf();
+        let by_letters = has_serifs(face).map(|has| if has { Kind::Serif } else { Kind::Sans });
+        let numbers = || Kind::by_numbers(face.raw_face().table(Tag::from_bytes(b"OS/2").into())?);
+        by_letters.or_else(numbers).unwrap_or_else(by_name)
+    }
+
+    /// By the table `OS/2` of a font: the first two numbers of its PANOSE, and the class of its family.
+    fn by_numbers(table: &[u8]) -> Option<Kind> {
+        match (table.get(30)?, table.get(32..34)?) {
+            (_, [2, 2..=10]) | (1..=5 | 7, _) => Some(Kind::Serif),
+            (_, [2, 11..=15]) | (8, _) => Some(Kind::Sans),
+            _ => None,
         }
     }
 
@@ -782,6 +798,52 @@ mod tests {
         ] {
             assert_eq!((fonts.set_in(family).first.as_str(), fonts.whose(family)), (like, None), "{family}");
         }
+    }
+
+    #[test]
+    fn a_font_borrows_from_those_of_its_own_kind_first_whatever_its_file_says_of_it() {
+        let nowhere = tempfile::tempdir().unwrap();
+        let fonts = gathered(&[], nowhere.path());
+        for (family, next) in [
+            // Not one of these says in its file, by any number, that it has serifs or has none.
+            ("Literata", "Libertinus Serif"),
+            ("New Computer Modern Math", "Libertinus Serif"),
+            ("Andika", "Inter"),
+            ("Inter", "Liberation Sans"),
+            // These say it, not all in the same place.
+            ("Libertinus Serif", "Liberation Serif"),
+            ("Libertinus Serif Display", "Libertinus Serif"),
+            ("Liberation Serif", "Libertinus Serif"),
+            ("Libertinus Sans", "Inter"),
+            ("Courier Prime", "DejaVu Sans Mono"),
+        ] {
+            let of = fonts.set_in(family);
+            let all: Vec<&str> = (&of.families).into_iter().map(FontFamily::as_str).collect();
+            assert_eq!(all[..2], [family.to_lowercase(), next.to_lowercase()], "{family}");
+        }
+    }
+
+    #[test]
+    fn a_font_with_no_latin_letters_is_of_the_kind_that_its_numbers_say_and_else_its_name() {
+        let table = |class: u8, panose: [u8; 2]| [vec![0; 30], vec![class, 0], panose.to_vec()].concat();
+        for (table, kind) in [
+            (table(0, [2, 2]), Some(Kind::Serif)),
+            (table(0, [2, 11]), Some(Kind::Sans)),
+            (table(5, [0, 0]), Some(Kind::Serif)),
+            (table(8, [2, 0]), Some(Kind::Sans)),
+            // Of a hand, of signs, and what says nothing.
+            (table(10, [3, 2]), None),
+            (table(0, [0, 0]), None),
+            (vec![0; 20], None),
+        ] {
+            assert_eq!(Kind::by_numbers(&table), kind, "{table:?}");
+        }
+        let of = |family: &str| {
+            let info = FontInfo { family: family.to_owned(), ..fonts().book().info(0).unwrap().clone() };
+            Kind::of(&FontInfo { flags: FontFlags::empty(), ..info }, None)
+        };
+        assert_eq!([of("Noto Sans Armenian"), of("Noto Serif Armenian")], [Kind::Sans, Kind::Serif]);
+        assert_eq!(of("Mekhitar"), Kind::Serif, "nothing says what it is");
     }
 
     #[test]
