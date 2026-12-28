@@ -475,7 +475,7 @@
       "chat-read.ts",
       "composition.ts",
       "document.ts",
-      "earlier/earlier.ts",
+      "earlier/shaping.ts",
       "families.ts",
       "files.ts",
       "form.ts",

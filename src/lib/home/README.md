@@ -18,7 +18,7 @@ screen, shown while nothing is open.
 | `project-actions.svelte.ts`, `ProjectActionsHost.svelte` | What is done with a document from its menu, and the dialogs of it |
 | `into-document.ts`, `into-folder.ts`, `taking-in.ts` | What is dropped on a document, on a folder, and what comes from outside |
 | `project-file.ts`, `org-file.ts`, `mindmap-file.ts` | A document as one file, as Org, and as a mind map |
-| `shaping.ts`, `ShapingFirst.svelte` | What an earlier version wrote, brought into the shape of this one at the first start, asked first |
+| `shaping.ts`, `ShapingFirst.svelte` | What an earlier version wrote, brought into the shape of this one at the first start, asked first; what is written for that is told by `project/model/earlier/shaping.ts` |
 | `StartView.svelte`, `TrashDialog.svelte`, `HistoryDialog.svelte` | The start screen, what was deleted, earlier versions |
 
 What the list remembers while the program runs is in `sides/list.svelte.ts`, and what is done to

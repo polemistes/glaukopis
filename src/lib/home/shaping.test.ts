@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as Y from 'yjs';
-import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
-import { EarlierForm, FORM } from '$lib/project/model/form';
-import { needsMigration } from '$lib/project/model/migrate';
-import { Project } from '$lib/project/model/project.svelte';
-import { fillTitle } from '$lib/project/model/text';
-import { PROJECT } from '$lib/project/model/types';
+import { oldState, shapedState } from '$lib/project/model/earlier/testing';
 
 const api = vi.hoisted(() => ({
   list: [] as { id: string; name: string }[],
@@ -53,85 +47,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 
 import type { ShapingNow } from './shaping';
 
-const { bringProjectsIntoShape, shapingOf, SHAPED } = await import('./shaping');
-
-/** A project as it was kept before it was one tree: a map with its centre, and nothing else. */
-function oldState(): Uint8Array {
-  const doc = new Y.Doc();
-  doc.transact(() => {
-    const map = new Y.Map<unknown>();
-    map.set('name', 'Wrath');
-    map.set('root', 'c1');
-    map.set('order', 'a0');
-    doc.getMap<Y.Map<unknown>>('maps').set('m1', map);
-    const node = new Y.Map<unknown>();
-    node.set('map', 'm1');
-    node.set('parent', null);
-    node.set('order', 'a0');
-    const title = new Y.XmlFragment();
-    node.set('title', title);
-    node.set('body', new Y.XmlFragment());
-    doc.getMap<Y.Map<unknown>>('nodes').set('c1', node);
-    fillTitle(title, 'Wrath');
-  });
-  return Y.encodeStateAsUpdate(doc);
-}
-
-/** A project of this version: brought into shape as it was opened. */
-function shapedState(): Uint8Array {
-  const project = new Project();
-  project.begin('Peace');
-  return Y.encodeStateAsUpdate(project.doc);
-}
-
-describe('a project brought into shape', () => {
-  it('as the disk keeps it, gives what it was and the change that shapes it', () => {
-    const state = oldState();
-    const shaping = shapingOf('Wrath', state, [])!;
-    expect(shaping.before).toEqual(state);
-    const doc = new Y.Doc();
-    Y.applyUpdate(doc, shaping.before);
-    expect(needsMigration(doc)).toBe(true);
-    Y.applyUpdate(doc, shaping.change);
-    expect(needsMigration(doc)).toBe(false);
-    expect(doc.getMap('nodes').has(PROJECT)).toBe(true);
-  });
-
-  it('is nothing for one in shape, one with nothing in it, and one of a later form', () => {
-    expect(shapingOf('Peace', shapedState(), [])).toBeNull();
-    expect(shapingOf('New', null, [])).toBeNull();
-    const later = new Y.Doc();
-    Y.applyUpdate(later, oldState());
-    later.getMap('form').set(String(FORM + 1), true);
-    expect(shapingOf('Wrath', Y.encodeStateAsUpdate(later), [])).toBeNull();
-  });
-});
-
-describe('a project of v0.3.3', () => {
-  const state = Uint8Array.from(atob(CAPTIONS.state), (c) => c.charCodeAt(0));
-
-  it('that this version does not open is one after what is given for it', () => {
-    expect(() => new Project().load(state, [])).toThrow(EarlierForm);
-    const shaping = shapingOf('Captions', state, [])!;
-    expect(shaping.before).toEqual(state);
-    const project = new Project();
-    project.load(shaping.before, [shaping.change]);
-    expect(project.tree().sequence).toHaveLength(2);
-    // Another time there is nothing to do.
-    expect(shapingOf('Captions', shaping.before, [shaping.change])).toBeNull();
-  });
-
-  it('gives nothing to write where it could not be brought forward whole', () => {
-    // An editor of this version cannot show the block, and would take it out with its words.
-    const doc = new Y.Doc();
-    Y.applyUpdate(doc, state);
-    const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([one]) => one !== PROJECT)!;
-    const unknown = new Y.XmlElement('of-another-program');
-    unknown.insert(0, [new Y.XmlText('Words')]);
-    (n.get('body') as Y.XmlFragment).insert(0, [unknown]);
-    expect(() => shapingOf('Captions', Y.encodeStateAsUpdate(doc), [])).toThrow(id);
-  });
-});
+const { bringProjectsIntoShape, SHAPED } = await import('./shaping');
 
 describe('every project brought into shape at the start', () => {
   /** What the pass showed of itself, in order. */
