@@ -9,15 +9,18 @@
 import * as Y from 'yjs';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { Spot } from '$lib/api/pages';
-import { beginWith, blockElements, sayFormOf } from '../blocks';
+import { beginWith, blockElements, cutBeginning, lettersOf, sayFormOf } from '../blocks';
 import { formOfSaid, raiseForm } from '../form';
 import {
+  begunAs,
   givenTo,
   listedOf,
+  spaced,
   withCaptions,
   type Begins,
   type Captioned,
   type Lacks,
+  type WrittenCaption,
 } from '../captions';
 import { captionSide } from '../families';
 import type { Project } from '../project.svelte';
@@ -81,19 +84,38 @@ const isCount = (part: unknown) =>
   part.nodeName === 'field' &&
   (part.getAttribute('says') as unknown) === 'count';
 
+const isCounted = (caption: Y.XmlElement) => caption.toArray().some(isCount);
+
+/** Everything in a text that can have a caption, and of the captions that it has that by which a list has it. */
+function* captionedIn(
+  p: Project,
+  body: Holder,
+): Generator<{ holder: Holder; at: number; of: Captioned; caption?: Y.XmlElement }> {
+  for (const { holder, at, of } of thingsIn(body)) {
+    const { from, to } = around(p, holder, at);
+    const parts = holder.toArray().slice(from, to) as Y.XmlElement[];
+    const captions = parts.filter((_, n) => from + n !== at);
+    yield { holder, at, of, caption: listedOf(captions, isCounted) };
+  }
+}
+
 /** Everything in a text that has no caption, or none with a number in it, and that by which a list has it where it has any. */
 function* lackingIn(
   p: Project,
   body: Holder,
 ): Generator<Lacks & { holder: Holder; at: number; caption?: Y.XmlElement }> {
-  for (const { holder, at, of } of thingsIn(body)) {
-    const { from, to } = around(p, holder, at);
-    const parts = holder.toArray().slice(from, to) as Y.XmlElement[];
-    const [caption, ...more] = parts.filter((_, n) => from + n !== at);
-    if (!caption) yield { holder, at, of, what: 'caption' };
-    else if (![caption, ...more].some((one) => one.toArray().some(isCount)))
-      yield { holder, at, of, what: 'count', caption };
-  }
+  for (const one of captionedIn(p, body))
+    if (!one.caption) yield { ...one, what: 'caption' };
+    else if (!isCounted(one.caption)) yield { ...one, what: 'count' };
+}
+
+/** What is written in a caption, after the mark of its first line; nothing where not all of it is read. */
+function writtenIn(caption: Y.XmlElement): Inline[] | null {
+  const [block] = blocksOfElement(caption);
+  if (block?.kind !== 'paragraph') return null;
+  const content = block.content.filter((i) => i.kind !== 'linemark');
+  const letters = content.reduce((sum, i) => sum + (i.kind === 'text' ? i.text.length : 1), 0);
+  return letters === lettersOf(caption) ? content : null;
 }
 
 /** Where a thing stands: what holds it, and its place there. */
@@ -113,7 +135,7 @@ function captionAt(p: Project, element: string, steps: Spot['steps']): Y.XmlElem
     const { from, to } = around(p, there.holder, there.at);
     const parts = there.holder.toArray().slice(from, to) as Y.XmlElement[];
     const captions = parts.filter((_, n) => from + n !== there.at);
-    return listedOf(captions, (caption) => caption.toArray().some(isCount)) ?? null;
+    return listedOf(captions, isCounted) ?? null;
   }
   const body = p.fragment(element, 'body');
   const node = body && sharedAt(shared, body, steps)?.node;
@@ -317,12 +339,41 @@ export const captionChanges = {
           put(holder, at, of, given);
           continue;
         }
-        const last = given.content.at(-1);
         // The number of an equation, which stands alone, is parted from words that come after it.
-        const isParted = last?.kind === 'text' && /\s$/u.test(last.text);
-        const room: Inline[] =
-          isParted || !caption.length ? [] : [{ kind: 'text', text: ' ', marks: {} }];
-        beginWith(holder as Y.XmlFragment, caption, [...given.content, ...room]);
+        const begins = caption.length ? spaced(given.content) : given.content;
+        beginWith(holder as Y.XmlFragment, caption, begins);
+      }
+    });
+  },
+
+  /** The captions in the text of an element by which lists have what they are of, each with its kind and what is written in it. */
+  captionsIn(this: Project, element: string): WrittenCaption[] {
+    const body = this.fragment(element, 'body');
+    return (body ? [...captionedIn(this, body)] : []).flatMap(({ of, caption }) => {
+      const content = caption && writtenIn(caption);
+      return content ? [{ of, kind: kindOfPart(caption), content }] : [];
+    });
+  },
+
+  /**
+   * Has each caption that `is` tells of in the text of an element begin with some words and fields, in the place of what it
+   * begins with (`begunAs`). What the writer wrote in it stays as it is, with all that stands at it.
+   */
+  beginCaptions(
+    this: Project,
+    element: string,
+    is: (one: Pick<WrittenCaption, 'of' | 'kind'>) => boolean,
+    begins: readonly Inline[],
+  ) {
+    const body = this.fragment(element, 'body');
+    if (!body) return;
+    this.transact(() => {
+      for (const { holder, of, caption } of captionedIn(this, body)) {
+        const content = caption && is({ of, kind: kindOfPart(caption) }) && writtenIn(caption);
+        const begun = content && begunAs(content, begins);
+        if (!begun) continue;
+        cutBeginning(caption, begun.letters);
+        beginWith(holder as Y.XmlFragment, caption, begun.begins);
       }
     });
   },

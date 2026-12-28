@@ -2,10 +2,12 @@
 
 import { t } from '$lib/i18n';
 import type { AllTold } from '$lib/api/pages';
+import type { Captioned } from '$lib/project/model/captions';
 import type { Choice, DialOf, Taken } from '../adjusting';
 import { tabField, type FieldOf } from '../fields/fields-text';
 import type { About } from '../told';
 import { divisionsOf } from './groups';
+import { SETTINGS } from './settings';
 
 /** The fields that stand under their name, with all the room there is. */
 export const UNDER: ReadonlySet<DialOf> = new Set([
@@ -41,6 +43,9 @@ export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
     ];
   return beginsFields(divisionsOf(about, taken.whole as AllTold | null | undefined));
 }
+
+/** What the captions are of that a setting says the beginning of, by the path of that: `captions/figure`. */
+export const captionedBy = (id: string) => SETTINGS[id].names![0].split('/')[1] as Captioned;
 
 const field = (said: string, name: string, args?: Record<string, string>): FieldOf => ({
   said: `{${said}}`,

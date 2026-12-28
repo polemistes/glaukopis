@@ -264,11 +264,13 @@ adjust-element-number = Number
     .also = numbering, counter
 # What a caption begins with, under Captions: of images, of tables and of equations.
 adjust-caption-figure = Images
-    .also = figure, label, number, count
+    .also = figure, label, number, count, update captions
 adjust-caption-table = Tables
-    .also = label, number, count
+    .also = label, number, count, update captions
 adjust-caption-equation = Equations
-    .also = formula, number, count
+    .also = formula, number, count, update captions
+# The button under each of the three: every caption of that sort that is in the document already begins as is said there, from now on.
+adjust-update-captions = Update captions
 adjust-sign-room = Room after it
     .also = bullet
 adjust-sign-apart = Outside the text

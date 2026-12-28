@@ -17,7 +17,7 @@
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import UnfoldHorizontal from '@lucide/svelte/icons/unfold-horizontal';
   import { untrack } from 'svelte';
-  import type { CaptionSaid } from '$lib/document/captions';
+  import { canUpdateCaptions, updateCaptions, type CaptionSaid } from '$lib/document/captions';
   import { namesIn } from '$lib/document/words';
   import { goesForMore } from '../fields/again';
   import type { InRow } from '../fields/in-row';
@@ -62,7 +62,7 @@
   import { pictureChosen } from '../adding/chosen';
   import { same, stepOf } from '../ways';
   import { designsOf, divisionsOf, laidNumbers, shareTold } from './groups';
-  import { fieldsOf, shareRead, UNDER } from './rows';
+  import { captionedBy, fieldsOf, shareRead, UNDER } from './rows';
   import { namesOf, SETTINGS } from './settings';
 
   interface Props {
@@ -165,6 +165,16 @@
   const offered = $derived.by(() => {
     const read = (dial.options ?? []).map((sign) => signTold(sign, words));
     return dial.options?.filter((_, i) => read.indexOf(read[i]) === i);
+  });
+  /** The captions that are there already can be had to begin as is said. */
+  const update = $derived.by(() => {
+    if (dial.of !== 'begins') return undefined;
+    const { project, at } = adjusting.about;
+    const of = captionedBy(dial.id);
+    return {
+      can: canUpdateCaptions(project, at, of),
+      run: () => adjusting.change(() => updateCaptions(project, at, of)),
+    };
   });
   /** The heads of the three lengths that a space may be. */
   const limits = $derived(
@@ -444,6 +454,7 @@
         fields={fieldsOf(dial.id, adjusting.shownOf!, adjusting.about)}
         kinds={dial.choices ?? []}
         onchange={fix}
+        {update}
       />
     {:else if dial.of === 'sides'}
       <SidesField

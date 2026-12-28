@@ -11,19 +11,23 @@
 
 import type { Inline, ParagraphBlock, Says } from '$lib/api/text';
 import {
+  begunAs,
   CAPTIONED,
   captionKind,
   givenTo,
   type Begins,
   type Captioned,
   type Lacks,
+  type WrittenCaption,
 } from '$lib/project/model/captions';
-import { walkDocument } from '$lib/project/model/document';
+import { walkDocument, walkPrinted } from '$lib/project/model/document';
+import { CAPTION_KINDS } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { saysOf } from '$lib/project/model/schema';
 import { field, paragraph } from '$lib/project/model/text';
 import { subtree } from '$lib/project/model/tree';
 import type { NodeRecord } from '$lib/project/model/types';
+import { asStep } from './design-paths';
 import { holderOf } from './documents.svelte';
 import { designReader } from './levels';
 import { inLanguage } from './words';
@@ -172,6 +176,56 @@ export const canAddCaptions = (project: Project, at: string): boolean =>
 export function addCaptions(project: Project, at: string) {
   project.transact(() => {
     for (const [element, begins] of lackCaptions(project, at)) project.addCaptions(element, begins);
+  });
+}
+
+/** The captions in the texts of elements, by what is known of each, as those that lack one are. */
+const written = new WeakMap<NodeRecord, WrittenCaption[]>();
+function captionsIn(project: Project, element: string): WrittenCaption[] {
+  const node = project.node(element);
+  if (!node) return [];
+  const known = written.get(node);
+  if (known) return known;
+  const found = node.set.length ? project.captionsIn(element) : [];
+  written.set(node, found);
+  return found;
+}
+
+/**
+ * What the design of a document says that the captions of a sort of thing begin with, and which captions that is of: not
+ * those of a kind of the writer's own that says itself how it begins. And the elements in which some of them begin otherwise,
+ * also in what boxes show, but for what is typeset by itself.
+ */
+function beginOtherwise(project: Project, at: string, sort: Captioned) {
+  const { holder } = holderOf(project, at);
+  const read = designReader(project, holder);
+  const saysItself = (kind: string) =>
+    !CAPTION_KINDS.includes(kind) &&
+    !!captionRead(read(`kinds/${asStep(kind)}/begins`)).text.trim();
+  const is = ({ of, kind }: Pick<WrittenCaption, 'of' | 'kind'>) =>
+    of === sort && !saysItself(kind);
+  const begins = captionBegins(project, holder, sort);
+  const elements: string[] = [];
+  walkPrinted(project, at, ({ id }) => {
+    if (holderOf(project, id).holder !== holder) return;
+    if (captionsIn(project, id).some((one) => is(one) && begunAs(one.content, begins)))
+      elements.push(id);
+  });
+  return { is, begins, elements };
+}
+
+/** Whether a caption of a sort of thing in a document begins otherwise than its design says (`updateCaptions`). */
+export const canUpdateCaptions = (project: Project, at: string, of: Captioned): boolean =>
+  beginOtherwise(project, at, of).elements.length > 0;
+
+/**
+ * *Update captions*: every caption of a sort of thing in a document begins as its design says now, in the place of what it
+ * begins with. One step of undo with what is done around it.
+ */
+export function updateCaptions(project: Project, at: string, of: Captioned) {
+  const { is, begins, elements } = beginOtherwise(project, at, of);
+  project.transact(() => {
+    for (const element of elements) project.beginCaptions(element, is, begins);
   });
 }
 

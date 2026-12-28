@@ -34,9 +34,11 @@
     onchange: (value: string) => void;
     /** Those that can be put in, a tab among them where there can be one (`tabField`). */
     fields: readonly FieldOf[];
+    /** Whether other words are written there than were told. */
+    pending?: boolean;
   }
 
-  let { label, value, onchange, fields }: Props = $props();
+  let { label, value, onchange, fields, pending = $bindable(false) }: Props = $props();
 
   let now = $derived(value);
   let el = $state<HTMLDivElement>();
@@ -49,6 +51,7 @@
   function tell() {
     const words = written();
     before = [];
+    pending = false;
     if (words === now) return;
     now = words;
     onchange(words);
@@ -85,6 +88,7 @@
       dispatchTransaction(tr) {
         if (tr.docChanged) before.push(view!.state);
         view!.updateState(view!.state.apply(tr));
+        pending = written() !== now;
       },
       attributes: () => ({
         role: 'textbox',
@@ -104,6 +108,7 @@
         keydown: (of, event) => {
           if (event.key === 'Escape' && written() !== now) {
             of.updateState(stateOf(now));
+            pending = false;
             event.preventDefault();
             event.stopPropagation();
             return true;
@@ -123,6 +128,7 @@
     void fields;
     untrack(() => {
       if (view && wordsWritten(view.state.doc) !== words) view.updateState(stateOf(words));
+      pending = false;
     });
   });
 

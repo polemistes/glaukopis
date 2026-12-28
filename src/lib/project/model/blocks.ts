@@ -404,13 +404,18 @@ function plainElements(blocks: readonly Block[]): Y.XmlElement[] {
   return out;
 }
 
+/** Where what is written in a paragraph begins: after the mark of its first line. */
+function startOf(paragraph: Y.XmlElement): number {
+  const first = paragraph.get(0);
+  return first instanceof Y.XmlElement && first.nodeName === 'linemark' ? 1 : 0;
+}
+
 /**
  * Puts words and fields at the beginning of a paragraph of a text, before what stands in it, which stays as it was
  * written; but after the mark of its first line.
  */
 export function beginWith(text: Y.XmlFragment, paragraph: Y.XmlElement, begins: readonly Inline[]) {
-  const first = paragraph.get(0);
-  const at = first instanceof Y.XmlElement && first.nodeName === 'linemark' ? 1 : 0;
+  const at = startOf(paragraph);
   const before = [...begins];
   needed = 1;
   // Words that come right before others are of the same run, as an editor has them.
@@ -423,6 +428,27 @@ export function beginWith(text: Y.XmlFragment, paragraph: Y.XmlElement, begins: 
   if (text.doc) raiseForm(text.doc, needed);
   for (const { text, marks } of said) (next as Y.XmlText).insert(0, text, marks);
   if (made.length) paragraph.insert(at, made);
+}
+
+/** So many letters a part of a paragraph has, what is no text being as one. */
+const lettersIn = (part: unknown): number => (part instanceof Y.XmlText ? part.length : 1);
+
+/** So many letters there are in a paragraph of a text, after the mark of its first line. */
+export const lettersOf = (paragraph: Y.XmlElement): number =>
+  paragraph
+    .toArray()
+    .slice(startOf(paragraph))
+    .reduce((sum, part) => sum + lettersIn(part), 0);
+
+/** Takes so many letters from the beginning of a paragraph of a text, but not the mark of its first line. */
+export function cutBeginning(paragraph: Y.XmlElement, letters: number) {
+  const at = startOf(paragraph);
+  for (let left = letters; left > 0;) {
+    const part = paragraph.get(at);
+    if (part instanceof Y.XmlText && part.length > left) return part.delete(0, left);
+    left -= lettersIn(part);
+    paragraph.delete(at, 1);
+  }
 }
 
 /** A name as the element the project keeps it in: one line of text, with the marks a name can have. */

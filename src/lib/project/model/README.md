@@ -15,7 +15,7 @@ reads it.
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
-| `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table |
+| `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table; and what of one is what it begins with, and what the writer's own words (`begunAs`) |
 | `outline.ts` | As much of a text as its numbers go by, for asking the core for them |
 | `labels.ts`, `note-numbers.ts`, `points.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |

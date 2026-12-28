@@ -10,9 +10,11 @@ import {
   addCaptions,
   beginCaptionsAnew,
   canAddCaptions,
+  canUpdateCaptions,
   captionBegins,
   captionsAsNow,
   newCaption,
+  updateCaptions,
   wordsOfFields,
   wordsWithFields,
 } from './captions';
@@ -269,6 +271,210 @@ describe('Add captions', () => {
     const p = document({});
     write(p, PROJECT, figure('a'));
     expect(canAddCaptions(p, PROJECT)).toBe(false);
+  });
+});
+
+describe('Update captions', () => {
+  const text = (text: string, marks: object = {}): Inline =>
+    ({ kind: 'text', text, marks }) as Inline;
+  const count = (more: object = {}): Inline => ({ kind: 'field', says: 'count', ...more });
+  const number = { kind: { name: 'caption-number', lang: '' } };
+  const LINES = {
+    figure: { text: '@figure {count}.', kind: 'caption-number' },
+    table: { text: '@table {count}.', kind: 'caption-number' },
+    equation: { text: '({count})' },
+  };
+  const said = (p: Project, sort: string, text: string, kind = 'caption-number') =>
+    sayDesignIn(p, PROJECT, { [`captions/${sort}`]: { text, kind } });
+  /** The caption of an image that says this, once captions are updated by a line; and nothing where nothing was done. */
+  const updated = (content: Inline[], line = 'Fig. {count}:', kind = 'caption-number') => {
+    const p = document(LINES);
+    said(p, 'figure', line, kind);
+    write(p, PROJECT, figure('f'), paragraph(content, 'caption'));
+    if (!canUpdateCaptions(p, PROJECT, 'figure')) return null;
+    updateCaptions(p, PROJECT, 'figure');
+    // Then all begin so.
+    expect(canUpdateCaptions(p, PROJECT, 'figure')).toBe(false);
+    const [, caption] = readBody(p.fragment(PROJECT, 'body')!);
+    return caption.kind === 'paragraph' ? caption.content : null;
+  };
+  const inWords = (content: Inline[] | null) => content && told([paragraph(content)])[0].slice(6);
+
+  it('has every caption of a sort of thing begin as the document says, and no other, in one step of undo', () => {
+    const p = document(LINES);
+    const part = p.addChild(PROJECT, { title: 'The tides' })!;
+    const out = p.addChild(PROJECT, { title: 'Left out' })!;
+    const shown = p.addChild(PROJECT, { title: 'In a box' })!;
+    p.sayDesign(PROJECT, { 'pages/text/boxes/b': { carries: { element: shown } } });
+    write(p, PROJECT, figure('a'), equation('e'));
+    write(p, part, { kind: 'row', items: [figure('b'), figure('c')] }, table('t', [figure('d')]));
+    for (const element of [out, shown]) write(p, element, figure(element));
+    addCaptions(p, PROJECT);
+    for (const element of [out, shown])
+      p.setCaption(element, [{ block: 0 }], newCaption(p, PROJECT, 'figure'));
+    p.setExcluded(out, true);
+    expect(canUpdateCaptions(p, PROJECT, 'figure')).toBe(false);
+    said(p, 'figure', 'Fig. {count-i}:');
+    expect(
+      (['figure', 'table', 'equation'] as const).map((of) => canUpdateCaptions(p, PROJECT, of)),
+    ).toEqual([true, false, false]);
+    p.checkpoint();
+    const was = [PROJECT, part, out, shown].map((element) => textOf(p, element));
+    updateCaptions(p, PROJECT, 'figure');
+    p.checkpoint();
+    const now = [PROJECT, part, out, shown].map((element) => textOf(p, element));
+    expect(now[0]).toEqual(['a', 'caption: Fig. #: ', 'e', 'caption: (#)']);
+    expect(now[1]).toEqual([
+      'row',
+      'b',
+      'caption: Fig. #: ',
+      'c',
+      'caption: Fig. #: ',
+      'table-caption: Table #. ',
+      't',
+    ]);
+    const cell = readBody(p.fragment(part, 'body')!).at(-1)!;
+    expect(cell.kind === 'table' && told(cell.rows[0][0].content)).toEqual([
+      'd',
+      'caption: Fig. #: ',
+    ]);
+    expect(now[2]).toEqual(was[2]);
+    expect(now[3][1]).toBe('caption: Fig. #: ');
+    expect(p.blocksOf(PROJECT)[1]).toMatchObject({
+      content: [{}, { says: 'count', written: 'i' }, {}, {}],
+    });
+    p.undo();
+    expect([PROJECT, part, out, shown].map((element) => textOf(p, element))).toEqual(was);
+  });
+
+  it('changes nothing of what the writer wrote, nor a comment on it, nor what points to the caption', () => {
+    const p = document(LINES);
+    const words = [
+      text('Harbour', { em: {} }),
+      text(' at '),
+      text('noon', { target: { id: 'n' } }),
+    ];
+    const content = [
+      text('Figure ', { ...number, target: { id: 'w' } }),
+      count({ id: 'c', marks: { ...number, target: { id: 'w' } } }),
+      text('.', number),
+      text(' '),
+      ...words,
+    ];
+    write(p, PROJECT, figure('f'), { ...paragraph(content, 'caption'), short: 'Short' });
+    // On the word Harbour, which begins at the eleventh letter.
+    const at = (at: number) => ({ steps: [{ block: 1 }], at });
+    const note = { id: 'x', author: 'A', created: '', text: 'Which?' };
+    p.transact(() =>
+      p.takeThreads(PROJECT, [
+        { id: 'o', passage: { from: at(10), to: at(17), text: 'Harbour' }, notes: [note] } as never,
+      ]),
+    );
+    const commented = () => p.threadsCarried(PROJECT)[0].passage;
+    expect(commented()).toMatchObject({ from: at(10), to: at(17) });
+    said(p, 'figure', 'Fig. {count}');
+    updateCaptions(p, PROJECT, 'figure');
+    const [, caption] = p.blocksOf(PROJECT);
+    expect(caption).toMatchObject({ kind: 'paragraph', name: 'caption', short: 'Short' });
+    // What was a target is one still, and the count is the same.
+    expect(caption.kind === 'paragraph' && caption.content).toEqual([
+      text('Fig. ', { ...number, target: { id: 'w' } }),
+      { ...count({ id: 'c' }), marks: { ...number, target: { id: 'w' } } },
+      text(' '),
+      ...words,
+    ]);
+    expect(commented()).toMatchObject({ from: at(7), to: at(14) });
+  });
+
+  it('puts in what lacks, and takes the place of a label that was typed', () => {
+    const words = text('Harbour');
+    expect(inWords(updated([words]))).toBe('Fig. #: Harbour');
+    expect(inWords(updated([]))).toBe('Fig. #: ');
+    for (const label of [
+      [text('Map '), count(), text('. ')],
+      [text('('), count(), text(') ')],
+      [
+        text('Fig. '),
+        { kind: 'field', says: 'number', of: 'chapter' } as Inline,
+        text('.'),
+        count(),
+        text('\u2002'),
+      ],
+      [text('Extended Data Fig. '), count(), text(' | ')],
+      // Its number was taken out.
+      [text('Figure .', number), text(' ')],
+      [text('Figure ', number), count({ marks: number }), text(' – ', number)],
+    ])
+      expect(inWords(updated([...label, words]))).toBe('Fig. #: Harbour');
+  });
+
+  it('takes none of the writer’s words for a label, and leaves a number that stands among them', () => {
+    const left = [
+      [text('Harbour ('), count(), text(')')],
+      [text('Map of Attica '), count()],
+      [text('As map '), count(), text(' shows, the harbour')],
+      [text('Harbour, map '), count(), text('. Later')],
+      [{ kind: 'break' } as Inline, text('Map '), count()],
+    ];
+    expect(left.map((content) => updated(content))).toEqual(left.map(() => null));
+    // Those of a caption that is of the kind of words all through.
+    const all = [
+      text('Figure ', number),
+      count({ marks: number }),
+      text('. Harbour at noon', number),
+    ];
+    expect(inWords(updated(all))).toBe('Fig. #: Harbour at noon');
+    expect(inWords(updated([text('Harbour at noon', number)]))).toBe('Fig. #: Harbour at noon');
+  });
+
+  it('leaves out the number where the line has no count, but not one that words point to', () => {
+    const words = text('Harbour');
+    const was = (more: object = {}) => [text('Figure '), count(more), text('. '), words];
+    expect(inWords(updated(was(), 'Photo:'))).toBe('Photo: Harbour');
+    expect(inWords(updated(was(), ''))).toBe('Harbour');
+    expect(updated([words], '')).toBeNull();
+    expect(updated(was({ id: 'c' }), 'Photo:')).toBeNull();
+    expect(updated(was({ id: 'c' }), 'Photo:', '')).toBeNull();
+    // Of no kind of words, it is known again all the same.
+    expect(inWords(updated(was(), 'Photo:', ''))).toBe('Photo: Harbour');
+  });
+
+  it('parts the number of an equation from words after it, and is of the first caption that has one alone', () => {
+    const p = document(LINES);
+    const [first, second] = [
+      paragraph([text('('), count(), text(')where x is small')], 'caption'),
+      paragraph([text('Source: the archive')], 'caption'),
+    ];
+    write(p, PROJECT, equation('e'), first, second, equation('f'), second);
+    said(p, 'equation', '[{count}]', '');
+    updateCaptions(p, PROJECT, 'equation');
+    expect(textOf(p, PROJECT)).toEqual([
+      ...['e', 'caption: [#] where x is small', 'caption: Source: the archive'],
+      ...['f', 'caption: [#] Source: the archive'],
+    ]);
+    expect(canUpdateCaptions(p, PROJECT, 'equation')).toBe(false);
+  });
+
+  it('is nothing to a caption of a kind that says itself how it begins, nor to what is typeset by itself', () => {
+    const p = document(LINES);
+    const [map, small] = ['Map', 'Small'].map((name) =>
+      p.createPassageKind({ name, family: 'paragraph', basedOn: 'caption' })!,
+    );
+    sayDesignIn(p, PROJECT, { [`kinds/${map}/begins`]: { text: 'Map {count}.', kind: '' } });
+    const label = [text('Map '), count(), text('. ')];
+    write(p, PROJECT, figure('a'), paragraph(label, map), figure('b'), paragraph(label, small));
+    const own = p.addChild(PROJECT, { title: 'By itself' })!;
+    p.holdType(own, {
+      type: cleanType({ id: 'essay', name: 'Essay' })!,
+      design: { captions: { figure: { text: 'Plate {count}.' } } },
+    } as never);
+    p.setDocument(own, { template: 'essay' });
+    write(p, own, figure('c'), paragraph(label, 'caption'));
+    updateCaptions(p, PROJECT, 'figure');
+    expect(textOf(p, PROJECT)).toEqual(['a', `${map}: Map #. `, 'b', `${small}: Figure #. `]);
+    expect(textOf(p, own)).toEqual(['c', 'caption: Map #. ']);
+    updateCaptions(p, own, 'figure');
+    expect(textOf(p, own)).toEqual(['c', 'caption: Plate #. ']);
   });
 });
 

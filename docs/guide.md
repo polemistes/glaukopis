@@ -802,7 +802,8 @@ pages, the panel has it under **Captions**: for **Images**, **Tables** and
 that this is of. Press a *Count* in it for the menu that a *Count* has in a text (see
 *Fields*): how it is written, as *i, ii, iii*, is said there. What you put in after that gets
 a caption that begins so, and from then on it is your own text: it is not changed when
-you say something else there. Where nothing is said, what you put in has no caption.
+you say something else there, until you press **Update captions** (see below). Where nothing
+is said, what you put in has no caption.
 A paragraph that you give the kind **Caption** or **Table caption** begins as is said there
 for the image, the table or the equation that it stands at, unless there is a *Count* in the
 paragraph already, or in another caption of the same.
@@ -833,6 +834,19 @@ written: where they say *Table 3* already, that is yours to take out. A caption 
 captions begin with. The button can be pressed while there is something to add. It is
 beside the pages when nothing is selected, and where a document type is chosen on the
 pages.
+
+**Update captions**, under each of the three, has every caption of images, of tables or of
+equations that is in the document begin as is said there now, in one step. It takes the place
+of what the caption begins with: the *Count* with the word before it and the stop after it,
+*Figure 1.*, or what is of the kind **Caption number**. What you have written after that stays,
+with the comments on it, and what refers to the caption still does. Where nothing is said there,
+what they begin with is taken away. The button is grey where there is no such caption, and where
+all of them begin so.
+
+A caption that has its *Count* among your own words is left as it is, and so is one of a kind of
+your own that has a **Begins with** itself, and one whose *Count* something refers to where the text
+has none. Words without a *Count* that are not of the kind **Caption number** cannot be told from
+your own: they stay, after what is put before them.
 
 When you choose another document type, a caption in which nothing is written but what
 the old type began it with begins as the new type has it, or goes where that says
