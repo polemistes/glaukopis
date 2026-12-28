@@ -19,7 +19,7 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { t } = await import('$lib/i18n');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
-const { paragraph } = await import('$lib/project/model/text');
+const { pagebreak, paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { AllSelection, NodeSelection, TextSelection } = await import('prosemirror-state');
 const { setProject } = await import('./base/references.svelte');
@@ -596,6 +596,68 @@ describe('what is copied and pasted', () => {
         expect(after.comes().said).toEqual([]);
       },
     );
+
+    describe('a cell of a table', () => {
+      /** An editor over a table of two cells, by itself or beside an image, with the cursor in the words of the first. */
+      async function cells(isBeside = false) {
+        const { toasts } = await import('$lib/ui/toast.svelte');
+        const wrath = project();
+        const cellOf = (text: string) => ({ ...cell, content: [paragraph([words(text)])] });
+        const two: Block = { ...table, rows: [[cellOf('Sing'), cellOf('Menin')]] } as Block;
+        const { view } = editorOf(wrath, [isBeside ? { kind: 'row', items: [two, figure] } : two]);
+        let at = 0;
+        view.state.doc.descendants((node, pos) => void (node.text === 'Sing' && (at = pos + 2)));
+        view.focus();
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at)));
+        toasts.list = [];
+        const said = () => toasts.list.flatMap(({ message, more }) => [message, ...(more ?? [])]);
+        return { wrath, view, at, said };
+      }
+      const [so, itIs] = ['So', 'it is'].map((text) => paragraph([words(text)]));
+      const amongWords: Record<string, [Block[], string | null]> = {
+        'an equation': [[equation], 'figures-equation-cannot-stand'],
+        'a table': [[table], 'tables-cannot-stand'],
+        'words with a table among them': [[so, table, itIs], 'tables-cannot-stand'],
+        'a page break': [[pagebreak()], 'editor-copied-cannot-stand'],
+        'two texts side by side': [[beside], 'editor-copied-cannot-stand'],
+        'images that stand beside each other': [
+          things['images that stand beside each other'][0],
+          'editor-copied-cannot-stand',
+        ],
+        'words with an image among them': [[so, figure, itIs], null],
+      };
+      it.each(Object.entries(amongWords))(
+        'has %s put into it only where that can stand there, and else the table is as it was, and that is said',
+        async (_, [blocks, message]) => {
+          const { view: from } = editorOf(project(), blocks);
+          from.focus();
+          from.dispatch(from.state.tr.setSelection(new AllSelection(from.state.doc)));
+          const clipboard = copied(from);
+          for (const isBeside of [false, true]) {
+            const { view, said } = await cells(isBeside);
+            const before = view.state.doc;
+            await pasteAll(view, clipboard);
+            expect(said()).toEqual(message ? [t(message)] : []);
+            if (message) expect(view.state.doc.toJSON()).toEqual(before.toJSON());
+            else expect(view.state.doc.textContent).toBe('SiSoit isngMenin');
+            expect(view.state.doc.childCount).toBe(before.childCount);
+          }
+        },
+      );
+
+      it('has nothing dropped into it that cannot stand there, and what was dragged stands where it stood', async () => {
+        const { wrath, view, at, said } = await cells();
+        const { view: from } = editorOf(wrath, [so, equation, itIs]);
+        const docs = () => [from, view].map(({ state }) => state.doc.toJSON());
+        const before = docs();
+        from.focus();
+        const { doc, tr } = from.state;
+        from.dispatch(tr.setSelection(TextSelection.create(doc, 2, doc.content.size - 2)));
+        dragOver(from, from.dom.querySelector('p')!, view, at);
+        expect(docs()).toEqual(before);
+        expect(said()).toEqual([t('figures-equation-cannot-stand')]);
+      });
+    });
 
     it('is as it was where words with an equation among them are dragged onto it, and so is what was dragged', async () => {
       const [all] = things['words with an equation among them'];

@@ -866,6 +866,10 @@ share of that. On the pages its column has as much room as if all the columns we
 it, and the row is as high as the image needs, with its caption. The text does not flow around it, and it
 stands beside no other; all else that can be said of an image holds for it there.
 
+An equation on a line of its own, another table, a page break and two texts side by side cannot stand in
+a cell, and what is pasted or dragged there with one in it is not put in. Rows and cells that are pasted
+fill the cells, as is told below.
+
 Whether the caption is printed over the table or under it, the lines of the table and
 the size of its type are said by the document type: most have a line over the table,
 one under its headings and one under the table, and no lines between the

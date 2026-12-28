@@ -78,7 +78,7 @@ editor-transition = Transition
 editor-transition-hint = How one scene gives way to the next: CUT TO:
 editor-comment = Comment
 editor-parallel = Two texts side by side
-# It was pasted in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
+# It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
 editor-copied-cannot-stand = What was copied cannot stand here
 # The same of what was dragged there.
 editor-dragged-cannot-stand = What was dragged cannot stand here

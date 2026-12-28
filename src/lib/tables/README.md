@@ -11,7 +11,8 @@ done. **Do not take it out**: what is said on the pages of one column, row or ce
 
 A cell holds paragraphs, and images with their captions, and nothing else that stands by itself: what is put
 in a cell and is neither, as a formula on a line of its own, goes after the table (`placeForBlock` of
-`editor/base/commands.ts`). An image there has the columns of the table by words that stand in its stead
+`editor/base/commands.ts`), and what is pasted or dropped in one with such a thing in it is not put in (`staysWhole` of
+`editor/parallel.ts`). An image there has the columns of the table by words that stand in its stead
 (`app.css`), and not by how large its file is.
 
 The caption is a paragraph before the table and no part of it (`editor/base/captions.ts`). The bar is not shown while the

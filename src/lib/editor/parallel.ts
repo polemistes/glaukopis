@@ -1,4 +1,7 @@
-/** Texts side by side: a block of two sides, each a text of its own, as an original and its translation. */
+/**
+ * Texts side by side: a block of two sides, each a text of its own, as an original and its translation. And what neither they
+ * nor a table are parted by.
+ */
 
 import type { Node, ResolvedPos, Slice } from 'prosemirror-model';
 import {
@@ -88,27 +91,33 @@ export function acrossParallel(back: boolean): Command {
   };
 }
 
+/** What came between, where a change has parted a table or two texts side by side, and whether it was a table. */
+interface Parted {
+  by: Node[];
+  isTable: boolean;
+}
+
 /**
- * What stands where the two texts stood that all from one place in a text to another is in, where a change has parted them:
- * the editor puts what cannot stand in one of them between two such pairs. Nothing where they are still the two.
+ * Whether a change has parted the table, or the two texts side by side, that all from one place in a text to another is in:
+ * the editor puts what cannot stand in a cell or in one of the two between two such tables or pairs. Nothing where it is whole.
  */
-function partedBy(tr: Transaction, $from: ResolvedPos, $to = $from): Node[] | null {
+function partedBy(tr: Transaction, $from: ResolvedPos, $to = $from): Parted | null {
   for (let d = $from.sharedDepth($to.pos); d > 0; d--) {
-    if ($from.node(d).type.name !== 'parallel') continue;
+    const [whole, over] = [$from.node(d).type, $from.node(d - 1).type];
+    const isTable = whole.name === 'tabular';
+    if (!isTable && whole.name !== 'parallel') continue;
     const more = tr.doc.content.size - $from.doc.content.size;
-    const [from, to] = [$from.before(d), $from.after(d) + more];
-    const all: Node[] = [];
-    tr.doc.nodesBetween(from, to, (node) => {
-      all.push(node);
-      return false;
-    });
-    return all.length > 1 ? all : null;
+    const all = tr.doc.slice($from.before(d), $from.after(d) + more).content.content;
+    if (all.length < 2) return null;
+    // What stands beside images is parted with the row that they stand in, where that cannot hold what came either.
+    const isRest = ({ type }: Node) => type === whole || (d > 1 && type === over);
+    return { by: all.slice(Number(isRest(all[0])), isRest(all.at(-1)!) ? -1 : undefined), isTable };
   }
   return null;
 }
 
-/** What stands where the two stood that something is dropped into one of, where that would part them; tried as the editor does it. */
-function partedByDrop({ doc, tr }: EditorState, pos: number, slice: Slice): Node[] | null {
+/** The same of what is dropped somewhere, tried as the editor does it. */
+function partedByDrop({ doc, tr }: EditorState, pos: number, slice: Slice): Parted | null {
   const at = dropPoint(doc, pos, slice) ?? pos;
   const { content, openStart, openEnd } = slice;
   if (openStart || openEnd || content.childCount !== 1) tr.replaceRange(at, at, slice);
@@ -116,21 +125,23 @@ function partedByDrop({ doc, tr }: EditorState, pos: number, slice: Slice): Node
   return partedBy(tr, doc.resolve(at));
 }
 
-/** That something cannot stand in one of two texts side by side: an image, an equation or a table, or else by `other`. */
-function cannotStand(nodes: readonly Node[], other: string): string {
-  const all = nodes.flatMap((node) => (node.type.name === 'row' ? node.children : [node]));
-  const of = all.map(captionedNode).find((thing) => thing);
+/** That something cannot stand in a cell or in one of two texts side by side: an equation, a table or an image, or else by `other`. */
+function cannotStand({ by, isTable }: Parted, other: string): string {
+  const all = by.flatMap((node) => (node.type.name === 'row' ? node.children : [node]));
+  // An image can stand in a cell, but not beside another.
+  const of = all.map(captionedNode).find((thing) => thing && !(isTable && thing === 'figure'));
   if (of === 'figure') return t('figures-cannot-stand');
   if (of === 'equation') return t('figures-equation-cannot-stand');
   return of === 'table' ? t('tables-cannot-stand') : other;
 }
 
 /**
- * Keeps two texts side by side as they are where something is pasted or dropped into one of them that cannot stand there,
- * and says so. Nothing of it is put in then, not the words that it stands among either: they would be a part of what was
- * copied. What is dragged stays where it stood, since this is asked before that is taken out (`base/dragged.ts`).
+ * Keeps a table, and two texts side by side, as they are where something is pasted or dropped into a cell or one of the two
+ * that cannot stand there, and says so. Nothing of it is put in then, not the words that it stands among either: they would be
+ * a part of what was copied. What is dragged stays where it stood, since this is asked before that is taken out
+ * (`base/dragged.ts`).
  */
-export const staysTwo = (): Plugin =>
+export const staysWhole = (): Plugin =>
   new Plugin({
     filterTransaction(tr, { selection: { $from, $to } }) {
       if (!tr.docChanged || tr.getMeta('uiEvent') !== 'paste') return true;
