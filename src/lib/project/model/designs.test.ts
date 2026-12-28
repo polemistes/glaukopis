@@ -413,6 +413,25 @@ describe('what a document says of its pages', () => {
     expect(places(p.tree().children.get(copy)!)).toEqual([[10, 20, 90]]);
   });
 
+  it('a box that was drawn for an element stands in a copy as it says, where that is from no side, or no further aside than it is', () => {
+    const p = project('One');
+    const copied = (sides: Record<string, unknown>) => {
+      const id = p.addChild(PROJECT, { body: 'Words.' })!;
+      const said = { carries: { element: id }, width: 90, ...sides };
+      p.adjust(id, { on: 'box', box: 'b1', drawn: true, said });
+      const [copy] = p.copy([id], PROJECT);
+      const { carries, ...rest } = p.adjustmentsOf(copy)[0].said;
+      expect(carries).toEqual({ element: copy });
+      return rest;
+    };
+    expect(copied({})).toEqual({ width: 90 });
+    expect(copied({ inner: { by: 2 } })).toEqual({ inner: { by: 2 }, width: 90 });
+    // So large that a little more is the same number.
+    expect(copied({ inner: 1e300 })).toEqual({ inner: 1e300, width: 90 });
+    // One side is enough to be moved by.
+    expect(copied({ foot: 30 })).toEqual({ foot: 6, width: 90 });
+  });
+
   it('of half of a tie names the copy of the other element where that was copied with it, and else the one it named', () => {
     const p = project('Top');
     const [a, b] = [p.addChild(PROJECT)!, p.addChild(PROJECT)!];

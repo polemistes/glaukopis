@@ -510,8 +510,12 @@ export const designChanges = {
     const adjusted = said.adjusted.map((one) => {
       if (!own(element)(one)) return one;
       let now = one;
-      do now = { ...now, said: movedAside(now.said) };
-      while (there.has(placeOf(now)));
+      do {
+        const aside = { ...now, said: movedAside(now.said) };
+        // One that says how far it is from no side can come no further aside, and stands where it does.
+        if (placeOf(aside) === placeOf(now)) break;
+        now = aside;
+      } while (there.has(placeOf(now)));
       return now;
     });
     return { ...said, adjusted };
