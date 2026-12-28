@@ -255,6 +255,7 @@ pub fn run() {
             commands::projects::project_save_kept,
             commands::projectfile::project_file_write,
             commands::projectfile::project_file_read,
+            commands::projectfile::project_file_take_in,
             commands::readable::project_readable_write,
             commands::readable::project_readable_read,
             commands::projectfile::project_file_references,

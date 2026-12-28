@@ -237,15 +237,11 @@ export interface ProjectFileManifest {
 /** What a project file says before its document, as `project_file_read` gives it. */
 export interface ProjectFileHead {
   manifest: ProjectFileManifest;
-  /** How many of its pictures the store did not have. */
-  pictures: number;
 }
 
-/** A project file as it was read: its pictures are in the store already. */
+/** A project file as it was read, of which nothing is taken into the store yet. */
 export interface ProjectFile {
   manifest: ProjectFileManifest;
-  /** How many of its pictures the store did not have. */
-  pictures: number;
   /** The document, as one state. */
   state: Uint8Array;
 }
@@ -331,7 +327,7 @@ export const projectFileWrite = (path: string, writing: ProjectFileWriting, stat
   call<void>('project_file_write', withHead({ path, ...writing }, state));
 
 /**
- * Reads a project file, and takes its pictures into the store. It comes as
+ * Reads a project file, and takes nothing of it into the store. It comes as
  * `project_file_read` writes it: what it says, in JSON, and the document,
  * each with its length before it (four bytes, least first).
  */
@@ -347,6 +343,12 @@ export async function projectFileRead(path: string): Promise<ProjectFile> {
   const head = JSON.parse(new TextDecoder().decode(part())) as ProjectFileHead;
   return { ...head, state: part() };
 }
+
+/**
+ * Takes the pictures of a project file, and its fonts, into the store, when a
+ * project is made of it. Gives how many of the pictures the store did not have.
+ */
+export const projectFileTakeIn = (path: string) => call<number>('project_file_take_in', { path });
 
 /**
  * Writes the readable copy of a project: its Org form, the works

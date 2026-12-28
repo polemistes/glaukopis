@@ -140,10 +140,9 @@ fn a_chapter_that_the_document_keeps_with_what_it_has_from_its_book_is_the_same_
     assert!(matches!(examine(&lib, &[record])[0].finding, Finding::Same));
 }
 
-/// A project file is read with its pictures taken into the store one by
-/// one, none of them held when it is done.
+/// The window may refuse the document of a file, or be told to make nothing of it, when it has read it.
 #[test]
-fn pictures_are_taken_in_as_they_are_read() {
+fn nothing_of_a_file_is_taken_in_before_that_is_asked_for() {
     let tmp = tempfile::tempdir().unwrap();
     let there = store(&tmp, "there");
     let png = add(&there, "vase.png", &PNG);
@@ -159,15 +158,21 @@ fn pictures_are_taken_in_as_they_are_read() {
     let path = tmp.path().join("p.glaukopis");
     write(&path, &contents, &there, None).unwrap();
     let here = store(&tmp, "here");
-    let (opened, added) = read_into(&path, &here).unwrap();
-    assert_eq!(
-        (opened.manifest.name.as_str(), opened.state.as_slice(), opened.pictures.len(), added),
-        ("P", &b"x"[..], 0, 2)
-    );
+    let opened = read_document(&path).unwrap();
+    assert_eq!((opened.manifest.name.as_str(), opened.state.as_slice(), opened.pictures.len()), ("P", &b"x"[..], 0));
+    assert!(hashes.iter().all(|hash| here.image(hash).is_none()));
+    assert_eq!(take_in(&path, &here).unwrap(), 2);
     assert_eq!(std::fs::read(here.image(&svg.hash).unwrap().1).unwrap(), SVG.as_bytes());
     assert!(here.image(&png.hash).is_some());
     // Those the library has already are not counted again.
-    assert_eq!(read_into(&path, &here).unwrap().1, 0);
+    assert_eq!(take_in(&path, &here).unwrap(), 0);
+
+    // One with an image that is damaged is refused as it is read, with nothing of it in the library.
+    let mut bytes = std::fs::read(&path).unwrap();
+    let at = bytes.windows(PNG.len()).position(|there| there == PNG).unwrap();
+    bytes[at + PNG.len() - 1] ^= 1;
+    std::fs::write(&path, bytes).unwrap();
+    assert!(read_document(&path).is_err());
 }
 
 #[test]
@@ -190,8 +195,7 @@ fn the_fonts_a_document_carries_go_with_it() {
     write(&path, &contents, &there, None).unwrap();
     assert!(names_in(&std::fs::read(&path).unwrap()).contains(&format!("fonts/{hash}.ttf")));
     let here = store(&tmp, "here");
-    let (_, pictures) = read_into(&path, &here).unwrap();
-    assert_eq!(pictures, 0, "a font is no picture");
+    assert_eq!(take_in(&path, &here).unwrap(), 0, "a font is no picture");
     let (kept, file) = here.image(&hash).unwrap();
     assert_eq!((kept.name.as_str(), std::fs::read(&file).unwrap()), ("Own.ttf", font));
     assert_eq!(glaukopis_pages::font_families_in(std::fs::read(file).unwrap()), [OWN]);

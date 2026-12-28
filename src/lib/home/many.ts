@@ -47,9 +47,9 @@ export async function makeSmall(document: SmallDocument, folder: string | null):
         project.addWords(part.words, { under: PROJECT }, { name: part.name });
     });
     if (document.files?.length) await elementsOfFiles(project, document.files, PROJECT);
-    const made = await make(project, document.name, '', document.files?.length ?? 0, () =>
-      Promise.resolve(null),
-    );
+    const files = document.files?.length ?? 0;
+    const none = () => Promise.resolve(null);
+    const made = await make(project, document.name, '', async () => files, none);
     if (!made) throw new Error(`${document.name} was not made`);
     if (folder) await projects.moveToFolder(made.info.id, folder);
     return made.info.id;

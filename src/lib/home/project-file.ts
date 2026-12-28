@@ -13,6 +13,7 @@ import {
   projectFileRead,
   projectFileReferences,
   projectFileSettle,
+  projectFileTakeIn,
   projectFileWrite,
   projectKept,
   projectLoad,
@@ -174,14 +175,14 @@ export interface Made {
 }
 
 /**
- * Makes a new project of a project file. Its pictures are taken into the
- * store, by the core, as it is read; a document that an earlier version wrote is
+ * Makes a new project of a project file. A document that an earlier version wrote is
  * brought into shape in memory, and one that cannot be is refused before anything
  * else is done; its works are compared with the library, and where something is
  * to be chosen, `ask` is asked, which gives the choices, or nothing to
- * make nothing. Where a work is to be cited by another id than in the
- * file, its citations are written anew. The project is on disk, and is
- * among the projects, when this returns.
+ * make nothing. Only then are its pictures and its works taken into the
+ * library. Where a work is to be cited by another id than in the file, its
+ * citations are written anew. The project is on disk, and is among the
+ * projects, when this returns.
  */
 export async function makeFromFile(
   path: string,
@@ -197,7 +198,7 @@ export async function makeFromFile(
       projects.list.map((p) => p.name),
     );
     project.begin(name);
-    return await make(project, name, file.manifest.description, file.pictures, ask);
+    return await make(project, name, file.manifest.description, () => projectFileTakeIn(path), ask);
   } finally {
     await project.close();
   }
@@ -210,7 +211,9 @@ export const baseName = (path: string) => path.replace(/^.*[\\/]/, '').replace(/
  * Makes a new project of a project read from a file, named `name`: its
  * works are compared with the library, and where something is to be
  * chosen, `ask` is asked, which gives the choices, or nothing to make
- * nothing. Where a work is to be cited by another id than it was, its
+ * nothing. When it is known that a project is made, what comes with it is
+ * taken in: the pictures by `takePictures`, which gives how many the store did not
+ * have, and the works. Where a work is to be cited by another id than it was, its
  * citations are written anew. The project is on disk, with its readable
  * copy, and is among the projects, when this returns.
  */
@@ -218,7 +221,7 @@ export async function make(
   project: Project,
   name: string,
   description: string,
-  pictures: number,
+  takePictures: () => Promise<number>,
   ask: (name: string, works: FoundWork[]) => Promise<Record<string, FileChoice> | null>,
 ): Promise<Made | null> {
   const records = citedRecords(project);
@@ -229,6 +232,7 @@ export async function make(
     if (!chosen) return null;
     choices = chosen;
   }
+  const pictures = await takePictures();
   const settlement = records.length ? await projectFileSettle(records, choices) : null;
   if (settlement)
     rewriteReferences(

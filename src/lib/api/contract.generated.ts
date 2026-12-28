@@ -6320,8 +6320,7 @@ export const projectFileHead: projects.ProjectFileHead = {
     "format": 1,
     "name": "Wrath",
     "written": "2026-01-01T00:00:00Z"
-  },
-  "pictures": 1
+  }
 };
 
 export const foundWorks: projects.FoundWork[] = [

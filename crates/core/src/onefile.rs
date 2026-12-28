@@ -197,10 +197,40 @@ pub(crate) fn part_of<R: Read + Seek>(
     Ok(Some(bytes))
 }
 
-/// Reads the files of the library that a file carries, the pictures and the
-/// fonts, giving each that is `wanted` by its hash to `each` as it is read,
-/// with what the file says of it. Only a part named by a hash is read: no
-/// name of the file is ever a path here.
+/// A file of the library that a file carries: the name of its part, its hash and its extension, and the most it may hold.
+struct Carried {
+    part: String,
+    hash: String,
+    extension: String,
+    most: u64,
+}
+
+/// The files of the library that a file carries, the pictures and the fonts. Only a part named by a hash is one: no name
+/// of the file is ever a path here.
+fn carried_in<R: Read + Seek>(archive: &zip::ZipArchive<R>) -> Vec<Carried> {
+    let carried = archive.file_names().filter_map(|part| {
+        // A font may be larger than a picture (`files::MOST_FONT_BYTES`).
+        let (within, most) = match part.strip_prefix(PICTURE_DIR) {
+            Some(within) => (within, figures::MAX_BYTES),
+            None => (part.strip_prefix(FONT_DIR)?, MOST_FONT_BYTES),
+        };
+        let (hash, extension) = within.split_once('.').filter(|(hash, _)| is_hash(hash))?;
+        Some(Carried { part: part.to_owned(), hash: hash.to_owned(), extension: extension.to_owned(), most })
+    });
+    carried.collect()
+}
+
+/// Reads the files of the library that a file carries, and keeps none of them: so one that cannot be read is known
+/// before any is taken in.
+pub(crate) fn read_through<R: Read + Seek>(archive: &mut zip::ZipArchive<R>, holds: Holds) -> Result<()> {
+    for Carried { part, most, .. } in carried_in(archive) {
+        part_of(archive, &part, most, holds)?;
+    }
+    Ok(())
+}
+
+/// Reads the files of the library that a file carries, giving each that is
+/// `wanted` by its hash to `each` as it is read, with what the file says of it.
 pub(crate) fn files_in<R: Read + Seek>(
     archive: &mut zip::ZipArchive<R>,
     holds: Holds,
@@ -223,24 +253,13 @@ pub(crate) fn files_in<R: Read + Seek>(
         },
         None => Vec::new(),
     };
-    let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
-    for name in names {
-        // A font may be larger than a picture (`files::MOST_FONT_BYTES`).
-        let (within, most) = match name.strip_prefix(PICTURE_DIR) {
-            Some(within) => (Some(within), figures::MAX_BYTES),
-            None => (name.strip_prefix(FONT_DIR), MOST_FONT_BYTES),
-        };
-        let Some((hash, extension)) = within.and_then(|name| name.split_once('.')) else { continue };
-        if !is_hash(hash) || !wanted(hash) {
+    for Carried { part, hash, extension, most } in carried_in(archive) {
+        if !wanted(&hash) {
             continue;
         }
-        let Some(bytes) = part_of(archive, &name, most, holds)? else { continue };
-        let picture = said.iter().find(|p| p.hash == hash).cloned().unwrap_or_else(|| Picture {
-            hash: hash.to_owned(),
-            extension: extension.to_owned(),
-            ..Default::default()
-        });
-        each(picture, bytes);
+        let Some(bytes) = part_of(archive, &part, most, holds)? else { continue };
+        let picture = said.iter().find(|p| p.hash == hash).cloned();
+        each(picture.unwrap_or_else(|| Picture { hash, extension, ..Default::default() }), bytes);
     }
     Ok(())
 }

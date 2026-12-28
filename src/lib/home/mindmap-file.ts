@@ -131,7 +131,7 @@ export async function makeFromMindMap(
         writeName(project.fragment(PROJECT, 'title')!, map.root.name);
     });
     makePortable(project, intoPortable(map), { under: PROJECT, keepFolded: true });
-    const made = await make(project, name, '', 0, ask);
+    const made = await make(project, name, '', async () => 0, ask);
     return made ? { ...made, leftOut } : null;
   } finally {
     await project.close();

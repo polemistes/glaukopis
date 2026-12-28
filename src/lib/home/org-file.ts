@@ -113,7 +113,7 @@ export async function makeFromOrg(
       projects.list.map((p) => p.name),
     );
     project.begin(name);
-    const made = await make(project, name, '', got.pictures, ask);
+    const made = await make(project, name, '', async () => got.pictures, ask);
     return made && { ...made, loose: countFound(project, PROJECT) };
   } finally {
     await project.close();

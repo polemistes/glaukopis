@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
   projectReadableRead: vi.fn(),
   projectFileReferences: vi.fn(),
   projectFileSettle: vi.fn(),
+  projectFileTakeIn: vi.fn(),
   projectFileWrite: vi.fn(),
   projectLoad: vi.fn(),
   projectKept: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('$lib/api/projects', async (original) => ({
   projectReadableRead: api.projectReadableRead,
   projectFileReferences: api.projectFileReferences,
   projectFileSettle: api.projectFileSettle,
+  projectFileTakeIn: api.projectFileTakeIn,
   projectFileWrite: api.projectFileWrite,
   projectLoad: api.projectLoad,
   projectKept: api.projectKept,
@@ -298,9 +300,9 @@ describe('a project file', () => {
   it('is made a new project, its citations written anew where the library has its works otherwise', async () => {
     api.projectFileRead.mockResolvedValue({
       manifest: { format: 1, name: 'Wrath', description: ' On wrath ', written: '', app: '' },
-      pictures: 1,
       state: state(),
     });
+    api.projectFileTakeIn.mockResolvedValue(1);
     const lite = { key: 'k', type: 'book', authors: '', year: '', title: 'One', container: '' };
     const found: FoundWork[] = [
       {
@@ -334,8 +336,13 @@ describe('a project file', () => {
     api.projectSaveState.mockResolvedValue(info('new', 'Wrath (2)'));
     api.projectDescribe.mockResolvedValue({ ...info('new', 'Wrath (2)'), description: 'On wrath' });
 
-    const ask = vi.fn().mockResolvedValue({ r1: 'cite' });
+    const ask = vi.fn().mockImplementation(async () => {
+      // Nothing is taken in while it is asked.
+      expect(api.projectFileTakeIn).not.toHaveBeenCalled();
+      return { r1: 'cite' };
+    });
     const made = await makeFromFile('/x/Wrath.glaukopis', ask);
+    expect(api.projectFileTakeIn).toHaveBeenCalledWith('/x/Wrath.glaukopis');
 
     expect(ask).toHaveBeenCalledWith('Wrath (2)', found);
     expect(api.projectFileReferences.mock.calls[0][0].map((r: RefRecord) => r.id)).toEqual([
@@ -367,7 +374,6 @@ describe('a project file', () => {
   /** What is read of a file that v0.3.3 wrote. */
   const ofBefore = (state: Uint8Array) => ({
     manifest: { format: 4, name: 'Captions', description: '', written: '', app: '0.3.3' },
-    pictures: 2,
     state,
   });
   /** The words of every element of a project, its own first. */
@@ -387,11 +393,12 @@ describe('a project file', () => {
     expect(wordsIn(saved).join('\n')).toContain('The shield of Achilles');
   });
 
-  it('of an earlier version that cannot be brought into shape is refused, with none of its works taken in and nothing made', async () => {
+  it('of an earlier version that cannot be brought into shape is refused, with none of its images and works taken in and nothing made', async () => {
     api.projectFileRead.mockResolvedValue(ofBefore(strangeState().state));
     const said = vi.spyOn(console, 'error').mockImplementation(() => {});
     await expect(makeFromFile('/x/Captions.glaukopis', vi.fn())).rejects.toThrow(EarlierForm);
     said.mockRestore();
+    expect(api.projectFileTakeIn).not.toHaveBeenCalled();
     expect(api.projectFileReferences).not.toHaveBeenCalled();
     expect(api.projectFileSettle).not.toHaveBeenCalled();
     expect(api.projects.create).not.toHaveBeenCalled();
@@ -417,7 +424,6 @@ describe('a project file', () => {
   it('makes nothing where what was asked is not answered, and asks nothing where nothing is to be chosen', async () => {
     api.projectFileRead.mockResolvedValue({
       manifest: { format: 1, name: 'Notes', description: '', written: '', app: '' },
-      pictures: 0,
       state: state(),
     });
     const lite = { key: 'k', type: 'book', authors: '', year: '', title: '', container: '' };
@@ -426,6 +432,7 @@ describe('a project file', () => {
       { id: 'r2', file: lite, finding: { kind: 'same' } },
     ]);
     expect(await makeFromFile('/x/Notes.glaukopis', vi.fn().mockResolvedValue(null))).toBeNull();
+    expect(api.projectFileTakeIn).not.toHaveBeenCalled();
     expect(api.projectFileSettle).not.toHaveBeenCalled();
     expect(api.projects.create).not.toHaveBeenCalled();
 

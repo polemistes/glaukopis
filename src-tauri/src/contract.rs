@@ -313,7 +313,6 @@ fn what_is_sent_is_what_the_interface_declares() {
             written: "2026-01-01T00:00:00Z".into(),
             app: "0.0.0".into(),
         },
-        pictures: 1,
     };
     let drafted = glaukopis_core::references::entry::Draft::from_entry(&work);
     let records = vec![

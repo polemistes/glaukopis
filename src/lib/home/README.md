@@ -33,7 +33,8 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
 - Every change can be undone from the list, and says so.
 - Nothing is shown or opened before what an earlier version wrote is brought into shape. A project file of an earlier
   version is brought into shape in memory as it is read, and the project is made of that; one that cannot be is refused, before
-  its works are looked at. Its images are the library's by then: the core takes them in as it reads the file.
+  its works are looked at. **Nothing of a file is taken into the library before it is known that a project is made of it**:
+  its images and its works come in when what is asked about the works is answered.
 
 ## Tests
 

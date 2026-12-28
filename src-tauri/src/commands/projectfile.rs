@@ -61,22 +61,26 @@ pub fn project_file_write(app: AppHandle, state: State<'_, AppState>, request: R
 #[serde(rename_all = "camelCase")]
 pub struct ReadHead {
     pub manifest: Manifest,
-    /// How many pictures the library did not have.
-    pub pictures: usize,
 }
 
-/// Reads a project file and takes its pictures and its fonts into the library. Gives what
+/// Reads a project file, and takes nothing of it into the library. Gives what
 /// the file says of itself, in JSON, and the document, each with its length
 /// before it, as `project_load` gives a project.
 #[tauri::command(async)]
-pub fn project_file_read(state: State<'_, AppState>, path: String) -> CommandResult<Response> {
-    let (opened, added) = projectfile::read_into(Path::new(&path), state.library_lock())?;
-    let head = serde_json::to_vec(&ReadHead { manifest: opened.manifest, pictures: added })
-        .map_err(glaukopis_core::Error::from)?;
+pub fn project_file_read(path: String) -> CommandResult<Response> {
+    let opened = projectfile::read_document(Path::new(&path))?;
+    let head = serde_json::to_vec(&ReadHead { manifest: opened.manifest }).map_err(glaukopis_core::Error::from)?;
     let mut out = Vec::with_capacity(head.len() + opened.state.len() + 8);
     put_part(&mut out, &head);
     put_part(&mut out, &opened.state);
     Ok(Response::new(out))
+}
+
+/// Takes the pictures of a project file and its fonts into the library, when a
+/// project is made of it, and gives how many pictures the library did not have.
+#[tauri::command(async)]
+pub fn project_file_take_in(state: State<'_, AppState>, path: String) -> CommandResult<usize> {
+    Ok(projectfile::take_in(Path::new(&path), state.library_lock())?)
 }
 
 /// What each work a project file cites is to the library.

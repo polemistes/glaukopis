@@ -36,7 +36,8 @@ use crate::import::{CertaintyWord, ReasonWord, SummaryLite, fill_missing};
 use crate::library::Library;
 use crate::library::profiles::is_profile;
 use crate::onefile::{
-    Holds, MANIFEST, MOST_SAID, Manifest, Picture, files_in, packed, part_of, put_files, put_part, take_pictures,
+    Holds, MANIFEST, MOST_SAID, Manifest, Picture, files_in, packed, part_of, put_files, put_part, read_through,
+    take_pictures,
 };
 use crate::references::{Draft, Entry};
 use crate::tr;
@@ -188,31 +189,42 @@ fn part<R: Read + Seek>(archive: &mut zip::ZipArchive<R>, name: &str, most: u64)
 
 /// Reads a project file from what it holds.
 pub fn read_from<R: Read + Seek>(source: R) -> Result<Opened> {
+    let (mut archive, manifest) = begun(source)?;
+    let state = state_in(&mut archive)?;
     let mut pictures = Vec::new();
-    let mut opened = read_each(source, |picture, bytes| pictures.push((picture, bytes)))?;
-    opened.pictures = pictures;
-    Ok(opened)
+    files_in(&mut archive, Holds::Document, &|_| true, &mut |picture, bytes| pictures.push((picture, bytes)))?;
+    Ok(Opened { manifest, state, pictures })
 }
 
-/// Reads a project file and takes its pictures, and its fonts, into the library as each is
+/// Reads what a project file says of itself, and its document. Nothing of it is taken into the library: the document is
+/// the interface's to know, which may refuse it, and then nothing of the file is to be left. What it carries besides is
+/// read through, so that a file that is damaged is refused here too; and it is taken in by [`take_in`], when it is known
+/// that a document is made of the file. Gives the file without its pictures.
+pub fn read_document(path: &Path) -> Result<Opened> {
+    let (mut archive, manifest) = begun(source_at(path)?)?;
+    let state = state_in(&mut archive)?;
+    read_through(&mut archive, Holds::Document)?;
+    Ok(Opened { manifest, state, pictures: Vec::new() })
+}
+
+/// Takes the pictures of a project file, and its fonts, into the library as each is
 /// read, so that one picture at a time is held, however many the file has:
-/// each may be 50 MB, and a file may hold any number. Gives the file without
-/// its pictures, and how many of them the library did not have.
-pub fn read_into(path: &Path, store: &impl KeepImages) -> Result<(Opened, usize)> {
-    let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
+/// each may be 50 MB, and a file may hold any number. Gives how many of its
+/// pictures the library did not have.
+pub fn take_in(path: &Path, store: &impl KeepImages) -> Result<usize> {
+    let (mut archive, _) = begun(source_at(path)?)?;
     let mut added = 0;
-    let opened = read_each(std::io::BufReader::new(file), |picture, bytes| {
+    files_in(&mut archive, Holds::Document, &|_| true, &mut |picture, bytes| {
         // A font, or a profile of a press, is no picture.
         let carried = kind_of(&format!("x.{}", picture.extension)) == FileKind::Font || is_profile(&bytes);
         let new = take_pictures(store, &[(picture, bytes)]);
         added += if carried { 0 } else { new };
     })?;
-    Ok((opened, added))
+    Ok(added)
 }
 
-/// Reads a project file, giving each picture to `each` as it is read; the
-/// file is given back without them.
-fn read_each<R: Read + Seek>(source: R, mut each: impl FnMut(Picture, Vec<u8>)) -> Result<Opened> {
+/// A project file with what it says of itself, where it is one that this version reads.
+fn begun<R: Read + Seek>(source: R) -> Result<(zip::ZipArchive<R>, Manifest)> {
     let not_one = || Error::invalid(tr!("core-projectfile-not-one"));
     let mut archive = zip::ZipArchive::new(source).map_err(|_| not_one())?;
     let manifest = part(&mut archive, MANIFEST, MOST_SAID)?.ok_or_else(not_one)?;
@@ -223,16 +235,22 @@ fn read_each<R: Read + Seek>(source: R, mut each: impl FnMut(Picture, Vec<u8>)) 
     if manifest.format > FORMAT {
         return Err(Error::invalid(tr!("core-projectfile-later", format = manifest.format)));
     }
-    let state = part(&mut archive, DOCUMENT, MOST_DOCUMENT)?
-        .filter(|s| !s.is_empty())
-        .ok_or_else(|| Error::invalid(tr!("core-projectfile-no-document")))?;
-    files_in(&mut archive, Holds::Document, &|_| true, &mut each)?;
-    Ok(Opened { manifest, state, pictures: Vec::new() })
+    Ok((archive, manifest))
+}
+
+/// The document of a project file.
+fn state_in<R: Read + Seek>(archive: &mut zip::ZipArchive<R>) -> Result<Vec<u8>> {
+    let state = part(archive, DOCUMENT, MOST_DOCUMENT)?.filter(|state| !state.is_empty());
+    state.ok_or_else(|| Error::invalid(tr!("core-projectfile-no-document")))
+}
+
+fn source_at(path: &Path) -> Result<impl Read + Seek> {
+    let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
+    Ok(std::io::BufReader::new(file))
 }
 
 pub fn read(path: &Path) -> Result<Opened> {
-    let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
-    read_from(std::io::BufReader::new(file))
+    read_from(source_at(path)?)
 }
 
 // ---- the references ----
