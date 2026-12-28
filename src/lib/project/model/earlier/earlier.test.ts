@@ -20,10 +20,10 @@ import { Project } from '../project.svelte';
 import { blocksText, inlineText, paragraph, readBody } from '../text';
 import { PROJECT } from '../types';
 import { bringForward, isEarlier, NotAllThere, stillHolds } from './earlier';
-import { CAPTIONS, FIRST, LINES, NOTHING, NUMBERED, REST } from './fixtures';
+import { CAPTIONS, FIRST, LABELS, LINES, NOTHING, NUMBERED, REST } from './fixtures';
 import { wordsOf } from './words';
 
-const ALL = { CAPTIONS, FIRST, LINES, NOTHING, NUMBERED, REST };
+const ALL = { CAPTIONS, FIRST, LABELS, LINES, NOTHING, NUMBERED, REST };
 
 function docOf({ state }: { state: string }): Y.Doc {
   const doc = new Y.Doc();
@@ -291,6 +291,23 @@ describe('the captions of an earlier version', () => {
     expect(JSON.stringify(project.doc.getMap('nodes').toJSON())).not.toMatch(
       /numbered=\\?"true|table_caption/,
     );
+  });
+
+  it('have the labels that the packages after v0.3.3 gave them, by the thing or for all', () => {
+    const project = opened(LABELS);
+    const says = (title: string) =>
+      captionsRead(blocksOf(project, title)).map(({ says }) => says ?? '');
+    const by = 'Plate 1: By hand';
+    expect(says('None by the type')).toEqual([
+      ...['As is said for all', '', 'Figure 1. A figure', 'No figure', 'Map 1. Of Troy', 'Map 2'],
+      ...['Table 1. A table that is an image', by, 'As is said for all', 'Table 2. Numbered'],
+      ...['', '(1)', ''],
+    ]);
+    expect(says('All of them')).toEqual([
+      ...['Figure 1. As is said for all', 'Figure 2', 'Figure 3. A figure', 'No figure'],
+      ...['Map 1. Of Troy', 'Map 2', 'Table 1. A table that is an image', by],
+      ...['As is said for all', 'Table 2. Numbered', '(1)', '(2)', ''],
+    ]);
   });
 
   it('keep the comments on their words, and what points to them', () => {

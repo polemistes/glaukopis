@@ -1,0 +1,74 @@
+/**
+ * Writes `earlier.fixtures.labels.json`: a project made by the code of e374a0678, the last commit in which an image, a table
+ * and an equation had a label (the packages 0.3.3-8 to -13), as `Y.encodeStateAsUpdate` gives it.
+ */
+
+import { writeFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { writeBody } from './blocks';
+import { Project } from './project.svelte';
+import { blocksText, paragraph, readBody, type Block, type Inline } from './text';
+import { PROJECT } from './types';
+
+const HASH = 'a'.repeat(64);
+const t = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+const labelled = (label?: string) => (label === undefined ? {} : { label });
+const figure = (id: string, label: string | undefined, ...caption: Inline[]) =>
+  ({
+    kind: 'figure',
+    id,
+    file: HASH,
+    extension: 'png',
+    name: `${id}.png`,
+    caption,
+    alt: '',
+    width: 60,
+    ...labelled(label),
+  }) as Block;
+const table = (id: string, label: string | undefined, ...caption: Inline[]) =>
+  ({
+    kind: 'table',
+    id,
+    caption,
+    rows: [[{ content: [paragraph([t('A cell')])], colspan: 1, rowspan: 1, header: false }]],
+    width: 0,
+    ...labelled(label),
+  }) as Block;
+const equation = (id: string, label: string | undefined) =>
+  ({ kind: 'equation', id, tex: `${id} = 1`, ...labelled(label) }) as Block;
+
+const things = (): Block[] => [
+  figure('f1', undefined, t('As is said for all')),
+  figure('f2', undefined),
+  figure('f3', 'figure', t('A figure')),
+  figure('f4', '', t('No figure')),
+  figure('f5', 'Map', t('Of Troy')),
+  figure('f6', 'Map'),
+  figure('f7', 'table', t('A table that is an image')),
+  // One that is counted by the writer, in the caption.
+  figure('f8', undefined, t('Plate '), { kind: 'field', says: 'count' } as Inline, t(': By hand')),
+  table('t1', undefined, t('As is said for all')),
+  table('t2', 'table', t('Numbered')),
+  equation('e1', undefined),
+  equation('e2', 'equation'),
+  equation('e3', ''),
+];
+
+it('a project with labels', () => {
+  const project = new Project(null);
+  project.begin('Labels');
+  project.setDocument(PROJECT, { template: 'nature', language: 'en-GB' });
+  const type = { id: 'nature', name: 'Nature', group: 'journal', description: '', contents: [] };
+  expect(project.holdType(PROJECT, { type: type as never, design: {} })).toBe(true);
+  const told: Record<string, string> = {};
+  for (const title of ['None by the type', 'All of them']) {
+    const id = project.addChild(PROJECT, { title })!;
+    writeBody(project.fragment(id, 'body')!, things());
+    if (title === 'All of them')
+      project.sayDesign(id, { 'labels/figure': 'figure', 'labels/equation': 'equation' });
+    told[title] = blocksText(readBody(project.fragment(id, 'body')!), true);
+  }
+  const state = Buffer.from(Y.encodeStateAsUpdate(project.doc)).toString('base64');
+  writeFileSync('earlier.fixtures.labels.json', JSON.stringify({ state, told }, null, 1));
+});
