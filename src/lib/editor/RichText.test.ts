@@ -21,7 +21,7 @@ const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
-const { NodeSelection, TextSelection } = await import('prosemirror-state');
+const { AllSelection, NodeSelection, TextSelection } = await import('prosemirror-state');
 const { setProject } = await import('./base/references.svelte');
 const { viewsByDom } = await import('./base/ui.svelte');
 const { holderOf } = await import('./project-holder');
@@ -450,7 +450,7 @@ describe('what is copied and pasted', () => {
     expect(linesOf(wrath, id)).toEqual([`text: See ${path}`]);
   });
 
-  describe('an image that is put into one of two texts side by side', () => {
+  describe('one of two texts side by side', () => {
     /** An editor over two texts side by side and a paragraph after them, with the cursor in the first of them or in that. */
     async function sides(where: 'one' | 'after') {
       const { pictures } = await import('$lib/files/pictures.svelte');
@@ -497,7 +497,7 @@ describe('what is copied and pasted', () => {
     };
     type Sides = Awaited<ReturnType<typeof sides>>;
 
-    it.each(Object.entries(ways))('is not lost without a word, %s', async (_, put) => {
+    it.each(Object.entries(ways))('has no image put into it, which is said, %s', async (_, put) => {
       const one = await sides('one');
       await put(one);
       expect(one.comes()).toEqual({
@@ -510,5 +510,53 @@ describe('what is copied and pasted', () => {
       expect(text.filter((kind) => kind === 'figure')).toHaveLength(2);
       expect(said).toEqual([]);
     });
+
+    const figure: Block = {
+      ...{ kind: 'figure', id: 'f', file: 'a'.repeat(64), extension: 'png' },
+      ...{ name: 'Harbour', alt: '', width: 50 },
+    };
+    const equation: Block = { kind: 'equation', id: 'e', tex: 'x' };
+    const cell = { content: [paragraph([words('a')])], colspan: 1, rowspan: 1, header: false };
+    const table: Block = { kind: 'table', id: 't', rows: [[cell]], width: 0 };
+    const caption = paragraph([words('The harbour')], 'caption');
+    const beside: Block = { kind: 'parallel', left: cell.content, right: cell.content };
+    /** What is copied, and what is said of it where it is pasted in one of the two. */
+    const things: Record<string, [Block[], string]> = {
+      'an image with its caption': [[figure, caption], 'figures-cannot-stand'],
+      'an equation': [[equation], 'figures-equation-cannot-stand'],
+      'a table': [[table], 'tables-cannot-stand'],
+      'images that stand beside each other': [
+        [{ kind: 'row', items: [figure, { ...figure, id: 'g' }] }],
+        'figures-cannot-stand',
+      ],
+      'words with an equation among them': [
+        [paragraph([words('So')]), equation, paragraph([words('it is')])],
+        'figures-equation-cannot-stand',
+      ],
+      'two texts side by side': [[beside], 'editor-copied-cannot-stand'],
+    };
+    it.each(Object.entries(things))(
+      'is as it was where %s was copied here and is pasted, and that is said',
+      async (_, [blocks, message]) => {
+        const one = await sides('one');
+        const { view: from } = editorOf(one.wrath, blocks);
+        from.focus();
+        from.dispatch(from.state.tr.setSelection(new AllSelection(from.state.doc)));
+        const clipboard = copied(from);
+        const before = one.view.state.doc;
+        // Also over words that are selected in it, and these stay.
+        for (const to of [5, 7]) {
+          const { doc, tr } = one.view.state;
+          one.view.dispatch(tr.setSelection(TextSelection.create(doc, 5, to)));
+          await pasteAll(one.view, clipboard);
+          expect(one.view.state.doc.toJSON()).toEqual(before.toJSON());
+        }
+        expect(one.comes().said.flat()).toEqual([t(message), t(message)]);
+        const after = await sides('after');
+        await pasteAll(after.view, clipboard);
+        expect(after.comes().text.length).toBeGreaterThan(2);
+        expect(after.comes().said).toEqual([]);
+      },
+    );
   });
 });

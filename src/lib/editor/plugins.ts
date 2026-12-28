@@ -77,7 +77,7 @@ import { targetCopies } from './base/targets';
 import { toggleGround } from './ground';
 import { annotations } from './annotations';
 import { numbersAlong } from './numbered';
-import { acrossParallel, backOutOfParallel, inParallel } from './parallel';
+import { acrossParallel, backOutOfParallel, inParallel, staysTwo } from './parallel';
 import { numberKey } from './numbers-put';
 import { placeNumbers } from './place-numbers.svelte';
 import { insertHardSpace, insertTab, spaces } from './spaces';
@@ -545,6 +545,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       kindBegins: (kind) => hooks.kindBegins?.(kind) ?? [],
       own,
     }),
+    // What is pasted where it cannot stand: see `parallel.ts`.
+    staysTwo(),
     // The numbers at places in the text: see `place-numbers.svelte.ts`.
     placeNumbers(),
     // The signs of the hard spaces and the tabs: see `spaces.ts`.

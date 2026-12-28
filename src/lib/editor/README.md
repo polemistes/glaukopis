@@ -47,6 +47,8 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
 - An editor may stand where its text is not seen, as when one writes on the pages. What is opened at
   a place in the text asks where that is by `anchorOf` and `standing` (`editor/base/ui.svelte.ts`), and never the DOM itself: they ask
   `seenAt` of the editor where it was given one.
+- What is pasted into one of two texts side by side and has something in it that cannot stand there is not put in at all, and it is
+  said (`staysTwo` in `parallel.ts`): the editor would make two pairs of them, with that between.
 - A paste on Linux comes from the core and not from WebKit (`shell/paste.ts`).
 - What is copied goes to the clipboard through the core as well on Linux: WebKit writes the HTML of a copy anew, and
   LibreOffice then loses its bold and italics.
