@@ -12,9 +12,12 @@ the program; what a type assumes lies in the type, and never in the core; and no
 
 - **A kind is a name** that a paragraph, or some words, can be given: *Quotation*. A kind of the writer's own has what it is
   based on besides.
+- **There is one sort of kind** (question 3). Any kind can be given to a paragraph or to some words, from the menu of the one
+  or of the other; where its look is said, it is said in which of the two menus it stands. Of its look, words have what
+  words can have: the font, the size, the colour, and the signs before and after.
 - **All else that is said of a kind is said in one place: where its look is said**, in the design of the document. That is
   *Look*, which opens the kind beside the pages: its font, its indents, the room about it, what it begins with, its key,
-  whether it stands in the menu, and the four things under *What is said with the look* below.
+  the menus that it stands in, and the two things under *What is said with the look* below.
 - **Each document has a design of its own**, so the same kind can look and behave otherwise in one document than in another.
 - **A document type is a design that a document can be given.** A type brings a kind by its design having it. So *Quotation*
   in a novel and in an article is one kind, which text keeps when it is pasted from the one into the other or the type is
@@ -38,20 +41,26 @@ the program; what a type assumes lies in the type, and never in the core; and no
 
 ## What is said with the look
 
-Four things, beside what a kind of paragraph has there today. Each has a value that works from the start, and a kind that is
-based on another has what that one says, until it says otherwise. A kind of words has none of them.
+Two things, beside what a kind has there today. A kind that is based on another has what that one says, until it says
+otherwise.
 
 | Setting | What it means | At first |
 | --- | --- | --- |
-| *Stands among others* | It ends no passage: paragraphs of another kind before and after it are one passage | Not ticked |
 | *Printed* | Or not, as a note to oneself | Ticked |
-| *Also for words* | It can be given to some words within a paragraph | Not ticked |
 | *Kept as written* | Every space and sign stays as it is typed, and nothing that is typed or pasted is made into anything else | Not ticked |
-
-Paragraphs of a kind that stand together are a passage. Paragraphs of no kind are not.
 
 **Nothing more is added but where two kinds that are unlike each other need it.** What would serve a single kind is a rule for
 one sort of text, and stays out.
+
+## Passages
+
+No kind says that it stands among others (question 2).
+
+- **A passage is the paragraphs with a kind that stand together, whatever kinds they are of.** A paragraph of no kind ends
+  it. So the verses of a speech, the names of those who speak and what is said of the stage are one passage, and two
+  passages of verse with a paragraph of text between them are two.
+- **By hand** a passage is parted and two are made one, as today (*Begin a new passage here*, *Join with the passage before*).
+- **A numbering counts the kinds that are ticked and passes over the others**, which end nothing.
 
 ## What is counted is said by the numbering
 
@@ -93,10 +102,11 @@ What the program does today for one kind by its name becomes one of these, for e
 
 ## The kinds that the types bring
 
-The types are examples. This is what each would bring; the owner chooses (question 1). A type that is based on another, as
-the journals are on *Article* and the publishers on *Book*, has what that one brings.
+The types are examples. This is what each would bring, with the menu that each kind stands in; the owner chooses (question
+1). A type that is based on another has what that one brings. **The types made for one journal, publisher or style guide
+are left aside** until they are worked on by themselves, and nothing here is decided for them.
 
-| Type | Kinds of paragraph | Kinds of words |
+| Type | In the menu of paragraphs | In the menu of words |
 | --- | --- | --- |
 | *Plain* | | |
 | *Article*, *Paper*, *Report*, *Thesis* | Quotation, Code, Draft note | Foreign, Title of a work, Term, Mention |
@@ -108,7 +118,7 @@ the journals are on *Article* and the publishers on *Book*, has what that one br
 | *Blog post* | Quotation, Code, Draft note | Foreign, Title of a work |
 | *Magazine*, *News article* | Quotation, Draft note | Foreign, Title of a work |
 | *Poems* | Verse, Draft note | |
-| *Play* | Verse, Speaker, Stage direction, Draft note | |
+| *Play* | Verse, Speaker, Stage direction, Draft note | Speaker, Stage direction |
 | *Screenplay* | Scene heading, Action, Character, Dialogue, Parenthetical, Transition, Draft note | |
 | *Letter*, *Leaflet*, *Poster*, *Presentation*, *Book cover*, *Picture book* | | |
 
@@ -118,8 +128,8 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
 
 ## In the window
 
-- **Where the look of a kind is said**, under *Paragraph kind* beside the pages, it has the four settings above, with what
-  it begins with, its key and whether it stands in the menu, which are there today.
+- **Where the look of a kind is said**, beside the pages, it has the two settings above and a tick for each of the two
+  menus, with what it begins with and its key, which are there today.
 - **Where a kind is made and changed** it has its name and what it is based on, and *Look*, as today.
 - **The menu of kinds has the kinds of the document.** Under them it has the kinds of the other types, by type: each type that
   has kinds which the document lacks, the writer's own types among them, and under it those kinds. Choosing one brings it
@@ -161,11 +171,12 @@ Seen while the program was gone through for this, and not mended by themselves:
 
 Each step leaves the program whole, and the first two change nothing that is seen.
 
-1. **Everything asks what is said of a kind, and nothing its name.** The four settings are facts in the two lists that there
-   are (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where three of
-   them stand already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
-   does for every kind what it did for one: the page engine, the editor, the Org form. The fact that a kind is counted goes:
-   a new numbering has every kind ticked. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
+1. **Everything asks what is said of a kind, and nothing its name.** The two settings are facts in the two lists that there
+   are (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where one of
+   them stands already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
+   does for every kind what it did for one: the page engine, the editor, the Org form. Three facts go: that a kind is
+   counted, since a new numbering has every kind ticked; that it stands among others, since a passage is as said above;
+   and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
 2. **The design holds what is said of each kind**, beside what it begins with (`kinds/<id>/…`). The engine and the core are
    handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
@@ -174,12 +185,15 @@ Each step leaves the program whole, and the first two change nothing that is see
 4. **The lists go.** Out of the core and the window, with the copies of them in the checks. What the files that are made and
    brought in ask of them moves to lie with those (`crates/core/src/export/`, `crates/core/src/import/`), and what the
    conversion of older projects needs stays with that (`src/lib/project/model/earlier/`).
-5. **The window:** the four settings where the look of a kind is said; *Ends with*; the menu with the kinds of the other
-   types.
+5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Ends with*; the menus
+   with the kinds of the other types.
 6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.
 
 ## Questions for the owner
 
 1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
-   *Quotation*, *Draft note* and the four kinds of words?
-2. **The names of the four settings:** *Stands among others*, *Printed*, *Also for words*, *Kept as written*.
+   *Quotation*, *Draft note*, *Foreign*, *Title of a work*, *Term* and *Mention*?
+2. **A passage is the paragraphs with a kind that stand together, and a paragraph of no kind ends it.** Is that the rule,
+   in the place of kinds that say they stand among others?
+3. **One sort of kind**, given to a paragraph or to words, with a tick for each menu where its look is said: or two sorts
+   that are never mixed, so that a play has a *Stage direction* for paragraphs and another for words?
