@@ -68,8 +68,8 @@ What the program does today for one kind by its name becomes one of these, for e
 - **A line that the writer broke is a line**, in a paragraph of any kind. So is a line that begins where the one before it
   ended, which only *Verse* can have today.
 - **The language of some words** is said at the words themselves, for any kind of words.
-- **What is typed to make a kind**, as `>` and a space for a quotation today, is said by the kind, beside its key (question 3).
-  The signs for the points of a list work in every document.
+- **No sign that is typed makes a kind.** A kind is given by setting it: `>` and a space, which make a quotation today, stay
+  as they were typed. The signs for the points of a list work in every document.
 
 ## The kinds that the types bring
 
@@ -160,10 +160,9 @@ Each step leaves the program whole, and the first two change nothing that is see
    note* and the four kinds of words; and which should bring *Code*?
 2. **The names of the settings:** *Counted in numberings*, *Stands among others*, *Printed*, *Also for words*, *Kept as
    written*.
-3. **`>` and a space make a quotation today.** Should a kind say what is typed to make it, beside its key, so that the
-   *Quotation* of the types says `>`; or should that go?
-4. **The first words of an element**, which stand for it in a list where it has no name, pass over an epigraph and the words
+3. **The first words of an element**, which stand for it in a list where it has no name, pass over an epigraph and the words
    under it today, by their names. Should they pass over every kind that is not counted in numberings, should a kind say
    this of itself, or should they be the first words whatever kind those are of?
-5. **A type can ask that a long quotation stands by itself**, and the check for it leaves out paragraphs that are quotations
-   already, by the name of the kind. The type would say which of its kinds that is. Is that right?
+4. **A type can say from how many words a quotation is set off**, and the list of what a document lacks then names the
+   longer ones that stand within a paragraph. It leaves out paragraphs that are quotations already, by the name of the
+   kind. Should that line of the list go, with what the types say for it?
