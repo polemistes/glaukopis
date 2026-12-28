@@ -98,6 +98,10 @@ written where it holds, in the text of the part, as if it had always been so.
   never changes or translates what they wrote, and puts nothing on a page they
   did not place. A default is seen and changed at the thing itself. No rule is
   made for one type of document.
+- **Every document type can be built from nothing**, also those that come with the program. They are
+  examples of what people may want to make; what they assume lies in them, never in the core. The program
+  does not foresee what a writer will write, and is made for anyone, not for its owner's own texts (the
+  owner, 2026-12-28).
 - **Nothing goes by the name of a kind.** What a kind of paragraph or of words is to a rule, it says
   itself, as a fact that a document type can hold; no rule asks whether a kind is *speaker*, *text* or
   any other by its name, least of all in the core (the owner, 2026-12-28). The kinds that come with the
