@@ -61,7 +61,7 @@ import {
 import { catalogueKindOf, kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
-import { pastedInName } from './clipboard';
+import { pastedInName, readsInName } from './clipboard';
 import { continuesPlugin } from './continues';
 import { movesDragged } from './base/dragged';
 import {
@@ -582,6 +582,7 @@ const pastesInName = (): Plugin =>
   new Plugin({
     props: {
       transformPastedHTML: (html) => html.replace(/<br\b[^>]*>/gi, '\n'),
+      clipboardParser: readsInName,
       transformPasted: pastedInName,
     },
   });

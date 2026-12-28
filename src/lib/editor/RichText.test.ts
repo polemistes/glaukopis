@@ -384,4 +384,24 @@ describe('what is copied and pasted', () => {
     copyElements(wrath, [into.id]);
     expect(linesOf(other, pasteElements(other, { under: PROJECT })[0])).toEqual(has);
   });
+
+  it('has neither the sign of a note nor a number at a place in a name that its text is pasted into', async () => {
+    const wrath = project();
+    wrath.addNumberings(PROJECT, [{ id: 'P', numbers: 'places' }]);
+    const text = [
+      words('The '),
+      { kind: 'place', numbering: 'P' } as const,
+      words('wrath'),
+      note('So Homer.'),
+      words(' of Achilles'),
+    ];
+    const from = editorOf(wrath, [paragraph(text)]);
+    const into = editorOf(wrath, [], 'title');
+    await settled();
+    const clipboard = allCopied(from.view);
+    const { body } = new DOMParser().parseFromString(clipboard['text/html'], 'text/html');
+    expect([...body.querySelectorAll('sup')].map((sign) => sign.textContent)).toEqual(['1', '1']);
+    await pasteAll(into.view, clipboard);
+    expect(wrath.node(into.id)!.titleHtml).toBe('The wrath of Achilles');
+  });
 });

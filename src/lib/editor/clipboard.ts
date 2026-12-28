@@ -12,7 +12,7 @@
  * are a list, where they can be nothing else (`listEnd`). Where only inline text can
  * stand, as in a note, every line break is a break, and so is the end of a paragraph; and the
  * words of a note that is pasted into a note stand in brackets.
- * In a name, which is one line, both are a space.
+ * In a name, which is one line, both are a space, and nothing comes there of a note or of a number at a place.
  */
 
 import {
@@ -28,7 +28,7 @@ import {
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
-import { pointingOf, type Pointing } from '$lib/project/model/schema';
+import { pointingOf, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { inBrackets } from './base/commands';
 import { citationLabel } from './base/references.svelte';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
@@ -251,6 +251,12 @@ function withoutTabs(fragment: Fragment): Fragment {
   );
   return Fragment.from(nodes);
 }
+
+/** Reads what is pasted into a name as HTML: without what is no word of a text, as the sign of a note with the words of that, and a number at a place. */
+export const readsInName = new DOMParser(titleSchema, [
+  { tag: 'span[data-footnote], span.place-number', ignore: true },
+  ...DOMParser.fromSchema(titleSchema).rules,
+]);
 
 /** What is pasted into a name, which is one line: the paragraphs after each other, with a space where one ended. */
 export function pastedInName(pasted: Slice): Slice {
