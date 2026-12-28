@@ -264,7 +264,9 @@ The owner was away, and had said that what did not fit was to be made to fit.
   turned on keeps its ticks when another *Number* is chosen, so that one made for some plain text goes on to number that.
 - **A number at a place has *Remove* in its menu**, and not *Numbered*, since it is there only as it was put.
 - **The kinds always decide what is counted**, also where a numbering is turned on for some paragraphs: a speaker among them is
-  counted only where *Speaker* is ticked. A single line of another kind is counted where *Numbered* is ticked at it.
+  counted only where *Speaker* is ticked. A single line of another kind is counted where *Numbered* is ticked at it. It has no number
+  to point at before that, and has *Numbered* in the right-click menu of the text, under *This number*, wherever the numbering
+  holds. Where lines that are counted are selected with it, those are what is meant.
 - **In the right-click menu of the text** what is done with a number is called *This number*, as an element has a *Number* there already. The
   bracket parts and joins *passages*, and no longer *runs*.
 - **A numbering of a document type** is changed in the element that is typeset, and turned off anywhere under it.

@@ -11,7 +11,7 @@ import { paragraphsOf } from '$lib/project/model/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { ASIDE, layAside } from './aside';
 import type { NumberedText } from './counted.svelte';
-import { numbersOfLines, type NumberIn } from './numbers';
+import { numbersMeant, numbersOfLines, type NumberIn } from './numbers';
 import { numbersPressed } from './pressing';
 import { numberElement, standsAt, type Stands } from './standing';
 
@@ -271,8 +271,11 @@ export function numbersDrawn(root: HTMLElement, given: NumbersDrawn) {
     const so = caretAt(event.clientX, event.clientY)?.so ?? 0;
     const { lines } = marksOf(at.p);
     const from = lines.findLast((line) => line <= so) ?? 0;
-    const { element, numbered } = now;
-    const numbers = numbered ? numbersOfLines(numbered, at.steps, { from, to: from }) : [];
+    const { project, element } = now;
+    const line = { from, to: from };
+    const numbers = numbersMeant(project, now.at, element, (all) =>
+      numbersOfLines(all, at.steps, line),
+    );
     pressed = {
       element,
       steps: at.steps,

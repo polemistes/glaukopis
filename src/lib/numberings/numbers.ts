@@ -1,12 +1,22 @@
 /** A number of a document, wherever it is shown: which numbering it is of, and what stands before it. */
 
+import { TABLES } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { SpotAt } from '$lib/project/model/changing/numberings';
-import type { NumberAt } from '$lib/project/model/numberings';
+import {
+  compareSpots,
+  isOfPages,
+  positionOf,
+  unitsOf,
+  type NumberAt,
+  type Unit,
+  type Usually,
+} from '$lib/project/model/numberings';
 import type { Reached } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { numbersOfTexts, type NumberedText } from './counted.svelte';
+import { numbersOfTexts, unitsOfText, type NumberedText } from './counted.svelte';
+import { allTicked } from './settings';
 
 /** A number, or a line that has none, and the element whose text it is in. */
 export interface NumberIn {
@@ -60,13 +70,22 @@ export const isSameNumber = (a: NumberIn, b: NumberIn): boolean =>
 
 /** Whether nothing is counted before it, so that it can be part of nothing, and the count begins at it whatever is said. */
 export function comesFirst(project: Project, at: string, number: NumberIn): boolean {
+  const { n, spot } = number.number;
   const lane = laneOf(number.number);
-  for (const [element, { numbers }] of numbersOfTexts(project, at).texts)
+  const { numberings, texts } = numbersOfTexts(project, at);
+  const all = numberings.map(({ of }) => of);
+  // A line of a kind that is not counted is not among the numbers. What the pages alone count is not all among them either.
+  const isKnown = !!all[n] && !isOfPages(all[n], all);
+  for (const [element, { numbers }] of texts) {
+    const isHere = isKnown && element === number.element;
     for (const one of numbers) {
-      if (one.n !== number.number.n || laneOf(one) !== lane) continue;
+      if (one.n !== n || laneOf(one) !== lane) continue;
       if (isSameNumber({ element, number: one }, number)) return true;
+      if (isHere && compareSpots(one.spot, spot) > 0) return true;
       if (one.label !== null) return false;
     }
+    if (isHere) return true;
+  }
   return false;
 }
 
@@ -84,4 +103,71 @@ export function numbersOfLines(
     if (kind === 'places') return !!among && spot.at >= among.from && spot.at < among.to;
     return kind !== 'lines' || (spot.at >= lines.from && spot.at <= lines.to);
   });
+}
+
+/** Of something in a text that a numbering holds for and does not count: a number that is none, which can be given it by hand. */
+export const noNumber = (
+  one: Pick<NumberAt, 'n' | 'spot' | 'position'>,
+): NumberAt & { usually: Usually } => ({
+  ...{ ...one, label: null, printed: null, refers: '', set: false, joined: false },
+  usually: { counted: false, shown: false, begins: false },
+});
+
+/**
+ * What in the text of an element a numbering holds for and does not count, as its kind is not ticked, or as it stands in a
+ * table where that is not. It is asked for where a menu is opened, by the rule itself with all kinds ticked, and is among the
+ * numbers nowhere else: no room is kept beside such lines, and no number is dragged to them.
+ */
+function uncountedIn(project: Project, at: string, element: string): NumberAt[] {
+  const { reaching = [] } = numbersOfTexts(project, at).texts.get(element) ?? {};
+  if (!reaching.length) return [];
+  const own = project.passageKinds;
+  const ticked = reaching.map(({ n, of }) => {
+    const kinds = { ...allTicked(of, true, own).kinds, [TABLES]: true };
+    return { n, of: { ...of, kinds } };
+  });
+  const byNumber = new Map(reaching.map(({ n, of }) => [n, of]));
+  const keyOf = ({ n, spot }: Pick<Unit, 'n' | 'spot'>) => JSON.stringify([n, spot.steps, spot.at]);
+  // What is counted, or has something said of it by hand, is told by its number.
+  const told = unitsOfText(project, at, element).filter(
+    ({ holds, said }) => holds || Object.keys(said).length,
+  );
+  const keys = new Set(told.map(keyOf));
+  /** A passage is one that is counted also where that begins further down in it, after a paragraph of another kind. */
+  const isTold = (unit: Unit) =>
+    keys.has(keyOf(unit)) ||
+    (!!unit.upto &&
+      told.some(
+        ({ n, spot }) =>
+          n === unit.n &&
+          compareSpots(spot, unit.spot) >= 0 &&
+          compareSpots({ ...spot, at: 0 }, { steps: unit.upto!, at: 0 }) <= 0,
+      ));
+  return unitsOf(project.blocksOf(element), false, ticked, own).flatMap((unit) => {
+    const of = byNumber.get(unit.n)!;
+    if (!unit.holds || of.numbers === 'places' || isTold(unit)) return [];
+    return [noNumber({ n: unit.n, spot: unit.spot, position: positionOf(of) })];
+  });
+}
+
+/**
+ * The numbers that the menu of some lines of a text is about: those that `taken` takes of all numbers there, `more` of them being
+ * known by the pages alone. Where a numbering has none for any of the lines, though it holds there, they are lines of kinds that
+ * it does not count, and those are what is meant: each is there with no number, to be given one. Among others that are counted
+ * they are passed over, as a speaker among the lines of a verse.
+ */
+export function numbersMeant(
+  project: Project,
+  at: string,
+  element: string,
+  taken: (all: Pick<NumberedText, 'numbers' | 'reaching'>) => NumberAt[],
+  more: readonly NumberAt[] = [],
+): NumberAt[] {
+  const text = numbersOfTexts(project, at).texts.get(element);
+  if (!text) return [];
+  const { reaching } = text;
+  const numbers = taken({ reaching, numbers: [...text.numbers, ...more] });
+  const has = new Set(numbers.map(({ n }) => n));
+  const others = taken({ reaching, numbers: uncountedIn(project, at, element) });
+  return [...numbers, ...others.filter(({ n }) => !has.has(n))];
 }

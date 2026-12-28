@@ -25,6 +25,7 @@
   import type { Numbering } from '$lib/api/numberings';
   import { testHook } from '$lib/shell/testing';
   import { numberingItem, numberItem } from '$lib/numberings/menu';
+  import { numbersMeant } from '$lib/numberings/numbers';
   import { ofTypeAt } from '$lib/numberings/of-type';
   import { widthFor } from '$lib/project/model/picture-width';
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
@@ -1393,10 +1394,12 @@
           : (selected?.paragraphs ?? []).map(inText),
         kinds: drawn ? [drawn.kind] : (selected?.kinds ?? []),
       });
-      const along = view && hooksOf.get(view)?.numbered?.();
       const numbers =
         drawn?.numbers ??
-        (view ? numbersSelected(view.state, along).map((number) => inText({ number })) : []);
+        (view
+          ? numbersMeant(project, documentAt, id, (all) => numbersSelected(view.state, all))
+          : []
+        ).map((number) => inText({ number }));
       const number = numberItem({ project, at: documentAt, numbers });
       extra.push(...(numbering ? [numbering] : []), ...(number ? [number] : []), {
         label: t('editor-annotation-item'),

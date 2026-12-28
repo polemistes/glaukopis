@@ -27,7 +27,7 @@ numberings as the writer wants, and each is made of the same settings (`api/numb
 | `menu.ts` | The menu of a number, or of the lines that are selected; and *Numbering* in the menu of some paragraphs |
 | `field.svelte.ts`, `dragging.svelte.ts`, `NumberField.svelte` | The field in which another number is typed, and the sign of where one that is dragged would land. `NumberField` is once in each window |
 | `moving.ts` | What a drag to another line does |
-| `numbers.ts` | A number and the text it is in: which numbering it is of, and what is counted before it |
+| `numbers.ts` | A number and the text it is in: which numbering it is of, what is counted before it, and which numbers the menu of some lines is about |
 
 What a numbering is and how it counts lies in `project/model/`, under this: `numberings.ts` has the rule, `numberings-reach.ts`
 which of them hold in an element, `numberings-read.ts` what is kept of them, `numberings-kept.ts` how an element keeps each by
@@ -40,6 +40,8 @@ itself, and `changing/numberings.ts` all that changes them.
 - **Where a numbering holds is one thing, and what it counts there another.** The first is said of the element and of the
   paragraphs (`isOnFor`), and is what *Numbering* in the menu of the text ticks and changes. The second its kinds say, and *Tables*
   of what stands in a table (`holdsFor` has both). Nothing is counted against its kind but a line that this is said of by hand.
+  Such a line has no number to press before that; the menu of the text finds it (`numbersMeant`), where no other line that is
+  selected has a number of that numbering.
 - **What only the pages know is not told in the text**: the lines of the page, and a count that begins again on each page.
 - **One way to change a number.** The text, the pages and the lists all call the same methods of `Project`, with a place in the
   text (`Spot`). `menu.ts`, `field.svelte.ts`, `dragging.svelte.ts` and `moving.ts` know nothing of an editor.

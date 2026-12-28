@@ -277,6 +277,31 @@ describe('the menu of a paragraph', () => {
     });
     expect(id).not.toBe(other);
   });
+
+  it('has a line of a kind that is not counted be given a number, in an editor and in a text that is drawn', async () => {
+    const speaker = () => [paragraph([{ kind: 'text', text: 'Nurse', marks: {} }], 'speaker')];
+    const { project, id, view } = await written(...speaker(), para('Two.'));
+    const other = project.addChild(PROJECT, { title: 'Two' })!;
+    project.transact(() => writeBody(project.fragment(other, 'body')!, speaker()));
+    project.addNumberings(PROJECT, [{ id: 'P', name: 'Paragraphs', numbers: 'paragraphs' }]);
+    await new Promise((done) => setTimeout(done, 5));
+    flushSync();
+    view.posAtCoords = () => ({ pos: 2, inside: 0 });
+    const drawn = document.querySelector(`[data-section="${other}"] .prose.body.static p`)!;
+    for (const [element, at] of [
+      [id, view.dom.querySelector('p')!] as const,
+      [other, drawn] as const,
+    ]) {
+      await rightPress(at);
+      const numbered = itemsOf('This number')[1];
+      expect(numbered).toMatchObject({ label: 'Numbered', checked: false });
+      (numbered as { action: () => void }).action();
+      expect(project.blocksOf(element)[0]).toMatchObject({
+        content: [{ kind: 'linemark', numbers: { P: { counted: true } } }, {}],
+      });
+      menuState.close();
+    }
+  });
 });
 
 describe('an element moved with Alt and the arrows in the text, and Ctrl+Z', () => {

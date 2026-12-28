@@ -483,4 +483,21 @@ describe('the menu of a text on the pages', () => {
     await choose('Lines', 'Numbering');
     expect(lines(project)).toEqual([]);
   });
+
+  it('has a line of a kind that is not counted be given a number, also of the lines of the page', async () => {
+    const speaker = paragraph([words('Nurse')], 'speaker');
+    const { press, fire, menu, choose, project, ids } = await setUp([L, P], [speaker, POEM]);
+    await press(1, 60, 61);
+    await press(1, 60, 61);
+    await fire('contextmenu', 1, 60, 61);
+    expect(menu().filter((name) => name.endsWith('Numbered'))).toEqual([
+      ...['These numbers/Lines/Numbered', 'These numbers/Lines on the page/Numbered'],
+    ]);
+    await choose('Numbered', 'Lines');
+    expect(lines(project)).toEqual(['1!', '2', '3', '4', '5']);
+    await fire('contextmenu', 1, 60, 61);
+    await choose('Numbered', 'Lines on the page');
+    const spot = { element: ids[0], steps: [{ block: 0 }], at: 1 };
+    expect(project.numberSaid(spot, P)).toEqual({ counted: true });
+  });
 });

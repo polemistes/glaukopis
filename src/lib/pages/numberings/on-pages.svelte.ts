@@ -19,15 +19,24 @@ import {
   isFixed,
   isSameNumber,
   laneOf,
+  noNumber,
   numberingOf,
+  numbersMeant,
   spotOf,
   type NumberIn,
 } from '$lib/numberings/numbers';
 import { putting } from '$lib/numberings/putting.svelte';
 import { wordsOf } from '$lib/numberings/standing';
-import { compareSpots } from '$lib/project/model/numberings';
+import {
+  compareSpots,
+  holdsFor,
+  isOnFor,
+  paragraphsOf,
+  positionOf,
+} from '$lib/project/model/numberings';
 import { keyOf } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
+import { sameWay } from '$lib/project/model/spots';
 import { panes } from '$lib/sides/panes.svelte';
 import type { RectLike } from '$lib/ui/floating';
 import { openContextMenu } from '$lib/ui/menu.svelte';
@@ -434,24 +443,72 @@ export class NumbersOnPages {
         (one) => one.element === element && isOfThePages(this.#project, this.#at, one.number.n),
       );
     const counted = others.filter((one) => !isOfLines(one)).map((one) => one.number);
-    const along = { reaching: text.reaching, numbers: [...text.numbers, ...counted] };
+    const meant = numbersMeant(
+      ...([this.#project, this.#at, element] as const),
+      (all) => numbersSelected(view.state, all),
+      counted,
+    );
+    const onLines = [...pages].flatMap((n) => this.#onLines(n, element));
+    const has = new Set(onLines.map(({ number }) => number.n));
+    const uncounted = [...pages].flatMap((n) => this.#onUncounted(n, element));
     return [
-      ...numbersSelected(view.state, along).map((number) => ({ element, number })),
-      ...[...pages].flatMap((n) => this.#onLines(n, element)),
+      ...meant.map((number) => ({ element, number })),
+      ...onLines,
+      ...uncounted.filter(({ number }) => !has.has(number.n)),
     ];
   }
 
   /** The numbers of the lines of a page that the cursor is on, or that have something of what is marked, of the numberings that count these. */
   #onLines(page: number, element: string): NumberIn[] {
     const map = this.#pages.mapNow(page);
+    const isOn = map && this.#meant(map, page);
+    if (!isOn) return [];
+    return [...numbersOn(map)].flatMap((on) => {
+      if (on.thing.place.element !== element || !isOn(lineOf(on))) return [];
+      const number = this.#asNumber(on);
+      return number && this.#numbersOf(number) === 'page-lines' ? [number] : [];
+    });
+  }
+
+  /** The same of the lines of kinds that such a numbering does not count, though it holds there: the page tells of no number at them. */
+  #onUncounted(page: number, element: string): NumberIn[] {
+    const map = this.#pages.mapNow(page);
+    const isOn = map && this.#meant(map, page);
+    const { reaching = [] } = numbersOfTexts(this.#project, this.#at).texts.get(element) ?? {};
+    const ofLines = reaching.filter(({ of }) => of.numbers === 'page-lines');
+    if (!isOn || !ofLines.length || !this.#pages.isAsMade(element)) return [];
+    const [all, own] = [
+      [...paragraphsOf(this.#project.blocksOf(element))],
+      this.#project.passageKinds,
+    ];
+    const things = map.boxes.flatMap((box) => box.things);
+    return things.flatMap(({ place, lines = [] }) => {
+      const { steps } = place;
+      const there = place.element === element && all.find((one) => sameWay(one.steps, steps));
+      if (!there) return [];
+      const { p, inTable } = there;
+      const holding = ofLines.filter(({ of }) => isOnFor(of, p) && !holdsFor(of, p, inTable, own));
+      return lines
+        .filter((line) => line.words.length && isOn(line))
+        .flatMap(({ words: [[, , at]] }) =>
+          holding.map(({ n, of }) => {
+            const number = noNumber({ n, spot: { steps, at }, position: positionOf(of) });
+            return { element, number };
+          }),
+        );
+    });
+  }
+
+  /** Tells which lines of a page the cursor is on, or have something of what is marked. Nothing where there is no cursor. */
+  #meant(map: PageMap, page: number): ((line: Rect) => boolean) | null {
     const { stand, head, mark } = this.#writing;
-    if (!map || !head) return [];
+    if (!head) return null;
     const lit: readonly Rect[] = mark
       ? this.#writing.litOn(map)
       : stand?.page === page
         ? [{ ...stand, width: 0 }]
         : [];
-    const isOn = ({ x, y, width, height }: Rect) => {
+    return ({ x, y, width, height }) => {
       const middle = y + height / 2;
       return lit.some(
         (one) =>
@@ -461,10 +518,5 @@ export class NumbersOnPages {
           one.x + one.width >= x - 1,
       );
     };
-    return [...numbersOn(map)].flatMap((on) => {
-      if (on.thing.place.element !== element || !isOn(lineOf(on))) return [];
-      const number = this.#asNumber(on);
-      return number && this.#numbersOf(number) === 'page-lines' ? [number] : [];
-    });
   }
 }

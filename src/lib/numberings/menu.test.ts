@@ -10,6 +10,7 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import { sayTyped } from './field.svelte';
 import { makeNumbers, typedLike } from './making';
 import { numberingItem, numberMenu } from './menu';
+import { numbersMeant, numbersOfLines } from './numbers';
 import { numberingsAt } from './putting.svelte';
 import { heldDraft } from './settings';
 import { lines, projectOf, shown, verse, words } from './testing';
@@ -141,6 +142,58 @@ describe('the menu of a number', () => {
     ]);
     press(menu, 'Numbered');
     expect(lines(p)).toEqual(['1', '2!', '3']);
+  });
+
+  it('numbers a line of a kind that is not counted, where no other lines are meant that are', () => {
+    const nurse = paragraph([words('Nurse')], 'speaker');
+    const quoted = [paragraph([words('d')], 'quote'), paragraph([words('e')], 'quote')];
+    const table: Block = { kind: 'table', id: 't', width: 0, rows: [[cellOf([verse('f')])]] };
+    const { p, ids } = projectOf([nurse, verse('a', 'b'), ...quoted, table]);
+    p.addNumberings(PROJECT, [
+      { ...L, kinds: { quote: false } },
+      { id: 'S', name: 'Stanza', numbers: 'passages', kinds: { quote: false } },
+      { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true },
+      { id: 'V', name: 'Place', numbers: 'places' },
+    ]);
+    const [id] = ids;
+    /** The menu of the first lines of some paragraphs. */
+    const menuAt = (...ways: Step[][]) => {
+      const numbers = numbersMeant(p, PROJECT, id, (all) =>
+        ways.flatMap((steps) => numbersOfLines(all, steps, { from: 0, to: 0 })),
+      );
+      const asked = numbers.map((number) => ({ element: id, number }));
+      return numberMenu({ project: p, at: PROJECT, numbers: asked });
+    };
+    const [first, verses, quote, second]: Step[][] = [0, 1, 2, 3].map((block) => [{ block }]);
+    // Among lines that are counted, one that is not is not what is meant.
+    expect(stands((itemOf(menuAt(first, verses), 'Verse') as { items: MenuItem[] }).items)[1]).toBe(
+      '+Numbered',
+    );
+    // The one that holds where it is turned on does not hold there, and the speaker is of the passage that is counted.
+    const menu = menuAt(first);
+    expect(stands(menu)).toEqual([
+      ...['-Part of the one before (grey)', '-Numbered', '-Shown (grey)', 'Position'],
+      ...['-Begin again here (grey)', 'As counted (grey)', 'Settings…'],
+    ]);
+    press(menu, 'Numbered');
+    expect(p.numberSaid({ element: id, steps: first, at: 0 }, L)).toEqual({ counted: true });
+    expect(lines(p)).toEqual(['1!', '2', '1', '3']);
+    press(menuAt(first), 'Numbered');
+    expect(lines(p)).toEqual(['1', '1', '2']);
+    expect(p.numberSaid({ element: id, steps: first, at: 0 }, L)).toBeNull();
+    // A passage of such a kind is numbered at its first line.
+    expect(menuAt(quote).map(label)).toEqual(['Verse', 'Stanza']);
+    expect(stands(menuAt(second)).slice(0, 2)).toEqual(['-Part of the one before', '-Numbered']);
+    press(menuAt(quote), 'Stanza', 'Numbered');
+    expect(shown(p, id).filter(({ n }) => n === 1)).toMatchObject([
+      ...[{ label: '1' }, { label: '2', spot: { steps: quote } }],
+    ]);
+    // And what stands in a table where that is not ticked.
+    const cell: Step[] = [{ block: 4 }, { cell: [0, 0] }, { block: 0 }];
+    press(menuAt(cell), 'Verse', 'Numbered');
+    expect(p.numberSaid({ element: id, steps: cell, at: 0 }, L)).toEqual({ counted: true });
+    p.holdNumbering([{ element: id, steps: first }], 'C', true);
+    expect(menuAt(first).map(label)).toEqual(['Verse', 'Chosen']);
   });
 
   it('counts a line that is numbered by hand alone together with the one before it', () => {

@@ -1427,7 +1427,8 @@ that are selected, as for one of two texts side by side.
 **Which paragraphs are counted.** The menu says where a numbering holds. Of the paragraphs there,
 those are counted whose kind is checked in **Kinds of paragraph**, under **More** in the settings. To
 number a passage of another kind, check that kind too; and check **Tables** for what stands in a
-table.
+table. For a single line of another kind, as one speaker, right-click the line, and check **This
+number** › **Numbered**.
 
 **A count that goes on** from the passage before, as in code that is parted by a paragraph of text:
 right-click the number of the first line, and uncheck **Begin again here**. At any other line you
@@ -1449,7 +1450,7 @@ field empty, and the number is again as it is counted; **Escape** leaves it as i
 it is done in the same way.
 
 **A line that shows no number** shows it in grey when you point at the margin beside it, and there
-you can press it. An empty line, or another that is not counted, has a **#** there.
+you can press it. An empty line, or one that you have unchecked **Numbered** at, has a **#** there.
 
 You can write anything, and it is printed as you wrote it:
 
@@ -1478,8 +1479,9 @@ selected; with several numberings, each has a menu there, by its name.
   half of a line that two speakers share, or a paragraph that belongs with the one before. For three
   lines that stand for 4-6 together, write *4-6* at the first and check this for the two others.
   *Lines on the page* do not have it.
-- **Numbered**, unchecked, leaves the line without a number, and it is not counted. A number in
-  *Places* has **Remove** in its stead.
+- **Numbered**, unchecked, leaves the line without a number, and it is not counted. Checked at a line
+  that is not counted, as an empty one or one of a kind that is not checked in the settings, it has
+  that line counted too. A number in *Places* has **Remove** in its stead.
 - **Shown** says whether the number is printed. It is counted all the same.
 - **Position** is that of this number alone.
 - **Begin again here** has the count begin again at the line, or go on through it.
