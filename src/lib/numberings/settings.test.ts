@@ -12,6 +12,7 @@ import {
   canBeginAt,
   everyChanged,
   firstOf,
+  formChanged,
   formChoices,
   heldDraft,
   isTicked,
@@ -55,6 +56,21 @@ describe('the settings of a numbering', () => {
       ...['1, 2, 3', 'a, b, c', 'A, B, C', 'i, ii, iii', 'I, II, III'],
     ]);
     expect(firstOf({ ...lines, form: 'i' })).toBe('i');
+  });
+
+  it('begin with the same number in another form, but where more than a number was said', () => {
+    const changed = (begin: string, from: string, to: string, of = lines) =>
+      formChanged({ ...of, begin, form: from }, to);
+    expect(changed('c', 'a', '1')).toEqual({ form: undefined, begin: '3' });
+    expect(changed('iv', 'i', 'a')).toEqual({ form: 'a', begin: 'd' });
+    expect(changed('C', 'A', 'I')).toEqual({ form: 'I', begin: 'III' });
+    expect(changed('3', 'a', 'i')).toEqual({ form: 'i', begin: 'iii' });
+    // The first of its form is not said.
+    expect(changed('1', 'a', 'i')).toEqual({ form: 'i', begin: undefined });
+    expect(formChanged(lines, 'a')).toEqual({ form: 'a' });
+    for (const more of ['v. 3', '2-3', '1094a'])
+      expect(changed(more, '1', 'a')).toEqual({ form: 'a' });
+    expect(changed('17c', '1', 'a', places)).toEqual({ form: 'a' });
   });
 
   it('begin again at another, but not at one that begins again at it', () => {

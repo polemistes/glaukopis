@@ -26,6 +26,7 @@
     canBeNamed,
     everyChanged,
     firstOf,
+    formChanged,
     formChoices,
     isMargin,
     isOfParagraphs,
@@ -172,7 +173,7 @@
       <Select
         value={formOf(of)}
         options={formChoices(of)}
-        onchange={(form) => change({ form: form === '1' ? undefined : form })}
+        onchange={(form) => change(formChanged(of, form))}
       />
     </label>
     <div class="row" data-numbering-setting="text">

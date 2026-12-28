@@ -18,7 +18,14 @@ import {
 import { kindName } from '$lib/editor/base/kinds';
 import type { NumberingDraft } from '$lib/project/model/changing/numberings';
 import { isDraft, PARAGRAPH_KINDS, renamed, type BasedKind } from '$lib/project/model/families';
-import { countsKind, everyOf, formOf, positionOf, readNumber } from '$lib/project/model/numberings';
+import {
+  countsKind,
+  everyOf,
+  formOf,
+  positionOf,
+  readNumber,
+  writeNumber,
+} from '$lib/project/model/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { t } from '$lib/i18n';
 import { numberIn } from '$lib/util/number-forms';
@@ -138,6 +145,21 @@ export function beginChanged(of: Numbering, typed: string): Change | null {
   const begin = typed.trim();
   if (!begin || begin === firstOf(of)) return { begin: undefined };
   return readNumber(begin, of) ? { begin } : null;
+}
+
+/**
+ * Its numbers are to be written in another form: what it begins with is the same number in that. Where more than a number is said
+ * there, as a word before it or a range, it stays as it was typed.
+ */
+export function formChanged(of: Numbering, form: string): Change {
+  const change = { form: form === '1' ? undefined : form };
+  const read = of.begin ? readNumber(of.begin, of) : null;
+  if (!read || read.before) return change;
+  const as = [writeNumber(read).toLowerCase(), String(read.n)];
+  const isNumber = as.includes(of.begin!.trim().toLowerCase());
+  return isNumber
+    ? { ...change, ...beginChanged({ ...of, form }, numberIn(form, read.n)) }
+    : change;
 }
 
 // ---- the kinds of paragraph ----

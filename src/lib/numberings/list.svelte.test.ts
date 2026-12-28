@@ -37,6 +37,8 @@ vi.mock('$lib/api/documents', async (original) => ({
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { paragraph } = await import('$lib/project/model/text');
 const { newForBox } = await import('$lib/document/boxes');
 const { confirmations } = await import('$lib/ui/confirm.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
@@ -44,6 +46,7 @@ const { settings } = await import('$lib/state/settings.svelte');
 const { askNewNumbering, askNumbering } = await import('./asking.svelte');
 const { default: NumberingHost } = await import('./NumberingHost.svelte');
 const { default: NumberingList } = await import('./NumberingList.svelte');
+const { shown: shownIn, words } = await import('./testing');
 
 // The browser's, which jsdom does not have.
 vi.stubGlobal(
@@ -208,6 +211,28 @@ describe('the list of the numberings of an element', () => {
     expect(field()).toBe('%n%{Places (3)}');
     await say('text', '%{Places (2)}%n');
     expect(project.node(PROJECT)!.numberings[0].text).toBe('%{p2}%n');
+  });
+
+  it('has the count begin with the same number where that is written in another form', async () => {
+    const { project, chapter } = sea();
+    writeBody(project.fragment(chapter, 'body')!, [paragraph([words('Of the winds.')])]);
+    project.addNumbering(PROJECT, { numbers: 'paragraphs', form: 'a' }, 'p');
+    const begins = () => [
+      one<HTMLInputElement>('[data-numbering-setting="begin"] input').value,
+      shownIn(project, chapter)[0].label,
+    ];
+    await list(project);
+    await press('[data-numbering-open]');
+    await press('[data-numbering-more]');
+    await say('begin', 'c');
+    expect(begins()).toEqual(['c', 'c']);
+    await say('form', '1');
+    expect(begins()).toEqual(['3', '3']);
+    // Both are one step.
+    project.undo();
+    await settled();
+    expect(own(project)).toEqual([{ numbers: 'paragraphs', form: 'a', begin: 'c' }]);
+    expect(begins()).toEqual(['c', 'c']);
   });
 
   it('has them put in another order and taken away, and those from over it turned off alone', async () => {
