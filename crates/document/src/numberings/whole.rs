@@ -7,7 +7,7 @@ use super::count::{Counter, Number};
 use super::units::{Lane, Reached, SaidOfLine, Stood, Unit, Units, counts_kind, rank_of, units_of};
 use super::written::patterned;
 use super::{NOTES, Numbering, NumberingHanded, Numbers, NumbersAgain};
-use crate::kinds::OwnKind;
+use crate::kinds::{OwnKind, plain_kind};
 use crate::parts::{Place, place_of};
 use crate::steps::Step;
 use crate::{Block, Document, Inline, Placed, Section, plain};
@@ -232,7 +232,7 @@ impl Numbered {
     }
 
     /// The same counted once more when the pages are made: with the lines as they fell there, and with the page of each of
-    /// them. The lines of the page are counted in what the program makes too, as lines of the kind `text`, and in the notes
+    /// them. The lines of the page are counted in what the program makes too, as lines of plain text, and in the notes
     /// at the end, where those are ticked. In what stands in a box they are counted only by a numbering that reaches nothing
     /// else, since the lines of a page are those of its running text.
     pub fn on_pages(&self, pages: &dyn OnPages, own: &[OwnKind]) -> Numbered {
@@ -268,8 +268,10 @@ impl Numbered {
             };
             // What the program makes of an element stands under its name, and before its own text.
             let names = text.paragraphs.partition_point(|one| one.stood.steps == [Step::Name]);
-            let made =
-                pages.made(element).into_iter().map(|steps| more(steps, &here, &|of| counts_kind(of, "text", own)));
+            let made = pages
+                .made(element)
+                .into_iter()
+                .map(|steps| more(steps, &here, &|of| counts_kind(of, plain_kind(), own)));
             let of_writer = |one: &Paragraph| one.stood.clone();
             let (name, own_text) = text.paragraphs.split_at(names);
             for stood in name.iter().map(of_writer).chain(made).chain(own_text.iter().map(of_writer)) {

@@ -3,7 +3,11 @@ import * as Y from 'yjs';
 import { contrast } from '$lib/theme/own';
 import { kinds } from '$lib/api/contract.generated';
 import type { KindEntry } from '$lib/api/documents';
-import { PARAGRAPH_KINDS, WORD_KINDS as FACT_WORD_KINDS } from '$lib/project/model/families';
+import {
+  KIND_FACTS,
+  PARAGRAPH_KINDS,
+  WORD_KINDS as FACT_WORD_KINDS,
+} from '$lib/project/model/families';
 import { Project } from '$lib/project/model/project.svelte';
 import * as textModel from '$lib/project/model/text';
 import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
@@ -38,12 +42,15 @@ describe('the catalogue', () => {
     core.find((k) => k.id === 'text')?.group !== 'none';
 
   it.skipIf(stale)(
-    'is the same as the core has it: the ids, families, groups and bases, in the same order',
+    'is the same as the core has it: the ids, families, groups, bases and what each says of itself, in the same order',
     () => {
       expect(core, 'the contract has no kinds yet').toBeDefined();
       const theirs = (core ?? []).map((k) => [k.id, k.family, k.group, k.basedOn ?? undefined]);
       const ours = CATALOGUE.map((k) => [k.id, k.family, k.group, k.basedOn]);
       expect(ours).toEqual(theirs);
+      const facts = ({ counted, words, among, plain, unprinted }: Partial<KindEntry>) =>
+        [counted, words, among, plain, unprinted].map(Boolean);
+      expect(Object.values(KIND_FACTS).map(facts)).toEqual((core ?? []).map(facts));
     },
   );
 

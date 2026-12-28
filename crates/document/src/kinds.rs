@@ -11,7 +11,9 @@
 //! The catalogue here is the kinds that come with the application: how the
 //! document groups paragraphs of each that stand together, whether a
 //! numbering counts their lines, whether a kind may also stand on words,
-//! what each is based on, and what its style is called in Word and Writer.
+//! what makes a passage and what is on no page, what each is based on, and
+//! what its style is called in Word and Writer. Whoever asks something of a
+//! kind asks it here and not by its name, so that a kind is what is said of it.
 //! The interface has the same facts (`src/lib/project/model/families.ts`)
 //! and adds what each kind does while writing; the contract test holds the
 //! two alike.
@@ -63,6 +65,12 @@ pub struct Entry {
     pub counted: bool,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
+    /// Whether paragraphs of it stand among those of another kind, and part no passage.
+    pub among: bool,
+    /// Whether paragraphs of it that stand together are no passage of themselves.
+    pub plain: bool,
+    /// Whether it is no part of the text that is printed.
+    pub unprinted: bool,
 }
 
 const fn entry(
@@ -73,12 +81,13 @@ const fn entry(
     style: &'static str,
     counted: bool,
 ) -> Entry {
-    Entry { id, family, group, based_on, style, counted, words: false }
+    let words = false;
+    Entry { id, family, group, based_on, style, counted, words, among: false, plain: false, unprinted: false }
 }
 
-/// A kind of paragraph that may also stand on words.
-const fn on_words(id: &'static str, style: &'static str) -> Entry {
-    Entry { id, family: Family::Paragraph, group: "none", based_on: None, style, counted: false, words: true }
+/// A kind of paragraph that stands among others, and may also stand on words.
+const fn among(id: &'static str, style: &'static str) -> Entry {
+    Entry { words: true, among: true, ..entry(id, Family::Paragraph, "none", None, style, false) }
 }
 
 /// The kinds that come with the application, in the order the tools list
@@ -87,15 +96,15 @@ const fn on_words(id: &'static str, style: &'static str) -> Entry {
 pub const CATALOGUE: &[Entry] = {
     use Family::{Paragraph, Words};
     &[
-        entry("text", Paragraph, "none", None, "Body Text", true),
+        Entry { plain: true, ..entry("text", Paragraph, "none", None, "Body Text", true) },
         // A quotation set off from the text, one at the head of a part, and the line that names the source.
         entry("quote", Paragraph, "quote", None, "Block Text", true),
         entry("epigraph", Paragraph, "none", Some("quote"), "Epigraph", true),
         entry("attribution", Paragraph, "none", Some("quote"), "Attribution", false),
         // Verse, which serves poetry, drama and transcripts alike: the lines, the speaker, the stage direction.
         entry("line", Paragraph, "lines", None, "Line", true),
-        on_words("speaker", "Speaker"),
-        on_words("direction", "Stage Direction"),
+        among("speaker", "Speaker"),
+        among("direction", "Stage Direction"),
         // A screenplay.
         entry("scene", Paragraph, "none", None, "Scene Heading", true),
         entry("action", Paragraph, "none", None, "Action", true),
@@ -116,7 +125,8 @@ pub const CATALOGUE: &[Entry] = {
         entry(TABLE_CAPTION, Paragraph, "none", Some(CAPTION), "Table Caption", false),
         entry("code", Paragraph, "code", None, "Source Code", true),
         entry("break", Paragraph, "none", None, "Section Break", false),
-        entry("draft", Paragraph, "none", None, "", false),
+        // A note to oneself.
+        Entry { unprinted: true, ..entry("draft", Paragraph, "none", None, "", false) },
         // Kinds of words.
         entry("foreign", Words, "words", None, "Foreign", false),
         entry("title", Words, "words", None, "Title of a Work", false),
@@ -148,8 +158,8 @@ pub fn entry_of(id: &str) -> Option<&'static Entry> {
 
 /// What is known of a kind as far as the shape of a text goes: how the
 /// document groups paragraphs of it, whether a numbering counts its lines,
-/// whether it may also stand on words, and the kind of the catalogue it
-/// rests on. Of a kind of the writer's own, through what it is based on, as
+/// whether it may also stand on words, whether it stands among others and
+/// is printed, and the kind of the catalogue it rests on. Of a kind of the writer's own, through what it is based on, as
 /// `factsOf` has it in `src/lib/project/model/families.ts`: one based on
 /// text, or on nothing that is known, has text's facts, and so has one that
 /// is not known at all.
@@ -158,13 +168,16 @@ pub struct Facts {
     pub group: &'static str,
     pub counted: bool,
     pub words: bool,
+    pub among: bool,
+    pub unprinted: bool,
     /// The id of the kind of the catalogue the kind is, or rests on.
     pub base: &'static str,
 }
 
 impl Facts {
     fn of(e: &'static Entry) -> Facts {
-        Facts { group: e.group, counted: e.counted, words: e.words, base: e.id }
+        let &Entry { id: base, group, counted, words, among, unprinted, .. } = e;
+        Facts { group, counted, words, among, unprinted, base }
     }
 
     /// A caption, whose number is a count among its own words, and which has no other.
@@ -190,7 +203,18 @@ pub fn facts(id: &str, own: &[OwnKind]) -> Facts {
 
 /// A paragraph of a kind is a note to oneself, which is on no page.
 pub fn is_draft(kind: &str, own: &[OwnKind]) -> bool {
-    facts(kind, own).base == "draft"
+    facts(kind, own).unprinted
+}
+
+/// Whether paragraphs of a kind that stand together are no passage of themselves. This a kind of the writer's own does not
+/// have from the one it is based on: what is given a kind of its own is told by that from the text around it.
+pub fn is_plain(kind: &str) -> bool {
+    entry_of(kind).is_some_and(|e| e.plain)
+}
+
+/// The kind of the catalogue that is so, as which what the program makes itself is counted.
+pub fn plain_kind() -> &'static str {
+    CATALOGUE.iter().find(|e| e.plain).map_or("", |e| e.id)
 }
 
 /// The name of a style in Word and Writer made from the name of a kind of
@@ -260,6 +284,7 @@ mod tests {
         let own = vec![
             f("letter", "text"),
             f("chorus", "speaker"),
+            f("aside", "draft"),
             f("verse2", "verse"),
             f("odd", "gone"),
             f("c1", "c2"),
@@ -277,14 +302,20 @@ mod tests {
         assert_eq!(of("verse").base, "line");
         assert_eq!(of("list").base, "item");
         // A kind of the writer's own takes the facts of what it is based on.
-        assert_eq!(of("chorus"), Facts { group: "none", counted: false, words: true, base: "speaker" });
+        let speaker =
+            Facts { group: "none", counted: false, words: true, among: true, unprinted: false, base: "speaker" };
+        assert_eq!(of("chorus"), speaker);
+        assert!(is_draft("aside", &own) && !is_draft("chorus", &own));
         assert_eq!(of("verse2").base, "line");
         assert_eq!(of("verse2").group, "lines");
         // One based on text, or on nothing that is known, has text's; so has one not known at all.
-        let text = Facts { group: "none", counted: true, words: false, base: "text" };
+        let text = Facts { group: "none", counted: true, words: false, among: false, unprinted: false, base: "text" };
         for id in ["letter", "odd", "c1", "nothing"] {
             assert_eq!(of(id), text, "{id}");
+            // But paragraphs of it that stand together are told from the text around them.
+            assert!(!is_plain(id), "{id}");
         }
+        assert!(is_plain("text") && plain_kind() == "text");
         // In the order of the facts the interface has.
         let ids: Vec<&str> = CATALOGUE.iter().map(|e| e.id).collect();
         assert_eq!(

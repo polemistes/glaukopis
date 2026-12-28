@@ -173,9 +173,9 @@ export function fellowsOf(id: string, own: readonly BasedKind[] = []): string[] 
   ];
 }
 
-/** Whether a kind is a speaker or a direction, or based on one: such paragraphs stand among others without parting them. */
+/** Whether paragraphs of a kind stand among others without parting them, as a speaker and a direction do. */
 export function amongOthers(id: string, own: readonly BasedKind[] = []): boolean {
-  return !!factsOf(id, own).words;
+  return !!factsOf(id, own).among;
 }
 
 /** The kinds that are always at hand. */

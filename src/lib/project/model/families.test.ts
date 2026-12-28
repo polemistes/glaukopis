@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { countedKind, factsOf, groupingOf, PARAGRAPH_KINDS, renamed, WORD_KINDS } from './families';
+import {
+  countedKind,
+  factsOf,
+  groupingOf,
+  isDraft,
+  isPlain,
+  PARAGRAPH_KINDS,
+  renamed,
+  WORD_KINDS,
+} from './families';
 
 const own = [
   { id: 'chorus', basedOn: 'speaker' },
+  { id: 'aside', basedOn: 'draft' },
   { id: 'verse2', basedOn: 'verse' },
   { id: 'letter', basedOn: 'text' },
   { id: 'odd', basedOn: 'nothing-known' },
@@ -44,7 +54,10 @@ describe('the facts of kinds', () => {
   });
 
   it('give a kind of the writer’s own the facts of what it is based on', () => {
-    expect(factsOf('chorus', own)).toEqual({ grouping: 'none', counted: false, words: true });
+    expect(factsOf('chorus', own)).toEqual({
+      ...{ grouping: 'none', counted: false, words: true, among: true },
+    });
+    expect([isDraft('aside', own), isDraft('chorus', own)]).toEqual([true, false]);
     expect(groupingOf('verse2', own)).toBe('lines');
     expect(countedKind('verse2', own)).toBe(true);
   });
@@ -54,5 +67,7 @@ describe('the facts of kinds', () => {
     expect(factsOf('odd', own)).toEqual(factsOf('text'));
     expect(factsOf('c1', own)).toEqual(factsOf('text'));
     expect(factsOf('nothing')).toBe(factsOf('text'));
+    // But paragraphs of one that stand together are told from the text around them.
+    expect(['text', 'letter', 'odd', 'nothing'].map(isPlain)).toEqual([true, false, false, false]);
   });
 });

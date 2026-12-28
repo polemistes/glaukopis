@@ -70,6 +70,12 @@ export interface KindEntry {
   counted: boolean;
   /** Whether it may also stand on words, as a speaker and a direction may. */
   words: boolean;
+  /** Whether paragraphs of it stand among those of another kind, and part no passage. */
+  among: boolean;
+  /** Whether paragraphs of it that stand together are no passage of themselves. */
+  plain: boolean;
+  /** Whether it is no part of the text that is printed. */
+  unprinted: boolean;
 }
 
 /** A kind of the writer's own, as the document carries it. */

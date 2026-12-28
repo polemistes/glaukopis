@@ -7,7 +7,7 @@
 
 import type { Node } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
-import { renamed, type BasedKind } from '$lib/project/model/families';
+import { isPlain, renamed, type BasedKind } from '$lib/project/model/families';
 import { amongOthers } from './kinds';
 
 /** A line of a paragraph in the document. */
@@ -167,7 +167,7 @@ export function runsIn(parent: Node, start: number, own: readonly BasedKind[] = 
       waiting = [];
       return;
     }
-    if (kind === 'text') settle();
+    if (isPlain(kind)) settle();
     current = { kind, paragraphs: [...waiting, placed], among: false };
     waiting = [];
     out.push(current);

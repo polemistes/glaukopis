@@ -2,7 +2,9 @@
  * What the kinds of paragraph and of words are, as far as the shape of a
  * text needs to know, without the words of the interface: how the document
  * groups paragraphs of a kind that stand together, whether a numbering
- * counts their lines, and whether a kind may also stand on words. Read by
+ * counts their lines, whether a kind may also stand on words, what makes a
+ * passage and what is on no page. Whoever asks something of a kind asks it
+ * here and not by its name, so that a kind is what is said of it. Read by
  * the readers of texts, the search in its thread of its own and the editor
  * alike; the editor's catalogue (`editor/base/kinds.ts`) adds the words.
  *
@@ -26,6 +28,12 @@ export interface KindFacts {
   counted: boolean;
   /** Whether the kind may also stand on a run of words, as a speaker and a direction may. */
   words?: boolean;
+  /** Whether paragraphs of it stand among those of another kind, and part no passage. */
+  among?: boolean;
+  /** Whether paragraphs of it that stand together are no passage of themselves (`isPlain`). */
+  plain?: boolean;
+  /** Whether it is no part of the text that is printed. */
+  unprinted?: boolean;
 }
 
 const f = (grouping: Grouping | 'words', counted: boolean, words = false): KindFacts =>
@@ -33,13 +41,13 @@ const f = (grouping: Grouping | 'words', counted: boolean, words = false): KindF
 
 /** The kinds of the catalogue, by id, in the order the tools list them. The ids are stored in projects and must not change. */
 export const KIND_FACTS: Record<string, KindFacts> = {
-  text: f('none', true),
+  text: { ...f('none', true), plain: true },
   quote: f('quote', true),
   epigraph: f('none', true),
   attribution: f('none', false),
   line: f('lines', true),
-  speaker: f('none', false, true),
-  direction: f('none', false, true),
+  speaker: { ...f('none', false, true), among: true },
+  direction: { ...f('none', false, true), among: true },
   scene: f('none', true),
   action: f('none', true),
   character: f('none', true),
@@ -55,7 +63,7 @@ export const KIND_FACTS: Record<string, KindFacts> = {
   'table-caption': f('none', false),
   code: f('code', true),
   break: f('none', false),
-  draft: f('none', false),
+  draft: { ...f('none', false), unprinted: true },
   foreign: f('words', false),
   title: f('words', false),
   term: f('words', false),
@@ -103,7 +111,13 @@ export function baseOf(id: string, own: readonly BasedKind[] = []): string {
 
 /** Whether a paragraph of a kind is a draft note, which is for the writer alone: printed nowhere, and counted in nothing. */
 export const isDraft = (kind: string, own: readonly BasedKind[] = []): boolean =>
-  baseOf(kind, own) === 'draft';
+  !!factsOf(kind, own).unprinted;
+
+/**
+ * Whether paragraphs of a kind that stand together are no passage of themselves. This a kind of the writer's own does not have
+ * from the one it is based on: what is given a kind of its own is told by that from the text around it.
+ */
+export const isPlain = (kind: string): boolean => !!KIND_FACTS[renamed(kind)]?.plain;
 
 /** The kinds of what is said of something beside it: after an image or an equation, and before a table. */
 export const CAPTION = 'caption';
@@ -123,12 +137,12 @@ export function captionSide(
 }
 
 /**
- * The facts of a kind: of the catalogue, or of the writer's own through
- * what it is based on. A kind of the writer's own based on text, or on
+ * The facts of a kind, but whether it is plain, which none has from another:
+ * of the catalogue, or of the writer's own through what it is based on. A kind of the writer's own based on text, or on
  * nothing known, has text's facts; one that is not known at all is taken
  * for text.
  */
-export function factsOf(id: string, own: readonly BasedKind[] = []): KindFacts {
+export function factsOf(id: string, own: readonly BasedKind[] = []): Omit<KindFacts, 'plain'> {
   const seen = new Set<string>();
   let at = renamed(id);
   for (let depth = 0; depth < 8 && !seen.has(at); depth++) {

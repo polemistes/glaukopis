@@ -34,7 +34,7 @@ import {
 import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { baseOf, factsOf, isDraft, renamed, type BasedKind } from './families';
+import { factsOf, isDraft, isPlain, renamed, type BasedKind } from './families';
 
 // ---- what is not said of a numbering ----
 
@@ -87,8 +87,8 @@ export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[
     const mine = own.find((k) => k.id === at);
     at = mine?.basedOn ? renamed(mine.basedOn) : null;
   }
-  // All text that stands together is no passage of its own, as a poem is: where it is to be one, that is said.
-  if (of.numbers === 'passages' && renamed(kind) === 'text') return false;
+  // All plain text that stands together is no passage of its own, as a poem is: where it is to be one, that is said.
+  if (of.numbers === 'passages' && isPlain(kind)) return false;
   return factsOf(kind, own).counted;
 }
 
@@ -354,10 +354,6 @@ function* within(block: Block, steps: Step[], inTable: boolean): Generator<Parag
         yield* paragraphsOf(cell.content, [...steps, { cell: [row, n] }], true);
 }
 
-/** The kinds that stand among others and part no passage. */
-const isAmong = (kind: string, own: readonly BasedKind[]): boolean =>
-  ['speaker', 'direction'].includes(baseOf(kind, own));
-
 /**
  * What the numberings that reach a text may number in it, in the order it is counted. `heading` where the name of the
  * element is printed.
@@ -417,7 +413,7 @@ export function unitsOf(
         const is = holdsFor(of, p, inTable, own);
         // Plain text is a passage where the numbering is on, and not all of the text that stands together.
         let part = passage;
-        if (renamed(p.name) === 'text') {
+        if (isPlain(p.name)) {
           const on = isOnFor(of, p);
           const last = held.get(n);
           part = last && last.run === passage && last.on === on ? last.part : passage + k;
@@ -527,8 +523,8 @@ export function unitsOf(
 }
 
 /**
- * Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with the speakers and
- * the directions among them, as the bracket beside them has it (`runsIn` in `editor/base/shape.ts`).
+ * Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with those of the kinds
+ * that stand among others, as the bracket beside them has it (`runsIn` in `editor/base/shape.ts`).
  */
 function runsOf(list: readonly (ParagraphBlock | null)[], own: readonly BasedKind[]): number[] {
   const out: number[] = new Array<number>(list.length).fill(0);
@@ -553,7 +549,7 @@ function runsOf(list: readonly (ParagraphBlock | null)[], own: readonly BasedKin
       continue;
     }
     const kind = renamed(p.name);
-    if (isAmong(kind, own)) {
+    if (factsOf(kind, own).among) {
       if (p.new && !parted) {
         settle();
         parted = true;
@@ -566,7 +562,7 @@ function runsOf(list: readonly (ParagraphBlock | null)[], own: readonly BasedKin
     const goesOn = !!on && !on.among && on.kind === kind && !p.new && !parted;
     parted = false;
     if (!goesOn) {
-      if (kind === 'text') settle();
+      if (isPlain(kind)) settle();
       current = { kind, among: false };
       last++;
     }

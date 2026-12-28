@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use super::written::{is_white, named_in};
 use super::{HEADINGS, NumberSaid, Numbering, NumberingsHeld, Numbers, NumbersSaid, TABLES};
-use crate::kinds::{OwnKind, facts, is_draft, renamed};
+use crate::kinds::{OwnKind, facts, is_draft, is_plain, renamed};
 use crate::steps::Step;
 use crate::{Block, Inline, Table};
 
@@ -195,14 +195,9 @@ pub(super) fn counts_kind(of: &Numbering, kind: &str, own: &[OwnKind]) -> bool {
         let based = own.iter().find(|one| one.id == kind).map(|one| one.based_on.trim());
         at = based.filter(|based| !based.is_empty()).map(renamed);
     }
-    // All text that stands together is no passage of its own, as a poem is: where it is to be one, that is said.
-    let is_plain = of.numbers == Numbers::Passages && renamed(kind) == "text";
-    !is_plain && facts(kind, own).counted
-}
-
-/// The kinds that stand among others and part no passage.
-fn is_among(kind: &str, own: &[OwnKind]) -> bool {
-    matches!(facts(kind, own).base, "speaker" | "direction")
+    // All plain text that stands together is no passage of its own, as a poem is: where it is to be one, that is said.
+    let is_none = of.numbers == Numbers::Passages && is_plain(kind);
+    !is_none && facts(kind, own).counted
 }
 
 struct Finder<'a> {
@@ -320,7 +315,7 @@ impl<'a> Finder<'a> {
                 let is = self.holds(of, para, in_table);
                 // Plain text is a passage where the numbering is on, and not all of the text that stands together.
                 let mut part = passage;
-                if renamed(para.kind) == "text" {
+                if is_plain(para.kind) {
                     let on = is_on(of, para);
                     let last = held.get(&n).filter(|(run, held, _)| (*run, *held) == (passage, on));
                     part = last.map_or(passage + nth as u64, |(_, _, part)| *part);
@@ -459,7 +454,7 @@ struct Runs<'a> {
     out: Vec<u64>,
     /// How many passages there have been.
     count: u64,
-    /// The one that is going on, where there is one: its kind, or nothing where it is of speakers and directions alone.
+    /// The one that is going on, where there is one: its kind, or nothing where it is of such alone as stand among others.
     current: Option<Option<&'a str>>,
     /// Those that wait for what comes after them.
     waiting: Vec<usize>,
@@ -489,8 +484,8 @@ impl<'a> Runs<'a> {
     }
 }
 
-/// Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with the speakers and
-/// the directions among them, as the bracket beside them has it in the window (`runsIn` in `editor/base/shape.ts`).
+/// Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with those of the kinds
+/// that stand among others, as the bracket beside them has it in the window (`runsIn` in `editor/base/shape.ts`).
 fn runs_of<'a>(list: impl ExactSizeIterator<Item = Option<Para<'a>>>, own: &[OwnKind]) -> Vec<u64> {
     let mut runs = Runs { out: vec![0; list.len()], count: 0, current: None, waiting: Vec::new() };
     let mut is_parted = false;
@@ -502,7 +497,7 @@ fn runs_of<'a>(list: impl ExactSizeIterator<Item = Option<Para<'a>>>, own: &[Own
             continue;
         };
         let kind = renamed(para.kind);
-        if is_among(kind, own) {
+        if facts(kind, own).among {
             if para.new && !is_parted {
                 runs.settle();
                 is_parted = true;
@@ -511,7 +506,7 @@ fn runs_of<'a>(list: impl ExactSizeIterator<Item = Option<Para<'a>>>, own: &[Own
             continue;
         }
         if runs.current.flatten() != Some(kind) || para.new || is_parted {
-            if kind == "text" {
+            if is_plain(kind) {
                 runs.settle();
             }
             runs.begin(Some(kind));
