@@ -18,7 +18,7 @@ use super::lines::{Bit, Kept, Line, Measured};
 use super::table::Grid;
 use crate::read::picture::Shown;
 use crate::read::reading::{self, Above, Item, Text, What};
-use crate::read::ready::{InFonts, Ready, THING, Thing};
+use crate::read::ready::{InFonts, NumberIn, Ready, THING, Thing};
 use crate::read::settings::{Align, Begins, Look, Pad, key_of};
 use crate::read::standing::{CaptionAt, OwnWidth, Standing};
 use crate::read::{formula, letters};
@@ -621,12 +621,18 @@ impl Initial {
         if lines < 2 || look.drop_letters == 0 {
             return None;
         }
-        // The number of a numbering is no letter of the text, and stands as small before them as it does before any word.
+        // The number of a numbering is no letter of the text, and stands as small before them as it does before any word,
+        // with the space that comes after it.
         let number_at = |at: usize| ready.numbers.iter().find(|number| number.range.contains(&at));
+        let is_after_number = |at: usize| {
+            let words = |number: &NumberIn| ready.text.get(number.range.end..at);
+            ready.numbers.iter().filter_map(words).any(|words| words.chars().all(char::is_whitespace))
+        };
         // So many letters, with the signs that open before them.
         let (mut end, mut letters) = (0, 0);
         for (at, letter) in ready.text.grapheme_indices(true) {
-            if letter.chars().all(|c| c.is_whitespace() || c == THING) {
+            let is_of_number = number_at(at).is_some() || (letters == 0 && is_after_number(at));
+            if letter.chars().all(|c| (c.is_whitespace() && !is_of_number) || c == THING) {
                 break;
             }
             // The number of a page is not known yet, and is put into a line.
@@ -666,7 +672,10 @@ impl Initial {
                 let raise = look.raise + (lines - 1) as f64 * ready.look.line_spacing / look.size;
                 of.given(words, &Arc::new(Look { raise, ..(**look).clone() }), ready.source(from));
             } else {
-                of.words(words, &large, ready.source(from));
+                let letters = words.trim_start();
+                let at = to - letters.len();
+                of.words(&ready.text[from..at], ready.look_at(from), ready.source(from));
+                of.words(letters, &large, ready.source(at));
             }
             from = to;
         }

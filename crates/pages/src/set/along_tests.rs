@@ -203,6 +203,20 @@ fn a_number_in_the_text_is_never_parted_from_the_word_that_it_is_of() {
     }
 }
 
+/// The large first letters on the first page, with what is small before them: their words, and of each run of them how far
+/// in it stands, how far under the first of the lines, and how large it is.
+fn large(book: &Book) -> (String, Vec<(f64, f64, f64)>) {
+    let all = put(&book.pages[0]);
+    let at = all.iter().find(|put| matches!(put.what, Stands::Initial { .. })).expect("no large first letter");
+    let line = lines_of(&book.pages[0]).into_iter().find(|line| Of::Item(line.0) == at.of).unwrap();
+    let letters = &book.flow.initial(at.of).unwrap().letters;
+    let bits = letters.set.set(&letters.line).bits.into_iter().filter_map(|bit| match bit {
+        Bit::Text { x, y, item } => Some((at.x + x, at.y + y - line.1, item.size.to_pt())),
+        _ => None,
+    });
+    (letters.set.ready.text.clone(), bits.collect())
+}
+
 #[test]
 fn a_number_stands_small_before_a_large_first_letter_and_is_never_made_one_itself() {
     let doc = of(vec![prose(60, 1), prose(30, 2)]);
@@ -210,17 +224,6 @@ fn a_number_stands_small_before_a_large_first_letter_and_is_never_made_one_itsel
     let of_lines = |lines: u32| small(240.0, 400.0, json!({"text-after-heading-1": {"dropLines": lines}}));
     let plain = made(&doc, &of_lines(3));
     let (book, without) = (made(&doc, &numbered(of_lines(3), said.clone())), made(&doc, &numbered(of_lines(0), said)));
-    let large = |book: &Book| {
-        let all = put(&book.pages[0]);
-        let at = all.iter().find(|put| matches!(put.what, Stands::Initial { .. })).unwrap();
-        let line = lines_of(&book.pages[0]).into_iter().find(|line| Of::Item(line.0) == at.of).unwrap();
-        let letters = &book.flow.initial(at.of).unwrap().letters;
-        let bits = letters.set.set(&letters.line).bits.into_iter().filter_map(|bit| match bit {
-            Bit::Text { x, y, item } => Some((at.x + x, at.y + y - line.1, item.size.to_pt())),
-            _ => None,
-        });
-        (letters.set.ready.text.clone(), bits.collect::<Vec<_>>())
-    };
     let ((letter, alone), (both, bits)) = (large(&plain), large(&book));
     assert_eq!(both, format!("1{letter}"));
     let (&[number, first], &[usual]) = (&bits[..], &alone[..]) else { panic!("{bits:?} and {alone:?}") };
@@ -237,6 +240,45 @@ fn a_number_stands_small_before_a_large_first_letter_and_is_never_made_one_itsel
     let (there, usual) = (of_first(&book), of_first(&without));
     assert_eq!((there.line, there.y, there.height), (usual.line, usual.y, usual.height));
     assert!((there.x - usual.x).abs() < 1.0 && (there.width - usual.width).abs() < 1.0, "{there:?} for {usual:?}");
+}
+
+#[test]
+fn a_large_first_letter_is_made_also_where_a_space_stands_before_it_after_a_number_or_in_that() {
+    let words = "The owl of Athena looked out over a sleeping city and nothing that stirred beneath its battlements \
+        escaped those extraordinary luminous eyes for wisdom as philosophers never tired of repeating begins to fly.";
+    let of_lines = |lines: u32| small(240.0, 400.0, json!({"text-after-heading-1": {"dropLines": lines}}));
+    let of_words = |content: Vec<Inline>, lines: u32, printed: &str| {
+        let said = json!({"numbers": "places", "text": printed});
+        made(&of(vec![para(content), prose(30, 2)]), &numbered(of_lines(lines), said))
+    };
+    let after = |before: &str| vec![at_place("n", "16"), text(&format!("{before}{words}"))];
+    let sixteen = |book: &Book| told(book, 0).into_iter().find(|one| one.label.as_deref() == Some("16")).unwrap();
+    let (_, alone) = large(&of_words(vec![text(words)], 3, "%n"));
+    let (letters, close) = large(&of_words(after(""), 3, "%n"));
+    let (&[usual], &[number, first]) = (&alone[..], &close[..]) else { panic!("{alone:?} and {close:?}") };
+    assert_eq!(letters, "16T");
+    let quoted = vec![at_place("n", "16"), text(&format!(" “{words}"))];
+    let two = vec![at_place("n", "15"), text(" "), at_place("n", "16"), text(&format!(" {words}"))];
+    for (content, printed, is) in
+        [(after(" "), "%n", "16 T"), (after(""), "§ %n", "§ 16T"), (quoted, "%n", "16 “T"), (two, "%n", "15 16 T")]
+    {
+        let (book, without) = (of_words(content.clone(), 3, printed), of_words(content, 0, printed));
+        let (letters, bits) = large(&book);
+        assert_eq!(letters, is);
+        // The letter is as large as it is without the number. All that stands before it is as small as the number is before
+        // any word, and so is the space.
+        let (letter, before) = bits.split_last().unwrap();
+        assert!(near(letter.2, usual.2) && near(letter.1, usual.1), "{is}: {letter:?} for {usual:?}");
+        assert!(!before.is_empty() && before.iter().all(|bit| bit.2 < 11.0), "{is}: {bits:?}");
+        assert!(before.iter().any(|bit| near(bit.1, number.1) && near(bit.2, number.2)), "{is}: {bits:?}");
+        if is == "16 T" {
+            assert!((1.0..6.0).contains(&(letter.0 - first.0)), "{letter:?} after {first:?}");
+        }
+        // The number is told where it is before any word.
+        let (there, usual) = (sixteen(&book), sixteen(&without));
+        assert_eq!((there.line, there.y, there.height), (usual.line, usual.y, usual.height), "{is}");
+        assert!((there.x - usual.x).abs() < 1.0 && (there.width - usual.width).abs() < 1.0, "{there:?} for {usual:?}");
+    }
 }
 
 #[test]
