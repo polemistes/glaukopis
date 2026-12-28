@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "pages",
-  "description": "What the window that shows the pages of a document of another window may do: be shown where it was, with its title and its zoom, come to the front, and close",
+  "description": "What the window that shows the pages of a document of another window may do: be shown where it was, with its title and its zoom, come to the front, close, and have a file chosen, as for an image that is added or a file that references are read from",
   "windows": [
     "pages-*"
   ],
@@ -15,6 +15,7 @@
     "core:window:allow-set-size",
     "core:window:allow-set-position",
     "core:window:allow-maximize",
-    "core:webview:allow-set-webview-zoom"
+    "core:webview:allow-set-webview-zoom",
+    "dialog:allow-open"
   ]
 }
