@@ -29,6 +29,7 @@ reads it.
 | `migrate.ts`, `import.ts`, `sheets.ts` | An earlier version's project brought into shape, and what was read from a file made elements |
 | `earlier/` | What a document of an earlier version holds that this one does not read, made what this one has for it: `earlier/earlier.ts` says at its head what becomes what. It is here for as long as there are such documents, uses only what is beside it, and can be taken out whole |
 | `made-alike.ts` | What every copy of a document writes alike, so that it stands once where two did the same before they met |
+| `fingerprint.ts` | A name and a text in few signs, by which a copy knows whether its original has changed |
 | `people.ts`, `presence.svelte.ts`, `threads.ts`, `chat-read.ts` | Who wrote what, who is there, comments and chat |
 
 ## What must be kept

@@ -98,6 +98,7 @@ import { Copying } from './copying';
 import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } from './composition';
 import { migrate, needsMigration } from './migrate';
 import { Naming, ONE_STEP } from './naming';
+import { fingerprintOf } from './fingerprint';
 import {
   BodyReading,
   holdsOwnBreak,
@@ -222,21 +223,6 @@ function readDocument(n: YNode): DocumentSettings {
   const document = readRecord<DocumentSettings>(n.get('document'));
   const print = n.get('print') as PrintAsked | undefined;
   return print ? { ...document, print } : document;
-}
-
-/**
- * A text in few signs, by which it is told whether two texts are the same:
- * its length, and two numbers made of all its signs.
- */
-function printOf(text: string): string {
-  let a = 0x811c9dc5;
-  let b = 0x01000193;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    a = Math.imul(a ^ c, 0x01000193);
-    b = Math.imul(b + c, 0x85ebca6b) ^ (b >>> 13);
-  }
-  return `${text.length}.${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`;
 }
 
 type ElementChanges = typeof elementChanges;
@@ -1356,19 +1342,14 @@ export class Project {
   /**
    * An element's name and text in few signs, by which it is told whether
    * they are what they were: a copy keeps its original's, to say whether
-   * the original has changed since. The ids by which things in the text are
-   * pointed to are not among it: they come as something points there, and
-   * nothing is written then. Nothing, of an element that is not there.
+   * the original has changed since. Nothing, of an element that is not there.
    */
   fingerprint(id: string): string | null {
     const record = this.nodes.get(id);
     if (!record) return null;
     let print = this.#prints.get(record);
     if (print === undefined) {
-      const text = JSON.stringify(this.blocksOf(id), function (key, value) {
-        return key === 'id' && 'kind' in this ? undefined : value;
-      });
-      print = printOf(`${record.titleHtml}\n${text}`);
+      print = fingerprintOf(record.titleHtml, this.blocksOf(id));
       this.#prints.set(record, print);
     }
     return print;
