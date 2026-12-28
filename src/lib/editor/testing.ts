@@ -145,6 +145,16 @@ export function shapeOf(view: EditorView): string[] {
   return written(view.state.doc, selection.empty ? selection.head : null);
 }
 
+/** Where some words begin in the text of an editor: after the mark of their line, where they begin that, as the cursor does. */
+export function whereIs(view: EditorView, words: string): number {
+  let at = -1;
+  view.state.doc.descendants((node, pos) => {
+    if (at < 0 && node.text?.includes(words)) at = pos + node.text.indexOf(words);
+  });
+  if (at < 0) throw new Error(`Not in the text: ${words}`);
+  return at;
+}
+
 /** An editor with the plugins of a text, holding the text given, with the cursor where it says. */
 export function editorOf(blocks: string[], hooks: Partial<EditorHooks> = {}): EditorView {
   const place = document.body.appendChild(document.createElement('div'));

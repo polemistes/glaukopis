@@ -60,7 +60,7 @@ const heldBy = (view: EditorView): XmlFragment | undefined =>
 let begunIn: EditorView | null = null;
 
 /** Whether a copy is asked for as something is let go of: by the key that the editor asks for one by. */
-const isCopied = (event: DragEvent) =>
+export const isCopied = (event: DragEvent) =>
   /Mac/.test(navigator.platform) ? event.altKey : event.ctrlKey;
 
 /** What stands in a piece of a text: its words, and what else there is by its name. */
@@ -91,7 +91,8 @@ function takeOut(from: EditorView, slice: Slice) {
   const { tr } = from.state;
   if (node) node.replace(tr);
   else tr.deleteSelection();
-  if (tr.docChanged) from.dispatch(tr);
+  // It is cut there: the marks of its lines go with it (`keys.ts`).
+  if (tr.docChanged) from.dispatch(tr.setMeta('uiEvent', 'cut'));
 }
 
 /**

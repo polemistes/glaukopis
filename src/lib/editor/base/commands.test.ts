@@ -16,7 +16,7 @@ import {
 import { settings } from '$lib/state/settings.svelte';
 import { bodyPlugins } from '../plugins';
 import { bodySchema } from '$lib/project/model/schema';
-import { editorOf, press, shapeOf, type } from '../testing';
+import { editorOf, press, shapeOf, type, whereIs } from '../testing';
 
 let view: EditorView | undefined;
 const views: EditorView[] = [];
@@ -365,6 +365,65 @@ describe('the keys, the same in every kind', () => {
     const w = at(['line: Sing|', 'line: {n=5}goddess']);
     press(w, 'Delete');
     expect(shapeOf(w)).toEqual(['line: Sing|goddess']);
+  });
+
+  /** What a text is after what stands from one place in it to another is deleted, and after it is written over: selected from either end. */
+  function without(blocks: string[], from: string, to: string | null): string[][] {
+    const done = (change: (v: EditorView) => void) => {
+      const [on, back] = [false, true].map((isBack) => {
+        const v = at(blocks);
+        const start = whereIs(v, from);
+        const ends = to ? whereIs(v, to) : v.state.doc.resolve(start).end();
+        const [anchor, head] = isBack ? [ends, start] : [start, ends];
+        v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, anchor, head)));
+        change(v);
+        return shapeOf(v);
+      });
+      expect(back).toEqual(on);
+      return on;
+    };
+    return [done((v) => press(v, 'Delete')), done((v) => type(v, 'x'))];
+  }
+
+  it('takes lines away with their marks, and leaves the line after them its own, whether they are deleted or written over', () => {
+    const three = ['line: {L=7}one / {L=9,i=2}two / three'];
+    expect(without(three, 'one', 'two')).toEqual([
+      ['line: {i=2,L=9}|two / three'],
+      ['line: {i=2,L=9}x|two / three'],
+    ]);
+    expect(without(three, 'one', 'three')).toEqual([['line: |three'], ['line: x|three']]);
+    expect(without(three, 'two', 'three')[0]).toEqual(['line: {L=7}one / |three']);
+    // Of the last some words are taken too, and what is left of it is the same line still.
+    expect(without(three, 'one', 'wo')[0]).toEqual(['line: {i=2,L=9}|wo / three']);
+    // The first has no mark.
+    expect(without(['line: one / {L=9}two'], 'one', 'two')[0]).toEqual(['line: {L=9}|two']);
+    // From within a line: the two are one line, which begins as the first did.
+    expect(without(three, 'ne', 'two')[0]).toEqual(['line: {L=7}o|two / three']);
+  });
+
+  it('takes lines away with their marks over several paragraphs, and leaves the paragraph after them what it was', () => {
+    const blocks = ['line>1 #L: {L=7}one', 'line: two', 'quote: {L=9}three'];
+    expect(without(blocks, 'one', 'three')[0]).toEqual(['quote: {L=9}|three']);
+    expect(without(blocks, 'one', 'hree')[0]).toEqual(['quote: {L=9}|hree']);
+    // From a line within the first, which the last is then joined to.
+    const joined = ['line: {L=6}one / {L=7}two', 'line: {L=8}three / {L=9}four'];
+    expect(without(joined, 'two', 'four')).toEqual([
+      ['line: {L=6}one / {L=9}|four'],
+      ['line: {L=6}one / {L=9}x|four'],
+    ]);
+  });
+
+  it('leaves the mark of a line where only what stands in the line is deleted or written over, also all of it', () => {
+    expect(without(['line: {L=7}one'], 'one', null)).toEqual([['line: {L=7}|'], ['line: {L=7}x|']]);
+    expect(without(['line: {L=7}one'], 'one', 'e')).toEqual([
+      ['line: {L=7}|e'],
+      ['line: {L=7}x|e'],
+    ]);
+    // Three presses select the paragraph with the mark.
+    const v = at(['line: {L=7}one', 'line: two']);
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 1, 5)));
+    type(v, 'x');
+    expect(shapeOf(v)).toEqual(['line: {L=7}x|', 'line: two']);
   });
 
   it('turns "> ", "- " and "1. " at the start of a paragraph of text into its kind, and "7. " gives the number', () => {

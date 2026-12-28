@@ -34,6 +34,9 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
 - **The numbers along a text are told to the editor** (`followNumbers`), as they are counted for the whole document. After a change that may
   have taken some of them with it that is done before anything is seen; else where they come out as others.
 - A copy of a line has nothing with it of what was said by hand of its number, and one that is cut has.
+- The cursor stands after the mark of a line, so that what is selected from there has not the mark in it. The mark goes with
+  a line that is copied, cut or taken away whole all the same, and stays with one that something is left of (`withLineMarks`
+  and `lineMarks` in `editor/base/keys.ts`).
 - The holder answers for what is outside the text. Two hold texts now: a project
   (`project-holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
 - What the cursor passes on its way is selected and not opened (`passing` in

@@ -15,13 +15,15 @@
  *   other paragraph as a whole.
  *
  * And the line marks kept where they belong: at the start of a line, with
- * the cursor after them, never before.
+ * the cursor after them, never before. So what is selected from the start of
+ * a line never has its mark in it: that goes with a line that is taken away
+ * whole (`marksKept`), and with what is copied or cut of it (`withLineMarks`).
  *
  * And no key at all but where the text has the keys (`keysOfItsOwn`).
  */
 
 import { joinBackward } from 'prosemirror-commands';
-import type { Node } from 'prosemirror-model';
+import type { Node, Slice } from 'prosemirror-model';
 import {
   EditorState,
   Plugin,
@@ -31,6 +33,7 @@ import {
   type Command,
   type Transaction,
 } from 'prosemirror-state';
+import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { BasedKind } from '$lib/project/model/families';
 import { saysSame } from '$lib/project/model/numberings-read';
@@ -299,12 +302,93 @@ export function indentKey(by: 1 | -1, own: () => readonly BasedKind[] = () => []
   };
 }
 
+/** The lines that what is selected begins and ends in; nothing where that is no text of paragraphs. */
+function linesSelected({ doc, selection }: EditorState) {
+  if (!(selection instanceof TextSelection) || selection.empty) return null;
+  const { from, to } = selection;
+  const [first, last] = [lineAtPos(doc, from), lineAtPos(doc, to)];
+  if (!first || !last) return null;
+  const isOne = first.line.start === last.line.start;
+  // The mark alone, which is not seen to be selected.
+  if (isOne && onlyMarksBefore(doc, first.line, to)) return null;
+  /** All of the first is selected, from its start to its end or further. */
+  const isWhole = onlyMarksBefore(doc, first.line, from) && to >= first.line.end;
+  /** It ends at the start of the last, with none of its words. */
+  const endsBefore = !isOne && onlyMarksBefore(doc, last.line, to);
+  /** Where it is taken away, something of the last is left in the place of whole lines. */
+  const leavesLast = !isOne && isWhole && (endsBefore || to < last.line.end);
+  return { first, last, isWhole, endsBefore, leavesLast };
+}
+
+/**
+ * What is copied, cut or dragged of what is selected, with the mark of the line that it begins in where all of that is in it,
+ * and without that of a line it has none of the words of. Where it is cut or dragged (`isTaken`), a line that something is
+ * left of keeps its mark.
+ */
+export function withLineMarks(slice: Slice, state: EditorState, isTaken: boolean): Slice {
+  const lines = linesSelected(state);
+  // Something else than what is selected may be copied, as an image from its menu.
+  if (!lines || !slice.eq(state.selection.content())) return slice;
+  const { first, last, isWhole, endsBefore, leavesLast } = lines;
+  const { start, mark } = first.line;
+  const from = isWhole ? start : Math.max(state.selection.from, start + (mark ? 1 : 0));
+  const to = endsBefore ? last.line.start : state.selection.to;
+  if (!isTaken || !leavesLast || endsBefore || !last.line.mark)
+    return state.doc.slice(from, to, true);
+  return state.tr.delete(last.line.start, last.line.start + 1).doc.slice(from, to - 1, true);
+}
+
+/**
+ * The marks of lines put right where what was selected was taken away or written over. Lines that are gone whole have
+ * taken their marks with them, and what is left of the line after them has its own. A line that only its words were taken of
+ * keeps its mark, unless they were cut, or dragged elsewhere.
+ */
+function marksKept(
+  transactions: readonly Transaction[],
+  before: EditorState,
+  state: EditorState,
+): Transaction | null {
+  const lines = linesSelected(before);
+  if (!lines || transactions.some((t) => t.docChanged && t.getMeta(ySyncPluginKey))) return null;
+  const { first, last, isWhole, leavesLast } = lines;
+  const mapping = new Mapping(transactions.flatMap((t) => t.mapping.maps));
+  /** How much was put in by the step that took away all that was selected. */
+  let put: number | null = null;
+  let { from, to } = before.selection;
+  for (const map of mapping.maps) {
+    map.forEach((start, end, newStart, newEnd) => {
+      if (start <= from && end === to) put = newEnd - newStart;
+    });
+    if (put !== null) break;
+    [from, to] = [map.map(from, 1), map.map(to, -1)];
+  }
+  if (put === null) return null;
+
+  const { tr } = state;
+  const isTaken = transactions.some((t) => ['cut', 'drop'].includes(t.getMeta('uiEvent')));
+  const goes = leavesLast || (isWhole && isTaken);
+  const had = first.line.mark ? mapping.mapResult(first.line.start, 1) : null;
+  if (goes && had && !had.deletedAfter) tr.delete(had.pos, had.pos + 1);
+  const mark = leavesLast ? last.line.mark : !goes && had?.deletedAfter ? first.line.mark : null;
+  const at = leavesLast
+    ? mapping.map(before.selection.to, 1)
+    : mapping.map(before.selection.from, -1);
+  const now = lineAtPos(tr.doc, tr.mapping.map(at, 1));
+  if (!now) return tr;
+  // The paragraph it began in is gone with its lines, and the last is what it was: the mark kept the editor from seeing it.
+  if (leavesLast && had && !put && first.line.index === 0 && first.pos !== last.pos)
+    tr.setNodeMarkup(now.pos, undefined, last.paragraph.attrs);
+  const { start } = now.line;
+  if (mark) tr.replaceWith(start, start + (now.line.mark ? 1 : 0), mark);
+  return tr;
+}
+
 export const lineMarksKey = new PluginKey('line-marks');
 
 /**
  * Keeps the line marks where they belong, after every change the writer
- * makes here: a mark that does not stand at the start of a line, or says
- * nothing, goes. And the cursor never stands before a mark at the start of
+ * makes here: a mark goes with its line (`marksKept`), and one that does not
+ * stand at the start of a line, or says nothing, goes. And the cursor never stands before a mark at the start of
  * a line, where what is typed would stand before the mark: it is put after
  * it, or, coming from after it, on to the line before.
  */
@@ -315,14 +399,17 @@ export function lineMarks(): Plugin {
       let tr: Transaction | null = null;
       const local = transactions.some((t) => t.docChanged && !t.getMeta(ySyncPluginKey));
       if (local) {
+        const kept = marksKept(transactions, before, state);
+        if (kept?.docChanged) tr = kept;
+        const now = tr?.doc ?? state.doc;
         // A mark becomes stray only by a change in its own paragraph: the
         // paragraphs the changes touched are looked at, and not the whole
         // text, which was gone through on every keystroke.
         const stray = new Set<number>();
         const seen = new Set<number>();
-        const size = state.doc.content.size;
-        for (const [from, to] of changedRanges(transactions)) {
-          state.doc.nodesBetween(Math.max(0, from - 1), Math.min(size, to + 1), (node, pos) => {
+        const size = now.content.size;
+        for (const [from, to] of changedRanges(tr ? [...transactions, tr] : transactions)) {
+          now.nodesBetween(Math.max(0, from - 1), Math.min(size, to + 1), (node, pos) => {
             if (!node.isTextblock) return true;
             if (node.type.name === 'paragraph' && !seen.has(pos)) {
               seen.add(pos);
@@ -339,7 +426,7 @@ export function lineMarks(): Plugin {
           });
         }
         if (stray.size) {
-          tr = state.tr;
+          tr ??= state.tr;
           for (const pos of [...stray].sort((a, b) => b - a)) tr.delete(pos, pos + 1);
         }
       }

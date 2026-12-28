@@ -81,7 +81,8 @@
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
   import { besideLine, pressedNow, takenAt, type Pressed } from './pressed';
   import { insertCrossRef, insertFigure } from './base/commands';
-  import { letGoAt } from './base/dragged';
+  import { isCopied as isCopyDropped, letGoAt } from './base/dragged';
+  import { withLineMarks } from './base/keys';
   import { spotAt } from './base/places';
   import type { Spot, Step } from '$lib/api/pages';
   import { besideText } from '$lib/numberings/standing';
@@ -276,8 +277,12 @@
     );
   });
 
-  /** What is selected is being copied, and not cut or dragged. */
+  /** What is selected is being copied, and not cut or dragged; or a copy of what was dragged is dropped. */
   let isCopied = false;
+  const copies = () => {
+    isCopied = true;
+    queueMicrotask(() => (isCopied = false));
+  };
 
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
@@ -681,9 +686,12 @@
         },
         // Text pasted as text is what is written there, line by line (see `clipboard.ts`).
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
-        transformPasted: keepsCited,
         // What was said by hand of the number of a line goes with the line where it is cut, and not with a copy of it.
-        transformCopied: (slice) => (isCopied ? countedAnew(slice) : slice),
+        transformPasted: (slice) => keepsCited(isCopied ? countedAnew(slice) : slice),
+        transformCopied: (slice, v) => {
+          const whole = withLineMarks(slice, v.state, !isCopied);
+          return isCopied ? countedAnew(whole) : whole;
+        },
         // What is copied as text is as it is seen; as HTML, it has lists as lists and says all that Glaukopis reads back.
         clipboardTextSerializer: (slice, v) => seenText(slice, seenIn(v)),
         clipboardSerializer: copiedHtml(schema, () => (view ? seenIn(view) : { language })),
@@ -715,8 +723,11 @@
             return false;
           },
           copy: () => {
-            isCopied = true;
-            queueMicrotask(() => (isCopied = false));
+            copies();
+            return false;
+          },
+          drop: (_v, event) => {
+            if (isCopyDropped(event)) copies();
             return false;
           },
           mousedown: () => {

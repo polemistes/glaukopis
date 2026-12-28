@@ -26,7 +26,7 @@ const { holderOf } = await import('./project-holder');
 const { numbersSelected, paragraphsSelected } = await import('./numbered');
 const { hooksOf } = await import('./base/ui.svelte');
 const { default: RichText } = await import('./RichText.svelte');
-const { press, type } = await import('./testing');
+const { dragOver, press, shapeOf, type, whereIs } = await import('./testing');
 
 const L: Numbering = { id: 'L', name: 'Verse', numbers: 'lines', every: 2 };
 
@@ -223,25 +223,125 @@ describe('a number pressed where one writes', () => {
   });
 });
 
-describe('a line that is copied', () => {
+describe('a line that is copied, cut or dragged', () => {
+  /** Copies or cuts what is selected, and says what is put on the clipboard. */
+  function put(view: EditorView, by: 'copy' | 'cut'): string {
+    let html = '';
+    const clipboardData = {
+      clearData: () => {},
+      setData: (type: string, data: string) => (html = type === 'text/html' ? data : html),
+    };
+    const event = new Event(by, { bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(Object.assign(event, { clipboardData }));
+    return html;
+  }
+  /** What is said of the lines in what was copied. */
+  const said = (html: string) => html.match(/data-(numbers|margin|indent)=/g) ?? [];
+  const typed = (number: string, more = {}) => linemark({ ...more, numbers: { L: { number } } });
+  /** Three lines, of which something is said of the first two, and an empty paragraph. */
+  const three = () =>
+    editor(
+      [L],
+      [
+        verse(
+          [typed('7', { margin: 'x', indent: 2 }), words('one')],
+          [typed('9'), words('two')],
+          'three',
+        ),
+        verse(''),
+      ],
+    );
+  /** The text as it is written out, without the cursor. */
+  const textOf = (view: EditorView) => shapeOf(view).map((one) => one.replace('|', ''));
+  const paste = (view: EditorView, html: string, pos = view.state.doc.content.size - 1) => {
+    cursor(view, pos);
+    view.pasteHTML(html, new Event('paste') as ClipboardEvent);
+  };
+
   it('has nothing with it of what was said by hand of its number, and one that is cut has', async () => {
     const line = [linemark({ margin: 'x', numbers: { L: { number: '7' } } }), words('a')];
-    const said = [linemark({ numbers: { L: { shown: true } } }), words('b')];
-    const { view } = await editor([L], [verse(line, said)]);
+    const more = [linemark({ numbers: { L: { shown: true } } }), words('b')];
+    const { view } = await editor([L], [verse(line, more)]);
     view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
-    const taken = (by: 'copy' | 'cut') => {
-      let html = '';
-      const clipboardData = {
-        clearData: () => {},
-        setData: (type: string, data: string) => (html = type === 'text/html' ? data : html),
-      };
-      const event = new Event(by, { bubbles: true, cancelable: true });
-      view.dom.dispatchEvent(Object.assign(event, { clipboardData }));
-      return html.match(/data-(numbers|margin)=/g);
-    };
-    expect(taken('copy')).toEqual(['data-margin=']);
+    expect(said(put(view, 'copy'))).toEqual(['data-margin=']);
     await told();
-    expect(taken('cut')).toEqual(['data-margin=', 'data-numbers=', 'data-numbers=']);
+    expect(said(put(view, 'cut'))).toEqual(['data-margin=', 'data-numbers=', 'data-numbers=']);
+  });
+
+  it('has what was said of it where it is cut from its start to its end, after its mark, and nothing is left behind', async () => {
+    const { p, view } = await three();
+    const before = textOf(view);
+    const [one, two] = [whereIs(view, 'one'), whereIs(view, 'two')];
+    cursor(view, one, one + 3);
+    p.undoManager.clear();
+    const cut = put(view, 'cut');
+    expect(shapeOf(view)).toEqual(['line: | / {L=9}two / three', 'line: ']);
+    // One step takes it back.
+    p.undo();
+    expect(p.undoManager.canUndo()).toBe(false);
+    expect(textOf(view)).toEqual(before);
+    // Cut with its end, from the start of the next, which keeps what was said of it.
+    cursor(view, two, one);
+    const withBreak = put(view, 'cut');
+    expect(said(withBreak)).toHaveLength(3);
+    expect(shapeOf(view)).toEqual(['line: {L=9}|two / three', 'line: ']);
+    p.undo();
+    expect(textOf(view)).toEqual(before);
+    cursor(view, one, one + 3);
+    put(view, 'cut');
+    paste(view, cut);
+    expect(shapeOf(view)).toEqual(
+      [' / {L=9}two / three', '{m=x,i=2,L=7}one|'].map((l) => `line: ${l}`),
+    );
+    paste(view, withBreak, whereIs(view, 'three'));
+    expect(shapeOf(view)[0]).toBe('line:  / {L=9}two / {m=x,i=2,L=7}one / |three');
+  });
+
+  it('leaves the mark where only some of its words are cut, also after lines that are cut whole', async () => {
+    const { view } = await three();
+    const one = whereIs(view, 'one');
+    cursor(view, one, one + 2);
+    expect(said(put(view, 'cut'))).toEqual([]);
+    expect(shapeOf(view)[0]).toBe('line: {m=x,i=2,L=7}|e / {L=9}two / three');
+    cursor(view, one, whereIs(view, 'wo'));
+    expect(said(put(view, 'cut'))).toHaveLength(3);
+    expect(shapeOf(view)[0]).toBe('line: {L=9}|wo / three');
+  });
+
+  it('has its annotation and how far it is set in where it is copied, and nothing of the line after it', async () => {
+    const { view } = await three();
+    const [one, two] = [whereIs(view, 'one'), whereIs(view, 'two')];
+    for (const to of [one + 3, two]) {
+      cursor(view, one, to);
+      const html = put(view, 'copy');
+      expect(said(html).sort()).toEqual(['data-indent=', 'data-margin=']);
+      expect(html.match(/class="linemark"/g)).toHaveLength(1);
+    }
+    cursor(view, one, one + 2);
+    expect(said(put(view, 'copy'))).toEqual([]);
+  });
+
+  it('moves with what was said of it where it is dragged, and has nothing of its number where a copy is dragged', async () => {
+    /** Drags the first line to before the third, and then all from the second to before the third into another text: both as they are then. */
+    const dragged = async (ctrl: boolean) => {
+      const { view } = await three();
+      const other = await editor([], [verse('four')]);
+      const over = (from: string, to: string, into: EditorView, at: string) => {
+        cursor(view, whereIs(view, from), whereIs(view, to));
+        dragOver(view, view.dom.querySelector('p')!, into, whereIs(into, at), ctrl);
+      };
+      over('one', 'two', view, 'three');
+      const moved = textOf(view)[0];
+      over('two', 'three', other.view, 'four');
+      return [moved, textOf(view)[0], textOf(other.view)[0]];
+    };
+    expect(await dragged(false)).toEqual([
+      'line: {L=9}two / {m=x,i=2,L=7}one / three',
+      'line: three',
+      'line: {L=9}two / {m=x,i=2,L=7}one / four',
+    ]);
+    const all = 'line: {m=x,i=2,L=7}one / {L=9}two / {m=x,i=2}one / three';
+    expect(await dragged(true)).toEqual([all, all, 'line: two / {m=x,i=2}one / four']);
   });
 });
 
