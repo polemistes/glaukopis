@@ -25,6 +25,7 @@ import {
   pagesNearest,
   pagesAll,
   pagesInStep,
+  pagesFontsWith,
   pagesScripts,
   pagesLook,
   pagesMake,
@@ -580,6 +581,12 @@ export class Pages {
   /** The scripts that the document has letters of, and all there are; nothing where that cannot be had. */
   scripts(): Promise<Scripts | null> {
     return this.#asked(() => pagesScripts(this.#key));
+  }
+
+  /** The fonts that have every letter of a script that the document has, of those there are and of these files that it carries. */
+  async fontsFor(script: string, carried: readonly string[]): Promise<string[] | null> {
+    const letters = (await this.scripts())?.used.find((one) => one.script === script)?.letters;
+    return letters ? this.#asked(() => pagesFontsWith(letters, carried)) : null;
   }
 
   async #asked<T>(ask: () => Promise<T>): Promise<T | null> {

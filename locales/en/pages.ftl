@@ -60,6 +60,8 @@ pages-no-box = Page { $page }: the text has no box from here on, and the rest is
 pages-font-gone = The font “{ $font }” is not there: { $instead } is used instead
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = “{ $font }” does not have { $letters }: they are set in { $others }
+# A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
+pages-font-for-script = Font for { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
 pages-font-restricted = The maker of “{ $font }” has marked it as not to be handed on. Kept in this document, its file goes to everyone who is given the document; you may have leave for that.
 # The same, where the writer said that the document is to keep it all the same.

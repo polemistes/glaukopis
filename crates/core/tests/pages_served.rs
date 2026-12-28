@@ -206,7 +206,9 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     // Letters that it has not are of a font that has them, and are said.
     write_in(&mut wanted.document, 2, "μῆνιν and no more. ");
     let (lacking, _) = make(&wanted, carried);
-    let [Trouble::Letters { family, letters, set_in }] = &lacking.trouble[..] else { panic!("{:?}", lacking.trouble) };
+    let [Trouble::Letters { family, letters, set_in, .. }] = &lacking.trouble[..] else {
+        panic!("{:?}", lacking.trouble)
+    };
     assert_eq!((family.as_str(), letters.as_str()), (OWN, "ινῆ"));
     assert_eq!(set_in[..], ["DejaVu Sans Mono".to_owned()]);
 

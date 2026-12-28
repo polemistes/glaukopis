@@ -43,6 +43,8 @@ function setUp(
     /** The fonts carried only as the writer says, and what is done when the writer says it. */
     told?: FontTold[];
     choose?: (family: string, carried: boolean) => void;
+    /** What is done where a font is to be chosen for a script. */
+    chooseFor?: (script: string, button: HTMLElement) => void;
     all?: boolean;
     kept?: boolean;
     levels?: boolean;
@@ -76,6 +78,8 @@ function setUp(
         said.trouble ?? [],
         said.told,
         said.choose,
+        undefined,
+        said.chooseFor,
       ),
     toPage: vi.fn(),
     zoomTo: vi.fn(),
@@ -306,6 +310,28 @@ describe('the bar while the pages are shown', () => {
       '“Garamond” does not have α β γ δ ε ζ η θ ι κ λ μ …: they are set in Cardo',
       '1 work cited was not found, neither among your references nor in the document.',
     ]);
+  });
+
+  it('has a font chosen for each script that letters are lacking of, by the name of that', () => {
+    const chooseFor = vi.fn();
+    const letters = { kind: 'letters' as const, set_in: ['Cardo'] };
+    const { press } = setUp({
+      trouble: [
+        { ...letters, family: 'Brill', letters: 'λש★', scripts: ['Grek', 'Hebr'] },
+        { ...letters, family: 'Garamond', letters: '★' },
+      ],
+      chooseFor,
+    });
+    press('[data-pages-trouble]');
+    const choices = [...document.querySelectorAll('[data-pages-told] > *')].map((line) =>
+      [...line.querySelectorAll('button')].map((button) => button.textContent!.trim()),
+    );
+    expect(choices).toEqual([['Font for Greek', 'Font for Hebrew'], []]);
+    press('[data-pages-choices] button');
+    expect(chooseFor).toHaveBeenCalledWith(
+      'Grek',
+      document.querySelector('[data-pages-choices] button'),
+    );
   });
 
   it('tells of the fonts that are kept in the document only as the writer says, which it can say there', () => {

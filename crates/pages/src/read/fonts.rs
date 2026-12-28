@@ -373,6 +373,15 @@ impl Fonts {
         Some(FontFamily::new(&these.info(nearest)?.family))
     }
 
+    /// The families that have all of some letters.
+    fn with_letters(&self, letters: &[String]) -> Vec<String> {
+        let book = self.book();
+        let usual = |family: &str| book.info(book.select(&family.to_lowercase(), FontVariant::default())?);
+        let has = |face: &FontInfo| !face.is_last_resort() && letters.iter().all(|of| has_letter(Some(face), of));
+        let with = book.families().filter(|(family, _)| usual(family).is_some_and(has));
+        with.map(|(family, _)| family.to_owned()).collect()
+    }
+
     /// The faces that have a letter.
     fn having(&self, letter: char) -> Arc<Vec<usize>> {
         let mut known = self.having.lock().unwrap_or_else(PoisonError::into_inner);
@@ -678,6 +687,16 @@ pub fn families() -> Vec<Family> {
     let mut out: Vec<Family> = fonts.book().families().map(|(name, _)| one(name)).collect();
     out.sort_by_key(|of| of.name.to_lowercase());
     out.dedup_by(|a, b| a.name == b.name);
+    out
+}
+
+/// The families that have every one of some letters, each with what is over and under it, as they are upright and of the usual
+/// weight; those of a document that carries these files too.
+pub fn families_with(letters: &[String], carried: &[PathBuf]) -> Vec<String> {
+    let own = Fonts::gathered(Path::new(""), carried, std::iter::empty());
+    let mut out: Vec<String> = [fonts(), &own].into_iter().flat_map(|fonts| fonts.with_letters(letters)).collect();
+    out.sort_by_key(|family| family.to_lowercase());
+    out.dedup_by_key(|family| family.to_lowercase());
     out
 }
 
@@ -1028,6 +1047,27 @@ mod tests {
         };
         assert_eq!([of("Noto Sans Armenian"), of("Noto Serif Armenian")], [Kind::Sans, Kind::Serif]);
         assert_eq!(of("Mekhitar"), Kind::Serif, "nothing says what it is");
+    }
+
+    #[test]
+    fn the_families_that_have_all_of_some_letters_are_told() {
+        let own = |letters: &str| {
+            let letters: Vec<String> = letters.split(' ').map(str::to_owned).collect();
+            let with = families_with(&letters, &[]).into_iter();
+            with.filter(|family| fonts().whose(family) == Some(Whose::Glaukopis)).collect::<Vec<_>>()
+        };
+        // Andika has the first of these letters, and not the second. A letter may be typed with its accent after it.
+        assert!(own("α").contains(&"Andika".to_owned()) && !own("α ε").contains(&"Andika".to_owned()));
+        let greek = own("α ε ἄ ω\u{314}\u{301}");
+        assert!(["Literata", "Inter", "Libertinus Serif"].iter().all(|family| greek.contains(&(*family).to_owned())));
+        let hebrew = ["Liberation Mono", "Liberation Sans", "Liberation Serif", "Libertinus Serif"];
+        assert_eq!(own("ש ה \u{fb2a}"), hebrew, "and not Libertinus Sans, which lacks the last");
+        // And that of a file that the document carries.
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("Own.ttf");
+        std::fs::write(&file, renamed(&of_glaukopis("courier-prime/CourierPrime-Regular.ttf"))).unwrap();
+        let with = families_with(&["é".to_owned()], &[file]);
+        assert!(with.contains(&OWN.to_owned()) && with.is_sorted_by_key(|family| family.to_lowercase()), "{with:?}");
     }
 
     #[test]

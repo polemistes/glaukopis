@@ -659,6 +659,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     family: "Courier Prime".into(),
                     letters: "λש".into(),
                     set_in: vec!["Noto Sans".into()],
+                    scripts: vec!["Grek".into(), "Hebr".into()],
                 },
                 Trouble::Work { id: "gone".into() },
                 Trouble::Said { words: "A remark.".into() },

@@ -27,6 +27,7 @@ use crate::read::order::Is;
 use crate::read::picture::Framed;
 use crate::read::reading::{Element, Item, Place, Step, Text, What};
 use crate::read::ready::InFonts;
+use crate::read::scripts;
 use crate::read::settings::{Look, key_of};
 use crate::read::shapes::{Node, Run, Shape};
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
@@ -210,8 +211,16 @@ pub enum Trouble {
     Covered { page: usize, by: usize, place: Place },
     /// A font that is not there, and what is set in its place.
     Font { family: String, instead: String },
-    /// Letters that a font has not, the first of them, and the fonts they are set in.
-    Letters { family: String, letters: String, set_in: Vec<String> },
+    /// Letters that a font has not, the first of them, and the fonts they are set in; and the scripts that all of them are
+    /// of, each by the four letters that Unicode has for it, for which another font can be chosen. A sign of no script has
+    /// none, and nor have the letters of a formula, which no font for a script is for.
+    Letters {
+        family: String,
+        letters: String,
+        set_in: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        scripts: Vec<String>,
+    },
     /// A work that is cited and nothing is known of, by its id.
     Work { id: String },
     /// What else was said while the document was read.
@@ -562,6 +571,7 @@ struct Asked {
     faces: Vec<Font>,
     letters: BTreeSet<char>,
     set_in: BTreeSet<String>,
+    scripts: BTreeSet<&'static str>,
 }
 
 #[derive(Default)]
@@ -599,13 +609,21 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         for (n, face) in text.shaped.faces.iter().enumerate() {
             let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
             let variant = clusters.clone().next().map(|of| text.ready.pieces[usize::from(of.piece)].look.variant());
-            let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
+            let letters = clusters.filter_map(|of| text.ready.text.get(of.start..of.end));
             // Nothing is asked of those that are of the font itself, which are the most.
-            let borrowed: BTreeSet<char> = letters.filter(|_| face.asked.is_some()).collect();
-            // A letter may be of another font for an accent over it: that alone is what the font has not.
+            let borrowed: BTreeSet<&str> = letters.filter(|_| face.asked.is_some()).collect();
+            // A letter is of another font for the rest of its word, or for an accent over it: what the font has not is
+            // told alone, and the script of the accent is that of its letter.
             let asked = face.asked.as_deref().zip(variant);
-            let lacks = |letter: &char| asked.is_some_and(|(family, variant)| there.lacks(family, variant, *letter));
-            all.add(face.font.font(), face.asked.as_deref(), borrowed.into_iter().filter(lacks));
+            let lacks = |letter: &char| {
+                asked.is_some_and(|(family, variant)| !letter.is_whitespace() && there.lacks(family, variant, *letter))
+            };
+            let lacking = borrowed.iter().flat_map(|of| of.chars()).filter(lacks);
+            all.add(face.font.font(), face.asked.as_deref(), lacking);
+            if let Some(asked) = &face.asked {
+                let of = borrowed.iter().filter(|of| of.chars().any(|letter| lacks(&letter)));
+                all.of(asked).scripts.extend(of.filter_map(|of| scripts::code_of(of)));
+            }
         }
     });
     book.flow.formulas(&mut |InFonts { asked, faces }| {
@@ -625,7 +643,7 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         all.of(&look.font).asked = true;
     }
     let (mut used, mut said) = (Vec::new(), Vec::new());
-    for Asked { name: family, asked, not_for_formulas, faces, letters, set_in } in all.0.into_values() {
+    for Asked { name: family, asked, not_for_formulas, faces, letters, set_in, scripts } in all.0.into_values() {
         if not_for_formulas {
             said.push(Trouble::Font { family: family.clone(), instead: FOR_FORMULAS.to_owned() });
         }
@@ -644,7 +662,9 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         let carrying = there.files_of(&family, &faces, asked);
         if !letters.is_empty() {
             let letters = letters.iter().take(LETTERS).collect();
-            said.push(Trouble::Letters { family: family.clone(), letters, set_in: set_in.into_iter().collect() });
+            let scripts = scripts.into_iter().map(str::to_owned).collect();
+            let set_in = set_in.into_iter().collect();
+            said.push(Trouble::Letters { family: family.clone(), letters, set_in, scripts });
         }
         let Carrying { files, restricted, largest } = carrying;
         used.push(FontUsed { family, whose, files, restricted, largest });

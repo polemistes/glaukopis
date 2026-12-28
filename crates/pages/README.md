@@ -393,7 +393,9 @@ that. Which script a letter is of, is what Unicode says; no script has a name in
 at both sides of them, which are looked for in the whole of the text and not in the stretch alone, and at an end of it
 in its other end. What a word lacks in that font is borrowed as every word is, from the font of its look first. The fonts
 for scripts are in the key of every look, though they are none of its settings. *Else* a Greek paragraph has spaces and
-full stops of another font than its letters, or a text stands as it was when the font is changed.
+full stops of another font than its letters, or a text stands as it was when the font is changed. What a font lacks is
+told with the scripts it is of (`Trouble::Letters`), so that a font for one can be chosen where it is told: among those that
+have all the letters of it that are on the pages (`Book::scripts`, `Fonts::with_letters`).
 
 **A letter is of one font** with all that is over and under it, also in a word that no font has all of: the first of those
 it may be set in that has it so (`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and

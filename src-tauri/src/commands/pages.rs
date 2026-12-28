@@ -180,6 +180,17 @@ pub async fn pages_font(app: AppHandle, family: String, carried: Vec<String>) ->
     blocking(move || Ok(pages::font_has(&family, &self::carried(&app.state::<AppState>(), &carried)))).await
 }
 
+/// The families of fonts that have every one of some letters, each with what is over and under it, of those there are and
+/// of the files that the document carries.
+#[tauri::command]
+pub async fn pages_fonts_with(
+    app: AppHandle,
+    letters: Vec<String>,
+    carried: Vec<String>,
+) -> CommandResult<Vec<String>> {
+    blocking(move || Ok(pages::font_families_with(&letters, &self::carried(&app.state::<AppState>(), &carried)))).await
+}
+
 /// The file of the letters of a family that pages can be set in, so bold, upright or italic, for a window that is to show
 /// them; empty where it has not such. The window of a note alone has no state, and no document that carries any.
 #[tauri::command]

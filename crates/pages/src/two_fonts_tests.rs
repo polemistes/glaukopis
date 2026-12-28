@@ -176,11 +176,15 @@ fn what_a_font_has_not_is_told_of_with_the_font_it_is_of() {
         ("ἄρα Ὦ ὥρα", "ἄὥὮ"),
         // It has the accent of the one, and the letter of the other.
         ("ο\u{301} α\u{342}", "\u{342}ο"),
+        ("a ★ b", "★"),
     ] {
         let design = small(300.0, 200.0, json!({"text": {"font": "Andika"}}));
         let book = Book::new(read_in(&of(vec![para(vec![text(words)])]), &design, "chicago-author-date"), design);
         let said = told(&book, &[]).trouble;
-        let [Trouble::Letters { family, letters, set_in }] = &said[..] else { panic!("{said:?}") };
+        let [Trouble::Letters { family, letters, set_in, scripts }] = &said[..] else { panic!("{said:?}") };
+        // The accent that is lacking alone is of the script of its letter, and a star is of none.
+        let script = if lacking == "★" { &[][..] } else { &["Grek".to_owned()][..] };
+        assert_eq!(scripts, script, "{words}");
         assert_eq!((family.as_str(), letters.as_str(), &set_in[..]), ("Andika", lacking, &["Inter".to_owned()][..]));
     }
 }
@@ -228,7 +232,7 @@ fn what_the_font_of_a_script_has_not_is_told_of_it_and_not_of_the_font_of_the_lo
     let words = "A word, λαθεν, and θα.";
     let book = Book::new(read_in(&of(vec![para(vec![text(words)])]), &design, "chicago-author-date"), design);
     let made = told(&book, &[]);
-    let [Trouble::Letters { family, letters, set_in }] = &made.trouble[..] else { panic!("{:?}", made.trouble) };
+    let [Trouble::Letters { family, letters, set_in, .. }] = &made.trouble[..] else { panic!("{:?}", made.trouble) };
     assert_eq!((family.as_str(), letters.as_str(), &set_in[..]), ("Andika", "εν", &["Literata".to_owned()][..]));
     assert!(made.fonts.iter().any(|of| of.family == "Andika"), "it is a font that the pages are set in");
 }

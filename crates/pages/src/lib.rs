@@ -353,6 +353,9 @@ pub use read::fonts::Whose;
 /// What a family has that can be chosen.
 pub use read::fonts::has_with as font_has;
 
+/// The families that have every one of some letters.
+pub use read::fonts::families_with as font_families_with;
+
 /// Its weights, its widths, its italic, and the features of its letters.
 pub use read::fonts::FontHas;
 

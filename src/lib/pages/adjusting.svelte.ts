@@ -982,6 +982,11 @@ export class Adjusting {
     return this.#pages.scripts();
   }
 
+  /** The fonts that have every letter of a script that the document has; nothing where that cannot be had. */
+  fontsFor(script: string): Promise<string[] | null> {
+    return this.#pages.fontsFor(script, [...new Set(this.carried.map(({ hash }) => hash))]);
+  }
+
   /** Those of the colours or the fonts of the document that the writer has put there, by their names, and those that were changed. */
   namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {
     const typed = heldAt(this.#project, this.#at)?.design?.[kind] as object | undefined;

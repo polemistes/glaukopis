@@ -516,8 +516,11 @@ export type Trouble =
   | { kind: 'covered'; page: number; by: number; place: TextPlace }
   /** A font that is not there, and what is set in its place. */
   | { kind: 'font'; family: string; instead: string }
-  /** Letters that a font has not, the first of them, and the fonts they are set in. */
-  | { kind: 'letters'; family: string; letters: string; set_in: string[] }
+  /**
+   * Letters that a font has not, the first of them, and the fonts they are set in; and the scripts that all of
+   * them are of, by the four letters that Unicode has for each, where they are of any.
+   */
+  | { kind: 'letters'; family: string; letters: string; set_in: string[]; scripts?: string[] }
   /** A work that is cited and nothing is known of, by its id. */
   | { kind: 'work'; id: string }
   /** What else was said while the document was read. */
@@ -1173,6 +1176,10 @@ export interface FontHas {
 
 export const pagesFont = (family: string, carried: readonly string[] = []) =>
   call<FontHas | null>('pages_font', { family, carried });
+
+/** The families that have every one of some letters, of those there are and of the files that a document carries, by their hashes. */
+export const pagesFontsWith = (letters: readonly string[], carried: readonly string[] = []) =>
+  call<string[]>('pages_fonts_with', { letters, carried });
 
 /** Letters of a font: how bold they are, and whether they are the italic. */
 export interface Letters {

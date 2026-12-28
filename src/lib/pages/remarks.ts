@@ -5,13 +5,14 @@
 
 import type { PageOf, Trouble } from '$lib/api/pages';
 import { fontWords, type FontTold } from '$lib/document/carrying-fonts';
-import { languages, t } from '$lib/i18n';
+import { languages, scriptName, t } from '$lib/i18n';
 import { isNameOfDrawn } from './told';
 
-/** Something that can be done of what there is to know: a word, and what it does. */
+/** Something that can be done of what there is to know: a word, and what it does. One that opens a menu is told where it stands. */
 export interface Choice {
   label: string;
-  run: () => void;
+  run: (button: HTMLElement) => void;
+  menu?: boolean;
 }
 
 /** Something to know; of a page, where it is of one; and what can be chosen of it. */
@@ -65,10 +66,27 @@ function ofFont(x: Trouble): string | null {
   }
 }
 
+/** What there is to know of a font, with the choice of another for each script that it lacks letters of. */
+function ofFontNamed(
+  x: Trouble,
+  chooseFor?: (script: string, button: HTMLElement) => void,
+): Remark[] {
+  const words = ofFont(x);
+  if (words === null) return [];
+  const scripts = x.kind === 'letters' && chooseFor ? (x.scripts ?? []) : [];
+  const choices = scripts.map((script) => ({
+    label: t('pages-font-for-script', { script: scriptName(script) }),
+    run: (button: HTMLElement) => chooseFor!(script, button),
+    menu: true,
+  }));
+  return [{ words, ...(choices.length ? { choices } : {}) }];
+}
+
 /**
  * What there is to know: of the pages first, in their order, then of all of
  * them, the fonts first, with those that are carried only as the writer says
- * (`fonts`, and how that is said, `choose`). The works that were not found are one.
+ * (`fonts`, and how that is said, `choose`). `chooseFor` has a font chosen for a
+ * script. The works that were not found are one.
  * `contains` gives the name of what a box contains, by its id.
  */
 export function remarksOf(
@@ -77,6 +95,7 @@ export function remarksOf(
   fonts: readonly FontTold[] = [],
   choose?: (family: string, carried: boolean) => void,
   contains: (id: string) => string = () => '',
+  chooseFor?: (script: string, button: HTMLElement) => void,
 ): Remark[] {
   /** What a box is called: by what it contains, or by its name, but where that is one the program gave a box that was drawn. */
   const boxOf = (x: Extract<Trouble, { kind: 'over' }>) =>
@@ -106,7 +125,7 @@ export function remarksOf(
   const works = trouble.filter((x) => x.kind === 'work').length;
   return [
     ...ofPages,
-    ...trouble.flatMap((x) => ofFont(x) ?? []).map((words) => ({ words })),
+    ...trouble.flatMap((x) => ofFontNamed(x, chooseFor)),
     ...ofFontsTold(fonts, choose),
     ...(works ? [{ words: t('pages-works-gone', { count: works }) }] : []),
     ...trouble.flatMap((x) => (x.kind === 'said' ? [{ words: x.words }] : [])),

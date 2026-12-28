@@ -101,5 +101,6 @@ pub use glaukopis_pages::{
     Leads, LettersLine, Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapNumber, MapPanel, MapSign,
     MapThing, Margins, Nearer, Nearest, Node, NumbersHold, NumbersOf, NumbersTold, On, PageEdge, PageLaid, PageMap,
     PageNumbers, PageOf, PagesMade, Place, Repeats, Rule, Run, ScriptUsed, Scripts, Shape, Spot, Step, There, Thing,
-    Trouble, Unheld, Untied, Whose, Why, font_families, font_file, font_has, known, said_of, settle_fonts,
+    Trouble, Unheld, Untied, Whose, Why, font_families, font_families_with, font_file, font_has, known, said_of,
+    settle_fonts,
 };

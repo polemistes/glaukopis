@@ -1718,7 +1718,8 @@ While the pages are shown, the bar has
 - a triangle with a number, where there is something you should know: an image
   whose file is gone, a box on a page with more in it than it has room for, a
   font that is not there or does not have all the letters of your text, with the
-  font that is used instead, a font that is kept in the document only as you say,
+  font that is used instead (and with a font to be chosen for the script of the
+  letters, see *The fonts*), a font that is kept in the document only as you say,
   with your answer, or a work cited that was not found. Press it for the list, and a line of the list that
   names a page to go there;
 - **Levels**, which opens beside the pages, in the place of the panel, what each level of the
@@ -3011,7 +3012,9 @@ from one of your computer, whose files the document then keeps too. The whole wo
 then set in that font, so that no word is of two fonts. A letter with an accent that a
 font has only in parts, as Andika has the α and the accents of ἄ, is one that it does not
 have. The triangle says which letters are lacking and what is used, and you can choose
-another font for those words, or for all letters of the script they are of.
+another font for those words. Or press **Font for Greek** there, or whichever script it is,
+and choose one for all letters of it: it offers those that have every letter of the script
+that your document uses, so that nothing is taken from another font any more.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
 along: the program that opens the file uses what the computer has. The fonts

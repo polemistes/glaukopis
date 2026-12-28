@@ -7648,6 +7648,10 @@ export const pagesMade: pages.PagesMade = {
       "family": "Courier Prime",
       "kind": "letters",
       "letters": "λש",
+      "scripts": [
+        "Grek",
+        "Hebr"
+      ],
       "set_in": [
         "Noto Sans"
       ]

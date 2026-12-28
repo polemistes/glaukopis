@@ -506,8 +506,14 @@
         <div class="chosen" data-pages-choices>
           <p>{words}</p>
           <span>
-            {#each choices as { label, run }}
-              <button type="button" class="choice" onclick={run}>{label}</button>
+            {#each choices as { label, run, menu }}
+              <button
+                type="button"
+                class="choice"
+                aria-haspopup={menu ? 'menu' : undefined}
+                onclick={(event) => run(event.currentTarget)}
+                >{label}{#if menu}<ChevronDown size={12} aria-hidden="true" />{/if}</button
+              >
             {/each}
           </span>
         </div>
@@ -721,6 +727,9 @@
     padding: 0 8px 5px;
   }
   .told .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     padding: 2px 8px;
     border: 1px solid var(--line);
     color: var(--ink);

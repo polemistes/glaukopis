@@ -100,6 +100,7 @@
   import Dragged from './moving/Dragged.svelte';
   import Moved from './moving/Moved.svelte';
   import { Moving } from './moving/moving.svelte';
+  import { chooseFontFor } from './fields/font-for-script';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
   import { elementName } from './told';
@@ -1583,6 +1584,7 @@
         project.node(id)
           ? elementName({ project, called: pages.called }, id)
           : t('pages-thing-picture'),
+      (script, button) => void chooseFontFor(script, button, adjusting),
     );
   /** Gives the pages the keys. */
   export const focus = () => {
