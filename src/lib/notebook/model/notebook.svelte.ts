@@ -39,7 +39,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import * as Y from 'yjs';
 import { widthFor } from '$lib/project/model/picture-width';
 import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
-import { aboutOf, PAGE_SAYS, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
+import { aboutOf, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { raiseForm } from '$lib/project/model/form';
@@ -74,7 +74,10 @@ import type {
   About,
   BoxRecord,
   HeldFile,
+  NewShapedSnippet,
+  NewSnippet,
   NewSource,
+  NewTextSnippet,
   SnippetImage,
   SnippetKind,
   SnippetRecord,
@@ -99,8 +102,6 @@ export const SNIPPETS_FORM = 3;
 
 /** Origin of what the notebook records of itself: what became of a piece, and a file a snippet was found to hold. */
 const RECORD = 'record';
-
-export { aboutOf, PAGE_SAYS };
 
 /** A snippet as the document holds it. */
 type YSnippet = Y.Map<unknown>;
@@ -189,50 +190,6 @@ interface Reading {
   hashes: Set<string>;
   /** Whether it is of the new shape, whose sources are its own and not those of what it holds. */
   shaped: boolean;
-}
-
-/** What a snippet is made with, beside its text. */
-export interface NewSnippet {
-  /** Its id, where it is given one made of what it came of; else a new one. Read by the tree of Snippets alone. */
-  id?: string;
-  name?: string;
-  /** When it was collected; now, to the thousandth of a second, where none is given. */
-  made?: string;
-  /** Its box; the first where none is given, or the box is not there. */
-  box?: string;
-  tags?: string[];
-  at?: Point | null;
-  width?: number | null;
-  /** False for a snippet taken in from elsewhere, which has not been looked at. */
-  seen?: boolean;
-}
-
-/** What a snippet of the new shape is made with, beside what every snippet is made with (stage 3). */
-export interface NewShapedSnippet extends NewSnippet {
-  /** Its sources, in their order. */
-  sources?: string[];
-  /** What is known of it: the way it came, and the device and the writer, which the caller knows and the notebook does not. */
-  about?: About;
-  /**
-   * Its name where one is given; else what names begin with (the setting,
-   * where `prefix` is not given) and the time it was collected, numbered
-   * where another has that name.
-   */
-  name?: string;
-  /** What names begin with, in place of the setting. */
-  prefix?: string;
-  /**
-   * A snippet it is made from or beside: it lies after that one in its
-   * stack where that one lies in a stack, else beside its card on the
-   * surface; in its box either way, whatever `box` and `at` say.
-   */
-  after?: string;
-}
-
-/** What a text snippet of the new shape is made with. */
-export interface NewTextSnippet extends NewShapedSnippet {
-  /** Of a text taken in, its words as they read when it was collected, paragraphs by a line break. */
-  first?: string;
 }
 
 type BoxChanges = typeof boxChanges;

@@ -1,7 +1,7 @@
 /**
- * What a tree of what is taken in is made of (`tree/snippets.svelte.ts`): the
- * snippets, the sources, the files the snippets hold, and the boxes the
- * snippets lie in; and what a snippet is made with.
+ * What the notebook is made of, as the interface reads it: its snippets, the
+ * sources of what was taken in, the passages taken, the files its snippets
+ * hold, and the boxes the snippets lie in (`docs/plans/the-notebook.md`).
  */
 
 import type { Block } from '$lib/api/text';
@@ -21,8 +21,30 @@ export type {
   Way,
 } from '$lib/project/model/sources';
 
+/** Words taken in from elsewhere: where they came from, how they read when they were taken, and when. */
+export interface Passage {
+  id: string;
+  /** None, where that has not been given. */
+  source: string | null;
+  text: string;
+  taken: string;
+}
+
 /** A file a snippet holds, by its hash. */
 export type { HeldFile } from '$lib/project/model/files';
+
+/** What became of a snippet or a stack, or of a piece of a note of the old shape. */
+export interface Went {
+  /** Of `element`, it went into a map as an element, or into the text of one made of a stack it lay in. */
+  what: 'text' | 'quotation' | 'figure' | 'reference' | 'file' | 'element';
+  /** The project it went into, and what it was called then. */
+  project?: string;
+  name?: string;
+  element?: string;
+  /** Of `element`, what the element was called when it was made. */
+  called?: string;
+  when: string;
+}
 
 /**
  * A piece of a snippet: what is dragged and what goes somewhere. `from` and
@@ -70,6 +92,18 @@ export interface SnippetImage {
   alt?: string;
 }
 
+/**
+ * A file of a note of the old shape that is neither text nor image, waiting
+ * for a computer to put it in Files (the document's `toFiles`).
+ */
+export interface ToFile {
+  hash: string;
+  name: string;
+  extension: string;
+  /** Its source, where it had one. */
+  source: string | null;
+}
+
 /** A snippet as the interface reads it. */
 export interface SnippetRecord {
   id: string;
@@ -111,6 +145,7 @@ export interface SnippetRecord {
   sources: (string | null)[];
   /** The first picture it holds, for the lists: of an image snippet, its image. */
   picture: { hash: string; extension: string } | null;
+  went: Went[];
   /**
    * The box it lies in: `FIRST_BOX` where it was given none, or its box is
    * gone; where it lies in a stack, the box of the stack at the top of it.
@@ -160,6 +195,8 @@ export interface StackRecord {
   stacks: string[];
   /** The snippets in it at every depth. */
   count: number;
+  /** What became of it: of a stack a note of several things became, what became of the note. */
+  went: Went[];
 }
 
 /** A place on the surface of a box, in its pixels. */
@@ -174,6 +211,24 @@ export interface BoxRecord {
   /** Given by the writer; empty for the first box while it has none, which the interface names. */
   name: string;
   /** What it sorts by among the boxes; empty for the first, which stands first. */
+  order: string;
+}
+
+/** A tag, with how many snippets have it. */
+export interface TagCount {
+  tag: string;
+  count: number;
+}
+
+/** A starting text of a new snippet: its name, its lines, and the kind of paragraph they are. */
+export interface StartRecord {
+  id: string;
+  name: string;
+  /** Its lines, each a paragraph, apart by a line break. */
+  text: string;
+  /** The kind of paragraph its lines are: an id of the editor's catalogue; empty for text. */
+  begins: string;
+  /** What it sorts by among the starting texts. */
   order: string;
 }
 

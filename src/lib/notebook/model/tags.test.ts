@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { Notebook } from './notebook.svelte';
 import { cleanTag, compareWords } from './tags';
 
 describe('a tag cleaned', () => {
@@ -21,6 +23,28 @@ describe('a tag cleaned', () => {
       'Homer',
       'homer',
       'Ø',
+    ]);
+  });
+});
+
+describe('the tags of snippets', () => {
+  it('a snippet deleted takes its tags out of the count', () => {
+    const nb = new Notebook();
+    const a = nb.addSnippet({ tags: ['one', 'two'] });
+    nb.addSnippet({ tags: ['two'] });
+    nb.ySnippets.delete(a);
+    expect(nb.tags).toEqual([{ tag: 'two', count: 1 }]);
+  });
+
+  it('a loaded notebook counts its tags', () => {
+    const nb = new Notebook();
+    nb.addSnippet({ tags: ['x'] });
+    nb.addSnippet({ tags: ['x', 'y'] });
+    const again = new Notebook();
+    again.load(Y.encodeStateAsUpdate(nb.doc), []);
+    expect(again.tags).toEqual([
+      { tag: 'x', count: 2 },
+      { tag: 'y', count: 1 },
     ]);
   });
 });

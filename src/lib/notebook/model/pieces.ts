@@ -205,6 +205,39 @@ export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   });
 }
 
+/** What a snippet's pieces hold that has a source: the passages its words were taken in, and its files, in the order met, each once. */
+export type Met = { passage: string } | { hash: string };
+
+export function metOf(pieces: Piece[]): Met[] {
+  const out: Met[] = [];
+  const seen = new Set<string>();
+  const meet = (key: string, met: Met) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(met);
+  };
+  for (const piece of pieces) {
+    if (piece.kind === 'file') {
+      if (piece.hash) meet(`f:${piece.hash}`, { hash: piece.hash });
+      continue;
+    }
+    // In the order they stand: a picture after the words before it.
+    eachBlock(piece.blocks, (b) => {
+      if (b.kind === 'figure' && b.file) meet(`f:${b.file}`, { hash: b.file });
+      const visit = (list: Inline[]) => {
+        for (const i of list) {
+          if (i.kind === 'text') {
+            const passage = passageOf(i.marks);
+            if (passage) meet(`p:${passage}`, { passage });
+          } else if (i.kind === 'footnote') visit(i.content);
+        }
+      };
+      if (b.kind === 'paragraph') visit(b.content);
+    });
+  }
+  return out;
+}
+
 /** The text of the pieces, as plain text: a line to a paragraph; files by their names. */
 function piecesText(pieces: Piece[]): string {
   return pieces

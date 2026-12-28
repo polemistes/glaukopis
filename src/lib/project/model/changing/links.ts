@@ -1,7 +1,8 @@
 /**
  * Associations between elements, with the words that name them, an arrow
  * and a colour. These are methods of `Project`, which takes them in (see
- * there).
+ * there); those that change a link once it is made are the notebook's too,
+ * whose links between snippets are the same thing.
  *
  * In the document a link is a map of `from`, `to`, and where they are given
  * `label` (its words, in lines), `arrow` (`to`, `from` or `both`; absent for

@@ -1,23 +1,28 @@
 /**
- * What comes from outside as a tree of elements, which is kept nowhere: it is made
- * there before it is a document (`into-documents.ts`). The document is a
+ * Snippets as a tree of elements: what comes from outside is made in one that
+ * is kept nowhere, before it is a document (`into-documents.ts`), and what
+ * Snippets held is read as one, to be converted (`converting.ts`). The document is a
  * project's, opened by the project's own code (`Project`), and belongs to no
- * project: its top is what is taken in, as a whole; a box is an element directly under
+ * project: its top is Snippets itself; a box is an element directly under
  * it, the first box (`FIRST_BOX`) first; under a box, an element with
  * elements under it is a stack, and one with none a snippet, a text snippet
  * one whose text is words and an image snippet one whose text is one
  * figure, its picture.
  *
- * What is read (`notebook/model/types.ts`) is a record for each snippet and each stack,
+ * What is read is what was read of the notebook before
+ * (`notebook/model/types.ts`): a record for each snippet and each stack,
  * made from what the project reads of the element (`NodeRecord`: its name,
  * when it was collected, tags, looked at, first reading, the size of its
  * card, sources, what is known of it) and from where it stands in the tree.
- * Where a snippet or a stack lies on the one surface of the tree is kept with
- * its top (`surface`), whatever it is kept in: a thing put into a stack lies on the surface no more.
+ * Where a snippet or a stack lies on the one surface of Snippets is kept with
+ * its top (`surface`, `docs/plans/the-surface-without-frames.md`), whatever
+ * it is kept in: a thing put into a stack lies on the surface no more.
  *
- * Beside the elements the document keeps, at its top, `files`, by hash, the
- * files its snippets hold, what they are called, where they came from and what
- * was read in them; and `settings`, what names begin with (`prefix`). Sources are the
+ * Beside the elements the document keeps, at its top, what Snippets keeps of
+ * its own: `files`, by hash, the files its snippets hold, what they are
+ * called, where they came from and what was read in them; `settings`, what
+ * is the same on every device (what names begin with, `prefix`, and the box
+ * that receives, `receiving`). Sources are the
  * project's (`sources`), links its associations (`links`).
  *
  * The records are made anew for the elements a change touched; where the
@@ -34,7 +39,7 @@ import * as Y from 'yjs';
 import { widthFor } from '$lib/project/model/picture-width';
 import { writeBody } from '$lib/project/model/blocks';
 import { markUnlisted } from '$lib/projects/elsewhere';
-import { makeNode } from '$lib/project/model/changing/elements';
+import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import type { FileToHold } from '$lib/project/model/changing/files';
 import {
   imageIdOf,
@@ -69,6 +74,7 @@ import type {
   SnippetRecord,
   Source,
   StackRecord,
+  Went,
 } from '../model/types';
 
 /**
@@ -166,11 +172,13 @@ function sameStack(a: StackRecord, b: StackRecord): boolean {
   );
 }
 
+const NO_WENT: Went[] = [];
+
 export class SnippetTree {
   /** The document, a project's. */
   readonly project: Project;
   readonly yFiles: Y.Map<unknown>;
-  /** What names begin with (`prefix`). */
+  /** What is the same on every device: what names begin with (`prefix`), the box that receives (`receiving`). */
   readonly ySettings: Y.Map<unknown>;
 
   // ---- what the page reads ----
@@ -179,6 +187,8 @@ export class SnippetTree {
   readonly stacks = new SvelteMap<string, StackRecord>();
   /** The boxes: the first, then the rest in their order. */
   boxes = $state.raw<BoxRecord[]>([{ id: FIRST_BOX, name: '', order: '' }]);
+  /** The box that receives what is made outside the page of Snippets. */
+  receiving = $state<string>(FIRST_BOX);
   /** What the names of snippets made without one begin with; empty where nothing is set. */
   prefix = $state('');
 
@@ -350,6 +360,8 @@ export class SnippetTree {
       was.some((b, i) => b.id !== boxes[i].id || b.name !== boxes[i].name)
     )
       this.boxes = boxes;
+    const said = str(this.ySettings.get('receiving'));
+    this.receiving = said && boxes.some((b) => b.id === said) ? said : FIRST_BOX;
   }
 
   /** What was read of an element's text, read now where it was not or has changed since. */
@@ -473,6 +485,7 @@ export class SnippetTree {
           snippets: children.filter((c) => !(tree.children.get(c)?.length ?? 0)),
           stacks: children.filter((c) => (tree.children.get(c)?.length ?? 0) > 0),
           count: countOf(id),
+          went: NO_WENT,
         };
         const before = this.stacks.get(id);
         this.#names.change(before?.name ?? null, record.name);
@@ -500,6 +513,7 @@ export class SnippetTree {
         holds: read.holds,
         sources: n.sources,
         picture: read.picture,
+        went: NO_WENT,
         box: at.box,
         in: at.in,
         at: place ? { x: place.x, y: place.y } : null,
@@ -943,6 +957,40 @@ export class SnippetTree {
       });
     });
     return id;
+  }
+
+  /** Deletes a box, not the first: what lies in it goes to the first, and lies nowhere on the surface. */
+  deleteBox(id: string) {
+    if (id === FIRST_BOX || !this.#isBox(id)) return;
+    this.transact(() => {
+      const first = this.#firstBox();
+      const moving = this.#childrenNow(id);
+      const lo = this.#childrenNow(first).at(-1);
+      const keys = moving.length
+        ? generateNKeysBetween(lo ? this.#orderOf(lo) : null, null, moving.length)
+        : [];
+      moving.forEach((child, i) => {
+        const n = this.project.yNodes.get(child)!;
+        n.set('parent', first);
+        n.set('order', keys[i]);
+      });
+      const tree = this.project.tree();
+      const all = [...moving];
+      for (let i = 0; i < all.length; i++) all.push(...(tree.children.get(all[i]) ?? []));
+      for (const x of all) this.#unplaceFrom(x);
+      if (str(this.ySettings.get('receiving')) === id) this.ySettings.delete('receiving');
+      // The box alone: what was under it is under the first now, which the tree read before the change does not know.
+      deleteNodes(this.project, new Set([id]));
+    });
+  }
+
+  /** Makes a box the one that receives what is made outside the page of Snippets. */
+  receiveIn(id: string) {
+    if (!this.#isBox(id) || this.receiving === id) return;
+    this.transact(() => {
+      if (id === FIRST_BOX) this.ySettings.delete('receiving');
+      else this.ySettings.set('receiving', id);
+    });
   }
 
   // =====================================================================

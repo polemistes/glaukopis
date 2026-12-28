@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { beginsOf, holdsOf, piecesOf, pictureOf, wordsOf } from './pieces';
+import { beginsOf, holdsOf, metOf, piecesOf, pictureOf, wordsOf } from './pieces';
 
 const HASH = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -93,6 +93,7 @@ describe('the pieces of a snippet', () => {
   it('taken words within a paragraph of one’s own leave it one’s own', () => {
     const f = snippet(p('As Homer says, ', { text: 'the wrath', passage: 'P1' }, ' is first.'));
     expect(shape(f)).toEqual([['own', 0, 1]]);
+    expect(metOf(piecesOf(f))).toEqual([{ passage: 'P1' }]);
     expect(holdsOf(piecesOf(f))).toMatchObject({ own: true, passages: true });
   });
 
@@ -108,6 +109,7 @@ describe('the pieces of a snippet', () => {
     expect(pieces[1]).toMatchObject({ hash: HASH, extension: 'png', name: 'owl.png' });
     expect(pieces[2]).toMatchObject({ hash: OTHER, extension: 'pdf', name: 'letter.pdf' });
     expect(pictureOf(pieces)).toEqual({ hash: HASH, extension: 'png' });
+    expect(metOf(pieces)).toEqual([{ hash: HASH }, { hash: OTHER }]);
     expect(holdsOf(pieces)).toEqual({
       own: true,
       passages: false,

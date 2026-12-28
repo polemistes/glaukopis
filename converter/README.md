@@ -10,7 +10,8 @@ was taken out of the program on 2026-12-27, as it stood in commit `9af48fab5`, a
 the path it had there.
 
 - `src/lib/notebook/converting.ts` is where one begins; `ConvertingFirst.svelte` is what the window showed.
-- `src/lib/notebook/model/` reads the notebook, `tree/snippets.svelte.ts` the tree of Snippets.
+- What reads the notebook and the tree of Snippets, `src/lib/notebook/model/` and `tree/`, lies in its place
+  in the program again.
 - `crates/core/src/notebook.rs` read both from the disk: `state.bin` and `updates.log` in `notebook/` and in
   `snippets/` of the data folder. They lie there still on a computer that never converted them.
 - `locales/` has the words, `e2e/` the script that tried it, with a data folder of the last version that
