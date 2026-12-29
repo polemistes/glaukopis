@@ -1202,6 +1202,7 @@ mod tests {
             name: "Letter".into(),
             family: crate::document::kinds::Family::Paragraph,
             based_on: "text".into(),
+            ..Default::default()
         }];
         let mut doc = crate::document::Document { kinds: own, ..Default::default() };
         let design = glaukopis_pages::Design::plain();

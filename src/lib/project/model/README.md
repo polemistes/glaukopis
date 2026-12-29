@@ -38,7 +38,7 @@ reads it.
 - **The names of nodes, marks and maps are what is stored.** They are not changed.
 - **A kind is what is said of it, and nothing goes by its name.** Whether it is printed, whether it is kept as written and how
   the document groups its paragraphs is asked of `families.ts`, with the kinds of the writer's own, since each of those has what
-  the one that it is based on has. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
+  the one that it is based on has, but for what is said of itself: that holds before what the catalogue says. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
   asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too
   (`ordinaryKind`).
 - **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the

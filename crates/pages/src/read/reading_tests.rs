@@ -1073,6 +1073,7 @@ fn a_kind_of_ones_own_that_is_based_on_mention_stands_in_quotation_marks() {
         name: id.into(),
         family: glaukopis_document::kinds::Family::Words,
         based_on: based_on.into(),
+        ..Default::default()
     };
     doc.kinds = vec![own("k1", "mention"), own("k2", "term")];
     doc.language = Some("da".into());

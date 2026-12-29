@@ -106,9 +106,14 @@ pub struct Design {
     /// a change of the writer's takes a key from a kind that the type gave it to. The window reads it, and nothing here.
     #[serde(deserialize_with = "keys_said", skip_serializing_if = "BTreeMap::is_empty")]
     pub keys: BTreeMap<String, String>,
-    /// What else is said of a kind of paragraph besides how it looks, by its id. The window reads it, and nothing here.
+    /// What is said of each kind of paragraph and of words besides how it looks, by its id. It is the window's to read, and
+    /// nothing here asks it.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub kinds: BTreeMap<String, KindSaid>,
+    /// The id of the ordinary kind of the document: what a paragraph is where nothing else is said. Where nothing is said
+    /// here, or a change of the writer's says null, it is `text`. Nothing here asks it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ordinary: Option<String>,
     /// The spine of the book that a cover is for, which a panel of its pages can be.
     pub spine: Spine,
 }
@@ -381,16 +386,39 @@ pub struct Begins {
     pub kind: String,
 }
 
-/// What is said of a kind of paragraph besides how it looks.
+/// What is said of a kind of paragraph or of words besides how it looks, which its style says. A kind is there in a
+/// document where the design says a name of it; something else can be said of one that is not there. What is said to be null
+/// is not said. Whether it is printed and kept as written, and how it is grouped, is then as the kind says that it is
+/// based on.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct KindSaid {
+    /// What it is called.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The id of the kind that it is based on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub based_on: Option<String>,
     /// What a paragraph that is given the kind begins with.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub begins: Option<Begins>,
-    /// Whether it stands in the menu of the kinds, where nothing of the document is of it either.
+    /// Whether it stands in the menu of the kinds of paragraph, where nothing of the document is of it either.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub menu: Option<bool>,
+    /// The same of the menu of the kinds of words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub words_menu: Option<bool>,
+    /// Whether it is part of the text that is printed. It is where nobody says it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub printed: Option<bool>,
+    /// Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything
+    /// else. It is not so where nobody says it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_written: Option<bool>,
+    /// How paragraphs of it that stand together are grouped: `lines`, `quote`, `list`, `code`, `glossary` or `none`
+    /// (`crates/document/src/kinds.rs`). A type says it in its file, and the window has no setting for it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
 }
 
 /// What is told of in a contents. Said within the element of one contents, it
@@ -1171,6 +1199,34 @@ mod tests {
     }
 
     #[test]
+    fn what_is_said_of_a_kind_is_kept_through_types_and_changes_and_a_null_lets_it_go() {
+        let of_type = json!({"ordinary": "speech", "kinds": {
+            "quote": {"name": "Quotation", "menu": true, "wordsMenu": false, "begins": {"text": "“", "kind": "term"}},
+            "epigraph": {"name": "Epigraph", "basedOn": "quote", "printed": true, "asWritten": true, "group": "none"},
+        }});
+        let said = laid_over(&Design::plain_said(), &of_type);
+        let first = json!({"kinds/quote/printed": false, "kinds/quote/asWritten": true, "kinds/epigraph/name": null});
+        let then = json!({"ordinary": "verse", "kinds/epigraph/group": "lines", "kinds/quote/wordsMenu": "often"});
+        let changes = [first, then].map(|c| c.as_object().unwrap().clone());
+        let kinds = json!({
+            "quote": {"name": "Quotation", "menu": true, "wordsMenu": false, "begins": {"text": "“", "kind": "term"},
+                "printed": false, "asWritten": true},
+            // One whose name is let go is not there, whatever else is said of it.
+            "epigraph": {"basedOn": "quote", "printed": true, "asWritten": true, "group": "lines"},
+        });
+        let (d, left_out) = Design::with(said.clone(), &changes).unwrap();
+        assert_eq!(left_out, ["kinds/quote/wordsMenu"]);
+        assert_eq!((json!(d.kinds), d.ordinary.as_deref()), (kinds.clone(), Some("verse")));
+        let whole = Design::for_type(said.clone(), &changes).unwrap().design;
+        assert_eq!((&whole["kinds"], &whole["ordinary"]), (&kinds, &json!("verse")));
+        // Which kind is the ordinary one is as the type says, until a change says another or that none is said.
+        assert_eq!(design(said.clone()).ordinary.as_deref(), Some("speech"));
+        let none = Said::from_iter([("ordinary".to_owned(), Value::Null)]);
+        let (d, left_out) = Design::changed(said, &none).unwrap();
+        assert!(d.ordinary.is_none() && left_out.is_empty());
+    }
+
+    #[test]
     fn every_length_of_the_plain_design_can_be_asked_to_be_more() {
         let of_page =
             ["width", "height", "inner", "outer", "top", "foot", "past", "boxes/text/gap", "boxes/text/gapLine"];
@@ -1405,7 +1461,7 @@ mod tests {
         d.styles.insert("pull".into(), Said::from_iter([("based".into(), json!("strong"))]));
         d.styles.insert("kicker".into(), Said::from_iter([("based".into(), json!("standfirst"))]));
         let own =
-            [OwnKind { id: "k1".into(), name: "Letter".into(), family: kinds::Family::Words, based_on: "text".into() }];
+            [OwnKind { id: "k1".into(), family: kinds::Family::Words, based_on: "text".into(), ..Default::default() }];
         d.styles.insert("k1".into(), Said::new());
         let styles = d.text_styles(&own);
         for can in ["text", "standfirst", "abstract", "quote", "code", "title-page", "title-page-title", "kicker"] {

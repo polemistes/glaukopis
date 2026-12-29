@@ -12,8 +12,11 @@
 //! document groups paragraphs of each that stand together, whether a
 //! numbering counts their lines, whether a kind may also stand on words,
 //! what is on no page and what is kept as written, what each is based on, and
-//! what its style is called in Word and Writer. Whoever asks something of a
-//! kind asks it here and not by its name, so that a kind is what is said of it.
+//! what its style is called in Word and Writer. A document says some of this of
+//! its kinds itself, in the list that it is handed over with ([`OwnKind`]): that
+//! is asked first, and the catalogue for what nobody there says ([`facts`]).
+//! Whoever asks something of a kind asks it here and not by its name, so that a
+//! kind is what is said of it.
 //! Two things are asked besides, which belong to what a text is and which every
 //! text has: whether a paragraph is a point of a list ([`Point`]) or a caption
 //! ([`Facts::is_caption`]). A kind that is based on one of these is one, with a
@@ -27,6 +30,8 @@ use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
+use crate::numberings::sound;
+
 /// Of paragraphs, or of words within them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -36,17 +41,30 @@ pub enum Family {
     Words,
 }
 
-/// A kind of the writer's own, as the document carries it: based on another
-/// kind, and as that one where the design says nothing of it.
+/// A kind in the list that a document carries, as one of the writer's own: based on another
+/// kind, and as that one where the design says nothing of it. What is said of it here holds before what the
+/// catalogue says; what cannot be read is as if it was not said.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct OwnKind {
     pub id: String,
     pub name: String,
     pub family: Family,
-    /// The id of the kind it is based on; the ordinary kind, where it says nothing.
+    /// The id of the kind it is based on; empty where it is based on none, and has nothing from any other.
     pub based_on: String,
+    /// Whether it is part of the text that is printed.
+    #[serde(deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
+    pub printed: Option<bool>,
+    /// Whether it is kept as written ([`Entry::as_written`]).
+    #[serde(deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
+    pub as_written: Option<bool>,
+    /// How the document groups paragraphs of it that stand together: one of [`GROUPS`], and any other word is as nothing said.
+    #[serde(deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
 }
+
+/// How the document can group the paragraphs of a kind that stand together ([`Entry::group`]).
+const GROUPS: [&str; 6] = ["lines", "quote", "list", "code", "glossary", "none"];
 
 /// A kind that comes with the application: what it means, as far as the
 /// shape of a text needs to know, and nothing of how it looks. Written as
@@ -186,12 +204,8 @@ pub fn entry_of(id: &str) -> Option<&'static Entry> {
 }
 
 /// What is known of a kind as far as the shape of a text goes: how the
-/// document groups paragraphs of it,
-/// whether it may also stand on words, whether it
-/// is printed, and the kind of the catalogue it rests on. Of a kind of the writer's own, through what it is based on, as
-/// `factsOf` has it in `src/lib/project/model/families.ts`: one based on
-/// nothing, or on nothing that is known, has the facts of the ordinary kind,
-/// and so has one that is not known at all.
+/// document groups paragraphs of it, whether it may also stand on words, whether it
+/// is printed, whether it is kept as written, and the kind of the catalogue it rests on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Facts {
     pub group: &'static str,
@@ -219,19 +233,43 @@ impl Facts {
     }
 }
 
+/// The facts of a kind, by the kinds that the document carries and then the catalogue, as `factsOf` has it in
+/// `src/lib/project/model/families.ts`. From the kind through what each is based on in the list, the first that says a
+/// thing gives it. What none of them says is as the catalogue has it of the first on that way that it knows, or of the
+/// ordinary kind where it knows none. What neither the list nor the catalogue knows is as the ordinary kind.
 pub fn facts(id: &str, own: &[OwnKind]) -> Facts {
     let mut seen: Vec<&str> = Vec::new();
+    let (mut printed, mut as_written, mut group, mut entry) = (None, None, None, None);
     let mut at = renamed(id);
     while seen.len() < 8 && !seen.contains(&at) {
         seen.push(at);
-        if let Some(e) = entry_of(at) {
-            return Facts::of(e);
-        }
-        let Some(kind) = own.iter().find(|k| k.id == at) else { break };
+        let known = entry_of(at);
+        entry = entry.or(known);
+        let Some(kind) = own.iter().find(|k| k.id == at) else {
+            // The catalogue has all that there is to say of one that only it knows.
+            if known.is_some() {
+                break;
+            }
+            at = ordinary_kind();
+            continue;
+        };
+        printed = printed.or(kind.printed);
+        as_written = as_written.or(kind.as_written);
+        group = group.or_else(|| GROUPS.into_iter().find(|group| kind.group.as_deref() == Some(*group)));
         let base = kind.based_on.trim();
-        at = if base.is_empty() { ordinary_kind() } else { renamed(base) };
+        if base.is_empty() {
+            break;
+        }
+        at = renamed(base);
     }
-    Facts::of(entry_of(ordinary_kind()).expect("the ordinary kind is of the catalogue"))
+    let entry = entry.or_else(|| entry_of(ordinary_kind())).expect("the ordinary kind is of the catalogue");
+    let of = Facts::of(entry);
+    Facts {
+        group: group.unwrap_or(of.group),
+        unprinted: printed.map_or(of.unprinted, |printed| !printed),
+        as_written: as_written.unwrap_or(of.as_written),
+        ..of
+    }
 }
 
 /// Which sort of point of a list a paragraph of a kind is; nothing where it is none.
@@ -301,8 +339,24 @@ mod tests {
     fn a_kind_of_the_writers_own_is_read_without_the_look_it_is_sent_with() {
         let sent = r#"{"id":"k1","name":"Letter","family":"words","basedOn":"foreign","look":{"italic":true}}"#;
         let read: OwnKind = serde_json::from_str(sent).unwrap();
-        let is = OwnKind { id: "k1".into(), name: "Letter".into(), family: Family::Words, based_on: "foreign".into() };
+        let is = OwnKind {
+            id: "k1".into(),
+            name: "Letter".into(),
+            family: Family::Words,
+            based_on: "foreign".into(),
+            ..Default::default()
+        };
         assert_eq!(read, is);
+    }
+
+    #[test]
+    fn what_a_kind_of_the_list_says_is_read_soundly_and_only_what_is_said_is_written() {
+        let read = |sent: &str| serde_json::from_str::<OwnKind>(sent).unwrap();
+        let said = r#"{"id":"k1","name":"","family":"paragraph","basedOn":"","printed":false,"asWritten":true,"group":"lines"}"#;
+        assert_eq!(serde_json::to_string(&read(said)).unwrap(), said);
+        let odd = read(r#"{"id":"k1","printed":"no","asWritten":null,"group":3}"#);
+        assert_eq!(odd, OwnKind { id: "k1".into(), ..Default::default() });
+        assert_eq!(serde_json::to_string(&odd).unwrap(), r#"{"id":"k1","name":"","family":"paragraph","basedOn":""}"#);
     }
 
     #[test]
@@ -310,8 +364,8 @@ mod tests {
         let f = |id: &str, based_on: &str| OwnKind {
             id: id.into(),
             name: id.into(),
-            family: Family::Paragraph,
             based_on: based_on.into(),
+            ..Default::default()
         };
         let own = vec![
             f("letter", "text"),
@@ -380,6 +434,41 @@ mod tests {
                 "highlight"
             ]
         );
+    }
+
+    // The same cases as in `families.test.ts` in `src/lib/project/model/`: the two must agree.
+    #[test]
+    fn what_the_list_says_of_a_kind_holds_before_the_catalogue_and_goes_on_to_what_is_based_on_it() {
+        let k = |id: &str, based_on: &str| OwnKind { id: id.into(), based_on: based_on.into(), ..Default::default() };
+        let own = [
+            OwnKind { printed: Some(false), ..k("text", "") },
+            OwnKind { printed: Some(false), ..k("aside", "") },
+            OwnKind { as_written: Some(false), ..k("listing", "code") },
+            OwnKind { group: Some("lines".into()), ..k("song", "quote") },
+            k("refrain", "song"),
+            OwnKind { group: Some("heap".into()), printed: Some(true), ..k("draft", "") },
+            k("quote", ""),
+            k("epigraph", "quote"),
+            k("odd", "gone"),
+        ];
+        let of = |id: &str| facts(id, &own);
+        // One that says it is not printed, and is based on nothing.
+        assert_eq!(of("aside"), Facts { unprinted: true, ..facts("text", &[]) });
+        // One based on code that says it is not kept as written, and is as code in all else.
+        assert_eq!(of("listing"), Facts { as_written: false, ..facts("code", &[]) });
+        // One based on another of the list that says how it is grouped, and rests on what that one does.
+        assert_eq!(of("refrain"), Facts { group: "lines", ..facts("quote", &[]) });
+        // What is said of a kind that the catalogue has too; and a group that there is none of is not said.
+        assert_eq!(of("draft"), Facts { unprinted: false, ..facts("draft", &[]) });
+        // One that says nothing is as the catalogue has it, whatever is said of the ordinary kind.
+        for id in ["quote", "epigraph", "code"] {
+            assert_eq!(of(id), facts(id, &[]), "{id}");
+        }
+        // One that is known nowhere, or is based on such a one, is as the ordinary kind.
+        for id in ["nothing", "odd"] {
+            assert_eq!(of(id), of(ordinary_kind()), "{id}");
+        }
+        assert!(is_draft("nothing", &own));
     }
 
     #[test]

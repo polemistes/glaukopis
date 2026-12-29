@@ -340,6 +340,7 @@ fn with_kinds(language: &str) -> Request {
         name: "Letter".into(),
         family: Family::Paragraph,
         based_on: "epigraph".into(),
+        ..Default::default()
     }];
     let kind = |name: &str, words: &str| Block::of_kind(name, vec![text(words)]);
     let marked = |words: &str, mark: &str, value: Value| Inline::Text {

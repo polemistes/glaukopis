@@ -777,7 +777,7 @@ fn a_kind_is_told_as_the_design_has_it_whether_anything_is_of_it_or_not() {
     let mut doc = of(vec![para(vec![text("Nothing here is of the kinds.")])]);
     doc.kinds = vec![
         OwnKind { id: "k1".into(), name: "Letter".into(), based_on: "quote".into(), ..OwnKind::default() },
-        OwnKind { id: "k2".into(), name: "Ship".into(), family: Family::Words, based_on: String::new() },
+        OwnKind { id: "k2".into(), name: "Ship".into(), family: Family::Words, ..OwnKind::default() },
     ];
     let design = with(json!({
         "colours": {"accent": "#aa0000"},

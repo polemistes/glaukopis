@@ -55,8 +55,38 @@ export interface Spot extends TextPlace {
   at: number;
 }
 
-/** The design of a document: how its text looks and its pages are made. The core's to read (`crates/pages/src/read/design.rs`). */
+/**
+ * The design of a document: how its text looks and its pages are made. The core's to read (`crates/pages/src/read/design.rs`).
+ * Its `kinds` has what is said of each kind (`KindOfDesign`), by its id, and its `ordinary` is the id of the ordinary kind of
+ * the document, which is text where nothing is said.
+ */
 export type Design = Record<string, unknown>;
+
+/**
+ * What a design says of a kind of paragraph or of words besides how it looks, `kinds/<id>` in it. A kind is there in a
+ * document where its design says a name of it. A change can say each to be null, and it is then not said.
+ */
+export interface KindOfDesign {
+  /** What it is called. */
+  name?: string;
+  /** The id of the kind that it is based on. */
+  basedOn?: string;
+  /** What a paragraph that is given the kind begins with: words with fields in them, and the kind of words that they are of. */
+  begins?: { text: string; kind: string };
+  /** Whether it stands in the menu of the kinds of paragraph, where nothing of the document is of it either. */
+  menu?: boolean;
+  /** The same of the menu of the kinds of words. */
+  wordsMenu?: boolean;
+  /** Whether it is part of the text that is printed. It is where nobody says it. */
+  printed?: boolean;
+  /**
+   * Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. It
+   * is not so where nobody says it.
+   */
+  asWritten?: boolean;
+  /** How paragraphs of it that stand together are grouped (`Grouping` in `project/model/families.ts`). */
+  group?: string;
+}
 
 /**
  * What a document says otherwise than its design, each by its path in it,

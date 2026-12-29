@@ -3,7 +3,9 @@
  * text needs to know, without the words of the interface: how the document
  * groups paragraphs of a kind that stand together, whether a kind may also
  * stand on words, and what is on no page. Whether a kind is counted no kind
- * says: a numbering says that of each (`numberings.ts`). Whoever asks
+ * says: a numbering says that of each (`numberings.ts`). A list of kinds says
+ * some of this of its kinds itself (`BasedKind`): that is asked first, and the
+ * catalogue here for what nobody there says (`factsOf`). Whoever asks
  * something of a kind asks it here and not by its name, so that a kind is what
  * is said of it. Read by the readers of texts, the search in its thread of its
  * own and the editor alike; the editor's catalogue (`editor/base/kinds.ts`)
@@ -24,6 +26,9 @@
  * description list; each a paragraph of its own where nothing groups them.
  */
 export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none';
+const GROUPINGS: readonly string[] = ['lines', 'quote', 'list', 'code', 'glossary', 'none'];
+const isGrouping = (word: string | undefined): word is Grouping =>
+  word !== undefined && GROUPINGS.includes(word);
 
 export interface KindFacts {
   /** `words` for a kind of words only; otherwise how the document groups paragraphs of it. */
@@ -98,25 +103,49 @@ export const renamed = (id: string): string => RENAMED[id] ?? id;
  */
 export const ordinaryKind = (): string => 'text';
 
-/** As much of a kind of the writer's own as the facts need: what it is based on. */
+/** As much of a kind in a list, as one of the writer's own, as the facts need: what it is based on, and what is said of it itself. */
 export interface BasedKind {
   id: string;
+  /** The id of the kind it is based on; nothing where it is based on none, and has nothing from any other. */
   basedOn?: string | null;
+  /** Whether it is part of the text that is printed. */
+  printed?: boolean;
+  /** Whether it is kept as written (`KindFacts`). */
+  asWritten?: boolean;
+  /** How the document groups paragraphs of it, by one of the words of `Grouping`: any other word is as if nothing was said. */
+  group?: string;
 }
 
-/** The kind of the catalogue a kind is, or is based on through the writer's own; the ordinary one for one based on nothing known. */
-export function baseOf(id: string, own: readonly BasedKind[] = []): string {
+/**
+ * The kinds from a kind through what each is based on: those of the list, the nearest first, and the first that the
+ * catalogue knows, or the ordinary one where it knows none of them. One that neither knows is as the ordinary kind.
+ */
+function restsOn(id: string, own: readonly BasedKind[]): { kinds: BasedKind[]; base: string } {
   const seen = new Set<string>();
+  const kinds: BasedKind[] = [];
+  let base: string | null = null;
   let at = renamed(id);
-  for (let depth = 0; depth < 8 && !seen.has(at); depth++) {
+  while (seen.size < 8 && !seen.has(at)) {
     seen.add(at);
-    if (KIND_FACTS[at]) return at;
+    const known = !!KIND_FACTS[at];
+    if (known) base ??= at;
     const kind = own.find((k) => k.id === at);
-    if (!kind?.basedOn) break;
-    at = renamed(kind.basedOn);
+    if (kind) {
+      kinds.push(kind);
+      const based = kind.basedOn?.trim();
+      if (!based) break;
+      at = renamed(based);
+    } else {
+      // The catalogue has all that there is to say of one that only it knows.
+      if (known) break;
+      at = ordinaryKind();
+    }
   }
-  return ordinaryKind();
+  return { kinds, base: base ?? ordinaryKind() };
 }
+
+/** The kind of the catalogue a kind is, or is based on through those of the list; the ordinary one for one based on nothing known. */
+export const baseOf = (id: string, own: readonly BasedKind[] = []): string => restsOn(id, own).base;
 
 /** Whether a kind is kept as written: no space or sign of it is changed, and nothing typed or pasted in it is made into anything else. */
 export const isAsWritten = (kind: string, own: readonly BasedKind[] = []): boolean =>
@@ -165,23 +194,26 @@ export function captionSide(
 }
 
 /**
- * The facts of a kind: of the catalogue, or of the writer's own through
- * what it is based on. A kind of the writer's own based on nothing, or on
- * nothing known, has the facts of the ordinary kind, and so has one that is
- * not known at all.
+ * The facts of a kind, by a list of kinds and then the catalogue, as `facts` has it in `crates/document/src/kinds.rs`. From
+ * the kind through what each is based on in the list, the first that says a thing gives it. What none of them says is as
+ * the catalogue has it of the first on that way that it knows, or of the ordinary kind where it knows none. What neither the
+ * list nor the catalogue knows is as the ordinary kind.
  */
 export function factsOf(id: string, own: readonly BasedKind[] = []): KindFacts {
-  const seen = new Set<string>();
-  let at = renamed(id);
-  for (let depth = 0; depth < 8 && !seen.has(at); depth++) {
-    seen.add(at);
-    const known = KIND_FACTS[at];
-    if (known) return known;
-    const kind = own.find((k) => k.id === at);
-    if (!kind) break;
-    at = kind.basedOn ? renamed(kind.basedOn) : ordinaryKind();
-  }
-  return KIND_FACTS[ordinaryKind()];
+  const { kinds, base } = restsOn(id, own);
+  const facts = KIND_FACTS[base];
+  const said = <K extends 'printed' | 'asWritten'>(what: K): BasedKind[K] =>
+    kinds.find((kind) => kind[what] !== undefined)?.[what];
+  const printed = said('printed');
+  const asWritten = said('asWritten');
+  const grouping = kinds.map(({ group }) => group).find(isGrouping);
+  if (printed === undefined && asWritten === undefined && grouping === undefined) return facts;
+  return {
+    ...facts,
+    grouping: grouping ?? facts.grouping,
+    unprinted: printed === undefined ? facts.unprinted : !printed,
+    asWritten: asWritten ?? facts.asWritten,
+  };
 }
 
 /** How the document groups paragraphs of a kind; `words` for a kind of words only. */

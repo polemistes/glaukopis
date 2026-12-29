@@ -1313,6 +1313,7 @@ mod tests {
             name: "Ship".into(),
             family: kinds::Family::Words,
             based_on: "mention".into(),
+            ..Default::default()
         };
         let mut doc = Document { kinds: vec![own], ..Default::default() };
         let design = glaukopis_pages::Design::plain();

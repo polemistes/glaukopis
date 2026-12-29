@@ -74,13 +74,19 @@ export interface KindEntry {
   asWritten: boolean;
 }
 
-/** A kind of the writer's own, as the document carries it. */
+/** A kind in the list that a document carries, as one of the writer's own. What is said of it here holds before what the core's own list says. */
 export interface OwnKind {
   id: string;
   name: string;
   family: KindFamily;
-  /** The id of the kind it is based on. */
+  /** The id of the kind it is based on; empty where it is based on none. */
   basedOn: string;
+  /** Whether it is part of the text that is printed. What is not said, here and below, is as what it is based on says. */
+  printed?: boolean;
+  /** Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. */
+  asWritten?: boolean;
+  /** How the document groups paragraphs of it that stand together (`Grouping` in `project/model/families.ts`). */
+  group?: string;
 }
 
 export interface ExportSection {

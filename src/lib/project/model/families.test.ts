@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  baseOf,
   factsOf,
   groupingOf,
+  isAsWritten,
   isDraft,
   PARAGRAPH_KINDS,
   pointOf,
   renamed,
   WORD_KINDS,
+  type BasedKind,
 } from './families';
 
 const own = [
@@ -70,5 +73,32 @@ describe('the facts of kinds', () => {
     expect(factsOf('odd', own)).toEqual(factsOf('text'));
     expect(factsOf('c1', own)).toEqual(factsOf('text'));
     expect(factsOf('nothing')).toBe(factsOf('text'));
+  });
+
+  it('are what the list says of a kind before the catalogue, and go on to what is based on it', () => {
+    const list: BasedKind[] = [
+      { id: 'text', printed: false },
+      { id: 'aside', printed: false },
+      { id: 'listing', basedOn: 'code', asWritten: false },
+      { id: 'song', basedOn: 'quote', group: 'lines' },
+      { id: 'refrain', basedOn: 'song' },
+      { id: 'draft', printed: true },
+      { id: 'quote' },
+      { id: 'epigraph', basedOn: 'quote' },
+      { id: 'odd', basedOn: 'gone' },
+    ];
+    // One that says it is not printed, and is based on nothing.
+    expect(isDraft('aside', list)).toBe(true);
+    // One based on code that says it is not kept as written, and is as code in all else.
+    expect([isAsWritten('listing', list), groupingOf('listing', list)]).toEqual([false, 'code']);
+    // One based on another of the list that says how it is grouped, and rests on what that one does.
+    expect([groupingOf('refrain', list), baseOf('refrain', list)]).toEqual(['lines', 'quote']);
+    // What is said of a kind that the catalogue has too.
+    expect([isDraft('draft', list), baseOf('draft', list)]).toEqual([false, 'draft']);
+    // One that says nothing is as the catalogue has it, whatever is said of the ordinary kind.
+    for (const id of ['quote', 'epigraph', 'code']) expect(factsOf(id, list)).toBe(factsOf(id));
+    // One that is known nowhere, or is based on such a one, is as the ordinary kind.
+    for (const id of ['nothing', 'odd']) expect(factsOf(id, list)).toEqual(factsOf('text', list));
+    expect(isDraft('nothing', list)).toBe(true);
   });
 });

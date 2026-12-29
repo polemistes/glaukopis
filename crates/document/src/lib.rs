@@ -853,7 +853,8 @@ pub struct Document {
     /// entries are preferred to these where it has them.
     pub references: Vec<CarriedReference>,
     /// The kinds of paragraph and of words that are the writer's own, which
-    /// the project carries, with what each is based on and how it differs.
+    /// the project carries, with what each is based on and how it differs. What
+    /// is said of a kind here holds before what the catalogue says of it ([`kinds::facts`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<OwnKind>,
     /// The numberings of its elements that hold in it, the outermost first.
