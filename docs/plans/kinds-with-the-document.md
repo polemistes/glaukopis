@@ -1,7 +1,7 @@
 # Kinds with the document
 
-A plan, written 2026-12-28 and 29 from what the owner said. **Nothing of it is built**: it waits for the owner's word, and for
-their answers to the questions at its end.
+A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **Nothing of it is built**: it
+waits for the owner's word.
 
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
@@ -16,7 +16,7 @@ the program; what a type assumes lies in the type, and never in the core; and no
   The program knows that a document has one, and not what it is called.
 - ***Plain* is a type as the others**, with one kind, *Text*, which it says is the ordinary one. The types that are based
   on it have that from it, until one says otherwise.
-- **There is one sort of kind** (question 3). Any kind can be given to a paragraph or to some words, from the menu of the one
+- **There is one sort of kind.** Any kind can be given to a paragraph or to some words, from the menu of the one
   or of the other; where its look is said, it is said in which of the two menus it stands. Of its look, words have what
   words can have: the font, the size, the colour, and the signs before and after.
 - **All else that is said of a kind is said in one place: where its look is said**, in the design of the document. That is
@@ -59,8 +59,8 @@ one sort of text, and stays out.
 ## Passages
 
 **No kind and no rule says where a passage is** (the owner, 2026-12-29). The paragraphs of the ordinary kind end nothing, and
-no kind says that it stands among others. Where a numbering begins and ends is said by hand, for text of any kind; how that
-is done is being settled with the owner, and is written with the numbering when it is.
+no kind says that it stands among others. Where a numbering begins and ends is said by hand, for text of any kind:
+`docs/plans/numbering-a-text.md`, *Started and stopped by hand*.
 
 ## What is counted is said by the numbering
 
@@ -101,10 +101,10 @@ What the program does today for one kind by its name becomes one of these, for e
 
 ## The kinds that the types bring
 
-The types are examples. This is what each would bring, with the menu that each kind stands in; the owner chooses (question
-1). All of them are based on *Plain*, and so have *Text* as their ordinary kind, which the table names for *Plain* alone. A
+The types are examples. This is what each brings, with the menu that each kind stands in. A later version of the program can
+have a type bring other kinds, and no document that is there is changed by it: a document keeps the kinds that it has. All of them are based on *Plain*, and so have *Text* as their ordinary kind, which the table names for *Plain* alone. A
 type that is based on another has what that one brings. **The types made for one journal, publisher or style guide are left
-aside** until they are worked on by themselves, and nothing here is decided for them.
+aside** until they are worked on by themselves: they are not offered for now, and nothing here is decided for them.
 
 | Type | In the menu of paragraphs | In the menu of words |
 | --- | --- | --- |
@@ -131,6 +131,10 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
 - **Where the look of a kind is said**, beside the pages, it has the two settings above and a tick for each of the two
   menus, with what it begins with and its key, which are there today.
 - **Where a kind is made and changed** it has its name and what it is based on, and *Look*, as today.
+- **The kinds are seen in the text by their names**, in small grey letters in the margin at the first line of each stretch
+  of one kind, while formatting marks are shown, and by nothing else: there is no line beside them. Each stretch of one kind
+  has its name, a speaker's name among verses too. The bar names the kind of the paragraph, and of the words, that the cursor
+  is in, as today.
 - **Which kind is the ordinary one** is said with the looks of the document, as *Ordinary paragraph*, with the kinds of the
   document to choose among.
 - **The menu of kinds has the kinds of the document.** Under them it has the kinds of the other types, by type: each type that
@@ -190,12 +194,3 @@ Each step leaves the program whole, and the first two change nothing that is see
 5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Ends with*; the menus
    with the kinds of the other types.
 6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.
-
-## Questions for the owner
-
-1. **Which kinds does each type bring?** The table above, but for *Code*, is a first laying out: which types should bring
-   *Quotation*, *Draft note*, *Foreign*, *Title of a work*, *Term* and *Mention*?
-2. **What the brackets in the text are to be**, now that they are no passages: a mark of the paragraphs of one kind that
-   stand together, to see them and take hold of them, or nothing?
-3. **One sort of kind**, given to a paragraph or to words, with a tick for each menu where its look is said: or two sorts
-   that are never mixed, so that a play has a *Stage direction* for paragraphs and another for words?

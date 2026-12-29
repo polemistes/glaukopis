@@ -4,6 +4,10 @@ A plan, written 2026-12-27 from what the owner said. **It is built, on their wor
 waits for them to try it. How it is now is said by the `README.md` of each part and by the guide, and where they differ from this
 file, they hold.
 
+**One part is made anew and is not built** (the owner, 2026-12-29): *Started and stopped by hand*, below, in the place of
+numbered passages. It waits for the owner's word, and for their answers to the questions at its end. Until it is built the
+program has numbered passages, as the guide tells of them.
+
 It was made from the beginning, without regard to how lines are numbered in the program today, and takes the place of that. Afterwards the two
 were compared, and what was to be kept of the old is in here.
 
@@ -80,31 +84,52 @@ Where an element has more than one numbering, one can lean on another. This is o
 - Where two have a number at the same place, they stand in the order of the list, and one that begins again at the other
   counts from after it.
 
-## Numbered passages
+## Started and stopped by hand
 
-For poems, code or anything else that is to be numbered here and there among other text.
+**Not built.** In the place of numbered passages, which were found by the kinds of paragraphs: the paragraphs of one kind that
+stood together. The owner (2026-12-29): a passage can be of any text, the ordinary kind too, and nothing ends one but the
+writer; and since only numbering needs passages, a numbering is started at any place and stopped at any place.
 
-- **A passage** is the paragraphs that stand together under one bracket in the text. It is parted in two, or joined with the one
-  before, in the menu of the bracket. Paragraphs of plain text, which have no bracket, get one where a numbering is turned on for them
-  alone.
-- **One numbering is enough for all of them.** It belongs to an element that is over them all, or to the topmost one for the whole
-  document; it has the kind of paragraph ticked, and *Begin again* is *In each passage*. A passage that is written later is numbered
-  as it is written, and how they all look is changed in one place.
-- **Numbering**, in the right-click menu of the text and in the menu of a bracket, has the numberings of the element and of those over
-  it, each ticked where it holds for the paragraphs that are selected, or for the passage. It is turned on and off there for these
-  alone, with what is later written among them. This says where it holds; which of the paragraphs there are counted, *Kinds of
-  paragraph* says, and *Tables* of what stands in a table.
-- **New…**, in the same place, adds a numbering that holds for these alone: *Holds* is *Where it is turned on*, and *Begin again* is
-  *In each passage*. Of the kinds that these paragraphs have, those are ticked that are counted where nothing is said, so that a
-  speaker or a stage direction is numbered only where the writer ticks it; and *Tables* where they stand in one. It is then turned on for other passages in the same way, one by
-  one, or for all of these kinds by choosing *Everywhere*. *Belongs to* says in how much of the tree it is offered.
-- **Begin again here**, in the menu of a number, is ticked at the first line of each passage, and wherever else the count begins
-  again. Unticked, the count goes on from the passage before, as for code that is parted by a paragraph of text. At any other line it
-  can be ticked, and the count begins again there.
-- **The passages themselves have numbers** with *Passages* under *Number*, such as `Listing %n`. Lines in them can then begin again at
-  each “Listing”, and be called *Listing 3, line 12* in cross-references. With *Part of the one before*, a passage is counted as the same
-  one as that before it, and the count of its lines goes on.
-- Paragraphs that are moved or copied keep what is turned on for them, wherever the numbering can be reached.
+- **A numbering is on from where it is started to where it is stopped.** A stretch is the text from a start to the next stop,
+  or to the end of the element that the numbering belongs to. No rule finds a stretch by the kinds of its paragraphs.
+- **Added in the list of an element**, a numbering is started at the top of that element, as now.
+- **Numbering**, in the right-click menu of the text, has the numberings of the element and of those over it, each ticked
+  where it is on. With paragraphs selected, choosing one turns it on, or off, for exactly those. With the cursor alone, it
+  turns it on, or off, from that paragraph on (question 1).
+- **New…**, in the same place, adds a numbering that is started so: for the paragraphs selected, or from the paragraph the
+  cursor is in.
+- ***Holds* is no setting any more.** A numbering is on from each start to the next stop.
+- ***Begin again*** has *Never*, *On each page*, *In each element* and *At each start*, which is in the place of *In each
+  passage*. A numbering made with *New…* has *At each start*, and one added in a list *Never*.
+- **Begin again here**, in the menu of a number, is ticked at each start where *Begin again* is *At each start*, and wherever
+  else the count begins again. Unticked at a start, the count goes on from the stretch before, with or without text that is
+  not numbered between them. At any other line it can be ticked, and the count begins again there.
+- **Which paragraphs of a stretch are counted**, *Kinds of paragraph* says, and *Tables* of what stands in a table. Those that
+  are not counted are passed over, and end nothing.
+- **The stretches themselves have numbers** with *Passages* under *Number*, such as `Listing %n`: each stretch of such a
+  numbering, from a start to a stop, is one, numbered at its first line. Lines in them can begin again at each “Listing”, and
+  be called *Listing 3, line 12* in cross-references. With *Part of the one before* at a start, a stretch is counted as the same
+  one as that before it.
+- **What is written within a stretch is numbered**, and what is written after its stop is not. A start and a stop belong to
+  their paragraphs, and go with them when they are moved, copied or cut. A paragraph that is moved into a stretch is numbered
+  with it, and one that is moved out is not.
+- **Off for an element further down**, with all under it, is said in its *Properties…*, as now.
+
+**What goes:** passages found by kinds, with the bracket that plain text got where a numbering was turned on for it alone;
+*Begin a new passage here* and *Join with the passage before*; *Holds*; *In each passage*.
+
+**A numbered list that begins again.** *Begin a new passage here* also had a numbered list begin again at 1, where two lists
+follow each other. That stays, as a thing of the list: *Begin again here* in the right-click menu of the point (question 3).
+
+**What is lost:** one numbering no longer numbers every stretch of one kind in a document from 1 with nothing marked. Each
+stretch is started by hand, unless each is an element of its own, where *In each element* does it.
+
+### Questions for the owner
+
+1. **With the cursor alone, choosing a numbering turns it on, or off, from that paragraph on; with paragraphs selected, for
+   exactly those.** Is that right, or should the menu have *Start here* and *Stop here* as items of their own?
+2. **Should a start and a stop be seen in the text** while formatting marks are shown?
+3. **The name for a numbered list beginning again at a point:** *Begin again here*, as at a number.
 
 ## Saved numberings
 
