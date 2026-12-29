@@ -37,7 +37,7 @@ pub use lines::{Line, Mark, lines_of};
 pub use links::safe_href;
 use numberings::{NumberSaid, NumberingHanded, NumberingsTurned, NumbersSaid};
 pub use people::{affiliation_lines, joined, role_lines};
-pub use steps::{Step, walk_ways};
+pub use steps::{Step, walk_ways, walk_ways_mut};
 
 /// A word the document prints, in the language of the document; in English
 /// where documents have no words in that language.

@@ -14,12 +14,14 @@ mod anonymous_tests;
 pub(crate) mod asked;
 #[cfg(test)]
 mod citations_measured;
+mod fields;
 pub mod form;
 pub mod latex;
 pub(crate) mod made;
 #[cfg(test)]
 mod made_tests;
 pub mod math;
+mod numbers;
 pub(crate) mod package;
 pub mod pandoc;
 mod passages;
@@ -561,10 +563,10 @@ fn keywords(converter: &Converter, words: &[String]) -> Vec<Value> {
     converter.in_text_style(&there, vec![json!({"t": "Para", "c": inlines})])
 }
 
-/// Where the template places a list that Pandoc makes at the head of the
-/// document, the contents (`toc`) or the list of figures (`lof`) or of
-/// tables (`lot`): a mark, to which it is moved after Pandoc has written the
-/// document (`after::placed_lists`). Nothing where it is not moved.
+/// Where the template places the contents (`toc`), which Pandoc makes at the
+/// head of the document: a mark, to which it is moved after Pandoc has written the
+/// document (`after::placed_lists`); and where Writer is to have a list of its own.
+/// Nothing where it is not moved.
 fn list_mark(target: Target, name: &str) -> Option<Value> {
     let format = match target {
         Target::Docx => "openxml",
@@ -586,11 +588,10 @@ struct Prepared {
     has_citations: bool,
     /// What there is to say of the document that was prepared.
     remarks: Vec<String>,
-    /// The lists the template asks for, which Pandoc makes where its
-    /// pattern has them: the contents, the figures, the tables.
+    /// The contents is asked for, which Pandoc makes where its pattern has it.
     toc: bool,
-    lof: bool,
-    lot: bool,
+    /// The counts, for the lists that are written out.
+    counts: Vec<fields::Counted>,
 }
 
 /// One thing of the order of a document: a part the core makes, with the
@@ -810,7 +811,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let formed = request.formed(ctx.pictures.filter(|_| matches!(target, Target::Docx | Target::Odt)));
     let (mut document, f) = (formed.0, Arc::new(formed.1));
     // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
-    let heres = made::number(&mut document);
+    let mut heres = made::number(&mut document);
     let style = request.style_summary(ctx.styles);
     // Where a citation stands beside punctuation is the style's to say
     // (`crates/document/src/beside.rs`): after it in a style of notes, before it
@@ -845,6 +846,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     // LaTeX numbers the names itself where their numbers are 1, 1.1, 1.1.1: so whoever goes on with the file has it.
     converter.extras.written_numbers = !(target == Target::Latex && f.plain_numbers);
     converter.extras.targets = converter.targets(doc);
+    converter.extras.named = converter.names_said(doc);
     converter.extras.classes = matches!(target, Target::Html | Target::Epub);
 
     let mut meta = Map::new();
@@ -861,9 +863,11 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let words = |id: &str| crate::document::term(doc.language.as_deref(), id);
 
     let mut blocks: Vec<Value> = Vec::new();
-    let (mut toc, mut lof, mut lot) = (false, false, false);
-    // Those that are written out here, as Pandoc makes none of the kind where they are to stand.
-    let mut whole_lists: Vec<&str> = Vec::new();
+    let mut toc = false;
+    // What the lists of figures and of tables list, in their order; and the contents of an e-book, as Pandoc makes none where
+    // it is to stand.
+    let mut whole_lists: Vec<String> = Vec::new();
+    let mut whole_contents = false;
     let mut bibliography_placed = false;
     let wants_bibliography = has_citations && style_has_bibliography && !keep_citations;
     // What is made deeper down, written in the places of its sections.
@@ -883,6 +887,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             made_said.extend(said);
         }
     }
+    heres.iter_mut().for_each(|here| here.lists = here.label(&converter));
     // A name over what is made where no element says one.
     let usual_name = |blocks: &mut Vec<Value>, id: &str, name: &str| {
         if !name.trim().is_empty() {
@@ -938,9 +943,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 blocks.extend(title_page(target, &converter, made::Details::of(None, doc)));
             }
             Item::Made(GeneratedPart::Keywords, _) => blocks.extend(keywords(&converter, &doc.keywords)),
-            // The lists, where the order places them: LaTeX is given
-            // its commands there; Pandoc makes them for Word, Writer and the web at
-            // the head, whatever the order says, whence they are moved to
+            // The contents, where the order places it: LaTeX is given
+            // its command there; Pandoc makes it for Word, Writer and the web at
+            // the head, whatever the order says, whence it is moved to
             // the mark left here (`after::placed_lists`).
             Item::Made(GeneratedPart::Contents, by) => {
                 let named = headed(by, &words("document-contents"));
@@ -953,8 +958,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     blocks.push(raw("latex", "\\tableofcontents"));
                 } else if target == Target::Epub {
                     over_list(by, &named, &mut blocks);
-                    blocks.push(made::whole_list("toc"));
-                    whole_lists.push("toc");
+                    blocks.push(made::list_place(made::Place::Contents, true));
+                    whole_contents = true;
                 } else {
                     toc = true;
                     if !over_list(by, &named, &mut blocks) {
@@ -963,35 +968,14 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     blocks.extend(list_mark(target, "toc"));
                 }
             }
-            Item::Made(GeneratedPart::ListOfFigures, by) => {
-                let named = headed(by, &f.figures.gathered_title);
-                if latex {
-                    over_list(by, &named, &mut blocks);
-                    blocks.push(raw("latex", "\\listoffigures"));
-                } else if matches!(target, Target::Html | Target::Epub) {
-                    over_list(by, &named, &mut blocks);
-                    blocks.push(made::whole_list("lof"));
-                    whole_lists.push("lof");
-                } else {
-                    lof = true;
-                    over_list(by, &named, &mut blocks);
-                    blocks.extend(list_mark(target, "lof"));
-                }
-            }
-            Item::Made(GeneratedPart::ListOfTables, by) => {
-                let named = headed(by, &f.tables.gathered_title);
-                if latex {
-                    over_list(by, &named, &mut blocks);
-                    blocks.push(raw("latex", "\\listoftables"));
-                } else if matches!(target, Target::Html | Target::Epub) {
-                    over_list(by, &named, &mut blocks);
-                    blocks.push(made::whole_list("lot"));
-                    whole_lists.push("lot");
-                } else {
-                    lot = true;
-                    over_list(by, &named, &mut blocks);
-                    blocks.extend(list_mark(target, "lot"));
-                }
+            Item::Made(part @ (GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables), by) => {
+                let (hung, usual) =
+                    if part == GeneratedPart::ListOfFigures { (&f.figures, "figure") } else { (&f.tables, "table") };
+                over_list(by, &headed(by, &hung.gathered_title), &mut blocks);
+                let label = by.and_then(|part| f.there(part.there).lists.clone()).unwrap_or_else(|| usual.into());
+                let place = made::Place::Whole(whole_lists.len() as u32);
+                blocks.extend(made::list_of(&label, place, target, converter.language));
+                whole_lists.push(label);
             }
             Item::Body(sections) => sections.iter().for_each(|section| converter.section(section, &mut blocks)),
             // The notes are placed by the filter (`resources/pandoc/notes.lua`),
@@ -1162,7 +1146,13 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     identifier_meta(&mut meta, doc, target);
 
     pandoc::settle_pages(&mut blocks, flavour);
-    whole_lists.iter().for_each(|of| made::write_whole_list(&mut blocks, of, f.contents_depth));
+    let counts = converter.extras.counts.take();
+    if whole_contents {
+        made::write_whole_contents(&mut blocks, f.contents_depth);
+    }
+    for (n, label) in whole_lists.iter().enumerate() {
+        made::write_list(&mut blocks, made::Place::Whole(n as u32), label, &counts);
+    }
     if target == Target::Epub && blocks.first().is_some_and(|first| first["t"] != "Header") && !title.is_empty() {
         // Pandoc gives what stands before the first name the title of the book for one, and shows it: here it is
         // not shown, and is in the list of the reader's own all the same.
@@ -1225,8 +1215,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         has_citations,
         remarks,
         toc,
-        lof,
-        lot,
+        counts,
     })
 }
 
@@ -1266,17 +1255,9 @@ fn arguments(
         args.push("--lua-filter".into());
         args.push(filters.join("tables.lua").display().to_string());
     }
-    // The lists, where Pandoc makes them. Those of figures and tables came with Pandoc 3.1.11.
     if prepared.toc {
         args.push("--toc".into());
         args.push(format!("--toc-depth={}", prepared.form.contents_depth));
-    }
-    let has_lists = ctx.tools.pandoc.as_ref().is_some_and(|p| !tools::older(&p.version, "3.1.11"));
-    if prepared.lof && has_lists {
-        args.push("--list-of-figures".into());
-    }
-    if prepared.lot && has_lists {
-        args.push("--list-of-tables".into());
     }
     Ok(args)
 }
@@ -1373,7 +1354,7 @@ fn beneath(
         }
     }
     if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
-        made::finish(blocks, target, &prepared.heres, biblatex);
+        made::finish(blocks, target, &prepared.heres, biblatex, &prepared.counts);
     }
     Ok(())
 }

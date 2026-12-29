@@ -1,7 +1,8 @@
 //! Writer.
 
 use super::*;
-use crate::document::fixtures::{cite, kind, lines, mark, marked, para, text};
+use crate::document::Says;
+use crate::document::fixtures::{cite, count, field_of, kind, lines, mark, marked, para, text};
 use std::collections::BTreeMap;
 
 use crate::document::{Placed, Role};
@@ -157,7 +158,14 @@ fn whole(s: &Setup, design: &str) -> Request {
                     text(" holds in a line. "),
                     text(LONG),
                 ]),
-                Block::Equation { align: None, id: "eq-1".into(), tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into() },
+                captioned(
+                    Block::Equation {
+                        align: None,
+                        id: "eq-1".into(),
+                        tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into(),
+                    },
+                    vec![text("("), field_of(Says::Number, "1"), text("."), count("", "1"), text(")")],
+                ),
                 para(vec![text("As "), Inline::refers("fig-1", Default::default()), text(" shows. "), text(LONG)]),
                 figure("fig-1", &drawing, "svg", "The shield of Achilles, as the poem has it", 40),
                 para(vec![text(LONG)]),
@@ -477,7 +485,7 @@ fn a_document_of_a_type_is_set_in_writer_as_its_design_says() {
         set_so(&read, "Footnote", &f.notes.foot);
         set_so(&read, "Quotations", &f.kinds["quote"].set);
         set_so(&read, "Title", &f.title_page.title);
-        set_so(&read, "Figure_20_Caption", &f.figures.caption);
+        set_so(&read, "Caption", &f.figures.caption);
         set_so(&read, "Table_20_Contents", &f.ruled.cell);
 
         // The page: what is over the text is the margin of Writer's page, and the head where there is one.
@@ -607,7 +615,6 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     let Some(s) = setup() else { return };
     let read = Read::of(&made(&s, &whole(&s, "textbook")));
@@ -664,7 +671,7 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     assert_eq!((title["default-outline-level"].as_str(), title["font-weight"].as_str()), ("", "bold"));
     assert!(!tree.descendants().any(|n| n.has_tag_name((TEXT, "h")) && c[n.range()].contains(">Contents<")), "{c}");
     let figures = lines(&lists.next().unwrap());
-    assert_eq!(figures[1].1.trim_end_matches('1'), "Figure\u{a0}1.1. The shield of Achilles, as the poem has it");
+    assert_eq!(figures[1].1.trim_end_matches('1'), "Figure 1. The shield of Achilles, as the poem has it");
     // The lists of figures and of tables are Writer's own, of the sequence of the label.
     assert!(
         c.contains("<text:table-index-source text:use-caption=\"true\" text:caption-sequence-name=\"Table\""),
@@ -673,7 +680,6 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn verse_formulas_lists_and_captions_in_writer() {
     let Some(s) = setup() else { return };
     let path = made(&s, &whole(&s, "textbook"));
@@ -714,10 +720,8 @@ fn verse_formulas_lists_and_captions_in_writer() {
     let f = whole(&s, "textbook").form();
     let wide = (f.page.text_width() * 0.4).max(12.0 * f.figures.caption.size);
     assert!(near(points(&caption, "margin-left") * 2.0, f.page.text_width() - wide), "{caption:?}");
-    assert!(c.contains("<text:span text:style-name=\"Figure_20_Label\">"), "{c}");
     let picture = format!("svg:width=\"{}pt\"", (f.page.text_width() * 40.0).round() / 100.0);
     assert!(c.contains(&picture), "{picture} in {c}");
-    assert_eq!(read.style("text", "Figure_20_Label")["color"], f.figures.label.colour);
 
     // After a name, a formula and a picture the text begins anew, and not after a quotation or a list.
     let first = |words: &str| points(&read.paragraph(words).1, "text-indent");

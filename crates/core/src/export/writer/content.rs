@@ -59,11 +59,23 @@ enum Begins {
 }
 
 /// One of the lists that Writer fills.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum List {
     Contents,
-    Figures,
-    Tables,
+    /// What a sequence counts, by the name of that: `Figure`, `Table`, or a label of the writer's own.
+    Of(String),
+}
+
+impl List {
+    /// The styles of the title of the list and of its entries, and what Writer calls such a list: a list of tables, and one
+    /// of figures for all else.
+    fn own(&self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            List::Contents => (CONTENTS_TITLE, "", "table-of-content"),
+            List::Of(counted) if counted == "Table" => (TABLES_TITLE, TABLES_ENTRY, "table-index"),
+            List::Of(_) => (FIGURES_TITLE, FIGURES_ENTRY, "illustration-index"),
+        }
+    }
 }
 
 /// What is told of a name, as a contents needs it.
@@ -144,6 +156,8 @@ struct Reading<'a> {
     /// What is said of the figures and of the tables, with a name to go to it by and the sequence that counts it, which
     /// is of its label: those of `Figure` are listed as figures, those of `Table` as tables, whatever they are said of.
     said: Vec<(String, String, String)>,
+    /// The styles of the captions, each with whether it is of tables, and how large its letters are.
+    captions: Vec<(String, bool, f64)>,
     /// The name of a block that the next paragraph is to have.
     anchor: Option<&'a str>,
     anchors: usize,
@@ -281,16 +295,12 @@ impl<'a> Reading<'a> {
                 self.begin(Begins::Usual);
                 self.numbering = Some((pages::numbered(self.f, numbers, shown), from));
             }
-            "toc" | "lof" | "lot" => {
-                let list = match what {
-                    "toc" => List::Contents,
-                    "lof" => List::Figures,
-                    _ => List::Tables,
-                };
+            "toc" | "list" => {
+                let list = if what == "toc" { List::Contents } else { List::Of(of.trim().to_owned()) };
                 // The name right before it is its title, which Writer writes with it.
                 let title = flow.before.filter(|&at| self.pars[at].head.is_some());
                 if let Some(head) = title.and_then(|at| self.pars[at].head.as_mut()) {
-                    head.title = Some(list);
+                    head.title = Some(list.clone());
                 }
                 self.lists.push((list, range(node), title));
                 flow.before = None;
@@ -378,12 +388,9 @@ impl<'a> Reading<'a> {
         if node.children().any(|n| is(&n, "frame") && style_of(&n) == Some("fr2")) {
             self.equation(node, &mut par, flow.wide);
         }
-        let caption = [("Figure_20_Caption", 0), ("Table_20_Caption", 1)]
-            .into_iter()
-            .find(|(style, _)| par.style.starts_with(style))
-            .map(|(_, of)| of);
+        let caption = self.caption(&par.style);
         let counted = node.descendants().find(|n| is(n, "sequence")).and_then(|n| attribute(&n, "name"));
-        if let Some(counted) = counted.filter(|_| caption.is_some()) {
+        if let Some(counted) = counted {
             let words = words_in(node);
             let anchor = self.anchored(node, "gk-said");
             self.said.push((words, anchor, counted.to_owned()));
@@ -411,8 +418,8 @@ impl<'a> Reading<'a> {
             self.between(before, &mut par, known.as_ref());
         }
         self.alone(node, &mut par, flow);
-        if let Some(of) = caption.filter(|_| flow.wide) {
-            self.under(node, of, &mut par);
+        if let Some((of_table, size)) = caption.filter(|_| flow.wide) {
+            self.under(node, of_table, size, &mut par);
         }
         if flow.wide {
             self.pictures(node);
@@ -457,16 +464,25 @@ impl<'a> Reading<'a> {
         }
     }
 
+    /// Whether a style is that of a caption, at whichever side: whether it is of a table, and how large its letters are.
+    fn caption(&self, style: &str) -> Option<(bool, f64)> {
+        let is_its = |kind: &str| {
+            let rest = style.strip_prefix(&stored(kind));
+            rest.is_some_and(|rest| matches!(rest, "" | "_20_Left" | "_20_Right"))
+        };
+        self.captions.iter().find(|(kind, ..)| is_its(kind)).map(|&(_, of_table, size)| (of_table, size))
+    }
+
     /// What is said of a picture or a table stands as wide as that does, as it does on the pages, and no narrower
     /// than its words can be read in.
-    fn under(&self, node: &Node<'a, '_>, of: usize, par: &mut Par) {
+    fn under(&self, node: &Node<'a, '_>, of_table: bool, size: f64, par: &mut Par) {
         const LEAST: f64 = 12.0;
-        let (hung, thing) = if of == 0 { (&self.f.figures, "p") } else { (&self.f.tables, "table") };
+        let (hung, thing) = if of_table { (&self.f.tables, "table") } else { (&self.f.figures, "p") };
         let beside = |n: &Node<'a, '_>| {
             if !is(n, thing) {
                 return None;
             }
-            if of == 1 {
+            if of_table {
                 return Some((self.width(n)?, hung.stand));
             }
             let stand = match style_of(n)? {
@@ -490,7 +506,7 @@ impl<'a> Reading<'a> {
             stand = Stand::Right;
         }
         let text = self.f.page.text_width();
-        let room = (text - (text * wide).max(LEAST * hung.caption.size)).max(0.0);
+        let room = (text - (text * wide).max(LEAST * size)).max(0.0);
         let (left, right) = match stand {
             Stand::Left => (0.0, room),
             Stand::Center => (room / 2.0, room / 2.0),
@@ -565,7 +581,7 @@ impl<'a> Reading<'a> {
             return;
         }
         let hung = &self.f.figures;
-        let caption = |style: &str| style.starts_with("Figure_20_Caption");
+        let caption = |style: &str| self.caption(style).is_some();
         if hung.caption_over && !flow.before.is_some_and(|at| caption(&self.pars[at].style)) {
             par.properties.insert("fo:margin-top", pt(hung.before));
         }
@@ -832,7 +848,7 @@ impl<'a> Reading<'a> {
         } else {
             let own = self.cells.next_name();
             let after = node.next_siblings().skip(1).find(Node::is_element);
-            let said = |style: Option<&str>| style.is_some_and(|s| s.starts_with("Table_20_Caption"));
+            let said = |style: Option<&str>| style.and_then(|s| self.caption(s)).is_some_and(|(of_table, _)| of_table);
             let over = flow.before.is_some_and(|at| said(Some(&self.pars[at].style)));
             let under = after.is_some_and(|n| said(style_of(&n)));
             let hung = &self.f.tables;
@@ -932,6 +948,32 @@ fn page_of(anchor: &str) -> String {
     format!("<text:tab/><text:bookmark-ref text:ref-name=\"{}\">1</text:bookmark-ref>", xml(anchor))
 }
 
+/// Every field that Pandoc was given between two pieces of Writer's own (`export/fields.rs`) with its words alone in it: the
+/// style that these have goes around the field, since Writer has none within one.
+pub fn fields(source: &str) -> String {
+    const FIELDS: [&str; 5] = ["page-number", "page-count", "title", "sequence", "bookmark-ref"];
+    let Ok(tree) = roxmltree::Document::parse(source) else { return source.to_owned() };
+    let mut out = source.to_owned();
+    // From the last, so that where the others stand does not move.
+    let all: Vec<Node> = tree.descendants().filter(|n| FIELDS.iter().any(|name| is(n, name))).collect();
+    for field in all.into_iter().rev().filter(|n| n.children().any(|child| child.is_element())) {
+        let (mut around, mut after) = (String::new(), String::new());
+        let mut at = field;
+        while let (Some(only), true) = (at.first_element_child(), at.children().count() == 1) {
+            if !is(&only, "span") {
+                break;
+            }
+            around.push_str(&source[only.range().start..inside(&only)]);
+            after.push_str("</text:span>");
+            at = only;
+        }
+        let tag = &source[field.range().start..inside(&field)];
+        let close = format!("</text:{}>", field.tag_name().name());
+        out.replace_range(field.range(), &format!("{around}{tag}{}{close}{after}", xml(&words_in(&at))));
+    }
+    out
+}
+
 /// The text as it is to be, of what Pandoc wrote.
 pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> crate::error::Result<Written> {
     let wrong = |e: roxmltree::Error| crate::error::Error::invalid(e.to_string());
@@ -985,6 +1027,7 @@ pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> cr
         numbered: Vec::new(),
         lists: Vec::new(),
         said: Vec::new(),
+        captions: f.captions().into_iter().map(|(kind, table)| (kind.style.clone(), table, kind.set.size)).collect(),
         anchor: None,
         anchors: 0,
         cells: Cells::default(),
@@ -1053,11 +1096,7 @@ impl Reading<'_> {
         let lists = std::mem::take(&mut self.lists);
         let mut seen = 0;
         for (list, at, title) in &lists {
-            let name = match list {
-                List::Contents => CONTENTS_TITLE,
-                List::Figures => FIGURES_TITLE,
-                List::Tables => TABLES_TITLE,
-            };
+            let name = list.own().0;
             let mut shown = None;
             if let Some(par) = *title {
                 let style = std::mem::replace(&mut self.pars[par].style, stored(name));
@@ -1070,7 +1109,7 @@ impl Reading<'_> {
                 }
             }
             seen += 1;
-            let index = self.index(*list, seen, name, shown);
+            let index = self.index(list, seen, name, shown);
             self.edit(*at, index);
         }
         for par in 0..self.pars.len() {
@@ -1111,15 +1150,14 @@ impl Reading<'_> {
 
     /// A list that Writer fills, with what it would fill it with as the document stands: the numbers of the pages
     /// are worked out when the file is opened, and everything when the writer has Writer do so.
-    fn index(&self, list: List, nth: usize, title: &str, shown: Option<(String, String)>) -> String {
+    fn index(&self, list: &List, nth: usize, title: &str, shown: Option<(String, String)>) -> String {
         let entry = |level: usize| {
             let (style, fill) = match list {
                 List::Contents => {
                     let at = level.min(self.f.contents_fill.len()) - 1;
                     (format!("Contents_20_{level}"), self.f.contents_fill[at].as_str())
                 }
-                List::Figures => (stored(FIGURES_ENTRY), self.f.lists_fill.as_str()),
-                List::Tables => (stored(TABLES_ENTRY), self.f.lists_fill.as_str()),
+                List::Of(_) => (stored(list.own().1), self.f.lists_fill.as_str()),
             };
             let leader = fill.chars().next().map(|c| format!(" style:leader-char=\"{}\"", xml(&c.to_string())));
             let leader = leader.unwrap_or_default();
@@ -1131,8 +1169,8 @@ impl Reading<'_> {
                      </text:table-of-content-entry-template>"
                 ),
                 // Such a list has one kind of entry, without the link, which its entries in the body have all the same.
-                _ => {
-                    let index = if list == List::Figures { "illustration-index" } else { "table-index" };
+                List::Of(_) => {
+                    let index = list.own().2;
                     format!(
                         "<text:{index}-entry-template text:style-name=\"{style}\"><text:index-entry-text/>\
                          <text:index-entry-tab-stop style:type=\"right\"{leader}/><text:index-entry-page-number/>\
@@ -1142,17 +1180,14 @@ impl Reading<'_> {
             }
         };
         // The figures and the tables are Writer's own lists of what a sequence counts, of their label.
-        let (index, counted) = match list {
-            List::Contents => ("table-of-content", ""),
-            List::Figures => ("illustration-index", "Figure"),
-            List::Tables => ("table-index", "Table"),
-        };
+        let index = list.own().2;
         let attributes = match list {
             List::Contents => {
                 format!("text:outline-level=\"{}\" text:use-index-marks=\"false\"", self.f.contents_depth)
             }
-            _ => format!(
-                "text:use-caption=\"true\" text:caption-sequence-name=\"{counted}\" text:caption-sequence-format=\"text\""
+            List::Of(counted) => format!(
+                "text:use-caption=\"true\" text:caption-sequence-name=\"{}\" text:caption-sequence-format=\"text\"",
+                xml(counted)
             ),
         };
         let words = shown.as_ref().map(|(_, words)| xml(words)).unwrap_or_default();
@@ -1163,7 +1198,7 @@ impl Reading<'_> {
         );
         match list {
             List::Contents => (1..=10).for_each(|level| s.push_str(&entry(level))),
-            _ => s.push_str(&entry(1)),
+            List::Of(_) => s.push_str(&entry(1)),
         }
         let _ = write!(s, "</text:{index}-source><text:index-body>");
         if let Some((style, words)) = shown {
@@ -1191,8 +1226,8 @@ impl Reading<'_> {
                     line(&format!("Contents_20_{}", head.level), &head.words, &head.anchor);
                 }
             }
-            List::Figures | List::Tables => {
-                let style = stored(if list == List::Figures { FIGURES_ENTRY } else { TABLES_ENTRY });
+            List::Of(counted) => {
+                let style = stored(list.own().1);
                 let listed = self.said.iter().filter(|(.., by)| by == counted);
                 listed.for_each(|(words, anchor, _)| line(&style, words, anchor));
             }

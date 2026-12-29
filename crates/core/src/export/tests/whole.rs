@@ -1449,7 +1449,6 @@ fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn figures_and_equations() {
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
@@ -1473,8 +1472,8 @@ fn figures_and_equations() {
     assert!(text.contains("\\begin{figure}[H]"));
     assert!(text.contains(&format!("{{with-figures-files/{drawing}.pdf}}")), "{text}");
     assert!(!text.contains("includesvg") && !text.contains(".svg"), "{text}");
-    assert!(text.contains("\\figurelabel{Figure~1.} The shield, as (West 1988) has it"), "{text}");
-    assert!(text.contains("\\figurelabel{Figure~2.} A vase"), "{text}");
+    assert!(text.contains("}Figure 1. The shield, as (West 1988) has it"), "{text}");
+    assert!(text.contains("}Figure 2. A vase"), "{text}");
     // A list of the figures says the words, and no work or note a second time.
     assert!(text.contains("\\figurelisted{Figure~1\\enspace The shield, as has it}"), "{text}");
     assert!(text.contains("The image is not here: lost.jpg"), "{text}");
@@ -1492,18 +1491,18 @@ fn figures_and_equations() {
     let docx = out.join("figures.docx");
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let document = unzip(&docx, "word/document.xml");
-    assert!(document.contains("<w:pStyle w:val=\"FigureCaption\""), "{document}");
+    assert!(document.contains("<w:pStyle w:val=\"Caption\""), "{document}");
     assert!(document.contains("<w:pStyle w:val=\"Figure\""));
     assert!(document.contains("<m:oMath"));
     assert!(document.contains("<pic:pic"));
-    assert!(unzip(&docx, "word/styles.xml").contains("w:styleId=\"FigureCaption\""));
+    assert!(unzip(&docx, "word/styles.xml").contains("w:styleId=\"Caption\""));
 
     let odt = out.join("figures.odt");
     export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
     let content = unzip(&odt, "content.xml");
-    assert!(content.contains("text:style-name=\"Figure_20_Caption\""), "{content}");
+    assert!(content.contains("text:style-name=\"Caption\""), "{content}");
     assert!(content.contains("<draw:image"));
-    assert!(unzip(&odt, "styles.xml").contains("style:name=\"Figure_20_Caption\""));
+    assert!(unzip(&odt, "styles.xml").contains("style:name=\"Caption\""));
 
     let html = out.join("figures.html");
     export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
@@ -1513,7 +1512,6 @@ fn figures_and_equations() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn tables_and_where_things_stand() {
     use crate::document::fixtures::text;
     use crate::document::{Block, RefForm, Stand, Table};
@@ -1560,9 +1558,9 @@ fn tables_and_where_things_stand() {
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let t = fs::read_to_string(&tex).unwrap();
     assert!(
-        t.contains("\\tablelabel{Table~1.} The poems")
-            && t.contains("\\tablelabel{Table~2.} The poems again")
-            && t.contains("\\tablelabel{Table~3.} In a row"),
+        t.contains("}Table 1. The poems")
+            && t.contains("}Table 2. The poems again")
+            && t.contains("}Table 3. In a row"),
         "{t}"
     );
     assert!(t.contains("See \\hyperref[gk-to-t-poems]{Table~1}."), "{t}");
@@ -1587,9 +1585,7 @@ fn tables_and_where_things_stand() {
     let document = unzip(&docx, "word/document.xml");
     assert!(!document.contains("<!--gk"), "{document}");
     // What is said of one at the left is in the one style there is for that, and set left where that is not.
-    assert!(
-        document.contains("<w:pStyle w:val=\"FigureLeft\"") && document.contains("<w:pStyle w:val=\"FigureCaption\"")
-    );
+    assert!(document.contains("<w:pStyle w:val=\"FigureLeft\"") && document.contains("<w:pStyle w:val=\"Caption\""));
     assert!(document.contains("w:tblpXSpec=\"right\"") && document.contains("w:tblpXSpec=\"left\""));
     assert!(document.contains("<w:pStyle w:val=\"TableCaption\""));
     assert!(document.contains("<w:jc w:val=\"center\"/>"));
@@ -1628,17 +1624,16 @@ fn tables_and_where_things_stand() {
     f.says(json!({"styles": {
         "figure": {"align": "end", "around": "square"},
         "table": {"lines": "top head foot rows columns sides"},
-        "caption-table": {"sign": "Tab. 1."},
         "equation": {"align": "start"},
     }}));
-    f.document.sections[1].blocks.extend(loose(vec![poems_said("t", "Poems")]));
+    f.document.sections[1].blocks.extend(loose(vec![captioned(Block::Table(poems("t")), counted("Tab.", "Poems"))]));
     f.document.sections[1].blocks.push(para(&long));
     let tex = out.join("format.tex");
     export(&s.ctx(), &f, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let t = fs::read_to_string(&tex).unwrap();
     assert!(t.contains("\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
     assert!(t.contains("\\hline") && t.contains("{|l|r|}"), "{t}");
-    assert!(t.contains("\\tablelabel{Tab.~1.} Poems"), "{t}");
+    assert!(t.contains("}Tab. 1. Poems"), "{t}");
     assert_eq!(t.matches("\\begin{flalign*}").count(), 3, "{t}");
 }
 
@@ -1783,7 +1778,6 @@ fn verse_and_texts_side_by_side() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn words_that_point() {
     use crate::document::fixtures::text;
     use crate::document::{Block, RefForm, Section};
@@ -1835,12 +1829,21 @@ fn words_that_point() {
     }
     assert_eq!(e.warnings.iter().filter(|w| w.contains("refers to something that is not typeset")).count(), 1);
 
-    // The design says what a figure is called where it is pointed to.
-    r.says(json!({"styles": {
-        "heading": {"numbered": false},
-        "caption-figure": {"sign": "fig. 1"},
-        "equation": {"sign": "[1]"},
-    }}));
+    // A thing is called as its caption calls it.
+    r.says(json!({"styles": {"heading": {"numbered": false}}}));
+    crate::document::walk_mut(&mut r.document.sections[1].blocks, &mut |block| {
+        let Block::Paragraph { content, .. } = block else { return };
+        for inline in content {
+            if let Inline::Text { text, .. } = inline {
+                *text = match text.as_str() {
+                    "Figure " => "fig. ".into(),
+                    "(" => "[".into(),
+                    ")" => "]".into(),
+                    other => other.into(),
+                };
+            }
+        }
+    });
     let tex = out.join("points.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let t = fs::read_to_string(&tex).unwrap();
@@ -2019,4 +2022,206 @@ fn a_list_with_numbers_is_as_deep_as_there_are_lists_with_numbers_over_it_as_on_
     let rule = |of: &str| html[at(&html, &format!("\n{of} {{"))..].split('}').next().unwrap().to_owned();
     assert!(rule("ol").contains("list-style-type: decimal"), "{html}");
     assert!(rule("ol ol").contains("list-style-type: lower-alpha"), "{html}");
+}
+
+/// What fell behind while the pages were built: a count says its number, a caption is what the writer wrote, a field says
+/// what it says, and words that are made a place are pointed to.
+pub(super) mod as_it_is_written {
+    use super::*;
+    use crate::document::fixtures::{count, field, field_of, kind, marked, para, text};
+    use crate::document::{RefForm, Says, Section};
+
+    fn target(words: &str) -> Inline {
+        Inline::Text { text: words.into(), marks: [("target".to_owned(), json!({"id": "wrath"}))].into() }
+    }
+
+    /// A chapter with a field of each sort, a place that is pointed to, and an image with a caption whose label is in a
+    /// kind of words, in italics where the title of a work is.
+    pub fn everything(s: &Setup, key: &str) -> Request {
+        let mut r = with_figures(s);
+        r.key = format!("written-{key}");
+        r.says(json!({"styles": {"heading": {"numbered": true}}}));
+        let label = |words: &str| Inline::Text {
+            text: words.into(),
+            marks: [("kind".to_owned(), json!({"name": "caption-number"}))].into(),
+        };
+        let mut number = count("c-owl", "1");
+        if let Inline::Field { marks, .. } = &mut number {
+            marks.insert("strong".into(), true.into());
+        }
+        let vase = r.document.sections[1].blocks.iter().find_map(|block| match block {
+            Block::Figure { id, .. } if id == "fig-vase" => Some(block.clone()),
+            _ => None,
+        });
+        let caption = vec![label("Plate "), number, text(". An owl, of "), marked("the Iliad", &["em"])];
+        let blocks = vec![
+            para(vec![
+                text("Page "),
+                field(Says::Page),
+                text(" of "),
+                field(Says::Pages),
+                text(" in "),
+                field(Says::Title),
+                text(", in "),
+                field_of(Says::Number, "1"),
+                text(" "),
+                field_of(Says::Name, "1"),
+                text(". In "),
+                target("the wrath of Achilles"),
+                text(" it begins."),
+            ]),
+            vase.unwrap(),
+            kind("caption", caption),
+            para(vec![
+                text("See page "),
+                Inline::refers("wrath", RefForm::Page),
+                text(" and "),
+                Inline::refers("c-owl", RefForm::Full),
+                text(" on page "),
+                Inline::refers("fig-shield", RefForm::Page),
+                text("."),
+            ]),
+        ];
+        r.document.sections.push(Section {
+            level: 1,
+            depth: 1,
+            heading: Some(vec![text("The owl")]),
+            blocks,
+            element: Some("owl".into()),
+            ..Default::default()
+        });
+        r
+    }
+
+    fn made(s: &Setup, target: Target) -> (PathBuf, Exported) {
+        let path = s.work.join(format!("written.{}", target.extension()));
+        fs::create_dir_all(&s.work).unwrap();
+        let e = export(&s.ctx(), &everything(s, target.extension()), target, &path, &ExportOptions::default()).unwrap();
+        (path, e)
+    }
+
+    #[test]
+    fn in_word_each_is_the_field_that_says_the_same_and_looks_as_it_did() {
+        let Some(s) = setup() else { return };
+        let (path, e) = made(&s, Target::Docx);
+        let x = unzip(&path, "word/document.xml");
+        assert!(!e.warnings.iter().any(|w| w.contains("refers to something")), "{:?}", e.warnings);
+        for code in
+            [" PAGE ", " NUMPAGES ", " TITLE \\* MERGEFORMAT ", " SEQ Plate \\* ARABIC ", " SEQ Figure \\* ARABIC "]
+        {
+            assert!(x.contains(&format!("preserve\">{code}</w:instrText>")), "{code}: {x}");
+        }
+        // The name and the number of the chapter are found where they stand in its heading, each between its two ends.
+        let refs: Vec<&str> = x.split(" REF ").skip(1).map(|after| after.split(' ').next().unwrap()).collect();
+        assert_eq!(refs.len(), 2, "{x}");
+        for name in &refs {
+            assert_eq!(x.matches(&format!("w:name=\"{name}\"")).count(), 1, "{name}: {x}");
+        }
+        // Two pages are pointed to, at places that Word knows, and nothing points to the names that Pandoc gave them.
+        assert_eq!(x.matches(" PAGEREF _Toc8").count(), 2, "{x}");
+        assert!(!x.contains("PAGEREF gk-to"), "{x}");
+        // The whole field is as bold as the number that it says.
+        let code = &x[..at(&x, "<w:instrText xml:space=\"preserve\"> SEQ Plate ")];
+        assert!(code[code.rfind("<w:r>").unwrap()..].starts_with("<w:r><w:rPr><w:b"), "{x}");
+        // The caption is what was written, once, in the style of its kind.
+        assert_eq!(x.matches(">. An owl, of<").count(), 1, "{x}");
+        let caption = &x[..at(&x, ">. An owl, of<")];
+        assert!(caption[caption.rfind("<w:pStyle").unwrap()..].starts_with("<w:pStyle w:val=\"Caption\""), "{x}");
+    }
+
+    #[test]
+    fn in_writer_each_is_the_field_that_says_the_same_and_looks_as_it_did() {
+        let Some(s) = setup() else { return };
+        let (path, _) = made(&s, Target::Odt);
+        let x = unzip(&path, "content.xml");
+        for tag in [
+            "<text:page-number ",
+            "<text:page-count>",
+            "<text:title>",
+            "text:name=\"Plate\" text:formula=\"ooow:Plate+1\"",
+        ] {
+            assert!(x.contains(tag), "{tag}: {x}");
+        }
+        assert_eq!(x.matches("text:reference-format=\"text\"").count(), 2, "{x}");
+        assert_eq!(x.matches("<text:bookmark-ref text:ref-name=\"gk-to-").count(), 2, "{x}");
+        // A field has words alone in it: what they look like is said around it.
+        let tree = roxmltree::Document::parse(&x).unwrap();
+        let fields = ["page-number", "page-count", "title", "sequence", "bookmark-ref"];
+        let is_field = |n: &roxmltree::Node| fields.contains(&n.tag_name().name());
+        assert!(tree.descendants().filter(is_field).all(|n| n.children().all(|n| n.is_text())), "{x}");
+        let plate = tree.descendants().find(|n| n.attributes().any(|a| a.value() == "ooow:Plate+1")).unwrap();
+        assert_eq!(plate.parent().unwrap().tag_name().name(), "span", "{x}");
+    }
+
+    #[test]
+    fn elsewhere_they_are_words_and_a_place_is_called_by_its_own() {
+        let Some(s) = setup() else { return };
+        let (path, _) = made(&s, Target::Latex);
+        let t = fs::read_to_string(&path).unwrap();
+        assert!(t.contains("See page \\pageref{gk-to-wrath} and \\hyperref[gk-to-c-owl]{Plate~1}"), "{t}");
+        assert!(t.contains("\\pageref*{LastPage} in Wrath and the hero, in 2 The owl."), "{t}");
+        assert!(t.contains("\\usepackage{lastpage}"), "{t}");
+        assert_eq!(t.matches("\\label{gk-to-wrath}").count(), 1, "{t}");
+        let (path, _) = made(&s, Target::Html);
+        let h = fs::read_to_string(&path).unwrap();
+        // There are no pages on the web: the words say which place it is, and one goes there.
+        assert!(h.contains("<a href=\"#gk-to-wrath\">“the wrath of Achilles”</a>"), "{h}");
+        assert!(h.contains("id=\"gk-to-wrath\""), "{h}");
+        assert!(h.contains("on page <a href=\"#gk-to-fig-shield\">Figure\u{a0}1</a>"), "{h}");
+    }
+
+    #[test]
+    fn a_list_has_what_its_label_counts_whatever_that_is_called() {
+        let Some(s) = setup() else { return };
+        let mut r = everything(&s, "listed");
+        r.document.parts = vec![part("list-of-figures", "Plates", "p-plates", "")];
+        r.document.parts[0].sections.clear();
+        r.document.order = Some(vec![crate::document::Placed::Part(0), crate::document::Placed::Sections(0, 3)]);
+        r.says(json!({"contents": {"label": "Plate"}}));
+        let made = |target: Target| {
+            let path = s.work.join(format!("listed.{}", target.extension()));
+            fs::create_dir_all(&s.work).unwrap();
+            export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
+            path
+        };
+        let x = unzip(&made(Target::Docx), "word/document.xml");
+        assert!(x.contains("TOC \\h \\z \\c &quot;Plate&quot;") || x.contains("TOC \\h \\z \\c \"Plate\""), "{x}");
+        assert_eq!(x.matches("w:val=\"TableofFigures\"").count(), 1, "{x}");
+        let x = unzip(&made(Target::Odt), "content.xml");
+        assert!(x.contains("text:caption-sequence-name=\"Plate\""), "{x}");
+        assert_eq!(x.matches("text:style-name=\"Figure_20_Index_20_1\"").count(), 2, "its pattern and one entry: {x}");
+        let h = fs::read_to_string(made(Target::Html)).unwrap();
+        let list = &h[at(&h, "class=\"gk-made-list\"")..];
+        let list = &list[..at(list, "</div>")];
+        assert_eq!(list.matches("<li>").count(), 1, "{list}");
+        assert!(list.contains("Plate") && list.contains("An owl, of <em>the Iliad</em>"), "{list}");
+        let t = fs::read_to_string(made(Target::Latex)).unwrap();
+        assert!(t.contains("\\@starttoc{lgkplate}"), "{t}");
+    }
+
+    #[test]
+    fn a_number_in_the_text_is_words_where_it_stands() {
+        let Some(s) = setup() else { return };
+        let mut r = request("chicago-author-date");
+        r.key = "written-numbers".into();
+        r.document.numberings = serde_json::from_value(json!([
+            {"key": "e1/v", "id": "v", "numbers": "places", "name": "Verse"},
+            {"key": "e1/p", "id": "p", "numbers": "paragraphs", "position": "above", "text": "§ %n"},
+        ]))
+        .unwrap();
+        r.document.sections[1].numbered = vec!["e1/v".into(), "e1/p".into()];
+        r.document.sections[1].blocks =
+            vec![para(vec![Inline::place("v"), text("In the beginning, "), Inline::place("v"), text("and the earth")])];
+        let path = s.work.join("numbers.docx");
+        fs::create_dir_all(&s.work).unwrap();
+        export(&s.ctx(), &r, Target::Docx, &path, &ExportOptions::default()).unwrap();
+        let x = unzip(&path, "word/document.xml");
+        assert_eq!(x.matches("<w:rStyle w:val=\"NumberVerse\"").count(), 2, "{x}");
+        assert!(at(&x, "§\u{a0}1") < at(&x, "In") && x.contains("<w:rStyle w:val=\"NumberParagraphs\""), "{x}");
+        assert!(unzip(&path, "word/styles.xml").contains("w:styleId=\"NumberVerse\""));
+        let path = s.work.join("numbers.odt");
+        export(&s.ctx(), &r, Target::Odt, &path, &ExportOptions::default()).unwrap();
+        assert!(unzip(&path, "content.xml").contains("text:style-name=\"Number_20_Verse\""));
+        assert!(unzip(&path, "styles.xml").contains("style:name=\"Number_20_Verse\""));
+    }
 }

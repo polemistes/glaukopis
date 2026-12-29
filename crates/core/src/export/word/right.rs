@@ -33,6 +33,8 @@ struct Known<'a> {
     indents: HashMap<String, (f64, f64, f64)>,
     /// The kinds of paragraph that may stand on words, by the id of their style for words.
     speakers: HashMap<String, (String, &'a Set)>,
+    /// How a caption stands, by the id of its style.
+    captions: HashMap<String, Align>,
 }
 
 impl<'a> Known<'a> {
@@ -58,6 +60,7 @@ impl<'a> Known<'a> {
             numbers: names().map(|(id, name)| (id, number_of(name).map(|(number, _)| number))).collect(),
             rooms: names().map(|(id, name)| (id, name.number_room / name.set.size.max(1.0))).collect(),
             texts: f.texts.values().map(|text| (style_id(&text.word), &text.set)).collect(),
+            captions: f.captions().into_iter().map(|(kind, _)| (style_id(&kind.style), kind.set.align)).collect(),
             line: f.kinds.get("line").map(|kind| (style_id(&kind.style), &kind.set)),
             speakers: words
                 .map(|kind| (format!("{}Char", style_id(&kind.style)), (style_id(&kind.style), &kind.set)))
@@ -67,6 +70,15 @@ impl<'a> Known<'a> {
 }
 
 impl Known<'_> {
+    /// The style of a caption, and the side that it was told to stand at; nothing for any other style.
+    fn caption<'s>(&self, style: &'s str) -> Option<(&'s str, Option<Align>)> {
+        let at = |side: &str| style.strip_suffix(side).filter(|of| self.captions.contains_key(*of));
+        if self.captions.contains_key(style) {
+            return Some((style, None));
+        }
+        at("Left").map(|of| (of, Some(Align::Start))).or_else(|| at("Right").map(|of| (of, Some(Align::End))))
+    }
+
     /// What is said of the room over and under a paragraph that stands
     /// between two others, where the design says how far it stands from
     /// either: so far under the first of the two, and no room over the other.
@@ -132,6 +144,38 @@ fn is_high(paragraph: Node) -> bool {
 fn is_formula(paragraph: Node) -> bool {
     let mut within = paragraph.children().filter(|n| n.is_element() && !is(*n, "pPr") && !is_mark(*n)).peekable();
     within.peek().is_some() && within.all(|n| n.has_tag_name((M, "oMathPara")))
+}
+
+/// Every field that Pandoc was given between two pieces of Word's own (`export/fields.rs`), whole in the look of the words
+/// that it says: Word goes by its code when it works it out anew.
+pub fn fields(text: &str) -> String {
+    let Ok(tree) = Document::parse(text) else { return text.to_owned() };
+    let mut edits = Edits::default();
+    for paragraph in tree.root().descendants().filter(|n| is(*n, "p")) {
+        // The runs of the field that have no look, and that of the words in it.
+        let mut own: Vec<Node> = Vec::new();
+        let mut look: Option<Node> = None;
+        let mut within = false;
+        for run in paragraph.descendants().filter(|n| is(*n, "r")) {
+            let kind = child(run, "fldChar").and_then(|n| value(n, "fldCharType"));
+            within |= kind == Some("begin");
+            if !within {
+                continue;
+            }
+            match child(run, "rPr") {
+                None if kind.is_some() || child(run, "instrText").is_some() => own.push(run),
+                found => look = look.or(found),
+            }
+            if kind == Some("end") {
+                if let Some(look) = look.take() {
+                    own.iter().for_each(|run| edits.insert(inner(*run, text), &text[look.range()]));
+                }
+                own.clear();
+                within = false;
+            }
+        }
+    }
+    edits.done(text)
 }
 
 /// The document with all of that right.
@@ -249,22 +293,16 @@ fn set_paragraph(
         }
     }
     // What is said of a thing at a side is in one style, by which a list of such things finds it.
-    for (side, align) in [("Left", Align::Start), ("Right", Align::End)] {
-        for (what, hung) in [("FigureCaption", &f.figures), ("TableCaption", &f.tables)] {
-            if had.strip_prefix(what) == Some(side) {
-                is_now = what.into();
-                if hung.caption.align != align {
-                    said.push(("jc", format!("<w:jc w:val=\"{}\"/>", jc(align))));
-                }
-            }
+    if let Some((style, Some(align))) = known.caption(had) {
+        is_now = style.into();
+        if known.captions[style] != align {
+            said.push(("jc", format!("<w:jc w:val=\"{}\"/>", jc(align))));
         }
     }
     // A figure of which nothing is said stands by itself, with room under it.
     if matches!(had, "Figure" | "FigureLeft" | "FigureRight")
         && !f.figures.caption_over
-        && !next(p)
-            .and_then(|n| if is(n, "p") { style(n) } else { None })
-            .is_some_and(|s| s.starts_with("FigureCaption"))
+        && !next(p).and_then(|n| if is(n, "p") { style(n) } else { None }).is_some_and(|s| known.caption(s).is_some())
         && table.is_none()
     {
         said.push(("keepNext", "<w:keepNext w:val=\"0\"/>".into()));
@@ -321,8 +359,11 @@ fn is_break(style: &str, known: &Known) -> bool {
 /// name, no break, and nothing of what stands by itself.
 fn is_text(p: Node, known: &Known) -> bool {
     let Some(had) = style(p).filter(|_| is(p, "p") && !is_formula(p)) else { return false };
-    let alone = ["Figure", "TableCaption", "Title", "HalfTitle", "Subtitle", "Author", "Affiliation", "Role", "Date"];
-    !known.numbers.contains_key(had) && !alone.iter().any(|of| had.starts_with(of)) && !is_break(had, known)
+    let alone = ["Figure", "Title", "HalfTitle", "Subtitle", "Author", "Affiliation", "Role", "Date"];
+    !known.numbers.contains_key(had)
+        && known.caption(had).is_none()
+        && !alone.iter().any(|of| had.starts_with(of))
+        && !is_break(had, known)
 }
 
 /// A heading over a contents or another list: what is placed after it is that.

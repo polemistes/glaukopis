@@ -31,7 +31,7 @@ way. Three things decide it:
 | 6, built | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
 | 6b | What the pages lacked: eight things that the owner chose | `what-the-pages-lacked.md` | |
 | 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
-| 7, planned | The export to Word and Writer | `word-and-writer.md` | |
+| 7, being built | The export to Word and Writer | `word-and-writer.md` | |
 | 7b, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
 | 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
@@ -43,7 +43,7 @@ way. Three things decide it:
   the owner has tried it.
 - **6b and 6c are built** (2026-12-26), and wait for the owner to try them, and so does **9** (2026-12-27).
 - **8 is done** (2026-12-27), and what the owner chose of what it led to is built, **10**, and waits for them to try it.
-- **7 has its plan** (2026-12-28), for Word and Writer alone: nothing of it is built before the owner says so. **7b**, the other
+- **7 is being built** (the owner, 2026-12-29), for Word and Writer alone. **7b**, the other
   kinds of file and a part printed alone, is put off to a plan that the owner makes later (2026-12-26).
 
 Each goes into `main` when it is finished.
@@ -94,15 +94,9 @@ e-books and Markdown, when their turn comes:
 - **What boxes that stand in fixed places, on pages that repeat, become** in a file that has no such pages, or none at all.
   A header and a page number are such boxes, and these files have of them what is the same on each page
   (`crates/core/src/export/form/read.rs`).
-- **Captions**, which are then paragraphs, and fields in the text.
-- **The numbers along a text** (`numbering-a-text.md`): these files had those of lines and the inline numbers there were, and have none now.
+- **The numbers along a text** (`numbering-a-text.md`) that stand in a margin. Those that stand in the text are words in these
+  files, and captions, counts and fields say what they say, since `word-and-writer.md` was begun.
 - **A part printed or exported alone**, with the look and the levels of what it stands in, and none of its fixed pages.
-
-**Tests put aside until then** (each says so where it stands, `#[ignore = "waits for the other kinds of file…"]`):
-
-- Captions, which are paragraphs since the same day, and the numbers and the lists that these files make of them. In the same
-  folder: `made_tests.rs`, 2; `pandoc.rs`, 1; `tests/web.rs`, 1; `tests/whole.rs`, 3; `tests/word.rs`, 1; `tests/writer.rs`, 2.
-  Those of Word, of Writer and of the tree that all kinds share are taken up by `word-and-writer.md`.
 
 ## What is only possible
 

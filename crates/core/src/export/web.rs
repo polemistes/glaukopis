@@ -491,7 +491,6 @@ impl<'a> Sheet<'a> {
         self.say("#TOC ul, #toc ol, .gk-made-list ul { list-style-type: none; margin: 0; padding: 0; }");
         self.say("#TOC li, #toc li, .gk-made-list li { margin: 0; text-align: inherit; }");
         self.say("#TOC .header-section-number, #toc .header-section-number, .gk-made-list .header-section-number { margin-right: 0.35em; }");
-        self.say(".gk-made-list .gk-figure-label, .gk-made-list .gk-table-label { font: inherit; color: inherit; }");
         // The contents of a page, that of a book, and one that stands under an element and begins with what is there.
         let mut heads = [
             ("#TOC > ul".to_owned(), "ul"),
@@ -565,24 +564,6 @@ impl<'a> Sheet<'a> {
         rules.extend(self.stands(&caption));
         self.rule(&of, &rules);
         self.say(&format!("{of} p {{ margin: 0; text-indent: inherit; }}"));
-        // Its label is told against what is said with it.
-        let mut label = self.words(&Set { size: 0.0, ..hung.label.clone() }, false);
-        if hung.label.size > 0.0 {
-            label.push(format!("font-size: {}em", number(hung.label.size / hung.caption.size.max(1.0))));
-        }
-        for (own, usual, rule) in [
-            (hung.label.bold, hung.caption.bold, "font-weight: normal"),
-            (hung.label.italic, hung.caption.italic, "font-style: normal"),
-        ] {
-            if usual && !own {
-                label.push(rule.into());
-            }
-        }
-        if !hung.label_over {
-            let room = (hung.label_room - hung.caption.size / 4.0).max(0.0);
-            label.push(format!("margin-right: {}", self.em(room, hung.caption.size)));
-        }
-        self.rule(&format!(".gk-{name}-label"), &label);
         // What is said of one in the middle is as wide as it needs to be, and in the middle itself.
         self.say(&format!(
             ".gk-{name}.gk-center > {of} {{ width: fit-content; margin-left: auto; margin-right: auto; }}"

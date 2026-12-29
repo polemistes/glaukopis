@@ -1,6 +1,6 @@
 //! The design of a document read for the files that have no pages of ours.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 
 use serde::Deserialize;
@@ -8,9 +8,11 @@ use serde_json::Value;
 
 use super::*;
 use crate::document::kinds::{self, OwnKind, facts};
+use crate::document::numberings::Numbered as Counted;
 use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
+use crate::export::numbers;
 use crate::templates::kinds as parts;
-use glaukopis_pages::{BoxDesign, Design, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told};
+use glaukopis_pages::{BoxDesign, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told};
 
 /// A font so heavy is bold.
 const BOLD: u16 = 600;
@@ -78,6 +80,7 @@ impl Reading<'_> {
             between: look.between,
             hyphenate: look.hyphenate,
             with_next: look.with_next,
+            with_before: look.with_before,
             together: look.together,
             widows: look.widows,
             orphans: look.orphans,
@@ -344,7 +347,6 @@ impl Reading<'_> {
     fn hung(&self, style: &str, caption: &str, word: &str) -> Hung {
         let said = self.said(style, 0);
         let (look, stands) = (self.design.look(&said), self.design.standing(&said));
-        let label = self.look(caption);
         Hung {
             stand: match look.align {
                 Align::Start => Stand::Left,
@@ -356,11 +358,7 @@ impl Reading<'_> {
             after: look.after,
             caption_over: stands.has_caption_over(),
             caption_room: stands.caption_room,
-            caption: Set { sign: String::new(), ..self.set_of(&label) },
-            label: self.sign(caption),
-            label_room: label.sign_room,
-            label_over: label.sign_over,
-            sign: label.sign.clone(),
+            caption: Set { sign: String::new(), ..self.set(caption) },
             called: term(self.language, word),
             gathered: false,
             gathered_title: String::new(),
@@ -386,6 +384,23 @@ impl Reading<'_> {
             cell: self.set("cell"),
             head_cell: self.set("cell-head"),
         }
+    }
+
+    /// How the numbers of each numbering look that stand in the text.
+    fn numbered_by(&self, counted: &Counted) -> BTreeMap<String, Numbered> {
+        let one = |(n, style): (usize, String)| {
+            let mut said = self.said(TEXT, 0);
+            self.design.lay(&mut said, "number-text");
+            let own = counted.numberings()[n].look.iter().filter(|(_, value)| !value.is_null());
+            said.extend(own.map(|(name, value)| (name.clone(), value.clone())));
+            (counted.key(n).to_owned(), Numbered { style, set: self.beside(&self.look(TEXT), &said) })
+        };
+        numbers::styles(counted).into_iter().enumerate().map(one).collect()
+    }
+
+    /// The number of something, by the label that the lists go by.
+    fn labelled(&self, of: Written) -> Written {
+        Written { label: label_of(&of.label, self.language), ..of }
     }
 
     // ---- kinds and texts
@@ -544,7 +559,9 @@ impl Form {
         let images = pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
         name_all(doc);
         let (told, in_texts) = glaukopis_pages::told(doc, design, nearer);
-        let mut form = Form::told(doc, design, nearer, &told, in_texts.things, &images);
+        let counted = numbers::counted(doc, design, &told);
+        let mut form = Form::told(doc, design, nearer, (&told, in_texts, &counted), &images);
+        form.refers = numbers::written_into(doc, &counted);
         form.theres = settle(doc, design, &told, &images);
         form
     }
@@ -564,8 +581,7 @@ impl Form {
         doc: &Document,
         design: &Design,
         nearer: &Nearer,
-        told: &[Told],
-        things: HashMap<String, Written>,
+        (told, in_texts, counted): (&[Told], InTexts, &Counted),
         images: &Repeated,
     ) -> Form {
         let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
@@ -687,12 +703,34 @@ impl Form {
                 false => u8::try_from(design.contents.depth(&design.levels)).unwrap_or(LEVELS).clamp(1, LEVELS),
             },
             follows: r.follows(),
-            things,
+            things: in_texts.things.into_iter().map(|(id, of)| (id, r.labelled(of))).collect(),
+            fields: in_texts.fields,
+            refers: HashMap::new(),
+            numbered_by: r.numbered_by(counted),
         }
     }
 }
 
-/// Gives an id to every element, figure, table and formula that has none, so that what is told of it is found.
+/// The label of what a count counts: `figure` and `table` for what the program calls so in the language of the
+/// document, by which the lists of those find it, and else what the writer calls it.
+fn label_of(called: &str, language: Option<&str>) -> String {
+    let own = ["figure", "table"].into_iter().find(|label| Sign::words(&format!("@{label}"), language) == called);
+    own.unwrap_or(called).to_owned()
+}
+
+/// Shows every field in a line, and in the notes in it, to change it.
+fn fields_in(line: &mut [Inline], show: &mut dyn FnMut(&mut String)) {
+    for inline in line {
+        match inline {
+            Inline::Field { id, .. } => show(id),
+            Inline::Footnote { content, .. } => fields_in(content, show),
+            _ => {}
+        }
+    }
+}
+
+/// Gives an id to every element, figure, table, formula and field that has none, so that what is told of it is found;
+/// and one of its own to a field that has that of another, as where an element is there twice.
 fn name_all(doc: &mut Document) {
     let mut n = 0;
     let mut name = |id: &mut String| {
@@ -701,19 +739,29 @@ fn name_all(doc: &mut Document) {
             *id = format!("gk-n-{n}");
         }
     };
-    let of_section = |section: &mut Section, name: &mut dyn FnMut(&mut String)| {
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut name_field = |id: &mut String, name: &mut dyn FnMut(&mut String)| {
+        if !id.is_empty() && !seen.insert(id.clone()) {
+            id.clear();
+        }
+        name(id);
+    };
+    let mut of_section = |section: &mut Section, name: &mut dyn FnMut(&mut String)| {
         if section.element.as_deref().is_none_or(str::is_empty) {
             let mut id = String::new();
             name(&mut id);
             section.element = Some(id);
         }
+        fields_in(section.heading.as_deref_mut().unwrap_or_default(), &mut |id| name_field(id, name));
         crate::document::walk_mut(&mut section.blocks, &mut |block| match block {
             Block::Figure { id, .. } | Block::Equation { id, .. } => name(id),
             Block::Table(table) => name(&mut table.id),
+            Block::Paragraph { content, .. } => fields_in(content, &mut |id| name_field(id, name)),
             _ => {}
         });
     };
     for part in &mut doc.parts {
+        fields_in(&mut part.title, &mut |id| name(id));
         let mut own = part.element.clone().unwrap_or_default();
         name(&mut own);
         part.element = Some(own.clone());
@@ -759,6 +807,7 @@ fn speaks(design: &Design, page: &str, boxed: &[Section], images: &Repeated) -> 
 fn settle(doc: &mut Document, design: &Design, told: &[Told], images: &Repeated) -> Vec<There> {
     let mut theres = vec![There::default()];
     let boxed = &doc.boxed;
+    let language = doc.language.clone();
     let speaks = |page: &str| speaks(design, page, boxed, images);
     let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
@@ -778,6 +827,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], images: &Repeated)
         numbers: t.numbers.as_ref().map(PageNumbering::of),
         authors: t.authors.clone(),
         listed: t.listed.clone(),
+        lists: t.lists.as_deref().map(|label| label_of(label, language.as_deref())),
         level: t.is.is_some().then_some(t.level),
     };
     let mut one = |section: &mut Section| {

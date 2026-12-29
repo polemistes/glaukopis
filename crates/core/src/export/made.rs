@@ -20,8 +20,9 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
+use super::fields::{Counted, sequence_name};
 use super::package::xml;
 use super::pandoc::{Converter, anchor_of};
 use super::{Target, half_title, keywords, raw, title_page};
@@ -48,6 +49,8 @@ pub(super) struct Here {
     pub within: Vec<u32>,
     /// What holds where it stands, by its number ([`Form::there`](super::form::Form::there)).
     pub there: usize,
+    /// Of a list of figures or of tables: the label of the counts in it, once it has been made.
+    pub lists: String,
 }
 
 impl Here {
@@ -125,7 +128,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
                 list[to - 1].bounds.closes.push(n);
             }
             let cited = cited_in(&list[from..to], &doc.kinds);
-            heres.push(Here { n, part, name, level, about, cited, within: Vec::new(), there });
+            heres.push(Here { n, part, name, level, about, cited, within: Vec::new(), there, lists: String::new() });
             spans.push((l, from, to));
         }
     }
@@ -263,6 +266,23 @@ fn heading(here: &Here, m: &Making, unlisted: bool) -> Vec<Value> {
     out
 }
 
+impl Here {
+    /// What a list of figures or of tables lists: the label of the counts in it.
+    pub fn label(&self, converter: &Converter) -> String {
+        let usual = if self.part == GeneratedPart::ListOfFigures { "figure" } else { "table" };
+        converter.there(self.there).lists.clone().unwrap_or_else(|| usual.to_owned())
+    }
+}
+
+/// The name of the file that LaTeX keeps a list in, by what it lists.
+fn latex_list(label: &str) -> String {
+    match label {
+        "figure" => "lof".into(),
+        "table" => "lot".into(),
+        own => format!("l{}", super::latex::own_float(own)),
+    }
+}
+
 /// The name of a bookmark of Word, or of a list of `titletoc`, for part `n`.
 fn mark_name(n: u32) -> String {
     format!("gk_made_{n}")
@@ -279,10 +299,51 @@ fn docx_field(instruction: &str) -> Value {
     )
 }
 
-/// The place of a list that is written out after the document is made
-/// (`finish`): of the contents, the figures or the tables.
-fn list_place(n: u32, of: &str) -> Value {
-    json!({"t": "Div", "c": [[format!("gk-list-{n}"), ["gk-made-list"], [["of", of]]], []]})
+/// Which list something is the place of, that is written out when the document is made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Place {
+    /// What a part made deeper down than the parts lists, by its number (`finish`).
+    Here(u32),
+    /// The contents of the whole of an e-book, which Pandoc has at the head alone.
+    Contents,
+    /// One of the lists of the whole document of what is counted, by its number among those.
+    Whole(u32),
+}
+
+impl Place {
+    fn id(self) -> String {
+        match self {
+            Place::Here(n) => format!("gk-list-{n}"),
+            Place::Contents => "gk-list-toc".into(),
+            Place::Whole(n) => format!("gk-list-of-{n}"),
+        }
+    }
+}
+
+/// The place, told what it lists, which the style sheet of the web goes by: a contents, or something else.
+pub(super) fn list_place(place: Place, is_contents: bool) -> Value {
+    let of = if is_contents { "toc" } else { "lof" };
+    json!({"t": "Div", "c": [[place.id(), ["gk-made-list"], [["of", of]]], []]})
+}
+
+/// A list of what has a label, of the whole document: a field of Word, a list of Writer's own, a command of LaTeX, and
+/// elsewhere the place where it is written out. Markdown has none.
+pub(super) fn list_of(label: &str, place: Place, target: Target, language: Option<&str>) -> Option<Value> {
+    Some(match target {
+        // What the field of its label counts, as Word makes a list of figures.
+        Target::Docx => docx_field(&format!("TOC \\h \\z \\c \"{}\"", sequence_name(label, language, true))),
+        Target::Odt => raw("opendocument", format!("<!--gk:list {}-->", sequence_name(label, language, false))),
+        Target::Latex => raw(
+            "latex",
+            match label {
+                "figure" => "\\listoffigures".into(),
+                "table" => "\\listoftables".into(),
+                own => format!("\\makeatletter\\@starttoc{{l{}}}\\makeatother", super::latex::own_float(own)),
+            },
+        ),
+        Target::Html | Target::Epub => list_place(place, false),
+        Target::Markdown => return None,
+    })
 }
 
 /// What is made of a part deeper down, for its place; and what is to be
@@ -295,11 +356,8 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     match here.part {
         GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables => {
             out.extend(heading(here, m, true));
-            let (list, label) = match here.part {
-                GeneratedPart::Contents => ("toc", ""),
-                GeneratedPart::ListOfFigures => ("lof", "figure"),
-                _ => ("lot", "table"),
-            };
+            let list = if here.part == GeneratedPart::Contents { "toc" } else { "of" };
+            let label = here.label(m.converter);
             if let Some(listed) = m.converter.there(here.there).listed.as_ref().filter(|_| list == "toc") {
                 out.extend(written_contents(listed, m.target, m.converter));
             } else if latex {
@@ -310,7 +368,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                         // From the level of what stands under the element, which is this one's.
                         format!("\\printcontents[{name}]{{}}{{{}}}{{\\setcounter{{tocdepth}}{{5}}}}", here.level)
                     } else {
-                        format!("\\printlist[{name}]{{{list}}}{{}}{{}}")
+                        format!("\\printlist[{name}]{{{}}}{{}}{{}}", latex_list(&label))
                     },
                 ));
             } else if m.target == Target::Docx {
@@ -319,11 +377,11 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     format!("TOC \\o \"1-9\" \\h \\z \\u \\b {name}")
                 } else {
                     // What the field of its label counts, as Word makes a list of figures.
-                    let counted = super::placing::sequence_name(label, m.converter.language, true);
+                    let counted = sequence_name(&label, m.converter.language, true);
                     format!("TOC \\h \\z \\c \"{counted}\" \\b {name}")
                 }));
             } else {
-                out.push(list_place(n, list));
+                out.push(list_place(Place::Here(n), list == "toc"));
             }
         }
         GeneratedPart::Bibliography => {
@@ -509,13 +567,13 @@ pub(super) fn latex_preamble(heres: &[Here], keys: &HashMap<String, String>, bib
 /// bookmark in Word; nothing elsewhere, where the lists are written out
 /// here: those of Writer, the web, the e-book and Markdown, with what stands
 /// between their marks. A list whose marks are not found lists nothing.
-pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], biblatex: bool) {
+pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], biblatex: bool, counts: &[Counted]) {
     if heres.is_empty() {
         return;
     }
     let by_n: HashMap<u32, &Here> = heres.iter().map(|h| (h.n, h)).collect();
     if matches!(target, Target::Odt | Target::Html | Target::Epub | Target::Markdown) {
-        write_lists(blocks, heres);
+        write_lists(blocks, heres, counts);
     }
     let mut out = Vec::with_capacity(blocks.len());
     for block in blocks.drain(..) {
@@ -530,10 +588,12 @@ pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], bi
                 let tex = match (here.part, opens) {
                     (GeneratedPart::Contents, true) => format!("\\startcontents[{name}]"),
                     (GeneratedPart::Contents, false) => format!("\\stopcontents[{name}]"),
-                    (GeneratedPart::ListOfFigures, true) => format!("\\startlist[{name}]{{lof}}"),
-                    (GeneratedPart::ListOfFigures, false) => format!("\\stoplist[{name}]{{lof}}"),
-                    (GeneratedPart::ListOfTables, true) => format!("\\startlist[{name}]{{lot}}"),
-                    (GeneratedPart::ListOfTables, false) => format!("\\stoplist[{name}]{{lot}}"),
+                    (GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables, true) => {
+                        format!("\\startlist[{name}]{{{}}}", latex_list(&here.lists))
+                    }
+                    (GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables, false) => {
+                        format!("\\stoplist[{name}]{{{}}}", latex_list(&here.lists))
+                    }
                     // The section of BibLaTeX of a bibliography with none under it.
                     (GeneratedPart::Bibliography, true) if biblatex && here.within.is_empty() => {
                         "\\begin{refsection}".into()
@@ -568,59 +628,46 @@ pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], bi
     *blocks = out;
 }
 
-/// The words of what a list holds: the inlines of a heading or of a caption.
-fn line_of(block: &Value) -> Vec<Value> {
-    match block["t"].as_str() {
-        Some("Header") => block["c"][2].as_array().cloned().unwrap_or_default(),
-        Some("Para" | "Plain") => block["c"].as_array().cloned().unwrap_or_default(),
-        Some("Div") => block["c"][1].as_array().into_iter().flatten().flat_map(line_of).collect(),
-        _ => Vec::new(),
-    }
-}
-
-/// Whether a block is what is said of a figure or a table that a list has: by its class on the web, the e-book and
-/// in Markdown, by its style in Writer; and by its label, `figure` for the list of figures and `table` for that of
-/// tables, whatever it is said of.
-fn caption_of(block: &Value, of: &str) -> bool {
-    if block["t"] != "Div" {
-        return false;
-    }
-    let attr = &block["c"][0];
-    let labelled = if of == "lof" { "figure" } else { "table" };
-    let said =
-        |name: &str| attr[2].as_array().and_then(|a| a.iter().find(|kv| kv[0] == name)).and_then(|kv| kv[1].as_str());
-    let caption = attr[1]
-        .as_array()
-        .is_some_and(|c| c.iter().any(|c| matches!(c.as_str(), Some("gk-figure-caption" | "gk-table-caption"))))
-        || said("custom-style").is_some_and(|s| s.starts_with("Figure Caption") || s.starts_with("Table Caption"));
-    caption && said("label") == Some(labelled)
-}
-
-/// What a list finds between its marks, in order, each with its level and
+/// The names between the marks of a contents, in order, each with its level, its words and
 /// the id it is gone to by, given one where it has none.
-fn found(blocks: &mut [Value], of: &str, given: &mut u32, out: &mut Vec<(u8, Vec<Value>, String)>) {
+fn names(blocks: &mut [Value], given: &mut u32, out: &mut Vec<(u8, Vec<Value>, String)>) {
     for block in blocks.iter_mut() {
-        let t = block["t"].as_str().unwrap_or("").to_owned();
-        let wanted = match of {
-            "toc" => t == "Header" && !block["c"][1][1].as_array().is_some_and(|c| c.iter().any(|c| c == "unlisted")),
-            _ => caption_of(block, of),
-        };
-        if wanted {
-            let at = if t == "Header" { &mut block["c"][1][0] } else { &mut block["c"][0][0] };
+        if block["t"] == "Header" && !block["c"][1][1].as_array().is_some_and(|c| c.iter().any(|c| c == "unlisted")) {
+            let at = &mut block["c"][1][0];
             if at.as_str().is_none_or(str::is_empty) {
                 *given += 1;
                 *at = Value::String(format!("gk-made-{given}"));
             }
             let id = at.as_str().unwrap_or_default().to_owned();
-            let level = if t == "Header" { block["c"][0].as_u64().unwrap_or(1) as u8 } else { 1 };
-            out.push((level, line_of(block), id));
-            continue;
-        }
-        if t == "Div"
+            let level = block["c"][0].as_u64().unwrap_or(1) as u8;
+            out.push((level, block["c"][2].as_array().cloned().unwrap_or_default(), id));
+        } else if block["t"] == "Div"
             && let Some(inner) = block["c"][1].as_array_mut()
         {
-            found(inner, of, given, out);
+            names(inner, given, out);
         }
+    }
+}
+
+/// What has a label among some blocks, in order, by the places of the counts there (`fields.rs`).
+fn counted(within: &Value, label: &str, counts: &[Counted], out: &mut Vec<(u8, Vec<Value>, String)>) {
+    match within {
+        Value::Array(all) => all.iter().for_each(|one| counted(one, label, counts, out)),
+        Value::Object(of) => {
+            let id = of.get("t").filter(|t| **t == "Span").and_then(|_| of.get("c")?[0][0].as_str()).unwrap_or("");
+            match super::fields::count_of_place(id).and_then(|n| counts.get(n)) {
+                Some(count) if count.label == label => out.push((1, count.words.clone(), id.to_owned())),
+                Some(_) => {}
+                None => out_of(of, label, counts, out),
+            }
+        }
+        _ => {}
+    }
+}
+
+fn out_of(of: &Map<String, Value>, label: &str, counts: &[Counted], out: &mut Vec<(u8, Vec<Value>, String)>) {
+    if let Some(inner) = of.get("c") {
+        counted(inner, label, counts, out);
     }
 }
 
@@ -648,35 +695,30 @@ fn bullets(items: &[(u8, Vec<Value>, String)]) -> Value {
 }
 
 /// The lists that are written out: each finds what stands between its marks.
-fn write_lists(blocks: &mut [Value], heres: &[Here]) {
+fn write_lists(blocks: &mut [Value], heres: &[Here], counts: &[Counted]) {
     let at = bounds_in(blocks);
     let mut given = 0u32;
     for here in heres {
-        let of = match here.part {
-            GeneratedPart::Contents => "toc",
-            GeneratedPart::ListOfFigures => "lof",
-            GeneratedPart::ListOfTables => "lot",
-            _ => continue,
-        };
         let mut items = Vec::new();
-        if let Some(&(from, to)) = at.get(&here.n) {
-            found(&mut blocks[from + 1..to], of, &mut given, &mut items);
+        let between = at.get(&here.n).map(|&(from, to)| from + 1..to);
+        match here.part {
+            GeneratedPart::Contents => {
+                if let Some(between) = between {
+                    names(&mut blocks[between], &mut given, &mut items);
+                }
+            }
+            GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables => {
+                blocks[between.unwrap_or_default()].iter().for_each(|b| counted(b, &here.lists, counts, &mut items));
+            }
+            _ => continue,
         }
-        let place = format!("gk-list-{}", here.n);
         let list = if items.is_empty() { None } else { Some(bullets(&items)) };
-        put_list(blocks, &place, list);
+        put_list(blocks, &Place::Here(here.n).id(), list);
     }
 }
 
-/// The place of the list of all the figures, or of all the tables, of a
-/// document of the web or an e-book, for which Pandoc makes none; and in an
-/// e-book of the contents, which Pandoc has at the head alone.
-pub(super) fn whole_list(of: &str) -> Value {
-    json!({"t": "Div", "c": [[format!("gk-list-{of}"), ["gk-made-list"], [["of", of]]], []]})
-}
-
-/// Writes such a list where its place is, a contents down to a level.
-pub(super) fn write_whole_list(blocks: &mut [Value], of: &str, depth: u8) {
+/// Writes the contents of an e-book where its place is, down to a level.
+pub(super) fn write_whole_contents(blocks: &mut [Value], depth: u8) {
     // What a list says is words alone: no note again, and no place a second time.
     fn plain(words: &mut Vec<Value>) {
         words.retain(|word| !matches!(word["t"].as_str(), Some("Note" | "Cite")));
@@ -696,16 +738,19 @@ pub(super) fn write_whole_list(blocks: &mut [Value], of: &str, depth: u8) {
     }
     let mut items = Vec::new();
     // Past the numbers that the lists deeper down give.
-    let mut given = match of {
-        "toc" => 100_000,
-        "lof" => 200_000,
-        _ => 300_000,
-    };
-    found(blocks, of, &mut given, &mut items);
+    names(blocks, &mut 100_000, &mut items);
     items.retain(|(level, _, _)| *level <= depth);
     items.iter_mut().for_each(|(_, words, _)| plain(words));
     let list = if items.is_empty() { None } else { Some(bullets(&items)) };
-    put_list(blocks, &format!("gk-list-{of}"), list);
+    put_list(blocks, &Place::Contents.id(), list);
+}
+
+/// Writes a list of what has a label, of the whole document, where its place is.
+pub(super) fn write_list(blocks: &mut [Value], place: Place, label: &str, counts: &[Counted]) {
+    let mut items = Vec::new();
+    blocks.iter().for_each(|block| counted(block, label, counts, &mut items));
+    let list = if items.is_empty() { None } else { Some(bullets(&items)) };
+    put_list(blocks, &place.id(), list);
 }
 
 /// Puts a list in its place, or takes the place away where there is nothing to list.
@@ -819,7 +864,7 @@ mod tests {
             h(1, "Before"),
             bound(true, 1),
             unlisted,
-            list_place(1, "toc"),
+            list_place(Place::Here(1), true),
             h(2, "A"),
             h(3, "A.1"),
             h(2, "B"),
@@ -835,8 +880,9 @@ mod tests {
             cited: Vec::new(),
             within: Vec::new(),
             there: 0,
+            lists: String::new(),
         };
-        finish(&mut blocks, Target::Html, &[here], false);
+        finish(&mut blocks, Target::Html, &[here], false, &[]);
         // The marks are gone, and the list has what stood between them, linked, deeper levels under the one before.
         assert_eq!(blocks.len(), 7);
         let list = &blocks[2]["c"][1][0];

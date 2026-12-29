@@ -23,8 +23,7 @@
 //!   after the kind, and elsewhere as plainly as the look can be shown.
 //!
 //! The words that the writer put in the margin beside a line stand at the right
-//! of it. The numbers of a text (`crates/document/src/numberings.rs`) are on the pages, and
-//! in none of these files yet (`docs/plans/the-rest-of-the-program.md`).
+//! of it. The numbers of a text stand among its words (`numbers.rs`).
 //!
 //! **Breaks** of the page and of the column, as each kind of document has
 //! them. **Parallel**: an original and its translation side by side: two
@@ -66,6 +65,8 @@ struct Para<'a> {
     new: bool,
     /// A point to tick that is ticked.
     done: bool,
+    /// What a list has for it instead of what it says, where it is a caption.
+    short: Option<&'a str>,
     content: &'a [Inline],
 }
 
@@ -171,8 +172,8 @@ impl Converter<'_> {
     /// first under a heading does.
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
         let para = |block| match block {
-            &Block::Paragraph { ref name, indent, new, done, ref content, .. } => {
-                Some(Para { name, indent, new, done, content })
+            &Block::Paragraph { ref name, indent, new, done, ref short, ref content, .. } => {
+                Some(Para { name, indent, new, done, short: short.as_deref(), content })
             }
             _ => None,
         };
@@ -255,7 +256,7 @@ impl Converter<'_> {
             "quote" => {
                 let mut inner = Vec::new();
                 for p in run {
-                    self.kind_paragraph(p.name, p.content, p.indent, &mut inner);
+                    self.kind_paragraph(p, &mut inner);
                 }
                 if !inner.is_empty() {
                     out.push(json!({"t": "BlockQuote", "c": inner}));
@@ -272,7 +273,7 @@ impl Converter<'_> {
             "glossary" => self.glossary(run, out),
             _ => {
                 for p in run {
-                    self.kind_paragraph(p.name, p.content, p.indent, out);
+                    self.kind_paragraph(p, out);
                 }
             }
         }
@@ -281,7 +282,9 @@ impl Converter<'_> {
     /// The inlines of a paragraph, line by line, each with the words in its
     /// margin.
     pub(super) fn lined(&self, content: &[Inline]) -> Vec<Value> {
-        self.lined_in(content, 0, true)
+        let mut out = self.listed(content, None);
+        out.extend(self.lined_in(content, 0, true));
+        out
     }
 
     /// The inlines of a paragraph set in `steps` steps, line by line, as
@@ -290,7 +293,7 @@ impl Converter<'_> {
     /// of every line; elsewhere what holds the paragraph sets it in. Where
     /// `record` holds, the lines are kept as the line before for those that
     /// follow, as a speaker's or a direction's are not.
-    fn lined_in(&self, content: &[Inline], steps: u32, record: bool) -> Vec<Value> {
+    pub(super) fn lined_in(&self, content: &[Inline], steps: u32, record: bool) -> Vec<Value> {
         let spaced = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
         let mut out = Vec::new();
         for (j, line) in lines_of(content).iter().enumerate() {
@@ -694,9 +697,10 @@ impl Converter<'_> {
     /// LaTeX by its left skip, on a page of the web within a division, and in
     /// Word and Writer by spaces at the head of each line; Markdown has
     /// nothing to set it in by.
-    pub(super) fn kind_paragraph(&self, name: &str, content: &[Inline], steps: u32, out: &mut Vec<Value>) {
+    fn kind_paragraph(&self, p: &Para, out: &mut Vec<Value>) {
         let mut own = Vec::new();
-        self.kind_paragraph_in(name, content, steps, &mut own);
+        let steps = p.indent;
+        self.kind_paragraph_in(p, &mut own);
         if steps == 0 || own.is_empty() {
             out.extend(own);
             return;
@@ -713,7 +717,8 @@ impl Converter<'_> {
 
     /// A paragraph of a kind, as `kind_paragraph` has it, set in by `steps`
     /// in LaTeX and in Word and Writer: the others are set in around it.
-    fn kind_paragraph_in(&self, name: &str, content: &[Inline], steps: u32, out: &mut Vec<Value>) {
+    fn kind_paragraph_in(&self, p: &Para, out: &mut Vec<Value>) {
+        let &Para { name, content, indent: steps, short, .. } = p;
         let x = &self.extras;
         // A note to oneself goes into no document.
         if name == "draft" {
@@ -721,7 +726,11 @@ impl Converter<'_> {
         }
         // The lines of a speaker or a direction are no line before for a line that begins where one ended.
         let record = !self.on_words(name);
-        let lined = |content: &[Inline]| self.lined_in(content, steps, record);
+        let lined = |content: &[Inline]| {
+            let mut out = self.listed(content, short);
+            out.extend(self.lined_in(content, steps, record));
+            out
+        };
         // In LaTeX a paragraph set in stands in a group of its own, its left skip moved by the steps.
         let latex_steps = (x.flavour == Flavour::Latex && steps > 0).then(|| self.steps(i64::from(steps)));
         let grouped = |block: Value, out: &mut Vec<Value>| match &latex_steps {

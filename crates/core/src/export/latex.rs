@@ -321,7 +321,7 @@ pub fn settings(f: &Form, p: &Particulars, said: &str) -> Settings {
         ("Figures and tables", things(f, p)),
         ("Notes", notes(f, p, &has)),
         ("The works that are listed", works(f)),
-        ("The head and the foot of the pages", margins(f, p)),
+        ("The head and the foot of the pages", margins(f, p, said.contains("LastPage"))),
     ] {
         if !what.is_empty() {
             let _ = write!(out, "% {of}.\n{what}");
@@ -381,7 +381,7 @@ fn other_fonts(f: &Form) -> BTreeSet<&str> {
     let names = f.names.iter().flat_map(|name| [&name.set, &name.number]);
     let t = &f.title_page;
     let page = [&t.title, &t.subtitle, &t.authors, &t.affiliation, &t.roles, &t.date, &t.half_title];
-    let hung = [&f.figures, &f.tables].into_iter().flat_map(|hung| [&hung.caption, &hung.label]);
+    let hung = [&f.figures, &f.tables].into_iter().map(|hung| &hung.caption);
     let rest = [&f.ruled.cell, &f.ruled.head_cell, &f.bibliography.set, &f.lists, &f.header.set, &f.footer.set];
     let notes = [&f.notes.foot, &f.notes.end];
     let all = names
@@ -865,13 +865,6 @@ fn things(f: &Form, p: &Particulars) -> String {
         let of = if list == "lof" { "figure" } else { "table" };
         // What stands at a side has what is said of it at that side: told by the first that is given.
         out.push_str(&style(name, &keep, f, ("", "")));
-        // Its label, told against what is said with it.
-        let label = &hung.label;
-        let mut own = letters(&Set { line: 0.0, bold: false, italic: false, ..label.clone() }, f);
-        own.push_str(if label.bold { "\\bfseries" } else { "\\mdseries" });
-        own.push_str(if label.italic { "\\itshape" } else { "\\upshape" });
-        let after = if hung.label_over { "\\\\".to_owned() } else { format!("\\hspace{{{}}}", bp(hung.label_room)) };
-        let _ = writeln!(out, "\\newcommand{{\\{of}label}}[1]{{{{{own}#1}}{after}\\ignorespaces}}");
         let _ = writeln!(
             out,
             "\\newcommand{{\\{of}listed}}[1]{{\\phantomsection\\addcontentsline{{{list}}}{{{of}}}{{#1}}}}"
@@ -1009,7 +1002,7 @@ fn numbers(numbers: Numbers) -> &'static str {
 
 /// The head and the foot, by `fancyhdr`. The first page of the document has
 /// the style `plain`, and one that an element of the first level begins the style `opener`.
-fn margins(f: &Form, p: &Particulars) -> String {
+fn margins(f: &Form, p: &Particulars, counts_pages: bool) -> String {
     // Two names can follow the pages: that of the element so deep, and of one deeper within it.
     let mut levels: Vec<u8> = [&f.header, &f.footer]
         .iter()
@@ -1023,7 +1016,9 @@ fn margins(f: &Form, p: &Particulars) -> String {
         "\\usepackage{fancyhdr}\n\\pagestyle{fancy}\n\\renewcommand{\\headrulewidth}{0pt}\n\\renewcommand{\\footrulewidth}{0pt}\n",
     );
     let margins = [(&f.header, "head"), (&f.footer, "foot")];
-    if margins.iter().any(|(m, _)| m.right.items().chain(m.left.items()).any(|item| *item == Item::Pages)) {
+    let is_counted =
+        margins.iter().any(|(m, _)| m.right.items().chain(m.left.items()).any(|item| *item == Item::Pages));
+    if counts_pages || is_counted {
         out.push_str("\\usepackage{lastpage}\n");
     }
     for (at, of) in LEVELS.iter().enumerate().take(3) {

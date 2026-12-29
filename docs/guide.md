@@ -3971,7 +3971,8 @@ foreign words and a passage in another language carry their language, a
 mention stands in the quotation marks of the language of the text, code is
 kept letter for letter, a highlight has its colour behind the words, and a
 break prints the sign the document type gives it; a draft note goes into none
-of them. The numbers of a numbering (see *Numbering a text*) are in none of them. The annotation of a line
+of them. The numbers of a numbering (see *Numbering a text*) that stand in the text, or on a line above it, are words
+there; those that stand in a margin are in none of them. The annotation of a line
 stands in Word and Writer at the end or the head of the line, small.
 
 The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two

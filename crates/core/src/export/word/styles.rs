@@ -442,17 +442,18 @@ impl<'a> Making<'a> {
         // The room over and under what stands first, and the same of what stands under that.
         let (over, under) = ((hung.before, hung.caption_room), (hung.caption_room, hung.after));
         let (said, thing) = if hung.caption_over { (over, under) } else { (under, over) };
-        let words = Set {
-            before: said.0,
-            after: said.1,
-            between: None,
-            with_next: hung.caption_over,
-            first: 0.0,
-            ..hung.caption.clone()
-        };
-        self.add(&format!("{what} Caption"), &words);
-        let label = within(&hung.label, &hung.caption);
-        self.words(&format!("{what} Label"), &label);
+        for (caption, _) in self.f.captions().into_iter().filter(|(_, of_table)| *of_table != sides) {
+            let words = Set {
+                before: said.0,
+                after: said.1,
+                between: None,
+                with_next: hung.caption_over,
+                first: 0.0,
+                sign: String::new(),
+                ..caption.set.clone()
+            };
+            self.add(&caption.style, &words);
+        }
         if sides {
             for (name, align) in [("", Align::Middle), (" Left", Align::Start), (" Right", Align::End)] {
                 let set = Set {
@@ -630,6 +631,9 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
     m.words("Verbatim Char", &words(&mark("code")));
     m.words("Section Number", "");
     m.words("Verse Margin", &words(&f.annotations.set));
+    for of in f.numbered_by.values() {
+        m.words(&of.style, &words(&of.set));
+    }
     m.words("Hyperlink", "");
     let raised = format!("{}<w:vertAlign w:val=\"superscript\"/>", words(&level(&f.notes.call)));
     if m.is_new("Footnote Reference") {

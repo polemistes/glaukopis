@@ -125,8 +125,14 @@ pub struct Extras {
     /// number (`export/made.rs`): written in its section's place.
     pub made: RefCell<HashMap<u32, Vec<Value>>>,
     /// Of each label, the number that a word processor last counted it to, so that where the next does not follow
-    /// on, it is told to begin again from it (`placing.rs`).
+    /// on, it is told to begin again from it (`fields.rs`).
     pub(super) counted: RefCell<HashMap<String, u32>>,
+    /// The counts, for the lists that the program writes itself, each by its number here (`fields.rs`).
+    pub(super) counts: RefCell<Vec<super::fields::Counted>>,
+    /// The names and the numbers of elements that fields say.
+    pub(super) named: super::fields::Named,
+    /// What is written now is what a line says, apart from where it stands: nothing in it is gone to, and nothing follows.
+    apart: Cell<bool>,
 }
 
 impl Extras {
@@ -137,6 +143,18 @@ impl Extras {
     /// What is known of a kind of paragraph or of words.
     pub(super) fn kind(&self, name: &str) -> Option<&Kind> {
         self.form.kinds.get(name)
+    }
+
+    /// Writes what a line says, apart from where it stands.
+    pub(super) fn set_apart<T>(&self, write: impl FnOnce() -> T) -> T {
+        let before = self.apart.replace(true);
+        let out = write();
+        self.apart.set(before);
+        out
+    }
+
+    pub(super) fn is_apart(&self) -> bool {
+        self.apart.get()
     }
 
     /// The figures that were kept for the end of the document.
@@ -161,7 +179,7 @@ impl Extras {
     /// The place of something that is pointed to, the first time it is
     /// asked for: of two that have the same id the first is gone to.
     pub(super) fn anchor(&self, id: &str) -> Option<Value> {
-        let pointed = self.targets.get(id).filter(|p| p.pointed_to)?;
+        let pointed = self.targets.get(id).filter(|p| p.pointed_to && !self.is_apart())?;
         if !self.anchored.borrow_mut().insert(id.to_owned()) {
             return None;
         }
@@ -170,7 +188,7 @@ impl Extras {
 }
 
 /// Puts something at the head of the first words of some blocks, or before them where none have words.
-fn put_first(blocks: &mut Vec<Value>, inline: Value) {
+pub(super) fn put_first(blocks: &mut Vec<Value>, inline: Value) {
     fn has_words(block: &Value) -> bool {
         match block["t"].as_str() {
             Some("Para" | "Plain") => true,
@@ -201,6 +219,10 @@ pub enum PointedKind {
     Table,
     Equation,
     Part,
+    /// A count, in a caption or anywhere else.
+    Count,
+    /// Words that are made a place to point to.
+    Words,
 }
 
 /// Something that stands in the document and can be pointed to.
@@ -210,7 +232,7 @@ pub struct Pointed {
     /// Its number in the document, if it has one, and what it is called by it: `2`, `Figure 2`.
     pub number: Option<String>,
     pub called: String,
-    /// Of a part: its heading.
+    /// Of a part its heading, and of words these.
     pub name: Vec<Inline>,
     /// The name of its place, for going there.
     pub anchor: String,
@@ -284,6 +306,16 @@ impl Converter<'_> {
 
     /// What can be pointed to in a document, called as it is on the pages.
     pub fn targets(&self, doc: &Document) -> HashMap<String, Pointed> {
+        fn words_pointed<'a>(list: &'a [Inline], show: &mut dyn FnMut(&'a str, &'a Inline)) {
+            for inline in list {
+                if let Some(id) = super::numbers::target_of(inline) {
+                    show(id, inline);
+                }
+                if let Inline::Footnote { content, .. } = inline {
+                    words_pointed(content, show);
+                }
+            }
+        }
         fn pointed_to(list: &[Inline], to: &mut HashSet<String>) {
             for inline in list {
                 match inline {
@@ -304,7 +336,7 @@ impl Converter<'_> {
             let usual = match kind {
                 PointedKind::Figure => form.figures.called.as_str(),
                 PointedKind::Table => form.tables.called.as_str(),
-                PointedKind::Equation | PointedKind::Part => "",
+                PointedKind::Equation | PointedKind::Part | PointedKind::Count | PointedKind::Words => "",
             };
             let called = written.map(|w| w.called.trim()).filter(|called| !called.is_empty()).unwrap_or(usual);
             found.entry(id.to_owned()).or_insert_with(|| Pointed {
@@ -329,6 +361,29 @@ impl Converter<'_> {
                 &mut |line| pointed_to(line, &mut to),
             );
             pointed_to(section.heading.as_deref().unwrap_or_default(), &mut to);
+            crate::document::walk_printed(&section.blocks, &doc.kinds, &mut |_| {}, &mut |line| {
+                let mut counts = Vec::new();
+                super::fields::counts_in(line, &mut counts);
+                counts.into_iter().for_each(|id| thing(id, PointedKind::Count));
+            });
+        }
+        // Words that are made a place, by what they say: some of them may have another look than the rest.
+        for section in sections() {
+            crate::document::walk_printed(&section.blocks, &doc.kinds, &mut |_| {}, &mut |line| {
+                words_pointed(line, &mut |id, inline| {
+                    let pointed = found.entry(id.to_owned()).or_insert_with(|| Pointed {
+                        kind: PointedKind::Words,
+                        number: None,
+                        called: String::new(),
+                        name: Vec::new(),
+                        anchor: anchor_of(id),
+                        pointed_to: false,
+                    });
+                    if pointed.kind == PointedKind::Words {
+                        pointed.name.push(inline.clone());
+                    }
+                });
+            });
         }
         let elements = sections().map(|s| (&s.element, s.there)).chain(doc.parts.iter().map(|p| (&p.element, p.there)));
         let elements = elements.map(|(id, there)| (id, form.there(there)));
@@ -353,19 +408,31 @@ impl Converter<'_> {
         found
     }
 
-    /// The words that point to something, as the document calls it.
-    fn pointer(&self, target: &str, form: RefForm) -> Vec<Value> {
+    /// The words that point to something, as the document calls it: by a numbering with the number that this has there, and by
+    /// the page with the number of that, where the file has pages. Words that are made a place have nothing else to be
+    /// called by, and where there are no pages it is they themselves that are said.
+    fn pointer(&self, target: &str, form: RefForm, numbering: Option<&str>) -> Vec<Value> {
         let x = &self.extras;
         let mut words = Vec::new();
-        let Some(pointed) = x.targets.get(target) else {
-            x.astray.set(x.astray.get() + 1);
-            tokens("[?]", &mut words);
-            return vec![json!({"t": "Strong", "c": words})];
-        };
+        let Some(pointed) = x.targets.get(target) else { return self.astray() };
+        let by_page = form == RefForm::Page || pointed.kind == PointedKind::Words && form != RefForm::Numbering;
+        if let Some(page) = by_page.then(|| self.page_of(&pointed.anchor)).flatten() {
+            return page;
+        }
         match (&pointed.number, pointed.kind, form) {
+            (_, _, RefForm::Numbering) => {
+                let said = numbering.and_then(|id| x.form.refers.get(&(target.to_owned(), id.to_owned())));
+                tokens(&said.map(|said| said.replace(' ', "\u{a0}")).unwrap_or_default(), &mut words);
+            }
+            (_, PointedKind::Words, _) => {
+                let (open, close) = kinds::quotes(self.language);
+                words.push(json!({"t": "Str", "c": open}));
+                words.extend(x.set_apart(|| self.inlines(&pointed.name)));
+                words.push(json!({"t": "Str", "c": close}));
+            }
             // One that has no number is called by what such things are called.
             (None, PointedKind::Figure | PointedKind::Table, _) => tokens(&pointed.called, &mut words),
-            (None, PointedKind::Equation, _) => {}
+            (None, PointedKind::Equation | PointedKind::Count, _) => {}
             (Some(number), _, RefForm::Number) => tokens(number, &mut words),
             (Some(_), PointedKind::Part, RefForm::Name) | (None, PointedKind::Part, _) => {
                 // The words of the name, without what points from it.
@@ -384,9 +451,7 @@ impl Converter<'_> {
             }
         }
         if words.is_empty() {
-            x.astray.set(x.astray.get() + 1);
-            tokens("[?]", &mut words);
-            return vec![json!({"t": "Strong", "c": words})];
+            return self.astray();
         }
         match x.flavour {
             // In a document for a word processor a link is set in colour,
@@ -394,6 +459,15 @@ impl Converter<'_> {
             Flavour::Docx | Flavour::Odt => words,
             _ => vec![json!({"t": "Link", "c": [attr(), words, [format!("#{}", pointed.anchor), ""]]})],
         }
+    }
+
+    /// What stands where words point to nothing that is there.
+    fn astray(&self) -> Vec<Value> {
+        let x = &self.extras;
+        x.astray.set(x.astray.get() + 1);
+        let mut words = Vec::new();
+        tokens("[?]", &mut words);
+        vec![json!({"t": "Strong", "c": words})]
     }
 
     fn citation(&self, items: &[CiteItem], mode: CiteMode) -> Option<Value> {
@@ -498,7 +572,9 @@ impl Converter<'_> {
                         out.extend(self.marked_formula(tex.trim(), marks));
                     }
                 }
-                Inline::CrossRef { target, form, marks, .. } => out.extend(self.wrap(self.pointer(target, *form), marks)),
+                Inline::CrossRef { target, form, numbering, marks } => {
+                    out.extend(self.wrap(self.pointer(target, *form, numbering.as_deref()), marks));
+                }
                 Inline::Footnote { content, place } => {
                     let inner = self.inlines(content);
                     if !inner.is_empty() {
@@ -515,8 +591,8 @@ impl Converter<'_> {
                 Inline::Break => out.push(json!({"t": "LineBreak"})),
                 // What is said of a line stands beside it, where the paragraph is written.
                 Inline::LineMark { .. } => {}
-                // Not written yet (`docs/plans/the-rest-of-the-program.md`).
-                Inline::Field { .. } | Inline::Place { .. } => {}
+                Inline::Field { .. } => out.extend(self.field(inline)),
+                Inline::Place { numbering, said, marks } => out.extend(self.number(numbering, said, marks)),
             }
         }
         if self.is_markdown() { joined(out) } else { out }
@@ -546,27 +622,32 @@ impl Converter<'_> {
     pub fn blocks(&self, list: &[Block], out: &mut Vec<Value>) {
         let mut set_off = false;
         let mut at = 0;
+        let mut kept = self.kept(list).into_iter().peekable();
         while at < list.len() {
+            // A thing, with the paragraphs that stand with it.
+            if let Some((thing, from, to)) = kept.next_if(|(_, from, _)| *from == at) {
+                self.set_off(&list[thing], (&list[from..thing], &list[thing + 1..to]), out);
+                at = to;
+                set_off = true;
+                continue;
+            }
             let block = &list[at];
             at += 1;
-            let after = std::mem::replace(
-                &mut set_off,
-                matches!(block, Block::Equation { .. } | Block::Figure { .. } | Block::Table(_) | Block::Row { .. }),
-            );
+            let after = std::mem::take(&mut set_off);
             match block {
                 // The paragraphs that stand together, grouped as the document groups them.
                 Block::Paragraph { .. } => {
                     let from = at - 1;
-                    while matches!(list.get(at), Some(Block::Paragraph { .. })) {
+                    let end = kept.peek().map_or(list.len(), |(_, from, _)| *from);
+                    while at < end && matches!(list.get(at), Some(Block::Paragraph { .. })) {
                         at += 1;
                     }
                     self.paragraphs(&list[from..at], after, out);
                 }
                 Block::Break { what } => self.break_block(*what, out),
                 Block::Parallel { left, right } => self.parallel(left, right, out),
-                Block::Equation { .. } | Block::Figure { .. } | Block::Table(_) | Block::Row { .. } => {
-                    self.set_off(block, out);
-                }
+                // A formula that says nothing is no thing.
+                Block::Equation { .. } | Block::Figure { .. } | Block::Table(_) | Block::Row { .. } => {}
             }
         }
     }
@@ -741,15 +822,15 @@ impl Converter<'_> {
         let x = &self.extras;
         let level = section.level.clamp(1, DEEPEST);
         let style = self.there(section.there).style.as_deref().map(|style| x.form.name(style));
-        let mut words = section.heading.as_ref().map(|h| self.inlines(h)).unwrap_or_default();
+        let words = section.heading.as_ref().map(|h| self.inlines(h)).unwrap_or_default();
+        let mut words = self.said_elsewhere(section.element.as_deref(), true, words);
         if style.is_some_and(|style| style.set.caps == Caps::Upper) && x.flavour == Flavour::Plain && !x.classes {
             upper(&mut words);
         }
         let number = self.there(section.there).number.as_ref().map(|n| n.whole.trim()).filter(|n| !n.is_empty());
         // Where nothing but the number is there it is written whatever else numbers the names.
         if let Some(number) = number.filter(|_| x.written_numbers || words.is_empty()) {
-            let mut said = Vec::new();
-            tokens(&number.replace(' ', "\u{a0}"), &mut said);
+            let said = self.number_said(section, number);
             let span = json!({"t": "Span", "c": [["", ["header-section-number"], []], said]});
             let over = style.is_some_and(|style| style.number_over);
             // LaTeX has the number in a command, which says what is between the two where the name stands.
@@ -768,6 +849,22 @@ impl Converter<'_> {
         }
         let anchor = section.element.as_deref().and_then(|id| x.anchor(id));
         Some((level, style, anchor, words))
+    }
+
+    /// The number before a name, on one line; the number alone in it is found by what says it elsewhere.
+    fn number_said(&self, section: &Section, whole: &str) -> Vec<Value> {
+        let words = |said: &str| {
+            let mut words = Vec::new();
+            tokens(&said.replace(' ', "\u{a0}"), &mut words);
+            words
+        };
+        let own = self.there(section.there).number.as_ref().map(|n| n.number.trim()).filter(|own| !own.is_empty());
+        let Some((at, own)) = own.and_then(|own| Some((whole.rfind(own)?, own))) else { return words(whole) };
+        let mut out = words(&whole[..at]);
+        out.extend(self.said_elsewhere(section.element.as_deref(), false, words(own)));
+        out.extend(words(&whole[at + own.len()..]));
+        // In one piece where nothing says it elsewhere.
+        if out.iter().all(|word| word["t"] == "Str") { words(whole) } else { out }
     }
 
     /// A name that begins the first paragraph of its text, and ends with a full stop.
@@ -970,7 +1067,7 @@ pub fn highlight_style(hex: &str) -> String {
 }
 
 /// The words of inlines as one string: for code, which holds its text as it stands.
-fn plain_of(inlines: &[Value]) -> String {
+pub(super) fn plain_of(inlines: &[Value]) -> String {
     let mut out = String::new();
     for v in inlines {
         match v["t"].as_str() {
@@ -991,8 +1088,11 @@ fn plain_of(inlines: &[Value]) -> String {
 impl Converter<'_> {
     /// Inlines within their marks: italics and bold, the language of a
     /// passage, and the kinds of words.
-    fn wrap(&self, inner: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
+    pub(super) fn wrap(&self, inner: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
         let x = &self.extras;
+        if inner.is_empty() {
+            return inner;
+        }
         let mut current = inner;
         // From the innermost outwards. The order is fixed, so that the same marks
         // always nest the same way.
@@ -1090,7 +1190,12 @@ impl Converter<'_> {
             };
             current = vec![node];
         }
-        self.grounded(current, marks)
+        let mut out = self.grounded(current, marks);
+        // Where they are a place that something points to, that is where the first of them begins.
+        if let Some(anchor) = super::numbers::target_in(marks).and_then(|id| x.anchor(id)) {
+            out.insert(0, anchor);
+        }
+        out
     }
 
     /// A citation with the marks of the words about it.
@@ -1192,7 +1297,7 @@ fn without_code(marks: &std::collections::BTreeMap<String, Value>) -> std::colle
 }
 
 /// Inlines between two pieces that are written as they are.
-fn within(format: &str, open: String, inner: Vec<Value>, close: &str) -> Vec<Value> {
+pub(super) fn within(format: &str, open: String, inner: Vec<Value>, close: &str) -> Vec<Value> {
     let mut out = Vec::with_capacity(inner.len() + 2);
     out.push(json!({"t": "RawInline", "c": [format, open]}));
     out.extend(inner);
@@ -1510,7 +1615,6 @@ mod tests {
 
     /// No design asks for it yet, as the pages cannot have it: it is kept for when they can.
     #[test]
-    #[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
     fn figures_that_are_gathered_leave_a_line_where_they_belong() {
         let keys = HashMap::new();
         let figure = Block::Figure {

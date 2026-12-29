@@ -3,8 +3,9 @@
 //! flowing around them or not, alone or beside each other.
 //!
 //! They are put together here, and not left to what each kind of document
-//! has for figures and tables: so the number, the words and the order are
-//! the same in all of them, and are what the design says. Each kind of
+//! has for figures and tables: so the words and the order are the same in all
+//! of them. A caption is the paragraph that the writer wrote, kept with what it is
+//! of as it is on the pages, and nothing is made beside it. Each kind of
 //! document has its own means of placing, which is what most of this is.
 //!
 //! - **LaTeX**: `wrapfigure` and `minipage`; tables are written by Pandoc and
@@ -17,7 +18,6 @@
 use serde_json::{Value, json};
 
 use super::form::{Align, Caps, Hung, Stand};
-use super::package::xml;
 use super::pandoc::{Converter, Flavour, attr, tokens};
 use crate::document::{Block, Inline, Table};
 
@@ -36,10 +36,10 @@ impl Kind {
         }
     }
 
-    /// The style of what is said of it, in a document for a word processor.
+    /// The style of its captions in a document for a word processor.
     fn caption_style(self) -> &'static str {
         match self {
-            Kind::Figure => "Figure Caption",
+            Kind::Figure => "Caption",
             Kind::Table => "Table Caption",
         }
     }
@@ -140,219 +140,141 @@ impl Converter<'_> {
         if self.extras.flows { "\\WFclear\n" } else { "" }
     }
 
-    /// The label of a figure or a table, as it stands before what is said of
-    /// it: `Figure 1.`, set as the design has it. Nothing for one before which nothing stands, as of one that is
-    /// called by the count in its caption.
-    ///
-    /// In a word processor the thing's own number in it is a field that counts
-    /// it, of its label alone, as one that the writer makes there is: `SEQ
-    /// Figure` in Word, a sequence in Writer. So the program counts it on as
-    /// the pages do, and lists what has the label by it.
-    fn label(&self, kind: Kind, id: &str) -> Vec<Value> {
-        let written = self.extras.form.things.get(id).filter(|written| !written.whole.trim().is_empty());
-        let Some(written) = written else { return Vec::new() };
-        let set = &self.hung(kind).label;
-        let upper = |mut words: Vec<Value>| {
-            if set.caps == Caps::Upper {
-                super::pandoc::upper(&mut words);
-            }
-            words
-        };
-        // It is on one line, however narrow the room.
-        let on_one_line = |said: &str| {
-            let mut words = Vec::new();
-            tokens(&said.replace(' ', "\u{a0}"), &mut words);
-            upper(words)
-        };
-        let whole = written.whole.trim();
-        let name = match kind {
-            Kind::Figure => "Figure Label",
-            Kind::Table => "Table Label",
-        };
-        match self.extras.flavour {
-            // All that is said of it is in a style of words.
-            flavour @ (Flavour::Docx | Flavour::Odt) => {
-                let label = match self.counting(kind, written) {
-                    Some(counting) => {
-                        let (before, after) = counting.around;
-                        let mut label = on_one_line(before);
-                        let own =
-                            if set.caps == Caps::Upper { counting.own.to_uppercase() } else { counting.own.clone() };
-                        let field = if flavour == Flavour::Docx {
-                            counting.word_field(&own, &name.replace(' ', ""))
-                        } else {
-                            counting.writer_sequence(&own, id)
-                        };
-                        let format = if flavour == Flavour::Docx { "openxml" } else { "opendocument" };
-                        label.push(json!({"t": "RawInline", "c": [format, field]}));
-                        label.extend(on_one_line(after));
-                        label
-                    }
-                    None => on_one_line(whole),
-                };
-                vec![json!({"t": "Span", "c": [["", [], [["custom-style", name]]], label]})]
-            }
-            // By a command of the preamble, which says the room after it too.
-            Flavour::Latex => {
-                let mut label = on_one_line(whole);
-                let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
-                label.insert(0, tex(format!("\\{}label{{", kind.name())));
-                label.push(tex("}".into()));
-                label
-            }
-            _ if self.extras.classes => {
-                let class = format!("gk-{}-label", kind.name());
-                vec![json!({"t": "Span", "c": [["", [class], []], on_one_line(whole)]})]
-            }
-            _ => super::pandoc::looked(on_one_line(whole), set),
+    /// The paragraphs that stand together with things, each with these: the thing, from the first of those before it, up to
+    /// the place after the last of those after it. As the pages have it (`crates/pages/src/read/kept.rs`): right after a
+    /// thing those go along that keep with what is before them, and right before it those that keep with what comes
+    /// next; before one that stands in line with the text only captions do.
+    pub(super) fn kept(&self, list: &[Block]) -> Vec<(usize, usize, usize)> {
+        let mut out: Vec<(usize, usize, usize)> = Vec::new();
+        for i in (0..list.len()).filter(|&i| is_thing(&list[i])) {
+            let to = (i + 1..list.len()).find(|&n| !self.keeps(&list[n], false)).unwrap_or(list.len());
+            let free = out.last().map_or(0, |last| last.2);
+            let before = |n: &usize| self.keeps(&list[*n], true);
+            let from = (free..i).rev().take_while(before).last().unwrap_or(i);
+            let in_line = match &list[i] {
+                Block::Figure { align, wrap, .. } => !self.place(Some(Kind::Figure), *align, *wrap, 1.0).around,
+                Block::Table(table) => !self.place(Some(Kind::Table), table.align, table.wrap, 1.0).around,
+                _ => true,
+            };
+            let is_caption = |n: &usize| self.caption_kind(&list[*n]).is_some() || self.is_draft(&list[*n]);
+            let from = if in_line { (from..i).rev().take_while(is_caption).last().unwrap_or(i) } else { from };
+            out.push((i, from, to));
         }
+        out
     }
 
-    /// What a figure or a table is called, as a line that says where it belongs has it.
-    fn label_words(&self, kind: Kind, id: &str) -> Vec<Value> {
-        let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
-        let Some(written) = written else { return Vec::new() };
-        let mut label = Vec::new();
-        tokens(&written.called.trim().replace(' ', "\u{a0}"), &mut label);
-        if self.hung(kind).label.caps == Caps::Upper {
-            super::pandoc::upper(&mut label);
+    /// The same of what stands in a row: every paragraph there is of one of the things, of the one before it, or of the next
+    /// where it keeps with that.
+    fn beside_in_row(&self, items: &[Block]) -> Vec<(usize, usize, usize)> {
+        let things: Vec<usize> = (0..items.len()).filter(|&i| is_thing(&items[i])).collect();
+        let mut from = 0;
+        let mut out = Vec::new();
+        for (k, &i) in things.iter().enumerate() {
+            let mut to = things.get(k + 1).copied().unwrap_or(items.len());
+            while k + 1 < things.len() && to > i + 1 && self.keeps(&items[to - 1], true) {
+                to -= 1;
+            }
+            out.push((i, from, to));
+            from = to;
         }
-        label
+        out
     }
 
-    /// How the number of a label is counted in a word processor, where it can be: not where it is a sign, `*`.
-    fn counting<'w>(&self, kind: Kind, written: &'w glaukopis_pages::Written) -> Option<Counting<'w>> {
-        let whole = written.whole.trim();
-        let number = written.number.trim();
-        let at = whole.rfind(number)?;
-        // The thing's own number is the last in it; those before are of what it stands under, words to the program.
-        let own_from =
-            number.char_indices().rev().find(|(_, c)| !c.is_alphanumeric()).map_or(0, |(n, c)| n + c.len_utf8());
-        let own = &number[own_from..];
-        let form = glaukopis_pages::Sign::last_form(&self.hung(kind).sign)?;
-        let value = value_of(own, form)?;
-        let label = written.label.as_str();
-        let mut counted = self.extras.counted.borrow_mut();
-        let last = counted.insert(label.to_owned(), value);
-        Some(Counting {
-            around: (&whole[..at + own_from], &whole[at + number.len()..]),
-            own: own.to_owned(),
-            form,
-            value,
-            anew: last.map_or(value != 1, |last| value != last + 1),
-            word: sequence_name(label, self.language, true),
-            writer: sequence_name(label, self.language, false),
-        })
+    /// A paragraph keeps with what comes next, or with what is before it. A note to oneself stands between no two.
+    fn keeps(&self, block: &Block, next: bool) -> bool {
+        let Block::Paragraph { name, .. } = block else { return false };
+        let set = self.extras.kind(name).map(|kind| &kind.set);
+        self.is_draft(block) || set.is_some_and(|set| if next { set.with_next } else { set.with_before })
     }
 
-    /// What is said of a figure or a table, as the design has it: its label and the words.
+    fn is_draft(&self, block: &Block) -> bool {
+        matches!(block, Block::Paragraph { name, .. } if self.extras.kind(name).is_some_and(|kind| kind.base == "draft"))
+    }
+
+    /// The kind of a paragraph that is a caption; nothing of any other.
+    fn caption_kind(&self, block: &Block) -> Option<&super::form::Kind> {
+        let Block::Paragraph { name, .. } = block else { return None };
+        self.extras.kind(name).filter(|kind| kind.is_caption())
+    }
+
+    /// The paragraphs that stand with a thing, as the writer wrote them: a caption in the style of its kind, at the side that
+    /// the thing stands at by itself; and any other as it is anywhere.
+    fn with_it(&self, of: Kind, list: &[Block], place: Place) -> Vec<Value> {
+        let mut out = Vec::new();
+        for block in list {
+            match (self.caption_kind(block), block) {
+                (Some(kind), Block::Paragraph { content, short, .. }) => {
+                    out.extend(self.caption(of, kind, content, short.as_deref(), place));
+                }
+                _ => self.paragraphs(std::slice::from_ref(block), false, &mut out),
+            }
+        }
+        out
+    }
+
+    /// A caption, as it is written.
     ///
-    /// What stands at a side by itself has what is said of it at that
-    /// side; in the middle, within a frame and in a row, it is set as the
+    /// What stands at a side by itself has it at that side; in the middle, within a frame and in a row, it is set as the
     /// design says.
     fn caption(
         &self,
-        kind: Kind,
-        label: &[Value],
-        said: &[Inline],
-        listed: &str,
-        anchor: Option<Value>,
+        of: Kind,
+        kind: &super::form::Kind,
+        content: &[Inline],
+        short: Option<&str>,
         place: Place,
     ) -> Vec<Value> {
-        let hung = self.hung(kind);
         let x = &self.extras;
+        let mut words = self.lined_in(content, 0, true);
+        if words.is_empty() {
+            return words;
+        }
+        let set = &kind.set;
         let side = match place.stand {
             Stand::Left if !place.around && !place.beside => Some((Align::Start, " Left")),
             Stand::Right if !place.around && !place.beside => Some((Align::End, " Right")),
             _ => None,
         };
-        let mut words: Vec<Value> = anchor.into_iter().collect();
-        if x.flavour == Flavour::Latex {
-            words.extend(self.listed(said, listed));
-        }
-        let mut said = self.inlines(said);
         if x.flavour == Flavour::Latex || !x.classes && x.flavour == Flavour::Plain {
-            // Where no style can say it, what is said is set so.
-            if hung.caption.caps == Caps::Upper {
-                super::pandoc::upper(&mut said);
+            // Where no style can say it, it is set so.
+            if set.caps == Caps::Upper {
+                super::pandoc::upper(&mut words);
             }
-            if !said.is_empty() && x.flavour == Flavour::Plain {
-                said = super::pandoc::looked(said, &hung.caption);
+            if x.flavour == Flavour::Plain {
+                words = super::pandoc::looked(words, set);
             }
         }
-        words.extend(label.iter().cloned());
-        if !label.is_empty() && !said.is_empty() {
-            // Between the two in LaTeX is what the command of the label says.
-            let over = hung.label_over && x.flavour != Flavour::Latex;
-            words.push(if over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) });
-        }
-        words.extend(said);
-        if label.is_empty() && words.iter().all(|w| w["t"] == "Span") {
-            // Nothing is said, and there is no number: a place alone is no caption.
-            return Vec::new();
-        }
+        words.splice(0..0, self.listed(content, short));
         let line = json!({"t": "Para", "c": words});
-        let labelled = x.form.things.get(listed).map_or("", |written| written.label.as_str());
         match x.flavour {
             Flavour::Latex => {
-                let (open, close) = super::latex::around(kind.caption_style());
-                // At a side what is said of it stands at that side.
+                let usual = if of == Kind::Figure { "Figure Caption" } else { "Table Caption" };
+                let (open, close) = super::latex::around(if kind.own { kind.style.as_str() } else { usual });
+                // At a side it stands at that side.
                 let at = match side {
-                    Some((Align::End, _)) if hung.caption.align != Align::End => "\\raggedleft",
-                    Some((Align::Start, _)) if !matches!(hung.caption.align, Align::Start | Align::Justified) => {
-                        "\\raggedright"
-                    }
+                    Some((Align::End, _)) if set.align != Align::End => "\\raggedleft",
+                    Some((Align::Start, _)) if !matches!(set.align, Align::Start | Align::Justified) => "\\raggedright",
                     _ => "",
                 };
                 vec![raw("latex", format!("{open}{at}")), line, raw("latex", close)]
             }
             Flavour::Docx | Flavour::Odt => {
-                let style = format!("{}{}", kind.caption_style(), side.map(|s| s.1).unwrap_or_default());
-                vec![with_label(styled(&style, vec![line]), labelled)]
+                vec![styled(&format!("{}{}", kind.style, side.map(|s| s.1).unwrap_or_default()), vec![line])]
             }
-            Flavour::Plain => {
-                vec![with_label(classed(&[&format!("gk-{}-caption", kind.name())], vec![line]), labelled)]
-            }
+            Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", of.name())], vec![line])],
         }
     }
 
-    /// For LaTeX: what a list of the figures or of the tables says of one, its name and number and the
-    /// words, without what stands in them of notes and works. What has the label `figure` is in the list of the
-    /// figures, `table` in that of the tables, whatever it is; one of the writer's own in a list of its own
-    /// (`export/latex.rs`, `own_float`); and what has none in none.
-    fn listed(&self, said: &[Inline], id: &str) -> Vec<Value> {
-        let plain: Vec<Inline> =
-            said.iter().filter(|i| matches!(i, Inline::Text { .. } | Inline::Math { .. })).cloned().collect();
-        let Some(called) = self.extras.form.things.get(id).filter(|written| !written.number.is_empty()) else {
-            return Vec::new();
-        };
-        let mut words = Vec::new();
-        tokens(&called.called.replace(' ', "\u{a0}"), &mut words);
-        let words_said = self.inlines(&plain);
-        let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
-        if !words.is_empty() && !words_said.is_empty() {
-            words.push(tex("\\enspace ".into()));
-        }
-        words.extend(words_said);
-        let listed = match called.label.as_str() {
-            "figure" => "\\figurelisted{".to_owned(),
-            "table" => "\\tablelisted{".to_owned(),
-            own => {
-                let float = super::latex::own_float(own);
-                format!("\\phantomsection\\addcontentsline{{l{float}}}{{{float}}}{{")
-            }
-        };
-        words.insert(0, tex(listed));
-        words.push(tex("}".into()));
-        words
-    }
-
-    /// The parts in their order, with what is said over or under the thing.
-    fn parts(&self, kind: Kind, body: Vec<Value>, caption: Vec<Value>) -> Parts {
+    /// The parts in their order: what stands with a thing over it and under it, as it was written, or all of it over it or
+    /// under it where the design says so.
+    fn parts(&self, kind: Kind, body: Vec<Value>, (before, after): (&[Block], &[Block]), place: Place) -> Parts {
+        let (before, after) = (self.with_it(kind, before, place), self.with_it(kind, after, place));
         if self.hung(kind).caption_over {
-            Parts { above: caption, body, below: Vec::new() }
+            Parts { above: [before, after].concat(), body, below: Vec::new() }
+        } else if place.around {
+            Parts { above: Vec::new(), body, below: [before, after].concat() }
         } else {
-            Parts { above: Vec::new(), body, below: caption }
+            Parts { above: before, body, below: after }
         }
     }
 
@@ -372,7 +294,7 @@ impl Converter<'_> {
         }
     }
 
-    /// A picture with what is said of it.
+    /// A picture with what stands with it.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn figure(
         &self,
@@ -383,9 +305,9 @@ impl Converter<'_> {
         alt: &str,
         place: Place,
         width: f64,
-    ) -> (Parts, Vec<Value>, String) {
+        kept: (&[Block], &[Block]),
+    ) -> Parts {
         let x = &self.extras;
-        let label = self.label(Kind::Figure, id);
 
         // A drawing is a PDF beside a LaTeX file, which shows that by itself.
         let stored = crate::document::Document::figure_file_name(file, extension, x.flavour == Flavour::Latex);
@@ -420,15 +342,12 @@ impl Converter<'_> {
             }
             _ => vec![picture],
         };
-        let said = self.caption(Kind::Figure, &label, &[], id, None, place);
-        let which = if label.is_empty() { name.trim().to_owned() } else { String::new() };
-        (self.parts(Kind::Figure, body, said), label, which)
+        self.parts(Kind::Figure, body, kept, place)
     }
 
-    /// A table with what is said of it.
-    pub(super) fn table(&self, table: &Table, place: Place) -> (Parts, Vec<Value>, String) {
+    /// A table with what stands with it.
+    pub(super) fn table(&self, table: &Table, place: Place, kept: (&[Block], &[Block])) -> Parts {
         let x = &self.extras;
-        let label = self.label(Kind::Table, &table.id);
         let within = place.around || place.beside;
         // The table is as wide as it was said to be, or as it needs to be;
         // and no wider than the room it has.
@@ -462,16 +381,13 @@ impl Converter<'_> {
             }
             Flavour::Plain => body.push(inner),
         }
-        // Its place, for what points to it, is in what is said of it; where
-        // nothing is said, in a line before it.
-        let anchor = x.anchor(&table.id);
-        let said = self.caption(Kind::Table, &label, &[], &table.id, anchor.clone(), place);
-        if said.is_empty()
-            && let Some(anchor) = anchor
-        {
-            body.insert(0, json!({"t": "Plain", "c": [anchor]}));
+        let mut parts = self.parts(Kind::Table, body, kept, place);
+        // Its place, for what points to it, is in what is said over it; where nothing is, in a line before it.
+        if let Some(anchor) = x.anchor(&table.id) {
+            let over = if parts.above.is_empty() { &mut parts.body } else { &mut parts.above };
+            super::pandoc::put_first(over, anchor);
         }
-        (self.parts(Kind::Table, body, said), label, String::new())
+        parts
     }
 
     /// A table as Pandoc has tables: its rows and cells, without what is
@@ -582,11 +498,11 @@ impl Converter<'_> {
         if !matches!(block, Block::Figure { .. }) {
             return None;
         }
-        self.item(block, Some(share())).map(|(_, parts, ..)| parts)
+        self.item(block, Some(share()), (&[], &[])).map(|(_, parts, _)| parts)
     }
 
-    /// Mathematics on a line of its own.
-    pub(super) fn equation(&self, id: &str, tex: &str, place: Place) -> Vec<Value> {
+    /// Mathematics on a line of its own, with its number beside it, which is written after it.
+    pub(super) fn equation(&self, id: &str, tex: &str, place: Place, number: Option<&str>) -> Vec<Value> {
         let mut out = Vec::new();
         let tex = tex.trim();
         if tex.is_empty() {
@@ -598,7 +514,6 @@ impl Converter<'_> {
         // paragraph of its own would be a line of its own.
         let anchor = x.anchor(id);
         let name = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).map(str::to_owned);
-        let number = x.form.things.get(id).map(|w| w.whole.trim().to_owned()).filter(|whole| !whole.is_empty());
         // Beside others, an equation stands in the middle of its room.
         let stand = if place.beside { Stand::Center } else { place.stand };
         let math = |tex: &str, with: Option<Value>| {
@@ -607,7 +522,7 @@ impl Converter<'_> {
             json!({"t": "Para", "c": inner})
         };
         // Where an equation cannot be given a number, the number is part of it.
-        let with_number = |tex: &str| match &number {
+        let with_number = |tex: &str| match number {
             Some(n) => format!("{tex} \\qquad \\text{{{}}}", n.replace('\\', "").replace(['{', '}'], "")),
             None => tex.to_owned(),
         };
@@ -615,8 +530,7 @@ impl Converter<'_> {
             Flavour::Latex => {
                 let label =
                     name.as_ref().map(|n| format!("\\protect\\phantomsection\\label{{{n}}}%\n")).unwrap_or_default();
-                let tag =
-                    number.as_ref().map(|n| format!("\n\\tag*{{{}}}", super::latex::escape(n))).unwrap_or_default();
+                let tag = number.map(|n| format!("\n\\tag*{{{}}}", super::latex::escape(n))).unwrap_or_default();
                 let set = match stand {
                     Stand::Center if number.is_none() => {
                         out.push(math(tex, anchor));
@@ -885,37 +799,45 @@ impl Converter<'_> {
     }
 
     /// A line in the text that says where something belongs that stands at
-    /// the end of the document.
-    fn belongs_here(&self, kind: Kind, label: Vec<Value>, which: &str, id: &str) -> Vec<Value> {
+    /// the end of the document: by what it is called, or by the name of its file.
+    fn belongs_here(&self, kind: Kind, block: &Block) -> Vec<Value> {
         let mut line = Vec::new();
         let here = crate::document::term(self.language, "document-about-here");
         let (before, after) = here.split_once("{}").unwrap_or(("[", "]"));
         tokens(before, &mut line);
-        if label.is_empty() {
-            let of_its_kind = crate::document::term(
-                self.language,
-                if kind == Kind::Figure { "document-the-figure" } else { "document-the-table" },
-            );
-            tokens(if which.is_empty() { &of_its_kind } else { which }, &mut line);
-        } else {
-            line.extend(label);
+        let written = self.extras.form.things.get(thing_id(block)).filter(|written| !written.number.is_empty());
+        match (written, block) {
+            (Some(written), _) => tokens(&written.called.trim().replace(' ', "\u{a0}"), &mut line),
+            (None, Block::Figure { name, .. }) if !name.trim().is_empty() => tokens(name.trim(), &mut line),
+            _ => {
+                let of_its_kind = if kind == Kind::Figure { "document-the-figure" } else { "document-the-table" };
+                tokens(&crate::document::term(self.language, of_its_kind), &mut line);
+            }
         }
         tokens(after, &mut line);
         let line = json!({"t": "Para", "c": line});
-        // A list of the web that is made before the things are put at the end has the line in their place.
-        let labelled = self.extras.form.things.get(id).map_or("", |written| written.label.as_str());
         match self.extras.flavour {
             Flavour::Latex => vec![raw("latex", "\\begin{center}"), line, raw("latex", "\\end{center}")],
             Flavour::Docx | Flavour::Odt => vec![styled(kind.caption_style(), vec![line])],
-            Flavour::Plain => {
-                vec![with_label(classed(&[&format!("gk-{}-caption", kind.name())], vec![line]), labelled)]
-            }
+            Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
         }
     }
 
+    /// The number of a formula where it stands beside it: what is written after it, where that is a line of words, and
+    /// numbers among them, and nothing more.
+    fn beside_formula(&self, after: &[Block]) -> Option<String> {
+        let first = after.iter().find(|block| !self.is_draft(block)).filter(|block| self.caption_kind(block).is_some());
+        let Some(Block::Paragraph { content, .. }) = first else { return None };
+        let is_plain =
+            |inline: &Inline| matches!(inline, Inline::Text { .. } | Inline::Field { .. } | Inline::LineMark { .. });
+        let said = content.iter().all(is_plain).then(|| self.plainly(content))?;
+        let said = said.trim();
+        (!said.is_empty()).then(|| said.to_owned())
+    }
+
     /// What one block is made of, when it is a figure, a table or an
-    /// equation: its parts, and what is needed to place it.
-    fn item(&self, block: &Block, beside: Option<f64>) -> Option<Item> {
+    /// equation, with the paragraphs that stand with it before it and after it: its parts, and what is needed to place it.
+    fn item(&self, block: &Block, beside: Option<f64>, kept: (&[Block], &[Block])) -> Option<Item> {
         let within = |mut place: Place| {
             if let Some(share) = beside {
                 place.beside = true;
@@ -929,22 +851,27 @@ impl Converter<'_> {
                 let width = f64::from((*width).clamp(5, 100)) / 100.0;
                 // With the text flowing around it, a figure is no wider than leaves room for the text.
                 let place = within(self.place(Some(Kind::Figure), *align, *wrap, width.min(0.6)));
-                let (parts, label, which) = self.figure(id, file, extension, name, alt, place, width);
-                Some((Some(Kind::Figure), parts, place, label, which))
+                Some((Some(Kind::Figure), self.figure(id, file, extension, name, alt, place, width, kept), place))
             }
             Block::Table(table) => {
                 let share = if table.width > 0 { f64::from(table.width.min(100)) / 100.0 } else { 0.45 };
                 let place = within(self.place(Some(Kind::Table), table.align, table.wrap, share.min(0.7)));
-                let (parts, label, which) = self.table(table, place);
-                Some((Some(Kind::Table), parts, place, label, which))
+                Some((Some(Kind::Table), self.table(table, place, kept), place))
             }
             Block::Equation { id, tex, align, .. } => {
                 let place = within(self.place(None, *align, None, 1.0));
-                let body = self.equation(id, tex, place);
-                if body.is_empty() {
+                let (mut above, mut below) = (Vec::new(), Vec::new());
+                self.blocks(kept.0, &mut above);
+                let number = self.beside_formula(kept.1);
+                // What is beside it is not under it too.
+                let used =
+                    number.as_ref().and_then(|_| kept.1.iter().position(|block| self.caption_kind(block).is_some()));
+                self.blocks(&kept.1[used.map_or(0, |n| n + 1)..], &mut below);
+                let body = self.equation(id, tex, place, number.as_deref());
+                if body.is_empty() && above.is_empty() && below.is_empty() {
                     return None;
                 }
-                Some((None, Parts { body, ..Default::default() }, place, Vec::new(), String::new()))
+                Some((None, Parts { above, body, below }, place))
             }
             _ => None,
         }
@@ -955,39 +882,34 @@ impl Converter<'_> {
         kind.is_some_and(|k| self.hung(k).gathered)
     }
 
-    /// A figure, a table or an equation in the text, or a row of them.
-    pub(super) fn set_off(&self, block: &Block, out: &mut Vec<Value>) {
+    /// A figure, a table or an equation in the text, or a row of them, with the paragraphs that stand with it before it and
+    /// after it.
+    pub(super) fn set_off(&self, block: &Block, kept: (&[Block], &[Block]), out: &mut Vec<Value>) {
         let x = &self.extras;
         if let Block::Row { items } = block {
-            let of_row: Vec<&Block> = items
-                .iter()
-                .filter(|b| matches!(b, Block::Figure { .. } | Block::Table(_) | Block::Equation { .. }))
-                .collect();
-            let apart = of_row.iter().any(|b| match b {
+            let of_row = self.beside_in_row(items);
+            let with = |&(i, from, to): &(usize, usize, usize)| (&items[i], (&items[from..i], &items[i + 1..to]));
+            let apart = of_row.iter().any(|of| match with(of).0 {
                 Block::Figure { .. } => self.at_end(Some(Kind::Figure)),
                 Block::Table(_) => self.at_end(Some(Kind::Table)),
                 _ => false,
             });
+            self.blocks(kept.0, out);
             // Where some of them stand at the end of the document, each is by itself.
             if apart || of_row.len() < 2 {
-                for b in of_row {
-                    self.set_off(b, out);
-                }
-                return;
+                of_row.iter().map(with).for_each(|(thing, kept)| self.set_off(thing, kept, out));
+            } else {
+                let share = share_beside(of_row.len());
+                let parts = of_row.iter().map(with).filter_map(|(thing, kept)| self.item(thing, Some(share), kept));
+                out.extend(self.row(parts.map(|(_, parts, _)| parts).collect()));
             }
-            let share = share_beside(of_row.len());
-            let parts: Vec<Parts> =
-                of_row.iter().filter_map(|b| self.item(b, Some(share))).map(|(_, parts, ..)| parts).collect();
-            out.extend(self.row(parts));
+            self.blocks(kept.1, out);
             return;
         }
-        let Some((kind, parts, place, label, which)) = self.item(block, None) else { return };
+        let Some((kind, parts, place)) = self.item(block, None, kept) else { return };
         match kind {
             Some(kind) if self.at_end(Some(kind)) => {
-                // In a word processor words alone: what counts the thing is in what is said of it, where it stands.
-                let counts = matches!(x.flavour, Flavour::Docx | Flavour::Odt) && !label.is_empty();
-                let label = if counts { self.label_words(kind, thing_id(block)) } else { label };
-                out.extend(self.belongs_here(kind, label, &which, thing_id(block)));
+                out.extend(self.belongs_here(kind, block));
                 // At the end they stand one under the other, where the design has them.
                 let alone = Place { around: false, ..place };
                 let whole = self.stand(kind, parts, alone);
@@ -1002,96 +924,17 @@ impl Converter<'_> {
     }
 }
 
-/// What a figure, a table or an equation is made of: its kind, where that
-/// is one with a caption; its parts; where it stands; and, for the line
-/// that says where it belongs when it stands at the end, its label, or
-/// what else it is called.
-type Item = (Option<Kind>, Parts, Place, Vec<Value>, String);
+/// What a figure, a table or an equation is made of: its kind, where that is one with a style of its captions; its parts;
+/// and where it stands.
+type Item = (Option<Kind>, Parts, Place);
 
-/// How the number of a label is counted in a word processor.
-struct Counting<'w> {
-    /// What stands before the thing's own number, and after it.
-    around: (&'w str, &'w str),
-    /// That number, as it is written.
-    own: String,
-    /// Its form: `1`, `a`, `A`, `i` or `I`.
-    form: char,
-    value: u32,
-    /// It does not follow on from the last of its label, and is counted anew from itself.
-    anew: bool,
-    /// What counts it is called in Word, and in Writer.
-    word: String,
-    writer: String,
-}
-
-impl Counting<'_> {
-    /// A field of Word, as Word writes one in a caption: `SEQ Figure \* ARABIC`, told where it begins anew (`\r`).
-    fn word_field(&self, shown: &str, style: &str) -> String {
-        let format = match self.form {
-            'a' => "alphabetic",
-            'A' => "ALPHABETIC",
-            'i' => "roman",
-            'I' => "ROMAN",
-            _ => "ARABIC",
-        };
-        let anew = if self.anew { format!(" \\r {}", self.value) } else { String::new() };
-        format!(
-            "<w:fldSimple w:instr=\" SEQ {} \\* {format}{anew} \"><w:r><w:rPr><w:rStyle w:val=\"{style}\"/><w:noProof/></w:rPr>\
-             <w:t xml:space=\"preserve\">{}</w:t></w:r></w:fldSimple>",
-            xml(&self.word),
-            xml(shown)
-        )
+/// What paragraphs can stand with.
+pub(super) fn is_thing(block: &Block) -> bool {
+    match block {
+        Block::Figure { .. } | Block::Table(_) | Block::Row { .. } => true,
+        Block::Equation { tex, .. } => !tex.trim().is_empty(),
+        Block::Paragraph { .. } | Block::Break { .. } | Block::Parallel { .. } => false,
     }
-
-    /// A sequence of Writer, as Writer writes one: counted on from the last of it, or anew from itself.
-    fn writer_sequence(&self, shown: &str, id: &str) -> String {
-        let name = xml(&self.writer);
-        let formula = if self.anew { format!("ooow:{}", self.value) } else { format!("ooow:{name}+1") };
-        let letters = if matches!(self.form, 'a' | 'A') { " style:num-letter-sync=\"true\"" } else { "" };
-        format!(
-            "<text:sequence text:ref-name=\"ref{}\" text:name=\"{name}\" text:formula=\"{formula}\" \
-             style:num-format=\"{}\"{letters}>{}</text:sequence>",
-            xml(id),
-            self.form,
-            xml(shown)
-        )
-    }
-}
-
-/// The value of a number written in a form.
-fn value_of(own: &str, form: char) -> Option<u32> {
-    match form {
-        '1' => own.parse().ok(),
-        'i' | 'I' => crate::written::roman::value(&own.chars().collect::<Vec<_>>()),
-        'a' | 'A' => {
-            // a … z, aa, bb …
-            let first = own.chars().next()?;
-            let at = u32::from(first).checked_sub(u32::from(form)).filter(|at| *at < 26)?;
-            let times = u32::try_from(own.chars().count()).ok()?;
-            own.chars().all(|c| c == first).then_some((times - 1) * 26 + at + 1)
-        }
-        _ => None,
-    }
-}
-
-/// What counts a label in a word processor: in Word what it is called in the language of the document, as Word
-/// names the field of a caption that the writer makes there (`SEQ Figur`); in Writer its own names of the
-/// program's (`Figure`, `Table`). One of the writer's own is called by its name. A space is `_`.
-pub(crate) fn sequence_name(label: &str, language: Option<&str>, word: bool) -> String {
-    let called = match (label, word) {
-        ("figure", true) => crate::document::term(language, "document-figure"),
-        ("table", true) => crate::document::term(language, "document-table"),
-        ("figure", false) => "Figure".into(),
-        ("table", false) => "Table".into(),
-        (own, _) => own.to_owned(),
-    };
-    let name: String = called
-        .trim()
-        .chars()
-        .map(|c| if c.is_whitespace() { '_' } else { c })
-        .filter(|c| c.is_alphanumeric() || *c == '_')
-        .collect();
-    if name.is_empty() { "Label".into() } else { name }
 }
 
 /// The id of a figure or a table.
@@ -1101,16 +944,6 @@ fn thing_id(block: &Block) -> &str {
         Block::Table(table) => &table.id,
         _ => "",
     }
-}
-
-/// What is said of a thing, told which label it has, by which a list finds what has its own (`export/made.rs`).
-fn with_label(mut div: Value, label: &str) -> Value {
-    if !label.is_empty()
-        && let Some(attributes) = div["c"][0][2].as_array_mut()
-    {
-        attributes.push(json!(["label", label]));
-    }
-    div
 }
 
 /// The share of the width that each of several has that stand beside each other.

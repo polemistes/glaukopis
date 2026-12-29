@@ -9,7 +9,7 @@ use serde::Serialize;
 use crate::read::adjusting::Nearer;
 use crate::read::asked::Answers;
 use crate::read::carried::AsDeep;
-use crate::read::counting::Written;
+use crate::read::counting::{Sign, Written};
 use crate::read::design::{Design, Together};
 use crate::read::made::{AUTHORS, Listed};
 use crate::read::order::{Stretch, in_order, print_names};
@@ -58,6 +58,8 @@ pub struct Told {
     pub authors: Option<Byline>,
     /// The notes are counted from 1 again where it begins.
     pub notes_anew: bool,
+    /// Of a list of figures or of tables: what the counts that it lists count ([`Written::label`]), as the pages list them.
+    pub lists: Option<String>,
 }
 
 /// The line of an element's authors as it is printed of its name.
@@ -134,7 +136,9 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
         });
         let other = n > 0 && element.on != on;
         on = element.on;
+        let lists = lists_of(stretch, design, doc.language.as_deref());
         Told {
+            lists,
             element: stretch.element.map(str::to_owned),
             style: match element.in_own {
                 // What a box shows stands where it was written in a file, as what it is there.
@@ -161,6 +165,20 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
         }
     });
     (all.collect(), InTexts { things, fields, made, unprinted })
+}
+
+/// What a list of figures or of tables lists: what the document type says, or else what such things are called.
+fn lists_of(stretch: &Stretch, design: &Design, language: Option<&str>) -> Option<String> {
+    let usual = match GeneratedPart::of_kind(stretch.as_?)? {
+        GeneratedPart::ListOfFigures => "@figure",
+        GeneratedPart::ListOfTables => "@table",
+        _ => return None,
+    };
+    let said = design.contents.label.trim();
+    let label = if said.is_empty() { Sign::words(usual, language) } else { said.to_owned() };
+    // As a count has it: with single spaces, and without the stop after it.
+    let label = label.split_whitespace().collect::<Vec<_>>().join(" ");
+    Some(label.trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ':' | '-' | '–')).to_owned())
 }
 
 /// What is made in the elements that say who and what the document is and what is in it, for these to be seen where the

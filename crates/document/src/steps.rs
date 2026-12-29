@@ -40,6 +40,43 @@ pub fn walk_ways<'a>(blocks: &'a [Block], steps: &mut Vec<Step>, show: &mut dyn 
     }
 }
 
+/// The same to change them: each paragraph with the way to it.
+pub fn walk_ways_mut(blocks: &mut [Block], steps: &mut Vec<Step>, show: &mut dyn FnMut(&[Step], &mut Vec<Inline>)) {
+    for (n, block) in blocks.iter_mut().enumerate() {
+        way_mut(block, Step::Block(n as u32), steps, show);
+    }
+}
+
+fn way_mut(block: &mut Block, step: Step, steps: &mut Vec<Step>, show: &mut dyn FnMut(&[Step], &mut Vec<Inline>)) {
+    steps.push(step);
+    match block {
+        Block::Paragraph { content, .. } => show(steps, content),
+        Block::Parallel { left, right } => {
+            for (side, blocks) in [(0, left), (1, right)] {
+                steps.push(Step::Side(side));
+                walk_ways_mut(blocks, steps, show);
+                steps.pop();
+            }
+        }
+        Block::Row { items } => {
+            for (n, item) in items.iter_mut().enumerate() {
+                way_mut(item, Step::Of(n as u32), steps, show);
+            }
+        }
+        Block::Table(table) => {
+            for (row, cells) in table.rows.iter_mut().enumerate() {
+                for (n, cell) in cells.iter_mut().enumerate() {
+                    steps.push(Step::Cell(row as u32, n as u32));
+                    walk_ways_mut(&mut cell.content, steps, show);
+                    steps.pop();
+                }
+            }
+        }
+        Block::Break { .. } | Block::Equation { .. } | Block::Figure { .. } => {}
+    }
+    steps.pop();
+}
+
 fn way<'a>(block: &'a Block, step: Step, steps: &mut Vec<Step>, show: &mut dyn FnMut(&[Step], &'a [Inline])) {
     steps.push(step);
     match block {

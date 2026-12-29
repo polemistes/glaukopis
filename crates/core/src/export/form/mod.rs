@@ -65,6 +65,8 @@ pub struct Set {
     pub between: Option<f64>,
     pub hyphenate: bool,
     pub with_next: bool,
+    /// It goes along with what stands before it, as a caption does with its image.
+    pub with_before: bool,
     pub together: bool,
     /// The least lines of it that stand alone at the head or the foot of a page.
     pub widows: u32,
@@ -116,6 +118,7 @@ impl Default for Set {
             between: None,
             hyphenate: false,
             with_next: false,
+            with_before: false,
             together: false,
             widows: 0,
             orphans: 0,
@@ -302,6 +305,13 @@ pub struct Kind {
     pub own: bool,
 }
 
+impl Kind {
+    /// It is what is said of a thing that it stands at, or is based on that.
+    pub fn is_caption(&self) -> bool {
+        matches!(self.base, crate::document::kinds::CAPTION | crate::document::kinds::TABLE_CAPTION)
+    }
+}
+
 /// The words that the writer put in the margin beside lines, at the right of the text: how far from that they stand, and
 /// how they look.
 #[derive(Debug, Clone, PartialEq)]
@@ -360,12 +370,6 @@ pub struct Hung {
     pub caption_over: bool,
     pub caption_room: f64,
     pub caption: Set,
-    /// Its label, *Figure 1.*: how it is set, the room after it, and whether it has a line of its own.
-    pub label: Set,
-    pub label_room: f64,
-    pub label_over: bool,
-    /// The example its number is written by, `@figure 1.`: of which a word processor is told the form of the number.
-    pub sign: String,
     /// What such things are called, *Figure*, where one that has no number is pointed to.
     pub called: String,
     /// They stand at the end of the document, each with a line in the text
@@ -496,6 +500,17 @@ pub struct There {
     /// Of a level or an other part: how deep its name stands in the file, its level's place among the levels,
     /// however deep the writer's heading was.
     pub level: Option<u8>,
+    /// Of a list of figures or of tables: the label of the counts that it lists ([`Form::things`]).
+    pub lists: Option<String>,
+}
+
+/// How the numbers of a numbering are written that stand in the text (`export/numbers.rs`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Numbered {
+    /// What the style of its numbers is called in Word and Writer.
+    pub style: String,
+    /// How they look, told against the running text.
+    pub set: Set,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -543,8 +558,16 @@ pub struct Form {
     pub contents_depth: u8,
     /// The room between a paragraph of one style and one of another right before it, where the design says it of the two.
     pub follows: Vec<Follows>,
-    /// The numbers of figures, tables and formulas, by their ids.
+    /// The numbers of the counts, and of the figures, the tables and the formulas that they call, by their ids. What such
+    /// a number counts is its label: `figure` and `table` for what the program calls so in the language of the
+    /// document, and else what the writer calls it.
     pub things: HashMap<String, Written>,
+    /// What each other field says, by its id, where that is known without the pages.
+    pub fields: HashMap<String, String>,
+    /// What a cross-reference says by a numbering: by what it points to, and the id of the numbering.
+    pub refers: HashMap<(String, String), String>,
+    /// The numberings of the document, by their keys there.
+    pub numbered_by: BTreeMap<String, Numbered>,
 }
 
 impl Default for Form {
@@ -564,6 +587,16 @@ impl Form {
     /// The style of a name by its name in the design; that of the first level for one that is not there.
     pub fn name(&self, style: &str) -> &Name {
         self.names.iter().find(|name| name.style == style).unwrap_or(&self.names[0])
+    }
+
+    /// The styles of the captions: of what the writer says of an image or an equation, and of a table, and of every kind that
+    /// is based on one of these; with whether it is of a table.
+    pub fn captions(&self) -> Vec<(&Kind, bool)> {
+        let of_table = |kind: &Kind| kind.base == crate::document::kinds::TABLE_CAPTION;
+        let mut all: Vec<(&Kind, bool)> =
+            self.kinds.values().filter(|kind| kind.is_caption()).map(|kind| (kind, of_table(kind))).collect();
+        all.sort_by(|a, b| (a.1, a.0.own, &a.0.style).cmp(&(b.1, b.0.own, &b.0.style)));
+        all
     }
 
     /// The usual style of the names so deep, from 1; that of the sixth for those deeper.

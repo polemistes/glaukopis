@@ -11,60 +11,30 @@ use super::{style_id, twips};
 use crate::export::form::{Form, Set};
 use crate::export::package::xml;
 
-/// The contents, the figures and the tables that Pandoc lists at the head of
-/// the document, moved to the marks where they are to stand
-/// (`<!--gk:toc-->`, `<!--gk:lof-->`, `<!--gk:lot-->`), without the names
-/// that Pandoc gives them: the document has its own over them. Each is a
-/// block of content, told apart by the field it holds. The figures and the
-/// tables are those that the field of their label counts, as Word lists them
-/// (`TOC \c "Figure"`): what has another label, or none, is not in them.
-pub fn placed(text: &str, language: Option<&str>) -> String {
+/// The contents that Pandoc has at the head of the document, moved to the mark where it is to stand
+/// (`<!--gk:toc-->`), without the name that Pandoc gives it: the document has its own over it. It is a block of content,
+/// told apart by the field it holds.
+pub fn placed(text: &str) -> String {
     let Ok(tree) = Document::parse(text) else { return text.to_owned() };
     let mut edits = Edits::default();
-    let mut lists: HashMap<&str, String> = HashMap::new();
-    for list in tree.root().descendants().filter(|n| is(*n, "sdt")) {
-        let Some(field) = list.descendants().find_map(|n| is(n, "instrText").then(|| n.text()).flatten()) else {
-            continue;
-        };
-        let name = match field {
-            f if f.contains("Image Caption") => "lof",
-            f if f.contains("Table Caption") => "lot",
-            f if f.contains("TOC \\o") => "toc",
-            _ => continue,
-        };
+    let mut contents = None;
+    let is_contents = |of: &Node| {
+        of.descendants().any(|n| is(n, "instrText") && n.text().is_some_and(|field| field.contains("TOC \\o")))
+    };
+    for list in tree.root().descendants().filter(|n| is(*n, "sdt") && is_contents(n)) {
         let mut without = Edits::default();
         for title in list.descendants().filter(|n| is(*n, "p") && style(*n) == Some("TOCHeading")) {
             without.remove(title);
         }
         // The list by itself, as its places are counted from its own beginning.
-        let mut whole = text.to_owned();
-        whole = without.done(&whole);
+        let whole = without.done(text);
         let from = list.range().start;
         let to = whole[from..].find("</w:sdt>").map_or(whole.len(), |n| from + n + "</w:sdt>".len());
-        lists.entry(name).or_insert_with(|| {
-            let list = &whole[from..to];
-            let label = match name {
-                "lof" => "figure",
-                "lot" => "table",
-                _ => return list.to_owned(),
-            };
-            let counted = crate::export::placing::sequence_name(label, language, true);
-            let field = format!(" TOC \\h \\z \\c &quot;{}&quot; ", xml(&counted));
-            match list
-                .find("<w:instrText")
-                .and_then(|at| Some((list[at..].find('>')? + at + 1, list.find("</w:instrText>")?)))
-            {
-                Some((begins, ends)) if begins <= ends => format!("{}{field}{}", &list[..begins], &list[ends..]),
-                _ => list.to_owned(),
-            }
-        });
+        contents.get_or_insert_with(|| whole[from..to].to_owned());
         edits.remove(list);
     }
-    for mark in tree.root().descendants().filter(Node::is_comment) {
-        let name = mark.text().and_then(|said| said.strip_prefix("gk:")).unwrap_or("");
-        if matches!(name, "toc" | "lof" | "lot") {
-            edits.put(mark.range(), lists.remove(name).unwrap_or_default());
-        }
+    for mark in tree.root().descendants().filter(|n| n.is_comment() && n.text() == Some("gk:toc")) {
+        edits.put(mark.range(), contents.take().unwrap_or_default());
     }
     edits.done(text)
 }
@@ -95,21 +65,11 @@ pub fn filled(text: &str, f: &Form) -> String {
         .filter_map(|p| Some(Entry { at: *p, level: *levels.get(&of(*p))?, said: words(*p).trim().to_owned() }))
         .filter(|entry| !entry.said.is_empty())
         .collect();
-    let captions = |style: &str| -> Vec<Entry> {
-        let all = all.iter().filter(|p| of(**p) == style);
-        all.map(|p| Entry { at: *p, level: 0, said: words(*p).trim().to_owned() }).collect()
-    };
     // Those that a field counts, of a label: `SEQ Figure`.
     let counted = |name: &str| -> Vec<Entry> {
         let counts = |p: &Node| {
             p.descendants().any(|n| {
-                let field = if is(n, "fldSimple") {
-                    value(n, "instr")
-                } else if is(n, "instrText") {
-                    n.text()
-                } else {
-                    None
-                };
+                let field = if is(n, "instrText") { n.text() } else { None };
                 let mut words = field.unwrap_or("").split_whitespace();
                 words.next() == Some("SEQ") && words.next() == Some(name)
             })
@@ -137,10 +97,9 @@ pub fn filled(text: &str, f: &Form) -> String {
             Some((start.range().start, end.range().start))
         });
         let depth = quoted("\\o").and_then(|of| of.rsplit('-').next()?.parse::<u8>().ok()).unwrap_or(9);
-        let list = match (quoted("\\c"), quoted("\\t")) {
-            (Some(name), _) => counted(name),
-            (None, Some(style)) => captions(&style_id(style)),
-            (None, None) => names.iter().map(|e| Entry { at: e.at, level: e.level, said: e.said.clone() }).collect(),
+        let list = match quoted("\\c") {
+            Some(name) => counted(name),
+            None => names.iter().map(|e| Entry { at: e.at, level: e.level, said: e.said.clone() }).collect(),
         };
         let list = list.into_iter().filter(|entry| {
             let at = entry.at.range().start;
@@ -186,10 +145,10 @@ pub fn filled(text: &str, f: &Form) -> String {
     edits.done(text)
 }
 
-/// The fields of the numbers of pages in a contents that is written out as it
+/// The fields of the numbers of pages, of a cross-reference and in a contents that is written out as it
 /// stands on the pages (`made::written_contents`), each to a place of its own
 /// that Word knows: a name of Pandoc's may be longer than Word lets the name of
-/// a place be. Where the place is not there, the number is left out.
+/// a place be. Where the place of an entry is not there, the number is left out.
 pub fn own_pages(text: &str) -> String {
     const ASKED: &str = " PAGEREF gk-to-";
     if !text.contains(ASKED) {
@@ -203,10 +162,10 @@ pub fn own_pages(text: &str) -> String {
     names.dedup();
     let mut out = text.to_owned();
     for (n, name) in names.into_iter().enumerate() {
-        let field = crate::export::made::page_field(name);
         let place = format!("w:name=\"{}\"", place_of(text, name));
         let Some(end) = out.find(&place).and_then(|at| Some(at + out[at..].find("/>")? + 2)) else {
-            out = out.replace(&format!("<w:r><w:tab/></w:r>{field}"), "").replace(&field, "");
+            let field = crate::export::made::page_field(name);
+            out = out.replace(&format!("<w:r><w:tab/></w:r>{field}"), "");
             continue;
         };
         let own = format!("_Toc8{n:08}");
@@ -215,7 +174,7 @@ pub fn own_pages(text: &str) -> String {
             end,
             &format!("<w:bookmarkStart w:id=\"{id}\" w:name=\"{own}\"/><w:bookmarkEnd w:id=\"{id}\"/>"),
         );
-        out = out.replace(&field, &crate::export::made::page_field(&own));
+        out = out.replace(&format!(" PAGEREF {name} "), &format!(" PAGEREF {own} "));
     }
     out
 }

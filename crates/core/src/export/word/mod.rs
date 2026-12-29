@@ -97,7 +97,8 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
     let styles = styles::styles(f, None, &p.highlights);
     rewrite(bytes, |files| {
         let document = text_of(files, "word/document.xml")?;
-        let document = right::document(&lists::placed(&document, p.language.as_deref()), f, &styles.fixed);
+        let document = right::fields(&lists::placed(&document));
+        let document = right::document(&document, f, &styles.fixed);
         let document = lists::filled(&document, f);
         let document = lists::own_pages(&lists::own_links(&document));
         let (document, parts) = margins::sections(&document, f, &styles.before, p.lettered_footnotes);
@@ -110,7 +111,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
             put(files, "word/numbering.xml", lists::numbering(&numbering, f));
         }
         if let Ok(notes) = text_of(files, "word/footnotes.xml") {
-            put(files, "word/footnotes.xml", right::notes(&notes, f, &styles.fixed));
+            put(files, "word/footnotes.xml", right::notes(&right::fields(&notes), f, &styles.fixed));
         }
         // Pandoc writes the properties; where it did not, nothing is made up.
         if let Ok(core) = text_of(files, "docProps/core.xml") {

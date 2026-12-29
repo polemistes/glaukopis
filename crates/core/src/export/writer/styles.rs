@@ -371,7 +371,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
     }
     let mut kinds: Vec<_> = f.kinds.iter().filter(|(id, kind)| *id != "text" && !kind.style.is_empty()).collect();
     kinds.sort_by(|a, b| a.0.cmp(b.0));
-    for (_, kind) in kinds.into_iter().filter(|(_, kind)| kind.family == Family::Paragraph) {
+    for (_, kind) in kinds.into_iter().filter(|(_, kind)| kind.family == Family::Paragraph && !kind.is_caption()) {
         if seen.insert(kind.style.to_lowercase()) {
             // The lines of a verse are lines of one paragraph, and all begin where the first does.
             let line = kind.group == "lines";
@@ -413,13 +413,17 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
             let set = Set { before, after, align, with_next: !hung.caption_over, ..flat.clone() };
             s.push(Style { loose: true, ..Style::new(format!("{what}{side}"), set) });
         }
-        for (side, to) in [("", hung.caption.align), (" Left", Align::Start), (" Right", Align::End)] {
-            let set =
-                Set { before: over, after: under, align: to, with_next: hung.caption_over, ..hung.caption.clone() };
-            // The kind *Table caption* has the name of one of them, and is there already.
-            let name = format!("{what} Caption{side}");
-            if s.iter().all(|one| !one.name.eq_ignore_ascii_case(&name)) {
-                s.push(Style::new(name, set));
+        for (caption, _) in f.captions().into_iter().filter(|(_, of_table)| *of_table == (what == "Table")) {
+            for (side, to) in [("", caption.set.align), (" Left", Align::Start), (" Right", Align::End)] {
+                let set = Set {
+                    before: over,
+                    after: under,
+                    align: to,
+                    with_next: hung.caption_over,
+                    sign: String::new(),
+                    ..caption.set.clone()
+                };
+                s.push(Style::new(format!("{}{side}", caption.style), set));
             }
         }
     };
@@ -489,8 +493,6 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
         ("Strikeout", mark("strike")),
         ("Superscript", mark("sup")),
         ("Subscript", mark("sub")),
-        ("Figure Label", f.figures.label.clone()),
-        ("Table Label", f.tables.label.clone()),
         ("Verse Margin", f.annotations.set.clone()),
         ("Footnote anchor", f.notes.call.clone()),
         ("Numbering Symbols", Set::default()),
@@ -523,6 +525,9 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
             }
             Family::Paragraph => {}
         }
+    }
+    for of in f.numbered_by.values() {
+        out.push(word_style(&of.style, &words(&of.set, text)));
     }
     for hex in &p.highlights {
         out.push(word_style(&highlight_style(hex), &format!("fo:background-color=\"#{hex}\"")));

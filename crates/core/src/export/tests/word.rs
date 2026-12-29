@@ -466,7 +466,6 @@ fn val_of(p: Node, tag: &str) -> bool {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
     let Some(s) = setup() else { return };
     // An article: the title page, the abstract and the keywords, then the contents, then the text.
@@ -508,7 +507,7 @@ fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
     let m = made(&s, &r, "figures");
     assert!(m.document.contains("TOC \\h \\z \\c &quot;Figure&quot;"), "{}", m.document);
     let tree = Tree::parse(&m.document).unwrap();
-    assert_eq!(val(paragraph(&tree, "A vase"), "pPr/pStyle", "val"), Some("FigureCaption"));
+    assert_eq!(val(paragraph(&tree, "A vase"), "pPr/pStyle", "val"), Some("Caption"));
     assert_eq!(m.document.matches("w:val=\"TableofFigures\"").count(), 3, "two figures and a table");
 }
 
@@ -849,7 +848,7 @@ fn pictures_and_formulas_have_the_room_and_the_width_that_is_said_of_them() {
     // Nothing is left to what other programs think is usual.
     assert!(m.document.contains("distL=\"0\""), "{}", m.document);
     assert!(m.style("Figure").contains("w:after=\"80\" w:before=\"400\""), "{}", m.style("Figure"));
-    assert!(m.style("FigureCaption").contains("w:after=\"360\" w:before=\"80\""), "{}", m.style("FigureCaption"));
+    assert!(m.style("Caption").contains("w:after=\"360\" w:before=\"80\""), "{}", m.style("Caption"));
     assert!(m.style("Equation").contains("w:after=\"160\" w:before=\"180\""), "{}", m.style("Equation"));
     assert_eq!(m.document.matches("<w:pStyle w:val=\"Equation\"").count(), 3);
 }

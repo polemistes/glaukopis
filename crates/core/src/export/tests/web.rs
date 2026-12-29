@@ -225,7 +225,7 @@ fn files_to_look_at() {
     fs::create_dir_all(&out).unwrap();
     for of in ["novel", "textbook", "article", "plain", "manuscript"] {
         let r = something_of_everything(&s, of);
-        for target in [Target::Html, Target::Epub, Target::Latex, Target::Markdown] {
+        for target in [Target::Html, Target::Epub, Target::Latex, Target::Markdown, Target::Docx, Target::Odt] {
             let path = out.join(format!("{of}.{}", target.extension()));
             let e = export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
             println!("{} {:?}", e.path, e.warnings);
@@ -244,6 +244,12 @@ fn files_to_look_at() {
         let (pdf, said) = crate::pages::pdf_here(&wanted, &s.work, &AtomicBool::new(false)).unwrap();
         fs::write(out.join(format!("{of}.pdf")), pdf).unwrap();
         println!("{of}.pdf {}", said.len());
+    }
+    // Counts, fields and places that are pointed to, as Word and Writer have them.
+    for target in [Target::Docx, Target::Odt] {
+        let path = out.join(format!("fields.{}", target.extension()));
+        let r = super::whole::as_it_is_written::everything(&s, "look");
+        export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
     }
 }
 
@@ -349,7 +355,6 @@ fn names_kinds_and_texts_are_set_by_their_classes() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn tables_figures_and_notes_are_the_designs_on_the_web() {
     let Some(s) = setup() else { return };
     let mut r = something_of_everything(&s, "textbook");
@@ -358,8 +363,7 @@ fn tables_figures_and_notes_are_the_designs_on_the_web() {
     assert!(h.contains("thead tr:last-child { border-bottom: 0.5pt solid #000000; }"), "{h}");
     assert!(!h.contains("tbody tr + tr { border-top"), "{h}");
     assert!(rule(&h, "th").contains("color: #1d5c7c"), "{h}");
-    assert!(rule(&h, ".gk-figure-label").contains("font-weight: bold"), "{h}");
-    assert!(h.contains("<span class=\"gk-figure-label\">Figure\u{a0}2.1.</span> A circle"), "{h}");
+    assert!(!h.contains("gk-figure-label") && h.contains("Figure 1. A circle"), "{h}");
     assert!(rule(&h, ".footnotes li > p").contains("font-size: 0.8em"), "{h}");
     assert!(h.contains(".hanging-indent div.csl-entry { margin-left: 0; text-indent: -1.547em; }"), "{h}");
     // The figures are listed where the list of them stands.

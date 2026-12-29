@@ -44,10 +44,8 @@ pub(super) fn property(xml_text: &str, tag: &str, value: &str, close: &str) -> S
     }
 }
 
-/// The lists Pandoc makes, the contents and the lists of figures and of
-/// tables, moved from the head of the document, where Pandoc puts them, to
-/// where the template places them, which the core marked (`<!--gk:toc-->`,
-/// `<!--gk:lof-->`, `<!--gk:lot-->`). A list without its mark stays where
+/// The lists Pandoc makes, as the contents, moved from the head of the document, where Pandoc puts them, to
+/// where the template places them, which the core marked (`<!--gk:toc-->`). A list without its mark stays where
 /// Pandoc put it; a mark without its list goes. `found` are the lists as
 /// they stand, by name, with where each begins and ends.
 fn placed_lists(text: &str, mut found: Vec<(&'static str, usize, usize)>) -> String {
@@ -65,10 +63,7 @@ fn placed_lists(text: &str, mut found: Vec<(&'static str, usize, usize)>) -> Str
     for (name, list) in lists {
         out = out.replacen(&format!("<!--gk:{name}-->"), &list, 1);
     }
-    for name in ["toc", "lof", "lot"] {
-        out = out.replace(&format!("<!--gk:{name}-->"), "");
-    }
-    out
+    out.replace("<!--gk:toc-->", "")
 }
 
 /// The contents of a page of the web, which Pandoc writes as a `nav` at the head of the body.

@@ -310,7 +310,6 @@ fn unzip(path: &Path, name: &str) -> String {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_tables_of_the_chapter_alone_are_listed_under_it() {
     let Some(s) = setup() else { return };
     let mut r = book_with_all("ieee");
@@ -324,7 +323,6 @@ fn the_tables_of_the_chapter_alone_are_listed_under_it() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     let Some(s) = setup() else { return };
     let ctx = s.ctx();

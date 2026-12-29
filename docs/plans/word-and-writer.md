@@ -1,7 +1,8 @@
 # The export to Word and Writer
 
-A plan, written 2026-12-28 from what the owner said. **Nothing of it is built**: the owner says when it begins. Its place among
-all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
+A plan, written 2026-12-28 from what the owner said. **It is being built**, on their word of 2026-12-29, in the order of *The
+order*. **Its first step is done**: the text, with its counts, captions, fields and places that are pointed to, and the
+numbers that stand in the text. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
 and Markdown stay as they are, and a part exported alone is no part of it.
 
 It is written so that someone who has not followed the work can build it. Read *Built beside other work*, at its end, before
