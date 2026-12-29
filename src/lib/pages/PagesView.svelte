@@ -48,6 +48,7 @@
   import { numbersOfTexts } from '$lib/numberings/counted.svelte';
   import { putting } from '$lib/numberings/putting.svelte';
   import { besideText } from '$lib/numberings/standing';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { RECORD } from '$lib/project/model/origins';
   import { isMade } from '$lib/project/model/spots';
   import { sideWidth } from '$lib/sides/layout';
@@ -1455,7 +1456,7 @@
   });
   // An image that is pasted where the first letter of a box is waited for is what that contains.
   writing.pastes = ({ page, box }, data) => {
-    if (!outsideOf(data, project.passageKinds)) return false;
+    if (!outsideOf(data, kindsAt(project, at))) return false;
     const way: Way = { page, box: { name: box, nth: 0 } };
     writing.leave();
     void takeOutside(doing.lent, data, page)

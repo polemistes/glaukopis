@@ -7,6 +7,8 @@
  */
 
 import { untrack } from 'svelte';
+import type { OwnKind } from '$lib/api/documents';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Says } from '$lib/api/text';
 import { showWords } from './counted';
@@ -34,7 +36,8 @@ export interface Shown {
   at?: string;
 }
 
-function fill(root: HTMLElement, shown: Shown) {
+/** `own` are the kinds of the document that the element is in: which notes stand in a draft note goes by them. */
+function fill(root: HTMLElement, shown: Shown, own: readonly OwnKind[]) {
   for (const el of root.querySelectorAll<HTMLElement>('[data-math]')) {
     showFormula(el, el.dataset.math ?? '', el.hasAttribute('data-display'));
   }
@@ -74,11 +77,7 @@ function fill(root: HTMLElement, shown: Shown) {
   const numbers = numbering.of(shown.project, at);
   const within = numbers.within.get(shown.element);
   // The notes of an element that is not in the document are numbered from one.
-  numberNotes(
-    root,
-    { ...numbers.counted, ...(within?.notes ?? NO_NOTES_BEFORE) },
-    shown.project.passageKinds,
-  );
+  numberNotes(root, { ...numbers.counted, ...(within?.notes ?? NO_NOTES_BEFORE) }, own);
   // Their lines, as the design has them; and what stands beside each other, with captions among it.
   for (const table of root.querySelectorAll<HTMLElement>('figure.tabular')) dress(table, design);
   root.querySelectorAll('.row-of').forEach(layRow);
@@ -117,7 +116,9 @@ export function hydrate(node: HTMLElement, shown: Shown) {
     // What is read while filling is followed: a picture or a formula that
     // comes later is put in when it comes, and a number that changes is changed.
     stop = $effect.root(() => {
-      $effect(() => fill(node, now));
+      // By itself, so that all is not filled in anew where something else that the kinds are found by changes.
+      const own = $derived(kindsAt(now.project, now.element));
+      $effect(() => fill(node, now, own));
     });
   };
   begin(shown);

@@ -415,7 +415,7 @@ export function passes(): Plugin {
 
 export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   const br = schema.nodes.hard_break;
-  // The kinds of the writer's own, for what they are based on and what they are called: a line of verse, a caption, the name of a run.
+  // The kinds of the document, for what is said of them and what they are called: a line of verse, a caption, the name of a run.
   const own = () => hooks.passageKinds?.() ?? [];
   /** A key that makes a point of a list, and the ordinary kind again of one that is such a point. */
   const pointKey =

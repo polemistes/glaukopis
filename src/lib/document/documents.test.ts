@@ -98,6 +98,28 @@ describe('the type of a document', () => {
     expect(documents.shownAt(p, a)?.step).toBe(42);
   });
 
+  it('is asked with the kinds that the document has, each with what its design says of it', async () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const chapter = p.addChild(PROJECT, { title: 'A chapter' })!;
+    p.setDocument(chapter, { template: 'journal' });
+    const own = p.createPassageKind({ name: 'Letter', family: 'paragraph', basedOn: 'quote' })!;
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside', [`kinds/${own}/printed`]: false });
+    const letter = { id: own, name: 'Letter', family: 'paragraph', basedOn: 'quote' };
+    const ofBook = [
+      { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: '' },
+      { ...letter, printed: false },
+    ];
+    for (const [at, kinds] of [
+      [PROJECT, ofBook],
+      [chapter, [letter]],
+    ] as const) {
+      await documents.shownFor(p, at);
+      expect(shown.at(-1)?.kinds).toEqual(kinds);
+      expect((await documentRequest(p, 'wrath', at)).document.kinds).toEqual(kinds);
+    }
+  });
+
   it('takes the reference style the document says, its own or that of an element over it, else its type’s', async () => {
     const p = new Project(null);
     p.begin('Wrath');

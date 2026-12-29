@@ -4,10 +4,12 @@
  * of a title page. One that is chosen is taken as a kind is (`over: 'kind'`), by the name of its style.
  */
 
+import type { OwnKind } from '$lib/api/documents';
 import type { KindOf } from '$lib/api/pages';
 import { isRecord } from '$lib/document/laid';
 import { designReader } from '$lib/document/levels';
 import { CATALOGUE, specOf } from '$lib/editor/base/kinds';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { groupingOf } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { styleTold } from '../told';
@@ -23,15 +25,15 @@ const WORDS = new Set([
   ...['number-margin', 'number-text', 'line-margin', 'formula', 'note-call', 'entry-authors'],
 ]);
 
-/** Whether a style is of words: by what it is, or of the kinds of words of the writer's own. */
-function isOfWords(project: Project, name: string): boolean {
+/** Whether a style is of words: by what it is, or as the document has a kind of that name, or the program. */
+function isOfWords(own: readonly OwnKind[], name: string): boolean {
   if (WORDS.has(name) || name.endsWith('-sign')) return true;
-  const kind = specOf(name) ?? project.passageKinds.find(({ id }) => id === name);
+  const kind = own.find(({ id }) => id === name) ?? specOf(name);
   return kind?.family === 'words';
 }
 
 /** The styles of the signs and the numbers of lists, of each kind of them, those of a ticked point among them. */
-const signsOfLists = ({ passageKinds: own }: Project): string[] => [
+const signsOfLists = (own: readonly OwnKind[]): string[] => [
   ...[...CATALOGUE, ...own].flatMap(({ id }) =>
     groupingOf(id, own) === 'list' ? [`${id}-sign`] : [],
   ),
@@ -44,15 +46,16 @@ const OF_NUMBERS = ['number-margin', 'number-text'];
 /** Every style of the design of a document, and those of numbers, every kind and every sign of a list that has none there yet, by what they are called. */
 export function stylesOf(project: Project, at: string): Style[] {
   const said = designReader(project, at)('styles');
+  const own = kindsAt(project, at);
   const names = new Set([
     ...Object.keys(isRecord(said) ? said : {}),
     ...CATALOGUE.map(({ id }) => id),
-    ...project.passageKinds.map(({ id }) => id),
-    ...signsOfLists(project),
+    ...own.map(({ id }) => id),
+    ...signsOfLists(own),
     ...OF_NUMBERS,
   ]);
   const all = [...names].map((id): Style => ({
-    kind: { id, family: isOfWords(project, id) ? 'words' : 'paragraph' },
+    kind: { id, family: isOfWords(own, id) ? 'words' : 'paragraph' },
     label: styleTold({ project, at }, id),
   }));
   return all.sort((a, b) => a.label.localeCompare(b.label));

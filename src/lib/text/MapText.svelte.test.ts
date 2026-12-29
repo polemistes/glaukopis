@@ -294,6 +294,26 @@ describe('the names of the kinds in the margin', () => {
     expect(order(view.dom)).toEqual(order(drawn));
   });
 
+  it('are those that the document of the text has, and so is what is a point of a list', async () => {
+    const { project } = await written(para('One.'));
+    const [other, chapter] = ['Two', 'Chapter'].map((title) =>
+      project.addChild(PROJECT, { title })!,
+    );
+    project.setDocument(chapter, { template: 'article' });
+    for (const id of [other, chapter])
+      project.transact(() => writeBody(project.fragment(id, 'body')!, [of('a', 'note')]));
+    project.sayDesign(PROJECT, { 'kinds/note/name': 'Note', 'kinds/note/basedOn': 'item' });
+    await later();
+    const drawn = [other, chapter].map((id) => {
+      const text = document.querySelector(`[data-section="${id}"] .prose.body.static`)!;
+      return [...names(text), text.querySelectorAll('ul > li > p[data-sign]').length];
+    });
+    expect(drawn).toEqual([
+      ['Note: a', 1],
+      ['Text: a', 0],
+    ]);
+  });
+
   it('have those of the numberings that are started and stopped with them, the same in both', async () => {
     const said = { L: { from: true, after: false }, X: { from: true } };
     const texts = [para('a'), { ...of('b', 'line'), numberings: said }] as Block[];

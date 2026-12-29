@@ -217,10 +217,10 @@ const bare = (blocks: readonly Block[]): string =>
   );
 
 /** The same of the text that a type has, as the project keeps and reads it. */
-function bareOf(project: Project, { blocks = [] }: ElementOfType): string {
+function bareOf({ blocks = [] }: ElementOfType): string {
   const body = new Y.Doc().getXmlFragment('body');
   writeBody(body, [...blocks]);
-  return bare(readBody(body, project.passageKinds));
+  return bare(readBody(body));
 }
 
 /** Whether an element is as its type made it: nothing was written in it, and nothing was put under it. */
@@ -228,17 +228,17 @@ function asMade(project: Project, id: string, of: ElementOfType): boolean {
   const under = project.tree().children.get(id) ?? [];
   const made = of.under ?? [];
   return (
-    bare(project.blocksOf(id)) === bareOf(project, of) &&
+    bare(project.blocksOf(id)) === bareOf(of) &&
     under.length === made.length &&
     under.every((child, i) => asMade(project, child, made[i]))
   );
 }
 
 /** Whether two types have the same in an element that both bring. */
-const alike = (project: Project, a: ElementOfType, b: ElementOfType): boolean =>
-  bareOf(project, a) === bareOf(project, b) &&
+const alike = (a: ElementOfType, b: ElementOfType): boolean =>
+  bareOf(a) === bareOf(b) &&
   (a.under ?? []).length === (b.under ?? []).length &&
-  (a.under ?? []).every((one, i) => alike(project, one, b.under![i]));
+  (a.under ?? []).every((one, i) => alike(one, b.under![i]));
 
 /**
  * The elements that boxes name by their ids as the writer has said it, where that stays: of one page and within an
@@ -286,7 +286,7 @@ export function takeBrought(
       const made = was.type.elements?.find((one) => one.id === name);
       const now = brought.get(name);
       if (made && !kept.has(id) && asMade(project, id, made)) {
-        if (!now || !alike(project, made, now)) go.add(id);
+        if (!now || !alike(made, now)) go.add(id);
       } else if (isAnother) own.add(id);
     }
   }

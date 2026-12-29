@@ -150,7 +150,7 @@
       <!-- What is opened within a label would be pressed with every press on that. -->
       <div class="row" data-numbering-setting="kinds">
         <span class="what">{t('numberings-kinds')}</span>
-        <KindsField {project} {of} {change} />
+        <KindsField {project} element={belongs?.value ?? at} {of} {change} />
       </div>
       <label class="row check" data-numbering-setting="empty">
         <span class="what">{t('numberings-empty')}</span>

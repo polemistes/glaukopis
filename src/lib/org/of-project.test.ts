@@ -360,6 +360,26 @@ describe('the Org form of a project as the program has it', () => {
     expect(await branchTextOf(then, 'nowhere')).toBe('');
   });
 
+  it('writes each text by the kinds of its document', () => {
+    const pr = new Project(null);
+    pr.begin('Medea');
+    const [scene, letter] = ['Scene', 'Letter'].map((title) => pr.addChild(PROJECT, { title })!);
+    pr.setDocument(letter, { template: 'letter' });
+    const own = pr.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: '' })!;
+    for (const id of [scene, letter])
+      pr.transact(() => writeBody(pr.fragment(id, 'body')!, [p([t('To myself.')], own)]));
+    const plain = '#+BEGIN_aside\nTo myself.\n#+END_aside\n';
+    const unprinted = '#+ATTR_GLAUKOPIS: :kind aside\n#+BEGIN_COMMENT\nTo myself.\n#+END_COMMENT\n';
+    pr.sayDesign(PROJECT, { [`kinds/${own}/printed`]: false });
+    expect(branchText(pr, scene)).toBe(`* Scene\n\n${unprinted}`);
+    expect(branchText(pr, letter)).toBe(`* Letter\n\n${plain}`);
+    const whole = writeProject(orgOf(pr));
+    for (const text of [plain, unprinted]) expect(whole.split(text)).toHaveLength(2);
+    // The writer's own is known by its name in the file, by whatever it was written.
+    const back = readProject(whole).elements.map(({ blocks }) => blocks);
+    expect(back.slice(1)).toEqual([scene, letter].map((id) => pr.blocksOf(id)));
+  });
+
   it('reads what an earlier version wrote as it is now, so that nothing differs but what was changed', async () => {
     const pr = shapedOf(CAPTIONS);
     const things = firstOf(pr);

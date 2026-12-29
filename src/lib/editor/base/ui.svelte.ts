@@ -8,6 +8,7 @@ import type { Slice } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
 import type { Captioned } from '$lib/project/model/captions';
+import type { BasedKind } from '$lib/project/model/families';
 import type { Stands } from '$lib/ui/panel';
 import type { Pointed } from '$lib/project/model/labels';
 import type { Pointing } from '$lib/project/model/schema';
@@ -302,11 +303,11 @@ export interface EditorHooks {
    */
   inView?: string;
   /**
-   * The kinds of paragraph of the writer's own, by which Tab knows a line
-   * of verse, and the margin the names of runs: as the kind it is based on
-   * has it. None, where they are not given.
+   * The kinds that the document of the text has, beside those of the catalogue: by
+   * them Tab knows a line of verse, and the margin the names of runs. One list until
+   * they are others. None, where they are not given.
    */
-  passageKinds?: () => { id: string; name?: string; basedOn: string }[];
+  passageKinds?: () => readonly (BasedKind & { name?: string })[];
   /** Shows on the pages what stands at a place in the text, where the document can be seen so. */
   showOnPage?: (view: EditorView, pos: number) => void;
   /**

@@ -29,7 +29,7 @@ import {
 } from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
 
-/** What an editor is told of captions: what one begins with, and the kinds of the writer's own; and what a paragraph that is given a kind which is no caption begins with (`begins.ts`). */
+/** What an editor is told of captions: what one begins with, and the kinds of the document; and what a paragraph that is given a kind which is no caption begins with (`begins.ts`). */
 export interface CaptionsSaid {
   begins: (of: Captioned) => Inline[];
   kindBegins?: (kind: string) => Inline[];
@@ -106,7 +106,7 @@ export function isNumbered(
   return !!caption && [written, ...caption.others].some(hasCount);
 }
 
-/** Whether a kind is one of a caption: *Caption* or *Table caption*, or one of the writer's own that is based on either. */
+/** Whether a kind is one of a caption: *Caption* or *Table caption*, or one of the document that is based on either. */
 export const isCaptionKind = (state: EditorState, kind: string): boolean =>
   !!captionSide(kind, ownIn(state));
 

@@ -526,6 +526,30 @@ describe('the settings of a numbering, asked for anywhere', () => {
     expect(own(project, chapter)[0].kinds).toBeUndefined();
     expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
   });
+
+  it('offer the kinds of the document of the element that it belongs to, each once', async () => {
+    const { project, chapter } = sea();
+    project.setDocument(chapter, { template: 'article' });
+    project.sayDesign(PROJECT, { 'kinds/note/name': 'Note', 'kinds/note/printed': false });
+    project.sayDesign(chapter, { 'kinds/note/name': 'Note', 'kinds/quote/name': 'Citation' });
+    for (const [at, id] of [
+      [PROJECT, 'over'],
+      [chapter, 'here'],
+    ])
+      project.addNumbering(at, { numbers: 'lines' }, id);
+    await host();
+    const kindsOf = async (id: string) => {
+      askNumbering({ project, at: PROJECT, element: chapter, id });
+      await settled();
+      await press('[data-numbering-more]');
+      await press('[data-numbering-setting="kinds"] button');
+      const kinds = all('[data-numbering-kinds] [data-kind]').map((el) => el.dataset.kind);
+      return ['note', 'quote'].map((kind) => kinds.filter((one) => one === kind).length);
+    };
+    expect(await kindsOf('here')).toEqual([1, 1]);
+    // Of the whole it is a kind that is not printed, which no numbering counts.
+    expect(await kindsOf('over')).toEqual([0, 1]);
+  });
 });
 
 describe('a number under nought', () => {

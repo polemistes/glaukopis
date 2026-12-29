@@ -22,6 +22,8 @@ and `nodes.ts` reads a passage as the project keeps it.
   words in a document point to an element, the window reads that document once and asks for them
   (`#partsOf` in `everything.svelte.ts`): a tenth of a second for 100,000 words. No other document is
   read there, and none is typeset. A count, as that of an image, is counted by the worker.
+- A text is read by the kinds of its document, in the worker too, which makes the list of them from the shared document
+  (`kindsIn` in `project/model/document-kinds.ts`): what stands in a paragraph that is not printed is found, and counted nowhere.
 - Only what was changed is read again.
 - A document that an earlier version wrote and that has not been opened since is read as it opens, in memory.
 - Going to what was found shows it and opens what it is folded under. It does not open a note it

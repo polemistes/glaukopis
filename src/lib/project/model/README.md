@@ -12,7 +12,7 @@ reads it.
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
-| `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`) |
+| `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); and the same of a shared document alone (`kindsIn`), for the search and the history |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |

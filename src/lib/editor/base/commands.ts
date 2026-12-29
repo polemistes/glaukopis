@@ -109,7 +109,7 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
 
 /**
  * The id of the kind of paragraph the cursor is in, or that the selection
- * begins in: any kind of the catalogue or the writer's own. See
+ * begins in: any kind of the catalogue or of the document. See
  * `editor/base/kinds.ts`.
  */
 export function kindOf(state: EditorState): string {
@@ -136,7 +136,7 @@ export function kindsIn(state: EditorState): string[] {
  * (`begins.ts`). Ticked is said of a point to tick only, that a list begins again of a point only, and what stands for it in a
  * list of a caption only: each goes where the paragraph becomes of another kind. A kind of words is
  * toggled on the words instead, as `toggleKind` does. An id that is not in the catalogue is a
- * kind of the writer's own, which `own` says what it is based on.
+ * kind of the document, which `own` says what it is based on.
  */
 export function setKind(id: string, own: readonly BasedKind[] = []): Command {
   return inParagraph((state, dispatch, view) => {
@@ -175,7 +175,7 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
   });
 }
 
-/** Whether a paragraph is a point to tick, or of a kind of the writer's own based on one. */
+/** Whether a paragraph is a point to tick, or of a kind of the document based on one. */
 export function ticksNode(node: Node, own: readonly BasedKind[] = []): boolean {
   return node.type.name === 'paragraph' && pointOf(kindOfNode(node), own) === 'tick';
 }

@@ -16,7 +16,7 @@ import { BY_BOX } from './adjusting';
 import { GROUPS, settingName, type Kind } from './everything/groups';
 import { designName } from './names';
 import { namesOf, SETTINGS } from './everything/settings';
-import { textName } from './told';
+import { textName, type About } from './told';
 
 /** What the settings of a thing of some kind are called, by the names that the design has for them. */
 const names = new Map<Kind, Map<string, string>>();
@@ -75,7 +75,7 @@ const OF_NUMBERS: Readonly<Record<string, string>> = {
 
 /** What a change is of, and what of that: nothing where there are no words for it. */
 function told(
-  project: Project,
+  about: Pick<About, 'project' | 'at'>,
   levels: () => Levels,
   path: string,
   value: unknown,
@@ -87,7 +87,7 @@ function told(
   switch (part) {
     case 'styles':
       return rest.length === 1
-        ? pair(textName(project, name), nameIn(kindOfStyle(name), last))
+        ? pair(textName(about, name), nameIn(kindOfStyle(name), last))
         : null;
     case 'pages': {
       const within = rest[0] === 'left' ? rest.slice(1) : rest;
@@ -116,7 +116,7 @@ function told(
       return pair(t('numberings-title'), rest.length ? numberingSetting(rest[0]) : null);
     case 'uses':
       return pair(
-        usedBy(project, levels, name),
+        usedBy(about.project, levels, name),
         last ? nameIn('element', `uses/${last}`) : settingName('usesPage'),
       );
     case 'parts':
@@ -138,7 +138,7 @@ function told(
       return [t('editor-paragraph-kind'), t('editor-kind-key')];
     case 'kinds':
       return last === 'begins' || last === 'menu'
-        ? [textName(project, name), t(`editor-kind-${last}`)]
+        ? [textName(about, name), t(`editor-kind-${last}`)]
         : null;
     case 'colours':
     case 'fonts':
@@ -176,7 +176,7 @@ export function changesTold(project: Project, at: string, changes: DesignChanges
   for (const [path, value] of Object.entries(changes)) {
     // A box lets go of what is said of all texts like that in it, and that is told of them.
     if (value === null && BY_BOX.test(path)) continue;
-    const one = told(project, levels, path, value);
+    const one = told({ project, at }, levels, path, value);
     if (!one) others = true;
     else things.set(one[0], (things.get(one[0]) ?? new Set()).add(one[1]));
   }

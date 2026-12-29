@@ -8,6 +8,7 @@
    */
   import { beginningOf } from './beginning';
   import { piecesOf } from '$lib/notebook/model/pieces';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import type { Project } from '$lib/project/model/project.svelte';
   import CardPieces from './CardPieces.svelte';
 
@@ -27,8 +28,10 @@
     return piecesOf(project.fragment(id, 'body'));
   });
   const shown = $derived(whole ? pieces : beginningOf(pieces));
+  /** The kinds of the document that it is in. */
+  const own = $derived(kindsAt(project, id));
 </script>
 
 {#if shown.length}
-  <CardPieces pieces={shown} wide />
+  <CardPieces pieces={shown} {own} wide />
 {/if}

@@ -61,6 +61,7 @@
   import type { Other, Project } from '$lib/project/model/project.svelte';
   import type { NodeRecord } from '$lib/project/model/types';
   import { saidWords } from '$lib/project/model/said-words';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel, placeOf, placeWords } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';
@@ -188,13 +189,13 @@
   const made = $derived(node.as ? numbering.of(project, documentAt).made.get(node.id) : undefined);
   // By itself, so that the text is not made anew where something else of the design is another.
   const kinds = $derived(linesShown(design).kinds);
+  /** The kinds of the document that its text is of, by itself for the same reason. */
+  const own = $derived(kindsAt(project, node.id));
   // The text as the model read it when the element last changed: it
   // depends on the element's record, which is made anew whenever the text
   // changes, and is not read a second time here.
   const blocks = $derived(active ? [] : project.blocksOf(node.id));
-  const html = $derived(
-    active || !body ? '' : blocksHtml(blocks, language, project.passageKinds, kinds),
-  );
+  const html = $derived(active || !body ? '' : blocksHtml(blocks, language, own, kinds));
   /** The numbers along it, told anew only where they are others: they are put in where the text stands, which is not made anew for them. */
   const along = $derived(numbersOfTexts(project, documentAt).texts.get(node.id));
   const numbered = $derived(active ? undefined : along);
@@ -204,7 +205,7 @@
 
   // The names of its kinds in the margin, with the marks of formatting: as the editor has them.
   let drawnText = $state<HTMLElement>();
-  const named = $derived(panes.marks && html ? kindsNamed(blocks, project.passageKinds) : []);
+  const named = $derived(panes.marks && html ? kindsNamed(blocks, own) : []);
   $effect(() => {
     void html;
     if (drawnText) drawNames(drawnText, named, pressName);

@@ -126,7 +126,7 @@ describe('what is like a number that was typed', () => {
     });
     const blocks = [p('[1] a'), turned('[2] b', true), p('[3] c'), turned('[4] d', false)];
     const texts = [{ element: 'e', blocks, on: false }];
-    const all = findLike(texts, like('[1] a', '[1]')!, [], { id: 'L' });
+    const all = findLike(texts, like('[1] a', '[1]')!, { id: 'L' });
     expect(numbers(all)).toEqual(['2', '3']);
   });
 

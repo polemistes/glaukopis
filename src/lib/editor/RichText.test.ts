@@ -26,7 +26,7 @@ const { setProject } = await import('./base/references.svelte');
 const { viewsByDom } = await import('./base/ui.svelte');
 const { holderOf } = await import('./project-holder');
 const { default: RichText } = await import('./RichText.svelte');
-const { dragOver } = await import('./testing');
+const { dragOver, type } = await import('./testing');
 
 /** A citation in the HTML that Glaukopis copies. */
 const cited = (id: string) =>
@@ -76,6 +76,36 @@ describe('a text that is written in', () => {
     const { view } = editor();
     const said = ['role', 'aria-label', 'aria-multiline'].map((of) => view.dom.getAttribute(of));
     expect(said).toEqual(['textbox', t('editor-text'), 'true']);
+  });
+
+  it('has the kinds of the document that it is of, and not those of another in the project', () => {
+    const project = new Project(null);
+    project.begin('Wrath');
+    const chapter = project.addChild(PROJECT, { title: 'Chapter' })!;
+    project.setDocument(chapter, { template: 'article' });
+    const saysOfNote = (of: string) =>
+      project.sayDesign(of, { 'kinds/note/name': 'Note', 'kinds/note/asWritten': true });
+    saysOfNote(PROJECT);
+    /** What comes of two hyphens in a paragraph of the kind, and what the kind is called in the margin. */
+    const typed = (element: string, change = () => {}) => {
+      const fragment = project.fragment(element, 'body')!;
+      project.transact(() => writeBody(fragment, [paragraph([], 'note')]));
+      const props = { holder: holderOf(project), fragment, kind: 'body' as const, element };
+      const text = mount(RichText, { target: document.body, props });
+      flushSync();
+      change();
+      flushSync();
+      const view = text.getView()!;
+      type(view, '12--14');
+      const name = view.dom.querySelector<HTMLElement>('.run-label')?.dataset.name;
+      const words = view.state.doc.textContent;
+      unmount(text);
+      return [words, name];
+    };
+    expect(typed(PROJECT)).toEqual(['12--14', 'Note']);
+    expect(typed(chapter)).toEqual(['12–14', 'Text']);
+    // Its own document comes to say the same while it is written in.
+    expect(typed(chapter, () => saysOfNote(chapter))).toEqual(['12--14', 'Note']);
   });
 
   it('has the document keep the works that are cited in it, and that it keeps no copy of', async () => {

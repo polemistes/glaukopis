@@ -59,7 +59,7 @@ function drawn(doc: Node, own: readonly BasedKind[], kinds: Kinds): DecorationSe
 
 export const pointsKey = new PluginKey<DecorationSet>('point-numbers');
 
-/** `own` are the kinds of paragraph of the writer's own, and `kinds` how the design of the document has all of them. */
+/** `own` are the kinds that the document has beside those of the catalogue, and `kinds` how its design has all of them. */
 export function pointNumbers(
   own: () => readonly BasedKind[] = () => [],
   kinds: () => Kinds = () => undefined,

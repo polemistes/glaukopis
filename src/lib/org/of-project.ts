@@ -19,6 +19,7 @@ import { family } from '$lib/project/model/changing/passage-kinds';
 import { addNumberingsTo, turnNumberings } from '$lib/project/model/numberings-kept';
 import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
 import { FORM, raiseForm } from '$lib/project/model/form';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { citedRecords } from '$lib/project/model/rewrite-refs';
@@ -55,6 +56,7 @@ export function orgOf(project: Project): OrgProject {
     if (!n) continue;
     place.set(id, elements.length);
     const pages = project.pagesSaid(id);
+    const kinds = kindsAt(project, id);
     elements.push({
       id,
       depth: tree.depth.get(id) ?? 0,
@@ -80,6 +82,7 @@ export function orgOf(project: Project): OrgProject {
       ...(pages ? { pages } : {}),
       ...(n.numberings.length ? { numberings: n.numberings } : {}),
       ...(n.numberingsOff.length ? { numberingsOff: n.numberingsOff } : {}),
+      ...(kinds !== project.passageKinds ? { documentKinds: kinds } : {}),
     });
   }
 
@@ -417,7 +420,10 @@ export function branchText(project: Project, at: string, under = true): string {
     const { numberings: own = [], numberingsOff: off = [] } = project.node(id) ?? {};
     if (off.length) out.push(`:NUMBERINGS_OFF: ${off.map(words.wordOf).join(' ')}`);
     out.push(...writeNumberings(own, words, kinds));
-    const body = writeBlocks(project.blocksOf(id), options);
+    const body = writeBlocks(project.blocksOf(id), {
+      ...options,
+      documentKinds: kindsAt(project, id),
+    });
     if (body) out.push('', body.replace(/\n$/, ''));
     out.push('');
   }

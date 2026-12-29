@@ -288,6 +288,43 @@ describe('the history of a project', () => {
     ]);
   });
 
+  it('tells a caption by the kinds that its document had at the moment it is read at', async () => {
+    const { a, ann, at, root, flush } = await two();
+    const chapter = a.addChild(root, { title: 'The shield' })!;
+    a.setDocument(chapter, { template: 'article' });
+    a.sayDesign(chapter, { 'kinds/plate/name': 'Plate', 'kinds/plate/basedOn': 'caption' });
+    const own = a.createPassageKind({ name: 'Map', family: 'paragraph', basedOn: 'caption' })!;
+    for (const element of [root, chapter]) {
+      for (const text of ['Troy.', 'Its walls.', 'The ships.']) paragraph(a, element, text);
+      const lines = a.fragment(element, 'body')!.toArray() as Y.XmlElement[];
+      a.transact(() => lines.forEach((l, n) => l.setAttribute('kind', n < 2 ? 'plate' : own)));
+    }
+    await flush();
+    const since = engineOf(ann, 'ann').moment(Infinity);
+    a.transact(() => {
+      for (const element of [root, chapter]) {
+        for (const n of [1, 2]) textOf(a, element, n).insert(0, 'Of old: ');
+        a.fragment(element, 'body')!.delete(0, 1);
+      }
+    });
+    const told = async () => {
+      await flush();
+      const { passages } = engineOf(ann, 'ann').compare(at, {
+        moment: since.snapshot,
+        accepted: [],
+      });
+      return [root, chapter].map((id) =>
+        passages.filter(({ place }) => place.element === id).map(({ kind }) => kind),
+      );
+    };
+    // Only the design of the chapter says the one, and the project has the other for all its documents.
+    const ofRoot = ['paragraph', 'paragraph', 'caption'];
+    expect(await told()).toEqual([ofRoot, ['caption', 'caption', 'caption']]);
+    // What is gone is read as it was then, and what stands as it is now.
+    a.sayDesign(chapter, { 'kinds/plate/name': null });
+    expect(await told()).toEqual([ofRoot, ['caption', 'paragraph', 'caption']]);
+  });
+
   it('knows elements added, removed and moved, and by whom', async () => {
     const { a, b, ann, at, root, flush } = await two();
     const achilles = a.addChild(root, { title: 'Achilles' })!;

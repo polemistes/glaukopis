@@ -310,6 +310,24 @@ describe('what stands outside the text, as each document of a project says it', 
     expect(one.before).toBe('See Plate 1 on ');
   });
 
+  it('count nothing in a kind that their own design says is not printed, and count it in another', () => {
+    const text = (id: string): Block[] => [
+      { ...caption, name: 'aside' },
+      figure(id),
+      caption,
+      p(t('See '), { kind: 'crossref', target: id, form: 'full' }, t(' on this.')),
+    ];
+    const { pr, elements } = project(text('f1'), text('f2'));
+    pr.setDocument(elements[1], { template: 'own-type' });
+    pr.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    const labels = Object.fromEntries(elements.map((id) => [id, PLAIN_WORDS]));
+    const result = found(searchProject(read(pr), 'this', options(), 300, labels));
+    expect(result.found.map(({ before }) => before)).toEqual([
+      'See Plate 1 on ',
+      'See Plate 2 on ',
+    ]);
+  });
+
   it('call a chapter that words point to by the number they were told, and else by its name', () => {
     const { pr, elements } = project([p(t('The tides.'))]);
     const [one] = elements;

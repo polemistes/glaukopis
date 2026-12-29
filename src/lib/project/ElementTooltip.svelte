@@ -3,6 +3,7 @@
   import { place, type RectLike } from '$lib/ui/floating';
   import { hydrate } from '$lib/figures/hydrate.svelte';
   import { saidWords } from './model/said-words';
+  import { kindsAt } from './model/document-kinds';
   import { kindColour } from './model/kinds';
   import { kindLabel } from './model/parts';
   import { describeWhen } from './model/solve';
@@ -25,9 +26,9 @@
     // The text as the model read it when the element last changed: it
     // depends on the element's record, which is made anew when its text
     // is, and the text is not read again for the excerpt of a tooltip. The
-    // language and the kinds of passage are what the excerpt is drawn with.
+    // language and the kinds of its document are what the excerpt is drawn with.
     if (!node) return { html: '', cut: false, language: undefined };
-    const own = project.passageKinds;
+    const own = kindsAt(project, id);
     const { blocks, cut } = excerpt(project.blocksOf(id), 520);
     const { language } = project.documentOf(id).settings;
     return { html: blocksHtml(blocks, language, own), cut, language };

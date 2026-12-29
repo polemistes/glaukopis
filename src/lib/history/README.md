@@ -22,6 +22,8 @@ asked in the document that is worked in.
   (`project/model/earlier/shaping.ts`), and so is its text as Org read. A copy of it is brought into shape as it is opened. What is shown of such a moment, and what
   has changed since, is read from the items as they stood: a caption that stood in an image is not shown there, and what brought the
   document into shape is among the changes, by nobody who is known.
+- What a paragraph is, as a caption, is told by the kinds that its document had at the moment it is read at (`kindsOf` in
+  `reading.ts`): what is gone by those of then, and what stands by those of now.
 - A change is taken back all at once, and by the items it is made of. What stands beside it is not written
   anew: then what others changed there would be by the one who took back, and comments would lose
   their words.

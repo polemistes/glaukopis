@@ -20,16 +20,17 @@ import {
   noteWindowAddStored,
   type Added,
 } from '$lib/api/notewindow';
+import type { OwnKind } from '$lib/api/documents';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { TextHolder } from '$lib/editor/holder';
 import { kindKeysOf } from '$lib/editor/base/kinds';
 import { newTextLanguage, t } from '$lib/i18n';
-import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
+import type { RefRecord, Thread } from '$lib/project/model/types';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { isPictureEnding } from './text';
 
-const NO_KINDS: PassageKindRecord[] = [];
+const NO_KINDS: readonly OwnKind[] = [];
 const NO_REFS: ReadonlyMap<string, RefRecord> = new Map();
 const NO_WORDS: ReadonlySet<string> = new Set();
 const NO_THREADS: readonly Thread[] = [];
@@ -152,12 +153,12 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text
     redo: () => undoManager.redo(),
     undoManager,
     awareness,
-    passageKinds: NO_KINDS,
     refs: NO_REFS,
     ignored: NO_WORDS,
     ownerOf: () => null,
     has: () => false,
     languageOf: () => newTextLanguage(),
+    kindsOf: () => NO_KINDS,
     shownOf: () => undefined,
     kindKeysOf: () => kindKeysOf(null),
     topOf: () => '',

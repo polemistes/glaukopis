@@ -23,9 +23,11 @@ import {
   type NumbersAsked,
   type Written,
 } from '$lib/api/design';
+import type { OwnKind } from '$lib/api/documents';
 import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { askedId, numberedId, outlineDocument, walkPrinted } from '$lib/project/model/document';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { tellUnprinted } from '$lib/numberings/unprinted.svelte';
 import { boxedOver } from '$lib/project/model/standing';
@@ -88,11 +90,11 @@ export function topOf(project: Project, element: string): string {
   return project.pathTo(element)[1] ?? PROJECT;
 }
 
-const captions = new WeakMap<NodeRecord, { own: Project['passageKinds']; facts: CaptionFacts }>();
+const captions = new WeakMap<NodeRecord, { own: readonly OwnKind[]; facts: CaptionFacts }>();
 
-/** What the captions in the text of an element say: read once for as long as the element is as it is. */
+/** What the captions in the text of an element say: read once for as long as the element is as it is, and its document has the same kinds. */
 function captionsIn(project: Project, node: NodeRecord): CaptionFacts {
-  const own = project.passageKinds;
+  const own = kindsAt(project, node.id);
   let known = captions.get(node);
   if (known?.own !== own)
     captions.set(node, (known = { own, facts: captionFacts(project.blocksOf(node.id), own) }));

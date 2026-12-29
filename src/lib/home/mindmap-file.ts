@@ -30,6 +30,7 @@ import { writeOpml } from '$lib/mindmaps/opml';
 import { isXmind, readXmind, writeXmind } from '$lib/mindmaps/xmind';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { makePortable, portable } from '$lib/projects/portable';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { Project } from '$lib/project/model/project.svelte';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
@@ -162,7 +163,7 @@ function sayings(project: Project, left: LeftOut) {
         ? (project.documentOf(topic.id).settings.language ?? null)
         : null;
       const counted: LeftOut = {};
-      const own = project.passageKinds;
+      const own = kindsAt(project, topic.id);
       s = {
         html: notesHtml(topic.text, language, cite(language), counted, own),
         plain: notesPlain(topic.text, cite(language), {}, own),

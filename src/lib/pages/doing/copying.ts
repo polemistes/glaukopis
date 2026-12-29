@@ -335,7 +335,7 @@ class Making {
   blocks(of: Portable, keepThings = false): Block[] {
     const made = this.element(of, keepThings);
     const body = made ? this.project.fragment(made, 'body') : null;
-    const blocks = body ? readBody(body, this.project.passageKinds) : [];
+    const blocks = body ? readBody(body) : [];
     if (made) this.project.remove([made]);
     return blocks;
   }

@@ -4,6 +4,7 @@
  * no more where it is what holds without it, so that a numbering follows what it numbers.
  */
 
+import type { OwnKind } from '$lib/api/documents';
 import {
   HEADINGS,
   NOTES,
@@ -171,18 +172,15 @@ export interface KindTick {
   label: string;
 }
 
-/** The kinds of paragraph of the writer's own. */
-const ownIn = (project: Pick<Project, 'passageKinds'>) =>
-  project.passageKinds.filter(({ family }) => family === 'paragraph');
-
 /**
- * The kinds of paragraph that a numbering can count: those that the document uses first, then the others that come with
- * the program and the writer's own; and the names of elements and what is in tables, which are of no kind. A draft note is
- * nowhere, and is not among them.
+ * The kinds of paragraph that a numbering can count, `own` being those of the document of its element: those that the texts
+ * use first, then the others that come with the program and the others of the document; and the names of elements and what
+ * is in tables, which are of no kind. A draft note is nowhere, and is not among them.
  */
-export function kindTicks(project: Project, of: Numbering): KindTick[] {
-  const own = ownIn(project);
-  const all = [...PARAGRAPH_KINDS, ...own.map(({ id }) => id)].filter((id) => !isDraft(id, own));
+export function kindTicks(project: Project, of: Numbering, own: readonly OwnKind[]): KindTick[] {
+  const ofParagraphs = own.filter(({ family }) => family === 'paragraph').map(({ id }) => id);
+  // A document can say itself what a kind is that comes with the program: each is there once.
+  const all = [...new Set([...PARAGRAPH_KINDS, ...ofParagraphs])].filter((id) => !isDraft(id, own));
   const used = new Set<string>();
   for (const node of project.nodes.values()) for (const id of node.uses) used.add(renamed(id));
   return [

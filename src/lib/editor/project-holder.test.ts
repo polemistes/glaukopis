@@ -77,7 +77,7 @@ describe('a project as the holder of its texts', () => {
     holder.ignoreWord?.('Peleus');
     expect(holder.ignored.has('Peleus')).toBe(true);
     expect(holder.ignored).toBe(p.ignored);
-    expect(holder.passageKinds).toBe(p.passageKinds);
+    expect(holder.kindsOf(PROJECT)).toBe(p.passageKinds);
     expect(holder.refs).toBe(p.refs);
     expect(holder.threadsOf(PROJECT)).toEqual([]);
   });

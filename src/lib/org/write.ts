@@ -95,7 +95,8 @@ function elementLines(
     for (const [id, style] of Object.entries(p.styles ?? {}))
       out.push('', ...writeStyle(id, style));
   }
-  const body = bodyLines(e.blocks, ctx);
+  const { documentKinds: own } = e;
+  const body = bodyLines(e.blocks, own ? { ...ctx, own } : ctx);
   if (body.length) out.push('', ...body);
   return out;
 }
@@ -129,6 +130,7 @@ export function writeBlocks(blocks: Block[], options: OrgTextOptions = {}): stri
   const unsure = unsureWords();
   const ctx = textContext({
     paragraphKinds: options.paragraphKinds ?? [],
+    documentKinds: options.documentKinds,
     references: options.references ?? [],
     targets: options.targets ?? targetsOf(blocks),
     numberings: wordsFor(options.numberings ?? []),

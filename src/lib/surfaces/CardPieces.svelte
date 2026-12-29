@@ -12,9 +12,12 @@
   import { blocksHtml } from '$lib/figures/html';
   import HeldFile from '$lib/figures/HeldFile.svelte';
   import type { Piece } from '$lib/notebook/model/types';
+  import type { BasedKind } from '$lib/project/model/families';
 
   interface Props {
     pieces: Piece[];
+    /** The kinds that the document of the text has, by which its paragraphs are drawn. */
+    own: readonly BasedKind[];
     /**
      * Its pictures as wide as what it is drawn in, each whole: on a card
      * that can be made larger. Else they are small, as in a list.
@@ -22,11 +25,11 @@
     wide?: boolean;
   }
 
-  let { pieces, wide = false }: Props = $props();
+  let { pieces, own, wide = false }: Props = $props();
 
   /** The text of a piece of words, as the text draws it. */
   function htmlOf(piece: Piece): string {
-    return piece.kind === 'file' ? '' : blocksHtml(piece.blocks, newTextLanguage());
+    return piece.kind === 'file' ? '' : blocksHtml(piece.blocks, newTextLanguage(), own);
   }
 
   /** What a picture shows, in words. */

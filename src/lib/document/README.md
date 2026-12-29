@@ -34,6 +34,9 @@ Its window is `document/window/`.
 - **All options of a choice say the same paths** as a document holds them (`wholeChoices`), with those that are not
   there with an option among them (`without`). *Else* something of the option before is left when another is chosen.
 - What an element does not say comes from the nearest over it that does.
+- **The core is handed the kinds that the document has** (`kindsAt` in `project/model/document-kinds.ts`), each with what is said of it.
+  A type of the writer's own carries the writer's own kinds alone beside its design (`ownKinds`), for the project that is given it
+  to have among its own: its design says those that it has, and what is said of the others.
 - **What an element says of its own pages is apart from what holds within it** on the pages of what is
   typeset over it. A chapter has the first when it is seen by itself, and the second in the book. Whoever
   reads or writes either says whose pages it is on (`designSaidIn`, `sayDesignIn`). *Else* what is said of

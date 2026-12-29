@@ -57,6 +57,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import LinesField from '$lib/ui/LinesField.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { kindColour } from '$lib/project/model/kinds';
   import { numberingsReaching } from '$lib/project/model/numberings-reach';
   import { endsWritten } from '$lib/project/model/changing/links';
@@ -1427,7 +1428,7 @@
         },
       });
       // Whether a numbered list begins again at the point the cursor is in.
-      const own = project.passageKinds.filter((k) => k.family === 'paragraph');
+      const own = kindsAt(project, id);
       const again = drawn
         ? beginsAgainIn(project.blocksOf(id), drawn.steps, own)
         : view && beginsAgainAt(view.state, own);

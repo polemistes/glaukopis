@@ -209,7 +209,7 @@ export function nameElement(words: string, press: (el: HTMLElement) => void): HT
 
 /**
  * The names of all runs, each at the start of the first paragraph of its run. `name` gives the words
- * for a kind: of the catalogue, or a kind of the writer's own.
+ * for a kind: of the catalogue, or one of the document.
  */
 function names(state: EditorState, name: (kind: string) => string): DecorationSet {
   const list: Decoration[] = [];
@@ -241,7 +241,7 @@ function names(state: EditorState, name: (kind: string) => string): DecorationSe
  * lines (`withinLines`), as a keystroke does, moves the names with the
  * text and finds no run anew, and one that only moves the cursor changes nothing.
  * Any other change, and the word that the kinds of
- * the writer's own or their names have changed (a transaction with this
+ * the document or their names have changed (a transaction with this
  * plugin's key as its meta, which `redrawShape` sends), draws them anew
  * from the whole text, which took some milliseconds on every keystroke and
  * every arrow key in a text of 2000 paragraphs.

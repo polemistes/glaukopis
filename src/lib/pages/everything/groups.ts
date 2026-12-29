@@ -7,7 +7,6 @@
  */
 
 import type { AllTold, FontSaid, MapBox, Margin, PageOf } from '$lib/api/pages';
-import type { Project } from '$lib/project/model/project.svelte';
 import {
   captionRead,
   wordsOfFields,
@@ -16,6 +15,7 @@ import {
 } from '$lib/document/captions';
 import type { Inline } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { captionSide } from '$lib/project/model/families';
 import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
@@ -423,15 +423,17 @@ const asDepth = (value: unknown): readonly unknown[] => [
   /^\d+$/.test(String(value)) ? Number(value) : value,
 ];
 
-/** The kinds of words that there are, the writer's own after those that come with Glaukopis, and none. */
-export function wordKinds({ passageKinds: own }: Pick<Project, 'passageKinds'>): Choice[] {
-  const kinds = [
+/** The kinds of words that there are, the others of the document after those that come with Glaukopis, and none. */
+export function wordKinds({ project, at }: Pick<About, 'project' | 'at'>): Choice[] {
+  const own = kindsAt(project, at);
+  // A document can say itself what a kind is that comes with the program: each is there once.
+  const kinds = new Set([
     ...(KINDS.find((group) => group.id === 'words')?.kinds ?? []),
     ...own.filter(({ family }) => family === 'words').map(({ id }) => id),
-  ];
+  ]);
   return [
     { value: '', label: t('editor-plain-words') },
-    ...kinds.map((id) => ({ value: id, label: kindName(id, own) })),
+    ...[...kinds].map((id) => ({ value: id, label: kindName(id, own) })),
   ];
 }
 
@@ -518,7 +520,7 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
     case 'captionFigure':
     case 'captionTable':
     case 'captionEquation':
-      return wordKinds(about.project);
+      return wordKinds(about);
     case 'language':
       return TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) }));
     default:
@@ -934,9 +936,9 @@ function numbersIt({ way }: Taken): boolean {
 }
 
 /** Whether it is a caption, or every one of a kind: its number is a field among its own words. */
-function isCaption({ way }: Taken, { project }: About): boolean {
-  const kind = way.over ? way.kind?.id : kindOfStyle(project, way.thing?.style ?? '');
-  return !!kind && !!captionSide(kind, project.passageKinds);
+function isCaption({ way }: Taken, about: About): boolean {
+  const kind = way.over ? way.kind?.id : kindOfStyle(about, way.thing?.style ?? '');
+  return !!kind && !!captionSide(kind, kindsAt(about.project, about.at));
 }
 
 /** What is said of the sign or the number that stands before a paragraph. */

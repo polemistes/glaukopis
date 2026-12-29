@@ -95,8 +95,8 @@ import type { PointedAs } from './types';
 export interface TextContext {
   writing: InlineWriting;
   reading: InlineReading;
-  /** The kinds of the writer's own, for how the document groups them. */
-  own: BasedKind[];
+  /** The kinds of the document that the text is in, by which its paragraphs are written. */
+  own: readonly BasedKind[];
   /** The name the block of a kind of the writer's own is written by; nothing for one of the catalogue. */
   ownName: (id: string) => string | null;
   /** The id of a kind by the name its block was written by: of the catalogue, of the writer's own, or one made for it, based on another. */
@@ -1491,6 +1491,8 @@ export function targetsOf(blocks: readonly Block[], into = new Map<string, Point
 /** What a text is written and read with, from what the project says. */
 export function textContext(opts: {
   paragraphKinds: PassageKindRecord[];
+  /** The kinds of the document that the text is in; the writer's own where they are not given. */
+  documentKinds?: readonly BasedKind[];
   /** The names the blocks of the writer's own kinds are written by; made from their names where not given. */
   slugs?: Map<string, string>;
   references: RefRecord[];
@@ -1534,7 +1536,7 @@ export function textContext(opts: {
       citeId: (key) => ids.get(key) ?? (opts.citeId ? opts.citeId(key) : key),
       numberingOf: idOf,
     },
-    own: kinds.map((k) => ({ id: k.id, basedOn: k.basedOn })),
+    own: opts.documentKinds ?? kinds.map((k) => ({ id: k.id, basedOn: k.basedOn })),
     ownName: (id) => (KIND_FACTS[id] ? null : (slugs.get(id) ?? slug(id))),
     kindOf: (name, basedOn = ORDINARY) => kindOf(name, false, basedOn),
   };

@@ -5,7 +5,7 @@
  * nothing else of where its text is kept.
  *
  * What is asked by an element is asked for the text of that element: the
- * language its document is written in, its design, the numbers along it,
+ * language its document is written in, its kinds, its design, the numbers along it,
  * the comments on it. A holder whose texts belong to no element is asked
  * with none, and answers what holds for every text it has.
  */
@@ -16,7 +16,7 @@ import type { EditorView } from 'prosemirror-view';
 import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
 import type { DesignShown } from '$lib/api/design';
-import type { Cited } from '$lib/api/documents';
+import type { Cited, OwnKind } from '$lib/api/documents';
 import type { Step } from '$lib/api/pages';
 import type { Inline } from '$lib/api/text';
 import type { NumbersShown } from '$lib/numberings/pressing';
@@ -26,7 +26,7 @@ import type { Captioned } from '$lib/project/model/captions';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { Written } from '$lib/references/written';
 import type { NumbersAlong } from './base/ui.svelte';
-import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
+import type { RefRecord, Thread } from '$lib/project/model/types';
 
 /** Where what is pasted came from, as much as the clipboard says. */
 export interface Came {
@@ -59,8 +59,6 @@ export interface TextHolder {
 
   // ---- what the texts are written with ----
 
-  /** The kinds of paragraph and of words of the writer's own. A new list whenever they change. */
-  readonly passageKinds: PassageKindRecord[];
   /** The works the holder keeps a copy of, by their ids, beside those of the library. */
   readonly refs: ReadonlyMap<string, RefRecord>;
   /** The words spelling passes over in its texts. A new set whenever they change. */
@@ -76,6 +74,11 @@ export interface TextHolder {
   has(element: string | null | undefined): boolean;
   /** The language the text of an element is written in, as its document says; nothing where it is not known. */
   languageOf(element: string | null | undefined): string | null;
+  /**
+   * The kinds of paragraph and of words that the document of an element has, beside those of the catalogue: what a kind of
+   * its text is, by this list (`project/model/families.ts`). A new list whenever they change, and the same one until then.
+   */
+  kindsOf(element: string | null | undefined): readonly OwnKind[];
   /** What a text shows of the design of the document that an element is in, when that has been told. */
   shownOf(element: string): DesignShown | undefined;
   /** The kinds of paragraph Ctrl+Alt with a digit gives where an element is written in, by the digit. */

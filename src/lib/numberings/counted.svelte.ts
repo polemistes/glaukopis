@@ -3,15 +3,18 @@
  * at once, by the same rule as the pages count them (`project/model/numberings.ts`), and never asked for.
  *
  * A number belongs to a document, as that of an image does (`figures/numbering.svelte.ts`): a chapter that is seen by
- * itself is counted from its own beginning. The texts are counted in the order of the document. Of each is kept what in it
- * may have a number, for as long as it is as it was, and how far the count had come before it: so a text that was written
+ * itself is counted from its own beginning. The texts are counted in the order of the document, all by the kinds of that
+ * document (`kindsAt`), as its pages count them: also the texts of an element within it that is typeset by itself, which
+ * has kinds of its own where it is seen alone. Of each is kept what in it may have a number, for as long as it is as it was, and how far the count had come before it: so a text that was written
  * in is gone through again, and those after it only where the count comes out as another. Which texts the document has,
  * and which numberings hold in each, is found again only where something is said that may change it, and not as one writes.
  */
 
+import type { OwnKind } from '$lib/api/documents';
 import type { Numbering } from '$lib/api/numberings';
 import { documents } from '$lib/document/documents.svelte';
 import { walkPrinted } from '$lib/project/model/document';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import {
   compareSpots,
   countText,
@@ -35,7 +38,6 @@ import {
 } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { NodeRecord } from '$lib/project/model/types';
-import type { BasedKind } from '$lib/project/model/families';
 import type { Block } from '$lib/api/text';
 import { partOf } from '$lib/project/model/parts';
 import type { SpotAt } from '$lib/project/model/changing/numberings';
@@ -68,7 +70,7 @@ const NONE: NumberedTexts = { numberings: [], texts: new Map() };
 /** What is kept of a text from one count to the next. */
 interface Kept {
   blocks: readonly Block[];
-  /** What its units were found by, besides the text: whether its name is printed, the numberings, the kinds. */
+  /** What its units were found by, besides the text: whether its name is printed, the numberings, what is said of the kinds. */
   by: string;
   /** What in it may have a number, and how far the count had come before it: how the numberings stood there is a part of what that was found by. */
   found: Found;
@@ -90,10 +92,26 @@ interface Counts {
 /** The texts of a document in their order, and what they were found by. */
 interface Walked {
   by: string;
-  own: readonly BasedKind[];
+  /** The kinds of the document, by which all its texts are counted: another list wherever something is said of one. */
+  own: readonly OwnKind[];
   nodes: Map<string, NodeRecord>;
   texts: Counts[];
   numberings: Reached[];
+}
+
+/**
+ * What is said of the kinds in a list that a count goes by: what each is based on, and whether it is printed. Whether one is
+ * kept as written, and how its paragraphs are grouped, changes no number, and is not in it (`countsKind`). It is made once
+ * for each list.
+ */
+const saidOfKinds = new WeakMap<readonly OwnKind[], string>();
+function kindsBy(own: readonly OwnKind[]): string {
+  let by = saidOfKinds.get(own);
+  if (by === undefined) {
+    by = JSON.stringify(own.map(({ id, basedOn, printed }) => [id, basedOn, printed]));
+    saidOfKinds.set(own, by);
+  }
+  return by;
 }
 
 /** Whether an element is the same in all that says where its text stands and which numberings hold in it, whatever is written in it. */
@@ -173,7 +191,7 @@ class Followed {
   /** The texts of the document, as they were found before where nothing has changed that says so. */
   #walk(ofType: readonly Numbering[]): Walked {
     const project = this.#project;
-    const own = project.passageKinds;
+    const own = kindsAt(project, this.#at);
     const unprinted = unprintedAt(project, this.#at);
     const by = `${project.structure}:${project.documentsSaid}:${JSON.stringify([ofType, ...unprinted])}`;
     const nodes = new Map(project.nodes);
@@ -186,7 +204,7 @@ class Followed {
     const texts: Counts[] = [];
     const numberings: Reached[] = [];
     const known = new Map<string, number>();
-    const kinds = own.map(({ id, basedOn }) => `${id}:${basedOn}`).join();
+    const ofKinds = kindsBy(own);
     /** The top of the text that only a box shows. */
     let top: string | null = null;
     const any = ofType.length > 0 || [...nodes.values()].some((node) => node.numberings.length);
@@ -207,7 +225,7 @@ class Followed {
           return { n, of: one.of };
         });
         const heading = placed.printed && !placed.top && !unprinted.has(placed.id);
-        const by = `${heading}:${kinds}:${JSON.stringify(reaching)}`;
+        const by = `${heading}:${ofKinds}:${JSON.stringify(reaching)}`;
         texts.push({ id: placed.id, heading, by, reached, reaching, isBoxed });
       });
     return (this.#walked = { by, own, nodes, texts, numberings });

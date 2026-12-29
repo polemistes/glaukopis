@@ -221,18 +221,24 @@ export function foundIn(content: readonly Inline[], like: Like) {
     });
 }
 
+/** The text of an element, with the kinds of the document that it is of: those of the program alone where none are said. */
+interface TextOf {
+  element: string;
+  blocks: readonly Block[];
+  own?: readonly BasedKind[];
+}
+
 /**
  * What is like that in the texts of some elements, but in the paragraphs that the numbering is not on for, and in draft
  * notes. `on` of a text is whether the numbering is on as it begins (`onBefore`): where that is not said, it is.
  */
 export function findLike(
-  texts: readonly { element: string; blocks: readonly Block[]; on?: boolean }[],
+  texts: readonly (TextOf & { on?: boolean })[],
   like: Like,
-  own: readonly BasedKind[] = [],
   of: Pick<Numbering, 'id'> | null = null,
 ): Typed[] {
   const out: Typed[] = [];
-  for (const { element, blocks, on: before = true } of texts)
+  for (const { element, blocks, own, on: before = true } of texts)
     for (const { p, steps, on } of standingIn(blocks, of ?? { id: '' }, before)) {
       if (isDraft(p.name, own) || !on) continue;
       for (const one of foundIn(p.content, like)) out.push({ element, steps, ...one });
@@ -324,9 +330,7 @@ export function followingOf(numbers: readonly string[], of?: Numbering): boolean
 // ---- which number each becomes ----
 
 /** The text of an element, for the count: with the numberings that reach it, and what in it they number. */
-export interface TextCounted {
-  element: string;
-  blocks: readonly Block[];
+export interface TextCounted extends TextOf {
   reaching: readonly Reaching[];
   /** What was found in it as the document was counted (`unitsOf`). */
   found: Pick<Found, 'units' | 'stands'>;
@@ -356,14 +360,13 @@ export function becomingOf(
   texts: readonly TextCounted[],
   numbering: Reaching,
   typed: readonly Typed[],
-  own: readonly BasedKind[] = [],
 ): Map<Typed, Becomes> {
   const { n, of } = numbering;
   const isOfPage = of.numbers === 'page-lines';
   const byElement = grouped(typed, (one) => one.element);
   const out = new Map<Typed, Becomes>();
   let counted = NOTHING_COUNTED;
-  for (const { element, blocks, reaching, found: before, apart } of texts) {
+  for (const { element, blocks, own = [], reaching, found: before, apart } of texts) {
     const here = byElement.get(element) ?? [];
     let found = before;
     const wanted = { number: new Map<Unit, string>(), said: new Set<Unit>() };
@@ -414,7 +417,7 @@ export function becomingOf(
   if (out.size === typed.length) return out;
   // What nothing can have stays in the text, and the text is counted with it.
   const left = typed.filter((one) => out.has(one));
-  return becomingOf(texts, numbering, left, own);
+  return becomingOf(texts, numbering, left);
 }
 
 const wayOf = (steps: readonly Step[]) => JSON.stringify(steps);

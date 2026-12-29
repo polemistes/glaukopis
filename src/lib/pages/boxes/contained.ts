@@ -11,6 +11,7 @@ import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { isDraft } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isWithoutText, standingOf } from '$lib/project/model/standing';
@@ -230,12 +231,13 @@ function ownStyles(project: Project, at: string): string[] {
  * what they are called; and the one it is of now, where that is none of them.
  */
 export function textStylesOf(project: Project, at: string, now?: string | null): StyleRow[] {
-  const own = project.passageKinds;
+  const own = kindsAt(project, at);
   const isStyle = (name: string) => !NO_STYLE.has(name) && !isDraft(name, own);
-  const kinds = inHand(project).filter(
-    (id) =>
-      isStyle(id) && (specOf(id)?.family === 'paragraph' || own.some((kind) => kind.id === id)),
-  );
+  // What a kind that comes with the program is of holds also where the document says something of it itself.
+  const kinds = inHand(project).filter((id) => {
+    const spec = specOf(id);
+    return isStyle(id) && (spec ? spec.family === 'paragraph' : own.some((one) => one.id === id));
+  });
   const out = new Map<string, StyleRow>();
   for (const id of kinds) out.set(id, { name: id, label: kindName(id, own) });
   for (const name of ownStyles(project, at))

@@ -29,6 +29,7 @@ import {
 } from '$lib/project/model/labels';
 import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
+import { kindsIn } from '$lib/project/model/document-kinds';
 import { bringForward } from '$lib/project/model/earlier/earlier';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
@@ -141,8 +142,6 @@ export function readProject(
   const yLinks = doc.getMap<Y.Map<unknown>>('links');
   const yRefs = doc.getMap<RefRecord>('refs');
   const yNotes = doc.getMap<Y.Text>('notes');
-  // The kinds of the writer's own, which the reading of texts takes.
-  const own = readBasedKinds(doc.getMap<unknown>('passageKinds'));
 
   const flat: FlatNode[] = [];
   const nodes = new Map<string, Y.Map<unknown>>();
@@ -156,13 +155,17 @@ export function readProject(
     });
   }
   const tree = buildTree(flat);
+  // Each text is read by the kinds of its document: those that its design says, and the writer's own.
+  const own = readBasedKinds(doc.getMap<unknown>('passageKinds'));
+  const kindsOf = kindsIn(own, tree, (nodeId) => nodes.get(nodeId));
   const elements: ElementRead[] = [];
   for (const nodeId of tree.sequence) {
     const n = nodes.get(nodeId);
     if (!n) continue;
     const title = readTitle(n.get('title') as Y.XmlFragment | undefined);
-    const blocks = readBody(n.get('body') as Y.XmlFragment | undefined, own);
-    const { set, targets, pointed } = bodyFacts(blocks, own);
+    const kinds = kindsOf(nodeId);
+    const blocks = readBody(n.get('body') as Y.XmlFragment | undefined, kinds);
+    const { set, targets, pointed } = bodyFacts(blocks, kinds);
     elements.push({
       id: nodeId,
       name: inlineText(title).trim(),
@@ -175,7 +178,7 @@ export function readProject(
       set,
       targets,
       pointed,
-      captions: captionFacts(blocks, own),
+      captions: captionFacts(blocks, kinds),
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
       tree: pathTo(tree, nodeId)[1] ?? null,
     });

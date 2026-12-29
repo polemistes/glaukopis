@@ -4,6 +4,7 @@
   import { t } from '$lib/i18n';
   import { kindKeysAt } from '$lib/document/kinds-said';
   import { openProjects } from '$lib/opened/open-projects.svelte';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { sides } from '$lib/sides/sides.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import {
@@ -36,7 +37,7 @@
   /**
    * The kinds Ctrl+Alt with a digit gives, as the document of the
    * element in view on the side that has the focus says them:
-   * by the digit, with the kinds of the writer's own for their names.
+   * by the digit, with the kinds of that document for their names.
    * Nothing where no document is in view.
    */
   const kindsByKey = $derived.by(() => {
@@ -45,7 +46,7 @@
     const project = openProjects.get(side.project)?.project;
     const at = side.at;
     if (!project || !at || !project.node(at)) return null;
-    const own = project.passageKinds;
+    const own = kindsAt(project, at);
     return { keys: kindKeysOf(kindKeysAt(project, at), own), own };
   });
 

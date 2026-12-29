@@ -9,6 +9,7 @@
   import { levelsAt } from '$lib/document/levels';
   import { isInHand, kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import type { Project } from '$lib/project/model/project.svelte';
   import { keyLabel, kindKeys } from '$lib/shell/keys.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -36,7 +37,7 @@
   const inMenu = $derived(said.menu ?? (!!kind && isInHand(project, kind)));
   /** Each key, with the kind that has it, where that is another. */
   const keys = $derived.by(() => {
-    const now = kindKeysAt(project, at);
+    const [now, own] = [kindKeysAt(project, at), kindsAt(project, at)];
     return [
       { value: '', label: t('adjust-none') },
       ...DIGITS.map((digit) => {
@@ -44,7 +45,7 @@
         const label = keyLabel(kindKeys(digit));
         return {
           value: digit,
-          label: other ? `${label} (${kindName(other, project.passageKinds)})` : label,
+          label: other ? `${label} (${kindName(other, own)})` : label,
         };
       }),
     ];
@@ -58,7 +59,7 @@
         label={t('editor-kind-begins')}
         value={begins.value}
         fields={beginsFields(levels)}
-        kinds={wordKinds(project)}
+        kinds={wordKinds({ project, at })}
         onchange={(now: CaptionSaid) => onsay({ begins: begins.said(now) })}
       />
     </Field>

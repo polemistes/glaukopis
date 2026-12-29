@@ -237,7 +237,11 @@ export function ownTypeOf(
   };
 }
 
-/** The writer's own kinds of paragraph and of words of a project, as a type carries them. */
+/**
+ * The writer's own kinds of paragraph and of words of a project, as a type carries them beside its design, for the project
+ * that is given it to have among its own. The kinds that the document has of its design are none of them: that is
+ * the type's, and says them, with what the document says of the writer's own.
+ */
 export const kindsOf = (project: Project): OwnKind[] => ownKindsOf(project);
 
 const record = (value: unknown): value is Record<string, unknown> =>

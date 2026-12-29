@@ -37,7 +37,7 @@
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import EditorHost from '$lib/editor/EditorHost.svelte';
-  import { kindsShownCss, passageKindsCss } from '$lib/editor/base/kinds';
+  import { kindsShownCss, passageKindsCss, specOf } from '$lib/editor/base/kinds';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/base/ui.svelte';
   import { library } from '$lib/references/library.svelte';
@@ -71,6 +71,7 @@
   import type { ProjectInfo } from '$lib/api/projects';
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
   import ListTree from '@lucide/svelte/icons/list-tree';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { PROJECT } from '$lib/project/model/types';
   import { closesHere } from '$lib/projects/elsewhere';
   import PicturePanel from '$lib/project/PicturePanel.svelte';
@@ -600,9 +601,12 @@
   // every kind as the design of the document of each side sets it on its
   // pages, italic, bold, in capitals or in a colour (`kindsShownCss`), under
   // the side, since a project may hold several documents of several designs.
-  // It depends on the kinds of every project open, their ids being their own,
-  // on the sides and their documents, and on the theme, whose ground a colour
-  // is to be read on.
+  // Under the side too are the kinds that the design of its document says
+  // itself, whose ids another document may have for other kinds: `:where`
+  // has them weigh what the writer's own do, and they stand after those.
+  // It depends on the kinds of every project open, those of the writer's own
+  // with ids that no other has, on the sides and their documents, and on the
+  // theme, whose ground a colour is to be read on.
   $effect(() => {
     const kinds = openProjects.all().flatMap((o) => o.project?.passageKinds ?? []);
     void [settings.value.theme, settings.value.ownTheme];
@@ -617,7 +621,13 @@
       const at = typesetAt(p, side.at ?? PROJECT);
       const told = documents.shownAt(p, at)?.kinds;
       const scope = `[data-side-key="${side.key}"][data-document="${at}"]`;
-      return told ? [kindsShownCss(told, p.passageKinds, scope, ground)] : [];
+      const all = kindsAt(p, at);
+      // What comes with the program stands as that has it, also where the design says something of it.
+      const own = all.flatMap((kind) => (specOf(kind.id) ? [] : [{ ...kind, order: '' }]));
+      return [
+        ...(all === p.passageKinds ? [] : [`:where(${scope}) {\n${passageKindsCss(own)}\n}`]),
+        ...(told ? [kindsShownCss(told, own, scope, ground)] : []),
+      ];
     });
     const css = [passageKindsCss(kinds), ...shown].join('\n');
     let sheet = document.getElementById('passage-kinds');

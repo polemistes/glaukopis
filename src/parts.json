@@ -483,6 +483,7 @@
       "changing/things.ts",
       "chat-read.ts",
       "composition.ts",
+      "document-kinds.ts",
       "document.ts",
       "earlier/alone.ts",
       "earlier/earlier.ts",

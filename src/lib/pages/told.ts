@@ -12,7 +12,8 @@ import { familyOf } from '$lib/fonts/said';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
-import { POINT_KINDS, pointOf } from '$lib/project/model/families';
+import { kindsAt } from '$lib/project/model/document-kinds';
+import { POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
@@ -86,7 +87,11 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
 };
 
 /** The kind that a style is of, where it is of one that is no plain text: of one that looks otherwise at each depth, or after something, the style says that last. */
-export function kindOfStyle({ passageKinds: own }: Project, style: string): string | undefined {
+export function kindOfStyle(
+  { project, at }: Pick<About, 'project' | 'at'>,
+  style: string,
+): string | undefined {
+  const own = kindsAt(project, at);
   const kind = style.replace(/-(\d+|after-.+)$/, '');
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   return [style, kind].find(known);
@@ -98,10 +103,10 @@ export function kindOfStyle({ passageKinds: own }: Project, style: string): stri
  * one whose style is of the design alone, as that of a dedication, is a
  * paragraph.
  */
-export function textName(project: Project, style: string): string {
+export function textName(about: Pick<About, 'project' | 'at'>, style: string): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
-  const id = kindOfStyle(project, style);
-  if (id) return kindName(id, project.passageKinds);
+  const id = kindOfStyle(about, style);
+  if (id) return kindName(id, kindsAt(about.project, about.at));
   return calledOnPages(style) ?? t('pages-thing-paragraph');
 }
 
@@ -143,7 +148,7 @@ const LISTED: Readonly<Record<string, string>> = {
 };
 
 /** Whether the sign before a paragraph of a style is a bullet, and no number: of the kinds of lists, those that count nothing. */
-function hasBullet(style: string, own: Project['passageKinds']): boolean {
+function hasBullet(style: string, own: readonly BasedKind[]): boolean {
   const point = pointOf(style.replace(/-done$/, ''), own);
   return !!point && point !== 'number';
 }
@@ -160,7 +165,7 @@ const OF_LEVEL = /^(heading|contents)-(.*[^\d].*)$/;
 export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): string {
   const { project, at } = about;
   const told = (name: string) => styleTold(about, name);
-  const own = project.passageKinds;
+  const own = kindsAt(project, at);
   if (specOf(style) || own.some((kind) => kind.id === style)) return kindName(style, own);
   if (style.endsWith('-sign')) {
     const of = style.slice(0, -5);
@@ -296,7 +301,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
       // The number of an element that stands by itself is that, whatever style it has.
       if (place.steps.length === 1 && place.steps[0] === 'number') return t('pages-number');
       if (kind === 'text')
-        return style === 'line-margin' ? t('pages-thing-margin') : textName(project, style);
+        return style === 'line-margin' ? t('pages-thing-margin') : textName(about, style);
       if (kind === 'note') return t('pages-thing-note');
       return t(kind === 'picture' ? 'pages-thing-picture' : 'pages-thing-formula');
     }

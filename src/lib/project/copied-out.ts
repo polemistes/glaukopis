@@ -8,6 +8,7 @@
 
 import type { Node } from 'prosemirror-model';
 import { filesCopied } from '$lib/api/clipboard';
+import type { OwnKind } from '$lib/api/documents';
 import { documents } from '$lib/document/documents.svelte';
 import { copiedInParts } from '$lib/editor/clipboard';
 import { inSchema, pointedAt, seenIn, textRead } from '$lib/editor/copied-texts';
@@ -17,6 +18,7 @@ import { putWritten } from '$lib/references/copying';
 import type { Written } from '$lib/references/written';
 import { notifyOk } from '$lib/ui/toast.svelte';
 import { clipboard, copyElements, cutElements } from './clipboard.svelte';
+import { kindsAt } from './model/document-kinds';
 import { baseOf, ordinaryKind } from './model/families';
 import type { Project } from './model/project.svelte';
 import { bodySchema } from './model/schema';
@@ -66,17 +68,24 @@ export async function elementsWritten(
   const fields = new Map<Node, string>();
   const headings = new Map<Node, number>();
   const blocks: Node[] = [];
+  /** Of each of them the kinds of the document that its element is of. */
+  const kindsOf = new Map<Node, readonly OwnKind[]>();
   for (const id of withAllUnder(project, tops, asGiven)) {
     await turn();
+    const own = kindsAt(project, id);
     const name = textRead(project, at, id, 'title', fields)?.firstChild;
     if (name?.content.size) {
       const line = bodySchema.nodes.paragraph.create(null, inSchema(bodySchema, name.content));
       headings.set(line, Math.max(1, (depth.get(id) ?? 1) - over));
+      kindsOf.set(line, own);
       blocks.push(line);
     }
     const text = textRead(project, at, id, 'body', fields);
     if (text && (text.childCount > 1 || text.firstChild?.content.size || text.firstChild?.isLeaf))
-      text.forEach((block) => blocks.push(block));
+      text.forEach((block) => {
+        kindsOf.set(block, own);
+        blocks.push(block);
+      });
   }
   // Nothing may have asked for it where no text is shown.
   await documents.shownFor(project, at);
@@ -87,20 +96,23 @@ export async function elementsWritten(
     headings,
     image: await imagesIn(blocks),
   });
-  const own = project.passageKinds;
+  /** The kinds that what is written of a part goes by: no part has something of two documents that have others. */
+  let own: readonly OwnKind[] = [];
   /** Whether a paragraph may go on what stands before it: a point of a list, a line of code, what someone says. */
   const goesOn = ({ type, attrs }: Node) =>
     type.name === 'paragraph' && baseOf(String(attrs.kind), own) !== ordinaryKind();
   let part: Node[] = [];
   for (const block of blocks) {
-    if (part.length >= PART && !goesOn(block)) {
-      written.add(part);
+    const its = kindsOf.get(block)!;
+    if (part.length && (its !== own || (part.length >= PART && !goesOn(block)))) {
+      written.add(part, own);
       part = [];
       await turn();
     }
+    own = its;
     part.push(block);
   }
-  written.add(part);
+  written.add(part, own);
   return written.whole();
 }
 

@@ -9,6 +9,7 @@ import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import { NUMBER_POSITIONS, type NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import { t } from '$lib/i18n';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { countsFor, positionOf, standingIn, type NumberAt } from '$lib/project/model/numberings';
 import { numberingsReaching, type Reached } from '$lib/project/model/numberings-reach';
 import { turnedFor } from '$lib/project/model/numberings-turned';
@@ -215,7 +216,7 @@ export function numberingItem({
   const { texts } = numbersOfTexts(project, at);
   // One that is not printed is counted by none, but what is on for its paragraphs is told all the same.
   const reached = texts.get(element)?.reached ?? numberingsReaching(project, element);
-  const own = project.passageKinds;
+  const own = kindsAt(project, at);
   const names = namesOf(reached.map(({ of }) => of));
   const items = reached.map((one): MenuItem => {
     const { before, found } = stoodFor(one.of);

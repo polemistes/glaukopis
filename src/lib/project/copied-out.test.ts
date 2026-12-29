@@ -72,6 +72,20 @@ describe('elements that are copied, for other programs', () => {
     expect(given.text).toBe('The south\n\nA fjord\n\nDeep.');
   });
 
+  it('are each as the kinds of its own document have it, also where nothing stands between two', async () => {
+    const { project } = sea();
+    const [one, chapter] = ['One', ''].map((title) => {
+      const id = project.addChild(PROJECT, { title })!;
+      writeBody(project.fragment(id, 'body')!, [words('Ice', 'note'), words('Snow', 'note')]);
+      return id;
+    });
+    project.setDocument(chapter, { template: 'article' });
+    project.sayDesign(PROJECT, { 'kinds/note/name': 'Note', 'kinds/note/basedOn': 'item' });
+    const { html, text } = await elementsWritten(project, PROJECT, [one, chapter]);
+    expect(text).toBe('One\n\n• Ice\n• Snow\n\nIce\n\nSnow');
+    expect(html.match(/<li>/g)).toHaveLength(2);
+  });
+
   it('are given as they are held, and only the last that were copied', async () => {
     const { project, north, fjord } = sea();
     holdElements(project, PROJECT, [north]);

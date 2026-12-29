@@ -175,6 +175,32 @@ describe('the numbers of the texts of a document', () => {
     stop();
   });
 
+  it('are counted by the kinds of the document that is counted, and anew where that says otherwise of one', () => {
+    const aside = paragraph([{ kind: 'text', text: 'to myself', marks: {} }], 'aside');
+    const { p, ids } = project([aside, verse('a')], [aside, verse('b')]);
+    const [one, chapter] = ids;
+    p.setDocument(chapter, { template: 'article' });
+    p.addNumberings(PROJECT, [{ id: 'P', numbers: 'paragraphs' }]);
+    const all = () => ids.map((id) => labels(p, PROJECT, id));
+    expect(all()).toEqual([
+      ['1', '2'],
+      ['3', '4'],
+    ]);
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    // A chapter that is typeset by itself is counted with the whole as the whole has it, as on its pages,
+    expect(all()).toEqual([['1'], ['2']]);
+    // and as its own document has it where it is seen alone.
+    expect(labels(p, chapter, chapter)).toEqual(['1', '2']);
+    p.sayDesign(chapter, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    expect([...all(), labels(p, chapter, chapter)]).toEqual([['1'], ['2'], ['1']]);
+    p.sayDesign(PROJECT, { 'kinds/aside/printed': true });
+    expect([...all(), labels(p, chapter, chapter)]).toEqual([['1', '2'], ['3', '4'], ['1']]);
+    // What a design says besides changes nothing of what was counted.
+    const before = numbersOfTexts(p, PROJECT).texts.get(one);
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Remark', 'kinds/aside/asWritten': true });
+    expect(numbersOfTexts(p, PROJECT).texts.get(one)).toBe(before);
+  });
+
   it('have the names that are printed among them where these are ticked', () => {
     const { p, ids } = project([verse('a')], [verse('b')]);
     p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines', kinds: { heading: true } }]);

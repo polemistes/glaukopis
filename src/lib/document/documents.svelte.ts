@@ -41,8 +41,9 @@ import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 import { buildDocument } from '$lib/project/model/document';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
-import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
+import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
 import { PROJECT } from '$lib/project/model/types';
 import { settings } from '$lib/state/settings.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
@@ -285,9 +286,9 @@ class Documents {
     return this.shownAt(project, at);
   }
 
-  /** The design of the document of an element as it is asked about, with the kinds of the writer's own. */
+  /** The design of the document of an element as it is asked about, with the kinds that the document has, and what is said of each. */
   #saidAt(project: Project, at: string): DesignSaid {
-    const kinds = ownKindsOf(project);
+    const kinds = kindsCarried(kindsAt(project, at));
     return { ...designOf(project, at), ...(kinds.length ? { kinds } : {}) };
   }
 

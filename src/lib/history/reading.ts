@@ -18,7 +18,8 @@
  */
 
 import * as Y from 'yjs';
-import { captionSide } from '$lib/project/model/families';
+import { kindsIn } from '$lib/project/model/document-kinds';
+import { captionSide, type BasedKind } from '$lib/project/model/families';
 import { buildTree, viewOf, type Tree } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
 import {
@@ -27,6 +28,7 @@ import {
   entryAt,
   findItem,
   idWord,
+  keysOf,
   saidOf,
   valueAt,
   wordId,
@@ -488,6 +490,27 @@ export function treeAt(doc: Y.Doc, at: At): Tree {
   return buildTree(elementsAt(doc, at).values());
 }
 
+/** The kinds that the document of an element had at a moment: those that its design said, and the writer's own of the project. */
+type KindsAt = (element: string) => readonly BasedKind[];
+
+function kindsOf(doc: Y.Doc, elements: Map<string, ElementAt>, tree: Tree, at: At): KindsAt {
+  const kept = doc.getMap('passageKinds') as unknown as AnyType;
+  const own = keysOf(kept).flatMap((id): BasedKind[] => {
+    const kind = valueAt(kept, id, at);
+    if (!(kind instanceof Y.Map)) return [];
+    const basedOn = valueAt(kind as unknown as AnyType, 'basedOn', at);
+    return [{ id, basedOn: typeof basedOn === 'string' ? basedOn : null }];
+  });
+  return kindsIn(own, tree, (id) => {
+    const node = elements.get(id)?.node as unknown as AnyType | undefined;
+    if (!node) return undefined;
+    return {
+      keys: () => keysOf(node).filter((key) => entryAt(node, key, at)),
+      get: (key) => valueAt(node, key, at),
+    };
+  });
+}
+
 /**
  * An element and all under it at a moment, in the order of the text; none
  * where the element was not there then.
@@ -590,6 +613,8 @@ export function readBranch(
   const treeThen = buildTree(then.values());
   const treeNow = buildTree(now.values());
   const sequence = merged(branchOf(treeThen, at), branchOf(treeNow, at));
+  const kindsThen = kindsOf(doc, then, treeThen, before);
+  const kindsNow = kindsOf(doc, now, treeNow, after);
 
   const reading: BranchReading = {
     at,
@@ -723,7 +748,8 @@ export function readBranch(
     for (const part of ['title', 'body'] as const) {
       const fragment = valueAt(node, part, a ? after : before);
       if (!(fragment instanceof Y.XmlFragment)) continue;
-      readBlocks(fragment, [], { element: id, part }, before, after, was, who, options, reading);
+      const where = { element: id, part, kindsThen, kindsNow };
+      readBlocks(fragment, [], where, before, after, was, who, options, reading);
     }
     const turned = reading.turned.splice(0);
     if (a && b) numbered.push({ element: id, node, turned });
@@ -744,7 +770,8 @@ export function readBranch(
 function readBlocks(
   container: Y.XmlFragment,
   path: (number | 'note')[],
-  where: { element: string; part: 'title' | 'body' },
+  /** With the kinds that the documents had at each of the two moments. */
+  where: { element: string; part: 'title' | 'body'; kindsThen: KindsAt; kindsNow: KindsAt },
   before: At,
   after: At,
   was: Was,
@@ -809,7 +836,10 @@ function readBlocks(
       readBlocks(element, here, where, before, after, was, who, options, reading, inside);
       continue;
     }
-    const isCaption = () => captionSide(String(attributesAt(element, a ? after : before).kind));
+    const isCaption = () => {
+      const kinds = (a ? where.kindsNow : where.kindsThen)(where.element);
+      return captionSide(String(attributesAt(element, a ? after : before).kind), kinds);
+    };
     const kind =
       where.part === 'title'
         ? 'name'

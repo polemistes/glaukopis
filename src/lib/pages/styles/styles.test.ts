@@ -56,4 +56,19 @@ describe('the styles of a document', () => {
     const twice = labels.filter((label, i) => labels.indexOf(label) !== i);
     expect(twice).toEqual([]);
   });
+
+  it('have the kinds that this document says itself, and none that another of the project does', () => {
+    const p = new Project(null);
+    p.begin('The sea');
+    const chapter = p.addChild(PROJECT, { title: 'Winds' })!;
+    p.setDocument(chapter, { template: 'play' });
+    p.sayDesign(chapter, { 'kinds/shout/name': 'Shout', 'kinds/shout/basedOn': 'numbered' });
+    p.sayDesign(chapter, { 'kinds/ship/name': 'Ship', 'kinds/ship/wordsMenu': true });
+    const said = (at: string) =>
+      stylesOf(p, at).flatMap(({ kind: { id, family }, label }) =>
+        /^(shout|ship)/.test(id) ? [`${label}: ${family}`] : [],
+      );
+    expect(said(chapter)).toEqual(['Ship: words', 'Shout: paragraph', 'Shout, number: words']);
+    expect(said(PROJECT)).toEqual([]);
+  });
 });

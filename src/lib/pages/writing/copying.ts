@@ -12,6 +12,7 @@ import { countedAnew } from '$lib/editor/numbered';
 import { pointedAt, seenIn, textRead } from '$lib/editor/copied-texts';
 import { imagesIn } from '$lib/figures/copied-images';
 import { withCaptions } from '$lib/project/model/captions';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema } from '$lib/project/model/schema';
 import type { Pages } from '../pages.svelte';
@@ -103,12 +104,13 @@ export async function thingCopied(
   // The whole text is read, since what is counted in a caption is counted in all of it.
   const text = element ? textRead(project, at, element, 'body', fields) : null;
   const there = text && selectedAt(text, steps, 0, 0);
-  if (!text || !there?.thing) return { text: '', html: '' };
+  if (!element || !text || !there?.thing) return { text: '', html: '' };
   const $at = text.resolve(there.from);
   const { children } = $at.parent;
   const kindOf = (n: number) =>
     children[n].type.name === 'paragraph' ? String(children[n].attrs.kind) : null;
-  const { from, to } = withCaptions(children.length, $at.index(), kindOf, project.passageKinds);
+  const own = kindsAt(project, element);
+  const { from, to } = withCaptions(children.length, $at.index(), kindOf, own);
   const things = Fragment.from(children.slice(from, to));
   return written(project, at, new Slice(things, 0, 0), fields);
 }

@@ -10,6 +10,7 @@ import { documents } from '$lib/document/documents.svelte';
 import { fieldsOf } from '$lib/figures/field-view.svelte';
 import { pointerText } from '$lib/figures/pointing';
 import { numbersPrinted } from '$lib/numberings/places';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { fieldsMarked } from './base/field-marks';
@@ -49,7 +50,7 @@ export function textRead(
 export function seenIn(project: Project, at: string): Seen {
   return {
     language: project.documentOf(at).settings.language,
-    own: project.passageKinds,
+    own: kindsAt(project, at),
     design: documents.shownAt(project, at),
   };
 }

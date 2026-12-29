@@ -64,7 +64,6 @@
   import { areMoved, countedAnew, followNumbers, numbersSelected, numberUnder } from './numbered';
   import AnnotationDialog from './AnnotationDialog.svelte';
   import LanguageDialog from './LanguageDialog.svelte';
-  import { kindName } from './base/kinds';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
   import { PlaceView, pressToPut } from './place-numbers.svelte';
@@ -190,6 +189,11 @@
   /** The element whose name or text this is: its document has the language the spelling is checked in. */
   const owner = $derived(element ?? holder.ownerOf(fragment));
   const language = $derived(holder.languageOf(owner));
+  /**
+   * The kinds that this document has, also where the text is seen as part of another. By itself, so that what goes by the
+   * list follows it alone: it is the same one until something of it is another.
+   */
+  const kinds = $derived(holder.kindsOf(owner));
 
   // The text says what language it is in, by which a mentioned word takes
   // the quotation marks of the language (`:lang()` in the style sheet);
@@ -205,7 +209,7 @@
     });
   });
 
-  // What the design of the document that is shown says of the lines, and the kinds of the writer's own, whose
+  // What the design of the document that is shown says of the lines, and the kinds of the document, whose
   // names stand beside their runs, as those of the catalogue do in the language of the interface. The
   // names and the signs of lists are not drawn anew on every keystroke, so the editor is told to
   // draw them anew when what they are drawn with changes. That is what this
@@ -235,7 +239,7 @@
   $effect(() => {
     const now = {
       lines,
-      kinds: holder.passageKinds,
+      kinds,
       language: languages.current,
       reaching: numbered?.reaching ?? [],
     };
@@ -288,12 +292,12 @@
 
   /** Text pasted as text. */
   const pastedText = (text: string, $context: ResolvedPos): Slice =>
-    pastedTextSlice(text, $context, bodySchema, holder.passageKinds);
+    pastedTextSlice(text, $context, bodySchema, kinds);
 
   /** What is copied is seen with, beside itself. */
   const seenIn = (v: EditorView): Seen => ({
     language,
-    own: holder.passageKinds,
+    own: kinds,
     pointed: pointedIn(v),
     field: fieldsShown(v),
     design: designShown,
@@ -325,7 +329,7 @@
     const at = v.state.selection.$from;
     if (!empty || at.depth !== 1 || !at.parent.isTextblock || at.parent.content.size) return false;
     // In what is kept as written it is no list, but lines as they are written.
-    if (isKeptAt(at, holder.passageKinds)) return false;
+    if (isKeptAt(at, kinds)) return false;
     event.preventDefault();
     put(v, pastedText(text, at), cameOf(event));
     return true;
@@ -340,7 +344,7 @@
     const data = event.clipboardData;
     const [text, html] = ['text/plain', 'text/html'].map((as) => data?.getData(as) ?? '');
     const at = v.state.selection.$from;
-    if (!text || !html || !isKeptAt(at, holder.passageKinds)) return false;
+    if (!text || !html || !isKeptAt(at, kinds)) return false;
     const came = cameOf(event);
     if (came.fromGlaukopis || (isInTable(v.state) && /<(table|tr)[\s>]/i.test(html))) return false;
     event.preventDefault();
@@ -400,9 +404,6 @@
     else putIn(v, made);
     return true;
   }
-
-  /** The kinds of paragraph of the writer's own, as much as the shape of a text needs of them. */
-  const ownKinds = $derived(holder.passageKinds.filter((k) => k.family === 'paragraph'));
 
   // The windows the menus and the name of a run ask for through the
   // hooks: the words beside the line the cursor is in, and the language of what is
@@ -610,8 +611,8 @@
       element: untrack(() => element),
       at: untrack(() => at),
       inView: untrack(() => inView),
-      // The kinds of the writer's own, for what they are based on and what they are called: a line of verse, a caption, the name of a run.
-      passageKinds: () => holder.passageKinds,
+      // The kinds of the document, for what is said of them and what they are called: a line of verse, a caption, the name of a run.
+      passageKinds: () => kinds,
       // What the design says of the lines, and the numbers along them: see above.
       lines: () => drawnWith?.lines ?? PLAIN_LINES,
       numbered: () => told,

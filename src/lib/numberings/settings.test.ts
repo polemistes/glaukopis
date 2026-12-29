@@ -130,13 +130,12 @@ describe('the kinds of paragraph of a numbering', () => {
     p.begin('The sea');
     p.addChild(PROJECT, { title: 'One', body: 'Its text.' });
     const kind = p.createPassageKind({ name: 'Song', family: 'paragraph', basedOn: 'line' })!;
-    const ids = kindTicks(p, lines).map(({ id }) => id);
+    const ids = kindTicks(p, lines, p.passageKinds).map(({ id }) => id);
     expect(ids[0]).toBe('text');
     expect(ids).toEqual(expect.arrayContaining(['line', 'code', kind]));
     expect(ids).not.toContain('draft');
     expect(ids.slice(-2)).toEqual([HEADINGS, TABLES]);
-    expect(kindTicks(p, { ...lines, numbers: 'passages' }).map(({ id }) => id)).not.toContain(
-      HEADINGS,
-    );
+    const ofPassages = kindTicks(p, { ...lines, numbers: 'passages' }, p.passageKinds);
+    expect(ofPassages.map(({ id }) => id)).not.toContain(HEADINGS);
   });
 });

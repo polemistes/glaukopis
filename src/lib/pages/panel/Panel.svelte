@@ -24,6 +24,7 @@
   import { specOf } from '$lib/editor/base/kinds';
   import ParagraphKind from '$lib/editor/ParagraphKind.svelte';
   import { t } from '$lib/i18n';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import { keyLabel, keyOf as letterOf, kindKeys } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
@@ -153,8 +154,9 @@
     const style = over
       ? over.id
       : stepOf(now.way) === 'thing' && thing?.kind === 'text' && thing.style;
-    const id = style ? kindOfStyle(about.project, style) : undefined;
-    const family = id && (specOf(id) ?? about.project.passageKind(id))?.family;
+    const id = style ? kindOfStyle(about, style) : undefined;
+    const own = kindsAt(about.project, about.at);
+    const family = id && (own.find((one) => one.id === id) ?? specOf(id))?.family;
     return id && family === 'paragraph'
       ? { id, said: kindSaid(about.project, about.at, id) }
       : null;

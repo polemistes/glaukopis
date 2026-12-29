@@ -17,8 +17,8 @@ import type { Block } from '$lib/api/text';
 import { marksHeld } from '$lib/editor/base/field-marks';
 import { pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
-import { captionSide } from '$lib/project/model/families';
-import type { Project } from '$lib/project/model/project.svelte';
+import { kindsAt } from '$lib/project/model/document-kinds';
+import { captionSide, type BasedKind } from '$lib/project/model/families';
 import { bodySchema } from '$lib/project/model/schema';
 import { readBody } from '$lib/project/model/text';
 import { behindDialog } from '$lib/shell/keys.svelte';
@@ -65,7 +65,7 @@ function imagesOf(data: DataTransfer): Outside | null {
 }
 
 /** One image, table or equation that was copied in a text of Glaukopis, with its captions and nothing else. */
-function thingOf(data: DataTransfer, own: Project['passageKinds']): Outside | null {
+function thingOf(data: DataTransfer, own: readonly BasedKind[]): Outside | null {
   const html = data.getData('text/html');
   // Each has an id there, by which it is known from those of other programs.
   if (!html.includes('data-id="')) return null;
@@ -86,15 +86,15 @@ function thingOf(data: DataTransfer, own: Project['passageKinds']): Outside | nu
 
 const NOTHING = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
 
-/** What of a paste can be put on the pages; nothing of any other. */
-export const outsideOf = (data: DataTransfer, own: Project['passageKinds'] = []): Outside | null =>
+/** What of a paste can be put on the pages, `own` being the kinds of the document that they are of; nothing of any other. */
+export const outsideOf = (data: DataTransfer, own: readonly BasedKind[] = []): Outside | null =>
   thingOf(data, own) ?? imagesOf(data);
 
 /**
  * The sign of what is on the clipboard of the system now, null where that is nothing for the pages. Nothing is told where a
  * paste alone may read it: a web view that reads it itself asks the writer first, or is refused.
  */
-async function signNow(own: Project['passageKinds']): Promise<string | null | undefined> {
+async function signNow(own: readonly BasedKind[]): Promise<string | null | undefined> {
   const data = pastesThroughGtk ? await clipboardNow() : null;
   return data ? (outsideOf(data, own)?.sign ?? null) : undefined;
 }
@@ -108,7 +108,7 @@ export async function copyHere(
 ): Promise<boolean> {
   const isThere = !!way && copyForTexts(lent, way);
   // Read at once, while the window has the keys, and not waited for.
-  const older = clip.isOlder && !isThere ? signNow(lent.project.passageKinds) : null;
+  const older = clip.isOlder && !isThere ? signNow(kindsAt(lent.project, lent.at)) : null;
   const isHeld = await copyWays(lent, ways, cut);
   if (isHeld && older) void clip.passOver(older);
   return isHeld;
@@ -121,7 +121,7 @@ export async function takeOutside(
   page: number,
 ) {
   const { project, at } = lent;
-  const found = clip.isOlder && data && outsideOf(data, project.passageKinds);
+  const found = clip.isOlder && data && outsideOf(data, kindsAt(project, at));
   clip.looked();
   if (!found || found.sign === clip.sign) return;
   const [map, size] = [await lent.pages.map(page), lent.pages.pages[page - 1]];

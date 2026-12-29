@@ -354,8 +354,8 @@ export function loneCitation(slice: Slice): { items: CiteItem[]; mode: CiteMode 
 
 /**
  * What is copied is seen with, beside itself: the language of the text, in
- * which its citations are worded; the kinds of paragraph of the writer's
- * own, by what they are based on; the words of what points to a figure,
+ * which its citations are worded; the kinds of its document, by what
+ * is said of them there; the words of what points to a figure,
  * a table or a part, and what a field says or is called and the number at a place, which only the
  * document that is shown knows.
  */
@@ -725,18 +725,19 @@ function opens({ firstElementChild }: HTMLElement, { openStart, openEnd }: Slice
 
 /**
  * The same of what is too much to be made at once: whole paragraphs, a part of them at a time, in the order they stand
- * (`add`), and what has come of all (`whole`). What stands together, as the points of a list, is to be in one part.
+ * (`add`), and what has come of all (`whole`). What stands together, as the points of a list, is to be in one part; a part
+ * from another document than the rest is seen with the kinds of that (`own`).
  */
 export function copiedInParts(seen: Seen) {
   const notes: NotesHeld = { count: 0, words: [] };
   const [html, text]: [string[], string[]] = [[], []];
   return {
-    add(paragraphs: readonly Node[]) {
+    add(paragraphs: readonly Node[], own = seen.own) {
       const part = new Slice(Fragment.from([...paragraphs]), 0, 0);
-      const holder = writtenOf(part, { ...seen, notes });
+      const holder = writtenOf(part, { ...seen, own, notes });
       if (!html.length) opens(holder, part);
       html.push(holder.innerHTML);
-      text.push(seenText(part, seen));
+      text.push(seenText(part, { ...seen, own }));
     },
     whole: () => ({
       text: text.filter(Boolean).join('\n\n'),

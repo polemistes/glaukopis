@@ -17,7 +17,9 @@ import { numberingItem } from '$lib/numberings/menu';
 import { numbersPressed } from '$lib/numberings/pressing';
 import { citationWrittenIn } from '$lib/references/copying';
 import { documents } from '$lib/document/documents.svelte';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { thingsMoved } from './things-moved';
 
 const holders = new WeakMap<Project, TextHolder>();
@@ -34,6 +36,8 @@ export function holderOf(project: Project): TextHolder {
 
 function made(project: Project): TextHolder {
   const has = (element: string | null | undefined) => !!element && !!project.node(element);
+  // A text of no element that is there has the kinds of the document at the top.
+  const kindsOf = (element: string | null | undefined) => kindsAt(project, element ?? PROJECT);
   return {
     undo: () => project.undo(),
     redo: () => project.redo(),
@@ -42,9 +46,6 @@ function made(project: Project): TextHolder {
     },
     get awareness() {
       return project.awareness;
-    },
-    get passageKinds() {
-      return project.passageKinds;
     },
     get refs() {
       return project.refs;
@@ -57,14 +58,12 @@ function made(project: Project): TextHolder {
     has,
     languageOf: (element) =>
       element && has(element) ? (project.documentOf(element).settings.language ?? null) : null,
+    kindsOf,
     shownOf: (element) => documents.shownAt(project, element),
     captionBegins: (element, of) => captionBegins(project, element, of),
     kindBegins: (element, kind) => kindBegins(project, element, kind),
     kindKeysOf: (element) =>
-      kindKeysOf(
-        element && has(element) ? kindKeysAt(project, element) : null,
-        project.passageKinds,
-      ),
+      kindKeysOf(element && has(element) ? kindKeysAt(project, element) : null, kindsOf(element)),
     topOf: (element) => topOf(project, element),
     isElsewhere: (element, id) => {
       for (const { id: other, set, targets } of project.nodes.values())

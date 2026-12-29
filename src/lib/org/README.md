@@ -20,7 +20,7 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
   first.
 - All but `of-project.ts`, `past.ts` and `folder.ts` is pure, so that it can run in a worker: no
   words of the interface, no state.
-- **A paragraph is written by what is said of its kind**, never by its name: verse, a quotation, what is kept as written
+- **A paragraph is written by what is said of its kind** in the document that the text is in, never by its name: verse, a quotation, what is kept as written
   and what is not printed as the blocks that Org has for them, points and words that are explained as Org's lists, and
   every other kind as a block by its id, `#+BEGIN_speaker`. One of the writer's own is written as what it is based on,
   with its name on the settings line before it. No sign at the start of a line stands for a kind, but those of Org's lists

@@ -55,6 +55,10 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   of one that others are pasted or dropped before (`withLineMarks` and `lineMarks` in `editor/base/keys.ts`).
 - The holder answers for what is outside the text. Two hold texts now: a project
   (`project-holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
+- **What a kind is in a text goes by the document that the text is of** (`kindsOf` of the holder, `kindsAt` in
+  `project/model/document-kinds.ts` where a text is drawn or copied without an editor), also where it is seen as part of
+  another, whose design says how it looks. The list is the same object until something of it is another, and the names in the
+  margin and the signs of points are drawn anew by that alone: it is handed on as it is, never copied or filtered.
 - What the cursor passes on its way is selected and not opened (`passing` in
   `editor/base/ui.svelte.ts`).
 - What is opened of a thing in a line, a panel or a menu, leaves the cursor right after it when it is closed (`goOnAfter`

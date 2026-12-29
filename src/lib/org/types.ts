@@ -6,6 +6,7 @@
  * thread of the search can read an Org file too.
  */
 
+import type { OwnKind } from '$lib/api/documents';
 import type { Numbering } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 import type {
@@ -63,6 +64,12 @@ export interface OrgElement {
   numberings?: readonly Numbering[];
   /** The ids of the numberings that are turned off for it and all that is under it. */
   numberingsOff?: readonly string[];
+  /**
+   * The kinds of its document, by which its text is written: one list for all the elements of a document. None where its design
+   * says nothing of a kind, which leaves the writer's own of the project. The file does not say them here: the type and
+   * what is said of the pages do.
+   */
+  documentKinds?: readonly OwnKind[];
 }
 
 /** An association between two elements, written on the element it goes from. */
@@ -121,6 +128,8 @@ export type PointedAs = 'fig' | 'tab' | 'eq' | 'count';
 export interface OrgTextOptions {
   /** The kinds of paragraph and of words of the writer's own: written by their names. */
   paragraphKinds?: PassageKindRecord[];
+  /** The kinds of the document that the text is in, by which its paragraphs are written; the writer's own where they are not given. */
+  documentKinds?: readonly OwnKind[];
   /** The references, by whose keys citations are written and read. */
   references?: RefRecord[];
   /**

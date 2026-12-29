@@ -2,21 +2,24 @@
   /** The kinds of paragraph that a numbering counts: those that are ticked, by their names, and the list that they are ticked in. */
   import type { Numbering } from '$lib/api/numberings';
   import { t } from '$lib/i18n';
+  import { kindsAt } from '$lib/project/model/document-kinds';
   import type { Project } from '$lib/project/model/project.svelte';
   import Opened from '$lib/ui/Opened.svelte';
   import { allTicked, isTicked, kindTicked, kindTicks, type Change } from './settings';
 
   interface Props {
     project: Project;
+    /** The element that the numbering belongs to: the kinds are those of its document. */
+    element: string;
     of: Numbering;
     change: (change: Change) => void;
   }
 
-  let { project, of, change }: Props = $props();
+  let { project, element, of, change }: Props = $props();
 
-  const own = $derived(project.passageKinds);
+  const own = $derived(kindsAt(project, element));
   const ticks = $derived(
-    kindTicks(project, of).map((one) => ({ ...one, on: isTicked(of, one.id, own) })),
+    kindTicks(project, of, own).map((one) => ({ ...one, on: isTicked(of, one.id, own) })),
   );
   const told = $derived(
     ticks

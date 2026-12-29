@@ -136,7 +136,7 @@ function unwrap(el: Element) {
  * The text as HTML for another program: paragraphs, lists, tables and the
  * marks of words, nothing of the page's own. A picture is counted as left out,
  * and its captions are in italics; an equation is its source. `own` are the
- * kinds of paragraph of the writer's own.
+ * kinds that its document has beside those of the catalogue.
  */
 export function notesHtml(
   blocks: Block[],
@@ -194,7 +194,7 @@ export function notesHtml(
   return children(body);
 }
 
-/** The text as plain words: paragraphs parted by a blank line, items of lists marked. `own` are the kinds of paragraph of the writer's own. */
+/** The text as plain words: paragraphs parted by a blank line, items of lists marked. `own` are the kinds as `notesHtml` has them. */
 export function notesPlain(
   blocks: Block[],
   cite: Cite,
