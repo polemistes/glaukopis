@@ -3,6 +3,7 @@ import lists from '../../../../tests/numberings.json';
 import type { Numbering, NumberingsTurned, NumbersSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block, Inline, TableCell } from '$lib/api/text';
+import { KINDS } from '$lib/document/typed';
 import {
   countsFor,
   countText,
@@ -102,7 +103,7 @@ describe('the numberings of a text', () => {
           heading = false,
         }: Told = Array.isArray(given) ? { text: given } : given;
         const here = all.filter((one) => !reach || reach.includes(one.of.id));
-        const found = unitsOf(text.map(blockOf), heading, here, [], counted);
+        const found = unitsOf(text.map(blockOf), heading, here, KINDS, counted);
         const { numbers, after } = countText(found, here, counted);
         said.push({ ...found, numbers, before: counted });
         counted = after;
@@ -148,7 +149,7 @@ describe('where a number stands', () => {
   it('is told by the way to its paragraph and the letter its line begins with', () => {
     const block = blockOf({ l: [{ w: 'ab', s: { L: { number: '3' } } }, 'cd'] });
     const here = [{ n: 0, of: lines }];
-    const { numbers } = countText(unitsOf([block], false, here), here);
+    const { numbers } = countText(unitsOf([block], false, here, KINDS), here);
     expect(numbers.map(({ spot, set }) => [spot, set])).toEqual([
       [{ steps: [{ block: 0 }], at: 0 }, true],
       // The mark of the first line counts one, and so does the break.
@@ -160,7 +161,7 @@ describe('where a number stands', () => {
 describe('what is told of a number besides', () => {
   const told = (texts: Short[], of: Numbering) => {
     const here = [{ n: 0, of }];
-    const { numbers } = countText(unitsOf(texts.map(blockOf), false, here), here);
+    const { numbers } = countText(unitsOf(texts.map(blockOf), false, here, KINDS), here);
     return numbers.map(({ begins, usually }) => {
       const says = (one: string, is: unknown) => (is ? one : '-');
       const { counted, shown, begins: at } = usually!;
@@ -201,7 +202,7 @@ describe('the paragraphs of a text', () => {
     });
     const of: Numbering = { ...lines, kinds: { table: true } };
     const here = [{ n: 0, of }];
-    const { numbers } = countText(unitsOf(all, false, here), here);
+    const { numbers } = countText(unitsOf(all, false, here, KINDS), here);
     expect(got.map((one) => one.split(' ')[1])).toEqual(
       numbers.map(({ spot }) => JSON.stringify(spot.steps)),
     );
@@ -215,22 +216,27 @@ describe('the paragraphs of a text', () => {
 
   it('are counted by a numbering whatever their kind, where it does not say otherwise, and what stands in a table where that is ticked', () => {
     const p = (name: string) => ({ name });
-    expect([countsFor(lines, p('line')), countsFor(lines, p('speaker'))]).toEqual([true, true]);
-    expect(countsFor({ ...lines, kinds: { line: false } }, p('line'))).toBe(false);
+    expect([
+      countsFor(lines, p('line'), false, KINDS),
+      countsFor(lines, p('speaker'), false, KINDS),
+    ]).toEqual([true, true]);
+    expect(countsFor({ ...lines, kinds: { line: false } }, p('line'), false, KINDS)).toBe(false);
     // A caption belongs to what it stands at, and is counted where it is ticked; what is not printed never is.
-    expect([countsFor(lines, p('caption')), countsFor(lines, p('table-caption'))]).toEqual([
-      false,
-      false,
-    ]);
-    expect(countsFor({ ...lines, kinds: { caption: true } }, p('caption'))).toBe(true);
-    expect(countsFor({ ...lines, kinds: { draft: true } }, p('draft'))).toBe(false);
-    expect(countsFor(lines, p('line'), true)).toBe(false);
-    expect(countsFor({ ...lines, kinds: { table: true } }, p('line'), true)).toBe(true);
+    expect([
+      countsFor(lines, p('caption'), false, KINDS),
+      countsFor(lines, p('table-caption'), false, KINDS),
+    ]).toEqual([false, false]);
+    expect(countsFor({ ...lines, kinds: { caption: true } }, p('caption'), false, KINDS)).toBe(
+      true,
+    );
+    expect(countsFor({ ...lines, kinds: { draft: true } }, p('draft'), false, KINDS)).toBe(false);
+    expect(countsFor(lines, p('line'), true, KINDS)).toBe(false);
+    expect(countsFor({ ...lines, kinds: { table: true } }, p('line'), true, KINDS)).toBe(true);
     // A number at a place stands wherever it was put.
-    expect([countsFor(places, p('speaker')), countsFor(places, p('text'), true)]).toEqual([
-      true,
-      true,
-    ]);
+    expect([
+      countsFor(places, p('speaker'), false, KINDS),
+      countsFor(places, p('text'), true, KINDS),
+    ]).toEqual([true, true]);
   });
 });
 
@@ -268,11 +274,11 @@ describe('where a numbering is on', () => {
   it('goes on from the text of one element into that of the next', () => {
     const here = [{ n: 0, of: { ...lines, chosen: true as const } }];
     const first = [blockOf({ l: ['a'] }), blockOf({ l: ['b'], turn: { L: { from: true } } })];
-    const found = unitsOf(first, false, here);
+    const found = unitsOf(first, false, here, KINDS);
     const { after } = countText(found, here);
     expect([onBefore(here[0]), onBefore(here[0], after)]).toEqual([false, true]);
-    expect(unitsOf([blockOf({ l: ['c'] })], false, here, [], after).units[0].holds).toBe(true);
-    expect(unitsOf([blockOf({ l: ['c'] })], false, here).units[0].holds).toBe(false);
+    expect(unitsOf([blockOf({ l: ['c'] })], false, here, KINDS, after).units[0].holds).toBe(true);
+    expect(unitsOf([blockOf({ l: ['c'] })], false, here, KINDS).units[0].holds).toBe(false);
   });
 });
 
@@ -389,7 +395,7 @@ describe('what is said so that a numbering is on or off for some paragraphs', ()
 it('the count of a text that comes to the same says that what follows is as it was', () => {
   const here = [{ n: 0, of: lines }];
   const after = (l: string[]) =>
-    countText(unitsOf([blockOf({ l })], false, here), here, NOTHING_COUNTED).after;
+    countText(unitsOf([blockOf({ l })], false, here, KINDS), here, NOTHING_COUNTED).after;
   expect(sameCounted(after(['a', 'b']), after(['c', 'd']))).toBe(true);
   expect(sameCounted(after(['a', 'b']), after(['a']))).toBe(false);
 });

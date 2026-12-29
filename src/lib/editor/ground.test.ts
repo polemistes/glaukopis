@@ -9,7 +9,6 @@ const s = bodySchema;
 const { paragraph } = s.nodes;
 const p = (...content: Node[]) => paragraph.create(null, content);
 const text = (...blocks: Node[]) => s.node('doc', null, blocks);
-const old = s.marks.kind.create({ name: 'highlight', lang: '' });
 const title = s.marks.kind.create({ name: 'title', lang: '' });
 
 function state(doc: Node, from: number, to = from): EditorState {
@@ -67,16 +66,6 @@ describe('the ground of words', () => {
     const before = state(text(p(s.text('alpha'))), 1, 6);
     expect(run(setGround('yellow'), before)).toBeNull();
     expect(run(setGround('#12345'), before)).toBeNull();
-  });
-
-  it('takes the place of the highlight there was before, a kind of words, and leaves the other kinds', () => {
-    const doc = text(p(s.text('alpha ', [old]), s.text('beta', [title]), s.text(' gamma', [old])));
-    // The old highlight counts as the yellow, for the menu to show.
-    expect(groundAt(state(doc, 1, 6))).toBe(MARKER);
-    const after = run(setGround('#fcc2d7'), state(doc, 1, 11))!;
-    expect(grounds(after.doc)).toBe('alpha (#fcc2d7)|beta(#fcc2d7){title}| gamma{highlight}');
-    const none = run(setGround(null), state(doc, 1, 17))!;
-    expect(grounds(none.doc)).toBe('alpha |beta{title}| gamma');
   });
 
   it('is turned on in the colour last chosen and off again, as bold is', () => {

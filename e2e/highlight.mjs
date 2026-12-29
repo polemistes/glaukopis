@@ -133,7 +133,7 @@ try {
   check('and takes a highlight away', now.length === 1 && now[0].words === 'delta', JSON.stringify(now));
   await app.barMenu('data-words-kind');
   const kinds = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((e) => e.textContent.trim())`);
-  check('the highlight that was a kind of words is no longer under Words kind', kinds.length > 3 && !kinds.some((k) => /^Highlight/.test(k)), kinds.join(' | ').slice(0, 200));
+  check('the highlight that was a kind of words is no longer under Words kind', kinds.length > 1 && !kinds.some((k) => /^Highlight/.test(k)), kinds.join(' | ').slice(0, 200));
   await app.press('Escape');
   await sleep(200);
 

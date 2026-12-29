@@ -160,7 +160,7 @@ export interface PassageKindRecord {
   id: string;
   name: string;
   family: KindFamily;
-  /** The id of the kind it is based on: of the catalogue, or another of the writer's own. */
+  /** The id of the kind it is based on: of the document, or what every text can have. */
   basedOn: string;
   order: string;
 }

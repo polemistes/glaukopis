@@ -22,9 +22,9 @@ import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import {
   captionSide,
+  isOfWords,
   ordinaryKind,
   pointOf,
-  renamed,
   type BasedKind,
 } from '$lib/project/model/families';
 import type { InlineField } from '$lib/api/text';
@@ -43,7 +43,6 @@ import {
 } from './captions';
 import { FIELD, keepsMarks } from './field-marks';
 import { inParagraph } from './in-paragraph';
-import { specOf } from './kinds';
 import { kindOfNode } from './shape';
 import { bodySchema, type Pointing } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -108,8 +107,7 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
 
 /**
  * The id of the kind of paragraph the cursor is in, or that the selection
- * begins in: any kind of the catalogue or of the document. See
- * `editor/base/kinds.ts`.
+ * begins in, as the paragraph says it.
  */
 export function kindOf(state: EditorState): string {
   const at = paragraphAt(state);
@@ -134,13 +132,11 @@ export function kindsIn(state: EditorState): string[] {
  * marks, with what each line is set in, and every word stay, but for what paragraphs of a kind begin with
  * (`begins.ts`). Ticked is said of a point to tick only, that a list begins again of a point only, and what stands for it in a
  * list of a caption only: each goes where the paragraph becomes of another kind. A kind of words is
- * toggled on the words instead, as `toggleKind` does. An id that is not in the catalogue is a
- * kind of the document, which `own` says what it is based on.
+ * toggled on the words instead, as `toggleKind` does. `own` are the kinds of the document.
  */
-export function setKind(id: string, own: readonly BasedKind[] = []): Command {
+export function setKind(kind: string, own: readonly BasedKind[] = []): Command {
   return inParagraph((state, dispatch, view) => {
-    const kind = renamed(id);
-    if (specOf(kind)?.family === 'words') return toggleKind(kind)(state, dispatch, view);
+    if (isOfWords(kind, own)) return toggleKind(kind)(state, dispatch, view);
     const paragraphs = paragraphsIn(state);
     if (!paragraphs.length) return false;
     if (dispatch) {

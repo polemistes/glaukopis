@@ -131,11 +131,7 @@ try {
   }
   await sleep(200);
   await app.keys(['Control', 'a']);
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role^="menuitem"]', 'More…');
-  await sleep(200);
-  await app.clickText('[role^="menuitem"]', 'Verse');
-  await sleep(300);
+  await app.chooseKind('Verse');
   check('the three stanzas are one run of verse', (await shape()) === 'line*:2 line:2 line:2', await shape());
 
   // --- The name of the run, in the margin while the formatting marks are shown ---

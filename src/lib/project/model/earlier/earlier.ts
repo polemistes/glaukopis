@@ -12,6 +12,8 @@
  * | Numbered lines | A numbering, started and stopped at their paragraphs (`lines.ts`) |
  * | Lines of the page numbered by the document | A numbering of the element (`pages.ts`) |
  * | Kinds that the program had for every document | Said by the design of each document, as its texts are of them (`kinds.ts`) |
+ * | The two ids of kinds that are others now | Those of now (`kinds.ts`) |
+ * | The highlight that was a kind of words | The ground of the words (`kinds.ts`) |
  *
  * - It is written so that two copies which do it apart have written the very same (`batch.ts`), and so of the content alone:
  *   the elements are gone through in the order of their ids, and every id that is made is made of what it is for.
@@ -33,7 +35,7 @@ import { blocksIn } from './blocks';
 import { captionsIn } from './captions';
 import { settleCopies } from './copies';
 import { byHandOut, inlineNumbersIn } from './inline';
-import { kindsOfDocuments } from './kinds';
+import { basesNamedNow, kindsNamedNow, kindsOfDocuments } from './kinds';
 import { linesIn } from './lines';
 import { Looks } from './looks';
 import { linesOfPagesIn } from './pages';
@@ -45,6 +47,7 @@ type Values = Y.Map<unknown>;
 /** What is done with each text, in this order: each may stand in what the one before made. */
 const STEPS: readonly ((text: Text) => Generator<Batch>)[] = [
   blocksIn,
+  kindsNamedNow,
   byHandOut,
   captionsIn,
   inlineNumbersIn,
@@ -79,6 +82,7 @@ function* changesOf(
       for (const step of STEPS) yield* step({ element, text, looks, own, isUntouched, batch });
     }
   yield* linesOfPagesIn(doc, looks);
+  yield* basesNamedNow(doc);
 }
 
 /**

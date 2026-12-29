@@ -174,9 +174,5 @@ mod tests {
         for s in &styles {
             assert_eq!(styles.iter().filter(|t| t == &s).count(), 1, "the style {s} is named twice");
         }
-        // No style named as a kind of passage is, which would be one style for two things.
-        for p in crate::kinds::CATALOGUE {
-            assert!(!styles.contains(&p.style) || p.style.is_empty(), "{} is also a kind of passage", p.style);
-        }
     }
 }

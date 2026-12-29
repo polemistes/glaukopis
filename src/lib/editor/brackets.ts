@@ -209,7 +209,7 @@ export function nameElement(words: string, press: (el: HTMLElement) => void): HT
 
 /**
  * The names of all runs, each at the start of the first paragraph of its run. `name` gives the words
- * for a kind: of the catalogue, or one of the document.
+ * for a kind.
  */
 function names(state: EditorState, name: (kind: string) => string): DecorationSet {
   const list: Decoration[] = [];

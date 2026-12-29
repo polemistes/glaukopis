@@ -91,7 +91,6 @@ keys-writing-strike = Barrato
 keys-writing-highlight = Evidenziato
 keys-writing-raised = Apice
 keys-writing-lowered = Pedice
-keys-writing-quotation = Citazione
 keys-writing-list = Elenco
 keys-writing-numbered = Elenco numerato
 keys-writing-todo = Da fare

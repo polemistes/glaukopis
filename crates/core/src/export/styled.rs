@@ -118,7 +118,7 @@ mod tests {
     use std::collections::HashMap;
 
     use super::*;
-    use crate::document::fixtures::{all_kinds, kind, lines, mark, text};
+    use crate::document::fixtures::{all_kinds, kind, kinds_said, lines, mark, text};
     use crate::document::{Block, Document, OwnKind, Section};
     use crate::export::form::{Form, MadeFor};
     use crate::export::pandoc::Extras;
@@ -128,7 +128,8 @@ mod tests {
     fn made(kinds: Vec<OwnKind>, said: Value, flavour: Flavour, blocks: Vec<Block>) -> (Vec<Value>, Form) {
         let section = Section { blocks: blocks.clone(), ..Section::default() };
         let mut doc = Document { kinds, sections: vec![section], ..Document::default() };
-        let design = serde_json::from_value(laid_over(&Design::plain_said(), &said)).unwrap();
+        let of_kinds = laid_over(&Design::plain_said(), &kinds_said());
+        let design = serde_json::from_value(laid_over(&of_kinds, &said)).unwrap();
         let made = MadeFor { word_processor: true, ..MadeFor::default() };
         let form = Form::made_for(&mut doc, &design, &Nearer::default(), made);
         let keys = HashMap::new();

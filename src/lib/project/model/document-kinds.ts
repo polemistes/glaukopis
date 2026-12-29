@@ -6,7 +6,7 @@
  * document says otherwise laid over that.
  *
  * It is asked while the elements themselves are being read, since a text is read by which of its paragraphs are draft notes
- * and which are breaks. So it goes by what the shared document holds, and not by the records that are made of that. What reads
+ * and which print a sign though they have no words, as a break does. So it goes by what the shared document holds, and not by the records that are made of that. What reads
  * texts in a thread of its own, as the search does, brings this file there (`changing/numberings-moved.ts`): nothing in it is
  * of the window. Who has a project asks by it (`kindsAt`). Who has a shared document alone, as it is or as it was at a moment, has
  * the same list made of that (`kindsIn`).
@@ -22,7 +22,7 @@ import type { OwnKind } from '$lib/api/documents';
 import type { DesignChanges } from '$lib/api/pages';
 import { DESIGN } from './changing/designs';
 import { HELD_TYPE, heldTypeOf, type HeldType } from './changing/held-types';
-import { ordinaryKind, type BasedKind } from './families';
+import { ordinaryKind, pointOf, type BasedKind } from './families';
 import { isRecord, laidPieces, type Said } from './page-designs';
 import type { Project } from './project.svelte';
 import { isLeftOut } from './standing';
@@ -38,9 +38,12 @@ export interface ElementSaid {
 /** Each element of a project as it is held, by its id; nothing for one that is not there. */
 type Elements = (id: string) => ElementSaid | undefined;
 
+/** A kind in the list of a document, with what the look of it tells that is asked where texts are read. */
+export type KindThere = OwnKind & Pick<BasedKind, 'hasSign'>;
+
 /** What a document says of its kinds: the type that it holds, and what it says of them otherwise than the design of that. */
 interface SaidOfKinds {
-  held: HeldType | null;
+  held: Pick<HeldType, 'design'> | null;
   changes: DesignChanges;
 }
 
@@ -50,7 +53,7 @@ interface Had extends SaidOfKinds {
   said: number;
   /** The writer's own. */
   own: readonly OwnKind[];
-  kinds: readonly OwnKind[];
+  kinds: readonly KindThere[];
   ordinary: string;
 }
 
@@ -58,7 +61,7 @@ interface Had extends SaidOfKinds {
 const had = new WeakMap<Project, Map<string, Had>>();
 
 /** What a text has that is in no project. */
-const NONE: readonly OwnKind[] = [];
+const NONE: readonly KindThere[] = [];
 
 /** The type that an element says it is typeset by, as the shared document holds it. */
 const typeSaid = (node: ElementSaid | undefined) =>
@@ -71,7 +74,9 @@ function typesetFrom({ parent }: Pick<Tree, 'parent'>, elements: Elements, eleme
   return PROJECT;
 }
 
-const isOfKinds = (path: string) => /^(kinds(\/|$)|ordinary$)/.test(path);
+/** What a document says that its kinds go by: also the sign that a style has, and which one that is based on. */
+const isOfKinds = (path: string) =>
+  /^(kinds(\/|$)|ordinary$|styles(\/[^/]+(\/(sign|based))?)?$)/.test(path);
 
 /** What an element that is typeset says of the kinds of its document. */
 function saidOfKinds(node: ElementSaid | undefined): SaidOfKinds {
@@ -109,7 +114,7 @@ function settingsSaid(said: unknown): Pick<OwnKind, 'printed' | 'asWritten'> | n
  * A kind as a design says it, by its id; nothing where the design says no name of it, which is what makes it be there. It is
  * a kind of words where it is said of the menu of words alone whether it stands there, and else one of paragraphs.
  */
-function kindOfDesign(id: string, said: unknown): OwnKind[] {
+function kindOfDesign(id: string, said: unknown): KindThere[] {
   if (!isRecord(said) || !text(said.name)) return [];
   const isOfWords = typeof said.wordsMenu === 'boolean' && typeof said.menu !== 'boolean';
   return [
@@ -123,13 +128,39 @@ function kindOfDesign(id: string, said: unknown): OwnKind[] {
   ];
 }
 
+/**
+ * Whether a paragraph of a kind prints a sign where it has no words: the style of the kind says one, or the nearest that
+ * says any of those that it is based on, as the pages have it (`Design::chain`). `basisOf` tells what a kind is based on whose
+ * style does not say it.
+ */
+function signsIn(styles: Said, basisOf: (id: string) => string): (id: string) => boolean {
+  return (id) => {
+    const seen = new Set<string>();
+    for (let at = id; at && !seen.has(at);) {
+      seen.add(at);
+      const style = styles[at];
+      const { sign, based } = isRecord(style) ? style : {};
+      if (typeof sign === 'string') return !!sign.trim();
+      at = at === ALL_ARE_BASED_ON ? '' : text(based) || basisOf(at) || ALL_ARE_BASED_ON;
+    }
+    return false;
+  };
+}
+
+/** The style that every other is based on in the end. */
+const ALL_ARE_BASED_ON = 'text';
+
+/** The kinds that a design says, and after them those of `own` that it does not say itself: of a type, by the design that it gives. */
+export const kindsOfDesign = (design: Said, own: readonly OwnKind[] = []): readonly KindThere[] =>
+  made(own, { held: { design }, changes: {} }).kinds;
+
 /** What there is of kinds in a document, made of the writer's own, as much of each as is known, and what the document says. */
 function made<Own extends BasedKind>(
   own: readonly Own[],
   { held, changes }: SaidOfKinds,
-): { kinds: readonly (Own | OwnKind)[]; ordinary: string } {
+): { kinds: readonly (Own | KindThere)[]; ordinary: string } {
   const design: Said = held?.design ?? {};
-  const said = laidPieces(design, [changes], ['kinds']).kinds;
+  const { kinds: said, styles } = laidPieces(design, [changes], ['kinds', 'styles']);
   const ofDesign = Object.entries(said).flatMap(([id, one]) => kindOfDesign(id, one));
   const ids = new Set(ofDesign.map(({ id }) => id));
   // A kind of the writer's own has its name, and what it is based on, from the project, and all else as this document says it.
@@ -141,10 +172,19 @@ function made<Own extends BasedKind>(
       isSaid ||= !!more;
       return more ? { ...kind, ...more } : kind;
     });
+  const all: readonly (Own | KindThere)[] = ids.size || isSaid ? [...ofDesign, ...ofOwn] : own;
+  const hasSign = signsIn(
+    styles,
+    (id) => all.find((kind) => kind.id === id)?.basedOn?.trim() ?? '',
+  );
+  // A point has its sign whether it has words or not.
+  const signed = new Set(all.filter(({ id }) => !pointOf(id, all) && hasSign(id)));
   // What is said to be nothing is not as the type has it, but said by nobody.
   const ordinary = 'ordinary' in changes ? changes.ordinary : design.ordinary;
   return {
-    kinds: ids.size || isSaid ? [...ofDesign, ...ofOwn] : own,
+    kinds: signed.size
+      ? all.map((kind) => (signed.has(kind) ? { ...kind, hasSign: true } : kind))
+      : all,
     ordinary: text(ordinary) || ordinaryKind(),
   };
 }
@@ -166,7 +206,10 @@ function hadAt(p: Project, element: string): Had {
     was.said = said;
     return was;
   }
-  const now = { said, own, ...saying, ...made(own, saying) };
+  const now: Had = { said, own, ...saying, ...made(own, saying) };
+  // What was said beside it may have changed nothing of the kinds.
+  if (was?.own === own && JSON.stringify(was.kinds) === JSON.stringify(now.kinds))
+    now.kinds = was.kinds;
   all.set(at, now);
   return now;
 }
@@ -176,15 +219,15 @@ function hadAt(p: Project, element: string): Had {
  * design does not say itself. Where the design says none they are the writer's own, the very list that the project has. A
  * text in no project has none.
  */
-export const kindsAt = (project: Project | null, element: string): readonly OwnKind[] =>
+export const kindsAt = (project: Project | null, element: string): readonly KindThere[] =>
   project ? hadAt(project, element).kinds : NONE;
 
 /** What the documents that an element stands in on the pages of another have besides the kinds of that, and all of them. */
 interface Joined {
   /** The lists that it was made of: that of the document whose pages they are, and then from the inside outwards. */
-  of: readonly (readonly OwnKind[])[];
-  lacked: readonly OwnKind[];
-  kinds: readonly OwnKind[];
+  of: readonly (readonly KindThere[])[];
+  lacked: readonly KindThere[];
+  kinds: readonly KindThere[];
 }
 
 /** Those that were asked about, by the element whose pages they are and the innermost that is typeset on them. */
@@ -215,7 +258,7 @@ function joinedOn(project: Project, at: string, element: string): Joined | null 
  * The kinds that the document whose pages are those of `at` has not, and an element on them has, since it is, or stands in,
  * one that is typeset by itself: each as the innermost of the documents between the two that has it says it.
  */
-export const kindsLacked = (project: Project, at: string, element: string): readonly OwnKind[] =>
+export const kindsLacked = (project: Project, at: string, element: string): readonly KindThere[] =>
   joinedOn(project, at, element)?.lacked ?? NONE;
 
 /**
@@ -224,7 +267,7 @@ export const kindsLacked = (project: Project, at: string, element: string): read
  * document. But where a box shows an element that is typeset by itself, that and all under it is a text of its own on
  * the pages, set by its own design, and is read by its own kinds alone.
  */
-export function kindsOn(project: Project, at: string, element: string): readonly OwnKind[] {
+export function kindsOn(project: Project, at: string, element: string): readonly KindThere[] {
   const way = project.pathTo(element);
   const boxes = project.inBoxes(project.pagesOf(at));
   let shown: string | null = null;
@@ -252,8 +295,8 @@ export function kindsIn<Own extends BasedKind>(
   own: readonly Own[],
   tree: Pick<Tree, 'parent'>,
   elements: Elements,
-): (element: string) => readonly (Own | OwnKind)[] {
-  const all = new Map<string, readonly (Own | OwnKind)[]>();
+): (element: string) => readonly (Own | KindThere)[] {
+  const all = new Map<string, readonly (Own | KindThere)[]>();
   return (element) => {
     const at = typesetFrom(tree, elements, element);
     let kinds = all.get(at);

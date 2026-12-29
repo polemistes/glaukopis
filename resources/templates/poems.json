@@ -39,7 +39,17 @@
     },
     "styles": {
       "text": {"size": 11, "lineSpacing": 15, "indentFirst": 15},
-      "line": {"indentStart": 0, "indentHanging": 33, "before": 0, "after": 0, "between": 15},
+      "line": {
+        "align": "start",
+        "hyphenate": false,
+        "indentFirst": 0,
+        "indentStart": 0,
+        "indentHanging": 33,
+        "linesApart": true,
+        "before": 0,
+        "after": 0,
+        "between": 15
+      },
       "heading-part": {
         "weight": 400,
         "scale": 1.3636,
@@ -63,21 +73,14 @@
       },
       "heading-section": {"weight": 400, "italic": true, "before": 22, "after": 8, "together": true, "sign": "1"},
       "heading-section-sign": {"italic": false},
-      "heading-appendix": {
-        "weight": 400,
-        "caps": "small",
-        "tracking": 0.05,
-        "before": 0,
-        "after": 30
-      },
-      "epigraph": {"italic": true, "indentStart": 110, "before": 0, "after": 4},
-      "attribution-after-epigraph": {"align": "start", "indentStart": 124, "after": 22, "caps": "small"},
+      "heading-appendix": {"weight": 400, "caps": "small", "tracking": 0.05, "before": 0, "after": 30},
       "title-page-title": {"weight": 400, "caps": "small", "tracking": 0.06, "before": 120},
       "title-page-authors": {"before": 30},
       "dedication": {"before": 130},
       "contents": {"indentHanging": 15, "entry": "{number} {name}\t{page}", "tabs": [{"align": "end", "past": true}]},
       "contents-1": {"weight": 400, "before": 0},
-      "contents-2": {"weight": 400, "indentStart": 0, "before": 0}
+      "contents-2": {"weight": 400, "indentStart": 0, "before": 0},
+      "line-after-speaker": {"between": 2}
     },
     "parts": {
       "part": {"numbered": "nameless"},

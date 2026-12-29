@@ -70,8 +70,9 @@ import {
   GLOSS,
   HEADWORD,
   isAsWritten,
-  isBreak,
+  hasSign,
   isKnown,
+  isThere,
   ORDINARY,
   ORG_BLOCKS,
   pointOf,
@@ -255,18 +256,22 @@ function blockName(kind: string, ctx: TextContext): string {
 const saidKind = (kind: string, otherwise: string, ctx: TextContext): string | undefined =>
   kind === otherwise ? undefined : ctx.writing.kindName(kind);
 
-/** How a paragraph of a kind is written. */
-function formOf(kind: string, ctx: TextContext): Unit['t'] {
-  if (kind === ORDINARY) return 'text';
-  if (isBreak(kind, ctx.own)) return 'break';
-  return pointOf(kind, ctx.own) ? 'list' : 'block';
+/**
+ * How a paragraph is written: a break is one without words that prints a sign. One without words whose kind the document does
+ * not have is written so too, since nobody can tell whether it is a break, and it is what it was again when the kind comes.
+ */
+function formOf({ name, content }: ParagraphBlock, ctx: TextContext): Unit['t'] {
+  if (!content.length && (hasSign(name, ctx.own) || !isThere(name, ctx.own))) return 'break';
+  if (name === ORDINARY) return 'text';
+  return pointOf(name, ctx.own) ? 'list' : 'block';
 }
 
 /** Whether a paragraph is written: an empty one is not, as Org has none, but for a break and a line of a block that is kept as written. */
-const isWritten = ({ name, content }: ParagraphBlock, ctx: TextContext) =>
-  content.length > 0 ||
-  isBreak(name, ctx.own) ||
-  (formOf(name, ctx) === 'block' && isAsWritten(name, ctx.own));
+function isWritten(p: ParagraphBlock, ctx: TextContext): boolean {
+  if (p.content.length) return true;
+  const form = formOf(p, ctx);
+  return form === 'break' || (form === 'block' && isAsWritten(p.name, ctx.own));
+}
 
 /** The blocks that paragraphs standing together are written in. */
 function unitsOf(ps: ParagraphBlock[], ctx: TextContext): Unit[] {
@@ -274,7 +279,7 @@ function unitsOf(ps: ParagraphBlock[], ctx: TextContext): Unit[] {
   let k = 0;
   while (k < ps.length) {
     const p = ps[k];
-    const t = formOf(p.name, ctx);
+    const t = formOf(p, ctx);
     if (t === 'text' || t === 'break') {
       out.push({ t, p });
       k++;
@@ -282,7 +287,7 @@ function unitsOf(ps: ParagraphBlock[], ctx: TextContext): Unit[] {
     }
     // The points of a list go on in one whatever stands before them.
     const goesOn = (next: ParagraphBlock) =>
-      !next.new && (next.name === p.name || (t === 'list' && formOf(next.name, ctx) === t));
+      !next.new && formOf(next, ctx) === t && (t === 'list' || next.name === p.name);
     let end = k + 1;
     while (end < ps.length && goesOn(ps[end])) end++;
     const run = ps.slice(k, end);
@@ -587,7 +592,6 @@ function unitLines(
     }
     case 'break': {
       const p = u.p;
-      if (p.content.length) return unitLines({ t: 'block', kind: p.name, ps: [p] }, ctx, before);
       const kind = saidKind(p.name, BREAK, ctx);
       const said = { kind, lang: false, indent: true, isNew: true };
       return {

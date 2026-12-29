@@ -41,7 +41,7 @@ import {
 import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { captionSide, isDraft, renamed, type BasedKind } from './families';
+import { captionSide, isDraft, wayOf as wayOfKind, type BasedKind } from './families';
 
 // ---- what is not said of a numbering ----
 
@@ -90,14 +90,9 @@ export const isReferredOnPages = (of: Numbering, all: readonly Numbering[]): boo
  */
 export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[] = []): boolean {
   if (isDraft(kind, own)) return false;
-  const seen = new Set<string>();
-  let at: string | null = renamed(kind);
-  while (at && !seen.has(at)) {
-    seen.add(at);
+  for (const at of wayOfKind(kind, own)) {
     const said = of.kinds?.[at];
     if (said !== undefined) return said;
-    const mine = own.find((k) => k.id === at);
-    at = mine?.basedOn ? renamed(mine.basedOn) : null;
   }
   return captionSide(kind, own) === null;
 }

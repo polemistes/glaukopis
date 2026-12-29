@@ -6,7 +6,8 @@ import './placing.css';
 import './settings.css';
 import { mount } from 'svelte';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { showCatalogueKinds } from '$lib/editor/base/kinds';
+import { showKindsOfAnyText } from '$lib/editor/base/kinds';
+import { showKindsOfTypes } from '$lib/editor/kinds-shown.svelte';
 import { nameLanguagesBy } from '$lib/project/model/schema';
 import { languageName } from '$lib/i18n';
 import { inTauri } from '$lib/api/backend';
@@ -22,9 +23,11 @@ import { missingFromWebView, sayTooOld } from '$lib/shell/web-view';
 
 nameLanguagesBy(languageName);
 
-// The kinds of paragraph and of words are seen by the cues of editor/base/kinds.ts,
-// made into a style sheet after app.css, before anything is drawn.
-showCatalogueKinds();
+// The points of a list and the captions, and the kinds of paragraph and of words, are seen by the cues of
+// editor/base/kinds.ts, made into style sheets after app.css: the first before anything is drawn, and those that the
+// document types bring as soon as these are known.
+showKindsOfAnyText();
+showKindsOfTypes();
 
 // What the page says of its faults reaches the log of the run, where it can
 // be read after the window is gone: the console's warnings and errors, and

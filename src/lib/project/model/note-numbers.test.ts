@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph } from './text';
 import type { Inline } from '$lib/api/text';
+import { KINDS } from '$lib/document/typed';
 import {
   NO_NOTES_BEFORE,
   numberNotes,
@@ -87,7 +88,7 @@ describe('the notes of a text, where it is shown', () => {
       paragraph([t('To do'), note([t('e')])], 'k1'),
       paragraph([t('Three'), note([t('f')], 'end')]),
     ]);
-    const own = [{ id: 'k1', basedOn: 'draft' }];
+    const own = [...KINDS, { id: 'k1', basedOn: 'draft' }];
     const numbers = () => {
       numberNotes(root, NO_NOTES_BEFORE, own);
       const marks = [...root.querySelectorAll<HTMLElement>('.footnote')];

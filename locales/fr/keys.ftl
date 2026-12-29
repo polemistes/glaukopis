@@ -91,7 +91,6 @@ keys-writing-strike = Barré
 keys-writing-highlight = Surlignage
 keys-writing-raised = Exposant
 keys-writing-lowered = Indice
-keys-writing-quotation = Citation
 keys-writing-list = Liste
 keys-writing-numbered = Liste numérotée
 keys-writing-todo = À faire

@@ -19,59 +19,35 @@ editor-todo = Gjøremål
 editor-caption = Bildetekst
 editor-table-caption = Tabelltekst
 editor-verse = Vers
-editor-verse-hint = En linje av dikt, drama eller en transkripsjon, beholdt som en linje
 editor-speaker = Taler
-editor-speaker-hint = Hvem som taler: på en egen linje, eller som ord i en linje
 editor-direction = Sceneanvisning
-editor-direction-hint = Det som gjøres på scenen: på en egen linje, eller som ord i en linje
 
 ## Klammen til venstre for avsnitt av ett slag som står sammen (et løp), med
 ## navnet på slaget; menyen dens sier det som sies om dem.
 # Etter navnet på slaget, der linjene i løpet er nummerert: «Vers · nummerert».
 editor-run-select = Merk disse avsnittene
 editor-run-to-text = Gjør det til tekst
-editor-kinds-text = Tekst
-editor-kinds-quotation = Sitat
-editor-kinds-verse = Vers
-editor-kinds-script = Manus
-editor-kinds-list = Liste
-editor-kinds-more = Mer
-editor-kinds-words = Ord
 editor-attribution = Kildeangivelse
-editor-attribution-hint = Hvem et sitat er fra
 editor-epigraph = Epigraf
-editor-epigraph-hint = Et sitat i begynnelsen av en del
 editor-headword = Oppslagsord
-editor-headword-hint = Ordet en ordliste forklarer
 editor-gloss = Forklaring
 editor-code = Kode
-editor-code-hint = En linje kode, eller noe annet som beholdes bokstav for bokstav
 editor-break = Skille
-editor-break-hint = Et opphold mellom deler, med tegnet dokumenttypen gir det
 editor-draft = Kladd
-editor-draft-hint = For dine øyne: det skrives ikke ut
 editor-foreign = Annet språk
-editor-foreign-hint = Ord på et annet språk, som stavingen følger
 editor-title-of-work = Tittel på et verk
-editor-title-of-work-hint = Tittelen på en bok, et skuespill, et maleri
 editor-term = Term
-editor-term-hint = En term der den brukes første gang
 editor-mention = Omtalt ord
-editor-mention-hint = Et ord omtalt som ord, i anførselstegn
 editor-caption-number = Bildetekstnummer
 editor-highlight = Utheving
 editor-underline = Understreket
 editor-code-words = Kode i linjen
 editor-scene = Sceneoverskrift
-editor-scene-hint = Hvor og når en scene er: INT. HUS – NATT
 editor-action = Handling
 editor-character = Rolle
-editor-character-hint = Hvem som sier replikken som følger
 editor-dialogue = Replikk
 editor-parenthetical = Parentes
-editor-parenthetical-hint = Hvordan en replikk sies
 editor-transition = Overgang
-editor-transition-hint = Hvordan en scene går over i den neste: KLIPP TIL:
 editor-comment = Kommentar
 editor-parallel = To tekster side om side
 editor-page-break = Sideskift
@@ -84,16 +60,12 @@ editor-paragraph-kind-now = Avsnittstype: { $kind }
 ## hele katalogen under «Mer …», og oppsettet som setter dem, nederst. Menyen
 ## over ordene, med slagene ord. Og et eget slag, i vinduet sitt.
 
-editor-kinds-menu-more = Mer …
 editor-kinds-mixed = Blandet
-editor-kinds-own = Dine egne
 editor-kinds-make = Lag et slag …
 editor-kinds-change-own = Endre et av dine egne …
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Utseende
 editor-words-make = Lag et slag ord …
-# Først blant språkene ord på et annet språk kan være på: det teksten selv er på.
-editor-foreign-of-text = Språket i teksten
 # Det et slag ord bygger på når det ikke bygger på noe bestemt slag.
 editor-plain-words = Vanlige ord
 # Språket i et avsnitt av teksten, fra ett ord til mange avsnitt: det har ikke noe eget utseende.

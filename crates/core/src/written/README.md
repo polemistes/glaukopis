@@ -11,6 +11,7 @@ PDFs and the export.
 | `languages.rs` | The names of languages that babel knows |
 | `entities.rs` | `&amp;` and its like |
 | `words.rs` | What counts as a word |
+| `kinds.rs` | What the files of other kinds than the PDF, those that are made and those that come in, ask of a few kinds of paragraph and of words by their ids: how each groups its paragraphs there, and the name of its style. Nothing else in the program knows a kind by its id |
 | `times.rs` | The time, as records have it |
 
 Numbers in Roman letters are in `crates/base/`, since the page engine needs them, and are let

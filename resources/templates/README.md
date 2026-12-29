@@ -69,8 +69,11 @@ read on its own.
 what the kind is called (`name`, a sign for a word of the window: `@editor-verse`), what it is based on (`basedOn`), that it
 stands in the menu of words (`wordsMenu`), and where it is not printed (`printed`) or is kept as written
 (`asWritten`); and `ordinary`, which of them is the ordinary one. A file says all the kinds that its type has, also those that
-the type it is based on has. The points of lists and the captions are no kinds of a type, but what every text has. Which kinds
-each type brings is a table in `scripts/kinds-into-types.py`, which writes them into the files:
+the type it is based on has. **How a kind looks stands with it**, in the `styles` of the type, whole: the plain design says
+nothing of any kind. A type that is based on another that brings the kind has the look from there. The points of lists and the
+captions are no kinds of a type, but what every text has. Which kinds
+each type brings, and how each looks where a type says nothing otherwise, are tables in `scripts/kinds-into-types.py`, which
+writes them into the files, and takes out what is said of the look of a kind that the type does not bring:
 
     python3 scripts/kinds-into-types.py
 
@@ -116,8 +119,7 @@ what else a journal wants, the type says it.
     node scripts/check-templates.mjs
 
 checks every file here: that it reads, that it uses only the fields there
-are, only the generated parts and the kinds of the catalogue, only the kinds
-of passage of ADR 0029, that a type which is offered brings all the kinds that it has in its menus and by its keys, each with
+are, only the generated parts and the kinds of element of the catalogue, that a type which is offered brings all the kinds that it has in its menus and by its keys, each with
 a name, and its ordinary one, that its design is an object, that its base exists,
 that every element which its boxes contain is brought by it or by its base,
 and that the reference style it names exists. The core's tests

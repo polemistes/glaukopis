@@ -66,19 +66,17 @@
         "letterMin": 0,
         "letterMax": 0
       },
-      "heading-slide": {"weight": 700, "colour": "@accent", "scale": 1.4286, "lineScale": 1.2778, "before": 0, "after": 0},
+      "heading-slide": {
+        "weight": 700,
+        "colour": "@accent",
+        "scale": 1.4286,
+        "lineScale": 1.2778,
+        "before": 0,
+        "after": 0
+      },
       "item": {"indentStart": 36, "signRoom": 16, "before": 8, "after": 8, "between": 8},
       "item-2": {"scale": 0.8571, "lineScale": 0.8889},
       "numbered": {"indentStart": 40},
-      "quote": {
-        "scale": 1,
-        "lineScale": 1,
-        "italic": true,
-        "indentStart": 32,
-        "indentEnd": 32,
-        "before": 12,
-        "after": 12
-      },
       "figure": {"before": 16, "after": 8},
       "table": {"before": 16, "after": 8},
       "caption": {"scale": 0.6429, "lineScale": 0.6667, "colour": "@soft", "align": "middle"},

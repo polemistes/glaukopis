@@ -8,14 +8,15 @@
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily } from '$lib/api/documents';
-  import { CATALOGUE, GROUPS } from '$lib/editor/base/kinds';
+  import { kindName, nameSaid } from '$lib/editor/base/kinds';
   import { kindSaid, NOTHING_SAID, sayKind, type KindSaid } from '$lib/document/kinds-said';
   import { typesetAt } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import { KindRows } from '$lib/pages';
   import { lookOfKind } from '$lib/sides/looks';
   import { sides } from '$lib/sides/sides.svelte';
-  import { ordinaryKind } from './model/families';
+  import { kindsAt } from './model/document-kinds';
+  import { isOfWords, OF_ANY_TEXT, ordinaryKind, wayOf } from './model/families';
   import { PROJECT } from './model/types';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
@@ -62,19 +63,21 @@
   let saidHere = $state(false);
 
   const lower = (s: string) => s.trim().toLocaleLowerCase();
+  /** The kinds of the document. */
+  const own = $derived(kindsAt(project, at));
   // One name for one kind, of either family: a kind is a named style in Word and Writer.
   const taken = $derived(
-    project.passageKinds.some((k) => k.id !== id && lower(k.name) === lower(name)),
+    own.some((k) => k.id !== id && lower(nameSaid(k.name) ?? '') === lower(name)),
   );
-  /** The kinds of the catalogue a kind of this family can be based on, in their groups. */
-  const groups = $derived(
-    GROUPS.map((g) => ({
-      label: g.label(),
-      kinds: CATALOGUE.filter((k) => g.kinds.includes(k.id) && k.family === family),
-    })).filter((g) => g.kinds.length),
+  /** What a kind of this family can be based on: the others of the document, and what every text can have; none that is based on this one. */
+  const bases = $derived(
+    [...new Set([ordinaryKind(), ...own.map((k) => k.id), ...OF_ANY_TEXT, basedOn])].filter(
+      (one) =>
+        one &&
+        isOfWords(one, own) === (family === 'words') &&
+        !(id && wayOf(one, own).includes(id)),
+    ),
   );
-  /** The other kinds of the writer's own, of this family. */
-  const others = $derived(project.passageKinds.filter((k) => k.family === family && k.id !== id));
   const ready = $derived(!!name.trim() && !taken);
 
   $effect(() => {
@@ -172,10 +175,7 @@
           bind:value={basedOn}
           options={[
             ...(family === 'words' ? [{ value: '', label: t('editor-plain-words') }] : []),
-            ...groups.flatMap((g) =>
-              g.kinds.map((k) => ({ value: k.id, label: k.label(), group: g.label })),
-            ),
-            ...others.map((k) => ({ value: k.id, label: k.name, group: t('editor-kinds-own') })),
+            ...bases.map((one) => ({ value: one, label: kindName(one, own) })),
           ]}
         />
       </label>

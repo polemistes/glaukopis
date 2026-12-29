@@ -122,18 +122,18 @@ describe('a choice of the writer’s own', () => {
     const box = { carries: { element: 'e1' }, from: 'page', top: 20, width: 100 };
     let now = said(plain, 'styles/text/size', 12);
     now = said(now, `${BOXES}/new`, box);
-    now = said(now, 'styles/quote/size', 9);
+    now = said(now, 'styles/abstract/size', 9);
     const changed = changedOption(choice, two, plain, now)!;
     const [first, second] = changed.options;
     expect(second).toMatchObject({
       design: {
-        styles: { text: { size: 12 }, quote: { size: 9 } },
+        styles: { text: { size: 12 }, abstract: { size: 9 } },
         pages: { text: { boxes: { new: box } } },
       },
-      without: ['styles/quote/scale'],
+      without: ['styles/abstract/scale'],
     });
-    expect(first.design).toEqual({ styles: { text: { size: 10.5 }, quote: { scale: 0.9048 } } });
-    expect(first.without).toEqual([`${BOXES}/new`, 'styles/quote/size']);
+    expect(first.design).toEqual({ styles: { text: { size: 10.5 }, abstract: { scale: 0.9048 } } });
+    expect(first.without).toEqual([`${BOXES}/new`, 'styles/abstract/size']);
     expect([optionIn(changed, now)?.id, optionIn(changed, plain)?.id]).toEqual([two, one]);
     expect(withOption(now, changed, first)).toEqual(plain);
     expect(withOption(plain, changed, second)).toEqual(now);

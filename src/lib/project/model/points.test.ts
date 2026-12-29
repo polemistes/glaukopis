@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import said from '../../../../tests/points-of-lists.json';
+import { KINDS } from '$lib/document/typed';
 import { PointsCounted, signOf } from './points';
 
 // The pages are held to the same (`crates/pages/src/read/reading_tests.rs`).
 it('the points of a list have the numbers that they have on the pages', () => {
   for (const { of, text, numbers } of said) {
-    const points = new PointsCounted();
+    const points = new PointsCounted(KINDS);
     const counted = text.map(([kind, indent, more]) => {
       const { isNew = false, given = '' } = (more ?? {}) as { isNew?: boolean; given?: string };
       const point = points.next({ kind: kind as string, indent: indent as number, isNew, given });

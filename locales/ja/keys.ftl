@@ -91,7 +91,6 @@ keys-writing-strike = 取り消し線
 keys-writing-highlight = ハイライト
 keys-writing-raised = 上付き
 keys-writing-lowered = 下付き
-keys-writing-quotation = 引用文
 keys-writing-list = リスト
 keys-writing-numbered = 番号付きリスト
 keys-writing-todo = ToDo

@@ -387,8 +387,8 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[], kinds: K
 let speaking: string | null | undefined;
 
 /**
- * The text as HTML. `own` are the kinds that its document has beside those
- * of the catalogue, and `kinds` how the document sets all of them.
+ * The text as HTML. `own` are the kinds that its document has, and `kinds`
+ * how that sets them.
  */
 export function blocksHtml(
   list: Block[],

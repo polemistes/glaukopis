@@ -820,14 +820,14 @@ fn a_kind_that_only_a_chapter_with_a_type_of_its_own_has_is_as_the_chapter_says_
         let nearer = Nearer { within, kinds_within: [("b".to_owned(), more.clone())].into(), ..Nearer::default() };
         let read = read_whole(all, &design(json!({})), &nearer, STYLE, None);
         let of = |item: &crate::read::reading::Item| match &item.what {
-            What::Text(text) if ["aside", "song"].contains(&item.kind.as_str()) => {
+            What::Text(text) if ["aside-", "song-"].iter().any(|kind| text.ready.text.starts_with(kind)) => {
                 Some(format!("{} {}", text.ready.text, text.ready.look.size))
             }
             _ => None,
         };
         read.items.iter().filter_map(of).collect::<Vec<_>>()
     };
-    // It is so in the section under the chapter too, and nowhere else.
+    // It is so in the section under the chapter too, and nowhere else: there they are as the text is.
     let around =
         |within: &[&'static str]| [&["aside-a 10", "song-a 10"], within, &["aside-d 10", "song-d 10"]].concat();
     assert_eq!(set(&all, json!({})), around(&["song-b 17", "song-c 17"]));

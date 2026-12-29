@@ -59,7 +59,6 @@ keys-writing-smallcaps = Kapitaliki
 keys-writing-strike = Przekreślenie
 keys-writing-raised = Indeks górny
 keys-writing-lowered = Indeks dolny
-keys-writing-quotation = Cytat
 keys-writing-list = Lista
 keys-writing-numbered = Lista numerowana
 keys-writing-line = Nowy wiersz w tym samym akapicie

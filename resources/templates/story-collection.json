@@ -91,7 +91,6 @@
       "half-title": {"weight": 400, "scale": 1, "caps": "small", "tracking": 0.06},
       "dedication": {"before": 126},
       "abstract": {"grid": false},
-      "code": {"grid": false},
       "quote": {"grid": false},
       "reference": {"grid": false},
       "contents": {"grid": false},

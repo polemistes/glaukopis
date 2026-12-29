@@ -13,7 +13,7 @@
 import type { ShownKind, ShownSign } from '$lib/api/design';
 import type { Block } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { isDraft, pointOf, renamed, type BasedKind, type PointSort } from './families';
+import { isDraft, pointOf, type BasedKind, type PointSort } from './families';
 import { linesOf } from './lines';
 
 /** As much of a paragraph as the numbers of points go by. */
@@ -82,7 +82,7 @@ export class PointsCounted {
     this.#counted = [...over, { indent, sort, n }];
     // One with numbers is as deep as there are lists with numbers over it: one in a list with dots is the first.
     const others = sort === 'number' ? over.filter((one) => one.sort !== sort).length : 0;
-    return { kind: renamed(kind), sort, deep: indent - others, n };
+    return { kind, sort, deep: indent - others, n };
   }
 
   /** What is no paragraph stands between, as an image does. */

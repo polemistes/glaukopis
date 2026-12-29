@@ -19,7 +19,7 @@ import * as Y from 'yjs';
 import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem } from '$lib/api/text';
 import { numberingsTurnedIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
-import { groupingOf, isBreak, isDraft, ordinaryKind, renamed, type BasedKind } from './families';
+import { hasSign, isDraft, isOfWords, ordinaryKind, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
@@ -288,7 +288,7 @@ function lineMarkOf(el: Y.XmlElement): InlineLineMark {
  * become a line mark at its start, where it has none.
  */
 function paragraphOf(el: Y.XmlElement): ParagraphBlock {
-  const name = renamed(text(el.getAttribute('kind') as unknown).trim()) || ordinaryKind();
+  const name = text(el.getAttribute('kind') as unknown).trim() || ordinaryKind();
   const content = inlinesOf(el);
   const old = linemark(saidOf(el));
   if (saysAnything(old) && content[0]?.kind !== 'linemark') content.unshift(old);
@@ -434,15 +434,19 @@ function trimmed(blocks: Block[]): Block[] {
 const read = new WeakMap<readonly BasedKind[], string>();
 
 /**
- * All that a text is read by in a list of kinds, in few signs: which of them are draft notes and which are breaks, where that
- * is otherwise than the catalogue has it. By two lists of which this is the same, every text reads the same.
+ * All that a text is read by in a list of kinds, in few signs: which of them are draft notes, and which print a sign where
+ * they have no words. By two lists of which this is the same, every text reads the same.
  */
 export function readingBy(own: readonly BasedKind[]): string {
   let by = read.get(own);
   if (by === undefined) {
     const told = (is: typeof isDraft) =>
-      own.flatMap(({ id }) => (is(id, own) === is(id) ? [] : [id])).sort();
-    read.set(own, (by = JSON.stringify([told(isDraft), told(isBreak)])));
+      own.flatMap(({ id }) => (is(id, own) ? [id] : [])).sort();
+    // One of a kind that the document does not have is as the ordinary kind.
+    const [drafts, signs] = [told(isDraft), told(hasSign)];
+    const others = drafts.includes(ordinaryKind()) || signs.includes(ordinaryKind());
+    const all = others ? own.map(({ id }) => id).sort() : [];
+    read.set(own, (by = JSON.stringify([drafts, signs, all])));
   }
   return by;
 }
@@ -515,14 +519,12 @@ export function readBasedKinds(map: Y.Map<unknown> | undefined): BasedKind[] {
 }
 
 /**
- * The kind of paragraph a text begins in when a kind is given: the kind as
- * it is now named; the ordinary one for nothing, and for a kind of words only, which
- * no paragraph is of. `own` are the kinds of the writer's own.
+ * The kind of paragraph a text begins in when a kind is given: that one; the ordinary one for nothing, and for a kind of
+ * words alone, which no paragraph is of. `own` are the kinds of its document.
  */
 export function beginsIn(kind: string, own: readonly BasedKind[] = []): string {
-  const id = renamed(kind.trim());
-  if (!id || groupingOf(id, own) === 'words') return ordinaryKind();
-  return id;
+  const id = kind.trim();
+  return id && !isOfWords(id, own) ? id : ordinaryKind();
 }
 
 /** The name of an element as inline content. */
@@ -799,10 +801,10 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
   };
   const visitParagraph = (p: ParagraphBlock) => {
     use(p.name);
-    // It has no words, and prints its sign.
-    if (isBreak(p.name, own)) set++;
     const from = text.length;
     draft = isDraft(p.name, own);
+    // It has no words, and prints a sign.
+    if (!draft && !p.content.length && hasSign(p.name, own)) set++;
     visitInlines(p.content);
     if (draft) {
       drafted += text.slice(from);

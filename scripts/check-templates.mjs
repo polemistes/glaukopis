@@ -1,9 +1,8 @@
 // Checks the templates that come with the application, resources/templates/:
 // that every file reads as JSON and is named by its id, that it uses only
 // the fields of src/lib/api/templates.ts, that its contents name only the
-// generated parts and the kinds of elements of the catalogue, its
-// kinds of passage only those there are, the keys of its kinds digits that
-// give kinds of paragraph of the catalogue (0 only text), that a type which
+// generated parts and the kinds of elements of the catalogue,
+// the keys of its kinds digits (0 only text), that a type which
 // says its kinds in its design says all of them, each with its name as a word
 // of the program and in one of the two menus at least, with its ordinary one
 // among them and no key for a kind that it does not have,
@@ -45,13 +44,6 @@ const KINDS = new Set([
 ]);
 /** The points of lists: what every text has, and no kinds that a type says. */
 const POINTS = new Set(['item', 'numbered', 'todo']);
-/** The kinds of paragraph of the catalogue that a type can bring, and those of words. */
-const PARAGRAPH_KINDS = new Set([
-  'text', 'quote', 'attribution', 'epigraph', 'line', 'speaker', 'direction',
-  'scene', 'action', 'character', 'dialogue', 'parenthetical', 'transition',
-  'headword', 'gloss', 'code', 'break', 'draft',
-]);
-const WORD_KINDS = new Set(['foreign', 'title', 'term', 'mention']);
 /** What the design of a type says of a kind: the menu of paragraphs is not among it, since `passageKinds` says that. */
 const KIND_FIELDS = new Set(['name', 'basedOn', 'begins', 'wordsMenu', 'printed', 'asWritten']);
 /** The words that the window names the kinds by, each as a sign for it. */
@@ -219,7 +211,6 @@ for (const file of files) {
     for (const kind of inContents) if (!template.kinds.includes(kind)) fault(file, `the contents place ${kind}, which kinds does not list`);
   }
   if (!Array.isArray(template.passageKinds)) fault(file, 'passageKinds is not a list');
-  else for (const kind of template.passageKinds) if (!PARAGRAPH_KINDS.has(kind)) fault(file, `not a kind of paragraph: ${kind}`);
   // The kinds that it brings, each with all that is said of it. Those that are not offered for now say none.
   const inMenu = Array.isArray(template.passageKinds) ? template.passageKinds : [];
   const { kinds: brings, ordinary } = template.design ?? {};
@@ -227,7 +218,7 @@ for (const file of files) {
     if (!brings || typeof brings !== 'object' || Array.isArray(brings)) fault(file, 'the kinds of the design are not an object');
     else {
       for (const [kind, said] of Object.entries(brings)) {
-        if (!PARAGRAPH_KINDS.has(kind) && !WORD_KINDS.has(kind)) fault(file, `brings a kind there is not: ${kind}`);
+        if (POINTS.has(kind)) fault(file, `brings what every text has: ${kind}`);
         for (const field of Object.keys(said ?? {})) if (!KIND_FIELDS.has(field)) fault(file, `says of ${kind} what is not said of a kind: ${field}`);
         if (!KIND_NAMES.has(said?.name)) fault(file, `the name of ${kind} is no word of the program: ${said?.name}`);
         if (said?.basedOn !== undefined && !Object.hasOwn(brings, said.basedOn)) fault(file, `${kind} is based on a kind that the type does not bring: ${said.basedOn}`);
@@ -245,7 +236,7 @@ for (const file of files) {
       for (const [digit, kind] of Object.entries(keys)) {
         if (!/^[0-9]$/.test(digit)) fault(file, `kindKeys has a key that is not a digit: ${digit}`);
         else if (digit === '0' && kind !== 'text') fault(file, `Ctrl+Alt+0 is text, not ${kind}`);
-        else if (!POINTS.has(kind) && !(brings ? inMenu.includes(kind) : PARAGRAPH_KINDS.has(kind))) {
+        else if (brings && !POINTS.has(kind) && !inMenu.includes(kind)) {
           fault(file, `Ctrl+Alt+${digit} gives what is no kind of paragraph there: ${kind}`);
         } else if (given.has(kind)) fault(file, `${kind} has two keys`);
         given.add(kind);

@@ -66,7 +66,7 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
 - **One of two texts side by side is a part of the text that it stands in.** It begins as that stands where the two are, and what is
   started or stopped in it holds to its end and no further. The two are counted each by itself all the same.
 - **Nothing is decided by the name of a kind.** What is asked of one the kind says of itself, in the list of the kinds of its
-  document and then in the catalogue (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike):
+  document (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which have the same rules):
   whether it is not printed.
 - **Each text is counted by the kinds that the pages of the document read it by** (`kindsOn` in
   `project/model/document-kinds.ts`): those of the document, and in a chapter within it that is typeset by itself those besides

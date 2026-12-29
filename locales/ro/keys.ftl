@@ -59,7 +59,6 @@ keys-writing-smallcaps = Capităluțe
 keys-writing-strike = Tăiat
 keys-writing-raised = Exponent
 keys-writing-lowered = Indice
-keys-writing-quotation = Citat
 keys-writing-list = Listă
 keys-writing-numbered = Listă numerotată
 keys-writing-line = Un rând nou în același paragraf

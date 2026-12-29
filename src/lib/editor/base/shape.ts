@@ -7,7 +7,7 @@
 
 import type { Node } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
-import { ordinaryKind, renamed } from '$lib/project/model/families';
+import { ordinaryKind } from '$lib/project/model/families';
 
 /** A line of a paragraph in the document. */
 export interface LineAt {
@@ -23,9 +23,8 @@ export interface LineAt {
   blank: boolean;
 }
 
-/** The kind of a paragraph, by its id as it is now. */
-export const kindOfNode = (node: Node): string =>
-  renamed((node.attrs.kind as string) || ordinaryKind());
+/** The kind of a paragraph, by its id. */
+export const kindOfNode = (node: Node): string => (node.attrs.kind as string) || ordinaryKind();
 
 /** The lines of the paragraph that begins at `pos`, parted by its line breaks. */
 export function linesOfNode(paragraph: Node, pos: number): LineAt[] {

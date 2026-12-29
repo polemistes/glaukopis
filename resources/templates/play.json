@@ -73,13 +73,14 @@
         "after": 13.5
       },
       "speaker": {
+        "based": "line",
         "caps": "small",
-        "tracking": 0.04,
-        "runIn": true,
-        "runRoom": 10.5,
         "before": 6,
         "after": 0,
         "withNext": true,
+        "tracking": 0.04,
+        "runIn": true,
+        "runRoom": 10.5,
         "indentStart": 0,
         "indentHanging": 0,
         "linesApart": false,
@@ -87,16 +88,27 @@
         "hyphenate": true
       },
       "direction": {
+        "based": "line",
         "italic": true,
-        "indentStart": 21,
         "before": 6,
         "after": 6,
+        "indentStart": 21,
         "indentHanging": 0,
         "linesApart": false,
         "between": null,
         "hyphenate": true
       },
-      "line": {"indentStart": 21, "indentHanging": 21, "before": 0, "after": 0, "between": 6},
+      "line": {
+        "align": "start",
+        "hyphenate": false,
+        "indentFirst": 0,
+        "indentStart": 21,
+        "indentHanging": 21,
+        "linesApart": true,
+        "before": 0,
+        "after": 0,
+        "between": 6
+      },
       "line-after-speaker": {"between": 0},
       "title-page-title": {"weight": 400, "caps": "small", "tracking": 0.06, "before": 110},
       "title-page-subtitle": {"italic": true, "before": 8},

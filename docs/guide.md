@@ -458,13 +458,11 @@ a phone the row is one line that fits the screen, and what has no room in it
 is under **More** (see *Glaukopis snippets, on a phone*).
 
 - **Paragraph kind** says what the paragraph the cursor is in is, and
-  changes it: text, quotation, list, numbered list, verse, and the rest under
-  **More…**, and kinds of your own (see *Kinds of paragraph and of words*).
-- **Words kind** says what some words are: foreign words, in a language; the
-  title of a work; a term; a mention of a word; what a caption begins with; a speaker
-  or a stage direction within a line; and kinds of your own. The document type gives each kind its
-  look, so a term is a term in every type. The language of a passage is set
-  here too.
+  changes it: to text, to another kind that the document has, to a list or a caption, or to a kind of
+  another document type (see *Kinds of paragraph and of words*).
+- **Words kind** says what some words are, as foreign words, the
+  title of a work or a term: a kind that the document has, or one of another document type. The document type gives each kind its
+  look, so a term is a term in every type.
 - **Bold** and **Italic** set the words selected in bold or in italics, or
   what you write next, at one press, and are lit where the words are so.
   They have **Ctrl+B** and **Ctrl+I**.
@@ -515,8 +513,9 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Write a space no line breaks at | **Ctrl+Shift+Space** |
 | Write a tab, as before a price or a page number at the end of the line | **Insert** › **Tab**, or **Ctrl+Tab** |
 | Move words to another place | Select them and drag them there; with **Ctrl** held when you let go, a copy is put there |
-| Choose the kind of a paragraph, or make a kind of your own | **Paragraph kind**; **Make a kind…** under **More…** in its menu |
-| Say how a kind looks, for the whole document | **Look** under **More…** in the menu of **Paragraph kind** or **Words kind**, or **Look** in the dialog of a kind of your own |
+| Choose the kind of a paragraph, or make a kind of your own | **Paragraph kind**; **Make a kind…** in its menu |
+| Have a kind that another document type has | **Other document types** in the menu of **Paragraph kind** or **Words kind** |
+| Say how a kind looks, for the whole document | **Look** in the menu of **Paragraph kind** or **Words kind**, or **Look** in the dialog of a kind of your own |
 | Begin a list | Type `- ` or `1. ` at the start of a line |
 | Begin a list to tick | Type `[ ] ` at the start of a line, or after `- `; `[x] ` for a point already ticked; or **Ctrl+Shift+9** |
 | Tick or untick a point to do | Press its box, or **Ctrl+Enter** with the cursor in it; with several selected, all are ticked, or all unticked where all were ticked |
@@ -976,10 +975,9 @@ have them. They stand across from the numbers where the text has any, and else i
 line when it is moved. An empty field takes them away. In a file for Word or Writer they are part of their line, or stand
 in the margin, as you choose where it is made (see *The other kinds of file*).
 
-A **screenplay** is written with the kinds of paragraph under *Script*:
+A **screenplay** is written with the kinds of paragraph that the document type *Screenplay* brings:
 **scene heading**, **action**, **character**, **dialogue**, **parenthetical**
-and **transition**, each chosen from the kind menu, which offers every part of
-a script first while the cursor is in one. The document type *Screenplay* sets
+and **transition**, each chosen from the kind menu, or by its key. The type sets
 every part where the standard script page has it.
 
 **Two texts side by side**, under *Insert*, puts an original beside its
@@ -1058,22 +1056,29 @@ selection* in the menu of spelling gives one to what is selected; **Select these
 them; **Make it text** makes them text, and changes
 nothing else, so that a poem keeps its lines.
 
-The menu shows first the kinds written together with those where the
-cursor is — at a line of verse, **Verse**, **Speaker** and **Stage
-direction**; in a script, every part; at a headword, **Headword** and
-**Gloss** — then the kinds **at hand**: **Text**, **Quotation**, **List**
-and **Numbered list**, every kind the document's texts use, and those the
-document type brings; which they are can be said at each kind. **More…** has every
-kind, by its group:
+The menu has the kinds of the document: **Text**, and those that its document type brings, as **Quotation** in an
+article and **Verse** in poems. A plain document has **Text** alone. Which of them stand in the menu can be said at each
+kind. Under them it has what every text can have: **List**, a point with a mark before it; **Numbered list**, a point that is
+counted; **To do**, a point with a box before it; and **Caption** and **Table caption** (see *Captions*). An indent makes a
+list within the list.
 
-| Group | Kinds |
+**Other document types** has the kinds that the document lacks, by the types that bring them. Choose one, and the document
+has it from then on, with its look, and the paragraph is given it. So a novel can have the **Verse** of *Poems*, and a letter
+the **Quotation** of *Journal article*. Text that you paste from another document, and what you bring in from a file,
+brings its kinds along in the same way. A paragraph of a kind that the document does not have is set as *Text*; it keeps what it was,
+and is that again when the document gets the kind.
+
+These come with the document types of Glaukopis:
+
+| Kind | What it is |
 | --- | --- |
-| **Text** | **Text** |
-| **Quotation** | **Quotation**, words of another, set apart from the text; **Epigraph**, a quotation at the head of a part; **Attribution**, whose words a quotation is, a paragraph of its own after it |
-| **Verse** | **Verse**, a stanza of poetry, drama or a transcript, its lines kept as lines; **Speaker** and **Stage direction**: see *Lines and paragraphs, verse, and texts side by side* |
-| **Script** | **Scene heading**, **Action**, **Character**, **Dialogue**, **Parenthetical** and **Transition**: the parts of a screenplay |
-| **List** | **List**, a point with a mark before it; **Numbered list**, a point that is counted; and **To do**, a point with a box before it, to tick when it is done; an indent makes a list within the list |
-| **More** | **Caption** and **Table caption** (see *Captions*); **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the document type gives it; **Draft note**, for your eyes, which is not printed |
+| **Quotation**, **Epigraph**, **Attribution** | Words of another, set apart from the text; a quotation at the head of a part; whose words a quotation is, a paragraph of its own after it |
+| **Verse**, **Speaker**, **Stage direction** | A stanza of poetry, drama or a transcript, its lines kept as lines, and what stands among them: see *Lines and paragraphs, verse, and texts side by side* |
+| **Scene heading**, **Action**, **Character**, **Dialogue**, **Parenthetical**, **Transition** | The parts of a screenplay |
+| **Headword**, **Gloss** | The two paragraphs of a glossary |
+| **Code** | A line kept letter for letter |
+| **Break** | A pause between parts, which holds no text and prints the sign the document type gives it |
+| **Draft note** | For your eyes: it is not printed |
 
 Typing `- ` or `1. ` at the start of a paragraph of text makes it a point or
 a numbered point, as Markdown has it; `7. ` begins a numbered list at 7, and
@@ -1105,14 +1110,14 @@ was put in, a cross-reference. In a citation that is in italics a title that the
 italics is upright, as is the custom. A formula in a file for Word or Writer can be bold and underlined,
 and has none of the others.
 
-**Words kind**, beside it, has the kinds of words, which say what the words
-are, and whose look the document type gives: **Foreign words**, with their
-language, which the spelling follows and which goes into every kind of file;
+**Words kind**, beside it, has the kinds of words of the document, which say what the words
+are, and whose look the document type gives: **Foreign words**;
 the **Title of a work**; a **Term** where it is first used; a **Mention** of a
 word spoken of as a word, which stands in the quotation marks of the language
-of the text, « » in Norwegian, “ ” in English, „ “ in German; and a
+of the text, « » in Norwegian, “ ” in English, „ “ in German; and in a play a
 **Speaker** or a **Stage direction** within a line, as an edition sets *Me.*
-before the words of Medea or *aside* among them. Select the words first; with
+before the words of Medea or *aside* among them. Under them **Other document types** has those that the document lacks, as in the
+menu of paragraphs. Select the words first; with
 nothing selected, what you type next is of the kind.
 
 **Language of the selection**, in the menu of the spelling button in the
@@ -1133,7 +1138,7 @@ Greek among them; in one that they have no rules for, **Hyphenation** is off and
 the words around them another, the latter holds: foreign words are a kind, and
 italic, while words in another language are only that.
 
-**Make a kind…**, at the foot of **More…**, makes a kind of paragraph of your
+**Make a kind…**, at the foot of the menu, makes a kind of paragraph of your
 own, and **Make a kind of words…**, under **Words kind**, a kind of words.
 Give it a name and say what it is **Based on**. **Create** makes it and gives
 it to what was selected. **Look** does so too, and opens everything that can be
@@ -1147,9 +1152,9 @@ italic, bold, in capitals or in a colour, as the pages set it, and of a list
 what stands before its points at each depth: the sign, or how the number is written, *(a)* or *IV.*. So it is with
 a list of a kind of your own.
 
-**Look**, under **More…** in the menu of paragraph kinds and in the menu of
-words kinds, opens the same for any kind, of Glaukopis or your own: the look of
-a quotation can be said before there is a quotation in the document. **Styles**, in the
+**Look**, in the menu of paragraph kinds and in the menu of
+words kinds, opens the same for any kind that the document has: the look of
+a quotation can be said before there is a quotation in the text. **Styles**, in the
 panel beside the pages when nothing is selected, has these and everything else that
 has a look of its own, as the number of a note, the bullets of a list, the date of a title page or verse that
 stands after a speaker, by what it is called; press one, and it opens. **New style…** makes
@@ -1170,7 +1175,7 @@ dialog too.
   caption** begin with is said under *Captions*, and not here.
 - **Key** is **Ctrl+Alt** and a digit. One that another kind has, whose name stands beside it,
   is taken from that.
-- **In the menu** has the kind stand among those at hand, or only under **More…**.
+- **In the menu** has the kind stand in the menu of the kinds of paragraph, or not.
 Paragraphs of a kind of your own standing together have its name in the margin,
 so that paragraphs of a kind *Letter* stand together as a letter. A kind of
 your own is kept with the document, so that those you share it with have it.
@@ -6355,7 +6360,7 @@ that of the body and the headings, such as smaller text at the foot of the
 pages, or indented text set apart, is a style found. After the reading,
 under **Styles found**, each is shown with a sample in its look and how often
 it occurs, and you say under **What it is** what it is: a kind of paragraph
-of the document, **A kind of your own…**, named there and made when the
+that a document type brings, **A kind of your own…**, named there and made when the
 file is brought in, with no look until you give it one, or text, which
 it is where you say nothing. One name given to two styles makes one kind.
 
@@ -7518,7 +7523,7 @@ leads back to where you were. In the text it leaves the writing, so that the arr
 | **Ctrl+.**, **Ctrl+,** | In the text: superscript, subscript |
 | **Ctrl+Shift+K**, **Ctrl+Shift+X**, **Ctrl+Alt+H** | In the text: small capitals, struck through, highlighted |
 | **Ctrl+Alt+0** to **Ctrl+Alt+9** | In the text: a kind of paragraph, as the document type gives them; 0 is always *Text* |
-| **Ctrl+'**, **Ctrl+Shift+8**, **Ctrl+Shift+7**, **Ctrl+Shift+9** | In the text: a quotation, a list, a numbered list, a point to do |
+| **Ctrl+Shift+8**, **Ctrl+Shift+7**, **Ctrl+Shift+9** | In the text: a list, a numbered list, a point to do |
 | **Ctrl+Enter** | In the text: check or uncheck a point to do |
 | **Tab**, **Shift+Tab** | In the text: the paragraph, the point or the line of verse a step further in, or back |
 | **Shift+Enter** | In the text: a line break |

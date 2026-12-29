@@ -13,8 +13,8 @@ use super::ready::{THING, To};
 use crate::answers_tests::answered;
 use crate::set::flow_tests::with;
 use glaukopis_document::fixtures::{
-    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, placed, reference, sample, text,
-    with_marks,
+    all_kinds, boxed, captioned, cite, count, counted, kind, kinds_of, lines, loose, mark, marked, para, placed,
+    reference, sample, text, with_marks,
 };
 use glaukopis_document::numberings::NumberPosition;
 use glaukopis_document::parts::entry_of;
@@ -43,8 +43,22 @@ pub(crate) fn read_whole(
     style: &str,
     pictures: Option<PathBuf>,
 ) -> Read {
+    let doc = &with_kinds(doc, design);
     let answers = answered(doc, style, &questions(doc, design, nearer));
     read(doc, design, nearer, answers, pictures.as_deref())
+}
+
+/// A document with the kinds that its design says, as the window hands it over: those of its type, and those of the tests
+/// where the design says none ([`kinds_said`]). One that it says itself holds.
+pub(crate) fn with_kinds(doc: &Document, design: &Design) -> Document {
+    let of_type = kinds_of(&serde_json::to_value(design).unwrap());
+    let mut doc = doc.clone();
+    for kind in if of_type.is_empty() { all_kinds() } else { of_type } {
+        if doc.kinds.iter().all(|there| there.id != kind.id) {
+            doc.kinds.push(kind);
+        }
+    }
+    doc
 }
 
 /// A document with the element that the plain design has a box for on every page, as every document is given it: the
@@ -1081,6 +1095,29 @@ fn a_kind_of_ones_own_that_is_based_on_mention_stands_in_quotation_marks() {
 }
 
 #[test]
+fn what_is_of_a_kind_that_the_document_does_not_have_is_as_the_text_about_it() {
+    let mut title = marked("a title", &[]);
+    if let Inline::Text { marks, .. } = &mut title {
+        marks.insert("kind".into(), json!({"name": "title"}));
+    }
+    let draft = kind("draft", vec![text("To do.")]);
+    let doc = of(vec![kind("quote", vec![text("Of "), title]), kind("item", vec![text("One.")]), draft]);
+    let items = |design: &Design| {
+        let read = read_in(&doc, design, "chicago-author-date");
+        let one = |item: &Item| match &item.what {
+            What::Text(text) => format!("{} {}", item.style, text.ready.look_at(text.ready.text.len() - 1).italic),
+            _ => String::new(),
+        };
+        read.items.iter().skip(1).map(one).collect::<Vec<_>>()
+    };
+    assert_eq!(items(&crate::set::flow_tests::with(json!({}))), ["quote true", "item false"]);
+    // Only what every text has is there: a note to oneself is no longer known as one, and is printed.
+    let mut bare = crate::set::flow_tests::with(json!({}));
+    bare.kinds.retain(|id, _| id == "text");
+    assert_eq!(items(&bare), ["text false", "item false", "text false"]);
+}
+
+#[test]
 fn words_have_the_looks_of_their_marks() {
     let with =
         |words: &str, marks: Value| Inline::Text { text: words.into(), marks: serde_json::from_value(marks).unwrap() };
@@ -1105,7 +1142,7 @@ fn words_have_the_looks_of_their_marks() {
         ]),
         kind("code", vec![text("if x:\n  go()\n\tend")]),
     ]);
-    let read = read_plain(&doc);
+    let read = read_in(&doc, &crate::set::flow_tests::with(json!({})), "chicago-author-date");
     let What::Text(t) = &read.items[1].what else { panic!() };
     let r = &t.ready;
     assert!(

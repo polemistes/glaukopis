@@ -3,6 +3,7 @@ import { paragraph } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import { htmlToBlocks, nameHtml, nameOfHtml, notesHtml, notesPlain, plainToBlocks } from './html';
 import type { LeftOut } from './map';
+import { KINDS } from '$lib/document/typed';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
   kind: 'text',
@@ -41,7 +42,7 @@ describe('the text as HTML for another program, and back', () => {
       paragraph([t('A '), t('Name', { smallcaps: {} }), t(' and x'), t('2', { sup: {} })]),
     ];
     const left: LeftOut = {};
-    const html = notesHtml(blocks, null, cite, left);
+    const html = notesHtml(blocks, null, cite, left, KINDS);
     expect(html).not.toMatch(/data-|class=/);
     expect(html).toContain('<blockquote>');
     expect(html).toContain('<span style="font-variant: small-caps">Name</span>');
@@ -96,6 +97,7 @@ describe('the text as HTML for another program, and back', () => {
 
   it('takes a paragraph of a kind of the writer’s own for what that is based on', () => {
     const own = [
+      ...KINDS,
       { id: 'star', basedOn: 'item' },
       { id: 'step', basedOn: 'numbered' },
       { id: 'errand', basedOn: 'todo' },

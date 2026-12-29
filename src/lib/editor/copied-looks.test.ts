@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { DesignShown } from '$lib/api/design';
 import { bodySchema } from '$lib/project/model/schema';
 import { copiedInParts, copiedOf } from './clipboard';
+import { KINDS } from '$lib/document/typed';
 
 /** How what is copied looks to other programs (`copied-looks.ts`), and that Glaukopis reads none of it. */
 
@@ -44,6 +45,7 @@ const design = {
 
 const seen = {
   language: 'nb',
+  own: KINDS,
   design,
   image: () => ({ src: 'data:image/png;base64,AAAA', ratio: 2 }),
   field: (one: Node) => (one.type.name === 'place' ? '3:16' : ''),
@@ -77,7 +79,6 @@ const everything = [
     w('green', ['ground', { value: '#a8e6a1' }]),
     w('polis', ['kind', { name: 'foreign', lang: 'grc' }]),
     w('ord', ['kind', { name: 'mention' }]),
-    w('lit', ['kind', { name: 'highlight' }]),
     nodes.place.create({ numbering: 'V' }),
     nodes.footnote.create({ place: 'end' }, [w('A note, '), w('and more', 'em')]),
   ),
@@ -132,7 +133,6 @@ describe('what is copied, to another program', () => {
     expect(lookOf('mark > [data-look]')).toBe('background-color: #a8e6a1;');
     expect(lookOf('[data-kind="foreign"] > [data-look]')).toBe('font-style: italic;');
     expect(at('[data-kind="mention"]').textContent).toBe('«ord»');
-    expect(lookOf('[data-kind="highlight"] > [data-look]')).toMatch(/^background-color: #/);
     expect(at('.place-number > sup').textContent).toBe('3:16');
     expect(holder.innerHTML).not.toContain('--');
   });

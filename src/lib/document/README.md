@@ -17,8 +17,9 @@ there are, and what a document reads of the one it holds.
 | `words.ts` | Words in the language of the document, said with an @ (`@figure`) |
 | `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
 | `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for a paragraph that is given the kind of a caption by hand, for *Add captions*, which numbers those that are there too, for *Update captions*, which has all that are there begin so, and where another type is chosen |
-| `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`; not of a caption), whether it stands in the menu (`kinds/<id>/menu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
+| `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`; not of a caption), in which of the two menus it stands (`kinds/<id>/menu`, `kinds/<id>/wordsMenu`) and which stand there in what order (`kindsInMenu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
 | `kinds-whole.ts` | All that the design of a document says of a kind, by which another design can have it as it is there: for a kind that stays where another type is chosen (`kindsKept`), and one that goes along with elements into another project (`kindsWith`, `kindsTaken`), and for one that only an element which is typeset by itself has, on the pages of the document that it is a part of (`kindsWithin`) |
+| `kinds-of-types.ts`, `imported.ts` | The kinds that the document types bring: one of another type brought into a document (`bringKind`), those that come with what is read in or pasted (`bringKindsOf`, `bringPasted`), and all of them for a text in no document |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, with the numberings of the topmost element that are ticked; also as a file |
 | `publication-types.svelte.ts` | Which groups of types are made for one journal, one publisher or one style guide; and the switch that says whether they are offered, which they are not for now (the owner, 2026-12-29). What lists types to choose from asks `isOffered` |
@@ -42,6 +43,9 @@ Its window is `document/window/`.
   kept nowhere. A file is written by the kinds of the document alone.
   A type of the writer's own carries the writer's own kinds alone beside its design (`ownKinds`), for the project that is given it
   to have among its own: its design says those that it has, and what is said of the others.
+- **What comes into a document from outside is given its kinds** (`kinds-of-types.ts`), since a paragraph of a kind that the
+  document has not is set as ordinary text: whoever makes elements of a file, a mind map or a note has `bringKindsOf` do it, in
+  the same step of undo, once the document has its type. *Else* a quotation that was read in is no quotation.
 - **A kind that the type chosen has not stays in the document as it was**, one of the writer's own too: the document says it
   itself from then on, a style whole as the old type gave it and over that what the writer adjusted. All of a kind that the
   type has is as the type has it, and its key as every key is the type's. A document that is saved as a type of the

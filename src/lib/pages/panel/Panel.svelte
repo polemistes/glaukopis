@@ -21,10 +21,10 @@
   import { onMount, tick } from 'svelte';
   import type { Leads } from '$lib/api/pages';
   import { kindSaid, sayKind } from '$lib/document/kinds-said';
-  import { specOf } from '$lib/editor/base/kinds';
   import ParagraphKind from '$lib/editor/ParagraphKind.svelte';
   import { t } from '$lib/i18n';
   import { kindsAt } from '$lib/project/model/document-kinds';
+  import { isOfWords } from '$lib/project/model/families';
   import { keyLabel, keyOf as letterOf, kindKeys } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
@@ -155,9 +155,7 @@
       ? over.id
       : stepOf(now.way) === 'thing' && thing?.kind === 'text' && thing.style;
     const id = style ? kindOfStyle(about, style) : undefined;
-    const own = kindsAt(about.project, about.at);
-    const family = id && (own.find((one) => one.id === id) ?? specOf(id))?.family;
-    return id && family === 'paragraph'
+    return id && !isOfWords(id, kindsAt(about.project, about.at))
       ? { id, said: kindSaid(about.project, about.at, id) }
       : null;
   });

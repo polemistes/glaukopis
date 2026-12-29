@@ -18,6 +18,7 @@ import {
   textStylesOf,
   type ElementRow,
 } from './contained';
+import { giveKinds } from '$lib/document/typed';
 
 /** A document of three elements, the second with one under it, and one left out. */
 function document() {
@@ -152,11 +153,12 @@ describe('the pages an element has its box on', () => {
 });
 
 describe('the style of the text in a box', () => {
-  it('is one of the kinds of paragraph at hand, never the text itself', () => {
+  it('is one of the kinds of paragraph of the document, never the text itself, a note to oneself or a break', () => {
     const { project } = document();
+    giveKinds(project, PROJECT, ['quote', 'draft', 'break']);
     const names = textStylesOf(project, PROJECT).map((style) => style.name);
     expect(names).toContain('quote');
-    expect(names).not.toContain('text');
+    for (const none of ['text', 'draft', 'break']) expect(names).not.toContain(none);
     expect(textStylesOf(project, PROJECT).find((style) => style.name === 'quote')?.label).toBe(
       'Quotation',
     );
@@ -164,6 +166,7 @@ describe('the style of the text in a box', () => {
 
   it('may be a new one, which the design of the document has as the text is, and is offered from then on', () => {
     const { project } = document();
+    giveKinds(project, PROJECT, ['quote', 'draft', 'break']);
     expect(newStyle(project, PROJECT, '  Small print ')).toBe('Small print');
     expect(project.designSaid(PROJECT)['styles/Small print/based']).toBe('text');
     expect(textStylesOf(project, PROJECT).map((style) => style.name)).toContain('Small print');
@@ -171,13 +174,17 @@ describe('the style of the text in a box', () => {
 
   it('is the one there is where a new one is given its name or what it is called', () => {
     const { project } = document();
+    giveKinds(project, PROJECT, ['quote', 'draft', 'break']);
     expect(newStyle(project, PROJECT, 'quotation')).toBe('quote');
     expect(newStyle(project, PROJECT, '   ')).toBeNull();
-    expect(Object.keys(project.designSaid(PROJECT))).toEqual([]);
+    expect(
+      Object.keys(project.designSaid(PROJECT)).filter((path) => path.endsWith('/based')),
+    ).toEqual([]);
   });
 
   it('may be one of the type, of those the core says a paragraph can be set in, named as in the list of all styles', () => {
     const { project } = document();
+    giveKinds(project, PROJECT, ['quote', 'draft', 'break']);
     const told = [
       'text',
       'standfirst',
@@ -213,6 +220,7 @@ describe('the style of the text in a box', () => {
 
   it('is offered as it is said, where it is none of the others', () => {
     const { project } = document();
+    giveKinds(project, PROJECT, ['quote', 'draft', 'break']);
     const named = textStylesOf(project, PROJECT, 'sidebar').find((s) => s.name === 'sidebar');
     expect(named?.label).toBe('Sidebar');
   });

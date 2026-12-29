@@ -4,7 +4,7 @@
 use serde_json::{Value, json};
 
 use super::*;
-use crate::fixtures::{field, kind, text};
+use crate::fixtures::{all_kinds, field, kind, text};
 use crate::{Block, Cell, Document, Inline, Part, Says, Section, Step, Table};
 
 fn numbering(said: Value) -> Numbering {
@@ -93,7 +93,7 @@ fn all_is_counted_as_the_window_counts_it() {
                 ..Default::default()
             })
             .collect();
-        let numbered = Numbered::of_texts(&texts, &numberings, &[], &[]);
+        let numbered = Numbered::of_texts(&texts, &numberings, &[], &all_kinds());
         let number = |one: &NumberAt| said(&numbered.numberings()[one.n], &one.number);
         let got: Vec<Vec<String>> =
             numbered.texts().iter().map(|text| text.all_numbers().iter().map(number).collect()).collect();

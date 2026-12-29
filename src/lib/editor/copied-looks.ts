@@ -11,10 +11,10 @@
 
 import type { DesignShown } from '$lib/api/design';
 import {
-  baseOf,
   ordinaryKind,
   POINT_KINDS,
   pointOf,
+  wayOf,
   type BasedKind,
 } from '$lib/project/model/families';
 import { formOf } from '$lib/project/model/points';
@@ -183,7 +183,7 @@ export function showToOthers(
   each('span.kind[data-kind]', (el) => {
     const id = el.getAttribute('data-kind')!;
     dress(el, kindLook(id, 'words', own, design?.kinds).words);
-    if (baseOf(id, own) !== 'mention') return;
+    if (!wayOf(id, own).includes('mention')) return;
     const [open, close] = quotesIn(language);
     el.prepend(aside(doc, open));
     el.append(aside(doc, close));

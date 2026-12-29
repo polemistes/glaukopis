@@ -1187,18 +1187,6 @@ export const designShown: design.DesignShown = {
     "caption-number": {
       "bold": true
     },
-    "character": {
-      "caps": "upper"
-    },
-    "direction": {
-      "italic": true
-    },
-    "foreign": {
-      "italic": true
-    },
-    "headword": {
-      "bold": true
-    },
     "item": {
       "signs": [
         {
@@ -1228,28 +1216,12 @@ export const designShown: design.DesignShown = {
         }
       ]
     },
-    "scene": {
-      "bold": true,
-      "caps": "upper"
-    },
-    "speaker": {
-      "caps": "small"
-    },
-    "term": {
-      "italic": true
-    },
-    "title": {
-      "italic": true
-    },
     "todo": {
       "signs": [
         {
           "before": "☐"
         }
       ]
-    },
-    "transition": {
-      "caps": "upper"
     }
   },
   "lines": {
@@ -1305,18 +1277,11 @@ export const designShown: design.DesignShown = {
   "step": 14.0,
   "styles": [
     "abstract",
-    "action",
-    "attribution",
-    "attribution-after-epigraph",
-    "attribution-after-quote",
-    "break",
     "byline",
     "caption",
     "caption-after-equation",
     "cell",
     "cell-head",
-    "character",
-    "code",
     "contents",
     "contents-1",
     "contents-2",
@@ -1324,14 +1289,10 @@ export const designShown: design.DesignShown = {
     "continued",
     "copyright",
     "dedication",
-    "dialogue",
-    "direction",
     "endnote",
     "endnote-apart",
-    "epigraph",
     "equation",
     "figure",
-    "gloss",
     "half-title",
     "heading",
     "heading-1",
@@ -1339,12 +1300,9 @@ export const designShown: design.DesignShown = {
     "heading-3",
     "heading-4",
     "heading-appendix",
-    "headword",
     "item",
     "item-2",
     "keywords",
-    "line",
-    "line-after-speaker",
     "list-of-figures",
     "list-of-tables",
     "note",
@@ -1355,12 +1313,8 @@ export const designShown: design.DesignShown = {
     "numbered-2",
     "numbered-3",
     "own-page",
-    "parenthetical",
-    "quote",
     "reference",
     "running",
-    "scene",
-    "speaker",
     "standfirst",
     "table",
     "table-caption",
@@ -1374,8 +1328,7 @@ export const designShown: design.DesignShown = {
     "title-page-subtitle",
     "title-page-title",
     "todo",
-    "todo-done",
-    "transition"
+    "todo-done"
   ],
   "tables": {
     "around": false,
@@ -1752,299 +1705,6 @@ export const styles: documents.StyleSummary[] = [
     "kind": "author-date",
     "own": false,
     "title": "Unified style sheet for linguistics"
-  }
-];
-
-export const kinds: documents.KindEntry[] = [
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "text",
-    "style": "Body Text",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "quote",
-    "id": "quote",
-    "style": "Block Text",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": "quote",
-    "family": "paragraph",
-    "group": "none",
-    "id": "epigraph",
-    "style": "Epigraph",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": "quote",
-    "family": "paragraph",
-    "group": "none",
-    "id": "attribution",
-    "style": "Attribution",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "lines",
-    "id": "line",
-    "style": "Line",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "speaker",
-    "style": "Speaker",
-    "unprinted": false,
-    "words": true
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "direction",
-    "style": "Stage Direction",
-    "unprinted": false,
-    "words": true
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "scene",
-    "style": "Scene Heading",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "action",
-    "style": "Action",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "character",
-    "style": "Character",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "dialogue",
-    "style": "Dialogue",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "parenthetical",
-    "style": "Parenthetical",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "transition",
-    "style": "Transition",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "glossary",
-    "id": "headword",
-    "style": "Headword",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "glossary",
-    "id": "gloss",
-    "style": "Gloss",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "list",
-    "id": "item",
-    "style": "",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "list",
-    "id": "numbered",
-    "style": "",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "list",
-    "id": "todo",
-    "style": "",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "caption",
-    "style": "Caption",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": "caption",
-    "family": "paragraph",
-    "group": "none",
-    "id": "table-caption",
-    "style": "Table Caption",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": true,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "code",
-    "id": "code",
-    "style": "Source Code",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "break",
-    "style": "Section Break",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "paragraph",
-    "group": "none",
-    "id": "draft",
-    "style": "",
-    "unprinted": true,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "foreign",
-    "style": "Foreign",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "title",
-    "style": "Title of a Work",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "term",
-    "style": "Term",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "mention",
-    "style": "Mention",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "caption-number",
-    "style": "Caption Number",
-    "unprinted": false,
-    "words": false
-  },
-  {
-    "asWritten": false,
-    "basedOn": null,
-    "family": "words",
-    "group": "words",
-    "id": "highlight",
-    "style": "",
-    "unprinted": false,
-    "words": false
   }
 ];
 
@@ -5216,6 +4876,115 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "note": "",
       "words": null
     }
+  }
+];
+
+export const kindsOfTypes: templates.KindsOfType[] = [
+  {
+    "design": {
+      "colours": {
+        "text": "#000000"
+      },
+      "fonts": {
+        "code": "DejaVu Sans Mono",
+        "formula": "New Computer Modern Math",
+        "heading": "Libertinus Serif",
+        "text": "Libertinus Serif"
+      },
+      "kinds": {
+        "text": {
+          "menu": true,
+          "name": "@editor-text"
+        }
+      },
+      "ordinary": "text",
+      "styles": {}
+    },
+    "id": "plain",
+    "ownKinds": []
+  },
+  {
+    "design": {
+      "colours": {
+        "text": "#000000"
+      },
+      "fonts": {
+        "code": "DejaVu Sans Mono",
+        "formula": "New Computer Modern Math",
+        "heading": "Libertinus Serif",
+        "text": "Libertinus Serif"
+      },
+      "kinds": {
+        "direction": {
+          "menu": true,
+          "name": "@editor-direction",
+          "wordsMenu": true
+        },
+        "draft": {
+          "menu": true,
+          "name": "@editor-draft",
+          "printed": false
+        },
+        "line": {
+          "menu": true,
+          "name": "@editor-verse"
+        },
+        "speaker": {
+          "menu": true,
+          "name": "@editor-speaker",
+          "wordsMenu": true
+        },
+        "text": {
+          "menu": true,
+          "name": "@editor-text"
+        }
+      },
+      "ordinary": "text",
+      "styles": {
+        "direction": {
+          "after": 6,
+          "based": "line",
+          "before": 6,
+          "between": null,
+          "hyphenate": true,
+          "indentHanging": 0,
+          "indentStart": 21,
+          "italic": true,
+          "linesApart": false
+        },
+        "line": {
+          "after": 0,
+          "align": "start",
+          "before": 0,
+          "between": 6,
+          "hyphenate": false,
+          "indentFirst": 0,
+          "indentHanging": 21,
+          "indentStart": 21,
+          "linesApart": true
+        },
+        "line-after-speaker": {
+          "between": 0
+        },
+        "speaker": {
+          "after": 0,
+          "based": "line",
+          "before": 6,
+          "between": null,
+          "caps": "small",
+          "hyphenate": true,
+          "indentHanging": 0,
+          "indentStart": 0,
+          "linesApart": false,
+          "runIn": true,
+          "runRoom": 10.5,
+          "tracking": 0.04,
+          "withNext": true
+        }
+      }
+    },
+    "id": "play",
+    "ownKinds": []
   }
 ];
 

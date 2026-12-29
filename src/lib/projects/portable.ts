@@ -49,6 +49,7 @@ import {
 } from '$lib/project/model/changing/designs';
 import type { ThreadCarried } from '$lib/project/model/changing/comments';
 import { typesetAt } from '$lib/document/documents.svelte';
+import { bringKindsOf } from '$lib/document/kinds-of-types';
 import { kindsTaken, kindsWith, type KindWhole } from '$lib/document/kinds-whole';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -831,6 +832,8 @@ export function makePortable(
       if (from && to && from !== to) makeLink(p, from, to, l);
     }
   });
+  // What did not come out of a document, as a note or a mind map, says its kinds by their ids alone.
+  if (!carried.kindsSaid) bringKindsOf(p, ids.values());
 
   // Not part of undo, as where a work is cited: it is not the writer's writing.
   for (const record of carried.references) p.putReference(structuredClone(record));

@@ -14,18 +14,23 @@
  *   it any more, and the document says that one itself, and that it is the ordinary one.
  * - Nothing is said of a kind of the writer's own, which the project keeps, nor of a point of a list or a caption and its
  *   number, which every text can have.
+ *
+ * What the texts called some kinds is said anew before that (`kindsNamedNow`): a line of verse and a point of a list had other
+ * ids once, and the highlight was a kind of words, before it was a mark with a colour.
  */
 
 import * as Y from 'yjs';
 import type { KindOfDesign } from '$lib/api/pages';
 import { DESIGN } from '../changing/designs';
 import { HELD_TYPE } from '../changing/held-types';
-import type { BasedKind } from '../families';
+import { CAPTION_KINDS, POINT_KINDS, type BasedKind } from '../families';
 import { isRecord, type Said } from '../page-designs';
+import { MARKER } from '../schema';
 import { readBasedKinds } from '../text';
 import { PROJECT } from '../types';
 import { Batch } from './batch';
 import { Looks } from './looks';
+import type { Text } from './text';
 
 type Values = Y.Map<unknown>;
 
@@ -62,19 +67,115 @@ const KINDS_THEN: Readonly<Record<string, KindOfDesign>> = {
   title: ofWords('title-of-work'),
   term: ofWords('term'),
   mention: ofWords('mention'),
-  highlight: ofWords('highlight'),
 };
 
 const ORDINARY = 'text';
 
-/** The ids that are others now. A text that has the old one is read by the new, and is left as it is. */
-const CALLED_NOW: Readonly<Record<string, string>> = { verse: 'line' };
+/** The ids that are others now. */
+const CALLED_NOW: Readonly<Record<string, string>> = { verse: 'line', list: 'item' };
+export const calledNow = (kind: string): string => CALLED_NOW[kind] ?? kind;
+
+/** The highlight that was a kind of words, of one colour. */
+const HIGHLIGHT = 'highlight';
 
 const word = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 /** The kind of words that some marks say, by the name that the mark has. */
 const kindOfMarks = (marks: unknown): string =>
   isRecord(marks) && isRecord(marks.kind) ? word(marks.kind.name) : '';
+
+/** The paragraphs in a text, and what stands among their words, however deep. */
+function* elementsIn(holder: Y.XmlFragment | Y.XmlElement): Generator<Y.XmlElement> {
+  for (const part of holder.toArray() as unknown[]) {
+    if (!(part instanceof Y.XmlElement)) continue;
+    yield part;
+    yield* elementsIn(part);
+  }
+}
+
+/** Whether some words are of the old highlight, by the marks that they have. */
+const isHighlighted = (marks: unknown) => kindOfMarks(marks) === HIGHLIGHT;
+
+/** The words in what holds them that were of the old highlight: where each stretch begins, how long it is, and the ground that it has already. */
+function highlightedIn(words: Y.XmlText): { at: number; length: number; ground: unknown }[] {
+  let is = false;
+  for (let item = words._start; item && !is; item = item.right)
+    is =
+      !item.deleted &&
+      item.content instanceof Y.ContentFormat &&
+      item.content.key === 'kind' &&
+      isHighlighted({ kind: item.content.value as unknown });
+  if (!is) return [];
+  let at = 0;
+  return (words.toDelta() as { insert: unknown; attributes?: Said }[]).flatMap((run) => {
+    const length = typeof run.insert === 'string' ? run.insert.length : 1;
+    const from = at;
+    at += length;
+    const { attributes } = run;
+    return isHighlighted(attributes) ? [{ at: from, length, ground: attributes?.ground }] : [];
+  });
+}
+
+/**
+ * Has a text call its kinds what they are called now, and the highlight that was a kind of words be the highlight that there
+ * is: the ground of the words, in the yellow of a marker pen, where they have none of another colour.
+ */
+export function* kindsNamedNow({ text, batch: begun }: Text): Generator<Batch> {
+  const batch = begun();
+  const highlights = (words: Y.XmlText) => {
+    const all = highlightedIn(words);
+    if (!all.length) return;
+    const { client, clock } = words._item!.id;
+    batch.change([HIGHLIGHT, client, clock, all], () => {
+      for (const { at, length, ground } of all)
+        words.format(at, length, { kind: null, ground: ground ?? { value: MARKER } });
+    });
+  };
+  for (const part of text.toArray() as unknown[]) if (part instanceof Y.XmlText) highlights(part);
+  for (const element of elementsIn(text)) {
+    const now =
+      element.nodeName === 'paragraph' ? CALLED_NOW[word(element.getAttribute('kind'))] : undefined;
+    if (now) batch.say(element, 'kind', now);
+    const marks: unknown = element.getAttribute('marks');
+    if (isRecord(marks) && isHighlighted(marks)) {
+      const { kind: _, ...others } = marks;
+      batch.say(element, 'marks', { ground: { value: MARKER }, ...others });
+    }
+    for (const part of element.toArray() as unknown[])
+      if (part instanceof Y.XmlText) highlights(part);
+  }
+  if (!batch.empty) yield batch;
+}
+
+/** The same of what a project says of kinds beside its texts: what one of the writer's own is based on, and what a text begins in by its label. */
+export function* basesNamedNow(doc: Y.Doc): Generator<Batch> {
+  const batch = new Batch(doc);
+  for (const [map, key] of [
+    ['passageKinds', 'basedOn'],
+    ['kinds', 'begins'],
+  ])
+    for (const [, one] of [...doc.getMap(map)].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      const now = one instanceof Y.Map ? CALLED_NOW[word(one.get(key))] : undefined;
+      if (now) batch.sayOfElement(one as Values, key, now);
+    }
+  if (!batch.empty) yield batch;
+}
+
+/**
+ * Which of the kinds that the program had then a kind was: that one, or the nearest that it was based on, and the ordinary one
+ * where it was based on none of them.
+ */
+export function kindThen(kind: string, own: readonly BasedKind[]): string {
+  const seen = new Set<string>();
+  for (let at = kind; at && !seen.has(at);) {
+    at = calledNow(at);
+    if (at in KINDS_THEN || OF_ANY_TEXT_THEN.includes(at)) return at;
+    seen.add(at);
+    at = word(own.find(({ id }) => id === at)?.basedOn);
+  }
+  return ORDINARY;
+}
+const OF_ANY_TEXT_THEN = [...Object.values(POINT_KINDS), ...CAPTION_KINDS];
 
 /** The kinds that the paragraphs of a text are of, and the words in them, and what stands among those. */
 function* kindsOf(part: unknown): Generator<string> {
@@ -95,7 +196,7 @@ function* kindsOf(part: unknown): Generator<string> {
 function withBases(kind: string, own: readonly BasedKind[]): Set<string> {
   const out = new Set<string>();
   for (let at = kind; at;) {
-    at = CALLED_NOW[at] ?? at;
+    at = calledNow(at);
     if (out.has(at)) break;
     out.add(at);
     at = word(KINDS_THEN[at]?.basedOn ?? own.find(({ id }) => id === at)?.basedOn);

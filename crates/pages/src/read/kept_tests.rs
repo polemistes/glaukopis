@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 
 use super::reading::{Item, Lane, Read, Step, What};
 use super::reading_tests::{of, printed, read_in};
-use crate::set::flow_tests::with;
+use crate::set::flow_tests::{with, with_kinds_as};
 use glaukopis_document::fixtures::{count, kind, para, text};
 use glaukopis_document::{Block, Cell, Table};
 
@@ -10,7 +10,8 @@ fn read(blocks: Vec<Block>, more: Value) -> Read {
     // A line with the source keeps with what is before it, and a name of the writer's own over something with that.
     let mut styles = json!({"source": {"withBefore": true}, "over": {"withNext": true}});
     styles.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-    read_in(&of(blocks), &with(json!({"styles": styles})), "chicago-author-date")
+    let design = with_kinds_as(with(json!({"styles": styles})), &["source", "over"]);
+    read_in(&of(blocks), &design, "chicago-author-date")
 }
 
 fn image(more: Value) -> Block {
@@ -106,6 +107,7 @@ fn a_note_to_oneself_parts_nothing_and_what_is_in_a_cell_stands_by_itself() {
         "styles": {"source": {"withBefore": true}, "over": {"withNext": true}},
         "pages": {"text": {"boxes": {"a": {"carries": {"figure": "a"}}}}}
     }));
+    let boxed = with_kinds_as(boxed, &["source", "over"]);
     let alone = read_in(&of(vec![Block::Row { items }]), &boxed, "chicago-author-date");
     assert_eq!(row(&alone), [written.as_slice(), &["figure:"]].concat());
 }

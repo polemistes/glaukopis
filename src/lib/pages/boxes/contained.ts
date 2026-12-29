@@ -9,10 +9,16 @@
 import type { BoxSaid, MapBox, PageOf } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
-import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
+import { kindName } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { isDraft } from '$lib/project/model/families';
+import {
+  hasSign,
+  isDraft,
+  isOfWords,
+  ordinaryKind,
+  POINT_KINDS,
+} from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
@@ -201,12 +207,9 @@ export function pagesTold(
 export interface StyleRow {
   name: string;
   label: string;
-  /** It is one of the type's own, of those its design has for paragraphs, and no kind of paragraph at hand. */
+  /** It is one of the type's own, of those its design has for paragraphs, and no kind of paragraph. */
   ofType?: boolean;
 }
-
-/** The kinds of paragraph that are no text a box would be set as, besides those that are not printed. */
-const NO_STYLE = new Set(['text', 'break']);
 
 /**
  * The styles that were made for text in the design of the document, by
@@ -224,20 +227,19 @@ function ownStyles(project: Project, at: string): string[] {
 
 /**
  * The styles that the text in a box can be of, besides as in the document:
- * the kinds of paragraph at hand in the project, those of the catalogue and
- * the writer's own, and the styles made for text in the design of the
+ * the kinds of paragraph of the document and the points of lists, and the styles made for text in the design of the
  * document; then those of the type, every style of its design that a
  * paragraph can be set in, as the core tells it (`DesignShown.styles`), by
  * what they are called; and the one it is of now, where that is none of them.
+ * None is a kind that is not printed, or that has a sign in the place of words, as a break.
  */
 export function textStylesOf(project: Project, at: string, now?: string | null): StyleRow[] {
   const own = kindsAt(project, at);
-  const isStyle = (name: string) => !NO_STYLE.has(name) && !isDraft(name, own);
-  // What a kind that comes with the program is of holds also where the document says something of it itself.
-  const kinds = inHand(project).filter((id) => {
-    const spec = specOf(id);
-    return isStyle(id) && (spec ? spec.family === 'paragraph' : own.some((one) => one.id === id));
-  });
+  const isStyle = (name: string) =>
+    name !== ordinaryKind() && !isDraft(name, own) && !hasSign(name, own);
+  const kinds = [...own.map(({ id }) => id), ...Object.values(POINT_KINDS)].filter(
+    (id) => isStyle(id) && !isOfWords(id, own),
+  );
   const out = new Map<string, StyleRow>();
   for (const id of kinds) out.set(id, { name: id, label: kindName(id, own) });
   for (const name of ownStyles(project, at))

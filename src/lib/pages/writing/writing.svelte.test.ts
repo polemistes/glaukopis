@@ -90,6 +90,7 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
     shownAt: () => undefined,
     styleOf: () => undefined,
+    kindsOfTypes: [],
   },
   templateUsedCached: () => null,
   styleAsked: (_: unknown, style: string) => ({ style }),
@@ -113,6 +114,7 @@ URL.revokeObjectURL = () => {};
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
+const { giveKinds } = await import('$lib/document/typed');
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
@@ -791,6 +793,8 @@ describe('a box that has no text', () => {
 describe('the kind of a paragraph', () => {
   it('is the first row of its panel, and is given to all that are marked, in one step of undo', async () => {
     const { click, editor, settled, target, project, one } = await setUp();
+    giveKinds(project, PROJECT, ['quote']);
+    project.checkpoint();
     const row = () => target.querySelector<HTMLElement>('[data-row="kind"] button');
     const kinds = () =>
       project.blocksOf(one).map((block) => block.kind === 'paragraph' && block.name);
@@ -812,7 +816,6 @@ describe('the kind of a paragraph', () => {
       action(): void;
     }[];
     const quotation = items.find((item) => item.label === 'Quotation')!;
-    expect(quotation.shortcut).toBe("Ctrl+'");
     quotation.action();
     closeMenu();
     await settled(30);

@@ -39,7 +39,6 @@
   import Highlighter from '@lucide/svelte/icons/highlighter';
   import Images from '@lucide/svelte/icons/images';
   import Italic from '@lucide/svelte/icons/italic';
-  import Languages from '@lucide/svelte/icons/languages';
   import Link2 from '@lucide/svelte/icons/link-2';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import Pilcrow from '@lucide/svelte/icons/pilcrow';
@@ -62,12 +61,13 @@
   import type { EditorView } from 'prosemirror-view';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
-  import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
+  import { languageName, newTextLanguage, t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { fieldItems } from '$lib/figures/field-view.svelte';
   import { documents } from '$lib/document/documents.svelte';
   import { insertPartItems } from '$lib/document/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
+  import { isThere } from '$lib/project/model/families';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { spellingRowItems } from '$lib/spelling/row-menu';
@@ -86,17 +86,14 @@
     languageOf,
     setLanguage,
     toggle,
-    toggleKind,
   } from './base/commands';
-  import { specOf, WORD_KINDS } from './base/kinds';
   import LanguageDialog from './LanguageDialog.svelte';
-  import { newPassageKind } from './own-kinds.svelte';
   import { targetsAt, toggleTarget } from './base/targets';
   import { editorUi, hooksOf } from './base/ui.svelte';
   import { numberItems } from './numbers-put';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';
-  import { changeOwn, iconOf, lookItems, nameOf, paragraphKinds, run } from './kind-menu';
+  import { iconOf, kindsFor, nameOf, paragraphKinds, run, wordsKinds } from './kind-menu';
   import ParagraphKind from './ParagraphKind.svelte';
   import { insertTab } from './spaces';
 
@@ -187,17 +184,18 @@
   const name = $derived(s?.kind === 'title');
   /** The element whose text has the cursor, or, where none has it, the one in view: its document sets the tools. */
   const element = $derived(elementOf(s?.view) ?? s?.element ?? at ?? null);
-  /** The kind of words at the cursor, or the first in what is selected. One of the writer's own that was deleted is none. */
+  /** The kind of words at the cursor, or the first in what is selected. One that the document does not have is none. */
   const wordKind = $derived.by(() => {
     const kind = s ? kindMarkOf(s.view.state) : null;
-    return kind && (specOf(kind.name) || project?.passageKind(kind.name)) ? kind : null;
+    return kind && isThere(kind.name, kindsFor(project, element)) ? kind : null;
   });
-  /** What the button of the words kind says: the kind at the cursor, foreign words with their language; else the menu's name. */
+  /** What the button of the words kind says: the kind at the cursor, with the language that it was given with; else the menu's name. */
   const wordsLabel = $derived(
     wordKind
-      ? wordKind.name === 'foreign' && wordKind.lang
-        ? `${nameOf(project, 'foreign', element)}: ${languageName(wordKind.lang)}`
-        : nameOf(project, wordKind.name, element)
+      ? [
+          nameOf(project, wordKind.name, element),
+          ...(wordKind.lang ? [languageName(wordKind.lang)] : []),
+        ].join(': ')
       : t('editor-words-kind'),
   );
   /** The language of the passage at the cursor, or the first in what is selected, where it has one of its own. */
@@ -253,12 +251,10 @@
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
   );
-  // What the document is made with. A text of no project has no document.
+  // What the document is made with, and the types, whose kinds can be brought into any text.
   $effect(() => {
-    if (project) documents.load();
+    void documents.load();
   });
-  /** The kinds of words of the writer's own: none where there is no project. */
-  const ownWords = $derived((project?.passageKinds ?? []).filter((k) => k.family === 'words'));
 
   /** The element whose text an editor holds. */
   function elementOf(view: EditorView | undefined): string | undefined {
@@ -501,7 +497,7 @@
     label: t('editor-words-kind'),
     icon: WholeWord,
     disabled: !s || name,
-    items: s ? wordsItems(s.view) : [],
+    items: s ? wordsKinds(project, element, s.view) : [],
   });
   const asMarks = (withButtons = false): MenuItem => ({
     kind: 'submenu',
@@ -682,66 +678,9 @@
     });
   }
 
-  // ---- the kinds of words ----
-
-  /**
-   * The kinds of words: roles whose look the design gives, so that a term
-   * is a term in every format. Foreign words with their language, those of
-   * the catalogue, the writer's own; then the making of a kind. The language
-   * of a passage is no kind, and is set from the menu of spelling.
-   */
-  function wordsItems(view: EditorView): MenuItem[] {
-    const ofWords = (id: string): MenuItem => ({
-      label: nameOf(project, id, element),
-      hint: specOf(id)?.hint(),
-      icon: iconOf(id),
-      checked: wordKind?.name === id,
-      action: () => run(toggleKind(id), view),
-    });
-    // The languages foreign words may be in: that of the text first.
-    const language = ofDocument?.settings.language;
-    const tags = [...(language ? [language] : []), ...TEXT_LANGUAGES.filter((l) => l !== language)];
-    const foreign: MenuItem = {
-      kind: 'submenu',
-      label: t('editor-foreign'),
-      icon: Languages,
-      items: tags.map((tag) => ({
-        label: languageName(tag),
-        hint: tag === language ? t('editor-foreign-of-text') : undefined,
-        checked: wordKind?.name === 'foreign' && wordKind.lang === tag,
-        action: () => run(toggleKind('foreign', tag), view),
-      })),
-    };
-    // The kinds of words, then a speaker and a direction within a line.
-    // The highlight that was a kind of words is a mark with a colour now.
-    const catalogued = WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight');
-    return [
-      foreign,
-      ...catalogued.map((id) => ofWords(id)),
-      ...ownWords.map((k) => ofWords(k.id)),
-      ...(project
-        ? [
-            { kind: 'separator' as const },
-            {
-              label: t('editor-words-make'),
-              icon: Plus,
-              // The kind is put on the words that were selected when it is made.
-              action: () => newPassageKind('words', (id) => run(toggleKind(id), view)),
-            },
-            ...changeOwn(project, 'words'),
-            ...lookItems(
-              project,
-              'words',
-              ['foreign', ...catalogued].filter((id) => specOf(id)?.family === 'words'),
-            ),
-          ]
-        : []),
-    ];
-  }
-
   function wordsKind(event: MouseEvent) {
     const view = s?.view;
-    if (view) open(event, wordsItems(view));
+    if (view) open(event, wordsKinds(project, element, view));
   }
 </script>
 
@@ -774,7 +713,7 @@
       onclick={wordsKind}
     >
       {#if little}
-        {@const Icon = wordKind ? iconOf(wordKind.name) : WholeWord}
+        {@const Icon = wordKind ? iconOf(wordKind.name, kindsFor(project, element)) : WholeWord}
         <Icon {size} />
       {:else}
         <span class="truncate">{wordsLabel}</span>

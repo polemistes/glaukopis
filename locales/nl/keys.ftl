@@ -59,7 +59,6 @@ keys-writing-smallcaps = Klein kapitaal
 keys-writing-strike = Doorgehaald
 keys-writing-raised = Verhoogd
 keys-writing-lowered = Verlaagd
-keys-writing-quotation = Citaat
 keys-writing-list = Lijst
 keys-writing-numbered = Genummerde lijst
 keys-writing-line = Een nieuwe regel in dezelfde alinea

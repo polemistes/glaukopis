@@ -137,14 +137,7 @@
         "before": 20,
         "after": 6
       },
-      "heading-subsection": {
-        "colour": "@accent",
-        "weight": 700,
-        "grid": false,
-        "scale": 1.05,
-        "before": 13,
-        "after": 2
-      },
+      "heading-subsection": {"colour": "@accent", "weight": 700, "grid": false, "scale": 1.05, "before": 13, "after": 2},
       "heading-appendix": {"sign": "A"},
       "figure": {"before": 13, "after": 13, "grid": false},
       "table": {"before": 13, "after": 13, "grid": false},
@@ -154,15 +147,30 @@
       "cell-head": {"colour": "@accent", "weight": 700},
       "note": {"scale": 0.8, "lineScale": 0.7692, "align": "start", "grid": false},
       "abstract": {"grid": false},
-      "quote": {"grid": false},
-      "reference": {"grid": false},
-      "code": {"ground": "@pale", "inset": 6, "grid": false},
-      "contents-part": {
-        "weight": 600,
+      "quote": {
+        "scale": 0.9048,
+        "lineScale": 0.9286,
+        "indentStart": 14,
+        "indentEnd": 14,
+        "indentFirst": 0,
         "before": 7,
-        "colour": "@accent",
-        "tabs": [{"align": "end", "past": true}]
+        "after": 7,
+        "between": 0,
+        "grid": false
       },
+      "reference": {"grid": false},
+      "code": {
+        "align": "start",
+        "indentFirst": 0,
+        "lineScale": 0.8571,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "ground": "@pale",
+        "inset": 6,
+        "grid": false
+      },
+      "contents-part": {"weight": 600, "before": 7, "colour": "@accent", "tabs": [{"align": "end", "past": true}]},
       "contents-chapter": {
         "indentStart": 0,
         "weight": 400,
@@ -175,7 +183,16 @@
         "before": 0,
         "tabs": [{"align": "end", "fill": ".", "past": true}]
       },
-      "title-page-title": {"colour": "@accent", "weight": 700}
+      "title-page-title": {"colour": "@accent", "weight": 700},
+      "epigraph": {"based": "quote", "align": "start", "indentStart": 100, "indentEnd": 0, "after": 14},
+      "attribution": {"based": "quote", "align": "end"},
+      "attribution-after-quote": {"between": 0},
+      "attribution-after-epigraph": {"between": 0},
+      "headword": {"indentFirst": 0, "weight": 600, "before": 7, "withNext": true},
+      "gloss": {"indentFirst": 0, "indentStart": 28, "after": 7},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

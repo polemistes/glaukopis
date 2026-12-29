@@ -5,13 +5,14 @@
  * A kind is its name and what is said of it, and a paragraph of any kind is
  * written in the same way, as a block by the name of the kind. What is asked of
  * a kind (`project/model/families.ts`) is whether it is what a text is, the
- * ordinary paragraph, a point of a list or a break, and whether it is kept as
- * written; never what it is called.
+ * ordinary paragraph or a point of a list, whether a paragraph of it that has no words prints a sign, and
+ * whether it is kept as written; never what it is called.
  *
  * What a document has of kinds is known before any text of it is written or
  * read (`kindsOfElements`), from what the file says of its documents and of the
- * writer's own kinds. The list that comes with the program is asked for
- * whether a kind is there at all, after that of the document (`isKnown`).
+ * writer's own kinds. Beside those there is what every text can have
+ * (`isKnown`). Whoever makes a project of a file has its documents given the kinds
+ * that its texts are read as and that no document of it says (`document/kinds-of-types.ts`).
  *
  * Kinds are named here for the reader alone. Org has blocks of its own for
  * verse, a quotation, source code, an example, a comment and what is centred,
@@ -25,11 +26,9 @@ import { DESIGN } from '$lib/project/model/changing/designs';
 import { HELD_TYPE } from '$lib/project/model/changing/held-types';
 import { kindsIn } from '$lib/project/model/document-kinds';
 import {
-  CAPTION_KINDS,
-  CAPTION_NUMBER,
+  hasSign,
   isAsWritten,
-  isBreak,
-  KIND_FACTS,
+  isThere,
   ordinaryKind,
   pointOf,
   POINT_KINDS,
@@ -46,7 +45,7 @@ export const ORDINARY = ordinaryKind();
 
 /** The points of a list that every text can have, by what stands before each: a bullet, a number, or a box to tick. */
 export const POINTS = POINT_KINDS;
-export { isAsWritten, isBreak, pointOf };
+export { hasSign, isAsWritten, isThere, pointOf };
 
 /** The kind that a line of hyphens is read as. */
 export const BREAK = 'break';
@@ -70,17 +69,8 @@ export const ORG_BLOCKS: ReadonlyMap<string, string> = new Map([
   ['center', ORDINARY],
 ]);
 
-/** What every text can have, whatever kinds its document has: an ordinary paragraph, a point of a list, a caption and what that begins with. */
-const OF_ANY_TEXT: ReadonlySet<string> = new Set([
-  ORDINARY,
-  ...Object.values(POINTS),
-  ...CAPTION_KINDS,
-  CAPTION_NUMBER,
-]);
-
-/** Whether there is a kind of an id where no document says one: what every text can have, and what the list that comes with the program has. */
-export const isKnown = (id: string): boolean =>
-  OF_ANY_TEXT.has(id) || Object.hasOwn(KIND_FACTS, id);
+/** Whether there is a kind of an id where no document says one: what every text can have, an ordinary paragraph, a point of a list, a caption and what that begins with. */
+export const isKnown = (id: string): boolean => isThere(id);
 
 /** Under which each element of a file stands, both by their places in it: the nearest before it that stands higher; the first, which is the project, under none. */
 export function parentsOf(elements: readonly Pick<OrgElement, 'depth'>[]): (number | null)[] {

@@ -1267,6 +1267,44 @@ export class App {
     await this.barMenu('data-words-kind', item);
   }
 
+  /** Presses an entry of the menus that are open, the latest first, by the whole of its name; whether there was one. */
+  async menuEntry(name) {
+    return this.exec(
+      `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
+         .filter((i) => i.offsetParent !== null)
+         .reverse()
+         .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
+       item?.click();
+       return !!item;`,
+      name,
+    );
+  }
+
+  /**
+   * Gives a kind to the paragraphs selected, or to the words (`words`), by its name: one that the document has, and else that of
+   * another document type, which is brought into the document. `type` is what that is called; the first that has it where none is said.
+   */
+  async chooseKind(name, { type, words = false } = {}) {
+    await this.barMenu(words ? 'data-words-kind' : 'data-paragraph-kind');
+    if (!(await this.menuEntry(name))) {
+      if (!(await this.menuEntry('Other document types'))) throw new Error(`no kind ${name}, and none of other types`);
+      await sleep(250);
+      const types = type
+        ? [type]
+        : await this.exec(
+            `return Array.from(Array.from(document.querySelectorAll('.menu')).at(-1).querySelectorAll('[role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim());`,
+          );
+      let given = false;
+      for (const one of types) {
+        if (!(await this.menuEntry(one))) throw new Error(`no document type ${one} has kinds that are not here`);
+        await sleep(250);
+        if ((given = await this.menuEntry(name))) break;
+      }
+      if (!given) throw new Error(`no kind ${name} in ${types.join(', ')}`);
+    }
+    await sleep(300);
+  }
+
   /**
    * Opens the menu of the element in view, by a right click on its name, the
    * last crumb of the path, which the text does not show over its text;

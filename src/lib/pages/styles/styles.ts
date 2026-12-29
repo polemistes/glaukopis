@@ -8,9 +8,8 @@ import type { OwnKind } from '$lib/api/documents';
 import type { KindOf } from '$lib/api/pages';
 import { isRecord } from '$lib/document/laid';
 import { designReader } from '$lib/document/levels';
-import { CATALOGUE, specOf } from '$lib/editor/base/kinds';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { pointOf } from '$lib/project/model/families';
+import { isOfWords as isKindOfWords, OF_ANY_TEXT, pointOf } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { styleTold } from '../told';
 
@@ -25,16 +24,15 @@ const WORDS = new Set([
   ...['number-margin', 'number-text', 'line-margin', 'formula', 'note-call', 'entry-authors'],
 ]);
 
-/** Whether a style is of words: by what it is, or as the document has a kind of that name, or the program. */
-function isOfWords(own: readonly OwnKind[], name: string): boolean {
-  if (WORDS.has(name) || name.endsWith('-sign')) return true;
-  const kind = own.find(({ id }) => id === name) ?? specOf(name);
-  return kind?.family === 'words';
-}
+/** Whether a style is of words: by what it is, or as that of a kind of words. */
+const isOfWords = (own: readonly OwnKind[], name: string): boolean =>
+  WORDS.has(name) || name.endsWith('-sign') || isKindOfWords(name, own);
 
 /** The styles of the signs and the numbers of lists, of each kind of them, those of a ticked point among them. */
 const signsOfLists = (own: readonly OwnKind[]): string[] => [
-  ...[...CATALOGUE, ...own].flatMap(({ id }) => (pointOf(id, own) ? [`${id}-sign`] : [])),
+  ...[...OF_ANY_TEXT, ...own.map(({ id }) => id)].flatMap((id) =>
+    pointOf(id, own) ? [`${id}-sign`] : [],
+  ),
   'todo-done-sign',
 ];
 
@@ -47,7 +45,7 @@ export function stylesOf(project: Project, at: string): Style[] {
   const own = kindsAt(project, at);
   const names = new Set([
     ...Object.keys(isRecord(said) ? said : {}),
-    ...CATALOGUE.map(({ id }) => id),
+    ...OF_ANY_TEXT,
     ...own.map(({ id }) => id),
     ...signsOfLists(own),
     ...OF_NUMBERS,

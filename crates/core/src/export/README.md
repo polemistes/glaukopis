@@ -43,7 +43,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
   alone. `word/right.rs` and `writer/content.rs` give the look to the whole field.
 - **Word and Writer go by the kinds that the document is handed over with**, and by no list of the program's: the style has
   the name of the kind, as the window says it, and nothing asks which kind one is. A form for them is made so
-  (`MadeFor::word_processor`). The others still go by the list that comes with the program.
+  (`MadeFor::word_processor`). In the others a few kinds are known by their ids, for how
+  their paragraphs are grouped and what their styles are called (`crates/core/src/written/kinds.rs`), and nothing else in the
+  program asks for a kind so.
 - **A choice lets go of a part of `Form`** (`Form::chosen`), and what writes the file asks the form alone: *Plain* leaves the
   styles their names, *None* takes the head and the foot out of the page. A new choice is a field of `Choices` with what holds
   at first, a line of `offered`, and a row in the window (`src/lib/print/FileChoices.svelte`).

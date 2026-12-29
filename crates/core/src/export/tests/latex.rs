@@ -75,7 +75,8 @@ fn names_are_set_as_the_design_says_and_one_in_another_style_alone() {
 #[test]
 fn every_kind_of_paragraph_is_an_environment_set_as_the_design_says() {
     let Some(s) = setup() else { return };
-    let r = something_of_everything(&s, "plain");
+    let mut r = something_of_everything(&s, "plain");
+    r.says(crate::document::fixtures::kinds_said());
     let l = latex(&s, &r);
     for (name, says) in [
         ("Epigraph", "\\fontsize{9.5bp}{13bp}\\selectfont\\raggedright\\leftskip=100bp"),

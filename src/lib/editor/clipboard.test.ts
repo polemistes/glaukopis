@@ -14,6 +14,7 @@ import { citationLabel } from './base/references.svelte';
 import { citationWritten } from '$lib/references/written';
 import { bodySchema, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { titlePlugins } from './plugins';
+import { KINDS } from '$lib/document/typed';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */
 function pasted(text: string): string[] {
@@ -134,7 +135,7 @@ describe('what is copied', () => {
         ]),
       ]),
     ]);
-  const seen = (slice: Slice) => seenText(slice, { language: 'en' });
+  const seen = (slice: Slice) => seenText(slice, { language: 'en', own: KINDS });
 
   it('is as it is seen: a break a new line, no signs, a citation as shown, a note in brackets, points with their bullets and numbers set in by their depth, a table in rows', () => {
     expect(seen(new Slice(doc().content, 0, 0))).toBe(
@@ -198,7 +199,10 @@ describe('what is copied', () => {
 
   it('as HTML has lists as lists, nested within their points, and quotations as block quotations', () => {
     const holder = document.createElement('div');
-    holder.innerHTML = copiedOf(new Slice(doc().content, 0, 0), { language: 'en' }).html;
+    holder.innerHTML = copiedOf(new Slice(doc().content, 0, 0), {
+      language: 'en',
+      own: KINDS,
+    }).html;
     expect(holder.querySelector('ul > li > p[data-kind="item"]')?.textContent).toBe('One');
     expect([...holder.querySelectorAll('ul > li > ol > li > p')].map((e) => e.textContent)).toEqual(
       ['First', 'Second'],

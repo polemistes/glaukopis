@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use super::written::{is_white, named_in};
 use super::{HEADINGS, NumberSaid, Numbering, NumberingsTurned, Numbers, NumbersSaid, TABLES};
-use crate::kinds::{OwnKind, facts, is_draft, renamed};
+use crate::kinds::{OwnKind, facts, is_draft, way_of};
 use crate::steps::Step;
 use crate::{Block, Inline, Table};
 
@@ -208,16 +208,7 @@ pub(super) fn counts_kind(of: &Numbering, kind: &str, own: &[OwnKind]) -> bool {
     if facts.unprinted {
         return false;
     }
-    let mut seen = HashSet::new();
-    let mut at = Some(renamed(kind));
-    while let Some(kind) = at.filter(|at| seen.insert(*at)) {
-        if let Some(said) = of.kinds.get(kind) {
-            return *said;
-        }
-        let based = own.iter().find(|one| one.id == kind).map(|one| one.based_on.trim());
-        at = based.filter(|based| !based.is_empty()).map(renamed);
-    }
-    !facts.is_caption()
+    way_of(kind, own).find_map(|kind| of.kinds.get(kind)).copied().unwrap_or(!facts.is_caption)
 }
 
 struct Finder<'a> {

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use tauri::{AppHandle, State};
 
-use glaukopis_core::templates::{Template, TemplateSummary};
+use glaukopis_core::templates::{KindsOfType, Template, TemplateSummary};
 
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -13,6 +13,12 @@ use crate::state::AppState;
 #[tauri::command(async)]
 pub fn templates_list(state: State<'_, AppState>) -> CommandResult<Vec<TemplateSummary>> {
     Ok(state.templates.list())
+}
+
+/// The kinds of paragraph and of words that each type brings, with how they look.
+#[tauri::command(async)]
+pub fn templates_kinds(state: State<'_, AppState>) -> CommandResult<Vec<KindsOfType>> {
+    Ok(state.templates.kinds())
 }
 
 #[tauri::command(async)]

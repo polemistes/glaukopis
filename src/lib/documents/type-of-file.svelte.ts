@@ -6,8 +6,9 @@
 
 import { SvelteMap } from 'svelte/reactivity';
 import type { Imported } from '$lib/api/imported';
+import { takeImported } from '$lib/document/imported';
 import { levelsAt, type Levels } from '$lib/document/levels';
-import { makeImported, type DepthMade, type StyleChoice } from '$lib/project/model/import';
+import type { DepthMade, StyleChoice } from '$lib/project/model/import';
 import { PROJECT } from '$lib/project/model/types';
 import { becomes, madeOf } from './levels';
 import { mayBeNamelessAt } from './numbers';
@@ -52,7 +53,7 @@ export class TypeOfFile extends TypeToBe {
   chooseFor(imported: Imported, title: string, styles?: ReadonlyMap<number, StyleChoice>) {
     return this.choose((project) => {
       project.begin(title);
-      makeImported(project, PROJECT, beginningOf(imported), title, styles, true);
+      takeImported(project, PROJECT, beginningOf(imported), title, styles, true);
     });
   }
 }

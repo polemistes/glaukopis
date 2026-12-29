@@ -5,10 +5,20 @@ import type { Numbering } from '$lib/api/numberings';
 import { br, everything, mark, p, place, t, trapBlocks, TRAPS } from './fixtures';
 import { normalInlines } from './inline';
 import { readProperties, writeProperties } from './properties';
-import { readBlocks, readProject } from './read';
+import { readBlocks as readOf, readProject } from './read';
 import type { OrgProject } from './types';
-import { writeBlocks, writeProject } from './write';
+import { writeBlocks as writeOf, writeProject } from './write';
+import { KINDS } from '$lib/document/typed';
 import { growth } from '$lib/util/growth';
+
+/** A text of a document that has every kind that the types bring, and those of the writer's own, where nothing else is said. */
+type Options = NonNullable<Parameters<typeof writeOf>[1]>;
+const inDocument = (options: Options = {}): Options => ({
+  documentKinds: [...KINDS, ...(options.paragraphKinds ?? [])],
+  ...options,
+});
+const writeBlocks = (blocks: Block[], options?: Options) => writeOf(blocks, inDocument(options));
+const readBlocks = (text: string, options?: Options) => readOf(text, inDocument(options));
 
 /** Blocks as the Org form holds them: empty paragraphs dropped, as Org has none, and words in their plain form. */
 function normal(blocks: readonly Block[]): Block[] {
@@ -524,7 +534,7 @@ describe('the Org form of a text', () => {
             t(' '),
             t('word', { kind: { name: 'mention', lang: '' } }),
             t(' '),
-            t('words', { kind: { name: 'highlight', lang: '' } }),
+            t('words', { ground: { value: '#ffe066' } }),
             t(' '),
             t('Me.', { kind: { name: 'speaker', lang: '' } }),
             t(' '),
@@ -549,7 +559,7 @@ describe('the Org form of a text', () => {
       ),
     ).toBe(
       lines(
-        '*bold* /italic/ _under_ +struck+ ~code~ x^{2} H_{2}O [[https://example.org][words]] [Small]{sc} [λόγος]{foreign lang=grc} [Iliad]{title} [kleos]{term} [word]{mention} [words]{highlight} [Me.]{speaker} [aside]{direction} [Argo]{ships-name} [Hom]{em}eric [Nagy 1979, 73]{found key=nagy1979 id=f1 by=key items=[{"key":"nagy1979"}]}',
+        '*bold* /italic/ _under_ +struck+ ~code~ x^{2} H_{2}O [[https://example.org][words]] [Small]{sc} [λόγος]{foreign lang=grc} [Iliad]{title} [kleos]{term} [word]{mention} [words]{ground=#ffe066} [Me.]{speaker} [aside]{direction} [Argo]{ships-name} [Hom]{em}eric [Nagy 1979, 73]{found key=nagy1979 id=f1 by=key items=[{"key":"nagy1979"}]}',
       ),
     );
   });
@@ -847,11 +857,11 @@ describe('the Org form of a text', () => {
     );
     expect(text.match(/(?<=BEGIN_).*/g)).toEqual([
       ...['k9Fz', 'k9fz', 'id:Quote', 'id:row', 'id:comment', 'id:a%20;b', 'link', 'aside'],
-      ...['aside-2', 'id:gone', 'speaker'],
+      ...['aside-2', 'id:gone', 'id:speaker'],
     ]);
     expect(text.match(/(?<=x\]\{)[^}]*/g)).toEqual([
       ...['k9Fz', 'k9fz', 'Quote', 'row', 'comment', 'kind name=id:a%20;b', 'kind name=link'],
-      ...['aside', 'aside-2', 'kind name=id:gone', 'speaker'],
+      ...['aside', 'aside-2', 'kind name=id:gone', 'kind name=id:speaker'],
     ]);
     // By hand, in other letters: what Org has of its own, and a kind that is there in small ones.
     expect(readBlocks('#+begin_QUOTE\nx\n#+end_quote\n#+BEGIN_ASIDE\ny\n#+END_ASIDE')).toEqual([
@@ -1068,7 +1078,10 @@ describe('the Org form of a text', () => {
       { id: 'k9', name: 'Stars', family: 'paragraph', basedOn: 'break', order: 'a' },
     ];
     const blocks = [p([t('One')]), p([], 'k9'), p([t('Two')])];
-    expect(readBlocks(writeBlocks(blocks, { paragraphKinds }), { paragraphKinds })).toEqual(blocks);
+    // Its look says that it prints a sign, as that of the break does which it is based on.
+    const documentKinds = [...KINDS, ...paragraphKinds.map((kind) => ({ ...kind, hasSign: true }))];
+    const options = { paragraphKinds, documentKinds };
+    expect(readBlocks(writeBlocks(blocks, options), options)).toEqual(blocks);
   });
 
   it('has the headings of a table whose cells span as they were', () => {
@@ -1172,17 +1185,10 @@ describe('the Org form of a text', () => {
 });
 
 describe('the ground of words and the sheets of an earlier version, in Org', () => {
-  it('writes a ground in the bracket; the highlight that is a kind of words is another thing', () => {
-    expect(
-      written([
-        p([
-          t('Plain '),
-          t('marked', { ground: { value: '#ffe066' } }),
-          t(' and '),
-          t('of the kind', { kind: { name: 'highlight', lang: '' } }),
-        ]),
-      ]),
-    ).toBe(lines('Plain [marked]{ground=#ffe066} and [of the kind]{highlight}'));
+  it('writes a ground in the bracket', () => {
+    expect(written([p([t('Plain '), t('marked', { ground: { value: '#ffe066' } })])])).toBe(
+      lines('Plain [marked]{ground=#ffe066}'),
+    );
   });
 
   it('reads what stood on a sheet of rich text as ordinary text', () => {

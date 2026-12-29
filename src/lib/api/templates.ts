@@ -174,6 +174,17 @@ export interface ChoiceOption {
   without?: string[];
 }
 
+/**
+ * What a type brings of kinds of paragraph and of words, for one of them to be brought into a document of another type: as
+ * much of its design as they are and look by, `kinds`, `ordinary`, their `styles` with those that these are based on, and the
+ * `colours` and `fonts`; and the writer's own kinds, which a type of theirs carries beside its design.
+ */
+export interface KindsOfType {
+  id: string;
+  design: Design;
+  ownKinds: OwnKind[];
+}
+
 // ---- the catalogue of kinds of elements that make a document ----
 
 export type PartPlace = 'front' | 'back' | 'here' | 'cover' | 'none';
@@ -189,6 +200,8 @@ export interface PartKindEntry {
 }
 
 export const templatesList = () => call<TemplateSummary[]>('templates_list');
+/** The kinds that each type of the list brings, in the order of the list. */
+export const templatesKinds = () => call<KindsOfType[]>('templates_kinds');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
 /** The design of a type: its own, or that of the nearest it is based on, or the plain one. */
 export const templatesDesign = (id: string) => call<Design>('templates_design', { id });

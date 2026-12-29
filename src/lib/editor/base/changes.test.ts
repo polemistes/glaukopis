@@ -6,11 +6,12 @@ import { withinLines } from './changes';
 import { redrawShape } from '../lines-shown';
 import { bodySchema } from '$lib/project/model/schema';
 import { editorOf, shapeOf, text, type } from '../testing';
+import { KINDS } from '$lib/document/typed';
 
 const views: EditorView[] = [];
 
 function at(blocks: string[], own: { id: string; basedOn: string; name?: string }[] = []) {
-  const v = editorOf(blocks, { passageKinds: () => own });
+  const v = editorOf(blocks, { passageKinds: () => [...KINDS, ...own] });
   views.push(v);
   return v;
 }
@@ -129,7 +130,7 @@ describe('what is drawn over a text, on every change', () => {
   it('is drawn anew when the kinds of the writer`s own are renamed', () => {
     let own = [{ id: 'chorus', basedOn: 'line', name: 'Chorus' }];
     const v = editorOf(['chorus: Strophe|', 'chorus: Antistrophe'], {
-      passageKinds: () => own,
+      passageKinds: () => [...KINDS, ...own],
     });
     views.push(v);
     const label = () => v.dom.querySelector<HTMLElement>('.run-label')?.dataset.name;

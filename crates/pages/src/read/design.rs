@@ -668,10 +668,7 @@ impl Design {
             return Some(based.to_owned());
         }
         if let Some(kind) = own.iter().find(|k| k.id == style) {
-            return Some(if kind.based_on.is_empty() { TEXT.into() } else { kinds::renamed(&kind.based_on).into() });
-        }
-        if let Some(entry) = kinds::entry_of(style) {
-            return Some(entry.based_on.unwrap_or(TEXT).into());
+            return Some(if kind.based_on.is_empty() { TEXT.into() } else { kind.based_on.clone() });
         }
         // The name of a level or an other part is based on that of the level it is like, and on `heading`.
         if let Some(id) = style.strip_prefix("heading-")
@@ -747,11 +744,7 @@ impl Design {
     /// All that is said of a kind by itself: a kind of paragraph as a paragraph
     /// of it, and a kind of words as words of it in the running text.
     pub fn of_kind(&self, style: &str, own: &[OwnKind]) -> Said {
-        let words = own.iter().find(|k| k.id == style).map_or_else(
-            || kinds::entry_of(style).is_some_and(|e| e.family == kinds::Family::Words),
-            |k| k.family == kinds::Family::Words,
-        );
-        if !words {
+        if !kinds::is_of_words(style, own) {
             return self.paragraph(style, 0, own);
         }
         let mut said = self.paragraph(TEXT, 0, own);
@@ -867,13 +860,13 @@ impl Design {
     /// paragraph (`sign`); in the order of their names. Known by what the engine
     /// does with each, and never by what a style is called.
     pub fn text_styles(&self, own: &[OwnKind]) -> Vec<String> {
-        let of_words = |name: &str| {
-            OF_WORDS.contains(&name)
-                || kinds::entry_of(name).is_some_and(|e| e.family == kinds::Family::Words)
-                || own.iter().any(|k| k.id == name && k.family == kinds::Family::Words)
+        // One that a mark has too, as `code`, is of paragraphs where the document has a kind of paragraphs so called.
+        let of_words = |name: &str| match own.iter().find(|kind| kind.id == name) {
+            Some(kind) => kind.family == kinds::Family::Words,
+            None => OF_WORDS.contains(&name) || kinds::is_of_words(name, own),
         };
         let sign = |name: &str| {
-            name.strip_suffix("-sign").is_some_and(|of| self.styles.contains_key(of) || kinds::entry_of(of).is_some())
+            name.strip_suffix("-sign").is_some_and(|of| self.styles.contains_key(of) || kinds::is_there(of, own))
         };
         let words = |name: &str| self.chain(name, own).iter().any(|n| of_words(n));
         self.styles.keys().filter(|name| !sign(name) && !words(name)).cloned().collect()
@@ -987,13 +980,14 @@ fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
 }
 
 /// The styles the engine lays over words it sets or marks, and never over a
-/// paragraph by itself: the marks of words (`MARKS` in `reading.rs`, but for
-/// `code`, which is a kind of paragraph too), and what it puts among words of
+/// paragraph by itself: the marks of words (`MARKS` in `reading.rs`), of which a
+/// document can have a kind of paragraph called `code` too, and what it puts among words of
 /// its own, the numbers of numberings and of notes, the words beside a line, a formula
 /// and the authors in a contents.
-pub const OF_WORDS: [&str; 15] = [
+pub const OF_WORDS: [&str; 16] = [
     "lead",
     "link",
+    "code",
     "smallcaps",
     "underline",
     "strike",
@@ -1068,7 +1062,14 @@ mod tests {
     use super::super::sheet::BoxDesign;
     use super::super::standing::Standing;
     use super::*;
+    use glaukopis_document::fixtures::{all_kinds, kinds_said};
+    use glaukopis_document::kinds::{CAPTION, CAPTION_NUMBER, TABLE_CAPTION};
     use serde_json::json;
+
+    /// The plain design with the kinds of the tests.
+    fn with_kinds() -> Design {
+        design(laid_over(&Design::plain_said(), &kinds_said()))
+    }
 
     fn design(v: Value) -> Design {
         serde_json::from_value(v).unwrap()
@@ -1320,7 +1321,7 @@ mod tests {
 
     #[test]
     fn a_kind_of_the_writers_own_is_as_what_it_is_based_on() {
-        let d = Design::plain();
+        let d = with_kinds();
         let own = [OwnKind { id: "k1".into(), based_on: "quote".into(), ..Default::default() }];
         assert_eq!(d.paragraph("k1", 0, &own), d.paragraph("quote", 0, &own));
         // Words of a kind take nothing of the text at the foot of it.
@@ -1394,9 +1395,12 @@ mod tests {
                 assert!(d.styles.contains_key(style), "{kind}: {style}");
             }
         }
-        // Every kind that comes with the program is told apart from the text, but those that say nothing.
-        for entry in kinds::CATALOGUE.iter().filter(|e| !matches!(e.id, "text" | "draft" | "mention" | "highlight")) {
-            assert!(d.styles.contains_key(entry.id), "{}", entry.id);
+        // It says how what every text has looks, and nothing of any kind: those are of the types that bring them.
+        for every in [CAPTION, TABLE_CAPTION, CAPTION_NUMBER, "item", "numbered", "todo"] {
+            assert!(d.styles.contains_key(every), "{every}");
+        }
+        for kind in all_kinds().iter().filter(|kind| !matches!(kind.id.as_str(), "text" | "code")) {
+            assert!(!d.styles.contains_key(&kind.id), "{}", kind.id);
         }
     }
     /// What a type of one's own is saved with: the design and all that the
@@ -1453,11 +1457,12 @@ mod tests {
     /// style of a paragraph: not one of words, nor one based on such, nor a sign.
     #[test]
     fn the_styles_a_paragraph_can_be_set_in() {
-        let mut d = Design::plain();
+        let mut d = with_kinds();
         d.styles.insert("pull".into(), Said::from_iter([("based".into(), json!("strong"))]));
         d.styles.insert("kicker".into(), Said::from_iter([("based".into(), json!("standfirst"))]));
-        let own =
-            [OwnKind { id: "k1".into(), family: kinds::Family::Words, based_on: "text".into(), ..Default::default() }];
+        let k1 =
+            OwnKind { id: "k1".into(), family: kinds::Family::Words, based_on: "text".into(), ..Default::default() };
+        let own: Vec<OwnKind> = all_kinds().into_iter().chain([k1]).collect();
         d.styles.insert("k1".into(), Said::new());
         let styles = d.text_styles(&own);
         for can in ["text", "standfirst", "abstract", "quote", "code", "title-page", "title-page-title", "kicker"] {
@@ -1468,9 +1473,8 @@ mod tests {
         {
             assert!(!styles.iter().any(|s| s == cannot), "{cannot}: {styles:?}");
         }
-        // The marks of words the engine reads are all among them.
-        for mark in super::super::reading::MARKS.iter().filter(|m| **m != "code") {
-            assert!(OF_WORDS.contains(mark), "{mark}");
-        }
+        // The marks of words the engine reads are all among them; `code` is a mark alone where no kind is called so.
+        assert!(super::super::reading::MARKS.iter().all(|mark| OF_WORDS.contains(mark)));
+        assert!(!d.text_styles(&[]).contains(&"code".to_owned()));
     }
 }

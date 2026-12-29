@@ -21,6 +21,8 @@
   import type { RectLike } from '$lib/ui/floating';
   import type { Node as ProseNode, ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
+  import { isThere } from '$lib/project/model/families';
+  import { kindOfNode } from './base/shape';
   import { edgeOf, gapAt, insertCitation } from './base/commands';
   import {
     bodyPlugins,
@@ -210,7 +212,7 @@
   });
 
   // What the design of the document that is shown says of the lines, and the kinds of the document, whose
-  // names stand beside their runs, as those of the catalogue do in the language of the interface. The
+  // names stand beside their runs. The
   // names and the signs of lists are not drawn anew on every keystroke, so the editor is told to
   // draw them anew when what they are drawn with changes. That is what this
   // depends on; the rest is read untracked.
@@ -304,15 +306,24 @@
     image: imageShown,
   });
 
-  /** What is pasted or dropped, as it is: the works it cites that the project keeps no copy of are kept. */
-  function keepsCited(slice: Slice): Slice {
+  /** What is pasted or dropped, as it is: the works it cites that the project keeps no copy of are kept, and the document is given the kinds that it is of and that this has not. */
+  function keepsNamed(slice: Slice): Slice {
     const cited = new Set<string>();
+    const lacked = new Set<string>();
     slice.content.descendants((node) => {
+      if (node.type.name === 'paragraph') lacked.add(kindOfNode(node));
+      for (const mark of node.marks) if (mark.type.name === 'kind') lacked.add(mark.attrs.name);
       if (node.type.name !== 'citation') return;
       for (const item of node.attrs.items as { id: string }[])
         if (item?.id && !holder.refs.has(item.id)) cited.add(item.id);
     });
-    if (cited.size) queueMicrotask(() => cited.forEach((id) => oncite?.(id)));
+    for (const id of lacked) if (isThere(id, kinds)) lacked.delete(id);
+    // Once it stands there, so that both are undone at once.
+    if (cited.size || lacked.size)
+      queueMicrotask(() => {
+        cited.forEach((id) => oncite?.(id));
+        if (lacked.size && owner) holder.bringKinds?.(owner, [...lacked]);
+      });
     return slice;
   }
 
@@ -588,7 +599,7 @@
       action: (action: KeyAction, v: EditorView) => untrack(() => onaction?.(action, v) ?? false),
       // Not where the holder's texts cite nothing: `@` is then a sign as any other.
       cite: kind === 'body' && holder.cites !== false ? cite : undefined,
-      keepsCited,
+      keepsNamed,
       // Not where the holder keeps pictures apart from its texts.
       picture: kind === 'body' && !holder.pictureElsewhere ? picture : undefined,
       tablesAndFormulas: kind === 'body' && holder.tablesAndFormulas !== false,
@@ -709,8 +720,9 @@
         // Text pasted as text is what is written there, line by line (see `clipboard.ts`).
         clipboardTextParser: kind === 'body' ? pastedText : undefined,
         // What was said by hand of the number of a line goes with the line where it is cut, and not with a copy of it.
-        transformPasted: (slice) => keepsCited(isCopied ? countedAnew(slice) : slice),
+        transformPasted: (slice) => keepsNamed(isCopied ? countedAnew(slice) : slice),
         transformCopied: (slice, v) => {
+          if (owner) holder.copied?.(owner);
           const whole = withLineMarks(slice, v.state, !isCopied);
           return isCopied ? countedAnew(whole) : whole;
         },

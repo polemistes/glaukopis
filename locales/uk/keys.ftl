@@ -59,7 +59,6 @@ keys-writing-smallcaps = Капітель
 keys-writing-strike = Закреслений
 keys-writing-raised = Верхній індекс
 keys-writing-lowered = Нижній індекс
-keys-writing-quotation = Цитата
 keys-writing-list = Список
 keys-writing-numbered = Нумерований список
 keys-writing-line = Новий рядок у тому самому абзаці

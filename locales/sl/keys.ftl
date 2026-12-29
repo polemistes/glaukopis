@@ -59,7 +59,6 @@ keys-writing-smallcaps = Kapitelke
 keys-writing-strike = Prečrtano
 keys-writing-raised = Nadpisano
 keys-writing-lowered = Podpisano
-keys-writing-quotation = Citat
 keys-writing-list = Seznam
 keys-writing-numbered = Oštevilčen seznam
 keys-writing-line = Nova vrstica v istem odstavku

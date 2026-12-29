@@ -6,6 +6,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { numbersOfTexts } from './counted.svelte';
+import { giveKinds } from '$lib/document/typed';
 
 export const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
 
@@ -23,6 +24,7 @@ export const verse = (...given: (string | Inline[])[]): ParagraphBlock =>
 export function projectOf(...texts: Block[][]) {
   const p = new Project(null);
   p.begin('A project');
+  giveKinds(p);
   const ids = texts.map((blocks) => {
     const id = p.addChild(PROJECT, { title: 'One' })!;
     writeBody(p.fragment(id, 'body')!, blocks);

@@ -16,57 +16,34 @@ editor-text = 本文
 editor-numbered-list = 番号付きリスト
 editor-todo = ToDo
 editor-verse = 韻文
-editor-verse-hint = 詩、劇、書き起こしの行。一行のまま保つ
 editor-speaker = 話者
-editor-speaker-hint = 話す人。独立した行に、または行の中の語句として
 editor-direction = ト書き
-editor-direction-hint = 舞台でなされること。独立した行に、または行の中の語句として
 
 ## 同じ種類の段落が並んだもの（まとまり）の左にある括弧線。種類の名前が付き、
 ## そのメニューで、これらの段落について決めることを決める。
 # まとまりの行に番号が振られているとき、種類の名前の後に付く：「韻文 · 番号付き」。
 editor-run-select = これらの段落を選択
 editor-run-to-text = 本文にする
-editor-kinds-text = 本文
-editor-kinds-quotation = 引用文
-editor-kinds-verse = 韻文
-editor-kinds-script = 台本
-editor-kinds-list = リスト
-editor-kinds-more = その他
-editor-kinds-words = 語句
 editor-attribution = 出典表示
-editor-attribution-hint = 引用文が誰の言葉か
 editor-epigraph = エピグラフ
-editor-epigraph-hint = 部の冒頭に置く引用
 editor-headword = 見出し語
-editor-headword-hint = 用語集で説明する語
 editor-gloss = 語釈
 editor-code = コード
-editor-code-hint = コード、または一字一字そのまま保つものの行
 editor-break = 区切り
 editor-draft = 下書きメモ
-editor-draft-hint = 自分用。どの文書にも入りません
 editor-foreign = 外国語
-editor-foreign-hint = 別の言語の語句。スペルチェックもその言語に従う
 editor-title-of-work = 作品名
-editor-title-of-work-hint = 書籍、戯曲、絵画などのタイトル
 editor-term = 用語
-editor-term-hint = 初めて使われる箇所の用語
 editor-mention = 言及
-editor-mention-hint = 語そのものとして語られる語。引用符で囲む
 editor-highlight = ハイライト
 editor-underline = 下線
 editor-code-words = 行内コード
 editor-scene = シーン見出し
-editor-scene-hint = シーンの場所と時：屋内 家 – 夜
 editor-action = ト書き（アクション）
 editor-character = 役名
-editor-character-hint = 続く台詞を話す人
 editor-dialogue = 台詞
 editor-parenthetical = 演技指示
-editor-parenthetical-hint = 台詞の言い方
 editor-transition = 場面転換
-editor-transition-hint = 次のシーンへの移り方：「カット：」
 editor-comment = コメント
 editor-parallel = 二つのテキストを並べる
 editor-page-break = 改ページ
@@ -79,14 +56,10 @@ editor-paragraph-kind-now = 段落の種類：{ $kind }
 ## 「その他…」の下のすべての種類、そして末尾にそれらを組むレイアウト。
 ## 語句のメニューと語句の種類。そして独自の種類の、そのダイアログ。
 
-editor-kinds-menu-more = その他…
 editor-kinds-mixed = 混在
-editor-kinds-own = 独自の種類
 editor-kinds-make = 種類を作る…
 editor-kinds-change-own = 独自の種類を変更…
 editor-words-make = 語句の種類を作る…
-# マップの言語の隣、外国語の語句がとりうる言語の最初に出る。
-editor-foreign-of-text = テキストの言語
 # 語句の種類が、特定の種類を基にしないときに基にするもの。
 editor-plain-words = 普通の語句
 # 一語から多くの段落までの、ある箇所の言語。それ自体の見た目はもたない。

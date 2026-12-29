@@ -6,6 +6,7 @@ import { writeBody } from '$lib/project/model/blocks';
 import { paragraph as paragraphOf } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist } from './checklist';
+import { giveKinds } from '$lib/document/typed';
 
 /** A paragraph of a kind, of these words. */
 const paragraph = (name: string, text: string): Block => ({
@@ -98,6 +99,7 @@ describe('the checklist of a document', () => {
 
   it('says where works are cited and no bibliography stands under the document', () => {
     const p = project();
+    giveKinds(p);
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const text = p.addChild(article, { title: 'Text', body: 'The wrath is sung.' })!;
     expect(checklist(p, article, template())).toEqual([]);

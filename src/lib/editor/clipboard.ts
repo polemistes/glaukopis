@@ -28,14 +28,15 @@ import {
   type Schema,
 } from 'prosemirror-model';
 import {
-  groupingOf,
   isAsWritten,
   ordinaryKind,
   POINT_KINDS,
   pointOf,
   type BasedKind,
+  wayOf,
   type PointSort,
 } from '$lib/project/model/families';
+import { isQuotation } from '$lib/project/model/for-others';
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { pointingOf, titleSchema, type Pointing } from '$lib/project/model/schema';
@@ -503,7 +504,8 @@ function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
         was !== null &&
         ((isAsWritten(kind, own) && isAsWritten(was, own)) ||
           (CLOSE_AFTER[kind]?.includes(was) ?? false));
-      out.push({ text: kind === 'parenthetical' ? `(${words})` : words, close });
+      const isRemark = wayOf(kind, own).includes('parenthetical');
+      out.push({ text: isRemark ? `(${words})` : words, close });
       continue;
     }
     // A name, which is a line of its own kind.
@@ -569,8 +571,7 @@ function paragraphOf(el: ChildNode | null, is: (kind: string) => boolean): el is
 function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
   const doc = holder.ownerDocument ?? document;
   const isPoint = (kind: string) => !!pointOf(kind, own);
-  // What another program is given as a quotation is asked of the list of kinds that lies with such files, and of no document.
-  const isQuoted = (kind: string) => groupingOf(kind, own) === 'quote';
+  const isQuoted = (kind: string) => isQuotation(kind, own);
   let at: ChildNode | null = holder.firstChild;
   while (at) {
     if (paragraphOf(at, isPoint)) {

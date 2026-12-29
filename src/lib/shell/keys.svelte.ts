@@ -212,7 +212,6 @@ const ENTRIES = [
   { id: 'writing-highlight', keys: 'Ctrl+Alt+H', place: 'writing' },
   { id: 'writing-raised', keys: 'Ctrl+.', place: 'writing' },
   { id: 'writing-lowered', keys: 'Ctrl+,', place: 'writing', over: ['settings'] },
-  { id: 'writing-quotation', keys: "Ctrl+'", place: 'writing' },
   { id: 'writing-list', keys: 'Ctrl+Shift+8', place: 'writing' },
   { id: 'writing-numbered', keys: 'Ctrl+Shift+7', place: 'writing' },
   { id: 'writing-todo', keys: 'Ctrl+Shift+9', place: 'writing' },

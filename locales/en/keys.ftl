@@ -96,7 +96,6 @@ keys-writing-strike = Struck through
 keys-writing-highlight = Highlight
 keys-writing-raised = Superscript
 keys-writing-lowered = Subscript
-keys-writing-quotation = Quotation
 keys-writing-list = List
 keys-writing-numbered = Numbered list
 keys-writing-todo = To do

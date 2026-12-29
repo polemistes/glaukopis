@@ -6,13 +6,15 @@
 
 import * as Y from 'yjs';
 import type { Block, FigureBlock } from '$lib/api/text';
+import { kindsOfAllTypes } from '$lib/document/kinds-of-types';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodyFacts } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 
 /** Whether a block is a paragraph with nothing in it: neither words nor what is no word, as a citation or a field. */
-const isBlank = (b: Block): boolean => b.kind === 'paragraph' && bodyFacts([b]).empty;
+const isBlank = (b: Block): boolean =>
+  b.kind === 'paragraph' && bodyFacts([b], kindsOfAllTypes()).empty;
 
 /** The one picture a text holds, where it holds one and nothing else. */
 export function onlyPicture(blocks: readonly Block[]): FigureBlock | null {

@@ -60,27 +60,6 @@ async function cursorAfter(words) {
   await sleep(200);
 }
 
-/** Opens the kind menu and chooses a kind; under More… where it is not in hand. */
-async function chooseKind(name, more = false) {
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.waitFor('.menu', 3000);
-  await sleep(150);
-  if (more) {
-    await app.clickText('[role^="menuitem"]', 'More…');
-    await sleep(200);
-  }
-  await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
-       .filter((i) => i.offsetParent !== null)
-       .reverse()
-       .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
-     if (!item) throw new Error('no kind ' + arguments[0] + ' in the menu');
-     item.click();`,
-    name,
-  );
-  await sleep(300);
-}
-
 const app = await App.launch({ width: 1360, height: 900 });
 try {
   await app.installErrorHook();
@@ -138,7 +117,7 @@ try {
 
   // --- Made Verse from the kind menu: a label, nothing else changes ---
   await app.keys(['Control', 'a']);
-  await chooseKind('Verse', true);
+  await app.chooseKind('Verse');
   ps = await paragraphs();
   check(
     'the paragraphs are verse, their lines as they were typed',
@@ -154,7 +133,7 @@ try {
 
   // --- The first paragraph is the speaker, chosen from the kinds of the verse ---
   await cursorAfter('Nurse');
-  await chooseKind('Speaker');
+  await app.chooseKind('Speaker');
   ps = await paragraphs();
   check(
     'a paragraph of the verse is made the speaker, and has its own name, before that of the verse',
@@ -211,11 +190,11 @@ try {
   await app.keys('Then speak.');
   await sleep(200);
   await cursorAfter('Is it you, my sister?');
-  await chooseKind('Verse', true);
+  await app.chooseKind('Verse');
   await cursorAfter('Then speak.');
-  await chooseKind('Verse', true);
+  await app.chooseKind('Verse');
   await cursorAfter('Ismene');
-  await chooseKind('Speaker');
+  await app.chooseKind('Speaker');
   await cursorAfter('It is.');
   await app.textMenuAtCursor();
   const continues = await app.exec(
@@ -356,21 +335,20 @@ try {
   await sleep(150);
   await app.press('Enter');
   await sleep(150);
-  // The parts of a script are not in hand until one is used: under More….
-  await chooseKind('Scene heading', true);
+  // The parts of a script come from the type of a screenplay, one by one as they are used.
+  await app.chooseKind('Scene heading');
   await app.keys('Int. Palace – night');
   await app.press('Enter');
   await sleep(150);
   const kept = await app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' > p')).pop().getAttribute('data-kind')`, prose);
   check('Enter after a scene heading makes another of the same kind', kept === 'scene', String(kept));
-  // In a script, its parts are in hand at the head of the menu.
-  await chooseKind('Action');
+  await app.chooseKind('Action');
   await app.keys('Medea paces.');
   await app.press('Enter');
-  await chooseKind('Character');
+  await app.chooseKind('Character');
   await app.keys('Nurse');
   await app.press('Enter');
-  await chooseKind('Dialogue');
+  await app.chooseKind('Dialogue');
   await app.keys('If only the Argo had never flown.');
   await sleep(200);
   ps = await paragraphs();

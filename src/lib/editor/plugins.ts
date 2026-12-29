@@ -441,8 +441,6 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     'Shift-Mod-Space': insertHardSpace,
     // The key Control on a Mac too, where the system has Cmd+Tab.
     'Ctrl-Tab': insertTab,
-    "Mod-'": (state, dispatch, view) =>
-      setKind(kindOf(state) === 'quote' ? ordinaryKind() : 'quote', own())(state, dispatch, view),
     'Shift-Mod-8': pointKey('sign'),
     'Shift-Mod-7': pointKey('number'),
     'Shift-Mod-9': pointKey('tick'),

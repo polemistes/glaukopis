@@ -29,7 +29,9 @@ import {
   templatesDesign,
   templatesDesignWith,
   templatesGet,
+  templatesKinds,
   templatesList,
+  type KindsOfType,
   type Template,
   type TemplateSummary,
 } from '$lib/api/templates';
@@ -137,6 +139,8 @@ export function typeIdAt(project: Project, at: string = PROJECT): string {
 class Documents {
   styles = $state.raw<StyleSummary[]>([]);
   templates = $state.raw<TemplateSummary[]>([]);
+  /** The kinds of paragraph and of words that each of them brings (`kinds-of-types.ts`). */
+  kindsOfTypes = $state.raw<readonly KindsOfType[]>([]);
   loaded = $state(false);
   /** Whether the types of this computer have been listed, or could not be: there are none to wait for. */
   listed = $state(false);
@@ -178,11 +182,23 @@ class Documents {
     }
     // The templates apart: a document is made without them where they cannot be read.
     try {
-      this.templates = await templatesList();
+      const [templates, kinds] = await Promise.all([templatesList(), this.#readKinds()]);
+      this.kindsOfTypes = kinds;
+      this.templates = templates;
     } catch (error) {
       notifyError(t('chooser-reading-failed'), error);
     }
     this.listed = true;
+  }
+
+  /** The kinds that the types bring. Where they cannot be told, a document has those of its own type all the same. */
+  async #readKinds(): Promise<readonly KindsOfType[]> {
+    try {
+      return await templatesKinds();
+    } catch (error) {
+      console.warn('The kinds that the document types bring could not be told', error);
+      return [];
+    }
   }
 
   /**

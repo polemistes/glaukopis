@@ -104,7 +104,7 @@ try {
   // ---- a kind made, and its look said ----
   await cursorAtEnd('Dear reader');
   await app.click('.pane-bar [data-paragraph-kind]');
-  await menuItem('More…', 'Make a kind…');
+  await menuItem('Make a kind…');
   await app.waitForText('dialog[open]', 'A kind of your own', 3000);
   check(
     'the dialog of a kind has its name, what it is based on, what one begins with, its key, whether it is in the menu and Look, and no rows of how it looks',
@@ -163,10 +163,12 @@ try {
   const styles = wordStyles(word.path);
   check('its style in a Word file is italic and bold', styles.Letter?.italic && styles.Letter?.bold, JSON.stringify(styles.Letter));
 
-  // ---- a quotation's look said in a document that has none ----
+  // ---- a quotation's look said in a document that has the kind, and no text that is of it ----
   await cursorAtEnd('The harbour');
+  await app.chooseKind('Quotation');
+  await app.chooseKind('Text');
   await app.click('.pane-bar [data-paragraph-kind]');
-  await menuItem('More…', 'Look', 'Quotation');
+  await menuItem('Look', 'Quotation');
   await until('the panel of the quotation', async () => (await panel())?.name === 'Quotation', 30000);
   await drawn(app);
   await sleep(400);
@@ -178,9 +180,8 @@ try {
   await app.view('text');
   await app.waitFor('.text-view .section .body .prose[contenteditable="true"]', 8000);
   await cursorAtEnd('The harbour');
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await menuItem('More…', 'Quotation');
-  await sleep(800);
+  await app.chooseKind('Quotation');
+  await sleep(500);
   const quote = await onScreen('The harbour');
   check('the paragraph made a quotation is bold in the text', quote?.kind === 'quote' && quote.weight >= 600, JSON.stringify(quote));
   const quoted = (await shownOnPages(app)).find((thing) => thing.words.startsWith('The harbour'));

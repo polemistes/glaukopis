@@ -7,6 +7,7 @@
 
 import type { TextHolder } from './holder';
 import { captionBegins } from '$lib/document/captions';
+import { bringPasted, copiedFrom } from '$lib/document/kinds-of-types';
 import { kindBegins, kindKeysAt } from '$lib/document/kinds-said';
 import { kindKeysOf } from './base/kinds';
 import { showPictures } from '$lib/figures/images.svelte';
@@ -82,6 +83,8 @@ function made(project: Project): TextHolder {
       }),
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),
+    copied: (element) => copiedFrom(project, element),
+    bringKinds: (element, ids) => bringPasted(project, element, ids),
     // An image of a text of a project is one of the library's images.
     pictureFromFile: (path) => pictures.addFile(path),
     pictureFromBlob: (blob, name) => pictures.addBlob(blob, name),

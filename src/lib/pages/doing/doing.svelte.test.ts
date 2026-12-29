@@ -147,6 +147,7 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
     shownAt: () => undefined,
     styleOf: () => undefined,
+    kindsOfTypes: [],
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));

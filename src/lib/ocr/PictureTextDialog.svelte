@@ -16,7 +16,7 @@
   import { ocrPicture, ocrStop } from '$lib/api/ocr';
   import { languages, newTextLanguage, t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { makeImported } from '$lib/project/model/import';
+  import { takeImported } from '$lib/document/imported';
   import { PROJECT } from '$lib/project/model/types';
   import { inlineText } from '$lib/project/model/text';
   import Button from '$lib/ui/Button.svelte';
@@ -124,7 +124,7 @@
   function elementOf() {
     if (!project || !read) return;
     try {
-      const made = makeImported(project, at ?? PROJECT, read, name);
+      const made = takeImported(project, at ?? PROJECT, read, name);
       if (!made) throw new Error(t('ocr-map-failed'));
       onclose();
       onenter?.(made.top);

@@ -68,9 +68,10 @@ describe('the types offered where one is chosen on the pages', () => {
 
 describe('the pages of a type', () => {
   it('are asked for as the document’s are, with the type’s design and its fonts, and nothing said otherwise or of one place', () => {
+    const aside = { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: '' };
     const asked: PagesRequest = {
       key: 'k',
-      document: { sections: [] } as unknown as PagesRequest['document'],
+      document: { sections: [], kinds: [aside] } as unknown as PagesRequest['document'],
       style: 'apa',
       design: { pages: { text: { width: 1 } } },
       changes: [{ 'pages/text/width': 2 }],
@@ -78,12 +79,13 @@ describe('the pages of a type', () => {
       adjusted: [],
       fonts: ['a'],
     };
-    const design = { pages: { text: { width: 400 } } };
+    const design = { pages: { text: { width: 400 } }, kinds: { line: { name: 'Verse' } } };
     const type = { id: 'novel', fonts: ['b', 'a'] } as unknown as Template;
     const made = typeAsked(asked, type, design);
     expect(made).toEqual({
       key: 'k',
-      document: asked.document,
+      // The kinds of the type, and after them those of the document that it has not.
+      document: { sections: [], kinds: [{ ...aside, id: 'line', name: 'Verse' }, aside] },
       style: 'apa',
       design,
       fonts: ['a', 'b'],

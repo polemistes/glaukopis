@@ -17,56 +17,33 @@ editor-text = Testo
 editor-numbered-list = Elenco numerato
 editor-todo = Da fare
 editor-verse = Versi
-editor-verse-hint = Un verso di poesia, di teatro o di una trascrizione, tenuto come riga
 editor-speaker = Chi parla
-editor-speaker-hint = Chi parla: su una riga a sé, o come parole dentro una riga
 editor-direction = Didascalia scenica
-editor-direction-hint = Ciò che si fa sulla scena: su una riga a sé, o come parole dentro una riga
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Seleziona questi paragrafi
 editor-run-to-text = Fanne testo
-editor-kinds-text = Testo
-editor-kinds-quotation = Citazione
-editor-kinds-verse = Versi
-editor-kinds-script = Sceneggiatura
-editor-kinds-list = Elenco
-editor-kinds-more = Altro
-editor-kinds-words = Parole
 editor-attribution = Attribuzione
-editor-attribution-hint = Di chi sono le parole di una citazione
 editor-epigraph = Epigrafe
-editor-epigraph-hint = Una citazione in testa a una parte
 editor-headword = Lemma
-editor-headword-hint = La parola che un glossario spiega
 editor-gloss = Glossa
 editor-code = Codice
-editor-code-hint = Una riga di codice, o di qualunque cosa tenuta lettera per lettera
 editor-break = Stacco
 editor-draft = Appunto di lavoro
-editor-draft-hint = Per i tuoi occhi: non va in nessun documento
 editor-foreign = Parole straniere
-editor-foreign-hint = Parole in un'altra lingua, che l'ortografia segue
 editor-title-of-work = Titolo di un'opera
-editor-title-of-work-hint = Il titolo di un libro, un dramma, un quadro
 editor-term = Termine
-editor-term-hint = Un termine dove è usato per la prima volta
 editor-mention = Menzione
-editor-mention-hint = Una parola di cui si parla in quanto parola, tra virgolette
 editor-highlight = Evidenziato
 editor-underline = Sottolineato
 editor-code-words = Codice nel rigo
 editor-scene = Intestazione di scena
-editor-scene-hint = Dove e quando si svolge una scena: INT. CASA – NOTTE
 editor-action = Azione
 editor-character = Personaggio
-editor-character-hint = Chi dice il dialogo che segue
 editor-dialogue = Dialogo
 editor-parenthetical = Parentetica
-editor-parenthetical-hint = Come si dice una battuta
 editor-transition = Transizione
-editor-transition-hint = Come una scena lascia il posto alla seguente: STACCO SU:
 editor-comment = Commento
 editor-parallel = Due testi affiancati
 editor-page-break = Interruzione di pagina
@@ -79,14 +56,10 @@ editor-paragraph-kind-now = Tipo di paragrafo: { $kind }
 ## the whole catalogue under "More…", and the layout that sets them at its foot.
 ## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = Altro…
 editor-kinds-mixed = Misti
-editor-kinds-own = I tuoi
 editor-kinds-make = Crea un tipo…
 editor-kinds-change-own = Modifica un tipo tuo…
 editor-words-make = Crea un tipo di parole…
-# Beside the language of the map, first among the languages foreign words may be in.
-editor-foreign-of-text = La lingua del testo
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Parole semplici
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

@@ -757,6 +757,13 @@
    ],
    "kinds": [
     {
+     "id": "draft",
+     "name": "@editor-draft",
+     "family": "paragraph",
+     "basedOn": "",
+     "printed": false
+    },
+    {
      "id": "id2",
      "name": "To do",
      "family": "paragraph",
@@ -766,6 +773,9 @@
   },
   "changes": [
    {
+    "kinds/draft/name": "@editor-draft",
+    "kinds/draft/printed": false,
+    "kinds/draft/menu": true,
     "levels": [
      "chapter",
      "section",
@@ -4478,6 +4488,13 @@
    "references": [],
    "kinds": [
     {
+     "id": "draft",
+     "name": "@editor-draft",
+     "family": "paragraph",
+     "basedOn": "",
+     "printed": false
+    },
+    {
      "id": "id2",
      "name": "To do",
      "family": "paragraph",
@@ -4487,6 +4504,9 @@
   },
   "changes": [
    {
+    "kinds/draft/name": "@editor-draft",
+    "kinds/draft/printed": false,
+    "kinds/draft/menu": true,
     "levels": [
      "chapter",
      "section",

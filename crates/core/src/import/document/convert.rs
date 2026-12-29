@@ -8,7 +8,8 @@ use super::plain::{clean, text_of};
 use super::*;
 use crate::document::BreakKind;
 use crate::document::grounds::{GROUND, MARKER};
-use crate::document::kinds;
+use crate::document::kinds::{self, Family};
+use crate::written::kinds::of_style;
 
 // =========================================================================
 // From the shapes of Pandoc to ours
@@ -429,12 +430,6 @@ fn break_of(attr: &Value) -> Option<BreakKind> {
     })
 }
 
-/// The kind of the catalogue whose style in Word and Writer a name is.
-fn kind_of_style(name: &str) -> Option<&'static kinds::Entry> {
-    let name = name.trim();
-    kinds::CATALOGUE.iter().find(|e| !e.style.is_empty() && e.style.eq_ignore_ascii_case(name))
-}
-
 /// The colour behind some words: in a file that Glaukopis wrote as the style has it that it gave them, and in every other
 /// that of a marker, since Pandoc says only that they are marked.
 fn highlight(attr: &Value) -> Option<String> {
@@ -576,8 +571,8 @@ impl Reading<'_, '_> {
                         marks = with(&marks, "smallcaps", Value::Bool(true));
                     }
                     // Words in the style of a kind of words, as Glaukopis writes them.
-                    if let Some(e) = named(&c[0], "custom-style").and_then(kind_of_style)
-                        && e.family == kinds::Family::Words
+                    if let Some(e) = named(&c[0], "custom-style").and_then(of_style)
+                        && e.family == Family::Words
                     {
                         marks = with(&marks, "kind", json!({ "name": e.id }));
                     }
@@ -927,10 +922,8 @@ impl Reading<'_, '_> {
                 // Paragraphs in the style of a kind of paragraph, as Glaukopis
                 // writes them and as a writer may have named them: paragraphs
                 // of that kind.
-                match named(&c[0], "custom-style").and_then(kind_of_style) {
-                    Some(e) if e.family == kinds::Family::Paragraph && e.id != "text" => {
-                        out.extend(as_kind(inner, e.id))
-                    }
+                match named(&c[0], "custom-style").and_then(of_style) {
+                    Some(e) if e.family == Family::Paragraph && e.id != "text" => out.extend(as_kind(inner, e.id)),
                     _ => out.extend(inner),
                 }
             }

@@ -91,7 +91,6 @@ keys-writing-strike = Gjennomstreka
 keys-writing-highlight = Utheving
 keys-writing-raised = Heva
 keys-writing-lowered = Senka
-keys-writing-quotation = Sitat
 keys-writing-list = Punktliste
 keys-writing-numbered = Nummerert liste
 keys-writing-todo = Gjeremål

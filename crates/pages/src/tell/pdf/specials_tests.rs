@@ -11,7 +11,7 @@ use super::inks_tests::{coated, colourful, found};
 use super::{About, for_press, written};
 use crate::read::reading_tests::{of as of_blocks, read_with_pictures};
 use crate::set::book::Book;
-use crate::set::flow_tests::small;
+use crate::set::flow_tests::{HEADINGS, small, with_kinds_as};
 use glaukopis_document::fixtures::{kind, para, text};
 
 /// What is said of each special ink in a file: its name, and how its look is
@@ -100,7 +100,7 @@ fn page_with(styles: serde_json::Value) -> Book {
         kind("quote", vec![text("Words in the colour of a quotation.")]),
         kind("heading-2", vec![text("A heading")]),
     ];
-    let design = small(400.0, 600.0, styles);
+    let design = with_kinds_as(small(400.0, 600.0, styles), &HEADINGS);
     Book::new(read_with_pictures(&of_blocks(blocks), &design, "chicago-author-date", None), design)
 }
 

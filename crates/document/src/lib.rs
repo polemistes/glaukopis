@@ -852,9 +852,9 @@ pub struct Document {
     /// The references the project carries for what is cited. The library's own
     /// entries are preferred to these where it has them.
     pub references: Vec<CarriedReference>,
-    /// The kinds of paragraph and of words that are the writer's own, which
-    /// the project carries, with what each is based on and how it differs. What
-    /// is said of a kind here holds before what the catalogue says of it ([`kinds::facts`]).
+    /// The kinds of paragraph and of words that the document has: those that its design says, and those of the writer's own,
+    /// each with what it is based on and whether it is printed and kept as written ([`kinds::facts`]). A paragraph of any
+    /// other is taken as one of the ordinary kind.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<OwnKind>,
     /// The numberings of its elements that hold in it, the outermost first.
@@ -1134,9 +1134,8 @@ mod tests {
         let mut doc = Document::default();
         let cites = |id: &str| Block::paragraph(vec![fixtures::cite(id, None)]);
         let note = |kind: &str, id: &str| fixtures::kind(kind, vec![fixtures::cite(id, None)]);
-        doc.kinds =
-            serde_json::from_str(r#"[{"id": "k1", "name": "To do", "family": "paragraph", "basedOn": "draft"}]"#)
-                .unwrap();
+        let own = OwnKind { id: "k1".into(), name: "To do".into(), based_on: "draft".into(), ..Default::default() };
+        doc.kinds = fixtures::all_kinds().into_iter().chain([own]).collect();
         let blocks = vec![note("draft", "r1"), cites("r2"), note("k1", "r3"), note("quote", "r4")];
         doc.sections.push(Section { blocks, ..Default::default() });
         assert_eq!(doc.cited(), ["r2", "r4"]);

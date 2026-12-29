@@ -168,7 +168,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 
 | File | |
 | --- | --- |
-| `design.rs`, `plain.json` | The design: colours, fonts, styles, levels, notes, numbering; how a style is laid over what it is based on. The plain design lies under every other |
+| `design.rs`, `plain.json` | The design: colours, fonts, styles, levels, notes, numbering; how a style is laid over what it is based on. The plain design lies under every other, and says how that looks which every text has: of a kind it says nothing, but the look of words marked as code has the name of the kind *Code* |
 | `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
 | `sheet.rs` | The designs of pages, and of the boxes on them |
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round and of the shape that it stands in, and what is free beside them and within that |
@@ -340,14 +340,15 @@ it with `walk_printed` (`fields.rs`), which passes by them, or asks `is_draft`. 
 says that there are notes where none stand.
 
 **A kind of paragraph is asked what is said of it, and never its name** (`crates/document/src/kinds.rs`): whether it is
-printed (`is_draft`), whether it is kept as written, so that every space in it stands (`is_as_written`), and how paragraphs
-of it are grouped; and what every text has, whether it is a point of a list, and of which sort (`point_of`), or a caption
-(`is_caption`). What the list of kinds that the document carries says of one holds before what the catalogue says, also of what
-is based on it (`facts`). What a paragraph is where nothing else is said is asked of `ordinary_kind`. That is another thing than the
-style that every other is at last based on (`design::TEXT`), though the two have one name now. What waits for the design to
-say it still goes by a name: the signs about words that are mentioned (`mention`), that what comes after a section break
-begins anew (`break`), and what is left of the old highlight (`highlight`). *Else* a kind of the writer's own is not as the
-one that it is like.
+printed (`is_draft`), and whether it is kept as written, so that every space in it stands (`is_as_written`); and what every text has, whether it is a point of a list, and of which sort (`point_of`), or a caption
+(`Facts::is_caption`). All of it is as the document says it of the kind, or of what that is based on (`facts`): no kind comes
+with the program. **A paragraph of a kind that the document does not have is of the ordinary one**, and words of such a kind are
+as the text about them, so whoever takes the name of a kind from a text asks first what it is taken as (`kinds::here`). What a
+paragraph is where nothing else is said is asked of `ordinary_kind`. That is another thing than the
+style that every other is at last based on (`design::TEXT`), though the two have one name now. A kind whose look says a sign,
+and which is no point of a list, prints that where it has no words, and what comes after it begins anew, as after a break. The
+signs about words that are mentioned alone go by a name still (`rests_on`), until the look of a kind says them. *Else* a kind
+of the writer's own is not as the one that it is like.
 
 **A line that begins where the one before it ended** goes on from the last line with words in it that stands in a paragraph
 of the same kind, in the same text (`Reader::ended`): another kind between the two, as the name of who speaks, or an image
@@ -485,7 +486,7 @@ for a `/` within a name.
 | `notes`, `contents`, `spine` | Notes, contents, the spine of a cover. `calledBy` of the notes is the id of a numbering: those at the foot are called by the number that it has where they are, and have no sign in the text |
 | `numberings` | The numberings of the document type, by their ids, in the order of their `order`. They hold in every text but those that only boxes show, and an element can say that one does not hold in it. A `null` lets one go |
 | `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, with fields in it (`{number-chapter||.}{count}`: after the upright lines the words before a field and after it, printed where it says something), and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
-| `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it of captions, whose kinds say nothing of it, and whether it stands in the `menu`. The window reads both, and nothing here. A kind can say its `name` there too, by which it is there in the document, what it is `basedOn`, whether it is `printed` and kept `asWritten`, and whether it stands in the menu of words (`wordsMenu`) |
+| `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it of captions, whose kinds say nothing of it, and whether it stands in the `menu`. The window reads both, and nothing here. A kind can say its `name` there too, by which it is there in the document, what it is `basedOn`, whether it is `printed` and kept `asWritten`, and whether it stands in the menu of words (`wordsMenu`). By these the window makes the list of kinds that it hands over with the document, which is what the engine goes by |
 | `ordinary` | The id of the ordinary kind of the document; `text` where nothing is said |
 
 **A style** is based on the one it names (`based`), or else on what follows from its

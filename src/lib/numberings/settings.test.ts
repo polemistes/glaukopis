@@ -21,6 +21,8 @@ import {
   positionsFor,
   startedDraft,
 } from './settings';
+import { giveKinds, KINDS } from '$lib/document/typed';
+import { kindsAt } from '$lib/project/model/document-kinds';
 
 const lines: Numbering = { id: 'l', numbers: 'lines' };
 const places: Numbering = { id: 'p', name: 'Page', numbers: 'places' };
@@ -96,10 +98,7 @@ describe('the settings of a numbering', () => {
 });
 
 describe('the kinds of paragraph of a numbering', () => {
-  const own = [
-    { id: 'song', basedOn: 'line' },
-    { id: 'refrain', basedOn: 'song' },
-  ];
+  const own = [...KINDS, { id: 'song', basedOn: 'line' }, { id: 'refrain', basedOn: 'song' }];
 
   it('are ticked one by one, and as little is said as that takes', () => {
     const off = kindTicked(lines, 'line', false, own);
@@ -128,14 +127,16 @@ describe('the kinds of paragraph of a numbering', () => {
   it('are offered with those that the document uses first, and no draft note', () => {
     const p = new Project(null);
     p.begin('The sea');
+    giveKinds(p);
     p.addChild(PROJECT, { title: 'One', body: 'Its text.' });
     const kind = p.createPassageKind({ name: 'Song', family: 'paragraph', basedOn: 'line' })!;
-    const ids = kindTicks(p, lines, p.passageKinds).map(({ id }) => id);
+    const own = kindsAt(p, PROJECT);
+    const ids = kindTicks(p, lines, own).map(({ id }) => id);
     expect(ids[0]).toBe('text');
     expect(ids).toEqual(expect.arrayContaining(['line', 'code', kind]));
     expect(ids).not.toContain('draft');
     expect(ids.slice(-2)).toEqual([HEADINGS, TABLES]);
-    const ofPassages = kindTicks(p, { ...lines, numbers: 'passages' }, p.passageKinds);
+    const ofPassages = kindTicks(p, { ...lines, numbers: 'passages' }, own);
     expect(ofPassages.map(({ id }) => id)).not.toContain(HEADINGS);
   });
 });

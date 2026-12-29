@@ -4,6 +4,7 @@ import { languageOverRun, runFrom, runLanguage, runToText, selectRun } from './b
 import { menuState } from '$lib/ui/menu.svelte';
 import { runsIn } from './base/shape';
 import { editorOf, shapeOf, text } from './testing';
+import { KINDS } from '$lib/document/typed';
 
 // `styles` has the style sheet read, which vitest leaves empty by itself (vite.config.ts).
 const { '/src/app.css': sheet } = import.meta.glob<string>('/src/app.css', {
@@ -15,7 +16,7 @@ const { '/src/app.css': sheet } = import.meta.glob<string>('/src/app.css', {
 const views: EditorView[] = [];
 
 function at(blocks: string[], own: { id: string; basedOn: string; name?: string }[] = []) {
-  const v = editorOf(blocks, { passageKinds: () => own });
+  const v = editorOf(blocks, { passageKinds: () => [...KINDS, ...own] });
   views.push(v);
   return v;
 }

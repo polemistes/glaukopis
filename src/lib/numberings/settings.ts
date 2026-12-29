@@ -18,7 +18,13 @@ import {
 } from '$lib/api/numberings';
 import { kindName } from '$lib/editor/base/kinds';
 import type { NumberingDraft } from '$lib/project/model/changing/numberings';
-import { isDraft, PARAGRAPH_KINDS, renamed, type BasedKind } from '$lib/project/model/families';
+import {
+  isDraft,
+  isOfWords,
+  OF_ANY_TEXT,
+  ordinaryKind,
+  type BasedKind,
+} from '$lib/project/model/families';
 import {
   countsKind,
   everyOf,
@@ -172,17 +178,22 @@ export interface KindTick {
   label: string;
 }
 
+/** The kinds of paragraph that a text can have by a list of kinds: the ordinary one, those of the list, and what every text can have. */
+const ofParagraphs = (own: readonly BasedKind[]): string[] =>
+  [...new Set([ordinaryKind(), ...own.map(({ id }) => id), ...OF_ANY_TEXT])].filter(
+    (id) => !isOfWords(id, own),
+  );
+
 /**
  * The kinds of paragraph that a numbering can count, `own` being those of the document of its element: those that the texts
- * use first, then the others that come with the program and the others of the document; and the names of elements and what
+ * use first, then the others; and the names of elements and what
  * is in tables, which are of no kind. A draft note is nowhere, and is not among them.
  */
 export function kindTicks(project: Project, of: Numbering, own: readonly OwnKind[]): KindTick[] {
-  const ofParagraphs = own.filter(({ family }) => family === 'paragraph').map(({ id }) => id);
-  // A document can say itself what a kind is that comes with the program: each is there once.
-  const all = [...new Set([...PARAGRAPH_KINDS, ...ofParagraphs])].filter((id) => !isDraft(id, own));
-  const used = new Set<string>();
-  for (const node of project.nodes.values()) for (const id of node.uses) used.add(renamed(id));
+  const all = ofParagraphs(own).filter((id) => !isDraft(id, own));
+  // An ordinary paragraph is among what a text uses, and is not told of.
+  const used = new Set([ordinaryKind()]);
+  for (const node of project.nodes.values()) for (const id of node.uses) used.add(id);
   return [
     ...[...all.filter((id) => used.has(id)), ...all.filter((id) => !used.has(id))].map((id) => ({
       id,
@@ -210,20 +221,17 @@ export function kindsSaid(
   isWanted: (id: string) => boolean,
   own: readonly BasedKind[],
 ): Record<string, boolean> | undefined {
-  const known = new Set([...PARAGRAPH_KINDS, ...own.map(({ id }) => id), ...OF_NO_KIND]);
+  const known = new Set([...ofParagraphs(own), ...OF_NO_KIND]);
   const out: Record<string, boolean> = {};
   for (const [id, on] of Object.entries(of.kinds ?? {})) if (!known.has(id)) out[id] = on;
   for (const id of OF_NO_KIND) if (isWanted(id)) out[id] = true;
   // What is not printed is never counted, whatever is said of it: nothing is said of such a kind.
-  const canBe = (id: string) => !isDraft(id, own);
-  for (const id of PARAGRAPH_KINDS.filter(canBe))
-    if (isWanted(id) !== countsKind({ id: '', numbers: of.numbers }, id, own))
-      out[id] = isWanted(id);
+  const canBe = ofParagraphs(own).filter((id) => !isDraft(id, own));
   const comesTo = (id: string) => countsKind({ id: '', numbers: of.numbers, kinds: out }, id, own);
   // One may be based on another that comes after it: what is said of that is then seen the next time.
   for (let differs = true; differs;) {
     differs = false;
-    for (const { id } of own.filter(({ id }) => canBe(id)))
+    for (const id of canBe)
       if (comesTo(id) !== isWanted(id)) {
         out[id] = isWanted(id);
         differs = true;

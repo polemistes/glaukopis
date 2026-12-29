@@ -7,6 +7,7 @@
 import { Fragment, type Node, type Schema } from 'prosemirror-model';
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { documents } from '$lib/document/documents.svelte';
+import { copiedFrom } from '$lib/document/kinds-of-types';
 import { fieldsOf } from '$lib/figures/field-view.svelte';
 import { pointerText } from '$lib/figures/pointing';
 import { numbersPrinted } from '$lib/numberings/places';
@@ -46,8 +47,9 @@ export function textRead(
   }
 }
 
-/** What the text of a document is seen with where it is copied: its language and its kinds, as its design has them. */
+/** What the text of a document is seen with where it is copied: its language and its kinds, as its design has them. It is known from then on where it was copied from. */
 export function seenIn(project: Project, at: string): Seen {
+  copiedFrom(project, at);
   return {
     language: project.documentOf(at).settings.language,
     own: kindsAt(project, at),

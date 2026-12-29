@@ -11,12 +11,13 @@ use crate::read::reading::{Lane, What};
 use crate::read::reading_tests::{book, of, read_in, section, with_number};
 use crate::read::settings::Begins;
 use crate::tell::drawing;
-use glaukopis_document::fixtures::{captioned, cite, count, kind, lines, mark, marked, para, sample, text};
+use glaukopis_document::fixtures::{captioned, cite, count, kind, kinds_said, lines, mark, marked, para, sample, text};
 use glaukopis_document::{Block, BreakKind, Document, Inline};
 
-/// The plain design with more said over it.
+/// The plain design with the kinds of the tests ([`kinds_said`]), and more said over it.
 pub(crate) fn with(more: Value) -> Design {
-    let mut design = serde_json::to_value(Design::plain()).unwrap();
+    let of_kinds: Design = serde_json::from_value(laid_over(&Design::plain_said(), &kinds_said())).unwrap();
+    let mut design = serde_json::to_value(of_kinds).unwrap();
     for (part, said) in more.as_object().unwrap() {
         let Some(said) = said.as_object() else {
             design[part] = said.clone();
@@ -53,6 +54,16 @@ pub(crate) fn with(more: Value) -> Design {
         uses["begins"] = said;
     }
     serde_json::from_value(design).unwrap()
+}
+
+/// The styles of names, for a test that sets paragraphs in them.
+pub(crate) const HEADINGS: [&str; 3] = ["heading-1", "heading-2", "heading-3"];
+
+/// The design with kinds of paragraph that are called as styles of it are, so that a test can set a paragraph in one.
+pub(crate) fn with_kinds_as(mut design: Design, styles: &[&str]) -> Design {
+    let kind = |style: &&str| ((*style).to_owned(), serde_json::from_value(json!({"name": style})).unwrap());
+    design.kinds.extend(styles.iter().map(kind));
+    design
 }
 
 /// A novel: a small page with its lines on a grid, and chapters that begin a page.

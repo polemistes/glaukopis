@@ -8,6 +8,7 @@ import { kindsAt } from '$lib/project/model/document-kinds';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
+import { giveKinds } from '$lib/document/typed';
 import { everything, mark, p, t, trapBlocks } from './fixtures';
 import { normalInlines } from './inline';
 import { branchText, findWords, intoProject, orgOf } from './of-project';
@@ -346,6 +347,7 @@ describe('the Org form of a project as the program has it', () => {
   it('the Org of an element and all under it, then and now, for a difference', async () => {
     const pr = new Project(null);
     pr.begin('Medea');
+    giveKinds(pr, PROJECT, ['quote']);
     const scene = pr.addChild(PROJECT, { title: 'Scene', body: 'Sing, goddess.' })!;
     pr.addChild(scene, { title: 'Nurse', body: 'If only.' });
     const then = Y.encodeStateAsUpdate(pr.doc);

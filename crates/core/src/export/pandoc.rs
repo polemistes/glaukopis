@@ -153,7 +153,6 @@ impl Extras {
 
     /// What is known of a kind of paragraph or of words.
     pub(super) fn kind(&self, name: &str) -> Option<&Kind> {
-        let name = kinds::renamed(name);
         let within = || self.form.kinds_within.get(self.here.get().checked_sub(1)?)?.get(name);
         self.form.kinds.get(name).or_else(within)
     }
@@ -1190,11 +1189,11 @@ impl Converter<'_> {
                     // The language of the passage holds, where it says one.
                     let lang = value.get("lang").and_then(Value::as_str).map(str::trim).filter(|l| !l.is_empty());
                     let lang = if language.is_some() { None } else { lang };
-                    // What is marked for the eye alone is not in the document.
-                    if kind == "highlight" || kind.is_empty() {
+                    let info = x.kind(kind);
+                    // Words of a kind that the document does not have are as those about them, in their language.
+                    if info.is_none() && lang.is_none() {
                         continue;
                     }
-                    let info = x.kind(kind);
                     let mut attrs: Vec<Value> = Vec::new();
                     if let Some(l) = lang {
                         attrs.push(json!(["lang", l]));
@@ -1225,7 +1224,7 @@ impl Converter<'_> {
                     }
                     // A word that is mentioned stands in the quotation marks of the language, also by a kind of the
                     // writer's own that is based on that.
-                    if info.map_or(kind, |info| info.base) == "mention" {
+                    if info.is_some_and(|info| info.base == "mention") {
                         let (open, close) = kinds::quotes(self.language);
                         current.insert(0, json!({"t": "Str", "c": open}));
                         current.push(json!({"t": "Str", "c": close}));
@@ -1477,7 +1476,8 @@ mod tests {
             based_on: "mention".into(),
             ..Default::default()
         };
-        let mut doc = Document { kinds: vec![own], ..Default::default() };
+        let kinds = crate::document::fixtures::all_kinds().into_iter().chain([own]).collect();
+        let mut doc = Document { kinds, ..Default::default() };
         let design = glaukopis_pages::Design::plain();
         c.extras.form = Arc::new(Form::of(&mut doc, &design, &Default::default()));
         for kind in ["mention", "k1"] {

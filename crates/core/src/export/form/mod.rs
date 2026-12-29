@@ -306,8 +306,8 @@ pub struct TextStyle {
 /// What is known of a kind of paragraph or of words where a document is
 /// written: what its styles are called in Word and Writer, and how it is set. In a form that is made for those
 /// ([`MadeFor::word_processor`]) the kinds are the ones that the document has, and nothing else is asked of the program
-/// itself but whether one is a point of a list or a caption. In any other form they are those that come with the program
-/// too, with how the paragraphs of each are put together (`crates/document/src/kinds.rs`).
+/// itself but whether one is a point of a list or a caption. In any other form a few of them are known by their ids too,
+/// with how the paragraphs of each are put together (`crates/core/src/written/kinds.rs`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kind {
     pub family: Family,
@@ -316,7 +316,7 @@ pub struct Kind {
     pub group: &'static str,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
-    /// The id of the kind of the catalogue it is, or rests on.
+    /// The id of the kind that these files know which it is, or rests on; `text` where it is none.
     pub base: &'static str,
     /// It is no part of the text that is printed.
     pub unprinted: bool,
@@ -328,7 +328,7 @@ pub struct Kind {
     pub style_of_words: String,
     pub words_set: Set,
     pub set: Set,
-    /// Whether it is the writer's own.
+    /// Whether its style is called what the document calls the kind, and is not known to these files by its id.
     pub own: bool,
 }
 

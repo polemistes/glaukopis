@@ -13,7 +13,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import { kindOf, kindsIn } from './base/commands';
   import type { ActiveSelection } from './base/ui.svelte';
-  import { iconOf, nameOf, paragraphKinds } from './kind-menu';
+  import { iconOf, kindsFor, nameOf, paragraphKinds } from './kind-menu';
 
   interface Props {
     project: Project | null;
@@ -67,7 +67,7 @@
   onclick={open}
 >
   {#if little}
-    {@const Icon = mixed ? Pilcrow : iconOf(kind)}
+    {@const Icon = mixed ? Pilcrow : iconOf(kind, kindsFor(project, element))}
     <Icon size={finger ? 20 : 15} />
   {:else}
     <span class="truncate">{name}</span>

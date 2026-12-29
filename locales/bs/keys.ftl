@@ -59,7 +59,6 @@ keys-writing-smallcaps = Kapitalice
 keys-writing-strike = Precrtano
 keys-writing-raised = Eksponent
 keys-writing-lowered = Indeks
-keys-writing-quotation = Navod
 keys-writing-list = Lista
 keys-writing-numbered = Numerirana lista
 keys-writing-line = Novi red u istom pasusu

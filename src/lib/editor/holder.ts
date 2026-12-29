@@ -75,7 +75,7 @@ export interface TextHolder {
   /** The language the text of an element is written in, as its document says; nothing where it is not known. */
   languageOf(element: string | null | undefined): string | null;
   /**
-   * The kinds of paragraph and of words that the document of an element has, beside those of the catalogue: what a kind of
+   * The kinds of paragraph and of words that the document of an element has: what a kind of
    * its text is, by this list (`project/model/families.ts`). A new list whenever they change, and the same one until then.
    */
   kindsOf(element: string | null | undefined): readonly OwnKind[];
@@ -116,6 +116,11 @@ export interface TextHolder {
   kindBegins?(element: string, kind: string): Inline[];
 
   // ---- what comes into a text ----
+
+  /** Text of an element is being copied: the kinds that it is of are known by that where it is pasted. Not there where a holder has no documents. */
+  copied?(element: string): void;
+  /** Has the document of an element have the kinds that something pasted there is of, by their ids. Not there where a holder has no documents. */
+  bringKinds?(element: string, ids: readonly string[]): void;
 
   /**
    * Takes in an image chosen or pasted into a text, from a file of this

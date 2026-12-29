@@ -59,7 +59,6 @@ keys-writing-smallcaps = Капитель
 keys-writing-strike = Зачёркнутый
 keys-writing-raised = Надстрочный
 keys-writing-lowered = Подстрочный
-keys-writing-quotation = Цитата
 keys-writing-list = Список
 keys-writing-numbered = Нумерованный список
 keys-writing-line = Новая строка в том же абзаце

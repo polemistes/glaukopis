@@ -16,8 +16,8 @@ import {
 import type { Inline } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { captionSide } from '$lib/project/model/families';
-import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
+import { CAPTION_NUMBER, captionSide, isOfWords } from '$lib/project/model/families';
+import { kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
@@ -431,17 +431,13 @@ const asDepth = (value: unknown): readonly unknown[] => [
   /^\d+$/.test(String(value)) ? Number(value) : value,
 ];
 
-/** The kinds of words that there are, the others of the document after those that come with Glaukopis, and none. */
+/** The kinds of words that there are, those of the document and after them what a caption begins with, and none. */
 export function wordKinds({ project, at }: Pick<About, 'project' | 'at'>): Choice[] {
   const own = kindsAt(project, at);
-  // A document can say itself what a kind is that comes with the program: each is there once.
-  const kinds = new Set([
-    ...(KINDS.find((group) => group.id === 'words')?.kinds ?? []),
-    ...own.filter(({ family }) => family === 'words').map(({ id }) => id),
-  ]);
+  const kinds = [...own.map(({ id }) => id).filter((id) => isOfWords(id, own)), CAPTION_NUMBER];
   return [
     { value: '', label: t('editor-plain-words') },
-    ...[...kinds].map((id) => ({ value: id, label: kindName(id, own) })),
+    ...kinds.map((id) => ({ value: id, label: kindName(id, own) })),
   ];
 }
 

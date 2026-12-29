@@ -27,9 +27,8 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { paragraph } = await import('$lib/project/model/text');
 const { chooseType } = await import('$lib/document/held-types.svelte');
-const { kindBegins, kindKeysAt, kindSaid, menuSaid, sayKind } =
+const { kindBegins, kindKeysAt, kindSaid, kindsInMenu, sayKind } =
   await import('$lib/document/kinds-said');
-const { inHand } = await import('$lib/editor/base/kinds');
 const { makePortable, portableWhole } = await import('$lib/projects/portable');
 const { clear, named, show, stubBrowser } = await import('../fields/testing');
 const { default: KindRows } = await import('./KindRows.svelte');
@@ -48,8 +47,12 @@ describe('what a document says of a kind of paragraph', () => {
   it('is what its type says of its keys and of the menu, and what the writer says otherwise', async () => {
     const p = await aDocument();
     expect(kindKeysAt(p, PROJECT)).toMatchObject({ '1': 'quote', '8': 'break' });
-    const inMenu = ['text', 'quote', 'epigraph', 'attribution', 'break', 'draft'];
-    expect(menuSaid(p, PROJECT)).toEqual(Object.fromEntries(inMenu.map((kind) => [kind, true])));
+    const inMenu = (menu: 'paragraph' | 'words') =>
+      kindsInMenu(p, PROJECT, menu, (id) => id).map(({ id }) => id);
+    // As the type has them, one after another.
+    const ofType = ['text', 'quote', 'epigraph', 'attribution', 'break', 'draft'];
+    expect(inMenu('paragraph')).toEqual(ofType);
+    expect(inMenu('words')).toEqual(['foreign', 'title']);
     expect(kindSaid(p, PROJECT, 'quote')).toMatchObject({ key: '1', menu: true });
     expect(kindSaid(p, PROJECT, 'line')).toMatchObject({ key: '', menu: undefined });
     // A key that a kind is given is taken from the one that had it, and it has one alone.
@@ -57,15 +60,12 @@ describe('what a document says of a kind of paragraph', () => {
     expect(kindKeysAt(p, PROJECT)).toMatchObject({ '8': 'quote' });
     expect(kindKeysAt(p, PROJECT)).not.toHaveProperty('1');
     expect(kindSaid(p, PROJECT, 'break').key).toBe('');
-    expect(inHand(p, menuSaid(p, PROJECT))).toEqual([
-      'text',
-      'item',
-      'numbered',
-      'epigraph',
-      'attribution',
-      'break',
-      'draft',
-    ]);
+    // One of the writer's own stands in the menu of what it was made for, until something is said of that.
+    p.createPassageKind({ name: 'Letter', family: 'paragraph', basedOn: 'text' });
+    const cry = p.createPassageKind({ name: 'Cry', family: 'words', basedOn: '' })!;
+    const own = p.passageKinds[0].id;
+    expect(inMenu('paragraph')).toEqual([...ofType.filter((id) => id !== 'quote'), own]);
+    expect(new Set(inMenu('words'))).toEqual(new Set(['foreign', 'title', cry]));
     sayKind(p, PROJECT, 'quote', { key: '' });
     expect(Object.values(kindKeysAt(p, PROJECT))).not.toContain('quote');
     // Nothing of it is said of text, which is always there.

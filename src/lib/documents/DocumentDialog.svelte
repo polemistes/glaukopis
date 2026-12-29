@@ -8,6 +8,8 @@
   import { languages, t } from '$lib/i18n';
   import { settings } from '$lib/state/settings.svelte';
   import { SvelteMap } from 'svelte/reactivity';
+  import { takeImported } from '$lib/document/imported';
+  import { bringKindsOf } from '$lib/document/kinds-of-types';
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import { PROJECT } from '$lib/project/model/types';
   import { projectMade } from '$lib/projects/changes/changes';
@@ -151,7 +153,7 @@
       // Those that are left are gone through when the tree is made, if the writer has said so.
       const goThrough = text.counts.found > 0 && settings.value.found.goThrough;
       if (request.project) {
-        const made = makeImported(request.project, request.under, text, title, styles);
+        const made = takeImported(request.project, request.under, text, title, styles);
         if (!made) throw new Error(t('documents-failed'));
         await keepReferences(request.project, made.cited);
         done({ top: made.top, goThrough });
@@ -166,6 +168,7 @@
         if (made) {
           await keepReferences(project, made.cited);
           await type.give(project);
+          bringKindsOf(project, made.elements);
         }
         return made;
       });

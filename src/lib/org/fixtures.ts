@@ -4,6 +4,7 @@
  * look like signs.
  */
 
+import type { KindOfDesign } from '$lib/api/pages';
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Template } from '$lib/api/templates';
 import type { Block, Inline, InlineLineMark, ParagraphBlock, TableCell } from '$lib/api/text';
@@ -266,7 +267,7 @@ const kinds: Block[] = [
     t(', '),
     t('word', { kind: { name: 'mention', lang: '' } }),
     t(', '),
-    t('marked', { kind: { name: 'highlight', lang: '' } }),
+    t('marked', { ground: { value: '#ffe066' } }),
     t(', '),
     t('Titanic', { kind: { name: 'own-ship', lang: '' } }),
     t(', '),
@@ -713,6 +714,17 @@ const blocks: Block[] = [
   },
 ];
 
+/** Every kind of paragraph and of words that the types which come with Glaukopis bring, as their files say it. */
+const KINDS_OF_TYPES = Object.assign(
+  {},
+  ...Object.values(
+    import.meta.glob<{ design?: { kinds?: Record<string, unknown> } }>(
+      '/resources/templates/*.json',
+      { import: 'default', eager: true },
+    ),
+  ).map(({ design }) => design?.kinds ?? {}),
+) as Record<string, KindOfDesign>;
+
 const template: Template = {
   id: 'play',
   name: 'A play',
@@ -806,8 +818,10 @@ export function everything(): OrgProject {
         heldType: {
           type: template,
           design: {
-            ...{ styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
+            ...{ pages: { text: { boxes: { head: null } } } },
+            styles: { break: { sign: '* * *' }, text: { size: 11 } },
             kinds: {
+              ...KINDS_OF_TYPES,
               quote: { name: 'Citation', printed: false },
               k9Fz: { name: 'Aside', printed: false },
               row: { name: 'Row', basedOn: 'k9Fz' },

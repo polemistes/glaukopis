@@ -17,56 +17,33 @@ editor-text = Tekst
 editor-numbered-list = Nummerert liste
 editor-todo = Gjeremål
 editor-verse = Vers
-editor-verse-hint = Ei linje av dikt, drama eller ein transkripsjon, halden som ei linje
 editor-speaker = Talar
-editor-speaker-hint = Kven som talar: på ei eiga linje, eller som ord inne i ei linje
 editor-direction = Sceneanvising
-editor-direction-hint = Det som blir gjort på scenen: på ei eiga linje, eller som ord inne i ei linje
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Merk desse avsnitta
 editor-run-to-text = Gjer det til tekst
-editor-kinds-text = Tekst
-editor-kinds-quotation = Sitat
-editor-kinds-verse = Vers
-editor-kinds-script = Manus
-editor-kinds-list = Liste
-editor-kinds-more = Meir
-editor-kinds-words = Ord
 editor-attribution = Kjelde
-editor-attribution-hint = Kven eit sitat er frå
 editor-epigraph = Epigraf
-editor-epigraph-hint = Eit sitat i byrjinga av ein del
 editor-headword = Oppslagsord
-editor-headword-hint = Ordet ei ordliste forklarer
 editor-gloss = Forklaring
 editor-code = Kode
-editor-code-hint = Ei linje med kode, eller med anna som blir halde bokstav for bokstav
 editor-break = Skilje
 editor-draft = Kladd
-editor-draft-hint = For dine auge: det kjem ikkje med i noko dokument
 editor-foreign = Anna språk
-editor-foreign-hint = Ord på eit anna språk, som stavinga følgjer
 editor-title-of-work = Tittel på eit verk
-editor-title-of-work-hint = Tittelen på ei bok, eit skodespel, eit måleri
 editor-term = Term
-editor-term-hint = Ein term der den blir brukt første gong
 editor-mention = Omtala ord
-editor-mention-hint = Eit ord omtala som ord, i hermeteikn
 editor-highlight = Utheving
 editor-underline = Understreka
 editor-code-words = Kode i linja
 editor-scene = Sceneoverskrift
-editor-scene-hint = Kvar og når ein scene går føre seg: INT. HUS – NATT
 editor-action = Handling
 editor-character = Rolle
-editor-character-hint = Kven som seier replikken som følgjer
 editor-dialogue = Replikk
 editor-parenthetical = Parentes
-editor-parenthetical-hint = Korleis replikken skal seiast
 editor-transition = Overgang
-editor-transition-hint = Korleis ein scene går over i den neste: KLIPP TIL:
 editor-comment = Kommentar
 editor-parallel = To tekstar side om side
 editor-page-break = Sideskift
@@ -79,14 +56,10 @@ editor-paragraph-kind-now = Slag avsnitt: { $kind }
 ## the whole catalogue under "More…", and the layout that sets them at its foot.
 ## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = Meir …
 editor-kinds-mixed = Blanda
-editor-kinds-own = Dine eigne
 editor-kinds-make = Lag eit slag …
 editor-kinds-change-own = Endre eitt av dine eigne …
 editor-words-make = Lag eit slag ord …
-# Beside the language of the map, first among the languages foreign words may be in.
-editor-foreign-of-text = Språket i teksten
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Vanlege ord
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

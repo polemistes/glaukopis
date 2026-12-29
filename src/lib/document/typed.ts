@@ -5,7 +5,10 @@
  */
 
 import laidTogether from '../../../crates/pages/src/tried/types.json';
-import type { Choice, ElementOfType, Template } from '$lib/api/templates';
+import type { Choice, ElementOfType, KindsOfType, Template } from '$lib/api/templates';
+import { kindsOfDesign, type KindThere } from '$lib/project/model/document-kinds';
+import type { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { asStep } from './design-paths';
 import { laidOver, withChanges, type Said } from './laid';
 
@@ -78,6 +81,54 @@ export function designOfType(id: string): Said {
   if (type.passageKinds.length)
     said.push({ kinds: Object.fromEntries(type.passageKinds.map((id) => [id, { menu: true }])) });
   return said.reduce((under, one) => laidOver(under, one) as Said, plainDesign());
+}
+
+/** The types whose files say kinds of paragraph and of words, which are those that are offered. */
+const WITH_KINDS = Object.values(TYPES)
+  .filter(({ design }) => !!(design as Said | undefined)?.kinds)
+  .map(({ id }) => id);
+
+/** The kinds that each of these types brings, as the core tells them (`Templates::kinds`), but for the order of the types. */
+export const kindsOfTypes = (): KindsOfType[] =>
+  WITH_KINDS.map((id) => {
+    const { kinds, ordinary, styles, colours, fonts } = designOfType(id);
+    return { id, design: { kinds, ordinary, styles, colours, fonts }, ownKinds: [] };
+  });
+
+/** Every kind that these types bring, once: for a text that is read by itself. */
+export const KINDS: readonly KindThere[] = [
+  ...new Map(
+    WITH_KINDS.flatMap((id) => kindsOfDesign(designOfType(id))).map((kind) => [kind.id, kind]),
+  ).values(),
+];
+
+/** The same as a design says them, and of how they look the sign of a break alone. */
+export const KINDS_SAID = {
+  kinds: Object.fromEntries(
+    KINDS.map(({ id, name, basedOn, family, printed, asWritten }) => [
+      id,
+      {
+        name,
+        ...(basedOn ? { basedOn } : {}),
+        [family === 'words' ? 'wordsMenu' : 'menu']: true,
+        ...(printed === undefined ? {} : { printed }),
+        ...(asWritten === undefined ? {} : { asWritten }),
+      },
+    ]),
+  ),
+  styles: Object.fromEntries(
+    KINDS.filter(({ hasSign }) => hasSign).map(({ id }) => [id, { sign: '* * *' }]),
+  ),
+};
+
+/** Has a document say all of these kinds itself, or those with some ids. */
+export function giveKinds(project: Project, at = PROJECT, ids?: readonly string[]) {
+  const said: Said = {};
+  for (const [of, all] of Object.entries(KINDS_SAID))
+    for (const [id, one] of Object.entries(all))
+      if (!ids || ids.includes(id))
+        for (const [what, value] of Object.entries(one)) said[`${of}/${id}/${what}`] = value;
+  project.sayDesign(at, said);
 }
 
 /** One of the choices of a type, as its file has it. */

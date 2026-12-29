@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{ANNOTATIONS_GAP, Form, Hung, NearerSaid, Ruled};
-use crate::document::kinds::{self, OwnKind};
+use crate::document::kinds::{self, OwnKind, Point};
 use crate::document::numberings::Numbering;
 use crate::document::{Document, NotePlace, Stand};
 use crate::templates::Pages;
@@ -59,7 +59,7 @@ pub struct Shown {
     pub styles: Vec<String>,
     /// How each kind of paragraph and of words is set on the pages, by its id,
     /// in what a text can show of it and where that is otherwise than the
-    /// running text: of those that come with Glaukopis and the writer's own.
+    /// running text: of those that the document has, and of what every text has.
     pub kinds: BTreeMap<String, ShownKind>,
     /// The numberings of the document type, in their order.
     pub numberings: Vec<Numbering>,
@@ -139,10 +139,20 @@ fn same_colour(a: &str, b: &str) -> bool {
     a.trim().eq_ignore_ascii_case(b.trim())
 }
 
+/// What every text can have, whatever kinds its document has.
+const OF_EVERY_TEXT: [&str; 6] = [
+    Point::Sign.kind(),
+    Point::Number.kind(),
+    Point::Tick.kind(),
+    kinds::CAPTION,
+    kinds::TABLE_CAPTION,
+    kinds::CAPTION_NUMBER,
+];
+
 /// How every kind is set, of those that are otherwise than the running text.
 fn kinds_shown(design: &Design, own: &[OwnKind]) -> BTreeMap<String, ShownKind> {
     let text = design.look(&design.paragraph(TEXT, 0, own));
-    let ids = kinds::CATALOGUE.iter().map(|e| e.id).filter(|id| *id != TEXT).chain(own.iter().map(|k| k.id.as_str()));
+    let ids = OF_EVERY_TEXT.into_iter().chain(own.iter().map(|kind| kind.id.as_str())).filter(|id| *id != TEXT);
     let shown = |id: &str| ShownKind::of(&design.look(&design.of_kind(id, own)), &text, ShownSign::of(design, id, own));
     ids.filter_map(|id| Some((id.to_owned(), shown(id)?))).collect()
 }
@@ -538,21 +548,24 @@ mod tests {
     #[test]
     fn a_text_is_shown_how_each_kind_is_set_where_that_is_otherwise_than_the_text() {
         let said = json!({
-            "changes": [{"colours/accent": "#aa0000", "styles/k1/colour": "@accent", "styles/k2/weight": 700}],
+            "changes": [{"colours/accent": "#aa0000", "styles/quote/italic": true, "styles/k1/colour": "@accent", "styles/k2/weight": 700}],
             "kinds": [
+                {"id": "quote", "name": "Quotation", "family": "paragraph", "basedOn": ""},
                 {"id": "k1", "name": "Letter", "family": "paragraph", "basedOn": "quote"},
                 {"id": "k2", "name": "Ship", "family": "words", "basedOn": ""},
                 {"id": "k3", "name": "Plain", "family": "paragraph", "basedOn": "text"},
             ],
         });
         let now = shown(serde_json::from_value(said).unwrap());
-        let quote = now.kinds.get("quote").cloned().unwrap_or_default();
-        let letter = &now.kinds["k1"];
+        let (quote, letter) = (&now.kinds["quote"], &now.kinds["k1"]);
         // What it is based on, and its own over that.
+        assert_eq!((quote.italic, quote.colour.as_deref()), (Some(true), None));
         assert_eq!((letter.italic, letter.colour.as_deref()), (quote.italic, Some("#aa0000")));
         assert_eq!((now.kinds["k2"].bold, now.kinds["k2"].italic), (Some(true), None));
         // As the text is, it is not told at all.
         assert!(!now.kinds.contains_key("k3") && !now.kinds.contains_key("text"));
+        // Of what every text has it is told as well, and of a kind that the document does not have nothing.
+        assert!(now.kinds.contains_key("caption-number") && !now.kinds.contains_key("epigraph"));
     }
 
     #[test]

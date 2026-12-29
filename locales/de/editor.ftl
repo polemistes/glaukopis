@@ -17,56 +17,33 @@ editor-text = Text
 editor-numbered-list = Nummerierte Liste
 editor-todo = Aufgabe
 editor-verse = Vers
-editor-verse-hint = Eine Zeile aus Dichtung, Drama oder einem Transkript, als Zeile bewahrt
 editor-speaker = Sprecher
-editor-speaker-hint = Wer spricht: in einer eigenen Zeile oder als Wörter in einer Zeile
 editor-direction = Regieanweisung
-editor-direction-hint = Was auf der Bühne geschieht: in einer eigenen Zeile oder als Wörter in einer Zeile
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Diese Absätze auswählen
 editor-run-to-text = Zu Text machen
-editor-kinds-text = Text
-editor-kinds-quotation = Zitat
-editor-kinds-verse = Vers
-editor-kinds-script = Drehbuch
-editor-kinds-list = Liste
-editor-kinds-more = Mehr
-editor-kinds-words = Wörter
 editor-attribution = Zuschreibung
-editor-attribution-hint = Wessen Worte ein Zitat wiedergibt
 editor-epigraph = Motto
-editor-epigraph-hint = Ein Zitat am Kopf eines Teils
 editor-headword = Stichwort
-editor-headword-hint = Das Wort, das ein Glossar erklärt
 editor-gloss = Erklärung
 editor-code = Code
-editor-code-hint = Eine Zeile Code oder von etwas, das Buchstabe für Buchstabe bewahrt wird
 editor-break = Zäsur
 editor-draft = Arbeitsnotiz
-editor-draft-hint = Nur für Ihre Augen: sie kommt in kein Dokument
 editor-foreign = Fremdsprachig
-editor-foreign-hint = Wörter in einer anderen Sprache, nach der sich die Rechtschreibung richtet
 editor-title-of-work = Werktitel
-editor-title-of-work-hint = Der Titel eines Buches, eines Stücks, eines Gemäldes
 editor-term = Begriff
-editor-term-hint = Ein Begriff, wo er zuerst gebraucht wird
 editor-mention = Erwähnung
-editor-mention-hint = Ein Wort, von dem als Wort die Rede ist, in Anführungszeichen
 editor-highlight = Markierung
 editor-underline = Unterstrichen
 editor-code-words = Code in der Zeile
 editor-scene = Szenenüberschrift
-editor-scene-hint = Wo und wann eine Szene spielt: INNEN. HAUS – NACHT
 editor-action = Handlung
 editor-character = Figur
-editor-character-hint = Wer den folgenden Dialog spricht
 editor-dialogue = Dialog
 editor-parenthetical = Sprechanweisung
-editor-parenthetical-hint = Wie ein Satz gesprochen wird
 editor-transition = Übergang
-editor-transition-hint = Wie eine Szene in die nächste übergeht: SCHNITT AUF:
 editor-comment = Kommentar
 editor-parallel = Zwei Texte nebeneinander
 editor-page-break = Seitenumbruch
@@ -79,14 +56,10 @@ editor-paragraph-kind-now = Absatzart: { $kind }
 ## the whole catalogue under "More…", and the layout that sets them at its foot.
 ## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = Mehr…
 editor-kinds-mixed = Gemischt
-editor-kinds-own = Eigene
 editor-kinds-make = Art anlegen…
 editor-kinds-change-own = Eigene Art ändern…
 editor-words-make = Art für Wörter anlegen…
-# Beside the language of the map, first among the languages foreign words may be in.
-editor-foreign-of-text = Die Sprache des Textes
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Gewöhnliche Wörter
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

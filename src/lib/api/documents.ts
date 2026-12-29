@@ -53,28 +53,7 @@ export interface StyleFound {
 /** Of paragraphs, or of words within them. */
 export type KindFamily = 'paragraph' | 'words';
 
-/**
- * A kind that comes with the application, as the core has it: see
- * `crates/document/src/kinds.rs`. How it is set is said by the design of a document.
- */
-export interface KindEntry {
-  id: string;
-  family: KindFamily;
-  /** How the document groups paragraphs of it, `words` for a kind of words only (`project/model/families.ts`). */
-  group: string;
-  /** The id of the kind it is based on; nothing for text, or plain words. */
-  basedOn: string | null;
-  /** The name of its style in Word and Writer; empty where it has none. */
-  style: string;
-  /** Whether it may also stand on words, as a speaker and a direction may. */
-  words: boolean;
-  /** Whether it is no part of the text that is printed. */
-  unprinted: boolean;
-  /** Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. */
-  asWritten: boolean;
-}
-
-/** A kind in the list that a document carries, as one of the writer's own. What is said of it here holds before what the core's own list says. */
+/** A kind of paragraph or of words in the list that a document carries. What is not in that list is as the ordinary kind. */
 export interface OwnKind {
   id: string;
   name: string;

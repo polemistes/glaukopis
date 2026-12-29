@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Template } from '$lib/api/templates';
 import type { Inline, InlineText } from '$lib/api/text';
+import { giveKinds } from '$lib/document/typed';
 import { blockElements, writeBody } from './blocks';
 import type { HeldType } from './changing/held-types';
+import { kindsAt } from './document-kinds';
 import { Project, type Persistence, type Summary } from './project.svelte';
 import { bodyFacts, fillBody, paragraph } from './text';
 import { PROJECT } from './types';
@@ -762,12 +764,13 @@ describe('undo takes in the whole of a change', () => {
     expect(p.heldType('mine')).toBeTruthy();
   });
 
-  it('an element is not empty where all its text is a break, of the catalogue or of the writer`s own', () => {
+  it('an element is not empty where all its text is a break, of the document or of the writer`s own', () => {
     const { p, root } = project();
+    giveKinds(p, PROJECT, ['break', 'quote']);
     const stars = p.createPassageKind({ name: 'Stars', family: 'paragraph', basedOn: 'break' })!;
     const empty = (kind: string) => {
       const id = p.addChild(root, { title: 'A' })!;
-      p.transact(() => fillBody(p.fragment(id, 'body')!, '', kind, p.passageKinds));
+      p.transact(() => fillBody(p.fragment(id, 'body')!, '', kind, kindsAt(p, id)));
       return p.node(id)!.empty;
     };
     expect([empty('quote'), empty('break'), empty(stars)]).toEqual([true, false, false]);

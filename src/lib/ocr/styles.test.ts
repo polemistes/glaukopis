@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { StyleFoundView } from '$lib/api/imported';
 import { languages } from '$lib/i18n';
 import { lookInWords, OWN, styleOptions } from './styles';
+import { documents } from '$lib/document/documents.svelte';
+import { kindsOfTypes } from '$lib/document/typed';
 
 const style = (said: Partial<StyleFoundView> = {}): StyleFoundView => ({
   id: 1,
@@ -51,9 +53,10 @@ describe('the look of a style found, in words', () => {
 });
 
 describe('what a style found can be made', () => {
-  it('is text first, the kinds of paragraph of the catalogue, and a kind of your own last', () => {
+  it('is text first, what every text can have, the kinds of paragraph that the types bring, and a kind of your own last', () => {
+    documents.kindsOfTypes = kindsOfTypes();
     const options = styleOptions();
-    expect(options[0]).toEqual({ value: 'text', label: 'Text', group: undefined });
+    expect(options[0]).toEqual({ value: 'text', label: 'Text' });
     expect(options.at(-1)?.value).toBe(OWN);
     const values = options.map((o) => o.value);
     expect(values).toContain('quote');

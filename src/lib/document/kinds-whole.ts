@@ -166,12 +166,27 @@ export function kindsWith(
   at: string,
   ids: Iterable<string>,
 ): Map<string, KindWhole> {
-  const of = ofDocument(project, at);
+  return wholeFrom(ofDocument(project, at), ids, (id) => project.passageKind(id));
+}
+
+/** The same of a design by itself, as that of a type; `own` are the kinds that are named beside it. */
+export const kindsOfDesignWith = (
+  design: Said,
+  ids: Iterable<string>,
+  own: readonly OwnKind[] = [],
+): Map<string, KindWhole> =>
+  wholeFrom({ design, changes: {} }, ids, (one) => own.find(({ id }) => id === one));
+
+function wholeFrom(
+  of: OfDocument,
+  ids: Iterable<string>,
+  ownKind: (id: string) => Pick<OwnKind, 'basedOn'> | undefined,
+): Map<string, KindWhole> {
   const facts = withChanges({ kinds: of.design.kinds ?? {} }, of.changes);
   const out = new Map<string, KindWhole>();
   const queue = [...ids];
   for (const id of queue) {
-    const own = project.passageKind(id);
+    const own = ownKind(id);
     if (out.has(id) || (!own && !hasKind(facts, id))) continue;
     out.set(id, wholeOf(of, id));
     const also = [

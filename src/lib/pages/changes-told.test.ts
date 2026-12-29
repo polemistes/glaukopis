@@ -3,9 +3,11 @@ import { Project } from '$lib/project/model/project.svelte';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { PROJECT } from '$lib/project/model/types';
 import { changesTold } from './changes-told';
+import { giveKinds } from '$lib/document/typed';
 
 const project = new Project(null);
 project.begin('The sea');
+giveKinds(project);
 
 describe('what a document says otherwise than its design', () => {
   it('is told by each thing and what was changed of it', () => {
@@ -78,7 +80,6 @@ describe('what a document says otherwise than its design', () => {
   });
 
   it('is told of a kind of paragraph by what is said of it besides how it looks', () => {
-    const project = new Project(null);
     const said = { 'kinds/quote/begins': {}, 'kinds/quote/menu': false, 'keys/3': 'quote' };
     expect(changesTold(project, PROJECT, said)).toEqual([
       'Quotation: Begins with, In the menu',

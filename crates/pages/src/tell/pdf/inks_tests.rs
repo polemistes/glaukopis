@@ -17,7 +17,7 @@ use crate::page_tests::figure;
 use crate::read::design::Design;
 use crate::read::reading_tests::{of as of_blocks, read_with_pictures};
 use crate::set::book::Book;
-use crate::set::flow_tests::small;
+use crate::set::flow_tests::{HEADINGS, small, with_kinds_as};
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Block, Document};
 
@@ -346,7 +346,7 @@ pub(super) fn colourful() -> (tempfile::TempDir, Book) {
         kind("heading-3", vec![text("A special ink shaded to nothing")]),
     ];
     blocks.extend(pictures.iter().map(|picture| figure(picture, "")));
-    let design: Design = small(500.0, 1400.0, styles);
+    let design: Design = with_kinds_as(small(500.0, 1400.0, styles), &HEADINGS);
     let doc: Document = of_blocks(blocks);
     let book = Book::new(read_with_pictures(&doc, &design, "chicago-author-date", Some(folder.path().into())), design);
     (folder, book)

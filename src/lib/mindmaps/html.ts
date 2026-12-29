@@ -16,7 +16,8 @@ import { DOMParser as SchemaParser } from 'prosemirror-model';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { CiteItem, CiteMode } from '$lib/api/text';
-import { captionSide, groupingOf, POINT_KINDS, type BasedKind } from '$lib/project/model/families';
+import { captionSide, POINT_KINDS, type BasedKind } from '$lib/project/model/families';
+import { isQuotation } from '$lib/project/model/for-others';
 import { bodySchema } from '$lib/project/model/schema';
 import { fieldName } from '$lib/figures/fields';
 import { blocksHtml } from '$lib/figures/html';
@@ -136,7 +137,7 @@ function unwrap(el: Element) {
  * The text as HTML for another program: paragraphs, lists, tables and the
  * marks of words, nothing of the page's own. A picture is counted as left out,
  * and its captions are in italics; an equation is its source. `own` are the
- * kinds that its document has beside those of the catalogue.
+ * kinds that its document has.
  */
 export function notesHtml(
   blocks: Block[],
@@ -172,7 +173,7 @@ export function notesHtml(
     el.remove();
   // A quotation is a quotation elsewhere too.
   for (const el of [...body.querySelectorAll('p[data-kind]')]) {
-    if (groupingOf(kindOf(el), own) !== 'quote') continue;
+    if (!isQuotation(kindOf(el), own)) continue;
     const quote = doc.createElement('blockquote');
     el.replaceWith(quote);
     quote.append(el);

@@ -32,6 +32,7 @@ import { TYPE_HELD } from '$lib/project/model/origins';
 import { takeBrought } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { keepingOwn } from './choices';
+import { bringLooks } from './kinds-of-types';
 import { kindsKept } from './kinds-whole';
 import { isSame, valueAt } from './laid';
 import { carryTypeFonts, kindsCarried } from './type-carries';
@@ -83,7 +84,10 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   const holds = project.holdType(holder, has && !old ? { ...has, design: held.design } : held);
   if (holds && old) project.letOldDesignGo();
   if (holds && !has) carried(project, held, false);
-  if (holds) takeBrought(project, holder, held, null, TYPE_HELD);
+  if (holds) {
+    takeBrought(project, holder, held, null, TYPE_HELD);
+    project.doc.transact(() => bringLooks(project, holder), TYPE_HELD);
+  }
   return holds;
 }
 

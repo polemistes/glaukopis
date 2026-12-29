@@ -139,9 +139,27 @@
       },
       "heading-appendix": {"sign": "A"},
       "abstract": {"grid": false},
-      "code": {"grid": false},
-      "quote": {"scale": 0.9091, "lineScale": 0.8667, "grid": false, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8},
-      "epigraph": {"indentStart": 60},
+      "code": {
+        "align": "start",
+        "indentFirst": 0,
+        "lineScale": 0.8571,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "grid": false
+      },
+      "quote": {
+        "scale": 0.9091,
+        "lineScale": 0.8667,
+        "indentStart": 22,
+        "indentEnd": 22,
+        "indentFirst": 0,
+        "before": 8,
+        "after": 8,
+        "between": 0,
+        "grid": false
+      },
+      "epigraph": {"based": "quote", "align": "start", "indentStart": 60, "indentEnd": 0, "after": 14},
       "figure": {"before": 15, "after": 15, "grid": false},
       "table": {"before": 15, "after": 15, "grid": false},
       "caption": {"scale": 0.8636, "lineScale": 0.8, "italic": true, "align": "middle", "grid": false},
@@ -156,7 +174,14 @@
       "dedication": {"before": 0},
       "contents": {"grid": false, "indentEnd": 30, "tabs": [{"align": "end", "past": true}]},
       "contents-1": {"weight": 400, "before": 6},
-      "contents-2": {"indentStart": 0, "before": 6}
+      "contents-2": {"indentStart": 0, "before": 6},
+      "attribution": {"based": "quote", "align": "end"},
+      "attribution-after-quote": {"between": 0},
+      "attribution-after-epigraph": {"between": 0},
+      "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

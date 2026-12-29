@@ -37,7 +37,7 @@
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import EditorHost from '$lib/editor/EditorHost.svelte';
-  import { kindsShownCss, passageKindsCss, specOf } from '$lib/editor/base/kinds';
+  import { kindsCss, kindsShownCss, showSheet, TEXTS_ELSEWHERE } from '$lib/editor/base/kinds';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/base/ui.svelte';
   import { library } from '$lib/references/library.svelte';
@@ -71,7 +71,8 @@
   import type { ProjectInfo } from '$lib/api/projects';
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
   import ListTree from '@lucide/svelte/icons/list-tree';
-  import { kindsAt } from '$lib/project/model/document-kinds';
+  import { kindsOfAllTypes } from '$lib/document/kinds-of-types';
+  import { kindsAt, kindsLacked } from '$lib/project/model/document-kinds';
   import { PROJECT } from '$lib/project/model/types';
   import { closesHere } from '$lib/projects/elsewhere';
   import PicturePanel from '$lib/project/PicturePanel.svelte';
@@ -595,20 +596,19 @@
       .catch(() => {});
   });
 
-  // The kinds of paragraph and of words of the writer's own are seen at
-  // once: a style sheet in the head of the document sets them from what
-  // they are based on (`passageKindsCss`), anew whenever they change; and
-  // every kind as the design of the document of each side sets it on its
-  // pages, italic, bold, in capitals or in a colour (`kindsShownCss`), under
-  // the side, since a project may hold several documents of several designs.
-  // Under the side too are the kinds that the design of its document says
-  // itself, whose ids another document may have for other kinds: `:where`
-  // has them weigh what the writer's own do, and they stand after those.
-  // It depends on the kinds of every project open, those of the writer's own
-  // with ids that no other has, on the sides and their documents, and on the
+  // The kinds of paragraph and of words are seen at once: a style sheet in
+  // the head of the document sets those of the document of each side, under
+  // the side (`kindsCss`), since a project may hold several documents of several kinds, and what is
+  // of a kind that the document has not stands there as ordinary text; and
+  // each as the design of the document sets it on its
+  // pages, italic, bold, in capitals or in a colour (`kindsShownCss`).
+  // `:where` has the side weigh nothing. What is typeset by itself within the document has its own kinds there too, those that the
+  // whole lacks. In what stands beside the sides, as a card on a surface, are the writer's own of every project open: those that
+  // the types bring are there already (`showKindsOfTypes`).
+  // It depends on the kinds of every project open, on the sides and their documents, and on the
   // theme, whose ground a colour is to be read on.
   $effect(() => {
-    const kinds = openProjects.all().flatMap((o) => o.project?.passageKinds ?? []);
+    const ofOwn = openProjects.all().flatMap((o) => o.project?.passageKinds ?? []);
     void [settings.value.theme, settings.value.ownTheme];
     const root = getComputedStyle(document.documentElement);
     const ground = {
@@ -621,22 +621,22 @@
       const at = typesetAt(p, side.at ?? PROJECT);
       const told = documents.shownAt(p, at)?.kinds;
       const scope = `[data-side-key="${side.key}"][data-document="${at}"]`;
-      const all = kindsAt(p, at);
-      // What comes with the program stands as that has it, also where the design says something of it.
-      const own = all.flatMap((kind) => (specOf(kind.id) ? [] : [{ ...kind, order: '' }]));
+      const own = kindsAt(p, at);
+      const within = p
+        .documentElements()
+        .filter((id) => id !== at && p.pathTo(id).includes(at))
+        .flatMap((id) => kindsLacked(p, at, id));
+      const all = [
+        ...own,
+        ...within.filter((kind, n) => within.findIndex(({ id }) => id === kind.id) === n),
+      ];
       return [
-        ...(all === p.passageKinds ? [] : [`:where(${scope}) {\n${passageKindsCss(own)}\n}`]),
+        kindsCss(all, all, `:where(${scope}) .prose`),
         ...(told ? [kindsShownCss(told, own, scope, ground)] : []),
       ];
     });
-    const css = [passageKindsCss(kinds), ...shown].join('\n');
-    let sheet = document.getElementById('passage-kinds');
-    if (!sheet) {
-      sheet = document.createElement('style');
-      sheet.id = 'passage-kinds';
-      document.head.appendChild(sheet);
-    }
-    sheet.textContent = css;
+    const elsewhere = kindsCss(ofOwn, [...ofOwn, ...kindsOfAllTypes()], TEXTS_ELSEWHERE);
+    showSheet('kinds-of-documents', [elsewhere, ...shown].join('\n'));
   });
 
   // The images figures show are sent and fetched for the active side's

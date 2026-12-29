@@ -91,7 +91,6 @@ keys-writing-strike = Genomstruken
 keys-writing-highlight = Överstrykning
 keys-writing-raised = Upphöjd
 keys-writing-lowered = Nedsänkt
-keys-writing-quotation = Citat
 keys-writing-list = Lista
 keys-writing-numbered = Numrerad lista
 keys-writing-todo = Att göra

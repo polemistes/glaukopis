@@ -140,26 +140,23 @@
       },
       "heading-chapter-sign": {"scale": 1.5, "after": 6},
       "text-after-heading-chapter": {"before": 40},
-      "heading-section": {
-        "weight": 700,
-        "grid": false,
-        "sign": "1.1",
-        "before": 20,
-        "after": 7
-      },
-      "heading-subsection": {
-        "weight": 400,
-        "italic": true,
-        "grid": false,
-        "before": 13.5,
-        "after": 3
-      },
+      "heading-section": {"weight": 700, "grid": false, "sign": "1.1", "before": 20, "after": 7},
+      "heading-subsection": {"weight": 400, "italic": true, "grid": false, "before": 13.5, "after": 3},
       "heading-appendix": {"sign": "A"},
       "byline": {"scale": 1.0476, "before": 0, "after": 40},
       "abstract": {"grid": false},
-      "code": {"grid": false},
-      "quote": {"scale": 0.9048, "lineScale": 0.8889, "grid": false, "indentStart": 20, "indentEnd": 0, "before": 7, "after": 7},
-      "epigraph": {"indentStart": 60},
+      "quote": {
+        "scale": 0.9048,
+        "lineScale": 0.8889,
+        "indentStart": 20,
+        "indentEnd": 0,
+        "indentFirst": 0,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "grid": false
+      },
+      "epigraph": {"based": "quote", "align": "start", "indentStart": 60, "indentEnd": 0, "after": 14},
       "figure": {"before": 13.5, "after": 13.5, "grid": false},
       "table": {"before": 13.5, "after": 13.5, "grid": false},
       "caption": {"scale": 0.9048, "lineScale": 0.8889, "grid": false},
@@ -186,7 +183,15 @@
         "scale": 0.9524,
         "lineScale": 0.963,
         "tabs": [{"align": "end", "fill": ".", "past": true}]
-      }
+      },
+      "attribution": {"based": "quote", "align": "end"},
+      "attribution-after-quote": {"between": 0},
+      "attribution-after-epigraph": {"between": 0},
+      "headword": {"indentFirst": 0, "weight": 600, "before": 7, "withNext": true},
+      "gloss": {"indentFirst": 0, "indentStart": 28, "after": 7},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

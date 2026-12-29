@@ -18,10 +18,10 @@
 import * as Y from 'yjs';
 import { TABLES, type Numbering, type NumberingTurned, type NumberSaid } from '$lib/api/numberings';
 import { idOf } from '$lib/util/id';
-import { baseOf, renamed } from '../families';
 import type { Held, Part } from '../made-alike';
 import { everyOf, readNumber, writeNumber, type Count } from '../numberings';
 import type { Batch } from './batch';
+import { calledNow, kindThen } from './kinds';
 import { numberingAt } from './numberings';
 import type { Text } from './text';
 
@@ -100,7 +100,7 @@ export function linesOf(paragraph: Y.XmlElement): Line[] {
 }
 
 const kindOf = (paragraph: Y.XmlElement): string =>
-  renamed(words(paragraph.getAttribute('kind'))) || 'text';
+  words(paragraph.getAttribute('kind')) || 'text';
 
 /** How a paragraph said that its lines were numbered; nothing where they were not. */
 function settingsOf(paragraph: Y.XmlElement, text: Text): Settings | null {
@@ -119,7 +119,7 @@ function settingsOf(paragraph: Y.XmlElement, text: Text): Settings | null {
     how,
     every: whole(said('every')) || whole(look('every')) || 5,
     side: sideIn(said('side')) ?? sideIn(look('side')) ?? 'left',
-    only: words(said('only')),
+    only: calledNow(words(said('only'))),
     from: words(said('from')),
   };
 }
@@ -217,7 +217,7 @@ const NOT_COUNTED_THEN = [
   'draft',
 ];
 const countedThen = (kind: string, own: Text['own']): boolean =>
-  !NOT_COUNTED_THEN.includes(baseOf(kind, own));
+  !NOT_COUNTED_THEN.includes(kindThen(kind, own));
 
 /**
  * It is on only from where it is started to where it is stopped (`turnedFor`), which may be in a table, and counts the kinds
@@ -287,7 +287,7 @@ function markLine(
 
 /** The kinds in which the number of a line is that of a point of a list. */
 const isPoint = (paragraph: Y.XmlElement, text: Text): boolean =>
-  baseOf(kindOf(paragraph), text.own) === 'numbered';
+  kindThen(kindOf(paragraph), text.own) === 'numbered';
 
 /**
  * Where a numbering is started and stopped for those paragraphs of a stretch that were counted to be counted, and no other. It

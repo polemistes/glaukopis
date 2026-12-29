@@ -19,7 +19,7 @@ const { chooseType } = await import('$lib/document/held-types.svelte');
 const { stylesOf } = await import('./styles');
 
 describe('the styles of a document', () => {
-  it('are all that its design has, each once and by what it is, with every kind there is', async () => {
+  it('are all that its design has, each once and by what it is, with every kind that it has', async () => {
     const p = new Project(null);
     p.begin('The sea');
     await chooseType(p, PROJECT, 'play');
@@ -46,7 +46,8 @@ describe('the styles of a document', () => {
     expect(of('heading-act')).toEqual([1, 'paragraph', 'Act, name']);
     expect(of('text')).toEqual([1, 'paragraph', 'Text']);
     expect(of('strong')).toEqual([1, 'words', 'Bold']);
-    expect(of('term')).toEqual([1, 'words', 'Term']);
+    // A kind of another type is not there, and has no look here.
+    for (const id of ['term', 'quote', 'epigraph']) expect(of(id)[0], id).toBe(0);
     expect(of('number-margin')).toEqual([1, 'words', 'Number in the margin']);
     expect(of('number-text')).toEqual([1, 'words', 'Number in the text']);
     expect(of(cry)).toEqual([1, 'words', 'Cry']);

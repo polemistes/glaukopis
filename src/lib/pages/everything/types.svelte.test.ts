@@ -14,7 +14,7 @@ import type {
 } from '$lib/api/pages';
 import type { ElementOfType, Template, TemplateSummary } from '$lib/api/templates';
 import { laidOver, type Said } from '$lib/document/laid';
-import { designOfType, forType, plainDesign, TYPES, typeOf } from '$lib/document/typed';
+import { designOfType, forType, KINDS, plainDesign, TYPES, typeOf } from '$lib/document/typed';
 
 /**
  * **If Glaukopis had no document types, the writer could make all those that it has, with the tools that are
@@ -265,7 +265,6 @@ const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { differing, isSame, saidAll, valueAt } = await import('$lib/document/laid');
-const { CATALOGUE } = await import('$lib/editor/base/kinds');
 const { designNow } = await import('$lib/document/held-choices');
 const { chooseType } = await import('$lib/document/held-types.svelte');
 const { newForBox } = await import('$lib/document/boxes');
@@ -771,7 +770,7 @@ function sortOf(design: Said, path: string): string {
   }
 }
 const sortOfStyle = (name: string) => {
-  const kind = CATALOGUE.find(({ id }) => id === name);
+  const kind = KINDS.find(({ id }) => id === name);
   return ['figure', 'lead'].includes(name) ? name : (kind?.family ?? 'paragraph');
 };
 

@@ -48,6 +48,7 @@ vi.mock('$lib/api/design', () => ({
   },
 }));
 
+const { giveKinds } = await import('$lib/document/typed');
 const { numbering, pointerText } = await import('./numbering.svelte');
 
 const text = (words: string, marks: Record<string, true | { id: string }> = {}): Inline => ({
@@ -86,6 +87,7 @@ function written() {
   const top = p.addChild(PROJECT, { title: 'The sea' })!;
   // What an image without a number is called is in the language of the document, which is typeset by itself.
   p.setDocument(top, { language: 'nb', template: 'own' });
+  giveKinds(p, top, ['draft']);
   const say = (id: string, ...blocks: Block[]) =>
     p.transact(() => writeBody(p.fragment(id, 'body')!, blocks));
   const own = p.createPassageKind({ name: 'To do', family: 'paragraph', basedOn: 'draft' })!;

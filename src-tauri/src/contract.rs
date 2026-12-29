@@ -1676,9 +1676,11 @@ fn what_is_sent_is_what_the_interface_declares() {
     let numbers = glaukopis_core::export::form::window::numbers(serde_json::from_value(numbers).unwrap());
     put("designNumbers", "design.DesignNumbers", &numbers);
     put("styles", "documents.StyleSummary[]", &styles.list());
-    put("kinds", "documents.KindEntry[]", &glaukopis_core::document::kinds::CATALOGUE);
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
+    // Two of them: one that brings nothing but the ordinary kind, and one with kinds that stand on words too.
+    let kinds = templates.kinds().into_iter().filter(|of| ["plain", "play"].contains(&of.id.as_str()));
+    put("kindsOfTypes", "templates.KindsOfType[]", &kinds.collect::<Vec<_>>());
     let for_type = glaukopis_core::pages::Design::for_type(
         serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"#e1": {"page": "page-a"}}}),
         &[],

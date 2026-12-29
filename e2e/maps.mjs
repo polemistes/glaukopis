@@ -574,9 +574,7 @@ try {
   await app.press('Escape');
   await app.waitGone('.note-panel');
 
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role^="menuitem"]', 'Quotation');
-  await sleep(200);
+  await app.chooseKind('Quotation');
   // A paragraph set to a quotation is labelled so, and has the name of that in the margin.
   check(
     'the kind of paragraph is chosen from a list',

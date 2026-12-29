@@ -59,7 +59,6 @@ keys-writing-smallcaps = Versalitas
 keys-writing-strike = Tachado
 keys-writing-raised = Superíndice
 keys-writing-lowered = Subíndice
-keys-writing-quotation = Cita textual
 keys-writing-list = Lista
 keys-writing-numbered = Lista numerada
 keys-writing-line = Una línea nueva en el mismo párrafo

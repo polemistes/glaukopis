@@ -103,7 +103,7 @@ impl Reader<'_> {
         if is_draft(name, self.own) {
             return true;
         }
-        let stands = Stands { depth: *indent + 1, ..Stands::of(kinds::renamed(name)) };
+        let stands = Stands { depth: *indent + 1, ..Stands::of(kinds::here(name, self.own)) };
         let mut under = self.under(stands);
         let by_hand = self.adjusting.whole(On::Paragraph, place);
         if !by_hand.is_empty() {
@@ -158,14 +158,14 @@ impl Reader<'_> {
     fn is_caption(&self, block: &Block) -> bool {
         let Block::Paragraph { name, .. } = block else { return false };
         let facts = kinds::facts(name, self.own);
-        facts.unprinted || facts.is_caption()
+        facts.unprinted || facts.is_caption
     }
 
     /// The style of what goes along after an equation, where the design has one for that: the number of an equation is a
     /// caption, and is as large as the text all the same (`caption-after-equation`).
     fn after_equation(&self, block: &Block) -> Option<String> {
         let Block::Paragraph { name, .. } = block else { return None };
-        let own = format!("{}-after-equation", kinds::renamed(name));
+        let own = format!("{}-after-equation", kinds::here(name, self.own));
         self.design.styles.contains_key(&own).then_some(own)
     }
 

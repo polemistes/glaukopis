@@ -128,11 +128,7 @@ try {
   }
   await sleep(200);
   await app.keys(['Control', 'a']);
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role^="menuitem"]', 'More…');
-  await sleep(200);
-  await app.clickText('[role^="menuitem"]', 'Verse');
-  await sleep(300);
+  await app.chooseKind('Verse');
   check(
     'two paragraphs of verse, of five lines each',
     (await app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-kind="line"]')).map((p) => p.querySelectorAll('.hard-break').length + 1).join(',')`, prose)) === '5,5',

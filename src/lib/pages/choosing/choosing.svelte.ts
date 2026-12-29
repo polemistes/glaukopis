@@ -31,6 +31,7 @@ import {
 import { captionRead } from '$lib/document/captions';
 import { carriedLooked } from '$lib/document/carrying-fonts';
 import { documents, heldAt, typeIdAt } from '$lib/document/documents.svelte';
+import { kindsKept } from '$lib/document/kinds-whole';
 import type { Project } from '$lib/project/model/project.svelte';
 import { pagesAsked } from '../request';
 import { chooseTypeTold } from './chosen';
@@ -290,6 +291,9 @@ export class Choosing {
     await carriedLooked(project);
     const key = this.keyOf(id);
     const asked = typeAsked(pagesAsked(key, project, at, style), type, design);
+    // Kinds that the type has not stay in the document, and look as they did.
+    const kept = kindsKept(project, at, { type, design });
+    if (Object.keys(kept).length) asked.changes = [kept];
     // Of a document without text its place is shown, in grey lines.
     const lines = standingIn(asked.document, design);
     if (lines) asked.document = lines.document;

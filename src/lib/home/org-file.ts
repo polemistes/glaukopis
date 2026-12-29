@@ -14,6 +14,8 @@ import {
   type FoundWork,
   type ProjectInfo,
 } from '$lib/api/projects';
+import { documents } from '$lib/document/documents.svelte';
+import { bringKindsOf } from '$lib/document/kinds-of-types';
 import { recordOf } from '$lib/editor/base/references.svelte';
 import { countFound } from '$lib/found/gather';
 import { gather } from '$lib/org/folder';
@@ -113,6 +115,9 @@ export async function makeFromOrg(
       projects.list.map((p) => p.name),
     );
     project.begin(name);
+    // What the file calls by a form of Org's own, as a quotation, is of a kind that no document of it may have.
+    await documents.load();
+    bringKindsOf(project, project.tree().sequence);
     const made = await make(project, name, '', async () => got.pictures, ask);
     return made && { ...made, loose: countFound(project, PROJECT) };
   } finally {

@@ -7,9 +7,11 @@
    * with the colour it had then.
    */
   import { untrack } from 'svelte';
-  import { CATALOGUE } from '$lib/editor/base/kinds';
+  import { kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
-  import { PARAGRAPH_KINDS } from './model/families';
+  import { kindsAt } from './model/document-kinds';
+  import { hasSign, isOfWords, OF_ANY_TEXT, ordinaryKind } from './model/families';
+  import { PROJECT } from './model/types';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
@@ -45,16 +47,20 @@
   let field = $state<HTMLInputElement>();
 
   /**
-   * The kinds of paragraph a text can begin in: every kind of the catalogue
-   * but text, which is the first choice, and a break, which no text is
-   * begun in. The words for them are the editor's catalogue's, where it has
-   * them; the id where it has none.
+   * The kinds of paragraph a text can begin in, the ordinary one first: those of the document at the top, since a label is of
+   * the whole project, with the points of lists and the captions; the one that is said, where that is none of them; and none
+   * that has a sign in the place of words, which no text is begun in.
    */
-  const beginsKinds = PARAGRAPH_KINDS.filter((id) => id !== 'text' && id !== 'break').map((id) => ({
-    id,
-    label: () => CATALOGUE.find((k) => k.id === id)?.label() ?? id,
-  }));
-  const ownParagraphs = $derived(project.passageKinds.filter((k) => k.family === 'paragraph'));
+  const beginsKinds = $derived.by(() => {
+    const own = kindsAt(project, PROJECT);
+    const ids = [ordinaryKind(), ...own.map(({ id }) => id), ...OF_ANY_TEXT, begins].filter(
+      (id) => id && !isOfWords(id, own) && !hasSign(id, own),
+    );
+    return [...new Set(ids)].map((id) => ({
+      value: id === ordinaryKind() ? '' : id,
+      label: kindName(id, own),
+    }));
+  });
 
   const uid = $props.id();
   /** The kinds made before that are not of this project already. */
@@ -168,19 +174,7 @@
       <span class="hint">{t('kinds-template-hint')}</span>
     </label>
 
-    <Select
-      bind:value={begins}
-      label={t('kinds-begins')}
-      options={[
-        { value: '', label: t('editor-text') },
-        ...beginsKinds.map((k) => ({ value: k.id, label: k.label() })),
-        ...ownParagraphs.map((k) => ({
-          value: k.id,
-          label: k.name,
-          group: t('editor-kinds-own'),
-        })),
-      ]}
-    />
+    <Select bind:value={begins} label={t('kinds-begins')} options={beginsKinds} />
   </div>
 
   {#snippet footer()}

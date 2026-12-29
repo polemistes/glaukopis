@@ -96,41 +96,32 @@ pub fn kind(name: &str, content: Vec<Inline>) -> Block {
     Block::of_kind(name, content)
 }
 
-/// The kinds that a document of the types that come with the program can have, as the window hands them over: each with the
-/// name that the program has for it in English.
-pub fn all_kinds() -> Vec<OwnKind> {
-    use kinds::Family::{Paragraph, Words};
-    let one = |id: &str, name: &str, family, based_on: &str| OwnKind {
-        id: id.into(),
-        name: name.into(),
-        family,
-        based_on: based_on.into(),
-        ..OwnKind::default()
+/// What a design says of many kinds, each with its look: a little document type of the tests' own, for a document that has a
+/// quotation or a verse in it and is of no type that brings those. It is laid over the plain design.
+pub fn kinds_said() -> serde_json::Value {
+    serde_json::from_str(include_str!("tried/kinds.json")).expect("the kinds of the tests are JSON")
+}
+
+/// The kinds that a design says a name of, as the window hands them over with a document (`project/model/document-kinds.ts`).
+pub fn kinds_of(design: &serde_json::Value) -> Vec<OwnKind> {
+    let one = |(id, said): (&String, &serde_json::Value)| {
+        let word = |name: &str| said[name].as_str().unwrap_or_default().to_owned();
+        let is_of_words = said["wordsMenu"].is_boolean() && !said["menu"].is_boolean();
+        Some(OwnKind {
+            id: id.clone(),
+            name: Some(word("name")).filter(|name| !name.is_empty())?,
+            family: if is_of_words { kinds::Family::Words } else { kinds::Family::Paragraph },
+            based_on: word("basedOn"),
+            printed: said["printed"].as_bool(),
+            as_written: said["asWritten"].as_bool(),
+        })
     };
-    vec![
-        one("text", "Text", Paragraph, ""),
-        one("quote", "Quotation", Paragraph, ""),
-        one("epigraph", "Epigraph", Paragraph, "quote"),
-        one("attribution", "Attribution", Paragraph, "quote"),
-        one("line", "Verse", Paragraph, ""),
-        one("speaker", "Speaker", Paragraph, ""),
-        one("direction", "Stage direction", Paragraph, ""),
-        one("scene", "Scene heading", Paragraph, ""),
-        one("action", "Action", Paragraph, ""),
-        one("character", "Character", Paragraph, ""),
-        one("dialogue", "Dialogue", Paragraph, ""),
-        one("parenthetical", "Parenthetical", Paragraph, ""),
-        one("transition", "Transition", Paragraph, ""),
-        one("headword", "Headword", Paragraph, ""),
-        one("gloss", "Gloss", Paragraph, ""),
-        OwnKind { as_written: Some(true), ..one("code", "Code", Paragraph, "") },
-        one("break", "Break", Paragraph, ""),
-        OwnKind { printed: Some(false), ..one("draft", "Draft note", Paragraph, "") },
-        one("foreign", "Foreign", Words, ""),
-        one("title", "Title of a work", Words, ""),
-        one("term", "Term", Words, ""),
-        one("mention", "Mention", Words, ""),
-    ]
+    design["kinds"].as_object().into_iter().flatten().filter_map(one).collect()
+}
+
+/// The kinds of [`kinds_said`].
+pub fn all_kinds() -> Vec<OwnKind> {
+    kinds_of(&kinds_said())
 }
 
 /// What a caption begins with that counts, and the words after it: *Figure 1. An owl.*

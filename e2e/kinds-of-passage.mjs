@@ -1,6 +1,6 @@
-// Kinds of paragraph and of words, as labels: a paragraph made
-// an epigraph from the kind menu; Enter after it making another epigraph,
-// which is made the attribution from the kinds written with it; Enter on an
+// Kinds of paragraph and of words, as labels, in a plain document, which has text alone: a paragraph made
+// an epigraph, which another document type has and is brought in; Enter after it making another epigraph,
+// which is made the attribution; Enter on an
 // empty paragraph of a kind making it text; a headword and, after Enter,
 // its gloss; a word underlined with Ctrl+U, one marked as a term and one as
 // a speaker from Words; a kind of the writer's own, made from "Make a
@@ -16,35 +16,6 @@ function check(name, ok, detail = '') {
   checks.push({ name, ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
-
-/** The ids of the kinds that come with the application: a kind of one's own has another. */
-const CATALOGUE = [
-  'text',
-  'quote',
-  'epigraph',
-  'attribution',
-  'line',
-  'speaker',
-  'direction',
-  'scene',
-  'action',
-  'character',
-  'dialogue',
-  'parenthetical',
-  'transition',
-  'headword',
-  'gloss',
-  'item',
-  'numbered',
-  'code',
-  'break',
-  'draft',
-  'foreign',
-  'title',
-  'term',
-  'mention',
-  'highlight',
-];
 
 const app = await App.launch({ width: 1360, height: 900 });
 try {
@@ -143,30 +114,6 @@ try {
     }
   };
 
-  /** Opens the kind menu over the text and chooses a kind: at its head where the run has it in hand, else under More…. */
-  const chooseKind = async (name) => {
-    await app.click('.pane-bar [data-paragraph-kind]');
-    await app.waitFor('.menu');
-    await sleep(150);
-    const pick = () =>
-      app.exec(
-        `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"]'))
-           .filter((i) => i.offsetParent !== null)
-           .reverse()
-           .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
-         if (!item) return false;
-         item.click();
-         return true;`,
-        name,
-      );
-    if (!(await pick())) {
-      await app.clickText('.menu [role^="menuitem"]', 'More…');
-      await sleep(250);
-      if (!(await pick())) throw new Error('no kind ' + name + ' in the menu');
-    }
-    await sleep(300);
-  };
-
   // --- A few paragraphs ---
   await app.keys('There is no frigate like a book.');
   await app.press('Enter');
@@ -177,9 +124,9 @@ try {
   const written = await app.exec(`return ${paragraphsJs}.filter((e) => e.words).length`);
   check('three paragraphs are written', written === 3, String(written));
 
-  // --- The first is made an epigraph, from More… in the kind menu ---
+  // --- The first is made an epigraph, of another document type ---
   await cursorAtEnd('frigate');
-  await chooseKind('Epigraph');
+  await app.chooseKind('Epigraph');
   const epigraph = await kindOf('frigate');
   check('the paragraph is an epigraph, and has the name of its kind', epigraph === 'epigraph@Epigraph', String(epigraph));
   check('the kind button reads Epigraph', await buttonReads('Epigraph'));
@@ -192,7 +139,7 @@ try {
   await app.keys('Emily Dickinson');
   await sleep(200);
   check('Enter keeps the kind: the new paragraph is an epigraph, under the name of the one before', (await kindOf('Emily Dickinson')) === 'epigraph@', await kindOf('Emily Dickinson'));
-  await chooseKind('Attribution');
+  await app.chooseKind('Attribution');
   const attribution = await kindOf('Emily Dickinson');
   check('it is made the attribution from the kind menu', attribution === 'attribution@Attribution', String(attribution));
   const order = await app.exec(
@@ -228,7 +175,7 @@ try {
   // --- A headword, and after Enter its gloss ---
   await app.keys('Argo');
   await sleep(100);
-  await chooseKind('Headword');
+  await app.chooseKind('Headword');
   const headword = await kindOf('Argo');
   check('a paragraph is made a headword', headword === 'headword@Headword', String(headword));
   await cursorAtEnd('Argo');
@@ -238,11 +185,11 @@ try {
     'Enter after a headword makes a headword',
     (await app.exec(`const all = ${paragraphsJs}; const i = all.findIndex((e) => e.words === 'Argo'); return all[i + 1]?.p.getAttribute('data-kind') ?? null;`)) === 'headword',
   );
-  await chooseKind('Gloss');
+  await app.chooseKind('Gloss');
   await app.keys('The ship in which Jason sailed.');
   await sleep(200);
   const gloss = await kindOf('Jason');
-  check('it is made the gloss from the kinds that are written with a headword', gloss === 'gloss@Gloss', String(gloss));
+  check('it is made the gloss', gloss === 'gloss@Gloss', String(gloss));
   check('the kind button reads Gloss', await buttonReads('Gloss'));
   check(
     'the kinds stand in the order they were written',
@@ -261,29 +208,22 @@ try {
   );
   check('Ctrl+U underlines the word', underlined === 'calm', underlined);
   await selectWord('morning');
-  await app.click('.pane-bar [data-words-kind]');
-  await app.waitFor('.menu');
-  await sleep(150);
-  await app.clickText('.menu [role^="menuitem"]', 'Term');
-  await sleep(300);
+  await app.chooseKind('Term', { words: true });
   const term = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .body span.kind[data-kind="term"]')).map((s) => s.textContent).join('|')`,
   );
   check('a word is marked as a term from Words kind', term === 'morning', term);
   await selectWord('Dear');
-  await app.click('.pane-bar [data-words-kind]');
-  await app.waitFor('.menu');
-  await sleep(150);
-  check(
-    'the Words kind menu lists a speaker and a stage direction after the kinds of words',
-    await app.exec(
-      `const words = Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim());
-       const term = words.indexOf('Term'), speaker = words.indexOf('Speaker'), direction = words.indexOf('Stage direction');
-       return term >= 0 && speaker > term && direction > speaker;`,
-    ),
-  );
-  await app.clickText('.menu [role^="menuitem"]', 'Speaker');
-  await sleep(300);
+  await app.barMenu('data-words-kind');
+  const inMenu = () =>
+    app.exec(
+      `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.trim()).join('|');`,
+    );
+  const has = await inMenu();
+  check('the Words kind menu has the term that was brought, and the other document types under it', has.startsWith('Term|Other document types|'), has);
+  await app.press('Escape');
+  await sleep(200);
+  await app.chooseKind('Speaker', { words: true, type: 'Play' });
   const speaker = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .body span.kind[data-kind="speaker"]')).map((s) => s.textContent + ':' + getComputedStyle(s).fontVariantCaps).join('|')`,
   );
@@ -292,12 +232,7 @@ try {
 
   // --- A kind of one's own, made from the menu and given at once ---
   await cursorAtEnd('Dear reader');
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.waitFor('.menu');
-  await sleep(150);
-  await app.clickText('.menu [role^="menuitem"]', 'More…');
-  await sleep(250);
-  await app.clickText('.menu [role^="menuitem"]', 'Make a kind…');
+  await app.barMenu('data-paragraph-kind', 'Make a kind…');
   await app.waitForText('dialog[open]', 'A kind of your own', 3000);
   await sleep(300);
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);
@@ -323,8 +258,8 @@ try {
      return p ? p.getAttribute('data-kind') : null;`,
   );
   check(
-    'the paragraph is of a kind of its own, not of the catalogue',
-    !!own && !CATALOGUE.includes(own),
+    'the paragraph is of a kind of its own, and of none that a type brings',
+    !!own && !/^[a-z]+$/.test(own),
     String(own),
   );
   check('the kind button reads Letter', await buttonReads('Letter'));

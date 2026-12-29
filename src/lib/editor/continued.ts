@@ -6,7 +6,7 @@
  * there, and again as it changes its size.
  */
 
-import { ordinaryKind, renamed } from '$lib/project/model/families';
+import { ordinaryKind } from '$lib/project/model/families';
 import { widen } from './continues';
 
 /** The lines of a paragraph as it is shown: what stands between its breaks, without the signs before it. */
@@ -30,8 +30,8 @@ function endOf(line: readonly Node[]): number | null {
   return [...range.getClientRects()].findLast((rect) => rect.width > 0)?.right ?? null;
 }
 
-/** The kind of a paragraph as it is shown, by its id as it is now. */
-const kindShown = (p: HTMLElement) => renamed(p.dataset.kind || ordinaryKind());
+/** The kind of a paragraph as it is shown, by its id. */
+const kindShown = (p: HTMLElement) => p.dataset.kind || ordinaryKind();
 
 /** Where the line before that of a mark ends, in a text as it is shown: the one that `lineBefore` finds. */
 export function endBefore(mark: Element): number | null {

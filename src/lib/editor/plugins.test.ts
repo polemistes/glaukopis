@@ -8,6 +8,7 @@ import { DOMSerializer, type Node } from 'prosemirror-model';
 import { insertParallel } from './parallel';
 import { bodySchema, safeHref } from '$lib/project/model/schema';
 import { editorOf, shapeOf, type as typeIn } from './testing';
+import { KINDS } from '$lib/document/typed';
 
 let view: EditorView | undefined;
 
@@ -221,7 +222,10 @@ describe('what is put right as it is typed', () => {
   });
 
   it('leaves what is code letter for letter', () => {
-    const own = [{ id: 'listing', name: 'Listing', family: 'paragraph' as const, basedOn: 'code' }];
+    const own = [
+      ...KINDS,
+      { id: 'listing', name: 'Listing', family: 'paragraph' as const, basedOn: 'code' },
+    ];
     for (const kind of ['code', 'listing']) {
       const v = editorOf([`${kind}: |`], { passageKinds: () => own });
       type(v, 'git commit --amend --- f(...args)');
@@ -237,7 +241,7 @@ describe('what is put right as it is typed', () => {
   it('opens the search for a work to cite by @ where a word could begin, but not in code, where it is a letter', () => {
     const said: string[] = [];
     const cite = () => void said.push('cite');
-    const own = () => [{ id: 'shell', basedOn: 'code' }] as never;
+    const own = () => [...KINDS, { id: 'shell', basedOn: 'code' }];
     for (const [before, opens] of [
       ['text: See |', true],
       ['text: a|', false],

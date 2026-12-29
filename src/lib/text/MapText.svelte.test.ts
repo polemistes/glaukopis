@@ -30,9 +30,11 @@ class Observer {
 }
 Object.assign(globalThis, { IntersectionObserver: Observer, ResizeObserver: Observer });
 
+const { giveKinds } = await import('$lib/document/typed');
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { passageGone, selectedPassage } = await import('$lib/comments/marks');
-const { catalogueKindsCss } = await import('$lib/editor/base/kinds');
+const { kindsCss } = await import('$lib/editor/base/kinds');
+const { kindsAt } = await import('$lib/project/model/document-kinds');
 const { hooksOf, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
@@ -69,6 +71,7 @@ async function written(...blocks: Block[]) {
   const folding = new Folding();
   const project = new Project(null);
   project.begin('Book');
+  giveKinds(project);
   const id = project.addChild(PROJECT, { title: 'One' })!;
   project.transact(() => writeBody(project.fragment(id, 'body')!, blocks));
   shown = mount(MapText, {
@@ -272,7 +275,9 @@ describe('the names of the kinds in the margin', () => {
     expect(names(view.dom)).toEqual(names(drawn));
     // They are no part of the text, and a break in which nothing is written keeps its sign.
     expect(drawn.textContent).toBe('aNursebcdefghijkl');
-    const signs = catalogueKindsCss().matchAll(/^(.*)::before \{ content: "\* \* \*"/gm);
+    const signs = kindsCss(kindsAt(project, PROJECT)).matchAll(
+      /^(.*)::before \{ content: "\* \* \*"/gm,
+    );
     const asterisks = drawn.querySelector('p[data-kind="break"]')!;
     expect([...signs].some(([, one]) => asterisks.matches(one))).toBe(true);
     panes.marks = false;

@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::*;
-use crate::document::fixtures::{boxed, captioned, counted, fields, loose};
+use crate::document::fixtures::{all_kinds, boxed, captioned, counted, fields, kinds_said, loose};
 use crate::document::{Block, Document, Inline, OwnKind, Part, Placed, Section};
 use crate::templates::{Templates, brought};
 use glaukopis_pages::{Design, Nearer, laid_over};
@@ -233,7 +233,7 @@ fn what_is_counted_is_known_by_its_id_also_where_it_had_none() {
 #[test]
 fn a_kind_is_what_the_design_says_of_it_and_words_only_what_is_other() {
     let design = laid_over(
-        &of_type("plain"),
+        &laid_over(&of_type("plain"), &kinds_said()),
         &json!({"styles": {
             "quote": {"size": 9, "lineSpacing": 12, "indentStart": 20, "ground": "linear(90, #ff0000, #ffffff)"},
             "foreign": {"italic": true, "colour": "#a02020"},
@@ -241,7 +241,7 @@ fn a_kind_is_what_the_design_says_of_it_and_words_only_what_is_other() {
             "reference": {"indentHanging": 18}
         }}),
     );
-    let f = form_of(&mut Document::default(), &design);
+    let f = form_of(&mut Document { kinds: all_kinds(), ..Document::default() }, &design);
     let quote = &f.kinds["quote"].set;
     assert_eq!((quote.size, quote.line, quote.start, quote.first), (9.0, 12.0, 20.0, 0.0));
     assert_eq!(quote.ground.as_deref(), Some("#ff0000"));

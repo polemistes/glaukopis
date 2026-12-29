@@ -507,7 +507,7 @@ body.dragging * {
    The cues of each kind are the editor's own, and reach no document:
    every look lives in a layout. Their measures, `--inset` among them, are
    set in one place, the cues of editor/base/kinds.ts, from which the page makes
-   a style sheet of the catalogue's kinds when it starts; here is only what
+   the style sheets of the kinds; here is only what
    depends on the paragraphs around, and the signs before a list's items. */
 @property --inset {
   syntax: '<length>';

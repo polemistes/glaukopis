@@ -8,7 +8,8 @@ caption, a note and the text of a snippet are all written in it.
 | `RichText.svelte`, `plugins.ts` | An editor, and how it behaves |
 | `views.svelte.ts` | How citations and notes stand in the text. Figures, formulas and tables have theirs in `figures/` and `tables/` |
 | `WritingTools.svelte` | The row of tools over the text |
-| `ParagraphKind.svelte`, `kind-menu.ts` | The kind of a paragraph, and the menu in which it is given another: in that row, and beside the pages |
+| `ParagraphKind.svelte`, `kind-menu.ts` | The kind of a paragraph, and the menu in which it is given another, in that row and beside the pages; and the menu of the kinds of words. Each has the kinds of the document, and under them those of the other types, which are brought into it as they are chosen |
+| `kinds-shown.svelte.ts` | How the kinds that the types bring stand on screen in the texts that are in no document. Those of a document `frame/ProjectView.svelte` sets |
 | `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, the words that go with a field, all that is like a number that was typed; and what is said while numbers are placed |
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |

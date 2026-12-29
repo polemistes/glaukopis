@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 use crate::document::OwnKind;
-use crate::document::fixtures::{all_kinds, captioned, counted, loose, sample};
+use crate::document::fixtures::{all_kinds, captioned, counted, kinds_said, loose, sample};
 use glaukopis_pages::laid_over;
 
 /// An image taken into the library at `dir`, as a figure finds it.
@@ -79,9 +79,10 @@ fn part(kind: &str, name: &str, element: &str, words: &str) -> Part {
 }
 
 impl Request {
-    /// The document in a design that says this otherwise than it did.
+    /// The document in a design that says this otherwise than it did: than the plain one with the kinds of the tests, where
+    /// it had none.
     fn says(&mut self, said: Value) {
-        let design = self.design.take().unwrap_or_else(Design::plain_said);
+        let design = self.design.take().unwrap_or_else(|| laid_over(&Design::plain_said(), &kinds_said()));
         self.design = Some(laid_over(&design, &said));
     }
 

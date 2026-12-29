@@ -17,6 +17,8 @@ import type { Design, PageMap, PagesRequest } from '$lib/api/pages';
 import type { Template, TemplateGroup, TemplateSummary } from '$lib/api/templates';
 import { broughtUnmade } from '$lib/document/boxes';
 import type { HeldType } from '$lib/project/model/changing/held-types';
+import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
+import { kindsOfDesign } from '$lib/project/model/document-kinds';
 import { isMade } from '$lib/project/model/spots';
 
 /** The groups of the general types, in the order they are offered: as Document properties has them. */
@@ -78,14 +80,17 @@ export function offeredTypes(
  * pages, under the type's key, with the type's design in the place of the one
  * held, and nothing of what the document says otherwise or of one page alone.
  * Its boxes show the elements that the type brings, as if they were there, and
- * those that the type of the document gave it are none of them. The fonts the
- * type carries are sent beside those of the document.
+ * those that the type of the document gave it are none of them. Its kinds are
+ * those of the type, and after them the others of the document, which stay in one that is given another type
+ * (`kindsKept`). The fonts the type carries are sent beside those of the document.
  */
 export function typeAsked(asked: PagesRequest, type: Template, design: Design): PagesRequest {
   const { changes: _c, within: _w, types: _t, adjusted: _a, fonts: carried = [], ...rest } = asked;
   const all = [...new Set([...carried, ...(type.fonts ?? [])])];
   const { boxed: _b, ...document } = asked.document;
   const boxed = broughtUnmade(type, design, document.language);
+  const kinds = kindsOfDesign(design, type.ownKinds);
+  const others = (document.kinds ?? []).filter(({ id }) => !kinds.some((one) => one.id === id));
   return {
     ...rest,
     design,
@@ -93,6 +98,7 @@ export function typeAsked(asked: PagesRequest, type: Template, design: Design): 
       ...document,
       sections: document.sections.map(({ given: _g, ...section }) => section),
       ...(boxed.length ? { boxed } : {}),
+      kinds: [...kindsCarried(kinds), ...others],
     },
     ...(all.length ? { fonts: all } : {}),
   };

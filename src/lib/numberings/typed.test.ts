@@ -12,6 +12,7 @@ import {
   type Like,
   type Typed,
 } from './typed';
+import { KINDS } from '$lib/document/typed';
 
 /** Words with what is between `^` raised, and what is between `*` in italics. */
 const line = (words: string): Inline[] =>
@@ -38,7 +39,7 @@ function like(words: string, selected: string): Like | null {
   const at = textOf(words).indexOf(selected);
   return likeAt(line(words), at, at + selected.length);
 }
-const found = (blocks: Block[], of: Like) => findLike([{ element: 'e', blocks }], of);
+const found = (blocks: Block[], of: Like) => findLike([{ element: 'e', blocks, own: KINDS }], of);
 const numbers = (all: readonly Typed[]) => all.map((one) => one.number);
 /** What stands in a paragraph once what was typed is out of it, with a stroke where each stood. */
 function without(words: string, all: readonly Typed[]): string {
@@ -189,9 +190,9 @@ describe('what the numbers that were typed become', () => {
     const reaching: Reaching[] = [...others, of].map((one, n) => ({ n, of: one }));
     let counted = NOTHING_COUNTED;
     const all = texts.map((blocks, n) => {
-      const found = unitsOf(blocks, false, reaching, [], counted);
+      const found = unitsOf(blocks, false, reaching, KINDS, counted);
       counted = countText(found, reaching, counted).after;
-      return { element: `e${n}`, blocks, reaching, found };
+      return { element: `e${n}`, blocks, own: KINDS, reaching, found };
     });
     const typed = findLike(all, selected).filter(({ number }) => !without.includes(number));
     const becomes = becomingOf(all, reaching.at(-1)!, typed);

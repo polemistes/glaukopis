@@ -91,7 +91,6 @@ keys-writing-strike = Durchgestrichen
 keys-writing-highlight = Markierung
 keys-writing-raised = Hochgestellt
 keys-writing-lowered = Tiefgestellt
-keys-writing-quotation = Zitat
 keys-writing-list = Liste
 keys-writing-numbered = Nummerierte Liste
 keys-writing-todo = Aufgabe

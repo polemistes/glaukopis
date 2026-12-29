@@ -1,160 +1,49 @@
 /**
- * What the kinds of paragraph and of words are, as far as the shape of a
- * text needs to know, without the words of the interface: whether a kind may
- * also stand on words, what is on no page, and what is kept as written.
- * Whether a kind is counted no kind says: a numbering says that of each
- * (`numberings.ts`). A list of kinds says of its kinds itself whether each is
- * printed and kept as written (`BasedKind`): that is asked first, and the
- * catalogue here for what nobody there says (`factsOf`). Whoever asks
- * something of a kind asks it here and not by its name, so that a kind is what
- * is said of it. Read by the readers of texts, the search in its thread of its
- * own and the editor alike; the editor's catalogue (`editor/base/kinds.ts`)
- * adds the words.
+ * What is asked of a kind of paragraph or of words. A kind is its name and what the document says of it: there is no list of
+ * kinds in the program, and whoever asks something of a kind asks it here, with the kinds of the document that the text is of
+ * (`document-kinds.ts`), and never by its name.
  *
- * A kind is a label and nothing more: no kind follows another, joins what
- * is before it, or belongs anywhere by rule. How its paragraphs stand
- * together is nothing that a kind says, and nothing asks it where a text is
- * written, counted or set on pages. The catalogue has it all the same
- * (`Grouping`), for what is copied to other programs and the files of other
- * kinds alone, which lie behind all else.
+ * What a text is belongs to no document, and every text can have it: a point of a list (`pointOf`), and a caption with what
+ * that begins with (`captionSide`, `CAPTION_NUMBER`). A kind can be based on one of these, and is then such a one with a name
+ * and a look of its own. One kind of a document is the ordinary one (`ordinaryKind`): what a paragraph is where nothing else is
+ * said, and what one is taken as whose kind the document does not have (`kindHere`). It keeps what it was called.
  *
- * The points of lists and the captions are no kinds of a document, but belong to what a text is, and are asked for by
- * what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too (`ordinaryKind`).
+ * A document says of a kind whether it is printed and whether it is kept as written. A kind that is based on another has what
+ * that one says until it says otherwise, and one that is based on nothing has nothing from any other. Whether a kind is counted
+ * no kind says: a numbering says that of each (`numberings.ts`). How its paragraphs stand together no kind says either.
+ *
+ * Read by the readers of texts, the search in its thread of its own and the editor alike. The core has the same rules in
+ * `crates/document/src/kinds.rs`.
  */
 
-/**
- * How a file of another kind, or what is copied to another program, has paragraphs of a kind that stand together: lines
- * of verse as a line block, quoted paragraphs as a block quote, items as a list, lines of code as a code block, headwords
- * and glosses as a description list; each a paragraph of its own where nothing groups them. No document says it of a kind.
- */
-export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none';
-
-export interface KindFacts {
-  /** `words` for a kind of words only; otherwise how another program is given paragraphs of it (`Grouping`). */
-  grouping: Grouping | 'words';
-  /** Whether the kind may also stand on a run of words, as a speaker and a direction may. */
-  words?: boolean;
-  /** Whether it is no part of the text that is printed. */
-  unprinted?: boolean;
-  /**
-   * Whether it is kept as written: every space and sign of it stays as it is typed, and nothing that is typed or pasted in
-   * it is made into anything else.
-   */
-  asWritten?: boolean;
-}
-
-const f = (grouping: Grouping | 'words', words = false): KindFacts =>
-  words ? { grouping, words } : { grouping };
-
-/** The kinds of the catalogue, by id, in the order the tools list them. The ids are stored in projects and must not change. */
-export const KIND_FACTS: Record<string, KindFacts> = {
-  text: f('none'),
-  quote: f('quote'),
-  epigraph: f('none'),
-  attribution: f('none'),
-  line: f('lines'),
-  speaker: f('none', true),
-  direction: f('none', true),
-  scene: f('none'),
-  action: f('none'),
-  character: f('none'),
-  dialogue: f('none'),
-  parenthetical: f('none'),
-  transition: f('none'),
-  headword: f('glossary'),
-  gloss: f('glossary'),
-  item: f('list'),
-  numbered: f('list'),
-  todo: f('list'),
-  caption: f('none'),
-  'table-caption': f('none'),
-  code: { ...f('code'), asWritten: true },
-  break: f('none'),
-  draft: { ...f('none'), unprinted: true },
-  foreign: f('words'),
-  title: f('words'),
-  term: f('words'),
-  mention: f('words'),
-  'caption-number': f('words'),
-  highlight: f('words'),
-};
-
-/** The ids of the kinds of paragraph of the catalogue, in its order. */
-export const PARAGRAPH_KINDS: readonly string[] = Object.keys(KIND_FACTS).filter(
-  (id) => KIND_FACTS[id].grouping !== 'words',
-);
-
-/** The ids of the kinds that may stand on words, in the catalogue's order: the kinds of words, then speaker and direction. */
-export const WORD_KINDS: readonly string[] = [
-  ...Object.keys(KIND_FACTS).filter((id) => KIND_FACTS[id].grouping === 'words'),
-  ...Object.keys(KIND_FACTS).filter((id) => KIND_FACTS[id].words),
-];
-
-/** The ids kinds had before, and what they are now. */
-export const RENAMED: Record<string, string> = { verse: 'line', list: 'item' };
-
-/** A kind's id as it is now, for one read from an old project. */
-export const renamed = (id: string): string => RENAMED[id] ?? id;
+import type { KindFamily } from '$lib/api/documents';
 
 /**
  * What a paragraph is where nothing else is said: the first of a new text, the one that Enter makes of an empty paragraph
- * of another kind, and one of a kind that is not known. Whoever needs one asks which it is, and nothing else is special about it.
+ * of another kind, and one of a kind that the document does not have. Whoever needs one asks which it is, and nothing else is
+ * special about it.
  */
 export const ordinaryKind = (): string => 'text';
 
-/** As much of a kind in a list, as one of the writer's own, as the facts need: what it is based on, and what is said of it itself. */
+/** As much of a kind in the list of a document as is asked for here: what it is based on, and what is said of it itself. */
 export interface BasedKind {
   id: string;
   /** The id of the kind it is based on; nothing where it is based on none, and has nothing from any other. */
   basedOn?: string | null;
-  /** Whether it is part of the text that is printed. */
+  /** Whether it is of words alone, and no paragraph is of it. */
+  family?: KindFamily;
+  /** Whether it is part of the text that is printed. It is where nobody says it. */
   printed?: boolean;
-  /** Whether it is kept as written (`KindFacts`). */
+  /**
+   * Whether it is kept as written: every space and sign of it stays as it is typed, and nothing that is typed or pasted in
+   * it is made into anything else. It is not so where nobody says it.
+   */
   asWritten?: boolean;
+  /** Whether a paragraph of it that has no words prints a sign, as a break does: its look says so (`document-kinds.ts`). */
+  hasSign?: boolean;
 }
 
-/**
- * The kinds from a kind through what each is based on: those of the list, the nearest first, and the first that the
- * catalogue knows, or the ordinary one where it knows none of them. One that neither knows is as the ordinary kind.
- */
-function restsOn(id: string, own: readonly BasedKind[]): { kinds: BasedKind[]; base: string } {
-  const seen = new Set<string>();
-  const kinds: BasedKind[] = [];
-  let base: string | null = null;
-  let at = renamed(id);
-  while (seen.size < 8 && !seen.has(at)) {
-    seen.add(at);
-    const known = !!KIND_FACTS[at];
-    if (known) base ??= at;
-    const kind = own.find((k) => k.id === at);
-    if (kind) {
-      kinds.push(kind);
-      const based = kind.basedOn?.trim();
-      if (!based) break;
-      at = renamed(based);
-    } else {
-      // The catalogue has all that there is to say of one that only it knows.
-      if (known) break;
-      at = ordinaryKind();
-    }
-  }
-  return { kinds, base: base ?? ordinaryKind() };
-}
-
-/** The kind of the catalogue a kind is, or is based on through those of the list; the ordinary one for one based on nothing known. */
-export const baseOf = (id: string, own: readonly BasedKind[] = []): string => restsOn(id, own).base;
-
-/** Whether a kind is kept as written: no space or sign of it is changed, and nothing typed or pasted in it is made into anything else. */
-export const isAsWritten = (kind: string, own: readonly BasedKind[] = []): boolean =>
-  !!factsOf(kind, own).asWritten;
-
-/** Whether a paragraph of a kind is a draft note, which is for the writer alone: printed nowhere, and counted in nothing. */
-export const isDraft = (kind: string, own: readonly BasedKind[] = []): boolean =>
-  !!factsOf(kind, own).unprinted;
-
-/** Whether a paragraph of a kind is a break, which has no words and prints its sign. */
-export const isBreak = (kind: string, own: readonly BasedKind[] = []): boolean =>
-  baseOf(kind, own) === 'break';
+// ---- what every text can have ----
 
 /** The kinds of what is said of something beside it: after an image or an equation, and before a table. */
 export const CAPTION = 'caption';
@@ -167,7 +56,7 @@ export const CAPTION_NUMBER = 'caption-number';
 /** What stands before a point of a list: a sign, as a bullet, its number, or a box to tick. */
 export type PointSort = 'sign' | 'number' | 'tick';
 
-/** The kinds of the points of lists, by what stands before them: no kinds of a document, but what every text can have, as a caption is. */
+/** The kinds of the points of lists, by what stands before them. */
 export const POINT_KINDS: Readonly<Record<PointSort, string>> = {
   sign: 'item',
   number: 'numbered',
@@ -175,46 +64,76 @@ export const POINT_KINDS: Readonly<Record<PointSort, string>> = {
 };
 const POINT_SORTS = Object.keys(POINT_KINDS) as PointSort[];
 
+/** What every text can have whatever kinds its document has, beside an ordinary paragraph: the points, then the captions and what these begin with. */
+export const OF_ANY_TEXT: readonly string[] = [
+  ...Object.values(POINT_KINDS),
+  ...CAPTION_KINDS,
+  CAPTION_NUMBER,
+];
+
+// ---- what is asked of a kind ----
+
+const kindIn = (id: string, own: readonly BasedKind[]) => own.find((kind) => kind.id === id);
+
+/** Whether a document has a kind, `own` being its list: one of that, or what every text can have. */
+export const isThere = (id: string, own: readonly BasedKind[] = []): boolean =>
+  id === ordinaryKind() || OF_ANY_TEXT.includes(id) || !!kindIn(id, own);
+
+/** As which kind a paragraph of a kind is taken: that one, or the ordinary one where the document does not have it. */
+export const kindHere = (id: string, own: readonly BasedKind[] = []): string =>
+  isThere(id, own) ? id : ordinaryKind();
+
+/** The ids from a kind through what each is based on, the nearest first. One that comes back to itself ends there. */
+export function wayOf(id: string, own: readonly BasedKind[] = []): string[] {
+  const way: string[] = [];
+  for (let at: string | undefined = kindHere(id, own); at && !way.includes(at);) {
+    way.push(at);
+    const based: string | undefined = kindIn(at, own)?.basedOn?.trim();
+    at = based ? kindHere(based, own) : undefined;
+  }
+  return way;
+}
+
+/** What the nearest on the way of a kind says that says something of it; nothing where none does. */
+function said<K extends 'printed' | 'asWritten'>(
+  what: K,
+  id: string,
+  own: readonly BasedKind[],
+): BasedKind[K] {
+  for (const at of wayOf(id, own)) {
+    const is = kindIn(at, own)?.[what];
+    if (is !== undefined) return is;
+  }
+  return undefined;
+}
+
+/** Whether a kind is kept as written: no space or sign of it is changed, and nothing typed or pasted in it is made into anything else. */
+export const isAsWritten = (id: string, own: readonly BasedKind[] = []): boolean =>
+  said('asWritten', id, own) ?? false;
+
+/** Whether a paragraph of a kind is a note to oneself, which is for the writer alone: printed nowhere, and counted in nothing. */
+export const isDraft = (id: string, own: readonly BasedKind[] = []): boolean =>
+  said('printed', id, own) === false;
+
+/** Whether a paragraph of a kind prints something where it has no words, and so is not empty. */
+export const hasSign = (id: string, own: readonly BasedKind[] = []): boolean =>
+  !!kindIn(kindHere(id, own), own)?.hasSign;
+
+/** Whether a kind is of words alone, and no paragraph is of it. */
+export const isOfWords = (id: string, own: readonly BasedKind[] = []): boolean =>
+  id === CAPTION_NUMBER || kindIn(id, own)?.family === 'words';
+
 /** Which point of a list a paragraph of a kind is, by what the kind is or is based on; nothing of one that is none. */
-export function pointOf(kind: string, own: readonly BasedKind[] = []): PointSort | null {
-  const base = baseOf(kind, own);
-  return POINT_SORTS.find((sort) => POINT_KINDS[sort] === base) ?? null;
+export function pointOf(id: string, own: readonly BasedKind[] = []): PointSort | null {
+  const way = wayOf(id, own);
+  return POINT_SORTS.find((sort) => way.includes(POINT_KINDS[sort])) ?? null;
 }
 
 /** Which side of a thing a caption of a kind stands at; nothing of a kind that is none. */
 export function captionSide(
-  kind: string,
+  id: string,
   own: readonly BasedKind[] = [],
 ): 'after' | 'before' | null {
-  const base = baseOf(kind, own);
-  return base === CAPTION ? 'after' : base === TABLE_CAPTION ? 'before' : null;
-}
-
-/**
- * The facts of a kind, by a list of kinds and then the catalogue, as `facts` has it in `crates/document/src/kinds.rs`. From
- * the kind through what each is based on in the list, the first that says a thing gives it. What none of them says is as
- * the catalogue has it of the first on that way that it knows, or of the ordinary kind where it knows none. What neither the
- * list nor the catalogue knows is as the ordinary kind.
- */
-export function factsOf(id: string, own: readonly BasedKind[] = []): KindFacts {
-  const { kinds, base } = restsOn(id, own);
-  const facts = KIND_FACTS[base];
-  const said = <K extends 'printed' | 'asWritten'>(what: K): BasedKind[K] =>
-    kinds.find((kind) => kind[what] !== undefined)?.[what];
-  const printed = said('printed');
-  const asWritten = said('asWritten');
-  if (printed === undefined && asWritten === undefined) return facts;
-  return {
-    ...facts,
-    unprinted: printed === undefined ? facts.unprinted : !printed,
-    asWritten: asWritten ?? facts.asWritten,
-  };
-}
-
-/**
- * How another program is given paragraphs of a kind that stand together, by what the kind is or is based on (`Grouping`);
- * `words` for a kind of words only. Asked where something is copied for other programs, and by nothing of the document.
- */
-export function groupingOf(id: string, own: readonly BasedKind[] = []): Grouping | 'words' {
-  return factsOf(id, own).grouping;
+  const way = wayOf(id, own);
+  return way.includes(TABLE_CAPTION) ? 'before' : way.includes(CAPTION) ? 'after' : null;
 }

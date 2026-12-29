@@ -10,8 +10,15 @@ of each type (`resources/templates/<id>.json`) it writes:
   design.kinds      every kind that the type has, also one that the type it is based on has: what it is called, what it is
                     based on, whether it stands in the menu of words, and where it is not printed or is kept as written
   design.ordinary   which of them is the ordinary one
+  design.styles     how each of the kinds looks (`LOOKS`), with what the type says of it otherwise over that. A type that is
+                    based on one that brings the kind has the look from there, and says what is otherwise and no more. What
+                    is said of the look of a kind that the type does not have goes out
   passageKinds      those that stand in the menu of paragraphs
   kindKeys          the keys that the file has, less those of kinds that the type does not have
+
+The plain design, which lies under all types, says nothing of any kind. How words that are marked as code look, which every
+text can have, is said there by the same name as the kind *Code*: what such words have of a look (`OF_MARKED_WORDS`) is no
+part of that kind, and stays where it is said.
 
 What a kind is called is a word of the program, `@` and the name of the message in `locales/en/editor.ftl`. The points of
 lists are what every text has, and no kinds of a type: no type says them, and they keep their keys.
@@ -63,6 +70,69 @@ KINDS = {
     "mention": {"name": "@editor-mention"},
 }
 
+#: How each kind looks, where the type says nothing otherwise: by the names of the styles, that of the kind and those that are
+#: named from it. *Text* looks as the document does, and a draft note and a mention as what they stand in.
+LOOKS = {
+    "quote": {
+        "quote": {
+            **{"scale": 0.9048, "lineScale": 0.9286, "indentStart": 14, "indentEnd": 14, "indentFirst": 0},
+            **{"before": 7, "after": 7, "between": 0},
+        },
+    },
+    "epigraph": {"epigraph": {"based": "quote", "align": "start", "indentStart": 100, "indentEnd": 0, "after": 14}},
+    "attribution": {
+        "attribution": {"based": "quote", "align": "end"},
+        "attribution-after-quote": {"between": 0},
+        "attribution-after-epigraph": {"between": 0},
+    },
+    "line": {
+        "line": {
+            **{"align": "start", "hyphenate": False, "indentFirst": 0, "indentStart": 28, "indentHanging": 28},
+            **{"linesApart": True, "before": 7, "after": 7, "between": 7},
+        },
+        "line-after-speaker": {"between": 2},
+    },
+    "speaker": {"speaker": {"based": "line", "caps": "small", "before": 7, "after": 2, "withNext": True}},
+    "direction": {"direction": {"based": "line", "italic": True, "before": 3, "after": 3}},
+    "scene": {
+        "scene": {
+            **{"align": "start", "hyphenate": False, "indentFirst": 0, "weight": 700, "caps": "upper"},
+            **{"before": 21, "after": 14, "withNext": True},
+        },
+    },
+    "action": {"action": {"align": "start", "indentFirst": 0, "before": 14, "after": 14}},
+    "character": {
+        "character": {
+            **{"align": "start", "indentFirst": 0, "indentStart": 160, "caps": "upper", "before": 14},
+            **{"withNext": True},
+        },
+    },
+    "dialogue": {"dialogue": {"align": "start", "indentFirst": 0, "indentStart": 70, "indentEnd": 70}},
+    "parenthetical": {
+        "parenthetical": {"align": "start", "indentFirst": 0, "indentStart": 115, "indentEnd": 90, "withNext": True},
+    },
+    "transition": {"transition": {"align": "end", "indentFirst": 0, "caps": "upper", "before": 14, "after": 14}},
+    "headword": {"headword": {"indentFirst": 0, "weight": 600, "before": 7, "withNext": True}},
+    "gloss": {"gloss": {"indentFirst": 0, "indentStart": 28, "after": 7}},
+    "code": {
+        "code": {"align": "start", "indentFirst": 0, "lineScale": 0.8571, "before": 7, "after": 7, "between": 0},
+    },
+    "break": {
+        "break": {
+            **{"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": True},
+        },
+    },
+    "foreign": {"foreign": {"italic": True}},
+    "title": {"title": {"italic": True}},
+    "term": {"term": {"italic": True}},
+}
+
+#: What of the style `code` is of words that are marked as code, and of no kind.
+OF_MARKED_WORDS = ("font", "size", "scale", "hyphenate", "ligatures")
+
+#: What a length is said by besides itself: a part of what it is laid over, which goes where the length is said.
+PART_OF = {"size": "scale", "lineSpacing": "lineScale"}
+
 #: The kinds of words that the types of one sort bring.
 OF_STORIES = ("foreign", "title")
 OF_STUDIES = ("foreign", "title", "term", "mention")
@@ -111,6 +181,44 @@ def said_of(kind, words):
     return {**KINDS[kind], **({"wordsMenu": True} if kind in words else {})}
 
 
+def laid_over(under, said):
+    """A style laid over another, as `laid_over` in `crates/pages/src/read/design.rs` has it of a whole design."""
+    out = dict(under)
+    for name, value in said.items():
+        if isinstance(value, (int, float)) and PART_OF.get(name) not in said:
+            out.pop(PART_OF.get(name), None)
+        out[name] = value
+    return out
+
+
+def is_style_of(style, kind):
+    """Whether a style is that of a kind or is named from it, as `isStyleOf` has it in `src/lib/project/model/`."""
+    return re.fullmatch(rf"{re.escape(kind)}(-\d+|-done)?(-sign|-after-.+)?", style) is not None
+
+
+def bases_of(id):
+    """The types of `BRINGS` that a type is based on, but the plain one."""
+    with open(os.path.join(TYPES, f"{id}.json"), encoding="utf-8") as f:
+        base = json.load(f).get("basedOn")
+    return [] if base in (None, "plain") else [base, *bases_of(base)]
+
+
+def with_looks(id, kinds, styles):
+    """The styles of a type with the looks of the kinds that it has, and none of kinds that it does not have."""
+    out = {}
+    for name, said in styles.items():
+        of = [kind for kind in KINDS if kind != ORDINARY and is_style_of(name, kind)]
+        if of and not any(kind in kinds for kind in of):
+            said = {setting: value for setting, value in said.items() if name == "code" and setting in OF_MARKED_WORDS}
+        if said:
+            out[name] = said
+    has_from_base = {kind for base in bases_of(id) for part in BRINGS[base] for kind in part}
+    for kind in kinds:
+        for name, look in LOOKS.get(kind, {}).items() if kind not in has_from_base else ():
+            out[name] = laid_over(look, out.get(name, {}))
+    return out
+
+
 def put(text, field, value, begins=r"\A\{", indent=2):
     """Sets a field of an object that is written over several lines, and puts it last where the object has none such.
     `begins` is a pattern of how the object begins, and `indent` that of its fields."""
@@ -134,9 +242,14 @@ def with_kinds(id, text):
     paragraphs = [ORDINARY, *paragraphs]
     kinds = {kind: said_of(kind, words) for kind in dict.fromkeys([*paragraphs, *words])}
     keys = {digit: kind for digit, kind in was["kindKeys"].items() if kind in kinds or kind in POINTS}
+    styles = with_looks(id, kinds, was["design"].get("styles", {}))
     design = {**was["design"], "kinds": kinds, "ordinary": ORDINARY}
+    of_design = [("kinds", kinds), ("ordinary", ORDINARY)]
+    if styles or "styles" in design:
+        design["styles"] = styles
+        of_design.append(("styles", styles))
     wanted = {**was, "design": design, "passageKinds": paragraphs, "kindKeys": keys}
-    for field, value in (("kinds", kinds), ("ordinary", ORDINARY)):
+    for field, value in of_design:
         text = put(text, field, value, begins=r'^  "design": \{', indent=4)
     for field, value in (("passageKinds", paragraphs), ("kindKeys", keys)):
         text = put(text, field, value)

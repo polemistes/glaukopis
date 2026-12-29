@@ -16,6 +16,7 @@ vi.mock(
 );
 
 const { flushSync, mount, unmount } = await import('svelte');
+const { giveKinds } = await import('$lib/document/typed');
 const { t } = await import('$lib/i18n');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
@@ -323,6 +324,7 @@ describe('what is copied and pasted', () => {
   function project() {
     const made = new Project(null);
     made.begin('Wrath');
+    giveKinds(made);
     setProject(made);
     return made;
   }

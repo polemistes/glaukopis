@@ -51,7 +51,7 @@ function fill(root: HTMLElement, shown: Shown, own: readonly OwnKind[]) {
   // anew when it is shown anew, and its numbers are followed on their own.
   // The notes of what is no element are numbered from one.
   if (!untrack(() => shown.project.node(shown.element))) {
-    numberNotes(root, NO_NOTES_BEFORE);
+    numberNotes(root, NO_NOTES_BEFORE, own);
     return;
   }
   const at = shown.at ?? topOf(shown.project, shown.element);

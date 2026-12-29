@@ -37,6 +37,7 @@ vi.mock('$lib/api/documents', async (original) => ({
   fontsScripts: async () => ['Grek', 'Hebr'],
 }));
 
+const { giveKinds } = await import('$lib/document/typed');
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
@@ -478,6 +479,7 @@ describe('the settings of a numbering, asked for anywhere', () => {
 
   it('say which kinds are counted: of a new one all but the captions, and then as they are ticked', async () => {
     const { project, chapter } = sea();
+    giveKinds(project);
     const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];
     writeBody(project.fragment(chapter, 'body')!, [
       paragraph([words('Nurse')], 'speaker'),
@@ -529,6 +531,7 @@ describe('the settings of a numbering, asked for anywhere', () => {
 
   it('offer the kinds of the document of the element that it belongs to, each once', async () => {
     const { project, chapter } = sea();
+    giveKinds(project, PROJECT, ['quote']);
     project.setDocument(chapter, { template: 'article' });
     project.sayDesign(PROJECT, { 'kinds/note/name': 'Note', 'kinds/note/printed': false });
     project.sayDesign(chapter, { 'kinds/note/name': 'Note', 'kinds/quote/name': 'Citation' });

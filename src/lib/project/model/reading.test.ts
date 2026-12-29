@@ -4,6 +4,7 @@ import { writeBody } from './blocks';
 import { Project } from './project.svelte';
 import { bodyFacts, joinedFacts, paragraph, readBody } from './text';
 import type { Block, Inline } from '$lib/api/text';
+import { giveKinds, KINDS } from '$lib/document/typed';
 import { PROJECT } from './types';
 
 const t = (text: string, marks: Record<string, object> = {}): Inline => ({
@@ -211,21 +212,25 @@ describe('draft notes', () => {
   const ofKind = (kind: string, ...content: Inline[]) => paragraph(content, kind);
 
   it('are not counted, nor is what stands in them, though a text that has one is not empty', () => {
-    const facts = bodyFacts([
-      ofKind('draft', words(5), note(words(3), cite('r1')), cite('r2')),
-      p(words(2), note(words(4)), cite('r2')),
-    ]);
+    const facts = bodyFacts(
+      [
+        ofKind('draft', words(5), note(words(3), cite('r1')), cite('r2')),
+        p(words(2), note(words(4)), cite('r2')),
+      ],
+      KINDS,
+    );
     expect(facts).toMatchObject({ words: 6, notes: 1, noteWords: 4, cited: ['r1', 'r2'] });
     expect(facts.citedInDrafts).toEqual(['r1']);
-    expect(bodyFacts([ofKind('draft', words(5))])).toMatchObject({ words: 0, empty: false });
-    expect(bodyFacts([ofKind('draft', note())])).toMatchObject({ notes: 0, empty: false });
+    expect(bodyFacts([ofKind('draft', words(5))], KINDS)).toMatchObject({ words: 0, empty: false });
+    expect(bodyFacts([ofKind('draft', note())], KINDS)).toMatchObject({ notes: 0, empty: false });
     // A work that is cited in the text of one part and in a draft note in another is cited.
     const parts = [ofKind('draft', cite('r1'), cite('r2')), p(cite('r1'))];
-    expect(joinedFacts(parts.map((one) => bodyFacts([one]))).citedInDrafts).toEqual(['r2']);
+    expect(joinedFacts(parts.map((one) => bodyFacts([one], KINDS))).citedInDrafts).toEqual(['r2']);
   });
 
   it('are also those of a kind of the writer`s own that is based on them, as soon as it is', () => {
     const { pr, id, body } = long(0);
+    giveKinds(pr);
     const kind = pr.createPassageKind({ name: 'To do', family: 'paragraph', basedOn: 'text' })!;
     pr.transact(() => writeBody(body(), [ofKind(kind, words(5)), p(words(2))]));
     expect(pr.node(id)!.words).toBe(7);

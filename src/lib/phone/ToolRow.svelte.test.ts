@@ -13,6 +13,8 @@ vi.mock(
   () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 
+const { documents } = await import('$lib/document/documents.svelte');
+const { kindsOfTypes } = await import('$lib/document/typed');
 const { flushSync, mount, unmount } = await import('svelte');
 const { SvelteMap } = await import('svelte/reactivity');
 const { EditorState, TextSelection } = await import('prosemirror-state');
@@ -226,6 +228,7 @@ describe('the row of tools over the keyboard', () => {
   });
 
   it('has under More the words kind, the marks and the colours of the highlight, each opened by a press, leaving the focus where it is', () => {
+    documents.kindsOfTypes = kindsOfTypes();
     const { target } = setUp();
     const view = written('Under');
     target.querySelector<HTMLButtonElement>('[data-more]')!.click();
@@ -256,7 +259,7 @@ describe('the row of tools over the keyboard', () => {
     expect(menuState.current).toBeNull();
     // The others, each with what its own menu holds elsewhere.
     for (const [submenu, holds] of [
-      ['Words kind', 'Foreign words'],
+      ['Words kind', 'Other document types'],
       ['Highlight colour', 'None'],
     ]) {
       target.querySelector<HTMLButtonElement>('[data-more]')!.click();

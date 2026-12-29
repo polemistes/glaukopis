@@ -17,7 +17,7 @@ use crate::page_tests::figure;
 use crate::read::design::Design;
 use crate::read::reading_tests::{of as of_blocks, read_with_pictures};
 use crate::set::book::Book;
-use crate::set::flow_tests::small;
+use crate::set::flow_tests::{HEADINGS, small, with_kinds_as};
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Block, Document};
 
@@ -45,7 +45,7 @@ fn worded() -> Book {
         kind("quote", vec![text("Black, cut out of what is under it.")]),
         kind("action", vec![text("A colour of a screen.")]),
     ];
-    let design: Design = small(400.0, 600.0, styles);
+    let design: Design = with_kinds_as(small(400.0, 600.0, styles), &HEADINGS);
     Book::new(read_with_pictures(&of_blocks(blocks), &design, "chicago-author-date", None), design)
 }
 
@@ -170,7 +170,7 @@ fn grouped() -> (tempfile::TempDir, Book) {
         para(vec![text("And a drawing with parts half seen.")]),
         figure(&(hash, "svg"), ""),
     ];
-    let design: Design = small(500.0, 900.0, styles);
+    let design: Design = with_kinds_as(small(500.0, 900.0, styles), &HEADINGS);
     let doc: Document = of_blocks(blocks);
     let book = Book::new(read_with_pictures(&doc, &design, "chicago-author-date", Some(folder.path().into())), design);
     (folder, book)

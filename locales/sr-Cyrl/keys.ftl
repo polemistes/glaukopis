@@ -59,7 +59,6 @@ keys-writing-smallcaps = Мала велика слова
 keys-writing-strike = Прецртано
 keys-writing-raised = Експонент
 keys-writing-lowered = Индекс
-keys-writing-quotation = Навод
 keys-writing-list = Списак
 keys-writing-numbered = Нумерисани списак
 keys-writing-line = Нови ред у истом пасусу

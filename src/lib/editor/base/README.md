@@ -25,8 +25,8 @@ All that the editor and those that work on a text need, without the editor itsel
   it.
 - What is copied, dragged or dropped is found in the text by itself, with its captions (`groupOf` of
   `captions.ts`), and never by what is selected: an image is dragged without being selected.
-- What a kind is for the shape of a text is said once, in `project/model/families.ts`. Here it gets
-  its words, its icon and its look.
+- What a kind is, the document of a text says. Here it is called by its name (`kindName`), and is set where one writes
+  (`kindsCss`): the cues for that go by the ids that kinds have in the types that come with the program, and are the last that does.
 - `ui.svelte.ts` is state and requests. The windows it asks for are shown by
   `editor/EditorHost.svelte`.
 - Nothing here goes through a whole text at a keystroke.

@@ -16,9 +16,9 @@ use super::form::{Numbered as Written, Side};
 use super::frames::{Frame, about};
 use super::on_pages::{MARK, Put, Puts};
 use super::pandoc::{Converter, Flavour};
-use crate::document::kinds::style_name;
 use crate::document::numberings::{NumberAt, NumberPosition, NumberSaid, Numbered, Numbering, Numbers, Refers};
 use crate::document::{Document, Inline, RefForm, Section, Step, walk_ways, walk_ways_mut};
+use crate::written::kinds::style_name;
 use glaukopis_pages::{Design, Told};
 
 /// The style of the words that the writer put in the margin beside a line, in Word and Writer.

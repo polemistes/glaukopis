@@ -270,8 +270,8 @@ export interface EditorHooks {
   action?: (action: KeyAction, view: EditorView) => boolean;
   /** Asks for a work to cite. `typed` is true when the user typed "@". */
   cite?: (view: EditorView, typed: boolean) => void;
-  /** Has what holds the text keep the works that something pasted cites, and gives it back as it is. */
-  keepsCited?: (slice: Slice) => Slice;
+  /** Has what holds the text keep the works that something pasted cites and have the kinds that it is of, and gives it back as it is. */
+  keepsNamed?: (slice: Slice) => Slice;
   /** Asks for a picture, and puts a figure with it where the cursor is: *Image* in the menu +, and its key. */
   picture?: (view: EditorView) => void;
   /** Whether the text holds tables and formulas: where it does not, they are not offered. */
@@ -303,7 +303,7 @@ export interface EditorHooks {
    */
   inView?: string;
   /**
-   * The kinds that the document of the text has, beside those of the catalogue: by
+   * The kinds that the document of the text has: by
    * them Tab knows a line of verse, and the margin the names of runs. One list until
    * they are others. None, where they are not given.
    */

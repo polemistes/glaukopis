@@ -15,6 +15,8 @@
   import { ocrForget, type Making } from '$lib/api/ocr';
   import { t } from '$lib/i18n';
   import { SvelteMap } from 'svelte/reactivity';
+  import { takeImported } from '$lib/document/imported';
+  import { bringKindsOf } from '$lib/document/kinds-of-types';
   import { depthsIn, makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
@@ -131,7 +133,7 @@
     const title = titleOf(imported) || bare;
     try {
       if (project && into === projectId) {
-        const made = makeImported(project, at ?? PROJECT, imported, title, styles);
+        const made = takeImported(project, at ?? PROJECT, imported, title, styles);
         if (!made) throw new Error(t('ocr-map-failed'));
         onclose();
         onenter?.(made.top);
@@ -146,6 +148,7 @@
           const depths = fresh ? type.depthsMade(depthsIn(imported)) : [];
           const made = makeImported(project, PROJECT, imported, title, styles, fresh, depths);
           if (made && fresh) await type.give(project);
+          if (made) bringKindsOf(project, made.elements);
           return made;
         });
       } finally {

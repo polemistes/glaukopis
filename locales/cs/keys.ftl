@@ -59,7 +59,6 @@ keys-writing-smallcaps = Kapitálky
 keys-writing-strike = Přeškrtnuté
 keys-writing-raised = Horní index
 keys-writing-lowered = Dolní index
-keys-writing-quotation = Citát
 keys-writing-list = Seznam
 keys-writing-numbered = Číslovaný seznam
 keys-writing-line = Nový řádek v témže odstavci

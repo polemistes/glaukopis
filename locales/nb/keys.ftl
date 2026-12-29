@@ -90,7 +90,6 @@ keys-writing-strike = Gjennomstreket
 keys-writing-highlight = Utheving
 keys-writing-raised = Hevet skrift
 keys-writing-lowered = Senket skrift
-keys-writing-quotation = Sitat
 keys-writing-list = Punktliste
 keys-writing-numbered = Nummerert liste
 keys-writing-todo = Gjøremål

@@ -26,16 +26,9 @@ export const GROUNDS: readonly (readonly [string, string])[] = [
   ['grey', '#dee2e6'],
 ];
 
-/** The highlight there was before: a kind of words, of one colour, which this takes the place of. */
-const OLD_KIND = 'highlight';
-const isOld = (mark: { type: { name: string }; attrs: Record<string, unknown> }) =>
-  mark.type.name === 'kind' && mark.attrs.name === OLD_KIND;
-
 /**
  * Sets the ground of what is selected, or of what is written next where
- * nothing is; with nothing given, takes it away. Words that had the
- * highlight there was before are no longer of that kind: the ground stands
- * in its place, or nothing.
+ * nothing is; with nothing given, takes it away.
  */
 export function setGround(value: unknown): Command {
   return inParagraph((state, dispatch) => {
@@ -52,12 +45,6 @@ export function setGround(value: unknown): Command {
         if (attrs) tr.addStoredMark(type.create(attrs));
         else tr.removeStoredMark(type);
       } else {
-        state.doc.nodesBetween(from, to, (node, pos) => {
-          if (!node.isText) return true;
-          const old = node.marks.find(isOld);
-          if (old) tr.removeMark(Math.max(pos, from), Math.min(pos + node.nodeSize, to), old);
-          return false;
-        });
         if (attrs) tr.addMark(from, to, type.create(attrs));
         else tr.removeMark(from, to, type);
       }
@@ -70,14 +57,12 @@ export function setGround(value: unknown): Command {
 /**
  * The ground of the words selected: the colour all of them have; `null`
  * where none has any; `undefined` where they differ. With nothing
- * selected, what is written next would have. The highlight there was
- * before counts as the yellow.
+ * selected, what is written next would have.
  */
 export function groundAt(state: EditorState): string | null | undefined {
   const held = (marks: readonly { type: { name: string }; attrs: Record<string, unknown> }[]) => {
     const mark = marks.find((m) => m.type.name === GROUND);
-    if (mark) return colourOf(mark.attrs.value) ?? MARKER;
-    return marks.some(isOld) ? MARKER : null;
+    return mark ? (colourOf(mark.attrs.value) ?? MARKER) : null;
   };
   const { from, to, empty, $from } = state.selection;
   if (empty) return held(state.storedMarks ?? $from.marks());

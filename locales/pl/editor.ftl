@@ -16,56 +16,33 @@ editor-list = Lista
 editor-text = Tekst
 editor-numbered-list = Lista numerowana
 editor-verse = Wiersz
-editor-verse-hint = Wers poezji, dramatu lub transkrypcji, zachowany jako osobny wers
 editor-speaker = Mówiący
-editor-speaker-hint = Kto mówi: w osobnym wersie albo jako słowa w obrębie wersu
 editor-direction = Didaskalia
-editor-direction-hint = Co dzieje się na scenie: w osobnym wersie albo jako słowa w obrębie wersu
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Zaznacz te akapity
 editor-run-to-text = Zamień w tekst
-editor-kinds-text = Tekst
-editor-kinds-quotation = Cytat
-editor-kinds-verse = Wiersz
-editor-kinds-script = Scenariusz
-editor-kinds-list = Lista
-editor-kinds-more = Więcej
-editor-kinds-words = Słowa
 editor-attribution = Autor cytatu
-editor-attribution-hint = Czyje słowa przytacza cytat
 editor-epigraph = Motto
-editor-epigraph-hint = Cytat na początku części
 editor-headword = Hasło
-editor-headword-hint = Słowo, które objaśnia słowniczek
 editor-gloss = Objaśnienie
 editor-code = Kod
-editor-code-hint = Wiersz kodu lub czegokolwiek zachowanego litera w literę
 editor-break = Przerywnik
 editor-draft = Notatka robocza
-editor-draft-hint = Tylko dla twoich oczu: nie trafia do żadnego dokumentu
 editor-foreign = Słowa obcojęzyczne
-editor-foreign-hint = Słowa w innym języku, za którym idzie sprawdzanie pisowni
 editor-title-of-work = Tytuł dzieła
-editor-title-of-work-hint = Tytuł książki, sztuki, obrazu
 editor-term = Termin
-editor-term-hint = Termin tam, gdzie jest użyty po raz pierwszy
 editor-mention = Omawiane słowo
-editor-mention-hint = Słowo, o którym mowa jako o słowie, w cudzysłowie
 editor-highlight = Zakreślenie
 editor-underline = Podkreślenie
 editor-code-words = Kod w wierszu
 editor-scene = Nagłówek sceny
-editor-scene-hint = Gdzie i kiedy toczy się scena: WN. DOM – NOC
 editor-action = Akcja
 editor-character = Postać
-editor-character-hint = Kto wypowiada dialog, który następuje
 editor-dialogue = Dialog
 editor-parenthetical = Uwaga w nawiasie
-editor-parenthetical-hint = Jak kwestia jest wypowiadana
 editor-transition = Przejście
-editor-transition-hint = Jak jedna scena ustępuje następnej: CIĘCIE:
 editor-comment = Komentarz
 editor-parallel = Dwa teksty obok siebie
 editor-page-break = Podział strony
@@ -78,14 +55,10 @@ editor-paragraph-kind-now = Rodzaj akapitu: { $kind }
 ## the whole catalogue under "More…", and the layout that sets them at its foot.
 ## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = Więcej…
 editor-kinds-mixed = Różne
-editor-kinds-own = Własne
 editor-kinds-make = Utwórz rodzaj…
 editor-kinds-change-own = Zmień własny rodzaj…
 editor-words-make = Utwórz rodzaj słów…
-# Beside the language of the map, first among the languages foreign words may be in.
-editor-foreign-of-text = Język tekstu
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Zwykłe słowa
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

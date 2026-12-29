@@ -48,8 +48,7 @@ function citedIn(blocks: Block[], out: Set<string>) {
 }
 
 /**
- * What the writer said a style found is: a kind of the
- * catalogue or of the project, by its id (`text` for plain text), or a kind
+ * What the writer said a style found is: a kind, by its id (`text` for plain text), or a kind
  * of their own to be made, by its name.
  */
 export type StyleChoice = { kind: string } | { own: string };
@@ -159,7 +158,8 @@ export const depthsIn = ({ sections }: Imported): number => Math.max(0, ...depth
 
 /**
  * Makes the branch under an element, in one step that undo takes back as
- * one. `title` is the title as it was changed by the one who brings the
+ * one, with what the caller does after it until it says that the step is done (`takeImported` in `document/imported.ts`,
+ * which has the document have the kinds that the texts are of). `title` is the title as it was changed by the one who brings the
  * document in; when it is as the document has it, the marks it has there
  * are kept. `styles`: what the writer said each style found is, by its
  * number; the kinds of their own named there are made in the project, and
@@ -261,7 +261,6 @@ export function makeImported(
         );
   // Of the numbers that stood in it, as those beside the lines of a scan.
   if (made && imported.numberings?.length) project.addNumberings(made.top, imported.numberings);
-  project.checkpoint();
   if (!made) return null;
 
   const cited = new Set<string>();

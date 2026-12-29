@@ -59,7 +59,6 @@ keys-writing-smallcaps = Μικρά κεφαλαία
 keys-writing-strike = Διαγραμμένα
 keys-writing-raised = Εκθέτης
 keys-writing-lowered = Δείκτης
-keys-writing-quotation = Παράθεμα
 keys-writing-list = Κατάλογος
 keys-writing-numbered = Αριθμημένος κατάλογος
 keys-writing-line = Νέα γραμμή στην ίδια παράγραφο

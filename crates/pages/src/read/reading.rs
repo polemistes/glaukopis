@@ -283,7 +283,8 @@ pub struct Item {
     /// have their own room between them. All items of lists are `list`, and a
     /// style is the rest.
     pub kind: String,
-    /// The text after it begins anew: it is a name, or a break in the text.
+    /// The text after it begins anew: it is a name, or a paragraph of a kind that prints a sign where it has no words, as a
+    /// break in the text does.
     pub opens: bool,
     /// A style was laid over it for what it stands after, and the room said there is that between the two.
     pub paired: bool,
@@ -1205,7 +1206,7 @@ impl<'a> Reader<'a> {
 
     /// Lays what the marks of some words say over the rest.
     fn lay_marks(&self, said: &mut Said, marks: &BTreeMap<String, Value>) {
-        if let Some(kind) = kind_of(marks) {
+        if let Some(kind) = kind_of(marks, self.own) {
             self.design.words(said, kind, self.own);
         }
         if let Some(language) = language_of(marks) {
@@ -1784,7 +1785,7 @@ impl<'a> Reader<'a> {
     fn blocks(&mut self, list: &[Block], within: &Place, out: &mut Vec<Item>) {
         let kept = self.all_kept(list, within);
         // No line begins where one of another text ended, as one in a cell of a table that stands in this.
-        let outside = std::mem::replace(&mut self.ended, gone_on_from(list));
+        let outside = std::mem::replace(&mut self.ended, gone_on_from(list, self.own));
         // How far each depth of a list has been counted, and for which sort of points.
         let mut counted: Vec<(u32, Point, u32)> = Vec::new();
         // The points that what comes next may be set in under: in how many steps each is, and how far in its words stand.
@@ -1840,14 +1841,14 @@ impl<'a> Reader<'a> {
                 continue;
             };
             let facts = kinds::facts(name, self.own);
-            let name = kinds::renamed(name);
+            let name = kinds::here(name, self.own);
             if facts.unprinted {
                 continue;
             }
             let mut number = None;
             let mut within_others = 0;
             points.retain(|point| point.0 < *indent);
-            let listed = facts.point();
+            let listed = facts.point;
             if let Some(sort) = listed {
                 // The number that it was given by hand.
                 let given = content.first().and_then(Mark::of).and_then(|m| m.number);
@@ -1922,12 +1923,13 @@ impl<'a> Reader<'a> {
         if facts.unprinted {
             return None;
         }
-        let listed = facts.point().is_some();
-        let style = style.unwrap_or_else(|| self.style_of_kind(kinds::renamed(name), *done));
+        let name = kinds::here(name, self.own);
+        let listed = facts.point.is_some();
+        let style = style.unwrap_or_else(|| self.style_of_kind(name, *done));
         let depth = depth.unwrap_or(*indent + 1);
         let stands = Stands { style: &style, depth, steps: *indent, point, after: &after };
         let look = self.under_by_hand(stands, &place).look.clone();
-        let sign = (listed || content.is_empty() && !facts.is_caption()).then(|| {
+        let sign = (listed || content.is_empty() && !facts.is_caption).then(|| {
             let sign = Sign::read(&look.sign, self.language);
             match number.filter(|_| look.numbered) {
                 Some(number) => sign.write(&[number]),
@@ -1935,10 +1937,13 @@ impl<'a> Reader<'a> {
             }
         });
         let sign = sign.filter(|s| !s.whole.trim().is_empty());
-        let text = self.paragraph(&place, stands, content, sign.as_ref(), Some(kinds::renamed(name)))?;
+        let text = self.paragraph(&place, stands, content, sign.as_ref(), Some(name))?;
+        // A kind whose look has a sign that is none of a list, as a break in the text.
+        let is_text = listed || facts.is_caption || name == kinds::ordinary_kind();
+        let opens = !is_text && !look.sign.trim().is_empty();
         let kind = if listed { "list".to_owned() } else { style.clone() };
         let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
-        Some(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item })
+        Some(Item { kind, opens, paired: !after.is_empty(), after, ..item })
     }
 
     /// Two texts that stand beside each other, in the box of the text they are in.
@@ -1971,7 +1976,7 @@ impl<'a> Reader<'a> {
                 let within = (place, Step::Of as fn(u32) -> Step);
                 let mut all = Vec::new();
                 let mut gone = false;
-                let outside = std::mem::replace(&mut self.ended, gone_on_from(items));
+                let outside = std::mem::replace(&mut self.ended, gone_on_from(items, self.own));
                 for (n, from, to) in self.beside_in_row(items, place) {
                     let place = place.to(Step::Of(n as u32));
                     let read = |reader: &mut Self| {
@@ -2211,10 +2216,12 @@ impl<'a> Reader<'a> {
             Some(sign) => self.signed(&mut ready, (&under, name), style, sign, !content.is_empty()),
             None => None,
         };
+        // By its kind, or by the style of a kind that its box says it is of. A name is of none.
+        let as_written = |of: &str| kinds::is_there(of, self.own) && kinds::is_as_written(of, self.own);
         let mut here = Here {
             place: place.clone(),
             source: 0,
-            spaces: kinds::is_as_written(style, self.own),
+            spaces: kind.into_iter().chain([style]).any(as_written),
             of_name: place.steps == [Step::Name],
             fresh: true,
             beside: Vec::new(),
@@ -2425,14 +2432,16 @@ impl<'a> Reader<'a> {
                     let taken = std::mem::take(&mut taken).min(text.len());
                     here.source += utf16(&text[..taken]);
                     let text = &text[taken..];
-                    let kind = kind_of(marks);
                     let look = self.words_look(under, marks);
                     // Words that are mentioned stand in the quotation marks of the language, whatever else is said of some of them.
                     let own = self.own;
-                    let is_mention = |kind: Option<&str>| kind.is_some_and(|k| kinds::facts(k, own).base == "mention");
-                    let quoted = is_mention(kind) && !text.is_empty();
+                    let is_mention = |marks: &BTreeMap<String, Value>| {
+                        kind_of(marks, own).is_some_and(|kind| kinds::rests_on(kind, own, "mention"))
+                    };
+                    let quoted = is_mention(marks) && !text.is_empty();
                     let (open, close) = kinds::quotes(self.language);
-                    let mention = |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if is_mention(kind_of(marks)));
+                    let mention =
+                        |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if is_mention(marks));
                     if quoted && !mention(n.checked_sub(1).and_then(get)) {
                         self.given(ready, open, &look, here);
                     }
@@ -2577,7 +2586,9 @@ impl<'a> Reader<'a> {
     fn style_of<'m>(&self, marks: &'m BTreeMap<String, Value>) -> Option<&'m str> {
         let is_on = |mark: &&str| marks.get(*mark).is_some_and(|v| !v.is_null() && *v != Value::Bool(false));
         let mark = MARKS.iter().rev().find(|mark| is_on(mark) && self.design.styles.contains_key(**mark));
-        mark.and_then(|mark| marks.get_key_value(*mark)).map(|(mark, _)| mark.as_str()).or_else(|| kind_of(marks))
+        mark.and_then(|mark| marks.get_key_value(*mark))
+            .map(|(mark, _)| mark.as_str())
+            .or_else(|| kind_of(marks, self.own))
     }
 
     // ---- what was said of single places
@@ -3400,10 +3411,10 @@ enum Contents<'a> {
 
 /// The kinds of paragraph in a text that have a line which begins where the one before it ended, with where the last line
 /// of each ended: none has yet.
-fn gone_on_from(list: &[Block]) -> HashMap<String, f64> {
+fn gone_on_from(list: &[Block], own: &[OwnKind]) -> HashMap<String, f64> {
     let goes_on = |content: &[Inline]| content.iter().any(|i| matches!(i, Inline::LineMark { continues: true, .. }));
     let kinds = list.iter().filter_map(|block| match block {
-        Block::Paragraph { name, content, .. } if goes_on(content) => Some((kinds::renamed(name).to_owned(), 0.0)),
+        Block::Paragraph { name, content, .. } if goes_on(content) => Some((kinds::here(name, own).to_owned(), 0.0)),
         _ => None,
     });
     kinds.collect()
@@ -3427,11 +3438,10 @@ fn mark(name: &str) -> BTreeMap<String, Value> {
     BTreeMap::from([(name.to_owned(), true.into())])
 }
 
-/// The kind of some words, where they have one that is printed: what is
-/// marked for the eye alone is not.
-fn kind_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
+/// The kind of some words, where they have one: of a kind that the document does not have they are as the words about them.
+fn kind_of<'m>(marks: &'m BTreeMap<String, Value>, own: &[OwnKind]) -> Option<&'m str> {
     let name = marks.get("kind")?.get("name")?.as_str()?.trim();
-    (!name.is_empty() && name != "highlight").then_some(name)
+    kinds::is_there(name, own).then_some(name)
 }
 
 /// The id by which words elsewhere point to some words, where these are made a target.

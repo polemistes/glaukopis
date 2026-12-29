@@ -24,7 +24,7 @@ import {
 } from '../numberings';
 import { holding, keyOf, numberingsReaching } from '../numberings-reach';
 import { Project } from '../project.svelte';
-import { bodySchema } from '../schema';
+import { bodySchema, MARKER } from '../schema';
 import { blocksText, inlineText, paragraph, readBody } from '../text';
 import { PROJECT } from '../types';
 import { bringForward, bringInto, isEarlier, NotAllThere, stillHolds } from './earlier';
@@ -413,8 +413,8 @@ function linesPrinted(project: Project): Record<string, string[]> {
       if (!numbers.has(key)) numbers.set(key, numbers.size);
       return { n: numbers.get(key)!, of: one.of };
     });
-    const { passageKinds } = project;
-    const all = countText(unitsOf(blocks, false, reaching, passageKinds), reaching, counted);
+    const kinds = kindsAt(project, id);
+    const all = countText(unitsOf(blocks, false, reaching, kinds), reaching, counted);
     counted = all.after;
     const beside = all.numbers.filter(
       (one): one is NumberAt & { printed: string } =>
@@ -689,7 +689,11 @@ describe('the kinds that an earlier version had for every document', () => {
     p.setDocument(letter, { template: 'letter' });
     const aside = p.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: 'draft' })!;
     const texts = {
-      [one]: [words('verse'), words('draft'), words('text', { kind: { name: 'title' } })],
+      [one]: [
+        words(isOfThen ? 'verse' : 'line'),
+        words('draft'),
+        words('text', { kind: { name: 'title' } }),
+      ],
       [chapter]: [words('epigraph'), words('code'), words(aside)],
       [under]: [words('numbered'), words('text', { kind: { name: 'speaker' } }), words('gone')],
       [letter]: [words('text'), words('item'), words('caption')],
@@ -707,12 +711,12 @@ describe('the kinds that an earlier version had for every document', () => {
     const own = { id: aside, name: 'Aside', basedOn: 'draft' };
     expect(kindsAt(p, one)).toMatchObject([
       kindOf('draft', 'draft', { printed: false }),
-      // The id that a verse had before: the text has it still.
       kindOf('line', 'verse'),
       kindOf('title', 'title-of-work', { family: 'words' }),
       own,
     ]);
-    expect(p.fragment(one, 'body')!.toString()).toContain('kind="verse"');
+    // The id that a verse had before is said no more.
+    expect(p.fragment(one, 'body')!.toString()).toContain('kind="line"');
     // What a kind is based on is there too, also that of one of the writer's own.
     expect(kindsAt(p, chapter)).toMatchObject([
       kindOf('code', 'code', { asWritten: true }),
@@ -759,6 +763,36 @@ describe('the kinds that an earlier version had for every document', () => {
     ]);
     expect(p.designSaid(chapter)).toMatchObject({ ordinary: 'text', 'kinds/quote/menu': false });
     expect(ordinaryKindAt(p, chapter)).toBe('text');
+    expect(isEarlier(p.doc)).toBe(false);
+  });
+});
+
+describe('what an earlier version called otherwise', () => {
+  it('is called what it is called now, and the highlight that was a kind of words is the ground of the words', () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const one = p.addChild(PROJECT, { title: 'One' })!;
+    const canto = p.createPassageKind({ name: 'Canto', family: 'paragraph', basedOn: 'verse' })!;
+    const old = { kind: { name: 'highlight' } };
+    const field = { kind: 'field', says: 'page', marks: old } as unknown as Inline;
+    p.transact(() =>
+      writeBody(p.fragment(one, 'body')!, [
+        paragraph([t('Sing, '), t('goddess', { ...old, em: true }), t(', the wrath')], 'verse'),
+        paragraph([t('A point'), field], 'list'),
+        paragraph([t('In blue', { ...old, ground: { value: '#a5d8ff' } })]),
+        paragraph([t('Of a term', { kind: { name: 'term' } })], canto),
+      ]),
+    );
+    expect(isEarlier(p.doc, true)).toBe(true);
+    convert(p.doc);
+    const yellow = { ground: { value: MARKER } };
+    expect(readBody(p.fragment(one, 'body')!)).toMatchObject([
+      { name: 'line', content: [t('Sing, '), t('goddess', { em: {}, ...yellow }), t(', the wrath')] },
+      { name: 'item', content: [t('A point'), { kind: 'field', marks: yellow }] },
+      { name: 'text', content: [t('In blue', { ground: { value: '#a5d8ff' } })] },
+      { name: canto, content: [t('Of a term', { kind: { name: 'term' } })] },
+    ]);
+    expect(p.passageKind(canto)?.basedOn).toBe('line');
     expect(isEarlier(p.doc)).toBe(false);
   });
 });

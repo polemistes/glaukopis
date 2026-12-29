@@ -5,9 +5,15 @@
    * is said at once, and in the dialog of a kind of the writer's own with the rest of that.
    */
   import type { CaptionSaid } from '$lib/document/captions';
-  import { DIGITS, kindKeysAt, saysBegins, type KindSaid } from '$lib/document/kinds-said';
+  import {
+    DIGITS,
+    isInMenu,
+    kindKeysAt,
+    saysBegins,
+    type KindSaid,
+  } from '$lib/document/kinds-said';
   import { levelsAt } from '$lib/document/levels';
-  import { isInHand, kindName } from '$lib/editor/base/kinds';
+  import { kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
   import { kindsAt } from '$lib/project/model/document-kinds';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -34,7 +40,7 @@
   const levels = $derived(
     levelsAt(project, at).levels.map(({ id, called }) => ({ value: id, label: called })),
   );
-  const inMenu = $derived(said.menu ?? (!!kind && isInHand(project, kind)));
+  const inMenu = $derived(said.menu ?? (!kind || isInMenu(project, at, kind, 'paragraph')));
   /** Each key, with the kind that has it, where that is another. */
   const keys = $derived.by(() => {
     const [now, own] = [kindKeysAt(project, at), kindsAt(project, at)];

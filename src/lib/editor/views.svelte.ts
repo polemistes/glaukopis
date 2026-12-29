@@ -456,7 +456,7 @@ export class FootnoteView implements NodeView {
       clipboardTextParser: (text, $context) => pastedTextSlice(text, $context, outer.state.schema),
       transformPasted: (slice) => {
         const made = pastedInNote(slice);
-        return hooks?.keepsCited?.(made) ?? made;
+        return hooks?.keepsNamed?.(made) ?? made;
       },
       // What is copied in it reads as in the text: a citation, a field and what points elsewhere have their words.
       clipboardTextSerializer: (slice, v) =>

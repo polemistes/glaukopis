@@ -6,6 +6,8 @@
 
 import { projectCreate } from '$lib/api/projects';
 import { wordsRead, wordsWrite } from '$lib/api/words';
+import { documents } from '$lib/document/documents.svelte';
+import { bringKindsOf } from '$lib/document/kinds-of-types';
 import { languageName, localeSources, t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { projectMade } from '$lib/projects/changes/changes';
@@ -20,7 +22,12 @@ import { changesIn, fillWords, projectWords, written } from './project';
 export async function makeWordsProject(tag: string): Promise<void> {
   const [english, own] = await Promise.all([localeSources('en'), localeSources(tag)]);
   const info = await projectCreate(t('words-project-name', { language: languageName(tag) }));
-  await writeElsewhere(info.id, (project) => fillWords(project, tag, english, own));
+  await documents.load();
+  await writeElsewhere(info.id, (project) => {
+    const count = fillWords(project, tag, english, own);
+    bringKindsOf(project, project.tree().sequence);
+    return count;
+  });
   await projects.load();
   projectMade(info);
   router.go({ view: 'project', project: info.id, mode: 'text' });

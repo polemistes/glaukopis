@@ -10,11 +10,17 @@ import { languages, t } from '$lib/i18n';
 import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
 import { familyOf } from '$lib/fonts/said';
 import { levelsAt } from '$lib/document/levels';
-import { kindName, specOf } from '$lib/editor/base/kinds';
+import { kindName } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
 import type { OwnKind } from '$lib/api/documents';
 import { kindsAt, kindsOn } from '$lib/project/model/document-kinds';
-import { POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
+import {
+  isThere,
+  ordinaryKind,
+  POINT_KINDS,
+  pointOf,
+  type BasedKind,
+} from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
@@ -104,7 +110,7 @@ export function kindOfStyle(
 ): string | undefined {
   const own = kindsHere(about, element);
   const kind = style.replace(/-(\d+|after-.+)$/, '');
-  const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
+  const known = (id: string) => id !== ordinaryKind() && isThere(id, own);
   return [style, kind].find(known);
 }
 
@@ -181,7 +187,7 @@ export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): 
   const { project, at } = about;
   const told = (name: string) => styleTold(about, name);
   const own = kindsAt(project, at);
-  if (specOf(style) || own.some((kind) => kind.id === style)) return kindName(style, own);
+  if (isThere(style, own)) return kindName(style, own);
   if (style.endsWith('-sign')) {
     const of = style.slice(0, -5);
     return t(hasBullet(of, own) ? 'pages-style-bullet' : 'pages-style-sign', { style: told(of) });

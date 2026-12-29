@@ -58,27 +58,6 @@ async function selectParagraphs(from, to) {
   await sleep(250);
 }
 
-/** Opens the kind menu and chooses a kind; under More… where it is not in hand. */
-async function chooseKind(name, more = false) {
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.waitFor('.menu', 3000);
-  await sleep(150);
-  if (more) {
-    await app.clickText('[role^="menuitem"]', 'More…');
-    await sleep(200);
-  }
-  await app.exec(
-    `const item = Array.from(document.querySelectorAll('.menu [role^="menuitem"], .menu [role="menuitemradio"], .menu [role="menuitemcheckbox"]'))
-       .filter((i) => i.offsetParent !== null)
-       .reverse()
-       .find((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() === arguments[0]);
-     if (!item) throw new Error('no kind ' + arguments[0] + ' in the menu');
-     item.click();`,
-    name,
-  );
-  await sleep(300);
-}
-
 /** Turns the numbering on for the lines of what is selected, from the right-click menu of the text. */
 async function numberHere() {
   await app.textMenu('Numbering', 'Lines of these');
@@ -241,9 +220,9 @@ try {
   await app.keys('and the fourth line.');
   await sleep(200);
   await selectParagraphs(6, 8);
-  await chooseKind('Verse', true);
+  await app.chooseKind('Verse');
   await toEndOf(7);
-  await chooseKind('Speaker');
+  await app.chooseKind('Speaker');
   await selectParagraphs(6, 8);
   await numberHere();
   await toEndOf(8);
@@ -294,7 +273,7 @@ try {
   }
   await sleep(200);
   await selectParagraphs(11, 13);
-  await chooseKind('Verse', true);
+  await app.chooseKind('Verse');
   await selectParagraphs(12, 13);
   await numberHere();
   ps = await drawn();

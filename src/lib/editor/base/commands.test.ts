@@ -17,6 +17,7 @@ import { settings } from '$lib/state/settings.svelte';
 import { bodyPlugins } from '../plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { editorOf, press, shapeOf, type, whereIs } from '../testing';
+import { KINDS } from '$lib/document/typed';
 
 let view: EditorView | undefined;
 const views: EditorView[] = [];
@@ -100,11 +101,6 @@ describe('the kind of a paragraph', () => {
       expect(v.state.doc.child(1).attrs.numberings, kind).toEqual({ L: { from: true } });
     }
     expect(v.state.doc.childCount).toBe(2);
-    // The old ids are understood.
-    setKind('verse')(v.state, v.dispatch, v);
-    expect(kindOf(v.state)).toBe('line');
-    setKind('list')(v.state, v.dispatch, v);
-    expect(kindOf(v.state)).toBe('item');
   });
 
   it('is changed for the paragraphs that are selected, and no other', () => {
@@ -475,11 +471,11 @@ describe('the kind of words', () => {
 
   it('with nothing selected is what is typed next, and is told by setKind as well', () => {
     const v = editor();
-    setKind('highlight')(v.state, v.dispatch, v);
-    expect(kindMarkOf(v.state)).toEqual({ name: 'highlight', lang: '' });
+    setKind('term', KINDS)(v.state, v.dispatch, v);
+    expect(kindMarkOf(v.state)).toEqual({ name: 'term', lang: '' });
     v.dispatch(v.state.tr.insertText('bright'));
     expect(v.state.doc.firstChild!.firstChild!.marks[0].attrs).toEqual({
-      name: 'highlight',
+      name: 'term',
       lang: '',
     });
     expect(kinds(v)).toBe('text');

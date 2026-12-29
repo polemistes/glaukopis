@@ -13,6 +13,7 @@ What v0.3.3 and v0.1.0 wrote in a document and this version does not read is mad
   is to be written for a stored document to be in shape, and `inShape` gives it so to whoever reads it and writes nothing.
 - `earlier/kinds.ts` has each document say in its design the kinds of paragraph and of words that its texts are of, with a table
   of its own (`KINDS_THEN`) of what the program said of each when it had them for every document. Nothing else reads that table.
+  It also writes the two ids that are others now, and makes the highlight that was a kind of words the ground of those words.
 - `src/lib/home/shaping.ts` goes through all documents at the first start, and `ShapingFirst.svelte` asks. `App.svelte` starts it
   (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…` and `project-shaped-failed`.
 - A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.

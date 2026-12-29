@@ -19,58 +19,34 @@ editor-todo = To do
 editor-caption = Caption
 editor-table-caption = Table caption
 editor-verse = Verse
-editor-verse-hint = A line of poetry, drama or a transcript, kept as a line
 editor-speaker = Speaker
-editor-speaker-hint = Who speaks: on a line of its own, or as words within a line
 editor-direction = Stage direction
-editor-direction-hint = What is done on the stage: on a line of its own, or as words within a line
 
 ## The name of the kind at the left of paragraphs of one kind standing together (a
 ## run); its menu says what is said of them.
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
-editor-kinds-text = Text
-editor-kinds-quotation = Quotation
-editor-kinds-verse = Verse
-editor-kinds-script = Script
-editor-kinds-list = List
-editor-kinds-more = More
-editor-kinds-words = Words
 editor-attribution = Attribution
-editor-attribution-hint = Whose words a quotation is
 editor-epigraph = Epigraph
-editor-epigraph-hint = A quotation at the head of a part
 editor-headword = Headword
-editor-headword-hint = The word a glossary explains
 editor-gloss = Gloss
 editor-code = Code
-editor-code-hint = A line of code or of anything kept letter for letter
 editor-break = Break
-editor-break-hint = A pause between parts, with the sign the document type gives it
 editor-draft = Draft note
-editor-draft-hint = For your eyes: it is not printed
 editor-foreign = Foreign words
-editor-foreign-hint = Words in another language, which spelling follows
 editor-title-of-work = Title of a work
-editor-title-of-work-hint = The title of a book, a play, a painting
 editor-term = Term
-editor-term-hint = A term where it is first used
 editor-mention = Mention
-editor-mention-hint = A word spoken of as a word, in quotation marks
 editor-caption-number = Caption number
 editor-highlight = Highlight
 editor-underline = Underlined
 editor-code-words = Code in the line
 editor-scene = Scene heading
-editor-scene-hint = Where and when a scene is: INT. HOUSE – NIGHT
 editor-action = Action
 editor-character = Character
-editor-character-hint = Who speaks the dialogue that follows
 editor-dialogue = Dialogue
 editor-parenthetical = Parenthetical
-editor-parenthetical-hint = How a line is said
 editor-transition = Transition
-editor-transition-hint = How one scene gives way to the next: CUT TO:
 editor-comment = Comment
 editor-parallel = Two texts side by side
 # It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
@@ -84,20 +60,17 @@ editor-paragraph-kind = Paragraph kind
 # Said of the button that shows the kind of paragraph the cursor is in.
 editor-paragraph-kind-now = Paragraph kind: { $kind }
 
-## The kind menu: the kinds written with those where the cursor is, the kinds at hand,
-## the whole catalogue under "More…", and the layout that sets them at its foot.
-## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
+## The menus of the kinds of paragraph and of words: those of the document, and under them those
+## of the other document types, by type. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = More…
+# A submenu with the document types that have kinds which the document lacks, each with those.
+editor-kinds-of-types = Other document types
 editor-kinds-mixed = Mixed
-editor-kinds-own = Your own
 editor-kinds-make = Make a kind…
 editor-kinds-change-own = Change a kind of your own…
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Look
 editor-words-make = Make a kind of words…
-# Beside the language of the document, first among the languages foreign words may be in.
-editor-foreign-of-text = The language of the text
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Plain words
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

@@ -23,7 +23,7 @@ use crate::read::design::{Design, Notes};
 use crate::read::fields::Late;
 use crate::read::reading::{About, Item, Place, Read, Step, What, read};
 use crate::read::sheet::{BoxDesign, Rect};
-use glaukopis_document::{Block, Contributor, Document, Inline, Says, Section, term};
+use glaukopis_document::{Block, Contributor, Document, Inline, OwnKind, Says, Section, term};
 
 /// The style that they are in.
 const STYLE: &str = "continued";
@@ -100,7 +100,8 @@ impl Words {
             ]
             .map(|(name, said)| (name.to_owned(), said.clone()))
             .into(),
-            kinds: there.own.clone(),
+            // The line is a paragraph in a style of the program's own, which it is here called as.
+            kinds: there.own.iter().cloned().chain([OwnKind { id: STYLE.into(), ..OwnKind::default() }]).collect(),
             sections: vec![Section { blocks: vec![Block::of_kind(STYLE, content)], ..Section::default() }],
             ..Document::default()
         };

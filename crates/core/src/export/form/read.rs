@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::*;
-use crate::document::kinds::{self, OwnKind, Point, facts};
+use crate::document::kinds::{self, OwnKind, Point, facts, way_of};
 use crate::document::numberings::Numbered as Counted;
 use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
 use crate::export::choices::{Boxes, OfPages};
@@ -14,6 +14,7 @@ use crate::export::frames::Across;
 use crate::export::numbers;
 use crate::export::on_pages::{Asked, Puts};
 use crate::templates::kinds as parts;
+use crate::written::kinds::{IN_FILES, in_files, nearest, style_name};
 use glaukopis_pages::{
     BoxDesign, Carries, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Shape, Shows, Sign, TEXT, Told,
 };
@@ -160,7 +161,7 @@ impl Reading<'_> {
             let mut chars = word.chars();
             chars.next().map(|c| c.to_uppercase().chain(chars).collect::<String>()).unwrap_or_default()
         };
-        let words = kinds::style_name(style);
+        let words = style_name(style);
         words.split(' ').map(capital).collect::<Vec<_>>().join(" ")
     }
 
@@ -532,55 +533,51 @@ impl Reading<'_> {
 
     // ---- kinds and texts
 
+    /// The kinds of the document, and beside them what every text has, for the files that are not for Word and Writer: how
+    /// each is put there, and what its style is called, is said by the ids that these files know (`written/kinds.rs`).
     fn kinds(&self) -> HashMap<String, Kind> {
         let mut out = HashMap::new();
-        let mut taken: Vec<String> = kinds::CATALOGUE.iter().map(|e| e.style.to_lowercase()).collect();
-        let set = |id: &str, family: Family| match family {
-            Family::Paragraph => self.set(id),
-            Family::Words => self.words(id),
-        };
-        for e in kinds::CATALOGUE {
-            let kind = Kind {
-                family: e.family,
-                group: e.group,
-                words: e.words,
-                base: e.id,
-                unprinted: e.unprinted,
-                as_written: e.as_written,
-                style: e.style.to_owned(),
-                style_of_words: String::new(),
-                words_set: Set::default(),
-                set: set(e.id, e.family),
-                own: false,
-            };
-            out.insert(e.id.to_owned(), kind);
-        }
-        for k in self.own.iter().filter(|k| !k.id.trim().is_empty()) {
-            if out.contains_key(&k.id) {
+        let mut taken: Vec<String> = IN_FILES.iter().map(|known| known.style.to_lowercase()).collect();
+        let of_every_text = IN_FILES.iter().map(|known| known.id).filter(|id| kinds::is_of_any_text(id));
+        let own = self.own.iter().map(|kind| kind.id.as_str()).filter(|id| !id.trim().is_empty());
+        for id in of_every_text.chain(own) {
+            if out.contains_key(id) {
                 continue;
             }
-            let (name, mut n) = (kinds::style_name(&k.name), 1);
-            let mut style = name.clone();
-            while taken.contains(&style.to_lowercase()) {
-                n += 1;
-                style = format!("{name} {n}");
-            }
-            taken.push(style.to_lowercase());
-            let facts = facts(&k.id, self.own);
+            let known = in_files(id);
+            let said = own_kind(id, self.own);
+            let family = said.map(|kind| kind.family).or(known.map(|known| known.family)).unwrap_or_default();
+            let style = match (known, said) {
+                (None, Some(kind)) => {
+                    let (name, mut n) = (style_name(&kind.name), 1);
+                    let mut style = name.clone();
+                    while taken.contains(&style.to_lowercase()) {
+                        n += 1;
+                        style = format!("{name} {n}");
+                    }
+                    taken.push(style.to_lowercase());
+                    style
+                }
+                (known, _) => known.map_or_else(String::new, |known| known.style.to_owned()),
+            };
+            let (nearest, facts) = (nearest(id, self.own), facts(id, self.own));
             let kind = Kind {
-                family: k.family,
-                group: if k.family == Family::Words { "words" } else { facts.group },
-                words: k.family == Family::Paragraph && facts.words,
-                base: facts.base,
+                family,
+                group: if family == Family::Words { "words" } else { nearest.group },
+                words: family == Family::Paragraph && nearest.words,
+                base: nearest.id,
                 unprinted: facts.unprinted,
                 as_written: facts.as_written,
                 style,
                 style_of_words: String::new(),
                 words_set: Set::default(),
-                set: set(&k.id, k.family),
-                own: true,
+                set: match family {
+                    Family::Paragraph => self.set(id),
+                    Family::Words => self.words(id),
+                },
+                own: known.is_none(),
             };
-            out.insert(k.id.clone(), kind);
+            out.insert(id.to_owned(), kind);
         }
         out
     }
@@ -603,18 +600,13 @@ impl Reading<'_> {
                 continue;
             }
             let base = rests_on(&k.id, self.own);
-            let is_point = [Point::Sign, Point::Number, Point::Tick].iter().any(|point| point.kind() == base);
-            // The first on the way of what it is based on that says a thing gives it.
-            let said = |of: fn(&OwnKind) -> Option<bool>| {
-                way_of(&k.id, self.own).filter_map(|id| own_kind(id, self.own)).find_map(of)
-            };
+            let facts = facts(&k.id, self.own);
             let (paragraphs, words) = (used.paragraphs.contains(&k.id), used.words.contains(&k.id));
             let of_words = k.family == Family::Words;
             let has_style = paragraphs || !of_words && !words;
             let has_words = words || of_words && !paragraphs;
             // One name serves one of the two, as Word has no two styles of one name.
-            let name =
-                free_name(kinds::style_name(if k.name.trim().is_empty() { &k.id } else { &k.name }), &mut made.taken);
+            let name = free_name(style_name(if k.name.trim().is_empty() { &k.id } else { &k.name }), &mut made.taken);
             let style_of_words = match (has_words, has_style) {
                 (true, true) => format!("{name} Char"),
                 (true, false) => name.clone(),
@@ -622,11 +614,11 @@ impl Reading<'_> {
             };
             let kind = Kind {
                 family: k.family,
-                group: if is_point { "list" } else { "none" },
+                group: if facts.point.is_some() { "list" } else { "none" },
                 words: has_words,
                 base,
-                unprinted: said(|k| k.printed) == Some(false),
-                as_written: said(|k| k.as_written).unwrap_or(false),
+                unprinted: facts.unprinted,
+                as_written: facts.as_written,
                 style: if has_style { name } else { String::new() },
                 style_of_words,
                 words_set,
@@ -661,7 +653,7 @@ impl Reading<'_> {
         let captions = [
             one(kinds::CAPTION, "Caption", ""),
             one(kinds::TABLE_CAPTION, "Table Caption", ""),
-            one("caption-number", "", "Caption Number"),
+            one(kinds::CAPTION_NUMBER, "", "Caption Number"),
         ];
         points.into_iter().chain(captions).collect()
     }
@@ -827,14 +819,6 @@ fn own_kind<'a>(id: &str, own: &'a [OwnKind]) -> Option<&'a OwnKind> {
     own.iter().find(|k| k.id == id)
 }
 
-/// The ids on the way from a kind through what each is based on in the list, itself the first.
-fn way_of<'a>(id: &'a str, own: &'a [OwnKind]) -> impl Iterator<Item = &'a str> {
-    let next =
-        |id: &&'a str| own_kind(id, own).map(|k| k.based_on.trim()).filter(|base| !base.is_empty()).map(kinds::renamed);
-    // One that is based on itself in the end goes round.
-    std::iter::successors(Some(kinds::renamed(id)), next).take(8)
-}
-
 /// What a kind of a document is, or rests on by the list of the document, of those few that some rule of these files still
 /// asks for: a point of a list or a caption, which are no kinds, a break, and the two that signs are written about, until the
 /// look of a kind says those (`docs/plans/kinds-with-the-document.md`).
@@ -884,7 +868,7 @@ impl Used {
                     Inline::Break | Inline::LineMark { .. } => continue,
                 };
                 if let Some(kind) = marks.get("kind").and_then(|kind| kind.get("name")).and_then(Value::as_str) {
-                    out.insert(kinds::renamed(kind.trim()).to_owned());
+                    out.insert(kind.trim().to_owned());
                 }
             }
         }
@@ -896,7 +880,7 @@ impl Used {
                 &section.blocks,
                 &mut |block| {
                     if let Block::Paragraph { name, .. } = block {
-                        out.paragraphs.insert(kinds::renamed(name).to_owned());
+                        out.paragraphs.insert(name.clone());
                     }
                 },
                 &mut |line| words(line, &mut out.words),

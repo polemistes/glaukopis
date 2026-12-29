@@ -38,6 +38,7 @@ use serde_json::{Value, json};
 
 use super::form::Caps;
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
+use crate::document::kinds::ordinary_kind;
 use crate::document::{Block, BreakKind, Inline, lines_of};
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
@@ -136,7 +137,7 @@ enum VerseItem<'a> {
     /// The room between two stanzas.
     Gap,
     Line {
-        /// The kind of the catalogue the line's kind rests on: line, speaker, direction.
+        /// The kind that files know which the line's kind is, or rests on: line, speaker, direction.
         base: &'static str,
         name: &'a str,
         content: &'a [Inline],
@@ -148,8 +149,8 @@ enum VerseItem<'a> {
 }
 
 impl Converter<'_> {
-    /// The kind of the catalogue a kind rests on: itself, or what a kind of
-    /// the writer's own is based on; text for one that is not known.
+    /// The kind that files know (`written/kinds.rs`) which a kind is, or is
+    /// based on; text for one that is not known.
     pub(super) fn base_of(&self, name: &str) -> &'static str {
         self.extras.kind(name).map_or("text", |info| info.base)
     }
@@ -176,6 +177,8 @@ impl Converter<'_> {
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
         let para = |block| match block {
             &Block::Paragraph { ref name, indent, new, done, ref short, ref content, .. } => {
+                // One of a kind that the document does not have is of the ordinary one.
+                let name = if self.extras.kind(name).is_some() { name } else { ordinary_kind() };
                 Some(Para { name, indent, new, done, short: short.as_deref(), content })
             }
             _ => None,

@@ -11,7 +11,8 @@ reads it.
 | `changing/` | The changes, by what they change. `Project` has them all as its own |
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
-| `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
+| `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what is asked of a kind, the lines of a paragraph, and the parts of a table |
+| `for-others.ts` | What another program is told that a paragraph is, by the ids of a few kinds: for what is copied and for mind maps alone |
 | `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); those by which its text is read on the pages of a document that it is a part of (`kindsOn`); and the same of a shared document alone (`kindsIn`), for the search and the history |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
@@ -37,19 +38,21 @@ reads it.
 ## What must be kept
 
 - **The names of nodes, marks and maps are what is stored.** They are not changed.
-- **A kind is what is said of it, and nothing goes by its name.** Whether it is printed and whether it is kept as written
-  is asked of `families.ts`, with the kinds of the document that the text is in, since each of those has what
-  the one that it is based on has, but for what is said of itself: that holds before what the catalogue says. How the
-  paragraphs of a kind stand together no kind says, and nothing asks it where a text is written, counted or set on pages;
-  the catalogue has it for what is copied to other programs alone (`groupingOf`). The points of lists and the captions are no kinds of a document but belong to what a text is, and are
+- **There is no list of kinds in the program, and nothing goes by the name of one.** A kind is what a document says of it.
+  Whether it is printed and whether it is kept as written is asked of `families.ts`, **always with the kinds of the document that
+  the text is in**: a kind that is asked about without them is as the ordinary one. Each has what
+  the one that it is based on has, but for what is said of itself. How the
+  paragraphs of a kind stand together no kind says. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
   asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too
-  (`ordinaryKind`).
+  (`ordinaryKind`), and so is whether one without words prints a sign, as a break does (`hasSign`), which the look of its kind says.
+- **A paragraph of a kind that its document does not have** is taken as the ordinary one (`kindHere`), and keeps what it was called:
+  it is that again when the document gets the kind.
 - **The kinds of a text are those of its document**, and are asked by project and element (`kindsAt` in `document-kinds.ts`): the kinds that the design of
   the document says a name of, by what its type gave it and what the document says otherwise, and after them the writer's own,
   which the project keeps for all its documents (`passageKinds`). Of one that both have, the design's holds. The document of an
   element is that of the nearest typeset one at or over it, also where a box or the pages of another show its text: the words,
   the notes and the rest that is counted once for an element are counted by that one. A text is read again where its document
-  comes to have other kinds for draft notes or for breaks, and no other text is.
+  comes to have other kinds for draft notes or for what prints a sign, and no other text is.
 - **On the pages of a document a text is read by the kinds of that document first** (`kindsOn`), and a kind that this has not is as
   the text's own document has it, or else the nearest of those between the two. So a chapter that is typeset by itself keeps in the
   whole what only it has, and a kind that both have is as the whole has it. Where a box shows such a chapter its own kinds are all

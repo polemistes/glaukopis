@@ -32,11 +32,13 @@ import { groupsOf } from './everything/groups';
 import { tableAt } from './fixtures';
 import { everyTold, factsOf, nameOf, type About } from './told';
 import { thereOn, type Way } from './ways';
+import { giveKinds } from '$lib/document/typed';
 
 // ---- a page, and what is known of it ----
 
 const p = new Project(null);
 p.begin('The sea');
+giveKinds(p);
 const part = p.addChild(PROJECT, { title: 'Part One', body: '' })!;
 const tides = p.addChild(part, { title: 'The tides', body: 'Twice a day the sea rises.' })!;
 

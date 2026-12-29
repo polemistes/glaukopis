@@ -12,6 +12,7 @@ import { everyOf, holdsAt, numberAfter, positionOf } from '$lib/project/model/nu
 import { keyOf } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
+import { kindsAt } from '$lib/project/model/document-kinds';
 
 /** So far from its line, in points, a number in the margin ends, and so wide is a figure of it. */
 const [AWAY, FIGURE] = [10, 4];
@@ -78,7 +79,7 @@ function pageLines(
       const { steps } = thing.place;
       const blocks = project.blocksOf(element);
       // A test has its numberings on from the top, or started where it says so in the text of the element itself.
-      if (!holdsAt(of, blocks, { steps, at: 0 }, [], !of.chosen)) continue;
+      if (!holdsAt(of, blocks, { steps, at: 0 }, kindsAt(project, element), !of.chosen)) continue;
       for (const { n, from, to } of linesOf(thing)) {
         const place = placesIn(blocks).findLast(
           (one) =>

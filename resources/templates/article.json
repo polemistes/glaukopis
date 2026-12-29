@@ -57,14 +57,7 @@
       "heading-section": {"weight": 700, "scale": 1.1579, "lineScale": 1.1667, "sign": "1", "before": 15, "after": 5},
       "heading-subsection": {"weight": 700, "sign": "1.1", "before": 12, "after": 4},
       "heading-subsubsection": {"weight": 400, "italic": true, "before": 9, "after": 3},
-      "heading-abstract": {
-        "across": true,
-        "weight": 700,
-        "scale": 0.9474,
-        "align": "middle",
-        "before": 16,
-        "after": 3
-      },
+      "heading-abstract": {"across": true, "weight": 700, "scale": 0.9474, "align": "middle", "before": 16, "after": 3},
       "heading-appendix": {"sign": "A"},
       "title-page-title": {"across": true, "scale": 2.1053, "lineScale": 2.0833, "before": 0, "after": 10},
       "title-page-subtitle": {"across": true},
@@ -86,7 +79,20 @@
       "cell": {"scale": 0.8421, "lineScale": 0.875},
       "caption": {"scale": 0.8421, "lineScale": 0.8333},
       "reference": {"scale": 0.8421, "lineScale": 0.8333, "between": 2},
-      "quote": {"scale": 0.9474, "lineScale": 0.9167, "indentStart": 10, "indentEnd": 10, "before": 6, "after": 6}
+      "quote": {
+        "scale": 0.9474,
+        "lineScale": 0.9167,
+        "indentStart": 10,
+        "indentEnd": 10,
+        "indentFirst": 0,
+        "before": 6,
+        "after": 6,
+        "between": 0
+      },
+      "code": {"align": "start", "indentFirst": 0, "lineScale": 0.8571, "before": 7, "after": 7, "between": 0},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

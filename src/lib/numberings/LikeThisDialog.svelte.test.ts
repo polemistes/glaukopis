@@ -25,6 +25,7 @@ vi.stubGlobal(
   },
 );
 
+const { giveKinds } = await import('$lib/document/typed');
 const { flushSync, mount, unmount } = await import('svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { Project } = await import('$lib/project/model/project.svelte');
@@ -41,6 +42,7 @@ afterEach(() => done());
 function asked(...texts: string[]) {
   const project = new Project(null);
   project.begin('A project');
+  giveKinds(project);
   const ids = texts.map((text, n) => {
     const id = project.addChild(PROJECT, { title: `Chapter ${n + 1}` })!;
     writeBody(project.fragment(id, 'body')!, [paragraph([{ kind: 'text', text, marks: {} }])]);

@@ -91,7 +91,6 @@ keys-writing-strike = Gennemstreget
 keys-writing-highlight = Fremhævning
 keys-writing-raised = Hævet
 keys-writing-lowered = Sænket
-keys-writing-quotation = Citat
 keys-writing-list = Liste
 keys-writing-numbered = Nummereret liste
 keys-writing-todo = Gøremål

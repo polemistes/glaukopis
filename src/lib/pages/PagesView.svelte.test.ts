@@ -223,6 +223,7 @@ Object.defineProperty(HTMLElement.prototype, 'clientHeight', { get: () => room.h
 URL.createObjectURL = () => 'blob:page';
 URL.revokeObjectURL = () => {};
 
+const { giveKinds } = await import('$lib/document/typed');
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { fillBody } = await import('$lib/project/model/text');
@@ -1073,8 +1074,9 @@ describe('the panel beside the pages', () => {
     flushSync();
   };
   /** The paragraph of the first page is taken. */
-  async function taken() {
+  async function taken(begun?: (project: Parameters<typeof giveKinds>[0]) => void) {
     const all = await setUp();
+    begun?.(all.project);
     await into(all, 60, 70);
     return all;
   }
@@ -1144,7 +1146,9 @@ describe('the panel beside the pages', () => {
         ...{ x: 50, y: 50, width: 300, height: 30, lines: [lineOf(50, 50, 0, 2)] },
       },
     ];
-    const { target, project, settled } = await taken();
+    const { target, project, settled } = await taken((project) =>
+      giveKinds(project, PROJECT, ['quote']),
+    );
     expect(read(target)!.path.at(-1)).toBe('Quotation');
     write(panel(target)!.querySelector<HTMLInputElement>('[data-find]')!, 'shortcut');
     press(panel(target)!.querySelector<HTMLElement>('[data-found]'));
@@ -1154,11 +1158,15 @@ describe('the panel beside the pages', () => {
     key.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
     press(target.querySelector<HTMLElement>('[data-kind-menu] input'));
-    expect(project.designSaid(PROJECT)).toEqual({ 'keys/4': 'quote', 'kinds/quote/menu': false });
+    expect(project.designSaid(PROJECT)).toMatchObject({
+      ...{ 'keys/4': 'quote', 'kinds/quote/menu': false },
+    });
   });
 
   it('of the document has its choices, and every style that it has, each of which is gone to', async () => {
-    const { target, settled } = await setUp();
+    const { target, settled, project } = await setUp();
+    giveKinds(project);
+    await settled();
     const head = (id: string) => target.querySelector<HTMLElement>(`[data-group-head="${id}"]`)!;
     press(head('choices'));
     expect(target.querySelector('[data-group="choices"]')!.textContent).toContain('New choice');

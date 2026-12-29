@@ -95,12 +95,28 @@
       "half-title": {"weight": 400, "scale": 1.2381, "caps": "small", "tracking": 0.06},
       "dedication": {"before": 126},
       "abstract": {"grid": false},
-      "code": {"grid": false},
-      "quote": {"grid": false},
+      "quote": {
+        "scale": 0.9048,
+        "lineScale": 0.9286,
+        "indentStart": 14,
+        "indentEnd": 14,
+        "indentFirst": 0,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "grid": false
+      },
       "reference": {"grid": false},
       "contents": {"grid": false},
       "contents-1": {"weight": 400, "before": 3},
-      "contents-2": {"indentStart": 0, "before": 3}
+      "contents-2": {"indentStart": 0, "before": 3},
+      "epigraph": {"based": "quote", "align": "start", "indentStart": 100, "indentEnd": 0, "after": 14},
+      "attribution": {"based": "quote", "align": "end"},
+      "attribution-after-quote": {"between": 0},
+      "attribution-after-epigraph": {"between": 0},
+      "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
+      "foreign": {"italic": true},
+      "title": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

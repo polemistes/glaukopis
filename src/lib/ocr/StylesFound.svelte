@@ -4,7 +4,7 @@
    * was kept, shown after the reading for the one who brings it
    * in to say what each is: a sample of each in its look, how often it
    * occurs and on how many pages, and a choice of the ordinary kind (where nothing is
-   * said), a kind of paragraph of the catalogue, or a kind of their own,
+   * said), a kind of paragraph that a document type brings, or a kind of their own,
    * whose name is guessed at first from the look in words. Nothing is
    * guessed of what a style means. What is chosen is kept in `choices`, by
    * the number of the style, for `makeImported`. In the dialog of documents

@@ -13,6 +13,7 @@ import {
   readBody,
 } from './text';
 import type { Block, Inline, InlineText } from '$lib/api/text';
+import { KINDS } from '$lib/document/typed';
 
 const t = (text: string, marks: InlineText['marks'] = {}): Inline => ({
   kind: 'text',
@@ -188,13 +189,12 @@ describe('the shapes texts were written in before', () => {
     const fragment = body(
       el('paragraph', { kind: 'line', indent: 0, number: '45', margin: 'ia.' }, ['If only']),
       // A mark of the new shape holds over what the paragraph said.
-      el('paragraph', { kind: 'verse', indent: 0, number: '9' }, el('linemark', { number: '50' }), [
+      el('paragraph', { kind: 'line', indent: 0, number: '9' }, el('linemark', { number: '50' }), [
         'flown',
       ]),
     );
     expect(readBody(fragment)).toEqual([
       paragraph([linemark({ number: '45', margin: 'ia.' }), t('If only')], 'line'),
-      // The old id of a kind names the kind it is now.
       paragraph([linemark({ number: '50' }), t('flown')], 'line'),
     ]);
   });
@@ -260,22 +260,19 @@ describe('what a text says of itself', () => {
   });
 
   it('nor is one of a break that is a paragraph, which prints its sign, or of a number at a place', () => {
-    expect(bodyFacts([paragraph([], 'break')]).empty).toBe(false);
-    const own = [{ id: 'stars', basedOn: 'break' }];
-    expect(bodyFacts([paragraph([], 'stars')], own).empty).toBe(false);
+    expect(bodyFacts([paragraph([], 'break')], KINDS).empty).toBe(false);
+    // One that the document does not have is ordinary text, and prints nothing.
+    expect(bodyFacts([paragraph([], 'break')]).empty).toBe(true);
     expect(
       bodyFacts([paragraph([{ kind: 'place', numbering: 'V', said: { number: '3:16' } }])]).empty,
     ).toBe(false);
-    expect(bodyFacts([paragraph([], 'break')]).words).toBe(0);
-    expect(bodyFacts([paragraph([], 'quote')]).empty).toBe(true);
+    expect(bodyFacts([paragraph([], 'break')], KINDS).words).toBe(0);
+    expect(bodyFacts([paragraph([], 'quote')], KINDS).empty).toBe(true);
   });
 
   it('a text is filled in the kind of paragraph an element begins in', () => {
     const doc = new Y.Doc();
-    const own = [
-      { id: 'k1', basedOn: 'text' },
-      { id: 'k2', basedOn: 'line' },
-    ];
+    const own = [...KINDS, { id: 'k1', basedOn: 'text' }, { id: 'k2', basedOn: 'line' }];
     const kinds = (begins: string, text = 'One\nTwo') => {
       const fragment = doc.getXmlFragment(begins + text);
       doc.transact(() => fillBody(fragment, text, begins, own));
@@ -286,8 +283,6 @@ describe('what a text says of itself', () => {
       paragraph([t('One')], 'quote'),
       paragraph([t('Two')], 'quote'),
     ]);
-    // The old id of a kind names the kind it is now.
-    expect(kinds('verse')).toEqual([paragraph([t('One')], 'line'), paragraph([t('Two')], 'line')]);
     expect(kinds('k2', 'Dear')).toEqual([paragraph([t('Dear')], 'k2')]);
     // Without text, one empty paragraph of the kind, so that the writing begins in it.
     expect(kinds('epigraph', '')).toEqual([paragraph([], 'epigraph')]);
@@ -295,9 +290,9 @@ describe('what a text says of itself', () => {
     // A kind of words only is no kind of paragraph.
     expect(kinds('foreign', 'Word')).toEqual([paragraph([t('Word')])]);
     expect(beginsIn('')).toBe('text');
-    expect(beginsIn(' list ')).toBe('item');
+    expect(beginsIn(' item ')).toBe('item');
     expect(beginsIn('text')).toBe('text');
-    expect(beginsIn('title')).toBe('text');
+    expect(beginsIn('title', KINDS)).toBe('text');
     expect(beginsIn('k2', own)).toBe('k2');
   });
 });

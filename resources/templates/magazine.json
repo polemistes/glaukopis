@@ -269,7 +269,17 @@
         "between": 10,
         "colour": "@white"
       },
-      "quote": {"italic": true},
+      "quote": {
+        "scale": 0.9048,
+        "lineScale": 0.9286,
+        "indentStart": 14,
+        "indentEnd": 14,
+        "indentFirst": 0,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "italic": true
+      },
       "figure": {"before": 4, "after": 12.5},
       "caption": {
         "font": "@sans",
@@ -308,7 +318,9 @@
         "after": 14
       },
       "title-page-authors": {"scale": 1, "lineScale": 1, "before": 0},
-      "text-after-title-page": {"before": 0}
+      "text-after-title-page": {"before": 0},
+      "foreign": {"italic": true},
+      "title": {"italic": true}
     },
     "parts": {
       "article": {"authors": "under", "numbered": "never"},

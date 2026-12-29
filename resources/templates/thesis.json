@@ -76,7 +76,14 @@
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
       "running": {"align": "outer"},
-      "heading-chapter": {"scale": 2, "lineScale": 1.6667, "weight": 700, "sign": "@chapter 1", "before": 70, "after": 42},
+      "heading-chapter": {
+        "scale": 2,
+        "lineScale": 1.6667,
+        "weight": 700,
+        "sign": "@chapter 1",
+        "before": 70,
+        "after": 42
+      },
       "heading-chapter-sign": {"scale": 0.5, "weight": 400, "after": 6},
       "heading-section": {
         "scale": 1.1667,
@@ -87,27 +94,42 @@
         "before": 27,
         "after": 9
       },
-      "heading-subsection": {
-        "weight": 700,
-        "sign": "1.1",
-        "signRoom": 12,
-        "before": 18,
-        "after": 4
-      },
+      "heading-subsection": {"weight": 700, "sign": "1.1", "signRoom": 12, "before": 18, "after": 4},
       "heading-appendix": {"sign": "@appendix A"},
       "note": {"scale": 0.8333, "lineScale": 0.7222},
       "caption": {"scale": 0.8333, "lineScale": 0.7778},
       "cell": {"scale": 0.8333, "lineScale": 0.7778},
-      "quote": {"scale": 0.9167, "lineScale": 0.8333, "indentStart": 30, "indentEnd": 30},
+      "quote": {
+        "scale": 0.9167,
+        "lineScale": 0.8333,
+        "indentStart": 30,
+        "indentEnd": 30,
+        "indentFirst": 0,
+        "before": 7,
+        "after": 7,
+        "between": 0
+      },
       "reference": {"scale": 0.9167, "lineScale": 0.8333, "indentHanging": 24, "between": 6},
-      "code": {"ground": "#f3f1ec", "inset": 6},
+      "code": {
+        "align": "start",
+        "indentFirst": 0,
+        "lineScale": 0.8571,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "ground": "#f3f1ec",
+        "inset": 6
+      },
       "title-page-title": {"scale": 2, "lineScale": 1.6667, "weight": 700, "before": 150, "after": 12},
       "title-page-subtitle": {"scale": 1.3333, "lineScale": 1.1667},
       "title-page-authors": {"scale": 1.1667, "lineScale": 1.1667, "before": 90},
       "title-page-affiliation": {"scale": 1, "lineScale": 1, "before": 6},
       "title-page-date": {"before": 90},
       "abstract": {"scale": 1, "lineScale": 1, "indentStart": 0, "indentEnd": 0},
-      "contents-1": {"before": 9}
+      "contents-1": {"before": 9},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

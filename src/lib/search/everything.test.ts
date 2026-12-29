@@ -10,6 +10,7 @@ import { PROJECT, type RefRecord } from '$lib/project/model/types';
 import { Engine } from './engine';
 import { around, documentsOf, readProject, searchProject, type ProjectFound } from './everything';
 import { NO_OPTIONS, type SearchOptions } from './matching';
+import { giveKinds } from '$lib/document/typed';
 
 const options = (change: Partial<SearchOptions> = {}): SearchOptions => ({
   ...NO_OPTIONS,
@@ -305,6 +306,7 @@ describe('what stands outside the text, as each document of a project says it', 
       caption,
       p(t('See '), { kind: 'crossref', target: 'f1', form: 'full' }, t(' on this.')),
     ]);
+    giveKinds(pr);
     const labels = { [elements[0]]: PLAIN_WORDS };
     const [one] = found(searchProject(read(pr), 'this', options(), 300, labels)).found;
     expect(one.before).toBe('See Plate 1 on ');

@@ -21,6 +21,7 @@ import { thereOn, type Way } from '../ways';
 import { found, GROUPS, groupsOf, kindOf, settingName, type Kind } from './groups';
 import { kebab } from '../names';
 import { namesOf, SETTINGS } from './settings';
+import { giveKinds } from '$lib/document/typed';
 
 // ---- all of it ----
 
@@ -903,6 +904,7 @@ describe('everything about one thing', () => {
   });
 
   it('of the document says what captions begin with, read in its language, and of which kind of words that is', () => {
+    giveKinds(p, PROJECT, ['foreign']);
     const look = {
       ...whole.look,
       'captions/figure': { text: '@figure {number-chapter||.}{count}', kind: 'caption-number' },

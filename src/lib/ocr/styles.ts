@@ -7,8 +7,10 @@
  */
 
 import type { StyleFoundView } from '$lib/api/imported';
-import { CATALOGUE, GROUPS } from '$lib/editor/base/kinds';
+import { kindsOfAllTypes } from '$lib/document/kinds-of-types';
+import { kindName } from '$lib/editor/base/kinds';
 import { t, worded } from '$lib/i18n';
+import { isOfWords, OF_ANY_TEXT, ordinaryKind } from '$lib/project/model/families';
 
 /** A size this much from the body's, the body's being 1, is smaller or larger. */
 const SIZE_STEP = 0.05;
@@ -34,23 +36,19 @@ export function lookInWords(style: StyleFoundView): string {
 export const OWN = '+own';
 
 /**
- * The kinds of paragraph of the catalogue, as the kind menu groups them,
- * text first and a kind of your own last.
+ * The kinds of paragraph that a style can be made: the ordinary one first, what every text can have, and those that the
+ * document types bring, by what they are called, of which the document that is brought in gets the ones that it is of
+ * (`bringKindsOf`); and a kind of your own last.
  */
-export function styleOptions(): { value: string; label: string; group?: string }[] {
-  const out: { value: string; label: string; group?: string }[] = [];
-  for (const group of GROUPS) {
-    if (group.id === 'words') continue;
-    for (const id of group.kinds) {
-      const spec = CATALOGUE.find((k) => k.id === id);
-      if (!spec || spec.family !== 'paragraph') continue;
-      out.push({
-        value: id,
-        label: spec.label(),
-        group: id === 'text' ? undefined : group.label(),
-      });
-    }
-  }
-  out.push({ value: OWN, label: t('ocr-styles-own') });
-  return out;
+export function styleOptions(): { value: string; label: string }[] {
+  const kinds = kindsOfAllTypes();
+  const option = (id: string) => ({ value: id, label: kindName(id, kinds) });
+  const ofParagraphs = (ids: readonly string[]) =>
+    ids.filter((id) => id !== ordinaryKind() && !isOfWords(id, kinds)).map(option);
+  return [
+    option(ordinaryKind()),
+    ...ofParagraphs(OF_ANY_TEXT),
+    ...ofParagraphs(kinds.map(({ id }) => id)).sort((a, b) => a.label.localeCompare(b.label)),
+    { value: OWN, label: t('ocr-styles-own') },
+  ];
 }

@@ -16,56 +16,33 @@ editor-list = Listă
 editor-text = Text
 editor-numbered-list = Listă numerotată
 editor-verse = Versuri
-editor-verse-hint = Un rând de poezie, de teatru sau dintr-o transcriere, păstrat ca rând
 editor-speaker = Vorbitor
-editor-speaker-hint = Cine vorbește: pe un rând separat sau ca cuvinte în rând
 editor-direction = Indicație scenică
-editor-direction-hint = Ce se face pe scenă: pe un rând separat sau ca cuvinte în rând
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Selectează aceste paragrafe
 editor-run-to-text = Fă din ele text
-editor-kinds-text = Text
-editor-kinds-quotation = Citat
-editor-kinds-verse = Versuri
-editor-kinds-script = Scenariu
-editor-kinds-list = Listă
-editor-kinds-more = Altele
-editor-kinds-words = Cuvinte
 editor-attribution = Atribuire
-editor-attribution-hint = Ale cui sunt cuvintele unui citat
 editor-epigraph = Motto
-editor-epigraph-hint = Un citat în fruntea unei părți
 editor-headword = Cuvânt-titlu
-editor-headword-hint = Cuvântul pe care îl explică un glosar
 editor-gloss = Glosă
 editor-code = Cod
-editor-code-hint = Un rând de cod sau de orice se păstrează literă cu literă
 editor-break = Pauză
 editor-draft = Notă de lucru
-editor-draft-hint = Pentru ochii dumneavoastră: nu intră în niciun document
 editor-foreign = Cuvinte străine
-editor-foreign-hint = Cuvinte în altă limbă, pe care ortografia o urmează
 editor-title-of-work = Titlu de lucrare
-editor-title-of-work-hint = Titlul unei cărți, al unei piese, al unui tablou
 editor-term = Termen
-editor-term-hint = Un termen acolo unde este folosit prima dată
 editor-mention = Mențiune
-editor-mention-hint = Un cuvânt despre care se vorbește ca despre un cuvânt, între ghilimele
 editor-highlight = Evidențiere
 editor-underline = Subliniat
 editor-code-words = Cod în rând
 editor-scene = Titlu de scenă
-editor-scene-hint = Unde și când are loc o scenă: INT. CASĂ – NOAPTE
 editor-action = Acțiune
 editor-character = Personaj
-editor-character-hint = Cine rostește dialogul care urmează
 editor-dialogue = Dialog
 editor-parenthetical = Paranteză
-editor-parenthetical-hint = Cum se spune o replică
 editor-transition = Tranziție
-editor-transition-hint = Cum se trece de la o scenă la următoarea: TRECERE LA:
 editor-comment = Comentariu
 editor-parallel = Două texte alăturate
 editor-page-break = Sfârșit de pagină
@@ -78,14 +55,10 @@ editor-paragraph-kind-now = Tip de paragraf: { $kind }
 ## the whole catalogue under "More…", and the layout that sets them at its foot.
 ## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
 
-editor-kinds-menu-more = Altele…
 editor-kinds-mixed = Amestecate
-editor-kinds-own = Ale dumneavoastră
 editor-kinds-make = Fă un tip…
 editor-kinds-change-own = Modifică un tip propriu…
 editor-words-make = Fă un tip de cuvinte…
-# Beside the language of the map, first among the languages foreign words may be in.
-editor-foreign-of-text = Limba textului
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Cuvinte simple
 # The language of a passage, from a word to many paragraphs: it has no look of its own.

@@ -315,9 +315,31 @@ pub struct KindOfOwn {
     pub id: String,
     pub name: String,
     pub family: crate::document::kinds::Family,
-    /// The id of the kind it is based on: of the catalogue, or another of the writer's own.
+    /// The id of the kind it is based on: one that the type brings, one of what every text has, or another of the writer's own.
     pub based_on: String,
     pub look: serde_json::Map<String, Value>,
+}
+
+/// The kinds that a type brings, with how they look, so that a document of another type can be given one of them: as much
+/// of its design as says that. A type of the writer's own has kinds beside its design, which says how they look.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KindsOfType {
+    pub id: String,
+    /// `kinds` and `ordinary`, the `styles` of the kinds and those that these are based on, and the `colours` and the
+    /// `fonts` that a look can name.
+    pub design: Value,
+    pub own_kinds: Vec<KindOfOwn>,
+}
+
+/// Whether a style is that of a kind or is named from it, as that of a point so deep, of one that is ticked, of a sign or of
+/// what stands after something: as `isStyleOf` has it in the window.
+fn is_style_of(style: &str, kind: &str) -> bool {
+    let Some(rest) = style.strip_prefix(kind) else { return false };
+    let deep = rest.strip_prefix('-').map(|rest| rest.trim_start_matches(|c: char| c.is_ascii_digit()));
+    let deep = deep.filter(|after| rest.len() > after.len() + 1);
+    let rest = rest.strip_prefix("-done").or(deep).unwrap_or(rest);
+    rest.is_empty() || rest == "-sign" || rest.strip_prefix("-after-").is_some_and(|of| !of.is_empty())
 }
 
 /// The id of the root template.
@@ -933,6 +955,37 @@ impl Templates {
         Pages { style: t.style.clone(), ..Pages::of_design(&design) }
     }
 
+    /// The kinds of every type there is, in the order of the list.
+    pub fn kinds(&self) -> Vec<KindsOfType> {
+        self.all().into_iter().map(|t| self.kinds_of(t)).collect()
+    }
+
+    fn kinds_of(&self, t: Template) -> KindsOfType {
+        let whole = self.design_of(&t.id);
+        let mut design = serde_json::Map::new();
+        for name in ["kinds", "ordinary", "colours", "fonts"] {
+            design.extend(whole.get(name).map(|said| (name.to_owned(), said.clone())));
+        }
+        let said = whole["kinds"].as_object().into_iter().flatten().filter(|(_, kind)| kind["name"].is_string());
+        // How the ordinary text looks is how the document does, whatever it has of kinds.
+        let kinds: Vec<&str> =
+            said.map(|(id, _)| id).chain(t.own_kinds.iter().map(|kind| &kind.id)).map(String::as_str).collect();
+        let is_of_kinds = |style: &&String| kinds.iter().any(|kind| *kind != TEXT && is_style_of(style, kind));
+        let mut styles = serde_json::Map::new();
+        if let Some(all) = whole["styles"].as_object() {
+            let mut queue: Vec<&str> = all.keys().filter(is_of_kinds).map(String::as_str).collect();
+            while let Some(name) = queue.pop() {
+                let Some(style) = all.get(name).filter(|_| name != TEXT && !styles.contains_key(name)) else {
+                    continue;
+                };
+                styles.insert(name.to_owned(), style.clone());
+                queue.extend(style["based"].as_str());
+            }
+        }
+        design.insert("styles".into(), styles.into());
+        KindsOfType { id: t.id, design: design.into(), own_kinds: t.own_kinds }
+    }
+
     pub fn list(&self) -> Vec<TemplateSummary> {
         self.all().into_iter().map(|t| self.summary(t)).collect()
     }
@@ -1006,6 +1059,51 @@ mod tests {
         assert_eq!(bare.outputs, vec![Output::document()], "the document is always made");
     }
 
+    /// Of each type what a document of another needs to be given a kind of it: what the kind is, its look with what that is
+    /// based on, and what the look names.
+    #[test]
+    fn the_kinds_of_every_type_are_told_with_their_looks_and_nothing_else_of_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let templates = Templates::new(&resources).with_own(tmp.path());
+        let design = laid_over(
+            &templates.design_of("play"),
+            &serde_json::json!({"styles": {"k1": {"based": "k2", "colour": "@mine"}, "k2": {"italic": true}}, "colours": {"mine": "#aa0000"}}),
+        );
+        let k1 = KindOfOwn { id: "k1".into(), name: "Chorus".into(), ..Default::default() };
+        let own = Template {
+            name: "Ode".into(),
+            design: Some(design),
+            own_kinds: vec![k1],
+            ..templates.get("play").unwrap()
+        };
+        let own = templates.save_own(own).unwrap().id;
+        let all = templates.kinds();
+        assert_eq!(all.len(), templates.list().len());
+        let styles = |id: &str| -> Vec<String> {
+            let of = all.iter().find(|of| of.id == id).unwrap();
+            of.design["styles"].as_object().unwrap().keys().cloned().collect()
+        };
+        assert!(styles("plain").is_empty(), "the ordinary text looks as the document does");
+        assert_eq!(styles("play"), ["direction", "line", "line-after-speaker", "speaker"]);
+        assert_eq!(styles(&own), ["direction", "k1", "k2", "line", "line-after-speaker", "speaker"]);
+        let own = all.iter().find(|of| of.id == own).unwrap();
+        assert_eq!((own.own_kinds[0].name.as_str(), &own.design["colours"]["mine"]), ("Chorus", &"#aa0000".into()));
+        assert_eq!((&own.design["ordinary"], own.design["kinds"]["line"]["name"].is_string()), (&"text".into(), true));
+        assert!(own.design.get("pages").is_none());
+    }
+
+    #[test]
+    fn a_style_of_a_kind_is_told_from_another_by_what_comes_after_its_name() {
+        for of in ["line", "line-2", "line-done", "line-sign", "line-3-sign", "line-after-speaker", "line-done-after-x"]
+        {
+            assert!(is_style_of(of, "line"), "{of}");
+        }
+        for none in ["lines", "line-margin", "line-", "line-after-", "aline", "line-2x"] {
+            assert!(!is_style_of(none, "line"), "{none}");
+        }
+    }
+
     #[test]
     fn the_keys_of_the_kinds_are_digits_other_than_zero() {
         let mut t: Template = serde_json::from_str(
@@ -1051,8 +1149,8 @@ mod tests {
         let of = |id: &str| Design::deserialize(&templates.design_of(id)).unwrap();
         let (plain, novel, letters) = (Design::plain(), of("novel"), of("letters"));
         assert_eq!(
-            (&novel.styles["quote"], novel.styles["text"]["size"].as_f64()),
-            (&plain.styles["quote"], Some(11.0))
+            (&novel.styles["figure"], novel.styles["text"]["size"].as_f64()),
+            (&plain.styles["figure"], Some(11.0))
         );
         assert_eq!(novel.styles["text"]["font"], plain.styles["text"]["font"]);
         assert_eq!(novel.page("text", false).boxes.len(), 3, "the text, its number as it was, and what stands over it");
@@ -1481,29 +1579,20 @@ mod bundled {
             for kind in kinds.chain(t.kinds.iter()) {
                 assert!(kinds::entry_of(kind).is_some(), "{name}: there is no kind of element “{kind}”");
             }
-            for kind in &t.passage_kinds {
-                assert!(
-                    crate::document::kinds::entry_of(kind).is_some(),
-                    "{name}: there is no kind of passage “{kind}”"
-                );
-            }
-            // The kinds that its design brings, its ordinary one among them, are said to be as the list has them.
+            // Every kind that it brings is based on one that it brings too; those in its menu and by its keys are of these, or
+            // what every text has. A type that something is sent in by has the kinds of the manuscript, and the menu and the
+            // keys of what it is based on.
             let design = Design::deserialize(&templates.design_of(&name)).unwrap();
-            let brought = || design.kinds.iter().filter(|(_, said)| said.name.is_some());
-            assert!(brought().any(|(kind, _)| Some(kind) == design.ordinary.as_ref()), "{name}: no ordinary kind");
-            for (kind, said) in brought() {
-                let entry = crate::document::kinds::entry_of(kind);
-                let entry = entry.unwrap_or_else(|| panic!("{name}: there is no kind “{kind}”"));
-                assert_eq!(said.based_on.as_deref(), entry.based_on, "{name}: {kind}");
-                assert_eq!(said.printed, entry.unprinted.then_some(false), "{name}: {kind}");
-                assert_eq!(said.as_written, entry.as_written.then_some(true), "{name}: {kind}");
+            let brought: Vec<&String> =
+                design.kinds.iter().filter(|(_, said)| said.name.is_some()).map(|(kind, _)| kind).collect();
+            assert!(design.ordinary.as_ref().is_some_and(|kind| brought.contains(&kind)), "{name}: no ordinary kind");
+            for kind in &brought {
+                let based = design.kinds[*kind].based_on.as_ref();
+                assert!(based.is_none_or(|based| brought.contains(&based)), "{name}: “{kind}” is based on {based:?}");
             }
-            for (digit, kind) in &t.kind_keys {
-                let entry = crate::document::kinds::entry_of(kind);
-                assert!(
-                    entry.is_some_and(|e| e.family == crate::document::kinds::Family::Paragraph),
-                    "{name}: Ctrl+Alt+{digit} gives “{kind}”, which is no kind of paragraph"
-                );
+            let has = |kind: &String| brought.contains(&kind) || crate::document::kinds::is_of_any_text(kind);
+            for kind in t.passage_kinds.iter().chain(t.kind_keys.values()).filter(|_| !t.group.is_sent()) {
+                assert!(has(kind), "{name}: “{kind}” is in its menu or has a key, and it has no such kind");
             }
             assert!(t.output(Output::DOCUMENT).is_some(), "{name}: no document output");
             assert!(!t.contents.is_empty(), "{name}: no contents");

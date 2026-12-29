@@ -1,13 +1,8 @@
 /**
- * The kinds of paragraph and of words that come with the application, with
- * the words the tools name them by: the catalogue of the editor. What a
- * kind is for the shape of a text, as whether it may stand on words too, is
- * said once, in `project/model/families.ts`, and taken from there;
- * a kind carries no look, which every layout has. A kind is a label and
- * nothing more: no kind follows another on Enter, and Tab does the same in
- * every kind. Also the kinds at hand of a project, and the cues
- * on screen of a kind of the writer's own. The core has the same catalogue
- * (`crates/document/src/kinds.rs`); a test holds the two alike.
+ * The kinds of paragraph and of words as the editor and the tools speak of them: what each is called, the keys that give
+ * them, and how they stand where one writes. Which kinds there are the document of a text says (`kindsAt`), and what is asked of
+ * one is asked in `project/model/families.ts`. A kind is a label and nothing more: no kind follows another on Enter, and Tab
+ * does the same in every kind.
  */
 
 import type { ShownKind } from '$lib/api/design';
@@ -15,172 +10,32 @@ import type { KindFamily } from '$lib/api/documents';
 import { contrast, mix } from '$lib/theme/own';
 import { has, t } from '$lib/i18n';
 import quotes from '../../../../crates/document/src/quotes.json';
-import { keysFor } from '$lib/shell/keys.svelte';
 import {
-  baseOf,
-  KIND_FACTS,
-  WORD_KINDS,
+  CAPTION,
+  CAPTION_NUMBER,
+  isOfWords,
+  isThere,
+  kindHere,
+  OF_ANY_TEXT,
   ordinaryKind,
-  renamed,
+  POINT_KINDS,
+  TABLE_CAPTION,
+  wayOf,
   type BasedKind,
-  type Grouping,
 } from '$lib/project/model/families';
-import type { Project } from '$lib/project/model/project.svelte';
-import type { PassageKindRecord } from '$lib/project/model/types';
 
-export { WORD_KINDS };
+// ---- what they are called ----
 
-/** The groups the tools show the kinds in. They are the menu's only. */
-export type KindGroup = 'text' | 'quotation' | 'verse' | 'script' | 'list' | 'more' | 'words';
-
-export interface KindSpec {
-  id: string;
-  family: KindFamily;
-  /** How another program is given paragraphs of it, as `families.ts` has it; `words` for a kind of words. */
-  group: Grouping | 'words';
-  /** The id of the kind it is based on, where it is based on one. */
-  basedOn?: string;
-  label(): string;
-  /** What is said under its name in the menu, where its name does not say it. */
-  hint(): string | undefined;
-  shortcut?: string;
-}
-
-/** The words of each kind, by id. */
-const WORDS: Record<string, string> = {
-  text: 'editor-text',
-  quote: 'editor-quotation',
-  epigraph: 'editor-epigraph',
-  attribution: 'editor-attribution',
-  line: 'editor-verse',
-  speaker: 'editor-speaker',
-  direction: 'editor-direction',
-  scene: 'editor-scene',
-  action: 'editor-action',
-  character: 'editor-character',
-  dialogue: 'editor-dialogue',
-  parenthetical: 'editor-parenthetical',
-  transition: 'editor-transition',
-  headword: 'editor-headword',
-  gloss: 'editor-gloss',
-  item: 'editor-list',
-  numbered: 'editor-numbered-list',
-  todo: 'editor-todo',
-  caption: 'editor-caption',
-  'table-caption': 'editor-table-caption',
-  code: 'editor-code',
-  break: 'editor-break',
-  draft: 'editor-draft',
-  foreign: 'editor-foreign',
-  title: 'editor-title-of-work',
-  term: 'editor-term',
-  mention: 'editor-mention',
-  'caption-number': 'editor-caption-number',
-  highlight: 'editor-highlight',
+/** What the program calls what every text can have, and an ordinary paragraph where the document says no name of it. */
+const WORDS: Readonly<Record<string, string>> = {
+  [ordinaryKind()]: 'editor-text',
+  [POINT_KINDS.sign]: 'editor-list',
+  [POINT_KINDS.number]: 'editor-numbered-list',
+  [POINT_KINDS.tick]: 'editor-todo',
+  [CAPTION]: 'editor-caption',
+  [TABLE_CAPTION]: 'editor-table-caption',
+  [CAPTION_NUMBER]: 'editor-caption-number',
 };
-
-const BASED_ON: Record<string, string> = {
-  epigraph: 'quote',
-  attribution: 'quote',
-  'table-caption': 'caption',
-};
-
-const SHORTCUTS: Record<string, string> = {
-  quote: keysFor('writing-quotation'),
-  item: keysFor('writing-list'),
-  numbered: keysFor('writing-numbered'),
-  todo: keysFor('writing-todo'),
-};
-
-/** The kinds that come with the application, in the order the tools list them: the order of `families.ts`, which is the core's. */
-export const CATALOGUE: KindSpec[] = Object.entries(KIND_FACTS).map(([id, facts]) => {
-  const words = WORDS[id] ?? `editor-${id}`;
-  return {
-    id,
-    family: facts.grouping === 'words' ? 'words' : 'paragraph',
-    group: facts.grouping,
-    ...(BASED_ON[id] ? { basedOn: BASED_ON[id] } : {}),
-    ...(SHORTCUTS[id] ? { shortcut: SHORTCUTS[id] } : {}),
-    label: () => t(words),
-    hint: () => (has(`${words}-hint`) ? t(`${words}-hint`) : undefined),
-  };
-});
-
-/** The groups of the kind menu, each with the kinds of the catalogue it shows, in order. */
-export const GROUPS: { id: KindGroup; kinds: readonly string[]; label(): string }[] = [
-  { id: 'text', kinds: ['text'], label: () => t('editor-kinds-text') },
-  {
-    id: 'quotation',
-    kinds: ['quote', 'epigraph', 'attribution'],
-    label: () => t('editor-kinds-quotation'),
-  },
-  { id: 'verse', kinds: ['line', 'speaker', 'direction'], label: () => t('editor-kinds-verse') },
-  {
-    id: 'script',
-    kinds: ['scene', 'action', 'character', 'dialogue', 'parenthetical', 'transition'],
-    label: () => t('editor-kinds-script'),
-  },
-  { id: 'list', kinds: ['item', 'numbered', 'todo'], label: () => t('editor-kinds-list') },
-  {
-    id: 'more',
-    kinds: ['caption', 'table-caption', 'headword', 'gloss', 'code', 'break', 'draft'],
-    label: () => t('editor-kinds-more'),
-  },
-  {
-    id: 'words',
-    kinds: ['foreign', 'title', 'term', 'mention', 'caption-number', 'highlight'],
-    label: () => t('editor-kinds-words'),
-  },
-];
-
-/** The group of the menu a kind of the catalogue is shown in; `more` for one that is in none. */
-export function groupOf(id: string): KindGroup {
-  const at = renamed(id);
-  return GROUPS.find((g) => g.kinds.includes(at))?.id ?? 'more';
-}
-
-/**
- * The kinds that are written together, which the kind menu offers first
- * while the cursor is among them: lines of verse with speakers and
- * directions, the parts of a script, a headword and its gloss, a quotation
- * and what goes with it, the kinds of item.
- */
-const FELLOWS: readonly (readonly string[])[] = [
-  ['line', 'speaker', 'direction'],
-  ['scene', 'action', 'character', 'dialogue', 'parenthetical', 'transition'],
-  ['headword', 'gloss'],
-  ['quote', 'epigraph', 'attribution'],
-  ['item', 'numbered', 'todo'],
-  ['caption', 'table-caption'],
-];
-
-/** The kind of the catalogue a kind is, or is based on (`baseOf`). */
-export const catalogueKindOf = baseOf;
-
-/**
- * The kinds written together with a kind, of the catalogue and the
- * writer's own (those based on one of them), in the catalogue's order and
- * the writer's own after; the kind itself alone where it has no fellows.
- */
-export function fellowsOf(id: string, own: readonly BasedKind[] = []): string[] {
-  const base = catalogueKindOf(id, own);
-  const fellows = FELLOWS.find((f) => f.includes(base));
-  if (!fellows) return [renamed(id)];
-  return [
-    ...fellows,
-    ...own.filter((k) => fellows.includes(catalogueKindOf(k.id, own))).map((k) => k.id),
-  ];
-}
-
-/** The kinds that are always at hand. */
-export const PLAIN_KINDS: readonly string[] = ['text', 'quote', 'item', 'numbered'];
-
-const byId = new Map(CATALOGUE.map((s) => [s.id, s]));
-
-/** A kind of the catalogue by its id, by its old id too; nothing for a kind of the writer's own, or one that is not known. */
-export function specOf(id: string): KindSpec | undefined {
-  return byId.get(renamed(id));
-}
 
 /**
  * What a list of kinds calls one of its kinds, as it is said to the writer. A name that begins with an at-sign is one of
@@ -195,14 +50,13 @@ export function nameSaid(name: string | undefined): string | undefined {
 }
 
 /**
- * The name of a kind: what the list of its document calls it, and else of
- * the catalogue by its words. One that is neither, of the writer's own that
- * was deleted since, is set as the ordinary kind, and is called so.
+ * The name of a kind: what the list of its document calls it, or the program where every text can have it. One that the
+ * document does not have is set as the ordinary kind, and is called so.
  */
 export function kindName(id: string, own: readonly { id: string; name?: string }[] = []): string {
-  const named = (one: string) =>
-    nameSaid(own.find((k) => k.id === one)?.name) ?? specOf(one)?.label();
-  return named(id) ?? named(ordinaryKind()) ?? '';
+  const at = kindHere(id, own);
+  const name = nameSaid(own.find((k) => k.id === at)?.name);
+  return name ?? (at in WORDS ? t(WORDS[at]) : '');
 }
 
 // ---- the keys of the kinds ----
@@ -217,47 +71,17 @@ export const KEY_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as 
  */
 export function kindKeysOf(
   said: Readonly<Record<string, string>> | null,
-  own: readonly { id: string }[] = [],
+  own: readonly BasedKind[] = [],
 ): Record<string, string> {
-  const known = Object.entries(said ?? {}).filter(
-    ([, kind]) => !!specOf(kind) || own.some(({ id }) => id === kind),
-  );
+  const known = Object.entries(said ?? {}).filter(([, kind]) => isThere(kind, own));
   return { ...Object.fromEntries(known), '0': ordinaryKind() };
 }
 
 /** The digit that gives a kind, among the keys of a type; nothing where none does. */
-export function digitOfKind(
+export const digitOfKind = (
   keys: Readonly<Record<string, string>>,
   kind: string,
-): string | undefined {
-  const id = renamed(kind);
-  return KEY_DIGITS.find((d) => keys[d] !== undefined && renamed(keys[d]) === id);
-}
-
-/** Whether a kind is at hand where nobody has said it: a plain one, and one that the project's texts use. */
-export const isInHand = (project: Project, kind: string): boolean =>
-  PLAIN_KINDS.includes(renamed(kind)) ||
-  [...project.nodes.values()].some((node) => node.uses.some((id) => renamed(id) === renamed(kind)));
-
-/**
- * The kinds at hand of a project, by id: the plain kinds, and every kind the
- * project's texts use, but for what the document says itself of a kind, that
- * it stands in the menu or does not (`menuSaid`); in the catalogue's
- * order, the writer's own kinds after, each once. Text is always at hand.
- */
-export function inHand(project: Project, said: Readonly<Record<string, boolean>> = {}): string[] {
-  const wanted = new Set<string>(PLAIN_KINDS);
-  for (const node of project.nodes.values()) for (const id of node.uses) wanted.add(renamed(id));
-  for (const [id, is] of Object.entries(said))
-    if (is) wanted.add(renamed(id));
-    else if (renamed(id) !== 'text') wanted.delete(renamed(id));
-  // The plain kinds first, then the rest in the catalogue's order, then the writer's own.
-  const out: string[] = PLAIN_KINDS.filter((id) => wanted.has(id));
-  for (const spec of CATALOGUE)
-    if (wanted.has(spec.id) && !PLAIN_KINDS.includes(spec.id)) out.push(spec.id);
-  for (const kind of project.passageKinds) if (wanted.has(kind.id)) out.push(kind.id);
-  return out;
-}
+): string | undefined => KEY_DIGITS.find((digit) => keys[digit] === kind);
 
 // ---- the cues on screen ----
 
@@ -280,14 +104,13 @@ interface Cue {
 }
 
 /**
- * The cues by which the editor shows the kinds of the catalogue where one
+ * The cues by which the editor shows some kinds where one
  * writes, by where they stand and their room: these are the editor's own and
  * reach no document. Whether a kind is italic, bold, in capitals or in a
  * colour is not among them: that is the design's, and shown as each
- * document's design says it (`kindsShownCss`). The style sheet of the
- * catalogue's kinds is made from them (`catalogueKindsCss`), and a kind of
- * the writer's own is set from them by `passageKindsCss`, through the kinds
- * it is based on, so that it stands as that one does. A
+ * document's design says it (`kindsShownCss`). They go by the ids that these
+ * kinds have in the document types that come with the program: a kind of a document has
+ * those of its id, over those of the kinds it is based on (`kindsCss`), and one that is neither stands as text. A
  * centimetre is about 2.4em on screen and 12pt about an em, so the
  * measures in points are those of the screen; `app.css` has only what
  * depends on the paragraphs around, and the signs before a list's items.
@@ -325,7 +148,13 @@ const CUES: Record<string, Cue> = {
   numbered: { indentLeft: '18.9pt' },
   todo: { indentLeft: '18.9pt' },
   caption: { size: 10.8, align: 'center', spaceBefore: '2pt', spaceAfter: '9pt', firstLine: '0pt' },
-  'table-caption': { spaceBefore: '9pt', spaceAfter: '2pt' },
+  'table-caption': {
+    size: 10.8,
+    align: 'center',
+    spaceBefore: '9pt',
+    spaceAfter: '2pt',
+    firstLine: '0pt',
+  },
   code: { monospace: true, lineSpacing: 1, align: 'left', size: 10.3, indentLeft: '16.5pt' },
   break: { align: 'center', spaceBefore: '12pt', spaceAfter: '12pt', text: '* * *' },
 };
@@ -334,10 +163,9 @@ const CUES: Record<string, Cue> = {
 const CUES_MORE: Record<string, string> = {
   quote: 'color: var(--ink-2);',
   caption: 'color: var(--ink-2);',
+  'table-caption': 'color: var(--ink-2);',
   code: 'font-variant-numeric: lining-nums; hanging-punctuation: none;',
   draft: 'color: var(--ink-3); border-left: 2px dashed var(--line-strong); padding-left: 0.8em;',
-  highlight:
-    'background: var(--highlight); border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone;',
 };
 
 /**
@@ -379,32 +207,11 @@ function selectorId(id: string): string | null {
   return /^[A-Za-z0-9_-]+$/.test(id) ? id : null;
 }
 
-/**
- * The cues of a kind as they come to be on screen: those of the kinds from
- * `start` on, through the catalogue and the writer's own kinds, the nearest
- * over the rest; and the kinds of the catalogue it passed through, for what
- * they have beyond the cues. A kind of the writer's own starts at what it is
- * based on; a kind of the catalogue starts at itself.
- */
-function screenLook(start: string | null | undefined, own: readonly BasedKind[], self?: string) {
-  const cues: Cue[] = [];
-  const through = new Set<string>();
-  const seen = new Set<string>(self ? [self] : []);
-  let at: string | undefined = start ? renamed(start) : undefined;
-  for (let depth = 0; at && depth < 8 && !seen.has(at); depth++) {
-    seen.add(at);
-    const catalogued = specOf(at);
-    if (catalogued) {
-      through.add(at);
-      cues.unshift(CUES[at] ?? {});
-      at = catalogued.basedOn;
-      continue;
-    }
-    const other = own.find((k) => k.id === at);
-    if (!other) break;
-    at = other.basedOn ? renamed(other.basedOn) : undefined;
-  }
-  return { look: Object.assign({}, ...cues) as Cue, through };
+/** The cues of a kind as they come to be on screen: its own over those of the kinds it is based on; and all of these, for what they have beyond the cues. */
+function screenLook(kind: string, own: readonly BasedKind[]) {
+  const through = wayOf(kind, own);
+  const cues = through.map((id) => CUES[id] ?? {}).reverse();
+  return { look: Object.assign({}, ...cues) as Cue, through: new Set(through) };
 }
 
 /** The declarations the cues of a kind come to on screen; of a kind of words, only those words can have. */
@@ -435,7 +242,7 @@ function declarations(look: Cue, family: KindFamily): string[] {
   return out;
 }
 
-/** The rules that set a kind on screen under its selector, from the cues it comes to and the kinds of the catalogue it passed through. */
+/** The rules that set a kind on screen under its selector, from the cues it comes to and the kinds it has them through. */
 function kindRules(
   selector: string,
   family: KindFamily,
@@ -508,7 +315,6 @@ export function kindLook(
   const { italic, bold, caps, colour } = shown[id] ?? {};
   const words = [
     look.monospace ? 'font-family: monospace;' : '',
-    through.has('highlight') ? `background-color: ${HIGHLIGHT};` : '',
     italic ? 'font-style: italic;' : '',
     bold ? 'font-weight: bold;' : '',
     caps === 'upper' ? 'text-transform: uppercase;' : '',
@@ -517,9 +323,6 @@ export function kindLook(
   ];
   return { block: block.join(' '), words: words.filter(Boolean).join(' ') };
 }
-
-/** The colour behind highlighted words on white paper, as `--highlight` of `app.css` comes to there. */
-const HIGHLIGHT = '#fceba6';
 
 /** The quotation marks a mentioned word stands in, in a text of this language. */
 export function quotesIn(language: string | null | undefined): readonly string[] {
@@ -530,31 +333,42 @@ export function quotesIn(language: string | null | undefined): readonly string[]
   return (quotes.findLast(({ languages }) => languages.some(is)) ?? quotes[0]).marks;
 }
 
-/** The selector of a kind of the writer's own, of paragraphs or of words; nothing for an id that cannot stand in one. */
-function ownSelector(kind: Pick<PassageKindRecord, 'id' | 'family'>, scope = ''): string | null {
+/** A kind as a style sheet of kinds needs it. */
+type KindShown = BasedKind & { id: string; family?: KindFamily };
+
+/** Every text, as a selector. */
+const TEXTS = '.prose';
+/** The texts that stand outside the sides of a project, as a note and a card on a surface: each document has the kinds that it says, and these every one that there is. */
+export const TEXTS_ELSEWHERE = `${TEXTS}:where(:not([data-document] *))`;
+
+/** The selectors of a kind in some texts: of its paragraphs, but where it is of words alone, and of the words that are of it. None for an id that cannot stand in one. */
+function selectorsOf(kind: KindShown, texts: string): { of: KindFamily; selector: string }[] {
   const id = selectorId(kind.id);
-  if (!id) return null;
-  return kind.family === 'words'
-    ? `${scope}.prose .kind[data-kind="${id}"]`
-    : `${scope}.prose p[data-kind="${id}"]`;
+  if (!id) return [];
+  const words = { of: 'words' as const, selector: `${texts} .kind[data-kind="${id}"]` };
+  if (isOfWords(kind.id, [kind])) return [words];
+  return [{ of: 'paragraph', selector: `${texts} p[data-kind="${id}"]` }, words];
 }
 
 /**
- * The style sheet for the kinds of the writer's own: a rule for each, on
- * `.prose p[data-kind=ID]` for a kind of paragraph and
- * `.prose .kind[data-kind=ID]` for a kind of words, from the cues of what
- * it is based on. So a kind stands where one writes as its base does; how
- * it is set, the design says (`kindsShownCss`).
+ * The style sheet for some kinds: a rule for each, on
+ * `.prose p[data-kind=ID]` and `.prose .kind[data-kind=ID]`, from the cues of
+ * the kind and of what it is based on, which `own` tells. So a kind stands where one writes as its base does; how
+ * it is set, the design says (`kindsShownCss`). `texts` is the selector of the texts that have them.
  */
-export function passageKindsCss(kinds: PassageKindRecord[]): string {
-  const rules: string[] = [];
-  for (const kind of kinds) {
-    const selector = ownSelector(kind);
-    if (!selector) continue;
-    const { look, through } = screenLook(kind.basedOn, kinds, kind.id);
-    rules.push(...kindRules(selector, kind.family, look, through));
-  }
-  return rules.join('\n');
+export function kindsCss(
+  kinds: readonly KindShown[],
+  own: readonly BasedKind[] = kinds,
+  texts = TEXTS,
+): string {
+  return kinds
+    .flatMap((kind) => {
+      const { look, through } = screenLook(kind.id, own);
+      return selectorsOf(kind, texts).flatMap(({ of, selector }) =>
+        kindRules(selector, of, look, through),
+      );
+    })
+    .join('\n');
 }
 
 /**
@@ -582,7 +396,7 @@ export function readable(colour: string, ground: string, ink: string): string {
  */
 export function kindsShownCss(
   shown: Readonly<Record<string, ShownKind>>,
-  own: readonly Pick<PassageKindRecord, 'id' | 'family'>[],
+  own: readonly KindShown[],
   scope: string,
   ground: { paper: string; ink: string },
 ): string {
@@ -599,53 +413,24 @@ export function kindsShownCss(
       declared.push('text-transform: none; font-variant-caps: normal;');
     if (kind.colour) declared.push(`color: ${readable(kind.colour, ground.paper, ground.ink)};`);
     if (!declared.length) continue;
-    const spec = specOf(id);
-    const mine = own.find((k) => k.id === id);
-    const selectors = mine
-      ? [ownSelector(mine, `${scope} `)]
-      : spec
-        ? [
-            ...(spec.family === 'paragraph' ? [`${scope} .prose p[data-kind="${id}"]`] : []),
-            ...(spec.family === 'words' || WORD_KINDS.includes(id)
-              ? [`${scope} .prose .kind[data-kind="${id}"]`]
-              : []),
-          ]
-        : [];
-    const all = selectors.filter((one): one is string => !!one);
+    const mine = own.find((k) => k.id === id) ?? (OF_ANY_TEXT.includes(id) ? { id } : null);
+    const all = mine ? selectorsOf(mine, `${scope} ${TEXTS}`).map(({ selector }) => selector) : [];
     if (all.length) rules.push(`${all.join(', ')} { ${declared.join(' ')} }`);
   }
   return rules.join('\n');
 }
 
-/**
- * The style sheet for the kinds of the catalogue, from their cues: a rule
- * on the paragraphs of each kind of paragraph, and on the words of each
- * kind that may stand on words (a speaker and a direction within a line
- * have the cues of their paragraphs).
- */
-export function catalogueKindsCss(): string {
-  const rules: string[] = [];
-  for (const spec of CATALOGUE) {
-    const { look, through } = screenLook(spec.id, []);
-    if (spec.family === 'paragraph')
-      rules.push(...kindRules(`.prose p[data-kind="${spec.id}"]`, 'paragraph', look, through));
-    if (WORD_KINDS.includes(spec.id))
-      rules.push(...kindRules(`.prose .kind[data-kind="${spec.id}"]`, 'words', look, through));
-  }
-  return rules.join('\n');
-}
-
-/**
- * Sets the kinds of the catalogue on screen: a style sheet at the end of
- * the head of the page, made once, so that it comes after `app.css` and is
- * what a rule there of the same weight would say of a kind.
- */
-export function showCatalogueKinds(page: Document = document) {
-  let sheet = page.getElementById('catalogue-kinds');
+/** Puts a style sheet of kinds at the end of the head of the page, in the place of the one that it had by that id: so it comes after `app.css`, and is what a rule there of the same weight would say of a kind. */
+export function showSheet(id: string, css: string, page: Document = document) {
+  let sheet = page.getElementById(id);
   if (!sheet) {
     sheet = page.createElement('style');
-    sheet.id = 'catalogue-kinds';
+    sheet.id = id;
     page.head.appendChild(sheet);
   }
-  sheet.textContent = catalogueKindsCss();
+  if (sheet.textContent !== css) sheet.textContent = css;
 }
+
+/** Sets on screen what every text can have, a point of a list and a caption, before anything is drawn. */
+export const showKindsOfAnyText = (page: Document = document) =>
+  showSheet('kinds-of-any-text', kindsCss(OF_ANY_TEXT.map((id) => ({ id }))), page);

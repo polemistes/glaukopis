@@ -54,20 +54,33 @@
         "kerning": false,
         "before": 12
       },
-      "heading-section": {
-        "font": "@text",
+      "heading-section": {"font": "@text", "weight": 400, "caps": "upper", "align": "start", "before": 24, "after": 12},
+      "scene": {
+        "align": "start",
+        "hyphenate": false,
+        "indentFirst": 0,
         "weight": 400,
         "caps": "upper",
-        "align": "start",
         "before": 24,
-        "after": 12
+        "after": 0,
+        "withNext": true
       },
-      "scene": {"weight": 400, "before": 24, "after": 0},
-      "action": {"before": 12, "after": 0, "partedAt": "sentence"},
-      "character": {"indentStart": 158.4, "before": 12, "after": 0},
+      "action": {"align": "start", "indentFirst": 0, "before": 12, "after": 0, "partedAt": "sentence"},
+      "character": {
+        "align": "start",
+        "indentFirst": 0,
+        "indentStart": 158.4,
+        "caps": "upper",
+        "before": 12,
+        "withNext": true,
+        "after": 0
+      },
       "parenthetical": {
+        "align": "start",
+        "indentFirst": 0,
         "indentStart": 115.2,
         "indentEnd": 136.8,
+        "withNext": true,
         "indentHanging": 7.2,
         "before": 0,
         "after": 0,
@@ -77,6 +90,8 @@
         "breakStyle": "character"
       },
       "dialogue": {
+        "align": "start",
+        "indentFirst": 0,
         "indentStart": 72,
         "indentEnd": 108,
         "before": 0,
@@ -86,7 +101,7 @@
         "breakOver": "{character} (@continued)",
         "breakStyle": "character"
       },
-      "transition": {"before": 12, "after": 0, "withBefore": true},
+      "transition": {"align": "end", "indentFirst": 0, "caps": "upper", "before": 12, "after": 0, "withBefore": true},
       "title-page": {"indentFirst": 0},
       "title-page-title": {"scale": 1, "lineScale": 1, "weight": 400, "caps": "upper", "before": 216, "after": 0},
       "title-page-authors": {"scale": 1, "lineScale": 2, "before": 12, "sign": "@written-by", "signOver": true},

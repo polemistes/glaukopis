@@ -9,7 +9,7 @@
 import type { LeanDocument, LeanSection } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Block, Inline } from '$lib/api/text';
-import { ordinaryKind, renamed } from '$lib/project/model/families';
+import { ordinaryKind } from '$lib/project/model/families';
 
 /** The letter of words that are not written. */
 const UNWRITTEN = '\u{10E6E0}';
@@ -44,7 +44,7 @@ export function kindsOf(design: Design): string[] {
   const own: string[] = [];
   for (let digit = 1; inMenu(keys[digit]); digit++) own.push(keys[digit]!);
   const ordinary = typeof design.ordinary === 'string' ? design.ordinary.trim() : '';
-  return [...(own.length > 1 ? own : []), ordinary ? renamed(ordinary) : ordinaryKind()];
+  return [...(own.length > 1 ? own : []), ordinary || ordinaryKind()];
 }
 
 /** A text of so many paragraphs of the kinds: of those that a type has of its own one is short and the next longer. */

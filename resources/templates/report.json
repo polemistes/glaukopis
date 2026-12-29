@@ -88,22 +88,34 @@
         "before": 20,
         "after": 6
       },
-      "heading-subsubsection": {
-        "font": "Libertinus Sans",
-        "weight": 700,
-        "colour": "@accent",
-        "before": 14,
-        "after": 3
-      },
+      "heading-subsubsection": {"font": "Libertinus Sans", "weight": 700, "colour": "@accent", "before": 14, "after": 3},
       "heading-appendix": {"sign": "@appendix A", "signRoom": 12},
       "note": {"scale": 0.8182, "lineScale": 0.7742, "between": 3},
       "caption": {"scale": 0.8636, "lineScale": 0.8387, "between": 0},
       "caption-number": {"colour": "@accent"},
       "cell": {"scale": 0.8182, "lineScale": 0.7742},
       "cell-head": {"colour": "@accent"},
-      "quote": {"scale": 0.9091, "lineScale": 0.8387, "indentStart": 30, "indentEnd": 30},
+      "quote": {
+        "scale": 0.9091,
+        "lineScale": 0.8387,
+        "indentStart": 30,
+        "indentEnd": 30,
+        "indentFirst": 0,
+        "before": 7,
+        "after": 7,
+        "between": 0
+      },
       "reference": {"scale": 0.9091, "lineScale": 0.8387, "indentHanging": 24, "between": 6},
-      "code": {"ground": "#f3f1ec", "inset": 6},
+      "code": {
+        "align": "start",
+        "indentFirst": 0,
+        "lineScale": 0.8571,
+        "before": 7,
+        "after": 7,
+        "between": 0,
+        "ground": "#f3f1ec",
+        "inset": 6
+      },
       "title-page": {"align": "start"},
       "title-page-title": {
         "font": "Libertinus Sans",
@@ -120,7 +132,10 @@
       "title-page-date": {"before": 90},
       "abstract": {"scale": 1, "lineScale": 1, "indentStart": 0, "indentEnd": 0},
       "contents": {"between": 2},
-      "contents-1": {"colour": "@accent", "before": 7}
+      "contents-1": {"colour": "@accent", "before": 7},
+      "foreign": {"italic": true},
+      "title": {"italic": true},
+      "term": {"italic": true}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

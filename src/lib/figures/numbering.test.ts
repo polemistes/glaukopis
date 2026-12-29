@@ -12,6 +12,7 @@ import { inlineText, readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import type { DesignNumbers, NumbersAsked, Written } from '$lib/api/design';
 import { outlineDocument } from '$lib/project/model/document';
+import { giveKinds } from '$lib/document/typed';
 
 /** What was asked of the core, which tells the numbers; here it counts what it is sent one by one. */
 const asked: NumbersAsked[] = [];
@@ -334,6 +335,7 @@ describe('the notes of a document', () => {
 
   it('come after the citations before them where the reference style makes a note of each', () => {
     const { p, top, a, a1, b } = sample();
+    giveKinds(p);
     const cite = () => bodySchema.nodes.citation.create({ items: [{ id: 'r1' }] });
     const cited = [bodySchema.text('Sung.'), cite(), cite(), footnote.create(null, cite())];
     // One in a draft note is on no page.
@@ -348,6 +350,7 @@ describe('the notes of a document', () => {
 describe('what stands in a draft note', () => {
   it('cannot be referred to, and its notes are not counted', () => {
     const { p, top, a, b } = sample();
+    giveKinds(p);
     const target = bodySchema.marks.target.create({ id: 'w1' });
     const drafted = [
       bodySchema.text('Plate '),

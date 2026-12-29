@@ -59,7 +59,6 @@ keys-writing-smallcaps = Versaletes
 keys-writing-strike = Rasurado
 keys-writing-raised = Expoente
 keys-writing-lowered = Índice
-keys-writing-quotation = Citação
 keys-writing-list = Lista
 keys-writing-numbered = Lista numerada
 keys-writing-line = Uma nova linha no mesmo parágrafo
