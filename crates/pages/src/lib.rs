@@ -198,6 +198,9 @@ pub use tell::map::MapNumber;
 /// A line of a text with the places in it where the cursor can stand.
 pub use tell::letters::LettersLine;
 
+/// A font as it is said, with those for single scripts beside it.
+pub use read::scripts::FontSaid;
+
 /// The scripts that a document has letters of, and all there are.
 pub use tell::scripts::Scripts;
 

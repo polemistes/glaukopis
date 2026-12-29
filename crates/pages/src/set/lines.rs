@@ -432,12 +432,13 @@ impl Measured {
     /// What the letter before a place is set in, where that is another font than its look names.
     fn face_before(&self, at: usize) -> Option<u16> {
         // No letter of nearly every text is: that is seen at once.
-        if self.ready.look.scripts.is_none() && self.shaped.faces.iter().all(|face| face.asked.is_none()) {
+        let has_scripts = || self.ready.pieces.iter().any(|p| p.look.font.has_scripts());
+        if self.shaped.faces.iter().all(|face| face.asked.is_none()) && !has_scripts() {
             return None;
         }
         let before = self.cluster(self.first_at(at).checked_sub(1)?);
         let family = &self.shaped.faces.get(usize::from(before.face))?.font.info().family;
-        (!self.look(before).font.trim().eq_ignore_ascii_case(family)).then_some(before.face)
+        (!self.look(before).font.family.trim().eq_ignore_ascii_case(family)).then_some(before.face)
     }
 
     fn look(&self, c: &Cluster) -> &Arc<Look> {

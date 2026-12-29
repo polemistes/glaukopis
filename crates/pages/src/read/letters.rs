@@ -488,7 +488,8 @@ impl Shaped {
             let size = item.size.to_pt();
             // The text of an item is all of one look.
             let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| parts.get(n));
-            let asked = of.map(|part| part.script.as_deref().unwrap_or(ready.pieces[part.piece].look.font.trim()));
+            let asked =
+                of.map(|part| part.script.as_deref().unwrap_or(ready.pieces[part.piece].look.font.family.trim()));
             let is = |family: &str| item.font.info().family.eq_ignore_ascii_case(family);
             let asked = asked.filter(|family| !is(family)).map(Arc::from);
             let face = self.face(&item.font, size, item.lang, asked.as_ref());
@@ -588,7 +589,7 @@ fn collect<'a>(frame: &'a Frame, at: Point, out: &mut Vec<(Point, &'a typst::tex
 pub fn sign_of(family: &str, text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)> {
     let mut h = DefaultHasher::new();
     (family, key).hash(&mut h);
-    let own = || Arc::new(Look { font: family.to_owned(), ..(**look).clone() });
+    let own = || Arc::new(Look { font: family.into(), ..(**look).clone() });
     let is_there = |own: &Look| !text.chars().any(|letter| fonts().lacks(family, own.variant(), letter));
     sign_in(text, h.finish(), || Some(own()).filter(|own| is_there(own)).unwrap_or_else(|| look.clone()))
 }
@@ -634,11 +635,11 @@ fn metrics(look: &Look) -> Metrics {
     type Known = Mutex<HashMap<(String, u16, bool), Metrics>>;
     static KNOWN: OnceLock<Known> = OnceLock::new();
     let known = KNOWN.get_or_init(Default::default);
-    let name = (look.font.clone(), look.weight, look.italic);
+    let name = (look.font.family.clone(), look.weight, look.italic);
     let mut known = known.lock().unwrap_or_else(|p| p.into_inner());
     *known.entry(name).or_insert_with(|| {
         let variant = FontVariant { stretch: FontStretch::NORMAL, ..look.variant() };
-        let family = fonts().set_in(&look.font).first.to_lowercase();
+        let family = fonts().set_in(&look.font.family).first.to_lowercase();
         let font = fonts().book().select(&family, variant).and_then(|i| fonts().font(i));
         let Some(font) = font else { return Metrics { up: 0.75, down: 0.25, capital: 0.66 } };
         let font = font.instantiate(variant, Abs::pt(10.0), &Default::default());
@@ -660,7 +661,7 @@ pub fn reach(look: &Look) -> (f64, f64) {
 
 /// The same of a font that is so large, bold or not and slanted or not, for a file that has no more of a look than that.
 pub fn reach_of(font: &str, size: f64, bold: bool, italic: bool) -> (f64, f64) {
-    reach(&Look { font: font.to_owned(), size, weight: if bold { 700 } else { 400 }, italic, ..Look::default() })
+    reach(&Look { font: font.into(), size, weight: if bold { 700 } else { 400 }, italic, ..Look::default() })
 }
 
 /// How high the capitals of a look are.

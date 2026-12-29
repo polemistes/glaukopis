@@ -34,7 +34,7 @@ fn the_text_and_the_page_are_as_the_design_says_them() {
     let design: Design = serde_json::from_value(of_type("novel")).unwrap();
     let (page, look) = (design.page("text", false), design.look(&design.paragraph("text", 0, &[])));
     assert_eq!((f.page.width, f.page.top, f.page.inner, f.page.outer), (page.width, page.top, page.inner, page.outer));
-    assert_eq!((f.text.set.size, f.text.set.line, &f.text.set.font), (look.size, look.line_spacing, &look.font));
+    assert_eq!((f.text.set.size, f.text.set.line, &f.text.set.font), (look.size, look.line_spacing, &look.font.family));
     assert!(f.page.facing, "a novel is bound");
     // The number of the page is at its foot, and a chapter begins without what stands at the head.
     assert!(f.footer.right.items().chain(f.header.right.items()).any(|item| *item == Item::Page));

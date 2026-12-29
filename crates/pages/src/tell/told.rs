@@ -42,7 +42,7 @@ use crate::set::running::Running;
 use crate::set::same::{self, Set};
 use crate::set::source::{self, Spot};
 use glaukopis_base::tr;
-use glaukopis_document::numberings::NumberPosition;
+use glaukopis_document::numberings::{NumberPosition, patterned};
 
 /// What is known of a page before it is drawn. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -636,11 +636,13 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
         }
     });
     let asides = &book.flow.read.asides;
-    // Of the numbers in a margin and over a line, which are not among what is measured.
-    let numbered = &book.flow.read.numbered;
-    let in_text = |n: usize| numbered.numberings()[n].position() == NumberPosition::Text;
-    for (_, look) in asides.numbers.iter().enumerate().filter(|(n, _)| !in_text(*n)) {
-        all.of(&look.font).asked = true;
+    // Of the numbers in a margin and over a line, which are not among what is measured: the font of their look, and that for
+    // the script of what is printed with them.
+    let numberings = book.flow.read.numbered.numberings();
+    for (of, look) in numberings.iter().zip(&asides.numbers).filter(|(of, _)| of.position() != NumberPosition::Text) {
+        let printed = patterned(of.text.as_deref(), of.form.as_deref().unwrap_or_default(), |_| "");
+        all.of(&look.font.family).asked = true;
+        printed.chars().for_each(|letter| all.of(look.font.of(letter)).asked = true);
     }
     let (mut used, mut said) = (Vec::new(), Vec::new());
     for Asked { name: family, asked, not_for_formulas, faces, letters, set_in, scripts } in all.0.into_values() {

@@ -421,13 +421,18 @@ pub(super) fn said_by_name<'a>(told: &mut LookTold, design: &Design, said: &dyn 
 fn name_it(told: &mut LookTold, setting: &str, said: &str, design: &Design) {
     let kind = setting.to_lowercase();
     let comes_to = if kind.ends_with("ground") {
-        Some(said).filter(|said| said.contains('@')).and_then(|said| colour::named(said, &design.colours))
+        Some(said)
+            .filter(|said| said.contains('@'))
+            .and_then(|said| colour::named(said, &design.colours))
+            .map(Value::from)
+    } else if kind.ends_with("font") {
+        said.strip_prefix('@').and_then(|name| design.font_named(name)).map(|font| json!(font))
     } else {
-        let of = if kind.ends_with("font") { &design.fonts } else { &design.colours };
-        said.strip_prefix('@').and_then(|name| of.get(name).or_else(|| of.get(TEXT))).cloned()
+        let of = &design.colours;
+        said.strip_prefix('@').and_then(|name| of.get(name).or_else(|| of.get(TEXT))).map(|of| json!(of))
     };
-    let Some(there) = told.look.get(setting).and_then(Value::as_str) else { return };
-    if said.contains('@') && (comes_to.as_deref() == Some(there) || there == said) {
+    let Some(there) = told.look.get(setting) else { return };
+    if said.contains('@') && (comes_to.as_ref() == Some(there) || there.as_str() == Some(said)) {
         told.named.insert(setting.to_owned(), said.to_owned());
     }
 }

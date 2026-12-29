@@ -488,7 +488,7 @@ impl Pages {
             paper: PAPERS.iter().find(near).map_or("custom", |paper| paper.0).into(),
             width,
             height,
-            font: look.font,
+            font: look.font.family,
             size: look.size,
             // As a word processor tells it: in parts of what a font asks for, some 1.15 of its size.
             line_spacing: (look.line_spacing / (look.size * 1.15) * 10.0).round() / 10.0,
@@ -1538,8 +1538,8 @@ mod bundled {
                     let design = Design::deserialize(&with).unwrap_or_else(|e| panic!("{at}: {e}"));
                     let chosen = BTreeMap::from([(choice.id.clone(), option.id.clone())]);
                     assert_eq!(templates.design_with(&t.id, &chosen), with, "{at}: passed over");
-                    for family in design.fonts.values() {
-                        assert!(fonts.contains(family.as_str()), "{at}: {family} does not come with Glaukopis");
+                    for family in design.fonts.values().flat_map(|font| font.all()) {
+                        assert!(fonts.contains(family), "{at}: {family} does not come with Glaukopis");
                     }
                     for (name, said) in &design.pages {
                         let known = serde_json::to_value(design.page(name, false)).unwrap();

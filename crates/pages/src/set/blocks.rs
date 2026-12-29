@@ -650,10 +650,11 @@ impl Initial {
         }
         let mut large =
             Look { hang: 0.0, raise: 0.0, underline: false, strike: false, behind: None, ..(**look).clone() };
-        for (own, usual) in [(&look.drop_font, &mut large.font), (&look.drop_colour, &mut large.colour)] {
-            if !own.is_empty() {
-                usual.clone_from(own);
-            }
+        if !look.drop_font.family.is_empty() {
+            large.font.clone_from(&look.drop_font);
+        }
+        if !look.drop_colour.is_empty() {
+            large.colour.clone_from(&look.drop_colour);
         }
         large.size = 1.0;
         let high = (lines - 1) as f64 * look.line_spacing + letters::capital(look);

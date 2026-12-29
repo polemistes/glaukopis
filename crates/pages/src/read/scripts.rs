@@ -1,5 +1,8 @@
-//! Which script the letters of a text are of, as Unicode says it, for the fonts that a document has for single scripts:
-//! Greek in one and Hebrew in another, whatever font the look of a text names.
+//! Which script the letters of a text are of, as Unicode says it, for the fonts that stand beside a font for single scripts:
+//! Greek in one and Hebrew in another, where the rest is in that.
+//!
+//! They are said where the font is, as one thing with it ([`FontSaid`]): beside one that the document has by a name, and
+//! beside one that a look says itself. So they hold for the texts that have that font from there, and for no other.
 //!
 //! Signs that are of no script, as spaces, full stops and figures, go with the letters of a script where these stand at
 //! both sides of them, so that a Greek sentence is of one font, and a comma after a Greek word in an English one is as the
@@ -9,26 +12,98 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::sync::{Arc, OnceLock};
 
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 use unicode_script::{Script, ScriptExtension, UnicodeScript};
 
 use super::ready::Ready;
-use super::settings::Look;
 
-/// How the name of a font in the design begins that is for a script, before the code of that: `script:Grek`. What the
-/// writer calls a font has no such sign in it.
-const SCRIPT: &str = "script:";
+/// A font as it is said: a family, and beside it the fonts that letters of single scripts are set in. They are one thing:
+/// what takes the family from somewhere takes them with it, and what says a family itself has those it says, or none.
+///
+/// It is written as the name of the family; and where it has fonts for scripts, with these by the four letters that Unicode
+/// has for each: `{"family": "Andika", "scripts": {"Grek": "Literata"}}`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(from = "Written", into = "Written")]
+pub struct FontSaid {
+    pub family: String,
+    /// Nothing where there are none, as beside nearly every font.
+    pub(super) scripts: Option<Arc<OfScripts>>,
+}
 
-/// The fonts of a document for single scripts.
-#[derive(Debug, Clone, PartialEq, Hash)]
-pub struct OfScripts(Vec<(Script, Arc<str>)>);
+/// The fonts for single scripts that stand beside a font.
+#[derive(Debug, PartialEq)]
+pub(super) struct OfScripts(Vec<(Script, Arc<str>)>);
+
+/// A font as it is written.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum Written {
+    Family(String),
+    With {
+        family: String,
+        #[serde(default)]
+        scripts: BTreeMap<String, String>,
+    },
+}
+
+/// Whether something is a font that is written with fonts for scripts: that is one thing, and no set of things that are
+/// each said by themselves, as the fonts of a document are, of which one may be called `family`.
+pub(super) fn is_font_with_scripts(value: &Value) -> bool {
+    let Some(said) = value.as_object().filter(|said| said.len() == 2) else { return false };
+    let is_scripts = |of: &Value| of.as_object().is_some_and(|of| of.values().all(Value::is_string));
+    said.get("family").is_some_and(Value::is_string) && said.get("scripts").is_some_and(is_scripts)
+}
+
+impl From<Written> for FontSaid {
+    fn from(written: Written) -> Self {
+        match written {
+            Written::Family(family) => FontSaid { family, scripts: None },
+            Written::With { family, scripts } => FontSaid { family, scripts: OfScripts::read(&scripts) },
+        }
+    }
+}
+
+impl From<FontSaid> for Written {
+    fn from(font: FontSaid) -> Self {
+        let FontSaid { family, scripts } = font;
+        let Some(of) = scripts else { return Written::Family(family) };
+        let scripts = of.0.iter().map(|(script, family)| (script.short_name().to_owned(), (**family).to_owned()));
+        Written::With { family, scripts: scripts.collect() }
+    }
+}
+
+/// A font with no other for any script.
+impl From<&str> for FontSaid {
+    fn from(family: &str) -> Self {
+        FontSaid { family: family.to_owned(), scripts: None }
+    }
+}
+
+impl FontSaid {
+    /// All the fonts that letters may be set in where this is said: the family, and those for single scripts.
+    pub fn all(&self) -> impl Iterator<Item = &str> {
+        let of_scripts = self.scripts.iter().flat_map(|of| of.0.iter().map(|(_, family)| &**family));
+        std::iter::once(self.family.as_str()).chain(of_scripts)
+    }
+
+    /// The one of these that a letter is to be set in.
+    pub(crate) fn of(&self, letter: char) -> &str {
+        self.scripts.as_ref().and_then(|of| of.font(letter.script())).map_or(&self.family, |family| family)
+    }
+
+    /// Whether there is a font for some script beside the family.
+    pub(crate) fn has_scripts(&self) -> bool {
+        self.scripts.is_some()
+    }
+}
 
 impl OfScripts {
-    /// Those among the fonts of a design; nothing where there are none.
-    pub(super) fn among(fonts: &BTreeMap<String, String>) -> Option<Arc<OfScripts>> {
-        let named =
-            fonts.range(SCRIPT.to_owned()..).map_while(|(name, family)| Some((name.strip_prefix(SCRIPT)?, family)));
-        let of = named.filter_map(|(code, family)| Some((Script::from_short_name(code)?, family.trim().into())));
+    /// Those that are written, but what is of no script or names no font; nothing where there are none.
+    fn read(written: &BTreeMap<String, String>) -> Option<Arc<OfScripts>> {
+        let of =
+            written.iter().filter_map(|(code, family)| Some((Script::from_short_name(code)?, family.trim().into())));
         let is_font = |(script, family): &(Script, Arc<str>)| is_one(*script) && !family.is_empty();
         let of: Vec<(Script, Arc<str>)> = of.filter(is_font).collect();
         (!of.is_empty()).then(|| Arc::new(OfScripts(of)))
@@ -36,19 +111,6 @@ impl OfScripts {
 
     pub(super) fn font(&self, script: Script) -> Option<&Arc<str>> {
         self.0.iter().find(|(of, _)| *of == script).map(|(_, family)| family)
-    }
-}
-
-impl Look {
-    /// The fonts that letters in this look may be set in: the one it names, and those for single scripts.
-    pub(super) fn fonts(&self) -> impl Iterator<Item = &str> {
-        let of_scripts = self.scripts.iter().flat_map(|of| of.0.iter().map(|(_, family)| &**family));
-        std::iter::once(self.font.as_str()).chain(of_scripts)
-    }
-
-    /// The one of these that a letter is to be set in.
-    pub(super) fn font_of(&self, letter: char) -> &str {
-        self.scripts.as_ref().and_then(|of| of.font(letter.script())).map_or(&self.font, |family| family)
     }
 }
 
@@ -131,6 +193,9 @@ pub(super) fn stretches(ready: &Ready, range: &Range<usize>) -> Vec<(Range<usize
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
+    use super::super::settings::Look;
     use super::*;
 
     fn of(text: &str) -> Vec<(String, &'static str)> {
@@ -207,26 +272,27 @@ mod tests {
     }
 
     #[test]
-    fn a_font_for_a_script_is_one_whose_name_says_which() {
-        let fonts =
-            |all: &[(&str, &str)]| all.iter().map(|(name, of)| ((*name).to_owned(), (*of).to_owned())).collect();
-        let of = OfScripts::among(&fonts(&[
-            ("text", "Literata"),
-            ("script", "None"),
-            ("script:Cyrl", " Inter "),
-            ("script:Grek", "Libertinus Serif"),
-            ("script:Hebr", ""),
-            ("script:Nope", "None"),
-            ("script:Zyyy", "None"),
-        ]));
-        let of = of.unwrap();
-        let look = Look { font: "Literata".into(), scripts: Some(of.clone()), ..Look::default() };
-        assert_eq!(look.fonts().collect::<Vec<_>>(), ["Literata", "Inter", "Libertinus Serif"]);
+    fn a_font_is_written_by_its_name_and_with_those_for_scripts_where_it_has_some() {
+        let read = |written: Value| FontSaid::deserialize(&written).unwrap();
+        let font = read(json!({"family": "Literata", "scripts": {
+            "Cyrl": " Inter ", "Grek": "Libertinus Serif", "Hebr": "", "Nope": "None", "Zyyy": "None"
+        }}));
+        assert_eq!(font.all().collect::<Vec<_>>(), ["Literata", "Inter", "Libertinus Serif"]);
         assert_eq!(
-            ['a', 'б', 'γ', ','].map(|letter| look.font_of(letter)),
-            ["Literata", "Inter", "Libertinus Serif", "Literata"]
+            ['a', 'б', 'γ', 'ש', ','].map(|letter| font.of(letter)),
+            ["Literata", "Inter", "Libertinus Serif", "Literata", "Literata"]
         );
-        assert_eq!((of.font(Script::Cyrillic).map(|of| &**of), of.font(Script::Hebrew)), (Some("Inter"), None));
-        assert_eq!(OfScripts::among(&fonts(&[("text", "Literata"), ("zapf", "Zapfino")])), None);
+        let written = json!({"family": "Literata", "scripts": {"Cyrl": "Inter", "Grek": "Libertinus Serif"}});
+        assert_eq!((json!(font), read(written.clone())), (written.clone(), font.clone()));
+        assert!(is_font_with_scripts(&written) && !is_font_with_scripts(&json!({"by": 1})));
+        // Fonts of a document that are called so.
+        assert!(!is_font_with_scripts(&json!({"family": "Literata", "scripts": "Inter"})));
+        assert!(!is_font_with_scripts(&json!({"family": "Literata", "scripts": written})));
+        // With none it is the name alone, however it was written.
+        for alone in [json!("Literata"), json!({"family": "Literata"}), json!({"family": "Literata", "scripts": {}})] {
+            let font = read(alone);
+            assert_eq!((json!(font), font.has_scripts()), (json!("Literata"), false));
+        }
+        assert!(FontSaid::deserialize(&json!({"scripts": {"Grek": "Inter"}})).is_err(), "a font has a family");
     }
 }

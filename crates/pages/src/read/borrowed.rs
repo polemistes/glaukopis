@@ -5,7 +5,7 @@
 //! one and the space are of the font of the look. Only a word that no font has all of is set letter by letter, each in
 //! the first font that has it whole (`Fonts::whole`).
 //!
-//! Letters of a script that the document has a font for are of that (`scripts.rs`), and where it lacks one, the word is
+//! Letters of a script that a font of its own is said for are of that (`scripts.rs`), and where it lacks one, the word is
 //! looked for in the font of the look first. So a word with letters of two scripts may be of two fonts, as the writer said.
 
 use std::ops::Range;
@@ -24,7 +24,7 @@ pub struct Part {
     pub range: Range<usize>,
     pub piece: usize,
     pub asked: Asked,
-    /// The font that the document has for the script of its letters.
+    /// The font that is said for the script of its letters, beside that of its look.
     pub script: Option<Arc<str>>,
     faces: Arc<Faces>,
 }
@@ -61,7 +61,7 @@ pub fn parts(ready: &Ready, range: &Range<usize>) -> Vec<Part> {
     let first = ready.pieces.partition_point(|p| p.range.end <= around.start);
     let here = ready.pieces.iter().enumerate().skip(first).take_while(|(_, p)| p.range.start < around.end);
     let mut parts: Vec<Part> = Vec::new();
-    // Which script each letter is of, once it is asked for: most documents have no font for one.
+    // Which script each letter is of, once it is asked for: most fonts have none for one beside them.
     let mut scripts = None;
     for (piece, of) in here {
         let range = of.range.start.max(around.start)..of.range.end.min(around.end);
@@ -69,7 +69,7 @@ pub fn parts(ready: &Ready, range: &Range<usize>) -> Vec<Part> {
             let faces = fonts().faces(&of.look, script.map(|family| &**family));
             Part { range, piece, asked: Asked::All, script: script.cloned(), faces }
         };
-        let Some(own) = &of.look.scripts else {
+        let Some(own) = &of.look.font.scripts else {
             parts.push(part(range, None));
             continue;
         };

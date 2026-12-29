@@ -197,7 +197,7 @@ fn dressed(said: &str, look: &Arc<Look>) -> Vec<(String, Arc<Look>)> {
             let less = Arc::new(smaller(look));
             let mut out: Vec<(String, Arc<Look>)> = Vec::new();
             for c in said.chars() {
-                let is_made = c.is_lowercase() && !has_small_capitals(look.font_of(c));
+                let is_made = c.is_lowercase() && !has_small_capitals(look.font.of(c));
                 let (own, letters) = if is_made { (&less, capital(c, look).collect()) } else { (look, c.to_string()) };
                 match out.last_mut().filter(|last| Arc::ptr_eq(&last.1, own)) {
                     Some(last) => last.0.push_str(&letters),
@@ -364,7 +364,7 @@ impl Ready {
             let begin = self.text.len();
             self.origin(at, Came::Letter(c.len_utf16() as u32));
             // A small letter whose font has small capitals of its own is printed as one by that.
-            let small = small.as_ref().filter(|_| c.is_lowercase() && !has_small_capitals(look.font_of(c)));
+            let small = small.as_ref().filter(|_| c.is_lowercase() && !has_small_capitals(look.font.of(c)));
             if small.is_some() || caps == Caps::Upper {
                 self.text.extend(capital(c, look));
             } else {
@@ -700,7 +700,7 @@ fn moved_by(fields: &[(&Range<usize>, Cow<str>)], at: usize) -> usize {
 /// Whether small capitals of a look are made of its capitals: one of the fonts that its letters are set in has none of its
 /// own.
 fn makes_small_capitals(look: &Look) -> bool {
-    look.fonts().any(|family| !has_small_capitals(family))
+    look.font.all().any(|family| !has_small_capitals(family))
 }
 
 fn has_small_capitals(family: &str) -> bool {

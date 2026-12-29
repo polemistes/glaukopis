@@ -20,7 +20,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use super::scripts::OfScripts;
+use super::scripts::FontSaid;
 
 /// What is said of a thing: names and values, only those that were said.
 pub type Said = Map<String, Value>;
@@ -223,12 +223,9 @@ pub struct Tab {
 #[serde(rename_all = "camelCase", default)]
 pub struct Look {
     // Letters.
-    /// The family of the font, or one of the document's by its part: `@heading`.
-    pub font: String,
-    /// The fonts that the document has for single scripts, which letters of these are set in whatever `font` says. It is no
-    /// setting of a look, but one of the design (`Design::fonts`).
-    #[serde(skip)]
-    pub scripts: Option<Arc<OfScripts>>,
+    /// The family of the font, with the fonts for single scripts that are said with it; or one of the document's by its
+    /// name, `@heading`, with those that are said there.
+    pub font: FontSaid,
     pub size: f64,
     pub weight: u16,
     pub italic: bool,
@@ -320,7 +317,7 @@ pub struct Look {
     pub drop_lines: u32,
     pub drop_letters: u32,
     pub drop_gap: f64,
-    pub drop_font: String,
+    pub drop_font: FontSaid,
     pub drop_colour: String,
     /// So many words at its beginning are as the style `lead` says.
     pub lead_words: u32,
@@ -422,7 +419,6 @@ impl Default for Look {
     fn default() -> Self {
         Look {
             font: "@text".into(),
-            scripts: None,
             size: 10.5,
             weight: 400,
             italic: false,
@@ -477,7 +473,7 @@ impl Default for Look {
             drop_lines: 0,
             drop_letters: 1,
             drop_gap: 2.0,
-            drop_font: String::new(),
+            drop_font: FontSaid::default(),
             drop_colour: String::new(),
             lead_words: 0,
             run_in: false,
@@ -547,7 +543,7 @@ impl Look {
     /// A number that tells this look from every other.
     pub(super) fn key(&self) -> u64 {
         let mut h = DefaultHasher::new();
-        (serde_json::to_string(self).unwrap_or_default(), self.closer, &self.scripts).hash(&mut h);
+        (serde_json::to_string(self).unwrap_or_default(), self.closer).hash(&mut h);
         h.finish()
     }
 }

@@ -212,9 +212,9 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     assert_eq!((family.as_str(), letters.as_str()), (OWN, "ινῆ"));
     assert_eq!(set_in[..], ["DejaVu Sans Mono".to_owned()]);
 
-    // So is a font that the letters of one script are set in, and no style names; and which there are is told.
-    wanted.changes[0].insert("styles/text/font".into(), "Literata".into());
-    wanted.changes[0].insert("fonts/script:Latn".into(), OWN.into());
+    // So is a font that the letters of one script are set in, beside another; and which there are is told.
+    let beside = json!({"family": "Literata", "scripts": {"Latn": OWN}});
+    wanted.changes[0].insert("styles/text/font".into(), beside);
     let (of_script, _) = make(&wanted, carried);
     assert!(of_script.fonts.iter().any(carries) && of_script.trouble.is_empty(), "{:?}", of_script.trouble);
     let scripts = pages::scripts(work.path(), "side 1").unwrap();

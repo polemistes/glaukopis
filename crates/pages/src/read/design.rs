@@ -31,7 +31,7 @@ use super::cells::TABLE;
 use super::colour;
 use super::counting::Sign;
 use super::fonts;
-use super::scripts::OfScripts;
+use super::scripts::{FontSaid, is_font_with_scripts};
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use super::standing::FIGURE;
@@ -62,9 +62,9 @@ pub(super) fn without_width_of_letters(said: &mut Said, style: &str) {
 pub struct Design {
     /// Colours by name, said elsewhere as `@name`.
     pub colours: BTreeMap<String, String>,
-    /// Families of fonts by name, said elsewhere as `@name`. Formulas are set in the one named `formula`, and the letters of
-    /// a script in the one that is named by the code of it, `script:Grek`, in every text (`scripts.rs`).
-    pub fonts: BTreeMap<String, String>,
+    /// Fonts by name, said elsewhere as `@name`, each with those for single scripts that go with it (`scripts.rs`). Formulas
+    /// are set in the one named `formula`.
+    pub fonts: BTreeMap<String, FontSaid>,
     pub styles: BTreeMap<String, Said>,
     /// The levels of the document by their ids, the outermost first: an
     /// element is the one as deep as it stands, and one deeper than the last is the last.
@@ -747,9 +747,10 @@ impl Design {
     pub fn look(&self, said: &Said) -> Look {
         let mut look = Look::read(said);
         for font in [&mut look.font, &mut look.drop_font] {
-            named(font, &self.fonts);
+            if let Some(name) = font.family.strip_prefix('@') {
+                *font = self.font_named(name).cloned().unwrap_or_default();
+            }
         }
-        look.scripts = OfScripts::among(&self.fonts);
         for colour in [&mut look.colour, &mut look.drop_colour] {
             named(colour, &self.colours);
         }
@@ -759,6 +760,11 @@ impl Design {
         look.behind = look.behind.filter(|behind| colour::read(behind).is_some());
         self.name_ground(&mut look.ground);
         look
+    }
+
+    /// The font of the document that has a name, or that of the text where none has.
+    pub(crate) fn font_named(&self, name: &str) -> Option<&FontSaid> {
+        self.fonts.get(name).or_else(|| self.fonts.get(TEXT))
     }
 
     pub(super) fn name_colour(&self, colour: &mut String) {
@@ -784,7 +790,7 @@ impl Design {
 
     /// The family of fonts that formulas are set in.
     pub(super) fn formulas(&self) -> &str {
-        self.fonts.get(FORMULA).map_or(fonts::FOR_FORMULAS, String::as_str)
+        self.fonts.get(FORMULA).map_or(fonts::FOR_FORMULAS, |font| &font.family)
     }
 
     /// How the notes stand, with the name of the colour looked up.
@@ -980,9 +986,10 @@ pub const OF_WORDS: [&str; 15] = [
 
 /// What one design says otherwise laid over another, name by name, both as
 /// they are written. A null is a value like another: it lets go of a box, or
-/// of what a style is based on says. What a box carries, and what a row of
-/// things says, is one thing or another, and no mixture of them; and a size
-/// that is said is that, and no part of another.
+/// of what a style is based on says. What a box carries, what a row of
+/// things says, and a font with those for scripts beside it, is one thing or
+/// another, and no mixture of them; and a size that is said is that, and no
+/// part of another.
 pub fn laid_over(under: &Value, said: &Value) -> Value {
     let (Value::Object(under), Value::Object(said)) = (under, said) else { return said.clone() };
     let mut out = under.clone();
@@ -991,7 +998,7 @@ pub fn laid_over(under: &Value, said: &Value) -> Value {
             out.remove(scale);
         }
         let with = match out.get(name) {
-            Some(there) if name != "carries" => laid_over(there, value),
+            Some(there) if name != "carries" && !is_font_with_scripts(value) => laid_over(there, value),
             _ => value.clone(),
         };
         out.insert(name.clone(), with);
@@ -1064,15 +1071,32 @@ mod tests {
             }
         }));
         let look = |style: &str| d.look(&d.paragraph(style, 0, &[]));
-        assert_eq!((look("text").font.as_str(), look("text").size), ("Alpha", 10.0));
+        assert_eq!((look("text").font.family.as_str(), look("text").size), ("Alpha", 10.0));
         let h = look("heading-2");
-        assert_eq!((h.font.as_str(), h.size, h.weight, h.indent_first), ("Beta", 14.0, 700, 0.0));
+        assert_eq!((h.font.family.as_str(), h.size, h.weight, h.indent_first), ("Beta", 14.0, 700, 0.0));
         let a = look("aside");
         assert_eq!((a.size, a.italic, a.colour.as_str(), a.indent_first), (4.0, true, "#aa0000", 12.0));
         // What is not known is text, and what is based on itself ends.
         assert_eq!(look("nothing"), look("text"));
         let round = design(json!({"styles": {"a": {"based": "b", "size": 3}, "b": {"based": "a", "weight": 300}}}));
         assert_eq!(round.look(&round.paragraph("a", 0, &[])).size, 3.0);
+    }
+
+    #[test]
+    fn a_font_and_those_for_scripts_beside_it_are_laid_over_another_as_one_thing() {
+        let of = |font: Value| json!({"fonts": {"text": font}, "styles": {"quote": {"font": font}}});
+        let greek = json!({"family": "Andika", "scripts": {"Grek": "Literata"}});
+        let hebrew = json!({"family": "Inter", "scripts": {"Hebr": "Liberation Sans"}});
+        for over in [json!("Inter"), hebrew.clone()] {
+            assert_eq!(laid_over(&of(greek.clone()), &of(over.clone())), of(over.clone()));
+            assert_eq!(laid_over(&of(over.clone()), &of(greek.clone())), of(greek.clone()));
+            // The same where it is said by its path, for the document or within an element.
+            let changes =
+                Said::from_iter(["fonts/text", "styles/quote/font"].map(|path| (path.to_owned(), over.clone())));
+            let (changed, left_out) = Design::changed(of(greek.clone()), &changes).unwrap();
+            assert_eq!((json!(changed.fonts["text"]), &changed.styles["quote"]["font"]), (over.clone(), &over));
+            assert!(left_out.is_empty());
+        }
     }
 
     #[test]
@@ -1278,11 +1302,10 @@ mod tests {
             for (setting, value) in said {
                 let known = known.get(setting).is_some() || ["based", "scale", "lineScale"].contains(&setting.as_str());
                 assert!(known, "{name}: {setting}");
-                for of in [&d.fonts, &d.colours] {
-                    let at = value.as_str().and_then(|v| v.strip_prefix('@')).filter(|_| setting != "sign");
-                    if let Some(at) = at.filter(|_| (setting == "font") == std::ptr::eq(of, &d.fonts)) {
-                        assert!(of.contains_key(at), "{name}: {at}");
-                    }
+                if let Some(at) = value.as_str().and_then(|v| v.strip_prefix('@')).filter(|_| setting != "sign") {
+                    let is_there =
+                        if setting == "font" { d.fonts.contains_key(at) } else { d.colours.contains_key(at) };
+                    assert!(is_there, "{name}: {at}");
                 }
             }
             // A word in a sign is one the program has.

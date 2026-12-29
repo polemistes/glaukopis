@@ -293,7 +293,7 @@ impl Fonts {
     /// What the words of a look are set in, those of a script that has a font of its own in that first.
     pub fn faces(&self, look: &Look, script: Option<&str>) -> Arc<Faces> {
         let named = |family: &str| family.trim().to_lowercase();
-        let name = (script.map(named), named(&look.font), look.variant());
+        let name = (script.map(named), named(&look.font.family), look.variant());
         let mut known = self.like.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(of) = known.get(&name) {
             return of.clone();
@@ -1074,7 +1074,7 @@ mod tests {
     fn a_word_that_no_font_of_the_list_has_is_of_the_nearest_of_all_that_have_the_whole_of_it() {
         let nowhere = tempfile::tempdir().unwrap();
         let fonts = gathered(&[], nowhere.path());
-        let of = |family: &str| fonts.faces(&Look { font: family.to_owned(), ..Look::default() }, None);
+        let of = |family: &str| fonts.faces(&Look { font: family.into(), ..Look::default() }, None);
         let beyond = |family: &str, word: &str| {
             let faces = of(family);
             assert_eq!(fonts.first_with(&[(&*faces, word)]), None, "{word}");

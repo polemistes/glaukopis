@@ -267,7 +267,7 @@ pub(crate) fn looks_are_told(book: &Book) {
                 _ => {
                     let first = words.first().copied().unwrap_or_default();
                     let of_text = ask(first, false).unwrap_or_else(|| panic!("{here} is not told of"));
-                    assert!(of_text.look().size > 0.0 && !of_text.look().font.starts_with('@'), "{here}");
+                    assert!(of_text.look().size > 0.0 && !of_text.look().font.family.starts_with('@'), "{here}");
                     assert!(words.iter().all(|at| ask(*at, true).is_some()), "{here}");
                 }
             }

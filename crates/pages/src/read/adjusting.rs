@@ -122,7 +122,7 @@ impl AskedIn {
     /// Whether some letters stand in the surroundings, but for the width, which the page decides.
     pub fn is(&self, ready: &Ready, from: u32, to: u32) -> bool {
         let Look { font, size, .. } = &*ready.look;
-        *font == self.font && (size - self.size).abs() < 0.01 && words_of(ready, from, to) == self.words
+        font.family == self.font && (size - self.size).abs() < 0.01 && words_of(ready, from, to) == self.words
     }
 
     /// The same of all of a paragraph.

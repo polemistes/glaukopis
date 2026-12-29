@@ -1,17 +1,22 @@
 //! Words that a font has not all the letters of, so that they are set in another: all of a word in the first of the fonts
 //! that has all of it, and each letter whole, with what was typed over and under it.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use serde_json::json;
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::read::letters::{Cluster, Shaped, Stretches};
 use crate::read::reading_tests::{of, read_in};
 use crate::read::ready::Ready;
+use crate::read::scripts::FontSaid;
 use crate::read::settings::{Caps, Look};
 use crate::set::book::Book;
+use crate::set::flow::Of;
 use crate::set::flow_tests::small;
 use crate::set::lines::{Bit, Line, Measured};
+use crate::tell::everything::{AskedOf, everything};
 use crate::tell::told::{Trouble, told};
 use glaukopis_document::fixtures::{para, text};
 
@@ -122,6 +127,15 @@ fn the_hyphen_of_a_word_that_is_divided_is_of_the_font_of_the_word() {
     let ready = in_literata(&[("Grek", "Inter")], "λα\u{ad}θα and\u{ad}a");
     assert_eq!(hyphen(&ready, "λα").1, "Inter");
     assert_eq!(hyphen(&ready, "and").1, "Literata");
+    // Also of some words alone that have another font than the text they stand in.
+    let font = FontSaid::deserialize(&with_scripts("Andika", &[("Grek", "Libertinus Serif")])).unwrap();
+    let (around, own) = (Arc::new(Look::default()), Arc::new(Look { font, ..Look::default() }));
+    let mut ready = Ready::new(around.clone());
+    ready.words("and ", &around, 0);
+    ready.words("λα\u{ad}θα and\u{ad}a", &own, 4);
+    let ready = ready.done();
+    assert_eq!(hyphen(&ready, "λα").1, "Libertinus Serif");
+    assert_eq!(hyphen(&ready, "θα and").1, "Andika");
 }
 
 #[test]
@@ -189,10 +203,15 @@ fn what_a_font_has_not_is_told_of_with_the_font_it_is_of() {
     }
 }
 
-/// A text in Literata, in a document that has these fonts for single scripts.
-fn in_literata(fonts: &[(&str, &str)], words: &str) -> Ready {
-    let mut design = small(300.0, 200.0, json!({"text": {"font": "Literata"}}));
-    design.fonts.extend(fonts.iter().map(|(script, family)| (format!("script:{script}"), (*family).to_owned())));
+/// A font with those for single scripts beside it, as it is written.
+fn with_scripts(family: &str, scripts: &[(&str, &str)]) -> Value {
+    let scripts: BTreeMap<_, _> = scripts.iter().copied().collect();
+    json!({"family": family, "scripts": scripts})
+}
+
+/// A text in Literata, which has these fonts for single scripts beside it.
+fn in_literata(scripts: &[(&str, &str)], words: &str) -> Ready {
+    let design = small(300.0, 200.0, json!({"text": {"font": with_scripts("Literata", scripts)}}));
     let look = Arc::new(design.look(&design.paragraph("text", 0, &[])));
     let mut ready = Ready::new(look.clone());
     ready.words(words, &look, 0);
@@ -200,7 +219,7 @@ fn in_literata(fonts: &[(&str, &str)], words: &str) -> Ready {
 }
 
 #[test]
-fn a_script_is_set_in_the_font_that_the_document_has_for_it_whatever_the_look_names() {
+fn a_script_is_set_in_the_font_that_is_said_for_it_beside_the_font_of_the_look() {
     let fonts = [("Grek", "Inter"), ("Cyrl", "Andika"), ("Hebr", "Liberation Sans")];
     for (words, of) in [
         ("The word λόγος, twice.", &[("The word ", "Literata"), ("λόγος", "Inter"), (", twice.", "Literata")][..]),
@@ -217,6 +236,76 @@ fn a_script_is_set_in_the_font_that_the_document_has_for_it_whatever_the_look_na
 }
 
 #[test]
+fn a_font_for_a_script_holds_where_the_font_that_it_is_said_with_does_and_nowhere_else() {
+    let greek = |family: &str, for_greek: &str| with_scripts(family, &[("Grek", for_greek)]);
+    let mut design = small(
+        300.0,
+        200.0,
+        json!({
+            "text": {"font": "@text"},
+            // One of its own, with one for Greek beside it, and one that is based on it.
+            "children": {"font": greek("Andika", "Literata")},
+            "children-small": {"based": "children", "size": 8},
+            // One of its own, with none for any script, also where it is based on one that has; and one by its name.
+            "verse": {"font": "Libertinus Serif"},
+            "verse-children": {"based": "children", "font": "Libertinus Serif"},
+            "title": {"based": "children", "font": "@heading"},
+            // What the document has no font of that name for is as the text.
+            "strange": {"font": "@nothing"},
+        }),
+    );
+    design.fonts.insert("text".into(), FontSaid::deserialize(&greek("Inter", "DejaVu Sans Mono")).unwrap());
+    design.fonts.insert("heading".into(), "Liberation Serif".into());
+    for (style, family, for_greek) in [
+        ("text", "Inter", "DejaVu Sans Mono"),
+        ("children", "Andika", "Literata"),
+        ("children-small", "Andika", "Literata"),
+        ("verse", "Libertinus Serif", "Libertinus Serif"),
+        ("verse-children", "Libertinus Serif", "Libertinus Serif"),
+        ("title", "Liberation Serif", "Liberation Serif"),
+        ("strange", "Inter", "DejaVu Sans Mono"),
+    ] {
+        let look = Arc::new(design.look(&design.paragraph(style, 0, &[])));
+        let mut ready = Ready::new(look.clone());
+        ready.words("a λόγος", &look, 0);
+        let set = set_in(&ready.done());
+        let of: Vec<&str> = set.iter().filter(|of| of.0 != " ").map(|of| of.1.as_str()).collect();
+        assert_eq!((of[0], &of[1..]), (family, &[for_greek; 5][..]), "{style}");
+    }
+}
+
+#[test]
+fn a_font_is_told_with_those_for_scripts_beside_it_and_with_the_name_that_the_document_has_it_by() {
+    let greek = with_scripts("Inter", &[("Grek", "Literata")]);
+    let mut design = small(300.0, 200.0, json!({"text": {"font": "@text"}, "verse": {"font": greek}}));
+    design.fonts.insert("text".into(), FontSaid::deserialize(&greek).unwrap());
+    let book = Book::new(read_in(&of(vec![para(vec![text("λόγος")])]), &design, "chicago-author-date"), design);
+    let told = |asked: AskedOf| everything(&book, &asked).unwrap();
+    for (style, name) in [("text", Some("@text")), ("verse", None)] {
+        let of = told(AskedOf::Kind { style: style.into() });
+        assert_eq!((&of.look["font"], of.named.get("font").map(String::as_str)), (&greek, name), "{style}");
+    }
+    assert_eq!(told(AskedOf::Document { document: true }).look["fonts"]["text"], greek);
+}
+
+#[test]
+fn the_large_first_letter_has_the_fonts_for_scripts_that_its_own_font_is_said_with() {
+    let large = |said: Value| {
+        let design = small(300.0, 200.0, json!({"text": said}));
+        let doc = of(vec![para(vec![text("Λόγος ἦν ὁ λόγος, and more of it to stand beside the letter.")])]);
+        let book = Book::new(read_in(&doc, &design, "chicago-author-date"), design);
+        let first = (0..book.flow.read.items.len()).filter_map(|item| book.flow.initial(Of::Item(item)));
+        let mut set = first.map(|of| set_in(&of.letters.set.ready)).filter(|set| set[0].0 == "Λ");
+        set.next().expect("it has a large first letter")[0].1.clone()
+    };
+    let text = with_scripts("Libertinus Serif", &[("Grek", "Inter")]);
+    assert_eq!(large(json!({"font": text, "dropLines": 2})), "Inter");
+    assert_eq!(large(json!({"font": text, "dropLines": 2, "dropFont": "Literata"})), "Literata");
+    let own = with_scripts("Libertinus Sans", &[("Grek", "Liberation Serif")]);
+    assert_eq!(large(json!({"font": text, "dropLines": 2, "dropFont": own})), "Liberation Serif");
+}
+
+#[test]
 fn a_word_that_the_font_of_its_script_has_not_all_of_is_borrowed_from_the_font_of_the_look_first() {
     let set = set_in(&in_literata(&[("Grek", "Andika")], "θα λαθεν"));
     assert_eq!(stretches(&set), [("θα ".to_owned(), "Andika"), ("λαθεν".to_owned(), "Literata")]);
@@ -227,8 +316,8 @@ fn a_word_that_the_font_of_its_script_has_not_all_of_is_borrowed_from_the_font_o
 
 #[test]
 fn what_the_font_of_a_script_has_not_is_told_of_it_and_not_of_the_font_of_the_look() {
-    let mut design = small(300.0, 200.0, json!({"text": {"font": "Literata"}}));
-    design.fonts.insert("script:Grek".into(), "Andika".into());
+    let font = with_scripts("Literata", &[("Grek", "Andika")]);
+    let design = small(300.0, 200.0, json!({"text": {"font": font}}));
     let words = "A word, λαθεν, and θα.";
     let book = Book::new(read_in(&of(vec![para(vec![text(words)])]), &design, "chicago-author-date"), design);
     let made = told(&book, &[]);
@@ -238,10 +327,22 @@ fn what_the_font_of_a_script_has_not_is_told_of_it_and_not_of_the_font_of_the_lo
 }
 
 #[test]
+fn the_numbers_in_a_margin_are_set_in_the_font_for_the_script_of_what_is_printed_with_them() {
+    let font = with_scripts("Inter", &[("Grek", "Andika"), ("Hebr", "Liberation Sans")]);
+    let mut design = small(300.0, 200.0, json!({"text": {"font": "Literata"}}));
+    let numbering = json!({"numbers": "paragraphs", "position": "left", "text": "ρ %n", "look": {"font": font}});
+    design.numberings.insert("n".into(), numbering.as_object().cloned().unwrap());
+    let book = Book::new(read_in(&of(vec![para(vec![text("word")])]), &design, "chicago-author-date"), design);
+    let used: Vec<String> = told(&book, &[]).fonts.into_iter().map(|of| of.family).collect();
+    assert!(["Andika", "Inter", "Literata"].iter().all(|family| used.iter().any(|of| of == family)), "{used:?}");
+    assert!(!used.contains(&"Liberation Sans".to_owned()), "nothing is printed of that script");
+}
+
+#[test]
 fn small_capitals_are_made_of_capitals_for_the_scripts_whose_font_has_none() {
     // Libertinus Serif has small capitals of its own, and DejaVu Sans Mono has none.
-    let mut design = small(300.0, 200.0, json!({"text": {"font": "Libertinus Serif", "caps": "small"}}));
-    design.fonts.insert("script:Grek".into(), "DejaVu Sans Mono".into());
+    let font = with_scripts("Libertinus Serif", &[("Grek", "DejaVu Sans Mono")]);
+    let design = small(300.0, 200.0, json!({"text": {"font": font, "caps": "small"}}));
     let look = Arc::new(design.look(&design.paragraph("text", 0, &[])));
     let mut ready = Ready::new(look.clone());
     ready.words("On Λόγος", &look, 0);

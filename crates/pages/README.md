@@ -173,7 +173,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `heads.rs` | What stands at the ends of a line: an arrowhead or a dot |
 | `behind.rs` | An image as the ground of a page or a box, as it is said where a colour would stand |
 | `fonts.rs`, `serifs.rs` | The fonts there are, and which of them stand in for one that lacks letters; whether a font has serifs, seen on its H, since many files do not say it |
-| `scripts.rs` | Which script each letter is of, as Unicode says it, and what goes with letters of one, for the fonts that a document has for single scripts |
+| `scripts.rs` | A font as it is said, with those for single scripts beside it (`FontSaid`); and for these, which script each letter is of, as Unicode says it, and what goes with letters of one |
 | `borrowed.rs`, `letters.rs` | Which of the fonts each word is set in; Typst asked for letters |
 | `syllables.rs` | Where a word may be divided, by the rules of its language: those of a library, or of a file that was made for TeX (`resources/hyphenation/`) |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
@@ -388,14 +388,21 @@ number of a note after it is no part of it; and the hyphen that it is divided wi
 *Else* a word is set in letters that were never drawn to stand beside each other. Nearly every word has all its letters in
 the font of its look: that is one look into a table for each letter (`Fonts::has_all`), and nothing is made for it.
 
-**A script is of one font where the design has one for it** (`scripts.rs`, `Look::scripts`), and only formulas are left out of
-that. Which script a letter is of, is what Unicode says; no script has a name in the code. Signs of none go with the letters
-at both sides of them, which are looked for in the whole of the text and not in the stretch alone, and at an end of it
-in its other end. What a word lacks in that font is borrowed as every word is, from the font of its look first. The fonts
-for scripts are in the key of every look, though they are none of its settings. *Else* a Greek paragraph has spaces and
-full stops of another font than its letters, or a text stands as it was when the font is changed. What a font lacks is
-told with the scripts it is of (`Trouble::Letters`), so that a font for one can be chosen where it is told: among those that
-have all the letters of it that are on the pages (`Book::scripts`, `Fonts::with_letters`).
+**A font for a script is said where a font is said, and holds where that font holds** (`scripts.rs`, `FontSaid`): beside one
+that the document has by a name, or beside one that a look says itself. It is one value with the font, `{"family": "Andika",
+"scripts": {"Grek": "Literata"}}`, and never a setting beside it: so whatever has the font from somewhere, by its name or
+from the style it is based on, has those for scripts with it, and what says another font has its own or none, by the laying
+itself and by no rule. `laid_over` mixes no two of them. *Else* the Greek of one kind of paragraph is of the font that was
+chosen for that of another.
+
+**A script is of one font where one is said for it**, and only formulas are left out of that. Which script a letter is of,
+is what Unicode says; no script has a name in the code. Signs of none go with the letters at both sides of them, which
+are looked for in the whole of the text and not in the stretch alone, and at an end of it in its other end. What a word
+lacks in that font is borrowed as every word is, from the font of its look first. *Else* a Greek paragraph has spaces and
+full stops of another font than its letters. What a font lacks is told with the scripts it is of (`Trouble::Letters`), so
+that a font for one can be chosen where it is told: among those that have all the letters of it that are on the pages
+(`Book::scripts`, `Fonts::with_letters`). The numbers in a margin are not measured with the texts: of these the font for
+the script of what is printed with them is told as one that the pages are set in (`fonts_of`).
 
 **A letter is of one font** with all that is over and under it, also in a word that no font has all of: the first of those
 it may be set in that has it so (`Fonts::whole`). Typst's shaper puts a letter that a font has not together, where that has the parts, ἄ of α and
@@ -451,7 +458,7 @@ for a `/` within a name.
 
 | In the design | |
 | --- | --- |
-| `colours`, `fonts` | By name. Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`). One named `script:` and the four letters that Unicode has for a script, `script:Grek`, is what all letters of that are set in, whatever font the look of a text names (`scripts.rs`); no name that a writer gives has that sign in it |
+| `colours`, `fonts` | By name. A font is the name of its family, or that with the fonts for single scripts that go with it, each by the four letters that Unicode has for the script: `{"family": "Andika", "scripts": {"Grek": "Literata"}}`. So it is written also where a style says it, `font` and `dropFont` (`scripts.rs`). Formulas are set in the font named `formula`, and only in one that is made for them: another is told of as one that is not there (`Fonts::for_formulas`) |
 | `styles` | A set (`Look`) for each kind of paragraph and of words |
 | `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like`, and the `room` before one whose name is not printed |
 | `pages`, `uses` | The designs of pages; which of them an element has |

@@ -77,7 +77,7 @@ pub(crate) fn asked_of(book: &Book, block: u32, line: &MapLine, said: Value) -> 
     let asked = AskedIn {
         words: told.words.clone().unwrap(),
         width: line.room.unwrap_or(line.width),
-        font: told.look().font,
+        font: told.look().font.family,
         size: told.look().size,
     };
     let at = |at: u32| json!({"steps": [{"block": block}], "at": at});

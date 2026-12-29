@@ -53,7 +53,7 @@ impl Reading<'_> {
                 Border { colour, width, top: has("top"), bottom: has("bottom"), start: has("start"), end: has("end") }
             });
         Set {
-            font: look.font.clone(),
+            font: look.font.family.clone(),
             size: look.size,
             line: look.line_spacing,
             bold: look.weight >= BOLD,
