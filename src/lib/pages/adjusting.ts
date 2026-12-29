@@ -29,7 +29,7 @@ import type {
   Step,
 } from '$lib/api/pages';
 import type { Captioned } from '$lib/project/model/captions';
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';

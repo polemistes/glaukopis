@@ -17,7 +17,7 @@ import type { Choice, ChoiceOption } from '$lib/api/templates';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import { newId } from '$lib/util/id';
-import { fromStep } from './design-paths';
+import { fromStep } from '$lib/project/model/design-paths';
 import {
   differing,
   isLeaf,
@@ -30,7 +30,7 @@ import {
   takeAt,
   valueAt,
   type Said,
-} from './laid';
+} from '$lib/project/model/laid';
 
 // ---- what they are called ----
 

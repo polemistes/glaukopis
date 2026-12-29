@@ -14,7 +14,7 @@
  */
 
 import type { BoxSaid, MapBox, PageMap, PageOf } from '$lib/api/pages';
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';

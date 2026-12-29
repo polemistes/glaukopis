@@ -33,8 +33,8 @@ import { takeBrought } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { keepingOwn } from './choices';
 import { bringLooks } from './kinds-of-types';
-import { kindsKept } from './kinds-whole';
-import { isSame, valueAt } from './laid';
+import { kindsKept } from '$lib/project/model/kinds-whole';
+import { isSame, valueAt } from '$lib/project/model/laid';
 import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
@@ -154,7 +154,7 @@ export function holdTypes(project: Project): () => void {
 export const isAnother = (project: Project, at: string, chosen: string): boolean =>
   chosen !== (isTypeset(project, at) ? typeIdAt(project, at) : project.node(at)?.heldType?.type.id);
 
-/** A style that is said whole: it came with a kind (`kinds-whole.ts`), and is nothing that the writer adjusted. */
+/** A style that is said whole: it came with a kind (`project/model/kinds-whole.ts`), and is nothing that the writer adjusted. */
 const CAME_WITH_A_KIND = /^styles\/[^/]+$/;
 
 /**
@@ -185,7 +185,7 @@ export async function goesWith(
  * and the elements that its boxes show (`boxes.ts`): one step of undo. Where the type is another, what the element says of its
  * pages otherwise than its design goes with the design it was said of, but for
  * the kinds that the new type has not, which stay as they were and are said by
- * the element from then on (`kinds-whole.ts`); what
+ * the element from then on (`project/model/kinds-whole.ts`); what
  * holds within it or within the elements under it, and what was adjusted at
  * one place, stays. A caption that is still just as the type it had began it
  * is as the new one begins it, or goes; and with `captions` all that has none

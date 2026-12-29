@@ -10,7 +10,7 @@
 
 import { pagesKnown } from '$lib/api/contract.generated';
 import { partsInOrder } from '$lib/project/model/composition';
-import { asStep } from '$lib/document/design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { typeAtCached } from '$lib/document/documents.svelte';
 import { addPartOfType, firstName } from '$lib/document/adding-parts';

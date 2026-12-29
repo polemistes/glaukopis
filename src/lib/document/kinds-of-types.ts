@@ -24,11 +24,11 @@ import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodyFacts, readBody } from '$lib/project/model/text';
 import { documents, heldAt, templateName, typeIdAt, typesetAt } from './documents.svelte';
-import { asStep } from './design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { sayDesignIn } from './designs';
 import { standsInMenu } from './kinds-said';
-import { kindsOfDesignWith, kindsTaken, kindsWith } from './kinds-whole';
-import { isRecord } from './laid';
+import { kindsOfDesignWith, kindsTaken, kindsWith } from '$lib/project/model/kinds-whole';
+import { isRecord } from '$lib/project/model/laid';
 import { isOffered } from './publication-types.svelte';
 import { carryTypeFonts } from './type-carries';
 

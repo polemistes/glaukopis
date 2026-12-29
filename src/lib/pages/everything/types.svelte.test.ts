@@ -13,7 +13,7 @@ import type {
   PagesMade,
 } from '$lib/api/pages';
 import type { ElementOfType, Template, TemplateSummary } from '$lib/api/templates';
-import { laidOver, type Said } from '$lib/document/laid';
+import { laidOver, type Said } from '$lib/project/model/laid';
 import { designOfType, forType, KINDS, plainDesign, TYPES, typeOf } from '$lib/document/typed';
 
 /**
@@ -264,7 +264,7 @@ vi.mock('$lib/api/documents', async (original) => ({
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { differing, isSame, saidAll, valueAt } = await import('$lib/document/laid');
+const { differing, isSame, saidAll, valueAt } = await import('$lib/project/model/laid');
 const { designNow } = await import('$lib/document/held-choices');
 const { chooseType } = await import('$lib/document/held-types.svelte');
 const { newForBox } = await import('$lib/document/boxes');

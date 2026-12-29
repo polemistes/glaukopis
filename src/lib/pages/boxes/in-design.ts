@@ -6,7 +6,7 @@
  * over the project, tested on their own; whoever calls one that changes something makes the step of undo.
  */
 
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
 import {
   chainOf,

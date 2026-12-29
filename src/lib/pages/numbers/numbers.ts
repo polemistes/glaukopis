@@ -14,7 +14,7 @@
  */
 
 import type { NumbersHold, NumbersTold, PageNumbers, Spot } from '$lib/api/pages';
-import { saidIn } from '$lib/document/design-paths';
+import { saidIn } from '$lib/project/model/design-paths';
 import { designOf, sayDesignIn } from '$lib/document/designs';
 import { heldAt } from '$lib/document/documents.svelte';
 import { t } from '$lib/i18n';

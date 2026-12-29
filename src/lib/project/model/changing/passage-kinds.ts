@@ -3,7 +3,7 @@
  * them, saying what each is based on, deleting them. How a kind looks is
  * the design's, under its id, and said in the panel of everything about it.
  * These are methods of `Project`, which takes them in (see there). The
- * kinds that a document has of its design are not here: see `document/kinds-whole.ts`.
+ * kinds that a document has of its design are not here: see `project/model/kinds-whole.ts`.
  */
 
 import { generateKeyBetween } from 'fractional-indexing';

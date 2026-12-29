@@ -14,7 +14,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { takeBrought } from './boxes';
 import { choiceUnnamed, optionAsNow, pathsIn, withOption } from './choices';
 import { heldAt, holderOf } from './documents.svelte';
-import { isSame, valueAt, withChanges, type Said } from './laid';
+import { isSame, valueAt, withChanges, type Said } from '$lib/project/model/laid';
 
 /** The whole design of a document as its type and all that is said of its pages have it. */
 export function designNow(project: Project, at: string): Said {

@@ -40,7 +40,7 @@ import { partOf } from '$lib/project/model/parts';
 import { subtree } from '$lib/project/model/tree';
 import { elementOf } from './boxes';
 import { optionDesigns, savedChoices } from './choices';
-import { asStep } from './design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { levelsAt } from './levels';
 import { designOf } from './designs';
 import { standsText } from './stands';

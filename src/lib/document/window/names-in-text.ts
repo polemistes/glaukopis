@@ -25,7 +25,7 @@ import type { Contributor } from '$lib/api/people';
 import { Matcher, NO_OPTIONS, type Made } from '$lib/search/matching';
 import { bodyPassages, titlePassage } from '$lib/search/passages';
 import { designNow } from '../held-choices';
-import { isRecord, saidAll } from '../laid';
+import { isRecord, saidAll } from '$lib/project/model/laid';
 
 /** What the window has that is not kept yet, said of the element the document is of. */
 export interface AsWritten {

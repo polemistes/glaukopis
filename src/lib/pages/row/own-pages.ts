@@ -6,7 +6,7 @@
  */
 
 import type { PageMap, PageOf } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { designPath } from '../laying';

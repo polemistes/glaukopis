@@ -31,7 +31,7 @@ import {
 import { captionRead } from '$lib/document/captions';
 import { carriedLooked } from '$lib/document/carrying-fonts';
 import { documents, heldAt, typeIdAt } from '$lib/document/documents.svelte';
-import { kindsKept } from '$lib/document/kinds-whole';
+import { kindsKept } from '$lib/project/model/kinds-whole';
 import type { Project } from '$lib/project/model/project.svelte';
 import { pagesAsked } from '../request';
 import { chooseTypeTold } from './chosen';

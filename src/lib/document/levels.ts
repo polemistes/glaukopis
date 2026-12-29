@@ -7,7 +7,7 @@
  * writer's own is added to the document's design with an id that is made up.
  */
 
-import { saidIn } from './design-paths';
+import { saidIn } from '$lib/project/model/design-paths';
 import { designOf, designWithin } from './designs';
 import { inLanguage } from './words';
 import { typesetAt, typesetOver } from './documents.svelte';

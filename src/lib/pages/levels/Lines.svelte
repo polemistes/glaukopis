@@ -5,7 +5,7 @@
    * where it is written is `lines.ts`.
    */
   import { tick } from 'svelte';
-  import { asStep } from '$lib/document/design-paths';
+  import { asStep } from '$lib/project/model/design-paths';
   import { namesIn } from '$lib/document/words';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';

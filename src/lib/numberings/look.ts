@@ -6,7 +6,7 @@
 
 import type { Numbering, NumberPosition } from '$lib/api/numberings';
 import type { FontSaid } from '$lib/api/pages';
-import { isRecord, isSame } from '$lib/document/laid';
+import { isRecord, isSame } from '$lib/project/model/laid';
 import { designReader } from '$lib/document/levels';
 import { fontIn } from '$lib/fonts/said';
 import type { Project } from '$lib/project/model/project.svelte';

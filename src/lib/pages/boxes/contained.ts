@@ -8,7 +8,7 @@
 
 import type { BoxSaid, MapBox, PageOf } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { kindName } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { kindsAt } from '$lib/project/model/document-kinds';

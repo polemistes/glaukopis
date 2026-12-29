@@ -49,7 +49,7 @@
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
-import { asStep, fromStep, saidIn } from '$lib/document/design-paths';
+import { asStep, fromStep, saidIn } from '$lib/project/model/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';

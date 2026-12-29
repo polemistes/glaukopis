@@ -8,7 +8,7 @@ import {
   wholeChoices,
   withOption,
 } from './choices';
-import { laidOver, putAt, takeAt, valueAt, withChanges, type Said } from './laid';
+import { laidOver, putAt, takeAt, valueAt, withChanges, type Said } from '$lib/project/model/laid';
 import { choiceOfType, designOfType, TYPES, typeOf } from './typed';
 
 const BOXES = 'pages/text/boxes';

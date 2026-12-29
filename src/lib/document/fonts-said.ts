@@ -12,7 +12,7 @@ import { familyKey } from '$lib/fonts/fonts.svelte';
 import { familyOf, fontIn, scriptsOf, withScript } from '$lib/fonts/said';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf, isTypeset } from './documents.svelte';
-import { putAt, saidAll, valueAt, withChanges, type Said } from './laid';
+import { putAt, saidAll, valueAt, withChanges, type Said } from '$lib/project/model/laid';
 
 /** A font chosen for a script, where one was asked for that lacks letters of it. */
 export interface FontFor {

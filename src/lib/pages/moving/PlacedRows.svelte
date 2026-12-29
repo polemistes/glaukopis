@@ -7,7 +7,7 @@
    */
   import type { BoxSaid } from '$lib/api/pages';
   import { sayDesignIn } from '$lib/document/designs';
-  import { asStep } from '$lib/document/design-paths';
+  import { asStep } from '$lib/project/model/design-paths';
   import { t } from '$lib/i18n';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';

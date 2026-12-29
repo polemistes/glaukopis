@@ -23,7 +23,7 @@ import {
   takeOption,
 } from '$lib/document/held-choices';
 import { heldAt, holderOf } from '$lib/document/documents.svelte';
-import type { Said } from '$lib/document/laid';
+import type { Said } from '$lib/project/model/laid';
 import type { Project } from '$lib/project/model/project.svelte';
 
 /** Those in which the change of an option was begun and not ended: followed by what reads it, where a view of the pages is there. */

@@ -4,7 +4,7 @@
  * text as the document model (`Block`), and what else is said of it; the
  * links among them; the labels, the kinds of paragraph and of words of the
  * project's own that they use, with those that the design of their document has
- * and what it says of either (`document/kinds-whole.ts`), and the parts of the writer's own of their
+ * and what it says of either (`project/model/kinds-whole.ts`), and the parts of the writer's own of their
  * documents that they are set as (`document/levels.ts`); and what the project keeps of the works
  * they cite. It holds nothing of the project it came from, so it can be
  * made again after that project is closed.
@@ -50,7 +50,7 @@ import {
 import type { ThreadCarried } from '$lib/project/model/changing/comments';
 import { typesetAt } from '$lib/document/documents.svelte';
 import { bringKindsOf } from '$lib/document/kinds-of-types';
-import { kindsTaken, kindsWith, type KindWhole } from '$lib/document/kinds-whole';
+import { kindsTaken, kindsWith, type KindWhole } from '$lib/project/model/kinds-whole';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';

@@ -21,7 +21,7 @@ const { heldAt } = await import('./documents.svelte');
 const { changedOption, optionIn } = await import('./choices');
 const { choicesOf, designNow, newChoice, newOption, sayChoice, takeOption } =
   await import('./held-choices');
-const { valueAt } = await import('./laid');
+const { valueAt } = await import('$lib/project/model/laid');
 const { newForBox } = await import('./boxes');
 
 async function aDocument(id: string) {

@@ -14,10 +14,10 @@ import { kindsAt, type KindThere } from '$lib/project/model/document-kinds';
 import { CAPTION_KINDS, isOfWords, ordinaryKind } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { beginsOf, captionRead, type CaptionSaid } from './captions';
-import { asStep } from './design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { sayDesignIn } from './designs';
 import { heldAt, holderOf, typesetAt } from './documents.svelte';
-import { isRecord, valueAt } from './laid';
+import { isRecord, valueAt } from '$lib/project/model/laid';
 import { designReader } from './levels';
 
 /** The kind that every document has on Ctrl+Alt+0 and in its menu, and that begins with nothing. */

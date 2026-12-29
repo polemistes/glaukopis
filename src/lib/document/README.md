@@ -12,13 +12,11 @@ there are, and what a document reads of the one it holds.
 | `documents.svelte.ts` | What is typeset (`isTypeset`, `typesetAt`), the types and styles of the computer, and what is asked of a document: `holderOf`, `typeAt`, `templateUsed`, `documentRequest` |
 | `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
 | `boxes.ts` | *Boxes*, in which what the boxes on the pages show stands: what a type brings, made there and let go again, and new texts |
-| `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`); paths in it |
+| `designs.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`) |
 | `choices.ts`, `held-choices.ts` | *Choices*: what an option says of a design and which one a design has, as plain functions; and those that a document holds with its type, made, called something, changed and chosen |
 | `words.ts` | Words in the language of the document, said with an @ (`@figure`) |
-| `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
 | `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for a paragraph that is given the kind of a caption by hand, for *Add captions*, which numbers those that are there too, for *Update captions*, which has all that are there begin so, and where another type is chosen |
 | `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`; not of a caption), in which of the two menus it stands (`kinds/<id>/menu`, `kinds/<id>/wordsMenu`) and which stand there in what order (`kindsInMenu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
-| `kinds-whole.ts` | All that the design of a document says of a kind, by which another design can have it as it is there: for a kind that stays where another type is chosen (`kindsKept`), and one that goes along with elements into another project (`kindsWith`, `kindsTaken`), and for one that only an element which is typeset by itself has, on the pages of the document that it is a part of (`kindsWithin`) |
 | `kinds-of-types.ts`, `imported.ts` | The kinds that the document types bring: one of another type brought into a document (`bringKind`), those that come with what is read in or pasted (`bringKindsOf`, `bringPasted`), and all of them for a text in no document |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, with the numberings of the topmost element that are ticked; also as a file |

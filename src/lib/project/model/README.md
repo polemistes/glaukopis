@@ -14,6 +14,9 @@ reads it.
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what is asked of a kind, the lines of a paragraph, and the parts of a table |
 | `for-others.ts` | What another program is told that a paragraph is, by the ids of a few kinds: for what is copied and for mind maps alone |
 | `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); those by which its text is read on the pages of a document that it is a part of (`kindsOn`); and the same of a shared document alone (`kindsIn`), for the search and the history |
+| `kinds-whole.ts` | All that the design of a document says of a kind, by which another design can have it as it is there: for a kind that stays where another type is chosen (`kindsKept`), and one that goes along with elements into another project (`kindsWith`, `kindsTaken`), and for one that only an element which is typeset by itself has, on the pages of the document that it is a part of (`kindsWithin`) |
+| `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
+| `design-paths.ts` | The paths of what a design says |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |

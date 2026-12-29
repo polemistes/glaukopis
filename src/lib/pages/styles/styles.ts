@@ -6,7 +6,7 @@
 
 import type { OwnKind } from '$lib/api/documents';
 import type { KindOf } from '$lib/api/pages';
-import { isRecord } from '$lib/document/laid';
+import { isRecord } from '$lib/project/model/laid';
 import { designReader } from '$lib/document/levels';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import { isOfWords as isKindOfWords, OF_ANY_TEXT, pointOf } from '$lib/project/model/families';

@@ -9,8 +9,8 @@ import type { Choice, ElementOfType, KindsOfType, Template } from '$lib/api/temp
 import { kindsOfDesign, type KindThere } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { asStep } from './design-paths';
-import { laidOver, withChanges, type Said } from './laid';
+import { asStep } from '$lib/project/model/design-paths';
+import { laidOver, withChanges, type Said } from '$lib/project/model/laid';
 
 const files = import.meta.glob('/resources/templates/*.json', {
   import: 'default',

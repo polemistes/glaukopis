@@ -4,9 +4,9 @@
  * has `~1` for a `/` of its own and `~0` for a `~`, as the core reads them.
  */
 
-import { fromStep, isRecord } from '$lib/project/model/page-designs';
+import { fromStep, isRecord } from './page-designs';
 
-export { asStep, fromStep } from '$lib/project/model/page-designs';
+export { asStep, fromStep } from './page-designs';
 
 /**
  * What the changes of a design come to at a path: each that is said there,

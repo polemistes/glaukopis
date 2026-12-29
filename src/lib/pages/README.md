@@ -57,7 +57,7 @@ such a window comes to load the pages, and where files here depend on each other
 circle.
 
 What others need and is not of the pages does not go through a door, but to where it
-belongs: `document/design-paths.ts` and `fonts/design-names.ts` (paths and names in a
+belongs: `project/model/design-paths.ts` and `fonts/design-names.ts` (paths and names in a
 design), `editor/base/places.ts` (a place in the text, in an editor), `ui/FontField.svelte`.
 
 ## From a click to what is taken

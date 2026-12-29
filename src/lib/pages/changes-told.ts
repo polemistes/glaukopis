@@ -6,7 +6,7 @@
  */
 
 import type { DesignChanges } from '$lib/api/pages';
-import { fromStep } from '$lib/document/design-paths';
+import { fromStep } from '$lib/project/model/design-paths';
 import { nameTold } from '$lib/fonts/design-names';
 import { levelsAt, type Levels } from '$lib/document/levels';
 import { t } from '$lib/i18n';

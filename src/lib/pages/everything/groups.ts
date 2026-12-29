@@ -14,7 +14,7 @@ import {
   type CaptionSaid,
 } from '$lib/document/captions';
 import type { Inline } from '$lib/api/text';
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import { CAPTION_NUMBER, captionSide, isOfWords } from '$lib/project/model/families';
 import { kindName } from '$lib/editor/base/kinds';

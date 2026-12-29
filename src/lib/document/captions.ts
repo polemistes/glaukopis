@@ -27,7 +27,7 @@ import { saysOf } from '$lib/project/model/schema';
 import { field, paragraph } from '$lib/project/model/text';
 import { subtree } from '$lib/project/model/tree';
 import type { NodeRecord } from '$lib/project/model/types';
-import { asStep } from './design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { holderOf } from './documents.svelte';
 import { designReader } from './levels';
 import { inLanguage } from './words';

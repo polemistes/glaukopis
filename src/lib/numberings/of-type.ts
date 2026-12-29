@@ -7,10 +7,10 @@
  */
 
 import type { Numbering } from '$lib/api/numberings';
-import { asStep } from '$lib/document/design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents, heldAt, typesetAt } from '$lib/document/documents.svelte';
-import { isSame, valueAt } from '$lib/document/laid';
+import { isSame, valueAt } from '$lib/project/model/laid';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Change } from './settings';
 

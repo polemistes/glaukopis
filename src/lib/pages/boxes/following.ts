@@ -7,7 +7,7 @@
  */
 
 import { pagesLay, type CarriesSaid, type Laid, type PageMap } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
+import { asStep } from '$lib/project/model/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { optionChanged } from '../choosing/changing.svelte';

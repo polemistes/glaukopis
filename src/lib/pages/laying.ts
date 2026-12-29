@@ -14,7 +14,7 @@
  */
 
 import { pagesLay, type Laid, type Laying, type PageLaid, type PageOf } from '$lib/api/pages';
-import { asStep, fromStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';

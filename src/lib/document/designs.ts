@@ -17,7 +17,7 @@ import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf, isTypeset, type TypeHolder } from './documents.svelte';
-import { kindsWithin } from './kinds-whole';
+import { kindsWithin } from '$lib/project/model/kinds-whole';
 
 /** What of a request for pages says how they are made. */
 export type DesignAsked = Pick<

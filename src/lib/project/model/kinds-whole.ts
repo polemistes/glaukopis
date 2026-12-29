@@ -1,7 +1,7 @@
 /**
  * All that is said of a kind of paragraph or of words in the design of a document, by which another design can have it as it
  * is there: what it is (`kinds/<id>` in the design), and how it looks, by its style and those that are named from that. So a
- * kind stays in a document that is given another type (`held-types.svelte.ts`), and goes along with the texts that are of it
+ * kind stays in a document that is given another type (`document/held-types.svelte.ts`), and goes along with the texts that are of it
  * into another project (`projects/portable.ts`): the document says it itself from then on. And so a text that is typeset by
  * itself has its own kinds on the pages of the document that it is a part of, where that has them not (`kindsWithin`): there
  * nothing is said of them by that document, which is asked for with them each time.
@@ -13,12 +13,12 @@
 
 import type { OwnKind } from '$lib/api/documents';
 import type { DesignChanges, KindsWithin } from '$lib/api/pages';
-import { isStyleOf } from '$lib/project/model/changing/designs';
-import { HELD_TYPE, heldTypeOf, type HeldType } from '$lib/project/model/changing/held-types';
-import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
-import { kindsAt, kindsLacked } from '$lib/project/model/document-kinds';
-import type { Project } from '$lib/project/model/project.svelte';
-import type { DocumentSettings } from '$lib/project/model/types';
+import { isStyleOf } from './changing/designs';
+import { HELD_TYPE, heldTypeOf, type HeldType } from './changing/held-types';
+import { kindsCarried } from './changing/passage-kinds';
+import { kindsAt, kindsLacked } from './document-kinds';
+import type { Project } from './project.svelte';
+import type { DocumentSettings } from './types';
 import { asStep, fromStep } from './design-paths';
 import { isRecord, valueAt, withChanges, type Said } from './laid';
 

@@ -8,11 +8,11 @@
 import type { Design, DesignChanges } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { partSpec } from '$lib/project/model/parts';
-import { asStep, fromStep } from './design-paths';
+import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { documents, isTypeset } from './documents.svelte';
 import { isAnother } from './held-types.svelte';
-import { kindsKept } from './kinds-whole';
-import { withChanges } from './laid';
+import { kindsKept } from '$lib/project/model/kinds-whole';
+import { withChanges } from '$lib/project/model/laid';
 
 /**
  * What is said to hold within the elements under `at` that a design has
