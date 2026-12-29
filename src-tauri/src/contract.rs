@@ -1090,6 +1090,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             numbers: glaukopis_core::document::numberings::Numbers::Lines,
             position: glaukopis_core::document::numberings::NumberPosition::Left,
         }],
+        by_pages: false,
     };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),

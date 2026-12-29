@@ -261,6 +261,8 @@ impl<'a> Reading<'a> {
                     self.anchor = name.or(self.anchor);
                     self.blocks(node, flow);
                 }
+                // What a box shows, which waits to be hung (`boxes.rs`): its text begins anew.
+                "frame" | "text-box" => self.blocks(node, &mut Flow::new(true)),
                 // What Pandoc makes of the lists is made anew where they are to stand.
                 "table-of-content" | "illustration-index" | "table-index" => self.edit(range(&node), ""),
                 _ => {}
@@ -1208,7 +1210,8 @@ impl Reading<'_> {
         }
         made.push_str(&self.cells.styles());
         made.push_str(&super::tables::rows());
-        let (content, boxes) = crate::export::frames::with_styles(&self.applied().replace("<!--gk:counted-->", ""));
+        let content = crate::export::boxes::moved(&self.applied().replace("<!--gk:counted-->", ""));
+        let (content, boxes) = crate::export::frames::with_styles(&content);
         made.push_str(&boxes);
         Written {
             content: with_styles(&content, &made),

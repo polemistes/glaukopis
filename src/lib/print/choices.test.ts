@@ -3,6 +3,7 @@ import type { Choices, Offered } from '$lib/api/documents';
 import {
   AT_FIRST,
   asSet,
+  asksPages,
   choicesOf,
   isSame,
   ofSet,
@@ -20,6 +21,7 @@ const offered = (...numberings: Offered['numberings']): Offered => ({
   boxes: false,
   annotations: true,
   numberings,
+  byPages: false,
 });
 const verses = {
   key: 'a/l',
@@ -32,6 +34,21 @@ const lines = {
   numbers: 'page-lines',
   position: 'right',
 } as const satisfies Offered['numberings'][number];
+
+describe('the pages', () => {
+  it('are asked where something is chosen that they alone know, and for no other file', () => {
+    const has = offered(verses, lines);
+    const of = (more: Partial<Choices>) => asksPages({ ...AT_FIRST, ...more }, has);
+    expect(of({})).toBe(false);
+    expect(of({ boxes: 'near' })).toBe(true);
+    expect(of({ fields: 'words' })).toBe(true);
+    // Lines as they are written are counted without them, and those of the page are not.
+    expect(of({ numberings: { 'a/l': { way: 'line' } } })).toBe(false);
+    expect(of({ numberings: { 'b/m': { way: 'frames' } } })).toBe(true);
+    expect(of({ numberings: { 'b/m': { way: 'counted' } } })).toBe(false);
+    expect(asksPages(AT_FIRST, { ...has, byPages: true })).toBe(true);
+  });
+});
 
 describe('what is chosen of a file for Word or Writer', () => {
   it('is as at first where it was not kept, or cannot be read', () => {

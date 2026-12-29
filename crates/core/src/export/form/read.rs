@@ -1,6 +1,6 @@
 //! The design of a document read for the files that have no pages of ours.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -9,10 +9,13 @@ use super::*;
 use crate::document::kinds::{self, OwnKind, Point, facts};
 use crate::document::numberings::Numbered as Counted;
 use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
+use crate::export::choices::{Boxes, OfPages};
+use crate::export::frames::Across;
 use crate::export::numbers;
+use crate::export::on_pages::{Asked, Puts};
 use crate::templates::kinds as parts;
 use glaukopis_pages::{
-    BoxDesign, Carries, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told,
+    BoxDesign, Carries, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Shape, Shows, Sign, TEXT, Told,
 };
 
 /// A font so heavy is bold.
@@ -213,26 +216,87 @@ impl Reading<'_> {
     }
 
     /// Whether boxes show something on some pages of the document that the running text does not hold, but for what is
-    /// alike at the head or the foot.
-    fn is_boxed(&self, doc: &Document) -> bool {
+    /// alike at the head or the foot; and how many elements they show that are in no text. The name and the number of an
+    /// element are of the text of a file, whatever box has them.
+    fn in_boxes(&self, doc: &Document, nearer: &Nearer) -> (bool, u32) {
         let mut pages: Vec<String> = self.told.iter().flat_map(|t| t.pages.clone()).collect();
         pages.extend(self.design.pages_of(None).into_iter().map(|one| one.design));
         pages.push(TEXT.to_owned());
+        // Those that single pages have of their own.
+        pages.extend(
+            self.design.pages.iter().filter(|(_, said)| said.contains_key("own")).map(|(name, _)| name.clone()),
+        );
         pages.sort();
         pages.dedup();
-        pages.iter().any(|name| {
+        let (mut some, mut alone) = (false, BTreeSet::new());
+        let mut has = |carries: &Carries, is_seen: bool| match carries {
+            Carries::Text | Carries::Notes | Carries::Name | Carries::Number => {}
+            Carries::Nothing => some |= is_seen,
+            Carries::Figure(id) => some |= !id.is_empty(),
+            Carries::Element(id) => {
+                let is_it = |of: &Option<String>| of.as_ref() == Some(id);
+                some |= doc.sections.iter().chain(&doc.boxed).any(|of| is_it(&of.element))
+                    || doc.parts.iter().any(|part| {
+                        is_it(&part.element) || part.sections.iter().any(|section| is_it(&section.element))
+                    });
+                alone.extend(
+                    doc.boxed.iter().filter_map(|of| of.element.as_ref().filter(|other| *other == id)).cloned(),
+                );
+            }
+        };
+        for name in &pages {
             let page = self.design.page(name, false);
-            page.in_order().iter().any(|(_, of)| match &of.carries {
-                Carries::Text | Carries::Notes => false,
-                Carries::Nothing => of.ground.is_some() || of.style.contains_key("border"),
-                Carries::Name | Carries::Number | Carries::Figure(_) => true,
-                Carries::Element(id) => {
-                    let is_there = doc.boxed.iter().any(|section| section.element.as_ref() == Some(id));
-                    let is_alike = of.repeats().is_some() && at_edge(&of.place(&page, false, None), &page).is_some();
-                    is_there && !is_alike
+            for (_, of) in page.in_order() {
+                if of.repeats().is_none() || self.edge_of(&of, &page, doc).is_none() {
+                    has(&of.carries, of.shape == Shape::Square && (of.ground.is_some() || of.border.is_some()));
                 }
-            })
+            }
+        }
+        for one in nearer.adjusted.iter().filter(|one| one.drawn) {
+            let carries = one.said.get("carries").cloned().and_then(|of| serde_json::from_value(of).ok());
+            let is_seen = one.said.contains_key("ground") || one.said.contains_key("border");
+            has(&carries.unwrap_or_default(), is_seen && !one.said.contains_key("shape"));
+        }
+        (some, alone.len() as u32)
+    }
+
+    /// A box that is alike on every page and stands elsewhere than at the head or the foot, as it hangs on the head of the
+    /// page: a ground alone, or words, which are so high.
+    fn elsewhere(&self, of: &BoxDesign, page: &PageDesign, left: bool, high: Option<f64>) -> Frame {
+        let Rect { x, y, width, height } = of.place(page, left, high);
+        let hex = |colour: &Option<String>| colour.as_deref().and_then(glaukopis_pages::hex_colour);
+        let border = hex(&of.border).filter(|_| of.border_width > 0.0).map(|colour| Border {
+            colour,
+            width: of.border_width,
+            top: true,
+            bottom: true,
+            start: true,
+            end: true,
+        });
+        let room = [of.inset_top, of.inset_bottom, of.inset_start, of.inset_end];
+        let line = if border.is_some() { of.border_width } else { 0.0 };
+        let inset = room.map(|room| room.unwrap_or(of.inset) + line);
+        let frame = Frame::of_box(width, height, inset, hex(&of.ground), border);
+        Frame { across: Across::From(x), down: y, on_page: true, behind: true, ..frame }
+    }
+
+    /// Whether a box that is the same on every page stands at the head of it, 0, or at its foot, 1.
+    fn edge_of(&self, of: &BoxDesign, page: &PageDesign, doc: &Document) -> Option<usize> {
+        image_at_edge(of, page, false, self.images).or_else(|| {
+            let texts: Vec<_> = repeated(of, &doc.boxed).collect();
+            at_edge(&of.place(page, false, Some(self.high(of, &texts)?)), page)
         })
+    }
+
+    /// How high the words are that a box shows alike on every page.
+    fn high(&self, of: &BoxDesign, texts: &[(&str, &[Inline])]) -> Option<f64> {
+        let (kind, _) = texts.first()?;
+        Some(self.look_in(of, kind).line_spacing * texts.len() as f64)
+    }
+
+    /// How a paragraph of a kind looks in a box that shows an element alike on every page.
+    fn look_in(&self, of: &BoxDesign, kind: &str) -> Look {
+        self.design.in_box(of, kind, self.own, of.repeats().and_then(|id| self.within.get(id)))
     }
 
     /// What the boxes of a page have at its head, and at its foot, of what is the same on every page that has them.
@@ -246,17 +310,27 @@ impl Reading<'_> {
                 out[at].sides.pictures.extend(self.images.flat(&of, &page, left));
                 continue;
             }
+            if let Some(flat) = self.images.flat(&of, &page, left) {
+                out[0].sides.elsewhere.push(flat);
+                continue;
+            }
+            let is_seen = of.shape == Shape::Square && (of.ground.is_some() || of.border.is_some());
+            if of.carries == Carries::Nothing && is_seen {
+                out[0].sides.frames.push((self.elsewhere(&of, &page, left, None), Vec::new()));
+                continue;
+            }
             let texts: Vec<_> = repeated(&of, &doc.boxed).collect();
-            let Some((kind, _)) = texts.first() else { continue };
-            let within = of.repeats().and_then(|id| self.within.get(id));
-            let look = self.design.in_box(&of, kind, self.own, within);
-            let high = look.line_spacing * texts.len() as f64;
+            let Some(((kind, _), high)) = texts.first().zip(self.high(&of, &texts)) else { continue };
+            let look = self.look_in(&of, kind);
             let rect = of.place(&page, left, Some(high));
-            let Some(at) = at_edge(&rect, &page) else { continue };
             let items = self.items(texts.iter().map(|(_, content)| *content), doc);
             if items.is_empty() {
                 continue;
             }
+            let Some(at) = at_edge(&rect, &page) else {
+                out[0].sides.frames.push((self.elsewhere(&of, &page, left, Some(high)), items));
+                continue;
+            };
             let spine = if left { page.outer } else { page.inner };
             let wide = (page.width - page.inner - page.outer).max(1.0);
             let where_ = match look.align.on(left) {
@@ -860,18 +934,75 @@ impl Form {
     pub fn made_for(doc: &mut Document, design: &Design, nearer: &Nearer, made: MadeFor) -> Form {
         let images = made.pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
         name_all(doc);
+        let with_boxes = made.pages.is_some_and(|(_, choices)| choices.boxes != Boxes::Out);
         let (told, in_texts) = match made.word_processor {
+            true if with_boxes => glaukopis_pages::told_where_written(doc, design, nearer),
             true => glaukopis_pages::told_with_kinds(doc, design, nearer),
             false => glaukopis_pages::told(doc, design, nearer),
         };
+        // What boxes alone show is of the text of such a file, after all the rest, until it is taken to where it comes.
+        if with_boxes {
+            doc.sections.extend(doc.boxed.iter().cloned());
+        }
         let counted = numbers::counted(doc, design, &told);
         let mut form = Form::told(doc, design, nearer, (&told, in_texts, &counted), &images);
-        form.refers = numbers::written_into(doc, &counted);
+        let mut puts = Puts::default();
+        if let Some((pages, choices)) = made.pages {
+            let is_alike = |of: &str| form.alike_on.iter().any(|other| other == of);
+            let at_the_end = |key: &str| {
+                let side = form.numbered_by.get(key).and_then(Numbered::side);
+                matches!(side, Some(Side::Right | Side::Outer))
+            };
+            let is_quiet = |page: &str| {
+                let speaks = |page: &str| speaks(design, page, &doc.boxed, &images);
+                speaks(TEXT) && !speaks(page) && choices.edges == OfPages::Pages
+            };
+            let ask = Asked { is_alike: &is_alike, is_quiet: &is_quiet, at_the_end: &at_the_end };
+            let (on_pages, its) = OnPages::of(doc, pages, choices, &ask);
+            (form.on_pages, form.by_pages, puts) = (on_pages, true, its);
+            form.has_looks_of_boxes(doc, design, nearer, pages);
+        }
+        form.refers = numbers::written_into(doc, &counted, &puts);
         form.theres = settle(doc, design, &told, &images);
         if made.word_processor {
             form.has_kinds_of(doc, design, nearer);
         }
         form
+    }
+
+    /// Has a style for the text in each box that hangs and says how its text looks, one for all that say the same.
+    fn has_looks_of_boxes(&mut self, doc: &Document, design: &Design, nearer: &Nearer, pages: &ForFiles) {
+        let images = Repeated::default();
+        let r = Reading {
+            design,
+            own: &doc.kinds,
+            within: &nearer.within,
+            language: doc.language.as_deref(),
+            told: &[],
+            images: &images,
+        };
+        let mut known: Vec<(Set, String)> = Vec::new();
+        for n in self.on_pages.hung.clone() {
+            let of = &pages.boxes[n];
+            let Shows::Element(id) = &of.shows else { continue };
+            if of.look.is_empty() {
+                continue;
+            }
+            let mut style = of.look.clone();
+            let text_style = style.remove("textStyle").and_then(|name| name.as_str().map(str::to_owned));
+            let there = BoxDesign { style, text_style, ..BoxDesign::default() };
+            let set = r.set_of(&design.in_box(&there, kinds::ordinary_kind(), r.own, r.within.get(id)));
+            let found = known.iter().find(|(other, _)| *other == set).map(|(_, key)| key.clone());
+            let key = found.unwrap_or_else(|| {
+                let nth = known.len() + 1;
+                let word = if nth == 1 { "Box Text".to_owned() } else { format!("Box Text {nth}") };
+                let key = format!("gk-box-{nth}");
+                self.texts.insert(key.clone(), TextStyle { word, set: set.clone() });
+                known.push((set, key.clone()));
+                key
+            });
+            self.on_pages.looks.insert(n, key);
+        }
     }
 
     /// Has the kinds that the document has in the place of those that come with the program; and those that an element has
@@ -974,6 +1105,11 @@ impl Form {
             first: first.filter(|name| name != TEXT),
         };
         let (header, footer) = (r.margin(0, &names, doc), r.margin(1, &names, doc));
+        let alike_on =
+            [Some(TEXT.to_owned()), names.first.clone(), names.opener.clone()].into_iter().flatten().collect();
+        let (boxed, in_boxes) = r.in_boxes(doc, nearer);
+        let words = header.right.frames.iter().filter(|(_, items)| !items.is_empty()).count();
+        let in_heads = (words + header.right.elsewhere.len()) as u32;
         if header.is_empty() && footer.is_empty() {
             page.numbers.numbers = Numbers::Arabic;
         }
@@ -1098,7 +1234,12 @@ impl Form {
             numbered_by,
             counted_by: None,
             plain: false,
-            boxed: r.is_boxed(doc),
+            boxed,
+            in_boxes,
+            in_heads,
+            alike_on,
+            by_pages: false,
+            on_pages: OnPages::default(),
         }
     }
 }
@@ -1162,7 +1303,7 @@ fn name_all(doc: &mut Document) {
         }
         part.sections.iter_mut().for_each(|section| of_section(section, &mut name));
     }
-    doc.sections.iter_mut().for_each(|section| of_section(section, &mut name));
+    doc.sections.iter_mut().chain(&mut doc.boxed).for_each(|section| of_section(section, &mut name));
 }
 
 /// Whether something stands at the head of a page, 0, or at its foot, 1.

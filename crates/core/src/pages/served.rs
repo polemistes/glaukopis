@@ -32,9 +32,9 @@ use crate::isolated::Ended;
 use crate::tools::{STOPPED, Tools};
 use crate::tr;
 use glaukopis_pages::{
-    About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
-    LettersLine, LookTold, Made, Nearer, Nearest, PageMap, PagesMade, Place, Read, Said, Scripts, Spot, Trouble,
-    let_go_of_letters, questions, read as read_with,
+    About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, ForFiles, Found, InStep, Lack, Laid,
+    Laying, LettersLine, LookTold, Made, Nearer, Nearest, PageMap, PagesMade, Place, Read, Said, Scripts, Spot,
+    Trouble, let_go_of_letters, questions, read as read_with,
 };
 
 /// The name of the task of the child, as `tasks.rs` knows it.
@@ -124,6 +124,8 @@ enum Ask {
     InStep(String, String),
     /// All the pages as a PDF, made for what is asked.
     Pdf(Made),
+    /// What Word and Writer can have of what is set on the pages.
+    ForFiles,
     /// What the pages lack to be printed on a press.
     Lacks,
     /// What is told of the pages laid as a booklet is asked.
@@ -154,6 +156,7 @@ enum Answer {
     InStep(Option<(usize, [usize; 2], usize)>),
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
+    ForFiles(Box<ForFiles>),
     Lacks(Vec<Lack>),
     Booklet(BookletTold),
     /// Everything asked for has been told.
@@ -271,6 +274,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
             let found = book.in_step(&a, &b);
             return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
         }
+        Ask::ForFiles => return Answer::ForFiles(Box::new(book.for_files())),
         Ask::Lacks => return Answer::Lacks(book.lacks()),
         Ask::Booklet(asked) => return Answer::Booklet(book.booklet(&asked)),
         Ask::Sides(asked, numbers) => {
@@ -607,6 +611,19 @@ pub fn pdf(work: &Path, key: &str, path: &Path, made: &Made) -> Result<()> {
     })
 }
 
+/// What Word and Writer can have of what is set on the pages of a key, as they were made last.
+pub fn for_files(work: &Path, key: &str) -> Result<ForFiles> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Err(none());
+        ask(child, &Ask::ForFiles, WRITING_TIME, &mut |answer| {
+            if let Answer::ForFiles(told) = answer {
+                out = Ok(*told);
+            }
+        })?;
+        out
+    })
+}
+
 /// What is told of the pages of a key, as they were made last, laid as a booklet is asked.
 pub fn booklet(work: &Path, key: &str, asked: &Booklet) -> Result<BookletTold> {
     of_pages(&folder(work, key), |child| {
@@ -720,6 +737,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
         | Answer::Designs(_)
         | Answer::Scripts(_)
         | Answer::InStep(_)
+        | Answer::ForFiles(_)
         | Answer::Lacks(_)
         | Answer::Booklet(_)
         | Answer::Letters(_) => {

@@ -1,13 +1,24 @@
 # The export to Word and Writer
 
-A plan, written 2026-12-28 from what the owner said. **It is being built**, on their word of 2026-12-29, in the order of *The
-order*. **Its first step is done**: the text, with its counts, captions, fields and places that are pointed to, and the
-numbers that stand in the text. **So is its second**: Word and Writer go by the kinds that the document has, and ask the list
-that comes with the program for nothing. Two signs that are drawn about words, the parentheses of a remark in a screenplay
-and the quotation marks of a mention, and that the text after a break begins anew, still go by the ids of three kinds
-(`rests_on` in `crates/core/src/export/form/read.rs`), until the look of a kind says them. **The third is done too**: the
-choices that need no pages, their rows in *Export…*, and the sets. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
-and Markdown stay as they are, and a part exported alone is no part of it.
+A plan, written 2026-12-28 from what the owner said. **It is built** (2026-12-29), on their word of the same day, in the order
+of *The order*, and waits for them to try it. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`.
+It is about Word and Writer alone. LaTeX, web pages, e-books and Markdown stay as they are, and a part exported alone is no
+part of it.
+
+What is left of it, or is otherwise than one may think:
+
+- Two signs that are drawn about words, the parentheses of a remark in a screenplay and the quotation marks of a mention,
+  and that the text after a break begins anew, still go by the ids of three kinds (`rests_on` in
+  `crates/core/src/export/form/read.rs`), until the look of a kind says them.
+- **A name or a number that has a box of its own is a heading in the text of a file**, by all ways. In a frame it would be in
+  no contents, neither in Word nor in Writer.
+- **An element of the tree that a box shows stands in the text with *Left out***, where it is written, as an image that was moved
+  does. With the other two ways it is in its box alone.
+- A note that is called in a frame is words at the foot of that: neither program has notes in one.
+- The number of a formula is words in Word, and no field.
+- A box that is turned stands upright in a file.
+- What LibreOffice makes of these files when it saves one as the other kind is its own: the ground of a page with no running
+  text is then on the next too, and numbers at the outer margin are at the right of every page.
 
 It is written so that someone who has not followed the work can build it. Read *Built beside other work*, at its end, before
 anything is changed: another piece of work goes on in the same folder at the same time.
@@ -75,7 +86,7 @@ number of the page is always a field.
 Writer, at the foot or at the end. *In frames*: each in a frame beside the line that calls it, at the side its box is on.
 
 **Boxes** are all that a box shows on a page and the running text does not hold: an element with a text of its own, an
-image, a name or a number, a ground or a border alone. What stands alike at the head and the foot of every page is not among
+image, a ground or a border alone. A name or a number is of the text of a file, whatever box shows it. What stands alike at the head and the foot of every page is not among
 them: that is *Head and foot*.
 
 - *Near the text*: the box is a frame hung on the paragraph of the running text that stood nearest to it on the page, at the
@@ -216,8 +227,6 @@ of code and a list of words that are explained, which a style cannot say: there 
 
 - **Nobody has opened these files in Word.** They are tried in LibreOffice, which reads a Word file as Word does for most of it and
   not for all. Before the first production release someone with Word looks at them, as one with Acrobat looks at the PDFs.
-- A number at the *Inner margin* or the *Outer margin* *In frames* follows the side of the page in both kinds of file. Where
-  LibreOffice saves the file of Writer as Word, it is set at the right on every page: that is LibreOffice's own.
 
 ## Questions
 

@@ -124,7 +124,8 @@ fn with_context<T>(
 
 /// Makes a document into a file of any kind but a PDF, which is its pages as
 /// they are shown (`pages.rs`). With a ticket, the making can be stopped
-/// while it goes on.
+/// while it goes on. With the key of pages that are made of the same document,
+/// Word and Writer have what was chosen of what is set on these.
 #[tauri::command(async)]
 pub fn document_export(
     state: State<'_, AppState>,
@@ -133,10 +134,15 @@ pub fn document_export(
     path: String,
     options: Option<ExportOptions>,
     ticket: Option<String>,
+    pages: Option<String>,
 ) -> CommandResult<Exported> {
     let work = Work::begin(ticket);
+    let mut options = options.unwrap_or_default();
+    if let Some(key) = pages {
+        options.pages = Some(glaukopis_core::pages::for_files(&state.data.work(), &key)?);
+    }
     with_context(&state, Of::Copy, &state.exporting, |ctx| {
-        export::export_until(ctx, &request, target, Path::new(&path), &options.unwrap_or_default(), &work.stop)
+        export::export_until(ctx, &request, target, Path::new(&path), &options, &work.stop)
     })
 }
 

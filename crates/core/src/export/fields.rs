@@ -191,6 +191,10 @@ impl Converter<'_> {
             }
             Says::Page if self.has_pages() => (Some(Follows::Page), self.on_pages(id)),
             Says::Pages if self.has_pages() => (Some(Follows::Pages), self.on_pages(id)),
+            // What no word processor has a field for is what it said there, where the pages were asked.
+            Says::Next | Says::Previous | Says::Notes => {
+                (None, x.form.on_pages.said.get(id).cloned().unwrap_or_default())
+            }
             Says::Title => (Some(Follows::Title), known(&x.form.fields)),
             Says::Name | Says::Number => (x.named.by_field.get(id).cloned().map(Follows::Words), known(&x.form.fields)),
             _ => (None, known(&x.form.fields)),
@@ -209,14 +213,15 @@ impl Converter<'_> {
         out
     }
 
-    /// The number of the page that a place is on, by the name of the place.
-    pub(super) fn page_of(&self, place: &str) -> Option<Vec<Value>> {
-        self.has_pages().then(|| self.following(Some(Follows::PageOf(place.to_owned())), UNKNOWN))
+    /// The number of the page that something is on, by its id and the name of its place.
+    pub(super) fn page_of(&self, target: &str, place: &str) -> Option<Vec<Value>> {
+        let said = self.extras.form.on_pages.page_of.get(target).map_or(UNKNOWN, String::as_str);
+        self.has_pages().then(|| self.following(Some(Follows::PageOf(place.to_owned())), said))
     }
 
     /// What a field said that only the pages know.
-    fn on_pages(&self, _field: &str) -> String {
-        UNKNOWN.to_owned()
+    fn on_pages(&self, field: &str) -> String {
+        self.extras.form.on_pages.said.get(field).cloned().unwrap_or_else(|| UNKNOWN.to_owned())
     }
 
     /// What follows by itself in the file, with what it says now; the words alone where nothing does.
@@ -225,9 +230,9 @@ impl Converter<'_> {
         let mut words = Vec::new();
         tokens(said, &mut words);
         let as_words = x.has_styles() && x.choices.fields == FieldsAs::Words;
-        // The number of a page is a field all the same where nobody knows what it was.
+        // The number of a page is a field all the same where nobody has asked what it was.
         let is_known = |follows: &Follows| {
-            !matches!(follows, Follows::Page | Follows::Pages | Follows::PageOf(_)) || said != UNKNOWN
+            !matches!(follows, Follows::Page | Follows::Pages | Follows::PageOf(_)) || x.form.by_pages
         };
         let Some(follows) = follows.filter(|follows| !(x.is_apart() || as_words && is_known(follows))) else {
             return words;

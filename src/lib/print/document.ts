@@ -24,6 +24,7 @@ import {
   type Made,
   type PageDrawn,
   type PageOf,
+  type PagesMade,
 } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import { carryFonts, fontsTold } from '$lib/document/carrying-fonts';
@@ -262,6 +263,8 @@ export interface ExportAsked {
   biblatex?: boolean;
   /** For Word and Writer: what of the pages goes into the file. */
   choices?: Choices;
+  /** For Word and Writer: something of that is known by the pages alone, which are then made. */
+  byPages?: boolean;
   /** The making ends when this is aborted: it then fails, and nothing is written. */
   signal?: AbortSignal;
   /** For a PDF: what it is made for; a screen where nothing is said. */
@@ -286,22 +289,39 @@ async function exportPages(
 ): Promise<Exported> {
   // Two may be written at the same time, each from pages of its own.
   const key = kept ?? `${newId()}-export`;
+  return withPages(
+    project,
+    at,
+    { key, kept: !!kept, signal },
+    async ({ pages, trouble, fonts }) => {
+      await pagesPdf(key, path, made);
+      await carryFonts(project, fonts);
+      // The boxes that do not show all that is in them were said before the file was asked for (`PdfFor.svelte`).
+      const remarks = remarksOf(
+        pages,
+        trouble.filter((one) => one.kind !== 'over'),
+        fontsTold(project, fonts ?? []),
+      );
+      return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
+    },
+  );
+}
+
+/** Makes the pages of an element under a key, for something that is done with them, and lets go of them after it. */
+async function withPages<T>(
+  project: Project,
+  at: string,
+  { key, kept = false, signal }: { key: string; kept?: boolean; signal?: AbortSignal },
+  work: (made: PagesMade) => Promise<T>,
+): Promise<T> {
   const request = await pagesRequest(key, project, at);
   const stop = () => pagesStop(key).catch(() => {});
   try {
     signal?.throwIfAborted();
     signal?.addEventListener('abort', stop, { once: true });
-    const { pages, trouble, fonts } = await pagesMake(request);
+    const made = await pagesMake(request);
     signal?.throwIfAborted();
-    await pagesPdf(key, path, made);
-    await carryFonts(project, fonts);
-    // The boxes that do not show all that is in them were said before the file was asked for (`PdfFor.svelte`).
-    const remarks = remarksOf(
-      pages,
-      trouble.filter((one) => one.kind !== 'over'),
-      fontsTold(project, fonts ?? []),
-    );
-    return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
+    return await work(made);
   } finally {
     signal?.removeEventListener('abort', stop);
     if (!kept) await stop();
@@ -317,21 +337,26 @@ export async function exportDocument(
   path: string,
   asked: ExportAsked = {},
 ): Promise<Exported> {
-  const { biblatex = false, choices, signal } = asked;
+  const { biblatex = false, choices, byPages = false, signal } = asked;
   if (target === 'pdf') return exportPages(project, at, path, asked);
   const ticket = newId();
   const stop = () => void documentExportStop(ticket).catch(() => {});
   const request = await requestOf(project, projectId, at);
   signal?.throwIfAborted();
   signal?.addEventListener('abort', stop, { once: true });
-  try {
-    return await documentExport(
+  const make = (pages?: string) =>
+    documentExport(
       request,
       target,
       path,
       { biblatex, ...(choices ? { choices } : {}) },
       ticket,
+      pages,
     );
+  try {
+    if (!byPages) return await make();
+    const key = `${ticket}-export`;
+    return await withPages(project, at, { key, signal }, () => make(key));
   } finally {
     signal?.removeEventListener('abort', stop);
   }

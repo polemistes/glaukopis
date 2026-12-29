@@ -477,7 +477,7 @@ fn facing_of(book: &Book, n: usize) -> Option<FacingMap> {
 }
 
 /// The map of one page of a book alone.
-fn alone(book: &Book, n: usize) -> PageMap {
+pub(super) fn alone(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
     let by_line = by_lines(book, page);

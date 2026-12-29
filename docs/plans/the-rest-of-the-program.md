@@ -31,7 +31,7 @@ way. Three things decide it:
 | 6, built | A cross-reference to a place in the text | `a-place-in-the-text.md` | |
 | 6b | What the pages lacked: eight things that the owner chose | `what-the-pages-lacked.md` | |
 | 6c | More that the owner chose of the doubts about the pages | `chosen-from-the-doubts.md` | 6b |
-| 7, being built | The export to Word and Writer | `word-and-writer.md` | |
+| 7, built | The export to Word and Writer | `word-and-writer.md` | |
 | 7b, put off | The other kinds of file, and a part printed alone | one that the owner makes later; what is known is below | |
 | 8, done | The whole gone through: trials with real publications, the code, the interface | `going-through-the-whole.md` | |
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
@@ -43,7 +43,7 @@ way. Three things decide it:
   the owner has tried it.
 - **6b and 6c are built** (2026-12-26), and wait for the owner to try them, and so does **9** (2026-12-27).
 - **8 is done** (2026-12-27), and what the owner chose of what it led to is built, **10**, and waits for them to try it.
-- **7 is being built** (the owner, 2026-12-29), for Word and Writer alone. **7b**, the other
+- **7 is built** (2026-12-29), for Word and Writer alone, and waits for the owner to try it. **7b**, the other
   kinds of file and a part printed alone, is put off to a plan that the owner makes later (2026-12-26).
 
 Each goes into `main` when it is finished.

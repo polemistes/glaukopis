@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use super::choices::{Beside, InLine, Way};
 use super::form::{Numbered as Written, Side};
 use super::frames::{Frame, about};
+use super::on_pages::{MARK, Put, Puts};
 use super::pandoc::{Converter, Flavour};
 use crate::document::kinds::style_name;
 use crate::document::numberings::{NumberAt, NumberPosition, NumberSaid, Numbered, Numbering, Numbers, Refers};
@@ -68,7 +69,7 @@ fn numbers(of: &Numbering) -> &'static str {
 }
 
 /// Every element of a document with the name over it and its text.
-fn elements(doc: &Document) -> impl Iterator<Item = &Section> {
+pub(super) fn elements(doc: &Document) -> impl Iterator<Item = &Section> {
     doc.parts.iter().flat_map(|part| &part.sections).chain(&doc.sections)
 }
 
@@ -81,27 +82,42 @@ fn letters(inline: &Inline) -> u32 {
     }
 }
 
-/// Puts the numbers into the text. Gives back what every cross-reference by a numbering says, by what it points to and by
-/// the id of the numbering.
-pub(super) fn written_into(doc: &mut Document, numbered: &Numbered) -> HashMap<(String, String), String> {
+/// Puts the numbers into the text, and with them what the pages have to put there. Gives back what every cross-reference by a
+/// numbering says, by what it points to and by the id of the numbering.
+pub(super) fn written_into(doc: &mut Document, numbered: &Numbered, puts: &Puts) -> HashMap<(String, String), String> {
     let refers = refers(doc, numbered);
+    let more = |element: Option<&str>, steps: &[Step]| -> &[(u32, Put)] {
+        if puts.is_empty() {
+            return &[];
+        }
+        puts.get(&(element.map(str::to_owned), steps.to_vec())).map_or(&[], Vec::as_slice)
+    };
+    let written = |content: &mut Vec<Inline>, element: Option<&str>, steps: &[Step]| {
+        written(content, numbered, (element, steps), more(element, steps));
+    };
     for part in &mut doc.parts {
-        written(&mut part.title, numbered, part.element.as_deref(), &[Step::Name]);
+        written(&mut part.title, part.element.as_deref(), &[Step::Name]);
     }
     for section in doc.parts.iter_mut().flat_map(|part| &mut part.sections).chain(&mut doc.sections) {
         let element = section.element.clone();
         if let Some(name) = &mut section.heading {
-            written(name, numbered, element.as_deref(), &[Step::Name]);
+            written(name, element.as_deref(), &[Step::Name]);
         }
         walk_ways_mut(&mut section.blocks, &mut Vec::new(), &mut |steps, content| {
-            written(content, numbered, element.as_deref(), steps);
+            written(content, element.as_deref(), steps);
         });
     }
     refers
 }
 
-/// The numbers of one paragraph, each put before what it is of; and those of places, where they are.
-fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>, steps: &[Step]) {
+/// The numbers of one paragraph, each put before what it is of; those of places, where they are; and what more there is to
+/// put before letters of it.
+fn written(
+    content: &mut Vec<Inline>,
+    numbered: &Numbered,
+    (element, steps): (Option<&str>, &[Step]),
+    more: &[(u32, Put)],
+) {
     let printed = |one: &&NumberAt| one.number.printed.is_some();
     let every = numbered.numbers(element, steps);
     let all: Vec<&NumberAt> = every.iter().filter(printed).collect();
@@ -118,7 +134,8 @@ fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>
         });
         of_writer.map(|one| one.n).chain(of_page.iter().copied()).collect()
     };
-    if all.is_empty()
+    if more.is_empty()
+        && all.is_empty()
         && of_page.is_empty()
         && every.is_empty()
         && !content.iter().any(|inline| matches!(inline, Inline::Place { .. }))
@@ -155,12 +172,24 @@ fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>
         }));
         out.extend(beside.into_iter().map(|one| place(one, Default::default())));
     };
+    let mut more: Vec<(u32, Inline)> =
+        more.iter().map(|(at, put)| (put.settled(content, *at), put.what.clone())).collect();
+    more.sort_by_key(|(at, _)| *at);
+    let mut more = more.into_iter().peekable();
     let mut all_of = std::mem::take(content).into_iter().peekable();
     let first = all_of.next_if(|inline| matches!(inline, Inline::LineMark { .. }));
     begin(at, first.clone(), &mut out);
     at += u32::from(first.is_some());
-    while let Some(inline) = all_of.next() {
-        let long = letters(&inline);
+    while let Some(mut inline) = all_of.next() {
+        let mut long = letters(&inline);
+        while let Some((before, what)) = more.next_if(|(before, _)| *before < at + long) {
+            if let Some(first) = before.checked_sub(at).and_then(|so_far| parted(&mut inline, so_far)) {
+                long -= before - at;
+                at = before;
+                out.push(first);
+            }
+            out.push(what);
+        }
         match inline {
             // One that has no number, or none that is printed, says nothing.
             Inline::Place { marks, .. } => {
@@ -179,7 +208,62 @@ fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>
         }
         at += long;
     }
+    out.extend(more.map(|(_, what)| what));
     *content = out;
+}
+
+/// Parts some words after so many letters: gives back the first of them, and leaves the rest. Nothing where they do not
+/// part there.
+fn parted(inline: &mut Inline, after: u32) -> Option<Inline> {
+    let Inline::Text { text, marks } = inline else { return None };
+    let mut so_far = 0;
+    let (at, _) = text.char_indices().find(|(_, c)| {
+        so_far += c.len_utf16() as u32;
+        so_far > after
+    })?;
+    if at == 0 {
+        return None;
+    }
+    let rest = text.split_off(at);
+    Some(Inline::Text { text: std::mem::replace(text, rest), marks: marks.clone() })
+}
+
+impl Put {
+    /// The letter of a paragraph that it comes before: between two words where it is to stand there, before the next word or
+    /// right after the last.
+    fn settled(&self, content: &[Inline], at: u32) -> u32 {
+        let Some(between) = self.between else { return at };
+        // What is no text is neither a word nor a space.
+        let letters: Vec<Option<char>> = content
+            .iter()
+            .flat_map(|inline| match inline {
+                Inline::Text { text, .. } => {
+                    text.chars().flat_map(|c| std::iter::repeat_n(Some(c), c.len_utf16())).collect()
+                }
+                _ => vec![None],
+            })
+            .collect();
+        let of = |at: usize| letters.get(at).copied().flatten();
+        let is_space = |at: usize| of(at).is_some_and(char::is_whitespace);
+        let in_word = |c: Option<char>| c.is_some_and(|c| !c.is_whitespace());
+        let mut at = at as usize;
+        while at > 0 && in_word(of(at - 1)) && in_word(of(at)) {
+            at += 1;
+        }
+        match between {
+            InLine::Before => {
+                while is_space(at) {
+                    at += 1
+                }
+            }
+            InLine::After => {
+                while at > 0 && is_space(at - 1) {
+                    at -= 1
+                }
+            }
+        }
+        at as u32
+    }
 }
 
 /// Where what words may point to stands: the element, the way to the paragraph and the letter there. Of an element it is
@@ -187,7 +271,7 @@ fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>
 type Stands<'a> = HashMap<&'a str, (Option<&'a str>, Vec<Step>, u32)>;
 
 /// Shows each thing in a line, and in the notes in it, with the way to its paragraph and where it stands there.
-fn each<'a>(line: &'a [Inline], steps: &[Step], show: &mut dyn FnMut(&'a Inline, &[Step], u32)) {
+pub(super) fn each<'a>(line: &'a [Inline], steps: &[Step], show: &mut dyn FnMut(&'a Inline, &[Step], u32)) {
     let mut at = 0;
     for inline in line {
         show(inline, steps, at);
@@ -256,6 +340,9 @@ impl Converter<'_> {
         said: &NumberSaid,
         marks: &std::collections::BTreeMap<String, Value>,
     ) -> Vec<Value> {
+        if let Some(mark) = key.strip_prefix(MARK) {
+            return self.marked(mark);
+        }
         let Some(number) = said.number.as_deref().filter(|number| !number.trim().is_empty()) else { return Vec::new() };
         if !matches!(said.position, Some(NumberPosition::Text | NumberPosition::Above)) {
             // One at a place in the midst of a line has its words there, whichever side of the line was chosen.
@@ -398,7 +485,7 @@ mod tests {
         };
         let mut doc = Document { sections: vec![section], numberings: handed, ..Document::default() };
         let numbered = counted(&doc, &Design::plain(), &[]);
-        let refers = written_into(&mut doc, &numbered);
+        let refers = written_into(&mut doc, &numbered, &Puts::default());
         (doc, refers)
     }
 
@@ -429,6 +516,26 @@ mod tests {
         let (doc, _) = put(numberings, blocks);
         let all: Vec<String> = doc.sections[0].blocks.iter().map(said).collect();
         assert_eq!(all, ["[1]/one/|[2]two/three", "[2]/[4]In the [1]beginning, [2]and"]);
+    }
+
+    #[test]
+    fn what_the_pages_put_into_a_paragraph_stands_before_its_letter_or_between_two_words() {
+        let of = |at: u32, sign: &str, between: Option<InLine>| {
+            let said = NumberSaid { number: Some(sign.into()), ..NumberSaid::default() };
+            (at, Put { what: Inline::Place { numbering: "x".into(), said, marks: Default::default() }, between })
+        };
+        let put = |more: &[(u32, Put)]| {
+            let mut content = vec![text("One 😀 two"), Inline::Break, text("three")];
+            let nothing = Numbered::of(&Document::default(), &[], &|_| true, &|_| None);
+            written(&mut content, &nothing, (None, &[]), more);
+            said(&para(content))
+        };
+        // The emoji counts two, and the break one.
+        let all = [of(0, "a", None), of(6, "b", None), of(11, "c", None), of(u32::MAX, "d", None)];
+        assert_eq!(put(&all), "[a]One 😀[b] two/[c]three[d]");
+        // Within a word it comes after that: before the next, or right after its own.
+        assert_eq!(put(&[of(1, "5", Some(InLine::Before))]), "One [5]😀 two/three");
+        assert_eq!(put(&[of(1, "5", Some(InLine::After)), of(7, "6", Some(InLine::After))]), "One[5] 😀[6] two/three");
     }
 
     #[test]

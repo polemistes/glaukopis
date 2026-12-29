@@ -67,6 +67,9 @@ pub use served::booklet;
 /// Draws sides of the sheets of a booklet.
 pub use served::sides;
 
+/// What Word and Writer can have of what is set on the pages.
+pub use served::for_files;
+
 /// What the pages lack to be printed on a press.
 pub use served::lacks;
 

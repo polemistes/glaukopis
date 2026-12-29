@@ -2358,8 +2358,9 @@ another document type, what the old one put in *Boxes* goes with it, but not wha
 written in.
 
 Files for Word, Writer and LaTeX have the header and the footer of the pages from *Boxes*, and
-those for Word and Writer the images there too. Nothing else that stands in *Boxes* is in any
-file but a PDF. An element that stands elsewhere is in every kind of file, where it stands in the tree.
+those for Word and Writer the images there too. What else stands in *Boxes* is in those two where you
+choose it as the file is made (see *The other kinds of file*), and in no other but a PDF. An element that
+stands elsewhere is in every kind of file, where it stands in the tree.
 
 Select a box on a page, and the panel says what it contains, after **Contains**. Press that
 to choose:
@@ -3970,9 +3971,17 @@ Caption*, with the numbers the pages have.
 | **Head and foot** | **As on the pages**, or **None** |
 | **Page breaks** | **As on the pages**, or **None**: no element begins a page |
 | **Columns** | **One**; or **As on the pages**, as many as the text has there |
-| **Fields** | **As fields**, which follow when the file is changed: the numbers of pages, the title, the name and the number of an element, a *Count* and a cross-reference by the page. Or **As words**: what they say now |
+| **Fields** | **As fields**, which follow when the file is changed: the numbers of pages, the title, the name and the number of an element, a *Count* and a cross-reference by the page. Or **As words**: what they say now, the numbers of pages as **Pages** has them |
 | **Notes in the margin** | **As footnotes**; or **In frames**, each in the margin beside the line that calls it |
+| **Boxes** | **Left out**. **Near the text**: each is a frame, hung on the paragraph that it stood nearest to, as wide and as high as on the pages, with its ground and its border, and goes where that paragraph goes. **In the text**: what it shows stands as paragraphs and images after that paragraph |
 | **Annotations**, and each numbering in a margin by its name | **Left out**. **In the line**: part of the line, **Before** or **After** its words, with a **Tab** or some spaces between. **In frames**: small text boxes in the margin, which go with their lines. A numbering of lines can also be **Word’s line numbers** or **Writer’s line numbers**: the lines are then counted by that program, as they fall there. One numbering of a document can be so |
+
+**Boxes** are what stands in a box of its own on the pages: a text, an image or a table that you moved there, a coloured ground. An
+element or an image that stands in your text, and that a box shows, is where you wrote it when boxes are left out, and else in
+its box alone. The name and the number of an element are always headings in the text, since the contents are made of these. A
+page with nothing but boxes, as a cover, is a page of its own in the file, with its boxes where they stood. What is the same on
+every page hangs on the head of each with **Near the text**. A note that is called in a frame is words at the foot of that, as neither Word nor
+Writer has notes in one. Lines and shapes that you have drawn, and the grounds of whole pages, are in no such file.
 
 What is left out is said when the file is made, with how many there were. What you choose is kept with the document, and is the
 same the next time. **Save as…** keeps it under a name as well, for every document, one for each who asks you for files: choose

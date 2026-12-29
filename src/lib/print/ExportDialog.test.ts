@@ -441,6 +441,7 @@ describe('a file for Word or Writer', () => {
     boxes: false,
     annotations: false,
     numberings: [{ key: 'a/l', name: 'Verses', numbers: 'lines', position: 'left' }],
+    byPages: false,
     ...more,
   });
 

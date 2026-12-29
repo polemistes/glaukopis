@@ -6,6 +6,7 @@ use super::booklet::{self, Booklet, Told as BookletTold};
 use super::designs::{DesignShown, designs_of};
 use super::drawing;
 use super::everything::{AskedOf, everything};
+use super::for_files::{ForFiles, for_files};
 use super::lacks::{self, Lack};
 use super::laying::{self, Laid, Laying};
 use super::letters::{self, LettersLine, Nearest};
@@ -116,6 +117,11 @@ impl Book {
     /// The pages as a PDF made for what is asked.
     pub fn pdf(&self, about: &About, made: &Made) -> Result<Vec<u8>> {
         pdf::asked(self, about, made)
+    }
+
+    /// What Word and Writer can have of what is set on the pages.
+    pub fn for_files(&self) -> ForFiles {
+        for_files(self)
     }
 
     /// What the pages lack to be printed on a press.

@@ -16,7 +16,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 | `fields.rs` | Fields, and the counts and captions among them: the fields of Word and Writer that say the same, and what the lists list |
 | `choices.rs` | What is chosen of a file for Word or Writer (`Choices`), what of it a document has (`offered`), and what was left out by it |
 | `numbers.rs` | The numbers of a text and the annotations of its lines, put among its words before it is written, by the way that was chosen |
-| `frames.rs` | A small text box, as Word and as Writer have it: where it hangs, how large it is and what is about it |
+| `frames.rs` | A text box or a frame, as Word and as Writer have it: where it hangs, how large it is and what is about it |
+| `on_pages.rs` | What the pages told of the document, laid to its text: what fields said, the numbers of the lines as they fell, and where each box has its place |
+| `boxes.rs` | What boxes show: taken out of the text, written as any text is, and hung or put where it comes |
 | `made.rs`, `ranged.rs` | What Glaukopis makes, such as contents and bibliographies, also under a chapter, and the citations worked out for each |
 | `word/`, `writer/`, `latex.rs`, `web.rs` | Each kind of file: its styles, and what is set right in it |
 | `after.rs`, `package.rs` | What several of them need: the properties of a file, and a file as the zip it is |
@@ -45,6 +47,13 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 - **A choice lets go of a part of `Form`** (`Form::chosen`), and what writes the file asks the form alone: *Plain* leaves the
   styles their names, *None* takes the head and the foot out of the page. A new choice is a field of `Choices` with what holds
   at first, a line of `offered`, and a row in the window (`src/lib/print/FileChoices.svelte`).
+- **The pages are asked by whoever has them, and never from here.** What they tell comes with the options
+  (`ExportOptions::pages`, `ForFiles` of the engine), and only where a choice needs it. It is told by letters of the text as
+  it is written, so all of it is put into the text at once, with the numbers (`numbers.rs`, `written`), before anything else
+  changes it.
+- **What hangs is written last**, in its frame, between two remarks (`gkbox-begins`), so that all that sets the file right
+  reads it as it reads any text; and is moved to where it hangs when that is done (`boxes::moved`).
+- **A name and a number are of the text**, whatever box shows them: a contents is made of headings.
 - **A frame hangs on the letter at which it is put**, and never on the page: in Word on the column and the line, in Writer on
   the character. So it goes with its line. At the inner or the outer margin it is set from the edge of the page that is
   inside or outside, which both programs know. What stands in it is in styles of the file.
@@ -63,6 +72,6 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 ## Tests
 
 `cargo test -p glaukopis-core --lib export::`, half a minute. They make whole documents with
-Pandoc and look into the files (`tests/`), and are passed over where it is not installed. Three
-are run by hand: LaTeX set to a PDF (`tests/latex.rs`) and files to look at (`tests/web.rs`, and `tests/choices.rs` for what
-can be chosen).
+Pandoc and look into the files (`tests/`), and are passed over where it is not installed. Four
+are run by hand: LaTeX set to a PDF (`tests/latex.rs`) and files to look at (`tests/web.rs`, and `tests/choices.rs`
+and `tests/boxes.rs` for what can be chosen).

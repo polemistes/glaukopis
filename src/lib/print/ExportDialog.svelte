@@ -24,7 +24,7 @@
   import { asked as askedByScript } from './export.svelte';
   import { PagesForPrint } from './for-print.svelte';
   import { anyFolded, askedOf, madeOf, type Asked } from './made';
-  import { AT_FIRST, choicesOf } from './choices';
+  import { AT_FIRST, asksPages, choicesOf } from './choices';
   import FileChoices from './FileChoices.svelte';
   import PdfFor from './PdfFor.svelte';
 
@@ -84,11 +84,11 @@
   let has = $state.raw<Offered | null>(null);
 
   /** What a file for Word or Writer is asked with, kept with the document where it is other than it was. */
-  function filesAsked(): Pick<ExportAsked, 'choices'> {
+  function filesAsked(): Pick<ExportAsked, 'choices' | 'byPages'> {
     const chosen = $state.snapshot(choices);
     if (pdf && JSON.stringify(choicesOf(keptOf(pdf).files)) !== JSON.stringify(chosen))
       keep(pdf, { files: chosen });
-    return { choices: chosen };
+    return { choices: chosen, byPages: asksPages(chosen, has) };
   }
 
   /** What a PDF is asked with: what it is made for, and the pages made for a press. */

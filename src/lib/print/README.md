@@ -15,11 +15,13 @@ its text). `choices.ts` reads what was chosen of a file for Word or Writer, and 
 - **A document keeps its choices for Word and Writer by the keys of its numberings, a set by their names** (`asSet`,
   `ofSet`), since a set is for every document. The sets are a setting of the program, and stay on the computer.
 - A row is there only where the document has the thing. What it has is told by the core (`documentOffered`).
+- **The pages are made for a file of Word or Writer only where something is chosen that they alone know** (`asksPages`), as
+  they are for a PDF, and their key goes with the request: any other file is made without them.
 - What is lacking for a press is told, and nothing is refused.
 - The words of a kind of file, and what it can hold, come from the core.
 
 ## Tests
 
-Beside the files. Scripts: `print`, `export`, `export-for-print`, `booklet`, `as-shown`,
+Beside the files. Scripts: `print`, `export`, `export-choices`, `export-for-print`, `booklet`, `as-shown`,
 `pages-box-short`. A dialog of the system cannot be driven: the scripts use the hooks of
 `shell/testing.ts`.

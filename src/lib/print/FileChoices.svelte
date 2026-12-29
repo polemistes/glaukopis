@@ -80,6 +80,15 @@
           { value: 'frames', label: t('export-in-frames') },
         ],
       },
+      offered.boxes && {
+        of: 'boxes',
+        label: t('export-boxes'),
+        options: [
+          { value: 'out', label: t('export-left-out') },
+          { value: 'near', label: t('export-boxes-near') },
+          { value: 'text', label: t('export-boxes-text') },
+        ],
+      },
     ];
     return all.filter((row) => row !== false);
   });
@@ -277,7 +286,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 140px 1fr;
     align-items: center;
     gap: 12px;
   }
@@ -295,5 +304,12 @@
   .said :global(.field) {
     flex: 1;
     min-width: 0;
+  }
+  /* How it is, beside where it stands and what sets it off. */
+  .said :global(.field:first-child:not(:last-child)) {
+    flex: 1.25;
+  }
+  .said :global(.field:last-child:not(:first-child)) {
+    flex: 1.2;
   }
 </style>

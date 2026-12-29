@@ -9078,6 +9078,7 @@ export const offered: documents.Offered = {
   "annotations": true,
   "boxes": true,
   "breaks": true,
+  "byPages": false,
   "columns": true,
   "edges": true,
   "fields": true,

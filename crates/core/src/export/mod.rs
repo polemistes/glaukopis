@@ -12,6 +12,7 @@ pub mod after;
 #[cfg(test)]
 mod anonymous_tests;
 pub(crate) mod asked;
+mod boxes;
 pub mod choices;
 #[cfg(test)]
 mod citations_measured;
@@ -24,6 +25,7 @@ pub(crate) mod made;
 mod made_tests;
 pub mod math;
 mod numbers;
+mod on_pages;
 pub(crate) mod package;
 pub mod pandoc;
 mod passages;
@@ -58,9 +60,8 @@ use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tools::{self, Tools};
 use crate::tr;
-use glaukopis_pages::{Adjusted, Design, Said};
+use glaukopis_pages::{Adjusted, Design, ForFiles, Said};
 
-use choices::Choices;
 use form::{DesignHeld, Form, MadeFor, NearerSaid, There};
 use glaukopis_pages::KindsWithin;
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
@@ -292,6 +293,9 @@ pub struct ExportOptions {
     pub biblatex: bool,
     /// For Word and Writer: what of the pages goes into the file.
     pub choices: choices::Choices,
+    /// What the pages tell for these, where they were asked: it is handed over by whoever has the pages.
+    #[serde(skip)]
+    pub pages: Option<ForFiles>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -824,11 +828,17 @@ fn prepare(
     target: Target,
     keep_citations: bool,
     placed: Placed,
-    choices: &Choices,
+    options: &ExportOptions,
 ) -> Result<Prepared> {
+    let choices = &options.choices;
     request.check_output()?;
     let word_processor = matches!(target, Target::Docx | Target::Odt);
-    let made = MadeFor { pictures: ctx.pictures.filter(|_| word_processor), word_processor };
+    let told = options.pages.as_ref().filter(|_| word_processor);
+    let made = MadeFor {
+        pictures: ctx.pictures.filter(|_| word_processor),
+        word_processor,
+        pages: told.map(|told| (told, choices)),
+    };
     let formed = request.formed(made);
     let (mut document, mut f) = (formed.0, formed.1);
     if word_processor {
@@ -876,6 +886,24 @@ fn prepare(
     converter.extras.targets = converter.targets(doc);
     converter.extras.named = converter.names_said(doc);
     converter.extras.classes = matches!(target, Target::Html | Target::Epub);
+    // What the boxes of the pages show is taken out of the text once all that points to it is known.
+    let without;
+    let mut shown = None;
+    let doc = match told.filter(|_| choices.boxes != choices::Boxes::Out) {
+        Some(told) => {
+            let mut text = doc.clone();
+            shown = Some(boxes::Shown::taken(told, &f.on_pages, &mut text, &f, &converter));
+            let is_boxed = |id: &Option<String>| id.is_some() && doc.boxed.iter().any(|of| of.element == *id);
+            text.sections.retain(|section| !is_boxed(&section.element));
+            converter.extras.tells_places.set(true);
+            without = text;
+            &without
+        }
+        None => doc,
+    };
+    if word_processor {
+        converter.extras.left_out.borrow_mut().at_once(&f, choices, shown.as_ref().map(|shown| shown.lacking));
+    }
 
     let mut meta = Map::new();
     if let Some(lang) = doc.language.as_deref().filter(|l| !l.trim().is_empty()) {
@@ -960,6 +988,7 @@ fn prepare(
             _ => None,
         };
         if let Some(part) = placing {
+            converter.tell_place(part.element.as_deref(), false, &mut blocks);
             converter.begin(f.there(part.there), &mut blocks);
         }
         let begun = blocks.len();
@@ -1048,6 +1077,7 @@ fn prepare(
         }
         // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
         if let Some(part) = placing {
+            converter.tell_place(part.element.as_deref(), true, &mut blocks);
             let made = matches!(GeneratedPart::of_kind(&part.as_), Some(GeneratedPart::Body | GeneratedPart::Notes));
             for (n, section) in part_sections(part, &f).into_iter().enumerate() {
                 match n {
@@ -1059,7 +1089,7 @@ fn prepare(
                     _ => converter.section(&section, &mut blocks),
                 }
             }
-            if f.there(part.there).begins.is_some() && blocks.len() == begun {
+            if f.there(part.there).begins.is_some() && blocks[begun..].iter().all(boxes::is_place) {
                 converter.blank(&mut blocks);
             }
         }
@@ -1173,6 +1203,9 @@ fn prepare(
     }
     identifier_meta(&mut meta, doc, target);
 
+    if let Some(shown) = shown {
+        shown.placed(&converter, &mut blocks);
+    }
     pandoc::settle_pages(&mut blocks, flavour);
     let counts = converter.extras.counts.take();
     if whole_contents {
@@ -1416,7 +1449,7 @@ pub fn export_until(
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
     let placed = place_files(ctx, request, &dir, &files, target == Target::Latex);
-    let mut prepared = prepare(ctx, request, target, keep_citations, placed, &options.choices)?;
+    let mut prepared = prepare(ctx, request, target, keep_citations, placed, options)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
     write_atomic(&bib, prepared.bibliography.asked().as_bytes())?;

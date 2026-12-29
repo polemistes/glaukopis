@@ -178,6 +178,19 @@ pub fn fields(text: &str) -> String {
     edits.done(text)
 }
 
+/// The paragraphs of a bibliography without the indents that a newer Pandoc gives each of them (3.15 does, 3.11 not): their style
+/// says how they stand, and what a paragraph says itself would hold over that.
+pub fn by_their_style(text: &str) -> String {
+    let Ok(tree) = Document::parse(text) else { return text.to_owned() };
+    let mut edits = Edits::default();
+    for paragraph in tree.root().descendants().filter(|n| is(*n, "p") && style(*n) == Some("Bibliography")) {
+        if let Some(own) = child(paragraph, "pPr").and_then(|of| child(of, "ind")) {
+            edits.remove(own);
+        }
+    }
+    edits.done(text)
+}
+
 /// The document with all of that right.
 pub fn document(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
     let Ok(tree) = Document::parse(text) else { return text.to_owned() };

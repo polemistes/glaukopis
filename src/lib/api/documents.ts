@@ -373,6 +373,8 @@ export interface Offered {
   boxes: boolean;
   annotations: boolean;
   numberings: NumberingOffered[];
+  /** The text has a field that says what the pages alone know, and that Word and Writer have none for. */
+  byPages: boolean;
 }
 
 /** Makes a document a file of any kind but a PDF, which is its pages as they are shown (`print/document.ts`). */
@@ -382,7 +384,9 @@ export const documentExport = (
   path: string,
   options: { biblatex?: boolean; choices?: Choices } = {},
   ticket?: string,
-) => call<Exported>('document_export', { request, target, path, options, ticket });
+  /** The key of pages made of the same document, for what was chosen of what is set on them. */
+  pages?: string,
+) => call<Exported>('document_export', { request, target, path, options, ticket, pages });
 /** What of the pages a document has that can be chosen of a file for Word or Writer. */
 export const documentOffered = (request: DocumentRequest) =>
   call<Offered>('document_offered', { request });

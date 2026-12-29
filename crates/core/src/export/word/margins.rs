@@ -136,6 +136,11 @@ fn written(kind: &str, sides: &Sides, f: &Form, names: &BTreeMap<u8, String>) ->
         }
     };
     let shown: String = sides.pictures.iter().enumerate().map(|(n, of)| picture(n, of)).collect();
+    let framed = sides.frames.iter().enumerate().map(|(n, (frame, items))| {
+        let [open, close] = frame.word(2_000 + n as u32, f);
+        format!("{open}<w:p><w:pPr><w:pStyle w:val=\"{name}\"/></w:pPr>{}</w:p>{close}", place(items))
+    });
+    let shown = framed.collect::<String>() + &shown;
     let root = if kind == "header" { "hdr" } else { "ftr" };
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
@@ -251,7 +256,7 @@ impl Section {
                 first != right || (differ(f) && first != left)
             });
         for (kind, margin) in [("header", &f.header), ("footer", &f.footer)] {
-            if margin.is_empty() {
+            if margin.is_empty() && !margin.has_frames() {
                 continue;
             }
             let [mut right, mut left, mut first] = of(margin);

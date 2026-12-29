@@ -140,6 +140,10 @@ pub struct Extras {
     pub(super) left_out: RefCell<super::choices::LeftOut>,
     /// What is written now is what a line says, apart from where it stands: nothing in it is gone to, and nothing follows.
     apart: Cell<bool>,
+    /// What is written now is what a box shows, where no page begins; and how wide that is, where it is a frame of its own.
+    in_box: Cell<(bool, Option<f64>)>,
+    /// Where each element begins is told, for what comes there of the pages (`boxes.rs`).
+    pub(super) tells_places: Cell<bool>,
 }
 
 impl Extras {
@@ -152,6 +156,23 @@ impl Extras {
         let name = kinds::renamed(name);
         let within = || self.form.kinds_within.get(self.here.get().checked_sub(1)?)?.get(name);
         self.form.kinds.get(name).or_else(within)
+    }
+
+    /// Writes what a box shows, `within` a frame so wide or in the text.
+    pub(super) fn in_box<T>(&self, within: Option<f64>, write: impl FnOnce() -> T) -> T {
+        let before = self.in_box.replace((true, within));
+        let done = write();
+        self.in_box.set(before);
+        done
+    }
+
+    pub(super) fn is_in_box(&self) -> bool {
+        self.in_box.get().0
+    }
+
+    /// How wide what is written now can be: a column of the text, or the box that it stands in.
+    pub(super) fn room(&self) -> f64 {
+        self.in_box.get().1.unwrap_or_else(|| self.form.page.column_width())
     }
 
     /// Whether it is for Word or Writer, which have a style for each kind.
@@ -438,12 +459,14 @@ impl Converter<'_> {
         let mut words = Vec::new();
         let Some(pointed) = x.targets.get(target) else { return self.astray() };
         let by_page = form == RefForm::Page || pointed.kind == PointedKind::Words && form != RefForm::Numbering;
-        if let Some(page) = by_page.then(|| self.page_of(&pointed.anchor)).flatten() {
+        if let Some(page) = by_page.then(|| self.page_of(target, &pointed.anchor)).flatten() {
             return page;
         }
         match (&pointed.number, pointed.kind, form) {
             (_, _, RefForm::Numbering) => {
-                let said = numbering.and_then(|id| x.form.refers.get(&(target.to_owned(), id.to_owned())));
+                let by = |id: &str| (target.to_owned(), id.to_owned());
+                let refers = |id: &str| x.form.refers.get(&by(id)).or_else(|| x.form.on_pages.refers.get(&by(id)));
+                let said = numbering.and_then(refers);
                 tokens(&said.map(|said| said.replace(' ', "\u{a0}")).unwrap_or_default(), &mut words);
             }
             (_, PointedKind::Words, _) => {
@@ -687,6 +710,9 @@ impl Converter<'_> {
     /// Where the pages are numbered otherwise from it on, what says so comes after that, out of what is settled, so
     /// that it is kept also where no break is written; and the element begins a page, as only there can they be.
     pub(crate) fn begin(&self, there: &There, out: &mut Vec<Value>) {
+        if self.extras.is_in_box() {
+            return;
+        }
         let begins = there.begins.filter(|begins| *begins >= Begins::Page);
         let Some(begins) = begins.or(there.numbers.map(|_| Begins::Page)) else { return };
         match self.extras.flavour {
@@ -699,6 +725,12 @@ impl Converter<'_> {
                 }
             }
         }
+    }
+
+    /// A new page like the rest, or one with neither head nor foot; where what comes begins one itself, that is meant.
+    pub(super) fn new_page(&self, quiet: bool) -> Value {
+        let begins = if quiet && !self.begins.quiet.is_empty() { &self.begins.quiet } else { &self.begins.page };
+        json!({"t": "Div", "c": [["", [PAGE_BEGINS], []], begins]})
     }
 
     /// A page with nothing on it, for what begins one and prints nothing: the page is there all the same.
@@ -719,6 +751,7 @@ impl Converter<'_> {
     /// after its heading, and where they end, after its text.
     pub fn section(&self, section: &Section, out: &mut Vec<Value>) {
         self.extras.here.set(self.there(section.there).kinds);
+        self.tell_place(section.element.as_deref(), false, out);
         if section.bounds.is_empty() {
             return self.written(section, out);
         }
@@ -750,7 +783,9 @@ impl Converter<'_> {
         self.blocks(&section.blocks, &mut body);
         let mut body = self.in_text_style(self.there(section.there), body);
         let name = self.name(section);
+        let element = section.element.as_deref();
         if name.is_none() && body.is_empty() {
+            self.tell_place(element, true, out);
             // A part that has a page of its own and prints nothing is a page all the same; another element is nothing.
             if section.as_.is_some() && self.there(section.there).begins.is_some() {
                 self.begin(self.there(section.there), out);
@@ -768,15 +803,18 @@ impl Converter<'_> {
         out.extend(over);
         match name {
             Some((_, Some(style), anchor, words)) if style.set.run_in.is_some() => {
+                self.tell_place(element, true, out);
                 out.extend(under);
                 self.run_in(style, anchor, words, &mut body);
             }
             Some(name) => {
                 self.heading(section, name, out);
                 out.extend(under);
+                self.tell_place(element, true, out);
             }
             // One that a contents goes to has its place at the head of its text where no name has it.
             None => {
+                self.tell_place(element, true, out);
                 if let Some(anchor) = section.element.as_deref().and_then(|id| self.extras.anchor(id)) {
                     put_first(&mut body, anchor);
                 }

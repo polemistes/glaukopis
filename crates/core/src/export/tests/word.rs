@@ -49,7 +49,9 @@ fn made(s: &Setup, r: &Request, name: &str) -> Made {
     fs::create_dir_all(s.work.join("out")).unwrap();
     let path = s.work.join("out").join(format!("{name}.docx"));
     let done = export(&s.ctx(), r, Target::Docx, &path, &ExportOptions::default()).unwrap();
-    assert!(done.warnings.is_empty(), "{name}: {:?}", done.warnings);
+    // The numbers of the lines on the pages are left out at first, which is said.
+    let said: Vec<&String> = done.warnings.iter().filter(|one| !one.starts_with("The numbers of ")).collect();
+    assert!(said.is_empty(), "{name}: {said:?}");
     let read = |name: &str| ordered(&unzip(&path, name));
     let (document, styles) = (read("word/document.xml"), read("word/styles.xml"));
     assert!(!document.contains("gk:"), "a remark is left: {document}");

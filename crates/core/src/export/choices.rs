@@ -8,10 +8,10 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use super::form::{Form, Margin, MarginNotes, Numbers, PageNumbering, Side, There};
+use super::form::{Form, MarginNotes, Numbers, PageNumbering, Side, Sides, There};
 use super::{MadeFor, Request, Target};
 use crate::document::numberings::{NumberPosition, Numbers as Numbered};
-use crate::document::{Document, Inline, RefForm, lines_of, walk_printed};
+use crate::document::{Document, Inline, RefForm, Says, lines_of, walk_printed};
 use crate::tr;
 use glaukopis_pages::Rect;
 
@@ -180,10 +180,20 @@ impl Form {
             (page.width, page.height) = (width, height);
             (page.top, page.foot, page.inner, page.outer) = (margin, margin, margin, margin);
         }
+        for margin in [&mut self.header, &mut self.footer] {
+            margin.each(|sides| {
+                let (frames, elsewhere) = (std::mem::take(&mut sides.frames), std::mem::take(&mut sides.elsewhere));
+                if of.edges == OfPages::None {
+                    *sides = Sides::default();
+                }
+                // What is alike elsewhere on every page hangs on the head of it, as a box that hangs on the text does.
+                if of.boxes == Boxes::Near {
+                    sides.frames = frames;
+                    sides.pictures.extend(elsewhere);
+                }
+            });
+        }
         if of.edges == OfPages::None {
-            for margin in [&mut self.header, &mut self.footer] {
-                *margin = Margin { set: margin.set.clone(), away: margin.away, ..Margin::default() };
-            }
             self.each_there(|there| (there.quiet, there.opens) = (false, false));
         }
         if of.breaks == OfPages::None {
@@ -238,6 +248,8 @@ pub struct Offered {
     pub boxes: bool,
     pub annotations: bool,
     pub numberings: Vec<NumberingOffered>,
+    /// The text has a field that says what the pages alone know, and that Word and Writer have none for.
+    pub by_pages: bool,
 }
 
 /// Which of the choices the document of a request has something for: no pages are made for it.
@@ -257,6 +269,7 @@ pub fn offered(request: &Request) -> Offered {
         for inline in line {
             out.fields |= matches!(inline, Inline::Field { .. } | Inline::CrossRef { form: RefForm::Page, .. });
             notes |= matches!(inline, Inline::Footnote { .. });
+            out.by_pages |= matches!(inline, Inline::Field { says: Says::Next | Says::Previous | Says::Notes, .. });
         }
         out.annotations |= lines_of(line).iter().any(|line| line.mark.is_some_and(|mark| mark.margin.is_some()));
     });
@@ -289,9 +302,28 @@ pub struct LeftOut {
     pub boxes: u32,
     /// By the keys of the numberings.
     pub numbers: BTreeMap<String, u32>,
+    /// The numberings of lines on the page, whose numbers the pages alone know, and were not asked for.
+    pub of_lines: Vec<String>,
 }
 
 impl LeftOut {
+    /// What is known to be left out before anything is written: what only boxes show, and the lines as the pages have them.
+    /// `lacking` are the boxes whose text is not there, where boxes are chosen.
+    pub(super) fn at_once(&mut self, f: &Form, choices: &Choices, lacking: Option<u32>) {
+        self.boxes += match choices.boxes {
+            Boxes::Out => f.in_boxes,
+            // What is alike on every page has no paragraph that it belongs to.
+            Boxes::Text => f.in_heads + lacking.unwrap_or_default(),
+            Boxes::Near => lacking.unwrap_or_default(),
+        };
+        let is_out = |key: &&String| choices.numbering(key).way == Way::Out;
+        let of_page =
+            f.numbered_by.iter().filter(|(_, of)| of.of.numbers == Numbered::PageLines && of.side().is_some());
+        if !f.by_pages {
+            self.of_lines.extend(of_page.map(|(key, _)| key).filter(is_out).cloned());
+        }
+    }
+
     /// What is said of it among the remarks. `named` is what each numbering is called, by its key.
     pub fn remarks(&self, target: Target, named: &dyn Fn(&str) -> String) -> Vec<String> {
         if !matches!(target, Target::Docx | Target::Odt) {
@@ -303,6 +335,7 @@ impl LeftOut {
         one(self.annotations, |count| tr!("core-export-left-annotations", count = count))
             .into_iter()
             .chain(numbers)
+            .chain(self.of_lines.iter().map(|key| tr!("core-export-left-lines", name = named(key))))
             .chain(one(self.boxes, |count| tr!("core-export-left-boxes", count = count)))
             .collect()
     }

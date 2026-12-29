@@ -386,6 +386,24 @@ describe('a document exported', () => {
     expect(api.make).not.toHaveBeenCalled();
   });
 
+  it('for Word is made with the pages of the document where something of them was chosen, which are then let go of', async () => {
+    api.exported.mockImplementationOnce(async () => {
+      api.log.push('export');
+      return { path: '/out.docx', also: [], warnings: [], missing: [] };
+    });
+    api.make.mockImplementationOnce(async () => {
+      api.log.push('make');
+      return made(pagesOf(2));
+    });
+    await exportDocument(project, 'p1', 'e1', 'docx', '/out.docx', { byPages: true });
+    const key = api.pagesRequest.mock.calls[0][0];
+    expect(api.exported.mock.calls[0][5]).toBe(key);
+    expect(api.log).toEqual(['make', 'export', `stop ${key}`]);
+
+    await exportDocument(project, 'p1', 'e1', 'docx', '/out.docx');
+    expect(api.exported.mock.calls[1][5]).toBeUndefined();
+    expect(api.pagesRequest).toHaveBeenCalledTimes(1);
+  });
   it('is made from what its type and its styles are once they are read', async () => {
     const order: string[] = [];
     api.choiceRead.mockImplementationOnce(async () => void order.push('read'));

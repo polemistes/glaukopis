@@ -8,6 +8,18 @@ import type { Beside, Choices, NumberingOffered, Offered, Way } from '$lib/api/d
 import { t } from '$lib/i18n';
 import type { ChoiceSet } from '$lib/state/settings.svelte';
 
+/** Whether something that is chosen is known by the pages alone, which are then made for the file. */
+export function asksPages(choices: Choices, offered: Offered | null): boolean {
+  const ofLines = (offered?.numberings ?? []).filter(({ numbers }) => numbers === 'page-lines');
+  const isIn = (way?: Way) => way === 'line' || way === 'frames';
+  return (
+    choices.boxes !== 'out' ||
+    choices.fields === 'words' ||
+    !!offered?.byPages ||
+    ofLines.some(({ key }) => isIn(choices.numberings[key]?.way))
+  );
+}
+
 /** What is chosen where nothing is said. */
 export const AT_FIRST: Choices = {
   look: 'design',

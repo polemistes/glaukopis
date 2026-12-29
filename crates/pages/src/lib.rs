@@ -311,6 +311,13 @@ pub use tell::in_files::{told, told_with_kinds};
 /// The same for a text where it is written: also of what only boxes show.
 pub use tell::in_files::told_where_written;
 
+/// What Word and Writer can have of what is set on the pages, told of pages that are there (`Book::for_files`).
+pub use tell::for_files::ForFiles;
+
+/// What that is made of: a box that shows something the running text does not hold, what it shows, the paragraph that
+/// it stands nearest to, a page with no running text, a numbered line as it fell, and what a field said.
+pub use tell::for_files::{BoxSeen, LineSeen, Near, PageAlone, SaidThere, Shows};
+
 /// The images that boxes show on every page, as a mark at the head of a letter.
 pub use tell::repeated::Repeated;
 

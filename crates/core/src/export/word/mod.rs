@@ -101,7 +101,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
     let styles = styles::styles(f, None, &p.highlights);
     rewrite(bytes, |files| {
         let document = text_of(files, "word/document.xml")?;
-        let document = right::fields(&lists::placed(&document));
+        let document = right::by_their_style(&right::fields(&lists::placed(&document)));
         // The notes that stand beside the text are text boxes there, and none of Word's.
         let (document, notes) = match text_of(files, "word/footnotes.xml") {
             Ok(notes) if f.notes.beside.is_some() => right::notes_beside(&document, &right::fields(&notes), f),
@@ -114,7 +114,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
         let document = lists::filled(&document, f);
         let document = lists::own_pages(&lists::own_links(&document));
         let (document, parts) = margins::sections(&document, f, &styles.before, p.lettered_footnotes);
-        put(files, "word/document.xml", document);
+        put(files, "word/document.xml", super::boxes::moved(&document));
         margins::add(files, &parts)?;
         if let Ok(settings) = text_of(files, "word/settings.xml") {
             put(files, "word/settings.xml", margins::settings(&settings, f));

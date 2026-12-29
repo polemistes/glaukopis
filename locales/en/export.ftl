@@ -36,6 +36,12 @@ export-as-words = As words
 export-notes = Notes in the margin
 export-as-footnotes = As footnotes
 export-in-frames = In frames
+# What boxes show on the pages that the text does not hold.
+export-boxes = Boxes
+# Each in a frame, by the paragraph that it stood nearest to.
+export-boxes-near = Near the text
+# Each as paragraphs of the text.
+export-boxes-text = In the text
 export-annotations = Annotations
 export-left-out = Left out
 export-in-line = In the line

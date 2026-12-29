@@ -846,6 +846,8 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
 /// The pattern with the pages as they are to be, and what begins one.
 fn with_pages(s: &mut String, f: &Form) {
     let (automatic, master) = super::pages::written(f);
+    let (master, frames) = crate::export::frames::with_styles(&master);
+    let automatic = automatic + &frames;
     for (tag, new) in [("office:automatic-styles", automatic), ("office:master-styles", master)] {
         let new = format!("<{tag}>{new}</{tag}>");
         match span(s, &format!("<{tag}"), tag) {

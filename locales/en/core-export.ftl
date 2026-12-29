@@ -28,6 +28,8 @@ core-export-left-boxes = { $count ->
     [one] What one box shows on the pages is left out.
    *[other] What { $count } boxes show on the pages is left out.
 }
+# Of a numbering of the lines as they fall on the pages; $name: what it is called.
+core-export-left-lines = The numbers of { $name } are left out.
 # A numbering without a name, by what it numbers.
 core-export-numbers-passages = Passages
 core-export-numbers-paragraphs = Paragraphs

@@ -22,12 +22,15 @@ pub use nearer::{DesignHeld, NearerSaid, laid};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
+use super::choices::Choices;
+use super::frames::Frame;
+use super::on_pages::OnPages;
 use crate::document::Inline;
 pub use crate::document::Stand;
 use crate::document::kinds::Family;
 use crate::tr;
 pub(crate) use glaukopis_pages::{Align, Begins, Caps};
-use glaukopis_pages::{Flat, Listed, Written};
+use glaukopis_pages::{Flat, ForFiles, Listed, Written};
 
 /// How a paragraph is set, or words in one.
 #[derive(Debug, Clone, PartialEq)]
@@ -466,6 +469,15 @@ impl Margin {
     pub fn is_empty(&self) -> bool {
         [&self.right, &self.left, &self.first, &self.opener].iter().all(|sides| sides.is_empty())
     }
+
+    /// Something hangs on it that stands elsewhere on the page.
+    pub fn has_frames(&self) -> bool {
+        [&self.right, &self.left, &self.first, &self.opener].iter().any(|sides| !sides.frames.is_empty())
+    }
+
+    pub(super) fn each(&mut self, change: impl Fn(&mut Sides)) {
+        [&mut self.right, &mut self.left, &mut self.first, &mut self.opener].into_iter().for_each(change);
+    }
 }
 
 /// The three places of a head or a foot, each with what stands there, one
@@ -478,11 +490,20 @@ pub struct Sides {
     pub center: Vec<Item>,
     pub right: Vec<Item>,
     pub pictures: Vec<Flat>,
+    /// What boxes show elsewhere on every page, which hangs on the head of it: a ground or words, in a frame. The images
+    /// among it are with `pictures` once it is chosen.
+    pub frames: Vec<(Frame, Vec<Item>)>,
+    pub elsewhere: Vec<Flat>,
 }
 
 impl Sides {
     pub fn is_empty(&self) -> bool {
         self.items().next().is_none() && self.pictures.is_empty()
+    }
+
+    /// Nothing hangs on it either.
+    pub fn shows_nothing(&self) -> bool {
+        self.is_empty() && self.frames.is_empty()
     }
 
     pub fn items(&self) -> impl Iterator<Item = &Item> {
@@ -560,6 +581,8 @@ pub struct MadeFor<'a> {
     pub pictures: Option<&'a std::path::Path>,
     /// Word or Writer, which have a style for each kind that the document has, and for no other.
     pub word_processor: bool,
+    /// What the pages tell, where they were asked, and what was chosen of it.
+    pub pages: Option<(&'a ForFiles, &'a Choices)>,
 }
 
 impl Numbered {
@@ -690,6 +713,15 @@ pub struct Form {
     pub plain: bool,
     /// Boxes show something on the pages that the running text does not hold.
     pub boxed: bool,
+    /// So many elements stand in boxes alone, and are in no text.
+    pub in_boxes: u32,
+    /// So many of these stand on every page, elsewhere than at the head or the foot.
+    pub in_heads: u32,
+    /// The designs of pages of which the head and the foot of the file have what is alike.
+    pub alike_on: Vec<String>,
+    /// The pages were asked, and what they told of the text.
+    pub by_pages: bool,
+    pub on_pages: OnPages,
 }
 
 impl Default for Form {

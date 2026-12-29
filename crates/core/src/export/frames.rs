@@ -21,8 +21,7 @@ const TO_A_POINT: f64 = 12_700.0;
 pub enum Across {
     /// In a margin, so far from the text.
     Margin(Side, f64),
-    /// So far from where the text begins at the left.
-    #[allow(dead_code, reason = "what boxes show is hung so, which is not built yet")]
+    /// So far from where the text of the page begins at the left; or, `on_page`, from the edge of that.
     From(f64),
 }
 
@@ -37,14 +36,14 @@ pub struct Frame {
     pub height: f64,
     /// It is as high as what stands in it needs.
     pub grows: bool,
-    /// The text goes round it.
-    pub around: bool,
+    /// The text goes round it, and keeps so far from it.
+    pub around: Option<f64>,
     /// The text of the pages lies over it.
     pub behind: bool,
     pub ground: Option<String>,
     pub border: Option<Border>,
-    /// Between its edges and what stands in it.
-    pub inset: f64,
+    /// The room between its edges and what stands in it: at the top, the foot, the left and the right.
+    pub inset: [f64; 4],
 }
 
 impl Frame {
@@ -57,11 +56,11 @@ impl Frame {
             width,
             height,
             grows: false,
-            around: false,
+            around: None,
             behind: false,
             ground: None,
             border: None,
-            inset: 0.0,
+            inset: [0.0; 4],
         }
     }
 
@@ -87,7 +86,7 @@ impl Frame {
         };
         let across = match self.across {
             Across::From(at) if self.on_page => offset("page", at),
-            Across::From(at) => offset("column", at),
+            Across::From(at) => offset("margin", at),
             Across::Margin(Side::Left, gap) => offset("column", -gap - self.width),
             Across::Margin(Side::Right, gap) => offset("column", f.page.column_width() + gap),
             // Word follows the side of the page from its edge alone: so the frame is as much wider that its middle is where
@@ -101,7 +100,7 @@ impl Frame {
         };
         let behind = self.behind || wide > self.width;
         let from = if self.on_page { "page" } else { "line" };
-        let wrap = if self.around { "<wp:wrapSquare wrapText=\"bothSides\"/>" } else { "<wp:wrapNone/>" };
+        let wrap = if self.around.is_some() { "<wp:wrapSquare wrapText=\"bothSides\"/>" } else { "<wp:wrapNone/>" };
         let ground = match &self.ground {
             Some(ground) => format!("<a:solidFill><a:srgbClr val=\"{}\"/></a:solidFill>", digits(ground)),
             None => "<a:noFill/>".to_owned(),
@@ -116,7 +115,7 @@ impl Frame {
         };
         let (cx, cy, down) = (length(wide.max(1.0)), length(self.height.max(1.0)), length(self.down));
         let id = 5_000 + nth;
-        let beside = if self.around { length(9.0) } else { 0 };
+        let beside = length(self.around.unwrap_or(0.0));
         let open = format!(
             "<w:r><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" \
              xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" \
@@ -133,12 +132,13 @@ impl Frame {
             u8::from(behind),
         );
         // What stands in one that is wider than it should be stands in the middle of it, as wide as it should be.
-        let inset = length(self.inset);
-        let sides = length(self.inset + (wide - self.width) / 2.0);
+        let more = (wide - self.width) / 2.0;
+        let [top, foot, left, right] = self.inset;
+        let [top, foot, left, right] = [top, foot, left + more, right + more].map(length);
         let fit = if self.grows { "<a:spAutoFit/>" } else { "<a:noAutofit/>" };
         let close = format!(
-            "</w:txbxContent></wps:txbx><wps:bodyPr wrap=\"square\" lIns=\"{sides}\" tIns=\"{inset}\" rIns=\"{sides}\" \
-             bIns=\"{inset}\" anchor=\"t\">{fit}</wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing>\
+            "</w:txbxContent></wps:txbx><wps:bodyPr wrap=\"square\" lIns=\"{left}\" tIns=\"{top}\" rIns=\"{right}\" \
+             bIns=\"{foot}\" anchor=\"t\">{fit}</wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing>\
              </mc:Choice></mc:AlternateContent></w:r>"
         );
         [open, close]
@@ -148,18 +148,18 @@ impl Frame {
     /// ([`with_styles`]), since what is written in the text has no place for one.
     pub fn writer(&self, nth: u32, f: &Form) -> [String; 2] {
         let (rel, pos, x) = match self.across {
-            Across::From(at) if self.on_page => ("page", "from-left", at),
-            Across::From(at) => ("paragraph", "from-left", at),
+            Across::From(at) => (if self.on_page { "page" } else { "page-content" }, "from-left", at),
             Across::Margin(Side::Left, gap) => ("paragraph", "from-left", -gap - self.width),
             Across::Margin(Side::Right, gap) => ("paragraph", "from-left", f.page.column_width() + gap),
             Across::Margin(Side::Outer, gap) => ("page-end-margin", "from-inside", gap),
             Across::Margin(Side::Inner, gap) => ("page-start-margin", "from-inside", f.page.inner - gap - self.width),
         };
         // Each side by itself: what is said of them all at once is not heard here, and the style that it rests on has some.
-        let around = if self.around { 9.0 } else { 0.0 };
+        let around = self.around.unwrap_or(0.0);
         let mut style = String::new();
-        for (side, margin) in [("top", 0.0), ("bottom", 0.0), ("left", around), ("right", around)] {
-            let _ = write!(style, "fo:padding-{side}=\"{:.2}pt\" fo:margin-{side}=\"{margin:.2}pt\" ", self.inset);
+        let margins = [("top", 0.0), ("bottom", 0.0), ("left", around), ("right", around)];
+        for ((side, margin), inset) in margins.into_iter().zip(self.inset) {
+            let _ = write!(style, "fo:padding-{side}=\"{inset:.2}pt\" fo:margin-{side}=\"{margin:.2}pt\" ");
         }
         let _ = write!(
             style,
@@ -186,7 +186,7 @@ impl Frame {
             None => style.push_str("draw:stroke=\"none\" "),
         }
         style.push_str(match (self.around, self.behind) {
-            (true, _) => "style:wrap=\"parallel\" style:number-wrapped-paragraphs=\"no-limit\"",
+            (Some(_), _) => "style:wrap=\"parallel\" style:number-wrapped-paragraphs=\"no-limit\"",
             (_, true) => "style:wrap=\"run-through\" style:run-through=\"background\"",
             _ => "style:wrap=\"run-through\" style:run-through=\"foreground\"",
         });
@@ -201,6 +201,60 @@ impl Frame {
         let shape = "<draw:enhanced-geometry svg:viewBox=\"0 0 21600 21600\" draw:type=\"rectangle\" \
                      draw:enhanced-path=\"M 0 0 L 21600 0 21600 21600 0 21600 0 0 Z N\"/></draw:custom-shape>";
         [open, shape.to_owned()]
+    }
+}
+
+impl Frame {
+    /// What a box shows on the pages, for Writer: a frame of its own, which can have all that a text can, tables and images
+    /// too, as the text box of [`Frame::writer`] cannot. It stands from the left, and what is under it goes round it or not.
+    pub fn writer_box(&self, nth: u32) -> [String; 2] {
+        let at = if let Across::From(at) = self.across { at } else { 0.0 };
+        let (across, down) = if self.on_page { ("page", "page") } else { ("page-content", "line") };
+        let around = self.around.unwrap_or(0.0);
+        let mut style = String::new();
+        for (side, inset) in ["top", "bottom", "left", "right"].into_iter().zip(self.inset) {
+            let _ = write!(style, "fo:padding-{side}=\"{inset:.2}pt\" fo:margin-{side}=\"{around:.2}pt\" ");
+        }
+        let _ = write!(
+            style,
+            "style:vertical-pos=\"from-top\" style:vertical-rel=\"{down}\" style:horizontal-pos=\"from-left\" \
+             style:horizontal-rel=\"{across}\" style:flow-with-text=\"false\" draw:auto-grow-width=\"false\" \
+             fo:background-color=\"{}\" fo:border=\"{}\" ",
+            self.ground.as_deref().unwrap_or("transparent"),
+            self.border.as_ref().map_or("none".into(), |b| format!("{:.2}pt solid {}", b.width, b.colour)),
+        );
+        style.push_str(match (self.around, self.behind) {
+            (Some(_), _) => "style:wrap=\"parallel\" style:number-wrapped-paragraphs=\"no-limit\"",
+            (_, true) => "style:wrap=\"run-through\" style:run-through=\"background\"",
+            _ => "style:wrap=\"run-through\" style:run-through=\"foreground\"",
+        });
+        let (tall, least) = match self.grows {
+            true => (String::new(), format!(" fo:min-height=\"{:.2}pt\"", self.height.max(1.0))),
+            false => (format!(" svg:height=\"{:.2}pt\"", self.height.max(1.0)), String::new()),
+        };
+        let open = format!(
+            "<draw:frame draw:style-name=\"{}\" draw:name=\"gk-box-{nth}\" text:anchor-type=\"char\" \
+             svg:x=\"{at:.2}pt\" svg:y=\"{:.2}pt\" svg:width=\"{:.2}pt\"{tall} draw:z-index=\"{nth}\"><draw:text-box{least}>",
+            xml(&format!("{STYLED}{style}")),
+            // From a line Writer counts upwards.
+            if self.on_page { self.down } else { -self.down },
+            self.width.max(1.0),
+        );
+        [open, "</draw:text-box></draw:frame>".to_owned()]
+    }
+
+    /// The same on a page so wide that is seen from behind, as one at the left is of one at the right.
+    pub fn turned(&self, wide: f64) -> Frame {
+        match self.across {
+            Across::From(at) => Frame { across: Across::From(wide - at - self.width), ..self.clone() },
+            _ => self.clone(),
+        }
+    }
+
+    /// What a box is on the pages, so large, with what is about it; where it stands is said by who knows it.
+    pub fn of_box(width: f64, height: f64, inset: [f64; 4], ground: Option<String>, border: Option<Border>) -> Frame {
+        let none = Frame::in_margin(Side::Left, 0.0, width, height);
+        Frame { across: Across::From(0.0), inset, ground, border, ..none }
     }
 }
 

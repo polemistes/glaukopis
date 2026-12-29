@@ -121,6 +121,14 @@ fn line(sides: &Sides, style: &str, numbered: Numbers) -> String {
     let all = all.strip_suffix("<text:tab/>").unwrap_or(&all);
     let all = all.strip_suffix("<text:tab/>").unwrap_or(all);
     let shown: String = sides.pictures.iter().enumerate().map(|(n, of)| picture(n, of)).collect();
+    let framed = sides.frames.iter().enumerate().map(|(n, (frame, items))| {
+        let [open, close] = frame.writer_box(2_000 + n as u32);
+        format!(
+            "{open}<text:p text:style-name=\"{style}\">{}</text:p>{close}",
+            items.iter().map(piece).collect::<String>()
+        )
+    });
+    let shown = framed.collect::<String>() + &shown;
     format!("<text:p text:style-name=\"{style}\">{shown}{all}</text:p>")
 }
 
@@ -155,7 +163,15 @@ fn space(out: &mut String, many: usize) {
 fn turned(sides: &Sides, wide: f64) -> Sides {
     let across = |of: &Flat| Flat { room: Rect { x: wide - of.room.x - of.room.width, ..of.room }, ..of.clone() };
     let pictures = sides.pictures.iter().map(across).collect();
-    Sides { left: sides.right.clone(), center: sides.center.clone(), right: sides.left.clone(), pictures }
+    let frames = sides.frames.iter().map(|(frame, items)| (frame.turned(wide), items.clone())).collect();
+    Sides {
+        left: sides.right.clone(),
+        center: sides.center.clone(),
+        right: sides.left.clone(),
+        pictures,
+        frames,
+        ..Sides::default()
+    }
 }
 
 /// One page of the file: its name, how its head and foot are at the right and at the left, and how it is numbered.
@@ -177,7 +193,7 @@ impl Page {
         // The margin of Writer's page goes to the head where there is one, and what is left to the text is a room
         // under it.
         let margin = |margin: &Margin, sides: &(Sides, Sides), whole: f64, which: &str, side: &str| {
-            if sides.0.is_empty() && sides.1.is_empty() {
+            if sides.0.shows_nothing() && sides.1.shows_nothing() {
                 return (whole, format!("<style:{which}-style/>"));
             }
             let high = margin.set.line.max(margin.set.size).max(1.0);
@@ -250,7 +266,7 @@ impl Page {
         }
         s.push('>');
         for ((right, left), which, style) in [(&self.header, "header", "Header"), (&self.footer, "footer", "Footer")] {
-            if right.is_empty() && left.is_empty() {
+            if right.shows_nothing() && left.shows_nothing() {
                 continue;
             }
             let _ = write!(s, "<style:{which}>{}</style:{which}>", line(right, style, self.numbers));

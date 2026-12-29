@@ -49,6 +49,7 @@ mean; that is not repeated here.
 | Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
 | The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
 | For Word, Writer, web, e-book and LaTeX, which have no pages of ours, and for a text where it is written: what each element is called, its number and where it begins (`told`, and `told_where_written` with what only boxes show); the numbers of what stands in the texts, and what the fields there say that is known without pages (`InTexts`) | `in_files.rs` |
+| For Word and Writer, of pages that are there: the boxes that show what the running text does not hold, each with the paragraph it stands nearest to; the pages with no running text; the numbered lines as they fell; what fields said that only the pages know (`ForFiles`) | `for_files.rs` |
 | For Word and Writer: the images that boxes show on every page, as they stand at the head or the foot of one (`Repeated`) | `repeated.rs` |
 
 The engine is a crate of its own. It uses `crates/base/`, `crates/document/`, Typst and
@@ -226,7 +227,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `letters.rs` | Where each letter of one text stands, or of a line that a box prints itself, and which is nearest a point, for writing on the pages |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
-| `in_files.rs`, `repeated.rs` | What the kinds of file that have no pages of ours are told of a document; the images that boxes show on every page, as those files can have them at a head or a foot |
+| `in_files.rs`, `for_files.rs`, `repeated.rs` | What the kinds of file that have no pages of ours are told of a document; what Word and Writer can have of what is set on its pages; the images that boxes show on every page, as those files can have them at a head or a foot |
 | `scripts.rs` | The scripts that the document has letters of, and these, for a font to be chosen for one |
 | `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
 

@@ -11,6 +11,9 @@ mod edges;
 #[cfg(test)]
 mod edges_tests;
 pub(crate) mod everything;
+pub(crate) mod for_files;
+#[cfg(test)]
+mod for_files_tests;
 pub(crate) mod in_files;
 pub(crate) mod lacks;
 #[cfg(test)]
