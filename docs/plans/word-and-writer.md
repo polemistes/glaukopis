@@ -150,6 +150,32 @@ Each step is whole by itself, and goes into `main` when it is finished.
 5. The guide, the `README.md` of the export, one script of `e2e/` for the rows and what they make, and Word and Writer among the
    files to look at that a test writes by hand.
 
+## The kinds, when they live with the document
+
+Added 2026-12-29, since `docs/plans/kinds-with-the-document.md` leaves this to the plan for these files. When that plan is
+built the program has no list of kinds any more: a kind is a name that a document has, with a look, and no rule knows a kind
+by its name. Today the export knows each of the program's kinds, and gives it a style of Word and Writer by a table:
+*Block Text* for a quotation, *Source Code* for code. That table goes. What holds for these files then:
+
+- **A paragraph is in a style named after its kind**, as said above: by the name that the kind has in the document. So it is
+  for a kind of the writer's own today.
+- **Words of a kind are in a style for words named after it.** There is one sort of kind, which a paragraph or some words can
+  be given, and Word has two sorts of style that cannot have one name: where a kind is given to both, the style for words has
+  the name with something after it, as *Speaker Char* is today.
+- **A kind that is kept as written** has every space kept in the file.
+- **A kind that is not printed** is not in the file.
+- **A point of a list and a caption are no kinds.** They are the lists of Word and Writer, and what is said of captions above.
+- **A numbered list that begins again at a point** begins again in the file.
+
+**The other way, a file that is brought in,** is no part of this plan, but is the same question: a paragraph in a style becomes
+the kind of the document that has that name, and where the document has none it is of the ordinary kind and keeps what its
+style was called, so that it is right when the kind comes. That mends a fault of today, where a paragraph in the style of a
+kind of the writer's own comes back as plain.
+
+**Markdown, LaTeX, web pages and e-books** stay as they are, by this plan, and go on knowing the program's kinds by what they
+were called, as the last of that, until they have a plan of their own. Those files have a quotation, a block of lines, a block
+of code and a list of words that are explained, which a style cannot say: there a kind may have to say which of these it is.
+
 ## What is not certain
 
 - **Nobody has opened these files in Word.** They are tried in LibreOffice, which reads a Word file as Word does for most of it and
@@ -167,3 +193,6 @@ What is here that the owner did not say, each with what is planned where nothing
    follow a document to the other computer. What was chosen for a document does.
 3. **A box that is alike on every page and stands elsewhere than at the head or the foot**, as a band along the edge: with *Near
    the text* it is hung on the head of the page, so that it is on every page of the file. With *In the text* it is left out.
+4. **Whether a kind can say what its style is called in Word and Writer**, where that should be another name than its own, so
+   that a quotation is *Block Text* there as it is today; or whether the style always has the name of the kind. Planned: it
+   always has the name of the kind.
