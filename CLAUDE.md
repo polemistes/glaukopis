@@ -42,6 +42,10 @@ itself wrote (`e2e/earlier-versions.mjs`).
 (`docs/plans/kinds-with-the-document.md`, written 2026-12-28 and 29): the owner gave the word (2026-12-29), and it is being
 built in the order of its last section. What is done of it is said at its head.
 
+**The element *Boxes* is to go** (`docs/plans/only-in-boxes.md`, settled with the owner 2026-12-29): any element can be *Only in
+boxes*, a document type has its elements under one that is called as the type, and the writer says where what is new in a box
+goes. Nothing of it is built before the owner says so, and its two questions are theirs to answer.
+
 **The document types made for one journal, publisher or style guide are not offered for now** (the owner, 2026-12-29): they are
 left aside until they are worked on by themselves. One switch in the window (`src/lib/document/publication-types.svelte.ts`), and
 nothing removed: their files stay, and a document that has one keeps it. They are not turned on unasked, and no plan decides anything
@@ -104,7 +108,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the sixteen named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the seventeen named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
