@@ -1372,9 +1372,10 @@ the spine, **Outer margin**, **In the text**, before the words, or **Above** the
 own. *Lines on the page* stand in a margin alone. Where you write, the inner margin is at the left
 and the outer at the right.
 
-Speakers, stage directions, attributions and captions are not counted, nor are headings, tables and
-empty lines. All of them can be: under **More**, check them in **Kinds of paragraph**, or check
-**Count empty lines**. Notes, draft notes, headers and footers have no numbers.
+Every kind of paragraph is counted, but captions; headings, tables and empty lines are not. Under
+**More**, **Kinds of paragraph** has a check for each: uncheck those that are not to be counted, as
+speakers and stage directions in a play, and check captions, headings or tables where they are. For
+empty lines, check **Count empty lines**. Notes, draft notes, headers and footers have no numbers.
 
 Two texts side by side are counted each by itself, and the text around them by itself.
 
@@ -1433,8 +1434,8 @@ line after that, and uncheck **Begin again here**: the count goes on from the pa
 line you can check it, and the count begins again there.
 
 **Which paragraphs are counted.** Of the paragraphs in a passage, those are counted whose kind is
-checked in **Kinds of paragraph**, under **More** in the settings. The others, as speakers and stage
-directions, are passed over, and end nothing. Check **Tables** for what stands in a table; it is
+checked in **Kinds of paragraph**, under **More** in the settings: all are from the start, but
+captions. Those that you uncheck, as speakers and stage directions, are passed over, and end nothing. Check **Tables** for what stands in a table; it is
 checked from the start where you choose **New…** in one. For a single line of another kind, as one
 speaker, right-click the line, and check **This number** › **Numbered**.
 

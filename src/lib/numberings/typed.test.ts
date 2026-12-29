@@ -240,7 +240,7 @@ describe('what the numbers that were typed become', () => {
   });
 
   it('are those of the lines they stand in, in a numbering of lines, also of a kind that is not counted', () => {
-    const lines: Numbering = { id: 'L', numbers: 'lines' };
+    const lines: Numbering = { id: 'L', numbers: 'lines', kinds: { speaker: false } };
     const verse = [p('a\nb\nc\nd\ne (5)\nf\ng (8)', 'line'), p('Io (9)', 'speaker')];
     expect(made([verse], like('e (5)', '(5)')!, lines)).toEqual([
       '5',
@@ -272,7 +272,7 @@ describe('what the numbers that were typed become', () => {
 
   it('are those of the line, or the paragraph, that comes right after where they stood alone', () => {
     const found = (numbers: Numbering['numbers'], ...blocks: Block[]) =>
-      made([blocks], like('[1]', '[1]')!, { id: 'L', numbers });
+      made([blocks], like('[1]', '[1]')!, { id: 'L', numbers, kinds: { speaker: false } });
     const [note, caption] = [p('Look this up', 'draft'), p('Of the sea', 'caption')];
     const speaker = p('Nurse', 'speaker');
     for (const numbers of ['lines', 'paragraphs'] as const) {

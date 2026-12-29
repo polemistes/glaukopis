@@ -203,9 +203,9 @@ export const isTicked = (of: Numbering, id: string, own: readonly BasedKind[]): 
   isOfNoKind(id) ? !!of.kinds?.[id] : countsKind(of, id, own);
 
 /**
- * What is said of the kinds where each is ticked or not as is asked: as little as that takes, since a kind says itself
- * whether it is counted, and one of the writer's own is as what it is based on. What is said of a kind that is not known
- * here stays.
+ * What is said of the kinds where each is ticked or not as is asked: as little as that takes. A kind that nothing is said of
+ * is ticked, but a caption, and one of the writer's own is as what it is based on (`countsKind`): so nothing is said of one
+ * that is ticked again. What is said of a kind that is not known here stays.
  */
 export function kindsSaid(
   of: Pick<Numbering, 'kinds' | 'numbers'>,
@@ -216,14 +216,16 @@ export function kindsSaid(
   const out: Record<string, boolean> = {};
   for (const [id, on] of Object.entries(of.kinds ?? {})) if (!known.has(id)) out[id] = on;
   for (const id of OF_NO_KIND) if (isWanted(id)) out[id] = true;
-  for (const id of PARAGRAPH_KINDS)
+  // What is not printed is never counted, whatever is said of it: nothing is said of such a kind.
+  const canBe = (id: string) => !isDraft(id, own);
+  for (const id of PARAGRAPH_KINDS.filter(canBe))
     if (isWanted(id) !== countsKind({ id: '', numbers: of.numbers }, id, own))
       out[id] = isWanted(id);
   const comesTo = (id: string) => countsKind({ id: '', numbers: of.numbers, kinds: out }, id, own);
   // One may be based on another that comes after it: what is said of that is then seen the next time.
   for (let differs = true; differs;) {
     differs = false;
-    for (const { id } of own)
+    for (const { id } of own.filter(({ id }) => canBe(id)))
       if (comesTo(id) !== isWanted(id)) {
         out[id] = isWanted(id);
         differs = true;

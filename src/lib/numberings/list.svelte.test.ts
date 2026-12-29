@@ -476,7 +476,7 @@ describe('the settings of a numbering, asked for anywhere', () => {
     expect(own(project, chapter)).toEqual([{ numbers: 'paragraphs', chosen: true }]);
   });
 
-  it('say which kinds are counted, of a new one and later', async () => {
+  it('say which kinds are counted: of a new one all but the captions, and then as they are ticked', async () => {
     const { project, chapter } = sea();
     const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];
     writeBody(project.fragment(chapter, 'body')!, [
@@ -484,10 +484,8 @@ describe('the settings of a numbering, asked for anywhere', () => {
       ...said.map((one) => paragraph([words(one)])),
     ]);
     const numbers = () => shownIn(project, chapter).map(({ label }) => label);
-    const tick = async (id: string) => {
-      await press('[data-numbering-setting="kinds"] button');
-      await press(`[data-numbering-kinds] [data-kind="${id}"] input`);
-    };
+    const openKinds = () => press('[data-numbering-setting="kinds"] button');
+    const tick = (id: string) => press(`[data-numbering-kinds] [data-kind="${id}"] input`);
     await host();
     // All of it is marked, and New… chosen in the menu of the text.
     const paragraphs = [0, 1, 2, 3, 4].map((block) => [{ block }]);
@@ -502,18 +500,31 @@ describe('the settings of a numbering, asked for anywhere', () => {
     made.action();
     await settled();
     await press('[data-numbering-more]');
-    // The speaker says itself that it is not counted.
+    await openKinds();
+    const kinds = all('[data-numbering-kinds] [data-kind]').map((el) => ({
+      id: el.dataset.kind,
+      on: el.querySelector('input')!.checked,
+    }));
+    // The names of elements and what is in tables are of no kind. A draft note is not among them at all.
+    expect(kinds.filter(({ on }) => !on).map(({ id }) => id)).toEqual([
+      ...['caption', 'table-caption', 'heading', 'table'],
+    ]);
+    expect(kinds.map(({ id }) => id)).not.toContain('draft');
+    // A kind that is unticked is not counted, though the numbering is on for all of them.
     await tick('speaker');
     await press('[data-numbering-add]');
-    expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
-    // Unticked in the settings it is not, though the numbering is on for all of them.
+    expect(own(project, chapter)).toMatchObject([{ kinds: { speaker: false } }]);
+    expect(numbers()).toEqual(['1', '2', '3', '4']);
+    expect(shownIn(project, chapter)[0].spot.steps).toEqual([{ block: 1 }]);
+    // Ticked again in the settings it is, and nothing is said of it.
     const [{ id }] = project.node(chapter)!.numberings;
     askNumbering({ project, at: PROJECT, element: chapter, id });
     await settled();
     await press('[data-numbering-more]');
+    await openKinds();
     await tick('speaker');
-    expect(numbers()).toEqual(['1', '2', '3', '4']);
-    expect(shownIn(project, chapter)[0].spot.steps).toEqual([{ block: 1 }]);
+    expect(own(project, chapter)[0].kinds).toBeUndefined();
+    expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
   });
 });
 

@@ -15,8 +15,8 @@ const LINES: Numbering = {
   id: idOf('earlier lines of the page'),
   numbers: 'page-lines',
   every: 1,
-  // Every line of the text had one, also of the kinds that are not counted where nothing is said.
-  kinds: { attribution: true, speaker: true, direction: true },
+  // Every line of the text had one, but that of a break: a numbering of now counts every kind that it does not say otherwise of.
+  kinds: { break: false },
 };
 
 type Values = Y.Map<unknown>;

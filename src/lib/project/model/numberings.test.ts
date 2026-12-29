@@ -169,7 +169,7 @@ describe('what is told of a number besides', () => {
   };
 
   it('is whether the count begins at it, and how it would be where nothing was said by hand', () => {
-    const of: Numbering = { ...lines, every: 2, again: 'start' };
+    const of: Numbering = { ...lines, every: 2, again: 'start', kinds: { direction: false } };
     const said = (s: NumbersSaid['L']) => ({ w: 'a', s: { L: s } });
     const start = { L: { from: true } };
     expect(
@@ -213,10 +213,17 @@ describe('the paragraphs of a text', () => {
     ]);
   });
 
-  it('are counted by a numbering where their kind is ticked, and what stands in a table where that is', () => {
+  it('are counted by a numbering whatever their kind, where it does not say otherwise, and what stands in a table where that is ticked', () => {
     const p = (name: string) => ({ name });
-    expect([countsFor(lines, p('line')), countsFor(lines, p('speaker'))]).toEqual([true, false]);
+    expect([countsFor(lines, p('line')), countsFor(lines, p('speaker'))]).toEqual([true, true]);
     expect(countsFor({ ...lines, kinds: { line: false } }, p('line'))).toBe(false);
+    // A caption belongs to what it stands at, and is counted where it is ticked; what is not printed never is.
+    expect([countsFor(lines, p('caption')), countsFor(lines, p('table-caption'))]).toEqual([
+      false,
+      false,
+    ]);
+    expect(countsFor({ ...lines, kinds: { caption: true } }, p('caption'))).toBe(true);
+    expect(countsFor({ ...lines, kinds: { draft: true } }, p('draft'))).toBe(false);
     expect(countsFor(lines, p('line'), true)).toBe(false);
     expect(countsFor({ ...lines, kinds: { table: true } }, p('line'), true)).toBe(true);
     // A number at a place stands wherever it was put.

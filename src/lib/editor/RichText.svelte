@@ -609,7 +609,7 @@
       element: untrack(() => element),
       at: untrack(() => at),
       inView: untrack(() => inView),
-      // The kinds of the writer's own, for what they are based on: a line of verse, a kind that is counted, the name of a run.
+      // The kinds of the writer's own, for what they are based on: a line of verse, a caption, the name of a run.
       passageKinds: () => holder.passageKinds,
       // What the design says of the lines, and the numbers along them: see above.
       lines: () => drawnWith?.lines ?? PLAIN_LINES,

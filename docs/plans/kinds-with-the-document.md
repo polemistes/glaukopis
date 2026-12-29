@@ -1,7 +1,8 @@
 # Kinds with the document
 
-A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **Nothing of it is built**: it
-waits for the owner's word.
+A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **It is being built**, on
+their word of 2026-12-29, in the order of *How it is built*. Of its first step this is done: a kind says nothing of whether
+it is counted (*What is counted is said by the numbering*).
 
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the

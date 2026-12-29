@@ -1,9 +1,10 @@
 /**
  * What the kinds of paragraph and of words are, as far as the shape of a
  * text needs to know, without the words of the interface: how the document
- * groups paragraphs of a kind that stand together, whether a numbering
- * counts their lines, whether a kind may also stand on words, what makes a
- * passage and what is on no page. Whoever asks something of a kind asks it
+ * groups paragraphs of a kind that stand together, whether a kind may also
+ * stand on words, what stands among other kinds and what is on no page. Whether
+ * a kind is counted no kind says: a numbering says that of each (`numberings.ts`).
+ * Whoever asks something of a kind asks it
  * here and not by its name, so that a kind is what is said of it. Read by
  * the readers of texts, the search in its thread of its own and the editor
  * alike; the editor's catalogue (`editor/base/kinds.ts`) adds the words.
@@ -24,8 +25,6 @@ export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none'
 export interface KindFacts {
   /** `words` for a kind of words only; otherwise how the document groups paragraphs of it. */
   grouping: Grouping | 'words';
-  /** Whether a numbering counts its lines by default. */
-  counted: boolean;
   /** Whether the kind may also stand on a run of words, as a speaker and a direction may. */
   words?: boolean;
   /** Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the margin. */
@@ -36,40 +35,40 @@ export interface KindFacts {
   unprinted?: boolean;
 }
 
-const f = (grouping: Grouping | 'words', counted: boolean, words = false): KindFacts =>
-  words ? { grouping, counted, words } : { grouping, counted };
+const f = (grouping: Grouping | 'words', words = false): KindFacts =>
+  words ? { grouping, words } : { grouping };
 
 /** The kinds of the catalogue, by id, in the order the tools list them. The ids are stored in projects and must not change. */
 export const KIND_FACTS: Record<string, KindFacts> = {
-  text: { ...f('none', true), plain: true },
-  quote: f('quote', true),
-  epigraph: f('none', true),
-  attribution: f('none', false),
-  line: f('lines', true),
-  speaker: { ...f('none', false, true), among: true },
-  direction: { ...f('none', false, true), among: true },
-  scene: f('none', true),
-  action: f('none', true),
-  character: f('none', true),
-  dialogue: f('none', true),
-  parenthetical: f('none', true),
-  transition: f('none', true),
-  headword: f('glossary', true),
-  gloss: f('glossary', true),
-  item: f('list', true),
-  numbered: f('list', true),
-  todo: f('list', true),
-  caption: f('none', false),
-  'table-caption': f('none', false),
-  code: f('code', true),
-  break: f('none', false),
-  draft: { ...f('none', false), unprinted: true },
-  foreign: f('words', false),
-  title: f('words', false),
-  term: f('words', false),
-  mention: f('words', false),
-  'caption-number': f('words', false),
-  highlight: f('words', false),
+  text: { ...f('none'), plain: true },
+  quote: f('quote'),
+  epigraph: f('none'),
+  attribution: f('none'),
+  line: f('lines'),
+  speaker: { ...f('none', true), among: true },
+  direction: { ...f('none', true), among: true },
+  scene: f('none'),
+  action: f('none'),
+  character: f('none'),
+  dialogue: f('none'),
+  parenthetical: f('none'),
+  transition: f('none'),
+  headword: f('glossary'),
+  gloss: f('glossary'),
+  item: f('list'),
+  numbered: f('list'),
+  todo: f('list'),
+  caption: f('none'),
+  'table-caption': f('none'),
+  code: f('code'),
+  break: f('none'),
+  draft: { ...f('none'), unprinted: true },
+  foreign: f('words'),
+  title: f('words'),
+  term: f('words'),
+  mention: f('words'),
+  'caption-number': f('words'),
+  highlight: f('words'),
 };
 
 /** The ids of the kinds of paragraph of the catalogue, in its order. */
@@ -159,9 +158,4 @@ export function factsOf(id: string, own: readonly BasedKind[] = []): Omit<KindFa
 /** How the document groups paragraphs of a kind; `words` for a kind of words only. */
 export function groupingOf(id: string, own: readonly BasedKind[] = []): Grouping | 'words' {
   return factsOf(id, own).grouping;
-}
-
-/** Whether a numbering counts the lines of a paragraph of a kind, before what a line itself says. */
-export function countedKind(id: string, own: readonly BasedKind[] = []): boolean {
-  return factsOf(id, own).counted;
 }

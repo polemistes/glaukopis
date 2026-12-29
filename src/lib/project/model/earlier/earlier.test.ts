@@ -523,7 +523,8 @@ describe('the numbers of lines of an earlier version', () => {
       every: 5,
       position: 'left',
       chosen: true,
-      kinds: { table: true },
+      // The kinds that were not counted then are not ticked now.
+      kinds: { table: true, attribution: false, speaker: false, direction: false, break: false },
     });
     expect(first.content[0]).toEqual({ kind: 'linemark', numbers: { [lines]: { number: '1' } } });
     // On from the first through a speaker, who is not counted, and only what was said by hand is said.

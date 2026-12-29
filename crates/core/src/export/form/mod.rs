@@ -291,7 +291,6 @@ pub struct Kind {
     /// How the document groups its paragraphs: `lines`, `quote`, `list`,
     /// `code`, `glossary`, `none`; `words` for a kind of words only.
     pub group: &'static str,
-    pub counted: bool,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
     /// The id of the kind of the catalogue it is, or rests on.

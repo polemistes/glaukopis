@@ -66,13 +66,11 @@ export interface KindEntry {
   basedOn: string | null;
   /** The name of its style in Word and Writer; empty where it has none. */
   style: string;
-  /** Whether a numbering counts its lines. */
-  counted: boolean;
   /** Whether it may also stand on words, as a speaker and a direction may. */
   words: boolean;
-  /** Whether paragraphs of it stand among those of another kind, and part no passage. */
+  /** Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the margin. */
   among: boolean;
-  /** Whether paragraphs of it that stand together are no passage of themselves. */
+  /** Whether paragraphs of it that stand together have no name of their kind in the margin. */
   plain: boolean;
   /** Whether it is no part of the text that is printed. */
   unprinted: boolean;

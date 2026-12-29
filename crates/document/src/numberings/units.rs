@@ -200,8 +200,14 @@ struct Para<'a> {
     content: &'a [Inline],
 }
 
-/// Whether a numbering counts the paragraphs of a kind, by its ticks, or else as the kind itself says.
+/// Whether a numbering counts the paragraphs of a kind. No kind says that of itself: every kind is ticked where the
+/// numbering says nothing of it, or of what it is based on, but a caption, which belongs to what it stands at. What is
+/// not printed is never counted.
 pub(super) fn counts_kind(of: &Numbering, kind: &str, own: &[OwnKind]) -> bool {
+    let facts = facts(kind, own);
+    if facts.unprinted {
+        return false;
+    }
     let mut seen = HashSet::new();
     let mut at = Some(renamed(kind));
     while let Some(kind) = at.filter(|at| seen.insert(*at)) {
@@ -211,7 +217,7 @@ pub(super) fn counts_kind(of: &Numbering, kind: &str, own: &[OwnKind]) -> bool {
         let based = own.iter().find(|one| one.id == kind).map(|one| one.based_on.trim());
         at = based.filter(|based| !based.is_empty()).map(renamed);
     }
-    facts(kind, own).counted
+    !facts.is_caption()
 }
 
 struct Finder<'a> {

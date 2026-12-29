@@ -486,7 +486,14 @@ describe('the menu of a text on the pages', () => {
 
   it('has a line of a kind that is not counted be given a number, also of the lines of the page', async () => {
     const speaker = paragraph([words('Nurse')], 'speaker');
-    const { press, fire, menu, choose, project, ids } = await setUp([L, P], [speaker, POEM]);
+    const kinds = { speaker: false };
+    const { press, fire, menu, choose, project, ids } = await setUp(
+      [
+        { ...L, kinds },
+        { ...P, kinds },
+      ],
+      [speaker, POEM],
+    );
     await press(1, 60, 61);
     await press(1, 60, 61);
     await fire('contextmenu', 1, 60, 61);

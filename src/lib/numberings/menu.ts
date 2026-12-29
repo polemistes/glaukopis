@@ -189,7 +189,7 @@ export function numberItem(ask: In & { numbers: readonly NumberIn[] }): MenuItem
  * *Numbering* in the menu of some paragraphs of the text of an element, each by the way to it: the numberings that reach
  * them, each ticked where it is on for all of them, *New…*, and the list of those of the element, among its properties. With
  * paragraphs selected, one that is chosen is turned on, or off, for exactly those; with the cursor `alone`, from the paragraph
- * it is in. Which of the paragraphs it counts where it is on, its kinds say. Nothing where there is no paragraph.
+ * it is in. Which of the paragraphs it counts where it is on, the ticks of its kinds say. Nothing where there is no paragraph.
  */
 export function numberingItem({
   project,

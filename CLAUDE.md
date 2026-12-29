@@ -39,8 +39,8 @@ the need is over, all of it goes out of the program in one move. It is tried on 
 itself wrote (`e2e/earlier-versions.mjs`).
 
 **The kinds of paragraph and of words are to live with the document**, and a document type is to bring them
-(`docs/plans/kinds-with-the-document.md`, written 2026-12-28 and 29): the owner has answered all that it asked, it waits for
-their word, and nothing of it is built before.
+(`docs/plans/kinds-with-the-document.md`, written 2026-12-28 and 29): the owner gave the word (2026-12-29), and it is being
+built in the order of its last section. What is done of it is said at its head.
 
 **The document types made for one journal, publisher or style guide are not offered for now** (the owner, 2026-12-29): they are
 left aside until they are worked on by themselves. One switch in the window (`src/lib/document/publication-types.svelte.ts`), and

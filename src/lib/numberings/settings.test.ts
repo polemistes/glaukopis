@@ -114,9 +114,12 @@ describe('the kinds of paragraph of a numbering', () => {
     // What is said of a kind that is not known here stays.
     const elsewhere: Numbering = { ...lines, kinds: { other: false, [HEADINGS]: true } };
     expect(kindTicked(elsewhere, HEADINGS, false, own)).toEqual({ kinds: { other: false } });
+    // Of a kind that is not printed, and so never counted, nothing is said, also where one of the writer's own is based on it.
+    const aside = [...own, { id: 'aside', basedOn: 'draft' }];
+    expect(kindTicked(lines, 'aside', true, aside)).toEqual({ kinds: undefined });
   });
 
-  it('are as they say themselves in one that is started in the text, and what is in a table where that is', () => {
+  it('have nothing said of them in one that is started in the text, but of what is in a table where that is', () => {
     const started = { numbers: 'lines', chosen: true, again: 'start' };
     expect(startedDraft(false)).toEqual(started);
     expect(startedDraft(true)).toEqual({ ...started, kinds: { [TABLES]: true } });

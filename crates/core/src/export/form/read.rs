@@ -401,7 +401,6 @@ impl Reading<'_> {
             let kind = Kind {
                 family: e.family,
                 group: e.group,
-                counted: e.counted,
                 words: e.words,
                 base: e.id,
                 style: e.style.to_owned(),
@@ -425,7 +424,6 @@ impl Reading<'_> {
             let kind = Kind {
                 family: k.family,
                 group: if k.family == Family::Words { "words" } else { facts.group },
-                counted: facts.counted,
                 words: k.family == Family::Paragraph && facts.words,
                 base: facts.base,
                 style,

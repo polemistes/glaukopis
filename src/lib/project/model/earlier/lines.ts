@@ -18,7 +18,7 @@
 import * as Y from 'yjs';
 import { TABLES, type Numbering, type NumberingTurned, type NumberSaid } from '$lib/api/numberings';
 import { idOf } from '$lib/util/id';
-import { baseOf, countedKind, renamed } from '../families';
+import { baseOf, renamed } from '../families';
 import type { Held, Part } from '../made-alike';
 import { everyOf, readNumber, writeNumber, type Count } from '../numberings';
 import type { Batch } from './batch';
@@ -203,14 +203,34 @@ export function saidFor(lines: readonly Wanted[], of: Numbering): (NumberSaid | 
   });
 }
 
-/** It is on only from where it is started to where it is stopped (`turnedFor`), which may be in a table. */
+/**
+ * The kinds whose lines the program of then did not count, which said so of each kind itself. A kind of the writer's own was
+ * as the one that it was based on.
+ */
+const NOT_COUNTED_THEN = [
+  'attribution',
+  'speaker',
+  'direction',
+  'caption',
+  'table-caption',
+  'break',
+  'draft',
+];
+const countedThen = (kind: string, own: Text['own']): boolean =>
+  !NOT_COUNTED_THEN.includes(baseOf(kind, own));
+
+/**
+ * It is on only from where it is started to where it is stopped (`turnedFor`), which may be in a table, and counts the kinds
+ * that were counted then: a numbering of now counts every kind that it does not say otherwise of, but a caption and what is not
+ * printed.
+ */
 const linesNumbering = (every: number, side: 'left' | 'right'): Numbering => ({
   id: idOf(`earlier lines ${every} ${side}`),
   numbers: 'lines',
   every,
   position: side,
   chosen: true,
-  kinds: { [TABLES]: true },
+  kinds: { [TABLES]: true, attribution: false, speaker: false, direction: false, break: false },
 });
 const givenNumbering = (side: 'left' | 'right'): Numbering => ({
   id: idOf(`earlier numbers of lines ${side}`),
@@ -317,7 +337,7 @@ export function* numbered(
       })),
       of,
     );
-    const isOfCounted = (paragraph: Y.XmlElement) => countedKind(kindOf(paragraph), text.own);
+    const isOfCounted = (paragraph: Y.XmlElement) => countedThen(kindOf(paragraph), text.own);
     for (const [paragraph, turned] of turnedFor(stretch, holds, isOfCounted))
       batch.say(paragraph, 'numberings', { [of.id]: turned });
     for (const [n, line] of lines.entries())
@@ -330,7 +350,7 @@ export function* numbered(
 function* counted(text: Text, stretch: Y.XmlElement[], settings: Settings): Generator<Batch> {
   const { every, only, from } = settings;
   const holds = (paragraph: Y.XmlElement) =>
-    countedKind(kindOf(paragraph), text.own) && (!only || kindOf(paragraph) === only);
+    countedThen(kindOf(paragraph), text.own) && (!only || kindOf(paragraph) === only);
   const lines = stretch.flatMap(linesOf).map((line) => {
     const is = (name: string): unknown => line.mark?.getAttribute(name);
     const isHidden = is('hidden') === true;

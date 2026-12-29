@@ -410,7 +410,7 @@ export function passes(): Plugin {
 
 export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   const br = schema.nodes.hard_break;
-  // The kinds of the writer's own, for what they are based on: a line of verse, a kind that is counted, the name of a run.
+  // The kinds of the writer's own, for what they are based on: a line of verse, a caption, the name of a run.
   const own = () => hooks.passageKinds?.() ?? [];
 
   const keys: Record<string, Command> = {

@@ -303,9 +303,8 @@ export interface EditorHooks {
   inView?: string;
   /**
    * The kinds of paragraph of the writer's own, by which Tab knows a line
-   * of verse, the count which lines are counted, and the margin the
-   * names of runs: as the kind it is based on has it. None, where they are
-   * not given.
+   * of verse, and the margin the names of runs: as the kind it is based on
+   * has it. None, where they are not given.
    */
   passageKinds?: () => { id: string; name?: string; basedOn: string }[];
   /** Shows on the pages what stands at a place in the text, where the document can be seen so. */

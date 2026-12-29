@@ -1759,7 +1759,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "text",
@@ -1771,7 +1770,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "quote",
     "id": "quote",
@@ -1783,7 +1781,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": "quote",
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "epigraph",
@@ -1795,7 +1792,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": "quote",
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "attribution",
@@ -1807,7 +1803,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "lines",
     "id": "line",
@@ -1819,7 +1814,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": true,
     "basedOn": null,
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "speaker",
@@ -1831,7 +1825,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": true,
     "basedOn": null,
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "direction",
@@ -1843,7 +1836,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "scene",
@@ -1855,7 +1847,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "action",
@@ -1867,7 +1858,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "character",
@@ -1879,7 +1869,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "dialogue",
@@ -1891,7 +1880,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "parenthetical",
@@ -1903,7 +1891,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "none",
     "id": "transition",
@@ -1915,7 +1902,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "glossary",
     "id": "headword",
@@ -1927,7 +1913,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "glossary",
     "id": "gloss",
@@ -1939,7 +1924,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "list",
     "id": "item",
@@ -1951,7 +1935,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "list",
     "id": "numbered",
@@ -1963,7 +1946,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "list",
     "id": "todo",
@@ -1975,7 +1957,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "caption",
@@ -1987,7 +1968,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": "caption",
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "table-caption",
@@ -1999,7 +1979,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": true,
     "family": "paragraph",
     "group": "code",
     "id": "code",
@@ -2011,7 +1990,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "break",
@@ -2023,7 +2001,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "paragraph",
     "group": "none",
     "id": "draft",
@@ -2035,7 +2012,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "foreign",
@@ -2047,7 +2023,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "title",
@@ -2059,7 +2034,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "term",
@@ -2071,7 +2045,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "mention",
@@ -2083,7 +2056,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "caption-number",
@@ -2095,7 +2067,6 @@ export const kinds: documents.KindEntry[] = [
   {
     "among": false,
     "basedOn": null,
-    "counted": false,
     "family": "words",
     "group": "words",
     "id": "highlight",

@@ -50,10 +50,14 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
   text to text (`Stands`), and is a part of what the units of a text are found by: who asks for these gives the count before the
   text (`countedBefore`, `onBeforeText`).
 - **Where a numbering is on is one thing, and what it counts there another.** The first is what *Numbering* in the menu of the text
-  ticks and changes. The second its kinds say, and *Tables* of what stands in a table (`countsFor`): what is not counted is passed
-  over, and ends nothing. Nothing is counted against its kind but a line that this is said of by hand. Such a line has no number to
-  press before that; the menu of the text finds it (`numbersMeant`), where no other line that is selected has a number of that
-  numbering.
+  ticks and changes. The second the ticks of its kinds say, and *Tables* of what stands in a table (`countsFor`): what is not
+  counted is passed over, and ends nothing. Nothing is counted whose kind is not ticked but a line that this is said of by hand.
+  Such a line has no number to press before that; the menu of the text finds it (`numbersMeant`), where no other line that is
+  selected has a number of that numbering.
+- **No kind says whether it is counted.** Every kind is ticked that a numbering says nothing of, but a caption, which belongs to
+  what it stands at; and what is not printed is never counted (`countsKind`). A kind of the writer's own that nothing is said of
+  is as the one that it is based on. In the settings `false` is said of a kind that is unticked, and nothing any more once it is
+  ticked again (`kindsSaid`).
 - **With paragraphs selected, a numbering is turned on or off for exactly those**, and all others are as they were: what is said within
   them is said no more, and the paragraph that follows them says how it goes on. **With the cursor alone it is from its paragraph on**:
   one start, or one stop (`turnedFor`).
@@ -62,9 +66,9 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
 - **One of two texts side by side is a part of the text that it stands in.** It begins as that stands where the two are, and what is
   started or stopped in it holds to its end and no further. The two are counted each by itself all the same.
 - **Nothing is decided by the name of a kind.** What is asked of one the kind says of itself, in the catalogue
-  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is counted where the numbering
-  says nothing of it, and whether it is not printed; and, where a number that was typed stood alone, whether it stands among others,
-  so that the number goes past it to what comes after.
+  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is not printed; and, where a
+  number that was typed stood alone, whether it stands among others, so that the number goes past it to what comes after where it
+  is not ticked.
 - **What only the pages know is not told in the text**: the lines of the page, and a count that begins again on each page.
 - **One way to change a number.** The text, the pages and the lists all call the same methods of `Project`, with a place in the
   text (`Spot`). `menu.ts`, `field.svelte.ts`, `dragging.svelte.ts` and `moving.ts` know nothing of an editor.
@@ -83,7 +87,7 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
 - **Settings of a numbering that is there hold as they are changed**, each as a step of undo. A new one asked for by *New…* is
   nowhere before it is added, and is started for the paragraphs that it was asked for in the same step. It has *At each start* at
   *Begin again*, and *Never* where the stretches themselves are numbered, for as long as the writer has not chosen it (`againOfNew`).
-  It counts the kinds that say themselves that they are, and what stands in a table where it was asked for in one (`startedDraft`).
+  It has every kind ticked but the captions, and *Tables* where it was asked for in a table (`startedDraft`).
 - A numbering of the document type is changed in the element that is typeset alone, and turned off in any. What is nothing where the
   type says something is said to be nothing (`null`, or `false`), or the type's would hold.
 - **What has nothing to say is not among the settings**, and what is as it would be without a word is not said: `settings.ts` has both,

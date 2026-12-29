@@ -61,8 +61,6 @@ pub struct Entry {
     /// The name of its style in Word and Writer; empty where the kind is
     /// set by the program that writes the document, as lists are.
     pub style: &'static str,
-    /// Whether a numbering counts its lines.
-    pub counted: bool,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
     /// Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the
@@ -80,15 +78,14 @@ const fn entry(
     group: &'static str,
     based_on: Option<&'static str>,
     style: &'static str,
-    counted: bool,
 ) -> Entry {
     let words = false;
-    Entry { id, family, group, based_on, style, counted, words, among: false, plain: false, unprinted: false }
+    Entry { id, family, group, based_on, style, words, among: false, plain: false, unprinted: false }
 }
 
 /// A kind of paragraph that stands among others, and may also stand on words.
 const fn among(id: &'static str, style: &'static str) -> Entry {
-    Entry { words: true, among: true, ..entry(id, Family::Paragraph, "none", None, style, false) }
+    Entry { words: true, among: true, ..entry(id, Family::Paragraph, "none", None, style) }
 }
 
 /// The kinds that come with the application, in the order the tools list
@@ -97,45 +94,45 @@ const fn among(id: &'static str, style: &'static str) -> Entry {
 pub const CATALOGUE: &[Entry] = {
     use Family::{Paragraph, Words};
     &[
-        Entry { plain: true, ..entry("text", Paragraph, "none", None, "Body Text", true) },
+        Entry { plain: true, ..entry("text", Paragraph, "none", None, "Body Text") },
         // A quotation set off from the text, one at the head of a part, and the line that names the source.
-        entry("quote", Paragraph, "quote", None, "Block Text", true),
-        entry("epigraph", Paragraph, "none", Some("quote"), "Epigraph", true),
-        entry("attribution", Paragraph, "none", Some("quote"), "Attribution", false),
+        entry("quote", Paragraph, "quote", None, "Block Text"),
+        entry("epigraph", Paragraph, "none", Some("quote"), "Epigraph"),
+        entry("attribution", Paragraph, "none", Some("quote"), "Attribution"),
         // Verse, which serves poetry, drama and transcripts alike: the lines, the speaker, the stage direction.
-        entry("line", Paragraph, "lines", None, "Line", true),
+        entry("line", Paragraph, "lines", None, "Line"),
         among("speaker", "Speaker"),
         among("direction", "Stage Direction"),
         // A screenplay.
-        entry("scene", Paragraph, "none", None, "Scene Heading", true),
-        entry("action", Paragraph, "none", None, "Action", true),
-        entry("character", Paragraph, "none", None, "Character", true),
-        entry("dialogue", Paragraph, "none", None, "Dialogue", true),
-        entry("parenthetical", Paragraph, "none", None, "Parenthetical", true),
-        entry("transition", Paragraph, "none", None, "Transition", true),
+        entry("scene", Paragraph, "none", None, "Scene Heading"),
+        entry("action", Paragraph, "none", None, "Action"),
+        entry("character", Paragraph, "none", None, "Character"),
+        entry("dialogue", Paragraph, "none", None, "Dialogue"),
+        entry("parenthetical", Paragraph, "none", None, "Parenthetical"),
+        entry("transition", Paragraph, "none", None, "Transition"),
         // A glossary.
-        entry("headword", Paragraph, "glossary", None, "Headword", true),
-        entry("gloss", Paragraph, "glossary", None, "Gloss", true),
+        entry("headword", Paragraph, "glossary", None, "Headword"),
+        entry("gloss", Paragraph, "glossary", None, "Gloss"),
         // Lists, which the program that writes the document sets.
-        entry("item", Paragraph, "list", None, "", true),
-        entry("numbered", Paragraph, "list", None, "", true),
+        entry("item", Paragraph, "list", None, ""),
+        entry("numbered", Paragraph, "list", None, ""),
         // A point to tick, ticked or not.
-        entry("todo", Paragraph, "list", None, "", true),
+        entry("todo", Paragraph, "list", None, ""),
         // What is said of an image, a table or an equation: after it, and before a table.
-        entry(CAPTION, Paragraph, "none", None, "Caption", false),
-        entry(TABLE_CAPTION, Paragraph, "none", Some(CAPTION), "Table Caption", false),
-        entry("code", Paragraph, "code", None, "Source Code", true),
-        entry("break", Paragraph, "none", None, "Section Break", false),
+        entry(CAPTION, Paragraph, "none", None, "Caption"),
+        entry(TABLE_CAPTION, Paragraph, "none", Some(CAPTION), "Table Caption"),
+        entry("code", Paragraph, "code", None, "Source Code"),
+        entry("break", Paragraph, "none", None, "Section Break"),
         // A note to oneself.
-        Entry { unprinted: true, ..entry("draft", Paragraph, "none", None, "", false) },
+        Entry { unprinted: true, ..entry("draft", Paragraph, "none", None, "") },
         // Kinds of words.
-        entry("foreign", Words, "words", None, "Foreign", false),
-        entry("title", Words, "words", None, "Title of a Work", false),
-        entry("term", Words, "words", None, "Term", false),
-        entry("mention", Words, "words", None, "Mention", false),
+        entry("foreign", Words, "words", None, "Foreign"),
+        entry("title", Words, "words", None, "Title of a Work"),
+        entry("term", Words, "words", None, "Term"),
+        entry("mention", Words, "words", None, "Mention"),
         // What a caption begins with, *Figure 1.*
-        entry("caption-number", Words, "words", None, "Caption Number", false),
-        entry("highlight", Words, "words", None, "", false),
+        entry("caption-number", Words, "words", None, "Caption Number"),
+        entry("highlight", Words, "words", None, ""),
     ]
 };
 
@@ -158,7 +155,7 @@ pub fn entry_of(id: &str) -> Option<&'static Entry> {
 }
 
 /// What is known of a kind as far as the shape of a text goes: how the
-/// document groups paragraphs of it, whether a numbering counts its lines,
+/// document groups paragraphs of it,
 /// whether it may also stand on words, whether it stands among others and
 /// is printed, and the kind of the catalogue it rests on. Of a kind of the writer's own, through what it is based on, as
 /// `factsOf` has it in `src/lib/project/model/families.ts`: one based on
@@ -167,7 +164,6 @@ pub fn entry_of(id: &str) -> Option<&'static Entry> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Facts {
     pub group: &'static str,
-    pub counted: bool,
     pub words: bool,
     pub among: bool,
     pub unprinted: bool,
@@ -177,8 +173,8 @@ pub struct Facts {
 
 impl Facts {
     fn of(e: &'static Entry) -> Facts {
-        let &Entry { id: base, group, counted, words, among, unprinted, .. } = e;
-        Facts { group, counted, words, among, unprinted, base }
+        let &Entry { id: base, group, words, among, unprinted, .. } = e;
+        Facts { group, words, among, unprinted, base }
     }
 
     /// A caption, whose number is a count among its own words, and which has no other.
@@ -297,20 +293,18 @@ mod tests {
         assert_eq!(of("gloss").group, "glossary");
         assert_eq!(of("attribution").group, "none");
         assert_eq!(of("title").group, "words");
-        assert!(of("line").counted && !of("speaker").counted && of("text").counted && !of("attribution").counted);
         assert!(of("speaker").words && of("direction").words && !of("line").words && !of("title").words);
         // The old ids are read.
         assert_eq!(of("verse").base, "line");
         assert_eq!(of("list").base, "item");
         // A kind of the writer's own takes the facts of what it is based on.
-        let speaker =
-            Facts { group: "none", counted: false, words: true, among: true, unprinted: false, base: "speaker" };
+        let speaker = Facts { group: "none", words: true, among: true, unprinted: false, base: "speaker" };
         assert_eq!(of("chorus"), speaker);
         assert!(is_draft("aside", &own) && !is_draft("chorus", &own));
         assert_eq!(of("verse2").base, "line");
         assert_eq!(of("verse2").group, "lines");
         // One based on text, or on nothing that is known, has text's; so has one not known at all.
-        let text = Facts { group: "none", counted: true, words: false, among: false, unprinted: false, base: "text" };
+        let text = Facts { group: "none", words: false, among: false, unprinted: false, base: "text" };
         for id in ["letter", "odd", "c1", "nothing"] {
             assert_eq!(of(id), text, "{id}");
             // But paragraphs of it that stand together are told from the text around them.

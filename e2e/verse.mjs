@@ -173,7 +173,8 @@ try {
   check('Tab indents one line of verse by its mark, not the paragraph', indent === '1|', indent);
 
   // --- A numbering of the lines of verse, every second printed ---
-  await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines', every: 2, kinds: { text: false } });
+  // A numbering counts every kind that it does not say otherwise of: the speakers and the directions are unticked in this one.
+  await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines', every: 2, kinds: { text: false, speaker: false, direction: false } });
   const numbers = await app.numbersAlong(prose);
   check('the speaker is not counted, and the count runs across the stanza', numbers === '- 2 - 4 -', numbers);
   check(

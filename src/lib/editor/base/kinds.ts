@@ -2,8 +2,8 @@
  * The kinds of paragraph and of words that come with the application, with
  * the words the tools name them by: the catalogue of the editor. What a
  * kind is for the shape of a text — how the document groups paragraphs of
- * it, whether a numbering counts its lines, whether it may stand on words
- * too — is said once, in `project/model/families.ts`, and taken from there;
+ * it, whether it may stand on words too — is said once, in
+ * `project/model/families.ts`, and taken from there;
  * a kind carries no look, which every layout has. A kind is a label and
  * nothing more: no kind follows another on Enter, and Tab does the same in
  * every kind. Also the kinds at hand of a project, and the cues

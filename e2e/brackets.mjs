@@ -182,7 +182,7 @@ try {
   await app.waitFor(`${prose}[contenteditable="true"]`);
   await sleep(200);
 
-  await app.addNumberings({ id: 'here', name: 'Lines of these', numbers: 'lines', chosen: true, every: 1 });
+  await app.addNumberings({ id: 'here', name: 'Lines of these', numbers: 'lines', chosen: true, every: 1, kinds: { speaker: false } });
 
   // --- Six paragraphs of prose, the third and the fourth numbered ---
   const prosaic = [

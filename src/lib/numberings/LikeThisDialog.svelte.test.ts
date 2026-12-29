@@ -204,7 +204,7 @@ describe('Make numbers of all like this', () => {
       const poem = [['Sing goddess'], ['[12]'], [''], ['Nurse', 'speaker'], ['of Achilles']];
       body(ids[0], [...poem, ['[13]'], ['Of the sea', 'caption'], ['Tell me, muse'], ['[14]']]);
       body(ids[2], [['[40]'], ['And so on']]);
-      project.addNumberings(PROJECT, [{ id: 'L', numbers }]);
+      project.addNumberings(PROJECT, [{ id: 'L', numbers, kinds: { speaker: false } }]);
       const labels = (id: string) => shown(project, id).flatMap((one) => one.label ?? []);
       const before = textOf(project, ids[0]);
       // The third chapter is not in the document that is shown.
@@ -247,7 +247,7 @@ describe('Make numbers of all like this', () => {
       );
     body(ids[0], poem);
     body(ids[1], [['Tell me, muse']]);
-    project.addNumberings(PROJECT, [{ id: 'S', numbers: 'passages' }]);
+    project.addNumberings(PROJECT, [{ id: 'S', numbers: 'passages', kinds: { speaker: false } }]);
     const numbers = () => ids.map((id) => shown(project, id).map((one) => one.label));
     expect(numbers()).toEqual([['1'], ['2']]);
     open();

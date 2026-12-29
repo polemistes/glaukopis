@@ -47,7 +47,7 @@ export interface Numbering {
   position?: NumberPosition;
   /** It is not started at the top of its element: it is on only from where the writer starts it. */
   chosen?: true;
-  /** The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their ids; and `HEADINGS`, `TABLES` and `NOTES`, which are not. Those that are not counted are passed over, and end no stretch. */
+  /** The kinds of paragraph that are ticked or not, by their ids. One that nothing is said of is ticked, but a caption; `HEADINGS`, `TABLES` and `NOTES` are not. What is not ticked is not counted: it is passed over, and ends no stretch. */
   kinds?: Record<string, boolean>;
   /** Empty lines are counted too. */
   empty?: true;
@@ -102,5 +102,5 @@ export interface NumberingTurned {
   after?: boolean;
 }
 
-/** The numberings that are started and stopped at a paragraph, by their ids. Its kind says whether it is counted where one is on. */
+/** The numberings that are started and stopped at a paragraph, by their ids. Whether it is counted where one is on, `kinds` of the numbering says. */
 export type NumberingsTurned = Record<string, NumberingTurned>;

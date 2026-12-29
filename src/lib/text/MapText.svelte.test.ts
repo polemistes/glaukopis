@@ -422,7 +422,9 @@ describe('the menu of a paragraph', () => {
     const { project, id, view } = await written(...speaker(), para('Two.'));
     const other = project.addChild(PROJECT, { title: 'Two' })!;
     project.transact(() => writeBody(project.fragment(other, 'body')!, speaker()));
-    project.addNumberings(PROJECT, [{ id: 'P', name: 'Paragraphs', numbers: 'paragraphs' }]);
+    project.addNumberings(PROJECT, [
+      { id: 'P', name: 'Paragraphs', numbers: 'paragraphs', kinds: { speaker: false } },
+    ]);
     await new Promise((done) => setTimeout(done, 5));
     flushSync();
     view.posAtCoords = () => ({ pos: 2, inside: 0 });

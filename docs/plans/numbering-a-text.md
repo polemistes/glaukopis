@@ -271,7 +271,8 @@ The owner was away, and had said that what did not fit was to be made to fit.
 - **What cannot be counted:** notes, as well as headers and footers. A line of a note is no line of the text, and nothing can be said of it
   by hand. What stands in tables is counted where *Tables* is ticked among the kinds, and the names of elements where *Headings* is. The
   number of a heading cannot be changed by hand.
-- **The ticks begin as each kind says itself**, which is how it was: speakers, stage directions, captions and draft notes are not ticked.
+- **Every kind is ticked from the start**, but the captions, and a draft note is never counted: no kind says of itself whether it is
+  counted (`kinds-with-the-document.md`).
 - **A draft note is nowhere**, and is of no stretch.
 - **A stop stands after a paragraph only where none follows it** in what holds them, as at the end of a text or before a table, so that
   what comes after is as it was. Everywhere else it is the paragraph that follows that says it.

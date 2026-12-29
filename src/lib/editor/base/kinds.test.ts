@@ -48,8 +48,8 @@ describe('the catalogue', () => {
       const theirs = (core ?? []).map((k) => [k.id, k.family, k.group, k.basedOn ?? undefined]);
       const ours = CATALOGUE.map((k) => [k.id, k.family, k.group, k.basedOn]);
       expect(ours).toEqual(theirs);
-      const facts = ({ counted, words, among, plain, unprinted }: Partial<KindEntry>) =>
-        [counted, words, among, plain, unprinted].map(Boolean);
+      const facts = ({ words, among, plain, unprinted }: Partial<KindEntry>) =>
+        [words, among, plain, unprinted].map(Boolean);
       expect(Object.values(KIND_FACTS).map(facts)).toEqual((core ?? []).map(facts));
     },
   );

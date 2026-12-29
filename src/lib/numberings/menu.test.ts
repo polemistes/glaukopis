@@ -173,10 +173,11 @@ describe('the menu of a number', () => {
     const quoted = [started, paragraph([words('e')], 'quote')];
     const table: Block = { kind: 'table', id: 't', width: 0, rows: [[cellOf([verse('f')])]] };
     const { p, ids } = projectOf([nurse, verse('a', 'b'), ...quoted, table]);
+    const kinds = { speaker: false, quote: false };
     p.addNumberings(PROJECT, [
-      { ...L, kinds: { quote: false } },
-      { id: 'S', name: 'Stanza', numbers: 'passages', kinds: { quote: false } },
-      { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true },
+      { ...L, kinds },
+      { id: 'S', name: 'Stanza', numbers: 'passages', kinds },
+      { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true, kinds: { speaker: false } },
       { id: 'V', name: 'Place', numbers: 'places' },
     ]);
     const [id] = ids;
@@ -223,7 +224,7 @@ describe('the menu of a number', () => {
   it('counts a line that is numbered by hand alone together with the one before it', () => {
     const nurse = [words('Nurse (9)')];
     const { p, ids } = projectOf([verse('a', '', 'c'), paragraph(nurse, 'speaker'), verse('d')]);
-    p.addNumberings(PROJECT, [L]);
+    p.addNumberings(PROJECT, [{ ...L, kinds: { speaker: false } }]);
     const [id] = ids;
     const [part, numbered] = ['Part of the one before', 'Numbered'];
     // An empty line that was ticked.
@@ -359,7 +360,7 @@ describe('Numbering, in the menu of some paragraphs', () => {
     const nurse = paragraph([words('Nurse')], 'speaker');
     const { p, ids } = projectOf([nurse, verse('a'), paragraph([words('b')])]);
     const [id] = ids;
-    p.addNumberings(PROJECT, [C]);
+    p.addNumberings(PROJECT, [{ ...C, kinds: { speaker: false } }]);
     press(itemsOf(p, id, ways(0, 1)), 'Chosen');
     press(itemsOf(p, id, ways(0)), 'Chosen');
     expect(turned(p, id)).toEqual([undefined, START, STOP]);

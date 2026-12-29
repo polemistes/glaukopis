@@ -41,7 +41,7 @@ import {
 import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { factsOf, isDraft, renamed, type BasedKind } from './families';
+import { captionSide, isDraft, renamed, type BasedKind } from './families';
 
 // ---- what is not said of a numbering ----
 
@@ -83,8 +83,13 @@ export const isReferredOnPages = (of: Numbering, all: readonly Numbering[]): boo
   isOfPages(of, all) ||
   all.some((other) => namedIn(of.refers).includes(other.id) && isOfPages(other, all));
 
-/** Whether a numbering counts the paragraphs of a kind, by its ticks, or else as the kind itself says. */
+/**
+ * Whether a numbering counts the paragraphs of a kind. No kind says that of itself: every kind is ticked where the numbering
+ * says nothing of it, or of what it is based on, but a caption, which belongs to what it stands at. What is not printed is
+ * never counted.
+ */
 export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[] = []): boolean {
+  if (isDraft(kind, own)) return false;
   const seen = new Set<string>();
   let at: string | null = renamed(kind);
   while (at && !seen.has(at)) {
@@ -94,7 +99,7 @@ export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[
     const mine = own.find((k) => k.id === at);
     at = mine?.basedOn ? renamed(mine.basedOn) : null;
   }
-  return factsOf(kind, own).counted;
+  return captionSide(kind, own) === null;
 }
 
 /**

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  countedKind,
   factsOf,
   groupingOf,
   isDraft,
@@ -28,8 +27,6 @@ describe('the facts of kinds', () => {
     expect(groupingOf('item')).toBe('list');
     expect(groupingOf('headword')).toBe('glossary');
     expect(groupingOf('dialogue')).toBe('none');
-    expect(countedKind('line') && countedKind('text') && !countedKind('speaker')).toBe(true);
-    expect(countedKind('attribution') || countedKind('break') || countedKind('draft')).toBe(false);
   });
 
   it('let a speaker and a direction stand on words as well', () => {
@@ -55,11 +52,10 @@ describe('the facts of kinds', () => {
 
   it('give a kind of the writer’s own the facts of what it is based on', () => {
     expect(factsOf('chorus', own)).toEqual({
-      ...{ grouping: 'none', counted: false, words: true, among: true },
+      ...{ grouping: 'none', words: true, among: true },
     });
     expect([isDraft('aside', own), isDraft('chorus', own)]).toEqual([true, false]);
     expect(groupingOf('verse2', own)).toBe('lines');
-    expect(countedKind('verse2', own)).toBe(true);
   });
 
   it('give one based on text, on nothing known, or in a circle, the facts of text', () => {
