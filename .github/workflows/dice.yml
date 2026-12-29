@@ -1,4 +1,4 @@
-# The long dice of the pages, on every push to the branch modular: the
+# The long dice of the pages, on every push to the branch main: the
 # tests of `crates/pages/src/set/book_tests.rs` thrown twenty times as long
 # (GLAUKOPIS_DICE=20), in a build that is optimized. They make thousands of
 # changes to documents of every design and type, and hold the pages kept
@@ -13,7 +13,7 @@ name: Dice
 
 on:
   push:
-    branches: [modular]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

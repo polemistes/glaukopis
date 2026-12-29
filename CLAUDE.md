@@ -23,8 +23,8 @@ the owner too. The whole has been gone through, by
 `docs/plans/going-through-the-whole.md`: trials with real publications, the code, the interface (done 2026-12-27). All that the
 owner chose of the trials, `docs/plans/chosen-from-the-trials.md`, is built and waits for them to try it. What they chose of the
 rest, `docs/plans/chosen-from-the-check.md`, is built too (2026-12-27). Among it: cloning elements is retired, and no pasted text is
-read as Org. The numbering of a text, `docs/plans/numbering-a-text.md`, is made anew (2026-12-28), and waits for them to try it; one part of it, a numbering started and stopped by hand in the place of passages, is planned there (2026-12-29) and not built before they say so. The export to Word and Writer has its plan, `docs/plans/word-and-writer.md`, written from what the owner said (2026-12-28): nothing of it is built before they say so. The work is done on the branch `modular`, which goes into `main` after
-each finished step. The owner says when each step begins, and nothing of it is built
+read as Org. The numbering of a text, `docs/plans/numbering-a-text.md`, is made anew (2026-12-28), and waits for them to try it; one part of it, a numbering started and stopped by hand in the place of passages, is planned there (2026-12-29) and not built before they say so. The export to Word and Writer has its plan, `docs/plans/word-and-writer.md`, written from what the owner said (2026-12-28): nothing of it is built before they say so. The work is done on the branch `main` (the owner, 2026-12-29): the branch `modular`, where the
+program was divided into parts, is finished and is left as it was. The owner says when each step begins, and nothing of it is built
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
 mended before. What was seen while other things were

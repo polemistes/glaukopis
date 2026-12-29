@@ -732,7 +732,7 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `crates/core/tests/pages_served.rs` | The child process |
 
 Of the dice, `GLAUKOPIS_DICE=20` throws twenty times as long, which GitHub does on
-every push to `modular`. A failure says which throw it was: `GLAUKOPIS_THROW=2.3
+every push to `main`. A failure says which throw it was: `GLAUKOPIS_THROW=2.3
 GLAUKOPIS_DICE=3` makes that one alone and says every change (the dice must be more
 than the first number of the throw).
 
