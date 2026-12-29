@@ -7,8 +7,8 @@
  * its own (`\alpha`, `\\` at a line's end) stays itself.
  *
  * Two places a sign can be: at the start of a line, where a line of text
- * could read as a headline, an item of a list, a keyword, a table, a
- * speaker; and within a line, where an asterisk could read as bold or a
+ * could read as a headline, an item of a list, a keyword, a table;
+ * and within a line, where an asterisk could read as bold or a
  * bracket as a kind of words. The first is handled here for a whole line;
  * the second, which depends on what stands around, by the writer of words
  * (`inline.ts`) with the rules below.
@@ -51,8 +51,8 @@ export const trimLine = (line: string): string => line.replace(/^[ \t\r]+|[ \t\r
 /**
  * The lines the reader of a body takes for something else than a line of
  * text: a headline or a bullet, an item of a list, a numbered item, a rule,
- * a keyword or a comment, a table, a grid table, a drawer, a speaker or a
- * direction, and formulas set apart.
+ * a keyword or a comment, a table, a grid table, a drawer, and formulas set
+ * apart.
  */
 export const CONSTRUCTS: readonly RegExp[] = [
   /^\*+(\s|$)/,
@@ -63,7 +63,6 @@ export const CONSTRUCTS: readonly RegExp[] = [
   /^\|/,
   /^\+[-=]/,
   /^:/,
-  /^[@>](\s|$)/,
   /^\\\[(\s|$)/,
   /^\\\](\s|$)/,
   /^\\(begin|end)\{/,

@@ -14,6 +14,7 @@
 
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
+import { ordinaryKind } from './families';
 import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, formOfSaid, raiseForm } from './form';
 import { bodySchema, figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
@@ -260,7 +261,7 @@ function paragraphElement(p: ParagraphBlock): Y.XmlElement {
   return element(
     'paragraph',
     {
-      kind: p.name || 'text',
+      kind: p.name || ordinaryKind(),
       indent: indentOf(p.indent),
       numberings: numberingsTurnedIn(p.numberings),
       new: p.new ? true : null,
@@ -273,7 +274,7 @@ function paragraphElement(p: ParagraphBlock): Y.XmlElement {
 
 const flowOf = (wrap: boolean | undefined) => (wrap === undefined ? '' : wrap ? 'around' : 'apart');
 
-const emptyParagraph = () => element('paragraph', { kind: 'text', indent: 0 });
+const emptyParagraph = () => element('paragraph', { kind: ordinaryKind(), indent: 0 });
 
 function cellElement(cell: TableCell): Y.XmlElement {
   // A cell holds paragraphs, of whatever kind, and images; what else stands in it is written as the text it has.
@@ -290,7 +291,7 @@ function cellElement(cell: TableCell): Y.XmlElement {
           content.push(
             paragraphElement({
               kind: 'paragraph',
-              name: 'text',
+              name: ordinaryKind(),
               indent: 0,
               content: [{ kind: 'text', text: line.trim(), marks: {} }],
             }),

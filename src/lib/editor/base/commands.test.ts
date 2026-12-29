@@ -437,15 +437,6 @@ describe('the keys, the same in every kind', () => {
     type(v, 'x');
     expect(shapeOf(v)).toEqual(['line: {L=7}x|', 'line: two']);
   });
-
-  it('turns "> ", "- " and "1. " at the start of a paragraph of text into its kind, and "7. " gives the number', () => {
-    const v = at(['text: |']);
-    type(v, '7. Seventh');
-    expect(shapeOf(v)).toEqual(['numbered: {n=7}Seventh|']);
-    const w = at(['text: |']);
-    type(w, '> Sing');
-    expect(shapeOf(w)).toEqual(['quote: Sing|']);
-  });
 });
 
 describe('a break of the page or of the column', () => {

@@ -395,11 +395,12 @@ impl<'a> Reader<'a> {
         text.columns_in(width).first().map_or(width, |column| column.1)
     }
 
-    /// The first words of an element, by its number in the row: the first line
-    /// of its verse, or as many words as have room in one line of its entry
-    /// with the rest of what that says. They are those of the first paragraph
-    /// of its text, or of what stands under it, that has words, passing over
-    /// what stands at the head of a part, an epigraph and the words under it.
+    /// The first words of an element, by its number in the row: those of the
+    /// first paragraph of its text, or of what stands under it, that has words
+    /// which are printed, of whatever kind that is. Of one whose lines are
+    /// lines, as those of verse, and of any that the writer broke into lines,
+    /// it is the first line, whole; of another as many words as have room in
+    /// one line of the entry with the rest of what that says.
     fn first_words(
         &mut self,
         m: usize,
@@ -415,8 +416,8 @@ impl<'a> Reader<'a> {
             return Vec::new();
         };
         let words: Vec<Inline> = content.iter().filter(|inline| is_said(inline)).cloned().collect();
-        let verse = facts(kind, own).base == "line" || words.iter().any(|inline| matches!(inline, Inline::Break));
-        if verse {
+        let in_lines = facts(kind, own).group == "lines" || words.iter().any(|inline| matches!(inline, Inline::Break));
+        if in_lines {
             let line = words.split(|inline| matches!(inline, Inline::Break)).find(|line| !plain(line).is_empty());
             return trimmed(line.unwrap_or_default().to_vec());
         }
@@ -760,15 +761,13 @@ fn has_formula(list: &[Inline]) -> bool {
     list.iter().any(|inline| matches!(inline, Inline::Math { .. }))
 }
 
-/// The first paragraph with words in a text, with the kind it is of: none that
-/// stands at the head of a part, as an epigraph and the words under it, and no note to oneself.
+/// The first paragraph with words in a text, with the kind it is of: of any kind but one that is not printed.
 fn first_paragraph<'b>(blocks: &'b [Block], own: &[OwnKind]) -> Option<(&'b str, &'b [Inline])> {
     blocks.iter().find_map(|block| match block {
         Block::Paragraph { name, .. } if is_draft(name, own) => None,
         Block::Paragraph { name, content, .. } => {
-            let heads = matches!(facts(name, own).base, "epigraph" | "attribution");
             let said = content.iter().any(|inline| is_said(inline) && !matches!(inline, Inline::Break));
-            (!heads && said && !plain(content).is_empty()).then_some((name.as_str(), content.as_slice()))
+            (said && !plain(content).is_empty()).then_some((name.as_str(), content.as_slice()))
         }
         Block::Parallel { left, .. } => first_paragraph(left, own),
         Block::Row { items } => first_paragraph(items, own),

@@ -21,7 +21,7 @@ import {
   baseOf,
   KIND_FACTS,
   WORD_KINDS,
-  factsOf,
+  ordinaryKind,
   renamed,
   type BasedKind,
   type Grouping,
@@ -173,11 +173,6 @@ export function fellowsOf(id: string, own: readonly BasedKind[] = []): string[] 
   ];
 }
 
-/** Whether paragraphs of a kind stand among others without parting them, as a speaker and a direction do. */
-export function amongOthers(id: string, own: readonly BasedKind[] = []): boolean {
-  return !!factsOf(id, own).among;
-}
-
 /** The kinds that are always at hand. */
 export const PLAIN_KINDS: readonly string[] = ['text', 'quote', 'item', 'numbered'];
 
@@ -191,10 +186,11 @@ export function specOf(id: string): KindSpec | undefined {
 /**
  * The name of a kind: of the catalogue by its words, or of the writer's
  * own by its name. One that is neither, of the writer's own that was deleted
- * since, is set as text, and is called so.
+ * since, is set as the ordinary kind, and is called so.
  */
 export function kindName(id: string, own: readonly { id: string; name?: string }[] = []): string {
-  return specOf(id)?.label() ?? own.find((k) => k.id === id)?.name ?? t('editor-text');
+  const named = (one: string) => specOf(one)?.label() ?? own.find((k) => k.id === one)?.name;
+  return named(id) ?? named(ordinaryKind()) ?? '';
 }
 
 // ---- the keys of the kinds ----
@@ -205,7 +201,7 @@ export const KEY_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as 
 /**
  * The kinds of paragraph Ctrl+Alt with a digit gives in a document, by the
  * digit: what is said there (`document/kinds-said.ts`), of the kinds there
- * are, and text for 0. Only text, where there is no document.
+ * are, and the ordinary kind for 0. Only that, where there is no document.
  */
 export function kindKeysOf(
   said: Readonly<Record<string, string>> | null,
@@ -214,7 +210,7 @@ export function kindKeysOf(
   const known = Object.entries(said ?? {}).filter(
     ([, kind]) => !!specOf(kind) || own.some(({ id }) => id === kind),
   );
-  return { ...Object.fromEntries(known), '0': 'text' };
+  return { ...Object.fromEntries(known), '0': ordinaryKind() };
 }
 
 /** The digit that gives a kind, among the keys of a type; nothing where none does. */

@@ -19,7 +19,7 @@
 
 import { walkPrinted, type Placed } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
-import { readTitle } from '$lib/project/model/text';
+import { paragraph, readTitle } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
 import { Matcher, NO_OPTIONS, type Made } from '$lib/search/matching';
@@ -148,7 +148,7 @@ function byDesign(project: Project, at: string): ByDesign {
       carried.push([box, value.element]);
     if (!WORDS.test(path)) return;
     const content = Array.isArray(value) ? (value as Inline[]) : [];
-    const words = typeof value === 'string' ? value : bodyPassages([lineOf(content)])[0].text;
+    const words = typeof value === 'string' ? value : bodyPassages([paragraph(content)])[0].text;
     out.words.set(by, [...(out.words.get(by) ?? []), words]);
   };
   for (const [path, value] of saidAll(designNow(project, at))) read(at, path, value);
@@ -164,13 +164,6 @@ function byDesign(project: Project, at: string): ByDesign {
   for (const [box, name] of carried) if (headed.has(box)) out.named.add(given.get(name) ?? name);
   return out;
 }
-
-const lineOf = (content: Inline[]): Block => ({
-  kind: 'paragraph',
-  name: 'text',
-  indent: 0,
-  content,
-});
 
 /**
  * The elements the contributors are named in, of those that would be printed

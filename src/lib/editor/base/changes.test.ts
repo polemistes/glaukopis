@@ -20,16 +20,10 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-/**
- * What is drawn over a text, paragraph by paragraph: the kind of its run,
- * whether it begins it, its name, and the
- * words in the margin.
- */
+/** What is drawn over a text, paragraph by paragraph: the name of its kind, where it has it, and the words in the margin. */
 function drawn(v: EditorView): string[] {
   return [...v.dom.querySelectorAll(':scope > p')].map((p) => {
     const parts = [
-      p.getAttribute('data-run') ?? '-',
-      p.hasAttribute('data-run-first') ? 'first' : '',
       p.querySelector<HTMLElement>('.run-label')?.dataset.name ?? '',
       [...p.querySelectorAll('.line-margin')].map((el) => el.textContent).join(' '),
     ];
@@ -83,8 +77,9 @@ describe('what is drawn over a text, on every change', () => {
   it('is what a new editor of the same text draws, after writing and moving of every kind', () => {
     const v = at(VERSE);
     const same = () => expect(drawn(v)).toEqual(drawnAnew(v));
-    expect(drawn(v)[1]).toBe('line|first|Verse|the proem');
-    expect(drawn(v)[2]).toBe('line|||');
+    expect(drawn(v)[0]).toBe('Text|');
+    expect(drawn(v)[1]).toBe('Verse|the proem');
+    expect(drawn(v)[2]).toBe('|');
     same();
     type(v, ' and more');
     same();

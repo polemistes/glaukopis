@@ -53,10 +53,10 @@ use glaukopis_base::tr;
 pub use glaukopis_document::Step;
 use glaukopis_document::beside::{self, Piece};
 use glaukopis_document::grounds::ground_of;
-use glaukopis_document::kinds::{self, OwnKind};
+use glaukopis_document::kinds::{self, OwnKind, Point};
 use glaukopis_document::numberings::{NumberPosition, Numbered, Numbers, Reached, Refers, Unit};
 use glaukopis_document::{
-    Block, BreakKind, Document, Inline, Mark, NotePlace, RefForm, Stand, language_of, plain, safe_href, term, walk,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, RefForm, Stand, language_of, plain, safe_href, term,
     walk_printed, walk_ways,
 };
 
@@ -624,9 +624,8 @@ pub(crate) fn read_counted(
         noughts: noughts(row, &doc.kinds, design),
         listed: None,
         element: 0,
-        text: super::design::TEXT.into(),
-        continues: false,
-        line_before: 0.0,
+        text: kinds::ordinary_kind().into(),
+        ended: HashMap::new(),
         noted: [0; 2],
         letters: 0,
         called: Vec::new(),
@@ -783,8 +782,9 @@ pub(super) struct Here<'a> {
     begin: usize,
     /// How far in its words begin.
     inset: f64,
-    /// It is a line of verse that another may begin at the end of.
-    verse: bool,
+    /// The kind of the paragraph, by which another line of that kind may begin where one of its lines ended; nothing where
+    /// it is no paragraph of a text.
+    kind: Option<&'a str>,
     /// How many of the words that come are those it begins with, which have a look of their own.
     lead: u32,
     /// The words of it of which something is said: from a letter up to another, and what.
@@ -809,7 +809,7 @@ impl Here<'_> {
             come: Vec::new(),
             begin: 0,
             inset: 0.0,
-            verse: false,
+            kind: None,
             lead: 0,
             words: Vec::new(),
             made: true,
@@ -923,10 +923,9 @@ pub(super) struct Reader<'a> {
     pub(super) element: usize,
     /// The style that text has here.
     text: String,
-    /// Some line of the element begins where the one before it ended.
-    continues: bool,
-    /// Where the last line of verse ended.
-    line_before: f64,
+    /// Where the last line with words in it ended of each kind of paragraph that has a line in this text which begins where
+    /// the one before it ended.
+    ended: HashMap<String, f64>,
     /// How many notes there are since they were last counted from 1, and of
     /// those that the writer set against what the others have.
     noted: [u32; 2],
@@ -1617,15 +1616,9 @@ impl<'a> Reader<'a> {
         if here.again {
             (self.noted, self.counted) = ([0; 2], Some(n));
         }
-        // No line of it begins where one of another element ended.
-        self.line_before = 0.0;
-        self.continues = false;
-        walk(stretch.blocks, &mut |_| {}, &mut |line| {
-            self.continues |= line.iter().any(|i| matches!(i, Inline::LineMark { continues: true, .. }));
-        });
         // The style of its text: what it is as a part, or what the box says that it stands in.
         let boxed = self.given[self.box_].get(TEXT_STYLE).and_then(Value::as_str).map(str::to_owned);
-        self.text = stretch.said(self.design).text.or(boxed).unwrap_or_else(|| super::design::TEXT.into());
+        self.text = stretch.said(self.design).text.or(boxed).unwrap_or_else(|| kinds::ordinary_kind().into());
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
@@ -1666,7 +1659,7 @@ impl<'a> Reader<'a> {
                 // How the number stands to the name is said of its level; each by itself stands over it where the
                 // first page of the element has no box for the number.
                 reader.together = Some(if together == Together::Apart { Together::Over } else { together });
-                let text = reader.paragraph(&place, stands, heading, number.as_ref(), false);
+                let text = reader.paragraph(&place, stands, heading, number.as_ref(), None);
                 reader.together = None;
                 let paired = !after.is_empty();
                 text.map(|text| {
@@ -1754,7 +1747,7 @@ impl<'a> Reader<'a> {
                 .design
                 .with_like(&is.id)
                 .any(|id| self.design.styles.contains_key(&format!("{style}-after-heading-{id}")));
-            if style == super::design::TEXT || said {
+            if style == kinds::ordinary_kind() || said {
                 return own;
             }
         }
@@ -1771,8 +1764,10 @@ impl<'a> Reader<'a> {
 
     fn blocks(&mut self, list: &[Block], within: &Place, out: &mut Vec<Item>) {
         let kept = self.all_kept(list, within);
-        // How far each depth of a list has been counted, and for which kind.
-        let mut counted: Vec<(u32, &str, u32)> = Vec::new();
+        // No line begins where one of another text ended, as one in a cell of a table that stands in this.
+        let outside = std::mem::replace(&mut self.ended, gone_on_from(list));
+        // How far each depth of a list has been counted, and for which sort of points.
+        let mut counted: Vec<(u32, Point, u32)> = Vec::new();
         // The points that what comes next may be set in under: in how many steps each is, and how far in its words stand.
         let mut points: Vec<(u32, f64)> = Vec::new();
         for (n, block) in list.iter().enumerate() {
@@ -1827,26 +1822,26 @@ impl<'a> Reader<'a> {
             };
             let facts = kinds::facts(name, self.own);
             let name = kinds::renamed(name);
-            if facts.base == "draft" {
+            if facts.unprinted {
                 continue;
             }
             let mut number = None;
             let mut within_others = 0;
             points.retain(|point| point.0 < *indent);
-            let listed = facts.group == "list";
-            if listed {
+            let listed = facts.point();
+            if let Some(sort) = listed {
                 // The number that it was given by hand.
                 let given = content.first().and_then(Mark::of).and_then(|m| m.number);
                 let given: String = given.unwrap_or_default().chars().filter(char::is_ascii_digit).collect();
                 counted.retain(|c| c.0 <= *indent);
                 let before = counted.iter().position(|c| c.0 == *indent);
-                let goes_on = before.map(|b| counted.remove(b)).filter(|c| !new && c.1 == facts.base).map(|c| c.2 + 1);
+                let goes_on = before.map(|b| counted.remove(b)).filter(|c| !new && c.1 == sort).map(|c| c.2 + 1);
                 let here = given.parse().ok().or(goes_on).unwrap_or(1).max(1);
                 // A list with numbers is as deep as there are lists with numbers over it: one in a list with dots is the first.
-                if facts.base == "numbered" {
-                    within_others = counted.iter().filter(|c| c.0 < *indent && c.1 != facts.base).count() as u32;
+                if sort == Point::Number {
+                    within_others = counted.iter().filter(|c| c.0 < *indent && c.1 != sort).count() as u32;
                 }
-                counted.push((*indent, facts.base, here));
+                counted.push((*indent, sort, here));
                 number = Some(here);
             } else {
                 counted.clear();
@@ -1859,7 +1854,7 @@ impl<'a> Reader<'a> {
             };
             let after = self.after(&style, before);
             let depth = Some(*indent + 1 - within_others);
-            let point = points.last().filter(|_| !listed).map(|&(steps, words)| (words.to_bits(), steps));
+            let point = points.last().filter(|_| listed.is_none()).map(|&(steps, words)| (words.to_bits(), steps));
             let set = Set { number, depth, point };
             // The first thing of an element whose name is not printed has the room before that over it.
             self.over = self.room.filter(|room| room.0 == self.lane).map(|room| room.1);
@@ -1868,7 +1863,7 @@ impl<'a> Reader<'a> {
             let Some(mut item) = item else { continue };
             self.room = None;
             if let What::Text(text) = &item.what
-                && listed
+                && listed.is_some()
             {
                 points.push((*indent, text.ready.look.indent_start));
             }
@@ -1877,18 +1872,21 @@ impl<'a> Reader<'a> {
             }
             out.push(item);
         }
+        self.ended = outside;
     }
 
-    /// The style of a paragraph of a kind, `done` where that is a point to tick which is ticked.
+    /// The style of a paragraph of a kind, `done` where that is a point to tick which is ticked. The ordinary kind has the
+    /// style that text has here.
     fn style_of_kind(&self, name: &str, done: bool) -> String {
-        match name {
-            "text" => self.text.clone(),
-            _ if kinds::facts(name, self.own).base == "todo" && done => {
-                let own = format!("{name}-done");
-                if self.design.styles.contains_key(&own) { own } else { "todo-done".into() }
-            }
-            _ => name.to_owned(),
+        if name == kinds::ordinary_kind() {
+            return self.text.clone();
         }
+        if !done || kinds::point_of(name, self.own) != Some(Point::Tick) {
+            return name.to_owned();
+        }
+        let ticked = |kind: &str| format!("{kind}-done");
+        let own = ticked(name);
+        if self.design.styles.contains_key(&own) { own } else { ticked(Point::Tick.kind()) }
     }
 
     /// One paragraph of a text, with how it is set where it stands, and the style that is said of it for what it
@@ -1902,10 +1900,10 @@ impl<'a> Reader<'a> {
     ) -> Option<Item> {
         let Block::Paragraph { name, indent, done, content, .. } = block else { return None };
         let facts = kinds::facts(name, self.own);
-        if facts.base == "draft" {
+        if facts.unprinted {
             return None;
         }
-        let listed = facts.group == "list";
+        let listed = facts.point().is_some();
         let style = style.unwrap_or_else(|| self.style_of_kind(kinds::renamed(name), *done));
         let depth = depth.unwrap_or(*indent + 1);
         let stands = Stands { style: &style, depth, steps: *indent, point, after: &after };
@@ -1918,8 +1916,7 @@ impl<'a> Reader<'a> {
             }
         });
         let sign = sign.filter(|s| !s.whole.trim().is_empty());
-        let verse = facts.base == "line";
-        let text = self.paragraph(&place, stands, content, sign.as_ref(), verse)?;
+        let text = self.paragraph(&place, stands, content, sign.as_ref(), Some(kinds::renamed(name)))?;
         let kind = if listed { "list".to_owned() } else { style.clone() };
         let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
         Some(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item })
@@ -1937,7 +1934,7 @@ impl<'a> Reader<'a> {
             let mut items = Vec::new();
             self.blocks(side, &place.to(Step::Side(n as u32)), &mut items);
             if items.is_empty() {
-                items.push(self.item(place.to(Step::Side(n as u32)), "text".into(), What::Empty));
+                items.push(self.item(place.to(Step::Side(n as u32)), kinds::ordinary_kind().into(), What::Empty));
             }
             (self.box_, self.lane) = before;
             out.extend(items.into_iter().map(|item| Item { pair: item.pair.or(Some(pair)), ..item }));
@@ -1955,6 +1952,7 @@ impl<'a> Reader<'a> {
                 let within = (place, Step::Of as fn(u32) -> Step);
                 let mut all = Vec::new();
                 let mut gone = false;
+                let outside = std::mem::replace(&mut self.ended, gone_on_from(items));
                 for (n, from, to) in self.beside_in_row(items, place) {
                     let place = place.to(Step::Of(n as u32));
                     let read = |reader: &mut Self| {
@@ -1973,10 +1971,11 @@ impl<'a> Reader<'a> {
                         None => all.extend(read(self)),
                     }
                 }
+                self.ended = outside;
                 if gone && all.is_empty() {
                     return None;
                 }
-                ("text".into(), What::Row(all))
+                (kinds::ordinary_kind().into(), What::Row(all))
             }
             Block::Equation { id, tex, align, .. } => {
                 let under = self.under(Stands::of("equation"));
@@ -2163,14 +2162,14 @@ impl<'a> Reader<'a> {
 
     // ---- a paragraph
 
-    /// A paragraph ready for its lines; nothing for one with nothing in it.
+    /// A paragraph ready for its lines, of a kind where it is one of a text; nothing for one with nothing in it.
     pub(super) fn paragraph(
         &mut self,
         place: &Place,
         stands: Stands,
         content: &[Inline],
         sign: Option<&Written>,
-        verse: bool,
+        kind: Option<&str>,
     ) -> Option<Text> {
         let style = stands.style;
         let under = self.under(stands);
@@ -2196,7 +2195,7 @@ impl<'a> Reader<'a> {
         let mut here = Here {
             place: place.clone(),
             source: 0,
-            spaces: kinds::facts(style, self.own).base == "code",
+            spaces: kinds::is_as_written(style, self.own),
             of_name: place.steps == [Step::Name],
             fresh: true,
             beside: Vec::new(),
@@ -2204,7 +2203,7 @@ impl<'a> Reader<'a> {
             come: Vec::new(),
             begin: 0,
             inset: 0.0,
-            verse,
+            kind,
             lead: under.look.lead_words,
             words: self.words_at(place),
             made: false,
@@ -2316,8 +2315,7 @@ impl<'a> Reader<'a> {
     /// sign or the number of a point in a list.
     fn has_small_sign(&self, style: &str) -> bool {
         let kind = style.strip_suffix("-done").unwrap_or(style);
-        ["note", "note-apart", "endnote", "endnote-apart"].contains(&style)
-            || kinds::facts(kind, self.own).group == "list"
+        ["note", "note-apart", "endnote", "endnote-apart"].contains(&style) || kinds::point_of(kind, self.own).is_some()
     }
 
     /// Puts the sign of a paragraph first in it, or gives it back where it stands apart.
@@ -2811,8 +2809,8 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts words in as they are to be printed: where several spaces stand
-    /// together one is, and none where a line begins, but in code, where all
-    /// stand as they were written.
+    /// together one is, and none where a line begins, but in a kind that is
+    /// kept as written, where all stand as they are.
     pub(super) fn words(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
         let mut run = String::new();
         let mut from = here.source;
@@ -2843,7 +2841,7 @@ impl<'a> Reader<'a> {
                 _ => c,
             };
             here.fresh = printed == '\n';
-            // A tab in code is as wide as four letters.
+            // A tab in what is kept as written is as wide as four letters.
             if c == '\t' && here.spaces && space {
                 ready.words(&std::mem::take(&mut run), look, from);
                 ready.made("\u{a0}\u{a0}\u{a0}\u{a0}", look, at);
@@ -2887,7 +2885,7 @@ impl<'a> Reader<'a> {
             here.inset = f64::from(mark.indent) * under.look.indent_step;
             if mark.continues {
                 // An em apart from the line before, as editions set it.
-                here.inset += self.line_before + under.look.size;
+                here.inset += here.kind.and_then(|kind| self.ended.get(kind)).unwrap_or(&0.0) + under.look.size;
             }
         }
         if here.inset > 0.0 {
@@ -2913,11 +2911,15 @@ impl<'a> Reader<'a> {
         all.filter_map(of_margin).next().unwrap_or(NumberPosition::Right)
     }
 
-    /// Remembers where a line ended, where another begins there.
+    /// Remembers where a line of a kind ended, where another of that kind begins there. One with no words in it, or with
+    /// nothing but the numbers of numberings, is passed over.
     fn end_line(&mut self, ready: &Ready, here: &Here) {
-        if self.continues && here.verse && !here.fresh {
+        let Some(ended) = here.kind.and_then(|kind| self.ended.get_mut(kind)) else { return };
+        let is_number = |at: usize| ready.numbers.iter().any(|number| number.range.contains(&at));
+        let mut line = ready.text[here.begin..].char_indices();
+        if line.any(|(at, c)| !c.is_whitespace() && !is_number(here.begin + at)) {
             let set = Shaped::of(ready, here.begin..ready.text.len());
-            self.line_before = here.inset + set.clusters.iter().map(|c| c.width).sum::<f64>();
+            *ended = here.inset + set.clusters.iter().map(|c| c.width).sum::<f64>();
         }
     }
 
@@ -3111,7 +3113,7 @@ impl<'a> Reader<'a> {
             by_page.then_some(Late::Sign(n)).or(called_by.and_then(|(_, late)| late)).filter(|_| sign.is_some());
         self.box_ = box_;
         let mut text = match contents {
-            Contents::Written(list) => self.paragraph(&place, Stands::of(style), list, sign, false),
+            Contents::Written(list) => self.paragraph(&place, Stands::of(style), list, sign, None),
             Contents::Made(list) => {
                 let mut ready = Ready::new(of.look.clone());
                 let apart = sign.and_then(|sign| self.signed(&mut ready, (&of, None), style, sign, true));
@@ -3120,7 +3122,7 @@ impl<'a> Reader<'a> {
                     source: 0,
                     fresh: true,
                     beside: Vec::new(),
-                    verse: false,
+                    kind: None,
                     lead: 0,
                     words: Vec::new(),
                     numbers: Vec::new(),
@@ -3375,6 +3377,17 @@ enum Contents<'a> {
     Written(&'a [Inline]),
     /// What Pandoc made of a citation.
     Made(&'a [Value]),
+}
+
+/// The kinds of paragraph in a text that have a line which begins where the one before it ended, with where the last line
+/// of each ended: none has yet.
+fn gone_on_from(list: &[Block]) -> HashMap<String, f64> {
+    let goes_on = |content: &[Inline]| content.iter().any(|i| matches!(i, Inline::LineMark { continues: true, .. }));
+    let kinds = list.iter().filter_map(|block| match block {
+        Block::Paragraph { name, content, .. } if goes_on(content) => Some((kinds::renamed(name).to_owned(), 0.0)),
+        _ => None,
+    });
+    kinds.collect()
 }
 
 fn array(v: &Value) -> &[Value] {

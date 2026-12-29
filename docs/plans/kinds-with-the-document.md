@@ -1,8 +1,12 @@
 # Kinds with the document
 
 A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **It is being built**, on
-their word of 2026-12-29, in the order of *How it is built*. Of its first step this is done: a kind says nothing of whether
-it is counted (*What is counted is said by the numbering*).
+their word of 2026-12-29, in the order of *How it is built*. **Its first step is done**, but for what is named last in
+*Settled while it was built*: nothing in the window, the page engine or the Org form asks for a kind by its name where a fact
+of the kind, or what a text is, answers it. A kind says nothing of whether it is counted (*What is counted is said by the
+numbering*); no kind stands among others, and the ordinary kind has its name in the margin as every other (*Passages*, *In
+the window*); and what the program did for one kind by its name it does for every kind (*What becomes a look, or a tool for
+any text*).
 
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
@@ -177,6 +181,24 @@ Seen while the program was gone through for this, and not mended by themselves:
 - *Play* and *Poems* offer verse by a name that was changed, so that the tick for it in the menu of kinds stands unticked.
 - A break of the writer's own is not counted among what is set in a text.
 - Points of a kind of the writer's own are plain paragraphs in a mind map.
+
+## Settled while it was built
+
+- **A line that begins where the one before it ended** goes on from the last line before it that has words in it and stands in a
+  paragraph of its own kind, whatever stands between the two. So the second half of a line of verse that two speakers share
+  begins where the first half ended, though the name of who speaks it is a paragraph between them. A cell of a table, one of
+  two texts side by side and a row of images are each a text by themselves for this.
+- **A contents of first lines** has the first line whole of a kind whose lines are lines, as verse, and of any other as many
+  words as there is room for, as it had: one rule for all would have changed one of the two.
+- **A kind of the writer's own is what it is based on** wherever something is asked of it: a point of a list in a mind map, in
+  the Org form and where a sign is typed for one; a quotation or a caption where those are known.
+- **The Org form keeps the blocks that Org has of its own** for verse, a quotation, code and a draft note, asked by what is
+  said of the kind, and writes every other kind as a block by its id, a speaker and a stage direction among them. Verse and
+  code as blocks by their ids would be ordinary text to Org, with a sign at the end of every line.
+- **Left for the later steps, and still by a name:** what waits for the look, as the signs about a mention and a remark in a
+  screenplay, what a break prints, and where a kind stands on screen; which kinds stand in the menu of words, with the fact
+  that a kind may also stand on words, which goes when the design says the menus; and the files that are made and brought
+  in, which keep what they ask of the kinds by their ids.
 
 ## How it is built
 

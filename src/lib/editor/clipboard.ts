@@ -9,9 +9,9 @@
  * it is read. It keeps every line break: a lone one is a break in the
  * paragraph, a blank line parts paragraphs, and each further blank line is
  * an empty paragraph. Only lines that begin with a hyphen or with a number
- * are a list, where they can be nothing else (`listEnd`). In code it stays as it is written,
- * the empty lines too, in the paragraph that it is pasted into, and what another program says
- * there of how it looks is not read. Where only inline text can
+ * are a list, where they can be nothing else (`listEnd`). In a kind that is kept as written, as code,
+ * it stays as it is written, the empty lines too, in the paragraph that it is pasted into, and what
+ * another program says there of how it looks is not read. Where only inline text can
  * stand, as in a note, every line break is a break, and so is the end of a paragraph; and the
  * words of a note that is pasted into a note stand in brackets.
  * In a name, which is one line, both are a space, and nothing comes there of a note or of a number at a place.
@@ -27,12 +27,19 @@ import {
   type ResolvedPos,
   type Schema,
 } from 'prosemirror-model';
-import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
+import {
+  groupingOf,
+  isAsWritten,
+  ordinaryKind,
+  POINT_KINDS,
+  pointOf,
+  type BasedKind,
+  type PointSort,
+} from '$lib/project/model/families';
 import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { pointingOf, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { inBrackets } from './base/commands';
-import { catalogueKindOf } from './base/kinds';
 import { citationLabel } from './base/references.svelte';
 import { kindOfNode } from './base/shape';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
@@ -88,7 +95,8 @@ function listEnd(lines: readonly string[], from: number, within = false): number
 
 /** A paragraph of pasted text: text as it was written, or a point of a list with the number that it had. */
 interface PastedParagraph {
-  kind: 'text' | 'item' | 'numbered';
+  /** Which point it is; nothing of text. */
+  point: PointSort | null;
   indent: number;
   number: number | null;
   lines: string[];
@@ -124,11 +132,12 @@ function addPoints(
       continue;
     }
     if (point?.at === at) {
-      const kind = point.number === null ? 'item' : 'numbered';
-      add({ kind, indent: depth, number: point.number, lines: [point.words.trimEnd()] });
+      const { number, words } = point;
+      const sort = number === null ? 'sign' : 'number';
+      add({ point: sort, indent: depth, number, lines: [words.trimEnd()] });
     } else if (isBlank(lines[i])) goesOn = null;
     else {
-      if (!goesOn) add({ kind: 'text', indent: depth + 1, number: null, lines: [] });
+      if (!goesOn) add({ point: null, indent: depth + 1, number: null, lines: [] });
       goesOn!.lines.push(lines[i].trim());
     }
     i++;
@@ -152,10 +161,10 @@ function pastedParagraphs(text: string): PastedParagraph[] {
     }
     const line = lines[i++];
     if (isBlank(line) && !blanks++) goesOn = null;
-    else if (isBlank(line)) out.push({ kind: 'text', indent: 0, number: null, lines: [] });
+    else if (isBlank(line)) out.push({ point: null, indent: 0, number: null, lines: [] });
     else {
       blanks = 0;
-      if (!goesOn) out.push((goesOn = { kind: 'text', indent: 0, number: null, lines: [] }));
+      if (!goesOn) out.push((goesOn = { point: null, indent: 0, number: null, lines: [] }));
       goesOn.lines.push(line);
     }
   }
@@ -164,7 +173,7 @@ function pastedParagraphs(text: string): PastedParagraph[] {
 
 /** Whether pasted text has a list in it. */
 export function hasList(text: string): boolean {
-  return pastedParagraphs(text).some((p) => p.kind !== 'text');
+  return pastedParagraphs(text).some((p) => p.point !== null);
 }
 
 /** Lines of text as a paragraph holds them, with a break between them. */
@@ -189,9 +198,9 @@ function paragraphNodes(
 ): Node[] {
   /** How far each depth is counted, as `project/model/points.ts` counts them. */
   let counts: number[] = [];
-  return paragraphs.map(({ kind, indent, number, lines }) => {
+  return paragraphs.map(({ point, indent, number, lines }) => {
     const words = brokenLines(lines, schema, marks);
-    if (kind === 'text') counts = [];
+    if (!point) counts = [];
     else {
       counts.length = Math.min(counts.length, indent + 1);
       const counted = (counts[indent] ?? 0) + 1;
@@ -199,22 +208,23 @@ function paragraphNodes(
       if (number !== null && number !== counted)
         words.unshift(schema.nodes.linemark.create({ number: String(number) }));
     }
+    const kind = point ? POINT_KINDS[point] : ordinaryKind();
     return schema.nodes.paragraph.create({ kind, indent: Math.min(8, indent) }, words);
   });
 }
 
-/** Whether a place is in a paragraph that is kept letter for letter: code, and the writer's own kinds based on it. */
-export const inCode = ({ parent }: ResolvedPos, own: readonly BasedKind[]): boolean =>
-  parent.type.name === 'paragraph' && catalogueKindOf(kindOfNode(parent), own) === 'code';
+/** Whether a place is in a paragraph of a kind that is kept as written, as code is. */
+export const isKeptAt = ({ parent }: ResolvedPos, own: readonly BasedKind[]): boolean =>
+  parent.type.name === 'paragraph' && isAsWritten(kindOfNode(parent), own);
 
-/** Text pasted as text, as an editor takes it: line by line, with its lists as lists; but in code as it is written, in the paragraph that it is pasted into. */
+/** Text pasted as text, as an editor takes it: line by line, with its lists as lists; but as it is written in what is kept so, in the paragraph that it is pasted into. */
 export function pastedTextSlice(
   text: string,
   $context: ResolvedPos,
   schema: Schema,
   own: readonly BasedKind[] = [],
 ): Slice {
-  if (inCode($context, own)) {
+  if (isKeptAt($context, own)) {
     const written = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
     return new Slice(Fragment.from(brokenLines(written, schema, $context.marks())), 0, 0);
   }
@@ -432,18 +442,6 @@ function rowSeen(row: Node, seen: Seen): string {
   return cells.join('\t');
 }
 
-/** Which of the points of a list a kind is, by what it is based on: a bullet, a number or a box to tick. */
-function pointOf(kind: string, own: readonly BasedKind[]): 'item' | 'numbered' | 'todo' {
-  let at = renamed(kind);
-  for (let depth = 0; depth < 8; depth++) {
-    if (at === 'item' || at === 'numbered' || at === 'todo') return at;
-    const based = own.find((k) => k.id === at)?.basedOn;
-    if (!based) break;
-    at = renamed(based);
-  }
-  return 'item';
-}
-
 /**
  * Points of a list that stand together, each on a line of its own with its
  * bullet, its number or its box before it, set in by its depth; the lines
@@ -459,9 +457,9 @@ function pointsSeen(run: Node[], seen: Seen, out: Piece[]) {
     const depth = Math.max(0, (Number(p.attrs.indent) || 0) - base);
     // What was counted deeper ends with the point that is less deep.
     counts.length = Math.min(counts.length, depth + 1);
-    const point = pointOf(String(p.attrs.kind), own);
+    const point = pointOf(kindOfNode(p), own);
     let sign: string;
-    if (point === 'numbered') {
+    if (point === 'number') {
       // A number given by hand stands in the mark of the point's first line.
       const mark = p.firstChild;
       const given = mark?.type.name === 'linemark' ? String(mark.attrs.number ?? '') : '';
@@ -470,7 +468,7 @@ function pointsSeen(run: Node[], seen: Seen, out: Piece[]) {
       sign = `${count}.`;
     } else {
       counts[depth] = null;
-      sign = point === 'todo' ? (p.attrs.done ? '☑' : '☐') : '•';
+      sign = point === 'tick' ? (p.attrs.done ? '☑' : '☐') : '•';
     }
     const lead = `${STEP.repeat(depth)}${sign} `;
     const words = wordsSeen(p.content, seen)
@@ -484,7 +482,7 @@ function pointsSeen(run: Node[], seen: Seen, out: Piece[]) {
 function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
   const own = seen.own ?? [];
   const listed = (node: Node | undefined) =>
-    node?.type.name === 'paragraph' && groupingOf(String(node.attrs.kind), own) === 'list';
+    node?.type.name === 'paragraph' && pointOf(kindOfNode(node), own) !== null;
   const children: Node[] = [];
   fragment.forEach((child) => children.push(child));
   for (let i = 0; i < children.length; i++) {
@@ -498,9 +496,9 @@ function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
       continue;
     }
     if (child.type.name === 'paragraph') {
-      const kind = renamed(String(child.attrs.kind ?? 'text'));
+      const kind = kindOfNode(child);
       const words = wordsSeen(child.content, seen);
-      const was = before?.type.name === 'paragraph' ? renamed(String(before.attrs.kind)) : null;
+      const was = before?.type.name === 'paragraph' ? kindOfNode(before) : null;
       const close =
         was !== null &&
         ((groupingOf(kind, own) === 'code' && groupingOf(was, own) === 'code') ||
@@ -560,7 +558,7 @@ function groupedAs(
   return (
     el instanceof HTMLElement &&
     el.tagName === 'P' &&
-    groupingOf(el.getAttribute('data-kind') || 'text', own) === grouping
+    groupingOf(el.getAttribute('data-kind') || ordinaryKind(), own) === grouping
   );
 }
 
@@ -613,7 +611,7 @@ function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
 function listOf(run: HTMLElement[], doc: Document, own: readonly BasedKind[]): DocumentFragment {
   const indent = (p: HTMLElement) => Number(p.getAttribute('data-indent')) || 0;
   const tag = (p: HTMLElement) =>
-    pointOf(p.getAttribute('data-kind') || 'item', own) === 'numbered' ? 'ol' : 'ul';
+    pointOf(p.getAttribute('data-kind') ?? '', own) === 'number' ? 'ol' : 'ul';
   let at = 0;
   const level = (depth: number, into: globalThis.Node) => {
     while (at < run.length && indent(run[at]) >= depth) {

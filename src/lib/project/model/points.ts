@@ -13,7 +13,7 @@
 import type { ShownKind, ShownSign } from '$lib/api/design';
 import type { Block } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { baseOf, KIND_FACTS, renamed, type BasedKind } from './families';
+import { isDraft, pointOf, renamed, type BasedKind, type PointSort } from './families';
 import { linesOf } from './lines';
 
 /** As much of a paragraph as the numbers of points go by. */
@@ -29,16 +29,16 @@ export interface PointLike {
 /** A point of a list: which sort it is, how deep it stands among the lists of that sort, from nought on, and its number. */
 export interface Point {
   kind: string;
-  sort: 'item' | 'numbered' | 'todo';
+  sort: PointSort;
   deep: number;
   n: number;
 }
 
 /** What stands before the points where the design is not known: as the plain design has it (`plain.json`). */
-const PLAIN: Readonly<Record<Point['sort'], readonly ShownSign[]>> = {
-  item: [{ before: '•' }, { before: '–' }],
-  numbered: ['1', 'a', 'i'].map((form) => ({ before: '', form, after: '.' })),
-  todo: [],
+const PLAIN: Readonly<Record<PointSort, readonly ShownSign[]>> = {
+  sign: [{ before: '•' }, { before: '–' }],
+  number: ['1', 'a', 'i'].map((form) => ({ before: '', form, after: '.' })),
+  tick: [],
 };
 
 type Shown = Readonly<Record<string, ShownKind>>;
@@ -50,7 +50,7 @@ const shownAt = ({ kind, sort, deep }: Omit<Point, 'n'>, shown?: Shown): ShownSi
 
 /** What stands before a point, as the pages have it; nothing before one to tick, which has a box. */
 export function signOf(point: Point, shown?: Shown): string {
-  const sign = point.sort === 'todo' ? undefined : shownAt(point, shown);
+  const sign = point.sort === 'tick' ? undefined : shownAt(point, shown);
   if (!sign) return '';
   return sign.before + (sign.form ? numberIn(sign.form, point.n) : '') + (sign.after ?? '');
 }
@@ -61,7 +61,7 @@ export const formOf = (point: Omit<Point, 'n'>, shown?: Shown) => shownAt(point,
 /** Counts the points of one text: of that of an element, of a cell, or of one of two texts side by side. */
 export class PointsCounted {
   /** How far each indent has been counted, and for which sort of point. */
-  #counted: { indent: number; sort: string; n: number }[] = [];
+  #counted: { indent: number; sort: PointSort; n: number }[] = [];
   readonly #own: readonly BasedKind[];
 
   /** `own` are the kinds of paragraph of the writer's own. */
@@ -71,12 +71,9 @@ export class PointsCounted {
 
   /** The next paragraph as a point; nothing of one that is none. */
   next({ kind, indent, isNew, given }: PointLike): Point | null {
-    const base = baseOf(kind, this.#own);
-    if (base === 'draft') return null;
-    if (KIND_FACTS[base].grouping !== 'list') {
-      return this.other();
-    }
-    const sort = base as Point['sort'];
+    if (isDraft(kind, this.#own)) return null;
+    const sort = pointOf(kind, this.#own);
+    if (!sort) return this.other();
     const before = this.#counted.find((one) => one.indent === indent);
     const over = this.#counted.filter((one) => one.indent < indent);
     const goesOn = before && !isNew && before.sort === sort ? before.n + 1 : 1;
@@ -84,7 +81,7 @@ export class PointsCounted {
     const n = Math.max(1, byHand ? Number(byHand) : goesOn);
     this.#counted = [...over, { indent, sort, n }];
     // One with numbers is as deep as there are lists with numbers over it: one in a list with dots is the first.
-    const others = sort === 'numbered' ? over.filter((one) => one.sort !== sort).length : 0;
+    const others = sort === 'number' ? over.filter((one) => one.sort !== sort).length : 0;
     return { kind: renamed(kind), sort, deep: indent - others, n };
   }
 

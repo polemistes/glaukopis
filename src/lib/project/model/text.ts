@@ -19,7 +19,7 @@ import * as Y from 'yjs';
 import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem } from '$lib/api/text';
 import { numberingsTurnedIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
-import { baseOf, factsOf, isDraft, renamed, type BasedKind } from './families';
+import { groupingOf, isBreak, isDraft, ordinaryKind, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
@@ -61,10 +61,10 @@ export interface TargetWords {
   draft?: true;
 }
 
-/** A paragraph of a kind, with what is said of it beyond its words. */
+/** A paragraph of a kind, the ordinary one where none is given, with what is said of it beyond its words. */
 export function paragraph(
   content: Inline[],
-  name = 'text',
+  name = ordinaryKind(),
   more: Pick<ParagraphBlock, 'indent' | 'numberings' | 'new' | 'done' | 'short'> | number = 0,
 ): ParagraphBlock {
   const said = typeof more === 'number' ? { indent: more } : more;
@@ -288,7 +288,7 @@ function lineMarkOf(el: Y.XmlElement): InlineLineMark {
  * become a line mark at its start, where it has none.
  */
 function paragraphOf(el: Y.XmlElement): ParagraphBlock {
-  const name = renamed(text(el.getAttribute('kind') as unknown).trim()) || 'text';
+  const name = renamed(text(el.getAttribute('kind') as unknown).trim()) || ordinaryKind();
   const content = inlinesOf(el);
   const old = linemark(saidOf(el));
   if (saysAnything(old) && content[0]?.kind !== 'linemark') content.unshift(old);
@@ -407,7 +407,7 @@ function blocksOf(parent: Y.XmlElement | Y.XmlFragment): Block[] {
 }
 
 /**
- * The text of an element as blocks. Empty paragraphs of text at the end are
+ * The text of an element as blocks. Empty paragraphs of the ordinary kind at the end are
  * dropped. `own`, the kinds of paragraph of the writer's own, are not needed
  * to read a text any more, and are taken for the callers that give them.
  */
@@ -419,11 +419,12 @@ export function readBody(
   return trimmed(blocksOf(fragment));
 }
 
-/** The blocks, without the empty paragraphs of text at the end. */
+/** The blocks, without the empty paragraphs of the ordinary kind at the end. */
 function trimmed(blocks: Block[]): Block[] {
   while (blocks.length) {
     const last = blocks[blocks.length - 1];
-    if (last.kind === 'paragraph' && last.name === 'text' && !last.content.length) blocks.pop();
+    if (last.kind === 'paragraph' && last.name === ordinaryKind() && !last.content.length)
+      blocks.pop();
     else break;
   }
   return blocks;
@@ -442,7 +443,7 @@ export class BodyReading {
   #parts = new WeakMap<Y.XmlElement, { blocks: Block[]; facts: BodyFacts }>();
   readonly #own: readonly BasedKind[];
 
-  /** `own` are the kinds of the writer's own, of which one may be based on draft notes: where another is, all is read anew by another. */
+  /** `own` are the kinds of the writer's own, of which one may be based on draft notes or on a break: where another is, all is read anew by another. */
   constructor(own: readonly BasedKind[] = []) {
     this.#own = own;
   }
@@ -497,24 +498,13 @@ export function readBasedKinds(map: Y.Map<unknown> | undefined): BasedKind[] {
 }
 
 /**
- * Whether a text holds a break of a kind of the writer's own, by the map the
- * project keeps those in: its facts are told without them, and it is not
- * empty, though they may say so.
- */
-export function holdsOwnBreak(facts: BodyFacts, kinds: Y.Map<unknown> | undefined): boolean {
-  if (!facts.uses.length) return false;
-  const own = readBasedKinds(kinds);
-  return facts.uses.some((id) => baseOf(id, own) === 'break');
-}
-
-/**
  * The kind of paragraph a text begins in when a kind is given: the kind as
- * it is now named; `text` for nothing, and for a kind of words only, which
+ * it is now named; the ordinary one for nothing, and for a kind of words only, which
  * no paragraph is of. `own` are the kinds of the writer's own.
  */
 export function beginsIn(kind: string, own: readonly BasedKind[] = []): string {
   const id = renamed(kind.trim());
-  if (!id || factsOf(id, own).grouping === 'words') return 'text';
+  if (!id || groupingOf(id, own) === 'words') return ordinaryKind();
   return id;
 }
 
@@ -616,8 +606,8 @@ export interface BodyFacts {
   noteWords: number;
   /**
    * The ids of the kinds of paragraph and of words the text uses, each
-   * once, in the order of first use: the kinds of its paragraphs but text,
-   * and the kinds of its words.
+   * once, in the order of first use: the kinds of its paragraphs but the
+   * ordinary one, and the kinds of its words.
    */
   uses: string[];
 }
@@ -714,7 +704,7 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
   const pointed = new Set<string>();
   const uses: string[] = [];
   const use = (id: unknown) => {
-    if (typeof id === 'string' && id && id !== 'text' && !uses.includes(id)) uses.push(id);
+    if (typeof id === 'string' && id && id !== ordinaryKind() && !uses.includes(id)) uses.push(id);
   };
   let notes = 0;
   const placedNotes: PlacedNotes = { foot: 0, end: 0 };
@@ -793,7 +783,7 @@ export function bodyFacts(blocks: Block[], own: readonly BasedKind[] = []): Body
   const visitParagraph = (p: ParagraphBlock) => {
     use(p.name);
     // It has no words, and prints its sign.
-    if (p.name === 'break') set++;
+    if (isBreak(p.name, own)) set++;
     const from = text.length;
     draft = isDraft(p.name, own);
     visitInlines(p.content);
@@ -886,10 +876,10 @@ export function fillBody(
   if (fragment.length) fragment.delete(0, fragment.length);
   const lines = text.split(/\n+/).filter((p) => p.trim());
   const kind = beginsIn(begins, own);
-  if (kind === 'text') {
+  if (kind === ordinaryKind()) {
     fragment.insert(
       0,
-      lines.map((l) => paragraphElement('text', l)),
+      lines.map((l) => paragraphElement(kind, l)),
     );
     return;
   }

@@ -24,9 +24,6 @@ use super::standing::FIGURE;
 use glaukopis_document::Block;
 use glaukopis_document::kinds::{self, is_draft};
 
-/// The style of captions, on which all that are one are based.
-const CAPTION: &str = "caption";
-
 /// Which paragraphs of a text go along with which thing in it.
 #[derive(Debug, Default)]
 pub(super) struct Kept {
@@ -157,11 +154,11 @@ impl Reader<'_> {
         self.standing(style, (align, wrap, &mut None), &by_hand).1.around == Around::None
     }
 
-    /// A paragraph is a caption: of that style, or one that is based on it.
+    /// A paragraph is a caption, or a note to oneself among such.
     fn is_caption(&self, block: &Block) -> bool {
         let Block::Paragraph { name, .. } = block else { return false };
-        let own = &self.doc.kinds;
-        is_draft(name, own) || self.design.chain(kinds::renamed(name), own).iter().any(|style| style == CAPTION)
+        let facts = kinds::facts(name, &self.doc.kinds);
+        facts.unprinted || facts.is_caption()
     }
 
     /// The style of what goes along after an equation, where the design has one for that: the number of an equation is a

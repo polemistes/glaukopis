@@ -19,7 +19,7 @@ caption, a note and the text of a snippet are all written in it.
 | `annotations.ts`, `AnnotationDialog.svelte` | The words beside a line in the margin |
 | `lines-shown.ts` | What of the design of the document its lines are drawn with, here and where the text is drawn without an editor |
 | `place-numbers.svelte.ts`, `numbers-put.ts` | The numbers at places in the text; and *Number*, *Place numbers* and *Make numbers of all like this…*, as items of a menu and a key |
-| `brackets.ts`, `kinds-named.ts` | The names of the kinds in the left margin, seen with the formatting marks, and the menu of each: in an editor, and in a text that is drawn without one. Text has no name |
+| `brackets.ts`, `kinds-named.ts` | The names of the kinds in the left margin, seen with the formatting marks, and the menu of each: in an editor, and in a text that is drawn without one |
 | `numbering-turns.ts` | Where numberings are started and stopped by hand, seen in the same margin with the formatting marks, in both |
 | `continues.ts`, `parallel.ts`, `ticking.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
@@ -44,6 +44,12 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   are there. Those of a paragraph are one element that is as high as it, so that none stands on another or on the name of the
   kind: a start, and a stop from the paragraph on, at its first line, under the name of the kind; one that is said for after
   it at its last. They are only seen.
+- **Every stretch of paragraphs of one kind has its name in the margin**, whichever kind it is, and a paragraph of any other kind
+  ends it. The name stands at the first of them, and nothing is said of it at the others: a mark on each paragraph of a text
+  would be moved at every keystroke.
+- **The line before one that begins where that ended** is the last before it that has words in it and stands in a paragraph of its
+  own kind, whatever stands between the two. An editor and a text that is drawn find it by the same rule (`lineBefore` in
+  `continues.ts`, `endBefore` in `continued.ts`).
 - The cursor stands after the mark of a line, so that what is selected from there has not the mark in it. The mark goes with
   a line that is copied, cut or taken away whole all the same, and stays with one that something is left of, and with the words
   of one that others are pasted or dropped before (`withLineMarks` and `lineMarks` in `editor/base/keys.ts`).
@@ -65,6 +71,8 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   LibreOffice then loses its bold and italics.
 - How a copy looks to others is never read back: a style that would be a mark stands in a `span[data-look]`, and what is no part of the
   text has `data-for-others` (the rules at `em` in `project/model/schema.ts`).
+- A sign that is typed at the start of a paragraph makes a point of a list of it, and no sign makes any other kind. In a kind that
+  is kept as written, as code, nothing is made of what is typed or pasted, and no search opens at `@`.
 - No sign in pasted text is read: it is not taken for Org or Markdown. Only its lists are found, by a rule of
   `clipboard.ts` alone.
 - A new block or mark in the schema raises `FORM` in `project/model/form.ts`.

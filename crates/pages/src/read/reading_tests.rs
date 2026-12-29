@@ -1020,6 +1020,46 @@ fn lines_of_verse_have_the_words_beside_them_and_begin_where_they_should() {
     leads_back(&doc, &Design::plain(), &read);
 }
 
+/// The one before is the last with words in it that stands in a paragraph of its own kind, in the same text: what stands
+/// between the two is passed over, whatever it is.
+#[test]
+fn a_line_of_any_kind_begins_where_the_last_line_of_its_own_kind_ended() {
+    let goes_on = |name: &str, words| lines(name, vec![(Some(mark().continues().done()), words)]);
+    let cell = Written { content: vec![kind("dialogue", vec![text("In a cell")])], ..Default::default() };
+    let mut doc = of(vec![
+        kind("dialogue", vec![text("Who goes there?")]),
+        kind("character", vec![text("The keeper")]),
+        lines("line", vec![(None, "A verse between the two, and longer than either")]),
+        Block::Table(Rows { rows: vec![vec![cell]], ..Default::default() }),
+        lines("dialogue", vec![(None, " "), (Some(mark().continues().done()), "A friend.")]),
+        goes_on("dialogue", "Pass."),
+        // One of the writer's own goes on from none of the kind that it is based on.
+        goes_on("k1", "Alone"),
+        lines("k1", vec![(None, "Two"), (Some(mark().continues().done()), "in one")]),
+    ]);
+    doc.kinds = vec![OwnKind { id: "k1".into(), based_on: "line".into(), ..Default::default() }];
+    let read = read_plain(&doc);
+    let texts: Vec<&Text> =
+        read.items.iter().filter_map(|i| if let What::Text(t) = &i.what { Some(t) } else { None }).collect();
+    // Of the line with these words, how far in it begins and where it ends.
+    let line = |words: &str| {
+        let text = texts.iter().find(|text| text.ready.text.contains(words)).unwrap();
+        let (ready, at) = (&text.ready, text.ready.text.find(words).unwrap());
+        let room = at.checked_sub(THING.len_utf8()).and_then(|at| ready.things.get(&at));
+        let inset = room.map_or(0.0, |thing| thing.frame.width().to_pt());
+        let width = Shaped::of(ready, at..at + words.len()).clusters.iter().map(|c| c.width).sum::<f64>();
+        (inset, inset + width, ready.look.size)
+    };
+    for (words, before) in
+        [("A friend.", "Who goes there?"), ("Pass.", "A friend."), ("in one", "Two")].map(|(a, b)| (line(a), line(b)))
+    {
+        assert!(before.1 > 5.0 && (words.0 - before.1 - words.2).abs() < 0.001, "{words:?} after {before:?}");
+    }
+    // The first of its kind is set in by an em alone.
+    let first = line("Alone");
+    assert_eq!(first.0, first.2);
+}
+
 /// As the editor shows them (`passageKindsCss`): it is all that a mention is.
 #[test]
 fn a_kind_of_ones_own_that_is_based_on_mention_stands_in_quotation_marks() {

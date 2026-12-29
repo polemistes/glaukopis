@@ -54,8 +54,8 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
 - **Elements dragged out of an open document onto the row of another document** are not in the undo of the list. Read in the
   code.
 - **In a long document that is unfolded, the arrows in the list may make it jump.** Read in the code.
-- **A line that begins where the one before ended** is remembered on the pages for verse alone, and in the window and the
-  files for every kind but speakers and stage directions. Read in the code.
+- **A line that begins where the one before ended** is remembered on the pages for verse alone, in the files for every kind
+  but speakers and stage directions, and in the window for every kind. Read in the code.
 - **The menu of scripts**, where a font for a script is added, has some 160 lines and fills the height of the window. It has
   no field to search in.
 
@@ -69,9 +69,6 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   not unlikely. Search and replace does the same where what it replaces goes over two paragraphs.
 - **A paragraph that begins again**, as *Begin a new passage here* had it, has the name of its kind in the margin once more,
   and no way to have it otherwise but in a point of a numbered list. Only what was written before has it elsewhere.
-- **A number that was typed alone on a line** is given to nothing where a paragraph of a kind that is not counted stands
-  between it and the first line that is, in the same stretch. That was to keep it out of another passage, which the kinds
-  no longer part.
 
 ## Kinds
 

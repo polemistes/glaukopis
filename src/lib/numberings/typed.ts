@@ -12,10 +12,11 @@
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, InlineText } from '$lib/api/text';
-import { factsOf, isDraft, type BasedKind } from '$lib/project/model/families';
+import { isDraft, type BasedKind } from '$lib/project/model/families';
 import { longOf } from '$lib/project/model/in-lines';
 import {
   compareSpots,
+  countsFor,
   countText,
   NOTHING_COUNTED,
   paragraphsOf,
@@ -445,8 +446,8 @@ const isBlank = (content: readonly Inline[]): boolean =>
 /**
  * Tells which passage, paragraph or line has a number that was typed at a place, once it is gone from there: the one that the
  * place is in. Where nothing is left in that, as where the number stood on a line of its own, it is the one that comes right
- * after; what is empty between them, what stands among other kinds and what is not printed are passed over. Nothing where that
- * is not counted.
+ * after. Passed over between them is what is empty, and what the numbering does not count: a paragraph of a kind that is not
+ * ticked in it, and what is not printed. Nothing where the one that comes then is not counted, as where the numbering is not on.
  */
 function whichHas(
   blocks: readonly Block[],
@@ -461,10 +462,7 @@ function whichHas(
   const nth = new Map(all.map(({ steps }, n) => [wayOf(steps), n]));
   const isCounted = ({ said, holds, blank }: Unit) =>
     said.counted ?? (holds && (!blank || !!of.empty));
-  const isPassed = ({ p }: ParagraphIn) => {
-    const { among, unprinted } = factsOf(p.name, own);
-    return !!(among || unprinted);
-  };
+  const isPassed = ({ p, inTable }: ParagraphIn) => !countsFor(of, p, inTable, own);
   return ({ steps, at }, number) => {
     let n = nth.get(wayOf(steps))!;
     const here = byWay.get(wayOf(steps)) ?? [];

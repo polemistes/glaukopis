@@ -337,6 +337,21 @@ wrong in a box whose text is made smaller, and on a page that stands sideways.
 it with `walk_printed` (`fields.rs`), which passes by them, or asks `is_draft`. *Else* a contents prints words of one, or
 says that there are notes where none stand.
 
+**A kind of paragraph is asked what is said of it, and never its name** (`crates/document/src/kinds.rs`): whether it is
+printed (`is_draft`), whether it is kept as written, so that every space in it stands (`is_as_written`), and how paragraphs
+of it are grouped; and what every text has, whether it is a point of a list, and of which sort (`point_of`), or a caption
+(`is_caption`). What a paragraph is where nothing else is said is asked of `ordinary_kind`. That is another thing than the
+style that every other is at last based on (`design::TEXT`), though the two have one name now. What waits for the design to
+say it still goes by a name: the signs about words that are mentioned (`mention`), that what comes after a section break
+begins anew (`break`), and what is left of the old highlight (`highlight`). *Else* a kind of the writer's own is not as the
+one that it is like.
+
+**A line that begins where the one before it ended** goes on from the last line with words in it that stands in a paragraph
+of the same kind, in the same text (`Reader::ended`): another kind between the two, as the name of who speaks, or an image
+or a table, is passed over, and a text in a cell or beside another is one by itself. A kind is the same by its id alone,
+whatever it is based on. The window has the same rule (`src/lib/editor/continues.ts`). *Else* the line begins elsewhere on
+the page than where one writes.
+
 **What a box names is counted before anything is read** (`settle` in `carried.rs`,
 and `Adjusted::names` for a box drawn on one page), and gets its stops in
 `rows.rs`. Whoever lets something new name an element sees to both. *Else* the

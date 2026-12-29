@@ -9,6 +9,7 @@
 import type { Imported, ImportedSection } from '$lib/api/imported';
 import { t, term } from '$lib/i18n';
 import { writeBody, writeName } from './blocks';
+import { ordinaryKind } from './families';
 import type { Project } from './project.svelte';
 import { inlineText, paragraph } from './text';
 import type { Block, Inline } from '$lib/api/text';
@@ -83,14 +84,14 @@ function renamedBlocks(blocks: Block[], rename: (name: string) => string): Block
 /**
  * A document with the paragraphs of its styles found named by the kinds
  * they were given, by the number of the style: `style:<n>` becomes the id
- * of the kind given to style `n`, or `text` where none was. Wherever
+ * of the kind given to style `n`, or of the ordinary one where none was. Wherever
  * paragraphs stand, in sections, side by side, in rows and in tables. The
  * styles are then said.
  */
 export function nameStyles(imported: Imported, kinds: ReadonlyMap<number, string>): Imported {
   const rename = (name: string) => {
     if (!name.startsWith(STYLE)) return name;
-    return kinds.get(Number(name.slice(STYLE.length))) || 'text';
+    return kinds.get(Number(name.slice(STYLE.length))) || ordinaryKind();
   };
   return {
     ...imported,
@@ -101,11 +102,11 @@ export function nameStyles(imported: Imported, kinds: ReadonlyMap<number, string
 
 /**
  * The kinds the styles found were given, by the number of the style; the
- * kinds of the writer's own among them are made first, based on text,
+ * kinds of the writer's own among them are made first, based on the ordinary one,
  * with no look, as every kind is made, last among the project's. A name
  * the project already has a kind of paragraph by is that kind, and a name
  * given to two styles makes one kind. A style given no kind, or a name of
- * nothing but spaces, is text.
+ * nothing but spaces, is of the ordinary one.
  */
 function styleKinds(
   project: Project,
@@ -130,7 +131,7 @@ function styleKinds(
         project.createPassageKind({
           name: choice.own,
           family: 'paragraph',
-          basedOn: 'text',
+          basedOn: ordinaryKind(),
         }) ?? undefined;
       if (!id) continue;
       byName.set(name, id);

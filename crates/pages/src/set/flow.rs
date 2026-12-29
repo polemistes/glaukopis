@@ -44,6 +44,7 @@ use crate::read::settings::{Align, Begins, Look};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
 use glaukopis_document::BreakKind;
+use glaukopis_document::kinds::CAPTION;
 
 /// No formula is made smaller than this, in parts of its size.
 const LEAST_FORMULA: f64 = 0.2;
@@ -1207,8 +1208,8 @@ impl Flow {
     fn kind(&self, of: Of) -> &str {
         match of {
             Of::Item(item) | Of::Picture { item, .. } => &self.read.items[item].kind,
-            Of::Caption { .. } => "caption",
-            Of::Kept { .. } => self.kept_of(of).map_or("caption", |item| &item.kind),
+            Of::Caption { .. } => CAPTION,
+            Of::Kept { .. } => self.kept_of(of).map_or(CAPTION, |item| &item.kind),
             Of::Cell { .. } => self.in_cell_of(of).map_or("cell", |item| &item.kind),
             Of::Note { .. } => "note",
         }

@@ -43,11 +43,11 @@ async function toLine(i) {
   await sleep(200);
 }
 
-/** The paragraphs of the text, as their kind, their run and how many lines they have: "line@line*:2" for the first of a run of verse. */
+/** The paragraphs of the text, as their kind, with a star where the name of that stands, and how many lines they have: "line*:2" for the first of a run of verse. */
 const shape = () =>
   app.exec(
     `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) =>
-       (p.getAttribute('data-kind') ?? 'text') + (p.hasAttribute('data-run') ? '@' + p.getAttribute('data-run') + (p.hasAttribute('data-run-first') ? '*' : '') : '') +
+       (p.getAttribute('data-kind') ?? 'text') + (p.querySelector(':scope > .run-label') ? '*' : '') +
        ':' + (p.querySelectorAll('.hard-break').length + 1)).join(' ')`,
     prose,
   );
@@ -58,7 +58,7 @@ const shownNumbers = () => app.numbersAlong(prose);
 /** The names of the runs, in their order. */
 const labels = () =>
   app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-run-first] .run-label')).map((l) => l.dataset.name)`,
+    `return Array.from(document.querySelectorAll(arguments[0] + ' > p > .run-label')).map((l) => l.dataset.name)`,
     prose,
   );
 
@@ -70,7 +70,7 @@ const menuItems = () =>
 
 /** Opens the menu of a run from its name: the first run, or the one given. */
 async function runMenu(n = 0) {
-  const all = await app.findAll(`${prose} > p[data-run-first] .run-label`);
+  const all = await app.findAll(`${prose} > p > .run-label`);
   await app.exec(`arguments[0].click();`, { 'element-6066-11e4-a52e-4f735466cecf': all[n] });
   await app.waitFor('.menu', 3000);
   await sleep(150);
@@ -136,7 +136,7 @@ try {
   await sleep(200);
   await app.clickText('[role^="menuitem"]', 'Verse');
   await sleep(300);
-  check('the three stanzas are one run of verse', (await shape()) === 'line@line*:2 line@line:2 line@line:2', await shape());
+  check('the three stanzas are one run of verse', (await shape()) === 'line*:2 line:2 line:2', await shape());
 
   // --- The name of the run, in the margin while the formatting marks are shown ---
   await toLine(2);
@@ -198,12 +198,21 @@ try {
   // The run is made text: the kind is all that changes.
   await choose('Make it text');
   check(
-    'made text, the run keeps its line breaks and its numbers, and has no name',
-    (await shape()) === 'text:2 text:2 text:2' &&
-      (await labels()).join(' | ') === '' &&
+    'made text, the run keeps its line breaks and its numbers, and has the name of text',
+    (await shape()) === 'text*:2 text:2 text:2' &&
+      (await labels()).join(' | ') === 'Text' &&
       (await shownNumbers()) === '- - 44! 45 - -',
     `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
   );
+  await runMenu();
+  const ofText = await menuItems();
+  check(
+    'text has the menu that the other kinds have, in which it cannot be made text',
+    ['Numbering', 'Language', 'Select these paragraphs', 'Make it text (off)'].every((w) => ofText.includes(w)),
+    ofText.join(' | '),
+  );
+  await app.press('Escape');
+  await app.waitGone('.menu', 3000);
 
   // --- Numbers belong where they are done: those of the lines in the right-click menu of the text, one at a place in Insert ---
   // (The lines of the page are numbered in the properties of the document.)

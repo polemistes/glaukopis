@@ -15,6 +15,7 @@
   import { KindRows } from '$lib/pages';
   import { lookOfKind } from '$lib/sides/looks';
   import { sides } from '$lib/sides/sides.svelte';
+  import { ordinaryKind } from './model/families';
   import { PROJECT } from './model/types';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
@@ -42,7 +43,7 @@
   const family: KindFamily = existing?.family ?? untrack(() => asked);
   let name = $state(existing?.name ?? '');
   /** The id of the base; empty for plain words. */
-  let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? 'text' : ''));
+  let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? ordinaryKind() : ''));
   /** As it was when the window opened. */
   const opened = untrack(() => ({ name, basedOn }));
   let field = $state<HTMLInputElement>();

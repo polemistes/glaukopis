@@ -1,6 +1,6 @@
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
-import { languageOverRun, runAt, runFrom, runLanguage, runToText, selectRun } from './brackets';
+import { languageOverRun, runFrom, runLanguage, runToText, selectRun } from './brackets';
 import { menuState } from '$lib/ui/menu.svelte';
 import { runsIn } from './base/shape';
 import { editorOf, shapeOf, text } from './testing';
@@ -20,24 +20,19 @@ function at(blocks: string[], own: { id: string; basedOn: string; name?: string 
   return v;
 }
 
-/** The runs of a text: each its kind and its paragraphs' words, `*` for one of speakers and directions alone. */
+/** The runs of a text: each its kind and the words of its paragraphs. */
 function runs(...blocks: string[]): string[] {
   const { doc } = text(...blocks);
   return runsIn(doc, 0).map(
-    (r) =>
-      `${r.among ? '*' : ''}${r.kind}[${r.paragraphs.map((p) => p.node.textContent).join(',')}]`,
+    (r) => `${r.kind}[${r.paragraphs.map((p) => p.node.textContent).join(',')}]`,
   );
 }
 
-/** The names in the margin, each with the words of the paragraphs that it is of: it stands at the first of them. */
+/** The names in the margin, each with the words of the paragraph that it stands at. */
 function names(v: EditorView): string[] {
-  const out: string[] = [];
-  for (const p of v.dom.querySelectorAll(':scope > p')) {
-    const name = p.querySelector<HTMLElement>('.run-label');
-    if (name) out.push(`${name.dataset.name}:`);
-    if (p.hasAttribute('data-run')) out[out.length - 1] += ` ${p.textContent}`;
-  }
-  return out;
+  return [...v.dom.querySelectorAll<HTMLElement>('.run-label')].map(
+    (name) => `${name.dataset.name}: ${name.closest('p')!.textContent}`,
+  );
 }
 
 afterEach(() => {
@@ -46,27 +41,15 @@ afterEach(() => {
 });
 
 describe('runs', () => {
-  it('are paragraphs of one kind standing together, speakers and directions among them not parting them', () => {
+  it('are the paragraphs of one kind that stand together, and one of any other kind ends them', () => {
     expect(
       runs(
-        'text: a',
-        'text: b',
-        'speaker: Nurse',
-        'line: c',
-        'direction: She weeps.',
-        'line: d',
-        'quote: e',
-        'quote: f',
+        ...['text: a', 'text: b', 'speaker: Nurse', 'line: c', 'line: d', 'direction: She weeps.'],
+        ...['line: e', 'speaker: Chorus', 'speaker: Nurse', 'text: f', 'quote: g', 'quote: h'],
       ),
-    ).toEqual(['text[a,b]', 'line[Nurse,c,She weeps.,d]', 'quote[e,f]']);
-  });
-
-  it('a direction after a verse is the verse`s, before text; speakers alone are a run of their own', () => {
-    expect(runs('line: a', 'direction: Exit.', 'text: b')).toEqual(['line[a,Exit.]', 'text[b]']);
-    expect(runs('speaker: Nurse', 'pagebreak', 'speaker: Chorus', 'text: b')).toEqual([
-      '*speaker[Nurse]',
-      '*speaker[Chorus]',
-      'text[b]',
+    ).toEqual([
+      ...['text[a,b]', 'speaker[Nurse]', 'line[c,d]', 'direction[She weeps.]', 'line[e]'],
+      ...['speaker[Chorus,Nurse]', 'text[f]', 'quote[g,h]'],
     ]);
   });
 
@@ -75,33 +58,29 @@ describe('runs', () => {
       'line[a,b]',
       'line[c,d]',
     ]);
-    expect(runs('line: a', 'speaker new: Nurse', 'line: c')).toEqual(['line[a]', 'line[Nurse,c]']);
     // Anything that is not a paragraph ends a run.
     expect(runs('quote: a', 'pagebreak', 'quote: b')).toEqual(['quote[a]', 'quote[b]']);
-  });
-
-  it('the cursor is in one, at one of its paragraphs', () => {
-    const v = at(['speaker: Nurse', 'line: a', 'line: b|']);
-    const found = runAt(v.state)!;
-    expect(found.run.kind).toBe('line');
-    expect(found.index).toBe(2);
   });
 });
 
 describe('the name of a run', () => {
-  it('stands at the first of the paragraphs of a kind, and at none of text, also where a numbering is started there', () => {
+  it('stands at the first of the paragraphs of a kind, whichever that is: of text, and of a speaker among verses', () => {
     const v = at(
-      ['text: a', 'speaker: Nurse', 'line: b', 'line: c', 'text #L: d', 'text: e', 'k1: f'],
+      [
+        ...['text: a', 'text: b', 'speaker: Nurse', 'line: c', 'line: d', 'speaker: Chorus'],
+        ...['line: e', 'text: f', 'text #L: g', 'k1: h'],
+      ],
       [{ id: 'k1', basedOn: 'text', name: 'Letter' }],
     );
-    expect(names(v)).toEqual(['Verse: Nurse b c', 'Letter: f']);
-    const first = v.dom.querySelectorAll(':scope > p')[1];
-    expect(first.getAttribute('data-run')).toBe('line');
-    expect(first.hasAttribute('data-run-first')).toBe(true);
+    expect(names(v)).toEqual([
+      ...['Text: a', 'Speaker: Nurse', 'Verse: c', 'Speaker: Chorus', 'Verse: e'],
+      // A numbering that is started at a paragraph parts nothing.
+      ...['Text: f', 'Letter: h'],
+    ]);
   });
 
   it('is seen, and pressed, only while the marks of formatting are shown, and there is no line; it is told to who hears the text all the same', () => {
-    const v = at(['text: a', 'quote: b|', 'line: c', 'line: d']);
+    const v = at(['quote: b|', 'line: c', 'line: d']);
     v.dom.classList.add('prose');
     const style = document.head.appendChild(document.createElement('style'));
     style.textContent = [...sheet.matchAll(/^[^{}]*\.run-l[^{}]*\{[^{}]*\}/gm)].join('\n');
@@ -122,7 +101,7 @@ describe('the name of a run', () => {
     style.remove();
     // One element for each, with no words in it that would be of the text.
     expect(v.dom.querySelectorAll('[class*="run-l"]')).toHaveLength(2);
-    expect(v.dom.textContent).toBe('abcd');
+    expect(v.dom.textContent).toBe('bcd');
     expect(all.map((el) => [el.getAttribute('role'), el.getAttribute('aria-label')])).toEqual([
       ['button', 'Quotation'],
       ['button', 'Verse'],
@@ -154,17 +133,28 @@ describe('the name of a run', () => {
     expect(v.state.selection.from).toBe(from);
     menuState.close();
   });
+
+  it('has a menu at text as at the others, in which it cannot be made text', () => {
+    const v = at(['quote: a', 'text: b|']);
+    const isOff = (nth: number) => {
+      v.dom.querySelectorAll<HTMLElement>('.run-label')[nth].click();
+      const make = menuState.current!.items.at(-1) as { label: string; disabled?: boolean };
+      menuState.close();
+      return [make.label, make.disabled];
+    };
+    expect([0, 1].map(isOff)).toEqual([
+      ['Make it text', false],
+      ['Make it text', true],
+    ]);
+  });
 });
 
 describe('the menu of a run', () => {
-  it('makes it text: the kind and nothing else, its lines, indents and speakers as they were', () => {
-    const v = at(['speaker: Nurse', 'line>1 #L: {n=1}a / {i=2}b', 'line: c|', 'quote: q']);
+  it('makes it text: the kind and nothing else, its lines and indents as they were', () => {
+    const v = at(['line>1 #L: {n=1}a / {i=2}b', 'line: c|', 'speaker: Nurse', 'line: d']);
     expect(runToText(0)(v.state, v.dispatch)).toBe(true);
     expect(shapeOf(v)).toEqual([
-      'speaker: Nurse',
-      'text>1 #L: {n=1}a / {i=2}b',
-      'text: c|',
-      'quote: q',
+      ...['text>1 #L: {n=1}a / {i=2}b', 'text: c|', 'speaker: Nurse', 'line: d'],
     ]);
   });
 

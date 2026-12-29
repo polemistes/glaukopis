@@ -7,8 +7,7 @@
 
 import type { Node } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
-import { isPlain, renamed, type BasedKind } from '$lib/project/model/families';
-import { amongOthers } from './kinds';
+import { ordinaryKind, renamed } from '$lib/project/model/families';
 
 /** A line of a paragraph in the document. */
 export interface LineAt {
@@ -25,7 +24,8 @@ export interface LineAt {
 }
 
 /** The kind of a paragraph, by its id as it is now. */
-export const kindOfNode = (node: Node): string => renamed((node.attrs.kind as string) || 'text');
+export const kindOfNode = (node: Node): string =>
+  renamed((node.attrs.kind as string) || ordinaryKind());
 
 /** The lines of the paragraph that begins at `pos`, parted by its line breaks. */
 export function linesOfNode(paragraph: Node, pos: number): LineAt[] {
@@ -102,76 +102,30 @@ export interface Placed {
   pos: number;
 }
 
-/**
- * A run: paragraphs of one kind standing together, with the speakers and
- * directions among them, which do not part a run; a paragraph that says it
- * begins a new run begins one. `kind` is the kind of the run; one of
- * speakers and directions alone has the kind of its first.
- */
+/** A run: the paragraphs of one kind that stand together, whatever kind that is. */
 export interface Run {
   kind: string;
   paragraphs: Placed[];
-  /** Whether it is of speakers and directions alone. */
-  among: boolean;
 }
 
 /**
- * The runs among the children of a node whose content begins at `start`.
- * Speakers and directions between two paragraphs of one kind are within
- * their run; those before a run of a kind go with it, and those before
- * text with the run before them, if there is one: a direction at the end
- * of a verse is the verse's. Those that stand alone are a run of their own.
- * Anything that is not a paragraph ends a run.
+ * The runs among the children of a node whose content begins at `start`. A
+ * paragraph of another kind ends a run, whichever kind it is, and so does
+ * anything that is not a paragraph. One that is said to begin again, as a point
+ * of a numbered list can be, begins a run.
  */
-export function runsIn(parent: Node, start: number, own: readonly BasedKind[] = []): Run[] {
+export function runsIn(parent: Node, start: number): Run[] {
   const out: Run[] = [];
   let current: Run | null = null;
-  let waiting: Placed[] = [];
-  /** Whether one of those waiting begins a new run, so that what follows is not joined to the one before. */
-  let parted = false;
-  /** Those waiting, with the run before, or as a run of their own. */
-  const settle = () => {
-    if (!waiting.length) return;
-    if (current && !current.among) current.paragraphs.push(...waiting);
-    else {
-      current = { kind: kindOfNode(waiting[0].node), paragraphs: [...waiting], among: true };
-      out.push(current);
-    }
-    waiting = [];
-  };
-  let pos = start;
-  parent.forEach((node) => {
-    const here = pos;
-    pos += node.nodeSize;
+  parent.forEach((node, offset) => {
     if (node.type.name !== 'paragraph') {
-      settle();
       current = null;
-      parted = false;
       return;
     }
     const kind = kindOfNode(node);
-    const placed = { node, pos: here };
-    if (amongOthers(kind, own)) {
-      if (node.attrs.new === true && !parted) {
-        settle();
-        parted = true;
-      }
-      waiting.push(placed);
-      return;
-    }
-    const goesOn =
-      current && !current.among && current.kind === kind && node.attrs.new !== true && !parted;
-    parted = false;
-    if (goesOn) {
-      current!.paragraphs.push(...waiting, placed);
-      waiting = [];
-      return;
-    }
-    if (isPlain(kind)) settle();
-    current = { kind, paragraphs: [...waiting, placed], among: false };
-    waiting = [];
-    out.push(current);
+    if (current?.kind !== kind || node.attrs.new === true)
+      out.push((current = { kind, paragraphs: [] }));
+    current.paragraphs.push({ node, pos: start + offset });
   });
-  settle();
   return out;
 }

@@ -1,10 +1,10 @@
 // Kinds of paragraph and of words, as labels: a paragraph made
 // an epigraph from the kind menu; Enter after it making another epigraph,
-// which is made the attribution from the kinds of its run; Enter on an
+// which is made the attribution from the kinds written with it; Enter on an
 // empty paragraph of a kind making it text; a headword and, after Enter,
 // its gloss; a word underlined with Ctrl+U, one marked as a term and one as
 // a speaker from Words; a kind of the writer's own, made from "Make a
-// kind…" and given to the paragraph at once, its run named by it; and the
+// kind…" and given to the paragraph at once, its name in the margin; and the
 // document made a PDF with them all, without remark, and on its pages the
 // speaker in small capitals.
 
@@ -118,12 +118,12 @@ try {
        return { p, words: c.textContent.trim() };
      })`;
 
-  /** The kind of the paragraph that holds these words, with the run it is seen in: "epigraph@epigraph", "text@" where it is in none. */
+  /** The kind of the paragraph that holds these words, with the name in the margin at it: "epigraph@Epigraph", "epigraph@" where it follows another of its kind. */
   const kindOf = (words) =>
     app.exec(
       `const found = ${paragraphsJs}.find((e) => e.words.includes(arguments[0]));
        if (!found) return null;
-       return (found.p.getAttribute('data-kind') ?? 'text') + '@' + (found.p.getAttribute('data-run') ?? '');`,
+       return (found.p.getAttribute('data-kind') ?? 'text') + '@' + (found.p.querySelector(':scope > .run-label')?.dataset.name ?? '');`,
       words,
     );
 
@@ -181,7 +181,7 @@ try {
   await cursorAtEnd('frigate');
   await chooseKind('Epigraph');
   const epigraph = await kindOf('frigate');
-  check('the paragraph is an epigraph, seen as a run of its kind', epigraph === 'epigraph@epigraph', String(epigraph));
+  check('the paragraph is an epigraph, and has the name of its kind', epigraph === 'epigraph@Epigraph', String(epigraph));
   check('the kind button reads Epigraph', await buttonReads('Epigraph'));
   await app.screenshot('kinds-1-epigraph');
 
@@ -191,10 +191,10 @@ try {
   await sleep(200);
   await app.keys('Emily Dickinson');
   await sleep(200);
-  check('Enter keeps the kind: the new paragraph is an epigraph', (await kindOf('Emily Dickinson')) === 'epigraph@epigraph', await kindOf('Emily Dickinson'));
+  check('Enter keeps the kind: the new paragraph is an epigraph, under the name of the one before', (await kindOf('Emily Dickinson')) === 'epigraph@', await kindOf('Emily Dickinson'));
   await chooseKind('Attribution');
   const attribution = await kindOf('Emily Dickinson');
-  check('it is made the attribution from the kind menu', attribution === 'attribution@attribution', String(attribution));
+  check('it is made the attribution from the kind menu', attribution === 'attribution@Attribution', String(attribution));
   const order = await app.exec(
     `const all = ${paragraphsJs};
      const i = all.findIndex((e) => e.words.includes('frigate'));
@@ -230,7 +230,7 @@ try {
   await sleep(100);
   await chooseKind('Headword');
   const headword = await kindOf('Argo');
-  check('a paragraph is made a headword', headword === 'headword@headword', String(headword));
+  check('a paragraph is made a headword', headword === 'headword@Headword', String(headword));
   await cursorAtEnd('Argo');
   await app.press('Enter');
   await sleep(200);
@@ -242,7 +242,7 @@ try {
   await app.keys('The ship in which Jason sailed.');
   await sleep(200);
   const gloss = await kindOf('Jason');
-  check('it is made the gloss from the kinds of its run', gloss === 'gloss@gloss', String(gloss));
+  check('it is made the gloss from the kinds that are written with a headword', gloss === 'gloss@Gloss', String(gloss));
   check('the kind button reads Gloss', await buttonReads('Gloss'));
   check(
     'the kinds stand in the order they were written',
@@ -330,9 +330,9 @@ try {
   check('the kind button reads Letter', await buttonReads('Letter'));
   const ownRun = await app.exec(
     `const found = ${paragraphsJs}.find((e) => e.words.includes('Dear reader'));
-     return found.p.getAttribute('data-run') === found.p.getAttribute('data-kind') && found.p.querySelector('.run-label')?.dataset.name;`,
+     return found.p.querySelector(':scope > .run-label')?.dataset.name ?? null;`,
   );
-  check('its run is named by it', ownRun === 'Letter', String(ownRun));
+  check('it has the name of its kind in the margin', ownRun === 'Letter', String(ownRun));
   await app.screenshot('kinds-4-own-kind');
 
   // --- Made a file, it has them all ---

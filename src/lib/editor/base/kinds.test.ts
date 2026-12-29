@@ -12,7 +12,6 @@ import { Project } from '$lib/project/model/project.svelte';
 import * as textModel from '$lib/project/model/text';
 import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
 import {
-  amongOthers,
   digitOfKind,
   kindKeysOf,
   kindName,
@@ -48,8 +47,8 @@ describe('the catalogue', () => {
       const theirs = (core ?? []).map((k) => [k.id, k.family, k.group, k.basedOn ?? undefined]);
       const ours = CATALOGUE.map((k) => [k.id, k.family, k.group, k.basedOn]);
       expect(ours).toEqual(theirs);
-      const facts = ({ words, among, plain, unprinted }: Partial<KindEntry>) =>
-        [words, among, plain, unprinted].map(Boolean);
+      const facts = ({ words, unprinted, asWritten }: Partial<KindEntry>) =>
+        [words, unprinted, asWritten].map(Boolean);
       expect(Object.values(KIND_FACTS).map(facts)).toEqual((core ?? []).map(facts));
     },
   );
@@ -110,7 +109,7 @@ describe('the catalogue', () => {
     for (const id of WORD_KINDS) expect(specOf(id)?.label(), id).not.toMatch(/^editor-/);
   });
 
-  it('knows the kinds written together, and those that stand among others', () => {
+  it('knows the kinds written together', () => {
     const own = [
       { id: 'chorus', basedOn: 'speaker' },
       { id: 'canto', basedOn: 'line' },
@@ -125,11 +124,6 @@ describe('the catalogue', () => {
     expect(catalogueKindOf('canto', own)).toBe('line');
     expect(catalogueKindOf('letter', own)).toBe('text');
     expect(catalogueKindOf('verse')).toBe('line');
-    expect(amongOthers('speaker')).toBe(true);
-    expect(amongOthers('direction')).toBe(true);
-    expect(amongOthers('chorus', own)).toBe(true);
-    expect(amongOthers('line')).toBe(false);
-    expect(amongOthers('text')).toBe(false);
   });
 });
 

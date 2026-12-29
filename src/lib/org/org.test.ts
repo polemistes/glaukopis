@@ -122,11 +122,13 @@ describe('the numberings of a text as Org', () => {
         ...['for', '  each', 'end'],
         '#+END_SRC',
         '',
-        '#+ATTR_GLAUKOPIS: :numberings "-id:-b> lines"',
+        '#+ATTR_GLAUKOPIS: :numberings "lines -lines>"',
+        '#+BEGIN_speaker',
+        'Nurse',
+        '#+END_speaker',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings "-id:-b> lines-2"',
         '#+BEGIN_VERSE',
-        '#+ATTR_GLAUKOPIS: :numberings -lines>',
-        '@ Nurse',
-        '#+ATTR_GLAUKOPIS: :numberings lines-2',
         'If only',
         '',
         '#+ATTR_GLAUKOPIS: :numberings "-id:a%3e; lines-2>"',
@@ -346,22 +348,61 @@ describe('the Org form of a text', () => {
     expect(written([p([t('[ ] words')])])).toBe(lines('\\[ ] words'));
   });
 
-  it('keeps a point to tick ticked in a block of a kind of its own based on one', () => {
-    const own: PassageKindRecord[] = [
-      {
-        id: 'own-chore',
-        name: 'Chore',
-        family: 'paragraph',
-        basedOn: 'todo',
-        order: '0',
-      },
-    ];
-    written([p([t('Sweep')], 'own-chore', { done: true }), p([t('Dust')], 'own-chore')], {
-      paragraphKinds: own,
-    });
+  it('writes a kind of the writer’s own as the one that it is based on, its name on the settings line before it', () => {
+    const paragraphKinds = (
+      [
+        ['a', 'Chore', 'todo'],
+        ['b', 'Step', 'numbered'],
+        ['c', 'Small step', 'b'],
+        ['d', 'Place', 'headword'],
+        ['e', 'Meaning', 'gloss'],
+        ['f', 'Chant', 'line'],
+        ['g', 'Reminder', 'draft'],
+        ['h', 'Query', 'code'],
+        ['i', 'Cue', 'speaker'],
+      ] as const
+    ).map(([id, name, basedOn]) => ({
+      id,
+      name,
+      basedOn,
+      family: 'paragraph' as const,
+      order: id,
+    }));
+    const text = written(
+      [
+        p([t('Sweep')], 'a', { done: true }),
+        p([t('Dust')], 'a', { indent: 1 }),
+        p([t('Lift')], 'b'),
+        p([t('Lower')], 'c'),
+        p([t('Rest')], 'numbered'),
+        p([t('Iolcus')], 'd'),
+        p([t('A harbour')], 'gloss'),
+        p([t('Colchis')], 'headword'),
+        p([t('A shore')], 'e'),
+        p([t('Heave'), br, mark({ indent: 1 }), t('ho')], 'f'),
+        p([t('Ask Orpheus')], 'g'),
+        p([t('  * FROM crew')], 'h'),
+        p([t('Lights')], 'i'),
+      ],
+      { paragraphKinds },
+    );
+    expect(text).toBe(
+      lines(
+        ...['#+ATTR_GLAUKOPIS: :kind chore', '- [X] Sweep'],
+        ...['#+ATTR_GLAUKOPIS: :kind chore', '  - [ ] Dust'],
+        ...['#+ATTR_GLAUKOPIS: :kind step', '1. Lift'],
+        ...['#+ATTR_GLAUKOPIS: :kind small-step', '2. Lower', '3. Rest', ''],
+        ...['#+ATTR_GLAUKOPIS: :kind place', '- Iolcus :: A harbour'],
+        ...['- Colchis ::', '', '  #+ATTR_GLAUKOPIS: :kind meaning', '  A shore', ''],
+        ...['#+ATTR_GLAUKOPIS: :kind chant', '#+BEGIN_VERSE', 'Heave', '  ho', '#+END_VERSE', ''],
+        ...['#+ATTR_GLAUKOPIS: :kind reminder', '#+BEGIN_COMMENT', 'Ask Orpheus'],
+        ...['#+END_COMMENT', '', '#+ATTR_GLAUKOPIS: :kind query', '#+BEGIN_SRC'],
+        ...['  ,* FROM crew', '#+END_SRC', '', '#+BEGIN_cue', 'Lights', '#+END_cue'],
+      ),
+    );
   });
 
-  it('writes verse with speakers, directions, a stanza gap and what is said of its lines', () => {
+  it('writes a speaker and a direction among verse as blocks, a stanza gap and what is said of its lines', () => {
     expect(
       written([
         p([t('Nurse')], 'speaker'),
@@ -385,17 +426,37 @@ describe('the Org form of a text', () => {
       ]),
     ).toBe(
       lines(
+        '#+BEGIN_speaker',
+        'Nurse',
+        '#+END_speaker',
+        '',
         '#+BEGIN_VERSE',
-        '@ Nurse',
         'If only the Argo had never flown {1}',
         '  to the land of Colchis, {1234}',
         'nor the pine been felled',
         'in the glens of Pelion.',
-        '> She weeps.',
+        '#+END_VERSE',
+        '',
+        '#+BEGIN_direction',
+        'She weeps.',
+        '#+END_direction',
+        '',
+        '#+BEGIN_VERSE',
         'had taken oars in hand {45 | ia. trim.}',
         '',
         'A second stanza.',
         '#+END_VERSE',
+      ),
+    );
+  });
+
+  it('has a line that begins with @ or > as it is, in verse, in a list and in prose', () => {
+    const words = [t('@ Nurse'), br, t('> She weeps.')];
+    expect(written([p(words), p(words, 'line'), p(words, 'item'), p([t('> A reply')])])).toBe(
+      lines(
+        ...['@ Nurse \\\\', '> She weeps.', ''],
+        ...['#+BEGIN_VERSE', '@ Nurse', '> She weeps.', '#+END_VERSE', ''],
+        ...['- @ Nurse \\\\', '  > She weeps.', '', '> A reply'],
       ),
     );
   });
@@ -626,7 +687,7 @@ describe('the Org form of a text', () => {
     ).toBe(lines('Prose {12 > 2 | note} \\\\', 'more {^}'));
   });
 
-  it('writes speakers and directions on lines of their own, and every other kind as a block of its name', () => {
+  it('writes every kind that Org has no form for as a block of its name', () => {
     expect(
       written(
         [
@@ -658,13 +719,19 @@ describe('the Org form of a text', () => {
         '',
         '#+BEGIN_dialogue',
         'We sail.',
+        '#+END_dialogue',
         '',
-        '@ MEDEA',
+        '#+BEGIN_speaker',
+        'MEDEA',
+        '#+END_speaker',
         '',
+        '#+BEGIN_dialogue',
         'Then I go.',
         '#+END_dialogue',
         '',
-        '> Exit.',
+        '#+BEGIN_direction',
+        'Exit.',
+        '#+END_direction',
         '',
         '#+BEGIN_log',
         'Day one.',
@@ -1042,12 +1109,7 @@ describe('the Org form of a text', () => {
     const text = writeBlocks(blocks);
     expect(readBlocks(text)).toEqual(normal(blocks));
     // Every trap is written with a backslash where it would read as a sign.
-    for (const trap of [
-      '@ Not a speaker',
-      '* Not a headline',
-      '#+TITLE: not a keyword',
-      '| not | a table |',
-    ])
+    for (const trap of ['* Not a headline', '#+TITLE: not a keyword', '| not | a table |'])
       expect(text).toContain(
         `\n${trap.startsWith('#') ? '#\\+TITLE: not a keyword' : `\\${trap}`}\n`,
       );
@@ -1229,6 +1291,26 @@ describe('reading an Org file written by hand', () => {
       ]),
     );
     expect(sub.blocks[2]).toEqual(p([t('print(1)')], 'code'));
+  });
+
+  it('makes a kind that the file says the name of alone, based on what is written so', () => {
+    const { elements, paragraphKinds } = readProject(
+      lines(
+        ...['* Ship', '#+ATTR_GLAUKOPIS: :kind chore', '- [X] Sweep', ''],
+        ...['#+ATTR_GLAUKOPIS: :kind chant', '#+BEGIN_VERSE', 'Heave', '#+END_VERSE', ''],
+        ...['#+BEGIN_order', 'Cast off', '#+END_order'],
+      ),
+    );
+    expect(elements[1].blocks).toEqual([
+      p([t('Sweep')], 'own-chore', { done: true }),
+      p([t('Heave')], 'own-chant'),
+      p([t('Cast off')], 'own-order'),
+    ]);
+    expect(paragraphKinds.map((k) => [k.name, k.basedOn])).toEqual([
+      ['chore', 'todo'],
+      ['chant', 'line'],
+      ['order', 'text'],
+    ]);
   });
 
   it('never fails on what it reads', () => {

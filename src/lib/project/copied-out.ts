@@ -17,7 +17,7 @@ import { putWritten } from '$lib/references/copying';
 import type { Written } from '$lib/references/written';
 import { notifyOk } from '$lib/ui/toast.svelte';
 import { clipboard, copyElements, cutElements } from './clipboard.svelte';
-import { baseOf } from './model/families';
+import { baseOf, ordinaryKind } from './model/families';
 import type { Project } from './model/project.svelte';
 import { bodySchema } from './model/schema';
 
@@ -90,7 +90,7 @@ export async function elementsWritten(
   const own = project.passageKinds;
   /** Whether a paragraph may go on what stands before it: a point of a list, a line of code, what someone says. */
   const goesOn = ({ type, attrs }: Node) =>
-    type.name === 'paragraph' && baseOf(String(attrs.kind), own) !== 'text';
+    type.name === 'paragraph' && baseOf(String(attrs.kind), own) !== ordinaryKind();
   let part: Node[] = [];
   for (const block of blocks) {
     if (part.length >= PART && !goesOn(block)) {

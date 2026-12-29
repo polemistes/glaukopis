@@ -94,6 +94,22 @@ describe('the text as HTML for another program, and back', () => {
     ]);
   });
 
+  it('takes a paragraph of a kind of the writer’s own for what that is based on', () => {
+    const own = [
+      { id: 'star', basedOn: 'item' },
+      { id: 'step', basedOn: 'numbered' },
+      { id: 'errand', basedOn: 'todo' },
+      { id: 'saying', basedOn: 'quote' },
+    ];
+    const kinds = ['star', 'step', 'errand', 'saying'];
+    const blocks = kinds.map((kind) => paragraph([t(kind)], kind));
+    expect(notesHtml(blocks, null, cite, {}, own)).toBe(
+      '<ul><li><p>star</p></li></ul><ol><li><p>step</p></li></ol><ul><li><p>☐ errand</p></li></ul>' +
+        '<blockquote><p>saying</p></blockquote>',
+    );
+    expect(notesPlain(blocks, cite, {}, own)).toBe('• star\n\n1. step\n\n☐ errand\n\nsaying');
+  });
+
   it('writes a citation as its words, and a note in square brackets where it stands', () => {
     const blocks: Block[] = [
       paragraph([

@@ -7,7 +7,7 @@ use super::count::{Counter, Number};
 use super::units::{Lane, Reached, SaidOfLine, Stands, Stood, Unit, Units, counts_kind, rank_of, units_of};
 use super::written::patterned;
 use super::{NOTES, Numbering, NumberingHanded, Numbers, NumbersAgain};
-use crate::kinds::{OwnKind, plain_kind};
+use crate::kinds::{OwnKind, ordinary_kind};
 use crate::parts::{Place, place_of};
 use crate::steps::Step;
 use crate::{Block, Document, Inline, Placed, Section, plain};
@@ -284,7 +284,7 @@ impl Numbered {
             let made = pages
                 .made(element)
                 .into_iter()
-                .map(|steps| more(steps, &text.stood[0], &|of| counts_kind(of, plain_kind(), own)));
+                .map(|steps| more(steps, &text.stood[0], &|of| counts_kind(of, ordinary_kind(), own)));
             let of_writer = |one: &Paragraph| one.stood.clone();
             let (name, own_text) = text.paragraphs.split_at(names);
             for stood in name.iter().map(of_writer).chain(made).chain(own_text.iter().map(of_writer)) {

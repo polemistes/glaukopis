@@ -293,13 +293,13 @@ pub enum CiteMode {
 pub enum Block {
     /// A paragraph of a kind: text, a line of verse, a speaker, an item of
     /// a list, the heading of a scene, or a kind of the writer's own. `name`
-    /// is the id of the kind (`kinds.rs`), `text` where nothing is
+    /// is the id of the kind (`kinds.rs`), the ordinary one where nothing is
     /// said. A paragraph is lines, parted by line breaks; what is said of
     /// one line by hand stands in a line mark at its start. `new` begins a
     /// new run of its kind, where two runs of one kind stand together. `done` is said of a
     /// point to tick that is ticked, and nothing where it is not.
     Paragraph {
-        #[serde(default = "text_kind")]
+        #[serde(default = "ordinary_kind")]
         name: String,
         /// Steps of indentation, of an item of a list or any paragraph indented.
         #[serde(default)]
@@ -333,7 +333,7 @@ pub enum Block {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
     },
-    /// A table. Its caption is a paragraph before it (`kinds::caption_side`).
+    /// A table. Its caption is a paragraph before it (`kinds::TABLE_CAPTION`).
     Table(Table),
     /// Figures, tables and equations that stand beside each other, each with
     /// its captions among them.
@@ -515,14 +515,14 @@ pub enum Stand {
     Right,
 }
 
-fn text_kind() -> String {
-    "text".to_owned()
+fn ordinary_kind() -> String {
+    kinds::ordinary_kind().to_owned()
 }
 
 impl Block {
-    /// A paragraph of text.
+    /// A paragraph of the ordinary kind.
     pub fn paragraph(content: Vec<Inline>) -> Block {
-        Block::of_kind("text", content)
+        Block::of_kind(kinds::ordinary_kind(), content)
     }
 
     /// A paragraph of a kind.
@@ -1227,7 +1227,11 @@ mod tests {
         }
         let Block::Paragraph { name, indent, new, .. } = &doc.sections[0].blocks[0] else { panic!() };
         let is = (name.as_str(), *indent, *new);
-        assert_eq!(is, ("text", 0, false), "a paragraph is text unless it says otherwise");
+        assert_eq!(
+            is,
+            (kinds::ordinary_kind(), 0, false),
+            "a paragraph is of the ordinary kind unless it says otherwise"
+        );
         let Block::Paragraph { name, new, content, .. } = &doc.sections[0].blocks[2] else { panic!() };
         assert_eq!((name.as_str(), *new), ("line", true));
         assert_eq!(

@@ -6,7 +6,8 @@ import { onTheBox } from './ticking';
 import { editorOf, press, shapeOf, type } from './testing';
 
 let view: EditorView | undefined;
-const open = (blocks: string[]) => (view = editorOf(blocks));
+const open = (blocks: string[], hooks?: Parameters<typeof editorOf>[1]) =>
+  (view = editorOf(blocks, hooks));
 
 afterEach(() => {
   view?.destroy();
@@ -54,6 +55,20 @@ describe('a point to tick, typed', () => {
     expect(shapeOf(v)).toEqual(['todo: Buy| bread']);
     press(v, '9', { ctrlKey: true, shiftKey: true });
     expect(shapeOf(v)).toEqual(['text: Buy| bread']);
+  });
+
+  it('is what a point of a kind of the writer’s own is, by what that is based on', () => {
+    const passageKinds = () =>
+      [
+        { id: 'star', basedOn: 'item' },
+        { id: 'errand', basedOn: 'todo' },
+      ] as never;
+    const v = open(['star: |'], { passageKinds });
+    type(v, '[ ] Buy bread');
+    expect(shapeOf(v)).toEqual(['todo: Buy bread|']);
+    const w = open(['errand: Buy| bread'], { passageKinds });
+    press(w, '9', { ctrlKey: true, shiftKey: true });
+    expect(shapeOf(w)).toEqual(['text: Buy| bread']);
   });
 });
 

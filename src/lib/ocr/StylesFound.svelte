@@ -3,7 +3,7 @@
    * The styles of text found to recur beside the body of a PDF whose shape
    * was kept, shown after the reading for the one who brings it
    * in to say what each is: a sample of each in its look, how often it
-   * occurs and on how many pages, and a choice of text (where nothing is
+   * occurs and on how many pages, and a choice of the ordinary kind (where nothing is
    * said), a kind of paragraph of the catalogue, or a kind of their own,
    * whose name is guessed at first from the look in words. Nothing is
    * guessed of what a style means. What is chosen is kept in `choices`, by
@@ -13,6 +13,7 @@
   import type { SvelteMap } from 'svelte/reactivity';
   import type { StyleFoundView } from '$lib/api/imported';
   import { t } from '$lib/i18n';
+  import { ordinaryKind } from '$lib/project/model/families';
   import type { StyleChoice } from '$lib/project/model/import';
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
@@ -20,7 +21,7 @@
 
   interface Props {
     styles: StyleFoundView[];
-    /** What each style was said to be, by its number; a style not in it is text. */
+    /** What each style was said to be, by its number; a style not in it is of the ordinary kind. */
     choices: SvelteMap<number, StyleChoice>;
     disabled?: boolean;
   }
@@ -31,13 +32,13 @@
 
   function valueOf(id: number): string {
     const choice = choices.get(id);
-    if (!choice) return 'text';
+    if (!choice) return ordinaryKind();
     return 'own' in choice ? OWN : choice.kind;
   }
 
   function choose(style: StyleFoundView, value: string) {
     if (value === OWN) choices.set(style.id, { own: lookInWords(style) });
-    else if (value === 'text') choices.delete(style.id);
+    else if (value === ordinaryKind()) choices.delete(style.id);
     else choices.set(style.id, { kind: value });
   }
 

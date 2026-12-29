@@ -577,10 +577,10 @@ try {
   await app.click('.pane-bar [data-paragraph-kind]');
   await app.clickText('[role^="menuitem"]', 'Quotation');
   await sleep(200);
-  // A paragraph set to a quotation is labelled so, and seen as a run of quotations.
+  // A paragraph set to a quotation is labelled so, and has the name of that in the margin.
   check(
     'the kind of paragraph is chosen from a list',
-    /<p[^>]*data-kind="quote"/.test(await written()) && /<p[^>]*data-run="quote"/.test(await written()),
+    /<p[^>]*data-kind="quote"/.test(await written()) && /data-name="Quotation"/.test(await written()),
     await written(),
   );
   await app.waitForText('.pane-bar [data-paragraph-kind]', 'Quotation', 3000);
@@ -589,7 +589,7 @@ try {
   await app.click('.pane-bar [data-paragraph-kind]');
   await app.clickText('[role^="menuitem"]', 'Text');
   await sleep(200);
-  check('and changed back', !/data-run=|data-kind="quote"/.test(await written()), await written());
+  check('and changed back', !/data-name="Quotation"|data-kind="quote"/.test(await written()), await written());
 
   // Ctrl+, in the text lowers the writing, and does not leave for the settings.
   const inProse = await app.exec(`return !!document.activeElement?.closest('.text-view .prose')`);

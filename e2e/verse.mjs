@@ -34,6 +34,13 @@ const paragraphs = () =>
     prose,
   );
 
+/** The names of the kinds in the margin, in their order. */
+const names = () =>
+  app.exec(
+    `return Array.from(document.querySelectorAll(arguments[0] + ' > p > .run-label')).map((l) => l.dataset.name).join(' | ')`,
+    prose,
+  );
+
 /** Puts the cursor right after these words in the text, and gives the editor time to take it up. */
 async function cursorAfter(words) {
   await app.exec(
@@ -143,22 +150,16 @@ try {
     !(await app.exists(`${prose} .passage, ${prose} .verse-line, ${prose} blockquote, ${prose} ul, ${prose} ol`)),
   );
   await app.waitForText('.pane-bar [data-paragraph-kind]', 'Verse', 3000);
-  const label = await app.exec(
-    `const first = document.querySelectorAll(arguments[0] + ' > p[data-run="line"]');
-     return { run: first.length, head: document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.dataset.name ?? null };`,
-    prose,
-  );
-  check('the verse is one run, and named', label.run === 3 && label.head === 'Verse', JSON.stringify(label));
+  check('the three paragraphs of the verse have one name', (await names()) === 'Verse', await names());
 
   // --- The first paragraph is the speaker, chosen from the kinds of the verse ---
   await cursorAfter('Nurse');
   await chooseKind('Speaker');
   ps = await paragraphs();
   check(
-    'a paragraph of the verse is made the speaker, and stays in its run',
-    ps[0].kind === 'speaker' &&
-      (await app.exists(`${prose} > p[data-kind="speaker"][data-run="line"][data-run-first]`)),
-    ps.map((p) => p.kind).join(' '),
+    'a paragraph of the verse is made the speaker, and has its own name, before that of the verse',
+    ps.map((p) => p.kind).join(' ') === 'speaker line line' && (await names()) === 'Speaker | Verse',
+    `${ps.map((p) => p.kind).join(' ')}; ${await names()}`,
   );
 
   // --- Tab indents the line the cursor is in, by itself ---
@@ -177,11 +178,7 @@ try {
   await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines', every: 2, kinds: { text: false, speaker: false, direction: false } });
   const numbers = await app.numbersAlong(prose);
   check('the speaker is not counted, and the count runs across the stanza', numbers === '- 2 - 4 -', numbers);
-  check(
-    'the name is that of the kind where the verse is numbered',
-    (await app.exec(`return document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.dataset.name`, prose)) ===
-      'Verse',
-  );
+  check('the names are those of the kinds where the verse is numbered', (await names()) === 'Speaker | Verse', await names());
   await app.screenshot('verse-1-lines');
 
   // --- Enter at the end, then Enter on the empty paragraph of verse, leaves it for text ---
@@ -198,8 +195,8 @@ try {
   check(
     'Enter on an empty paragraph of verse makes it text',
     ps.length === 4 && ps[3].kind === 'text' && ps[3].lines[0] === 'So the nurse begins.' &&
-      (await app.count(`${prose} > p[data-run="line"]`)) === 3,
-    ps.map((p) => `${p.kind}:${p.lines.join('/')}`).join(' | '),
+      (await names()) === 'Speaker | Verse | Text',
+    `${ps.map((p) => `${p.kind}:${p.lines.join('/')}`).join(' | ')}; ${await names()}`,
   );
 
   // --- A line shared by two speakers: the second half begins where the first ended ---

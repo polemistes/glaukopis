@@ -15,6 +15,7 @@
  */
 
 import type { Block, Inline, InlineField, Says, TableCell } from '$lib/api/text';
+import { ordinaryKind } from './families';
 
 /** What only the pages can say, and is not asked for. */
 const OF_PAGES: readonly Says[] = ['page', 'pages', 'next', 'previous', 'notes'];
@@ -229,7 +230,7 @@ export function outlineAsked(
   if (asks.length)
     out.push({
       kind: 'paragraph',
-      name: 'text',
+      name: ordinaryKind(),
       indent: 0,
       content: asks.map((ask) => ({ ...fieldOf(ask), id: asked(ask) })),
     });

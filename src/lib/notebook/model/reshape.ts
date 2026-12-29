@@ -34,6 +34,7 @@
 
 import { generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
+import { ordinaryKind } from '$lib/project/model/families';
 import { str } from '$lib/project/model/origins';
 import { copyUntaken, unmarkAll } from './marks';
 import { nameFor } from '$lib/project/model/names';
@@ -298,7 +299,7 @@ export function reshapingOf(id: string, note: Y.Map<unknown>, parts: Parts): Res
 /** A paragraph to write in, as the editor makes an empty one. */
 function emptyParagraph(): Y.XmlElement {
   const el = new Y.XmlElement('paragraph');
-  el.setAttribute('kind', 'text');
+  el.setAttribute('kind', ordinaryKind());
   el.setAttribute('indent', 0 as unknown as string);
   el.insert(0, [new Y.XmlText()]);
   return el;

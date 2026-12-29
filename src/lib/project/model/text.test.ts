@@ -261,6 +261,8 @@ describe('what a text says of itself', () => {
 
   it('nor is one of a break that is a paragraph, which prints its sign, or of a number at a place', () => {
     expect(bodyFacts([paragraph([], 'break')]).empty).toBe(false);
+    const own = [{ id: 'stars', basedOn: 'break' }];
+    expect(bodyFacts([paragraph([], 'stars')], own).empty).toBe(false);
     expect(
       bodyFacts([paragraph([{ kind: 'place', numbering: 'V', said: { number: '3:16' } }])]).empty,
     ).toBe(false);

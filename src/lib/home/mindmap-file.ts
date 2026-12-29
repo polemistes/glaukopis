@@ -162,9 +162,10 @@ function sayings(project: Project, left: LeftOut) {
         ? (project.documentOf(topic.id).settings.language ?? null)
         : null;
       const counted: LeftOut = {};
+      const own = project.passageKinds;
       s = {
-        html: notesHtml(topic.text, language, cite(language), counted),
-        plain: notesPlain(topic.text, cite(language), {}),
+        html: notesHtml(topic.text, language, cite(language), counted, own),
+        plain: notesPlain(topic.text, cite(language), {}, own),
       };
       leaveAll(left, counted);
       said.set(topic.id, s);

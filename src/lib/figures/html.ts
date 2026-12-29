@@ -14,7 +14,7 @@ import { isPictureName } from '$lib/files/pictures.svelte';
 import { fieldShown } from './fields';
 import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/util/colours';
-import { groupingOf, type BasedKind } from '$lib/project/model/families';
+import { ordinaryKind, pointOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf } from '$lib/project/model/lines';
 import { pointsIn, signOf, type Point } from '$lib/project/model/points';
 import type { ShownKind } from '$lib/api/design';
@@ -202,7 +202,7 @@ const said = (name: string, record: object | undefined): string =>
  */
 function paragraphAttrs(p: ParagraphBlock): string {
   return (
-    (p.name !== 'text' ? ` data-kind="${escape(p.name)}"` : '') +
+    (p.name !== ordinaryKind() ? ` data-kind="${escape(p.name)}"` : '') +
     (p.indent ? ` data-indent="${p.indent}"` : '') +
     (p.indent ? ` style="--indent: ${p.indent}"` : '') +
     said('data-numberings', p.numberings) +
@@ -256,7 +256,7 @@ function paragraphHtml(
   const margins = all.some((line) => !!line.mark?.margin?.trim()) ? ' data-margins' : '';
   const sign = !point
     ? ''
-    : point.sort === 'todo'
+    : point.sort === 'tick'
       ? ' data-box'
       : ` data-sign="${escape(signOf(point, kinds))}"`;
   // Its last line has nothing in it, and is as high as any: an editor keeps a break there, and the style sheet a space here.
@@ -266,7 +266,7 @@ function paragraphHtml(
 
 /** Whether a paragraph is an item of a list, by its kind. */
 const listed = (b: Block | undefined, own: readonly BasedKind[]): b is ParagraphBlock =>
-  b?.kind === 'paragraph' && groupingOf(b.name, own) === 'list';
+  b?.kind === 'paragraph' && pointOf(b.name, own) !== null;
 
 /**
  * Items of a list that stand together, as nested lists of `ul` or `ol`, so
@@ -283,7 +283,7 @@ function listHtml(
   const level = (depth: number): string => {
     let out = '';
     while (at < items.length && items[at].item.indent >= depth) {
-      const tagOf = (point: Point | null) => (point?.sort === 'numbered' ? 'ol' : 'ul');
+      const tagOf = (point: Point | null) => (point?.sort === 'number' ? 'ol' : 'ul');
       const tag = tagOf(items[at].point);
       out += `<${tag}>`;
       while (at < items.length && items[at].item.indent >= depth) {

@@ -184,14 +184,14 @@ function readWhole(
       citeId,
       numberings,
       targets: new Map(),
-      make: (name, isWords) => {
+      make: (name, isWords, basedOn) => {
         const id = `own-${slug(name)}`;
         if (!project.paragraphKinds.some((k) => k.id === id)) {
           const kind: PassageKindRecord = {
             id,
             name,
             family: isWords ? 'words' : 'paragraph',
-            basedOn: isWords ? '' : 'text',
+            basedOn,
             order: String(project.paragraphKinds.length),
           };
           project.paragraphKinds.push(kind);

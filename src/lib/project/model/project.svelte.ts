@@ -98,17 +98,9 @@ import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } f
 import { migrate, needsMigration } from './migrate';
 import { Naming, ONE_STEP } from './naming';
 import { fingerprintOf } from './fingerprint';
-import {
-  BodyReading,
-  holdsOwnBreak,
-  inlineText,
-  readBody,
-  readTitle,
-  titleHtml,
-  type BodyFacts,
-} from './text';
+import { BodyReading, inlineText, readBody, readTitle, titleHtml, type BodyFacts } from './text';
 import type { Block } from '$lib/api/text';
-import { isDraft } from './families';
+import { isBreak, isDraft } from './families';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
@@ -868,10 +860,12 @@ export class Project {
     }
     list.sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : a.id < b.id ? -1 : 1));
     this.passageKinds = list;
-    // The texts say which of their paragraphs are draft notes.
-    const drafts = list.flatMap(({ id }) => (isDraft(id, list) ? [id] : [])).join(' ');
-    if (drafts === this.#drafts) return;
-    this.#drafts = drafts;
+    // The texts say which of their paragraphs are draft notes, and which are breaks.
+    const told = (is: typeof isDraft) =>
+      list.flatMap(({ id }) => (is(id, list) ? [id] : [])).join(' ');
+    const readBy = `${told(isDraft)}|${told(isBreak)}`;
+    if (readBy === this.#readBy) return;
+    this.#readBy = readBy;
     this.#reading = new BodyReading(list);
     for (const id of [...this.nodes.keys()]) this.#readNode(id);
   }
@@ -1217,8 +1211,8 @@ export class Project {
   #bodies = new Map<string, ReadText>();
   /** The parts of the texts as they were last read: see `BodyReading`. */
   #reading = new BodyReading();
-  /** The kinds of the writer's own that they were read with as draft notes. */
-  #drafts = '';
+  /** The kinds of the writer's own that they were read with as draft notes, and as breaks. */
+  #readBy = '|';
   #stamped = 0;
 
   /** Reads a source anew: gone, or not of a sort this version knows, it is not among them. */
@@ -1305,7 +1299,7 @@ export class Project {
       numberingsOff: turnedOffIn(n),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
-      empty: facts.empty && !holdsOwnBreak(facts, this.doc.getMap('passageKinds')),
+      empty: facts.empty,
       words: facts.words,
       cited: facts.cited,
       citedInDrafts: facts.citedInDrafts,

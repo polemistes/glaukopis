@@ -145,7 +145,7 @@ describe('what a paragraph of a kind begins with', () => {
     select(v, 1, 8);
     give(v, 'theorem');
     expect(shape(v)).toEqual(['theorem: Theorem #. One', 'theorem: Theorem #. Two']);
-    runToText(0, OWN)(v.state, v.dispatch);
+    runToText(0)(v.state, v.dispatch);
     expect(shape(v)).toEqual(['text: One', 'text: Two']);
   });
 

@@ -45,6 +45,7 @@ import type { Contributor, Person, Role } from '$lib/api/people';
 import type { CompositionChanges } from '$lib/project/model/composition';
 import type { When } from '$lib/project/model/solve';
 import { escapeCodeLine, slug, unescapeCodeLine } from './escape';
+import { ORDINARY } from './kinds';
 import type { OrgElement, OrgLink, OrgNote, OrgThread } from './types';
 
 // ---- values ----
@@ -768,7 +769,7 @@ export function readParagraphKinds(lines: string[]): {
       id: str(said.get('id')) || `own-${slug(name)}`,
       name,
       family: (said.get('words') === true ? 'words' : 'paragraph') as KindFamily,
-      basedOn: str(said.get('based-on')) ?? (said.get('words') === true ? '' : 'text'),
+      basedOn: str(said.get('based-on')) ?? (said.get('words') === true ? '' : ORDINARY),
       order: str(said.get('order')) ?? String(kinds.length),
     };
     kinds.push(kind);

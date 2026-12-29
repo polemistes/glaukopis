@@ -1,5 +1,5 @@
-// Every document kept as Org: a document with verse (with a
-// speaker, and with a number that was typed at a line), a quotation, a list, a note, a citation of a work of the
+// Every document kept as Org: a document with a speaker, verse (with
+// a number that was typed at a line), a quotation, a list, a note, a citation of a work of the
 // library, a number at a place and a comment, pasted as what Glaukopis copies; its folder holds
 // project.org and references.bib once it is saved, each line as the Org
 // form has it; what is copied of the text is as it is seen, not Org, and
@@ -228,7 +228,13 @@ try {
     org.includes(':NUMBERINGS:\n- lines :: id=n1 numbers=lines every=5\n- verse :: id=n2 name=Verse numbers=places\n:END:'),
     (org.match(/:NUMBERINGS:\n[^]*?:END:/) ?? [''])[0],
   );
-  check('the verse, with its speaker, and what is said of its number', has('#+BEGIN_VERSE') && has('@ Nurse') && has('#+ATTR_GLAUKOPIS: :numberings lines') && has('If only the Argo had never flown {:lines 312}'));
+  check(
+    'the speaker as a block by its id, and the verse after it, with what is said of its numbering before it and of its number in it',
+    org.includes(
+      '#+BEGIN_speaker\nNurse\n#+END_speaker\n\n#+ATTR_GLAUKOPIS: :numberings lines\n#+BEGIN_VERSE\nIf only the Argo had never flown {:lines 312}\nthrough the dark Clashing Rocks\n#+END_VERSE\n',
+    ),
+    (org.match(/#\+BEGIN_speaker\n[^]*?#\+END_VERSE/) ?? [''])[0],
+  );
   check('the quotation, with a number where it stands', has('#+BEGIN_QUOTE') && has('{@verse}Sing, goddess, the wrath of Achilles.'));
   check('the list', has('- The ship') && has('- The fleece'));
   check(

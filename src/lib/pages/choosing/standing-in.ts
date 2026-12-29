@@ -9,6 +9,7 @@
 import type { LeanDocument, LeanSection } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Block, Inline } from '$lib/api/text';
+import { groupingOf, ordinaryKind, renamed } from '$lib/project/model/families';
 
 /** The letter of words that are not written. */
 const UNWRITTEN = '\u{10E6E0}';
@@ -23,6 +24,9 @@ export const unwritten = (words: number, from = 0): string =>
   ).join(' ');
 
 const inline = (text: string): Inline[] => [{ kind: 'text', text, marks: {} }];
+
+/** Whether the lines of a kind are lines, as those of verse. */
+const isOfLines = (kind: string): boolean => groupingOf(kind) === 'lines';
 
 /** A verse, each of its lines ended. */
 const verse = (from: number): Inline[] =>
@@ -39,8 +43,8 @@ const MANY = 18;
 
 /**
  * The kinds of paragraph that a text in a design is of, one after another: those that stand in the menu beside the
- * plain ones and have the first digits, as a speaker and a direction; and the text itself, or verse where that stands
- * there.
+ * plain ones and have the first digits, as a speaker and a direction; and the ordinary kind, or the one whose lines are
+ * lines, as verse, where that stands there.
  */
 export function kindsOf(design: Design): string[] {
   const keys = (design.keys ?? {}) as Record<string, string | null>;
@@ -48,7 +52,8 @@ export function kindsOf(design: Design): string[] {
   const inMenu = (kind: string | null | undefined) => !!kind && !!kinds[kind]?.menu;
   const own: string[] = [];
   for (let digit = 1; inMenu(keys[digit]); digit++) own.push(keys[digit]!);
-  return [...own, inMenu('verse') || inMenu('line') ? 'line' : 'text'];
+  const verse = Object.keys(kinds).find((kind) => inMenu(kind) && isOfLines(kind));
+  return [...own, verse ? renamed(verse) : ordinaryKind()];
 }
 
 /** A text of so many paragraphs of the kinds: of those that a type has of its own one is short and the next longer. */
@@ -56,7 +61,7 @@ const body = (many: number, kinds: readonly string[]): Block[] =>
   Array.from({ length: many * Math.min(3, kinds.length) }, (_, i) => {
     const at = i % kinds.length;
     const words = at === kinds.length - 1 ? WORDS[i % WORDS.length] : at % 2 ? 14 : 2;
-    const content = kinds[at] === 'line' ? verse(i) : inline(unwritten(words, i * 4));
+    const content = isOfLines(kinds[at]) ? verse(i) : inline(unwritten(words, i * 4));
     return { kind: 'paragraph', name: kinds[at], indent: 0, content };
   });
 
@@ -162,7 +167,7 @@ export function standingIn(
       ...(document.boxed
         ? {
             boxed: document.boxed.map((section) =>
-              isEmpty(section.blocks) ? { ...section, blocks: body(1, ['text']) } : section,
+              isEmpty(section.blocks) ? { ...section, blocks: body(1, [ordinaryKind()]) } : section,
             ),
           }
         : {}),

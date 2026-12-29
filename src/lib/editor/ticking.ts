@@ -1,17 +1,17 @@
 /**
- * Points to tick: a paragraph of the kind `todo`, with `done` said where it
+ * Points to tick: a paragraph that is such a point (`pointOf`), with `done` said where it
  * is ticked. The box before it is the style sheet's (`app.css`), drawn
  * where a point has its dot; a press on it ticks or unticks the point, in
  * an editor that can be written in and nowhere else. A pseudo-element has
  * no node of its own, so the press is found by where it fell: left of the
  * paragraph's words, on its first line. Typing `[ ] ` at the start of a
- * paragraph of text or of a point makes a point to tick, `[x] ` one that
+ * paragraph of the ordinary kind or of a point makes a point to tick, `[x] ` one that
  * is ticked. Ctrl+Enter ticks from the keys (`base/commands.ts`, `toggleDone`).
  */
 
 import { InputRule } from 'prosemirror-inputrules';
 import { Plugin } from 'prosemirror-state';
-import type { BasedKind } from '$lib/project/model/families';
+import { ordinaryKind, POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
 import { beginAs } from './base/begins';
 import { toggleDoneAt } from './base/commands';
 
@@ -19,24 +19,27 @@ import { toggleDoneAt } from './base/commands';
 const LEAF = '\uFFFC';
 
 /**
- * `[ ] `, `[] ` or `[x] ` typed at the very start of a paragraph of text,
- * or of a point (after `- `, which made it one): the paragraph becomes a
- * point to tick, ticked where an x was typed, and the box is taken away.
+ * `[ ] `, `[] ` or `[x] ` typed at the very start of a paragraph of the
+ * ordinary kind, or of a point with a bullet (after `- `, which made it one):
+ * the paragraph becomes a point to tick, ticked where an x was typed, and the
+ * box is taken away.
  */
-export function boxRule(): InputRule {
+export function boxRule(own: () => readonly BasedKind[] = () => []): InputRule {
   return new InputRule(/^\uFFFC?\[([ xX]?)\]\s$/, (state, match, from, end) => {
     const start = match[0].startsWith(LEAF) ? from + 1 : from;
     const $start = state.doc.resolve(start);
     const paragraph = $start.parent;
     if (paragraph.type.name !== 'paragraph') return null;
-    if (paragraph.attrs.kind !== 'text' && paragraph.attrs.kind !== 'item') return null;
+    const was = paragraph.attrs.kind as string;
+    if (was !== ordinaryKind() && pointOf(was, own()) !== 'sign') return null;
     const marks = paragraph.firstChild?.type.name === 'linemark' ? 1 : 0;
     if ($start.parentOffset !== marks) return null;
     const done = match[1] === 'x' || match[1] === 'X' ? true : null;
+    const kind = POINT_KINDS.tick;
     const tr = state.tr
       .delete(start, end)
-      .setNodeMarkup($start.before(), undefined, { ...paragraph.attrs, kind: 'todo', done });
-    beginAs(state, tr, $start.before(), paragraph.attrs.kind as string, 'todo');
+      .setNodeMarkup($start.before(), undefined, { ...paragraph.attrs, kind, done });
+    beginAs(state, tr, $start.before(), was, kind);
     return tr;
   });
 }

@@ -66,9 +66,9 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
 - **One of two texts side by side is a part of the text that it stands in.** It begins as that stands where the two are, and what is
   started or stopped in it holds to its end and no further. The two are counted each by itself all the same.
 - **Nothing is decided by the name of a kind.** What is asked of one the kind says of itself, in the catalogue
-  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is not printed; and, where a
-  number that was typed stood alone, whether it stands among others, so that the number goes past it to what comes after where it
-  is not ticked.
+  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is not printed.
+- **A number that was typed alone on a line** is given to what comes right after it, and goes past what the numbering does not
+  count: a paragraph of a kind that is not ticked, and what is not printed (`whichHas` in `typed.ts`).
 - **What only the pages know is not told in the text**: the lines of the page, and a count that begins again on each page.
 - **One way to change a number.** The text, the pages and the lists all call the same methods of `Project`, with a place in the
   text (`Spot`). `menu.ts`, `field.svelte.ts`, `dragging.svelte.ts` and `moving.ts` know nothing of an editor.

@@ -4,16 +4,16 @@
  * - Enter parts the paragraph where the cursor is; the new one is of the
  *   same kind, with the same indent. Where a numbering is started or stopped
  *   at the paragraph, that stays with its words (`numberings-parted.ts`). On
- *   an empty paragraph of a kind it makes the paragraph text instead, which
- *   is how one leaves a list, a verse or a dialogue.
+ *   an empty paragraph of another kind it makes the paragraph one of the
+ *   ordinary kind instead, which is how one leaves a list, a verse or a dialogue.
  * - Shift+Enter begins a new line within the paragraph.
  * - Where the writer has Enter make the line break (`lineEnterKey`), the
  *   two change places, and Enter where a line break stands makes the
  *   paragraph break of the two.
  * - Backspace at the start of a line joins it to the line before; at the
  *   start of a paragraph, to the paragraph before, whose kind holds.
- * - Tab and Shift+Tab indent and outdent: a line of verse by itself, any
- *   other paragraph as a whole.
+ * - Tab and Shift+Tab indent and outdent: a line by itself in a kind whose
+ *   lines are lines, as verse, any other paragraph as a whole.
  *
  * And the line marks kept where they belong: at the start of a line, with
  * the cursor after them, never before. So what is selected from the start of
@@ -36,8 +36,7 @@ import {
 } from 'prosemirror-state';
 import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
-import type { BasedKind } from '$lib/project/model/families';
-import { catalogueKindOf } from './kinds';
+import { groupingOf, ordinaryKind, type BasedKind } from '$lib/project/model/families';
 import { changedRanges } from './changes';
 import { inParagraph } from './in-paragraph';
 import { numberingsParted } from './numberings-parted';
@@ -84,7 +83,7 @@ function emptyParagraph(paragraph: Node): boolean {
  * kind and indent; a line mark at the start of the line goes
  * with the line it begins. A line break right at the cursor becomes the
  * break between the two paragraphs, so that no empty line is left. On an
- * empty paragraph of a kind, the paragraph is made text, and the numberings
+ * empty paragraph of another kind, the paragraph is made one of the ordinary kind, and the numberings
  * that are on there stay on: nothing ends one but the writer.
  */
 export const enterKey: Command = (state, dispatch) => {
@@ -93,13 +92,13 @@ export const enterKey: Command = (state, dispatch) => {
   const { $from, $to } = selection;
   if (!$from.sameParent($to) || $from.parent.type.name !== 'paragraph') return false;
   const paragraph = $from.parent;
-  if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== 'text') {
+  if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== ordinaryKind()) {
     if (dispatch)
       dispatch(
         state.tr
           .setNodeMarkup($from.before(), undefined, {
             ...paragraph.attrs,
-            kind: 'text',
+            kind: ordinaryKind(),
             indent: 0,
             new: null,
             done: null,
@@ -254,9 +253,9 @@ export function lineStartAt(doc: Node, pos: number): boolean {
   return $pos.parentOffset === 0 || $pos.nodeBefore?.type.name === 'hard_break';
 }
 
-/** Whether paragraphs of a kind are lines of verse, whose lines are indented one by one. */
+/** Whether the lines of paragraphs of a kind are lines, as those of verse, which are indented one by one. */
 export function linesIndented(kind: string, own: readonly BasedKind[] = []): boolean {
-  return catalogueKindOf(kind, own) === 'line';
+  return groupingOf(kind, own) === 'lines';
 }
 
 /** Steps of indentation, from none to eight. */

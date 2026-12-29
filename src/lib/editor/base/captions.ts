@@ -21,7 +21,12 @@ import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Inline } from '$lib/api/text';
 import { captionKind, listedOf, withCaptions, type Captioned } from '$lib/project/model/captions';
-import { CAPTION_KINDS, captionSide, type BasedKind } from '$lib/project/model/families';
+import {
+  CAPTION_KINDS,
+  captionSide,
+  ordinaryKind,
+  type BasedKind,
+} from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
 
 /** What an editor is told of captions: what one begins with, and the kinds of the writer's own; and what a paragraph that is given a kind which is no caption begins with (`begins.ts`). */
@@ -381,7 +386,8 @@ export const leaveCaption: Command = (state, dispatch) => {
   let at = $from.start(depth);
   for (let n = 0; n < index; n++) at += parent.child(n).nodeSize;
   const next = parent.maybeChild(index);
-  const isFree = next?.type === paragraph && !next.content.size && next.attrs.kind === 'text';
+  const isFree =
+    next?.type === paragraph && !next.content.size && next.attrs.kind === ordinaryKind();
   if (!isFree && !parent.canReplaceWith(index, index, paragraph)) return false;
   if (dispatch) {
     const { tr } = state;

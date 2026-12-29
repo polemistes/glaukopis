@@ -202,7 +202,7 @@ describe('Make numbers of all like this', () => {
           of.map(([text, kind]) => paragraph([words(text)], kind)),
         );
       const poem = [['Sing goddess'], ['[12]'], [''], ['Nurse', 'speaker'], ['of Achilles']];
-      body(ids[0], [...poem, ['[13]'], ['Of the sea', 'caption'], ['Tell me, muse'], ['[14]']]);
+      body(ids[0], [...poem, ['[13]'], ['Of the sea', 'caption'], ['Tell me, muse'], ['[15]']]);
       body(ids[2], [['[40]'], ['And so on']]);
       project.addNumberings(PROJECT, [{ id: 'L', numbers, kinds: { speaker: false } }]);
       const labels = (id: string) => shown(project, id).flatMap((one) => one.label ?? []);
@@ -213,15 +213,15 @@ describe('Make numbers of all like this', () => {
       press('[data-like-all]');
       expect(rows()).toEqual([
         [true, '[12]', '12'],
-        [false, '[13]', ''],
-        [false, '[14]', ''],
+        [true, '[13]', '13'],
+        [false, '[15]', ''],
         [true, '[40]', '40'],
       ]);
       const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-like-row] input')];
-      expect(boxes.map((box) => box.disabled)).toEqual([false, true, true, false]);
+      expect(boxes.map((box) => box.disabled)).toEqual([false, false, true, false]);
       press('[data-like-make]');
-      expect(textOf(project, ids[0])).toBe(before.replace('[12]', ''));
-      expect(labels(ids[0])).toEqual(['1', '12', '13', '14', '15']);
+      expect(textOf(project, ids[0])).toBe(before.replace('[12]', '').replace('[13]', ''));
+      expect(labels(ids[0])).toEqual(['1', '12', '13', '14']);
       expect(textOf(project, ids[2])).toBe('And so on');
       expect(labels(ids[2])).toEqual(['40']);
       project.undo();

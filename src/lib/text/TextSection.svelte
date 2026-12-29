@@ -567,7 +567,7 @@
               at: documentAt,
               element: node.id,
             }}
-            use:continued={{ html, own: project.passageKinds }}
+            use:continued={html}
             use:spellingMarks={{
               project,
               element: node.id,

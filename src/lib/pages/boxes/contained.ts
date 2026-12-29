@@ -11,6 +11,7 @@ import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
+import { isDraft } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
@@ -203,8 +204,8 @@ export interface StyleRow {
   ofType?: boolean;
 }
 
-/** The kinds of paragraph that are no text a box would be set as. */
-const NO_STYLE = new Set(['text', 'break', 'draft']);
+/** The kinds of paragraph that are no text a box would be set as, besides those that are not printed. */
+const NO_STYLE = new Set(['text', 'break']);
 
 /**
  * The styles that were made for text in the design of the document, by
@@ -230,17 +231,17 @@ function ownStyles(project: Project, at: string): string[] {
  */
 export function textStylesOf(project: Project, at: string, now?: string | null): StyleRow[] {
   const own = project.passageKinds;
+  const isStyle = (name: string) => !NO_STYLE.has(name) && !isDraft(name, own);
   const kinds = inHand(project).filter(
     (id) =>
-      !NO_STYLE.has(id) &&
-      (specOf(id)?.family === 'paragraph' || own.some((kind) => kind.id === id)),
+      isStyle(id) && (specOf(id)?.family === 'paragraph' || own.some((kind) => kind.id === id)),
   );
   const out = new Map<string, StyleRow>();
   for (const id of kinds) out.set(id, { name: id, label: kindName(id, own) });
   for (const name of ownStyles(project, at))
     if (!out.has(name)) out.set(name, { name, label: name });
   const ofType = (documents.shownAt(project, at)?.styles ?? [])
-    .filter((name) => !out.has(name) && !NO_STYLE.has(name))
+    .filter((name) => !out.has(name) && isStyle(name))
     .map((name) => ({ name, label: styleTold({ project, at }, name), ofType: true }));
   for (const row of apart(ofType).sort((a, b) => a.label.localeCompare(b.label)))
     out.set(row.name, row);

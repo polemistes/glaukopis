@@ -517,7 +517,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Move words to another place | Select them and drag them there; with **Ctrl** held when you let go, a copy is put there |
 | Choose the kind of a paragraph, or make a kind of your own | **Paragraph kind**; **Make a kind…** under **More…** in its menu |
 | Say how a kind looks, for the whole document | **Look** under **More…** in the menu of **Paragraph kind** or **Words kind**, or **Look** in the dialog of a kind of your own |
-| Begin a quotation or a list | Type `> `, `- ` or `1. ` at the start of a line |
+| Begin a list | Type `- ` or `1. ` at the start of a line |
 | Begin a list to tick | Type `[ ] ` at the start of a line, or after `- `; `[x] ` for a point already ticked; or **Ctrl+Shift+9** |
 | Tick or untick a point to do | Press its box, or **Ctrl+Enter** with the cursor in it; with several selected, all are ticked, or all unticked where all were ticked |
 | Make a dash | Type `--` for –, `---` for — |
@@ -948,19 +948,18 @@ the whole paragraph in. The step is 14 points, half a centimetre, unless **For
 each step in** says another on the pages, and the steps stand where you
 write and in every kind of file: in the PDF, in LaTeX, on a page of the web,
 and in Word and Writer as four spaces that do not break for each step. A
-**Speaker** or a **Stage direction** is a paragraph of its own kind among the
-lines, and does not part them from each other; the same two are kinds of words
-as well, under **Words kind**, for a name or a direction within a line, as
-editions set them.
+**Speaker** or a **Stage direction** is a paragraph of its own kind, before the
+lines or between them; the same two are kinds of words as well, under **Words
+kind**, for a name or a direction within a line, as editions set them.
 
 A line can begin where the line before ended: **Begins where the line
 before ended**, in the right-click menu of the text, sets it so, and a
 check beside it says that it is; choose it again to take it away. So the
 second part of a line of verse shared by two speakers is set, as editions
 of Greek drama set it, and stepped lines of modern verse. The line before
-is the nearest above that has words in it, in the paragraph before where
-the line is the first of its own, speakers and stage directions passed
-over; the line then begins one em past where that line ends, and the steps
+is the last one above it that has words in it and stands in a paragraph of
+the same kind, whatever stands between the two, as the name of who speaks;
+the line then begins one em past where that line ends, and the steps
 it is given with Tab are added. Where you write it is measured as it is
 drawn, and follows the line before as you write in it; in the PDF, in
 LaTeX and on a page of the web the words of the line before are measured
@@ -1047,15 +1046,15 @@ written and no kind is chosen.
 
 While **Formatting marks** are shown (the button with **¶** in the bar), paragraphs of one kind
 standing together have the name of their kind in the left margin, at their first line, in small grey
-letters: *Quotation*, *Verse*, *Code*, the name of a kind of your own. Speakers and directions among
-them do not part them, nor have a name of their own. Text has none. A name that the margin has no
+letters: *Text*, *Quotation*, *Verse*, *Speaker*, the name of a kind of your own. A paragraph of any
+other kind parts them, so that a verse has its name again after that of a speaker. A name that the margin has no
 room for is cut, and is shown whole when the pointer rests on it. In the cells of a table, among
 things beside each other, and in the box of an element in the diagram there are no names. What is said of the paragraphs
 is said at the name: press it for its menu. **Numbering** turns numberings on and off for
 these paragraphs, and has **New…** (see *Numbering some of the text*);
 **Language** gives them all a language of its own, as *Language of the
 selection* in the menu of spelling gives one to what is selected; **Select these paragraphs** selects
-them; **Make it text** makes the paragraphs of the kind text, and changes
+them; **Make it text** makes them text, and changes
 nothing else, so that a poem keeps its lines.
 
 The menu shows first the kinds written together with those where the
@@ -1075,10 +1074,10 @@ kind, by its group:
 | **List** | **List**, a point with a mark before it; **Numbered list**, a point that is counted; and **To do**, a point with a box before it, to tick when it is done; an indent makes a list within the list |
 | **More** | **Caption** and **Table caption** (see *Captions*); **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the document type gives it; **Draft note**, for your eyes, which is not printed |
 
-Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
-quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
-numbered list at 7, and the points after it count on from it: so a list
-goes on after paragraphs of text between its points. Where two numbered lists
+Typing `- ` or `1. ` at the start of a paragraph of text makes it a point or
+a numbered point, as Markdown has it; `7. ` begins a numbered list at 7, and
+the points after it count on from it: so a list goes on after paragraphs of
+text between its points. Where two numbered lists
 follow each other, right-click the first point of the second and choose
 **Begin again here**, and it is 1. A numbered list within
 another has letters, *a.*, and the one that it stands in goes on after it.
@@ -1535,8 +1534,8 @@ all that have the same signs around them and the same look, and lists them:
 - **Numbering** says which numbering they are to be in. **New** makes one of *Places*, with the same
   signs around its numbers. In a numbering of lines, paragraphs or passages, the line, the paragraph or
   the passage that each stands in gets the number; where one stands alone, on a line or in a paragraph of
-  its own, the one that comes right after gets it. One that nothing can have cannot be checked, and stays
-  in the text.
+  its own, the one that comes right after gets it, past paragraphs of a kind that the numbering does not
+  count. One that nothing can have cannot be checked, and stays in the text.
 
 Press **Make 214 numbers**, or as many as are checked. What you had typed goes out of the text, and
 **Ctrl+Z** takes all of it back at once. Where you select a sign without a number, as a stroke or a
@@ -7331,7 +7330,8 @@ what Glaukopis works from:
 - `project.org`: the whole document in Org, the plain text form of Org mode.
   Each element is a headline at its depth in the tree, the document first;
   its text is under it, with its kinds of paragraph as Org's blocks
-  (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), its marks as Org's
+  (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), or, where Org has none for a kind, as a block
+  by its name (`#+BEGIN_speaker`), its marks as Org's
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
   `[cite:@key]`, its fields as Org's macros, `{{{title}}}`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its

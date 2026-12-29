@@ -1,17 +1,17 @@
 /**
  * The names of the kinds in the margin of a text that is drawn without an editor (`figures/html.ts`), where and as an editor has
- * them (`brackets.ts`). Which paragraphs have one name is found by the same rule: from their kinds, and what is said of them.
+ * them (`brackets.ts`). Which paragraphs have one name is found by the same rule: from their kinds, and where one of them begins again.
  */
 
 import type { Node } from 'prosemirror-model';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Block } from '$lib/api/text';
-import type { BasedKind } from '$lib/project/model/families';
 import { paragraphsOf } from '$lib/project/model/numberings';
 import { bodySchema } from '$lib/project/model/schema';
-import { bracketsIn, nameElement, runMenu, wordsOfRun } from './brackets';
+import { nameElement, runMenu, wordsOfRun } from './brackets';
 import { kindName } from './base/kinds';
+import { runsIn } from './base/shape';
 
 /** A name, and which paragraph of the text it stands at, in the order in which they are drawn. */
 export interface KindNamed {
@@ -50,10 +50,10 @@ function standingTogether(blocks: readonly Block[]): Together[] {
 /** The names in a text. */
 export function kindsNamed(
   blocks: readonly Block[],
-  own: readonly (BasedKind & { name?: string })[],
+  own: readonly { id: string; name?: string }[],
 ): KindNamed[] {
   return standingTogether(blocks).flatMap(({ first, nodes }) =>
-    bracketsIn(bodySchema.nodes.doc.create(null, nodes), 0, own).map((run) => ({
+    runsIn(bodySchema.nodes.doc.create(null, nodes), 0).map((run) => ({
       paragraph: first + nodes.indexOf(run.paragraphs[0].node),
       words: wordsOfRun(run, (kind) => kindName(kind, own)),
     })),

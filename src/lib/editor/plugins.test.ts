@@ -255,11 +255,10 @@ describe('what is put right as it is typed', () => {
     expect([said, v.state.doc.textContent]).toEqual([[], 'See @media']);
   });
 
-  it('begins a quotation and a list at the start of a line, a numbered list from its number', () => {
+  it('begins a list at the start of a line, a numbered one from its number, and no other kind', () => {
     const v = editor();
     type(v, '> Sing, goddess');
-    expect(kindOf(v.state)).toBe('quote');
-    expect(v.state.doc.textContent).toBe('Sing, goddess');
+    expect(shapeOf(v)).toEqual(['text: > Sing, goddess|']);
     const w = editor();
     type(w, '1. First');
     expect(kindOf(w.state)).toBe('numbered');
@@ -276,10 +275,8 @@ describe('what is put right as it is typed', () => {
     u.destroy();
     // Not within a paragraph of a kind already.
     const x = editor();
-    type(x, '- Point');
-    type(x, ' > not');
-    expect(kindOf(x.state)).toBe('item');
-    expect(x.state.doc.textContent).toBe('Point > not');
+    type(x, '- 1. Point');
+    expect(shapeOf(x)).toEqual(['item: 1. Point|']);
     x.destroy();
   });
 });
@@ -287,11 +284,7 @@ describe('what is put right as it is typed', () => {
 describe('a sign typed after the mark of a line', () => {
   // The rules see a line mark, a leaf, as the object replacement character
   // in the text before the cursor; they look past it to the start of the line.
-  it('makes a quotation, a list and a numbered list, keeping the mark', () => {
-    const q = editorOf(['text: {n=12}|']);
-    typeIn(q, '> Sing');
-    expect(shapeOf(q)).toEqual(['quote: {n=12}Sing|']);
-    q.destroy();
+  it('makes a list and a numbered list, keeping the mark', () => {
     const i = editorOf(['text: {-L}|']);
     typeIn(i, '- Point');
     expect(shapeOf(i)).toEqual(['item: {-L}Point|']);
@@ -309,8 +302,8 @@ describe('a sign typed after the mark of a line', () => {
 
   it('does nothing after words', () => {
     const after = editorOf(['text: {n=3}So|']);
-    typeIn(after, '> not');
-    expect(shapeOf(after)).toEqual(['text: {n=3}So> not|']);
+    typeIn(after, '- not');
+    expect(shapeOf(after)).toEqual(['text: {n=3}So- not|']);
     after.destroy();
   });
 });

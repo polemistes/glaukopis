@@ -16,6 +16,7 @@ import { DOMParser as SchemaParser } from 'prosemirror-model';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { CiteItem, CiteMode } from '$lib/api/text';
+import { captionSide, groupingOf, POINT_KINDS, type BasedKind } from '$lib/project/model/families';
 import { bodySchema } from '$lib/project/model/schema';
 import { fieldName } from '$lib/figures/fields';
 import { blocksHtml } from '$lib/figures/html';
@@ -134,20 +135,23 @@ function unwrap(el: Element) {
 /**
  * The text as HTML for another program: paragraphs, lists, tables and the
  * marks of words, nothing of the page's own. A picture is counted as left out,
- * and its captions are in italics; an equation is its source.
+ * and its captions are in italics; an equation is its source. `own` are the
+ * kinds of paragraph of the writer's own.
  */
 export function notesHtml(
   blocks: Block[],
   language: string | null,
   cite: Cite,
   left: LeftOut,
+  own: readonly BasedKind[] = [],
 ): string {
   if (!blocks.length) return '';
-  const html = blocksHtml(spoken(blocks, cite, left), language);
+  const html = blocksHtml(spoken(blocks, cite, left), language, own);
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   const body = doc.body;
+  const kindOf = (el: Element) => el.getAttribute('data-kind') ?? '';
   for (const el of [...body.querySelectorAll('figure.figure')]) {
-    for (let one = el.nextElementSibling; one?.matches('p[data-kind="caption"]');) {
+    for (let one = el.nextElementSibling; one && captionSide(kindOf(one), own) === 'after';) {
       const em = doc.createElement('em');
       em.append(...one.childNodes);
       one.append(em);
@@ -167,13 +171,14 @@ export function notesHtml(
   ])
     el.remove();
   // A quotation is a quotation elsewhere too.
-  for (const el of [...body.querySelectorAll('p[data-kind="quote"]')]) {
+  for (const el of [...body.querySelectorAll('p[data-kind]')]) {
+    if (groupingOf(kindOf(el), own) !== 'quote') continue;
     const quote = doc.createElement('blockquote');
     el.replaceWith(quote);
     quote.append(el);
   }
   // A point to tick begins with its box, ticked or not, as words every program shows.
-  for (const el of [...body.querySelectorAll('p[data-kind="todo"]')])
+  for (const el of [...body.querySelectorAll('p[data-box]')])
     el.prepend(doc.createTextNode(el.hasAttribute('data-done') ? '☒ ' : '☐ '));
   for (const el of [...body.querySelectorAll('span.smallcaps')]) {
     el.removeAttribute('class');
@@ -189,8 +194,13 @@ export function notesHtml(
   return children(body);
 }
 
-/** The text as plain words: paragraphs parted by a blank line, items of lists marked. */
-export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
+/** The text as plain words: paragraphs parted by a blank line, items of lists marked. `own` are the kinds of paragraph of the writer's own. */
+export function notesPlain(
+  blocks: Block[],
+  cite: Cite,
+  left: LeftOut,
+  own: readonly BasedKind[] = [],
+): string {
   const words = (list: Inline[]) =>
     list
       .map((i) =>
@@ -200,16 +210,18 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
   const parts: string[] = [];
   /** Goes through some blocks as they are spoken, with the same as they are written, whose marks give points their numbers. */
   const walk = (bs: Block[], written: Block[]) => {
-    const points = pointsIn(written);
+    const points = pointsIn(written, own);
     for (const [n, b] of bs.entries()) {
       const was = written[n];
       switch (b.kind) {
         case 'paragraph': {
           const said = words(b.content).trim();
           const indent = '  '.repeat(b.indent);
-          if (b.name === 'item') parts.push(`${indent}• ${said}`);
-          else if (b.name === 'todo') parts.push(`${indent}${b.done ? '☒' : '☐'} ${said}`);
-          else if (points[n]) parts.push(`${indent}${signOf(points[n])} ${said}`);
+          const point = points[n];
+          const box = b.done ? '☒' : '☐';
+          if (point?.sort === 'sign') parts.push(`${indent}• ${said}`);
+          else if (point?.sort === 'tick') parts.push(`${indent}${box} ${said}`);
+          else if (point) parts.push(`${indent}${signOf(point)} ${said}`);
           else if (said) parts.push(said);
           break;
         }
@@ -291,13 +303,13 @@ function flattenLists(doc: Document) {
     return sign[1] !== '☐';
   };
   const items = (list: Element, depth: number): Element[] => {
-    const kind = list.localName === 'ol' ? 'numbered' : 'item';
+    const sort = list.localName === 'ol' ? 'number' : 'sign';
     const out: Element[] = [];
     for (const li of [...list.children]) {
       if (li.localName !== 'li') continue;
       const p = doc.createElement('p');
-      const ticks = kind === 'item' ? boxOf(li) : null;
-      p.setAttribute('data-kind', ticks === null ? kind : 'todo');
+      const ticks = sort === 'sign' ? boxOf(li) : null;
+      p.setAttribute('data-kind', POINT_KINDS[ticks === null ? sort : 'tick']);
       if (ticks) p.setAttribute('data-done', '');
       if (depth) p.setAttribute('data-indent', String(depth));
       const nested: Element[] = [];

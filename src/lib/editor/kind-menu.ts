@@ -32,7 +32,6 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
 import { lookOfKind } from '$lib/sides/looks';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { runAt } from './brackets';
 import { kindOf, kindsIn, setKind } from './base/commands';
 import {
   digitOfKind,
@@ -161,7 +160,7 @@ export function lookItems(
 
 /**
  * The kinds that the paragraphs selected can be given, or the one that the
- * cursor is in: those written together with the run it is in, a speaker and a
+ * cursor is in: those written together with the kind that it has, a speaker and a
  * stage direction in verse, every part of a script in one; then the kinds at
  * hand, less those; and under "More…" the whole catalogue, the writer's own
  * kinds, and the making of one. `element` is the one whose document says which
@@ -198,9 +197,7 @@ export function paragraphKinds(
       action: () => give(id),
     };
   };
-  const now = runAt(view.state, own);
-  const roles =
-    now && now.run.kind !== 'text' ? fellowsOf(now.run.kind, own).filter(ofParagraphs) : [];
+  const roles = kind !== 'text' ? fellowsOf(kind, own).filter(ofParagraphs) : [];
   const hand = (
     project ? inHand(project, at ? menuSaid(project, at) : {}) : [...SNIPPET_KINDS]
   ).filter((id) => ofParagraphs(id) && !roles.includes(id));

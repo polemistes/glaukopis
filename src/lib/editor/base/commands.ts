@@ -20,7 +20,14 @@ import {
 } from 'prosemirror-state';
 import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
-import { captionSide, groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
+import {
+  captionSide,
+  groupingOf,
+  ordinaryKind,
+  pointOf,
+  renamed,
+  type BasedKind,
+} from '$lib/project/model/families';
 import type { InlineField } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import { notify } from '$lib/ui/toast.svelte';
@@ -37,7 +44,8 @@ import {
 } from './captions';
 import { FIELD, keepsMarks } from './field-marks';
 import { inParagraph } from './in-paragraph';
-import { catalogueKindOf, specOf } from './kinds';
+import { specOf } from './kinds';
+import { kindOfNode } from './shape';
 import { bodySchema, type Pointing } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { type FigureOf, widthFor } from '$lib/project/model/picture-width';
@@ -101,32 +109,29 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
 
 /**
  * The id of the kind of paragraph the cursor is in, or that the selection
- * begins in: text, or any kind of the catalogue or the writer's own. See
+ * begins in: any kind of the catalogue or the writer's own. See
  * `editor/base/kinds.ts`.
  */
 export function kindOf(state: EditorState): string {
   const at = paragraphAt(state);
-  return at ? renamed((at.node.attrs.kind as string) || 'text') : 'text';
+  return at ? kindOfNode(at.node) : ordinaryKind();
 }
 
 /** The kinds of the paragraphs the selection touches, each once, in order. */
 export function kindsIn(state: EditorState): string[] {
   const out: string[] = [];
   for (const { node } of paragraphsIn(state)) {
-    const kind = renamed((node.attrs.kind as string) || 'text');
+    const kind = kindOfNode(node);
     if (!out.includes(kind)) out.push(kind);
   }
   return out;
 }
 
-/** The kinds whose paragraphs keep their indent when a paragraph is made one of them: items, and lines of verse. */
-const KEEPS_INDENT = ['item', 'numbered', 'todo', 'line'];
-
 /**
  * Makes the paragraphs the selection touches of one kind, or the one the
  * cursor is in: never more, never less, and nothing but the label changes.
- * The indent is kept where the kind is an item or a line of
- * verse, or based on one, and taken away otherwise; the numbering, the line
+ * The indent is kept where the kind is a point of a list or its lines are
+ * lines, as those of verse, and taken away otherwise; the numbering, the line
  * marks and every word stay, but for what paragraphs of a kind begin with
  * (`begins.ts`). Ticked is said of a point to tick only, that a list begins again of a point only, and what stands for it in a
  * list of a caption only: each goes where the paragraph becomes of another kind. A kind of words is
@@ -141,17 +146,16 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
     if (!paragraphs.length) return false;
     if (dispatch) {
       const tr = state.tr;
-      const keeps = KEEPS_INDENT.includes(catalogueKindOf(kind, own));
-      const ticks = catalogueKindOf(kind, own) === 'todo';
+      const point = pointOf(kind, own);
+      const keeps = !!point || groupingOf(kind, own) === 'lines';
       const isCaption = !!captionSide(kind, own);
-      const isList = groupingOf(kind, own) === 'list';
       for (const { node, pos } of paragraphs) {
         const attrs = {
           ...node.attrs,
           kind,
           indent: keeps ? node.attrs.indent : 0,
-          new: isList ? (node.attrs.new ?? null) : null,
-          done: ticks ? (node.attrs.done ?? null) : null,
+          new: point ? (node.attrs.new ?? null) : null,
+          done: point === 'tick' ? (node.attrs.done ?? null) : null,
           short: isCaption ? (node.attrs.short ?? null) : null,
         };
         const at = tr.mapping.map(pos);
@@ -163,7 +167,7 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
           attrs.short !== (node.attrs.short ?? null)
         )
           tr.setNodeMarkup(at, undefined, attrs);
-        beginAs(state, tr, at, renamed((node.attrs.kind as string) || 'text'), kind);
+        beginAs(state, tr, at, kindOfNode(node), kind);
       }
       dispatch(tr.scrollIntoView());
     }
@@ -173,10 +177,7 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
 
 /** Whether a paragraph is a point to tick, or of a kind of the writer's own based on one. */
 export function ticksNode(node: Node, own: readonly BasedKind[] = []): boolean {
-  return (
-    node.type.name === 'paragraph' &&
-    catalogueKindOf((node.attrs.kind as string) || 'text', own) === 'todo'
-  );
+  return node.type.name === 'paragraph' && pointOf(kindOfNode(node), own) === 'tick';
 }
 
 /**

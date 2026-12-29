@@ -266,8 +266,8 @@ describe('the names of the kinds in the margin', () => {
     await later();
     const drawn = document.querySelector(`[data-section="${other}"] .prose.body.static`)!;
     expect(names(drawn)).toEqual([
-      ...['Verse: Nurse', 'Break: ', 'Quotation: d', 'Quotation: e', 'List: f'],
-      ...['Verse: h', 'Verse: j', 'Verse: l'],
+      ...['Text: a', 'Speaker: Nurse', 'Verse: b', 'Break: ', 'Quotation: d', 'Quotation: e'],
+      ...['List: f', 'Verse: h', 'Verse: j', 'Text: k', 'Verse: l'],
     ]);
     expect(names(view.dom)).toEqual(names(drawn));
     // They are no part of the text, and a break in which nothing is written keeps its sign.
@@ -280,12 +280,12 @@ describe('the names of the kinds in the margin', () => {
     expect(names(drawn)).toEqual([]);
     panes.marks = true;
     flushSync();
-    expect(names(drawn)).toHaveLength(8);
+    expect(names(drawn)).toHaveLength(11);
     // One more numbering is said at once, and its numbers stand where they do without the names.
     const some = { id: 'L', name: 'Lines', numbers: 'lines', position: 'text', every: 1 } as const;
     project.addNumberings(PROJECT, [some]);
     await later();
-    expect(names(drawn)).toContain('Verse: Nurse');
+    expect(names(drawn)).toContain('Speaker: Nurse');
     const order = (root: Element) =>
       [...[...root.querySelectorAll('p')].at(-1)!.querySelectorAll(':scope > span')].map(
         (el) => el.classList[0],
@@ -326,7 +326,7 @@ describe('the names of the kinds in the margin', () => {
     project.transact(() => writeBody(project.fragment(other, 'body')!, blocks));
     await later();
     const section = document.querySelector(`[data-section="${other}"]`)!;
-    const name = section.querySelectorAll<HTMLElement>('.static .run-label')[1];
+    const name = section.querySelectorAll<HTMLElement>('.static .run-label')[3];
     name.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
     await later();
     // The press alone does nothing to the text, so that it can be let go on what was pressed.

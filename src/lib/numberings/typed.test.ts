@@ -273,17 +273,24 @@ describe('what the numbers that were typed become', () => {
   it('are those of the line, or the paragraph, that comes right after where they stood alone', () => {
     const found = (numbers: Numbering['numbers'], ...blocks: Block[]) =>
       made([blocks], like('[1]', '[1]')!, { id: 'L', numbers, kinds: { speaker: false } });
-    const [note, caption] = [p('Look this up', 'draft'), p('Of the sea', 'caption')];
-    const speaker = p('Nurse', 'speaker');
+    // Neither the kind that is unticked nor a caption is counted in it, nor what is not printed.
+    const [speaker, caption] = [p('Nurse', 'speaker'), p('Of the sea', 'caption')];
+    const note = p('Look this up', 'draft');
+    // A paragraph of a kind that is counted, which the writer has said is not.
+    const not = { numbers: { L: { counted: false } } };
+    const out = paragraph([linemark(not), ...line('b')]);
     for (const numbers of ['lines', 'paragraphs'] as const) {
-      expect(found(numbers, p('[3]'), p(''), speaker, note, p('a'))).toEqual(['3 {"number":"3"}']);
+      expect(found(numbers, p('[3]'), p(''), speaker, caption, note, p('a'))).toEqual([
+        '3 {"number":"3"}',
+      ]);
       expect(found(numbers, p('[3]', 'speaker'), p('a'))).toEqual(['3 {"number":"3"}']);
       // Of several that one is to have it is the last, as where they stand in it.
       expect(found(numbers, p('[3]'), p('[4] a'))).toEqual(Array(2).fill('4 {"number":"4"}'));
       // Nothing is there that could have it, and what stays in the text is counted with that.
-      expect(found(numbers, p('[3]'), caption, p('a'))).toEqual(['nothing']);
+      expect(found(numbers, p('[3]'), out, p('a'))).toEqual(['nothing']);
       expect(found(numbers, p('[3]'))).toEqual(['nothing']);
-      expect(found(numbers, p('[1]'), caption, p('a [2]'))).toEqual(['nothing', '2']);
+      expect(found(numbers, p('[3]'), caption)).toEqual(['nothing']);
+      expect(found(numbers, p('[1]'), out, p('a [2]'))).toEqual(['nothing', '2']);
     }
     expect(found('lines', p('a\n[2]\n\nb\n[3] '), p('c'))).toEqual(['2', '3']);
     expect(found('paragraphs', p('a\n[2]\nb'))).toEqual(['2 {"number":"2"}']);
@@ -291,8 +298,7 @@ describe('what the numbers that were typed become', () => {
     const empty: Numbering = { id: 'L', numbers: 'lines', empty: true };
     expect(made([[p('[1]'), p('a [2]')]], like('[1]', '[1]')!, empty)).toEqual(['1', '2']);
     // And what the writer has said is not counted is not.
-    const none = linemark({ numbers: { L: { counted: false } } });
-    expect(found('lines', paragraph([none, ...line('a [3]')]))).toEqual(['nothing']);
+    expect(found('lines', paragraph([linemark(not), ...line('a [3]')]))).toEqual(['nothing']);
     // Of the lines of the page it is said where they stand, and else before the line after.
     expect(found('page-lines', p('a [3]\n[4]\nb'), p('[5]'), caption)).toEqual([
       '3 {"number":"3"}',

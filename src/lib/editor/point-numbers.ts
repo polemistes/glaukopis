@@ -49,7 +49,7 @@ function drawn(doc: Node, own: readonly BasedKind[], kinds: Kinds): DecorationSe
       const point = points.next(like);
       if (!point) return;
       const said: Record<string, string> =
-        point.sort === 'todo' ? { 'data-box': '' } : { 'data-sign': signOf(point, kinds) };
+        point.sort === 'tick' ? { 'data-box': '' } : { 'data-sign': signOf(point, kinds) };
       list.push(Decoration.node(at, at + node.nodeSize, said));
     });
   };
@@ -99,7 +99,7 @@ function atLast(all: readonly (PointLike | null)[], own: readonly BasedKind[]): 
     else points.other();
   const last = all.at(-1);
   const point = last && points.next({ ...last, isNew: false, given: '' });
-  return point?.sort === 'numbered' ? { on: last!.isNew, can: point.n > 1 } : null;
+  return point?.sort === 'number' ? { on: last!.isNew, can: point.n > 1 } : null;
 }
 
 /** The same of the point that the cursor is in. */

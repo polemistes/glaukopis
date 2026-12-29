@@ -27,7 +27,7 @@ import type { HeldType } from '$lib/project/model/changing/held-types';
 import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { LOCAL, str } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
-import { readBody } from '$lib/project/model/text';
+import { paragraph, readBody } from '$lib/project/model/text';
 import { newId } from '$lib/util/id';
 
 /** What an element is called that a type brings: `@` and one of the words of documents, in the language of the document. */
@@ -143,14 +143,7 @@ export function newForBox(
 }
 
 /** The number of the page, as a text. */
-export const PAGE_NUMBER: readonly Block[] = [
-  {
-    kind: 'paragraph',
-    name: 'text',
-    indent: 0,
-    content: [{ kind: 'field', says: 'page' }],
-  },
-];
+export const PAGE_NUMBER: readonly Block[] = [paragraph([{ kind: 'field', says: 'page' }])];
 
 // ---- what a document type brings ----
 

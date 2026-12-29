@@ -424,7 +424,8 @@ describe('what is selected', () => {
       ['stop', 'Verse'],
     ]);
     expect(marks.map((el) => el.closest('p'))).toEqual([all[1], all[2]]);
-    // Text has no name for it.
-    expect(view.dom.querySelector('.run-label')).toBeNull();
+    // The three are of one kind all the same, and have its name once.
+    const names = [...view.dom.querySelectorAll('.run-label')];
+    expect(names.map((el) => el.closest('p'))).toEqual([all[0]]);
   });
 });

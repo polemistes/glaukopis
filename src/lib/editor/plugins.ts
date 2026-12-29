@@ -30,7 +30,14 @@ import { Mapping, ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import { rows } from '$lib/figures/placing';
 import { tablePlugins } from '$lib/tables/plugins';
-import type { BasedKind } from '$lib/project/model/families';
+import {
+  isAsWritten,
+  ordinaryKind,
+  POINT_KINDS,
+  pointOf,
+  type BasedKind,
+  type PointSort,
+} from '$lib/project/model/families';
 import { THINGS } from '$lib/project/model/things-said';
 import { newId } from '$lib/util/id';
 import { keyWent, OPEN } from './base/ui.svelte';
@@ -59,7 +66,7 @@ import {
   lineEnterKey,
   lineMarks,
 } from './base/keys';
-import { catalogueKindOf, kindName } from './base/kinds';
+import { kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { pastedInName, readsInName } from './clipboard';
@@ -218,15 +225,13 @@ const besideSelected = (): Plugin =>
     },
   });
 
-/** The signs that are made of others as they are typed; not in code, in a paragraph or in words, which is kept letter for letter. */
+/** The signs that are made of others as they are typed; not in a paragraph of a kind that is kept as written, nor in words that are code. */
 export function dashes(own: () => readonly BasedKind[] = () => []): InputRule[] {
   const rule = (typed: RegExp, sign: string) =>
     new InputRule(
       typed,
       (state, _match, from, to) =>
-        catalogueKindOf(kindOf(state), own()) === 'code'
-          ? null
-          : state.tr.insertText(sign, from, to),
+        isAsWritten(kindOf(state), own()) ? null : state.tr.insertText(sign, from, to),
       { inCodeMark: false },
     );
   // Three hyphens make an em dash, two an en dash. The third hyphen finds the
@@ -236,7 +241,7 @@ export function dashes(own: () => readonly BasedKind[] = () => []): InputRule[] 
 
 /**
  * `@`, typed where a word could begin, opens the search for a work to cite. It is a letter in an address, *a@b*,
- * and in code, in a paragraph or in words: *@media*.
+ * and in what is kept as written, a paragraph of such a kind or words that are code: *@media*.
  */
 export function citesByAt(
   cite: () => ((view: EditorView, typed: boolean) => void) | undefined,
@@ -252,7 +257,7 @@ export function citesByAt(
         if (before && !/[\s(\[{“"'‘—–;,]/.test(before)) return false;
         const marks = state.storedMarks ?? state.doc.resolve(from).marks();
         if (marks.some((mark) => mark.type.spec.code)) return false;
-        if (catalogueKindOf(kindOf(state), own()) === 'code') return false;
+        if (isAsWritten(kindOf(state), own())) return false;
         opens(view, true);
         return true;
       },
@@ -264,14 +269,14 @@ export function citesByAt(
 const LEAF = '\uFFFC';
 
 /**
- * A rule that makes a text paragraph of a kind when a sign is typed at its
- * start: "> " a quotation, "- " an item, "1. " a numbered item; one that
- * begins at another number is given that number by hand, in the mark of
- * its line. The sign is taken away.
+ * A rule that makes a paragraph of the ordinary kind a point of a list when a
+ * sign is typed at its start: "- " one with a bullet, "1. " one with a number;
+ * one that begins at another number is given that number by hand, in the mark
+ * of its line. The sign is taken away. No other kind is made by a sign.
  */
-function kindRule(
+function pointRule(
   regexp: RegExp,
-  kind: string,
+  sort: PointSort,
   number?: (match: RegExpMatchArray) => string | null,
 ) {
   return new InputRule(regexp, (state, match, from, end) => {
@@ -281,10 +286,11 @@ function kindRule(
     const start = match[0].startsWith(LEAF) ? from + 1 : from;
     const $start = state.doc.resolve(start);
     const paragraph = $start.parent;
-    if (paragraph.type.name !== 'paragraph' || paragraph.attrs.kind !== 'text') return null;
+    if (paragraph.type.name !== 'paragraph' || paragraph.attrs.kind !== ordinaryKind()) return null;
     // Only at the very start of the paragraph, after the mark of its line if it has one.
     const marks = paragraph.firstChild?.type.name === 'linemark' ? 1 : 0;
     if ($start.parentOffset !== marks) return null;
+    const kind = POINT_KINDS[sort];
     const tr = state.tr
       .delete(start, end)
       .setNodeMarkup($start.before(), undefined, { ...paragraph.attrs, kind });
@@ -296,18 +302,17 @@ function kindRule(
       if (had) tr.setNodeMarkup(at, undefined, { ...had.attrs, number: given });
       else tr.insert(at, linemark.create({ number: given }));
     }
-    beginAs(state, tr, $start.before(), 'text', kind);
+    beginAs(state, tr, $start.before(), ordinaryKind(), kind);
     return tr;
   });
 }
 
-function blockRules(schema: Schema): InputRule[] {
+function pointRules(schema: Schema, own: () => readonly BasedKind[]): InputRule[] {
   if (!schema.nodes.linemark) return [];
   return [
-    kindRule(/^\uFFFC?\s*>\s$/, 'quote'),
-    kindRule(/^\uFFFC?\s*([-+*])\s$/, 'item'),
-    kindRule(/^\uFFFC?(\d+)\.\s$/, 'numbered', (match) => (match[1] === '1' ? null : match[1])),
-    boxRule(),
+    pointRule(/^\uFFFC?\s*([-+*])\s$/, 'sign'),
+    pointRule(/^\uFFFC?(\d+)\.\s$/, 'number', (match) => (match[1] === '1' ? null : match[1])),
+    boxRule(own),
   ];
 }
 
@@ -410,8 +415,15 @@ export function passes(): Plugin {
 
 export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   const br = schema.nodes.hard_break;
-  // The kinds of the writer's own, for what they are based on: a line of verse, a caption, the name of a run.
+  // The kinds of the writer's own, for what they are based on and what they are called: a line of verse, a caption, the name of a run.
   const own = () => hooks.passageKinds?.() ?? [];
+  /** A key that makes a point of a list, and the ordinary kind again of one that is such a point. */
+  const pointKey =
+    (sort: PointSort): Command =>
+    (state, dispatch, view) => {
+      const is = pointOf(kindOf(state), own()) === sort;
+      return setKind(is ? ordinaryKind() : POINT_KINDS[sort], own())(state, dispatch, view);
+    };
 
   const keys: Record<string, Command> = {
     'Mod-z': () => (hooks.undo(), true),
@@ -430,13 +442,10 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // The key Control on a Mac too, where the system has Cmd+Tab.
     'Ctrl-Tab': insertTab,
     "Mod-'": (state, dispatch, view) =>
-      setKind(kindOf(state) === 'quote' ? 'text' : 'quote', own())(state, dispatch, view),
-    'Shift-Mod-8': (state, dispatch, view) =>
-      setKind(kindOf(state) === 'item' ? 'text' : 'item', own())(state, dispatch, view),
-    'Shift-Mod-7': (state, dispatch, view) =>
-      setKind(kindOf(state) === 'numbered' ? 'text' : 'numbered', own())(state, dispatch, view),
-    'Shift-Mod-9': (state, dispatch, view) =>
-      setKind(kindOf(state) === 'todo' ? 'text' : 'todo', own())(state, dispatch, view),
+      setKind(kindOf(state) === 'quote' ? ordinaryKind() : 'quote', own())(state, dispatch, view),
+    'Shift-Mod-8': pointKey('sign'),
+    'Shift-Mod-7': pointKey('number'),
+    'Shift-Mod-9': pointKey('tick'),
     'Mod-Enter': (state, dispatch, view) => toggleDone(own())(state, dispatch, view),
     'Mod-Alt-f': insertFootnote,
     'Mod-Alt-m': insertMath,
@@ -511,7 +520,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   }
 
   // Ctrl+Alt with a digit: the paragraphs selected, or the one the cursor is
-  // in, are given the kind the document type gives the digit, text for 0;
+  // in, are given the kind the document type gives the digit, the ordinary one for 0;
   // a digit it gives nothing is left to others. AltGr, which
   // Windows sends as Ctrl+Alt, writes what it writes (`kindKeyOf`).
   const kindKeys = new Plugin({
@@ -519,7 +528,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       handleKeyDown(view, event) {
         const digit = kindKeyOf(event);
         if (digit === null) return false;
-        const kind = digit === '0' ? 'text' : hooks.kindKeys?.()[digit];
+        const kind = digit === '0' ? ordinaryKind() : hooks.kindKeys?.()[digit];
         if (!kind) return false;
         return setKind(kind, own())(view.state, view.dispatch, view);
       },
@@ -532,7 +541,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     keysOfItsOwn(),
     besideSelected(),
     passes(),
-    inputRules({ rules: [...dashes(own), ...blockRules(schema)] }),
+    inputRules({ rules: [...dashes(own), ...pointRules(schema, own)] }),
     kindKeys,
     citesByAt(() => hooks.cite, own),
     ids(isElsewhere),
@@ -555,7 +564,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.
     lineMarks(),
     // The lines that begin where the line before ended, set in by measuring it: see `continues.ts`.
-    continuesPlugin(own),
+    continuesPlugin(),
     // The numbers along the text, and the words beside its lines: see `numbered.ts` and `annotations.ts`.
     numbersAlong(() => hooks.numbered?.()),
     annotations(),
@@ -564,7 +573,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
     // The name of every run, in the margin: see `brackets.ts`.
-    runBrackets(own, (kind) => kindName(kind, own())),
+    runBrackets((kind) => kindName(kind, own())),
     // Where numberings are started and stopped, in the same margin: see `numbering-turns.ts`.
     numberingTurns(() => hooks.numbered?.()?.reaching.map((one) => one.of) ?? []),
     // Tables: before the keys of the text, since Tab and the arrows mean something of their own in them.

@@ -2,10 +2,10 @@
 // at its first line, and where a numbering is started and stopped, each with the name of the numbering. They stand on the
 // sheet, outside the numbers and never over the text, and there is no line beside the paragraphs. Three cases, with a
 // numbering that is on only from where it is started. Six paragraphs of prose, of which it is turned on for the third and
-// the fourth: text has no name, the start is seen at the third and the stop at the fifth. A verse of four lines with a
-// speaker between, numbered, which ends the text: its stop stands after its last paragraph, and a line added after it with
-// Enter is not numbered. And a verse of three paragraphs of which the last two are numbered: its name stands in line with
-// the others, outside the numbers. Then what is seen without the formatting marks, which is nothing, and the same in a text
+// the fourth: they have the name of text once, the start is seen at the third and the stop at the fifth. A verse of four
+// lines with a speaker between, numbered, which ends the text: the speaker has its name, and the verse after it its own
+// again, its stop stands after its last paragraph, and a line added after it with Enter is not numbered. And a verse of
+// three paragraphs of which the last two are numbered: its name stands in line with the others, outside the numbers. Then what is seen without the formatting marks, which is nothing, and the same in a text
 // that has no editor, the menu of a name of which is opened.
 //
 // It is turned on in Numbering, in the right-click menu of the text, for the paragraphs that are selected.
@@ -86,8 +86,8 @@ async function numberHere() {
 }
 
 /**
- * Every paragraph of the text as it is drawn: its words' beginning, the run
- * it is marked with, and where its name ends and begins and its first number begins
+ * Every paragraph of the text as it is drawn: its words' beginning, its
+ * kind, and where its name ends and begins and its first number begins
  * in the margin, in pixels from the left edge of the text; nothing where it has none. And the starts and stops of
  * numberings that are seen at it, each with its name, which line of the paragraph it is said at and where it stands.
  */
@@ -100,8 +100,6 @@ const drawn = () =>
      return Array.from(root.querySelectorAll(':scope > p')).map((p) => ({
        words: (${TEXT_NODES})(p).map((n) => n.data).join('').slice(0, 18),
        kind: p.getAttribute('data-kind') ?? 'text',
-       run: p.getAttribute('data-run'),
-       first: p.hasAttribute('data-run-first'),
        numbers: !!p.querySelector('.line-number'),
        name: ((el) => el && {
          words: el.dataset.name,
@@ -128,6 +126,9 @@ const drawn = () =>
      }));`,
     prose,
   );
+
+/** The names at these paragraphs, "-" at one that has none, as one line. */
+const named = (ps) => ps.map((p) => p.name?.words ?? '-').join(', ');
 
 /** Which of these paragraphs have a name, and where each ends, with the starts and stops that are seen at them, as one line for the log. */
 const places = (ps) =>
@@ -209,9 +210,9 @@ try {
     text.map((p) => p.numbers).join(' '),
   );
   check(
-    'text has no name in the margin, numbered or not',
-    text.every((p) => p.name === null && p.run === null),
-    `${places(text)}; ${text.map((p) => p.run ?? '-').join(' ')}`,
+    'text has the name of its kind once, at its first line, and where it is numbered no other',
+    named(text) === 'Text, -, -, -, -, -' && stands(text[0]),
+    places(text),
   );
   check(
     'where the numbering is started and where it is stopped is seen, each with its name: at the third paragraph and at the fifth',
@@ -253,9 +254,9 @@ try {
   const verse = ps.slice(6, 10);
   console.log(`verse: names ${places(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`);
   check(
-    'the verse with its speaker and the line added after is one run, and the line that was written after the stop is not numbered',
-    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line line@line# line@line',
-    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' '),
+    'the speaker in the verse is not numbered, nor is the line that was written after the stop',
+    verse.map((p) => `${p.kind}${p.numbers ? '#' : ''}`).join(' ') === 'line# speaker line# line',
+    verse.map((p) => `${p.kind}${p.numbers ? '#' : ''}`).join(' '),
   );
   check(
     'its start is seen under the name of its kind, and its stop at the last line of the paragraph that it stands after',
@@ -268,14 +269,15 @@ try {
     places(verse),
   );
   check(
-    'it has one name, at its first line',
-    verse.map((p) => p.name?.words ?? '-').join(', ') === 'Verse, -, -, -' && stands(verse[0]),
+    'the verse has its name, the speaker its own, and the verse after it its name again, each at its first line',
+    named(verse) === 'Verse, Speaker, Verse, -' && verse.slice(0, 3).every(stands),
     places(verse),
   );
   // Where there is no room for the whole name it is said where one points at it.
-  await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[0]`, prose));
+  // The first name is that of the prose, and the second that of the verse.
+  await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
   await sleep(200);
-  const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[0].title`, prose);
+  const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1].title`, prose);
   check('a name that is cut is said whole where one points at it', title === (verse[0].name.cut ? 'Verse' : ''), `${title}; ${places(verse)}`);
   await app.screenshot('brackets-2-verse');
 
@@ -300,14 +302,14 @@ try {
   const second = ps.slice(11, 14);
   console.log(`second verse: names ${places(second)}; numbers at ${second.map((p) => p.number ?? '-').join(' ')}`);
   check(
-    'the prose between the two verses is not numbered and has no name',
-    between.kind === 'text' && !between.numbers && between.name === null,
+    'the prose between the two verses is not numbered, and has its name',
+    between.kind === 'text' && !between.numbers && between.name?.words === 'Text' && stands(between),
     JSON.stringify(between),
   );
   check(
-    'the second verse is one run, its last two paragraphs numbered',
-    second.map((p) => `${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line line# line#' && second[0].first,
-    second.map((p) => `${p.run}${p.numbers ? '#' : ''}`).join(' '),
+    'the second verse has one name, its last two paragraphs numbered',
+    second.map((p) => `${p.kind}${p.numbers ? '#' : ''}`).join(' ') === 'line line# line#' && named(second) === 'Verse, -, -',
+    `${second.map((p) => `${p.kind}${p.numbers ? '#' : ''}`).join(' ')}; ${named(second)}`,
   );
   check(
     'its name stands outside the numbers, in line with the first, though its first paragraph is not numbered',
@@ -338,7 +340,8 @@ try {
   const without = await drawn();
   check('a text without an editor has the same names, starts and stops in the same places', places(without) === were, `${places(without)} for ${were}`);
   await app.screenshot('brackets-5-drawn');
-  await app.click(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
+  // That of the second verse, which is the last.
+  await app.click(await app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' .run-label')).at(-1)`, prose));
   await app.waitFor('.menu', 3000);
   await sleep(300);
   const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);

@@ -44,7 +44,7 @@
     copiedHtml,
     copiedOf,
     hasList,
-    inCode,
+    isKeptAt,
     loneCitation,
     pastedTextSlice,
     seenText,
@@ -324,22 +324,23 @@
     const { empty } = v.state.selection;
     const at = v.state.selection.$from;
     if (!empty || at.depth !== 1 || !at.parent.isTextblock || at.parent.content.size) return false;
-    // In code it is no list, but lines that are kept as they are written.
-    if (inCode(at, holder.passageKinds)) return false;
+    // In what is kept as written it is no list, but lines as they are written.
+    if (isKeptAt(at, holder.passageKinds)) return false;
     event.preventDefault();
     put(v, pastedText(text, at), cameOf(event));
     return true;
   }
 
   /**
-   * Text from another program pasted into code, where that says beside it how it looks, as an editor of code does: it is
-   * the text that is pasted, as it is written there. Cells of a table that are pasted in one go into its cells still.
+   * Text from another program pasted into what is kept as written, where that says beside it how it looks, as an editor
+   * of code does: it is the text that is pasted, as it is written there. Cells of a table that are pasted in one go into
+   * its cells still.
    */
-  function pastedCode(v: EditorView, event: ClipboardEvent): boolean {
+  function pastedAsWritten(v: EditorView, event: ClipboardEvent): boolean {
     const data = event.clipboardData;
     const [text, html] = ['text/plain', 'text/html'].map((as) => data?.getData(as) ?? '');
     const at = v.state.selection.$from;
-    if (!text || !html || !inCode(at, holder.passageKinds)) return false;
+    if (!text || !html || !isKeptAt(at, holder.passageKinds)) return false;
     const came = cameOf(event);
     if (came.fromGlaukopis || (isInTable(v.state) && /<(table|tr)[\s>]/i.test(html))) return false;
     event.preventDefault();
@@ -529,7 +530,7 @@
 
   /** Pictures that were pasted become figures. Returns whether there were any. */
   function pasted(v: EditorView, event: ClipboardEvent): boolean {
-    if (pastedList(v, event) || pastedCode(v, event)) return true;
+    if (pastedList(v, event) || pastedAsWritten(v, event)) return true;
     // A picture copied as a file in a file manager is taken in from where it is.
     const paths = pastedPaths(event.clipboardData);
     const files = [...(event.clipboardData?.files ?? [])]
@@ -609,7 +610,7 @@
       element: untrack(() => element),
       at: untrack(() => at),
       inView: untrack(() => inView),
-      // The kinds of the writer's own, for what they are based on: a line of verse, a caption, the name of a run.
+      // The kinds of the writer's own, for what they are based on and what they are called: a line of verse, a caption, the name of a run.
       passageKinds: () => holder.passageKinds,
       // What the design says of the lines, and the numbers along them: see above.
       lines: () => drawnWith?.lines ?? PLAIN_LINES,

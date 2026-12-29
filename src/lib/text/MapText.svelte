@@ -1412,8 +1412,7 @@
         },
       });
       // Whether the line the cursor is in begins where the line before ended: the second part of a shared line.
-      const own = project.passageKinds.filter((k) => k.family === 'paragraph');
-      const continues = view ? continuesAt(view.state, own) : null;
+      const continues = view ? continuesAt(view.state) : null;
       extra.push({
         label: t('editor-line-continues'),
         icon: CornerDownRight,
@@ -1421,13 +1420,14 @@
         disabled: !!continues && !continues.on && !continues.can,
         action: () => {
           const v = editors.get(id)?.body?.getView();
-          const now = v && continuesAt(v.state, own);
+          const now = v && continuesAt(v.state);
           if (!v || !now) return;
-          continueLine(!now.on, own)(v.state, v.dispatch);
+          continueLine(!now.on)(v.state, v.dispatch);
           v.focus();
         },
       });
       // Whether a numbered list begins again at the point the cursor is in.
+      const own = project.passageKinds.filter((k) => k.family === 'paragraph');
       const again = drawn
         ? beginsAgainIn(project.blocksOf(id), drawn.steps, own)
         : view && beginsAgainAt(view.state, own);

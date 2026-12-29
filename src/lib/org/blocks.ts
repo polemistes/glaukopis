@@ -1,17 +1,17 @@
 /**
  * The text of an element as Org, and back.
  *
- * Paragraphs are written by how the document groups them: a run of lines
- * of verse as `#+BEGIN_VERSE`, with speakers and directions among them as
- * lines of their own (`@ Nurse`, `> She weeps.`); quoted paragraphs as
- * `#+BEGIN_QUOTE`; items as Org's lists; code as `#+BEGIN_SRC`; headwords
- * and glosses as a description list; a draft as `#+BEGIN_COMMENT`; a break
- * as `-----`; text bare; every other kind as a block named by it
- * (`#+BEGIN_epigraph`, a kind of the writer's own by the slug of its
- * name). A kind of the writer's own that is set as verse, as a quotation
- * or as code is written as one, its name on the settings line before it
- * (`:kind ships-log`). A paragraph that begins a new run closes its block
- * and opens another.
+ * A paragraph is written by what is said of its kind (`kinds.ts`): lines of
+ * verse as `#+BEGIN_VERSE`; a quotation as `#+BEGIN_QUOTE`; what is kept as
+ * written, as code, as `#+BEGIN_SRC`; what is not printed as
+ * `#+BEGIN_COMMENT`; points as Org's lists; words that are explained as a
+ * description list; a break as `-----`; the ordinary kind bare; every other
+ * kind as a block named by it (`#+BEGIN_speaker`, a kind of the writer's own by
+ * the slug of its name). A kind of the writer's own that is based on one that
+ * Org has a form for is written in that form, its name on the settings line
+ * before it (`:kind ships-log`): before its block, or before each point or word
+ * of a list. A paragraph that begins a new run closes its block and opens
+ * another.
  *
  * What is said of a paragraph stands on the line before it: the language of a whole
  * paragraph is `#+ATTR_GLAUKOPIS: :lang de`, or before its block where every
@@ -43,7 +43,7 @@ import type {
   TableCell,
 } from '$lib/api/text';
 import { captioned, captionedOf, captionKind, type Captioned } from '$lib/project/model/captions';
-import { baseOf, groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
+import { isAsWritten, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
 import {
   escapeCodeLine,
   isConstruct,
@@ -61,7 +61,22 @@ import {
   writeContentLines,
   type InlineReading,
   type InlineWriting,
+  type LineForm,
 } from './inline';
+import {
+  BREAK,
+  GLOSS,
+  HEADWORD,
+  isBreak,
+  isExplaining,
+  isHeadword,
+  ORDINARY,
+  ORG_BLOCKS,
+  orgBlockOf,
+  pointOf,
+  POINTS,
+  type OrgBlock,
+} from './kinds';
 import { bool, jsonOf, num, ownSlugs, readPlist, str, writePlist, type Value } from './properties';
 import { numberingsTurnedIn } from '$lib/project/model/numberings-read';
 import type { PassageKindRecord, RefRecord } from '$lib/project/model/types';
@@ -84,14 +99,11 @@ export interface TextContext {
   own: BasedKind[];
   /** The name the block of a kind of the writer's own is written by; nothing for one of the catalogue. */
   ownName: (id: string) => string | null;
-  /** The id of a kind by the name its block was written by: of the catalogue, of the writer's own, or one made for it. */
-  kindOf: (name: string) => string;
+  /** The id of a kind by the name its block was written by: of the catalogue, of the writer's own, or one made for it, based on another. */
+  kindOf: (name: string, basedOn?: string) => string;
 }
 
 // ---- what is said of paragraphs ----
-
-const SD = new Set(['speaker', 'direction']);
-const isSD = (p: ParagraphBlock) => SD.has(p.name);
 
 /** The language all the words of a paragraph are in, where they are all in one. */
 function wholeLang(p: ParagraphBlock): string | null {
@@ -179,11 +191,9 @@ function makeParagraph(
   };
 }
 
-/** Whether a kind is a break, which has no words and prints its sign: that of the catalogue, or one of the writer's own. */
-const isBreak = (kind: string, ctx: TextContext) => baseOf(kind, ctx.own) === 'break';
-
 /** Whether a paragraph holds anything: an empty one is not written, as Org has none, but for a break. */
-const holds = (p: ParagraphBlock, ctx: TextContext) => p.content.length > 0 || isBreak(p.name, ctx);
+const holds = (p: ParagraphBlock, ctx: TextContext) =>
+  p.content.length > 0 || isBreak(p.name, ctx.own);
 
 /**
  * The blocks that are written, without the paragraphs that are not. Where numberings are started and stopped at one of those
@@ -227,58 +237,32 @@ function written<T extends Block>(
 
 // ---- writing ----
 
-type Form = 'verse' | 'quote' | 'src' | 'comment' | 'generic';
-
 type Unit =
-  | { t: 'text'; p: ParagraphBlock }
-  | { t: 'sd'; p: ParagraphBlock }
-  | { t: 'break'; p: ParagraphBlock }
-  | { t: 'list'; ps: ParagraphBlock[] }
-  | { t: 'glossary'; ps: ParagraphBlock[] }
+  | { t: 'text' | 'break'; p: ParagraphBlock }
+  | { t: 'list' | 'glossary'; ps: ParagraphBlock[] }
   | {
       t: 'block';
-      form: Form;
-      name: string;
-      kindAttr: string | null;
+      /** The block of Org's own that it is; nothing where it is named by the kind. */
+      org: OrgBlock | null;
       kind: string;
       ps: ParagraphBlock[];
       /** Whether its first paragraph begins a new run, said whatever the reader would take it for. */
       told?: boolean;
     };
 
-/** How a paragraph of a kind is written, and the name of its block. */
-function formOf(
-  kind: string,
-  ctx: TextContext,
-):
-  | { t: 'text' | 'sd' | 'break' | 'list' | 'glossary' }
-  | { t: 'block'; form: Form; name: string; kindAttr: string | null } {
-  if (kind === 'text') return { t: 'text' };
-  if (SD.has(kind)) return { t: 'sd' };
-  if (isBreak(kind, ctx)) return { t: 'break' };
-  if (LIST.has(kind)) return { t: 'list' };
-  if (kind === 'headword' || kind === 'gloss') return { t: 'glossary' };
-  if (kind === 'line') return { t: 'block', form: 'verse', name: 'VERSE', kindAttr: null };
-  if (kind === 'quote') return { t: 'block', form: 'quote', name: 'QUOTE', kindAttr: null };
-  if (kind === 'code') return { t: 'block', form: 'src', name: 'SRC', kindAttr: null };
-  if (kind === 'draft') return { t: 'block', form: 'comment', name: 'COMMENT', kindAttr: null };
-  if (KIND_FACTS[kind]) return { t: 'block', form: 'generic', name: kind, kindAttr: null };
-  const own = ctx.ownName(kind) ?? kind;
-  const grouping = groupingOf(kind, ctx.own);
-  if (grouping === 'lines') return { t: 'block', form: 'verse', name: 'VERSE', kindAttr: own };
-  if (grouping === 'quote') return { t: 'block', form: 'quote', name: 'QUOTE', kindAttr: own };
-  if (grouping === 'code') return { t: 'block', form: 'src', name: 'SRC', kindAttr: own };
-  return { t: 'block', form: 'generic', name: own, kindAttr: null };
-}
+/** What a kind is called in the file: by its id, or one of the writer's own by the slug of its name. */
+const called = (kind: string, ctx: TextContext): string => ctx.ownName(kind) ?? kind;
 
-/** The kinds written as the points of Org's lists. */
-const LIST = new Set(['item', 'numbered', 'todo']);
+/** What a settings line says of a kind: its name, where it is another than what is written so is read as. */
+const saidKind = (kind: string, otherwise: string, ctx: TextContext): string | undefined =>
+  kind === otherwise ? undefined : called(kind, ctx);
 
-/** Whether paragraphs of these two kinds go on in one block. */
-function sameRun(a: string, b: string): boolean {
-  if (a === b) return true;
-  const glossary = new Set(['headword', 'gloss']);
-  return (LIST.has(a) && LIST.has(b)) || (glossary.has(a) && glossary.has(b));
+/** How a paragraph of a kind is written. */
+function formOf(kind: string, ctx: TextContext): Unit['t'] {
+  if (kind === ORDINARY) return 'text';
+  if (isBreak(kind, ctx.own)) return 'break';
+  if (pointOf(kind, ctx.own)) return 'list';
+  return isExplaining(kind, ctx.own) ? 'glossary' : 'block';
 }
 
 /** The blocks that paragraphs standing together are written in. */
@@ -286,36 +270,21 @@ function unitsOf(ps: ParagraphBlock[], ctx: TextContext): Unit[] {
   const out: Unit[] = [];
   let k = 0;
   while (k < ps.length) {
-    // Speakers and directions go into the run that follows them, where it can hold them,
-    // unless they come after a run of another kind that could: then they stand by themselves.
-    let m = k;
-    while (m < ps.length && isSD(ps[m])) m++;
-    const head = ps[m];
-    const form = head ? formOf(head.name, ctx) : null;
-    const holdsSD = form?.t === 'block' && form.form !== 'src';
-    const last = out[out.length - 1];
-    const after = last?.t === 'block' && last.form !== 'src' && last.kind !== head?.name;
-    if (m > k && (!holdsSD || after)) {
-      for (let j = k; j < m; j++) out.push({ t: 'sd', p: ps[j] });
-      k = m;
+    const p = ps[k];
+    const t = formOf(p.name, ctx);
+    if (t === 'text' || t === 'break') {
+      out.push({ t, p });
+      k++;
       continue;
     }
-    if (!head || !form) break;
-    let end = m + 1;
-    if (form.t !== 'text' && form.t !== 'break') {
-      while (end < ps.length) {
-        let r = end;
-        if (holdsSD) while (r < ps.length && isSD(ps[r])) r++;
-        const next = ps[r];
-        if (!next || next.new || !sameRun(head.name, next.name)) break;
-        end = r + 1;
-      }
-    }
+    // The points of a list go on in one whatever stands before them, and so do words and what is said of them.
+    const goesOn = (next: ParagraphBlock) =>
+      !next.new && (next.name === p.name || (t !== 'block' && formOf(next.name, ctx) === t));
+    let end = k + 1;
+    while (end < ps.length && goesOn(ps[end])) end++;
     const run = ps.slice(k, end);
-    if (form.t === 'text' || form.t === 'break') out.push({ t: form.t, p: head });
-    else if (form.t === 'list' || form.t === 'glossary') out.push({ t: form.t, ps: run });
-    else if (form.t === 'block') out.push({ ...form, t: 'block', kind: head.name, ps: run });
-    else out.push({ t: 'sd', p: head });
+    if (t === 'block') out.push({ t, org: orgBlockOf(p.name, ctx.own), kind: p.name, ps: run });
+    else out.push({ t, ps: run });
     k = end;
   }
   return out;
@@ -325,28 +294,24 @@ function unitsOf(ps: ParagraphBlock[], ctx: TextContext): Unit[] {
 const prose = (content: Inline[], ctx: TextContext) =>
   writeContentLines(content, 'prose', ctx.writing, ctx.reading);
 
-function sdLines(p: ParagraphBlock, ctx: TextContext, langSaid: boolean): string[] {
-  const sign = p.name === 'speaker' ? '@' : '>';
-  const lines = prose(langSaid ? withoutLang(p.content) : p.content, ctx);
-  return lines.map((l) => (l ? `${sign} ${l}` : sign));
-}
-
 /**
- * What is said of one paragraph on the line before it: its language, its
- * indent, a new run, that a point to tick is ticked where its box does
- * not say so, as in a block of its kind, and what a list has for a caption.
+ * What is said of one paragraph on the line before it: its kind, where what
+ * is written so is read as another, its language, its indent, a new run, that
+ * a point to tick is ticked where its box does not say so, as in a block of its
+ * kind, and what a list has for a caption.
  */
 function paragraphSaid(
   p: ParagraphBlock,
-  opts: { lang: boolean; indent: boolean; isNew: boolean | null; boxed?: boolean },
+  opts: { kind?: string; lang: boolean; indent: boolean; isNew: boolean; boxed?: boolean },
   /** The numberings that are started and stopped at it, where its block does not say so. */
   numberings: string,
 ): [string, Value | undefined][] {
   return [
+    ['kind', opts.kind],
     ['numberings', numberings],
     ['lang', opts.lang ? (wholeLang(p) ?? undefined) : undefined],
     ['indent', opts.indent && p.indent ? p.indent : undefined],
-    ['new', opts.isNew === null ? undefined : opts.isNew],
+    ['new', opts.isNew && p.new ? true : undefined],
     ['done', p.done && !opts.boxed ? true : undefined],
     ['short', p.short],
   ];
@@ -357,53 +322,24 @@ interface Before {
   kind: string;
 }
 
-/** The lines of the paragraphs within a block of prose: quotation, a kind's own block, a draft. */
-function proseBlockLines(
+/** The lines of the paragraphs within a block, parted by blank lines: as prose, or as verse, a line a line. */
+function blockLines(
   ps: ParagraphBlock[],
   ctx: TextContext,
+  form: LineForm,
   blockLang: string | null,
   /** The numberings that are started and stopped at each, where the block does not say so. */
   turnedAt: readonly string[],
 ): string[] {
   const out: string[] = [];
-  let firstReal = true;
   for (const [k, p] of ps.entries()) {
     if (!holds(p, ctx)) continue;
-    // The first paragraph's new run is said of the block.
-    const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
-    if (!isSD(p)) firstReal = false;
-    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, turnedAt[k]));
     if (out.length) out.push('');
-    out.push(...said);
+    // That the first begins a new run is said of the block, and no other does.
+    const said = { lang: !blockLang, indent: true, isNew: false };
+    out.push(...attrLine(paragraphSaid(p, said, turnedAt[k])));
     const content = blockLang || wholeLang(p) ? withoutLang(p.content) : p.content;
-    out.push(...(isSD(p) ? sdLines(p, ctx, !!(blockLang || wholeLang(p))) : prose(content, ctx)));
-  }
-  return out;
-}
-
-/** The lines within a verse block: stanzas parted by a blank line, speakers and directions as lines of their own. */
-function verseLines(
-  ps: ParagraphBlock[],
-  ctx: TextContext,
-  blockLang: string | null,
-  /** The numberings that are started and stopped at each, where the block does not say so. */
-  turnedAt: readonly string[],
-): string[] {
-  const out: string[] = [];
-  let last: ParagraphBlock | null = null;
-  let firstReal = true;
-  for (const [k, p] of ps.entries()) {
-    if (!holds(p, ctx)) continue;
-    const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
-    if (!isSD(p)) firstReal = false;
-    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, turnedAt[k]));
-    // Two stanzas are parted by a blank line, and so are two speakers, or two directions, one after the other.
-    if (last && (last.name === p.name || (!isSD(last) && !isSD(p)))) out.push('');
-    out.push(...said);
-    const content = blockLang || wholeLang(p) ? withoutLang(p.content) : p.content;
-    if (isSD(p)) out.push(...sdLines(p, ctx, !!(blockLang || wholeLang(p))));
-    else out.push(...writeContentLines(content, 'verse', ctx.writing, ctx.reading));
-    last = p;
+    out.push(...writeContentLines(content, form, ctx.writing, ctx.reading));
   }
   return out;
 }
@@ -436,28 +372,18 @@ function srcLines(ps: ParagraphBlock[]): string[] | null {
 function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   const out: string[] = [];
   const counters: number[] = [];
-  ps.forEach((p, k) => {
-    if (!holds(p, ctx)) return;
-    out.push(
-      ...attrLine(
-        paragraphSaid(
-          p,
-          {
-            lang: true,
-            indent: false,
-            isNew: p.new && k === 0 ? true : p.new ? true : null,
-            boxed: p.name === 'todo',
-          },
-          turned(p, ctx),
-        ),
-      ),
-    );
+  for (const p of ps) {
+    if (!holds(p, ctx)) continue;
+    const sign = pointOf(p.name, ctx.own) ?? 'sign';
+    const kind = saidKind(p.name, POINTS[sign], ctx);
+    const said = { kind, lang: true, indent: false, isNew: true, boxed: sign === 'tick' };
+    out.push(...attrLine(paragraphSaid(p, said, turned(p, ctx))));
     const depth = p.indent;
     counters.length = depth + 1;
     let content = wholeLang(p) ? withoutLang(p.content) : p.content;
     let marker = '-';
     let cookie = '';
-    if (p.name === 'numbered') {
+    if (sign === 'number') {
       counters[depth] = (counters[depth] ?? 0) + 1;
       const first = normalInlines(content)[0];
       if (first?.kind === 'linemark' && first.number && /^\d+$/.test(first.number)) {
@@ -470,7 +396,7 @@ function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
       marker = `${counters[depth]}.`;
     } else {
       counters[depth] = 0;
-      if (p.name === 'todo') cookie = p.done ? '[X] ' : '[ ] ';
+      if (sign === 'tick') cookie = p.done ? '[X] ' : '[ ] ';
     }
     const lines = prose(content, ctx);
     const lead = '  '.repeat(depth);
@@ -478,17 +404,19 @@ function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
     lines.forEach((l, n) =>
       out.push(n ? `${hang}${l}` : `${lead}${marker} ${cookie}${l}`.replace(/ +$/, '')),
     );
-  });
+  }
   return out;
 }
 
 /** The lines of a description list: `- headword :: gloss`, further glosses indented under it. */
 function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   const out: string[] = [];
-  const said = (p: ParagraphBlock) =>
-    attrLine(
-      paragraphSaid(p, { lang: true, indent: true, isNew: p.new ? true : null }, turned(p, ctx)),
+  const said = (p: ParagraphBlock) => {
+    const kind = saidKind(p.name, isHeadword(p.name, ctx.own) ? HEADWORD : GLOSS, ctx);
+    return attrLine(
+      paragraphSaid(p, { kind, lang: true, indent: true, isNew: true }, turned(p, ctx)),
     );
+  };
   const words = (p: ParagraphBlock) =>
     prose(wholeLang(p) ? withoutLang(p.content) : p.content, ctx);
   let k = 0;
@@ -499,14 +427,13 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
       continue;
     }
     let head: string[] = [];
-    let glosses: ParagraphBlock[];
-    if (p.name === 'headword') {
+    let glosses: ParagraphBlock[] = [];
+    if (isHeadword(p.name, ctx.own)) {
       out.push(...said(p));
       head = words(p);
       k++;
-      glosses = [];
-    } else glosses = [];
-    while (k < ps.length && ps[k].name === 'gloss') glosses.push(ps[k++]);
+    }
+    while (k < ps.length && !isHeadword(ps[k].name, ctx.own)) glosses.push(ps[k++]);
     glosses = glosses.filter((g) => holds(g, ctx));
     // The first gloss goes on the headword's line, unless something is said of it.
     const first = glosses[0] && !said(glosses[0]).length ? glosses.shift()! : null;
@@ -574,7 +501,7 @@ function simpleCell(cell: TableCell, ctx: TextContext): string | null {
   if (!ps.length) return '';
   if (ps.length !== 1 || ps[0].kind !== 'paragraph') return null;
   const p = ps[0];
-  if (p.name !== 'text' || p.indent || p.numberings || p.new || p.short || wholeLang(p))
+  if (p.name !== ORDINARY || p.indent || p.numberings || p.new || p.short || wholeLang(p))
     return null;
   if (p.content.some((i) => i.kind === 'break' || i.kind === 'linemark')) return null;
   const lines = prose(p.content, ctx);
@@ -657,27 +584,16 @@ function checked(lines: string[], ps: ParagraphBlock[], ctx: TextContext): strin
   return plain(back) === plain(ps) ? lines : null;
 }
 
-/** Paragraphs of the kinds given, each run of one kind in a block named by it: where a list will not read back. */
+/** Paragraphs each run of one kind in a block named by it: where a list will not read back. */
 function genericLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   const out: string[] = [];
   let k = 0;
   while (k < ps.length) {
+    const { name: kind, new: isNew } = ps[k];
     let end = k + 1;
-    while (end < ps.length && ps[end].name === ps[k].name && !ps[end].new) end++;
-    const name = ps[k].name === 'numbered' ? 'numbered-item' : ps[k].name;
-    const got = unitLines(
-      {
-        t: 'block',
-        form: 'generic',
-        name,
-        kindAttr: null,
-        kind: ps[k].name,
-        ps: ps.slice(k, end),
-        told: !!ps[k].new,
-      },
-      ctx,
-      null,
-    );
+    while (end < ps.length && ps[end].name === kind && !ps[end].new) end++;
+    const run = ps.slice(k, end);
+    const got = unitLines({ t: 'block', org: null, kind, ps: run, told: !!isNew }, ctx, null);
     if (out.length) out.push('');
     out.push(...got.lines);
     k = end;
@@ -697,57 +613,22 @@ function unitLines(
       const lang = wholeLang(p);
       return {
         lines: [
-          ...attrLine([
-            ...paragraphSaid(
-              p,
-              { lang: true, indent: true, isNew: p.new ? true : null },
-              turned(p, ctx),
-            ),
-          ]),
+          ...attrLine(paragraphSaid(p, { lang: true, indent: true, isNew: true }, turned(p, ctx))),
           ...prose(lang ? withoutLang(p.content) : p.content, ctx),
         ],
         after: null,
       };
     }
-    case 'sd':
-      return {
-        lines: [
-          ...attrLine([
-            ...paragraphSaid(
-              u.p,
-              { lang: true, indent: true, isNew: u.p.new ? true : null },
-              turned(u.p, ctx),
-            ),
-          ]),
-          ...sdLines(u.p, ctx, !!wholeLang(u.p)),
-        ],
-        after: null,
-      };
     case 'break': {
       const p = u.p;
-      if (!p.content.length)
-        return {
-          lines: [
-            ...attrLine([
-              ['kind', p.name === 'break' ? undefined : (ctx.ownName(p.name) ?? p.name)],
-              ...paragraphSaid(
-                p,
-                { lang: false, indent: true, isNew: p.new ? true : null },
-                turned(p, ctx),
-              ),
-            ]),
-            '-----',
-          ],
-          after: null,
-        };
-      return unitLines(
-        {
-          ...{ t: 'block', form: 'generic', name: ctx.ownName(p.name) ?? p.name },
-          ...{ kindAttr: null, kind: p.name, ps: [p] },
-        },
-        ctx,
-        before,
-      );
+      if (p.content.length)
+        return unitLines({ t: 'block', org: null, kind: p.name, ps: [p] }, ctx, before);
+      const kind = saidKind(p.name, BREAK, ctx);
+      const said = { kind, lang: false, indent: true, isNew: true };
+      return {
+        lines: [...attrLine(paragraphSaid(p, said, turned(p, ctx))), '-----'],
+        after: null,
+      };
     }
     case 'list':
     case 'glossary': {
@@ -758,38 +639,35 @@ function unitLines(
       };
     }
     case 'block': {
-      const real = u.ps.filter((p) => !isSD(p) && holds(p, ctx));
+      const real = u.ps.filter((p) => holds(p, ctx));
       const first = real[0];
       const inferred = !!(first && before && before.kind === first.name);
       const firstNew = first ? (!!first.new === inferred ? null : !!first.new) : null;
-      const langs = u.ps.filter((p) => holds(p, ctx)).map(wholeLang);
+      const langs = real.map(wholeLang);
       const blockLang = langs.length && langs.every((l) => l && l === langs[0]) ? langs[0] : null;
       const { ofBlock, ofEach } = turnedIn(u.ps, ctx);
       const said = attrLine([
-        ['kind', u.kindAttr ?? undefined],
+        ['kind', u.org ? saidKind(u.kind, ORG_BLOCKS[u.org], ctx) : undefined],
         ['lang', blockLang ?? undefined],
         ['numberings', ofBlock],
         ['new', u.told ?? firstNew ?? undefined],
       ]);
       let inner: string[];
-      const name = u.name;
-      if (u.form === 'verse') inner = verseLines(u.ps, ctx, blockLang, ofEach);
-      else if (u.form === 'src') {
+      if (u.org === 'SRC') {
         const src = srcLines(
           blockLang ? u.ps.map((p) => ({ ...p, content: withoutLang(p.content) })) : u.ps,
         );
         // Within a source block nothing can be said of one line.
-        if (src && !ofEach.some(Boolean)) inner = src;
-        else
-          return unitLines(
-            {
-              ...{ ...u, form: 'generic', name: u.kindAttr ?? 'code', kindAttr: null },
-              ps: written(u.ps, (p) => holds(p, ctx)),
-            },
-            ctx,
-            before,
-          );
-      } else inner = proseBlockLines(u.ps, ctx, blockLang, ofEach);
+        if (!src || ofEach.some(Boolean)) {
+          const ps = written(u.ps, (p) => holds(p, ctx));
+          return unitLines({ ...u, org: null, ps }, ctx, before);
+        }
+        inner = src;
+      } else {
+        const form = u.org === 'VERSE' ? 'verse' : 'prose';
+        inner = blockLines(u.ps, ctx, form, blockLang, ofEach);
+      }
+      const name = u.org ?? called(u.kind, ctx);
       const last = real[real.length - 1];
       return {
         lines: [...said, `#+BEGIN_${name}`, ...inner, `#+END_${name}`],
@@ -820,8 +698,8 @@ function togetherLines(
 export function bodyLines(all: readonly Block[], ctx: TextContext): string[] {
   const blocks = written(
     all,
-    // An empty line among those of code is one of them (`srcLines`).
-    (p) => holds(p, ctx) || groupingOf(p.name, ctx.own) === 'code',
+    // An empty line among those that are kept as written is one of them (`srcLines`).
+    (p) => holds(p, ctx) || isAsWritten(p.name, ctx.own),
   );
   const items: string[][] = [];
   let before: Before | null = null;
@@ -889,6 +767,12 @@ interface Pending {
 }
 
 const fresh = (): Pending => ({ said: new Map(), captions: [], name: null });
+
+/** The kind that a settings line says; another where it says none. */
+function kindSaid(said: Map<string, unknown> | null, otherwise: string, ctx: TextContext): string {
+  const name = str(said?.get('kind'));
+  return name ? ctx.kindOf(name, otherwise) : otherwise;
+}
 
 /** Sets on a paragraph what the settings line before it says. */
 function sayOn(
@@ -966,7 +850,7 @@ export function keptAsDraft(lines: string[]): ParagraphBlock {
     if (k) content.push({ kind: 'break' });
     if (l) content.push({ kind: 'text', text: l, marks: {} });
   });
-  return makeParagraph(content, 'draft');
+  return makeParagraph(content, ORG_BLOCKS.COMMENT);
 }
 
 const ITEM = /^([ \t]*)([-+]|\*(?=[ \t])|\d+[.)])([ \t]+|$)(.*)$/;
@@ -1040,7 +924,7 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
           const words = trimLine(raw);
           const content = words ? readContentLines([words], 'prose', ctx.reading) : [];
           return {
-            content: content.length ? [makeParagraph(content, 'text')] : [],
+            content: content.length ? [makeParagraph(content, ORDINARY)] : [],
             colspan: 1,
             rowspan: 1,
             header: false,
@@ -1090,37 +974,12 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
   };
 }
 
-/** A speaker or a direction from its lines, the sign at the start of each taken off. */
-function sdOf(lines: string[], ctx: TextContext): ParagraphBlock {
-  const sign = trimLine(lines[0])[0];
-  const words = lines.map((l) => trimLine(l).slice(1).replace(/^ /, ''));
-  return makeParagraph(
-    readContentLines(words, 'prose', ctx.reading),
-    sign === '@' ? 'speaker' : 'direction',
-  );
-}
-
-/** How many lines from `i` make one speaker or direction: the next goes on it where this one ends with a line break and the next begins with the same sign. */
-function sdLength(lines: string[], i: number): number {
-  const sign = trimLine(lines[i])[0];
-  let n = 1;
-  while (i + n < lines.length) {
-    const prev = trimLine(lines[i + n - 1]);
-    const next = trimLine(lines[i + n]);
-    const run = /\\+$/.exec(prev)?.[0].length ?? 0;
-    const broken = run >= 2 && run % 2 === 0;
-    if (!broken || next[0] !== sign || !/^[@>](\s|$)/.test(next)) break;
-    n++;
-  }
-  return n;
-}
-
-/** The paragraphs of a verse block: stanzas parted by blank lines, speakers and directions on lines of their own. */
+/** The paragraphs of a verse block: stanzas parted by blank lines. */
 function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBlock[] {
   const out: ParagraphBlock[] = [];
   let stanza: string[] = [];
   let said: Map<string, unknown> | null = null;
-  /** A stanza ends. What is said before a speaker or a direction, where none has begun, is said of that. */
+  /** A stanza ends. What is said where none has begun is said of the next. */
   const close = () => {
     if (!stanza.length) return;
     let p = makeParagraph(readContentLines(stanza, 'verse', ctx.reading), kind);
@@ -1129,8 +988,7 @@ function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBloc
     stanza = [];
     said = null;
   };
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (const line of lines) {
     const t = trimLine(line);
     if (!t) {
       close();
@@ -1139,16 +997,6 @@ function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBloc
     if (!isEscapedLine(t) && /^#\+attr_glaukopis:/i.test(t)) {
       close();
       said = readAttr(t, ctx);
-      continue;
-    }
-    if (!isEscapedLine(t) && /^[@>](\s|$)/.test(t)) {
-      close();
-      const n = sdLength(lines, i);
-      let p = sdOf(lines.slice(i, i + n), ctx);
-      if (said) p = sayOn(p, said, { lang: true, indent: true, isNew: true });
-      said = null;
-      if (p.content.length) out.push(p);
-      i += n - 1;
       continue;
     }
     if (!isEscapedLine(t) && /^#\+\S*:/.test(t)) continue;
@@ -1162,14 +1010,16 @@ function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBloc
 function listOf(
   lines: string[],
   from: number,
+  /** What the settings line before the first item says of it. */
+  before: Map<string, unknown> | null,
   ctx: TextContext,
 ): { blocks: ParagraphBlock[]; end: number } {
   const out: ParagraphBlock[] = [];
   /** How far the numbers have come at each step in, as they are written (`listLines`). */
   const counters: number[] = [];
   let i = from;
-  let said: Map<string, unknown> | null = null;
-  let saidAt = -1;
+  let said = before;
+  let saidAt = from;
   let blanks = 0;
   /** Where the list ends: before a settings line that was not for an item, and before blank lines. */
   let end = from;
@@ -1242,8 +1092,16 @@ function listOf(
       sep = /(^|\s)::(\s|$)/.exec(first[k]);
       if (sep) cut = k;
     }
-    const apply = (p: ParagraphBlock, s: Map<string, unknown> | null, indent: boolean) =>
-      s ? sayOn(p, s, { lang: true, indent, isNew: true }) : p;
+    /** A paragraph of a kind, or of that which is said of it, with all else that is said of it. */
+    const made = (
+      content: Inline[],
+      kind: string,
+      s: Map<string, unknown> | null,
+      point?: Partial<Pick<ParagraphBlock, 'indent' | 'done'>>,
+    ) => {
+      const p = makeParagraph(content, kindSaid(s, kind, ctx), point);
+      return s ? sayOn(p, s, { lang: true, indent: !point, isNew: true }) : p;
+    };
     if (cut >= 0 && sep) {
       const line0 = first[cut];
       const head = [...first.slice(0, cut), line0.slice(0, sep.index)];
@@ -1254,12 +1112,12 @@ function listOf(
         'prose',
         ctx.reading,
       );
-      if (hw.length) out.push(apply(makeParagraph(hw, 'headword'), said, true));
+      if (hw.length) out.push(made(hw, HEADWORD, said));
       const g = gloss.length ? readContentLines(gloss, 'prose', ctx.reading) : [];
-      if (g.length) out.push(makeParagraph(g, 'gloss'));
+      if (g.length) out.push(made(g, GLOSS, hw.length ? null : said));
       for (const m2 of more) {
         const c = readContentLines(m2.lines, 'prose', ctx.reading);
-        if (c.length) out.push(apply(makeParagraph(c, 'gloss'), m2.said, true));
+        if (c.length) out.push(made(c, GLOSS, m2.said));
       }
     } else {
       const indent = Math.min(8, Math.floor(col / 2));
@@ -1289,17 +1147,16 @@ function listOf(
           ...(mark ? content.slice(1) : content),
         ]);
       }
-      const kind = numbered ? 'numbered' : box ? 'todo' : 'item';
+      const sign = numbered ? 'number' : box ? 'tick' : 'sign';
       const done = box && (box[1] === 'x' || box[1] === 'X') ? true : undefined;
-      const p = makeParagraph(content, kind, { indent, done });
-      out.push(apply(p, said, false));
+      const p = made(content, POINTS[sign], said, { indent, done });
+      out.push(p);
       // A further paragraph of a point stands as a point of its kind; of a point to tick, as a
       // point, which has no box of its own.
-      const further = kind === 'todo' ? 'item' : kind;
+      const further = sign === 'tick' ? POINTS.sign : p.name;
       for (const m2 of more) {
         const c = readContentLines(m2.lines, 'prose', ctx.reading);
-        if (c.length)
-          out.push(apply(makeParagraph(c, further, { indent: p.indent }), m2.said, false));
+        if (c.length) out.push(made(c, further, m2.said, { indent: p.indent }));
       }
     }
     said = null;
@@ -1324,12 +1181,12 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
   /** Paragraphs of a block of prose, of a kind: what is not of another kind becomes of this one. */
   const ofKind = (inner: string[], kind: string): Block[] =>
     readBody(inner, ctx).map((b) =>
-      b.kind === 'paragraph' && b.name === 'text' ? { ...b, name: kind } : b,
+      b.kind === 'paragraph' && b.name === ORDINARY ? { ...b, name: kind } : b,
     );
   /** What a block of paragraphs says of them, and whether its first is a new run. */
   const settle = (blocks: Block[], said: Map<string, unknown>): Block[] => {
     let got = sayOnAll(blocks, said, { lang: true, indent: said.has('indent') });
-    const firstAt = got.findIndex((b) => b.kind === 'paragraph' && !isSD(b));
+    const firstAt = got.findIndex((b) => b.kind === 'paragraph');
     const first = got[firstAt] as ParagraphBlock | undefined;
     if (first) {
       const inferred = !!(before && before.kind === first.name);
@@ -1347,8 +1204,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     return got;
   };
   const lastOf = (blocks: Block[]): Before | null => {
-    const real = blocks.filter((b): b is ParagraphBlock => b.kind === 'paragraph' && !isSD(b));
-    const last = real[real.length - 1];
+    const last = blocks.findLast((b) => b.kind === 'paragraph');
     return last ? { kind: last.name } : null;
   };
 
@@ -1370,18 +1226,17 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
         const end = blockEnd(all, i, name);
         const inner = all.slice(i + 1, end);
         const said = pending.said;
-        const kindAttr = str(said.get('kind'));
         i = end + 1;
         if (lower === 'verse') {
-          const kind = kindAttr ? ctx.kindOf(kindAttr) : 'line';
+          const kind = kindSaid(said, ORG_BLOCKS.VERSE, ctx);
           const got = settle(verseOf(inner, kind, ctx), said);
           push(got, lastOf(got));
         } else if (lower === 'quote' || lower === 'center') {
-          const kind = kindAttr ? ctx.kindOf(kindAttr) : lower === 'quote' ? 'quote' : 'text';
+          const kind = kindSaid(said, lower === 'quote' ? ORG_BLOCKS.QUOTE : ORDINARY, ctx);
           const got = settle(ofKind(inner, kind), said);
           push(got, lastOf(got));
         } else if (lower === 'src' || lower === 'example') {
-          const kind = kindAttr ? ctx.kindOf(kindAttr) : 'code';
+          const kind = kindSaid(said, ORG_BLOCKS.SRC, ctx);
           const code = inner.some((l) => l !== '') ? inner.map(unescapeCodeLine) : [];
           const got = settle(
             code.map((l) => makeParagraph(l ? [{ kind: 'text', text: l, marks: {} }] : [], kind)),
@@ -1389,7 +1244,8 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
           );
           push(got, lastOf(got));
         } else if (lower === 'comment') {
-          const got = settle(ofKind(inner, 'draft'), said);
+          const kind = kindSaid(said, ORG_BLOCKS.COMMENT, ctx);
+          const got = settle(ofKind(inner, kind), said);
           push(got, lastOf(got));
         } else if (lower === 'export') {
           push([keptAsDraft([t, ...inner, `#+END_${name}`])]);
@@ -1410,8 +1266,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
           // A `rich` is of an earlier version, which had sheets of rich text: what stands on it.
           push(readBody(inner, ctx));
         } else {
-          const kind = ctx.kindOf(lower === 'numbered-item' ? 'numbered' : name);
-          const got = settle(ofKind(inner, kind), said);
+          const got = settle(ofKind(inner, ctx.kindOf(name)), said);
           push(got, lastOf(got));
         }
         continue;
@@ -1450,8 +1305,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     }
 
     if (construct && /^-{5,}\s*$/.test(t)) {
-      const own = str(pending.said.get('kind'));
-      const p = sayOn(makeParagraph([], own ? ctx.kindOf(own) : 'break'), pending.said, {
+      const p = sayOn(makeParagraph([], kindSaid(pending.said, BREAK, ctx)), pending.said, {
         lang: false,
         indent: true,
         isNew: true,
@@ -1462,30 +1316,12 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     }
 
     if (construct && (ITEM.test(line) || /^\*+\s/.test(t))) {
-      const got = listOf(all, i, ctx);
+      const got = listOf(all, i, pending.said.size ? pending.said : null, ctx);
       if (got.end > i) {
-        if (got.blocks.length && pending.said.size)
-          got.blocks[0] = sayOn(got.blocks[0], pending.said, {
-            lang: true,
-            indent: false,
-            isNew: true,
-          });
         push(got.blocks);
         i = got.end;
         continue;
       }
-    }
-
-    if (construct && /^[@>](\s|$)/.test(t)) {
-      const n = sdLength(all, i);
-      const p = sayOn(sdOf(all.slice(i, i + n), ctx), pending.said, {
-        lang: true,
-        indent: true,
-        isNew: true,
-      });
-      push(p.content.length ? [p] : []);
-      i += n;
-      continue;
     }
 
     if (construct && t.startsWith('|')) {
@@ -1520,7 +1356,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
         const kept: Block[] = [];
         while (i < all.length && /^:(\s|$)/.test(trimLine(all[i]))) {
           const text = trimLine(all[i++]).replace(/^: ?/, '');
-          if (text) kept.push(makeParagraph([{ kind: 'text', text, marks: {} }], 'code'));
+          if (text) kept.push(makeParagraph([{ kind: 'text', text, marks: {} }], ORG_BLOCKS.SRC));
         }
         push(kept);
         continue;
@@ -1595,7 +1431,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       j++;
     }
     const content = readContentLines(para, 'prose', ctx.reading);
-    const p = sayOn(makeParagraph(content, 'text'), pending.said, {
+    const p = sayOn(makeParagraph(content, ORDINARY), pending.said, {
       lang: true,
       indent: true,
       isNew: true,
@@ -1617,8 +1453,6 @@ const BLOCK_NAMES = new Set([
   'example',
   'center',
   'export',
-  'numbered',
-  'numbered-item',
   'row',
   'rich',
   'parallel',
@@ -1663,8 +1497,8 @@ export function textContext(opts: {
   /** The id of a work cited by a key that none of the references has, as `InlineReading.citeId`; without it, the key stands for the id. */
   citeId?: (key: string) => string | null;
   targets: Map<string, PointedAs>;
-  /** Makes a kind of the writer's own of a name no kind has, and gives its id; without it, the name is the id. */
-  make?: (name: string, words: boolean) => string;
+  /** Makes a kind of the writer's own of a name no kind has, based on another, and gives its id; without it, the name is the id. */
+  make?: (name: string, words: boolean, basedOn: string) => string;
   /** Told of words that would not read back the same, as `InlineWriting.unsure` is. */
   unsure?: (text: string) => void;
   /** What the numberings are called by; each by its id where that is not given. */
@@ -1676,14 +1510,14 @@ export function textContext(opts: {
   const bySlug = new Map([...slugs].map(([id, s]) => [s, id]));
   const keys = new Map(opts.references.map((r) => [r.id, r.key]));
   const ids = new Map(opts.references.map((r) => [r.key, r.id]));
-  const kindOf = (name: string, words: boolean) => {
+  const kindOf = (name: string, words: boolean, basedOn: string) => {
     const lower = name.toLowerCase();
     if (KIND_FACTS[lower]) return lower;
     const own = bySlug.get(name) ?? bySlug.get(lower);
     if (own) return own;
     if (kinds.some((k) => k.id === name)) return name;
     if (!opts.make) return name;
-    const made = opts.make(name, words);
+    const made = opts.make(name, words, basedOn);
     bySlug.set(name, made);
     return made;
   };
@@ -1696,12 +1530,12 @@ export function textContext(opts: {
       numberingWord: wordOf,
     },
     reading: {
-      kindOf: (name) => kindOf(name, true),
+      kindOf: (name) => kindOf(name, true, ''),
       citeId: (key) => ids.get(key) ?? (opts.citeId ? opts.citeId(key) : key),
       numberingOf: idOf,
     },
     own: kinds.map((k) => ({ id: k.id, basedOn: k.basedOn })),
     ownName: (id) => (KIND_FACTS[id] ? null : (slugs.get(id) ?? slug(id))),
-    kindOf: (name) => kindOf(name, false),
+    kindOf: (name, basedOn = ORDINARY) => kindOf(name, false, basedOn),
   };
 }

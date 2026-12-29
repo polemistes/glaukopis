@@ -7,7 +7,7 @@
  * content is stored in the project document, so they must not be changed.
  */
 
-import { CAPTION } from './families';
+import { CAPTION, ordinaryKind } from './families';
 import { colourOf } from '$lib/util/colours';
 import { numberingsTurnedIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
@@ -397,7 +397,7 @@ const bodyNodes: Record<string, NodeSpec> = {
     group: 'block',
     content: 'inline*',
     attrs: {
-      kind: { default: 'text' },
+      kind: { default: ordinaryKind() },
       indent: { default: 0 },
       numberings: { default: null },
       new: { default: null },
@@ -410,7 +410,7 @@ const bodyNodes: Record<string, NodeSpec> = {
         getAttrs: (node) => {
           const el = node as HTMLElement;
           return {
-            kind: el.getAttribute('data-kind') || 'text',
+            kind: el.getAttribute('data-kind') || ordinaryKind(),
             indent: indentAttr(el.getAttribute('data-indent')),
             numberings: numberingsTurnedIn(recordIn(el, 'data-numberings')),
             new: el.hasAttribute('data-new') ? true : null,
@@ -426,7 +426,8 @@ const bodyNodes: Record<string, NodeSpec> = {
       return [
         'p',
         {
-          'data-kind': node.attrs.kind && node.attrs.kind !== 'text' ? node.attrs.kind : null,
+          'data-kind':
+            node.attrs.kind && node.attrs.kind !== ordinaryKind() ? node.attrs.kind : null,
           'data-indent': node.attrs.indent ? String(node.attrs.indent) : null,
           style: node.attrs.indent ? `--indent: ${node.attrs.indent}` : null,
           'data-numberings': recordSaid(node.attrs.numberings),

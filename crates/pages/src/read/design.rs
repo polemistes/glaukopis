@@ -488,8 +488,9 @@ pub enum Lists {
     /// Its name.
     #[default]
     Names,
-    /// Its first words: the first line of verse, or as many words as have room
-    /// in one line of the entry.
+    /// Its first words, of whatever kind they are: the first line of verse and of
+    /// what the writer broke into lines, or as many words as have room in one
+    /// line of the entry.
     Words,
     /// Its name, or its first words where it has none.
     Both,

@@ -11,9 +11,14 @@
 //! The catalogue here is the kinds that come with the application: how the
 //! document groups paragraphs of each that stand together, whether a
 //! numbering counts their lines, whether a kind may also stand on words,
-//! what stands among other kinds and what is on no page, what each is based on, and
+//! what is on no page and what is kept as written, what each is based on, and
 //! what its style is called in Word and Writer. Whoever asks something of a
 //! kind asks it here and not by its name, so that a kind is what is said of it.
+//! Two things are asked besides, which belong to what a text is and which every
+//! text has: whether a paragraph is a point of a list ([`Point`]) or a caption
+//! ([`Facts::is_caption`]). A kind that is based on one of these is one, with a
+//! name and a look of its own. And one kind is the ordinary one
+//! ([`ordinary_kind`]): what a paragraph is where nothing else is said.
 //! The interface has the same facts (`src/lib/project/model/families.ts`)
 //! and adds what each kind does while writing; the contract test holds the
 //! two alike.
@@ -39,7 +44,7 @@ pub struct OwnKind {
     pub id: String,
     pub name: String,
     pub family: Family,
-    /// The id of the kind it is based on; text, where it says nothing.
+    /// The id of the kind it is based on; the ordinary kind, where it says nothing.
     pub based_on: String,
 }
 
@@ -63,13 +68,11 @@ pub struct Entry {
     pub style: &'static str,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
-    /// Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the
-    /// margin.
-    pub among: bool,
-    /// Whether paragraphs of it that stand together have no name of their kind in the margin.
-    pub plain: bool,
     /// Whether it is no part of the text that is printed.
     pub unprinted: bool,
+    /// Whether it is kept as written: every space and sign of it stays as it is typed, and nothing that is typed or pasted
+    /// in it is made into anything else.
+    pub as_written: bool,
 }
 
 const fn entry(
@@ -80,12 +83,13 @@ const fn entry(
     style: &'static str,
 ) -> Entry {
     let words = false;
-    Entry { id, family, group, based_on, style, words, among: false, plain: false, unprinted: false }
+    let as_written = false;
+    Entry { id, family, group, based_on, style, words, unprinted: false, as_written }
 }
 
-/// A kind of paragraph that stands among others, and may also stand on words.
-const fn among(id: &'static str, style: &'static str) -> Entry {
-    Entry { words: true, among: true, ..entry(id, Family::Paragraph, "none", None, style) }
+/// A kind of paragraph that may also stand on words.
+const fn on_words(id: &'static str, style: &'static str) -> Entry {
+    Entry { words: true, ..entry(id, Family::Paragraph, "none", None, style) }
 }
 
 /// The kinds that come with the application, in the order the tools list
@@ -94,15 +98,15 @@ const fn among(id: &'static str, style: &'static str) -> Entry {
 pub const CATALOGUE: &[Entry] = {
     use Family::{Paragraph, Words};
     &[
-        Entry { plain: true, ..entry("text", Paragraph, "none", None, "Body Text") },
+        entry("text", Paragraph, "none", None, "Body Text"),
         // A quotation set off from the text, one at the head of a part, and the line that names the source.
         entry("quote", Paragraph, "quote", None, "Block Text"),
         entry("epigraph", Paragraph, "none", Some("quote"), "Epigraph"),
         entry("attribution", Paragraph, "none", Some("quote"), "Attribution"),
         // Verse, which serves poetry, drama and transcripts alike: the lines, the speaker, the stage direction.
         entry("line", Paragraph, "lines", None, "Line"),
-        among("speaker", "Speaker"),
-        among("direction", "Stage Direction"),
+        on_words("speaker", "Speaker"),
+        on_words("direction", "Stage Direction"),
         // A screenplay.
         entry("scene", Paragraph, "none", None, "Scene Heading"),
         entry("action", Paragraph, "none", None, "Action"),
@@ -114,14 +118,13 @@ pub const CATALOGUE: &[Entry] = {
         entry("headword", Paragraph, "glossary", None, "Headword"),
         entry("gloss", Paragraph, "glossary", None, "Gloss"),
         // Lists, which the program that writes the document sets.
-        entry("item", Paragraph, "list", None, ""),
-        entry("numbered", Paragraph, "list", None, ""),
-        // A point to tick, ticked or not.
-        entry("todo", Paragraph, "list", None, ""),
+        entry(Point::Sign.kind(), Paragraph, "list", None, ""),
+        entry(Point::Number.kind(), Paragraph, "list", None, ""),
+        entry(Point::Tick.kind(), Paragraph, "list", None, ""),
         // What is said of an image, a table or an equation: after it, and before a table.
         entry(CAPTION, Paragraph, "none", None, "Caption"),
         entry(TABLE_CAPTION, Paragraph, "none", Some(CAPTION), "Table Caption"),
-        entry("code", Paragraph, "code", None, "Source Code"),
+        Entry { as_written: true, ..entry("code", Paragraph, "code", None, "Source Code") },
         entry("break", Paragraph, "none", None, "Section Break"),
         // A note to oneself.
         Entry { unprinted: true, ..entry("draft", Paragraph, "none", None, "") },
@@ -140,11 +143,39 @@ pub const CATALOGUE: &[Entry] = {
 pub const CAPTION: &str = "caption";
 pub const TABLE_CAPTION: &str = "table-caption";
 
+/// The three sorts of points that a list can have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Point {
+    /// With a sign before it.
+    Sign,
+    /// With a number, which is counted.
+    Number,
+    /// To be ticked, and ticked or not.
+    Tick,
+}
+
+impl Point {
+    /// The kind of a point of this sort that is nothing more than that, and on which all others of the sort are based.
+    pub const fn kind(self) -> &'static str {
+        match self {
+            Point::Sign => "item",
+            Point::Number => "numbered",
+            Point::Tick => "todo",
+        }
+    }
+}
+
+/// The kind of a paragraph where nothing else is said: of one that says none, and as which one is taken whose kind is not
+/// known.
+pub const fn ordinary_kind() -> &'static str {
+    "text"
+}
+
 /// The ids that some kinds had once, and what they are now.
 pub fn renamed(id: &str) -> &str {
     match id {
         "verse" => "line",
-        "list" => "item",
+        "list" => Point::Sign.kind(),
         other => other,
     }
 }
@@ -156,30 +187,35 @@ pub fn entry_of(id: &str) -> Option<&'static Entry> {
 
 /// What is known of a kind as far as the shape of a text goes: how the
 /// document groups paragraphs of it,
-/// whether it may also stand on words, whether it stands among others and
+/// whether it may also stand on words, whether it
 /// is printed, and the kind of the catalogue it rests on. Of a kind of the writer's own, through what it is based on, as
 /// `factsOf` has it in `src/lib/project/model/families.ts`: one based on
-/// text, or on nothing that is known, has text's facts, and so has one that
-/// is not known at all.
+/// nothing, or on nothing that is known, has the facts of the ordinary kind,
+/// and so has one that is not known at all.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Facts {
     pub group: &'static str,
     pub words: bool,
-    pub among: bool,
     pub unprinted: bool,
+    pub as_written: bool,
     /// The id of the kind of the catalogue the kind is, or rests on.
     pub base: &'static str,
 }
 
 impl Facts {
     fn of(e: &'static Entry) -> Facts {
-        let &Entry { id: base, group, words, among, unprinted, .. } = e;
-        Facts { group, words, among, unprinted, base }
+        let &Entry { id: base, group, words, unprinted, as_written, .. } = e;
+        Facts { group, words, unprinted, as_written, base }
     }
 
     /// A caption, whose number is a count among its own words, and which has no other.
     pub fn is_caption(&self) -> bool {
         self.base == CAPTION || self.base == TABLE_CAPTION
+    }
+
+    /// Which sort of point of a list it is; nothing where it is none.
+    pub fn point(&self) -> Option<Point> {
+        [Point::Sign, Point::Number, Point::Tick].into_iter().find(|point| point.kind() == self.base)
     }
 }
 
@@ -193,25 +229,24 @@ pub fn facts(id: &str, own: &[OwnKind]) -> Facts {
         }
         let Some(kind) = own.iter().find(|k| k.id == at) else { break };
         let base = kind.based_on.trim();
-        at = if base.is_empty() { "text" } else { renamed(base) };
+        at = if base.is_empty() { ordinary_kind() } else { renamed(base) };
     }
-    Facts::of(entry_of("text").expect("text is of the catalogue"))
+    Facts::of(entry_of(ordinary_kind()).expect("the ordinary kind is of the catalogue"))
+}
+
+/// Which sort of point of a list a paragraph of a kind is; nothing where it is none.
+pub fn point_of(kind: &str, own: &[OwnKind]) -> Option<Point> {
+    facts(kind, own).point()
+}
+
+/// A kind is kept as written: no space or sign of it is changed.
+pub fn is_as_written(kind: &str, own: &[OwnKind]) -> bool {
+    facts(kind, own).as_written
 }
 
 /// A paragraph of a kind is a note to oneself, which is on no page.
 pub fn is_draft(kind: &str, own: &[OwnKind]) -> bool {
     facts(kind, own).unprinted
-}
-
-/// Whether paragraphs of a kind that stand together are no passage of themselves. This a kind of the writer's own does not
-/// have from the one it is based on: what is given a kind of its own is told by that from the text around it.
-pub fn is_plain(kind: &str) -> bool {
-    entry_of(kind).is_some_and(|e| e.plain)
-}
-
-/// The kind of the catalogue that is so, as which what the program makes itself is counted.
-pub fn plain_kind() -> &'static str {
-    CATALOGUE.iter().find(|e| e.plain).map_or("", |e| e.id)
 }
 
 /// The name of a style in Word and Writer made from the name of a kind of
@@ -298,19 +333,17 @@ mod tests {
         assert_eq!(of("verse").base, "line");
         assert_eq!(of("list").base, "item");
         // A kind of the writer's own takes the facts of what it is based on.
-        let speaker = Facts { group: "none", words: true, among: true, unprinted: false, base: "speaker" };
+        let speaker = Facts { group: "none", words: true, unprinted: false, as_written: false, base: "speaker" };
         assert_eq!(of("chorus"), speaker);
         assert!(is_draft("aside", &own) && !is_draft("chorus", &own));
         assert_eq!(of("verse2").base, "line");
         assert_eq!(of("verse2").group, "lines");
         // One based on text, or on nothing that is known, has text's; so has one not known at all.
-        let text = Facts { group: "none", words: false, among: false, unprinted: false, base: "text" };
+        let text = Facts { group: "none", words: false, unprinted: false, as_written: false, base: "text" };
         for id in ["letter", "odd", "c1", "nothing"] {
             assert_eq!(of(id), text, "{id}");
-            // But paragraphs of it that stand together are told from the text around them.
-            assert!(!is_plain(id), "{id}");
         }
-        assert!(is_plain("text") && plain_kind() == "text");
+        assert_eq!(ordinary_kind(), "text");
         // In the order of the facts the interface has.
         let ids: Vec<&str> = CATALOGUE.iter().map(|e| e.id).collect();
         assert_eq!(
@@ -347,6 +380,24 @@ mod tests {
                 "highlight"
             ]
         );
+    }
+
+    #[test]
+    fn a_kind_that_is_based_on_a_point_of_a_list_or_on_a_caption_is_one() {
+        let k = |id: &str, based_on: &str| OwnKind { id: id.into(), based_on: based_on.into(), ..Default::default() };
+        let own = [k("k1", "numbered"), k("k2", "k1"), k("k3", "list"), k("k4", "table-caption"), k("k5", "")];
+        let point = |kind: &str| point_of(kind, &own);
+        assert_eq!(
+            [point("item"), point("numbered"), point("todo")],
+            [Point::Sign, Point::Number, Point::Tick].map(Some)
+        );
+        assert_eq!([point("k2"), point("k3")], [Point::Number, Point::Sign].map(Some));
+        assert!(facts("k4", &own).is_caption());
+        for none in ["k4", "k5", ordinary_kind(), "nothing"] {
+            assert_eq!(point(none), None, "{none}");
+        }
+        // The points are those that the document groups as a list.
+        assert!(CATALOGUE.iter().all(|e| (e.group == "list") == point(e.id).is_some()));
     }
 
     #[test]

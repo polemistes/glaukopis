@@ -51,11 +51,14 @@ const cell = (content: Block[], more: Partial<TableCell> = {}): TableCell => ({
 
 const lang = (tag: string) => ({ lang: { tag } });
 
-/** Words that look like signs, every one of them, in prose. */
+/** Words that look like signs, of Org or of another way of writing, every one of them, in prose. */
 export const TRAPS: string[] = [
-  '@ Not a speaker',
-  '> Not a direction',
+  '@ Nurse',
+  '> She weeps.',
+  '\\@ Nurse',
+  '\\> She weeps.',
   '@',
+  '>',
   '* Not a headline',
   '** Nor this',
   '- Not an item',
@@ -216,6 +219,15 @@ const verse: Block[] = [
   p([t('Only this is German', lang('de'))], 'line'),
   // A speaker who begins a new run.
   p([t('Jason')], 'speaker', { new: true }),
+  // Among verse, with something said of them: a direction in another language, and a speaker set in, on two lines.
+  p([t('Where is she?')], 'line'),
+  p([t('Sie geht ab.', lang('de'))], 'direction'),
+  p([t('Within.')], 'line'),
+  p([t('Nurse'), br, t('and Children')], 'speaker', { indent: 1 }),
+  p([t('Out here.')], 'line'),
+  p([t('A song of a kind of our own.')], 'own-chant'),
+  p([t('In two stanzas.')], 'own-chant'),
+  p([t('And verse again.')], 'line'),
 ];
 
 /** Every kind of paragraph and of words, every mark, every citation and note. */
@@ -420,12 +432,26 @@ const kinds: Block[] = [
   p([t('[ ] that is words in a point to tick')], 'todo', { indent: 1 }),
   p([t('[ ] that is words in a point')], 'item'),
   p([t('[X] ticked words')], 'todo', { indent: 1, done: true }),
+  // Points of kinds of our own among the others, each with what stands before it.
+  p([t('Sweep the deck')], 'own-chore', { done: true }),
+  p([t('and the hold')], 'own-chore', { indent: 1 }),
+  p([mark({ number: '3' }), t('Cast off')], 'own-step', { new: true }),
+  p([t('Row'), br, t('all together')], 'own-step'),
+  p([t('Rest')], 'numbered'),
+  p([t('Iolcus')], 'own-place'),
+  p([t('Where they set out.')], 'own-meaning'),
+  p([t('And came home.')], 'gloss'),
+  p([t('Colchis')], 'headword'),
+  p([t('Where the fleece was.')], 'own-meaning'),
   p([t('print("hello")')], 'code'),
   p([t('    return x * 2')], 'code'),
   p([t('#+not a keyword in code')], 'code'),
   p([t('code with '), t('bold', { strong: true }), br, t('and two lines')], 'code'),
   p([], 'break'),
   p([t('A draft that goes into no document.')], 'draft'),
+  p([t('And one of a kind of our own.')], 'own-reminder'),
+  p([t('SELECT * FROM crew;')], 'own-query'),
+  p([t('  -- the rowers')], 'own-query'),
 ];
 
 /** Numberings with every setting there is, some of which name another, and two that have no name or the same. */
@@ -911,6 +937,18 @@ export function everything(): OrgProject {
         basedOn: 'line',
         order: 'a4',
       },
+      ...(
+        [
+          ['own-chore', 'Chore', 'todo'],
+          ['own-step', 'Step', 'numbered'],
+          ['own-place', 'Place', 'headword'],
+          ['own-meaning', 'Meaning', 'gloss'],
+          ['own-reminder', 'Reminder', 'draft'],
+          ['own-query', 'Query', 'code'],
+        ] as const
+      ).map(([id, name, basedOn], n) => ({
+        ...{ id, name, family: 'paragraph' as const, basedOn, order: `a${'56789A'[n]}` },
+      })),
     ],
     links: [
       { from: 'scene1', to: 'kinds', label: 'answers', arrow: 'to', colour: 'teal' },

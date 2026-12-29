@@ -498,7 +498,7 @@ body.dragging * {
   margin-top: 0.62em;
 }
 /* Runs: paragraphs of one kind standing together. Nothing is
-   stored of them: the editor marks them, and puts the name of the kind at the
+   stored of them, and nothing marks them: the editor puts the name of the kind at the
    first (editor/brackets.ts), as does the text that is drawn without one
    (editor/kinds-named.ts). The name stands in the left margin, by the edge where the
    paragraphs would stand without the indent of their kind, `--inset`, as the

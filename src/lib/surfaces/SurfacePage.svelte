@@ -785,10 +785,7 @@
     -webkit-user-select: none;
   }
   /* A point of a list has its mark before it, for which a card has no margin: the point stands in by so much. */
-  .surface
-    :global(
-      [data-card-text] .prose p:is([data-kind='item'], [data-kind='numbered'], [data-kind='todo'])
-    ) {
+  .surface :global([data-card-text] .prose p:is([data-sign], [data-box])) {
     margin-left: 1.2em;
   }
   .world {

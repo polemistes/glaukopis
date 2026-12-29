@@ -10,7 +10,13 @@
  */
 
 import type { DesignShown } from '$lib/api/design';
-import { baseOf, type BasedKind } from '$lib/project/model/families';
+import {
+  baseOf,
+  ordinaryKind,
+  POINT_KINDS,
+  pointOf,
+  type BasedKind,
+} from '$lib/project/model/families';
 import { formOf } from '$lib/project/model/points';
 import { kindLook, quotesIn } from './base/kinds';
 
@@ -195,11 +201,11 @@ export function showToOthers(
   each('ul', (el) => {
     const points = [...el.querySelectorAll('p')];
     if (el.parentElement?.closest('li')) return;
-    if (points.every((p) => baseOf(p.getAttribute('data-kind') ?? '', own) === 'todo'))
+    if (points.every((p) => pointOf(p.getAttribute('data-kind') ?? '', own) === 'tick'))
       el.replaceWith(...points);
   });
   each('p', (el) => {
-    const id = el.getAttribute('data-kind') || 'text';
+    const id = el.getAttribute('data-kind') || ordinaryKind();
     // What holds it has set it in: a list, a quotation.
     const isHeld = !!el.parentElement?.closest('li, blockquote');
     const steps = isHeld ? 0 : Number(el.getAttribute('data-indent')) || 0;
@@ -212,14 +218,15 @@ export function showToOthers(
     );
     dress(el, words);
     if (!isHeld) style(el, block);
-    if (baseOf(id, own) === 'todo')
+    if (pointOf(id, own) === 'tick')
       el.prepend(aside(doc, el.hasAttribute('data-done') ? '☑ ' : '☐ '));
   });
   each('ol', (el) => {
     let deep = 0;
     for (let at = el.parentElement; at; at = at.parentElement) if (at.tagName === 'OL') deep++;
-    const kind = el.querySelector(':scope > li > p')?.getAttribute('data-kind') || 'numbered';
-    const form = formOf({ kind, sort: 'numbered', deep }, design?.kinds);
+    const kind =
+      el.querySelector(':scope > li > p')?.getAttribute('data-kind') || POINT_KINDS.number;
+    const form = formOf({ kind, sort: 'number', deep }, design?.kinds);
     // Figures are what a list has of itself: said of one within another, LibreOffice gives that dots.
     if (form && form !== '1') el.setAttribute('type', form);
   });

@@ -35,6 +35,7 @@
 
 import { SvelteMap } from 'svelte/reactivity';
 import * as Y from 'yjs';
+import { ordinaryKind } from '$lib/project/model/families';
 import { widthFor } from '$lib/project/model/picture-width';
 import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
 import { aboutOf, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
@@ -133,10 +134,10 @@ export function isShaped(snippet: Y.Map<unknown>): boolean {
   return snippet.has('kind');
 }
 
-/** A paragraph of text, as the editor writes one, with words, taken in a passage where one is given. */
+/** A paragraph of the ordinary kind, as the editor writes one, with words, taken in a passage where one is given. */
 function paragraphWith(fragment: Y.XmlFragment, words: string, passage: string | null) {
   const el = new Y.XmlElement('paragraph');
-  el.setAttribute('kind', 'text');
+  el.setAttribute('kind', ordinaryKind());
   el.setAttribute('indent', 0 as unknown as string);
   const text = new Y.XmlText();
   el.insert(0, [text]);

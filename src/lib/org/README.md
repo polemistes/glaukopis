@@ -10,6 +10,7 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
 | `write.ts`, `read.ts` | The file written and read |
 | `numberings.ts` | The numberings of a text: the drawer of an element, and what is said of them in the text, by their names |
 | `properties.ts`, `blocks.ts`, `inline.ts`, `cite.ts`, `grid.ts`, `escape.ts` | Properties of elements, blocks, words, citations, tables, and text that looks like a sign |
+| `kinds.ts` | What is asked of the kinds of paragraph, and the few that are known by their names |
 | `of-project.ts` | A project into that form, and a new project out of it |
 
 ## What must be kept
@@ -19,6 +20,11 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
   first.
 - All but `of-project.ts`, `past.ts` and `folder.ts` is pure, so that it can run in a worker: no
   words of the interface, no state.
+- **A paragraph is written by what is said of its kind**, never by its name: verse, a quotation, what is kept as written
+  and what is not printed as the blocks that Org has for them, points and words that are explained as Org's lists, and
+  every other kind as a block by its id, `#+BEGIN_speaker`. One of the writer's own is written as what it is based on,
+  with its name on the settings line before it. No sign at the start of a line stands for a kind, but those of Org's lists
+  and its line of hyphens.
 - A caption is a paragraph after an image or a formula and before a table, and `#+CAPTION:` before
   the thing in Org. It is written so where it would be read back as it was, else as a block of its
   kind.

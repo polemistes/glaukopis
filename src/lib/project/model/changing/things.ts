@@ -18,6 +18,7 @@ import type { Numbering } from '$lib/api/numberings';
 import { widthFor } from '../picture-width';
 import { newId } from '$lib/util/id';
 import { writeBody } from '../blocks';
+import { ordinaryKind } from '../families';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { PROJECT as PROJECT_ID } from '../types';
@@ -96,10 +97,10 @@ export function pictureIn(
   return { picture, at: found };
 }
 
-/** A paragraph of text, as the editor writes one, with words. */
+/** A paragraph of the ordinary kind, as the editor writes one, with words. */
 export function paragraphWith(fragment: Y.XmlFragment, words: string) {
   const el = new Y.XmlElement('paragraph');
-  el.setAttribute('kind', 'text');
+  el.setAttribute('kind', ordinaryKind());
   el.setAttribute('indent', 0 as unknown as string);
   const text = new Y.XmlText();
   el.insert(0, [text]);

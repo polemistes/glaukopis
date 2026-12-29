@@ -12,7 +12,7 @@ import { familyOf } from '$lib/fonts/said';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
-import { baseOf, groupingOf } from '$lib/project/model/families';
+import { POINT_KINDS, pointOf } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
@@ -144,8 +144,8 @@ const LISTED: Readonly<Record<string, string>> = {
 
 /** Whether the sign before a paragraph of a style is a bullet, and no number: of the kinds of lists, those that count nothing. */
 function hasBullet(style: string, own: Project['passageKinds']): boolean {
-  const kind = style.replace(/-done$/, '');
-  return groupingOf(kind, own) === 'list' && baseOf(kind, own) !== 'numbered';
+  const point = pointOf(style.replace(/-done$/, ''), own);
+  return !!point && point !== 'number';
 }
 
 /** The style of a level's name, or of its entry in a contents, with the id of the level: `heading-chapter`. */
@@ -170,7 +170,7 @@ export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): 
   if (first) return t('pages-style-after', { style: told(first), after: told(after) });
   if (style === 'heading') return t('pages-all-names');
   // All lists are one kind to what stands after them.
-  if (style === 'list') return told('item');
+  if (style === 'list') return told(POINT_KINDS.sign);
   const [, of, id] = OF_LEVEL.exec(style) ?? [];
   if (of) {
     const level = levelsAt(project, at).called(id);

@@ -27,6 +27,7 @@ use crate::read::settings::{Begins, Look, Said};
 use crate::read::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use crate::read::standing::Standing;
 use crate::set::book::Book;
+use glaukopis_document::kinds::ordinary_kind;
 
 /// What all that can be said is asked of.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -84,8 +85,8 @@ impl OfLevel {
         match self {
             OfLevel::Number => format!("heading-{id}-sign"),
             OfLevel::Name => format!("heading-{id}"),
-            OfLevel::After => format!("{TEXT}-after-heading-{id}"),
-            OfLevel::Text => design.part([id]).text.unwrap_or_else(|| TEXT.into()),
+            OfLevel::After => format!("{}-after-heading-{id}", ordinary_kind()),
+            OfLevel::Text => design.part([id]).text.unwrap_or_else(|| ordinary_kind().into()),
             OfLevel::Entry => format!("contents-{id}"),
         }
     }
@@ -333,7 +334,7 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
             said
         }
         OfLevel::After => {
-            let mut said = design.paragraph(TEXT, 0, own);
+            let mut said = design.paragraph(ordinary_kind(), 0, own);
             design.words(&mut said, &style, own);
             said
         }

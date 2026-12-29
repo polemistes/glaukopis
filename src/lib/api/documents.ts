@@ -68,12 +68,10 @@ export interface KindEntry {
   style: string;
   /** Whether it may also stand on words, as a speaker and a direction may. */
   words: boolean;
-  /** Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the margin. */
-  among: boolean;
-  /** Whether paragraphs of it that stand together have no name of their kind in the margin. */
-  plain: boolean;
   /** Whether it is no part of the text that is printed. */
   unprinted: boolean;
+  /** Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. */
+  asWritten: boolean;
 }
 
 /** A kind of the writer's own, as the document carries it. */

@@ -9,7 +9,7 @@ it('the points of a list have the numbers that they have on the pages', () => {
     const counted = text.map(([kind, indent, more]) => {
       const { isNew = false, given = '' } = (more ?? {}) as { isNew?: boolean; given?: string };
       const point = points.next({ kind: kind as string, indent: indent as number, isNew, given });
-      return point?.sort === 'numbered' ? signOf(point).replace(/\.$/, '') : null;
+      return point?.sort === 'number' ? signOf(point).replace(/\.$/, '') : null;
     });
     expect(counted, of).toEqual(numbers);
   }

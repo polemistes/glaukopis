@@ -89,21 +89,25 @@ The Lantern
 }
 
 #[test]
-fn first_words_pass_over_an_epigraph_and_are_found_under_an_element_that_has_none() {
+fn first_words_are_those_that_are_printed_first_of_any_kind_and_are_found_under_an_element_that_has_none() {
     let written = "
 Contents : contents
 -
   Verse
+-
 ";
-    let epigraph = Block::of_kind("epigraph", vec![text("What light we have, we carry.")]);
+    let draft = || Block::of_kind("draft", vec![text("Find a better one.")]);
+    let epigraph = || Block::of_kind("epigraph", vec![text("We carry light.")]);
     let doc = tree(written, |n| match n {
-        1 => vec![epigraph.clone(), Block::of_kind("attribution", vec![text("A saying")])],
+        1 => vec![draft()],
         2 => vec![stanza(&["The sea draws out", "and leaves its things"])],
+        3 => vec![draft(), epigraph(), para(vec![text(PROSE)])],
         _ => vec![],
     });
     // One without a name stands as deep as the one under it.
     let design = with(json!({"contents": {"lists": "both"}}));
-    assert_eq!(entries(&read(&doc, &design, &Nearer::default()), "Contents"), ["The sea draws out", "Verse"]);
+    let entries = entries(&read(&doc, &design, &Nearer::default()), "Contents");
+    assert_eq!(entries, ["The sea draws out", "Verse", "We carry light."]);
 }
 
 #[test]

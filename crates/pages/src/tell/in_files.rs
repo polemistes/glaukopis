@@ -10,7 +10,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::asked::Answers;
 use crate::read::carried::AsDeep;
 use crate::read::counting::Written;
-use crate::read::design::{Design, TEXT, Together};
+use crate::read::design::{Design, Together};
 use crate::read::made::{AUTHORS, Listed};
 use crate::read::order::{Stretch, in_order, print_names};
 use crate::read::reading::{Item, Read, Step, What, heading_style, level_in_files, read_counted};
@@ -18,6 +18,7 @@ use crate::read::ready::To;
 use crate::read::settings::Begins;
 use crate::read::within::Within;
 use crate::set::numbered::{self, InFiles};
+use glaukopis_document::kinds::ordinary_kind;
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{Document, joined};
 
@@ -138,7 +139,7 @@ pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (
             },
             number,
             printed: stretch.heading.is_some(),
-            text: stretch.said(design).text.filter(|text| text != TEXT),
+            text: stretch.said(design).text.filter(|text| text != ordinary_kind()),
             begins: begins.or(other.then_some(Begins::Page)),
             pages: element
                 .pages

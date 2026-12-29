@@ -17,6 +17,7 @@
 
 import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
 import type { InboxItem, InboxPart, NotebookFile, PageMeta } from '$lib/api/notebook';
+import { POINT_KINDS } from '$lib/project/model/families';
 import { formOfText, raiseForm } from '$lib/project/model/form';
 import { bodySchema, safeHref } from '$lib/project/model/schema';
 import { PAGE_SAYS } from '$lib/project/model/sources';
@@ -264,13 +265,13 @@ export function cleanHtml(html: string, base: string): HTMLElement {
         tag === 'BLOCKQUOTE'
           ? 'quote'
           : tag === 'UL' || tag === 'MENU'
-            ? 'item'
+            ? POINT_KINDS.sign
             : tag === 'OL'
-              ? 'numbered'
+              ? POINT_KINDS.number
               : tag === 'LI'
-                ? kind === 'numbered'
-                  ? 'numbered'
-                  : 'item'
+                ? kind === POINT_KINDS.number
+                  ? POINT_KINDS.number
+                  : POINT_KINDS.sign
                 : kind;
       if (CONTAINERS.has(tag) || (PARAGRAPHS.has(tag) && holdsBlocks(element))) {
         copy(element, into.appendChild(make('div')), within);
