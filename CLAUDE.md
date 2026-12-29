@@ -51,11 +51,8 @@ left aside until they are worked on by themselves. One switch in the window (`sr
 nothing removed: their files stay, and a document that has one keeps it. They are not turned on unasked, and no plan decides anything
 for them.
 
-**Two sessions work in this folder at once, both on `main`** (the owner, 2026-12-29): one on the kinds
-(`docs/plans/kinds-with-the-document.md`), one on Word and Writer (`docs/plans/word-and-writer.md`, whose last section says
-what each owns and how the folder is shared). A file that is changed here and is not one's own is the other session's: it is
-not staged, formatted, put back or mended; files are staged and formatted by name; only what is finished and checked is
-committed; and nothing is stashed, reset or checked out in this folder.
+**One session works in this folder now** (the owner, 2026-12-29): the one for Word and Writer is finished. A file that is changed
+here and is not one's own is not staged, formatted, put back or mended, and the owner is told of it.
 
 **No more document types in this round, and no pass over the guide** (the owner, 2026-12-29): no type is added or reworked,
 and the guide is not gone through; a sentence of it that a change makes wrong is still mended with that change.
@@ -127,9 +124,10 @@ written where it holds, in the text of the part, as if it had always been so.
   owner, 2026-12-28).
 - **Nothing goes by the name of a kind.** What a kind of paragraph or of words is to a rule, it says
   itself, as a fact that a document type can hold; no rule asks whether a kind is *speaker*, *text* or
-  any other by its name, least of all in the core (the owner, 2026-12-28). The kinds that come with the
-  program still lie as a list in the core (`crates/document/src/kinds.rs`), and a few rules of the numbering
-  still name one: nothing more is added to either, and what becomes of them the owner decides.
+  any other by its name, least of all in the core (the owner, 2026-12-28). There is no list of kinds in the
+  program: a document has those that its type brought, and what is asked of a kind is asked with the list of
+  the document. What the files of other kinds ask by the ids of a few lies with them
+  (`crates/core/src/written/kinds.rs`), and nothing is added to it.
 - **The plain, conventional interface first.** Things are named, not
   described: *Caption*, *Zoom in*. Few words, no hints, no tooltip that
   repeats its button. A help text is there only where one could not use the

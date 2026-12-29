@@ -1286,6 +1286,11 @@ export class App {
    */
   async chooseKind(name, { type, words = false } = {}) {
     await this.barMenu(words ? 'data-words-kind' : 'data-paragraph-kind');
+    await this.pressKind(name, type);
+  }
+
+  /** The same in a menu of kinds that is open already, as the one beside the pages. */
+  async pressKind(name, type) {
     if (!(await this.menuEntry(name))) {
       if (!(await this.menuEntry('Other document types'))) throw new Error(`no kind ${name}, and none of other types`);
       await sleep(250);

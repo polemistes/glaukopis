@@ -130,10 +130,7 @@ export function pointOf(id: string, own: readonly BasedKind[] = []): PointSort |
 }
 
 /** Which side of a thing a caption of a kind stands at; nothing of a kind that is none. */
-export function captionSide(
-  id: string,
-  own: readonly BasedKind[] = [],
-): 'after' | 'before' | null {
+export function captionSide(id: string, own: readonly BasedKind[] = []): 'after' | 'before' | null {
   const way = wayOf(id, own);
   return way.includes(TABLE_CAPTION) ? 'before' : way.includes(CAPTION) ? 'after' : null;
 }

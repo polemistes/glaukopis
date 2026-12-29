@@ -156,6 +156,8 @@ const LISTED: Readonly<Record<string, string>> = {
   smallcaps: 'editor-small-capitals',
   underline: 'editor-underline',
   strike: 'editor-struck',
+  // Of the words that have the mark, where the document has no kind of that name.
+  code: 'editor-code-words',
   sup: 'editor-superscript',
   sub: 'editor-subscript',
   lead: 'pages-style-lead',

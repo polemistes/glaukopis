@@ -215,7 +215,7 @@ try {
   await app.screenshot('writing-in-the-text-3-kind');
   await app.click(kind);
   await menu();
-  await remade(app, () => choose('Quotation'));
+  await remade(app, () => app.pressKind('Quotation'));
   check('it is given another there', (await isOf()) === 'Quotation' && (await takenNow(app))?.name === 'Quotation', JSON.stringify((await takenNow(app))?.name));
 
   // ---- a book by several ----

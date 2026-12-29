@@ -17,6 +17,7 @@ reads it.
 | `kinds-whole.ts` | All that the design of a document says of a kind, by which another design can have it as it is there: for a kind that stays where another type is chosen (`kindsKept`), and one that goes along with elements into another project (`kindsWith`, `kindsTaken`), and for one that only an element which is typeset by itself has, on the pages of the document that it is a part of (`kindsWithin`) |
 | `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
 | `design-paths.ts` | The paths of what a design says |
+| `changing/kinds-moved.ts` | The kinds that go along with texts from one document of the project into another, where elements are moved or copied, or are typeset by themselves from then on or no more |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |

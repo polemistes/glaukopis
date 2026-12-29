@@ -32,6 +32,7 @@ import { TYPE_HELD } from '$lib/project/model/origins';
 import { takeBrought } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { keepingOwn } from './choices';
+import { bringAlong, kindsUsed } from '$lib/project/model/changing/kinds-moved';
 import { bringLooks } from './kinds-of-types';
 import { kindsKept } from '$lib/project/model/kinds-whole';
 import { isSame, valueAt } from '$lib/project/model/laid';
@@ -42,6 +43,7 @@ import {
   isTypeset,
   PLAIN_TEMPLATE,
   typeIdAt,
+  typesetOver,
   usualType,
   type TypeHolder,
 } from './documents.svelte';
@@ -203,6 +205,8 @@ function holdChosen(
   const before = project.node(at)?.heldType;
   const begun = isTypeset(project, at) ? captionsAsNow(project, at) : null;
   const kept = another ? kindsKept(project, at, held) : {};
+  // What is typeset only now takes along the kinds that its texts are of.
+  const used = isTypeset(project, at) ? null : kindsUsed(project, [at]);
   project.checkpoint();
   project.transact(() => {
     project.setDocument(at, { template: chosen });
@@ -213,6 +217,7 @@ function holdChosen(
     if (!held || !project.holdType(at, held, true)) return;
     carried(project, held, true);
     takeBrought(project, at, held, before);
+    if (used) bringAlong(project, at, used);
   });
   if (begun && held) beginCaptionsAnew(project, at, begun);
   if (captions) addCaptions(project, at);
@@ -249,7 +254,12 @@ export async function typesetFrom(project: Project, at: string, on: boolean) {
   if (at === PROJECT || !project.node(at) || isTypeset(project, at) === on) return;
   const kept = project.node(at)?.heldType?.type.id;
   if (on && !kept) return chooseType(project, at, PLAIN_TEMPLATE);
+  // The kinds that its texts are of go along into the document that they are in from then on.
+  const used = kindsUsed(project, [at]);
   project.checkpoint();
-  project.setDocument(at, { template: on ? kept : undefined });
+  project.transact(() => {
+    project.setDocument(at, { template: on ? kept : undefined });
+    bringAlong(project, on ? at : typesetOver(project, at), used);
+  });
   project.checkpoint();
 }

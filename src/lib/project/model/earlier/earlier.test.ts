@@ -787,7 +787,10 @@ describe('what an earlier version called otherwise', () => {
     convert(p.doc);
     const yellow = { ground: { value: MARKER } };
     expect(readBody(p.fragment(one, 'body')!)).toMatchObject([
-      { name: 'line', content: [t('Sing, '), t('goddess', { em: {}, ...yellow }), t(', the wrath')] },
+      {
+        name: 'line',
+        content: [t('Sing, '), t('goddess', { em: {}, ...yellow }), t(', the wrath')],
+      },
       { name: 'item', content: [t('A point'), { kind: 'field', marks: yellow }] },
       { name: 'text', content: [t('In blue', { ground: { value: '#a5d8ff' } })] },
       { name: canto, content: [t('Of a term', { kind: { name: 'term' } })] },

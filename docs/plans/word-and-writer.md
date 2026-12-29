@@ -182,13 +182,11 @@ paragraph or of words is a name that a document has, with a look, and no rule kn
 
 - **A document is handed over with the list of its kinds** (`Document.kinds`, `OwnKind` in `crates/document/src/kinds.rs`): the
   kinds that its design says a name of, and then the writer's own; each with its id, its name, what it is based on, whether
-  it is printed and whether it is kept as written. What is asked of a kind is asked of that list first (`facts`, `is_draft`,
+  it is printed and whether it is kept as written. What is asked of a kind is asked of that list (`facts`, `is_draft`,
   `is_as_written`, `point_of`).
-- **The list that comes with the program is still there** (`CATALOGUE`, in the same file), and answers where a document says
-  nothing. The export still gives each of its kinds a style of Word and Writer by it, *Block Text* for a quotation, *Source
-  Code* for code (`Entry.style`; `kinds()` in `crates/core/src/export/form/read.rs` takes that list before the document's), and
-  groups paragraphs by it (`Entry.group`, `passages.rs`). **For Word and Writer that goes**, in step 2. When it is gone there,
-  the list can go out of the program, which the work on the kinds does.
+- **The list that came with the program is gone** (2026-12-30). What the files that are not Word or Writer ask of a few kinds
+  by their ids, how they group the paragraphs of each and what its style is called there, lies in
+  `crates/core/src/written/kinds.rs`, and so do the names by which styles are known in a file that is brought in.
 - **A kind that a document type brings is named by a sign for one of the program's words**, as `@editor-verse`: the name of a
   message of the window, which the window says in its own language (`nameSaid` in `src/lib/editor/base/kinds.ts`). The core
   cannot say such a word, so the window hands it over as it says it.

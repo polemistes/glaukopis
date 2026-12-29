@@ -9,7 +9,12 @@ import type { KindOf } from '$lib/api/pages';
 import { isRecord } from '$lib/project/model/laid';
 import { designReader } from '$lib/document/levels';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { isOfWords as isKindOfWords, OF_ANY_TEXT, pointOf } from '$lib/project/model/families';
+import {
+  isOfWords as isKindOfWords,
+  isThere,
+  OF_ANY_TEXT,
+  pointOf,
+} from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { styleTold } from '../told';
 
@@ -26,7 +31,11 @@ const WORDS = new Set([
 
 /** Whether a style is of words: by what it is, or as that of a kind of words. */
 const isOfWords = (own: readonly OwnKind[], name: string): boolean =>
-  WORDS.has(name) || name.endsWith('-sign') || isKindOfWords(name, own);
+  WORDS.has(name) ||
+  name.endsWith('-sign') ||
+  isKindOfWords(name, own) ||
+  // The look of the words that have the mark, which is also that of the kind where the document has one of that name.
+  (name === 'code' && !isThere(name, own));
 
 /** The styles of the signs and the numbers of lists, of each kind of them, those of a ticked point among them. */
 const signsOfLists = (own: readonly OwnKind[]): string[] => [

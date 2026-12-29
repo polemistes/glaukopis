@@ -99,8 +99,7 @@ export function linesOf(paragraph: Y.XmlElement): Line[] {
   return out;
 }
 
-const kindOf = (paragraph: Y.XmlElement): string =>
-  words(paragraph.getAttribute('kind')) || 'text';
+const kindOf = (paragraph: Y.XmlElement): string => words(paragraph.getAttribute('kind')) || 'text';
 
 /** How a paragraph said that its lines were numbered; nothing where they were not. */
 function settingsOf(paragraph: Y.XmlElement, text: Text): Settings | null {

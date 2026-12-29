@@ -440,8 +440,7 @@ const read = new WeakMap<readonly BasedKind[], string>();
 export function readingBy(own: readonly BasedKind[]): string {
   let by = read.get(own);
   if (by === undefined) {
-    const told = (is: typeof isDraft) =>
-      own.flatMap(({ id }) => (is(id, own) ? [id] : [])).sort();
+    const told = (is: typeof isDraft) => own.flatMap(({ id }) => (is(id, own) ? [id] : [])).sort();
     // One of a kind that the document does not have is as the ordinary kind.
     const [drafts, signs] = [told(isDraft), told(hasSign)];
     const others = drafts.includes(ordinaryKind()) || signs.includes(ordinaryKind());

@@ -20,10 +20,15 @@ called what the list of its document calls it; a kind that the new type lacks st
 type, and kinds go along with text that is carried into another project; a chapter that is typeset by itself is read by its
 own kinds where a box shows it, and in the whole for the kinds that the whole lacks; and the conversion at the first start
 has each document of an older project say the kinds that its texts are of; and a whole Org file that is read back keeps
-every text of its kind, also where only a design says the kind. **The third step is done.** The two dialogs where a kind of
-the writer's own is made ask the writer's own alone, which is as it should be until the menus are made anew in the fifth
-step. For the fourth step the Org copy still needs to be told which kind of a document is a break and which is its ordinary
-one, where the list of the program answers today.
+every text of its kind, also where only a design says the kind. **The third step is done.**
+
+**The fourth step is done** (2026-12-30): there is no list of kinds in the program. The core and the window ask a kind of the list
+that the document has, and what it does not have is set as its ordinary one. What the files of other kinds ask by ids lies with
+them (`crates/core/src/written/kinds.rs`), and what a copy tells other programs in `src/lib/project/model/for-others.ts`. The
+looks of the kinds have left the design that lies under all types, and lie with the types that bring them. **The menus of kinds came
+with this step**, since without the list they had nothing else to show: they have the kinds of the document, and under them those
+of the other types, by type. What is still by the name of a kind waits for the fifth step: the signs about a mention and a
+remark in a screenplay, and where a kind stands on screen.
 
 **Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
 other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
@@ -243,6 +248,23 @@ Seen while the program was gone through for this, and not mended by themselves:
   screenplay, what a break prints, and where a kind stands on screen; which kinds stand in the menu of words, with the fact
   that a kind may also stand on words, which goes when the design says the menus; and the files that are made and brought
   in, which keep what they ask of the kinds by their ids.
+
+- **Built with the fourth step** (2026-12-30), where the plan left it open:
+  - *List*, *Numbered list*, *To do*, *Caption* and *Table caption* stand in every menu of paragraphs, under the kinds of the
+    document. Those stand in the order in which their type has them, and the others after them by name.
+  - The kinds of other types are under **Other document types**, each type a menu of its own. A kind that is brought has the
+    look that it has in that type, and what it is based on comes with it. It has no key until it is given one.
+  - What went, since it was by the names of kinds: that those written together stood first in the menu; the icons and the lines of
+    explanation of single kinds; the languages under *Foreign words*, since the language of any words is said by *Language of
+    the selection*; and the key Ctrl+' for a quotation, which has Ctrl+Alt+1 in every type that brings it.
+  - **What comes into a document brings its kinds along**, each that this lacks: a file that is read in, a note, a mind map and
+    an Org file of another program from the first type that has the kind; pasted text, and elements that are moved, copied or
+    typeset by themselves within a project, from the document that they come from.
+  - A document of v0.3.3 has the looks of the kinds that its type does not have from the types that do, when it is first opened.
+    Its highlight that was a kind of words is a highlight now, in yellow.
+  - A text in no document, as a note that is written by itself, can be of every kind that a type brings: nothing has to be brought
+    into it, and the menu has *Text* and those that it is of.
+  - An empty paragraph whose kind the document does not have is kept in the Org copy, since it may be a break.
 
 ## How it is built
 

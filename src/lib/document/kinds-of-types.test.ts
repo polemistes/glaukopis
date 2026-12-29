@@ -6,6 +6,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { documents } from './documents.svelte';
+import { typesetFrom } from './held-types.svelte';
 import {
   bringKind,
   bringKindsOf,
@@ -142,6 +143,25 @@ describe('the kinds that the types bring', () => {
     novel.sayDesign(PROJECT, { 'kinds/quote/name': '@editor-quotation' });
     bringLooks(novel, PROJECT);
     expect(Object.keys(novel.designSaid(PROJECT))).toEqual(['kinds/quote/name']);
+  });
+
+  it('go along with a chapter that is typeset by itself no more, and with one that is so from then on', async () => {
+    const { p } = aDocument('letter');
+    const chapter = p.addChild(PROJECT, { title: 'Chapter' })!;
+    p.setDocument(chapter, { template: 'poems' });
+    p.holdType(chapter, { type: typeOf('poems'), design: designOfType('poems') }, true);
+    p.transact(() => writeBody(p.fragment(chapter, 'body')!, [paragraph([], 'line')]));
+    await typesetFrom(p, chapter, false);
+    expect(ids(p, PROJECT)).toContain('line');
+    p.undo();
+    expect(ids(p, PROJECT)).not.toContain('line');
+
+    const { p: poems, one } = aDocument('poems');
+    poems.transact(() => writeBody(poems.fragment(one, 'body')!, [paragraph([], 'line')]));
+    poems.holdType(one, { type: typeOf('letter'), design: designOfType('letter') }, true);
+    await typesetFrom(poems, one, true);
+    expect(poems.pagesOf(one)).toBe(one);
+    expect(ids(poems, one)).toContain('line');
   });
 
   it('come with what is pasted, as the document has them that it was copied from, and else of a type', () => {

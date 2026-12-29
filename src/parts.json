@@ -475,6 +475,7 @@
       "changing/grounds.ts",
       "changing/held-types.ts",
       "changing/in-boxes.ts",
+      "changing/kinds-moved.ts",
       "changing/links.ts",
       "changing/numberings-moved.ts",
       "changing/numberings.ts",

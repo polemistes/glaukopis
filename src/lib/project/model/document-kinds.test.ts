@@ -58,9 +58,11 @@ describe('the kinds of a document', () => {
     const place = (element: string) => ({ element, steps: [{ block: 0 }], at: 0 });
     expect([p.takesPlace(place(one)), p.takesPlace(place(chapter))]).toEqual([false, true]);
 
-    // An element that comes to be in another document is read by the kinds of that.
+    // An element that comes to be in another document brings its kinds along, and is read by the kinds of that.
     p.move([one], chapter);
-    expect(p.node(one)!.words).toBe(4);
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([0, 0]);
+    p.sayDesign(chapter, { 'kinds/aside/printed': true });
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([4, 2]);
     p.setDocument(chapter, { template: undefined });
     expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([0, 0]);
     // One whose name is let go is not there, whatever else is said of it.

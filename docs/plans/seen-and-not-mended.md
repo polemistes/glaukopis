@@ -148,8 +148,8 @@ them away. These it does not name:
   own, and words in *Speaker Char*, come back as plain. Read in the code.
 - **The files of other kinds are handed the kinds of the whole alone.** A kind that only a chapter with a type of its own
   has is written there as ordinary text, where the pages have it as the chapter says it: also one that the chapter says is
-  not printed, so a note to oneself of a kind that was made in a type of the writer's own comes out in the Word file of the
-  whole. A kind that the list of the program still knows keeps what that says of it. Read in the code.
+  not printed, so a note to oneself in such a chapter comes out in the Word file of the whole, where the whole has no such kind.
+  Read in the code.
 - **A work that is cited only in a paragraph which the whole does not print**, but a chapter with a type of its own does, is
   not carried with the document, so the citation gets no answer and the work is not listed as missing (`Document::cited`):
   what is carried is found by the kinds of the whole alone. Read in the code, and not tried.
@@ -158,9 +158,6 @@ them away. These it does not name:
   the code, and not tried. It is to be settled with the menus of the fifth step of `kinds-with-the-document.md`.
 - **A chapter within a chapter that a box shows** is read by the kinds of the outer one alone there, where the outer one seen
   by itself has the inner one's kinds for what it lacks. Read in the code.
-- **Text that is moved from one document of a project to another**, or that comes to stand in a document as *Typeset from
-  here* is turned on over it, does not bring its kinds along: a kind that the other document lacks is ordinary text there,
-  until it is brought into it. Into another project they go along.
 - **A note that waits to be taken in** does not bring its kinds when an older one is converted; and a project of 0.3.3 that is
   first opened on a phone is marked as converted without its documents having said their kinds, so a computer then finds
   nothing to do. Read in the code.
@@ -193,7 +190,7 @@ them away. These it does not name:
   that was picked, so *Delete* may take another; and a set that is saved again from a document without the numberings that it
   names forgets what it said of them (`setOf` and `asSet` in `print/choices.ts`). Read in the code.
 - **The name of a style is cut into pieces** where the name of the kind has signs that are no letters by themselves, as the
-  marks of Thai and the virama of Devanagari: every such sign becomes a space (`style_name` in `crates/document/src/kinds.rs`).
+  marks of Thai and the virama of Devanagari: every such sign becomes a space (`style_name` in `crates/core/src/written/kinds.rs`).
   The text is as it should be. Read in the code.
 
 ## The Inbox

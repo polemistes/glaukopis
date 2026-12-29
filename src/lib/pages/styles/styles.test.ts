@@ -46,6 +46,7 @@ describe('the styles of a document', () => {
     expect(of('heading-act')).toEqual([1, 'paragraph', 'Act, name']);
     expect(of('text')).toEqual([1, 'paragraph', 'Text']);
     expect(of('strong')).toEqual([1, 'words', 'Bold']);
+    expect(of('code')).toEqual([1, 'words', 'Code in the line']);
     // A kind of another type is not there, and has no look here.
     for (const id of ['term', 'quote', 'epigraph']) expect(of(id)[0], id).toBe(0);
     expect(of('number-margin')).toEqual([1, 'words', 'Number in the margin']);

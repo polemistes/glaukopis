@@ -27,6 +27,7 @@ import { copiedId, nameCounts, pointAnew, renewIds, timelinePointed, whenPointed
 import { isOfPages, namedIn } from './designs';
 import { HELD_TYPE, heldPointed, type HeldType } from './held-types';
 import { hasBoxes } from './in-boxes';
+import { bringAlong, kindsUsed } from './kinds-moved';
 import { lookOf, makeLink } from './links';
 
 /** A key that sorts between two siblings. `siblings` is the list the element will join, without it. */
@@ -212,6 +213,9 @@ export function deleteNodes(p: Project, ids: Set<string>) {
     else n.delete('timeline');
   }
 }
+
+/** Whether an element is in the document of another, and takes its kinds along where it comes into one that lacks them: one that is typeset by itself has its own. */
+const isOfAnother = (p: Project) => (id: string) => !p.node(id)?.document.template;
 
 export const elementChanges = {
   /**
@@ -405,6 +409,7 @@ export const elementChanges = {
       ids.filter((id) => this.node(id)),
     ).filter((id) => id !== PROJECT && id !== parentId && !isAncestor(tree, id, parentId));
     if (!movable.length) return [];
+    const kinds = kindsUsed(this, movable.filter(isOfAnother(this)));
 
     this.transact(() => {
       const moving = new Set(movable);
@@ -429,6 +434,7 @@ export const elementChanges = {
       });
       const p = this.yNodes.get(parentId);
       if (!options.keepFolded && p?.get('collapsed') === true) p.delete('collapsed');
+      bringAlong(this, this.pagesOf(parentId), kinds);
     });
     return movable;
   },
@@ -453,6 +459,7 @@ export const elementChanges = {
       ids.filter((id) => this.node(id) && id !== PROJECT),
     );
     const made: string[] = [];
+    const kinds = kindsUsed(this, tops.filter(isOfAnother(this)));
     countsKnown(
       this,
       tops.flatMap((top) => subtree(tree, top)),
@@ -489,6 +496,7 @@ export const elementChanges = {
         }
       }
       cloneLinks(this, map);
+      bringAlong(this, this.pagesOf(parentId), kinds);
       const things = new Map<string, string>();
       const texts = [...map.values()].flatMap((id) =>
         TEXTS.map((of) => {
