@@ -1,8 +1,9 @@
 # Seen and not mended
 
-Faults and rough places that were seen while other things were mended, 2026-12-28 and 29, and left as they were. **The owner
-decides about each, and nothing of it is mended before.** Where it is known, it says whether the thing was tried in the program
-or only read in the code. What is mended is taken out of this file in the same commit.
+Faults and rough places that were seen while other things were mended, 2026-12-28 and 29, and left as they were, and those that
+the code was read for on 2026-12-29, by readers who ran nothing. **The owner decides about each, and nothing of it is mended
+before.** Where it is known, it says whether the thing was tried in the program or only read in the code. What is mended is
+taken out of this file in the same commit.
 
 What is not done or not certain about the pages as a whole is in `docs/plans/page-engine-doubts.md`, as before.
 
@@ -29,6 +30,23 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   before.
 - **A page that is white for a moment when the wheel is thrown** cannot be seen as the scripts run the program, and waits for
   the owner's own eyes.
+- **A line that an image parts in two is counted as two lines of the page.** Where text goes round an image or a box with room
+  at both its sides, each half has a number of *Lines on the page*, both at one spot, and the count after it is too high
+  (`put_asides` in `set/putting.rs`, `Fell::of` in `set/along.rs`). The lines of the cells of one row of a table may do the
+  same, which was not followed to the end. Read in the code.
+- **A number over the first line of a paragraph with large first letters has no room**, and is drawn over the last line of what
+  stands before it: the room is kept only where a line begins at or before the letter that the number stands with, and that
+  line begins after the large letters (`Paragraph::above` in `set/blocks.rs`). Read in the code.
+- **A number in the margin of a paragraph that begins with a citation, or with words that point to an element by its name,
+  stands beside the second line** where that thing goes over the end of the first: every place within it is one letter, so
+  the first line has none (`letters_of` and `here` in `set/along.rs`). It was mended for the lines of the page alone. Read in
+  the code.
+- **With *Count empty lines*, an empty paragraph between two others takes a number that no page shows**, since the pages leave
+  such a paragraph out: 1, 2, 3 where one writes, 1 and 3 in the margin of the page. With *Begin again: On each page* the same
+  paragraph is not counted. Read in the code.
+- **A numbering that begins again on each page and stands *Above*** takes the room of a number over every line that it counts,
+  also with *Show every* 5: the room is settled before the pages are made, and which lines have a number is known only after.
+  The description of the engine says that the room of a number over a line is kept whatever it says. Read in the code.
 
 ## Boxes, in the panel beside the pages
 
@@ -39,6 +57,13 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   in the code.
 - **− does nothing where one of the boxes cannot go lower**, so − at *Distance* does nothing if one box has 0. It is so at
   *Width* too, and was left so; the owner may see it otherwise.
+- **A text given to a box that has no room for it goes into whatever box is selected a moment later.** *Contains* with
+  *Applies to* all pages waits for the pages, and where the text has no room it is given again, to the box that is selected
+  then: a click on another box while the pages are made is enough (`Adjusting.contain`, whose second wait is not guarded as
+  its first is). Read in the code.
+- **An image, a table or an equation pasted into a text on the pages leaves an empty element *Boxes*** in a document that had
+  none: the place for new elements is made before it is known that none is needed (`pasteInto` in `pages/doing/copying.ts`).
+  Read in the code.
 
 ## Captions
 
@@ -58,6 +83,20 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   but speakers and stage directions, and in the window for every kind. Read in the code.
 - **The menu of scripts**, where a font for a script is added, has some 160 lines and fills the height of the window. It has
   no field to search in.
+- **A single line of plain text that begins with a hyphen and a space loses them where it is pasted among words:** it is read
+  as a lone point of a list, since the lines over and under it, which are not there, count as blank, and only its words go
+  into the paragraph. *And then* with `- sa han.` pasted at its end is *And thensa han.* The first of several such lines
+  loses its hyphen likewise (`listEnd` and `pastedTextSlice` in `editor/clipboard.ts`). Read in the code.
+- **With several cells of a table selected, a kind of paragraph, a kind of words or a language is given to one cell alone**,
+  the one where the selection ended, and the button shows the kind of that cell. Bold and italic reach them all
+  (`paragraphsIn` in `editor/base/commands.ts` goes by the beginning and the end of the selection). Read in the code.
+- **A number at a place is left out of what is copied as plain text**, where a field and a cross-reference are in it, and the
+  rich text of the same copy has the number (`wordsSeen` in `editor/clipboard.ts`). The guide says that a copy has the numbers
+  that were put in it. It may be meant so. Read in the code.
+- **A list pasted as rich text from another program comes as ordinary paragraphs**, with no bullets, numbers or depth, where
+  the same list as plain text becomes a list. It was so before 2026-12-27. Read in the code.
+- **Elements that are cut and pasted into another document say that they were copied from the first**, from an element that
+  is no longer there. Dragged across, they say nothing of the kind. Read in the code.
 
 ## Numbering
 
@@ -69,6 +108,25 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   not unlikely. Search and replace does the same where what it replaces goes over two paragraphs.
 - **A paragraph that begins again**, as *Begin a new passage here* had it, has the name of its kind in the margin once more,
   and no way to have it otherwise but in a point of a numbered list. Only what was written before has it elsewhere.
+- **Three or more elements joined at once:** the numbering of one of them numbers the texts of those after it too, and one
+  that was turned off for it is off for them. All the texts are put in first, and each numbering is then taken to reach from
+  where its text begins to the end (`isMoved` in `joinNumberings`, `changing/numberings-moved.ts`). The tests join two
+  elements only. Read in the code, by two readers.
+- **A numbering that two elements share after a division is lost at the second join.** A poem with numbers is divided in two
+  and the first part joined to the element before it, which keeps its numbers; the second part joined to the same has none,
+  since a numbering that the other element has already is passed over, though it is stopped there. Read in the code.
+- **A numbering of the document type that is turned off for an element numbers its text once the element is joined to
+  another:** the joining asks which numberings reach the other element without those of the type. Read in the code.
+- **An element whose text begins with two texts side by side, joined to another, loses the numbers of both sides:** the
+  numbering is started at the first paragraph of the text itself, and where there is none, nowhere. Read in the code.
+- **An element divided in the midst of a stretch that was started by hand:** the lines after the cut have no numbers. The new
+  element has the numbering, which is on only where it is started, and nothing starts it there (`shareNumberings`). Read in
+  the code.
+- **An element deleted with what is under it kept:** the elements under it lose the numbers of a numbering that was its own,
+  and what was said by hand in their texts stays and shows nothing. Nothing says what is meant to become of them. Read in the
+  code.
+- **A number typed in other digits than 0 to 9**, as `١٢`, is taken for something without a number, in the window and in the
+  core alike, and the count goes on as if nothing was said. Read in the code.
 
 ## Kinds
 
@@ -120,6 +178,31 @@ them away. These it does not name:
 - **In Markdown with notes by reference, a note within a note is dropped** by Pandoc itself, before the program sees it.
 - **An image in a note that becomes an element of its own** loses the width and the side that it had.
 
+## Files that are made
+
+- **A file of references beside the file that is made is written over without a question.** Markdown with citations, and LaTeX
+  with the citations kept as commands of BibLaTeX, write the references to a file of the same name ending in `.bib`, where the
+  dialog asked about the `.md` or `.tex` alone, and before Pandoc is started, so also where the making fails or is stopped
+  (`beside_bib` in `crates/core/src/export/mod.rs`). It was so before 2026-12-27. Read in the code.
+- **A kind that is named as Pandoc names its ordinary paragraphs loses its style:** *Body Text* and *First Paragraph* in Word,
+  *Text body* and *First paragraph* in Writer. They are not among the names that are taken (`TAKEN` in `export/form/read.rs`),
+  and its paragraphs become ordinary ones as the file is set right. More mildly by the same cause: a kind of paragraph called
+  *Heading* or *Annotation*, a kind of words called *Definition*, a kind named as the text of a part, and two kinds whose names
+  differ by a space alone. Read in the code.
+- **The sets of choices.** The set that is shown as chosen is the first that says the same for this document, not the one
+  that was picked, so *Delete* may take another; and a set that is saved again from a document without the numberings that it
+  names forgets what it said of them (`setOf` and `asSet` in `print/choices.ts`). Read in the code.
+- **The name of a style is cut into pieces** where the name of the kind has signs that are no letters by themselves, as the
+  marks of Thai and the virama of Devanagari: every such sign becomes a space (`style_name` in `crates/document/src/kinds.rs`).
+  The text is as it should be. Read in the code.
+
+## The Inbox
+
+- **What arrives at the start goes into the Inbox itself, not the folder that is chosen to receive**, where the program was
+  closed with the list at the left hidden and no document shown: the list of folders is not read yet when what waits is taken
+  in. A part of the screen that is cut again in a series is made a new document by the same cause, and the series goes on in
+  that (`receiving` in `projects/changes/inbox.ts`, `documentOfCuts`). Read in the code.
+
 ## The phone
 
 - **Nothing that an older version wrote is converted on the phone.**
@@ -136,6 +219,20 @@ them away. These it does not name:
   that named no type is taken as plain, so its captions get no number.
 - **Looks are not brought over**, beyond the reference style, and document types of the writer's own are read as plain. This
   is as the owner chose: text and structure first.
+- **Two computers that are synchronized, one converted before the other.** The conversion moves a caption and a sheet of rich
+  text by writing a copy and deleting the part that they stood in. What the second computer, still with the older version,
+  wrote in that part after the first was converted goes with the part when the change of the first arrives, and the words are
+  then held against the document as it is after that, so nothing is seen to be missing. Where the second converts by itself
+  first, the text may stand twice. Which of the two happens is a matter of time, and it was not followed to the end a second
+  time. Read in the code.
+- **The program started a second time while the first window asks** opens a window that does not ask, and a document that is
+  opened there is converted before the writer has answered. *Quit* in the first window then closes that window alone. Read in
+  the code.
+- **One thing in Snippets that can never be made a document**, as one with an image that the library has no more, has the
+  program ask at every start, with *Quit* as the only other answer, and make anew every document made of Snippets that was
+  deleted for good since. Read in the code.
+- **One document that cannot be converted** has every later start read every document before the window shows anything, and
+  the message says how many and not which. Read in the code.
 
 ## Document types
 
@@ -144,6 +241,9 @@ them away. These it does not name:
 - ***See them on the pages*** does not show the own type of a document that has a type for a publication, and marks the first
   of the list. It did so before those types were taken out of what is offered.
 - **No test that stands** holds *Default document type* in the settings to what is offered while those types are not.
+- **A numbering of the type that is unticked in *Save as type*** is gone from the document, with its numbers: one of an
+  element's own that is unticked stays the element's, and one of the type is left out of the new type and made nobody's
+  (`saveOwnType`). A test holds this for one that was turned off, and none for one that was on. Read in the code.
 
 ## The scripts, and comments
 
