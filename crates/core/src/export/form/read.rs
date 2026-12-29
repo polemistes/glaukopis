@@ -11,7 +11,9 @@ use crate::document::numberings::Numbered as Counted;
 use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
 use crate::export::numbers;
 use crate::templates::kinds as parts;
-use glaukopis_pages::{BoxDesign, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told};
+use glaukopis_pages::{
+    BoxDesign, Carries, Design, InTexts, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told,
+};
 
 /// A font so heavy is bold.
 const BOLD: u16 = 600;
@@ -179,6 +181,9 @@ impl Reading<'_> {
             inner: of.inner,
             outer: of.outer,
             facing: !self.design.single,
+            said: true,
+            columns: self.text_box().map_or(1, |(of, _)| of.columns.max(1)),
+            gap: self.text_box().map_or(0.0, |(of, _)| of.gap),
             numberings: self
                 .told
                 .iter()
@@ -193,6 +198,41 @@ impl Reading<'_> {
             numbers,
             uncounted,
         }
+    }
+
+    /// The box that the running text stands in on its usual pages at the right, and where it is.
+    fn text_box(&self) -> Option<(BoxDesign, Rect)> {
+        self.box_with(&Carries::Text)
+    }
+
+    fn box_with(&self, carries: &Carries) -> Option<(BoxDesign, Rect)> {
+        let page = self.design.page(TEXT, false);
+        let (_, of) = page.in_order().into_iter().find(|(_, of)| of.carries == *carries)?;
+        let place = of.place(&page, false, None);
+        Some((of, place))
+    }
+
+    /// Whether boxes show something on some pages of the document that the running text does not hold, but for what is
+    /// alike at the head or the foot.
+    fn is_boxed(&self, doc: &Document) -> bool {
+        let mut pages: Vec<String> = self.told.iter().flat_map(|t| t.pages.clone()).collect();
+        pages.extend(self.design.pages_of(None).into_iter().map(|one| one.design));
+        pages.push(TEXT.to_owned());
+        pages.sort();
+        pages.dedup();
+        pages.iter().any(|name| {
+            let page = self.design.page(name, false);
+            page.in_order().iter().any(|(_, of)| match &of.carries {
+                Carries::Text | Carries::Notes => false,
+                Carries::Nothing => of.ground.is_some() || of.style.contains_key("border"),
+                Carries::Name | Carries::Number | Carries::Figure(_) => true,
+                Carries::Element(id) => {
+                    let is_there = doc.boxed.iter().any(|section| section.element.as_ref() == Some(id));
+                    let is_alike = of.repeats().is_some() && at_edge(&of.place(&page, false, None), &page).is_some();
+                    is_there && !is_alike
+                }
+            })
+        })
     }
 
     /// What the boxes of a page have at its head, and at its foot, of what is the same on every page that has them.
@@ -389,11 +429,24 @@ impl Reading<'_> {
     /// How the numbers of each numbering look that stand in the text.
     fn numbered_by(&self, counted: &Counted) -> BTreeMap<String, Numbered> {
         let one = |(n, style): (usize, String)| {
-            let mut said = self.said(TEXT, 0);
-            self.design.lay(&mut said, "number-text");
-            let own = counted.numberings()[n].look.iter().filter(|(_, value)| !value.is_null());
-            said.extend(own.map(|(name, value)| (name.clone(), value.clone())));
-            (counted.key(n).to_owned(), Numbered { style, set: self.beside(&self.look(TEXT), &said) })
+            let of = &counted.numberings()[n];
+            let said = |style: &str| {
+                let mut said = self.said(TEXT, 0);
+                self.design.lay(&mut said, style);
+                let own = of.look.iter().filter(|(_, value)| !value.is_null());
+                said.extend(own.map(|(name, value)| (name.clone(), value.clone())));
+                said
+            };
+            let margin = said("number-margin");
+            let numbered = Numbered {
+                style,
+                set: self.beside(&self.look(TEXT), &said("number-text")),
+                margin_set: self.beside(&self.look(TEXT), &margin),
+                of: of.clone(),
+                gap: of.distance.unwrap_or_else(|| self.design.look(&margin).sign_room),
+                reaches: counted.texts().iter().any(|text| text.reaching.contains(&n)),
+            };
+            (counted.key(n).to_owned(), numbered)
         };
         numbers::styles(counted).into_iter().enumerate().map(one).collect()
     }
@@ -938,7 +991,14 @@ impl Form {
                 && told.iter().all(|t| t.number.is_some() == t.printed)
         };
         let notes = design.foot();
+        let numbered_by = r.numbered_by(counted);
         let annotations = Annotations {
+            // The right, or across from the numbers of the text that stand in a margin.
+            side: numbered_by
+                .values()
+                .filter(|of| of.reaches)
+                .find_map(Numbered::side)
+                .map_or(Side::Right, Side::across),
             gap: ANNOTATIONS_GAP,
             set: r.beside(&text, &{
                 let mut said = r.said(TEXT, 0);
@@ -991,6 +1051,13 @@ impl Form {
                 line_width: notes.line_width,
                 line_colour: glaukopis_pages::hex_colour(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
                 after: notes.after,
+                beside: r.box_with(&Carries::Notes).zip(r.text_box()).and_then(|((_, notes), (_, text))| {
+                    crate::export::choices::notes_beside(
+                        &text,
+                        &notes,
+                        (design.page(TEXT, false).width, !design.single),
+                    )
+                }),
             },
             bibliography: Bibliography {
                 between: reference.between.unwrap_or(reference.before.max(reference.after)),
@@ -1028,7 +1095,10 @@ impl Form {
             things: in_texts.things.into_iter().map(|(id, of)| (id, r.labelled(of))).collect(),
             fields: in_texts.fields,
             refers: HashMap::new(),
-            numbered_by: r.numbered_by(counted),
+            numbered_by,
+            counted_by: None,
+            plain: false,
+            boxed: r.is_boxed(doc),
         }
     }
 }

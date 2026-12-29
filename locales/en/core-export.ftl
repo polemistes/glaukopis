@@ -15,6 +15,25 @@ core-export-astray = { $count ->
     [one] A cross-reference in the text refers to something that is not typeset, or to the number of something that has none. It is set as [?].
    *[other] { $count } cross-references in the text refer to what is not typeset, or to the number of what has none. They are set as [?].
 }
+# What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
+core-export-left-numbers = { $count ->
+    [one] One number of { $name } is left out.
+   *[other] { $count } numbers of { $name } are left out.
+}
+core-export-left-annotations = { $count ->
+    [one] One annotation is left out.
+   *[other] { $count } annotations are left out.
+}
+core-export-left-boxes = { $count ->
+    [one] What one box shows on the pages is left out.
+   *[other] What { $count } boxes show on the pages is left out.
+}
+# A numbering without a name, by what it numbers.
+core-export-numbers-passages = Passages
+core-export-numbers-paragraphs = Paragraphs
+core-export-numbers-lines = Lines
+core-export-numbers-page-lines = Lines on the page
+core-export-numbers-places = Places in the text
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } texts of the document were not sent, and are not kept.
 core-export-reading-made = reading the file that was made

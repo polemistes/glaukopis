@@ -730,7 +730,7 @@ fn lists(f: &Form) -> String {
 
 /// What stands beside the lines of a text: the words in the margin.
 fn verse(f: &Form, has: &dyn Fn(&str) -> bool) -> String {
-    let Annotations { set, gap } = &f.annotations;
+    let Annotations { set, gap, .. } = &f.annotations;
     let mut out = String::new();
     if has("linemargin") {
         let (words, gap) = (lifted(set, f.text.set.size, "#1"), bp(*gap));

@@ -99,6 +99,8 @@ pub const STAY: &[&str] = &[
     "recentEmojis",
     "projectsSort",
     "filesView",
+    // What was chosen of files for Word and Writer, by names of the writer's own (the owner, 2026-12-28).
+    "exportSets",
     "versionTold",
     // Whether every project here was brought into the shape of this version.
     "projectsShaped",

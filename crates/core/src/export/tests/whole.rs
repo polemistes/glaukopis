@@ -1769,7 +1769,7 @@ fn verse_and_texts_side_by_side() {
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("If only the Argo had never flown"), "no verse in Word");
-    assert!(xml.contains("VerseMargin") && xml.contains(">ia. trim.<"), "the words in the margin: {xml}");
+    assert!(xml.contains("Annotation") && xml.contains(">ia. trim.<"), "the words in the margin: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Verse\""), "the lines are in the style of a line: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Speaker\""), "a speaker alone on a line in its own style: {xml}");
     let styles = unzip(&docx, "word/styles.xml");

@@ -82,7 +82,11 @@ fn unlisted(level: u8) -> String {
 pub fn pattern(default: &[u8], f: &Form, p: &Particulars) -> Result<Vec<u8>> {
     let styles = styles::styles(f, p.language.as_deref(), &p.highlights);
     rewrite(default, |files| {
-        put(files, "word/styles.xml", styles.xml.clone());
+        let said = match f.plain {
+            true => styles::named_alone(&text_of(files, "word/styles.xml")?, f, &p.highlights),
+            false => styles.xml.clone(),
+        };
+        put(files, "word/styles.xml", said);
         let document = text_of(files, "word/document.xml")?;
         let begins = document.rfind("<w:sectPr").unwrap_or(document.len());
         let ends = document[begins..].find("</w:body>").map_or(document.len(), |n| begins + n);
@@ -98,6 +102,14 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
     rewrite(bytes, |files| {
         let document = text_of(files, "word/document.xml")?;
         let document = right::fields(&lists::placed(&document));
+        // The notes that stand beside the text are text boxes there, and none of Word's.
+        let (document, notes) = match text_of(files, "word/footnotes.xml") {
+            Ok(notes) if f.notes.beside.is_some() => right::notes_beside(&document, &right::fields(&notes), f),
+            _ => (document, None),
+        };
+        if let Some(notes) = notes {
+            put(files, "word/footnotes.xml", notes);
+        }
         let document = right::document(&document, f, &styles.fixed);
         let document = lists::filled(&document, f);
         let document = lists::own_pages(&lists::own_links(&document));
@@ -107,7 +119,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
         if let Ok(settings) = text_of(files, "word/settings.xml") {
             put(files, "word/settings.xml", margins::settings(&settings, f));
         }
-        if let Ok(numbering) = text_of(files, "word/numbering.xml") {
+        if let Some(numbering) = text_of(files, "word/numbering.xml").ok().filter(|_| !f.plain) {
             put(files, "word/numbering.xml", lists::numbering(&numbering, f));
         }
         if let Ok(notes) = text_of(files, "word/footnotes.xml") {

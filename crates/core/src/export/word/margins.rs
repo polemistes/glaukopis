@@ -16,6 +16,7 @@ use roxmltree::{Document, Node};
 use super::edits::{Edits, child, is, say, style, value};
 use super::right::{is_mark, paragraph};
 use super::{W, style_id, twips};
+use crate::document::numberings::NumbersAgain;
 use crate::error::Result;
 use crate::export::form::{Form, Item, Margin, Numbers, PageNumbering, Sides};
 use crate::export::package::{put, put_bytes, text_of, xml};
@@ -274,6 +275,7 @@ impl Section {
             let _ = write!(s, "<w:type w:val=\"{}\"/>", xml(&self.begins));
         }
         s.push_str(&page(f));
+        s.push_str(&lines(f));
         let PageNumbering { numbers: form, from, .. } = self.numbers;
         if form != Numbers::Arabic || from.is_some() {
             let format = match form {
@@ -283,6 +285,7 @@ impl Section {
             let start = from.map(|n| format!(" w:start=\"{n}\"")).unwrap_or_default();
             let _ = write!(s, "<w:pgNumType{format}{start}/>");
         }
+        s.push_str(&columns(f));
         if has_first {
             s.push_str("<w:titlePg/>");
         }
@@ -291,9 +294,32 @@ impl Section {
     }
 }
 
-/// The size of the pages and their margins.
+/// The lines that Word is to count itself.
+fn lines(f: &Form) -> String {
+    let Some(of) = f.counted() else { return String::new() };
+    let restart = if *of.of.again() == NumbersAgain::Page { "newPage" } else { "continuous" };
+    // Word keeps the number before the first.
+    let start = of.begins().filter(|n| *n > 1).map(|n| format!(" w:start=\"{}\"", n - 1)).unwrap_or_default();
+    format!(
+        "<w:lnNumType w:countBy=\"{}\"{start} w:distance=\"{}\" w:restart=\"{restart}\"/>",
+        of.of.every(),
+        twips(of.gap)
+    )
+}
+
+fn columns(f: &Form) -> String {
+    match f.page.columns {
+        0 | 1 => String::new(),
+        n => format!("<w:cols w:num=\"{n}\" w:space=\"{}\"/>", twips(f.page.gap)),
+    }
+}
+
+/// The size of the pages and their margins; nothing where that is left to Word.
 pub fn page(f: &Form) -> String {
     let p = &f.page;
+    if !p.said {
+        return String::new();
+    }
     let turned = if p.width > p.height { " w:orient=\"landscape\"" } else { "" };
     // No more than the design has, so that as many lines have their room on a page as there.
     let floor = |points: f64| (points * 20.0 + 0.01).floor() as i64;
@@ -502,7 +528,7 @@ pub fn settings(text: &str, f: &Form) -> String {
         let after = ["proofState", "stylePaneFormatFilter", "doNotTrackMoves", "defaultTabStop"];
         add("<w:mirrorMargins/>", &after);
     }
-    if f.text.set.hyphenate {
+    if f.text.set.hyphenate && !f.plain {
         let after = ["drawingGridHorizontalSpacing", "displayHorizontalDrawingGridEvery"];
         add("<w:autoHyphenation/>", &[&after[..], &LATE[..]].concat());
     }

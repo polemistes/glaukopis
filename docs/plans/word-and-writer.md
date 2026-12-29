@@ -5,7 +5,8 @@ order*. **Its first step is done**: the text, with its counts, captions, fields 
 numbers that stand in the text. **So is its second**: Word and Writer go by the kinds that the document has, and ask the list
 that comes with the program for nothing. Two signs that are drawn about words, the parentheses of a remark in a screenplay
 and the quotation marks of a mention, and that the text after a break begins anew, still go by the ids of three kinds
-(`rests_on` in `crates/core/src/export/form/read.rs`), until the look of a kind says them. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
+(`rests_on` in `crates/core/src/export/form/read.rs`), until the look of a kind says them. **The third is done too**: the
+choices that need no pages, their rows in *Export…*, and the sets. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
 and Markdown stay as they are, and a part exported alone is no part of it.
 
 It is written so that someone who has not followed the work can build it. Read *Built beside other work*, at its end, before
@@ -215,8 +216,8 @@ of code and a list of words that are explained, which a style cannot say: there 
 
 - **Nobody has opened these files in Word.** They are tried in LibreOffice, which reads a Word file as Word does for most of it and
   not for all. Before the first production release someone with Word looks at them, as one with Acrobat looks at the PDFs.
-- A numbering at the *Inner margin* or the *Outer margin* *In frames*: whether such a text box can follow the side of the page is
-  tried when it is built. Where it cannot, it stands at the left.
+- A number at the *Inner margin* or the *Outer margin* *In frames* follows the side of the page in both kinds of file. Where
+  LibreOffice saves the file of Writer as Word, it is set at the right on every page: that is LibreOffice's own.
 
 ## Questions
 

@@ -2,7 +2,13 @@
   import { onDestroy } from 'svelte';
   import { save } from '@tauri-apps/plugin-dialog';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
-  import { openPath, type Exported, type Target } from '$lib/api/documents';
+  import {
+    openPath,
+    type Choices,
+    type Exported,
+    type Offered,
+    type Target,
+  } from '$lib/api/documents';
   import type { Found } from '$lib/api/pages';
   import type { OutputTarget } from '$lib/api/templates';
   import { t } from '$lib/i18n';
@@ -13,13 +19,16 @@
   import { safeFileName } from '$lib/util/file-name';
   import { filePath } from '$lib/api/files';
   import type { Project } from '$lib/project/model/project.svelte';
+  import type { PrintAsked } from '$lib/project/model/types';
   import type { ExportAsked } from './document';
   import { asked as askedByScript } from './export.svelte';
   import { PagesForPrint } from './for-print.svelte';
   import { anyFolded, askedOf, madeOf, type Asked } from './made';
+  import { AT_FIRST, choicesOf } from './choices';
+  import FileChoices from './FileChoices.svelte';
   import PdfFor from './PdfFor.svelte';
 
-  /** The document whose PDF is asked for: what it is made for is asked of it, and kept with it. */
+  /** The document that is exported: what its files are made for is asked of it, and kept with it. */
   interface PdfOf {
     project: Project;
     at: string;
@@ -38,10 +47,12 @@
     begin?: Target;
     /** The document, where a PDF is asked what it is made for. */
     pdf?: PdfOf;
+    /** Tells what of the pages the document has that can be chosen of a file for Word or Writer. */
+    offered?: () => Promise<Offered>;
     onclose: () => void;
   }
 
-  let { make, name, targets, begin = 'docx', pdf, onclose }: Props = $props();
+  let { make, name, targets, begin = 'docx', pdf, offered, onclose }: Props = $props();
 
   /** What the document said the last time; what is asked begins there. */
   const saidBefore = (of: PdfOf) =>
@@ -58,7 +69,26 @@
   /** Keeps what is asked with the document, where it is other than it was. */
   function keepAsked(of: PdfOf) {
     if (JSON.stringify(saidBefore(of)) === JSON.stringify(asked)) return;
-    of.project.keepPrint(of.at, $state.snapshot(asked));
+    keep(of, $state.snapshot(asked));
+  }
+
+  /** What was chosen of files for Word and Writer is kept with what a PDF is made for. */
+  type Kept = PrintAsked & { files?: Choices };
+  const keptOf = (of: PdfOf): Kept => of.project.documentOf(of.at).settings.print ?? {};
+  const keep = (of: PdfOf, more: Kept) =>
+    of.project.keepPrint(of.at, { ...$state.snapshot(keptOf(of)), ...more });
+
+  // svelte-ignore state_referenced_locally
+  let choices = $state<Choices>(pdf ? choicesOf(keptOf(pdf).files) : AT_FIRST);
+  /** What there is to choose of, once it is known. */
+  let has = $state.raw<Offered | null>(null);
+
+  /** What a file for Word or Writer is asked with, kept with the document where it is other than it was. */
+  function filesAsked(): Pick<ExportAsked, 'choices'> {
+    const chosen = $state.snapshot(choices);
+    if (pdf && JSON.stringify(choicesOf(keptOf(pdf).files)) !== JSON.stringify(chosen))
+      keep(pdf, { files: chosen });
+    return { choices: chosen };
   }
 
   /** What a PDF is asked with: what it is made for, and the pages made for a press. */
@@ -149,6 +179,16 @@
 
   const kind = $derived(kinds.find((k) => k.target === chosen)!);
 
+  const isForWords = $derived(chosen === 'docx' || chosen === 'odt');
+  $effect(() => {
+    if (!isForWords || has || !offered) return;
+    // Where it cannot be told the file is made all the same, by what was chosen before.
+    void offered().then(
+      (all) => (has = all),
+      () => {},
+    );
+  });
+
   async function run() {
     error = null;
     done = null;
@@ -168,7 +208,8 @@
     const { signal } = making;
     try {
       const ofPdf = chosen === 'pdf' && pdf ? await pdfAsked(pdf) : {};
-      done = await make(chosen, path, { biblatex, signal, ...ofPdf });
+      const ofFile = isForWords ? filesAsked() : {};
+      done = await make(chosen, path, { biblatex, signal, ...ofPdf, ...ofFile });
     } catch (e) {
       if (signal.aborted) stopped = true;
       else error = describeError(e) ?? t('export-failed');
@@ -234,6 +275,9 @@
 
     {#if chosen === 'pdf' && pdf && forPrint}
       <PdfFor project={pdf.project} bind:asked {forPrint} disabled={working} ongo={pdf.ongo} />
+    {/if}
+    {#if (chosen === 'docx' || chosen === 'odt') && has}
+      <FileChoices offered={has} bind:choices target={chosen} disabled={working} />
     {/if}
     {#if chosen === 'latex'}
       <label class="option">

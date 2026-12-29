@@ -430,3 +430,99 @@ describe('a PDF where a document is exported', () => {
     expect(api.stop.mock.calls).toEqual([[key]]);
   });
 });
+
+describe('a file for Word or Writer', () => {
+  const offered = (more: object = {}) => ({
+    edges: true,
+    breaks: false,
+    columns: false,
+    fields: true,
+    notes: false,
+    boxes: false,
+    annotations: false,
+    numberings: [{ key: 'a/l', name: 'Verses', numbers: 'lines', position: 'left' }],
+    ...more,
+  });
+
+  async function opened(project: InstanceType<typeof Project>, make = vi.fn(), has = offered()) {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    const target = document.createElement('div');
+    document.body.append(target);
+    const props = { make, name: 'Iliad', pdf: { project, at: PROJECT }, onclose: () => {} };
+    const dialog = mount(ExportDialog, {
+      target,
+      props: { ...props, offered: async () => has as never },
+    });
+    flushSync();
+    await settle();
+    return { target, dialog, make };
+  }
+
+  const rows = (target: HTMLElement) =>
+    [...target.querySelectorAll<HTMLElement>('[data-choice]')].map((row) => row.dataset.choice);
+  const lists = (target: HTMLElement, row: string) => [
+    ...target.querySelectorAll<HTMLSelectElement>(`[data-choice="${row}"] select`),
+  ];
+  function choose(select: HTMLSelectElement, value: string) {
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+  }
+
+  it('has a row for what the document has, asks for what was chosen, and keeps it with the document', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    project.keepPrint(PROJECT, { for: 'archive' });
+    const make = vi.fn(async () => ({ path: '/w.docx', also: [], warnings: [], missing: [] }));
+    const { target, dialog } = await opened(project, make);
+    expect(rows(target)).toEqual(['look', 'page', 'edges', 'fields', 'a/l']);
+    choose(lists(target, 'look')[0], 'plain');
+    // Where a number stands in its line is asked where it is to stand there.
+    expect(lists(target, 'a/l')).toHaveLength(1);
+    choose(lists(target, 'a/l')[0], 'line');
+    const [, place, by] = lists(target, 'a/l');
+    expect([place.value, by.value]).toEqual(['before', 'tab']);
+    choose(by, '3');
+    api.save.mockResolvedValue('/w.docx');
+    press(target, 'Export…');
+    await settle();
+    const [, , asked] = make.mock.calls[0] as unknown as [string, string, { choices: object }];
+    const chosen = { look: 'plain', numberings: { 'a/l': { way: 'line', spaces: 3 } } };
+    expect(asked.choices).toMatchObject(chosen);
+    // What a PDF is made for is kept beside it.
+    expect(project.documentOf(PROJECT).settings.print).toMatchObject({
+      for: 'archive',
+      files: chosen,
+    });
+    await unmount(dialog);
+    const again = await opened(project);
+    expect(lists(again.target, 'look')[0].value).toBe('plain');
+    await unmount(again.dialog);
+  });
+
+  it('is asked by a set that the writer saved, in every document, until the set is deleted', async () => {
+    const { settings } = await import('$lib/state/settings.svelte');
+    settings.value.exportSets = [];
+    const { target, dialog } = await opened(new Project(null));
+    choose(lists(target, 'edges')[0], 'none');
+    press(target, 'Save as…');
+    const name = target.querySelector<HTMLInputElement>('.sets input')!;
+    name.value = 'The press';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    press(target, 'Save');
+    expect(settings.value.exportSets.map((set) => set.name)).toEqual(['The press']);
+    await unmount(dialog);
+
+    const other = await opened(new Project(null));
+    const sets = other.target.querySelector<HTMLSelectElement>('.sets select')!;
+    expect(lists(other.target, 'edges')[0].value).toBe('pages');
+    choose(sets, 'The press');
+    expect(lists(other.target, 'edges')[0].value).toBe('none');
+    press(other.target, 'Delete');
+    expect(settings.value.exportSets).toEqual([]);
+    await unmount(other.dialog);
+  });
+});

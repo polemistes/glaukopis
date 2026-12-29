@@ -8,6 +8,7 @@
 import {
   documentExport,
   documentExportStop,
+  type Choices,
   type DocumentRequest,
   type Exported,
   type Target,
@@ -259,6 +260,8 @@ export async function printDocument(
 export interface ExportAsked {
   /** For LaTeX: the citations stay commands of BibLaTeX. */
   biblatex?: boolean;
+  /** For Word and Writer: what of the pages goes into the file. */
+  choices?: Choices;
   /** The making ends when this is aborted: it then fails, and nothing is written. */
   signal?: AbortSignal;
   /** For a PDF: what it is made for; a screen where nothing is said. */
@@ -314,7 +317,7 @@ export async function exportDocument(
   path: string,
   asked: ExportAsked = {},
 ): Promise<Exported> {
-  const { biblatex = false, signal } = asked;
+  const { biblatex = false, choices, signal } = asked;
   if (target === 'pdf') return exportPages(project, at, path, asked);
   const ticket = newId();
   const stop = () => void documentExportStop(ticket).catch(() => {});
@@ -322,7 +325,13 @@ export async function exportDocument(
   signal?.throwIfAborted();
   signal?.addEventListener('abort', stop, { once: true });
   try {
-    return await documentExport(request, target, path, { biblatex }, ticket);
+    return await documentExport(
+      request,
+      target,
+      path,
+      { biblatex, ...(choices ? { choices } : {}) },
+      ticket,
+    );
   } finally {
     signal?.removeEventListener('abort', stop);
   }

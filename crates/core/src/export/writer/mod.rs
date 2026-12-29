@@ -62,7 +62,11 @@ pub fn pattern(default: &[u8], f: &Form, p: &Particulars) -> Result<Vec<u8>> {
 pub fn finished(bytes: &[u8], f: &Form, properties: &Properties) -> Result<Vec<u8>> {
     rewrite(bytes, |files| {
         let formulas = formulas::found(files);
-        let written = content::written(&content::fields(&text_of(files, "content.xml")?), f, &formulas)?;
+        let written = content::written(
+            &content::notes_beside(&content::fields(&text_of(files, "content.xml")?), f),
+            f,
+            &formulas,
+        )?;
         put(files, "content.xml", styles::with_lands(&written.content));
         formulas::set(files, f, &written.numbered);
         let mut said = text_of(files, "styles.xml")?;

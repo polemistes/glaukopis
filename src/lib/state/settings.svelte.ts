@@ -83,8 +83,24 @@ export function snippetImagesOf(kept: unknown): SnippetImages {
 /** How the diagram numbers its boxes: as the document prints the headings, every element from the element in view, or not at all. */
 export type DiagramNumbers = 'printed' | 'tree' | 'hidden';
 
+/** What the writer chose of files for Word and Writer, under a name (`print/choices.ts`, which reads what was chosen). */
+export interface ChoiceSet {
+  name: string;
+  choices: unknown;
+}
+
+/** The sets as they were kept: those that have a name. */
+export function exportSetsOf(kept: unknown): ChoiceSet[] {
+  const all: Partial<ChoiceSet>[] = Array.isArray(kept) ? kept.filter((one) => !!one) : [];
+  return all.flatMap(({ name, choices }) =>
+    typeof name === 'string' && name.trim() ? [{ name, choices }] : [],
+  );
+}
+
 /** What is kept in the settings beyond what `api/system.ts` declares. */
 export interface MoreSettings {
+  /** What the writer chose of files for Word and Writer, by names of their own: one for each who receives files. */
+  exportSets: ChoiceSet[];
   /**
    * Whether the number a heading will print stands before its name in the
    * text view. Shown, unless turned off; the outline
@@ -317,6 +333,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   cutsInto: cutsIntoOf(kept.cutsInto),
   surfacesUnfolded: kept.surfacesUnfolded === true,
   projectsSort: projectsSortOf(kept.projectsSort),
+  exportSets: exportSetsOf(kept.exportSets),
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',

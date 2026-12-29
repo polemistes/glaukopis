@@ -5,6 +5,7 @@ use std::path::Path;
 use serde::Serialize;
 use tauri::State;
 
+use glaukopis_core::export::choices::Offered;
 use glaukopis_core::export::{self, Context, ExportOptions, Exported, Request, Target};
 use glaukopis_core::styles::{Found, StyleSummary};
 use glaukopis_core::tools::Tools;
@@ -137,6 +138,12 @@ pub fn document_export(
     with_context(&state, Of::Copy, &state.exporting, |ctx| {
         export::export_until(ctx, &request, target, Path::new(&path), &options.unwrap_or_default(), &work.stop)
     })
+}
+
+/// What of the pages a document has that can be chosen of a file for Word or Writer. Nothing is made for it.
+#[tauri::command(async)]
+pub fn document_offered(request: Request) -> Offered {
+    export::choices::offered(&request)
 }
 
 /// Stops the making of a file that goes on.

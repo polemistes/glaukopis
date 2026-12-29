@@ -23,6 +23,13 @@ impl Edits {
         self.put(node.range(), "");
     }
 
+    /// A part of the text with all that is about it done.
+    pub fn done_within(self, text: &str, within: Range<usize>) -> String {
+        let moved = |(at, new): (Range<usize>, String)| (at.start - within.start..at.end - within.start, new);
+        let its = self.0.into_iter().filter(|(at, _)| within.start <= at.start && at.end <= within.end);
+        Edits(its.map(moved).collect()).done(&text[within.clone()])
+    }
+
     /// The text with all of it done. Of two that are about the same, the one that begins first holds.
     pub fn done(mut self, text: &str) -> String {
         // What is put before a thing stands before what is put in its place.
@@ -73,7 +80,9 @@ pub fn inner(node: Node, text: &str) -> usize {
 /// The words of a paragraph, what stands in it that is no words left out; a line that ends as a space.
 pub fn words(node: Node) -> String {
     let mut out = String::new();
-    for n in node.descendants() {
+    // What stands in a text box that hangs on it is no words of it.
+    let own = |n: &Node| !n.ancestors().take_while(|of| *of != node).any(|of| is(of, "txbxContent"));
+    for n in node.descendants().filter(own) {
         if is(n, "t") {
             out.push_str(n.text().unwrap_or(""));
         } else if is(n, "br") || is(n, "tab") {
@@ -86,13 +95,14 @@ pub fn words(node: Node) -> String {
 /// What is said of a paragraph itself, put where Word wants it: `said` is
 /// whole elements, each taking the place of one of its name that is there.
 pub fn say(edits: &mut Edits, paragraph: Node, text: &str, said: &[(&str, String)]) {
-    const ORDER: [&str; 17] = [
+    const ORDER: [&str; 18] = [
         "pStyle",
         "keepNext",
         "keepLines",
         "pageBreakBefore",
         "widowControl",
         "numPr",
+        "suppressLineNumbers",
         "pBdr",
         "shd",
         "tabs",

@@ -4,13 +4,16 @@
 //! the margin, and a page begun by the paragraph that stands first on it.
 
 use std::collections::{HashMap, HashSet};
+use std::fmt::Write as _;
 
 use roxmltree::{Document, Node};
 
 use super::edits::{Edits, child, inner, is, run_style, say, style, value, words};
 use super::styles::{indents, is_by_lines, is_fixed, jc, number_of};
 use super::{W, style_id, twips};
-use crate::export::form::{Align, Annotations, Form, Set};
+use crate::export::form::{Align, Form, MarginNotes, Set};
+use crate::export::frames::{Frame, about};
+use crate::export::numbers::{ANNOTATION, AT_A_TAB, BEFORE_WORDS};
 use crate::export::package::xml;
 
 const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
@@ -34,6 +37,8 @@ struct Known<'a> {
     by_lines: HashMap<String, &'a Set>,
     /// The id of the style of the ordinary kind.
     text: String,
+    /// The styles of what can stand at the end of a line.
+    asides: HashSet<String>,
     /// How a caption stands, by the id of its style.
     captions: HashMap<String, Align>,
 }
@@ -58,6 +63,7 @@ impl<'a> Known<'a> {
             captions: f.captions().into_iter().map(|(kind, _)| (style_id(&kind.style), kind.set.align)).collect(),
             by_lines: kinds().filter(|(_, set)| is_by_lines(set)).map(|(name, set)| (style_id(name), set)).collect(),
             text: style_id(f.ordinary()),
+            asides: f.numbered_by.values().map(|of| style_id(&of.style)).chain([ANNOTATION.to_owned()]).collect(),
         }
     }
 }
@@ -130,7 +136,8 @@ fn is_page_break(node: Node) -> bool {
 
 /// Has something in it that is higher than its letters are.
 fn is_high(paragraph: Node) -> bool {
-    paragraph.descendants().any(|n| is(n, "drawing") || is(n, "pict") || n.has_tag_name((M, "oMath")))
+    let is_in_line = |n: Node| n.has_tag_name((DRAWING, "inline")) || is(n, "pict") || n.has_tag_name((M, "oMath"));
+    paragraph.descendants().any(is_in_line)
 }
 
 /// Is a formula on a line of its own, with no words beside it.
@@ -341,10 +348,16 @@ fn set_paragraph(
     if let Some(number) = known.numbers.get(had) {
         set_number(p, number.as_deref(), known.rooms.get(had).copied().unwrap_or(0.5), edits);
     }
-    if let Some(at) = known.indents.get(is_now.as_str()).or(known.indents.get(had)).filter(|_| table.is_none()) {
-        // Where the first line is said to begin otherwise already, it does so with words beside it too.
-        let at = if said.iter().any(|(tag, _)| *tag == "ind") { (at.0, at.1, 0.0) } else { *at };
-        hang_aside(p, at, known, &mut said, edits);
+    let at = known.indents.get(is_now.as_str()).or(known.indents.get(had)).filter(|_| table.is_none() && !f.plain);
+    // Where the first line is said to begin otherwise already, it does so with words beside it too.
+    let is_begun = said.iter().any(|(tag, _)| *tag == "ind");
+    hang_aside(p, at.map(|at| if is_begun { (at.0, at.1, 0.0) } else { *at }), known, &mut said, edits);
+    // Where Word counts lines, all that are not told that they are counted are not.
+    if f.counted_by.is_some() && !p.children().any(|n| n.is_comment() && n.text() == Some("gk:counted")) {
+        said.push(("suppressLineNumbers", "<w:suppressLineNumbers/>".into()));
+    }
+    if f.plain {
+        said.retain(|(tag, _)| matches!(*tag, "pStyle" | "outlineLvl" | "suppressLineNumbers"));
     }
     say(edits, p, text, &said);
 }
@@ -410,52 +423,65 @@ fn set_number(p: Node, style: Option<&str>, room: f64, edits: &mut Edits) {
 
 // ---- lines, and what stands beside them
 
-/// The style of the words that the writer put in the margin beside a line.
-const MARGIN: &str = "VerseMargin";
-
-/// A run is of the words beside its line.
-fn is_aside(run: Node) -> bool {
-    run_style(run) == Some(MARGIN)
+/// A run is of the words that stand at the end of a line and are to come at a tab (`export/numbers.rs`).
+fn is_aside(run: Node, known: &Known) -> bool {
+    run_style(run).is_some_and(|style| known.asides.contains(style)) && words(run).starts_with(AT_A_TAB)
 }
 
-/// Takes the words beside a line out of its runs, at the end of which they stand; none where there are none.
-fn aside_in(runs: &mut Vec<Node>) -> Option<String> {
-    let from = runs.iter().rposition(|run| !is_aside(*run)).map_or(0, |last| last + 1);
-    let said: String = runs.drain(from..).map(words).collect();
-    let said = said.trim_matches(['\u{a0}', ' ']);
-    (!said.is_empty()).then(|| said.to_owned())
-}
-
-/// What is said of a paragraph so that such words stand in the margin, by a tab, and what is written after its own words.
-/// The text begins `start` in, and its first line `first` further.
-fn hung(said: &str, (start, end, first): (f64, f64, f64), f: &Form) -> (Vec<(&'static str, String)>, String) {
-    let Annotations { set, gap } = &f.annotations;
-    let size = if set.size > 0.0 { set.size } else { f.text.set.size };
-    let wide = gap + said.chars().count() as f64 * size * 0.6 + 4.0;
-    let tabs = format!("<w:tabs><w:tab w:val=\"left\" w:pos=\"{}\"/></w:tabs>", twips(f.page.text_width() + gap));
-    let run = format!(
-        "<w:r><w:tab/></w:r><w:r><w:rPr><w:rStyle w:val=\"{MARGIN}\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>",
-        xml(said)
-    );
-    // The paragraph goes over the margin, where its last line has them.
-    let end = if wide > 0.0 { -wide } else { end };
-    (vec![("tabs", tabs), ("ind", indents(start, end, first))], run)
-}
-
-/// The words beside a paragraph of prose stand in the margin, where no other line in it has any.
-fn hang_aside(p: Node, room: (f64, f64, f64), known: &Known, said: &mut Vec<(&str, String)>, edits: &mut Edits) {
-    let mut runs: Vec<Node> = p.children().filter(|n| n.is_element() && !is(*n, "pPr")).collect();
-    let all = runs.clone();
-    let beside = aside_in(&mut runs);
-    if runs.len() == all.len() || runs.iter().any(|run| is_aside(*run)) {
-        return;
+/// The words beside a paragraph stand in the margin, by a tab, where it is one line of the writer's; and anywhere else they come
+/// at the next tab of their line.
+fn hang_aside(
+    p: Node,
+    room: Option<(f64, f64, f64)>,
+    known: &Known,
+    said: &mut Vec<(&str, String)>,
+    edits: &mut Edits,
+) {
+    let f = known.f;
+    let runs: Vec<Node> = p.children().filter(|n| n.is_element() && !is(*n, "pPr")).collect();
+    let asides: Vec<Node> = runs.iter().copied().filter(|run| is_aside(*run, known)).collect();
+    // A number that stands before its line by a tab: where the words after it begin is said, since Word keeps none of its own
+    // stops before one that a paragraph has.
+    let begins = runs.iter().position(|run| !run_style(*run).is_some_and(|style| known.asides.contains(style)));
+    let is_before = begins.is_some_and(|n| n > 0 && child(runs[n], "tab").is_some());
+    let mut stops = String::new();
+    if let Some((start, _, first)) = room.filter(|_| is_before) {
+        let _ = write!(stops, "<w:tab w:val=\"left\" w:pos=\"{}\"/>", twips(start + first + BEFORE_WORDS));
     }
-    all[runs.len()..].iter().for_each(|run| edits.remove(*run));
-    let Some(beside) = beside else { return };
-    let (hung, tail) = hung(&beside, room, known.f);
+    let mut stopping = |stops: String| {
+        if !stops.is_empty() {
+            said.push(("tabs", format!("<w:tabs>{stops}</w:tabs>")));
+        }
+    };
+    if asides.is_empty() {
+        return stopping(stops);
+    }
+    for run in &asides {
+        // The spaces that stood for it.
+        if let Some(text) = child(*run, "t").and_then(|t| t.text().map(|text| (t.range(), text))) {
+            let said = xml(text.1.trim_start_matches('\u{a0}'));
+            edits.put(text.0, format!("<w:t xml:space=\"preserve\">{said}</w:t>"));
+        }
+        edits.insert(run.range().start, "<w:r><w:tab/></w:r>");
+    }
+    let is_one_line = !runs.iter().any(|run| child(*run, "br").is_some());
+    let at_the_end = runs[runs.len() - asides.len()..].iter().all(|run| is_aside(*run, known));
+    let Some((start, _, first)) = room.filter(|_| is_one_line && at_the_end) else { return stopping(stops) };
+    let gap = f.annotations.gap;
+    let column = f.page.column_width();
+    let own: String = runs.iter().filter(|run| !is_aside(**run, known)).map(|run| words(*run)).collect();
+    if start + 0.85 * about(&own, f.text.set.size) > column {
+        // Of a paragraph that is longer than a line the last has them, and they stand at the side of the text.
+        let _ = write!(stops, "<w:tab w:val=\"right\" w:pos=\"{}\"/>", twips(column));
+        return stopping(stops);
+    }
+    let size = if f.annotations.set.size > 0.0 { f.annotations.set.size } else { f.text.set.size };
+    let wide: f64 = asides.iter().map(|run| gap + words(*run).trim().chars().count() as f64 * size * 0.6 + 4.0).sum();
+    let _ = write!(stops, "<w:tab w:val=\"left\" w:pos=\"{}\"/>", twips(column + gap));
+    stopping(stops);
     said.retain(|(tag, _)| *tag != "ind");
-    said.extend(hung);
-    edits.insert(p.range().end - "</w:p>".len(), tail);
+    // The paragraph goes over the margin, where its line has them.
+    said.push(("ind", indents(start, -wide, first)));
 }
 
 /// A paragraph made anew.
@@ -471,6 +497,50 @@ pub fn paragraph(said: &[(&str, String)], inner: &str) -> String {
 }
 
 // ---- the notes
+
+/// The notes that stand beside the text on the pages, each in a text box beside the line that calls it, with its number in
+/// both: the text with them, and Word's own notes without them.
+pub fn notes_beside(text: &str, notes: &str, f: &Form) -> (String, Option<String>) {
+    let as_it_was = || (text.to_owned(), None);
+    let Some(MarginNotes { side, gap, width, .. }) = f.notes.beside else { return as_it_was() };
+    let (Ok(tree), Ok(of_notes)) = (Document::parse(text), Document::parse(notes)) else { return as_it_was() };
+    let by_id: HashMap<&str, Node> = of_notes
+        .descendants()
+        .filter(|n| is(*n, "footnote") && value(*n, "type").is_none())
+        .filter_map(|n| Some((value(n, "id")?, n)))
+        .collect();
+    let (mut edits, mut without) = (Edits::default(), Edits::default());
+    let calls = tree.descendants().filter(|n| is(*n, "footnoteReference"));
+    for (nth, call) in calls.enumerate() {
+        let (Some(note), Some(run)) = (value(call, "id").and_then(|id| by_id.get(id)), call.parent()) else { continue };
+        let lines = (about(&words(*note), f.notes.foot.size) / width.max(1.0)).ceil().max(1.0);
+        let frame = Frame { grows: true, ..Frame::in_margin(side, gap, width, lines * f.notes.foot.line) };
+        let [open, close] = frame.word(1_000 + nth as u32, f);
+        // What is in it, with its number as words; a link would lead by the file of the notes, and is the words alone.
+        let mut inner = Edits::default();
+        for n in note.descendants() {
+            if is(n, "footnoteRef") {
+                inner.put(n.range(), format!("<w:t>{}</w:t>", nth + 1));
+            } else if is(n, "hyperlink") {
+                let (from, to) = (inner_of(n, notes), n.range().end - "</w:hyperlink>".len());
+                inner.put(n.range().start..from, "");
+                inner.put(to..n.range().end, "");
+            }
+        }
+        let range = note.range();
+        let within = inner_of(*note, notes)..range.end - "</w:footnote>".len();
+        let said = inner.done_within(notes, within);
+        edits.put(call.range(), format!("<w:t>{}</w:t>", nth + 1));
+        edits.insert(run.range().end, format!("{open}{said}{close}"));
+        without.remove(*note);
+    }
+    (edits.done(text), Some(without.done(notes)))
+}
+
+/// Where the inner of an element begins.
+fn inner_of(node: Node, text: &str) -> usize {
+    inner(node, text)
+}
 
 /// The notes at the foot of the pages, and the line that parts them from the text as the design has it.
 pub fn notes(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
@@ -490,7 +560,7 @@ pub fn notes(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
                 } else {
                     String::new()
                 };
-                let room = (f.page.text_width() - n.line).max(0.0);
+                let room = (f.page.column_width() - n.line).max(0.0);
                 edits.put(
                     p.range(),
                     format!(

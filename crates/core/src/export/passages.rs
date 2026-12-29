@@ -323,9 +323,13 @@ impl Converter<'_> {
             if let Some(before) = &before {
                 inset.extend(self.after(before, steps));
             }
-            let mut inner = self.inlines(line.content);
-            self.beside(&mut inner, line.mark.and_then(|m| m.margin), inset);
+            let margin = line.mark.and_then(|m| m.margin);
+            let with = self.beside_line(line.content, margin);
+            let mut inner = self.inlines(with.content);
+            self.beside(&mut inner, margin.filter(|_| !spaced), inset);
+            out.extend(with.before);
             out.extend(inner);
+            out.extend(with.after);
             if let Some(kind) = kind.filter(|_| !line.blank) {
                 let steps = steps + own;
                 let now = Before { steps, base: steps, after: before.map(Box::new), words: words_of(line.content) };
@@ -1040,13 +1044,13 @@ mod tests {
     }
 
     #[test]
-    fn a_number_at_a_place_is_in_no_file_yet_and_the_words_in_the_margin_are() {
+    fn a_place_that_nothing_numbers_says_nothing_and_the_words_in_the_margin_are_there() {
         let keys = HashMap::new();
         let said = mark().number("1").numbered("l", json!({"number": "7"})).margin("ia.").done();
         let prose = vec![Block::paragraph(vec![said, text("Sing, "), Inline::place("v"), text("goddess.")])];
         let of = |flavour| flat(&Value::Array(written(&converter(&keys, flavour), &prose)));
         assert_eq!(of(Flavour::Latex), "Sing, goddess.\\linemargin{ia.}\n");
-        assert_eq!(of(Flavour::Docx), "Sing, goddess.[verse-margin:\u{a0}\u{a0}ia.]\n");
+        assert_eq!(of(Flavour::Docx), "Sing, goddess.\u{a0}\u{a0}ia.\n");
     }
 
     #[test]

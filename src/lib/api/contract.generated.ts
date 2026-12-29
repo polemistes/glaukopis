@@ -9051,6 +9051,47 @@ export const exportedDocument: documents.Exported = {
   ]
 };
 
+export const choices: documents.Choices = {
+  "annotations": {
+    "place": "before",
+    "spaces": 2,
+    "way": "line"
+  },
+  "boxes": "near",
+  "breaks": "none",
+  "columns": "pages",
+  "edges": "none",
+  "fields": "words",
+  "look": "plain",
+  "notes": "frames",
+  "numberings": {
+    "a/l": {
+      "place": "before",
+      "spaces": 2,
+      "way": "counted"
+    }
+  },
+  "page": "none"
+};
+
+export const offered: documents.Offered = {
+  "annotations": true,
+  "boxes": true,
+  "breaks": true,
+  "columns": true,
+  "edges": true,
+  "fields": true,
+  "notes": true,
+  "numberings": [
+    {
+      "key": "a/l",
+      "name": "Verses",
+      "numbers": "lines",
+      "position": "left"
+    }
+  ]
+};
+
 export const styleFound: documents.StyleFound[] = [
   {
     "fields": [

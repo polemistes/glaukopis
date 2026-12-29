@@ -254,7 +254,7 @@ fn latex_keeps_the_citations_for_biblatex_where_that_is_asked() {
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
     assert!(text.contains("Nagy 1979, 73"));
-    let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
+    let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true, ..Default::default() }).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
     assert!(text.contains("\\printbibliography[title={Bibliography}]"), "{text}");
     assert!(text.contains("\\autocite[73]{nagy1979}") || text.contains("\\autocite[\\pno~73]{nagy1979}"), "{text}");
@@ -268,14 +268,14 @@ fn latex_keeps_the_citations_for_biblatex_where_that_is_asked() {
         vec![part("bibliography", "Works cited", "e-works", ""), part("appendix", "Tables", "e-tables", "Rows.")];
     let body = crate::document::Placed::Sections(0, r.document.sections.len());
     r.document.order = Some(vec![body, crate::document::Placed::Part(0), crate::document::Placed::Part(1)]);
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true, ..Default::default() }).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
     assert_eq!(text.matches("\\printbibliography").count(), 1, "{text}");
     let printed = at(&text, "\\printbibliography[heading=none]");
     assert!(at(&text, "{Works cited}") < printed && printed < at(&text, " Tables}"), "{text}");
     r.document.parts.remove(0);
     r.document.order.as_mut().unwrap().truncate(2);
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true, ..Default::default() }).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
     assert!(!text.contains("\\printbibliography") && text.contains("\\end{document}"), "{text}");
     assert!(text.contains("\\autocite"), "{text}");

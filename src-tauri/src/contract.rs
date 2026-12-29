@@ -1059,6 +1059,38 @@ fn what_is_sent_is_what_the_interface_declares() {
         names: [("ss01".into(), "Crossed W".into())].into(),
         formulas: false,
     };
+    // Every choice of a file for Word or Writer with what is not at first, so that each name is there.
+    let choices = {
+        use glaukopis_core::export::choices::*;
+        let beside = Beside { way: Way::Line, place: Some(InLine::Before), spaces: Some(2) };
+        Choices {
+            look: Look::Plain,
+            page: OfPages::None,
+            edges: OfPages::None,
+            breaks: OfPages::None,
+            columns: Columns::Pages,
+            fields: FieldsAs::Words,
+            notes: NotesAs::Frames,
+            boxes: Boxes::Near,
+            annotations: beside,
+            numberings: [("a/l".to_owned(), Beside { way: Way::Counted, ..beside })].into(),
+        }
+    };
+    let offered = glaukopis_core::export::choices::Offered {
+        edges: true,
+        breaks: true,
+        columns: true,
+        fields: true,
+        notes: true,
+        boxes: true,
+        annotations: true,
+        numberings: vec![glaukopis_core::export::choices::NumberingOffered {
+            key: "a/l".into(),
+            name: Some("Verses".into()),
+            numbers: glaukopis_core::document::numberings::Numbers::Lines,
+            position: glaukopis_core::document::numberings::NumberPosition::Left,
+        }],
+    };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
         also: vec!["/data/wrath.bib".into()],
@@ -1736,6 +1768,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("fontFile", "pages.FontFile", &font_file);
     put("profileFile", "pages.ProfileFile", &profile_file);
     put("exportedDocument", "documents.Exported", &exported_document);
+    put("choices", "documents.Choices", &choices);
+    put("offered", "documents.Offered", &offered);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);
     put("ownWords", "words.OwnWordsOf[]", &own_words);

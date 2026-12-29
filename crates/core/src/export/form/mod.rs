@@ -25,6 +25,7 @@ use std::sync::OnceLock;
 use crate::document::Inline;
 pub use crate::document::Stand;
 use crate::document::kinds::Family;
+use crate::tr;
 pub(crate) use glaukopis_pages::{Align, Begins, Caps};
 use glaukopis_pages::{Flat, Listed, Written};
 
@@ -166,6 +167,11 @@ pub struct Page {
     pub outer: f64,
     /// Pages face each other, and one at the left has the spine at its right.
     pub facing: bool,
+    /// Their size and margins are written: else they are left to Word and Writer.
+    pub said: bool,
+    /// How many columns the text stands in, and the room between them.
+    pub columns: u32,
+    pub gap: f64,
     /// How its pages are numbered from the first, where no element says otherwise ([`There::numbers`]).
     pub numbers: PageNumbering,
     /// Some pages are not counted, which a kind of file counts all the same: that is told.
@@ -178,6 +184,12 @@ impl Page {
     /// How wide the text is.
     pub fn text_width(&self) -> f64 {
         (self.width - self.inner - self.outer).max(72.0)
+    }
+
+    /// How wide a column of it is.
+    pub fn column_width(&self) -> f64 {
+        let columns = f64::from(self.columns.max(1));
+        ((self.text_width() - self.gap * (columns - 1.0)) / columns).max(36.0)
     }
 }
 
@@ -324,12 +336,32 @@ impl Kind {
     }
 }
 
-/// The words that the writer put in the margin beside lines, at the right of the text: how far from that they stand, and
+/// A side of the text: at the left or the right, or by the page, at the spine or across from it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    Left,
+    Right,
+    Inner,
+    Outer,
+}
+
+/// The words that the writer put in the margin beside lines: at which side, how far from the text they stand, and
 /// how they look.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Annotations {
+    pub side: Side,
     pub gap: f64,
     pub set: Set,
+}
+
+/// Notes that stand in a box beside the text on the pages.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MarginNotes {
+    pub side: Side,
+    pub gap: f64,
+    pub width: f64,
+    /// How far the text stands from the inner and the outer edge of the page, where it leaves room for them.
+    pub text: (f64, f64),
 }
 
 /// How far they are from the text.
@@ -358,6 +390,8 @@ pub struct Notes {
     pub line_width: f64,
     pub line_colour: String,
     pub after: f64,
+    /// Where they stand beside the text, and are to stand there in the file.
+    pub beside: Option<MarginNotes>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -528,13 +562,69 @@ pub struct MadeFor<'a> {
     pub word_processor: bool,
 }
 
-/// How the numbers of a numbering are written that stand in the text (`export/numbers.rs`).
+impl Numbered {
+    /// The number of the first line, where that is said and is no other than a whole number.
+    pub fn begins(&self) -> Option<u32> {
+        self.of.begin.as_deref()?.trim().parse().ok()
+    }
+
+    /// How its numbers look where most of them stand.
+    pub fn usual_set(&self) -> &Set {
+        if self.side().is_some() { &self.margin_set } else { &self.set }
+    }
+}
+
+/// How the numbers of a numbering are written (`export/numbers.rs`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Numbered {
     /// What the style of its numbers is called in Word and Writer.
     pub style: String,
-    /// How they look, told against the running text.
+    /// How they look where they stand in the text, told against that, and in a margin.
     pub set: Set,
+    pub margin_set: Set,
+    /// The numbering itself, and how far its numbers stand from the text in a margin.
+    pub of: crate::document::numberings::Numbering,
+    pub gap: f64,
+    /// It reaches some of the text.
+    pub reaches: bool,
+}
+
+impl Numbered {
+    /// The side of the margin that its numbers stand in; nothing where they stand in the text.
+    pub fn side(&self) -> Option<Side> {
+        Side::of(self.of.margin()?)
+    }
+
+    /// As one of which can be chosen how its numbers are in a file: one whose numbers stand in a margin.
+    pub fn offered(&self, key: &str) -> Option<super::choices::NumberingOffered> {
+        let position = self.of.margin().filter(|_| self.reaches)?;
+        let name = self.of.name.clone().filter(|name| !name.trim().is_empty());
+        Some(super::choices::NumberingOffered { key: key.to_owned(), name, numbers: self.of.numbers, position })
+    }
+}
+
+impl Side {
+    /// Of where a number stands, where that is a margin.
+    pub fn of(position: crate::document::numberings::NumberPosition) -> Option<Side> {
+        use crate::document::numberings::NumberPosition;
+        Some(match position {
+            NumberPosition::Left => Side::Left,
+            NumberPosition::Right => Side::Right,
+            NumberPosition::Inner => Side::Inner,
+            NumberPosition::Outer => Side::Outer,
+            NumberPosition::Text | NumberPosition::Above => return None,
+        })
+    }
+
+    /// The side across from it.
+    pub fn across(self) -> Side {
+        match self {
+            Side::Left => Side::Right,
+            Side::Right => Side::Left,
+            Side::Inner => Side::Outer,
+            Side::Outer => Side::Inner,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -594,6 +684,12 @@ pub struct Form {
     pub refers: HashMap<(String, String), String>,
     /// The numberings of the document, by their keys there.
     pub numbered_by: BTreeMap<String, Numbered>,
+    /// The numbering that Word or Writer is to count itself, by its key.
+    pub counted_by: Option<String>,
+    /// Every style is there by its name, and nothing is said of how it looks.
+    pub plain: bool,
+    /// Boxes show something on the pages that the running text does not hold.
+    pub boxed: bool,
 }
 
 impl Default for Form {
@@ -613,6 +709,25 @@ impl Form {
     /// The style of a name by its name in the design; that of the first level for one that is not there.
     pub fn name(&self, style: &str) -> &Name {
         self.names.iter().find(|name| name.style == style).unwrap_or(&self.names[0])
+    }
+
+    /// The numbering that Word or Writer is to count itself.
+    pub fn counted(&self) -> Option<&Numbered> {
+        self.numbered_by.get(self.counted_by.as_ref()?)
+    }
+
+    /// What a numbering is called, by its key: its name, or what it numbers.
+    pub fn numbering_called(&self, key: &str) -> String {
+        use crate::document::numberings::Numbers;
+        let Some(of) = self.numbered_by.get(key).map(|of| &of.of) else { return String::new() };
+        let named = of.name.as_deref().map(str::trim).filter(|name| !name.is_empty()).map(str::to_owned);
+        named.unwrap_or_else(|| match of.numbers {
+            Numbers::Passages => tr!("core-export-numbers-passages"),
+            Numbers::Paragraphs => tr!("core-export-numbers-paragraphs"),
+            Numbers::Lines => tr!("core-export-numbers-lines"),
+            Numbers::PageLines => tr!("core-export-numbers-page-lines"),
+            Numbers::Places => tr!("core-export-numbers-places"),
+        })
     }
 
     /// Every kind that the document has a style of, those of the document first.

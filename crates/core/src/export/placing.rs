@@ -285,7 +285,7 @@ impl Converter<'_> {
         match self.extras.flavour {
             Flavour::Docx => {
                 let within = place.around || place.beside;
-                let room = self.extras.form.page.text_width() * if within { place.share } else { 1.0 };
+                let room = self.extras.form.page.column_width() * if within { place.share } else { 1.0 };
                 // What holds it has some room of its own at each side (the style `Layout` of `export/word/`).
                 let room = if within { room - 2.0 * super::word::LAYOUT_SIDES } else { room };
                 format!("{:.2}pt", room * width.clamp(0.02, 1.0))
@@ -403,7 +403,7 @@ impl Converter<'_> {
         let form = &self.extras.form;
         // A letter is some half of its size wide.
         let letter = form.ruled.cell.size.max(1.0) * 0.48;
-        let (letters, beside) = (form.page.text_width() / letter, 2.0 * form.ruled.cell_sides / letter);
+        let (letters, beside) = (form.page.column_width() / letter, 2.0 * form.ruled.cell_sides / letter);
         let mut widths = table.widths(room, letters, beside, told);
         let shares = widths.clone();
         // Where a width is a share of what the table stands in, and not of
@@ -617,7 +617,7 @@ impl Converter<'_> {
                 }
             }
             Flavour::Docx if place.around => {
-                let width = twips(x.form.page.text_width() * share);
+                let width = twips(x.form.page.column_width() * share);
                 let mut out = vec![raw(
                     "openxml",
                     format!(
@@ -646,7 +646,7 @@ impl Converter<'_> {
                          text:anchor-type=\"paragraph\" svg:width=\"{width}\" draw:z-index=\"0\"><draw:text-box fo:min-height=\"0.2in\">",
                         side = if place.stand == Stand::Left { "Left" } else { "Right" },
                         n = x.frames.get(),
-                        width = inches(x.form.page.text_width() * share),
+                        width = inches(x.form.page.column_width() * share),
                     ),
                 )];
                 out.extend(parts.all());
@@ -726,7 +726,7 @@ impl Converter<'_> {
                 out.push(raw("latex", open));
             }
             Flavour::Docx => {
-                let whole = twips(x.form.page.text_width());
+                let whole = twips(x.form.page.column_width());
                 let each = whole / n as i64;
                 let columns: String = (0..n).map(|_| format!("<w:gridCol w:w=\"{each}\"/>")).collect();
                 out.push(raw(

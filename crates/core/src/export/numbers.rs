@@ -9,14 +9,33 @@
 
 use std::collections::{HashMap, HashSet};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
-use super::form::Numbered as Written;
-use super::pandoc::Converter;
+use super::choices::{Beside, InLine, Way};
+use super::form::{Numbered as Written, Side};
+use super::frames::{Frame, about};
+use super::pandoc::{Converter, Flavour};
 use crate::document::kinds::style_name;
 use crate::document::numberings::{NumberAt, NumberPosition, NumberSaid, Numbered, Numbering, Numbers, Refers};
 use crate::document::{Document, Inline, RefForm, Section, Step, walk_ways, walk_ways_mut};
 use glaukopis_pages::{Design, Told};
+
+/// The style of the words that the writer put in the margin beside a line, in Word and Writer.
+pub(super) const ANNOTATION: &str = "Annotation";
+/// What stands before words at the end of a line that are to come at a tab, in the same style as they: where that can be in
+/// the margin is known when the file is set right.
+pub(super) const AT_A_TAB: &str = "\u{a0}\u{a0}";
+
+/// How far from where a line begins its words do, after a number that stands before them by a tab.
+pub(super) const BEFORE_WORDS: f64 = 24.0;
+
+/// A line, and what stands beside it: before its words, and after them.
+#[derive(Default)]
+pub(super) struct WithBeside<'l> {
+    pub before: Vec<Value>,
+    pub content: &'l [Inline],
+    pub after: Vec<Value>,
+}
 
 /// The document counted, as its pages count it before they are made.
 pub(super) fn counted(doc: &Document, design: &Design, told: &[Told]) -> Numbered {
@@ -84,8 +103,26 @@ pub(super) fn written_into(doc: &mut Document, numbered: &Numbered) -> HashMap<(
 /// The numbers of one paragraph, each put before what it is of; and those of places, where they are.
 fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>, steps: &[Step]) {
     let printed = |one: &&NumberAt| one.number.printed.is_some();
-    let all: Vec<&NumberAt> = numbered.numbers(element, steps).iter().filter(printed).collect();
-    if all.is_empty() && !content.iter().any(|inline| matches!(inline, Inline::Place { .. })) {
+    let every = numbered.numbers(element, steps);
+    let all: Vec<&NumberAt> = every.iter().filter(printed).collect();
+    // The lines that a numbering of lines counts, whether their numbers are printed or not: Word and Writer can be asked to
+    // count them themselves. Those of the page are counted in a paragraph or not.
+    let of_lines = |n: usize| {
+        let of = &numbered.numberings()[n];
+        (of.numbers == Numbers::PageLines && numbered.refers(element, steps, 0, &of.id) != Refers::Nothing).then_some(n)
+    };
+    let of_page: Vec<usize> = numbered.all_reaching(element).iter().filter_map(|n| of_lines(*n)).collect();
+    let counts = |at: u32| -> Vec<usize> {
+        let of_writer = every.iter().filter(|one| {
+            one.at == at && one.number.label.is_some() && numbered.numberings()[one.n].numbers == Numbers::Lines
+        });
+        of_writer.map(|one| one.n).chain(of_page.iter().copied()).collect()
+    };
+    if all.is_empty()
+        && of_page.is_empty()
+        && every.is_empty()
+        && !content.iter().any(|inline| matches!(inline, Inline::Place { .. }))
+    {
         return;
     }
     let is_place = |one: &NumberAt| numbered.numberings()[one.n].numbers == Numbers::Places;
@@ -111,6 +148,11 @@ fn written(content: &mut Vec<Inline>, numbered: &Numbered, element: Option<&str>
             out.extend([place(one, Default::default()), Inline::Break]);
         }
         out.extend(mark);
+        out.extend(counts(at).into_iter().map(|n| Inline::Place {
+            numbering: numbered.key(n).to_owned(),
+            said: NumberSaid { counted: Some(true), ..NumberSaid::default() },
+            marks: Default::default(),
+        }));
         out.extend(beside.into_iter().map(|one| place(one, Default::default())));
     };
     let mut all_of = std::mem::take(content).into_iter().peekable();
@@ -207,7 +249,7 @@ pub(super) fn target_in(marks: &std::collections::BTreeMap<String, Value>) -> Op
 
 impl Converter<'_> {
     /// A number of a numbering that stands in the text, or on a line of its own above it: words, in the style of its
-    /// numbers. One that stands in a margin is in no file yet.
+    /// numbers. One that stands in a margin is as was chosen for its numbering in Word and Writer, and in no other file yet.
     pub(super) fn number(
         &self,
         key: &str,
@@ -216,11 +258,120 @@ impl Converter<'_> {
     ) -> Vec<Value> {
         let Some(number) = said.number.as_deref().filter(|number| !number.trim().is_empty()) else { return Vec::new() };
         if !matches!(said.position, Some(NumberPosition::Text | NumberPosition::Above)) {
-            return Vec::new();
+            // One at a place in the midst of a line has its words there, whichever side of the line was chosen.
+            let (before, after) = self.in_margin(key, number);
+            return [before, after].concat();
         }
         let mut words = Vec::new();
         super::pandoc::tokens(&number.replace(' ', "\u{a0}"), &mut words);
         self.wrap(self.in_style_of_numbers(self.extras.form.numbered_by.get(key), words), marks)
+    }
+
+    /// A number that stands in a margin, as was chosen for its numbering: what of it comes before its line, and after it.
+    fn in_margin(&self, key: &str, number: &str) -> (Vec<Value>, Vec<Value>) {
+        let x = &self.extras;
+        let nothing = Default::default;
+        let Some(of) = x.form.numbered_by.get(key).filter(|_| x.has_styles() && !x.is_apart()) else {
+            return nothing();
+        };
+        let Some(side) = of.side() else { return nothing() };
+        let chosen = x.choices.numbering(key);
+        match chosen.way {
+            Way::Out => {
+                *x.left_out.borrow_mut().numbers.entry(key.to_owned()).or_default() += 1;
+                nothing()
+            }
+            Way::Counted => nothing(),
+            Way::Line => self.set_off_in_line(number, &of.style, chosen, side),
+            Way::Frames => (self.framed(number, &of.style, &of.margin_set, (side, of.gap)), Vec::new()),
+        }
+    }
+
+    /// Words that stand before or after the words of their line, set off from these by a tab or by spaces. By a tab at
+    /// the end of a line they come to stand in the margin, where they can (`word/right.rs`, `writer/content.rs`).
+    fn set_off_in_line(&self, words: &str, style: &str, chosen: Beside, side: Side) -> (Vec<Value>, Vec<Value>) {
+        let styled = |words: String| json!({"t": "Span", "c": [["", [], [["custom-style", style]]], [{"t": "Str", "c": words}]]});
+        let usual = if matches!(side, Side::Left | Side::Inner) { InLine::Before } else { InLine::After };
+        let spaces = |n: u8| json!({"t": "Str", "c": "\u{a0}".repeat(n.max(1).into())});
+        let words = words.trim().to_owned();
+        match (chosen.place.unwrap_or(usual), chosen.spaces) {
+            (InLine::Before, None) => (vec![styled(words), self.tab()], Vec::new()),
+            (InLine::Before, Some(n)) => (vec![styled(words), spaces(n)], Vec::new()),
+            (InLine::After, None) => (Vec::new(), vec![styled(format!("{AT_A_TAB}{words}"))]),
+            (InLine::After, Some(n)) => (Vec::new(), vec![spaces(n), styled(words)]),
+        }
+    }
+
+    /// Words in a small text box in the margin, hung on the letter that comes next.
+    fn framed(&self, words: &str, style: &str, set: &super::form::Set, (side, gap): (Side, f64)) -> Vec<Value> {
+        let x = &self.extras;
+        let text = &x.form.text.set;
+        let size = if set.size > 0.0 { set.size } else { text.size };
+        let frame = Frame::in_margin(side, gap, about(words.trim(), size), text.line.max(size * 1.2));
+        x.frames.set(x.frames.get() + 1);
+        let nth = x.frames.get();
+        let (format, [open, close], paragraph, ends) = match x.flavour {
+            Flavour::Docx => (
+                "openxml",
+                frame.word(nth, &x.form),
+                format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/><w:jc w:val=\"{}\"/></w:pPr>", frame.stands()),
+                "</w:p>",
+            ),
+            _ => (
+                "opendocument",
+                frame.writer(nth, &x.form),
+                format!("<text:p text:style-name=\"GkBox_{}\">", frame.stands()),
+                "</text:p>",
+            ),
+        };
+        let inner =
+            vec![json!({"t": "Span", "c": [["", [], [["custom-style", style]]], [{"t": "Str", "c": words.trim()}]]})];
+        super::pandoc::within(format, open + &paragraph, inner, &format!("{ends}{close}"))
+    }
+
+    /// A line with what stands beside it in Word and Writer: the numbers of the numberings that stand in a margin, which are
+    /// first in it, and the words that the writer put there, each as was chosen.
+    pub(super) fn beside_line<'l>(&self, content: &'l [Inline], margin: Option<&str>) -> WithBeside<'l> {
+        let x = &self.extras;
+        let mut out = WithBeside { content, ..WithBeside::default() };
+        if !x.has_styles() {
+            return out;
+        }
+        let is_beside = |inline: &&Inline| match inline {
+            Inline::Place { said, .. } => said.counted.is_some() || said.position.and_then(Side::of).is_some(),
+            _ => false,
+        };
+        let first = content.iter().take_while(is_beside).count();
+        out.content = &content[first..];
+        for inline in &content[..first] {
+            let Inline::Place { numbering, said, .. } = inline else { continue };
+            if said.counted.is_some() {
+                // Told of a line that Word or Writer is to count: all others are told that they are not.
+                if x.form.counted_by.as_ref() == Some(numbering) && !x.is_apart() {
+                    let format = if x.flavour == Flavour::Docx { "openxml" } else { "opendocument" };
+                    out.before.insert(0, json!({"t": "RawInline", "c": [format, "<!--gk:counted-->"]}));
+                }
+                continue;
+            }
+            let Some(number) = said.number.as_deref().filter(|number| !number.trim().is_empty()) else { continue };
+            let (before, after) = self.in_margin(numbering, number);
+            out.before.extend(before);
+            out.after.extend(after);
+        }
+        let Some(margin) = margin.filter(|_| !x.is_apart()) else { return out };
+        let (chosen, of) = (x.choices.annotations, &x.form.annotations);
+        match chosen.way {
+            Way::Out | Way::Counted => x.left_out.borrow_mut().annotations += 1,
+            Way::Line => {
+                // Words that the writer put beside a line come after it where nothing else is said.
+                let chosen = Beside { place: chosen.place.or(Some(InLine::After)), ..chosen };
+                let (before, after) = self.set_off_in_line(margin, ANNOTATION, chosen, of.side);
+                out.before.extend(before);
+                out.after.extend(after);
+            }
+            Way::Frames => out.before.extend(self.framed(margin, ANNOTATION, &of.set, (of.side, of.gap))),
+        }
+        out
     }
 
     fn in_style_of_numbers(&self, of: Option<&Written>, words: Vec<Value>) -> Vec<Value> {
@@ -234,7 +385,6 @@ mod tests {
     use super::*;
     use crate::document::fixtures::{kind, lines, mark, para, text};
     use crate::document::numberings::NumberingHanded;
-    use serde_json::json;
 
     /// A document of these blocks with these numberings, with its numbers put into its text.
     fn put(numberings: Value, blocks: Vec<crate::document::Block>) -> (Document, HashMap<(String, String), String>) {
@@ -258,7 +408,7 @@ mod tests {
         let one = |inline: &Inline| match inline {
             Inline::Text { text, .. } => text.clone(),
             Inline::Break => "/".into(),
-            Inline::Place { said, .. } => format!("[{}]", said.number.clone().unwrap_or_default()),
+            Inline::Place { said, .. } => said.number.as_ref().map(|n| format!("[{n}]")).unwrap_or_default(),
             Inline::LineMark { .. } => "|".into(),
             _ => "?".into(),
         };

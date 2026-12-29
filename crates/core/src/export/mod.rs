@@ -12,10 +12,12 @@ pub mod after;
 #[cfg(test)]
 mod anonymous_tests;
 pub(crate) mod asked;
+pub mod choices;
 #[cfg(test)]
 mod citations_measured;
 mod fields;
 pub mod form;
+mod frames;
 pub mod latex;
 pub(crate) mod made;
 #[cfg(test)]
@@ -58,6 +60,7 @@ use crate::tools::{self, Tools};
 use crate::tr;
 use glaukopis_pages::{Adjusted, Design, Said};
 
+use choices::Choices;
 use form::{DesignHeld, Form, MadeFor, NearerSaid, There};
 use glaukopis_pages::KindsWithin;
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
@@ -287,6 +290,8 @@ pub struct ExportOptions {
     /// For LaTeX: citations stay commands of BibLaTeX, and the references go
     /// into a `.bib` file beside the document.
     pub biblatex: bool,
+    /// For Word and Writer: what of the pages goes into the file.
+    pub choices: choices::Choices,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -813,12 +818,23 @@ fn identifier_meta(meta: &mut Map<String, Value>, doc: &Document, target: Target
 /// Makes the document that Pandoc reads: the parts in the order the
 /// template says, the body among them, and the bibliography
 /// where it is listed.
-fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: bool, placed: Placed) -> Result<Prepared> {
+fn prepare(
+    ctx: &Context,
+    request: &Request,
+    target: Target,
+    keep_citations: bool,
+    placed: Placed,
+    choices: &Choices,
+) -> Result<Prepared> {
     request.check_output()?;
     let word_processor = matches!(target, Target::Docx | Target::Odt);
     let made = MadeFor { pictures: ctx.pictures.filter(|_| word_processor), word_processor };
     let formed = request.formed(made);
-    let (mut document, f) = (formed.0, Arc::new(formed.1));
+    let (mut document, mut f) = (formed.0, formed.1);
+    if word_processor {
+        f.chosen(choices);
+    }
+    let f = Arc::new(f);
     // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
     let mut heres = made::number(&mut document);
     let style = request.style_summary(ctx.styles);
@@ -852,6 +868,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     };
     let about = particulars(doc, &f);
     converter.extras.flows = about.flows;
+    if word_processor {
+        converter.extras.choices = choices.clone();
+    }
     // LaTeX numbers the names itself where their numbers are 1, 1.1, 1.1.1: so whoever goes on with the file has it.
     converter.extras.written_numbers = !(target == Target::Latex && f.plain_numbers);
     converter.extras.targets = converter.targets(doc);
@@ -1211,6 +1230,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             0 => None,
             n => Some(tr!("core-export-astray", count = n)),
         })
+        .chain(converter.extras.left_out.borrow().remarks(target, &|key| f.numbering_called(key)))
         .collect();
 
     let highlights = converter.extras.highlights.take();
@@ -1396,7 +1416,7 @@ pub fn export_until(
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
     let placed = place_files(ctx, request, &dir, &files, target == Target::Latex);
-    let mut prepared = prepare(ctx, request, target, keep_citations, placed)?;
+    let mut prepared = prepare(ctx, request, target, keep_citations, placed, &options.choices)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
     write_atomic(&bib, prepared.bibliography.asked().as_bytes())?;

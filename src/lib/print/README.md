@@ -2,15 +2,19 @@
 
 `document.ts` prints the document of a side through the system's dialog, and writes it as a PDF. The
 other files are the dialogs: `ExportDocument.svelte` with `ExportDialog.svelte` (all kinds of file),
-`PdfFor.svelte` (for a screen, a printing press or an archive), `BookletDialog.svelte` (a booklet)
+`PdfFor.svelte` (for a screen, a printing press or an archive), `FileChoices.svelte` (what of the pages
+goes into a file for Word or Writer), `BookletDialog.svelte` (a booklet)
 and `ShortDialog.svelte` (what is said before a document is printed in which a box does not show all
-its text).
+its text). `choices.ts` reads what was chosen of a file for Word or Writer, and the sets of it that the writer saved.
 
 ## What must be kept
 
 - **What is seen is what is printed.** The pages are asked for by the same request as those that are
   shown (`pagesRequest` of `pages/index.ts`), and made out of sight.
 - What was asked is kept with the document to be asked the same the next time (`keepPrint`), and is no step of undo.
+- **A document keeps its choices for Word and Writer by the keys of its numberings, a set by their names** (`asSet`,
+  `ofSet`), since a set is for every document. The sets are a setting of the program, and stay on the computer.
+- A row is there only where the document has the thing. What it has is told by the core (`documentOffered`).
 - What is lacking for a press is told, and nothing is refused.
 - The words of a kind of file, and what it can hold, come from the core.
 

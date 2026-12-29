@@ -135,6 +135,9 @@ pub struct Extras {
     pub(super) counts: RefCell<Vec<super::fields::Counted>>,
     /// The names and the numbers of elements that fields say.
     pub(super) named: super::fields::Named,
+    /// What was chosen of the file, where it is for Word or Writer, and what was left out of it by that.
+    pub choices: super::choices::Choices,
+    pub(super) left_out: RefCell<super::choices::LeftOut>,
     /// What is written now is what a line says, apart from where it stands: nothing in it is gone to, and nothing follows.
     apart: Cell<bool>,
 }
@@ -539,7 +542,7 @@ impl Converter<'_> {
     }
 
     /// A tab: that of Word and of Writer, and a wide space where there is none.
-    fn tab(&self) -> Value {
+    pub(super) fn tab(&self) -> Value {
         let raw = |format: &str, tab: &str| json!({"t": "RawInline", "c": [format, tab]});
         match self.extras.flavour {
             Flavour::Docx => raw("openxml", "<w:r><w:tab/></w:r>"),
@@ -845,8 +848,9 @@ impl Converter<'_> {
         let x = &self.extras;
         let level = section.level.clamp(1, DEEPEST);
         let style = self.there(section.there).style.as_deref().map(|style| x.form.name(style));
-        let words = section.heading.as_ref().map(|h| self.inlines(h)).unwrap_or_default();
-        let mut words = self.said_elsewhere(section.element.as_deref(), true, words);
+        let line = self.beside_line(section.heading.as_deref().unwrap_or_default(), None);
+        let words = self.said_elsewhere(section.element.as_deref(), true, self.inlines(line.content));
+        let mut words = [line.before, words, line.after].concat();
         if style.is_some_and(|style| style.set.caps == Caps::Upper) && x.flavour == Flavour::Plain && !x.classes {
             upper(&mut words);
         }

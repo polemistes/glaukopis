@@ -2,7 +2,7 @@
 
 import type { Block, Inline } from './text';
 import { call } from './backend';
-import type { Numbering } from './numberings';
+import type { Numbering, NumberPosition, Numbers } from './numberings';
 import type { FontFamily, PagesRequest } from './pages';
 import type { Contributor } from './people';
 import type { Template } from './templates';
@@ -323,14 +323,69 @@ export interface StyleEntries {
 export const styleEntries = (style: string, references: ExportReference[], language?: string) =>
   call<StyleEntries>('style_entries', { style, references, language: language ?? null });
 
+/** How what stands in a margin is in a file: left out, in its line, in a small text box, or counted by Word or Writer. */
+export type Way = 'out' | 'line' | 'frames' | 'counted';
+/** Where it stands in its line. */
+export type InLine = 'before' | 'after';
+
+/** An annotation, or a number of a numbering that stands in a margin. */
+export interface Beside {
+  way: Way;
+  /** Where nothing is said it is at the side of the margin that it stands in. */
+  place?: InLine;
+  /** So many spaces part it from the words; a tab where nothing is said. */
+  spaces?: number;
+}
+
+/** What of the pages goes into a file for Word or Writer. */
+export interface Choices {
+  look: 'design' | 'plain';
+  /** The size of the pages and their margins, what stands at their head and foot, and where an element begins one. */
+  page: 'pages' | 'none';
+  edges: 'pages' | 'none';
+  breaks: 'pages' | 'none';
+  columns: 'one' | 'pages';
+  fields: 'fields' | 'words';
+  /** Of notes that stand beside the text. */
+  notes: 'footnotes' | 'frames';
+  boxes: 'out' | 'near' | 'text';
+  annotations: Beside;
+  /** The numberings that stand in a margin, by their keys in the document: what is not said of one is left out. */
+  numberings: Record<string, Beside>;
+}
+
+/** A numbering of a document whose numbers stand in a margin. */
+export interface NumberingOffered {
+  key: string;
+  /** Nothing where it is called what it numbers. */
+  name?: string;
+  numbers: Numbers;
+  position: NumberPosition;
+}
+
+/** Which of the choices a document has something for. */
+export interface Offered {
+  edges: boolean;
+  breaks: boolean;
+  columns: boolean;
+  fields: boolean;
+  notes: boolean;
+  boxes: boolean;
+  annotations: boolean;
+  numberings: NumberingOffered[];
+}
+
 /** Makes a document a file of any kind but a PDF, which is its pages as they are shown (`print/document.ts`). */
 export const documentExport = (
   request: DocumentRequest,
   target: Exclude<Target, 'pdf'>,
   path: string,
-  options: { biblatex?: boolean } = {},
+  options: { biblatex?: boolean; choices?: Choices } = {},
   ticket?: string,
 ) => call<Exported>('document_export', { request, target, path, options, ticket });
+/** What of the pages a document has that can be chosen of a file for Word or Writer. */
+export const documentOffered = (request: DocumentRequest) =>
+  call<Offered>('document_offered', { request });
 /** Stops the making of a file that was asked for with a ticket: it then fails with the kind `stopped`. */
 export const documentExportStop = (ticket: string) =>
   call<void>('document_export_stop', { ticket });

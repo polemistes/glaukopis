@@ -15,6 +15,49 @@ export-epub = E-book
 export-epub-about = EPUB, for e-readers and the apps that read them; the reader sets the text
 export-biblatex = Keep the citations as commands of BibLaTeX
 export-biblatex-hint = The references are written to a .bib file beside the file. The reference style is then that of BibLaTeX nearest to the one chosen.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
+export-look = Look
+export-as-design = As the design
+# Every style by its name, and nothing said of how it looks.
+export-plain = Plain
+export-page = Page size and margins
+export-as-pages = As on the pages
+export-not-said = Not said
+export-edges = Head and foot
+export-none = None
+export-breaks = Page breaks
+export-columns = Columns
+export-columns-one = One
+export-fields = Fields
+export-as-fields = As fields
+export-as-words = As words
+export-notes = Notes in the margin
+export-as-footnotes = As footnotes
+export-in-frames = In frames
+export-annotations = Annotations
+export-left-out = Left out
+export-in-line = In the line
+# The lines are counted by the program that opens the file.
+export-counted-word = Word’s line numbers
+export-counted-writer = Writer’s line numbers
+# Where a number or an annotation stands in its line, and what parts it from the words.
+export-place-in-line = Place in the line
+export-before = Before
+export-after = After
+export-set-off = Set off by
+export-tab = Tab
+export-spaces = { $count ->
+    [one] 1 space
+   *[other] { $count } spaces
+}
+# The choices saved under a name, one for each who receives files.
+export-set = Set of choices
+export-set-none = Sets
+export-set-save = Save as…
+export-set-name = Name
+
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Export as { $kind }
 export-run = Export…

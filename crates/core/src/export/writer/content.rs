@@ -21,7 +21,9 @@ use super::styles::{
     self, CONTENTS_TITLE, FIGURES_ENTRY, FIGURES_TITLE, Stop, TABLES_ENTRY, TABLES_TITLE, pt, room_as_sign, stored,
 };
 use super::tables::{Cells, Standing};
-use crate::export::form::{Form, Numbers, Set, Stand};
+use crate::export::form::{Form, MarginNotes, Numbers, Set, Stand};
+use crate::export::frames;
+use crate::export::numbers::{ANNOTATION, AT_A_TAB, BEFORE_WORDS};
 use crate::export::package::xml;
 
 /// What the text comes to, and what the styles of the file must have for it.
@@ -211,7 +213,7 @@ fn words_in(node: &Node) -> String {
         for child in node.children() {
             if child.is_text() {
                 out.push_str(child.text().unwrap_or_default());
-            } else if is(&child, "note") || is(&child, "frame") {
+            } else if is(&child, "note") || is(&child, "frame") || is(&child, "custom-shape") {
                 continue;
             } else if is(&child, "s") || is(&child, "line-break") || is(&child, "tab") {
                 out.push(' ');
@@ -390,6 +392,10 @@ impl<'a> Reading<'a> {
         }
         let caption = self.caption(&par.style);
         let counted = node.descendants().find(|n| is(n, "sequence")).and_then(|n| attribute(&n, "name"));
+        // Where Writer counts lines, all that are not told that they are counted are not.
+        if self.f.counted_by.is_some() && !node.children().any(|n| n.is_comment() && n.text() == Some("gk:counted")) {
+            par.properties.insert("text:number-lines", "false".to_owned());
+        }
         if let Some(counted) = counted {
             let words = words_in(node);
             let anchor = self.anchored(node, "gk-said");
@@ -455,7 +461,7 @@ impl<'a> Reading<'a> {
             let said = attribute(&frame, "rel-width").and_then(part);
             let sizes = said.zip(length(&frame, "width")).zip(length(&frame, "height"));
             let Some(((share, width), height)) = sizes.filter(|((_, width), _)| *width > 0.0) else { continue };
-            let wide = self.f.page.text_width() * share;
+            let wide = self.f.page.column_width() * share;
             for (name, value) in [("width", wide), ("height", height * wide / width)] {
                 if let Some(at) = place(&frame, name) {
                     self.edit(at, pt(value));
@@ -510,7 +516,7 @@ impl<'a> Reading<'a> {
         } else if par.style.ends_with("_20_Right") {
             stand = Stand::Right;
         }
-        let text = self.f.page.text_width();
+        let text = self.f.page.column_width();
         let room = (text - (text * wide).max(LEAST * size)).max(0.0);
         let (left, right) = match stand {
             Stand::Left => (0.0, room),
@@ -697,10 +703,28 @@ impl<'a> Reading<'a> {
         }
     }
 
+    /// Words that stand at the end of a line and are to come at a tab (`export/numbers.rs`).
+    fn is_aside(node: &Node, f: &Form) -> bool {
+        let is_its = |style: &str| style == ANNOTATION || f.numbered_by.values().any(|of| stored(&of.style) == style);
+        is(node, "span") && style_of(node).is_some_and(is_its) && node.text().is_some_and(|t| t.starts_with(AT_A_TAB))
+    }
+
     /// The words in the margin beside the lines of a paragraph: Pandoc has them at the end of the lines, among the
     /// words, and they are set at the end of the line.
     fn beside(&mut self, node: &Node<'a, '_>, set: &Set, par: &mut Par) {
-        let aside = |n: &Node| is(n, "span") && style_of(n) == Some("Verse_20_Margin");
+        let f = self.f;
+        let aside = |n: &Node| Self::is_aside(n, f);
+        // A number that stands before its line by a tab: Writer keeps none of its own stops before one of the paragraph's.
+        let is_number = |n: &Node| {
+            is(n, "span")
+                && style_of(n)
+                    .is_some_and(|s| s == ANNOTATION || f.numbered_by.values().any(|of| stored(&of.style) == s))
+        };
+        let parts: Vec<Node> = node.children().filter(|n| n.is_element()).collect();
+        let is_before = |two: &[Node]| is_number(&two[0]) && !aside(&two[0]) && is(&two[1], "tab");
+        if parts.windows(2).any(is_before) {
+            par.stops.push(Stop::new(set.first.max(0.0) + BEFORE_WORDS, "left"));
+        }
         if !node.children().any(|n| aside(&n)) {
             return;
         }
@@ -719,7 +743,7 @@ impl<'a> Reading<'a> {
             let at = first.range().start;
             self.edit((at, at), "<text:tab/>");
         }
-        par.stops.push(Stop::new(self.f.page.text_width() - set.start, "right"));
+        par.stops.push(Stop::new(self.f.page.column_width() - set.start, "right"));
     }
 
     /// What is stressed in text that leans stands upright, as it does on the pages.
@@ -762,8 +786,9 @@ impl<'a> Reading<'a> {
     /// The paragraphs of the notes of a paragraph, and of what is fastened to it.
     fn notes(&mut self, node: &Node<'a, '_>) {
         for child in node.children().filter(Node::is_element) {
-            if is(&child, "note-body") || is(&child, "text-box") {
-                let mut flow = Flow::new(is(&child, "text-box"));
+            let is_box = is(&child, "text-box") || is(&child, "custom-shape");
+            if is(&child, "note-body") || is_box {
+                let mut flow = Flow::new(is_box);
                 let begins = self.begins.take();
                 self.blocks(child, &mut flow);
                 self.begins = begins;
@@ -918,6 +943,12 @@ impl<'a> Reading<'a> {
         if par.properties.is_empty() && par.stops.is_empty() && par.master.is_none() {
             return xml(&par.style);
         }
+        if self.f.plain {
+            // Nothing is said of how it looks, but only where a page begins.
+            let kept = ["fo:break-before", "style:page-number", "text:number-lines"];
+            par.properties.retain(|name, _| kept.contains(name));
+            par.stops.clear();
+        }
         let mut said = String::new();
         for (name, value) in &par.properties {
             let _ = write!(said, " {name}=\"{value}\"");
@@ -981,6 +1012,32 @@ pub fn fields(source: &str) -> String {
         let tag = &source[field.range().start..inside(&field)];
         let close = format!("</text:{}>", field.tag_name().name());
         out.replace_range(field.range(), &format!("{around}{tag}{}{close}{after}", xml(&words_in(&at))));
+    }
+    out
+}
+
+/// The notes that stand beside the text on the pages, each in a text box beside the line that calls it, with its number in
+/// both: Writer's own notes stand at the foot or at the end alone.
+pub fn notes_beside(source: &str, f: &Form) -> String {
+    let Some(MarginNotes { side, gap, width, .. }) = f.notes.beside else { return source.to_owned() };
+    let Ok(tree) = roxmltree::Document::parse(source) else { return source.to_owned() };
+    let mut out = source.to_owned();
+    let is_note = |n: &Node| is(n, "note") && attribute(n, "note-class") == Some("footnote");
+    let all: Vec<Node> = tree.descendants().filter(is_note).collect();
+    for (nth, note) in all.iter().enumerate().rev() {
+        let Some(body) = note.children().find(|n| is(n, "note-body")) else { continue };
+        let lines = (frames::about(&words_in(&body), f.notes.foot.size) / width.max(1.0)).ceil().max(1.0);
+        let high = lines * f.notes.foot.line;
+        let frame = frames::Frame { grows: true, ..frames::Frame::in_margin(side, gap, width, high) };
+        let [open, close] = frame.writer(10_000 + nth as u32, f);
+        let n = nth + 1;
+        let mut inner = source[inside(&body)..body.range().end - "</text:note-body>".len()].to_owned();
+        // Its number stands first in it.
+        if let Some(at) = inner.find("<text:p").and_then(|p| Some(p + inner[p..].find('>')? + 1)) {
+            inner.insert_str(at, &format!("<text:span text:style-name=\"Footnote_20_Symbol\">{n}</text:span>\u{a0}"));
+        }
+        let call = format!("<text:span text:style-name=\"Footnote_20_anchor\">{n}</text:span>");
+        out.replace_range(note.range(), &format!("{call}{open}{inner}{close}"));
     }
     out
 }
@@ -1151,8 +1208,10 @@ impl Reading<'_> {
         }
         made.push_str(&self.cells.styles());
         made.push_str(&super::tables::rows());
+        let (content, boxes) = crate::export::frames::with_styles(&self.applied().replace("<!--gk:counted-->", ""));
+        made.push_str(&boxes);
         Written {
-            content: with_styles(&self.applied(), &made),
+            content: with_styles(&content, &made),
             titles,
             unlisted,
             numbered: std::mem::take(&mut self.numbered),

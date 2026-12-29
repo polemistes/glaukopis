@@ -199,22 +199,33 @@ impl Page {
             _ => "",
         };
         let notes = &f.notes;
+        let columns = match page.columns {
+            0 | 1 => String::new(),
+            n => format!("<style:columns fo:column-count=\"{n}\" fo:column-gap=\"{}\"/>", pt(page.gap)),
+        };
+        // Where nothing is said of the pages, their size and margins are Writer's own.
+        let size = match page.said {
+            true => format!(
+                " fo:page-width=\"{}\" fo:page-height=\"{}\" style:print-orientation=\"{}\" fo:margin-top=\"{}\" \
+                 fo:margin-bottom=\"{}\" fo:margin-left=\"{}\" fo:margin-right=\"{}\"",
+                pt(page.width),
+                pt(page.height),
+                if page.width > page.height { "landscape" } else { "portrait" },
+                pt(top),
+                pt(foot),
+                pt(page.inner),
+                pt(page.outer),
+            ),
+            false => String::new(),
+        };
         let line = if notes.line > 0.0 && notes.line_width > 0.0 { "solid" } else { "none" };
         format!(
-            "<style:page-layout style:name=\"{layout}\"{usage}><style:page-layout-properties fo:page-width=\"{}\" \
-             fo:page-height=\"{}\" style:num-format=\"{}\" style:print-orientation=\"{}\" fo:margin-top=\"{}\" \
-             fo:margin-bottom=\"{}\" fo:margin-left=\"{}\" fo:margin-right=\"{}\" style:writing-mode=\"lr-tb\" \
-             style:footnote-max-height=\"0pt\"><style:footnote-sep style:width=\"{}\" style:distance-before-sep=\"{}\" \
+            "<style:page-layout style:name=\"{layout}\"{usage}><style:page-layout-properties{size} \
+             style:num-format=\"{}\" style:writing-mode=\"lr-tb\" \
+             style:footnote-max-height=\"0pt\">{columns}<style:footnote-sep style:width=\"{}\" style:distance-before-sep=\"{}\" \
              style:distance-after-sep=\"{}\" style:line-style=\"{line}\" style:adjustment=\"left\" style:rel-width=\"{}%\" \
              style:color=\"{}\"/></style:page-layout-properties>{header}{footer}</style:page-layout>",
-            pt(page.width),
-            pt(page.height),
             numbers(self.numbers),
-            if page.width > page.height { "landscape" } else { "portrait" },
-            pt(top),
-            pt(foot),
-            pt(page.inner),
-            pt(page.outer),
             pt(notes.line_width),
             pt(notes.before),
             pt(notes.after),

@@ -692,7 +692,7 @@ fn verse_formulas_lists_and_captions_in_writer() {
     let lines: Vec<&str> = c[from..from + c[from..].find("</text:p>").unwrap()].split("<text:line-break").collect();
     assert_eq!(lines.len(), 5);
     assert!(!lines[1].contains("<text:tab/>"), "{}", lines[1]);
-    assert!(at(lines[3], "best of men<text:tab/>") < at(lines[3], "Verse_20_Margin"), "{}", lines[3]);
+    assert!(at(lines[3], "best of men<text:tab/>") < at(lines[3], "Annotation"), "{}", lines[3]);
 
     // A formula in a line is not cut off, and the number of one by itself stands at the side and not in it.
     let (_, around) = read.paragraph("After the verse, where");

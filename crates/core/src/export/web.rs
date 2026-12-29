@@ -395,7 +395,7 @@ impl<'a> Sheet<'a> {
         // Its lines are in one block, in which only the first could stand out from the others.
         let block = Set { start: set.start + set.first.min(0.0), first: 0.0, ..set.clone() };
         self.paragraph(".line-block", ".line-block + .line-block", &block, false);
-        let Annotations { set: own, gap } = &self.f.annotations;
+        let Annotations { set: own, gap, .. } = &self.f.annotations;
         let size = if own.size > 0.0 { own.size } else { set.size };
         let mut rules = self.letters(&Set { size: size * text / set.size.max(1.0), ..own.clone() }, false);
         rules.push("text-indent: 0".into());

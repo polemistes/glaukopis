@@ -333,6 +333,7 @@ pub fn run() {
             commands::design::design_numbers,
             commands::documents::document_export,
             commands::documents::document_export_stop,
+            commands::documents::document_offered,
             commands::pages::pages_make,
             commands::pages::pages_drawn,
             commands::pages::pages_maps,

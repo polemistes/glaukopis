@@ -14,7 +14,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 | `styled.rs` | Its paragraphs in Word and Writer: each in the style of its kind |
 | `passages.rs` | Its paragraphs in all other files, grouped by their kinds; the lines of a paragraph, lists, and texts side by side, for all |
 | `fields.rs` | Fields, and the counts and captions among them: the fields of Word and Writer that say the same, and what the lists list |
-| `numbers.rs` | The numbers of a text, put among its words before it is written |
+| `choices.rs` | What is chosen of a file for Word or Writer (`Choices`), what of it a document has (`offered`), and what was left out by it |
+| `numbers.rs` | The numbers of a text and the annotations of its lines, put among its words before it is written, by the way that was chosen |
+| `frames.rs` | A small text box, as Word and as Writer have it: where it hangs, how large it is and what is about it |
 | `made.rs`, `ranged.rs` | What Glaukopis makes, such as contents and bibliographies, also under a chapter, and the citations worked out for each |
 | `word/`, `writer/`, `latex.rs`, `web.rs` | Each kind of file: its styles, and what is set right in it |
 | `after.rs`, `package.rs` | What several of them need: the properties of a file, and a file as the zip it is |
@@ -40,6 +42,12 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 - **Word and Writer go by the kinds that the document is handed over with**, and by no list of the program's: the style has
   the name of the kind, as the window says it, and nothing asks which kind one is. A form for them is made so
   (`MadeFor::word_processor`). The others still go by the list that comes with the program.
+- **A choice lets go of a part of `Form`** (`Form::chosen`), and what writes the file asks the form alone: *Plain* leaves the
+  styles their names, *None* takes the head and the foot out of the page. A new choice is a field of `Choices` with what holds
+  at first, a line of `offered`, and a row in the window (`src/lib/print/FileChoices.svelte`).
+- **A frame hangs on the letter at which it is put**, and never on the page: in Word on the column and the line, in Writer on
+  the character. So it goes with its line. At the inner or the outer margin it is set from the edge of the page that is
+  inside or outside, which both programs know. What stands in it is in styles of the file.
 - **How something looks is asked of `Form`** and of nothing else. A new setting of a design is
   read in `form/read.rs` once, and then said by each kind of file.
 - What an element is called, its number, and where it begins a page is told by the page engine
@@ -55,5 +63,6 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 ## Tests
 
 `cargo test -p glaukopis-core --lib export::`, half a minute. They make whole documents with
-Pandoc and look into the files (`tests/`), and are passed over where it is not installed. Two
-are run by hand: LaTeX set to a PDF (`tests/latex.rs`) and files to look at (`tests/web.rs`).
+Pandoc and look into the files (`tests/`), and are passed over where it is not installed. Three
+are run by hand: LaTeX set to a PDF (`tests/latex.rs`) and files to look at (`tests/web.rs`, and `tests/choices.rs` for what
+can be chosen).

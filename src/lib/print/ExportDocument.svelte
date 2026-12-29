@@ -6,12 +6,12 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Target } from '$lib/api/documents';
+  import { documentOffered, type Target } from '$lib/api/documents';
   import type { OutputTarget } from '$lib/api/templates';
   import { t } from '$lib/i18n';
   import { documents, templateUsed } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { exportDocument } from './document';
+  import { exportDocument, requestOf } from './document';
   import { showPagePart } from '$lib/pages';
   import ExportDialog from './ExportDialog.svelte';
   import type { Found } from '$lib/api/pages';
@@ -61,6 +61,7 @@
     make={(target, path, asked) => exportDocument(project, projectId, at, target, path, asked)}
     {targets}
     begin={kind}
+    offered={() => requestOf(project, projectId, at).then(documentOffered)}
     pdf={{ project, at, ongo: side ? (found) => goTo(side, found) : undefined }}
     name={project.node(at)?.title || t('export-file-name')}
     {onclose}

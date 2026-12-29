@@ -231,7 +231,7 @@ fn asked_for(s: &Setup, r: &Request) -> usize {
     let ctx = s.ctx();
     let dir = work_dir(&ctx, &r.key, "export").unwrap();
     let placed = place_files(&ctx, r, &dir, "files", false);
-    let mut prepared = prepare(&ctx, r, Target::Html, false, placed).unwrap();
+    let mut prepared = prepare(&ctx, r, Target::Html, false, placed, &Default::default()).unwrap();
     let bib = dir.join("references.bib");
     fs::write(&bib, prepared.bibliography.asked().as_bytes()).unwrap();
     let args = asked::citation_arguments(&r.style_file(ctx.styles, &dir).unwrap(), &bib);
@@ -386,7 +386,7 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     assert_eq!(count(&t, "Johns Hopkins"), 3, "{t}");
 
     // LaTeX of BibLaTeX: a section of its own for each chapter's bibliography, and the book's lists all.
-    let biblatex = ExportOptions { biblatex: true };
+    let biblatex = ExportOptions { biblatex: true, ..Default::default() };
     let (tex, e) = made(Target::Latex, "made-biblatex.tex", &biblatex);
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let t = fs::read_to_string(&tex).unwrap();

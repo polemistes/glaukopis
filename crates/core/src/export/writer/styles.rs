@@ -13,8 +13,9 @@
 use std::collections::HashSet;
 use std::fmt::Write as _;
 
+use crate::document::numberings::NumbersAgain;
 use crate::export::Particulars;
-use crate::export::form::{Align, Caps, Form, Hung, Set, Stand};
+use crate::export::form::{Align, Caps, Form, Hung, Set, Side, Stand};
 use crate::export::package::xml;
 use crate::export::pandoc::highlight_style;
 
@@ -427,7 +428,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
     out.push(Style { loose: true, ..Style::new(EQUATION, Set { align, ..formula.clone() }) });
     // What is between two paragraphs of a cell is said where there are two: the last has nothing under it.
     let cell = |set: &Set| Set { between: None, ..set.clone() };
-    let wide = f.page.text_width();
+    let (wide, across) = (f.page.column_width(), f.page.text_width());
     out.push(Style {
         loose: true,
         ..Style::new(NUMBERED_EQUATION, Set { align: Align::Start, ..formula })
@@ -465,7 +466,7 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
             between: None,
             ..margin.set.clone()
         };
-        let stops = vec![Stop::new(wide / 2.0, "center"), Stop::new(wide, "right")];
+        let stops = vec![Stop::new(across / 2.0, "center"), Stop::new(across, "right")];
         out.push(Style::new(name, set).stopping(stops));
     }
     out
@@ -482,7 +483,7 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
         ("Strikeout", mark("strike")),
         ("Superscript", mark("sup")),
         ("Subscript", mark("sub")),
-        ("Verse Margin", f.annotations.set.clone()),
+        ("Annotation", f.annotations.set.clone()),
         ("Footnote anchor", f.notes.call.clone()),
         ("Numbering Symbols", Set::default()),
         ("Bullet Symbols", Set::default()),
@@ -509,7 +510,7 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
         }
     }
     for of in f.numbered_by.values() {
-        out.push(word_style(&of.style, &words(&of.set, text)));
+        out.push(word_style(&of.style, &words(of.usual_set(), text)));
     }
     for hex in &p.highlights {
         out.push(word_style(&highlight_style(hex), &format!("fo:background-color=\"#{hex}\"")));
@@ -754,6 +755,35 @@ fn declare_fonts(s: &mut String, code: &str) {
 /// The styles of the pattern with those of the design in place of its own, and its pages.
 pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
     let mut s = default.to_owned();
+    // The lines that Writer counts itself.
+    if let Some(of) = f.counted() {
+        let side = match of.side() {
+            Some(Side::Right) => "right",
+            Some(Side::Inner) => "inner",
+            Some(Side::Outer) => "outer",
+            _ => "left",
+        };
+        let lines = format!(
+            "<text:linenumbering-configuration text:number-lines=\"true\" text:offset=\"{}\" style:num-format=\"1\" \
+             text:number-position=\"{side}\" text:increment=\"{}\" text:count-empty-lines=\"{}\" \
+             text:count-in-text-boxes=\"false\" text:restart-on-page=\"{}\"/>",
+            pt(of.gap),
+            of.of.every(),
+            of.of.empty,
+            *of.of.again() == NumbersAgain::Page,
+        );
+        match span(&s, "<text:linenumbering-configuration", "text:linenumbering-configuration") {
+            Some((from, to)) => s.replace_range(from..to, &lines),
+            None => {
+                if let Some(at) = s.find("</office:styles>") {
+                    s.insert_str(at, &lines);
+                }
+            }
+        }
+    }
+    if f.plain {
+        return named_alone(s, f, p);
+    }
     if let Some((from, to)) = span(&s, "<style:default-style style:family=\"paragraph\"", "style:default-style") {
         s.replace_range(from..to, &default_style(f, p));
     }
@@ -806,10 +836,19 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
             }
         }
     }
+    with_pages(&mut s, f);
+    // The fonts whose letters are all as wide.
+    let code = f.marks.get("code").map(|mark| mark.font.clone()).unwrap_or_default();
+    declare_fonts(&mut s, &code);
+    s
+}
+
+/// The pattern with the pages as they are to be, and what begins one.
+fn with_pages(s: &mut String, f: &Form) {
     let (automatic, master) = super::pages::written(f);
     for (tag, new) in [("office:automatic-styles", automatic), ("office:master-styles", master)] {
         let new = format!("<{tag}>{new}</{tag}>");
-        match span(&s, &format!("<{tag}"), tag) {
+        match span(s, &format!("<{tag}"), tag) {
             Some((from, to)) => s.replace_range(from..to, &new),
             None => {
                 if let Some(at) = s.find("</office:document-styles>") {
@@ -818,9 +857,38 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
             }
         }
     }
-    // The fonts whose letters are all as wide.
-    let code = f.marks.get("code").map(|mark| mark.font.clone()).unwrap_or_default();
-    declare_fonts(&mut s, &code);
+}
+
+/// The pattern with every style that the document needs by its name, and nothing said of how it looks but by Writer itself;
+/// and with the pages as they are.
+fn named_alone(mut s: String, f: &Form, p: &Particulars) -> String {
+    let bare = |name: &str, family: &str, parent: &str| {
+        let display =
+            if stored(name) == name { String::new() } else { format!(" style:display-name=\"{}\"", xml(name)) };
+        format!("<style:style style:name=\"{}\"{display} style:family=\"{family}\"{parent}/>", xml(&stored(name)))
+    };
+    let mut made = String::new();
+    let is_there = |s: &str, name: &str| s.contains(&format!("style:name=\"{}\"", xml(&stored(name))));
+    for style in paragraphs(f).iter().filter(|style| !is_there(&s, &style.name)) {
+        let parent = format!(" style:parent-style-name=\"{}\"", xml(&stored(style.parent())));
+        made.push_str(&bare(&style.name, "paragraph", &parent));
+    }
+    for style in of_words(f, p) {
+        let name = style.split('"').nth(1).unwrap_or_default().replace("_20_", " ");
+        if !is_there(&s, &name) {
+            // What the writer marked is seen: a colour behind words.
+            made.push_str(&if name.starts_with("Highlight ") { style.clone() } else { bare(&name, "text", "") });
+        }
+    }
+    for (name, list) in lists(f) {
+        if !is_there(&s, &name) {
+            made.push_str(&list);
+        }
+    }
+    if let Some(at) = s.find("</office:styles>") {
+        s.insert_str(at, &made);
+    }
+    with_pages(&mut s, f);
     s
 }
 

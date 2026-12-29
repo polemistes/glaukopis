@@ -317,7 +317,7 @@ fn at_the_right(f: &Form, fill: &str) -> String {
         "·" | "•" => " w:leader=\"middleDot\"",
         _ => " w:leader=\"dot\"",
     };
-    format!("<w:tabs><w:tab w:val=\"right\"{leader} w:pos=\"{}\"/></w:tabs>", twips(f.page.text_width()))
+    format!("<w:tabs><w:tab w:val=\"right\"{leader} w:pos=\"{}\"/></w:tabs>", twips(f.page.column_width()))
 }
 
 /// What is made as styles are.
@@ -503,6 +503,38 @@ fn language(tag: Option<&str>) -> String {
     xml(with_country)
 }
 
+/// The styles that Word is given where nothing is said of how they look: those of the pattern, which are much as Word's
+/// own, and every other that the document needs by its name alone.
+pub fn named_alone(pattern: &str, f: &Form, highlights: &BTreeSet<String>) -> String {
+    let all = styles(f, None, highlights).xml;
+    let Ok(tree) = roxmltree::Document::parse(&all) else { return pattern.to_owned() };
+    let is_style = |n: &roxmltree::Node| n.has_tag_name((super::W, "style"));
+    let id = |n: &roxmltree::Node| n.attribute((super::W, "styleId")).unwrap_or_default().to_owned();
+    let mut out = String::new();
+    for style in tree.descendants().filter(is_style) {
+        if pattern.contains(&format!("w:styleId=\"{}\"", id(&style))) {
+            continue;
+        }
+        // What was marked by the writer is seen, and so is what is raised as the sign of a note.
+        if id(&style).starts_with("Highlight") {
+            out.push_str(&all[style.range()]);
+            continue;
+        }
+        let head = &all[style.range().start
+            ..all[style.range()].find('>').map_or(style.range().end, |n| style.range().start + n + 1)];
+        let kept = ["name", "basedOn", "next", "link", "qFormat"];
+        let inner: String = style
+            .children()
+            .filter(|n| n.is_element() && kept.contains(&n.tag_name().name()))
+            .map(|n| all[n.range()].to_owned())
+            .collect();
+        let outline = style.descendants().find(|n| n.has_tag_name((super::W, "outlineLvl")));
+        let outline = outline.map(|n| format!("<w:pPr>{}</w:pPr>", &all[n.range()])).unwrap_or_default();
+        out.push_str(&format!("{head}{inner}{outline}</w:style>"));
+    }
+    pattern.replacen("</w:styles>", &format!("{out}</w:styles>"), 1)
+}
+
 /// The styles of a document, with one for each colour behind words in it.
 pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Styles {
     let captions = f.captions().into_iter().map(|(kind, _)| kind.style.clone()).collect();
@@ -614,9 +646,9 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
     let level = |set: &Set| Set { raise: 0.0, size: 0.0, ..set.clone() };
     m.words("Verbatim Char", &words(&mark("code")));
     m.words("Section Number", "");
-    m.words("Verse Margin", &words(&f.annotations.set));
+    m.words("Annotation", &words(&f.annotations.set));
     for of in f.numbered_by.values() {
-        m.words(&of.style, &words(&of.set));
+        m.words(&of.style, &words(of.usual_set()));
     }
     m.words("Hyperlink", "");
     let raised = format!("{}<w:vertAlign w:val=\"superscript\"/>", words(&level(&f.notes.call)));

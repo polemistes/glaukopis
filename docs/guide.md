@@ -973,8 +973,8 @@ one before** counts the two as one.
 **Annotation…**, in the right-click menu of the text, puts words in the margin beside the line the cursor
 is in: a note of the metre, the number another edition gives, anything that is to stand there. Any line can
 have them. They stand across from the numbers where the text has any, and else in the right margin, and go with the
-line when it is moved. An empty field takes them away. In Word and Writer they stand at the end or the head
-of the line, small.
+line when it is moved. An empty field takes them away. In a file for Word or Writer they are part of their line, or stand
+in the margin, as you choose where it is made (see *The other kinds of file*).
 
 A **screenplay** is written with the kinds of paragraph under *Script*:
 **scene heading**, **action**, **character**, **dialogue**, **parenthetical**
@@ -1668,8 +1668,9 @@ when you save it (see *What you are writing*).
 | An original and its translation side by side, the original alone numbered | *Lines*, turned off in the menu **Numbering** with the cursor in the first paragraph of the translation |
 | The numbers of two editions at once | Two of *Places*, one in each margin |
 
-The numbers are on the pages, in print and in the PDF. Word, Writer, LaTeX, web pages and e-books
-are made without them.
+The numbers are on the pages, in print and in the PDF. Those that stand in the text, or on a line above it, are in every other
+kind of file too. Those in a margin are in none of them but Word and Writer, where you choose them as the file is made (see
+*The other kinds of file*).
 
 ## The pages
 
@@ -3942,7 +3943,7 @@ there, *Chapter 3* or *2.1*, and begins a page where it begins one there.
 The text runs in one column, in the order of the tree. What stands in a box of
 its own on the pages, a note in the margin, a text beside another, stands in
 the text where it is written, and notes are at the foot of the page or at the
-end. What the pages have in their margins of words, the title or the name of
+end. Word and Writer can have more of the pages, as you choose (see below). What the pages have in their margins of words, the title or the name of
 the chapter, and the number of the page, stand at the head and the foot. What
 was adjusted at one place alone, a line or a word, or in one element, is on the
 pages and in the PDF only.
@@ -3959,6 +3960,24 @@ the numbers of the pages are the program's own, and follow what is changed there
 A caption is a paragraph there as it is in the text, in the style *Caption* or *Table
 Caption*, with the numbers the pages have.
 
+**What of the pages goes into a file for Word or Writer** is chosen where it is made: when **Word** or
+**OpenDocument** is chosen, the window has a row for each of these that the document has.
+
+| | |
+| --- | --- |
+| **Look** | **As the design**; or **Plain**: every style is there by its name, and looks as Word or Writer has it. Bold, italics and the like stay |
+| **Page size and margins** | **As on the pages**, or **Not said** |
+| **Head and foot** | **As on the pages**, or **None** |
+| **Page breaks** | **As on the pages**, or **None**: no element begins a page |
+| **Columns** | **One**; or **As on the pages**, as many as the text has there |
+| **Fields** | **As fields**, which follow when the file is changed: the numbers of pages, the title, the name and the number of an element, a *Count* and a cross-reference by the page. Or **As words**: what they say now |
+| **Notes in the margin** | **As footnotes**; or **In frames**, each in the margin beside the line that calls it |
+| **Annotations**, and each numbering in a margin by its name | **Left out**. **In the line**: part of the line, **Before** or **After** its words, with a **Tab** or some spaces between. **In frames**: small text boxes in the margin, which go with their lines. A numbering of lines can also be **Word’s line numbers** or **Writer’s line numbers**: the lines are then counted by that program, as they fall there. One numbering of a document can be so |
+
+What is left out is said when the file is made, with how many there were. What you choose is kept with the document, and is the
+same the next time. **Save as…** keeps it under a name as well, for every document, one for each who asks you for files: choose
+it from the list over the rows. Such a set knows a numbering by its name, and is kept on this computer.
+
 A **web page** stands in a column of a width that is good to read, and an **e-book**
 leaves the font and the size of the text to the reader, and says of everything
 else how large it is beside that. **LaTeX** is plain, with the common packages,
@@ -3971,8 +3990,7 @@ mention stands in the quotation marks of the language of the text, code is
 kept letter for letter, a highlight has its colour behind the words, and a
 break prints the sign the document type gives it; a draft note goes into none
 of them. The numbers of a numbering (see *Numbering a text*) that stand in the text, or on a line above it, are words
-there; those that stand in a margin are in none of them. The annotation of a line
-stands in Word and Writer at the end or the head of the line, small.
+there; those that stand in a margin are in none of them, but in Word and Writer where you choose so.
 
 The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two
 things on the way: every citation and the bibliography, in the reference

@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde_json::{Value, json};
 
+use super::choices::FieldsAs;
 use super::form::Set;
 use super::package::xml;
 use super::pandoc::{Converter, Flavour, looked, tokens};
@@ -66,6 +67,9 @@ pub struct Counted {
     /// What its paragraph says, or the shorter words that it has for a list.
     pub words: Vec<Value>,
 }
+
+/// What stands for the number of a page until the file is opened, where nobody knows it.
+const UNKNOWN: &str = "1";
 
 /// The id of the place of a count that a list goes to, by its number among [`Extras::counts`](super::pandoc::Extras).
 pub(super) fn place_of_count(n: usize) -> String {
@@ -185,8 +189,8 @@ impl Converter<'_> {
                 let follows = count.and_then(|count| self.counting(id, count, written.as_deref().unwrap_or("1")));
                 (follows.map(Follows::Count), count.map(|count| count.number.clone()).unwrap_or_default())
             }
-            Says::Page if self.has_pages() => (Some(Follows::Page), String::from("1")),
-            Says::Pages if self.has_pages() => (Some(Follows::Pages), String::from("1")),
+            Says::Page if self.has_pages() => (Some(Follows::Page), self.on_pages(id)),
+            Says::Pages if self.has_pages() => (Some(Follows::Pages), self.on_pages(id)),
             Says::Title => (Some(Follows::Title), known(&x.form.fields)),
             Says::Name | Says::Number => (x.named.by_field.get(id).cloned().map(Follows::Words), known(&x.form.fields)),
             _ => (None, known(&x.form.fields)),
@@ -207,7 +211,12 @@ impl Converter<'_> {
 
     /// The number of the page that a place is on, by the name of the place.
     pub(super) fn page_of(&self, place: &str) -> Option<Vec<Value>> {
-        self.has_pages().then(|| self.following(Some(Follows::PageOf(place.to_owned())), "1"))
+        self.has_pages().then(|| self.following(Some(Follows::PageOf(place.to_owned())), UNKNOWN))
+    }
+
+    /// What a field said that only the pages know.
+    fn on_pages(&self, _field: &str) -> String {
+        UNKNOWN.to_owned()
     }
 
     /// What follows by itself in the file, with what it says now; the words alone where nothing does.
@@ -215,7 +224,14 @@ impl Converter<'_> {
         let x = &self.extras;
         let mut words = Vec::new();
         tokens(said, &mut words);
-        let Some(follows) = follows.filter(|_| !x.is_apart()) else { return words };
+        let as_words = x.has_styles() && x.choices.fields == FieldsAs::Words;
+        // The number of a page is a field all the same where nobody knows what it was.
+        let is_known = |follows: &Follows| {
+            !matches!(follows, Follows::Page | Follows::Pages | Follows::PageOf(_)) || said != UNKNOWN
+        };
+        let Some(follows) = follows.filter(|follows| !(x.is_apart() || as_words && is_known(follows))) else {
+            return words;
+        };
         let raw = |format: &str, text: String| json!({"t": "RawInline", "c": [format, text]});
         if x.flavour == Flavour::Latex {
             x.frames.set(x.frames.get() + 1);
