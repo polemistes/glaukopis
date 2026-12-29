@@ -4,6 +4,9 @@ A plan, written 2026-12-28 from what the owner said. **Nothing of it is built**:
 all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
 and Markdown stay as they are, and a part exported alone is no part of it.
 
+It is written so that someone who has not followed the work can build it. Read *Built beside other work*, at its end, before
+anything is changed: another piece of work goes on in the same folder at the same time.
+
 Three things hold for all of it (the owner, 2026-12-28):
 
 - **A file is first the text as it is written**, and not the pages as they are set. It is never the aim that a file looks as the
@@ -142,20 +145,48 @@ Each step is whole by itself, and goes into `main` when it is finished.
 1. **The text**: counts, captions as they are written with the lists of them, fields, a cross-reference to a place. The tree
    is shared, so LaTeX, web pages, e-books and Markdown have the same from it. The ten tests that were put aside come back, as
    far as they are of this.
-2. **The choices that need no pages**, with their rows in *Export…*, kept with the document, and the sets by name: *Look*, *Page
+2. **The kinds as the document has them** (*The kinds, which live with the document*, below): Word and Writer go by the list
+   of kinds that the document is handed over with, and ask the list that comes with the program for nothing. It stands this
+   early because that list can go out of the program only when these files no longer lean on it, and the work on the kinds
+   waits for that.
+3. **The choices that need no pages**, with their rows in *Export…*, kept with the document, and the sets by name: *Look*, *Page
    size and margins*, *Head and foot*, *Page breaks*, *Columns*, *Fields*, *Notes in the margin*, *Annotations*, and the
    numberings of passages, paragraphs and lines as they are written, by all their ways.
-3. **What the pages tell for files**, in the engine, and handed to the export.
-4. **Boxes**, by both ways, with the pages of their own and what was moved on a page; and the numberings of *Lines on the page*.
-5. The guide, the `README.md` of the export, one script of `e2e/` for the rows and what they make, and Word and Writer among the
-   files to look at that a test writes by hand.
+4. **What the pages tell for files**, in the engine, and handed to the export.
+5. **Boxes**, by both ways, with the pages of their own and what was moved on a page; and the numberings of *Lines on the page*.
+6. The `README.md` of the export, one script of `e2e/` for the rows and what they make, and Word and Writer among the files to
+   look at that a test writes by hand. The guide is not gone through in this round (the owner, 2026-12-29): a sentence of it
+   that a change makes wrong is mended with that change.
 
-## The kinds, when they live with the document
+## The kinds, which live with the document
 
-Added 2026-12-29, since `docs/plans/kinds-with-the-document.md` leaves this to the plan for these files. When that plan is
-built the program has no list of kinds any more: a kind is a name that a document has, with a look, and no rule knows a kind
-by its name. Today the export knows each of the program's kinds, and gives it a style of Word and Writer by a table:
-*Block Text* for a quotation, *Source Code* for code. That table goes. What holds for these files then:
+`docs/plans/kinds-with-the-document.md` leaves this to the plan for these files; its head says how far it is built. A kind of
+paragraph or of words is a name that a document has, with a look, and no rule knows a kind by its name. How it stands
+(2026-12-29):
+
+- **A document is handed over with the list of its kinds** (`Document.kinds`, `OwnKind` in `crates/document/src/kinds.rs`): the
+  kinds that its design says a name of, and then the writer's own; each with its id, its name, what it is based on, whether
+  it is printed and whether it is kept as written. What is asked of a kind is asked of that list first (`facts`, `is_draft`,
+  `is_as_written`, `point_of`).
+- **The list that comes with the program is still there** (`CATALOGUE`, in the same file), and answers where a document says
+  nothing. The export still gives each of its kinds a style of Word and Writer by it, *Block Text* for a quotation, *Source
+  Code* for code (`Entry.style`; `kinds()` in `crates/core/src/export/form/read.rs` takes that list before the document's), and
+  groups paragraphs by it (`Entry.group`, `passages.rs`). **For Word and Writer that goes**, in step 2. When it is gone there,
+  the list can go out of the program, which the work on the kinds does.
+- **A kind that a document type brings is named by a sign for one of the program's words**, as `@editor-verse`: the name of a
+  message of the window, which the window says in its own language (`nameSaid` in `src/lib/editor/base/kinds.ts`). The core
+  cannot say such a word. What the style is called in a file is the fifth of the questions below.
+- **A chapter that is typeset by itself** has kinds of its own, and on the pages of the whole a kind that only the chapter has
+  is as the chapter says it. The files are handed the kinds of the whole alone, so such a kind is ordinary text in them, also
+  one that the chapter says is not printed. The window sends what such a chapter has beside its design (`kindsWithin`, from
+  `designAt` in `src/lib/document/designs.ts`), and what the files are told leaves it out (`crates/pages/src/tell/in_files.rs`).
+  In step 2 Word and Writer have such a kind as the pages have it.
+- **The signs that are drawn about the words of a kind**, as the parentheses of a remark in a screenplay and the quotation
+  marks of words that are mentioned, are written into the files by the name of the kind today (`passages.rs`, `pandoc.rs`).
+  They become two settings of a kind's look, *Sign before* and *Sign after*, in the work on the kinds. Until those are there
+  the files do as today; then Word and Writer write what the look says, for any kind.
+
+What holds for these files:
 
 - **A paragraph is in a style named after its kind**, as said above: by the name that the kind has in the document. So it is
   for a kind of the writer's own today.
@@ -196,3 +227,33 @@ What is here that the owner did not say, each with what is planned where nothing
 4. **Whether a kind can say what its style is called in Word and Writer**, where that should be another name than its own, so
    that a quotation is *Block Text* there as it is today; or whether the style always has the name of the kind. Planned: it
    always has the name of the kind.
+5. **What the style of a kind that a type brings is called**, since such a kind is named by a word of the program, which is
+   said in the language of the window: *Quotation* on one computer could be *Sitat* on another, for the same document.
+   Planned: the word as the window says it where the file is made, handed over with the document. The other ways are the
+   word in the language of the document, or always the English one. **Asked of the owner before step 2 is built.**
+
+## Built beside other work
+
+The work on the kinds (`docs/plans/kinds-with-the-document.md`) goes on at the same time, by another session, **in the same
+folder and on the same branch, `main`** (the owner, 2026-12-29). What that asks of whoever builds this:
+
+- **What is this plan's**: `crates/core/src/export/` with its tests, the window's part of the export (`src/lib/print/`), what
+  the pages tell for files (`crates/pages/src/tell/`), and the scripts of `e2e/` for the export.
+- **What is the other work's, and is left alone**: `src/lib/editor/`, `src/lib/pages/kinds/`, `src/lib/pages/panel/`,
+  `src/lib/pages/everything/`, `src/lib/project/model/`, `src/lib/document/kinds-said.ts` and `kinds-whole.ts`, `src/lib/org/`,
+  `crates/document/src/kinds.rs`, `crates/pages/src/read/`, `resources/templates/`. Where this plan needs a change there, the
+  owner is told, and passes it on.
+- **A file that is changed in the folder and is not one's own is the other session's.** It is not staged, not formatted, not
+  put back and not mended. So: files are staged by name, and formatted by name (`pnpm prettier --write <files>`,
+  `rustfmt <files>`), never the whole tree; and nothing is stashed, reset, cleaned or checked out in this folder, and no
+  other branch is checked out in it.
+- **Only what is finished and checked is committed**, since both sessions' commits are on one branch and go out together with
+  whoever pushes next. Fetch first. Where the other computer has pushed in between, the owner is asked before anything is
+  rebased, since the folder holds the other session's changes too.
+- **A test or a build sees both sessions' changes.** Where something fails in a file that is not one's own, it is the other
+  session's to mend: the owner is told, and it is not worked round.
+- **One heavy build at a time holds across both sessions.** Builds and tests are run through `./capped.sh` with a name of
+  one's own (`word-rust`, `word-vitest`, `word-e2e`), so that the logs (`run-<name>.log`) do not mix. Where a build waits, it
+  waits for the other session; no cap is lowered and no process is stopped that one did not start.
+- **Where the disk of this folder runs short**, the build folder of this work can lie on `/home/test`, which the owner made
+  for it (54 GB): `env CARGO_TARGET_DIR=/home/test/target` before the command that `./capped.sh` runs. The owner is told first.

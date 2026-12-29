@@ -47,6 +47,12 @@ left aside until they are worked on by themselves. One switch in the window (`sr
 nothing removed: their files stay, and a document that has one keeps it. They are not turned on unasked, and no plan decides anything
 for them.
 
+**Two sessions work in this folder at once, both on `main`** (the owner, 2026-12-29): one on the kinds
+(`docs/plans/kinds-with-the-document.md`), one on Word and Writer (`docs/plans/word-and-writer.md`, whose last section says
+what each owns and how the folder is shared). A file that is changed here and is not one's own is the other session's: it is
+not staged, formatted, put back or mended; files are staged and formatted by name; only what is finished and checked is
+committed; and nothing is stashed, reset or checked out in this folder.
+
 **No more document types in this round, and no pass over the guide** (the owner, 2026-12-29): no type is added or reworked,
 and the guide is not gone through; a sentence of it that a change makes wrong is still mended with that change.
 
