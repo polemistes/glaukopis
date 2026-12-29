@@ -88,7 +88,10 @@ the manuscript of a novel are based on it).
 shows the plain document alone at its top, as what every document begins
 as, then the generic ones by their groups; the journals, the publishers and
 the style guides are its second step, narrowed to those based on the type
-chosen, and found by its search whatever is chosen. No file here has a
+chosen, and found by its search whatever is chosen. **Those three groups are not offered for
+now**, in the chooser or anywhere else (the owner, 2026-12-29; the switch is `publicationTypes` in
+`src/lib/document/publication-types.svelte.ts`): the files are read and checked as the others are,
+and a document that has such a type keeps it. No file here has a
 description: under the name of each the chooser lists what it brings, its
 parts, its pages and its limits, the pages as its design has them (ADR
 0117); what is said in words of one, where its name does not say what it

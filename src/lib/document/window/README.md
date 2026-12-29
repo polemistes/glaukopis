@@ -7,7 +7,7 @@ of an element in the document, so that nobody takes it for the whole.
 
 | File | What it does |
 | --- | --- |
-| `DocumentType.svelte`, `own-type-menu.ts` | The type, and the way to its pages and levels |
+| `DocumentType.svelte`, `own-type-menu.ts` | The type, and the way to its pages and levels. A type in use that is not offered (`document/publication-types.svelte.ts`) stands alone, over all that are |
 | `OwnTypeSaving.svelte`, `OwnTypeNaming.svelte` | A type of the writer's own, saved with its levels, its parts and its numberings |
 | `Requirements.svelte`, `checklist.ts` | What the type asks for, or the document otherwise, and what the document lacks of it |
 | `names-in-text.ts` | Where an anonymized document names its people all the same |

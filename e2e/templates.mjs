@@ -2,7 +2,8 @@
 // marks what the document is, the plain document until something else is
 // chosen; the
 // plain document stands first and alone, the types follow in their
-// groups, and the journals, publishers and style guides are a second step,
+// groups, and the journals, publishers and style guides, which are not offered
+// for now and are turned on here, are a second step,
 // narrowed to what is made for the type in use and found by the
 // search whatever is chosen. Under each name stands what the type brings,
 // its parts, its pages and what it requires, and no words of help; and there
@@ -30,6 +31,7 @@ const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
 const app = await App.launch({ width: 1500, height: 920 });
 try {
   await app.installErrorHook();
+  await app.offerPublicationTypes();
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');

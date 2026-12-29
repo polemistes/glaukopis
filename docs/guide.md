@@ -808,9 +808,7 @@ A paragraph that you give the kind **Caption** or **Table caption** begins as is
 for the image, the table or the equation that it stands at, unless there is a *Count* in the
 paragraph already, or in another caption of the same.
 The journal article, the paper, the report, the thesis, the academic book and the
-textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
-types of journals, publishers and style guides that are based on them; those of
-publishers number no chapters, and have *Figure 1*, counted through the whole. In a preface or a part,
+textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others. In a preface or a part,
 which has no number, an image by chapter is *Figure 1*, without the stop: that goes with the number of the
 chapter, as the words **After** it (see *Fields*).
 
@@ -1644,8 +1642,7 @@ saved, nor the other way. What you have changed at single numbers is not saved w
 menu has **Rename**, **Replace**, which puts the numberings of this element in the place of those
 that were saved, and **Delete**. They follow you to your other computers.
 
-**A document type** can have numberings: *Mind*, *Nature* and *PLOS ONE* number the lines on the
-page. They stand in the list under **From the document type**. What you change of one in **Document
+**A document type** can have numberings. They stand in the list under **From the document type**. What you change of one in **Document
 properties** holds for this document, until you press **As in the document type**, and in any
 element you can uncheck it. A document type of your own takes along the numberings that you check
 when you save it (see *What you are writing*).
@@ -3375,8 +3372,7 @@ search at its top; under it the plain document, alone; then the document types
 in their groups:
 
 - **Articles and papers**: a **journal article**, with an abstract and
-  keywords before the text, and appendices and acknowledgements after it,
-  with no limits until a journal's document type sets them; a **paper**, a
+  keywords before the text, and appendices and acknowledgements after it; a **paper**, a
   student's or a conference paper; and a
   **report**, with abstract, contents,
   text, appendices and bibliography.
@@ -3417,7 +3413,8 @@ requires, where it requires anything, as *Word limit 12,000, notes included ·
 Abstract word limit 250 · Keyword limit 8 · Anonymous*. Of the plain document it says *Generic
 text*.
 
-The one in use is marked. Choosing takes effect at once, as a step of undo; a
+The one in use is marked, and some say there where what they require was found, when, and how
+sure that is. Choosing takes effect at once, as a step of undo; a
 double click chooses and closes. A document type chosen brings how the
 document looks in print and its reference style; a reference style you have
 chosen for the document yourself stays (see *The reference style*).
@@ -3475,8 +3472,8 @@ in every kind of file (see *The pages*):
   says whom it goes to, the date as you wrote it there, then the text and the signature; a letter of one
   page has no number;
 - the **journal article**, in two columns on A4;
-- the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
-  short story and every type for a journal, a publisher or a style guide have too;
+- the **manuscript**, on A4 in double spacing, whose pages the novel manuscript and the
+  short story have too;
 - the **picture book**, square or lying or standing, its pages unnumbered and its words
   in Andika: each element is a spread, an image box across both pages and its
   words at the foot of the right one, made smaller where they are many. Drag the image
@@ -3514,8 +3511,7 @@ an element that stands first beginning a page. The academic book, the textbook, 
 thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
 
 **A chapter by another hand**: write who wrote it in the chapter's own *Document
-properties*. The academic book, the types of publishers that stand on it, and the
-magazine print those names under the chapter's name, in a style of their own; the other
+properties*. The academic book and the magazine print those names under the chapter's name, in a style of their own; the other
 types print them nowhere. Nothing needs to be put into the tree for it, and the chapter's
 text can be written in the chapter or in elements under it. Only the names written in
 the chapter itself count: those shown in grey there, which are the book's, are not
@@ -3534,8 +3530,7 @@ selected, shows them too, and so does the row of that name where a document is b
 is made of a file. While nothing is written yet, grey lines are where the text, the names
 and the authors will stand, as large as the type has them, and the pages of a picture book
 have a grey ground for the image; they are on these pages alone, and never in the document. Your own types stand first, then the plain document
-and the others in their groups; those of journals, publishers and style guides,
-whose pages are those of the manuscript, are chosen in the tab. The page shown of
+and the others in their groups. The page shown of
 each is the first on which the text of the document stands, so that a title page
 does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
@@ -3628,21 +3623,10 @@ another, both are kept. A file that cannot be read, or that names a place
 outside itself, is not taken in, and that is said. Your own types are on all
 your computers (see *Your computers, the same*).
 
-**Writing for a journal, a publisher or a style guide?**, under the
-groups, is the second step: a document type for each journal, publisher and
-style guide, each based on the article, the book or the paper, with its
-reference style, its limits as requirements, and the pages of the manuscript. *The Classical Quarterly* allows twelve thousand words,
-footnotes and abstract included, an abstract of 250 words and eight
-keywords, and asks for an anonymised text. Under a journal article only
-those made for an article are offered, under an academic book those made
-for a book, and so on; the search finds every one, whatever is chosen. The
-one in use says where its requirements were found, and when, and how sure
-that is.
-
 A document type holds for everything under the element it is chosen on. Any
 element may have one of its own, and is then typeset by itself, as with
 *Typeset from here* (see *One tree, entered anywhere*): a chapter can be sent as
-an article, with the journal's document type, while the book stays a book. An
+an article, with a document type of its own, while the book stays a book. An
 element's own document type holds on its own pages, and not on those of what is
 over it: the book printed whole prints that
 chapter as the book, and not by its own type or its own reference style. For an
@@ -3653,8 +3637,7 @@ new document is typeset from its top, with nothing in it yet, and has the type t
 made. The one that is chosen as **New document** opens is the **Default
 document type** under *Settings* › *New documents*, the plain document unless you choose another there, and a change
 of that reaches no document there is. Whoever sends a manuscript chooses
-*Manuscript*, under *Other*, with its double spacing, or the document type of
-the publisher.
+*Manuscript*, under *Other*, with its double spacing.
 
 A document type holds what a document consists of and how its pages look, with
 its reference style, and it says only what it has otherwise than the type it is

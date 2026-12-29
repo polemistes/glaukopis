@@ -18,6 +18,7 @@
   import { open as chooseFile } from '@tauri-apps/plugin-dialog';
   import { openPath, toolsInfo, type ToolsInfo } from '$lib/api/documents';
   import { templatesList, type TemplateSummary } from '$lib/api/templates';
+  import { isOffered } from '$lib/document/publication-types.svelte';
   import { templateGroupWords, TEMPLATE_GROUPS } from '$lib/document/templates';
   import { calledName } from '$lib/document/documents.svelte';
   import { fonts } from '$lib/fonts/fonts.svelte';
@@ -193,10 +194,11 @@
     ...TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) })),
   ]);
 
-  /** The templates in their groups, as the chooser of the document settings has them. */
+  /** The templates that are offered, in their groups, as the chooser of the document settings has them. */
+  const offered = $derived(templates.filter(isOffered));
   const templateOptions = $derived(
     TEMPLATE_GROUPS.flatMap((group) =>
-      templates
+      offered
         .filter((s) => s.group === group)
         .map((s) => ({ value: s.id, label: calledName(s), group: templateGroupWords(group) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
@@ -411,7 +413,7 @@
       <div class="pair">
         {#if templateOptions.length}
           <Select
-            value={templates.some((s) => s.id === settings.value.defaultTemplate)
+            value={offered.some((s) => s.id === settings.value.defaultTemplate)
               ? settings.value.defaultTemplate
               : 'plain'}
             label={t('settings-default-type')}

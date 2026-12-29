@@ -36,6 +36,7 @@ import {
 import { composed, type CompositionChanges } from '$lib/project/model/composition';
 import { wholeChoices } from './choices';
 import { designAt, designOf } from './designs';
+import { isOffered } from './publication-types.svelte';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
@@ -114,11 +115,12 @@ export function heldAt(project: Project, at: string = PROJECT): HeldType | undef
 
 /**
  * The type a document is given that says none: the writer's usual, where it
- * is one the application has, else the plain document.
+ * is one the application has and offers, else the plain document.
  */
 export function usualType(): string {
   const usual = settings.value.defaultTemplate;
-  const known = !documents.templates.length || !!documents.templateSummary(usual);
+  const listed = documents.templateSummary(usual);
+  const known = !documents.templates.length || (!!listed && isOffered(listed));
   return (known && usual) || PLAIN_TEMPLATE;
 }
 

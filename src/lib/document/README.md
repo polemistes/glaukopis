@@ -20,7 +20,7 @@ there are, and what a document reads of the one it holds.
 | `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`; not of a caption), whether it stands in the menu (`kinds/<id>/menu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, with the numberings of the topmost element that are ticked; also as a file |
-| `publication-types.svelte.ts` | Which groups of types are made for one journal, one publisher or one style guide |
+| `publication-types.svelte.ts` | Which groups of types are made for one journal, one publisher or one style guide; and the switch that says whether they are offered, which they are not for now (the owner, 2026-12-29). What lists types to choose from asks `isOffered` |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |
 | `idle.ts`, `brings.ts`, `templates.ts`, `papers.ts` | What does nothing under another type, what a type brings, and names |
 

@@ -8,7 +8,8 @@
  * first, with those the document holds that this computer lacks, then the
  * plain document, then the general types in their groups. Those of journals,
  * publishers and style guides are not, since their pages are all those of
- * the manuscript: they stay where they are listed in Document properties.
+ * the manuscript: where they are offered (`document/publication-types.svelte.ts`),
+ * it is in Document properties.
  */
 
 import type { LeanDocument } from '$lib/api/documents';

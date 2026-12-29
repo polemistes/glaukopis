@@ -1657,6 +1657,16 @@ export class App {
   // ---- what you are writing: the Document type tab of Document properties ----
 
   /**
+   * Has the types made for one journal, publisher or style guide offered in
+   * the window, which they are not for now (`src/lib/document/publication-types.svelte.ts`):
+   * for a script of what they do, once the window is there. A window loaded
+   * again, and another window, has them no longer.
+   */
+  async offerPublicationTypes() {
+    await this.exec(`window.__glaukopisPublicationTypes.offered = true;`);
+  }
+
+  /**
    * What the document of the element in view is, by the name of its
    * template: as the Document type tab marks it, opened for the asking and
    * closed again where it is not open.

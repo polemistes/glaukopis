@@ -25,7 +25,10 @@ const pages = {
 vi.mock('$lib/api/templates', async (original) => ({
   ...(await original<object>()),
   templatesList: async (): Promise<TemplateSummary[]> =>
-    ['plain', 'novel'].map((id) => ({ ...typeOf(id), pages }) as never),
+    [
+      ...['plain', 'novel', 'nature', 'brill-books', 'mla-9'].map(typeOf),
+      { ...typeOf('nature'), id: 'mine', name: 'My letters', group: 'own', basedOn: 'nature' },
+    ].map((type) => ({ ...type, pages }) as never),
   templatesDesign: async (id: string) => designOfType(id),
   templatesGet: async (id: string): Promise<Template> => typeOf(id),
 }));
@@ -37,7 +40,10 @@ vi.mock('$lib/api/documents', async (original) => ({
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { usualType } = await import('../documents.svelte');
 const { chooseType } = await import('../held-types.svelte');
+const { publicationTypes } = await import('../publication-types.svelte');
+const { settings } = await import('$lib/state/settings.svelte');
 const { default: AboutDocumentWindow } = await import('./AboutDocumentWindow.svelte');
 const { confirmations } = await import('$lib/ui/confirm.svelte');
 
@@ -60,7 +66,11 @@ const clear = () => {
   shown = null;
   document.body.replaceChildren();
 };
-afterEach(clear);
+afterEach(() => {
+  clear();
+  publicationTypes.offered = false;
+  settings.value.defaultTemplate = 'plain';
+});
 /** The window over a document, or over an element in it. */
 function open(project: InstanceType<typeof Project>, at = PROJECT) {
   const onclose = vi.fn();
@@ -148,6 +158,28 @@ describe('Document properties', () => {
     expect(details(project)).toEqual(said);
     project.undo();
     expect(project.node(PROJECT)!.title).toBe('The sea');
+  });
+
+  it('offer no type made for one journal, publisher or style guide, but name the one that a document has', async () => {
+    const offered = () => all('[data-template]').map((el) => el.dataset.template);
+    const chosen = () => one('.template.chosen .name').textContent;
+    await written('nature');
+    await section('Document type');
+    // A type of the writer's own that is based on one is offered as theirs are.
+    expect([offered(), chosen()]).toEqual([['nature', 'mine', 'plain', 'novel'], 'Nature']);
+    press(one('[data-template="novel"] .choose'));
+    await vi.waitFor(() => expect(chosen()).toBe('Novel'));
+    expect(offered()).toEqual(['mine', 'plain', 'novel']);
+    write('.chooser .search input', 'nature');
+    expect(offered()).toEqual([]);
+    // Nor is one given to a new document, where it was the usual before.
+    settings.value.defaultTemplate = 'nature';
+    expect(usualType()).toBe('plain');
+    // Turned on, they are the second step.
+    publicationTypes.offered = true;
+    write('.chooser .search input', '');
+    expect(all('[data-step] [data-template]')).toHaveLength(3);
+    expect(usualType()).toBe('nature');
   });
 
   it('are Properties of an element in the document', () => {

@@ -19,6 +19,8 @@ function check(name, ok, detail = '') {
 const app = await App.launch({ width: 1500, height: 920 });
 try {
   await app.installErrorHook();
+  // One of the types that are not offered for now is chosen here.
+  await app.offerPublicationTypes();
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await app.execAsync(
     `const plan = await window.__TAURI_INTERNALS__.invoke('import_bib_text', { text: arguments[0] });

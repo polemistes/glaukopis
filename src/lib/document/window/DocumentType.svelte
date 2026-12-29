@@ -3,8 +3,10 @@
   writing, the template of its element. The plain document first, alone, as
   what every document is until something else is chosen; then the types in
   their groups; then, as a second step, those of journals, publishers and
-  style guides, narrowed to those made for the type in use. The search finds
-  every one. Under each name stands what the type brings, worked out from
+  style guides, narrowed to those made for the type in use: not for now
+  (`document/publication-types.svelte.ts`), and where one of them is in use it
+  stands alone, over all the others. The search finds
+  every one that is offered. Under each name stands what the type brings, worked out from
   the type itself (`document/brings.ts`), and nothing that explains; and under the one
   in use the way to what each of its levels and other parts does, which opens
   beside the pages (`pages/levels/`). That one is in
@@ -54,7 +56,7 @@
   import OwnTypeNaming from './OwnTypeNaming.svelte';
   import OwnTypeSaving from './OwnTypeSaving.svelte';
   import { chooseOnPages, chooseTypeTold, levelsOnPages } from '$lib/pages';
-  import { PUBLICATION_GROUPS } from '../publication-types.svelte';
+  import { isOffered, PUBLICATION_GROUPS } from '../publication-types.svelte';
   import { confidenceWords, templateGroupWords, typeDescribed } from '../templates';
   import { takeInType } from '../type-file';
 
@@ -179,6 +181,8 @@
   }
 
   const inUse = $derived(all.find((s) => s.id === choice.template));
+  /** The type in use, where it is none that is offered: the document keeps it, and it is named. */
+  const kept = $derived(inUse && !isOffered(inUse) ? inUse : undefined);
   const plain = $derived(all.find((s) => s.id === PLAIN_TEMPLATE));
   const ownTemplates = $derived(all.filter((s) => s.group === 'own' && fits(s)));
   const kindGroups = $derived(
@@ -191,7 +195,9 @@
 
   /** The type the second step is narrowed to: the one in use, where it is of those groups; nothing for all. */
   const narrowedTo = $derived(inUse && KINDS.includes(inUse.group) ? inUse.id : null);
-  const submissions = $derived(all.filter((s) => PUBLICATION_GROUPS.includes(s.group)));
+  const submissions = $derived(
+    all.filter((s) => PUBLICATION_GROUPS.includes(s.group) && isOffered(s)),
+  );
   /** Those made for the type in use; while something is searched for, every one that is found. */
   const offered = $derived.by(() => {
     if (q) return submissions.filter(fits);
@@ -214,6 +220,7 @@
   );
   const nothingFound = $derived(
     !!q &&
+      !(kept && fits(kept)) &&
       !ownTemplates.length &&
       !(plain && fits(plain)) &&
       !kindGroups.length &&
@@ -366,6 +373,9 @@
       if (onType) ondone();
     }}
   >
+    {#if kept && fits(kept)}
+      <div class="alone">{@render entry(kept)}</div>
+    {/if}
     {#if ownTemplates.length}
       <h4>{templateGroupWords('own')}</h4>
       {#each ownTemplates as s (s.id)}{@render entry(s)}{/each}
