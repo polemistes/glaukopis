@@ -19,12 +19,13 @@
  * place is `{@verse 17a}`, and a cross-reference to the number of a place
  * `[[id:…][@verse]]` (`numberings.ts`).
  *
- * What is said of a line by hand stands at its end, in braces: `{45}` the
- * number given to a point of a list,
- * `{| words}` words in the margin, `{> 2}` its indent where it is not
- * verse; together as `{45 > 2 | words}`. What is said of its number in a numbering
- * stands among them by the name of that, `{:lines 312 shown > 2}`. In verse a line's indent is two
- * spaces a step at its start.
+ * A line that the writer broke ends with `\\`, and what is said of a line by
+ * hand stands at its end, in braces: `{45}` the number given to a point of a
+ * list, `{| words}` words in the margin, `{> 2}` how far it is set in, `{^}`
+ * that it begins where the line before it ended; together as
+ * `{45 ^ > 2 | words}`. What is said of its number in a numbering stands among
+ * them by the name of that, `{:lines 312 shown > 2}`. All of it is written so in
+ * a paragraph of every kind.
  *
  * A line is written in the plainest way that reads back as it was: first
  * with signs escaped only where they would read as signs; where that does
@@ -624,10 +625,9 @@ const numberToken = (n: string) =>
     ? n
     : JSON.stringify(n).replace(/[{}]/g, (c) => (c === '{' ? '\\u007b' : '\\u007d'));
 
-/** What is said of a line, in braces, for its end; '' where nothing is said. The indent is said only where asked. */
+/** What is said of a line, in braces, for its end; '' where nothing is said. */
 export function markText(
   mark: InlineLineMark | null,
-  withIndent: boolean,
   numberingWord: InlineWriting['numberingWord'],
 ): string {
   if (!mark) return '';
@@ -635,37 +635,25 @@ export function markText(
   if (mark.number) said.push(numberToken(mark.number));
   if (mark.continues) said.push('^');
   said.push(...numbersText(mark.numbers, numberingWord));
-  if (withIndent && mark.indent) said.push(`> ${mark.indent}`);
+  if (mark.indent) said.push(`> ${mark.indent}`);
   if (mark.margin) said.push(`| ${mark.margin.replace(/[\\{}]/g, (c) => `\\${c}`)}`);
   return said.length ? `{${said.join(' ')}}` : '';
 }
 
-/** How the lines of a paragraph are written: as prose, with `\\` for a line break; or as verse, a line a line. */
-export type LineForm = 'prose' | 'verse';
-
 /**
- * The lines a paragraph's content is written in, for one way of escaping.
- * Prose: every line but the last ends with ` \\`, a line break; what is
- * said of a line stands at its end, its indent in the braces. Verse: a line
- * a line, its indent as two spaces a step at its start, an empty line as
- * `\\` alone, so that it does not part the stanza.
+ * The lines a paragraph's content is written in, for one way of escaping:
+ * every line but the last ends with ` \\`, a line break, and what is said of a
+ * line stands at its end, in the braces.
  */
-function contentLines(content: Inline[], form: LineForm, w: Writing): string[] {
+function contentLines(content: Inline[], w: Writing): string[] {
   const segments: string[] = [];
   for (const line of linesOf(content)) {
-    const raw = writeNodes(treeOf(line.content), '', '', w);
-    const parts = raw.split('\n').map(escapeLineStart);
-    const mark = markText(line.mark, form === 'prose', w.numberingWord);
+    const parts = writeNodes(treeOf(line.content), '', '', w).split('\n').map(escapeLineStart);
+    const mark = markText(line.mark, w.numberingWord);
     const lastAt = parts.length - 1;
     if (mark) parts[lastAt] = parts[lastAt] ? `${parts[lastAt]} ${mark}` : mark;
-    if (form === 'verse' && line.mark?.indent) {
-      // The indent as spaces at the start; where the line has no words, in the braces.
-      if (raw) parts[0] = `${'  '.repeat(line.mark.indent)}${parts[0]}`;
-      else parts[0] = markText(line.mark, true, w.numberingWord);
-    }
     segments.push(...parts);
   }
-  if (form === 'verse') return segments.map((s) => s || '\\\\');
   const out: string[] = [];
   segments.forEach((s, k) => {
     const more = k < segments.length - 1;
@@ -681,15 +669,14 @@ function contentLines(content: Inline[], form: LineForm, w: Writing): string[] {
  */
 export function writeContentLines(
   content: readonly Inline[],
-  form: LineForm,
   writing: InlineWriting,
   reading: InlineReading,
 ): string[] {
   const want = normalInlines(content);
   let lines: string[] = [];
   for (const mode of [0, 1, 2] as Mode[]) {
-    lines = contentLines(want, form, { ...writing, mode });
-    if (sameInlines(readContentLines(lines, form, reading), want)) return lines;
+    lines = contentLines(want, { ...writing, mode });
+    if (sameInlines(readContentLines(lines, 'prose', reading), want)) return lines;
   }
   writing.unsure?.(lines.join('\n'));
   return lines;
@@ -1359,10 +1346,17 @@ export function splitBreak(line: string): { line: string; broken: boolean } {
 }
 
 /**
- * The content of a paragraph from the lines it is written in (see
- * `contentLines`). Prose: leading spaces are not part of the words; a line
- * that ends with ` \\` breaks the line, a bare newline joins with a space,
- * as Org reads it. Verse: every line a line, its leading spaces its indent.
+ * How the lines of a paragraph are read: as prose, which every paragraph is
+ * written as (`contentLines`); or as Org has them in its own block for verse,
+ * where every line is a line.
+ */
+export type LineForm = 'prose' | 'verse';
+
+/**
+ * The content of a paragraph from its lines. Prose: leading spaces are not
+ * part of the words; a line that ends with ` \\` breaks the line, a bare
+ * newline joins with a space, as Org reads it. Verse: every line a line, set in
+ * by a step for every two spaces at its start.
  */
 export function readContentLines(
   lines: readonly string[],

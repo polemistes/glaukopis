@@ -158,7 +158,7 @@ export function slug(name: string): string {
 }
 
 /**
- * A line of a source block that Org would take for a headline or a keyword
+ * A line of a block that is kept as written, or of JSON or XML, that Org would take for a headline or a keyword
  * gets a comma, Org's way: after its indentation, before the star or `#+`
  * and before any commas already there, so that Org and this reader both take
  * one comma away. A line that begins with commas and then a space before
@@ -172,7 +172,7 @@ export function escapeCodeLine(line: string): string {
 }
 
 /**
- * A line of a source block as it was before it was escaped. Earlier versions
+ * Such a line as it was before it was escaped. Earlier versions
  * put the comma before the indentation (`,    * x`), where Org leaves it; a
  * comma at the start before spaces and such a sign is taken away as well, so
  * that what they wrote reads back as it was.

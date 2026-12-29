@@ -16,9 +16,9 @@ and set on its pages. **What is left of the step** is the names in the menus of 
 writer's own is made, which still ask the writer's own alone, and the kinds of a chapter with a type of its own where a box
 shows it: they are taken with the third step.
 
-**Being built now, before the third step** (the owner's answers of 2026-12-29): nothing asks how the paragraphs of a kind
-stand together but the files of other kinds, so Tab, a contents of first lines and the Org form go by one rule for every
-kind (*What becomes a look, or a tool for any text*, *What else follows*).
+**Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
+other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
+every kind (*What becomes a look, or a tool for any text*, *What else follows*).
 
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
@@ -249,7 +249,11 @@ Each step leaves the program whole, and the first two change nothing that is see
    handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
    by a script, each with its name as a word of the program; choosing a type gives them to the document; a type of the
-   writer's own carries all of its kinds.
+   writer's own carries all of its kinds. With it: a key only for a kind that the type brings; the names in the menus of
+   kinds and the two dialogs where a kind of the writer's own is made, by the kinds of the document; the kinds of a chapter
+   with a type of its own where a box shows it; and the kinds that a design says go along where a text is carried to
+   another project and in the Org copy, which writes such a kind by its id today and reads it back as one of the writer's
+   own.
 4. **The lists go.** Out of the core and the window, with the copies of them in the checks. What the files that are made and
    brought in ask of them moves to lie with those (`crates/core/src/export/`, `crates/core/src/import/`), and what the
    conversion of older projects needs stays with that (`src/lib/project/model/earlier/`).

@@ -128,7 +128,7 @@ export type PointedAs = 'fig' | 'tab' | 'eq' | 'count';
 export interface OrgTextOptions {
   /** The kinds of paragraph and of words of the writer's own: written by their names. */
   paragraphKinds?: PassageKindRecord[];
-  /** The kinds of the document that the text is in, by which its paragraphs are written; the writer's own where they are not given. */
+  /** The kinds of the document that the text is in, by which its paragraphs are written and read; the writer's own where they are not given. */
   documentKinds?: readonly OwnKind[];
   /** The references, by whose keys citations are written and read. */
   references?: RefRecord[];

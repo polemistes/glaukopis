@@ -349,10 +349,10 @@ describe('the Org form of a project as the program has it', () => {
     const then = Y.encodeStateAsUpdate(pr.doc);
     pr.transact(() => writeBody(pr.fragment(scene, 'body')!, [p([t('Sing, Muse.')], 'quote')]));
     expect(branchText(pr, scene)).toBe(
-      '* Scene\n\n#+BEGIN_QUOTE\nSing, Muse.\n#+END_QUOTE\n\n** Nurse\n\nIf only.\n',
+      '* Scene\n\n#+BEGIN_quote\nSing, Muse.\n#+END_quote\n\n** Nurse\n\nIf only.\n',
     );
     expect(branchText(pr, scene, false)).toBe(
-      '* Scene\n\n#+BEGIN_QUOTE\nSing, Muse.\n#+END_QUOTE\n',
+      '* Scene\n\n#+BEGIN_quote\nSing, Muse.\n#+END_quote\n',
     );
     expect(await branchTextOf(then, scene)).toBe(
       '* Scene\n\nSing, goddess.\n\n** Nurse\n\nIf only.\n',
@@ -367,15 +367,16 @@ describe('the Org form of a project as the program has it', () => {
     pr.setDocument(letter, { template: 'letter' });
     const own = pr.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: '' })!;
     for (const id of [scene, letter])
-      pr.transact(() => writeBody(pr.fragment(id, 'body')!, [p([t('To myself.')], own)]));
-    const plain = '#+BEGIN_aside\nTo myself.\n#+END_aside\n';
-    const unprinted = '#+ATTR_GLAUKOPIS: :kind aside\n#+BEGIN_COMMENT\nTo myself.\n#+END_COMMENT\n';
-    pr.sayDesign(PROJECT, { [`kinds/${own}/printed`]: false });
-    expect(branchText(pr, scene)).toBe(`* Scene\n\n${unprinted}`);
+      pr.transact(() => writeBody(pr.fragment(id, 'body')!, [p([t('To *myself*.')], own)]));
+    const aside = (words: string) => `#+BEGIN_aside\n${words}\n#+END_aside\n`;
+    const plain = aside('To \\*myself\\*.');
+    const asWritten = `#+ATTR_GLAUKOPIS: :as-written t\n${aside('To *myself*.')}`;
+    pr.sayDesign(PROJECT, { [`kinds/${own}/asWritten`]: true });
+    expect(branchText(pr, scene)).toBe(`* Scene\n\n${asWritten}`);
     expect(branchText(pr, letter)).toBe(`* Letter\n\n${plain}`);
     const whole = writeProject(orgOf(pr));
-    for (const text of [plain, unprinted]) expect(whole.split(text)).toHaveLength(2);
-    // The writer's own is known by its name in the file, by whatever it was written.
+    for (const text of [plain, asWritten]) expect(whole.split(text)).toHaveLength(2);
+    // Either is read as it was written, though the file is read without the kinds of the documents.
     const back = readProject(whole).elements.map(({ blocks }) => blocks);
     expect(back.slice(1)).toEqual([scene, letter].map((id) => pr.blocksOf(id)));
   });

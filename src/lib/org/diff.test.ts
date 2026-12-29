@@ -21,10 +21,10 @@ describe('the difference between two Org texts', () => {
 
   it('pairs a line taken out with one put in at its place, and marks the words that changed', () => {
     const lines = diffLines(
-      '#+BEGIN_QUOTE\nSing, goddess, the wrath\n#+END_QUOTE',
-      '#+BEGIN_QUOTE\nSing, Muse, the /wrath/\n#+END_QUOTE',
+      '#+BEGIN_quote\nSing, goddess, the wrath\n#+END_quote',
+      '#+BEGIN_quote\nSing, Muse, the /wrath/\n#+END_quote',
     );
-    expect(lines[0]).toEqual({ kind: 'same', text: '#+BEGIN_QUOTE' });
+    expect(lines[0]).toEqual({ kind: 'same', text: '#+BEGIN_quote' });
     expect(lines[1]).toEqual({
       kind: 'changed',
       before: [
@@ -40,7 +40,7 @@ describe('the difference between two Org texts', () => {
         { text: '/wrath/', changed: true },
       ],
     });
-    expect(lines[2]).toEqual({ kind: 'same', text: '#+END_QUOTE' });
+    expect(lines[2]).toEqual({ kind: 'same', text: '#+END_quote' });
   });
 
   it('what is left over of lines put in or taken out stands alone', () => {

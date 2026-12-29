@@ -229,13 +229,13 @@ try {
     (org.match(/:NUMBERINGS:\n[^]*?:END:/) ?? [''])[0],
   );
   check(
-    'the speaker as a block by its id, and the verse after it, with what is said of its numbering before it and of its number in it',
+    'the speaker and the verse after it as blocks by their ids, with what is said of its numbering before it and of its number in it',
     org.includes(
-      '#+BEGIN_speaker\nNurse\n#+END_speaker\n\n#+ATTR_GLAUKOPIS: :numberings lines\n#+BEGIN_VERSE\nIf only the Argo had never flown {:lines 312}\nthrough the dark Clashing Rocks\n#+END_VERSE\n',
+      '#+BEGIN_speaker\nNurse\n#+END_speaker\n\n#+ATTR_GLAUKOPIS: :numberings lines\n#+BEGIN_line\nIf only the Argo had never flown {:lines 312} \\\\\nthrough the dark Clashing Rocks\n#+END_line\n',
     ),
-    (org.match(/#\+BEGIN_speaker\n[^]*?#\+END_VERSE/) ?? [''])[0],
+    (org.match(/#\+BEGIN_speaker\n[^]*?#\+END_line/) ?? [''])[0],
   );
-  check('the quotation, with a number where it stands', has('#+BEGIN_QUOTE') && has('{@verse}Sing, goddess, the wrath of Achilles.'));
+  check('the quotation, with a number where it stands', has('#+BEGIN_quote') && has('{@verse}Sing, goddess, the wrath of Achilles.'));
   check('the list', has('- The ship') && has('- The fleece'));
   check(
     'the citation by its key, and the note',

@@ -395,6 +395,7 @@ function blankElement(id: string, depth: number): OrgElement {
 export function readBlocks(text: string, options: OrgTextOptions = {}): Block[] {
   const ctx = textContext({
     paragraphKinds: options.paragraphKinds ?? [],
+    documentKinds: options.documentKinds,
     references: options.references ?? [],
     targets: options.targets ?? new Map(),
     numberings: wordsFor(options.numberings ?? []),

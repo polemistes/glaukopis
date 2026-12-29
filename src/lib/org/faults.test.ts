@@ -34,7 +34,6 @@ describe('words that will not read back the same', () => {
     const told: string[] = [];
     const lines = writeContentLines(
       cite,
-      'prose',
       writing((t) => told.push(t)),
       reading,
     );
@@ -52,7 +51,6 @@ describe('words that will not read back the same', () => {
     const told: string[] = [];
     writeContentLines(
       cite,
-      'prose',
       writing((t) => told.push(t)),
       {
         kindOf: (n) => n,

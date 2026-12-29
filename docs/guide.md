@@ -7330,9 +7330,10 @@ what Glaukopis works from:
 
 - `project.org`: the whole document in Org, the plain text form of Org mode.
   Each element is a headline at its depth in the tree, the document first;
-  its text is under it, with its kinds of paragraph as Org's blocks
-  (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), or, where Org has none for a kind, as a block
-  by its name (`#+BEGIN_speaker`), its marks as Org's
+  its text is under it, each kind of paragraph as a block by its name
+  (`#+BEGIN_quote`, `#+BEGIN_speaker`), but for ordinary text, which stands as it is, and
+  lists, which are Org's (`- `). A line that you broke ends with `\\`, and what is said of a
+  line stands at its end, as `{> 1}` where it is set in; lines of code are as you wrote them. Its marks are Org's
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
   `[cite:@key]`, its fields as Org's macros, `{{{title}}}`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its
@@ -7361,7 +7362,8 @@ that where there is no work with the key in a `references.bib` beside the file. 
 references has the key either, it stays as it is written, a loose citation, and a message says how many there are
 (see *Loose citations*). A file
 written by Glaukopis comes back as the document it was; one you wrote
-yourself, or one from Org mode, is read as well as it can be, and what has
+yourself, or one from Org mode, is read as well as it can be, with the blocks
+that Org has for verse, quotations, code and comments, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
 
 **The history and the review** can show what changed as Org: tick **Show as

@@ -10,7 +10,7 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
 | `write.ts`, `read.ts` | The file written and read |
 | `numberings.ts` | The numberings of a text: the drawer of an element, and what is said of them in the text, by their names |
 | `properties.ts`, `blocks.ts`, `inline.ts`, `cite.ts`, `grid.ts`, `escape.ts` | Properties of elements, blocks, words, citations, tables, and text that looks like a sign |
-| `kinds.ts` | What is asked of the kinds of paragraph, and the few that are known by their names |
+| `kinds.ts` | What is asked of the kinds of paragraph, and what the forms that Org has of its own are read as |
 | `of-project.ts` | A project into that form, and a new project out of it |
 
 ## What must be kept
@@ -20,11 +20,17 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
   first.
 - All but `of-project.ts`, `past.ts` and `folder.ts` is pure, so that it can run in a worker: no
   words of the interface, no state.
-- **A paragraph is written by what is said of its kind** in the document that the text is in, never by its name: verse, a quotation, what is kept as written
-  and what is not printed as the blocks that Org has for them, points and words that are explained as Org's lists, and
-  every other kind as a block by its id, `#+BEGIN_speaker`. One of the writer's own is written as what it is based on,
-  with its name on the settings line before it. No sign at the start of a line stands for a kind, but those of Org's lists
-  and its line of hyphens.
+- **Every kind is written in the same way**, as a block by its id, `#+BEGIN_speaker`, or by its name where it is one of the
+  writer's own, `#+BEGIN_ships-log`. What a text has by itself is as Org has it: the ordinary paragraph is bare, points are
+  Org's lists, and a break is its line of hyphens. A point or a break of a kind of the writer's own has the name of that on
+  the settings line before it. No kind is written by a rule of its own: to Org a verse is no
+  block of verse, code no block of source code, a draft note no comment, and a word with its gloss no point of a list. A
+  quotation alone is one to Org as well, since its block has the name that Org has for that.
+- **A line is written in one way in every kind**: one that the writer broke ends with `\\`, and what is said of it stands at
+  its end in braces, as how far it is set in, `{> 2}`.
+- **What is kept as written stands as it is**, a paragraph a line, by the setting of its kind in the document that the text
+  is in. The reader knows it by the kinds that it is handed. A whole file is read without what its documents say of their
+  kinds, so where what a kind is based on does not tell it, the settings line before the block does, `:as-written t` or `nil`.
 - A caption is a paragraph after an image or a formula and before a table, and `#+CAPTION:` before
   the thing in Org. It is written so where it would be read back as it was, else as a block of its
   kind.
@@ -33,6 +39,7 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
 - A state of a moment before, as `past.ts` reads it, may be as an earlier version wrote it, and is read in the shape of this one.
 - The readable copy is written after a save, seldom, and when the window is idle. It is never read
   back by itself.
-- A file written by hand is read as Org has it. Reading never throws.
+- A file written by hand is read as Org has it, with the blocks and the lists that Org has of its own; which kind each is
+  read as, the reader alone knows. Reading never throws.
 
 Tests beside the files. Script: `org`.
