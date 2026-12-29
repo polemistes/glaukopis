@@ -34,7 +34,6 @@ import { t } from '$lib/i18n';
 import type { Node } from 'prosemirror-model';
 import type { Numbering, NumberingsHeld } from '$lib/api/numberings';
 import type { BasedKind } from '$lib/project/model/families';
-import { holdsFor } from '$lib/project/model/numberings';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
@@ -323,23 +322,9 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
   openMenu(anchor, items, { align: 'start', onclose: () => view.focus() });
 }
 
-/** What the name of a run says: its kind, by `name`, and that it is numbered where any of its paragraphs is. */
-export function wordsOfRun(
-  run: Run,
-  name: (kind: string) => string,
-  own: readonly BasedKind[],
-  reaching: readonly Numbering[],
-  inTable: boolean,
-): string {
-  const isNumbered = reaching.some(
-    (of) =>
-      of.numbers !== 'places' &&
-      run.paragraphs.some(({ node }) => {
-        const numberings = (node.attrs.numberings ?? undefined) as NumberingsHeld | undefined;
-        return holdsFor(of, { name: kindOfNode(node), numberings }, inTable, own);
-      }),
-  );
-  return isNumbered ? `${name(run.kind)} · ${t('editor-bracket-numbered')}` : name(run.kind);
+/** What the name of a run says: its kind, by `name`. That it is numbered, its numbers say. */
+export function wordsOfRun(run: Run, name: (kind: string) => string): string {
+  return name(run.kind);
 }
 
 /** The name of a run as it is drawn, the same wherever that is: `press` is called where it is pressed. */
@@ -385,9 +370,8 @@ function names(
 ): Drawn {
   const list: Decoration[] = [];
   eachHolder(state.doc, (parent, start) => {
-    const inTable = parent.type.name === 'table_cell' || parent.type.name === 'table_header';
     for (const run of bracketsIn(parent, start, own, reaching)) {
-      const words = wordsOfRun(run, name, own, reaching, inTable);
+      const words = wordsOfRun(run, name);
       run.paragraphs.forEach(({ node, pos }, i) => {
         const first = i === 0 ? { 'data-run-first': '' } : {};
         list.push(Decoration.node(pos, pos + node.nodeSize, { 'data-run': run.kind, ...first }));

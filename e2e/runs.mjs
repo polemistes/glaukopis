@@ -3,7 +3,7 @@
 // first line while the formatting marks are shown; the name's menu, which begins a new run
 // at a paragraph, joins it again and makes a run text, its line breaks
 // kept; the numbers in the margin, of a numbering of the lines, one of them
-// typed in its place, the name then saying "numbered"; page and column breaks from Insert, seen in the
+// typed in its place; page and column breaks from Insert, seen in the
 // text and in what the document is exported as, where the page break begins
 // a page.
 
@@ -170,7 +170,7 @@ try {
   await toLine(0);
   await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines' });
   check('the verse is counted from 1, every 5', (await shownNumbers()) === '- - - - 5 -', await shownNumbers());
-  check('the name says the run is numbered', (await labels()).join(' | ') === 'Verse · numbered', (await labels()).join(' | '));
+  check('the name is that of the kind, numbered or not', (await labels()).join(' | ') === 'Verse', (await labels()).join(' | '));
   await app.typeNumber(prose, 2, '44');
   const given = await app.exec(
     `return document.querySelectorAll(arguments[0] + ' > p')[1].querySelector('span.linemark')?.getAttribute('data-numbers') ?? null`,
@@ -198,7 +198,7 @@ try {
     'a new run begins at the second stanza, the numbers as they were',
     (await shape()) === 'line@line*:2 line@line*:2 line@line:2' &&
       (await app.exists(`${prose} > p:nth-of-type(2)[data-new]`)) &&
-      (await labels()).join(' | ') === 'Verse · numbered | Verse · numbered' &&
+      (await labels()).join(' | ') === 'Verse | Verse' &&
       (await shownNumbers()) === '- - 44! 45 - -',
     `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
   );
@@ -219,7 +219,7 @@ try {
   check(
     'made text, the second run keeps its line breaks and its numbers, and has no name',
     (await shape()) === 'line@line*:2 text:2 text:2' &&
-      (await labels()).join(' | ') === 'Verse · numbered' &&
+      (await labels()).join(' | ') === 'Verse' &&
       (await shownNumbers()) === '- - 44! 45 - -',
     `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
   );

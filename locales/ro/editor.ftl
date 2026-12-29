@@ -24,8 +24,6 @@ editor-direction-hint = Ce se face pe scenă: pe un rând separat sau ca cuvinte
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-# After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
-editor-bracket-numbered = cu numere
 editor-run-select = Selectează aceste paragrafe
 editor-run-to-text = Fă din ele text
 editor-run-begin = Începe aici un șir nou

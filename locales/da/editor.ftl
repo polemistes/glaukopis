@@ -25,8 +25,6 @@ editor-direction-hint = Det, der gøres på scenen: på en linje for sig eller s
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-# After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
-editor-bracket-numbered = nummereret
 editor-run-select = Markér disse afsnit
 editor-run-to-text = Gør det til tekst
 editor-run-begin = Begynd en ny række her

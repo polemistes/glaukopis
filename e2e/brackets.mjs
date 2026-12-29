@@ -187,7 +187,7 @@ try {
   );
   check(
     'text has a name where a numbering is turned on for it alone: the first of those two paragraphs has it, the others not',
-    text.map((p) => p.name?.words ?? '-').join(', ') === '-, -, Text · numbered, -, -, -' &&
+    text.map((p) => p.name?.words ?? '-').join(', ') === '-, -, Text, -, -, -' &&
       text.map((p) => p.run ?? '-').join(' ') === '- - text text - -' &&
       text[2].first &&
       !text[3].first,
@@ -230,7 +230,7 @@ try {
   );
   check(
     'it has one name, at its first line',
-    verse.map((p) => p.name?.words ?? '-').join(', ') === 'Verse · numbered, -, -, -' && stands(verse[0]),
+    verse.map((p) => p.name?.words ?? '-').join(', ') === 'Verse, -, -, -' && stands(verse[0]),
     places(verse),
   );
   check('it ends where the name of the numbered prose ends', Math.abs(verse[0].name.right - text[2].name.right) <= 1, `${verse[0].name.right} and ${text[2].name.right}`);
@@ -238,7 +238,7 @@ try {
   await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
   await sleep(200);
   const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1].title`, prose);
-  check('a name that is cut is said whole where one points at it', title === (verse[0].name.cut ? 'Verse · numbered' : ''), `${title}; ${places(verse)}`);
+  check('a name that is cut is said whole where one points at it', title === (verse[0].name.cut ? 'Verse' : ''), `${title}; ${places(verse)}`);
   await app.screenshot('brackets-2-verse');
 
   // --- A verse of three paragraphs, its last two numbered ---

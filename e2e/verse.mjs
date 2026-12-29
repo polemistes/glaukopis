@@ -177,9 +177,9 @@ try {
   const numbers = await app.numbersAlong(prose);
   check('the speaker is not counted, and the count runs across the stanza', numbers === '- 2 - 4 -', numbers);
   check(
-    'the name of the kind says the verse is numbered',
+    'the name is that of the kind where the verse is numbered',
     (await app.exec(`return document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.dataset.name`, prose)) ===
-      'Verse · numbered',
+      'Verse',
   );
   await app.screenshot('verse-1-lines');
 

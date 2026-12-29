@@ -24,8 +24,6 @@ editor-direction-hint = Co dzieje się na scenie: w osobnym wersie albo jako sł
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-# After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
-editor-bracket-numbered = z numeracją
 editor-run-select = Zaznacz te akapity
 editor-run-to-text = Zamień w tekst
 editor-run-begin = Zacznij tu nowy ciąg

@@ -285,7 +285,7 @@ describe('the names of the kinds in the margin', () => {
     const some = { id: 'L', name: 'Lines', numbers: 'lines', position: 'text', every: 1 } as const;
     project.addNumberings(PROJECT, [some]);
     await later();
-    expect(names(drawn)).toContain('Verse · numbered: Nurse');
+    expect(names(drawn)).toContain('Verse: Nurse');
     const order = (root: Element) =>
       [...[...root.querySelectorAll('p')].at(-1)!.querySelectorAll(':scope > span')].map(
         (el) => el.classList[0],

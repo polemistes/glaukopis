@@ -412,7 +412,7 @@ describe('what is selected', () => {
     expect(drawn(view)).toEqual(['', '1']);
     // Text has a name where one is turned on for it alone.
     const name = view.dom.querySelector<HTMLElement>('.run-label');
-    expect(name?.dataset.name).toBe('Text · numbered');
+    expect(name?.dataset.name).toBe('Text');
     expect(name?.closest('p')).toBe(view.dom.querySelectorAll('p')[1]);
   });
 });

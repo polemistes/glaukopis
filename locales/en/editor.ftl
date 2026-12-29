@@ -27,8 +27,6 @@ editor-direction-hint = What is done on the stage: on a line of its own, or as w
 
 ## The name of the kind at the left of paragraphs of one kind standing together (a
 ## run); its menu says what is said of them.
-# After the name of the kind, where a numbering holds for the run: "Verse · numbered".
-editor-bracket-numbered = numbered
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
 editor-run-begin = Begin a new passage here

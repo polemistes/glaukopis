@@ -25,8 +25,6 @@ editor-direction-hint = Ce qui se fait sur scène : sur une ligne à part, ou 
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-# After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
-editor-bracket-numbered = lignes numérotées
 editor-run-select = Sélectionner ces paragraphes
 editor-run-to-text = En faire du texte
 editor-run-begin = Commencer une nouvelle suite ici

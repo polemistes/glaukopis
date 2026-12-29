@@ -27,20 +27,19 @@ interface Together {
   holder: string;
   /** Where in it the next would stand. */
   next: number;
-  inTable: boolean;
   nodes: Node[];
 }
 
 function standingTogether(blocks: readonly Block[]): Together[] {
   const out: Together[] = [];
   let n = 0;
-  for (const { p, steps, inTable } of paragraphsOf(blocks)) {
+  for (const { p, steps } of paragraphsOf(blocks)) {
     const holder = JSON.stringify(steps.slice(0, -1));
     const step = steps.at(-1) as { block: number } | { of: number };
     const place = 'block' in step ? step.block : step.of;
     let last = out.at(-1);
     if (last?.holder !== holder || last.next !== place)
-      out.push((last = { first: n, holder, next: place, inTable, nodes: [] }));
+      out.push((last = { first: n, holder, next: place, nodes: [] }));
     const attrs = { kind: p.name, numberings: p.numberings ?? null, new: p.new ? true : null };
     last.nodes.push(bodySchema.nodes.paragraph.create(attrs));
     last.next++;
@@ -55,10 +54,10 @@ export function kindsNamed(
   own: readonly (BasedKind & { name?: string })[],
   reaching: readonly Numbering[],
 ): KindNamed[] {
-  return standingTogether(blocks).flatMap(({ first, nodes, inTable }) =>
+  return standingTogether(blocks).flatMap(({ first, nodes }) =>
     bracketsIn(bodySchema.nodes.doc.create(null, nodes), 0, own, reaching).map((run) => ({
       paragraph: first + nodes.indexOf(run.paragraphs[0].node),
-      words: wordsOfRun(run, (kind) => kindName(kind, own), own, reaching, inTable),
+      words: wordsOfRun(run, (kind) => kindName(kind, own)),
     })),
   );
 }

@@ -1046,8 +1046,7 @@ written and no kind is chosen.
 
 While **Formatting marks** are shown (the button with **¶** in the bar), paragraphs of one kind
 standing together have the name of their kind in the left margin, at their first line, in small grey
-letters: *Quotation*, *Verse*, *Code*, the name of a kind of your own, and
-*· numbered* after it where a numbering holds for them. Speakers and directions among
+letters: *Quotation*, *Verse*, *Code*, the name of a kind of your own. Speakers and directions among
 them do not part them, nor have a name of their own. Text has none,
 unless a numbering is turned on for it alone. A name that the margin has no room for is cut, and is
 shown whole when the pointer rests on it. In the cells of a table, among things beside each other, and

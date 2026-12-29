@@ -151,8 +151,8 @@ try {
     ),
   );
   check(
-    'the name of the kind says that the verse is numbered',
-    (await app.exec(`return document.querySelector(arguments[0] + ' .run-label')?.dataset.name`, prose)) === 'Verse · numbered',
+    'the name is that of the kind where the verse is numbered',
+    (await app.exec(`return document.querySelector(arguments[0] + ' .run-label')?.dataset.name`, prose)) === 'Verse',
   );
 
   // --- A number typed where none is printed, and one left as it was ---

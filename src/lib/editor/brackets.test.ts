@@ -116,7 +116,7 @@ describe('the name of a run', () => {
       [{ id: 'k1', basedOn: 'text', name: 'Letter' }],
       [{ id: 'L', numbers: 'lines', chosen: true }],
     );
-    expect(names(v)).toEqual(['Verse: Nurse b c', 'Text · numbered: d e', 'Letter: f']);
+    expect(names(v)).toEqual(['Verse: Nurse b c', 'Text: d e', 'Letter: f']);
     const first = v.dom.querySelectorAll(':scope > p')[1];
     expect(first.getAttribute('data-run')).toBe('line');
     expect(first.hasAttribute('data-run-first')).toBe(true);
@@ -190,7 +190,7 @@ describe('the name of numbered paragraphs', () => {
 
   it('that are text stands at what a numbering is turned on for alone, and not at all the text standing together', () => {
     const v = at(['text: a', 'text: b', 'text #L: c', 'text #L: d', 'text #-L: e'], [], [L]);
-    expect(names(v)).toEqual(['Text · numbered: c d']);
+    expect(names(v)).toEqual(['Text: c d']);
     expect(v.dom.querySelectorAll(':scope > p')[2].hasAttribute('data-run-first')).toBe(true);
     // One that holds for all text gives it none, and neither does one that reaches it no more.
     expect(names(at(['text: a', 'text #S: b'], [], [{ ...L, chosen: undefined }]))).toEqual([]);
@@ -198,14 +198,14 @@ describe('the name of numbered paragraphs', () => {
 
   it('that are text is one for each that has the same turned on', () => {
     const v = at(['text #L: a', 'text #L: b', 'text #L,S: c', 'text: d', 'text #S: e'], [], [L, S]);
-    expect(names(v)).toEqual(['Text · numbered: a b', 'Text · numbered: c', 'Text · numbered: e']);
+    expect(names(v)).toEqual(['Text: a b', 'Text: c', 'Text: e']);
   });
 
   it('says so where any of them is, also where that is known on the pages alone', () => {
     const v = at(['line: a', 'speaker: Chorus', 'line #L: b', 'text: d'], [], [L]);
-    expect(names(v)).toEqual(['Verse · numbered: a Chorus b']);
+    expect(names(v)).toEqual(['Verse: a Chorus b']);
     const ofPages = at(['line #L: a'], [], [{ ...L, numbers: 'page-lines' }]);
-    expect(names(ofPages)).toEqual(['Verse · numbered: a']);
+    expect(names(ofPages)).toEqual(['Verse: a']);
     // A numbering of places is no numbering of the lines.
     expect(names(at(['line: a'], [], [{ id: 'P', numbers: 'places' }]))).toEqual(['Verse: a']);
   });
