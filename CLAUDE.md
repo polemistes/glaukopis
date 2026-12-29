@@ -41,6 +41,11 @@ itself wrote (`e2e/earlier-versions.mjs`).
 (`docs/plans/kinds-with-the-document.md`, written 2026-12-28 and 29): the owner has answered all that it asked, it waits for
 their word, and nothing of it is built before.
 
+**The document types made for one journal, publisher or style guide are not offered for now** (the owner, 2026-12-29): they are
+left aside until they are worked on by themselves. One switch in the window (`src/lib/document/publication-types.svelte.ts`), and
+nothing removed: their files stay, and a document that has one keeps it. They are not turned on unasked, and no plan decides anything
+for them.
+
 **The first production release is 1.0.0** (the owner, 2026-12-28). Every release before it says clearly that much may
 not work as expected and may break things. Before 1.0.0 a printer, and someone with Acrobat, look at the files for a press
 and for an archive; until one can, that waits (`docs/plans/page-engine-doubts.md`, 7).
