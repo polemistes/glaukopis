@@ -149,6 +149,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     document.contributors[0].affiliation = Some("University of Oslo".into());
     document.date = Some("2026".into());
     document.keywords = vec!["Homer".into(), "wrath".into()];
+    document.kinds = crate::document::fixtures::all_kinds();
     document.references.push(reference(
         "r3",
         "lord1960",

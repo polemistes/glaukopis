@@ -3949,13 +3949,12 @@ pages and in the PDF only.
 
 In **Word and Writer** every kind is a style, so that a publisher can change every
 epigraph at once: the headings, *Heading 1* for most of those that stand first,
-and one of its own for those that look otherwise, as *Heading Appendix*; the
-paragraph styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
-*Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
-and *Section Break*; the character styles *Speaker*, *Stage Direction*,
-*Foreign*, *Title of a Work*, *Term*, *Mention* and *Caption Number*; for a kind of your
-own, a style of its name; and for the text of a dedication, an abstract and their like
-a paragraph style of its name as well. The contents, the lists, the notes and
+and one of its own for those that look otherwise, as *Heading Appendix*; a style for each
+kind of paragraph and of words that the document has, by the name that the kind has where you
+write, *Text*, *Quotation* or one of your own; and for the text of a dedication, an abstract
+and their like a paragraph style of its name as well. Where both paragraphs and words are of a
+kind, the style for the words has *Char* after the name, as *Speaker Char*, and where another
+style has the name already the kind's has a number after it. The contents, the lists, the notes and
 the numbers of the pages are the program's own, and follow what is changed there.
 A caption is a paragraph there as it is in the text, in the style *Caption* or *Table
 Caption*, with the numbers the pages have.

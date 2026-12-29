@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use roxmltree::{Document, Node};
 
 use super::edits::{Edits, child, inner, is, run_style, say, style, value, words};
-use super::styles::{indents, is_fixed, jc, number_of};
+use super::styles::{indents, is_by_lines, is_fixed, jc, number_of};
 use super::{W, style_id, twips};
 use crate::export::form::{Align, Annotations, Form, Set};
 use crate::export::package::xml;
@@ -28,11 +28,12 @@ struct Known<'a> {
     texts: HashMap<String, &'a Set>,
     /// The room between two paragraphs, by the styles of the first and of the second, where the design says it of the two.
     follows: HashMap<(String, String), f64>,
-    line: Option<(String, &'a Set)>,
     /// How far in the paragraphs of a style stand, and their first line, where numbers may stand beside them.
     indents: HashMap<String, (f64, f64, f64)>,
-    /// The kinds of paragraph that may stand on words, by the id of their style for words.
-    speakers: HashMap<String, (String, &'a Set)>,
+    /// The sets of those kinds whose lines are paragraphs, by the ids of their styles.
+    by_lines: HashMap<String, &'a Set>,
+    /// The id of the style of the ordinary kind.
+    text: String,
     /// How a caption stands, by the id of its style.
     captions: HashMap<String, Align>,
 }
@@ -40,16 +41,10 @@ struct Known<'a> {
 impl<'a> Known<'a> {
     fn new(f: &'a Form, fixed: &'a HashSet<String>) -> Self {
         let names = || f.names.iter().map(|name| (style_id(&name.word), name));
-        let words = f.kinds.values().filter(|kind| kind.words && !kind.style.is_empty());
-        let text = &f.text.set;
-        let first = if f.text.indent_always { text.first } else { 0.0 };
-        let kinds = f.kinds.values().filter(|kind| !kind.style.is_empty()).map(|kind| (&kind.style, &kind.set));
+        let kinds = || f.all_kinds().filter(|kind| !kind.style.is_empty()).map(|kind| (&kind.style, &kind.set));
         let texts = f.texts.values().map(|text| (&text.word, &text.set));
-        let indents = kinds
-            .chain(texts)
-            .map(|(name, set)| (style_id(name), (set.start, set.end, set.first)))
-            .chain([("FirstParagraph".to_owned(), (text.start, text.end, first))])
-            .collect();
+        let indents =
+            kinds().chain(texts).map(|(name, set)| (style_id(name), (set.start, set.end, set.first))).collect();
         let called = |style: &str| f.kinds.get(style).map(|kind| style_id(&kind.style)).filter(|id| !id.is_empty());
         let follows = f.follows.iter().filter_map(|of| Some(((called(&of.after)?, called(&of.style)?), of.room)));
         Known {
@@ -61,10 +56,8 @@ impl<'a> Known<'a> {
             rooms: names().map(|(id, name)| (id, name.number_room / name.set.size.max(1.0))).collect(),
             texts: f.texts.values().map(|text| (style_id(&text.word), &text.set)).collect(),
             captions: f.captions().into_iter().map(|(kind, _)| (style_id(&kind.style), kind.set.align)).collect(),
-            line: f.kinds.get("line").map(|kind| (style_id(&kind.style), &kind.set)),
-            speakers: words
-                .map(|kind| (format!("{}Char", style_id(&kind.style)), (style_id(&kind.style), &kind.set)))
-                .collect(),
+            by_lines: kinds().filter(|(_, set)| is_by_lines(set)).map(|(name, set)| (style_id(name), set)).collect(),
+            text: style_id(f.ordinary()),
         }
     }
 }
@@ -188,11 +181,15 @@ pub fn document(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
     // What the remarks say first, as it is asked for where the rest is read.
     let mut called: HashMap<roxmltree::NodeId, String> = HashMap::new();
     let mut tables: HashMap<roxmltree::NodeId, &str> = HashMap::new();
+    let mut anew: HashMap<roxmltree::NodeId, bool> = HashMap::new();
     for (node, (what, of)) in nodes().filter_map(|node| Some((node, remark(node)?))) {
         let following = node.next_siblings().find(|n| n.is_element() && !is_mark(*n));
         match (what, following) {
             ("name", Some(name)) if is(name, "p") => {
                 called.insert(name.id(), style_id(of));
+            }
+            ("anew", Some(line)) => {
+                anew.insert(line.id(), said(of, "more") == Some("true"));
             }
             ("table", Some(table)) if is(table, "tbl") => {
                 tables.insert(table.id(), stands(of));
@@ -226,7 +223,8 @@ pub fn document(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
     }
     for paragraph in nodes().filter(|node| is(*node, "p")) {
         let called = called.get(&paragraph.id()).map(String::as_str);
-        set_paragraph(paragraph, called, &tables, text, &known, &mut edits);
+        let anew = anew.get(&paragraph.id()).copied();
+        set_paragraph(paragraph, (called, anew), &tables, text, &known, &mut edits);
     }
     edits.done(text)
 }
@@ -256,7 +254,7 @@ fn table_of<'a, 'i>(node: Node<'a, 'i>) -> Option<Node<'a, 'i>> {
 
 fn set_paragraph(
     p: Node,
-    called: Option<&str>,
+    (called, anew): (Option<&str>, Option<bool>),
     tables: &HashMap<roxmltree::NodeId, &str>,
     text: &str,
     known: &Known,
@@ -315,11 +313,26 @@ fn set_paragraph(
     {
         said.push(("ind", indents(set.start, set.end, 0.0)));
     }
-    if let Some(room) = known.apart(before(p).and_then(style), had, next(p).and_then(style)) {
+    // The first line of a paragraph whose lines are paragraphs, after another of its kind: Word leaves out the room between
+    // two of a style where the style says so, and not here.
+    if let Some((set, more)) = known.by_lines.get(had).zip(anew) {
+        let over = twips(set.between.unwrap_or(set.before.max(set.after)));
+        let under = if more { 0 } else { twips(set.after) };
+        said.push(("contextualSpacing", "<w:contextualSpacing w:val=\"0\"/>".into()));
+        said.push(("spacing", format!("<w:spacing w:before=\"{over}\" w:after=\"{under}\"/>")));
+    } else if let Some(room) = known.apart(before(p).and_then(style), had, next(p).and_then(style)) {
         said.push(("spacing", room));
     }
     if known.fixed.contains(&is_now) && is_high(p) && !said.iter().any(|(tag, _)| *tag == "spacing") {
         said.push(("spacing", format!("<w:spacing w:line=\"{}\" w:lineRule=\"atLeast\"/>", line_of(known, &is_now))));
+    }
+    // The text is in the style of the ordinary kind, and what begins as the first of it does is told so.
+    if matches!(is_now.as_str(), "BodyText" | "FirstParagraph") {
+        let begins = is_now == "FirstParagraph" && f.text.set.first != 0.0 && !f.text.indent_always;
+        if begins && !said.iter().any(|(tag, _)| *tag == "ind") {
+            said.push(("ind", indents(f.text.set.start, f.text.set.end, 0.0)));
+        }
+        is_now.clone_from(&known.text);
     }
     if is_now != had || called.is_some() {
         said.push(("pStyle", format!("<w:pStyle w:val=\"{is_now}\"/>")));
@@ -327,10 +340,6 @@ fn set_paragraph(
 
     if let Some(number) = known.numbers.get(had) {
         set_number(p, number.as_deref(), known.rooms.get(had).copied().unwrap_or(0.5), edits);
-    }
-    if known.line.as_ref().is_some_and(|(line, _)| line == had) {
-        edits.put(p.range(), verse(p, &said, table.is_some(), text, known));
-        return;
     }
     if let Some(at) = known.indents.get(is_now.as_str()).or(known.indents.get(had)).filter(|_| table.is_none()) {
         // Where the first line is said to begin otherwise already, it does so with words beside it too.
@@ -344,7 +353,7 @@ fn set_paragraph(
 fn line_of(known: &Known, id: &str) -> i64 {
     let f = known.f;
     let names = f.names.iter().map(|name| (style_id(&name.word), &name.set));
-    let kinds = f.kinds.values().map(|kind| (style_id(&kind.style), &kind.set));
+    let kinds = f.all_kinds().map(|kind| (style_id(&kind.style), &kind.set));
     let texts = f.texts.values().map(|text| (style_id(&text.word), &text.set));
     let found = names.chain(kinds).chain(texts).find(|(of, set)| of == id && is_fixed(set)).map(|(_, set)| set.line);
     twips(found.unwrap_or(f.text.set.line))
@@ -352,7 +361,7 @@ fn line_of(known: &Known, id: &str) -> i64 {
 
 /// The style is that of a break between two scenes.
 fn is_break(style: &str, known: &Known) -> bool {
-    known.f.kinds.values().any(|kind| kind.base == "break" && style_id(&kind.style) == style)
+    known.f.all_kinds().any(|kind| kind.base == "break" && style_id(&kind.style) == style)
 }
 
 /// Is a paragraph of text of any kind, after which another is indented: no
@@ -447,80 +456,6 @@ fn hang_aside(p: Node, room: (f64, f64, f64), known: &Known, said: &mut Vec<(&st
     said.retain(|(tag, _)| *tag != "ind");
     said.extend(hung);
     edits.insert(p.range().end - "</w:p>".len(), tail);
-}
-
-/// The lines of verse, which Pandoc writes as one paragraph with its lines
-/// broken, each a paragraph by itself: so one that is longer than its room
-/// goes on further in, and a line can be taken out or put in as any other. An
-/// empty line is the room between two stanzas. A line that a speaker or a
-/// direction has alone is in the style of that.
-fn verse(p: Node, said: &[(&str, String)], within: bool, text: &str, known: &Known) -> String {
-    let Some((line, set)) = &known.line else { return text[p.range()].to_owned() };
-    let mut lines: Vec<Vec<Node>> = vec![Vec::new()];
-    for run in p.children().filter(|n| n.is_element() && !is(*n, "pPr")) {
-        let ends = is(run, "r") && child(run, "br").is_some_and(|br| value(br, "type").is_none());
-        match (ends, lines.last_mut()) {
-            (false, Some(last)) => last.push(run),
-            _ => lines.push(Vec::new()),
-        }
-    }
-    // Who speaks a line alone, and whether it goes on with the next in the same stanza.
-    let spaces = |run: &Node| is(*run, "r") && words(*run).trim().is_empty();
-    let speaker = |run: &Node| run_style(*run).and_then(|style| known.speakers.get(style));
-    let speaks: Vec<Option<&(String, &Set)>> = lines
-        .iter()
-        .map(|runs| {
-            let of = runs.iter().find_map(speaker)?;
-            let beside = |run: &Node| is_aside(*run) || spaces(run);
-            runs.iter().all(|run| beside(run) || speaker(run).is_some_and(|other| other.0 == of.0)).then_some(of)
-        })
-        .collect();
-    let of_line = |n: usize| speaks[n].map_or(line.as_str(), |(id, _)| id.as_str());
-    let goes_on: Vec<bool> = lines.iter().skip(1).map(|runs| !runs.is_empty()).chain([false]).collect();
-    let mut out = String::new();
-    let mut apart = false;
-    for (n, mut runs) in lines.into_iter().enumerate() {
-        if runs.is_empty() {
-            apart = !out.is_empty();
-            continue;
-        }
-        let mut of: Vec<(&str, String)> = if n == 0 { said.to_vec() } else { Vec::new() };
-        // Within a table there is no margin: there they stand at the end of the line, as they are.
-        let beside = if within { None } else { aside_in(&mut runs) };
-        let speaks = speaks[n];
-        let (style, set) = speaks.map_or((line.as_str(), *set), |(id, set)| (id.as_str(), *set));
-        of.push(("pStyle", format!("<w:pStyle w:val=\"{style}\"/>")));
-        let over = (n > 0 && !apart).then(|| of_line(n - 1));
-        if speaks.is_none() && apart {
-            // Word leaves out the room between two of a style where the style says so: not here.
-            of.push(("contextualSpacing", "<w:contextualSpacing w:val=\"0\"/>".into()));
-            let over = twips(set.between.unwrap_or(set.before.max(set.after)));
-            let under = if goes_on[n] { 0 } else { twips(set.after) };
-            of.push(("spacing", format!("<w:spacing w:before=\"{over}\" w:after=\"{under}\"/>")));
-        } else if let Some(room) = known.apart(over, style, goes_on[n].then(|| of_line(n + 1))) {
-            of.push(("spacing", room));
-        }
-        let mut tail = String::new();
-        if let Some(beside) = beside {
-            let hung = hung(&beside, (set.start, set.end, set.first), known.f);
-            of.extend(hung.0);
-            tail = hung.1;
-        }
-        let words: String = runs
-            .iter()
-            .map(|run| {
-                let written = &text[run.range()];
-                // In the style of the whole paragraph they need none of their own.
-                match speaks.and(run_style(*run)) {
-                    Some(own) => written.replacen(&format!("<w:rStyle w:val=\"{own}\" />"), "", 1),
-                    None => written.to_owned(),
-                }
-            })
-            .collect();
-        out.push_str(&paragraph(&of, &format!("{words}{tail}")));
-        apart = false;
-    }
-    if out.is_empty() { text[p.range()].to_owned() } else { out }
 }
 
 /// A paragraph made anew.

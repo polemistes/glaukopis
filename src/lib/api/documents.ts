@@ -209,7 +209,7 @@ export interface NumberingHanded extends Numbering {
 /** A document to be made a file of, in the design that its pages are made by, and with all that is said of them. */
 export interface DocumentRequest extends Pick<
   PagesRequest,
-  'design' | 'changes' | 'within' | 'types' | 'adjusted'
+  'design' | 'changes' | 'within' | 'types' | 'kindsWithin' | 'adjusted'
 > {
   document: ExportDocument;
   style: string;

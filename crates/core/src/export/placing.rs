@@ -188,7 +188,7 @@ impl Converter<'_> {
     }
 
     fn is_draft(&self, block: &Block) -> bool {
-        matches!(block, Block::Paragraph { name, .. } if self.extras.kind(name).is_some_and(|kind| kind.base == "draft"))
+        matches!(block, Block::Paragraph { name, .. } if self.extras.kind(name).is_some_and(|kind| kind.unprinted))
     }
 
     /// The kind of a paragraph that is a caption; nothing of any other.
@@ -225,7 +225,7 @@ impl Converter<'_> {
         place: Place,
     ) -> Vec<Value> {
         let x = &self.extras;
-        let mut words = self.lined_in(content, 0, true);
+        let mut words = self.lined_in(content, 0, Some(""));
         if words.is_empty() {
             return words;
         }

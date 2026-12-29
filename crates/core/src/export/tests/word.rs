@@ -252,7 +252,7 @@ fn every_type_makes_a_whole_document_for_word() {
         }
         // The text as the design has it, to the twentieth of a point.
         let line = format!("w:line=\"{}\"", (f.text.set.line * 20.0).round());
-        assert!(m.style("BodyText").contains(&line), "{of}: {}", m.style("BodyText"));
+        assert!(m.style("Text").contains(&line), "{of}: {}", m.style("Text"));
         // Every section has the page of the design.
         let sections: Vec<Node> = tree.descendants().filter(|n| is(*n, "sectPr")).collect();
         for section in &sections {
@@ -291,7 +291,7 @@ fn the_lines_are_as_far_apart_as_the_design_says_and_higher_where_something_high
     r.document.sections[1].blocks.push(Block::paragraph(vec![text("And so here: "), formula]));
     let m = made(&s, &r, "lines");
     assert!(m.styles.contains("w:line=\"290\" w:lineRule=\"atLeast\""), "{}", m.styles);
-    assert!(m.style("BlockText").contains("w:line=\"240\" w:lineRule=\"exact\""), "{}", m.style("BlockText"));
+    assert!(m.style("Quotation").contains("w:line=\"240\" w:lineRule=\"exact\""), "{}", m.style("Quotation"));
     let tree = Tree::parse(&m.document).unwrap();
     // Where the lines are fixed, the paragraph with the formula says that its own are not.
     let line = |words: &str| val(paragraph(&tree, words), "pPr/spacing", "lineRule").map(str::to_owned);
@@ -560,7 +560,7 @@ fn kinds_of_passage_and_of_words_in_word() {
     let m = made(&s, &r, "kinds");
     let (document, styles) = (&m.document, &m.styles);
     // Every kind of paragraph is a style that is defined, the writer's own among them.
-    for style in ["Epigraph", "Attribution", "Letter", "SourceCode", "SectionBreak"] {
+    for style in ["Epigraph", "Attribution", "Letter", "Code", "Break"] {
         assert!(document.contains(&format!("<w:pStyle w:val=\"{style}\"")), "{style} is not used: {document}");
         assert!(styles.contains(&format!("w:styleId=\"{style}\"")), "{style} is not defined");
     }
@@ -595,10 +595,13 @@ fn kinds_of_passage_and_of_words_in_word() {
     assert!(document.contains("let x = 1;") && document.contains("let y = 2;"), "{document}");
     assert!(document.contains("* * *"), "{document}");
     assert!(!document.contains("Zzdraftzz"), "a note to oneself goes into no document");
-    // A speaker within a line, in the character style beside the paragraph style of a speaker.
-    assert!(document.contains("<w:rStyle w:val=\"SpeakerChar\""), "{document}");
-    assert!(m.style("SpeakerChar").contains("<w:smallCaps"), "{styles}");
-    assert!(styles.contains("w:styleId=\"StageDirectionChar\""), "{styles}");
+    // A speaker within a line, in a style for words, which has the name of the kind where no paragraph is of it.
+    assert!(document.contains("<w:rStyle w:val=\"Speaker\""), "{document}");
+    assert!(
+        m.style("Speaker").contains("<w:smallCaps") && m.style("Speaker").contains("w:type=\"character\""),
+        "{styles}"
+    );
+    assert!(m.style("Stagedirection").contains("w:type=\"paragraph\""), "{styles}");
     // The attribution stands right under its epigraph.
     let tree = Tree::parse(document).unwrap();
     assert_eq!(val(paragraph(&tree, "Sing, goddess, the wrath."), "pPr/spacing", "after"), Some("0"));
@@ -619,7 +622,7 @@ fn lines_of_verse_are_paragraphs_with_what_is_beside_them_in_the_margin() {
     let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap().to_owned();
     assert_eq!(style("Nurse"), "Speaker");
     let line = paragraph(&tree, "the dark Clashing Rocks");
-    assert_eq!(style("the dark Clashing Rocks"), "Line");
+    assert_eq!(style("the dark Clashing Rocks"), "Verse");
     // The words in the margin begin as far from the text as the design says, at a tab.
     let tabs: Vec<(&str, &str)> = line
         .descendants()
@@ -631,7 +634,7 @@ fn lines_of_verse_are_paragraphs_with_what_is_beside_them_in_the_margin() {
     assert_eq!(tabs, [("left", &*expected)]);
     assert_eq!(words_in(line), "through the dark Clashing Rocks to the Colchian land,the ship");
     // Lines stand close in a stanza, and two stanzas apart.
-    assert!(m.style("Line").contains("<w:contextualSpacing"));
+    assert!(m.style("Verse").contains("<w:contextualSpacing"));
     assert_eq!(val(paragraph(&tree, "at Pelias"), "pPr/contextualSpacing", "val"), Some("0"));
     assert!(!val_of(paragraph(&tree, "had not sailed"), "contextualSpacing"));
     // A line is close under who says it.
@@ -694,10 +697,11 @@ fn lists_have_the_signs_and_the_room_of_the_design() {
     r.document.order = None;
     let m = made(&s, &r, "after-a-list");
     let tree = Tree::parse(&m.document).unwrap();
-    let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").map(str::to_owned);
-    assert_eq!(style("The first of all.").as_deref(), Some("FirstParagraph"));
-    assert_eq!(style("After the list.").as_deref(), Some("BodyText"));
-    assert_eq!(style("Another scene.").as_deref(), Some("FirstParagraph"));
+    for (words, begins) in [("The first of all.", Some("0")), ("After the list.", None), ("Another scene.", Some("0"))]
+    {
+        let p = paragraph(&tree, words);
+        assert_eq!((val(p, "pPr/pStyle", "val"), val(p, "pPr/ind", "firstLine")), (Some("Text"), begins), "{words}");
+    }
 }
 
 #[test]
@@ -792,7 +796,7 @@ fn a_screenplay_is_set_as_scripts_are() {
         ],
     ));
     let m = made(&s, &r, "script");
-    for style in ["SceneHeading", "Action", "Character", "Parenthetical", "Dialogue", "Transition"] {
+    for style in ["Sceneheading", "Action", "Character", "Parenthetical", "Dialogue", "Transition"] {
         assert!(m.document.contains(&format!("<w:pStyle w:val=\"{style}\"")), "{style}: {}", m.document);
     }
     assert!(m.style("Character").contains("<w:caps") && m.style("Character").contains("<w:keepNext"));

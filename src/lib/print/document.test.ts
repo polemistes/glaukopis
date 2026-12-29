@@ -389,8 +389,27 @@ describe('a document exported', () => {
   it('is made from what its type and its styles are once they are read', async () => {
     const order: string[] = [];
     api.choiceRead.mockImplementationOnce(async () => void order.push('read'));
-    api.request.mockImplementationOnce(async () => void order.push('request'));
+    api.request.mockImplementationOnce(async () => {
+      order.push('request');
+      return { document: {} };
+    });
     await requestOf(project, 'p1', 'e1');
     expect(order).toEqual(['read', 'request']);
+  });
+
+  it('hands the kinds over by the names that the window has for them', async () => {
+    const kind = (id: string, name: string) => ({ id, name, family: 'paragraph', basedOn: '' });
+    api.request.mockResolvedValueOnce({
+      key: 'p1',
+      document: { kinds: [kind('line', '@editor-verse'), kind('k1', 'Letter')] },
+      types: { e2: { kinds: [kind('quote', '@editor-quotation')] }, e3: { design: {} } },
+      kindsWithin: { e2: { kinds: [kind('odd', '@editor-no-such-word')], said: {} } },
+    });
+    const { document, types, kindsWithin } = await requestOf(project, 'p1', 'e1');
+    expect(document.kinds?.map(({ name }) => name)).toEqual(['Verse', 'Letter']);
+    expect(types?.e2.kinds?.[0].name).toBe('Quotation');
+    expect(types?.e3).toEqual({ design: {} });
+    // A word that there is none of stays as it is said.
+    expect(kindsWithin?.e2.kinds[0].name).toBe('@editor-no-such-word');
   });
 });

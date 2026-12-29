@@ -1770,10 +1770,10 @@ fn verse_and_texts_side_by_side() {
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("If only the Argo had never flown"), "no verse in Word");
     assert!(xml.contains("VerseMargin") && xml.contains(">ia. trim.<"), "the words in the margin: {xml}");
-    assert!(xml.contains("<w:pStyle w:val=\"Line\""), "the lines are in the style of a line: {xml}");
+    assert!(xml.contains("<w:pStyle w:val=\"Verse\""), "the lines are in the style of a line: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Speaker\""), "a speaker alone on a line in its own style: {xml}");
     let styles = unzip(&docx, "word/styles.xml");
-    assert!(styles.contains("w:styleId=\"SpeakerChar\"") && styles.contains("w:styleId=\"Line\""), "{styles}");
+    assert!(!styles.contains("w:styleId=\"SpeakerChar\"") && styles.contains("w:styleId=\"Verse\""), "{styles}");
     assert!(xml.contains("<w:tbl>"), "no table for the texts side by side");
 }
 

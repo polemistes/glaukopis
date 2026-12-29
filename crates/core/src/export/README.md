@@ -10,7 +10,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 | --- | --- |
 | `mod.rs` | `Request` and `export_until`; what stands in the file and in what order; Pandoc started; a reference style shown |
 | `form/` | **How everything looks, read once from the design for all kinds of file** (`Form`), what the window shows of it (`window.rs`), and what is said of less than a document as the window hands it over (`nearer.rs`) |
-| `pandoc.rs`, `passages.rs`, `placing.rs` | The tree: the document, its paragraphs by their kinds, its figures, tables and equations |
+| `pandoc.rs`, `placing.rs` | The tree: the document, and its figures, tables and equations |
+| `styled.rs` | Its paragraphs in Word and Writer: each in the style of its kind |
+| `passages.rs` | Its paragraphs in all other files, grouped by their kinds; the lines of a paragraph, lists, and texts side by side, for all |
 | `fields.rs` | Fields, and the counts and captions among them: the fields of Word and Writer that say the same, and what the lists list |
 | `numbers.rs` | The numbers of a text, put among its words before it is written |
 | `made.rs`, `ranged.rs` | What Glaukopis makes, such as contents and bibliographies, also under a chapter, and the citations worked out for each |
@@ -35,6 +37,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
   Writer are named, and by that a list finds what it lists.
 - **A field is two pieces of Word's or Writer's own markup around ordinary words**, since Pandoc gives a look to words
   alone. `word/right.rs` and `writer/content.rs` give the look to the whole field.
+- **Word and Writer go by the kinds that the document is handed over with**, and by no list of the program's: the style has
+  the name of the kind, as the window says it, and nothing asks which kind one is. A form for them is made so
+  (`MadeFor::word_processor`). The others still go by the list that comes with the program.
 - **How something looks is asked of `Form`** and of nothing else. A new setting of a design is
   read in `form/read.rs` once, and then said by each kind of file.
 - What an element is called, its number, and where it begins a page is told by the page engine

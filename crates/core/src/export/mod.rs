@@ -27,6 +27,7 @@ pub mod pandoc;
 mod passages;
 mod placing;
 mod ranged;
+mod styled;
 #[cfg(test)]
 mod tests;
 pub mod web;
@@ -57,7 +58,8 @@ use crate::tools::{self, Tools};
 use crate::tr;
 use glaukopis_pages::{Adjusted, Design, Said};
 
-use form::{DesignHeld, Form, NearerSaid, There};
+use form::{DesignHeld, Form, MadeFor, NearerSaid, There};
+use glaukopis_pages::KindsWithin;
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -170,6 +172,10 @@ pub struct Request {
     /// The elements that have a document type of their own, by their ids, each with its design.
     #[serde(default)]
     pub types: BTreeMap<String, DesignHeld>,
+    /// What there is within elements of kinds that the document has not, by their ids. Word and Writer have them, and the
+    /// others not yet.
+    #[serde(default)]
+    pub kinds_within: BTreeMap<String, KindsWithin>,
     #[serde(default)]
     pub adjusted: Vec<Adjusted>,
     /// The template whole; the plain one where nothing is given.
@@ -207,6 +213,7 @@ impl Request {
             changes: Vec::new(),
             within: BTreeMap::new(),
             types: BTreeMap::new(),
+            kinds_within: BTreeMap::new(),
             adjusted: Vec::new(),
             template: Template::plain(),
             output: document_output(),
@@ -216,8 +223,7 @@ impl Request {
 
     /// The document as it is written, with what is told of each element in
     /// it, and the form it has; and what there is to say of its design.
-    /// `pictures` is the folder of the images of boxes, where the file can have them at its head and its foot.
-    fn formed(&self, pictures: Option<&Path>) -> (Document, Form, Vec<String>) {
+    fn formed(&self, made: MadeFor) -> (Document, Form, Vec<String>) {
         let mut said = Vec::new();
         let design = self.design.clone().unwrap_or_else(Design::plain_said);
         let (design, left_out) = Design::with(design, &self.changes).unwrap_or_else(|e| {
@@ -228,13 +234,14 @@ impl Request {
         let nearer = NearerSaid {
             within: self.within.clone(),
             types: self.types.clone(),
+            kinds_within: self.kinds_within.clone(),
             adjusted: self.adjusted.clone(),
             ..NearerSaid::default()
         };
         let nearer = nearer.laid(&mut said);
         let design = design.pointed(&self.document);
         let mut document = self.document.clone();
-        let form = Form::with_pictures(&mut document, &design, &nearer, pictures);
+        let form = Form::made_for(&mut document, &design, &nearer, made);
         (document, form, said)
     }
 
@@ -808,7 +815,9 @@ fn identifier_meta(meta: &mut Map<String, Value>, doc: &Document, target: Target
 /// where it is listed.
 fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: bool, placed: Placed) -> Result<Prepared> {
     request.check_output()?;
-    let formed = request.formed(ctx.pictures.filter(|_| matches!(target, Target::Docx | Target::Odt)));
+    let word_processor = matches!(target, Target::Docx | Target::Odt);
+    let made = MadeFor { pictures: ctx.pictures.filter(|_| word_processor), word_processor };
+    let formed = request.formed(made);
     let (mut document, f) = (formed.0, Arc::new(formed.1));
     // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
     let mut heres = made::number(&mut document);

@@ -70,11 +70,16 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties) -> Result<Vec<u
         // is to have as those beside them: but neither is a name to Writer.
         for (title, under) in &written.titles {
             let title = (styles::stored(title), *title);
-            styles::replace(&mut said, "style:style", &title.0, &no_name(&title.0, title.1, under));
+            styles::replace(&mut said, "style:style", &title.0, &no_name(&title.0, title.1, under, f.ordinary()));
         }
         for under in &written.unlisted {
             let name = content::not_listed(under);
-            styles::replace(&mut said, "style:style", &name, &no_name(&name, &name.replace("_20_", " "), under));
+            styles::replace(
+                &mut said,
+                "style:style",
+                &name,
+                &no_name(&name, &name.replace("_20_", " "), under, f.ordinary()),
+            );
         }
         put(files, "styles.xml", styles::with_lands(&said));
         if let Ok(meta) = text_of(files, "meta.xml") {
@@ -154,14 +159,15 @@ fn properties_of(meta: &str, p: &Properties) -> String {
 }
 
 /// A style that looks as one of names and is none.
-fn no_name(name: &str, shown: &str, under: &str) -> String {
+fn no_name(name: &str, shown: &str, under: &str, next: &str) -> String {
     format!(
         "<style:style style:name=\"{}\" style:display-name=\"{}\" style:family=\"paragraph\" \
-         style:parent-style-name=\"{}\" style:next-style-name=\"First_20_paragraph\" style:default-outline-level=\"\" \
+         style:parent-style-name=\"{}\" style:next-style-name=\"{}\" style:default-outline-level=\"\" \
          style:class=\"index\"/>",
         xml(name),
         xml(shown),
-        xml(under)
+        xml(under),
+        xml(&styles::stored(next))
     )
 }
 

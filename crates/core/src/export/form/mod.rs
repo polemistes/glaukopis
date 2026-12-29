@@ -64,6 +64,8 @@ pub struct Set {
     /// Between two of the same kind, where that is another than `before` and `after` make it.
     pub between: Option<f64>,
     pub hyphenate: bool,
+    /// Each line that the writer ended begins as the first does, and what hangs is only what one has too much for its room.
+    pub lines_apart: bool,
     pub with_next: bool,
     /// It goes along with what stands before it, as a caption does with its image.
     pub with_before: bool,
@@ -117,6 +119,7 @@ impl Default for Set {
             after: 0.0,
             between: None,
             hyphenate: false,
+            lines_apart: false,
             with_next: false,
             with_before: false,
             together: false,
@@ -286,8 +289,10 @@ pub struct TextStyle {
 }
 
 /// What is known of a kind of paragraph or of words where a document is
-/// written: how its paragraphs are put together (`crates/document/src/kinds.rs` has the
-/// catalogue), what its style is called in Word and Writer, and how it is set.
+/// written: what its styles are called in Word and Writer, and how it is set. In a form that is made for those
+/// ([`MadeFor::word_processor`]) the kinds are the ones that the document has, and nothing else is asked of the program
+/// itself but whether one is a point of a list or a caption. In any other form they are those that come with the program
+/// too, with how the paragraphs of each are put together (`crates/document/src/kinds.rs`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kind {
     pub family: Family,
@@ -298,8 +303,15 @@ pub struct Kind {
     pub words: bool,
     /// The id of the kind of the catalogue it is, or rests on.
     pub base: &'static str,
+    /// It is no part of the text that is printed.
+    pub unprinted: bool,
+    /// Every space in it is kept.
+    pub as_written: bool,
     /// The name of its style; empty where it has none of its own.
     pub style: String,
+    /// The name of its style for words, where some are of it, and how these are set.
+    pub style_of_words: String,
+    pub words_set: Set,
     pub set: Set,
     /// Whether it is the writer's own.
     pub own: bool,
@@ -502,6 +514,18 @@ pub struct There {
     pub level: Option<u8>,
     /// Of a list of figures or of tables: the label of the counts that it lists ([`Form::things`]).
     pub lists: Option<String>,
+    /// Which of [`Form::kinds_within`] its text has, from 1: of an element that is typeset by itself too, with kinds that the
+    /// document has not.
+    pub kinds: usize,
+}
+
+/// What a form is made for.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MadeFor<'a> {
+    /// The folder of the images that boxes show on every page, for a file that can have these at its head and its foot.
+    pub pictures: Option<&'a std::path::Path>,
+    /// Word or Writer, which have a style for each kind that the document has, and for no other.
+    pub word_processor: bool,
 }
 
 /// How the numbers of a numbering are written that stand in the text (`export/numbers.rs`).
@@ -529,6 +553,8 @@ pub struct Form {
     pub plain_numbers: bool,
     pub title_page: TitlePage,
     pub kinds: HashMap<String, Kind>,
+    /// What elements that are typeset by themselves too have of kinds that the document has not ([`There::kinds`]).
+    pub kinds_within: Vec<HashMap<String, Kind>>,
     /// The styles that the text of some elements has, by the name of each in the design.
     pub texts: BTreeMap<String, TextStyle>,
     /// How marked words are set, by their mark: `em`, `strong`, `code`, `sup`…
@@ -587,6 +613,23 @@ impl Form {
     /// The style of a name by its name in the design; that of the first level for one that is not there.
     pub fn name(&self, style: &str) -> &Name {
         self.names.iter().find(|name| name.style == style).unwrap_or(&self.names[0])
+    }
+
+    /// Every kind that the document has a style of, those of the document first.
+    pub fn all_kinds(&self) -> impl Iterator<Item = &Kind> {
+        let mut of_document: Vec<(&String, &Kind)> = self.kinds.iter().collect();
+        of_document.sort_by_key(|(id, kind)| (kind.own, id.as_str()));
+        let within = self.kinds_within.iter().flat_map(|kinds| {
+            let mut kinds: Vec<(&String, &Kind)> = kinds.iter().collect();
+            kinds.sort_by_key(|(id, _)| id.as_str());
+            kinds
+        });
+        of_document.into_iter().chain(within).map(|(_, kind)| kind)
+    }
+
+    /// What the style of the ordinary kind is called in Word and Writer.
+    pub fn ordinary(&self) -> &str {
+        self.kinds.get(crate::document::kinds::ordinary_kind()).map_or("Text", |kind| kind.style.as_str())
     }
 
     /// The styles of the captions: of what the writer says of an image or an equation, and of a table, and of every kind that

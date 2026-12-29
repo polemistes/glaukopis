@@ -100,15 +100,19 @@ pub struct MadeLine {
 
 /// Tells of all elements of a document in their order, and of what stands in
 /// their texts. No citation and no formula is asked for, and nothing is put on
-/// a page.
+/// a page. All of the text is read by the kinds of the document, also that of an element with a type of its own.
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
-    // What only boxes show is in no such file.
-    let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
-    // All of the text is written by the kinds of the document there, also that of an element with a type of its own.
     let has_others = !(nearer.kinds.is_empty() && nearer.kinds_within.is_empty());
     let by_those =
         has_others.then(|| Nearer { kinds: Default::default(), kinds_within: Default::default(), ..nearer.clone() });
-    told_where_written(without.as_ref().unwrap_or(doc), design, by_those.as_ref().unwrap_or(nearer))
+    told_with_kinds(doc, design, by_those.as_ref().unwrap_or(nearer))
+}
+
+/// The same, where an element that is typeset by itself too has the kinds that the document has not, as on the pages.
+pub fn told_with_kinds(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
+    // What only boxes show is in no such file.
+    let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
+    told_where_written(without.as_ref().unwrap_or(doc), design, nearer)
 }
 
 /// The same of what only boxes show too, after all the rest: for a text where it is written.

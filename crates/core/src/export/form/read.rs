@@ -1,13 +1,12 @@
 //! The design of a document read for the files that have no pages of ours.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::Path;
 
 use serde::Deserialize;
 use serde_json::Value;
 
 use super::*;
-use crate::document::kinds::{self, OwnKind, facts};
+use crate::document::kinds::{self, OwnKind, Point, facts};
 use crate::document::numberings::Numbered as Counted;
 use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
 use crate::export::numbers;
@@ -79,6 +78,7 @@ impl Reading<'_> {
             after: look.after,
             between: look.between,
             hyphenate: look.hyphenate,
+            lines_apart: look.lines_apart,
             with_next: look.with_next,
             with_before: look.with_before,
             together: look.together,
@@ -418,7 +418,11 @@ impl Reading<'_> {
                 group: e.group,
                 words: e.words,
                 base: e.id,
+                unprinted: e.unprinted,
+                as_written: e.as_written,
                 style: e.style.to_owned(),
+                style_of_words: String::new(),
+                words_set: Set::default(),
                 set: set(e.id, e.family),
                 own: false,
             };
@@ -441,13 +445,98 @@ impl Reading<'_> {
                 group: if k.family == Family::Words { "words" } else { facts.group },
                 words: k.family == Family::Paragraph && facts.words,
                 base: facts.base,
+                unprinted: facts.unprinted,
+                as_written: facts.as_written,
                 style,
+                style_of_words: String::new(),
+                words_set: Set::default(),
                 set: set(&k.id, k.family),
                 own: true,
             };
             out.insert(k.id.clone(), kind);
         }
         out
+    }
+
+    /// The kinds that the document has, for Word and Writer, each by its own name; beside them the points of a list and the
+    /// captions, which every text has. `used` is of which kinds there are paragraphs, and words. One that was made already,
+    /// for another chapter, is the same where it has the same name and looks the same.
+    fn kinds_of_document(&self, list: &[OwnKind], used: &Used, made: &mut Made) -> HashMap<String, Kind> {
+        let mut out = HashMap::new();
+        for k in list.iter().filter(|k| !k.id.trim().is_empty()) {
+            if out.contains_key(&k.id) {
+                continue;
+            }
+            let (set, words_set) = (self.set(&k.id), self.words(&k.id));
+            let is_same = |(id, name, kind): &&(String, String, Kind)| {
+                *id == k.id && *name == k.name && kind.set == set && kind.words_set == words_set
+            };
+            if let Some((_, _, kind)) = made.kinds.iter().find(is_same) {
+                out.insert(k.id.clone(), kind.clone());
+                continue;
+            }
+            let base = rests_on(&k.id, self.own);
+            let is_point = [Point::Sign, Point::Number, Point::Tick].iter().any(|point| point.kind() == base);
+            // The first on the way of what it is based on that says a thing gives it.
+            let said = |of: fn(&OwnKind) -> Option<bool>| {
+                way_of(&k.id, self.own).filter_map(|id| own_kind(id, self.own)).find_map(of)
+            };
+            let (paragraphs, words) = (used.paragraphs.contains(&k.id), used.words.contains(&k.id));
+            let of_words = k.family == Family::Words;
+            let has_style = paragraphs || !of_words && !words;
+            let has_words = words || of_words && !paragraphs;
+            // One name serves one of the two, as Word has no two styles of one name.
+            let name =
+                free_name(kinds::style_name(if k.name.trim().is_empty() { &k.id } else { &k.name }), &mut made.taken);
+            let style_of_words = match (has_words, has_style) {
+                (true, true) => format!("{name} Char"),
+                (true, false) => name.clone(),
+                _ => String::new(),
+            };
+            let kind = Kind {
+                family: k.family,
+                group: if is_point { "list" } else { "none" },
+                words: has_words,
+                base,
+                unprinted: said(|k| k.printed) == Some(false),
+                as_written: said(|k| k.as_written).unwrap_or(false),
+                style: if has_style { name } else { String::new() },
+                style_of_words,
+                words_set,
+                set,
+                own: true,
+            };
+            made.kinds.push((k.id.clone(), k.name.clone(), kind.clone()));
+            out.insert(k.id.clone(), kind);
+        }
+        out
+    }
+
+    /// What every text has beside the kinds of its document: points of lists, captions, and what a caption begins with.
+    fn of_every_text(&self) -> HashMap<String, Kind> {
+        let one = |id: &'static str, style: &str, of_words: &str| {
+            let kind = Kind {
+                family: if of_words.is_empty() { Family::Paragraph } else { Family::Words },
+                group: if style.is_empty() && of_words.is_empty() { "list" } else { "none" },
+                words: false,
+                base: id,
+                unprinted: false,
+                as_written: false,
+                style: style.to_owned(),
+                style_of_words: of_words.to_owned(),
+                words_set: self.words(id),
+                set: self.set(id),
+                own: false,
+            };
+            (id.to_owned(), kind)
+        };
+        let points = [Point::Sign, Point::Number, Point::Tick].map(|point| one(point.kind(), "", ""));
+        let captions = [
+            one(kinds::CAPTION, "Caption", ""),
+            one(kinds::TABLE_CAPTION, "Table Caption", ""),
+            one("caption-number", "", "Caption Number"),
+        ];
+        points.into_iter().chain(captions).collect()
     }
 
     /// The styles that the text of elements has, by the parts of the design
@@ -531,6 +620,166 @@ impl Reading<'_> {
     }
 }
 
+/// The names that other styles than those of kinds have in Word and Writer, in small letters.
+const TAKEN: [&str; 45] = [
+    "normal",
+    "standard",
+    "compact",
+    "title",
+    "subtitle",
+    "author",
+    "affiliation",
+    "role",
+    "date",
+    "half title",
+    "table of figures",
+    "figure",
+    "figure left",
+    "figure right",
+    "equation",
+    "numbered equation",
+    "table",
+    "table text",
+    "table contents",
+    "table heading",
+    "layout",
+    "bibliography",
+    "footnote",
+    "footnote text",
+    "footnote block text",
+    "endnotes",
+    "list paragraph",
+    "list",
+    "list bullet",
+    "list number",
+    "header",
+    "footer",
+    "caption",
+    "table caption",
+    "caption number",
+    "verbatim char",
+    "section number",
+    "verse margin",
+    "hyperlink",
+    "footnote reference",
+    "emphasis",
+    "strong emphasis",
+    "source text",
+    "superscript",
+    "subscript",
+];
+/// And how those begin of which there are several.
+const TAKEN_FROM: [&str; 6] = ["heading ", "toc ", "contents ", "number ", "highlight ", "gk"];
+
+/// A name that no other style has: the name itself, or with a number after it.
+fn free_name(name: String, taken: &mut Vec<String>) -> String {
+    let is_free = |name: &String| {
+        let small = name.to_lowercase();
+        // The styles for words of a kind that has paragraphs too are named after it.
+        let is_of_words = small.strip_suffix(" char").is_some_and(|of| taken.iter().any(|other| other == of));
+        !(taken.contains(&small)
+            || is_of_words
+            || TAKEN.contains(&small.as_str())
+            || TAKEN_FROM.iter().any(|begins| small.starts_with(begins)))
+    };
+    let others = (2..).map(|n| format!("{name} {n}"));
+    let mut all = std::iter::once(name.clone()).chain(others.clone()).chain(others.map(|name| format!("Kind {name}")));
+    let is_begun = TAKEN_FROM.iter().any(|begins| name.to_lowercase().starts_with(begins));
+    let found = if is_begun {
+        all.find(|name| is_free(&format!("Kind {name}"))).map(|name| format!("Kind {name}"))
+    } else {
+        all.find(is_free)
+    };
+    let found = found.unwrap_or(name);
+    taken.push(found.to_lowercase());
+    found
+}
+
+/// The kind of a list by its id.
+fn own_kind<'a>(id: &str, own: &'a [OwnKind]) -> Option<&'a OwnKind> {
+    own.iter().find(|k| k.id == id)
+}
+
+/// The ids on the way from a kind through what each is based on in the list, itself the first.
+fn way_of<'a>(id: &'a str, own: &'a [OwnKind]) -> impl Iterator<Item = &'a str> {
+    let next =
+        |id: &&'a str| own_kind(id, own).map(|k| k.based_on.trim()).filter(|base| !base.is_empty()).map(kinds::renamed);
+    // One that is based on itself in the end goes round.
+    std::iter::successors(Some(kinds::renamed(id)), next).take(8)
+}
+
+/// What a kind of a document is, or rests on by the list of the document, of those few that some rule of these files still
+/// asks for: a point of a list or a caption, which are no kinds, a break, and the two that signs are written about, until the
+/// look of a kind says those (`docs/plans/kinds-with-the-document.md`).
+fn rests_on(id: &str, own: &[OwnKind]) -> &'static str {
+    const ASKED: [&str; 8] = [
+        Point::Sign.kind(),
+        Point::Number.kind(),
+        Point::Tick.kind(),
+        kinds::CAPTION,
+        kinds::TABLE_CAPTION,
+        "break",
+        "mention",
+        "parenthetical",
+    ];
+    way_of(id, own).find_map(|id| ASKED.into_iter().find(|asked| *asked == id)).unwrap_or(kinds::ordinary_kind())
+}
+
+/// The kinds that styles have been made for, each with its id and what the document calls it, and the names that these have.
+#[derive(Default)]
+struct Made {
+    kinds: Vec<(String, String, Kind)>,
+    taken: Vec<String>,
+}
+
+/// Of which kinds a document has paragraphs, and words.
+#[derive(Debug, Default)]
+struct Used {
+    paragraphs: HashSet<String>,
+    words: HashSet<String>,
+}
+
+impl Used {
+    fn of(doc: &Document) -> Used {
+        fn words(line: &[Inline], out: &mut HashSet<String>) {
+            for inline in line {
+                let marks = match inline {
+                    Inline::Text { marks, .. }
+                    | Inline::Field { marks, .. }
+                    | Inline::CrossRef { marks, .. }
+                    | Inline::Citation { marks, .. }
+                    | Inline::Math { marks, .. }
+                    | Inline::Place { marks, .. } => marks,
+                    Inline::Footnote { content, .. } => {
+                        words(content, out);
+                        continue;
+                    }
+                    Inline::Break | Inline::LineMark { .. } => continue,
+                };
+                if let Some(kind) = marks.get("kind").and_then(|kind| kind.get("name")).and_then(Value::as_str) {
+                    out.insert(kinds::renamed(kind.trim()).to_owned());
+                }
+            }
+        }
+        let mut out = Used::default();
+        let sections = doc.parts.iter().flat_map(|part| &part.sections).chain(&doc.sections);
+        for section in sections {
+            words(section.heading.as_deref().unwrap_or_default(), &mut out.words);
+            crate::document::walk(
+                &section.blocks,
+                &mut |block| {
+                    if let Block::Paragraph { name, .. } = block {
+                        out.paragraphs.insert(kinds::renamed(name).to_owned());
+                    }
+                },
+                &mut |line| words(line, &mut out.words),
+            );
+        }
+        doc.parts.iter().for_each(|part| words(&part.title, &mut out.words));
+        out
+    }
+}
+
 /// What stands at the head or the foot of one page.
 #[derive(Debug, Clone, Default)]
 struct Placed {
@@ -551,19 +800,91 @@ impl Form {
     /// (`there`, by its number) with its name left out where it is not printed. What can be
     /// counted and has no id is given one.
     pub fn of(doc: &mut Document, design: &Design, nearer: &Nearer) -> Form {
-        Form::with_pictures(doc, design, nearer, None)
+        Form::made_for(doc, design, nearer, MadeFor::default())
     }
 
-    /// The same with the images that boxes show on every page, whose files are in this folder.
-    pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
-        let images = pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
+    /// The same for the file that it is for.
+    pub fn made_for(doc: &mut Document, design: &Design, nearer: &Nearer, made: MadeFor) -> Form {
+        let images = made.pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
         name_all(doc);
-        let (told, in_texts) = glaukopis_pages::told(doc, design, nearer);
+        let (told, in_texts) = match made.word_processor {
+            true => glaukopis_pages::told_with_kinds(doc, design, nearer),
+            false => glaukopis_pages::told(doc, design, nearer),
+        };
         let counted = numbers::counted(doc, design, &told);
         let mut form = Form::told(doc, design, nearer, (&told, in_texts, &counted), &images);
         form.refers = numbers::written_into(doc, &counted);
         form.theres = settle(doc, design, &told, &images);
+        if made.word_processor {
+            form.has_kinds_of(doc, design, nearer);
+        }
         form
+    }
+
+    /// Has the kinds that the document has in the place of those that come with the program; and those that an element has
+    /// besides, which is typeset by itself too, as that one says them.
+    fn has_kinds_of(&mut self, doc: &mut Document, design: &Design, nearer: &Nearer) {
+        let used = Used::of(doc);
+        let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
+        let mut made = Made::default();
+        let images = Repeated::default();
+        let r = Reading { design, own: &doc.kinds, within: &nearer.within, language, told: &[], images: &images };
+        self.kinds = r.kinds_of_document(&doc.kinds, &used, &mut made);
+        // The ordinary kind is there whatever the document says of it: a paragraph of a kind that is not known is of it.
+        if !self.kinds.contains_key(kinds::ordinary_kind()) {
+            let ordinary = OwnKind { id: kinds::ordinary_kind().into(), name: "Text".into(), ..OwnKind::default() };
+            self.kinds.extend(r.kinds_of_document(&[ordinary], &used, &mut made));
+        }
+        for (id, kind) in r.of_every_text() {
+            self.kinds.entry(id).or_insert(kind);
+        }
+        if nearer.kinds_within.is_empty() {
+            return;
+        }
+        // What an element has so holds in it, and in what stands under it, where that lays its own on it.
+        let mut designs: Vec<Design> = vec![design.clone()];
+        let mut theres = std::mem::take(&mut self.theres);
+        let mut within = |element: Option<&str>, over: usize, all: &mut Vec<HashMap<String, Kind>>| {
+            let Some(more) = element.and_then(|id| nearer.kinds_within.get(id)) else { return over };
+            let said = serde_json::to_value(&designs[over]).unwrap_or_default();
+            let Ok((its, _)) = Design::with(said, std::slice::from_ref(&more.said)) else { return over };
+            let own = [doc.kinds.as_slice(), &more.kinds].concat();
+            let r = Reading { design: &its, own: &own, within: &nearer.within, language, told: &[], images: &images };
+            all.push(r.kinds_of_document(&more.kinds, &used, &mut made));
+            designs.push(its);
+            all.len()
+        };
+        let mut all = Vec::new();
+        let mut hold = |sections: &[Section], first: usize, all: &mut Vec<HashMap<String, Kind>>| {
+            let mut over: Vec<(u8, usize)> = Vec::new();
+            for section in sections {
+                let depth = section.depth();
+                over.retain(|(deep, _)| *deep < depth);
+                let there = over.last().map_or(first, |of| of.1);
+                // The text of a part itself is the first of its sections, and of the same element.
+                let own = if depth == 0 { there } else { within(section.element.as_deref(), there, all) };
+                over.push((depth, own));
+                if section.there > 0 {
+                    theres[section.there].kinds = own;
+                }
+            }
+        };
+        hold(&doc.sections, 0, &mut all);
+        for part in &doc.parts {
+            let element = Section { element: part.element.clone(), depth: 1, ..Section::default() };
+            let its: Vec<Section> = std::iter::once(element)
+                .chain(part.sections.iter().map(|s| Section {
+                    depth: s.depth() + 2,
+                    // Its own text is of the part, whose kinds it has already.
+                    element: s.element.clone().filter(|_| s.depth() > 0),
+                    there: s.there,
+                    ..Section::default()
+                }))
+                .collect();
+            hold(&its, 0, &mut all);
+        }
+        self.theres = theres;
+        self.kinds_within = all;
     }
 
     /// The form of a document of which nothing is known but its design.
@@ -652,6 +973,7 @@ impl Form {
                 half_title: r.set("half-title"),
             },
             kinds: r.kinds(),
+            kinds_within: Vec::new(),
             texts: r.texts(from_parts.chain(used).chain(bylines).chain(["keywords"])),
             marks: MARKS.into_iter().map(|mark| (mark.to_owned(), r.words(mark))).collect(),
             annotations,
@@ -828,6 +1150,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], images: &Repeated)
         authors: t.authors.clone(),
         listed: t.listed.clone(),
         lists: t.lists.as_deref().map(|label| label_of(label, language.as_deref())),
+        kinds: 0,
         level: t.is.is_some().then_some(t.level),
     };
     let mut one = |section: &mut Section| {

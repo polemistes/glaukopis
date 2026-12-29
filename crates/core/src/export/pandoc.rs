@@ -98,10 +98,14 @@ pub struct Extras {
     pub targets: HashMap<String, Pointed>,
     /// Whether the numbers of the names are written into them: not where what reads the file numbers them so itself.
     pub written_numbers: bool,
-    /// The line last written that has words in it, of no speaker or
-    /// direction, for a line that begins where it ended; nothing
-    /// at the start of a section.
-    pub(super) line_before: RefCell<Option<super::passages::Before>>,
+    /// The line last written that has words in it, for a line that begins where it ended; nothing
+    /// at the start of a section. By the kind of its paragraph in Word and Writer, and elsewhere of no speaker or
+    /// direction.
+    pub(super) line_before: RefCell<HashMap<String, super::passages::Before>>,
+    /// The kinds of the element that is written now, where that has some that the document has not ([`There::kinds`]).
+    here: Cell<usize>,
+    /// What is written now is kept as it was written, with every space.
+    as_written: Cell<bool>,
     /// Whether the document can carry the classes of kinds, as a page of the web can.
     pub classes: bool,
     /// The text goes round something in the document.
@@ -142,7 +146,22 @@ impl Extras {
 
     /// What is known of a kind of paragraph or of words.
     pub(super) fn kind(&self, name: &str) -> Option<&Kind> {
-        self.form.kinds.get(name)
+        let name = kinds::renamed(name);
+        let within = || self.form.kinds_within.get(self.here.get().checked_sub(1)?)?.get(name);
+        self.form.kinds.get(name).or_else(within)
+    }
+
+    /// Whether it is for Word or Writer, which have a style for each kind.
+    pub(super) fn has_styles(&self) -> bool {
+        matches!(self.flavour, Flavour::Docx | Flavour::Odt)
+    }
+
+    /// Writes something in which every space is kept, where `keeps`.
+    pub(super) fn keeping<T>(&self, keeps: bool, write: impl FnOnce() -> T) -> T {
+        let before = self.as_written.replace(keeps);
+        let out = write();
+        self.as_written.set(before);
+        out
     }
 
     /// Writes what a line says, apart from where it stands.
@@ -540,7 +559,10 @@ impl Converter<'_> {
                         if n > 0 {
                             inner.push(self.tab());
                         }
-                        tokens(words, &mut inner);
+                        match self.extras.as_written.get() && !words.is_empty() {
+                            true => inner.push(json!({"t": "Str", "c": words})),
+                            false => tokens(words, &mut inner),
+                        }
                     }
                     if inner.is_empty() {
                         continue;
@@ -693,13 +715,14 @@ impl Converter<'_> {
     /// marks of what the parts made deeper down are about where they begin,
     /// after its heading, and where they end, after its text.
     pub fn section(&self, section: &Section, out: &mut Vec<Value>) {
+        self.extras.here.set(self.there(section.there).kinds);
         if section.bounds.is_empty() {
             return self.written(section, out);
         }
         let mut own = Vec::new();
         match section.bounds.made {
             Some(n) => {
-                self.extras.line_before.borrow_mut().take();
+                self.extras.line_before.borrow_mut().clear();
                 self.begin(self.there(section.there), &mut own);
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
                 let mut text = Vec::new();
@@ -719,7 +742,7 @@ impl Converter<'_> {
 
     fn written(&self, section: &Section, out: &mut Vec<Value>) {
         // A line at the start of a section begins where it begins: none stands before it.
-        self.extras.line_before.borrow_mut().take();
+        self.extras.line_before.borrow_mut().clear();
         let mut body = Vec::new();
         self.blocks(&section.blocks, &mut body);
         let mut body = self.in_text_style(self.there(section.there), body);
@@ -1136,16 +1159,8 @@ impl Converter<'_> {
                     }
                     match x.flavour {
                         Flavour::Docx | Flavour::Odt => {
-                            if let Some(i) = info
-                                && !i.style.is_empty()
-                            {
-                                // A kind of paragraph that stands on words, a speaker in
-                                // a line, has a character style beside its paragraph style.
-                                if i.family == kinds::Family::Paragraph {
-                                    attrs.push(json!(["custom-style", format!("{} Char", i.style)]));
-                                } else {
-                                    attrs.push(json!(["custom-style", i.style]));
-                                }
+                            if let Some(i) = info.filter(|i| !i.style_of_words.is_empty()) {
+                                attrs.push(json!(["custom-style", i.style_of_words]));
                             }
                         }
                         _ => {

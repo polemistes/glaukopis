@@ -475,15 +475,15 @@ fn a_document_of_a_type_is_set_in_writer_as_its_design_says() {
         }
 
         // The text, the names and the notes.
-        set_so(&read, "Text_20_body", &f.text.set);
-        assert!(near(points(&read.style("paragraph", "Text_20_body"), "text-indent"), f.text.set.first), "{id}");
+        set_so(&read, "Text", &f.text.set);
+        assert!(near(points(&read.style("paragraph", "Text"), "text-indent"), f.text.set.first), "{id}");
         for name in &f.names {
             let style = name.word.replace(' ', "_20_");
             set_so(&read, &style, &name.set);
             assert_eq!(read.style("paragraph", &style)["default-outline-level"], name.level.to_string(), "{id}");
         }
         set_so(&read, "Footnote", &f.notes.foot);
-        set_so(&read, "Quotations", &f.kinds["quote"].set);
+        set_so(&read, "Quotation", &f.kinds["quote"].set);
         set_so(&read, "Title", &f.title_page.title);
         set_so(&read, "Caption", &f.figures.caption);
         set_so(&read, "Table_20_Contents", &f.ruled.cell);
@@ -687,7 +687,7 @@ fn verse_formulas_lists_and_captions_in_writer() {
     let c = &read.content;
     // The lines of the verse are those of one paragraph, all beginning at one place.
     let (_, verse) = read.paragraph("If only the hull");
-    assert_eq!(verse["parent-style-name"], "Line");
+    assert_eq!(verse["parent-style-name"], "Verse");
     let from = at(c, "If only the hull");
     let lines: Vec<&str> = c[from..from + c[from..].find("</text:p>").unwrap()].split("<text:line-break").collect();
     assert_eq!(lines.len(), 5);
@@ -833,10 +833,10 @@ fn kinds_and_words_in_writer() {
     let foreign = read.style("text", "Foreign");
     assert_eq!(foreign["color"], "#a02020");
     assert!(!foreign.contains_key("font-size"), "only what is other than the text: {foreign:?}");
-    let speaker = read.style("text", "Speaker_20_Char");
+    let speaker = read.style("text", "Speaker");
     assert!(speaker["font-variant"] == "small-caps" && !speaker.contains_key("text-transform"), "{speaker:?}");
     // The language of the document, with its land, by which Writer divides words.
-    let said = read.style("paragraph", "Text_20_body");
+    let said = read.style("paragraph", "Text");
     assert_eq!((said["language"].as_str(), said["country"].as_str()), ("nb", "NO"));
     assert!(!read.content.contains("Zzdraftzz"));
 }

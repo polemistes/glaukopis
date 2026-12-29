@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 use crate::document::OwnKind;
-use crate::document::fixtures::{captioned, counted, loose, sample};
+use crate::document::fixtures::{all_kinds, captioned, counted, loose, sample};
 use glaukopis_pages::laid_over;
 
 /// An image taken into the library at `dir`, as a figure finds it.
@@ -85,7 +85,7 @@ impl Request {
 
     /// The document as it is written, and its form.
     fn form(&self) -> Form {
-        self.formed(None).1
+        self.formed(MadeFor::default()).1
     }
 }
 
@@ -108,7 +108,7 @@ fn as_chapters(r: &mut Request) {
 }
 
 fn request(style: &str) -> Request {
-    let mut document = sample();
+    let mut document = Document { kinds: all_kinds(), ..sample() };
     document.parts = vec![part("abstract", "Abstract", "p-abs", "What the wrath of Achilles is.")];
     document.keywords = vec!["Homer".into(), "wrath".into()];
     let mut r = Request::new(document, style, None, "test");
@@ -335,13 +335,13 @@ fn with_kinds(language: &str) -> Request {
     use std::collections::BTreeMap;
     let mut r = request("chicago-author-date");
     r.document.language = Some(language.into());
-    r.document.kinds = vec![OwnKind {
+    r.document.kinds.push(OwnKind {
         id: "k1".into(),
         name: "Letter".into(),
         family: Family::Paragraph,
         based_on: "epigraph".into(),
         ..Default::default()
-    }];
+    });
     let kind = |name: &str, words: &str| Block::of_kind(name, vec![text(words)]);
     let marked = |words: &str, mark: &str, value: Value| Inline::Text {
         text: words.into(),

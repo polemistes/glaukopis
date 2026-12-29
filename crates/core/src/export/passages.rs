@@ -1,5 +1,9 @@
-//! Paragraphs, how each kind of document groups them, and texts side by
+//! Paragraphs, how LaTeX, the web and Markdown group them, and texts side by
 //! side.
+//!
+//! **Word and Writer** group nothing: there each paragraph is one, in the style of its kind (`styled.rs`), but for the
+//! points of a list. What stands here of the kinds by their names is for the other kinds of file alone, until they have
+//! a plan of their own.
 //!
 //! A text is paragraphs, each of a kind, and a paragraph is lines. Nothing
 //! groups them in the text itself: the document does, here. The paragraphs
@@ -12,15 +16,14 @@
 //!   stands an empty line. Speakers and directions among the lines stand in
 //!   the block as lines of their kind. In LaTeX each line is a paragraph of
 //!   its own. Elsewhere a line block, which every writer of Pandoc keeps as
-//!   lines, with the speakers and directions in character styles of their own.
+//!   lines.
 //! - **Quote**: a block quote of the quoted paragraphs.
 //! - **List**: a bullet or numbered list, nested by indent.
 //! - **Code**: a code block, the lines of its paragraphs its lines.
 //! - **Glossary**: a description list, each headword a term and the glosses
 //!   after it its definitions.
 //! - Everything else, paragraph by paragraph, as its kind looks: in LaTeX by
-//!   what is written around it, in Word and Writer by a paragraph style named
-//!   after the kind, and elsewhere as plainly as the look can be shown.
+//!   what is written around it, and elsewhere as plainly as the look can be shown.
 //!
 //! The words that the writer put in the margin beside a line stand at the right
 //! of it. The numbers of a text stand among its words (`numbers.rs`).
@@ -59,15 +62,15 @@ fn words(text: &str) -> Vec<Value> {
 
 /// A paragraph as the writers need it: its kind, its indent, whether it
 /// begins a run, and its content.
-struct Para<'a> {
-    name: &'a str,
-    indent: u32,
+pub(super) struct Para<'a> {
+    pub name: &'a str,
+    pub indent: u32,
     new: bool,
     /// A point to tick that is ticked.
     done: bool,
     /// What a list has for it instead of what it says, where it is a caption.
-    short: Option<&'a str>,
-    content: &'a [Inline],
+    pub short: Option<&'a str>,
+    pub content: &'a [Inline],
 }
 
 /// The line before a line that begins where it ended, as much
@@ -122,10 +125,10 @@ fn code_text(content: &[Inline]) -> String {
     out
 }
 
-/// The number a list begins at, from the number given its first item.
-fn list_start(number: Option<&str>) -> u32 {
-    let digits: String = number.unwrap_or("").chars().filter(char::is_ascii_digit).collect();
-    digits.parse().ok().filter(|n| *n > 0).unwrap_or(1)
+/// The number that a point of a list was given.
+fn given_number(number: Option<&str>) -> Option<u32> {
+    let digits: String = number?.chars().filter(char::is_ascii_digit).collect();
+    digits.parse().ok().filter(|n| *n > 0)
 }
 
 /// A line of a block of lines, as the writers of each kind of document need it.
@@ -147,7 +150,7 @@ enum VerseItem<'a> {
 impl Converter<'_> {
     /// The kind of the catalogue a kind rests on: itself, or what a kind of
     /// the writer's own is based on; text for one that is not known.
-    fn base_of(&self, name: &str) -> &'static str {
+    pub(super) fn base_of(&self, name: &str) -> &'static str {
         self.extras.kind(name).map_or("text", |info| info.base)
     }
 
@@ -177,7 +180,12 @@ impl Converter<'_> {
             }
             _ => None,
         };
-        let paras: Vec<Para> = list.iter().filter_map(para).collect();
+        // A note to oneself goes into no document.
+        let is_printed = |p: &Para| !self.extras.kind(p.name).is_some_and(|kind| kind.unprinted);
+        let paras: Vec<Para> = list.iter().filter_map(para).filter(is_printed).collect();
+        if self.extras.has_styles() {
+            return self.in_styles(&paras, after, out);
+        }
         let mut first = after;
         for (group, from, to) in self.runs(&paras) {
             let run = &paras[from..to];
@@ -283,27 +291,34 @@ impl Converter<'_> {
     /// margin.
     pub(super) fn lined(&self, content: &[Inline]) -> Vec<Value> {
         let mut out = self.listed(content, None);
-        out.extend(self.lined_in(content, 0, true));
+        out.extend(self.lined_in(content, 0, Some("")));
         out
     }
 
     /// The inlines of a paragraph set in `steps` steps, line by line, as
     /// `lined`: a line that begins where the line before ended set in by
     /// that line's room. In Word and Writer the steps are spaces at the head
-    /// of every line; elsewhere what holds the paragraph sets it in. Where
-    /// `record` holds, the lines are kept as the line before for those that
-    /// follow, as a speaker's or a direction's are not.
-    pub(super) fn lined_in(&self, content: &[Inline], steps: u32, record: bool) -> Vec<Value> {
-        let spaced = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
+    /// of every line; elsewhere what holds the paragraph sets it in. The lines are kept
+    /// as the line before for those of the same kind that follow, by the name that is given; not
+    /// where none is, as those of a speaker or a direction.
+    pub(super) fn lined_in(&self, content: &[Inline], steps: u32, kind: Option<&str>) -> Vec<Value> {
+        let spaced = self.extras.has_styles();
         let mut out = Vec::new();
         for (j, line) in lines_of(content).iter().enumerate() {
             if j > 0 {
                 out.push(json!({"t": "LineBreak"}));
             }
-            let before = self.before_if(line.mark.is_some_and(|m| m.continues));
+            let before = self.before_if(line.mark.is_some_and(|m| m.continues), kind.unwrap_or_default());
             let mut inset = Vec::new();
-            if spaced && steps > 0 {
-                inset.push(hard_spaces(steps as usize * 4));
+            // A line that is set in by itself, with Tab.
+            let own = line.mark.map_or(0, |m| m.indent);
+            match self.extras.flavour {
+                Flavour::Latex if own > 0 => {
+                    inset.push(raw_inline("latex", format!("\\hspace*{{{}}}", self.steps(i64::from(own)))));
+                }
+                _ if spaced && steps + own > 0 => inset.push(hard_spaces((steps + own) as usize * 4)),
+                Flavour::Plain if own > 0 => inset.push(hard_spaces(own as usize * 4)),
+                _ => {}
             }
             if let Some(before) = &before {
                 inset.extend(self.after(before, steps));
@@ -311,21 +326,18 @@ impl Converter<'_> {
             let mut inner = self.inlines(line.content);
             self.beside(&mut inner, line.mark.and_then(|m| m.margin), inset);
             out.extend(inner);
-            if record && !line.blank {
-                self.extras.line_before.replace(Some(Before {
-                    steps,
-                    base: steps,
-                    after: before.map(Box::new),
-                    words: words_of(line.content),
-                }));
+            if let Some(kind) = kind.filter(|_| !line.blank) {
+                let steps = steps + own;
+                let now = Before { steps, base: steps, after: before.map(Box::new), words: words_of(line.content) };
+                self.extras.line_before.borrow_mut().insert(kind.to_owned(), now);
             }
         }
         out
     }
 
     /// The line before, where a line begins where it ended; nothing where it does not, or none stands before it.
-    fn before_if(&self, continues: bool) -> Option<Before> {
-        if continues { self.extras.line_before.borrow().clone() } else { None }
+    fn before_if(&self, continues: bool, kind: &str) -> Option<Before> {
+        if continues { self.extras.line_before.borrow().get(kind).cloned() } else { None }
     }
 
     /// The step of an indent so many times, as a length the kind of document reads: in the points of the
@@ -444,14 +456,12 @@ impl Converter<'_> {
                 }
                 let indent = line.mark.map_or(0, |m| m.indent);
                 // A line of verse may begin where the line before ended; it is then the line before of the next.
-                let before = if base == "line" { self.before_if(line.mark.is_some_and(|m| m.continues)) } else { None };
+                let before =
+                    if base == "line" { self.before_if(line.mark.is_some_and(|m| m.continues), "") } else { None };
                 if base == "line" && !line.blank {
-                    self.extras.line_before.replace(Some(Before {
-                        steps: indent,
-                        base: 0,
-                        after: before.clone().map(Box::new),
-                        words: words_of(line.content),
-                    }));
+                    let after = before.clone().map(Box::new);
+                    let now = Before { steps: indent, base: 0, after, words: words_of(line.content) };
+                    self.extras.line_before.borrow_mut().insert(String::new(), now);
                 }
                 items.push(VerseItem::Line { base, name: p.name, content: line.content, indent, margin, before });
             }
@@ -531,39 +541,20 @@ impl Converter<'_> {
                     block.push(Value::Array(inner));
                 }
                 let lines = json!({"t": "LineBlock", "c": block});
-                // In Word and Writer the block is a paragraph in the style of a line.
-                match (x.flavour, x.kind("line")) {
-                    (Flavour::Docx | Flavour::Odt, Some(info)) if !info.style.is_empty() => out.push(json!({
-                        "t": "Div",
-                        "c": [["", ["gk-kind-line"], [["custom-style", info.style]]], [lines]],
-                    })),
-                    _ => out.push(lines),
-                }
+                out.push(lines);
             }
         }
     }
 
     /// A speaker's name or a stage direction within a line block, as its
-    /// kind is set: by a character style in Word and Writer, which the
-    /// reference document defines beside the paragraph style of the kind,
-    /// and by its look elsewhere.
+    /// kind looks.
     fn line_words(&self, inner: Vec<Value>, kind: &str) -> Vec<Value> {
         let Some(info) = self.extras.kind(kind) else { return inner };
-        match self.extras.flavour {
-            Flavour::Docx | Flavour::Odt if !info.style.is_empty() => {
-                let style = format!("{} Char", info.style);
-                vec![
-                    json!({"t": "Span", "c": [["", [format!("gk-kind-{}", label(kind))], [["custom-style", style]]], inner]}),
-                ]
-            }
-            _ => {
-                let mut inner = inner;
-                if info.set.caps == Caps::Upper {
-                    upper(&mut inner);
-                }
-                looked(inner, &info.set)
-            }
+        let mut inner = inner;
+        if info.set.caps == Caps::Upper {
+            upper(&mut inner);
         }
+        looked(inner, &info.set)
     }
 
     /// Puts what stands beside a line into it: the words that the writer put
@@ -601,7 +592,7 @@ impl Converter<'_> {
     /// A list: the items as a bullet or a numbered list, those indented
     /// further a list within the item before them. A run of items of the
     /// other kind at the same depth is a list of its own.
-    fn list(&self, paras: &[Para], out: &mut Vec<Value>) {
+    pub(super) fn list(&self, paras: &[Para], out: &mut Vec<Value>) {
         let mut at = 0;
         while at < paras.len() {
             let (list, next) = self.list_from(paras, at, paras[at].indent, 0);
@@ -620,12 +611,15 @@ impl Converter<'_> {
     fn list_from(&self, paras: &[Para], at: usize, level: u32, within: usize) -> (Value, usize) {
         let numbered = |p: &Para| self.base_of(p.name) == "numbered";
         let kind = numbered(&paras[at]);
-        let start = list_start(lines_of(paras[at].content).first().and_then(|l| l.mark).and_then(|m| m.number));
+        let given = |p: &Para| given_number(lines_of(p.content).first().and_then(|l| l.mark).and_then(|m| m.number));
+        let start = given(&paras[at]).unwrap_or(1);
         let mut items = Vec::new();
         let mut i = at;
         while i < paras.len() {
             let p = &paras[i];
-            if p.indent < level || (i > at && p.indent == level && numbered(p) != kind) {
+            // A point that was given a number other than the next, or is said to begin anew, begins a list of its own.
+            let is_next = given(p).map_or(!p.new, |given| given as usize == start as usize + items.len());
+            if p.indent < level || (i > at && p.indent == level && (numbered(p) != kind || kind && !is_next)) {
                 break;
             }
             let mut words = self.lined(p.content);
@@ -635,7 +629,13 @@ impl Converter<'_> {
                 let sign = if p.done { "\u{2612}" } else { "\u{2610}" };
                 words.splice(0..0, [json!({"t": "Str", "c": sign}), json!({"t": "Space"})]);
             }
-            let mut inner = vec![json!({"t": "Plain", "c": words})];
+            let plain = json!({"t": "Plain", "c": words});
+            // One of a kind of its own has the style of that in Word and Writer.
+            let style = self.extras.kind(p.name).map(|kind| kind.style.as_str()).unwrap_or_default();
+            let mut inner = match self.extras.has_styles() && !style.is_empty() {
+                true => vec![json!({"t": "Div", "c": [["", [], [["custom-style", style]]], [plain]]})],
+                false => vec![plain],
+            };
             i += 1;
             while i < paras.len() && paras[i].indent > level {
                 let (sub, next) = self.list_from(paras, i, paras[i].indent, within + usize::from(kind));
@@ -720,12 +720,8 @@ impl Converter<'_> {
     fn kind_paragraph_in(&self, p: &Para, out: &mut Vec<Value>) {
         let &Para { name, content, indent: steps, short, .. } = p;
         let x = &self.extras;
-        // A note to oneself goes into no document.
-        if name == "draft" {
-            return;
-        }
         // The lines of a speaker or a direction are no line before for a line that begins where one ended.
-        let record = !self.on_words(name);
+        let record = (!self.on_words(name)).then_some("");
         let lined = |content: &[Inline]| {
             let mut out = self.listed(content, short);
             out.extend(self.lined_in(content, steps, record));
@@ -754,9 +750,6 @@ impl Converter<'_> {
             if !inner.is_empty() {
                 grouped(json!({"t": "Para", "c": inner}), out);
             }
-            return;
-        }
-        if info.base == "draft" {
             return;
         }
         if info.base == "code" {
@@ -794,15 +787,7 @@ impl Converter<'_> {
                 inner.push(raw_inline("latex", format!("\n{close}")));
                 out.push(json!({"t": "Plain", "c": inner}));
             }
-            Flavour::Docx | Flavour::Odt => {
-                if info.style.is_empty() {
-                    out.push(json!({"t": "Para", "c": inner}));
-                } else {
-                    out.push(json!({"t": "Div", "c": [["", [class], [["custom-style", info.style]]],
-                        [{"t": "Para", "c": inner}]]}));
-                }
-            }
-            Flavour::Plain => {
+            _ => {
                 if set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
@@ -818,10 +803,10 @@ impl Converter<'_> {
             side.iter().filter(|b| !matches!(b, Block::Break { .. })).cloned().collect()
         };
         // Each side begins where it begins: no line stands before its first.
-        self.extras.line_before.borrow_mut().take();
+        self.extras.line_before.borrow_mut().clear();
         let mut l = Vec::new();
         self.blocks(&unbroken(left), &mut l);
-        self.extras.line_before.borrow_mut().take();
+        self.extras.line_before.borrow_mut().clear();
         let mut r = Vec::new();
         self.blocks(&unbroken(right), &mut r);
         match self.extras.flavour {
@@ -856,10 +841,15 @@ mod tests {
 
     use super::super::pandoc::Extras;
     use super::*;
-    use crate::document::fixtures::{kind, lines, mark, text};
+    use crate::document::fixtures::{all_kinds, kind, lines, mark, text};
+    use crate::export::form::{Form, MadeFor};
 
     fn converter(keys: &HashMap<String, String>, flavour: Flavour) -> Converter<'_> {
-        let extras = Extras::new(flavour, Default::default(), String::new(), Default::default());
+        let mut doc = crate::document::Document { kinds: all_kinds(), ..Default::default() };
+        let word_processor = matches!(flavour, Flavour::Docx | Flavour::Odt);
+        let made = MadeFor { word_processor, ..MadeFor::default() };
+        let form = Form::made_for(&mut doc, &glaukopis_pages::Design::plain(), &Default::default(), made);
+        let extras = Extras::new(flavour, form.into(), String::new(), Default::default());
         Converter { keys, language: Some("en-GB"), begins: Default::default(), extras }
     }
 
@@ -887,27 +877,6 @@ mod tests {
                 ],
             ),
         ]
-    }
-
-    #[test]
-    fn a_verse_is_a_line_block_with_the_words_in_its_margin_at_the_end() {
-        let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Docx);
-        let out = written(&c, &nurse());
-        assert_eq!(out.len(), 1);
-        // In the style of a line, as a line block.
-        assert_eq!(out[0]["c"][0][2], json!([["custom-style", "Line"]]));
-        let lines = out[0]["c"][1][0]["c"].as_array().unwrap();
-        assert_eq!(lines.len(), 4);
-        // The speaker in the character style the line block needs.
-        assert_eq!(lines[0][0]["c"][0][2], json!([["custom-style", "Speaker Char"]]));
-        assert_eq!(lines[1][0]["c"], "If");
-        // The second is indented by spaces that do not break.
-        assert_eq!(lines[2][0]["c"], "\u{a0}\u{a0}\u{a0}\u{a0}");
-        // The margin words of the third stand at its end.
-        let last = lines[3].as_array().unwrap();
-        assert_eq!(last[0]["c"], "had");
-        assert_eq!(last[last.len() - 1]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
     }
 
     #[test]
@@ -979,8 +948,7 @@ mod tests {
         // Word: two spaces that do not break for each of the ten characters, and two more.
         let c = converter(&keys, Flavour::Docx);
         let out = written(&c, &shared());
-        let block = out[0]["c"][1][0]["c"].as_array().unwrap();
-        assert_eq!(block[2][0]["c"], "\u{a0}".repeat(22));
+        assert_eq!(out[2]["c"][1][0]["c"][0]["c"], "\u{a0}".repeat(22));
         // A page of the web: the words of the line before, set and not seen.
         let html = said(Flavour::Plain, true, &shared());
         assert!(html.contains("[gk-after:Is it you,]my sister?"), "{html}");
@@ -1058,7 +1026,7 @@ mod tests {
     #[test]
     fn a_speaker_and_a_direction_part_the_stanzas_without_more_room() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Docx);
+        let c = converter(&keys, Flavour::Plain);
         let verse = vec![
             lines("line", vec![(None, "a"), (None, "b")]),
             kind("speaker", vec![text("Chorus")]),
@@ -1067,7 +1035,7 @@ mod tests {
         ];
         let out = written(&c, &verse);
         assert_eq!(out.len(), 1, "one block of lines: {out:?}");
-        let lines = ["a", "b", "[gk-kind-speaker:Chorus]", "[gk-kind-direction:They dance.]", "c", "d"];
+        let lines = ["a", "b", "Chorus", "They dance.", "c", "d"];
         assert_eq!(flat(&out[0]), lines.map(|l| format!("{l}\n")).concat());
     }
 
@@ -1084,7 +1052,7 @@ mod tests {
     #[test]
     fn a_quotation_is_a_block_quote_with_its_attribution_after_it() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Docx);
+        let c = converter(&keys, Flavour::Plain);
         let quotation = vec![
             kind("quote", vec![text("Sing, goddess.")]),
             kind("quote", vec![text("The wrath.")]),
@@ -1095,8 +1063,8 @@ mod tests {
         assert_eq!(out.len(), 3);
         assert_eq!(out[0]["t"], "BlockQuote");
         assert_eq!(out[0]["c"].as_array().unwrap().len(), 2);
-        assert_eq!(out[1]["c"][0][2], json!([["custom-style", "Attribution"]]));
-        assert_eq!(out[2]["c"][0][2], json!([["custom-style", "Epigraph"]]));
+        assert_eq!(out[1]["c"][0][1], json!(["gk-kind-attribution"]));
+        assert_eq!(out[2]["c"][0][1], json!(["gk-kind-epigraph"]));
     }
 
     #[test]
@@ -1147,6 +1115,24 @@ mod tests {
     }
 
     #[test]
+    fn a_numbered_list_begins_again_at_a_point_that_is_given_another_number_and_goes_on_at_the_next() {
+        let keys = HashMap::new();
+        let c = converter(&keys, Flavour::Docx);
+        let given = |number, words| lines("numbered", vec![(Some(mark().number(number).done()), words)]);
+        let list = vec![
+            kind("numbered", vec![text("one")]),
+            given("2", "two, as it is by itself"),
+            given("7", "seven"),
+            kind("numbered", vec![text("eight")]),
+            kind("numbered", vec![text("one again")]).begins_run(),
+        ];
+        let out = written(&c, &list);
+        let begins: Vec<(u64, usize)> =
+            out.iter().map(|l| (l["c"][0][0].as_u64().unwrap(), l["c"][1].as_array().unwrap().len())).collect();
+        assert_eq!(begins, [(1, 2), (7, 2), (1, 1)]);
+    }
+
+    #[test]
     fn a_list_to_tick_is_a_bullet_list_whose_points_begin_with_a_box() {
         let keys = HashMap::new();
         for flavour in [Flavour::Plain, Flavour::Latex, Flavour::Docx] {
@@ -1183,7 +1169,7 @@ mod tests {
     #[test]
     fn a_glossary_is_a_description_list() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Docx);
+        let c = converter(&keys, Flavour::Plain);
         let glossary = vec![
             kind("headword", vec![text("Argo")]),
             kind("gloss", vec![text("A ship.")]),
@@ -1200,39 +1186,6 @@ mod tests {
         assert_eq!(items[0][1].as_array().unwrap().len(), 2, "each gloss a definition");
         assert_eq!(items[0][1][1][0]["t"], "Para");
         assert_eq!(items[1][1].as_array().unwrap().len(), 1);
-    }
-
-    #[test]
-    fn code_and_a_kind_of_the_writers_own() {
-        let keys = HashMap::new();
-        let mut c = converter(&keys, Flavour::Docx);
-        let own = vec![crate::document::kinds::OwnKind {
-            id: "k1".into(),
-            name: "Letter".into(),
-            family: crate::document::kinds::Family::Paragraph,
-            based_on: "text".into(),
-            ..Default::default()
-        }];
-        let mut doc = crate::document::Document { kinds: own, ..Default::default() };
-        let design = glaukopis_pages::Design::plain();
-        c.extras.form = std::sync::Arc::new(crate::export::form::Form::of(&mut doc, &design, &Default::default()));
-        let blocks = vec![
-            kind("code", vec![text("let x = 1;")]),
-            kind("code", vec![]),
-            kind("code", vec![text("let y;"), Inline::Break, text("let z;")]),
-            kind("k1", vec![text("Dear friend,")]),
-            kind("k1", vec![text("I write.")]),
-            kind("draft", vec![text("Look this up.")]),
-            kind("break", vec![]),
-        ];
-        let out = written(&c, &blocks);
-        assert_eq!(out.len(), 4);
-        assert_eq!(out[0]["t"], "CodeBlock");
-        assert_eq!(out[0]["c"][1], "let x = 1;\n\nlet y;\nlet z;");
-        assert_eq!(out[1]["c"][0][2], json!([["custom-style", "Letter"]]));
-        assert_eq!(out[2]["c"][0][2], json!([["custom-style", "Letter"]]));
-        assert_eq!(out[3]["c"][0][2], json!([["custom-style", "Section Break"]]));
-        assert_eq!(out[3]["c"][1][0]["c"][0]["c"], "*");
     }
 
     #[test]

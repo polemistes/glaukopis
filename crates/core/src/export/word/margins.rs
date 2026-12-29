@@ -510,8 +510,9 @@ pub fn settings(text: &str, f: &Form) -> String {
         let after = ["drawingGridHorizontalSpacing", "displayHorizontalDrawingGridEvery"];
         add("<w:evenAndOddHeaders/>", &[&after[..], &LATE[..]].concat());
     }
+    // A line that the writer ended is not made as wide as the text where that is.
     add(
-        "<w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" \
+        "<w:compat><w:doNotExpandShiftReturn/><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" \
          w:val=\"15\"/></w:compat>",
         &LATER,
     );

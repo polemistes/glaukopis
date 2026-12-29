@@ -2,7 +2,10 @@
 
 A plan, written 2026-12-28 from what the owner said. **It is being built**, on their word of 2026-12-29, in the order of *The
 order*. **Its first step is done**: the text, with its counts, captions, fields and places that are pointed to, and the
-numbers that stand in the text. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
+numbers that stand in the text. **So is its second**: Word and Writer go by the kinds that the document has, and ask the list
+that comes with the program for nothing. Two signs that are drawn about words, the parentheses of a remark in a screenplay
+and the quotation marks of a mention, and that the text after a break begins anew, still go by the ids of three kinds
+(`rests_on` in `crates/core/src/export/form/read.rs`), until the look of a kind says them. Its place among all that is to be done is step 7 of `the-rest-of-the-program.md`. It is about Word and Writer alone. LaTeX, web pages, e-books
 and Markdown stay as they are, and a part exported alone is no part of it.
 
 It is written so that someone who has not followed the work can build it. Read *Built beside other work*, at its end, before
@@ -176,7 +179,7 @@ paragraph or of words is a name that a document has, with a look, and no rule kn
   the list can go out of the program, which the work on the kinds does.
 - **A kind that a document type brings is named by a sign for one of the program's words**, as `@editor-verse`: the name of a
   message of the window, which the window says in its own language (`nameSaid` in `src/lib/editor/base/kinds.ts`). The core
-  cannot say such a word. What the style is called in a file is the fifth of the questions below.
+  cannot say such a word, so the window hands it over as it says it.
 - **A chapter that is typeset by itself** has kinds of its own, and on the pages of the whole a kind that only the chapter has
   is as the chapter says it. The files are handed the kinds of the whole alone, so such a kind is ordinary text in them, also
   one that the chapter says is not printed. The window sends what such a chapter has beside its design (`kindsWithin`, from
@@ -229,9 +232,8 @@ What is here that the owner did not say, each with what is planned where nothing
    that a quotation is *Block Text* there as it is today; or whether the style always has the name of the kind. Planned: it
    always has the name of the kind.
 5. **What the style of a kind that a type brings is called**, since such a kind is named by a word of the program, which is
-   said in the language of the window: *Quotation* on one computer could be *Sitat* on another, for the same document.
-   Planned: the word as the window says it where the file is made, handed over with the document. The other ways are the
-   word in the language of the document, or always the English one. **Asked of the owner before step 2 is built.**
+   said in the language of the window: *Quotation* on one computer can be *Sitat* on another, for the same document. **It is
+   the word as the window says it where the file is made** (the owner, 2026-12-29), handed over with the document.
 
 ## Built beside other work
 

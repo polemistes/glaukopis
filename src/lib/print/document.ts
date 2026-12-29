@@ -27,6 +27,7 @@ import {
 import { t } from '$lib/i18n';
 import { carryFonts, fontsTold } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
+import { nameSaid } from '$lib/editor/base/kinds';
 import { pagesRequest, remarksOf } from '$lib/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
@@ -152,6 +153,22 @@ export async function printBookletSides(
 export const printKey = (projectId: string) => `${projectId}-print`;
 
 /**
+ * Kinds with what each is called as the window says it. One that a document type brings is named by a word of the program
+ * (`@editor-verse`), which the core cannot say; and in Word and Writer the style of a paragraph has the name of its kind.
+ */
+const kindsSaid = <K extends { name: string }>(kinds: readonly K[]): K[] =>
+  kinds.map((kind) => ({ ...kind, name: nameSaid(kind.name) ?? kind.name }));
+
+/** The same of what elements have of kinds, by their ids. */
+const eachSaid = <T extends { kinds?: { name: string }[] }>(of: Record<string, T>) =>
+  Object.fromEntries(
+    Object.entries(of).map(([id, one]) => [
+      id,
+      one.kinds ? { ...one, kinds: kindsSaid(one.kinds) } : one,
+    ]),
+  ) as Record<string, T>;
+
+/**
  * The request for the document of an element, once what it is made by (its
  * type and the styles) has been read: what every kind of file but a PDF is
  * made from.
@@ -162,7 +179,14 @@ export async function requestOf(
   at: string,
 ): Promise<DocumentRequest> {
   await documents.choiceRead(project, at);
-  return documentRequest(project, projectId, at);
+  const request = await documentRequest(project, projectId, at);
+  const { document, types, kindsWithin } = request;
+  return {
+    ...request,
+    document: { ...document, ...(document.kinds ? { kinds: kindsSaid(document.kinds) } : {}) },
+    ...(types ? { types: eachSaid(types) } : {}),
+    ...(kindsWithin ? { kindsWithin: eachSaid(kindsWithin) } : {}),
+  };
 }
 
 /** Whether a document is being made to be printed: never two at once, since they are made under the same key. */

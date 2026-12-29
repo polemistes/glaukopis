@@ -379,11 +379,11 @@ impl<'a> Reading<'a> {
             par.style.clone_from(items);
         }
         if flow.plain && par.style.starts_with("Table_20_") {
-            par.style = "Text_20_body".into();
+            par.style = stored(self.f.ordinary());
         }
         // Pandoc has its own rule for which paragraph begins anew.
         if matches!(par.style.as_str(), "Text_20_body" | "First_20_paragraph") {
-            par.style = if flow.opens { "First_20_paragraph" } else { "Text_20_body" }.into();
+            par.style = stored(self.f.ordinary());
         }
         if node.children().any(|n| is(&n, "frame") && style_of(&n) == Some("fr2")) {
             self.equation(node, &mut par, flow.wide);
@@ -427,6 +427,7 @@ impl<'a> Reading<'a> {
         self.notes(node);
         flow.opens = par.head.is_some()
             || caption.is_some()
+            || self.breaks_text(&par.style)
             || [
                 "Figure",
                 "Equation",
@@ -437,7 +438,6 @@ impl<'a> Reading<'a> {
                 "Affiliation",
                 "Role",
                 "Date",
-                "Section_20_Break",
                 styles::ANCHOR,
             ]
             .iter()
@@ -462,6 +462,11 @@ impl<'a> Reading<'a> {
                 }
             }
         }
+    }
+
+    /// The style is that of a break between two scenes, after which the text begins anew.
+    fn breaks_text(&self, style: &str) -> bool {
+        self.f.all_kinds().any(|kind| kind.base == "break" && stored(&kind.style) == style)
     }
 
     /// Whether a style is that of a caption, at whichever side: whether it is of a table, and how large its letters are.
@@ -565,10 +570,8 @@ impl<'a> Reading<'a> {
     /// Whether a style of the design is the one of this name in Writer.
     fn named_so(&self, design: &str, shown: &str) -> bool {
         const TITLE_PAGE: [&str; 6] = ["Title", "Subtitle", "Author", "Affiliation", "Role", "Date"];
-        match (design, shown) {
-            ("quote", "Quotations") | ("text", "Text body" | "First paragraph") => return true,
-            ("title-page", shown) => return TITLE_PAGE.contains(&shown),
-            _ => {}
+        if design == "title-page" {
+            return TITLE_PAGE.contains(&shown);
         }
         self.f.kinds.get(design).is_some_and(|kind| kind.style == shown)
             || self.f.texts.get(design).is_some_and(|text| text.word == shown)
@@ -697,7 +700,7 @@ impl<'a> Reading<'a> {
     /// The words in the margin beside the lines of a paragraph: Pandoc has them at the end of the lines, among the
     /// words, and they are set at the end of the line.
     fn beside(&mut self, node: &Node<'a, '_>, set: &Set, par: &mut Par) {
-        let aside = |n: &Node| is(n, "span") && style_of(n).is_some_and(|s| s.starts_with("Verse_20_"));
+        let aside = |n: &Node| is(n, "span") && style_of(n) == Some("Verse_20_Margin");
         if !node.children().any(|n| aside(&n)) {
             return;
         }
@@ -739,7 +742,7 @@ impl<'a> Reading<'a> {
                         let own = self.uprights.entry(said).or_insert_with(|| format!("GkT{count}")).clone();
                         self.edit(at, own);
                     }
-                } else if self.f.kinds.values().any(|kind| kind.set.italic && kind.style == shown) {
+                } else if self.f.all_kinds().any(|kind| kind.words_set.italic && kind.style_of_words == shown) {
                     within = true;
                 }
             }
@@ -903,7 +906,15 @@ impl<'a> Reading<'a> {
 
     /// The style without a name that a paragraph is given, where it has more than its own style says.
     fn own_style(&mut self, par: usize) -> String {
-        let par = &self.pars[par];
+        let par = &mut self.pars[par];
+        // The room over a paragraph and that under it are one thing to Writer: one that says the one of its own, and not the
+        // other, has none of the other, whatever its style says.
+        let is_said = ["fo:margin-top", "fo:margin-bottom"].map(|name| par.properties.contains_key(name));
+        if let Some(style) = self.styles.get(&par.style).filter(|_| is_said[0] != is_said[1]) {
+            let (over, under, _) = style.room();
+            let (name, room) = if is_said[0] { ("fo:margin-bottom", under) } else { ("fo:margin-top", over) };
+            par.properties.insert(name, pt(room));
+        }
         if par.properties.is_empty() && par.stops.is_empty() && par.master.is_none() {
             return xml(&par.style);
         }

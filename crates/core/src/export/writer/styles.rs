@@ -13,7 +13,6 @@
 use std::collections::HashSet;
 use std::fmt::Write as _;
 
-use crate::document::kinds::Family;
 use crate::export::Particulars;
 use crate::export::form::{Align, Caps, Form, Hung, Set, Stand};
 use crate::export::package::xml;
@@ -92,7 +91,7 @@ pub struct Style {
     pub parent: &'static str,
     /// Where it rests on another than those that are known by name.
     under: Option<String>,
-    next: Option<&'static str>,
+    next: Option<String>,
     outline: Option<u8>,
     pub set: Set,
     pub stops: Vec<Stop>,
@@ -121,8 +120,8 @@ impl Style {
         Style { parent, ..self }
     }
 
-    fn then(self, next: &'static str) -> Style {
-        Style { next: Some(next), ..self }
+    fn then(self, next: &str) -> Style {
+        Style { next: Some(next.to_owned()), ..self }
     }
 
     fn stopping(self, stops: Vec<Stop>) -> Style {
@@ -142,7 +141,7 @@ impl Style {
         if self.name != "Standard" {
             let _ = write!(s, " style:parent-style-name=\"{}\"", xml(&stored(self.parent())));
         }
-        if let Some(next) = self.next {
+        if let Some(next) = &self.next {
             let _ = write!(s, " style:next-style-name=\"{}\"", stored(next));
         }
         if let Some(level) = self.outline {
@@ -162,20 +161,27 @@ impl Style {
         s
     }
 
-    fn paragraph(&self) -> String {
+    /// The room over a paragraph and under it, and whether there is none between two of the same style.
+    ///
+    /// Between two of the same kind the pages have a room of its own: Writer can have none there, or the
+    /// greater of what is over and under. Where nothing is over or under, it is said as room under each.
+    pub fn room(&self) -> (f64, f64, bool) {
         let set = &self.set;
-        // Between two of the same kind the pages have a room of its own: Writer can have none there, or the
-        // greater of what is over and under. Where nothing is over or under, it is said as room under each.
         let after = match set.between {
             Some(between) if set.before == 0.0 && set.after == 0.0 => between,
             _ => set.after,
         };
-        let close = set.between == Some(0.0) && (set.before > 0.0 || set.after > 0.0);
+        (set.before, after, set.between == Some(0.0) && (set.before > 0.0 || set.after > 0.0))
+    }
+
+    fn paragraph(&self) -> String {
+        let set = &self.set;
+        let (before, after, close) = self.room();
         let keep = |is: bool| if is { "always" } else { "auto" };
         let mut s = format!(
             "fo:margin-top=\"{}\" fo:margin-bottom=\"{}\" style:contextual-spacing=\"{close}\" fo:line-height=\"{}\" \
              fo:text-align=\"{}\" style:justify-single-word=\"false\" fo:keep-with-next=\"{}\" fo:keep-together=\"{}\"",
-            pt(set.before),
+            pt(before),
             pt(after),
             if self.loose { "100%".to_owned() } else { pt(set.line) },
             align(set.align),
@@ -320,23 +326,14 @@ pub fn rooms(hung: &Hung) -> ((f64, f64), (f64, f64)) {
 pub fn paragraphs(f: &Form) -> Vec<Style> {
     let text = &f.text.set;
     let flat = Set { first: 0.0, start: 0.0, end: 0.0, before: 0.0, after: 0.0, between: None, ..text.clone() };
-    let mut out = vec![
-        Style::new("Standard", flat.clone()),
-        Style::new("Text body", text.clone()),
-        Style::new(
-            "First paragraph",
-            Set { first: if f.text.indent_always { text.first } else { 0.0 }, ..text.clone() },
-        )
-        .on("Text body")
-        .then("Text body"),
-    ];
+    let mut out = vec![Style::new("Standard", flat.clone()), Style::new(f.ordinary(), text.clone())];
 
     // The names. All rest on one style, which has their font.
     let first = &f.heading(1).set;
     let names = Set { font: first.font.clone(), hyphenate: first.hyphenate, with_next: true, ..flat.clone() };
-    out.push(Style::new("Heading", names).then("First paragraph"));
+    out.push(Style::new("Heading", names).then(f.ordinary()));
     for name in &f.names {
-        let style = Style::new(name.word.clone(), name.set.clone()).then("First paragraph");
+        let style = Style::new(name.word.clone(), name.set.clone()).then(f.ordinary());
         let under = (!name.usual).then(|| format!("Heading {}", name.level));
         out.push(Style { parent: "Heading", under, outline: Some(name.level), ..style });
     }
@@ -349,8 +346,8 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         ("Author", "Author", &page.authors),
         ("Affiliation", "Affiliation", &page.affiliation),
         ("Role", "Role", &page.roles),
-        ("Date", "Text body", &page.date),
-        ("Half Title", "Text body", &page.half_title),
+        ("Date", f.ordinary(), &page.date),
+        ("Half Title", f.ordinary(), &page.half_title),
     ] {
         out.push(Style::new(name, set.clone()).then(next));
     }
@@ -361,23 +358,15 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         }
     }
 
-    // The kinds of paragraph, and the names Pandoc has for some of them.
-    let kind = |id: &str| f.kinds.get(id).map_or_else(|| flat.clone(), |kind| kind.set.clone());
-    out.push(Style::new("Quotations", kind("quote")));
-    out.push(Style::new("Preformatted Text", kind("code")));
-    for (name, id) in [("Definition Term", "headword"), ("Definition Definition", "gloss")] {
-        out.push(Style::new(name, kind(id)));
-        out.push(Style::new(format!("{name} Tight"), kind(id)));
-    }
-    let mut kinds: Vec<_> = f.kinds.iter().filter(|(id, kind)| *id != "text" && !kind.style.is_empty()).collect();
-    kinds.sort_by(|a, b| a.0.cmp(b.0));
-    for (_, kind) in kinds.into_iter().filter(|(_, kind)| kind.family == Family::Paragraph && !kind.is_caption()) {
+    // The kinds of paragraph, each by the name that the document has for it.
+    for kind in f.all_kinds().filter(|kind| !kind.style.is_empty() && !kind.is_caption()) {
         if seen.insert(kind.style.to_lowercase()) {
-            // The lines of a verse are lines of one paragraph, and all begin where the first does.
-            let line = kind.group == "lines";
+            // The lines that the writer ended are lines of one paragraph, and all begin where the first does.
+            let line = kind.set.lines_apart;
             let (start, first) =
                 if line { (kind.set.start + kind.set.first, 0.0) } else { (kind.set.start, kind.set.first) };
-            out.push(Style::new(kind.style.clone(), Set { start, first, ..kind.set.clone() }));
+            let set = Set { start, first, sign: String::new(), ..kind.set.clone() };
+            out.push(Style::new(kind.style.clone(), set));
         }
     }
 
@@ -513,17 +502,10 @@ fn of_words(f: &Form, p: &Particulars) -> Vec<String> {
     for name in &f.names {
         out.push(word_style(&number_style(&name.word), &words(&name.number, &name.set)));
     }
-    let mut kinds: Vec<_> = f.kinds.values().filter(|kind| !kind.style.is_empty()).collect();
-    kinds.sort_by(|a, b| a.style.cmp(&b.style));
-    for kind in kinds {
-        match kind.family {
-            Family::Words => out.push(word_style(&kind.style, &words(&kind.set, text))),
-            // A kind of paragraph that may stand on words has a style of words beside its own.
-            Family::Paragraph if kind.words => {
-                let beside = letters(&Set { hyphenate: text.hyphenate, ..kind.set.clone() }, text);
-                out.push(word_style(&format!("{} Char", kind.style), &beside));
-            }
-            Family::Paragraph => {}
+    let mut seen = HashSet::new();
+    for kind in f.all_kinds().filter(|kind| !kind.style_of_words.is_empty()) {
+        if seen.insert(&kind.style_of_words) {
+            out.push(word_style(&kind.style_of_words, &words(&kind.words_set, text)));
         }
     }
     for of in f.numbered_by.values() {
@@ -836,7 +818,8 @@ pub fn written(default: &str, f: &Form, p: &Particulars) -> String {
             }
         }
     }
-    let code = f.kinds.get("code").map(|kind| kind.set.font.clone()).unwrap_or_default();
+    // The fonts whose letters are all as wide.
+    let code = f.marks.get("code").map(|mark| mark.font.clone()).unwrap_or_default();
     declare_fonts(&mut s, &code);
     s
 }

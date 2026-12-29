@@ -5,7 +5,6 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 
 use super::{style_id, twips};
-use crate::document::kinds::Family;
 use crate::export::form::{Align, Caps, Form, Hung, Name, Set};
 use crate::export::package::xml;
 use crate::export::pandoc::highlight_style;
@@ -120,6 +119,11 @@ fn words(set: &Set) -> String {
         let _ = write!(s, "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{}\"/>", hex(ground));
     }
     s
+}
+
+/// The lines of a paragraph that is set so are paragraphs of their own in Word (`export/styled.rs`).
+pub fn is_by_lines(set: &Set) -> bool {
+    set.lines_apart && set.first < 0.0
 }
 
 /// The room over and under a paragraph, and whether there is none between two of the same style.
@@ -239,12 +243,10 @@ fn is_built_in(id: &str) -> bool {
     matches!(
         id,
         "Normal"
-            | "BodyText"
             | "Title"
             | "Subtitle"
             | "Date"
             | "Bibliography"
-            | "BlockText"
             | "FootnoteText"
             | "Caption"
             | "ListParagraph"
@@ -267,26 +269,10 @@ fn shown(name: &str) -> String {
     if own && small { name.to_lowercase() } else { name.to_owned() }
 }
 
-/// The style of what is written after a paragraph in one: the text where
-/// the first stands alone, and itself where others of its kind come after it.
-fn next_of(name: &str) -> Option<&'static str> {
-    const ALONE: [&str; 13] = [
-        "Title",
-        "Subtitle",
-        "Author",
-        "Affiliation",
-        "Role",
-        "Date",
-        "Half Title",
-        "Attribution",
-        "Section Break",
-        "Scene Heading",
-        "Block Text",
-        "Epigraph",
-        "First Paragraph",
-    ];
-    let alone = ALONE.contains(&name) || name == "Equation" || name.contains("Caption") || name.starts_with("Figure");
-    alone.then_some("BodyText")
+/// Whether what is written after a paragraph in a style is text, since the paragraph stands alone, and not another of its kind.
+fn stands_alone(name: &str) -> bool {
+    const ALONE: [&str; 8] = ["Title", "Subtitle", "Author", "Affiliation", "Role", "Date", "Half Title", "Equation"];
+    ALONE.contains(&name) || name.starts_with("Figure")
 }
 
 fn character(id: &str, name: &str, linked: bool, inner: &str) -> String {
@@ -337,6 +323,9 @@ fn at_the_right(f: &Form, fill: &str) -> String {
 /// What is made as styles are.
 struct Making<'a> {
     f: &'a Form,
+    /// The id of the style of the ordinary kind, and the names of those of captions.
+    text: &'a str,
+    captions: BTreeSet<String>,
     out: String,
     named: BTreeSet<String>,
     fixed: HashSet<String>,
@@ -363,7 +352,7 @@ impl<'a> Making<'a> {
             id: style_id(name),
             name: name.to_owned(),
             based: (name != "Normal").then_some("Normal"),
-            next: next_of(name),
+            next: (stands_alone(name) || self.captions.contains(name)).then_some(self.text),
             over: &over,
             set: set.clone(),
             outline: None,
@@ -401,7 +390,7 @@ impl<'a> Making<'a> {
             id: id.clone(),
             name: if name.usual { format!("heading {}", name.level) } else { name.word.clone() },
             based: Some(if name.usual { "Normal" } else { &based }),
-            next: Some("FirstParagraph"),
+            next: Some(self.text),
             over: if name.usual { &plain } else { &of_level.set },
             set: name.set.clone(),
             outline: Some(name.level - 1),
@@ -427,7 +416,7 @@ impl<'a> Making<'a> {
             id: style_id(&name),
             name,
             based: Some(&based),
-            next: Some("BodyText"),
+            next: Some(self.text),
             over: &of_level.set,
             set: of_level.set.clone(),
             outline: Some(9),
@@ -516,7 +505,17 @@ fn language(tag: Option<&str>) -> String {
 
 /// The styles of a document, with one for each colour behind words in it.
 pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Styles {
-    let mut m = Making { f, out: String::new(), named: BTreeSet::new(), fixed: HashSet::new(), before: HashMap::new() };
+    let captions = f.captions().into_iter().map(|(kind, _)| kind.style.clone()).collect();
+    let ordinary = style_id(f.ordinary());
+    let mut m = Making {
+        f,
+        text: &ordinary,
+        captions,
+        out: String::new(),
+        named: BTreeSet::new(),
+        fixed: HashSet::new(),
+        before: HashMap::new(),
+    };
     let (text, plain) = (&f.text.set, normal(f));
     let font = xml(&text.font);
     let _ = write!(
@@ -543,8 +542,7 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
     m.add("Normal", &plain);
     let whole = Set { start: text.start, end: text.end, first: text.first, ..plain.clone() };
     let whole = Set { before: text.before, after: text.after, between: text.between, ..whole };
-    m.add("Body Text", &whole);
-    m.add("First Paragraph", &Set { first: if f.text.indent_always { text.first } else { 0.0 }, ..whole.clone() });
+    m.add(f.ordinary(), &whole);
     m.add("Compact", &plain);
 
     let of = &f.title_page;
@@ -593,32 +591,18 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
         m.add(name, &Set { before: 0.0, after: 0.0, between: None, with_next: false, ..margin.set.clone() });
     }
 
-    // The kinds of paragraph and of words; one named as a style that is there already keeps that.
-    let mut kinds: Vec<_> = f.kinds.iter().filter(|(_, kind)| !kind.style.is_empty()).collect();
-    kinds.sort_by_key(|(id, kind)| (kind.own, id.as_str()));
-    for (id, kind) in kinds {
-        match kind.family {
-            Family::Paragraph if id == "text" => {}
-            Family::Paragraph => {
-                let new = !m.named.contains(&style_id(&kind.style).to_lowercase());
-                // The lines of a stanza stand close: each is a paragraph, and what is between two stanzas is
-                // said where one begins (`right.rs`).
-                let between = if kind.base == "line" { Some(0.0) } else { kind.set.between };
-                m.put(&kind.style, &Set { between, ..kind.set.clone() }, "", kind.words);
-                // One that may stand on words, as a speaker in a line, has a style for words beside it.
-                if kind.words && new {
-                    let words = letters(&Set { raise: 0.0, ..kind.set.clone() }, &plain);
-                    let (id, name) = (format!("{}Char", style_id(&kind.style)), format!("{} Char", kind.style));
-                    m.out.push_str(&character(&id, &name, true, &words));
-                }
-            }
-            Family::Words => m.words(&kind.style, &words(&kind.set)),
+    // The kinds of paragraph and of words, each by the name that the document has for it.
+    for kind in f.all_kinds() {
+        let has_both = !kind.style.is_empty() && !kind.style_of_words.is_empty();
+        if !kind.style.is_empty() {
+            // Where each line is a paragraph (`styled.rs`) they stand close, and what is between two paragraphs is
+            // said where one begins (`right.rs`).
+            let between = if is_by_lines(&kind.set) { Some(0.0) } else { kind.set.between };
+            m.put(&kind.style, &Set { between, sign: String::new(), ..kind.set.clone() }, "", has_both);
         }
-    }
-    // What Pandoc calls a headword and its gloss, and a quotation.
-    for (kind, name) in [("headword", "Definition Term"), ("gloss", "Definition"), ("quote", "Block Text")] {
-        if let Some(kind) = f.kinds.get(kind) {
-            m.add(name, &kind.set);
+        if !kind.style_of_words.is_empty() && m.is_new(&kind.style_of_words) {
+            let id = style_id(&kind.style_of_words);
+            m.out.push_str(&character(&id, &kind.style_of_words, has_both, &words(&kind.words_set)));
         }
     }
     // The text of the elements that have a style of their own.
