@@ -19,10 +19,11 @@ and set on its pages.
 called what the list of its document calls it; a kind that the new type lacks stays in a document that is given another
 type, and kinds go along with text that is carried into another project; a chapter that is typeset by itself is read by its
 own kinds where a box shows it, and in the whole for the kinds that the whole lacks; and the conversion at the first start
-has each document of an older project say the kinds that its texts are of. **What is left of the step**: the Org copy
-reads a kind that only a design says as one of the writer's own, where a whole file is read; and the two dialogs where a
-kind of the writer's own is made ask the writer's own alone, which is as it should be until the menus are made anew in the
-fifth step.
+has each document of an older project say the kinds that its texts are of; and a whole Org file that is read back keeps
+every text of its kind, also where only a design says the kind. **The third step is done.** The two dialogs where a kind of
+the writer's own is made ask the writer's own alone, which is as it should be until the menus are made anew in the fifth
+step. For the fourth step the Org copy still needs to be told which kind of a document is a break and which is its ordinary
+one, where the list of the program answers today.
 
 **Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
 other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
@@ -271,4 +272,5 @@ Each step leaves the program whole, and the first two change nothing that is see
    as those instead; and what its counting of lines and words still asks of the lists.
 5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Sign before* and *Sign
    after*; the menus with the kinds of the other types.
-6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.
+6. The `README.md` of each part, the words, and the scripts of `e2e/` that name a kind. **The guide is not gone through in
+   this round** (the owner, 2026-12-29): a sentence that a change makes wrong is mended with that change, and no more.

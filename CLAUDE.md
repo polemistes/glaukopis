@@ -47,6 +47,9 @@ left aside until they are worked on by themselves. One switch in the window (`sr
 nothing removed: their files stay, and a document that has one keeps it. They are not turned on unasked, and no plan decides anything
 for them.
 
+**No more document types in this round, and no pass over the guide** (the owner, 2026-12-29): no type is added or reworked,
+and the guide is not gone through; a sentence of it that a change makes wrong is still mended with that change.
+
 **The first production release is 1.0.0** (the owner, 2026-12-28). Every release before it says clearly that much may
 not work as expected and may break things. Before 1.0.0 a printer, and someone with Acrobat, look at the files for a press
 and for an archive; until one can, that waits (`docs/plans/page-engine-doubts.md`, 7).
