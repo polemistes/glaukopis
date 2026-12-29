@@ -552,6 +552,13 @@ export interface Untied {
 /** Whose a font is: it comes with Glaukopis on every computer, the document carries its files, or it is installed on this computer. */
 export type Whose = 'glaukopis' | 'document' | 'computer';
 
+/**
+ * A font as it is said (`FontSaid` in `crates/pages/src/read/scripts.rs`): the name of its family; or that with the fonts
+ * that stand beside it for single scripts, each by the four letters that Unicode has for its script. They are one thing,
+ * and go together wherever the font goes.
+ */
+export type FontSaid = string | { family: string; scripts: Readonly<Record<string, string>> };
+
 /** A family of fonts that can be chosen. */
 export interface FontFamily {
   name: string;
@@ -888,8 +895,7 @@ export interface LookAsked extends Spot {
  * Lengths in points. Named here is what the window speaks of.
  */
 export interface TextLook {
-  /** The family of the font. */
-  font: string;
+  font: FontSaid;
   size: number;
   /** From one line to the next. */
   lineSpacing: number;

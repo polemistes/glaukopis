@@ -66,27 +66,27 @@ function ofFont(x: Trouble): string | null {
   }
 }
 
+/** Has a font chosen for a script that one lacks letters of. */
+type ChooseFor = (lacks: string, script: string, button: HTMLElement) => void;
+
 /** What there is to know of a font, with the choice of another for each script that it lacks letters of. */
-function ofFontNamed(
-  x: Trouble,
-  chooseFor?: (script: string, button: HTMLElement) => void,
-): Remark[] {
+function ofFontNamed(x: Trouble, chooseFor?: ChooseFor): Remark[] {
   const words = ofFont(x);
   if (words === null) return [];
-  const scripts = x.kind === 'letters' && chooseFor ? (x.scripts ?? []) : [];
-  const choices = scripts.map((script) => ({
+  if (x.kind !== 'letters' || !chooseFor || !x.scripts?.length) return [{ words }];
+  const choices = x.scripts.map((script) => ({
     label: t('pages-font-for-script', { script: scriptName(script) }),
-    run: (button: HTMLElement) => chooseFor!(script, button),
+    run: (button: HTMLElement) => chooseFor(x.family, script, button),
     menu: true,
   }));
-  return [{ words, ...(choices.length ? { choices } : {}) }];
+  return [{ words, choices }];
 }
 
 /**
  * What there is to know: of the pages first, in their order, then of all of
  * them, the fonts first, with those that are carried only as the writer says
  * (`fonts`, and how that is said, `choose`). `chooseFor` has a font chosen for a
- * script. The works that were not found are one.
+ * script that a font lacks letters of. The works that were not found are one.
  * `contains` gives the name of what a box contains, by its id.
  */
 export function remarksOf(
@@ -95,7 +95,7 @@ export function remarksOf(
   fonts: readonly FontTold[] = [],
   choose?: (family: string, carried: boolean) => void,
   contains: (id: string) => string = () => '',
-  chooseFor?: (script: string, button: HTMLElement) => void,
+  chooseFor?: ChooseFor,
 ): Remark[] {
   /** What a box is called: by what it contains, or by its name, but where that is one the program gave a box that was drawn. */
   const boxOf = (x: Extract<Trouble, { kind: 'over' }>) =>

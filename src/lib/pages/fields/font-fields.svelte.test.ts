@@ -262,46 +262,57 @@ describe('the fonts of a document', () => {
     expect(rows()).toContain('Brill');
   });
 
-  it('have one for each script that the writer wants one for, by the name of that', async () => {
+  it('have each its own for single scripts right under it, by the names of these, and one for formulas has none', async () => {
     const said: unknown[][] = [];
     const scripts = vi.fn(async () => ({
       used: ['Cyrl', 'Grek', 'Latn'].map((script) => ({ script, letters: ['a'] })),
       all: ['Arab', 'Cyrl', 'Grek', 'Hebr', 'Latn', 'Thai'],
     }));
-    show(FontsList, {
-      value: { heading: 'Alpha', 'script:Hebr': 'Font 1', 'script:Cyrl': 'Font 2', text: 'Alpha' },
-      own: ['script:Cyrl', 'script:Hebr'],
-      onsay: (...args: unknown[]) => said.push(args),
-      scripts,
-    });
-    expect(all('.row .name').map((el) => el.textContent)).toEqual([
-      'Headings',
-      'Text',
-      'Cyrillic',
-      'Hebrew',
-    ]);
-    // Which there are is asked when the menu is opened, and not before.
+    const text = { family: 'Alpha', scripts: { Hebr: 'Font 1', Cyrl: 'Font 2' } };
+    const value = { heading: 'Alpha', text, formula: 'Zapf' };
+    const onsay = (...args: unknown[]) => said.push(args);
+    show(FontsList, { value, own: [], onsay, scripts });
+    const names = (of: string) => all(`[data-name="${of}"] .name`).map((el) => el.textContent);
+    expect(names('text')).toEqual(['Text', 'Cyrillic', 'Hebrew']);
+    expect([names('heading'), names('formula')]).toEqual([['Headings'], ['Formulas']]);
+    // Which scripts there are is asked when the menu is opened, and not before.
     expect(scripts).not.toHaveBeenCalled();
-    press(one('[data-add="menu"]'));
+    const add = (of: string) => one(`[data-name="${of}"] [data-add-script]`);
+    expect(all('[data-add-script]')).toHaveLength(2);
+    press(add('text'));
     await settled();
     const items = menuState.current!.items;
     const told = items.map((item) => ('label' in item ? item.label : '–'));
-    // Those that the document has letters of, and then the others; none that has one.
+    // Those that the document has letters of, and then the others; none that this font has one for.
     expect(told).toEqual(['Greek', 'Latin', '–', 'Arabic', 'Thai']);
     (items[0] as { action: () => void }).action();
     press(named('Remove Cyrillic'));
+    press(add('heading'));
+    await settled();
+    (menuState.current!.items[1] as { action: () => void }).action();
+    const greek = { Hebr: 'Font 1', Cyrl: 'Font 2', Grek: 'Alpha' };
     expect(said).toEqual([
-      ['script:Grek', 'Alpha'],
-      ['script:Cyrl', null],
+      ['text', { family: 'Alpha', scripts: greek }],
+      ['text', { family: 'Alpha', scripts: { Hebr: 'Font 1' } }],
+      ['heading', { family: 'Alpha', scripts: { Grek: 'Alpha' } }],
     ]);
   });
-});
 
-it('a font for a script is not among those that a text is given by their names', async () => {
-  show(FontField, { value: 'Alpha', fonts: { text: 'Alpha', 'script:Grek': 'Font 1' } });
-  await open();
-  await settled();
-  expect(rows().slice(0, 2)).toEqual(['Alpha Text', 'Andika']);
+  it('keep those for scripts as another is chosen, for the font or for a script', async () => {
+    const said: unknown[][] = [];
+    const text = { family: 'Alpha', scripts: { Grek: 'Font 1' } };
+    show(FontsList, { value: { text }, own: [], onsay: (...args: unknown[]) => said.push(args) });
+    for (const at of [0, 1]) {
+      press(all('.face')[at]);
+      await settled();
+      write(sought(), 'zapf');
+      key('Enter');
+    }
+    expect(said).toEqual([
+      ['text', { family: 'Zapf', scripts: { Grek: 'Font 1' } }],
+      ['text', { family: 'Alpha', scripts: { Grek: 'Zapf' } }],
+    ]);
+  });
 });
 
 describe('a weight', () => {

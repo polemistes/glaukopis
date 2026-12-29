@@ -1030,7 +1030,11 @@ fn what_is_sent_is_what_the_interface_declares() {
             at: found_on_page,
         }),
     };
+    // Also one whose font has another beside it for a script.
+    let mut look_beside = look_told.look.clone();
+    look_beside.insert("font".into(), serde_json::json!({"family": "Andika", "scripts": {"Grek": "Literata"}}));
     let look_leading = glaukopis_core::pages::LookTold {
+        look: look_beside,
         leads: Some(glaukopis_core::pages::Leads::Address { address: "https://example.org".into() }),
         ..look_told.clone()
     };

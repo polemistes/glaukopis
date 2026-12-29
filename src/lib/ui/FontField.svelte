@@ -10,8 +10,8 @@
   import Search from '@lucide/svelte/icons/search';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { tick, untrack } from 'svelte';
-  import type { Whose } from '$lib/api/pages';
-  import { nameTold, scriptOf } from '$lib/fonts/design-names';
+  import type { FontSaid, Whose } from '$lib/api/pages';
+  import { nameTold } from '$lib/fonts/design-names';
   import {
     familyKey,
     fonts as known,
@@ -20,6 +20,7 @@
     type Carried,
   } from '$lib/fonts/fonts.svelte';
   import { bringLetters, inLetters } from '$lib/fonts/letters';
+  import { familyOf } from '$lib/fonts/said';
   import { languages, t } from '$lib/i18n';
   import FixedRows from '$lib/ui/FixedRows.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -33,7 +34,7 @@
     named?: string | null;
     onchange: (value: string | null) => void;
     /** The document's fonts by their names. */
-    fonts?: Readonly<Record<string, string>>;
+    fonts?: Readonly<Record<string, FontSaid>>;
     /** The files of fonts that the document carries. */
     carried?: readonly Carried[];
     /** What the pages have in the place of a family that is not there, by its `familyKey`. */
@@ -72,8 +73,8 @@
   const isRow = (one: Row | Heading | undefined): one is Row => !!one && 'said' in one;
 
   let now = $derived((named ?? value) || null);
-  const familyOf = (said: string) => fonts[said.slice(1)] ?? said;
-  const family = $derived(now === null ? '' : now.startsWith('@') ? familyOf(now) : now);
+  const called = (said: string) => familyOf(fonts[said.slice(1)] ?? said);
+  const family = $derived(now === null ? '' : now.startsWith('@') ? called(now) : now);
 
   let open = $state(false);
   let sought = $state('');
@@ -102,10 +103,11 @@
   /** What is not of a group: no font, the document's by their names, and the one there is now where that is in no group. */
   const first = $derived.by((): Row[] => [
     ...(none === undefined ? [] : [{ said: null, family: none }]),
-    ...Object.entries(fonts)
-      // Those for a script are set in whatever is chosen here, and are not chosen themselves.
-      .filter(([name]) => scriptOf(name) === null)
-      .map(([name, of]) => ({ said: `@${name}`, family: of, name })),
+    ...Object.entries(fonts).map(([name, of]) => ({
+      said: `@${name}`,
+      family: familyOf(of),
+      name,
+    })),
     ...(now && !now.startsWith('@') && known.whose(now, carried) === null
       ? [{ said: now, family: now }]
       : []),

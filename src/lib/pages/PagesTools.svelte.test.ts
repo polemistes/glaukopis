@@ -44,7 +44,7 @@ function setUp(
     told?: FontTold[];
     choose?: (family: string, carried: boolean) => void;
     /** What is done where a font is to be chosen for a script. */
-    chooseFor?: (script: string, button: HTMLElement) => void;
+    chooseFor?: (lacks: string, script: string, button: HTMLElement) => void;
     all?: boolean;
     kept?: boolean;
     levels?: boolean;
@@ -329,6 +329,7 @@ describe('the bar while the pages are shown', () => {
     expect(choices).toEqual([['Font for Greek', 'Font for Hebrew'], []]);
     press('[data-pages-choices] button');
     expect(chooseFor).toHaveBeenCalledWith(
+      'Brill',
       'Grek',
       document.querySelector('[data-pages-choices] button'),
     );

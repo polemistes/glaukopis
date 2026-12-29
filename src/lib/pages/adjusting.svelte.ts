@@ -21,6 +21,7 @@ import {
   pagesLay,
   type AskedIn,
   type BoxSaid,
+  type FontSaid,
   type Laid,
   type MapBox,
   type MapThing,
@@ -32,7 +33,9 @@ import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
+import { sayFontFor } from '$lib/document/fonts-said';
 import { familyKey } from '$lib/fonts/fonts.svelte';
+import { familyOf } from '$lib/fonts/said';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -987,6 +990,16 @@ export class Adjusting {
     return this.#pages.fontsFor(script, [...new Set(this.carried.map(({ hash }) => hash))]);
   }
 
+  /**
+   * Has a font set the letters of a script wherever one is said that lacks some of them: of the fonts by their names, and
+   * of the looks that have one of their own (`document/fonts-said.ts`).
+   */
+  sayFontFor(lacks: string, script: string, font: string) {
+    const [project, at] = [this.#project, this.#at];
+    const boxed = Object.keys(this.#pages.boxed);
+    this.change(() => sayFontFor(project, at, boxed, { lacks, script, font }));
+  }
+
   /** Those of the colours or the fonts of the document that the writer has put there, by their names, and those that were changed. */
   namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {
     const typed = heldAt(this.#project, this.#at)?.design?.[kind] as object | undefined;
@@ -1001,7 +1014,7 @@ export class Adjusting {
   }
 
   /** Says what a colour or a font of the document is, by its name; or takes it away. */
-  sayNamed(kind: 'colours' | 'fonts', name: string, value: string | null) {
+  sayNamed(kind: 'colours' | 'fonts', name: string, value: FontSaid | null) {
     const path = `${kind}/${asStep(name)}`;
     this.change(() => sayDesignIn(this.#project, this.#at, { [path]: value ?? undefined }));
   }
@@ -1773,7 +1786,7 @@ export class Adjusting {
     const [line, look] = [now?.there?.line, now && lookOf(now)];
     const words = now?.told && 'words' in now.told ? now.told.words : undefined;
     if (words === undefined || !look || !this.#hasSurroundings(dial)) return;
-    const { font, size } = look;
+    const [font, size] = [familyOf(look.font), look.size];
     if (this.#isOfLines(dial)) return { words, width: 0, font, size };
     return line && { words, width: line.room ?? line.width, font, size };
   }
@@ -1798,7 +1811,7 @@ export class Adjusting {
             const of = { element, steps: from!.steps, at: 0, to: LAST, kind, style };
             const told = await this.#pages.setting(of);
             if (told?.words === undefined) return [];
-            const { font, size } = told.look;
+            const [font, size] = [familyOf(told.look.font), told.look.size];
             return [[placeKey(one), { words: told.words, width: 0, font, size }] as const];
           }),
         );

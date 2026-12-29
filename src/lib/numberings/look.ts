@@ -5,8 +5,10 @@
  */
 
 import type { Numbering, NumberPosition } from '$lib/api/numberings';
+import type { FontSaid } from '$lib/api/pages';
 import { isRecord, isSame } from '$lib/document/laid';
 import { designReader } from '$lib/document/levels';
+import { fontIn } from '$lib/fonts/said';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Change } from './settings';
 
@@ -35,16 +37,19 @@ export interface Under {
   /** The size of the running text, in points. */
   text: number;
   /** The fonts and the colours of the document, by their names. */
-  fonts: Readonly<Record<string, string>>;
+  fonts: Readonly<Record<string, FontSaid>>;
   colours: Readonly<Record<string, string>>;
 }
 
-const wordsIn = (value: unknown): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(isRecord(value) ? value : {}).filter(
-      (one): one is [string, string] => typeof one[1] === 'string',
-    ),
-  );
+/** What is said by names, of what can be read as such a thing. */
+function named<T>(value: unknown, read: (one: unknown) => T | null): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [name, one] of Object.entries(isRecord(value) ? value : {})) {
+    const it = read(one);
+    if (it !== null) out[name] = it;
+  }
+  return out;
+}
 
 /** What the design of a document has for the numbers that stand at a position. Reactive, as the design is. */
 export function underOf(project: Project, at: string, position: NumberPosition): Under {
@@ -55,8 +60,8 @@ export function underOf(project: Project, at: string, position: NumberPosition):
   return {
     style: isRecord(said) ? said : STYLES[name],
     text: typeof size === 'number' && size > 0 ? size : TEXT,
-    fonts: wordsIn(read('fonts')),
-    colours: wordsIn(read('colours')),
+    fonts: named(read('fonts'), fontIn),
+    colours: named(read('colours'), words),
   };
 }
 
@@ -64,7 +69,7 @@ export type SizeOf = 'text' | 'points';
 
 export interface LookTold {
   /** The font and the colour of its own; nothing where they are those of the text. */
-  font: string | null;
+  font: FontSaid | null;
   colour: string | null;
   /** In per cent of the text, or in points. */
   size: number;
@@ -90,7 +95,7 @@ export function lookTold({ look = {} }: Pick<Numbering, 'look'>, { style }: Unde
   const inPoints = [look, style].find((one) => 'size' in one || 'scale' in one);
   const sizeOf = inPoints && 'size' in inPoints ? 'points' : 'text';
   return {
-    font: words(all.font),
+    font: fontIn(all.font) || null,
     colour: words(all.colour),
     size: sizeOf === 'points' ? number(all.size) : short(number(all.scale) * 100, 1),
     sizeOf,

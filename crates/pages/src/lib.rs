@@ -204,6 +204,9 @@ pub use read::scripts::FontSaid;
 /// The scripts that a document has letters of, and all there are.
 pub use tell::scripts::Scripts;
 
+/// All the scripts that a font can be chosen for, whatever a document has letters of.
+pub use read::scripts::all as all_scripts;
+
 /// One that it has letters of, with these.
 pub use tell::scripts::ScriptUsed;
 

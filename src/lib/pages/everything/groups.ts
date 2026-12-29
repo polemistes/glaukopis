@@ -6,7 +6,7 @@
  * each comes to as a dial (`adjusting.ts`), by which it is said as anything is.
  */
 
-import type { AllTold, MapBox, Margin, PageOf } from '$lib/api/pages';
+import type { AllTold, FontSaid, MapBox, Margin, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   captionRead,
@@ -41,6 +41,7 @@ import { columnOf } from '../dragging';
 import { isHigh, roomOf } from '../drawn-boxes';
 import { sidesOf } from '../moving/sizing';
 import { nameTold } from '$lib/fonts/design-names';
+import { familyOf } from '$lib/fonts/said';
 import { colourTold } from '../fields/colours';
 import { countOf } from '../fields/fields-text';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
@@ -1124,6 +1125,8 @@ function dialTold(dial: Dial): string {
     case 'choice':
     case 'language':
       return dial.choices?.find((one) => one.value === value)?.label ?? String(value);
+    case 'font':
+      return familyOf(value as FontSaid);
     default:
       return Array.isArray(value) || typeof value === 'object' ? '' : String(value);
   }
@@ -1155,7 +1158,7 @@ export function valueTold(setting: Setting, value: unknown): string | null {
     case 'colour':
       return colourTold(String(value));
     case 'font':
-      return nameTold(String(value).replace(/^@/, ''));
+      return nameTold(familyOf(value as FontSaid).replace(/^@/, ''));
     case 'count':
     case 'words':
       return String(value).trim() || null;
@@ -1276,7 +1279,7 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       if (!dial('single')) return told('usesPage');
       return [pagesAre(), is('single') && dial('single')!.name].filter(Boolean).join(', ');
     case 'fonts':
-      return (value('fonts') as Record<string, string> | undefined)?.text ?? '';
+      return familyOf((value('fonts') as Record<string, FontSaid> | undefined)?.text ?? '');
     case 'place':
       return ['across', 'grid', 'sideways']
         .filter(is)

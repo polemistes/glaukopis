@@ -35,6 +35,13 @@ pub fn fonts_list() -> CommandResult<Vec<glaukopis_core::pages::FontFamily>> {
     Ok(glaukopis_core::pages::font_families())
 }
 
+/// The scripts that a font can be chosen for, by the four letters that Unicode has for each, where no pages tell which of
+/// them a document has letters of.
+#[tauri::command(async)]
+pub fn fonts_scripts() -> CommandResult<Vec<&'static str>> {
+    Ok(glaukopis_core::pages::all_scripts().to_vec())
+}
+
 // ---- reference styles ----
 
 #[tauri::command(async)]

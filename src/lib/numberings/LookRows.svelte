@@ -7,13 +7,18 @@
   import Bold from '@lucide/svelte/icons/bold';
   import Italic from '@lucide/svelte/icons/italic';
   import Superscript from '@lucide/svelte/icons/superscript';
+  import { fontsScripts } from '$lib/api/documents';
   import type { Numbering } from '$lib/api/numberings';
+  import type { FontSaid } from '$lib/api/pages';
   import { carriedFonts } from '$lib/document/fonts';
+  import { familyOf, isByName, withFamily } from '$lib/fonts/said';
   import { t } from '$lib/i18n';
   import { positionOf } from '$lib/project/model/numberings';
   import type { Project } from '$lib/project/model/project.svelte';
+  import AddFontForScript from '$lib/ui/AddFontForScript.svelte';
   import ColourSelect from '$lib/ui/ColourSelect.svelte';
   import FontField from '$lib/ui/FontField.svelte';
+  import FontsForScripts from '$lib/ui/FontsForScripts.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -46,6 +51,12 @@
   const under = $derived(underOf(project, at, position));
   const told = $derived(lookTold(of, under));
   const say = (said: Record<string, unknown>) => change(lookChanged(of, under, said));
+  const sayFont = (font: FontSaid) => say({ font });
+  const carried = $derived(carriedFonts(project));
+  /** The font that it has of its own, which those for scripts are said with. */
+  const own = $derived(told.font !== null && !isByName(told.font) ? told.font : null);
+  /** What the scripts are that the document has letters of is not known here. */
+  const scripts = async () => ({ used: [], all: await fontsScripts() });
 
   const styles = $derived([
     { id: 'bold', icon: Bold, on: told.bold, said: boldSaid },
@@ -72,15 +83,19 @@
 <!-- What is opened within a label would be pressed with every press on that. -->
 <div class="row" data-numbering-setting="font">
   <span class="what">{t('numberings-font')}</span>
-  <FontField
-    label={t('numberings-font')}
-    value={told.font}
-    fonts={under.fonts}
-    carried={carriedFonts(project)}
-    none={t('numberings-as-text')}
-    size="md"
-    onchange={(font) => say({ font: font ?? undefined })}
-  />
+  <span class="with-unit">
+    <FontField
+      label={t('numberings-font')}
+      value={told.font && familyOf(told.font)}
+      fonts={under.fonts}
+      {carried}
+      none={t('numberings-as-text')}
+      size="md"
+      onchange={(family) => say({ font: family ? withFamily(own ?? '', family) : undefined })}
+    />
+    {#if own}<AddFontForScript font={own} {scripts} onchange={sayFont} />{/if}
+  </span>
+  {#if own}<FontsForScripts font={own} {carried} onchange={sayFont} />{/if}
 </div>
 <div class="row" data-numbering-setting="size">
   <span class="what">{t('numberings-size')}</span>

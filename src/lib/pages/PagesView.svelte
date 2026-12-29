@@ -1584,7 +1584,7 @@
         project.node(id)
           ? elementName({ project, called: pages.called }, id)
           : t('pages-thing-picture'),
-      (script, button) => void chooseFontFor(script, button, adjusting),
+      (lacks, script, button) => void chooseFontFor(lacks, script, button, adjusting),
     );
   /** Gives the pages the keys. */
   export const focus = () => {

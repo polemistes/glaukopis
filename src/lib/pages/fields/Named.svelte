@@ -25,11 +25,11 @@
     onremove: (name: string) => void;
     /** The field of one, with the name it is told by. */
     field: Snippet<[name: string, told: string]>;
-    /** Another way to add one, beside that by a name. */
-    also?: Snippet;
+    /** What stands under one, of the same. */
+    under?: Snippet<[name: string]>;
   }
 
-  let { label, names, own, changed = [], add, onadd, onremove, field, also }: Props = $props();
+  let { label, names, own, changed = [], add, onadd, onremove, field, under }: Props = $props();
 
   let adding = $state(false);
   let el = $state<HTMLInputElement>();
@@ -60,36 +60,39 @@
 
 <div class="named" role="group" aria-label={label}>
   {#each names as name (name)}
-    <div class="row" data-name={name}>
-      <span class="name" class:changed={changed.includes(name)}>{nameTold(name)}</span>
-      {#if changed.includes(name)}
-        <span>
+    <div class="one" data-name={name}>
+      <div class="row">
+        <span class="name" class:changed={changed.includes(name)}>{nameTold(name)}</span>
+        {#if changed.includes(name)}
+          <span>
+            <IconButton
+              label={t('pages-let-go')}
+              size="sm"
+              data-let-go
+              onclick={() => onremove(name)}
+            >
+              <RotateCcw size={12} />
+            </IconButton>
+          </span>
+        {/if}
+        <span class="field">{@render field(name, nameTold(name))}</span>
+        {#if own.includes(name)}
           <IconButton
-            label={t('pages-let-go')}
+            label={t('dials-remove', { name: nameTold(name) })}
             size="sm"
-            data-let-go
             onclick={() => onremove(name)}
           >
-            <RotateCcw size={12} />
+            <X size={14} />
           </IconButton>
-        </span>
-      {/if}
-      <span class="field">{@render field(name, nameTold(name))}</span>
-      {#if own.includes(name)}
-        <IconButton
-          label={t('dials-remove', { name: nameTold(name) })}
-          size="sm"
-          onclick={() => onremove(name)}
-        >
-          <X size={14} />
-        </IconButton>
-      {/if}
+        {/if}
+      </div>
+      {@render under?.(name)}
     </div>
   {/each}
   {#if adding}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="row"
+      class="one row"
       onkeydowncapture={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
@@ -110,7 +113,6 @@
     </div>
   {:else}
     <Add bind:el={button} label={add} onclick={begin} />
-    {@render also?.()}
   {/if}
 </div>
 
@@ -120,10 +122,14 @@
     align-items: center;
     gap: 6px;
     min-height: 34px;
+  }
+  .one {
     border-bottom: 1px solid var(--line);
   }
   .field {
     display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
     margin-left: auto;
   }

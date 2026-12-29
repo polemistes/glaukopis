@@ -131,6 +131,23 @@ describe('the fonts a document carries', () => {
     expect(later.fonts.map((font) => font.families[0])).toEqual(['Own', 'Gentium']);
   });
 
+  it('are kept where one is said only for a script beside another, by its name or within an element', async () => {
+    const p = book();
+    const part = p.addChild(PROJECT, { title: 'Part' })!;
+    p.keepFonts([
+      taken('a', 'Own'),
+      taken('b', 'Brill'),
+      taken('c', 'Gentium'),
+      taken('d', 'Alef'),
+    ]);
+    const greek = (family: string) => ({ family: 'Own', scripts: { Grek: family } });
+    p.sayDesign(PROJECT, { 'fonts/text': greek('Brill') });
+    p.sayWithin(part, { 'styles/quote/font': greek('gentium') });
+    const later = await again(p);
+    await carryFonts(later);
+    expect(later.fonts.map((font) => font.families[0])).toEqual(['Own', 'Brill', 'Gentium']);
+  });
+
   it('are kept where only another option of a choice names them, which is chosen later', async () => {
     const p = book('Brill');
     const { type, design } = p.node(PROJECT)!.heldType!;

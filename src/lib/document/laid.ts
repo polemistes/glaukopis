@@ -6,6 +6,7 @@
  */
 
 import type { DesignChanges } from '$lib/api/pages';
+import { isWithScripts } from '$lib/fonts/said';
 import { asStep, fromStep } from './design-paths';
 
 export type Said = Record<string, unknown>;
@@ -19,15 +20,16 @@ const askedMore = (value: unknown): number | null =>
     ? value.by
     : null;
 
-/** Whether a value is what something is said to be, and no set of things that each are said. */
-export const isLeaf = (value: unknown): boolean => !isRecord(value) || askedMore(value) !== null;
+/** Whether a value is what something is said to be, and no set of things that each are said: a font is one with those for scripts beside it. */
+export const isLeaf = (value: unknown): boolean =>
+  !isRecord(value) || askedMore(value) !== null || isWithScripts(value);
 
 /** What a length is a part of another by: one that is fixed ends that. */
 const PART_OF: Readonly<Record<string, string>> = { size: 'scale', lineSpacing: 'lineScale' };
 
 /** A design, or a piece of one, laid over another. A null is a value; what a box carries is one thing or another. */
 export function laidOver(under: unknown, said: unknown): unknown {
-  if (!isRecord(under) || !isRecord(said)) return structuredClone(said);
+  if (!isRecord(under) || !isRecord(said) || isWithScripts(said)) return structuredClone(said);
   const out: Said = { ...under };
   for (const [name, value] of Object.entries(said)) {
     const part = PART_OF[name];
@@ -115,7 +117,7 @@ export const isWhole = (path: string): boolean =>
 export function* differing(a: unknown, b: unknown, path = ''): Generator<string> {
   const sets = [a, b].filter((one) => one !== undefined);
   const goesIn =
-    sets.every((one) => isRecord(one) && askedMore(one) === null) &&
+    sets.every((one) => !isLeaf(one)) &&
     !path.endsWith('/carries') &&
     (sets.length === 2 || !isWhole(path));
   if (!goesIn) {

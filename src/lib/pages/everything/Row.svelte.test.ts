@@ -19,7 +19,14 @@ vi.mock('$lib/api/pages', () => ({
   })),
 }));
 
-const { clear, named, say, settled, show, stubBrowser } = await import('../fields/testing');
+vi.mock('$lib/api/documents', async (original) => ({
+  ...(await original<object>()),
+  fontsList: async () => ['Wide', 'Narrow', 'Zapf'].map((name) => ({ name, whose: 'computer' })),
+}));
+
+const { clear, key, named, press, say, settled, show, stubBrowser, write } =
+  await import('../fields/testing');
+const { menuState } = await import('$lib/ui/menu.svelte');
 const { default: Row } = await import('./Row.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
@@ -85,6 +92,56 @@ describe('the width of the letters', () => {
     };
     expect(await isIdle('Narrow')).toBe(true);
     expect(await isIdle('Wide')).toBe(false);
+  });
+});
+
+describe('the font of a look', () => {
+  const beside = { family: 'Wide', scripts: { Grek: 'Narrow' } };
+  /** The row of a font that is said so, and what is fixed by it. */
+  function row(dial: object) {
+    const fix = vi.fn(() => true);
+    const adjusting = {
+      ...{ fix, carried: [], instead: {}, scripts: async () => ({ used: [], all: ['Hebr'] }) },
+      stands: () => ({ said: false, fixed: false, canFix: false }),
+      shownOf: { whole: { look: { fonts: { text: beside, heading: 'Narrow' } } } },
+    };
+    show(Row, { adjusting, dial: { id: 'font', name: 'Font', of: 'font', ...dial } });
+    const has = (what: string) => document.querySelectorAll(what).length;
+    return { fix, now: () => ({ add: has('[data-add-script]'), rows: has('[data-font-script]') }) };
+  }
+  const chosen = async (words: string) => {
+    press(document.querySelector<HTMLElement>('.face')!);
+    await settled();
+    write(named('Find a font'), words);
+    key('Enter');
+  };
+
+  it('has those for scripts with it where it is its own', async () => {
+    const { fix, now } = row({ value: beside });
+    expect(now()).toEqual({ add: 1, rows: 1 });
+    press(named('Remove Greek'));
+    expect(fix).toHaveBeenLastCalledWith('Wide', expect.anything());
+    press(document.querySelector<HTMLElement>('[data-add-script]')!);
+    await settled();
+    (menuState.current!.items[0] as { action: () => void }).action();
+    const both = { family: 'Wide', scripts: { Grek: 'Narrow', Hebr: 'Wide' } };
+    expect(fix).toHaveBeenLastCalledWith(both, expect.anything());
+  });
+
+  it('has none where it is one of the document’s by its name, nor where there is none', () => {
+    expect(row({ value: beside, named: '@text' }).now()).toEqual({ add: 0, rows: 0 });
+    clear();
+    expect(row({ value: '', none: 'As the text' }).now()).toEqual({ add: 0, rows: 0 });
+  });
+
+  it('that is said by a name is that name alone, and one of its own begins with none for a script', async () => {
+    const own = row({ value: beside });
+    await chosen('headings');
+    expect(own.fix).toHaveBeenLastCalledWith('@heading', expect.anything());
+    clear();
+    const byName = row({ value: beside, named: '@text' });
+    await chosen('zapf');
+    expect(byName.fix).toHaveBeenLastCalledWith('Zapf', expect.anything());
   });
 });
 

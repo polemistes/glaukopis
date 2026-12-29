@@ -430,6 +430,7 @@
       "design-paths.ts",
       "designs.ts",
       "documents.svelte.ts",
+      "fonts-said.ts",
       "fonts.ts",
       "held-choices.ts",
       "held-types.svelte.ts",
@@ -530,6 +531,7 @@
       "window-place.ts"
     ],
     "ui": [
+      "AddFontForScript.svelte",
       "Asked.svelte",
       "Button.svelte",
       "ColourSelect.svelte",
@@ -540,6 +542,7 @@
       "EmptyState.svelte",
       "FixedRows.svelte",
       "FontField.svelte",
+      "FontsForScripts.svelte",
       "IconButton.svelte",
       "LinesField.svelte",
       "MenuHost.svelte",
@@ -596,7 +599,7 @@
       "windows/phone.ts",
       "windows/snippet.ts"
     ],
-    "fonts": ["design-names.ts", "fonts.svelte.ts", "letters.ts", "page-start.ts"],
+    "fonts": ["design-names.ts", "fonts.svelte.ts", "letters.ts", "page-start.ts", "said.ts"],
     "api": [
       "arrangement.ts",
       "backend.ts",

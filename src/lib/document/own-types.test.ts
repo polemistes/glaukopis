@@ -365,12 +365,13 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
 
   it('has the fonts for single scripts, and brings them with their files', async () => {
     const { p } = await aManuscript();
-    p.sayDesign(PROJECT, { 'fonts/script:Grek': 'Nothing Named' });
+    const text = { family: 'Literata', scripts: { Grek: 'Nothing Named' } };
+    p.sayDesign(PROJECT, { 'fonts/text': text });
     const id = await saveOwnType(p, PROJECT, 'Greek');
     const other = new Project(null);
     other.begin('Another');
     await chooseType(other, PROJECT, id);
-    expect(designOf(other, PROJECT).design!.fonts).toEqual({ 'script:Grek': 'Nothing Named' });
+    expect(designOf(other, PROJECT).design!.fonts).toEqual({ text });
     await vi.waitFor(() => expect(other.fonts.map((f) => f.hash)).toEqual([HASH, OTHER]));
   });
 

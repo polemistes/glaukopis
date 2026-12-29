@@ -23,9 +23,9 @@ async function opened(found: string[] | null) {
   const asked = {
     carried: [{ hash: 'a', family: 'Brill' }],
     fontsFor: vi.fn(async () => found),
-    sayNamed: vi.fn(),
+    sayFontFor: vi.fn(),
   };
-  await chooseFontFor('Grek', document.querySelector('button')!, asked);
+  await chooseFontFor('Andika', 'Grek', document.querySelector('button')!, asked);
   return { items: menuState.current?.items, asked };
 }
 const told = (items: object[] = []) =>
@@ -43,7 +43,7 @@ it('a font for a script is chosen among those that have all its letters, under w
     'Öland',
   ]);
   (items![3] as { action: () => void }).action();
-  expect(asked.sayNamed.mock.calls).toEqual([['fonts', 'script:Grek', 'Brill']]);
+  expect(asked.sayFontFor.mock.calls).toEqual([['Andika', 'Grek', 'Brill']]);
 });
 
 it('no font is offered where none has them all, and no menu where that is not known', async () => {

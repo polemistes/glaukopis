@@ -8,6 +8,7 @@
 
 import { languages, t } from '$lib/i18n';
 import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
+import { familyOf } from '$lib/fonts/said';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
@@ -381,7 +382,10 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     fact('size', t('pages-size'), mmBoth(width, height));
   const letters = () =>
     look
-      ? [fact('font', t('pages-font'), look.font), fact('size', t('pages-size'), pt(look.size))]
+      ? [
+          fact('font', t('pages-font'), familyOf(look.font)),
+          fact('size', t('pages-size'), pt(look.size)),
+        ]
       : [];
   /** How small a text was made to have room in its box. */
   const shrunk = (scale = there?.thing?.scale) =>

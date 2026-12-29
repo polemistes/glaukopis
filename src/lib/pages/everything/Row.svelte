@@ -45,14 +45,18 @@
   import WeightField from '../fields/WeightField.svelte';
   import WidthsField from '../fields/WidthsField.svelte';
   import { fontHas } from '../fields/font-has.svelte';
+  import type { FontSaid } from '$lib/api/pages';
   import { filesOf } from '$lib/fonts/fonts.svelte';
+  import { familyOf, isByName, withFamily } from '$lib/fonts/said';
   import { newStyle } from '../boxes/contained';
   import AroundField from '../moving/AroundField.svelte';
   import BeginsField from '../fields/BeginsField.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
   import Written from '../fields/Written.svelte';
   import { t } from '$lib/i18n';
+  import AddFontForScript from '$lib/ui/AddFontForScript.svelte';
   import FontField from '$lib/ui/FontField.svelte';
+  import FontsForScripts from '$lib/ui/FontsForScripts.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -85,14 +89,15 @@
       : null,
   );
   const look = $derived(adjusting.shownOf ? lookOf(adjusting.shownOf) : undefined);
+  const family = $derived(look ? familyOf(look.font) : '');
   /** Letters are as wide as their font has them, and most fonts have one width alone. */
   $effect(() => {
     if (dial.id !== 'width' || !look) return;
-    const [of, files] = [look.font, filesOf(look.font, adjusting.carried)];
+    const [of, files] = [family, filesOf(family, adjusting.carried)];
     untrack(() => fontHas.ask(of, files));
   });
   const isOnlyWidth = $derived(
-    dial.id === 'width' && !!look && fontHas.of(look.font)?.widths.length === 1,
+    dial.id === 'width' && !!look && fontHas.of(family)?.widths.length === 1,
   );
   /** It does nothing where what is taken stands: it is grey, and where the core tells so it can be said all the same. */
   const idle = $derived.by(() => {
@@ -103,7 +108,11 @@
   });
   const whole = $derived(adjusting.shownOf?.whole?.look);
   const colours = $derived((whole?.colours as Record<string, string>) ?? {});
-  const fonts = $derived((whole?.fonts as Record<string, string>) ?? {});
+  const fonts = $derived((whole?.fonts as Record<string, FontSaid>) ?? {});
+  /** The font that is said, where it is one. */
+  const font = $derived(dial.of === 'font' ? ((dial.value as FontSaid | null) ?? '') : '');
+  /** Whether those for scripts are said with it here, and not with one of the document's that it has by its name. */
+  const hasScripts = $derived(!!familyOf(font) && !dial.named && !isByName(font));
   /** The lines of a table are told of in words, and need the room of those. */
   const under = $derived(UNDER.has(dial.of) || dial.id === 'lines');
   const fix = (value: unknown) => adjusting.fix(value, dial);
@@ -372,16 +381,19 @@
         {fonts}
         carried={adjusting.carried}
         instead={adjusting.instead}
-        value={(dial.value as string | null) || null}
+        value={familyOf(font) || null}
         named={dial.named}
         none={dial.none}
-        onchange={(value) => fix(value ?? '')}
+        onchange={(value) => fix(value ? withFamily(hasScripts ? font : '', value) : '')}
       />
+      {#if hasScripts}
+        <AddFontForScript {font} scripts={() => adjusting.scripts()} onchange={fix} />
+      {/if}
     {:else if dial.of === 'weight'}
       <WeightField
         {label}
         value={dial.value as number}
-        family={look?.font ?? ''}
+        {family}
         carried={adjusting.carried}
         onchange={fix}
       />
@@ -389,7 +401,7 @@
       <FormsField
         {label}
         value={dial.value as string[]}
-        family={look?.font ?? ''}
+        {family}
         carried={adjusting.carried}
         onchange={fix}
       />
@@ -525,7 +537,7 @@
     {:else if dial.of === 'fonts'}
       <FontsList
         {label}
-        value={dial.value as Record<string, string>}
+        value={dial.value as Record<string, FontSaid>}
         carried={adjusting.carried}
         instead={adjusting.instead}
         own={adjusting.namedBy('fonts').own}
@@ -535,6 +547,14 @@
       />
     {/if}
   </span>
+  {#if hasScripts}
+    <FontsForScripts
+      {font}
+      carried={adjusting.carried}
+      instead={adjusting.instead}
+      onchange={fix}
+    />
+  {/if}
 </div>
 
 <style>

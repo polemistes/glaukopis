@@ -16,6 +16,7 @@
 import { getContext, setContext, tick, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import type { LookAsked, MapThing, PageMap } from '$lib/api/pages';
+import { familyOf } from '$lib/fonts/said';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inStepIn, isInStep, letInStepGo, type InStepHere } from '../in-step/in-step';
@@ -289,7 +290,7 @@ export class Telling {
     const now = await this.#pages.setting(ask);
     if (!now) return null;
     if (now.words !== undefined && now.words !== asked.words) return 'words';
-    if (now.look.font !== asked.font) return 'font';
+    if (familyOf(now.look.font) !== asked.font) return 'font';
     if (Math.abs(now.look.size - asked.size) > 0.01) return 'size';
     return one.on === 'paragraph' ? null : 'width';
   }

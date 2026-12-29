@@ -2971,13 +2971,21 @@ installed there:
 All but Courier Prime have Greek and Cyrillic, though Andika has only a little
 Greek.
 
-A script can have a font of its own: Greek in one and Hebrew in another. **Add a font for
-a script**, among the document's **Fonts** in the panel, has the scripts that the
-document has letters of first, and then all others. All letters of the script are then
-set in the font you choose, in every text of the document, whatever font that has. So
-are the spaces, the full stops and the figures between them; the comma after a Greek
-word in an English sentence is as the others there. Formulas keep their font. A document type
-you save of the document brings the font too.
+A font can have others beside it for single scripts: Greek in one and Hebrew in another.
+The plus beside the font, **Add a font for a script**, has the scripts that the document
+has letters of first, and then all others; in the *Format* of a numbering they are all
+together. The font for the script then stands right under the font, with the name of the
+script, and is chosen and taken away there. All letters of the script are set in it, and
+so are the spaces, the full stops and the figures between them; the comma after a Greek
+word in an English sentence is as the others there.
+
+A font for a script holds where the font that it stands beside does, and nowhere else.
+Beside one of the document's **Fonts** in the panel it holds for all that has its font
+by that name, *Text* or *Headings*. Beside a **Font** of its own, that of a kind of
+paragraph, of a box or of the *Format* of a numbering, it holds there, and for what is
+based on that and has no other font. So a kind of paragraph that you give another font
+has none for any script until you add one: its Greek is in that font. Formulas have
+none. A document type you save of the document brings the fonts for scripts too.
 
 **Formulas**, among the document's **Fonts** in the panel, is the font that its formulas
 and equations are set in. One is chosen among the three above and those of your computer
@@ -3011,8 +3019,10 @@ then set in that font, so that no word is of two fonts. A letter with an accent 
 font has only in parts, as Andika has the α and the accents of ἄ, is one that it does not
 have. The triangle says which letters are lacking and what is used, and you can choose
 another font for those words. Or press **Font for Greek** there, or whichever script it is,
-and choose one for all letters of it: it offers those that have every letter of the script
-that your document uses, so that nothing is taken from another font any more.
+and choose one for the letters of it: it offers those that have every letter of the script
+that your document uses, so that nothing is taken from another font any more. The one you
+choose is put beside the font that lacks the letters, wherever the document has that, and
+the letters of other fonts stay as they are.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
 along: the program that opens the file uses what the computer has. The fonts

@@ -8,6 +8,8 @@ drags, a view that pans and zooms, a list that draws only the rows in view.
   own page.
 - `settings/` is a form of settings as data: rows, each with a field. `ColourSelect.svelte` is the colour in one, also for a form that
   makes its rows itself.
+- `FontField.svelte` is a font chosen; `AddFontForScript.svelte` beside it and `FontsForScripts.svelte` under it are
+  the fonts for single scripts that are said with it, wherever a font is said.
 - `closing.ts` is what is to be done before the window closes: what must not be lost first, then the
   rest.
 - **About the window without the pointer**, followed once in each window: `window-parts.ts` goes from part to

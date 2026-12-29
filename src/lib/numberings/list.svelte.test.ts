@@ -33,6 +33,7 @@ vi.mock('$lib/api/design', async (original) => ({
 vi.mock('$lib/api/documents', async (original) => ({
   ...(await original<object>()),
   fontsList: async () => [],
+  fontsScripts: async () => ['Grek', 'Hebr'],
 }));
 
 const { flushSync, mount, unmount } = await import('svelte');
@@ -169,6 +170,25 @@ describe('the list of the numberings of an element', () => {
     expect(settingsShown()).toContain('belongs');
     await say('belongs', PROJECT);
     expect([own(project, chapter), own(project).length]).toEqual([[], 2]);
+  });
+
+  it('has fonts for single scripts beside a font of its own, and beside no other', async () => {
+    const { project } = sea();
+    project.addNumbering(PROJECT, { numbers: 'lines', look: { font: 'Andika' } }, 'l');
+    await list(project);
+    await press('[data-numbering-open]');
+    await press('[data-numbering-more]');
+    await press('[data-numbering-setting="font"] [data-add-script]');
+    await choose('Greek');
+    const font = { family: 'Andika', scripts: { Grek: 'Andika' } };
+    expect(own(project)).toEqual([{ numbers: 'lines', look: { font } }]);
+    expect(all('[data-font-script]')).toHaveLength(1);
+    project.undo();
+    for (const look of [undefined, { font: '@heading' }]) {
+      project.changeNumbering(PROJECT, 'l', { look });
+      await settled();
+      expect(all('[data-add-script]')).toHaveLength(0);
+    }
   });
 
   it('has the number of another put into the text by its name, which follows when that is called something else', async () => {

@@ -8974,7 +8974,12 @@ export const lookLeading: pages.LookTold = {
     "entry": "{number} {name}\t{page}",
     "figures": "font",
     "fits": false,
-    "font": "@text",
+    "font": {
+      "family": "Andika",
+      "scripts": {
+        "Grek": "Literata"
+      }
+    },
     "forms": [],
     "grid": false,
     "ground": null,

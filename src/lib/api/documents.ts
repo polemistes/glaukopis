@@ -260,6 +260,8 @@ export interface Exported {
 export const toolsInfo = (again = false) => call<ToolsInfo>('tools_info', { again });
 /** The fonts that pages can be set in on this computer, whatever a document carries. */
 export const fontsList = () => call<FontFamily[]>('fonts_list');
+/** The scripts that a font can be chosen for, where no pages tell which of them a document has letters of (`pagesScripts`). */
+export const fontsScripts = () => call<string[]>('fonts_scripts');
 
 export const stylesList = () => call<StyleSummary[]>('styles_list');
 export const stylesSearch = (query: string) => call<StyleFound[]>('styles_search', { query });

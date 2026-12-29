@@ -22,6 +22,7 @@ there are, and what a document reads of the one it holds.
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, with the numberings of the topmost element that are ticked; also as a file |
 | `publication-types.svelte.ts` | Which groups of types are made for one journal, one publisher or one style guide; and the switch that says whether they are offered, which they are not for now (the owner, 2026-12-29). What lists types to choose from asks `isOffered` |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |
+| `fonts-said.ts` | Where a document says its fonts: another chosen for a script wherever one is said that lacks letters of it |
 | `idle.ts`, `brings.ts`, `templates.ts`, `papers.ts` | What does nothing under another type, what a type brings, and names |
 
 Its window is `document/window/`.
