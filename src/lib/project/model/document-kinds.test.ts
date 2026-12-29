@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import type { Template } from '$lib/api/templates';
+import { writeBody } from './blocks';
+import { buildDocument } from './document';
+import { kindsAt, ordinaryKindAt } from './document-kinds';
+import { Project } from './project.svelte';
+import { paragraph } from './text';
+import { PROJECT } from './types';
+
+const aside = () => paragraph([{ kind: 'text', text: 'to myself', marks: {} }], 'aside');
+
+/** A project with an element of its own document, and one that is typeset by itself, each with a paragraph of the kind *aside*. */
+function project() {
+  const p = new Project(null);
+  p.begin('Wrath');
+  const [one, chapter] = ['One', 'Chapter'].map((title) => p.addChild(PROJECT, { title })!);
+  p.setDocument(chapter, { template: 'article' });
+  for (const id of [one, chapter])
+    p.transact(() => writeBody(p.fragment(id, 'body')!, [aside(), paragraph([])]));
+  return { p, one, chapter };
+}
+
+/** A type whose design says some of its kinds. */
+const typed = (id: string, design: Record<string, unknown>) => ({
+  type: {
+    id,
+    name: id,
+    kinds: [],
+    passageKinds: [],
+    contents: [],
+    outputs: [],
+  } as unknown as Template,
+  design,
+});
+
+describe('the kinds of a document', () => {
+  it('are those that its design says a name of, and its texts are read by them, and no other text of the project', () => {
+    const { p, one, chapter } = project();
+    const stamp = p.stampOf(chapter);
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([2, 2]);
+
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    const said = { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: '', printed: false };
+    expect([kindsAt(p, one), kindsAt(p, chapter)]).toEqual([[said], []]);
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([0, 2]);
+    expect(p.stampOf(chapter)).toBe(stamp);
+    // What is written after that is read so too, and so is all of it in a copy.
+    p.transact(() => writeBody(p.fragment(one, 'body')!, [aside(), aside()]));
+    const copy = new Project(null);
+    copy.load(Y.encodeStateAsUpdate(p.doc), []);
+    for (const of of [p, copy])
+      expect([of.node(one)!.words, of.node(chapter)!.words]).toEqual([0, 2]);
+    // It is asked of the document handed over, and of what is done in a text.
+    const kinds = [PROJECT, chapter].map((id) => buildDocument(p, id).kinds);
+    expect(kinds).toEqual([[said], []]);
+    const place = (element: string) => ({ element, steps: [{ block: 0 }], at: 0 });
+    expect([p.takesPlace(place(one)), p.takesPlace(place(chapter))]).toEqual([false, true]);
+
+    // An element that comes to be in another document is read by the kinds of that.
+    p.move([one], chapter);
+    expect(p.node(one)!.words).toBe(4);
+    p.setDocument(chapter, { template: undefined });
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([0, 0]);
+    // One whose name is let go is not there, whatever else is said of it.
+    p.sayDesign(PROJECT, { 'kinds/aside/name': null });
+    expect(kindsAt(p, one)).toEqual([]);
+    expect(p.node(one)!.words).toBe(4);
+  });
+
+  it('have of a kind of the writer’s own what the design of that document says of it, and its name from the project', () => {
+    const { p, one, chapter } = project();
+    const id = p.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: '' })!;
+    for (const element of [one, chapter])
+      p.transact(() =>
+        writeBody(p.fragment(element, 'body')!, [{ ...aside(), name: id }, paragraph([])]),
+      );
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([2, 2]);
+    p.sayDesign(PROJECT, { [`kinds/${id}/printed`]: false });
+    expect(kindsAt(p, one)).toMatchObject([
+      { id, name: 'Aside', family: 'paragraph', basedOn: '', printed: false },
+    ]);
+    // Not printed in the one document, and as it was in the other, which says nothing of it.
+    expect(kindsAt(p, chapter)).toBe(p.passageKinds);
+    expect([p.node(one)!.words, p.node(chapter)!.words]).toEqual([0, 2]);
+  });
+
+  it('come from the type that it holds, with what the document says otherwise, and then from the writer’s own', () => {
+    const { p, one, chapter } = project();
+    const letter = p.createPassageKind({ name: 'Letter', family: 'paragraph', basedOn: 'aside' })!;
+    // Where no design says any they are the writer's own, the very list.
+    expect(kindsAt(p, chapter)).toBe(p.passageKinds);
+    expect([kindsAt(null, one), ordinaryKindAt(null, one)]).toEqual([[], 'text']);
+
+    const design = {
+      ordinary: 'speech',
+      kinds: {
+        aside: { name: 'Aside', printed: false, menu: true, wordsMenu: false },
+        ship: { name: 'Ship', wordsMenu: true, basedOn: 'title', asWritten: true, group: 'none' },
+        quote: { menu: true },
+      },
+    };
+    p.holdType(chapter, typed('article', design), true);
+    p.sayDesign(chapter, { 'kinds/aside/basedOn': 'quote', [`kinds/${letter}/menu`]: true });
+    expect(kindsAt(p, chapter)).toEqual([
+      { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: 'quote', printed: false },
+      {
+        id: 'ship',
+        name: 'Ship',
+        family: 'words',
+        basedOn: 'title',
+        asWritten: true,
+        group: 'none',
+      },
+      p.passageKinds[0],
+    ]);
+    expect(p.node(chapter)!.words).toBe(0);
+    expect([ordinaryKindAt(p, chapter), ordinaryKindAt(p, one)]).toEqual(['speech', 'text']);
+    p.sayDesign(chapter, { ordinary: null, [`kinds/${letter}/name`]: 'Epistle' });
+    expect(ordinaryKindAt(p, chapter)).toBe('text');
+    // Of one that both have, the design's holds.
+    expect(kindsAt(p, chapter).filter(({ id }) => id === letter)).toMatchObject([
+      { name: 'Epistle' },
+    ]);
+    // What it holds is not read while it says that it is of another type.
+    p.setDocument(chapter, { template: 'letter' });
+    expect(kindsAt(p, chapter).map(({ id }) => id)).toEqual([letter]);
+  });
+
+  it('are one list for as long as what they are made of is the same', () => {
+    const { p, one, chapter } = project();
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside' });
+    const kinds = kindsAt(p, one);
+    p.sayDesign(PROJECT, { 'styles/text/size': 12 });
+    p.sayDesign(chapter, { 'kinds/aside/name': 'Remark' });
+    p.transact(() => writeBody(p.fragment(one, 'body')!, [aside()]));
+    p.addChild(one, { title: 'Under it' });
+    expect(kindsAt(p, one)).toBe(kinds);
+    expect(kindsAt(p, PROJECT)).toBe(kinds);
+
+    p.sayDesign(PROJECT, { 'kinds/aside/printed': false });
+    const said = kindsAt(p, one);
+    expect(said).not.toBe(kinds);
+    p.createPassageKind({ name: 'Letter', family: 'paragraph', basedOn: '' });
+    expect(kindsAt(p, one).map(({ name }) => name)).toEqual(['Aside', 'Letter']);
+    // What is taken back by an undo is said no more.
+    p.checkpoint();
+    p.sayDesign(PROJECT, { 'kinds/aside/basedOn': 'quote' });
+    p.undo();
+    expect(kindsAt(p, one)[0].basedOn).toBe('');
+  });
+});

@@ -430,23 +430,35 @@ function trimmed(blocks: Block[]): Block[] {
   return blocks;
 }
 
+/** Of each list of kinds that was asked about, what the reading of a text goes by in it. */
+const read = new WeakMap<readonly BasedKind[], string>();
+
+/**
+ * All that a text is read by in a list of kinds, in few signs: which of them are draft notes and which are breaks, where that
+ * is otherwise than the catalogue has it. By two lists of which this is the same, every text reads the same.
+ */
+export function readingBy(own: readonly BasedKind[]): string {
+  let by = read.get(own);
+  if (by === undefined) {
+    const told = (is: typeof isDraft) =>
+      own.flatMap(({ id }) => (is(id, own) === is(id) ? [] : [id])).sort();
+    read.set(own, (by = JSON.stringify([told(isDraft), told(isBreak)])));
+  }
+  return by;
+}
+
 /**
  * The texts of elements, read again after a change part by part: what each
  * part at the top of a text reads as (a paragraph, a table, a figure), and
  * its facts, are kept with the part until a change within it is told
- * (`changed`). So a keystroke in a long text reads again the paragraph
+ * (`changed`), or it is read by other kinds. So a keystroke in a long text reads again the paragraph
  * written in, and not the whole text: reading all of it, with its facts, on
  * every keystroke took some 38 ms in a text of 2000 paragraphs. What is
  * read is what `readBody` and `bodyFacts` give for the whole text.
  */
 export class BodyReading {
-  #parts = new WeakMap<Y.XmlElement, { blocks: Block[]; facts: BodyFacts }>();
-  readonly #own: readonly BasedKind[];
-
-  /** `own` are the kinds of the writer's own, of which one may be based on draft notes or on a break: where another is, all is read anew by another. */
-  constructor(own: readonly BasedKind[] = []) {
-    this.#own = own;
-  }
+  /** What was read of each part, and by what of the kinds its facts are (`readingBy`). */
+  #parts = new WeakMap<Y.XmlElement, { by: string; blocks: Block[]; facts: BodyFacts }>();
 
   /**
    * Something within a part at the top of a text has changed, or the part
@@ -457,22 +469,27 @@ export class BodyReading {
     this.#parts.delete(part);
   }
 
-  /** A part as it reads. */
-  #part(child: Y.XmlElement) {
+  /** A part as it reads. Only its facts go by the kinds. */
+  #part(child: Y.XmlElement, own: readonly BasedKind[]) {
+    const by = readingBy(own);
     let part = this.#parts.get(child);
-    if (!part) {
-      const blocks = blocksOfElement(child);
-      part = { blocks, facts: bodyFacts(blocks, this.#own) };
+    if (part?.by !== by) {
+      const blocks = part?.blocks ?? blocksOfElement(child);
+      part = { by, blocks, facts: bodyFacts(blocks, own) };
       this.#parts.set(child, part);
     }
     return part;
   }
 
-  read(fragment: Y.XmlFragment | undefined): { blocks: Block[]; facts: BodyFacts } {
+  /** The text, by the kinds of the document that it is in. */
+  read(
+    fragment: Y.XmlFragment | undefined,
+    own: readonly BasedKind[],
+  ): { blocks: Block[]; facts: BodyFacts } {
     const blocks: Block[] = [];
     const facts: BodyFacts[] = [];
     for (const child of fragment ? elementsOf(fragment) : []) {
-      const part = this.#part(child);
+      const part = this.#part(child, own);
       for (const b of part.blocks) blocks.push(b);
       facts.push(part.facts);
     }

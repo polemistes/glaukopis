@@ -12,6 +12,7 @@ reads it.
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
+| `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`) |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |
@@ -37,10 +38,21 @@ reads it.
 
 - **The names of nodes, marks and maps are what is stored.** They are not changed.
 - **A kind is what is said of it, and nothing goes by its name.** Whether it is printed, whether it is kept as written and how
-  the document groups its paragraphs is asked of `families.ts`, with the kinds of the writer's own, since each of those has what
+  the document groups its paragraphs is asked of `families.ts`, with the kinds of the document that the text is in, since each of those has what
   the one that it is based on has, but for what is said of itself: that holds before what the catalogue says. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
   asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too
   (`ordinaryKind`).
+- **The kinds of a text are those of its document**, and are asked by project and element (`kindsAt` in `document-kinds.ts`): the kinds that the design of
+  the document says a name of, by what its type gave it and what the document says otherwise, and after them the writer's own,
+  which the project keeps for all its documents (`passageKinds`). Of one that both have, the design's holds. The document of an
+  element is that of the nearest typeset one at or over it, also where a box or the pages of another show its text: the words,
+  the notes and the rest that is counted once for an element are counted by that one. A text is read again where its document
+  comes to have other kinds for draft notes or for breaks, and no other text is.
+- **The list of the kinds of a document is one object for as long as nothing that it is made of is another**, since whoever
+  counts and draws goes by that. It is looked at anew when the documents say something (`documentsSaid`), and made anew where the
+  type that is held, what is said otherwise of the kinds, or the writer's own have changed. Where no design says a kind it is
+  `passageKinds` itself. It goes by what the shared document holds, and not by the records, which are being made while it is asked,
+  and asks nothing of the part `document`, which lies over this one.
 - **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the
   document for everyone. The number stands in two places of the core as well
   (`projectfile.rs`, `sync/mod.rs`), and tests hold them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).

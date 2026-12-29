@@ -10,6 +10,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
+import { kindsAt } from '../document-kinds';
 import type { Project } from '../project.svelte';
 import { fillBody } from '../text';
 import type { KindRecord } from '../types';
@@ -89,7 +90,7 @@ export const kindChanges = {
         if ((record?.template || record?.begins) && node?.empty) {
           const body = n.get('body');
           if (body instanceof Y.XmlFragment)
-            fillBody(body, record.template, record.begins, this.passageKinds);
+            fillBody(body, record.template, record.begins, kindsAt(this, id));
         }
       }
     });

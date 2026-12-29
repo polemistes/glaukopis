@@ -41,12 +41,12 @@ import type {
   LeanDocument,
   LeanSection,
   NumberingHanded,
-  OwnKind,
   OutlineDocument,
 } from '$lib/api/documents';
 import { partOf, type PartSpec } from './parts';
-import { ownKindsOf } from './changing/passage-kinds';
+import { kindsCarried } from './changing/passage-kinds';
 import type { InBoxes } from './changing/in-boxes';
+import { kindsAt } from './document-kinds';
 import type { Project } from './project.svelte';
 import { holding, keyOf, numberingsReaching } from './numberings-reach';
 import { outlineAsked } from './outline';
@@ -496,9 +496,9 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       references.push({ id: r.id, key: r.key, type: r.type, fields: r.fields, names: r.names });
   }
 
-  // The kinds of paragraph and of words of the writer's own, with what each
+  // The kinds of paragraph and of words that the document has, with what each
   // is based on, so that every target can set them as the design says.
-  const kinds: OwnKind[] = ownKindsOf(project);
+  const kinds = kindsCarried(kindsAt(project, id));
 
   return {
     title,
@@ -566,7 +566,7 @@ export function leanDocument(
 
 /**
  * What a document is made of, in few words: whatever changes in the
- * document changes this, the kinds of the writer's own among it, and what
+ * document changes this, the kinds that it has among it, and what
  * changes nothing in the document (where an element stands in the diagram,
  * whether a branch is folded) changes it not, unless the element itself is
  * changed.

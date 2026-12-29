@@ -8,6 +8,7 @@ import * as Y from 'yjs';
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
+import { kindsAt } from '../document-kinds';
 import { FORM, raiseForm } from '../form';
 import {
   countsItself,
@@ -115,12 +116,13 @@ export function shareNumberings(p: Project, from: string, to: string) {
 }
 
 /**
- * What some numberings number in a text, that of each by itself, and how far the count has come after it. The lines of the
+ * What some numberings number in the text of an element, that of each by itself, and how far the count has come after it. The lines of the
  * page are told by those that the writer broke: a count of them begins again at the same starts. `before` is how far the
  * count had come before the text: with nothing, each numbering is on or not as it says itself (`asItBegins`).
  */
 function unitsIn(
   p: Project,
+  element: string,
   blocks: readonly Block[],
   numberings: readonly Numbering[],
   before?: CountedTo,
@@ -129,7 +131,7 @@ function unitsIn(
     n,
     of: of.numbers === 'page-lines' ? { ...of, numbers: 'lines' as const } : of,
   }));
-  const found = unitsOf(blocks, false, all, p.passageKinds, before);
+  const found = unitsOf(blocks, false, all, kindsAt(p, element), before);
   return {
     units: numberings.map((_, n) => found.units.filter((unit) => unit.n === n)),
     after: countText(found, all, before).after,
@@ -186,8 +188,8 @@ export function goOnInRest(
     .map(({ of }) => of);
   if (!numberings.length) return;
   const begun = numberings.map((of) => asItBegins(p, from, of));
-  const [all, first] = [whole, p.blocksOf(from)].map((blocks) => unitsIn(p, blocks, begun));
-  const rest = unitsIn(p, p.blocksOf(to), begun, first.after);
+  const [all, first] = [whole, p.blocksOf(from)].map((blocks) => unitsIn(p, from, blocks, begun));
+  const rest = unitsIn(p, to, p.blocksOf(to), begun, first.after);
   const said = numberings.flatMap((of, n) =>
     saidInRest(of, all.units[n], first.units[n], rest.units[n]).map((one) => ({ ...one, of })),
   );
@@ -217,7 +219,7 @@ export function settleJoined(
   const text = p.fragment(into, 'body');
   if (!numberings.length || !text) return;
   const begun = numberings.map((of) => asItBegins(p, into, of));
-  const { units } = unitsIn(p, readBody(text, p.passageKinds), begun);
+  const { units } = unitsIn(p, into, readBody(text), begun);
   const isBefore = (unit: Unit) => blockOf(unit.spot.steps) < block;
   p.transact(() => {
     for (const [n, of] of numberings.entries()) {
@@ -338,7 +340,7 @@ export function joinNumberings(
       pointersRenamed(p, from, ids);
     }
     const text = p.fragment(into, 'body');
-    const blocks = text ? readBody(text, p.passageKinds) : [];
+    const blocks = text ? readBody(text) : [];
     const isMoved = ({ steps }: { steps: readonly Step[] }) => blockOf(steps) >= block;
     for (const of of left) {
       // The numbers of places stand wherever they were put.

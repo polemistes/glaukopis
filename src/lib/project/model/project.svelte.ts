@@ -98,9 +98,17 @@ import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } f
 import { migrate, needsMigration } from './migrate';
 import { Naming, ONE_STEP } from './naming';
 import { fingerprintOf } from './fingerprint';
-import { BodyReading, inlineText, readBody, readTitle, titleHtml, type BodyFacts } from './text';
+import {
+  BodyReading,
+  inlineText,
+  readBody,
+  readingBy,
+  readTitle,
+  titleHtml,
+  type BodyFacts,
+} from './text';
 import type { Block } from '$lib/api/text';
-import { isBreak, isDraft } from './families';
+import { kindsAt } from './document-kinds';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
@@ -156,11 +164,12 @@ function holdsWorkOfOthers(type: Y.AbstractType<any>, me: number): boolean {
   return false;
 }
 
-/** The text of an element as it was read, its facts, and the stamp it is known by. */
+/** The text of an element as it was read, its facts, the stamp it is known by, and what of the kinds it was read by (`readingBy`). */
 interface ReadText {
   blocks: Block[];
   facts: BodyFacts;
   stamp: string;
+  by: string;
 }
 
 /** When an element is, as the document holds it; nothing where it says nothing that can be read. */
@@ -775,7 +784,12 @@ export class Project {
     this.#readPassageKinds();
     this.nodes.clear();
     this.#ofPages.clear();
+    this.#typeset.clear();
+    // Raised first, as where elements are changed: a text is read by the kinds of its document.
+    this.structure++;
+    this.documentsSaid++;
     for (const id of this.yNodes.keys()) this.#readNode(id);
+    this.#readByKinds(true);
     this.refs.clear();
     for (const [id, value] of this.yRefs) this.refs.set(id, value);
     this.sources.clear();
@@ -796,8 +810,6 @@ export class Project {
     this.#readChat();
     this.#readChatReaders();
     this.#readChatReactions();
-    this.structure++;
-    this.documentsSaid++;
   }
 
   #readChat() {
@@ -860,14 +872,29 @@ export class Project {
     }
     list.sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : a.id < b.id ? -1 : 1));
     this.passageKinds = list;
-    // The texts say which of their paragraphs are draft notes, and which are breaks.
-    const told = (is: typeof isDraft) =>
-      list.flatMap(({ id }) => (is(id, list) ? [id] : [])).join(' ');
-    const readBy = `${told(isDraft)}|${told(isBreak)}`;
-    if (readBy === this.#readBy) return;
-    this.#readBy = readBy;
-    this.#reading = new BodyReading(list);
-    for (const id of [...this.nodes.keys()]) this.#readNode(id);
+    this.#readByKinds();
+  }
+
+  /** What the text of an element is to be read by: what is said now of the kinds of its document. */
+  #readingOf(id: string): string {
+    return readingBy(untrack(() => kindsAt(this, id)));
+  }
+
+  /**
+   * Reads again each text that was read by other kinds than its document has now, as far as a text goes by them: they say
+   * which of its paragraphs are draft notes, and which are breaks. `moved` where elements may be in other documents than before.
+   * The texts are gone through only where that can be of any: not while the documents all have the same for draft notes
+   * and breaks, and have what they had.
+   */
+  #readByKinds(moved = false) {
+    const was = this.#readBy;
+    const now = new Map([PROJECT, ...this.#typeset].map((at) => [at, this.#readingOf(at)]));
+    this.#readBy = now;
+    if (new Set([...was.values(), ...now.values()]).size < 2) return;
+    const isAsBefore = now.size === was.size && [...now].every(([at, by]) => was.get(at) === by);
+    if (isAsBefore && !moved) return;
+    for (const [id, { by }] of [...this.#bodies])
+      if (by !== this.#readingOf(id)) this.#readNode(id, false);
   }
 
   /** A kind of paragraph or of words of the writer's own, by its id. */
@@ -917,6 +944,8 @@ export class Project {
 
   /** The elements that say something of their pages, as they were last read. */
   readonly #ofPages = new Set<string>();
+  /** The elements that say a type, and are typeset by themselves, as they were last read. */
+  readonly #typeset = new Set<string>();
 
   /**
    * The elements that say something of their pages, in no order: kept as the
@@ -1211,8 +1240,8 @@ export class Project {
   #bodies = new Map<string, ReadText>();
   /** The parts of the texts as they were last read: see `BodyReading`. */
   #reading = new BodyReading();
-  /** The kinds of the writer's own that they were read with as draft notes, and as breaks. */
-  #readBy = '|';
+  /** What the texts of each document were read by, of the kinds that it has: see `#readByKinds`. */
+  #readBy: ReadonlyMap<string, string> = new Map();
   #stamped = 0;
 
   /** Reads a source anew: gone, or not of a sort this version knows, it is not among them. */
@@ -1244,7 +1273,8 @@ export class Project {
   /**
    * Reads an element anew. Its text is read again only where `written`
    * says it was changed, and then only the parts of it that were changed
-   * (`#nodesChanged` tells which); else it is what it was.
+   * (`#nodesChanged` tells which), and where its document has other kinds for draft notes or breaks
+   * than it was read by; else it is what it was.
    */
   #readNode(id: string, written = true) {
     const n = this.yNodes.get(id);
@@ -1252,6 +1282,7 @@ export class Project {
       this.nodes.delete(id);
       this.#bodies.delete(id);
       this.#ofPages.delete(id);
+      this.#typeset.delete(id);
       return;
     }
     if ([...n.keys()].some(isOfPages)) this.#ofPages.add(id);
@@ -1263,9 +1294,11 @@ export class Project {
     // the changes say, and not by comparing the text with what it was, which
     // took writing the whole text out on every keystroke.
     let text = written ? undefined : this.#bodies.get(id);
-    if (!text) {
-      const { blocks, facts } = this.#reading.read(n.get('body') as Y.XmlFragment | undefined);
-      text = { blocks, facts, stamp: `${id}.${++this.#stamped}` };
+    const kinds = untrack(() => kindsAt(this, id));
+    const by = readingBy(kinds);
+    if (text?.by !== by) {
+      const body = n.get('body') as Y.XmlFragment | undefined;
+      text = { ...this.#reading.read(body, kinds), stamp: `${id}.${++this.#stamped}`, by };
       this.#bodies.set(id, text);
     }
     const facts = text.facts;
@@ -1329,6 +1362,8 @@ export class Project {
     // read already, and only what was changed is read again.
     this.#texts.set(record, text);
     this.nodes.set(id, record);
+    if (record.document.template) this.#typeset.add(id);
+    else this.#typeset.delete(id);
     if (id === PROJECT) this.name = record.title;
   }
 
@@ -1370,7 +1405,7 @@ export class Project {
   blocksOf(id: string): Block[] {
     const record = this.nodes.get(id);
     const kept = record && this.#texts.get(record);
-    return kept ? kept.blocks : readBody(this.fragment(id, 'body') ?? undefined, this.passageKinds);
+    return kept ? kept.blocks : readBody(this.fragment(id, 'body') ?? undefined);
   }
 
   /**
@@ -1420,9 +1455,11 @@ export class Project {
         if (where.part instanceof Y.XmlElement) this.#reading.changed(where.part);
       }
     }
-    for (const id of touched) this.#readNode(id, written.has(id));
+    // Raised first: a text is read by the kinds of its document, and these are looked for anew when documents say something.
     if (structural) this.structure++;
     if (structural || said || ofPages) this.documentsSaid++;
+    for (const id of touched) this.#readNode(id, written.has(id));
+    if (structural || said || ofPages) this.#readByKinds(structural);
     if (ofPages) this.pagesChanged++;
     if (arranged) this.arranged++;
   }

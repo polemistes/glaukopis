@@ -8,6 +8,11 @@ numbering*); no kind stands among others, and the ordinary kind has its name in 
 the window*); and what the program did for one kind by its name it does for every kind (*What becomes a look, or a tool for
 any text*).
 
+**Of its second step this is done**, and nothing of it is seen until the types bring their kinds: a design can say what a
+kind is, by `kinds/<id>` in it, and which kind is the ordinary one; what is said of a kind is asked of the kinds of the
+document before the list that comes with the program; and what a document has of kinds is one list, those that its design
+says a name of and then the writer's own, by which the texts of that document are read.
+
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
 program does not foresee what a writer will write; every document type can be built from nothing, also those that come with
@@ -195,6 +200,13 @@ Seen while the program was gone through for this, and not mended by themselves:
 - **The Org form keeps the blocks that Org has of its own** for verse, a quotation, code and a draft note, asked by what is
   said of the kind, and writes every other kind as a block by its id, a speaker and a stage direction among them. Verse and
   code as blocks by their ids would be ordinary text to Org, with a sign at the end of every line.
+- **When a document is given another type, the kinds of the new type are taken in full** (the owner, 2026-12-29): what was
+  adjusted of a kind for the whole document goes, as all else that was adjusted for the whole document does, and the writer
+  is told of it first. A kind that the new type does not have stays in the document as it was.
+- **A kind is there in a document where its design says a name of it.** A kind of the writer's own has its name, and what it
+  is based on, from the project, for all its documents, and all else as the design of each document says it.
+- **A kind that is based on nothing has nothing from any other**, the ordinary kind neither: what is said of *Text* holds for
+  a kind that says it is based on *Text*.
 - **Left for the later steps, and still by a name:** what waits for the look, as the signs about a mention and a remark in a
   screenplay, what a break prints, and where a kind stands on screen; which kinds stand in the menu of words, with the fact
   that a kind may also stand on words, which goes when the design says the menus; and the files that are made and brought

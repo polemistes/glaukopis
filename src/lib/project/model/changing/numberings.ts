@@ -10,6 +10,7 @@ import * as Y from 'yjs';
 import type { Numbering, NumberingsTurned, NumberSaid } from '$lib/api/numberings';
 import type { Spot, Step } from '$lib/api/pages';
 import { newId } from '$lib/util/id';
+import { kindsAt } from '../document-kinds';
 import { isDraft, ordinaryKind } from '../families';
 import { blockElements } from '../blocks';
 import { FORM, raiseForm } from '../form';
@@ -394,7 +395,7 @@ export const numberingChanges = {
     if (isUnwritten(this, spot)) return true;
     const paragraph = paragraphAt(this, spot);
     const kind = paragraph?.getAttribute('kind') ?? ordinaryKind();
-    return !!paragraph && !isDraft(kind, this.passageKinds);
+    return !!paragraph && !isDraft(kind, kindsAt(this, spot.element!));
   },
 
   /** Puts a number of a numbering of places at a spot, with what is said of it. Whether it could stand there. */

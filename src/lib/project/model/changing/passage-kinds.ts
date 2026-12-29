@@ -17,9 +17,21 @@ import type { PassageKindRecord } from '../types';
 /** What can be said of a kind. */
 export type PassageKindDraft = Pick<PassageKindRecord, 'name' | 'family' | 'basedOn'>;
 
-/** The writer's own kinds of a project, as a document and a type carry them: what each is, and nothing of how it is kept. */
+/** Some kinds as a document and a type carry them: what each is, with what is said of it, and nothing of how it is kept. */
+export const kindsCarried = (kinds: readonly OwnKind[]): OwnKind[] =>
+  kinds.map(({ id, name, family, basedOn, printed, asWritten, group }) => ({
+    id,
+    name,
+    family,
+    basedOn,
+    ...(printed !== undefined ? { printed } : {}),
+    ...(asWritten !== undefined ? { asWritten } : {}),
+    ...(group !== undefined ? { group } : {}),
+  }));
+
+/** The writer's own kinds of a project, carried so. */
 export const ownKindsOf = (project: Pick<Project, 'passageKinds'>): OwnKind[] =>
-  project.passageKinds.map(({ id, name, family, basedOn }) => ({ id, name, family, basedOn }));
+  kindsCarried(project.passageKinds);
 
 export function family(value: unknown): KindFamily {
   return value === 'words' ? 'words' : 'paragraph';
