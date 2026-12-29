@@ -32,6 +32,8 @@ import { TYPE_HELD } from '$lib/project/model/origins';
 import { takeBrought } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { keepingOwn } from './choices';
+import { kindsKept } from './kinds-whole';
+import { isSame, valueAt } from './laid';
 import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
@@ -148,19 +150,38 @@ export function holdTypes(project: Project): () => void {
 export const isAnother = (project: Project, at: string, chosen: string): boolean =>
   chosen !== (isTypeset(project, at) ? typeIdAt(project, at) : project.node(at)?.heldType?.type.id);
 
+/** A style that is said whole: it came with a kind (`kinds-whole.ts`), and is nothing that the writer adjusted. */
+const CAME_WITH_A_KIND = /^styles\/[^/]+$/;
+
 /**
  * What an element says of its own pages otherwise than its design, where that
- * goes with the type it has as another is chosen: nothing where the type is
- * the one it has.
+ * goes with the type it has as another is chosen, with the options of its
+ * choices that are taken: nothing where the type is the one it has, nothing of
+ * the kinds that stay, and nothing that the new one says the same.
  */
-export const goesWith = (project: Project, at: string, chosen: string): DesignChanges =>
-  isAnother(project, at, chosen) ? project.designSaid(at) : {};
+export async function goesWith(
+  project: Project,
+  at: string,
+  chosen: string,
+  options: Record<string, string> = {},
+): Promise<DesignChanges> {
+  if (!isAnother(project, at, chosen)) return {};
+  const held = await documents.typeToHold(chosen, project, options).catch(() => null);
+  const kept = kindsKept(project, at, held);
+  const goes = ([path, value]: [string, unknown]) =>
+    !(path in kept) &&
+    !CAME_WITH_A_KIND.test(path) &&
+    !isSame(value ?? null, valueAt(held?.design, path) ?? null);
+  return Object.fromEntries(Object.entries(project.designSaid(at)).filter(goes));
+}
 
 /**
  * Has an element say a type chosen for it, read already (`typeToHold`), and
  * hold it, with what a type of the writer's own carries (`type-carries.ts`)
  * and the elements that its boxes show (`boxes.ts`): one step of undo. Where the type is another, what the element says of its
- * pages otherwise than its design goes with the design it was said of; what
+ * pages otherwise than its design goes with the design it was said of, but for
+ * the kinds that the new type has not, which stay as they were and are said by
+ * the element from then on (`kinds-whole.ts`); what
  * holds within it or within the elements under it, and what was adjusted at
  * one place, stays. A caption that is still just as the type it had began it
  * is as the new one begins it, or goes; and with `captions` all that has none
@@ -177,10 +198,14 @@ function holdChosen(
   const another = isAnother(project, at, chosen);
   const before = project.node(at)?.heldType;
   const begun = isTypeset(project, at) ? captionsAsNow(project, at) : null;
+  const kept = another ? kindsKept(project, at, held) : {};
   project.checkpoint();
   project.transact(() => {
     project.setDocument(at, { template: chosen });
-    if (another) project.letDesignGo(at);
+    if (another) {
+      project.letDesignGo(at);
+      project.sayDesign(at, kept);
+    }
     if (!held || !project.holdType(at, held, true)) return;
     carried(project, held, true);
     takeBrought(project, at, held, before);

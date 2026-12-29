@@ -439,6 +439,7 @@
       "held-types.svelte.ts",
       "idle.ts",
       "kinds-said.ts",
+      "kinds-whole.ts",
       "laid.ts",
       "levels.ts",
       "own-types.ts",

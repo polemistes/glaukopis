@@ -12,9 +12,18 @@ any text*).
 kind is, by `kinds/<id>` in it, and which kind is the ordinary one; what is said of a kind is asked of the kinds of the
 document before the list that comes with the program; what a document has of kinds is one list, those that its design
 says a name of and then the writer's own; and by that list a text of the document is read, written, drawn, copied, counted
-and set on its pages. **What is left of the step** is the names in the menus of kinds and the two dialogs where a kind of the
-writer's own is made, which still ask the writer's own alone, and the kinds of a chapter with a type of its own where a box
-shows it: they are taken with the third step.
+and set on its pages.
+
+**Of its third step this is done**: the 25 types that are offered bring their kinds, written into their files by
+`scripts/kinds-into-types.py`, each named by a word of the program, which the window says in its own language; a kind is
+called what the list of its document calls it; a kind that the new type lacks stays in a document that is given another
+type, and kinds go along with text that is carried into another project; a chapter that is typeset by itself is read by its
+own kinds where a box shows it; and the conversion at the first start has each document of an older project say the kinds
+that its texts are of. **What is left of the step**: in the whole, a chapter that is typeset by itself is still read by the
+kinds of the whole alone, and not yet by its own for those that the whole lacks (*Settled while it was built*); the Org copy
+reads a kind that only a design says as one of the writer's own, where a whole file is read; and the two dialogs where a
+kind of the writer's own is made ask the writer's own alone, which is as it should be until the menus are made anew in the
+fifth step.
 
 **Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
 other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
@@ -223,11 +232,13 @@ Seen while the program was gone through for this, and not mended by themselves:
   is based on, from the project, for all its documents, and all else as the design of each document says it.
 - **A kind that is based on nothing has nothing from any other**, the ordinary kind neither: what is said of *Text* holds for
   a kind that says it is based on *Text*.
-- **A chapter that is typeset by itself has the kinds of its own design where it is seen alone, and those of the whole where
-  it is seen in the whole:** its text is written and drawn by its own, and it is counted and set on the pages of the whole by
-  the kinds of the whole, as it is set by the design of the whole there. So a numbering counts the same in the window as on
-  the pages. Where a box shows such a chapter it is set by its own design, and is to have its own kinds there too: neither the
-  pages nor the count do that yet, and it is done with the third step, when a design has kinds to differ by.
+- **A chapter that is typeset by itself has the kinds of its own design where it is seen alone.** Where it is seen in the
+  whole, a kind is as the whole says it, where the whole has it; and **a kind that only the chapter has is as the chapter
+  says it, with the chapter's look** (the owner, 2026-12-29): a verse stays a verse, and a note to oneself stays off the
+  pages. Nothing is written into the whole for that; to change such a kind for the whole, the writer brings it into the
+  whole. Where a box shows such a chapter it is set by its own design, and has its own kinds there whole, with all that is
+  under it. All of it holds on the pages and in the count alike, so a numbering counts the same in the window as on the
+  pages. The files of other kinds are handed the kinds of the whole alone, for now.
 - **Left for the later steps, and still by a name:** what waits for the look, as the signs about a mention and a remark in a
   screenplay, what a break prints, and where a kind stands on screen; which kinds stand in the menu of words, with the fact
   that a kind may also stand on words, which goes when the design says the menus; and the files that are made and brought
@@ -256,7 +267,9 @@ Each step leaves the program whole, and the first two change nothing that is see
    own.
 4. **The lists go.** Out of the core and the window, with the copies of them in the checks. What the files that are made and
    brought in ask of them moves to lie with those (`crates/core/src/export/`, `crates/core/src/import/`), and what the
-   conversion of older projects needs stays with that (`src/lib/project/model/earlier/`).
+   conversion of older projects needs stays with that (`src/lib/project/model/earlier/`): among it the two ids that were
+   changed since 0.3.3, which are read as the ids of today each time a text is read, and which the conversion is to write
+   as those instead; and what its counting of lines and words still asks of the lists.
 5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Sign before* and *Sign
    after*; the menus with the kinds of the other types.
 6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.

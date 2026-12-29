@@ -88,6 +88,24 @@ them away. These it does not name:
   writer's own, which has such a line. What the program reads is as it was written.
 - **A Word file that is brought in** knows the styles of the program alone: a paragraph in the style of a kind of the writer's
   own, and words in *Speaker Char*, come back as plain. Read in the code.
+- **The files of other kinds are handed the kinds of the whole alone.** A kind that only a chapter with a type of its own
+  has is written there as the whole has it, or as ordinary text, where the pages have it as the chapter says it. Read in the
+  code.
+- **A work that is cited only in a paragraph which the whole does not print**, but a chapter with a type of its own does where
+  a box shows it, is not carried with the document, so the citation in the box gets no answer and the work is not listed as
+  missing (`Document::cited`). Read in the code, and not tried.
+- **Text that is moved from one document of a project to another**, or that comes to stand in a document as *Typeset from
+  here* is turned on over it, does not bring its kinds along: a kind that the other document lacks is ordinary text there,
+  until it is brought into it. Into another project they go along.
+- **A note that waits to be taken in** does not bring its kinds when an older one is converted; and a project of 0.3.3 that is
+  first opened on a phone is marked as converted without its documents having said their kinds, so a computer then finds
+  nothing to do. Read in the code.
+- **Where one sees what a design says** (`designReader`), a value that a document says for a whole style is laid over what
+  the type has for it, where the pages take it in the place of that. It can differ only where a new type says something of
+  the style of a kind that it lacks. Read in the code.
+- **What a type of the writer's own carries of a kind** has a field for a look that nothing reads (`KindOfOwn.look`).
+- **The test that every type can be made by hand in the window** leaves out what the window cannot say of a kind yet, by a
+  list of its own (`LACKING_OF_KINDS`), which goes when the window can.
 
 ## Files brought in
 

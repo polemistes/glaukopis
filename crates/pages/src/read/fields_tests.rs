@@ -1,5 +1,6 @@
 use serde_json::{Value, json};
 
+use super::adjusting::Nearer;
 use super::design::Design;
 use super::reading::Read;
 use super::reading_tests::{over, printed, read_in, read_plain, tree};
@@ -264,7 +265,11 @@ fn a_list_has_what_has_its_label() {
     let design = chapters(json!({}));
     let within = [("Maps".to_owned(), json!({"contents/label": "Map"}).as_object().cloned().unwrap())];
     let nearer = super::adjusting::Nearer { within: within.into_iter().collect(), ..Default::default() };
-    let answers = crate::answers_tests::answered(&doc, "chicago-author-date", &super::asked::questions(&doc, &design));
+    let answers = crate::answers_tests::answered(
+        &doc,
+        "chicago-author-date",
+        &super::asked::questions(&doc, &design, &Nearer::default()),
+    );
     let read = super::reading::read(&doc, &design, &nearer, answers, None);
     let of = |id: &str| -> Vec<String> {
         let is = |e: &&super::reading::Element| e.id.as_deref() == Some(id);

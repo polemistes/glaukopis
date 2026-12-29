@@ -136,6 +136,23 @@ it('calls a kind by its name, and one of the writer`s own that was deleted what 
   ]);
 });
 
+it('calls a kind what the list of its document calls it, by a word of the program where the name is a sign for one', () => {
+  const kinds = [
+    { id: 'line', name: '@editor-speaker' },
+    { id: 'quote', name: 'Citation' },
+    { id: 'hymn', name: '@editor-verse' },
+    { id: 'code', name: '@no-such-word' },
+    { id: 'text', name: '' },
+  ];
+  expect(kinds.map(({ id }) => kindName(id, kinds))).toEqual([
+    'Speaker',
+    'Citation',
+    'Verse',
+    'Code',
+    'Text',
+  ]);
+});
+
 describe('the kinds at hand', () => {
   // The texts are read by the text model; until it is brought to the new shape it cannot read one.
   const before = (() => {

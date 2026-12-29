@@ -406,12 +406,11 @@ impl<'a> Reader<'a> {
         (style, depth, number, authors): (&str, u32, &str, Option<&InEntry>),
         column: f64,
     ) -> Vec<Inline> {
-        let (row, doc) = (self.row, self.doc);
-        let own = &doc.kinds;
-        let under = row[m + 1..].iter().take_while(|stretch| stretch.depth > row[m].depth);
-        let Some(content) =
-            std::iter::once(&row[m]).chain(under).find_map(|stretch| first_paragraph(stretch.blocks, own))
-        else {
+        let row = self.row;
+        let under = (m + 1..row.len()).take_while(|&n| row[n].depth > row[m].depth);
+        // Each by the kinds that it is read by where it stands, whichever those of the contents are.
+        let first = |n: usize| first_paragraph(row[n].blocks, self.kinds_in(n));
+        let Some(content) = std::iter::once(m).chain(under).find_map(first) else {
             return Vec::new();
         };
         let words: Vec<Inline> = content.iter().filter(|inline| is_said(inline)).cloned().collect();

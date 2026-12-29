@@ -48,8 +48,10 @@ describe('what a document says of a kind of paragraph', () => {
   it('is what its type says of its keys and of the menu, and what the writer says otherwise', async () => {
     const p = await aDocument();
     expect(kindKeysAt(p, PROJECT)).toMatchObject({ '1': 'quote', '8': 'break' });
-    expect(menuSaid(p, PROJECT)).toEqual({ epigraph: true, attribution: true, break: true });
-    expect(kindSaid(p, PROJECT, 'quote')).toMatchObject({ key: '1', menu: undefined });
+    const inMenu = ['text', 'quote', 'epigraph', 'attribution', 'break', 'draft'];
+    expect(menuSaid(p, PROJECT)).toEqual(Object.fromEntries(inMenu.map((kind) => [kind, true])));
+    expect(kindSaid(p, PROJECT, 'quote')).toMatchObject({ key: '1', menu: true });
+    expect(kindSaid(p, PROJECT, 'line')).toMatchObject({ key: '', menu: undefined });
     // A key that a kind is given is taken from the one that had it, and it has one alone.
     sayKind(p, PROJECT, 'quote', { key: '8', menu: false });
     expect(kindKeysAt(p, PROJECT)).toMatchObject({ '8': 'quote' });
@@ -62,6 +64,7 @@ describe('what a document says of a kind of paragraph', () => {
       'epigraph',
       'attribution',
       'break',
+      'draft',
     ]);
     sayKind(p, PROJECT, 'quote', { key: '' });
     expect(Object.values(kindKeysAt(p, PROJECT))).not.toContain('quote');

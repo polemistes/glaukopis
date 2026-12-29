@@ -92,7 +92,9 @@
     "uses": {"all": {"page": "first", "then": ["text"]}},
     "styles": {"text": {"size": 11, "lineSpacing": 15, "indentFirst": 0, "align": "start", "between": 9}},
     "parts": {"section": {"numbered": "never", "named": false}},
-    "levels": ["section"]
+    "levels": ["section"],
+    "kinds": {"text": {"name": "@editor-text"}},
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -191,16 +193,8 @@
   ],
   "contents": [{"part": "body"}, {"kind": "signature"}],
   "kinds": ["signature"],
-  "passageKinds": [],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
-  },
+  "passageKinds": ["text"],
+  "kindKeys": {"3": "item", "4": "numbered"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

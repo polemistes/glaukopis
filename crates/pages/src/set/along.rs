@@ -279,7 +279,7 @@ pub(super) fn counted(flow: &Flow, pages: &[Page]) -> Arc<Numbered> {
     if !numbered.is_of_pages() {
         return numbered.clone();
     }
-    Arc::new(numbered.on_pages(&Fell::of(flow, pages), &flow.read.own))
+    Arc::new(numbered.on_pages(&Fell::of(flow, pages)))
 }
 
 impl Ready {

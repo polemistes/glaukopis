@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use super::*;
 use crate::document::fixtures::{boxed, captioned, counted, fields, loose};
-use crate::document::{Block, Document, Inline, Part, Placed, Section};
+use crate::document::{Block, Document, Inline, OwnKind, Part, Placed, Section};
 use crate::templates::{Templates, brought};
 use glaukopis_pages::{Design, Nearer, laid_over};
 
@@ -252,6 +252,15 @@ fn a_kind_is_what_the_design_says_of_it_and_words_only_what_is_other() {
     assert_eq!((f.bibliography.set.start, f.bibliography.set.first), (18.0, -18.0));
     assert!(f.follows.contains(&Follows { style: "attribution".into(), after: "epigraph".into(), room: 0.0 }));
     assert!(f.texts.contains_key("dedication") && f.texts["dedication"].word == "Dedication");
+}
+
+/// The kinds that a type brings are in the list of the document, each with a sign for its name.
+#[test]
+fn a_kind_that_the_program_knows_has_its_own_style_whatever_the_document_calls_it() {
+    let kind = |id: &str, name: &str| OwnKind { id: id.into(), name: name.into(), ..Default::default() };
+    let kinds = vec![kind("line", "@editor-verse"), kind("k1", "Line")];
+    let f = form_of(&mut Document { kinds, ..Document::default() }, &of_type("poems"));
+    assert_eq!((f.kinds["line"].style.as_str(), f.kinds["k1"].style.as_str()), ("Line", "Line 2"));
 }
 
 #[test]

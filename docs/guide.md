@@ -1034,10 +1034,10 @@ in, or for several that are selected, with the same menu.
 **Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as in
 Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other digits
 are what the document type gives them, until you say otherwise (*What a kind
-begins with, its key and its place in the menu*, below). A plain document, an article and most
-others give 1 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code, 6 Epigraph
-and 7 Attribution; a book adds 8 Headword and 9 Gloss, and fiction 8 Break; a
-play gives 1 Speaker, 2 Stage direction, 3 Verse, 4 Quotation, 5 List and 6
+begins with, its key and its place in the menu*, below). Most types give 1 Quotation, 2 Verse,
+3 List, 4 Numbered list, 5 Code, 6 Epigraph and 7 Attribution, each where the type has that kind: a plain
+document has 3 and 4 alone. A book has 8 Headword and 9 Gloss besides, and fiction 8 Break; a
+play gives 1 Speaker, 2 Stage direction, 3 Verse, 5 List and 6
 Numbered list; a screenplay 1 Scene heading, 2 Action, 3 Character, 4
 Dialogue, 5 Parenthetical and 6 Transition. The Paragraph kind menu shows each
 kind's key beside it, and the sheet of keys (**Ctrl+/**) lists them by the
@@ -3430,7 +3430,9 @@ chosen for the document yourself stays (see *The reference style*).
 
 Choose another document type, and what you have adjusted for the whole document
 goes, since it was changed in the design of the type you leave. You are told what
-it is first, and can let it be. What you have adjusted in one element or at one
+it is first, and can let it be. A kind of paragraph or of words that the new type
+does not have stays in the document as it was, a kind of your own too; one that both
+have is as the new type has it. What you have adjusted in one element or at one
 place stays. Where some of that is of something the new type does not have, such as
 the heading of a chapter in an article, or an element set as a part it has not, it
 does nothing there, and you are told of that too.
@@ -5903,7 +5905,8 @@ consumed by the writing:
   view, where you clicked. They go with their names, texts and notes, what they are
   set as, their labels and times, and all that is under them; the labels and the
   parts of your own go with them, unless the other document has some of the
-  same names. The comments on them go along where they are moved, and stay
+  same names. So do the kinds of paragraph and of words that their texts are of,
+  with how they look, unless the other document has them already. The comments on them go along where they are moved, and stay
   behind where they are copied. A copy in another document does not
   remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to

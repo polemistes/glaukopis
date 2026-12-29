@@ -3,7 +3,8 @@
  * are, not where they are. Each element with all under it, its name and its
  * text as the document model (`Block`), and what else is said of it; the
  * links among them; the labels, the kinds of paragraph and of words of the
- * project's own that they use, and the parts of the writer's own of their
+ * project's own that they use, with those that the design of their document has
+ * and what it says of either (`document/kinds-whole.ts`), and the parts of the writer's own of their
  * documents that they are set as (`document/levels.ts`); and what the project keeps of the works
  * they cite. It holds nothing of the project it came from, so it can be
  * made again after that project is closed.
@@ -42,13 +43,13 @@ import type { CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
 import {
   isOfPages,
-  kindRenamed,
   kindsRenamed,
-  numberingRenamed,
   namedIn,
   type PagesSaid,
 } from '$lib/project/model/changing/designs';
 import type { ThreadCarried } from '$lib/project/model/changing/comments';
+import { typesetAt } from '$lib/document/documents.svelte';
+import { kindsTaken, kindsWith, type KindWhole } from '$lib/document/kinds-whole';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
@@ -107,6 +108,11 @@ export interface Portable {
   kinds: Omit<KindRecord, 'order'>[];
   /** The kinds of paragraph and of words of the project's own that their texts use, with those they are based on. */
   passageKinds: Omit<PassageKindRecord, 'order'>[];
+  /**
+   * What the documents that they were in say of the kinds that their texts are of, by the ids of the kinds: of those that
+   * the design of the document has, and of the project's own. None of a document that comes along itself, with its design.
+   */
+  kindsSaid?: Record<string, KindWhole>;
   /** What the project kept of the works they cite. */
   references: RefRecord[];
   /** What the project knows of the files their texts show. */
@@ -339,24 +345,6 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
   };
   const elements = tops.map(read);
 
-  const shown = new Set<string>();
-  const look = (list: PortableElement[]) => {
-    for (const e of list) {
-      filesShown(e.text, shown);
-      for (const said of [e.facts.heldType, e.pages])
-        for (const { file } of groundImagesIn(said)) shown.add(file);
-      look(e.children);
-    }
-  };
-  look(elements);
-  const files = [...shown].flatMap((hash): PortableFile[] => {
-    const file = p.fileNow(hash);
-    if (!file) return [];
-    const { source, ...rest } = file;
-    const record = source ? p.sources.get(source) : undefined;
-    return [{ ...rest, ...(record ? { source: structuredClone(record) } : {}) }];
-  });
-
   const kinds = new Map<string, Omit<KindRecord, 'order'>>();
   const passageKinds = new Map<string, Omit<PassageKindRecord, 'order'>>();
   const references = new Map<string, RefRecord>();
@@ -374,9 +362,17 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
       id = k.basedOn;
     }
   };
+  /** The kinds that texts are of whose document does not come along, by the element that this is typeset from. */
+  const usedIn = new Map<string, Set<string>>();
   for (const id of carried) {
     const n = p.node(id);
     if (!n) continue;
+    const at = typesetAt(p, id);
+    const comes = carried.has(at) && !!p.node(at)?.document.template;
+    const use = (kind: string | undefined) => {
+      own(kind);
+      if (kind && !comes) usedIn.set(at, (usedIn.get(at) ?? new Set()).add(kind));
+    };
     const kind = p.kind(n.kind);
     if (kind && !kinds.has(kind.id)) {
       kinds.set(kind.id, {
@@ -386,11 +382,11 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
         template: kind.template,
         ...(kind.begins ? { begins: kind.begins } : {}),
       });
-      own(kind.begins);
     }
+    use(kind?.begins);
     const body = asWritten ? p.fragment(id, 'body') : null;
     const old = body ? bodyFacts(captionsWithin(body)) : null;
-    for (const used of [...n.uses, ...(old?.uses ?? [])]) own(used);
+    for (const used of [...n.uses, ...(old?.uses ?? [])]) use(used);
     for (const { kinds } of n.numberings)
       for (const counted of Object.keys(kinds ?? {})) own(counted);
     for (const cited of [...n.cited, ...(old?.cited ?? [])]) {
@@ -399,7 +395,33 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
     }
   }
 
-  const fonts = p.fonts.length ? fontsNamed(p, elements) : [];
+  const kindsSaid: Record<string, KindWhole> = {};
+  for (const [at, used] of usedIn)
+    for (const [id, whole] of kindsWith(p, at, used)) {
+      own(id);
+      if (Object.keys(whole.said).length) kindsSaid[id] ??= whole;
+    }
+
+  const shown = new Set<string>();
+  const look = (list: PortableElement[]) => {
+    for (const e of list) {
+      filesShown(e.text, shown);
+      for (const said of [e.facts.heldType, e.pages])
+        for (const { file } of groundImagesIn(said)) shown.add(file);
+      look(e.children);
+    }
+  };
+  look(elements);
+  for (const { file } of groundImagesIn(kindsSaid)) shown.add(file);
+  const files = [...shown].flatMap((hash): PortableFile[] => {
+    const file = p.fileNow(hash);
+    if (!file) return [];
+    const { source, ...rest } = file;
+    const record = source ? p.sources.get(source) : undefined;
+    return [{ ...rest, ...(record ? { source: structuredClone(record) } : {}) }];
+  });
+
+  const fonts = p.fonts.length ? fontsNamed(p, elements, kindsSaid) : [];
   const fontsChosen = Object.fromEntries(
     fonts.flatMap((font) =>
       font.families.flatMap((family) => {
@@ -418,6 +440,7 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
     // In the order they have where they came from, which they keep where they are added.
     kinds: p.kinds.flatMap((k) => kinds.get(k.id) ?? []),
     passageKinds: p.passageKinds.flatMap((k) => passageKinds.get(k.id) ?? []),
+    ...(Object.keys(kindsSaid).length ? { kindsSaid } : {}),
     references: [...references.values()],
     ...(files.length ? { files } : {}),
     ...(fonts.length ? { fonts } : {}),
@@ -428,9 +451,14 @@ function carry(p: Project, tops: string[], from?: string | null, asWritten = fal
   };
 }
 
-/** The fonts a project carries that some elements name in what they say of their pages and the types they hold. */
-function fontsNamed(p: Project, elements: PortableElement[]): CarriedFont[] {
+/** The fonts a project carries that some elements name in what they say of their pages and the types they hold, or that is said of their kinds. */
+function fontsNamed(
+  p: Project,
+  elements: PortableElement[],
+  kindsSaid: Portable['kindsSaid'],
+): CarriedFont[] {
   const named = new Set<string>();
+  textsIn(kindsSaid, named);
   const look = (list: PortableElement[]) => {
     for (const { facts, pages, children } of list) {
       textsIn([facts.heldType, facts.numberings, pages], named);
@@ -626,6 +654,8 @@ export function makePortable(
   const thing = (id: string) => things.get(id) ?? id;
   const point = (id: string) => ids.get(id) ?? thing(id);
   const made: string[] = [];
+  /** The kinds of its own that the project has before any arrives. */
+  const had = new Set(p.passageKinds.map((k) => k.id));
   /** Where they were copied from, where it is another project than this. */
   const copied =
     carried.came && carried.came.project !== here ? { ...carried.came, at: nowIso() } : null;
@@ -692,7 +722,7 @@ export function makePortable(
       if (numberings.length || off.length) raiseForm(p.doc, FORM);
       addNumberingsTo(
         n,
-        numberings.map((of) => numberingRenamed(structuredClone(of), kindOf)),
+        numberings.map((of) => kindsRenamed(structuredClone(of), kindOf)),
       );
       turnNumberings(n, off, false);
       if (how.moved && e.comments) p.takeThreads(id, e.comments);
@@ -702,23 +732,7 @@ export function makePortable(
     const typeOf = (value: unknown): HeldType | null => {
       if (!value || typeof value !== 'object') return null;
       const held = heldPointed(structuredClone(value) as HeldType, point);
-      if ([...passages].every(([a, b]) => a === b)) return held;
-      const { type, design } = held;
-      const choices = type.choices?.map((choice) => ({
-        ...choice,
-        options: choice.options.map((option) => ({
-          ...option,
-          design: kindsRenamed(option.design, kindOf),
-          ...(option.without
-            ? { without: option.without.map((path) => kindRenamed(path, kindOf)) }
-            : {}),
-        })),
-      }));
-      return {
-        ...held,
-        type: { ...type, ...(choices ? { choices } : {}) },
-        ...(design ? { design: kindsRenamed(design, kindOf) } : {}),
-      };
+      return [...passages].every(([a, b]) => a === b) ? held : kindsRenamed(held, kindOf);
     };
 
     /** Whether an element has boxes of its own (`hasBoxes`). */
@@ -799,6 +813,15 @@ export function makePortable(
       }
       const under = p.yNodes.get(parent.id);
       if (!place.keepFolded && under?.get('collapsed') === true) under.delete('collapsed');
+    }
+
+    // What the documents that they were in say of their kinds is said by this one, of those that it had not.
+    const kindsCome = Object.entries(carried.kindsSaid ?? {})
+      .map(([id, whole]) => [kindOf(id), kindsRenamed(whole, kindOf)] as const)
+      .filter(([id]) => !had.has(id));
+    if (kindsCome.length) {
+      const at = filled && isTypeset(filled) ? parent.id : typesetAt(p, parent.id);
+      p.sayDesign(at, kindsTaken(p, at, kindsCome));
     }
 
     // Also those with the element they are put under itself, as a mind map has with the topic in its middle.

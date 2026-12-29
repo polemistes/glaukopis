@@ -93,7 +93,18 @@
       "text-after-title-page": {"before": 220}
     },
     "levels": ["section"],
-    "parts": {"section": {"numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}},
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "scene": {"name": "@editor-scene"},
+      "action": {"name": "@editor-action"},
+      "character": {"name": "@editor-character"},
+      "dialogue": {"name": "@editor-dialogue"},
+      "parenthetical": {"name": "@editor-parenthetical"},
+      "transition": {"name": "@editor-transition"},
+      "draft": {"name": "@editor-draft", "printed": false}
+    },
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -120,7 +131,7 @@
   ],
   "contents": [{"part": "title-page"}, {"part": "body"}],
   "kinds": [],
-  "passageKinds": ["scene", "action", "character", "dialogue", "parenthetical", "transition"],
+  "passageKinds": ["text", "scene", "action", "character", "dialogue", "parenthetical", "transition", "draft"],
   "kindKeys": {"1": "scene", "2": "action", "3": "character", "4": "dialogue", "5": "parenthetical", "6": "transition"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]

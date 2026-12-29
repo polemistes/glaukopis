@@ -26,6 +26,10 @@
   earlier versions first. A phone keeps no versions and leaves that to a computer.
 - What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
   works. Something new that an element can have is taken into it, or is lost on the way.
+- **A kind goes along with the texts that are of it**, with all that the design of their document says of it, but where that
+  document comes along itself. What it comes to says it itself, unless that has a kind by that id already: a kind stays
+  as each document has it. One of the writer's own that is called the same there is that one, and is renamed
+  wherever a design names it (`kindsRenamed`).
 - The comments on elements go along where these are moved (`Making.moved`), and not where they are copied.
 - Moved from one to another is one step of undo in both, and the elements are always in one of the two at least:
   given back where they came from also where that was written in, closed or opened anew since (`Move`).

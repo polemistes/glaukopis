@@ -56,7 +56,7 @@ makes have a `name` of their own, and an option says also what the design is
 every choice so that all its options say the same (`src/lib/document/choices.ts`).
 
 `plain.json` is the root: the text and the notes, and no other part, no
-kinds, no requirements, the document output with every target, and in its
+kinds but the ordinary one, no requirements, the document output with every target, and in its
 `design` the number of the page taken away: a plain page has none (record
 0181). The parts a type lists are suggested: none is printed where no element
 of its kind stands, the title page as the others. Every other type names the
@@ -65,19 +65,28 @@ it, except `design`, which is never filled in; the core fills the chain in on
 reading. The files here are written whole all the same, so that each can be
 read on its own.
 
-`kindKeys` says which kind of paragraph Ctrl+Alt with a digit gives, by the
-digit, "1" to "9"; Ctrl+Alt+0 is text in every template, said or not
-(ADR 0066). `passageKinds` are the kinds that stand in the menu beside the plain
-ones and those in use. A document has both in the design that it is given (`keys`, and
+**The kinds of paragraph and of words that a type brings** stand in its `design`: `kinds/<id>`, with
+what the kind is called (`name`, a sign for a word of the window: `@editor-verse`), what it is based on (`basedOn`), that it
+stands in the menu of words (`wordsMenu`), and where it is not printed (`printed`) or is kept as written
+(`asWritten`); and `ordinary`, which of them is the ordinary one. A file says all the kinds that its type has, also those that
+the type it is based on has. The points of lists and the captions are no kinds of a type, but what every text has. Which kinds
+each type brings is a table in `scripts/kinds-into-types.py`, which writes them into the files:
+
+    python3 scripts/kinds-into-types.py
+
+`passageKinds` are those of them that stand in the menu of paragraphs, and `kindKeys` says which kind
+Ctrl+Alt with a digit gives, by the digit, "1" to "9"; Ctrl+Alt+0 is text in every template, said or not
+(ADR 0066). A document has both in the design that it is given (`keys`, and
 `kinds/<id>/menu`), where they can be said otherwise, and a type of the writer's own says them
-in its design alone. The plain document and those with no kinds of their own give 1
+in its design alone. A digit has the same kind in most types, and gives none where the type has not that kind: 1
 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code, 6 Epigraph and
-7 Attribution; a book adds 8 Headword and 9 Gloss, fiction 8 Break; a
-play gives 1 Speaker, 2 Stage direction, 3 Verse, 4 Quotation, 5 List
+7 Attribution; 8 Headword and 9 Gloss in a book, and 8 Break in fiction. A
+play gives 1 Speaker, 2 Stage direction, 3 Verse, 5 List
 and 6 Numbered list; a screenplay 1 Scene heading, 2 Action, 3 Character,
-4 Dialogue, 5 Parenthetical and 6 Transition. The templates of the journals,
-the publishers and the style guides take those of the template they are
-based on.
+4 Dialogue, 5 Parenthetical and 6 Transition.
+
+The files of the journals, the publishers and the style guides say no kinds in a design, and their `passageKinds` and
+`kindKeys` are not gone through while they are not offered: a document of one has the kinds of the manuscript, whose pages it has.
 
 The generic ones are written by hand: `paper`, `article`, `book`, `textbook`, `thesis`,
 `report`, `novel`, `novel-manuscript`, `short-story`, `story-collection`,
@@ -108,7 +117,8 @@ what else a journal wants, the type says it.
 
 checks every file here: that it reads, that it uses only the fields there
 are, only the generated parts and the kinds of the catalogue, only the kinds
-of passage of ADR 0029, that its design is an object, that its base exists,
+of passage of ADR 0029, that a type which is offered brings all the kinds that it has in its menus and by its keys, each with
+a name, and its ordinary one, that its design is an object, that its base exists,
 that every element which its boxes contain is brought by it or by its base,
 and that the reference style it names exists. The core's tests
 (`crates/core/src/templates/mod.rs`) hold every design to be one that can be

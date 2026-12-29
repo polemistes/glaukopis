@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { canPaste, clipboard, copyElements, pasteElements } from '$lib/project/clipboard.svelte';
 import { sendElements } from '$lib/project/elements';
 import { writeBody } from '$lib/project/model/blocks';
+import { designNow } from '$lib/document/held-choices';
 import { levelsAt } from '$lib/document/levels';
+import { cleanType } from '$lib/project/model/changing/held-types';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { makeOwnPart } from '$lib/project/own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from '$lib/project/model/project.svelte';
@@ -28,6 +31,12 @@ function project(name: string) {
 
 function write(p: Project, id: string, blocks: Block[]) {
   p.transact(() => writeBody(p.fragment(id, 'body')!, blocks));
+}
+
+/** Has an element be of a type with a design. */
+function typed(p: Project, id: string, design: Record<string, unknown>) {
+  p.setDocument(id, { template: 'article' });
+  p.holdType(id, { type: cleanType({ id: 'article' })!, design });
 }
 
 /** The equations, the images and the tables of a text, by their ids. */
@@ -392,19 +401,86 @@ describe('elements to another project', () => {
     ]);
   });
 
-  it('what the settings of a document carried say of the look of a kind is said of it by its id there', () => {
+  it('what the design of a document carried says of a kind is said of it by its id there, wherever it names one', () => {
     const s = source();
-    s.p.sayDesign(s.a, {
-      [`styles/${s.passage}/italic`]: true,
-      [`styles/${s.passage}-sign/colour`]: 'red',
+    const design = (passage: string, words: string) => ({
+      ordinary: passage,
+      keys: { '1': passage },
+      kinds: { aside: { name: 'Aside', basedOn: passage, begins: { text: 'N.B.', kind: words } } },
+      styles: { [passage]: { italic: true }, aside: { based: passage } },
     });
+    const said = (passage: string, words: string) => ({
+      ordinary: passage,
+      'kinds/aside/basedOn': passage,
+      'kinds/aside/begins': { text: 'N.B.', kind: words },
+      [`kinds/${passage}/printed`]: false,
+      [`styles/${passage}/italic`]: true,
+      [`styles/${passage}-sign/colour`]: 'red',
+      [`styles/text-after-${passage}/indentFirst`]: 0,
+    });
+    typed(s.p, s.a, design(s.passage, s.words));
+    s.p.sayDesign(s.a, said(s.passage, s.words));
     const d = project('Book');
     const lament = d.p.createPassageKind({ name: 'Lament', family: 'paragraph', basedOn: 'text' })!;
+    const epithet = d.p.createPassageKind({ name: 'Epithet', family: 'words', basedOn: '' })!;
     const [a] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root });
-    expect(d.p.designSaid(a)).toEqual({
-      [`styles/${lament}/italic`]: true,
-      [`styles/${lament}-sign/colour`]: 'red',
+    expect(d.p.designSaid(a)).toEqual(said(lament, epithet));
+    expect(d.p.node(a)!.heldType?.design).toEqual(design(lament, epithet));
+    // Its document came with it, and that which it stands in is told nothing.
+    expect(d.p.designSaid(d.root)).toEqual({});
+  });
+
+  it('bring along the kinds that only the design of their document has, but where the one they come to has them', () => {
+    const { p, root } = project('Iliad');
+    const lament = p.createPassageKind({ name: 'Lament', family: 'paragraph', basedOn: 'aside' })!;
+    typed(p, root, {
+      kinds: {
+        aside: { name: 'Aside', basedOn: 'song', begins: { text: 'N.B.', kind: 'ship' } },
+        song: { name: 'Song', basedOn: 'text' },
+        text: { name: 'Text' },
+        ship: { name: 'Ship', wordsMenu: true },
+        other: { name: 'Other' },
+      },
+      styles: { aside: { italic: true, based: 'verse' }, verse: { size: 9 }, text: { size: 11 } },
     });
+    p.sayDesign(root, {
+      'kinds/aside/printed': false,
+      'styles/aside/size': 10,
+      [`styles/${lament}/italic`]: true,
+    });
+    const scene = p.addChild(root, { title: 'Scene' })!;
+    write(p, scene, [paragraph([t('Alas.')], lament)]);
+    // Through words, as it goes between windows.
+    const carried = JSON.parse(JSON.stringify(portable(p, [scene])));
+
+    const d = project('Book');
+    typed(d.p, d.root, { styles: { text: { size: 12 } } });
+    const [made] = makePortable(d.p, carried, { under: d.root });
+    expect(d.p.blocksOf(made)[0]).toMatchObject({ name: lament });
+    const there = kindsAt(d.p, made);
+    const names = there.map(({ name }) => name).sort();
+    expect(names).toEqual(['Aside', 'Lament', 'Ship', 'Song', 'Text']);
+    expect(there).toContainEqual({
+      id: 'aside',
+      name: 'Aside',
+      family: 'paragraph',
+      basedOn: 'song',
+      printed: false,
+    });
+    expect(designNow(d.p, d.root)).toMatchObject({
+      styles: {
+        // How the document itself looks is its own.
+        text: { size: 12 },
+        aside: { italic: true, based: 'verse', size: 10 },
+        verse: { size: 9 },
+        [lament]: { italic: true },
+      },
+    });
+    // Once more, now that it is there, and is what the writer has made of it.
+    d.p.sayDesign(d.root, { 'kinds/aside/name': 'Remark', [`styles/${lament}/italic`]: false });
+    const said = d.p.designSaid(d.root);
+    makePortable(d.p, carried, { under: d.root });
+    expect(d.p.designSaid(d.root)).toEqual(said);
   });
 
   it('have their numberings there, also as the top of a new document, which count the kinds as they are named there', () => {

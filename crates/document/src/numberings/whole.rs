@@ -26,6 +26,8 @@ pub struct TextIn<'a> {
     /// Only a box shows it: it is of a text of its own, which nothing from over it reaches; and it is the first of that.
     pub apart: bool,
     pub begins: bool,
+    /// The kinds that it is read by, where they are not those of the document.
+    pub kinds: Option<&'a [OwnKind]>,
 }
 
 /// The texts of a document in the order they are counted, which is that of the tree; what only boxes show comes last, and
@@ -105,6 +107,9 @@ pub struct NumberedText {
     numbers: Vec<NumberAt>,
     /// What may have one, kept where some of it is known on the pages alone.
     units: Vec<Unit>,
+    /// Those of the numberings of the lines of the page that count what the program makes of it, which is as a paragraph of
+    /// the ordinary kind.
+    count_made: Vec<Reached>,
     /// It begins a text of its own.
     begins: bool,
     /// What a cross-reference to the last place before it says, in each of the three texts, by the numberings of places.
@@ -178,12 +183,19 @@ pub struct Numbered {
 
 impl Numbered {
     /// The numbers of a document whose type has these numberings. `is_printed` says of an element with a name whether that
-    /// is printed.
-    pub fn of(doc: &Document, of_type: &[Numbering], is_printed: &dyn Fn(Option<&str>) -> bool) -> Numbered {
-        Numbered::of_texts(&texts_of(doc, is_printed), &doc.numberings, of_type, &doc.kinds)
+    /// is printed, and `kinds_of` by which kinds the text of one is read, where those are not the document's.
+    pub fn of<'a>(
+        doc: &'a Document,
+        of_type: &[Numbering],
+        is_printed: &dyn Fn(Option<&str>) -> bool,
+        kinds_of: &dyn Fn(Option<&str>) -> Option<&'a [OwnKind]>,
+    ) -> Numbered {
+        let mut texts = texts_of(doc, is_printed);
+        texts.iter_mut().for_each(|text| text.kinds = kinds_of(text.element));
+        Numbered::of_texts(&texts, &doc.numberings, of_type, &doc.kinds)
     }
 
-    /// The same of texts that are handed over in the order they are counted.
+    /// The same of texts that are handed over in the order they are counted. `own` are the kinds of the document.
     pub fn of_texts(texts: &[TextIn], handed: &[NumberingHanded], of_type: &[Numbering], own: &[OwnKind]) -> Numbered {
         if handed.is_empty() && of_type.is_empty() {
             return Numbered::default();
@@ -202,6 +214,7 @@ impl Numbered {
         let is_of_pages = numberings.iter().any(is_of_pages_itself);
         let mut counting = Counting::new(&numberings);
         for text in texts {
+            let own = text.kinds.unwrap_or(own);
             let off = |n: &Reached| text.apart || text.numbers_off.contains(&numberings[*n].id);
             let mut reaching: Vec<Reached> = (0..types).filter(|n| !off(n)).collect();
             reaching.extend(text.numbered.iter().filter_map(|key| keys.get(key.as_str())));
@@ -214,6 +227,8 @@ impl Numbered {
             let stood_before = stood_now(&counting.stands);
             let found = units_of(text.blocks, text.heading, &numberings, &reaching, own, &mut counting.stands);
             let stood = [stood_before, stood_now(&counting.stands)];
+            let counts_made = |n: &Reached| counts_kind(&numberings[*n], ordinary_kind(), own);
+            let count_made = of_lines.iter().copied().filter(counts_made).collect();
             let Units { paragraphs, units } = found;
             let mut numbers = Vec::new();
             let paragraph = |stood: Stood| {
@@ -229,6 +244,7 @@ impl Numbered {
                 paragraphs,
                 numbers,
                 units: if is_of_pages { units } else { Vec::new() },
+                count_made,
                 begins: text.begins,
                 before,
                 stood,
@@ -247,7 +263,7 @@ impl Numbered {
     /// them. The lines of the page are counted in what the program makes too, as lines of plain text, and in the notes
     /// at the end, where those are ticked. In what stands in a box they are counted only by a numbering that reaches nothing
     /// else, since the lines of a page are those of its running text.
-    pub fn on_pages(&self, pages: &dyn OnPages, own: &[OwnKind]) -> Numbered {
+    pub fn on_pages(&self, pages: &dyn OnPages) -> Numbered {
         let mut counting = Counting::new(&self.numberings);
         let of_lines = |n: &Reached| self.numberings[*n].numbers == Numbers::PageLines;
         let boxed: Vec<Option<usize>> = self.texts.iter().map(|text| pages.boxed(text.element.as_deref())).collect();
@@ -260,8 +276,8 @@ impl Numbered {
             }
         }
         // What is no paragraph of the writer's text has the lines of the page alone, where the numbering is on.
-        let more = |steps: Vec<Step>, stood: &[(Reached, bool, u64)], holds: &dyn Fn(&Numbering) -> bool| {
-            let line = |&(n, on, stretch): &(Reached, bool, u64)| (n, on && holds(&self.numberings[n]), stretch);
+        let more = |steps: Vec<Step>, stood: &[(Reached, bool, u64)], holds: &dyn Fn(Reached) -> bool| {
+            let line = |&(n, on, stretch): &(Reached, bool, u64)| (n, on && holds(n), stretch);
             Stood { steps, lines: stood.iter().map(line).collect(), ..Default::default() }
         };
         let mut texts: Vec<NumberedText> = Vec::with_capacity(self.texts.len());
@@ -276,6 +292,7 @@ impl Numbered {
                 reaching: text.reaching.clone(),
                 begins: text.begins,
                 before,
+                count_made: text.count_made.clone(),
                 stood: text.stood.clone(),
                 ..Default::default()
             };
@@ -284,7 +301,7 @@ impl Numbered {
             let made = pages
                 .made(element)
                 .into_iter()
-                .map(|steps| more(steps, &text.stood[0], &|of| counts_kind(of, ordinary_kind(), own)));
+                .map(|steps| more(steps, &text.stood[0], &|n| text.count_made.contains(&n)));
             let of_writer = |one: &Paragraph| one.stood.clone();
             let (name, own_text) = text.paragraphs.split_at(names);
             for stood in name.iter().map(of_writer).chain(made).chain(own_text.iter().map(of_writer)) {
@@ -299,7 +316,7 @@ impl Numbered {
                 let rank = rank_of(&self.numberings, &there.reaching);
                 let fell = pages.lines(called_in.as_deref(), &steps);
                 // A note is counted as the numbering stands at the end of the text that it is called in.
-                let stood = more(steps, &there.stood[1].clone(), &|of| of.ticks(NOTES));
+                let stood = more(steps, &there.stood[1].clone(), &|n| self.numberings[n].ticks(NOTES));
                 counting.paragraph(there, stood, &[], &fell, &rank);
             }
         }

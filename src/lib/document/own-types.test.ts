@@ -105,6 +105,7 @@ vi.mock('$lib/api/pages', async (original) => ({
 
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { kindsAt, ordinaryKindAt } = await import('$lib/project/model/document-kinds');
 const { documents } = await import('./documents.svelte');
 const { designOf } = await import('./designs');
 const { chooseType } = await import('./held-types.svelte');
@@ -234,11 +235,20 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
 
   it('given to another document carries its kinds and its fonts', async () => {
     const { p, kind } = await aManuscript();
+    p.sayDesign(PROJECT, {
+      ordinary: 'speech',
+      'kinds/speech/name': 'Speech',
+      [`kinds/${kind}/printed`]: false,
+    });
     const id = await saveOwnType(p, PROJECT, 'Northern');
     const other = new Project(null);
     other.begin('Another');
     await chooseType(other, PROJECT, id);
     expect(other.passageKind(kind)).toMatchObject({ name: 'Verse', basedOn: 'quote' });
+    // Those of its design too, and all that the document said of either.
+    expect(kindsAt(other, PROJECT)).toEqual(kindsAt(p, PROJECT));
+    expect(kindsAt(other, PROJECT)).toMatchObject([{ name: 'Speech' }, { printed: false }]);
+    expect(ordinaryKindAt(other, PROJECT)).toBe('speech');
     await vi.waitFor(() => expect(other.fonts.map((f) => f.hash)).toEqual([HASH]));
     expect(core.fonts).toEqual([[HASH]]);
     expect(designOf(other, PROJECT).design).toEqual(core.types[id].design);

@@ -21,7 +21,7 @@ import { designOfType, forType, plainDesign, TYPES, typeOf } from '$lib/document
  * there.** Here each type that comes with it is made from a plain document, by the functions that the window
  * calls as one does it: what its design has otherwise than the plain document is gone through path by path, and
  * each is said by that in the window which says such a thing. What nothing says fails, and is to be built or
- * told in `LACKING`.
+ * told in `LACKING`, or for the kinds of paragraph and of words in `LACKING_OF_KINDS`.
  *
  * The engine is not here: what it tells of a page, a box and a style is worked out of the design in few lines
  * (`told`, `mapOf`), as it does (`crates/pages/src/tell/everything.rs`), and what it answers where a design of
@@ -275,6 +275,7 @@ const { documentAsType, ownTypeOf, partsForType, saveOwnType } =
 const { DIGITS, sayKind } = await import('$lib/document/kinds-said');
 const { namedInBoxes } = await import('$lib/project/model/changing/in-boxes');
 const { REQUIRED, suggestedParts } = await import('$lib/project/model/composition');
+const { ordinaryKind } = await import('$lib/project/model/families');
 const { partSpec } = await import('$lib/project/model/parts');
 const { paragraph } = await import('$lib/project/model/text');
 const { addCataloguePart, levelsAt } = await import('$lib/document/levels');
@@ -444,6 +445,12 @@ function bare(design: Said): Said {
     if (!Object.keys(one).length) delete out.captions[name];
   }
   for (const [digit, kind] of Object.entries(out.keys ?? {})) if (!kind) delete out.keys[digit];
+  for (const [kind, one] of Object.entries((out.kinds ?? {}) as Record<string, Said>)) {
+    for (const of of LACKING_OF_KINDS) delete one[of];
+    // The ordinary kind stands in the menu whatever a design says.
+    if (kind === ordinaryKind()) delete one.menu;
+    if (!Object.keys(one).length) delete out.kinds[kind];
+  }
   for (const [id, one] of Object.entries((out.parts ?? {}) as Record<string, Said>)) {
     // Called by the word of the document's language, which the id has by itself.
     if (one.called === `@${id}`) delete one.called;
@@ -721,6 +728,12 @@ const LACKING: Record<string, string[]> = {
   // A text at the inner side is aligned otherwise on the pages at the left: it is changed where it is said, but cannot be begun.
   magazine: ['pages/text/left'],
 };
+
+/**
+ * What nothing in the window says yet of any kind: what one is, which is to be said with its look
+ * (`docs/plans/kinds-with-the-document.md`, *What is said with the look*).
+ */
+const LACKING_OF_KINDS = ['name', 'basedOn', 'wordsMenu', 'printed', 'asWritten'];
 
 /** What sort of thing is said at a path of a design, and of what sort: what says it says all such. */
 function sortOf(design: Said, path: string): string {

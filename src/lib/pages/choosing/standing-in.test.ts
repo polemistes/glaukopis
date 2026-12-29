@@ -55,7 +55,7 @@ describe('grey lines where a text will stand', () => {
     const kinds = (id: string) => kindsOf(designOfType(id));
     expect(kinds('plain')).toEqual(['text']);
     expect(kinds('novel')).toEqual(['text']);
-    expect(kinds('play')).toEqual(['speaker', 'direction', 'text']);
+    expect(kinds('play')).toEqual(['speaker', 'direction', 'line', 'text']);
     expect(kinds('screenplay').slice(0, 4)).toEqual(['scene', 'action', 'character', 'dialogue']);
     // A type says which kind is its ordinary one, and nothing knows that the lines of a kind are lines.
     expect(kindsOf({ ...designOfType('poems'), ordinary: 'line' })).toEqual(['line']);

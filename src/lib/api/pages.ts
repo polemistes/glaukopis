@@ -9,8 +9,7 @@
  */
 
 import { call } from './backend';
-import type { LeanDocument } from './documents';
-import type { KindFamily } from './documents';
+import type { KindFamily, LeanDocument, OwnKind } from './documents';
 import type { NumberPosition } from './numberings';
 
 /** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
@@ -253,9 +252,10 @@ export interface PagesRequest {
   /**
    * The elements of the document that are typeset with a type of their own,
    * by their ids, each with the design it holds and what it says of its own
-   * pages: it is set by that where a box shows it as a text of its own.
+   * pages, and with its kinds where those are not the document's: it is set by
+   * the one and read by the others where a box shows it as a text of its own.
    */
-  types?: Record<string, { design?: Design; changes?: DesignChanges[] }>;
+  types?: Record<string, { design?: Design; changes?: DesignChanges[]; kinds?: OwnKind[] }>;
   adjusted?: AdjustedAt[];
   /** The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it. */
   writes?: TextPlace;

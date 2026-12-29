@@ -42,8 +42,8 @@
   const kind = $derived(selection ? kindOf(selection.view.state) : ordinaryKind());
   /** Whether the selection runs over paragraphs of more kinds than one. */
   const mixed = $derived(selection ? kindsIn(selection.view.state).length > 1 : false);
-  /** What the kind is called: by the catalogue, or by the writer; or "Mixed". */
-  const name = $derived(mixed ? t('editor-kinds-mixed') : nameOf(project, kind));
+  /** What the kind is called in the document of the element; or "Mixed". */
+  const name = $derived(mixed ? t('editor-kinds-mixed') : nameOf(project, kind, element));
   const now = $derived(t('editor-paragraph-kind-now', { kind: name }));
 
   function open(event: MouseEvent) {

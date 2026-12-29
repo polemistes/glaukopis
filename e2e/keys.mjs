@@ -99,9 +99,9 @@ try {
   // --- Ctrl+Alt and a digit: the kind of paragraph the document type gives it ---
   const kindNow = () =>
     app.exec(`return document.querySelector('.text-view .section .body .prose > p')?.getAttribute('data-kind') ?? 'text'`);
-  await app.keys(['Control', 'Alt', '1']);
+  await app.keys(['Control', 'Alt', '3']);
   await sleep(400);
-  check('Ctrl+Alt+1 makes the paragraph a quotation in a plain document', (await kindNow()) === 'quote', await kindNow());
+  check('Ctrl+Alt+3 makes the paragraph a point of a list in a plain document', (await kindNow()) === 'item', await kindNow());
   await app.keys(['Control', 'Alt', '0']);
   await sleep(400);
   check('and Ctrl+Alt+0 text again', (await kindNow()) === 'text', await kindNow());
@@ -113,7 +113,7 @@ try {
   );
   check(
     'the sheet lists the keys of the kinds by the kinds the document type gives them',
-    kindRows.includes('Text Ctrl+Alt+0') && kindRows.includes('Verse Ctrl+Alt+2') && kindRows.includes("Quotation Ctrl+' Ctrl+Alt+1"),
+    kindRows.includes('Text Ctrl+Alt+0') && kindRows.some((r) => r.endsWith('Ctrl+Alt+3')) && !kindRows.some((r) => r.endsWith('Ctrl+Alt+1') || r.endsWith('Ctrl+Alt+2')),
     kindRows.filter((r) => r.includes('Ctrl+Alt+')).join(' | '),
   );
   await app.screenshot('keys-3-kinds');

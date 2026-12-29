@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import type { Template } from '$lib/api/templates';
+import { designOfType, typeOf } from '$lib/document/typed';
 import { writeBody } from './blocks';
 import { buildDocument } from './document';
 import { kindsAt, ordinaryKindAt } from './document-kinds';
@@ -124,6 +125,26 @@ describe('the kinds of a document', () => {
     // What it holds is not read while it says that it is of another type.
     p.setDocument(chapter, { template: 'letter' });
     expect(kindsAt(p, chapter).map(({ id }) => id)).toEqual([letter]);
+  });
+
+  it('are those that a type which comes with Glaukopis brings, once the document is given it', () => {
+    const { p, one, chapter } = project();
+    const given = (at: string, id: string) => {
+      p.setDocument(at, { template: id });
+      p.holdType(at, { type: typeOf(id), design: designOfType(id) }, true);
+    };
+    given(PROJECT, 'novel');
+    given(chapter, 'play');
+    const has = (element: string, family: string) =>
+      kindsAt(p, element).flatMap((kind) => (kind.family === family ? [kind.id] : []));
+    const ofNovel = ['text', 'quote', 'epigraph', 'attribution', 'break', 'draft'];
+    expect([has(one, 'paragraph'), has(one, 'words')]).toEqual([ofNovel, ['foreign', 'title']]);
+    const unprinted = kindsAt(p, one).filter(({ printed }) => printed === false);
+    expect(unprinted.map(({ id }) => id)).toEqual(['draft']);
+    // Those that stand in both menus are of paragraphs.
+    const ofPlay = ['text', 'line', 'speaker', 'direction', 'draft'];
+    expect([has(chapter, 'paragraph'), has(chapter, 'words')]).toEqual([ofPlay, []]);
+    expect(ordinaryKindAt(p, one)).toBe('text');
   });
 
   it('are one list for as long as what they are made of is the same', () => {

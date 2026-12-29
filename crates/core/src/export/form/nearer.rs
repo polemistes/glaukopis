@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::document::OwnKind;
 use crate::tr;
 use glaukopis_pages::{Adjusted, Design, Nearer, Place, Said};
 
@@ -20,6 +21,9 @@ pub struct DesignHeld {
     /// The plain one where it holds none.
     pub design: Option<Value>,
     pub changes: Vec<Said>,
+    /// The kinds of the element, where they are not those of the document.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kinds: Option<Vec<OwnKind>>,
 }
 
 /// What is said of less than the whole document. The other side of it is in `PagesRequest` of `src/lib/api/pages.ts`.
@@ -28,7 +32,7 @@ pub struct DesignHeld {
 pub struct NearerSaid {
     /// What holds within elements of the document, by their ids.
     pub within: BTreeMap<String, Said>,
-    /// The elements that have a document type of their own, by their ids, each with its design.
+    /// The elements that have a document type of their own, by their ids, each with its design and its kinds.
     pub types: BTreeMap<String, DesignHeld>,
     pub adjusted: Vec<Adjusted>,
     /// The paragraph that the writer is in, who writes on the pages.
@@ -39,8 +43,12 @@ impl NearerSaid {
     /// As the engine is given it. What cannot be read of a design is told in `said`, and left out.
     pub fn laid(self, said: &mut Vec<String>) -> Nearer {
         let NearerSaid { within, types, adjusted, writes } = self;
-        let types = types.into_iter().map(|(id, of)| (id, laid(of.design, &of.changes, said))).collect();
-        Nearer { within, types, adjusted, writes }
+        let mut out = Nearer { within, adjusted, writes, ..Nearer::default() };
+        for (id, DesignHeld { design, changes, kinds }) in types {
+            out.kinds.extend(kinds.map(|kinds| (id.clone(), kinds)));
+            out.types.insert(id, laid(design, &changes, said));
+        }
+        out
     }
 }
 
@@ -65,7 +73,7 @@ mod tests {
             "within": {"a": {"styles/text/size": 9}},
             "types": {
                 "a": {"design": {"styles": {"text": {"size": 8}}}, "changes": [{"styles/text/size": {"by": 1}}]},
-                "b": {},
+                "b": {"kinds": [{"id": "k1", "name": "Aside", "printed": false}]},
             },
         }))
         .unwrap();
@@ -81,12 +89,15 @@ mod tests {
         );
         assert_eq!(nearer.types["a"], own.unwrap().0);
         assert_ne!(nearer.types["a"], nearer.types["b"]);
+        // The kinds of one that says none are those of the document.
+        assert_eq!(nearer.kinds.keys().collect::<Vec<_>>(), ["b"]);
+        assert_eq!(nearer.kinds["b"][0].printed, Some(false));
     }
 
     /// What is wrong with it is told as of the document's own design, and the rest of it holds.
     #[test]
     fn what_cannot_be_read_of_it_is_told() {
-        let types = [("a".to_owned(), DesignHeld { design: Some(json!(3)), changes: Vec::new() })].into();
+        let types = [("a".to_owned(), DesignHeld { design: Some(json!(3)), ..DesignHeld::default() })].into();
         let mut said = Vec::new();
         let nearer = NearerSaid { types, ..NearerSaid::default() }.laid(&mut said);
         assert_eq!(said.len(), 1, "{said:?}");

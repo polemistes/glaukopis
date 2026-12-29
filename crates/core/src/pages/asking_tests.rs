@@ -16,7 +16,7 @@ use crate::library::Library;
 use crate::references::draft_from_source;
 use crate::testing::{passed_over, side_by_side};
 use crate::tools::discover;
-use glaukopis_pages::{Answers, Design, Questions, Range, Work, citations_of, questions};
+use glaukopis_pages::{Answers, Design, Nearer, Questions, Range, Work, citations_of, questions};
 
 #[test]
 fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
@@ -29,7 +29,7 @@ fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
     let (style, work) = (resources.join("csl/styles/nature.csl"), work.path());
     let asked = |doc: &Document| {
         let means = Means { tools: &tools, resources: &resources, library: None, style: &style, work, stop: &stop };
-        ask(doc, &questions(doc, &Design::plain()), &means).unwrap().1
+        ask(doc, &questions(doc, &Design::plain(), &Nearer::default()), &means).unwrap().1
     };
     // Two chapters and a third; the second has two elements under it, the last of them a bibliography, and there is
     // one of the whole at the end.

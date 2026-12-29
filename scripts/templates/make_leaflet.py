@@ -164,6 +164,8 @@ def design():
             "heading-subsection": {"font": "@heading", "colour": "@accent", "scale": 1.1, "lineScale": 1.1,
                                    "before": 10, "after": 3},
         },
+        "kinds": {"text": {"name": "@editor-text"}},
+        "ordinary": "text",
     })
 
 
@@ -196,9 +198,8 @@ def template():
         ],
         "contents": [{"part": "body"}],
         "kinds": [],
-        "passageKinds": [],
-        "kindKeys": {"1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph",
-                     "7": "attribution"},
+        "passageKinds": ["text"],
+        "kindKeys": {"3": "item", "4": "numbered"},
         "requirements": {"words": None, "abstractWords": None, "keywords": None, "anonymous": False, "note": ""},
         "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}],
     }

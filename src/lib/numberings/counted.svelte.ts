@@ -3,16 +3,20 @@
  * at once, by the same rule as the pages count them (`project/model/numberings.ts`), and never asked for.
  *
  * A number belongs to a document, as that of an image does (`figures/numbering.svelte.ts`): a chapter that is seen by
- * itself is counted from its own beginning. The texts are counted in the order of the document, all by the kinds of that
- * document (`kindsAt`), as its pages count them: also the texts of an element within it that is typeset by itself, which
- * has kinds of its own where it is seen alone. Of each is kept what in it may have a number, for as long as it is as it was, and how far the count had come before it: so a text that was written
- * in is gone through again, and those after it only where the count comes out as another. Which texts the document has,
- * and which numberings hold in each, is found again only where something is said that may change it, and not as one writes.
+ * itself is counted from its own beginning. The texts are counted in the order of the document and by its kinds
+ * (`kindsAt`), as its pages count them: also those of an element within it that is typeset by itself, which has kinds of
+ * its own where it is seen alone. But where a box shows such an element it is a text of its own on the pages, set by its own
+ * design, and it is counted there by its own kinds, with all that is under it.
+ *
+ * Of each text is kept what in it may have a number, for as long as it is as it was, and how far the count had come before
+ * it: so a text that was written in is gone through again, and those after it only where the count comes out as another.
+ * Which texts the document has, which numberings hold in each and by which kinds each is counted is found again only where
+ * something is said that may change it, and not as one writes.
  */
 
 import type { OwnKind } from '$lib/api/documents';
 import type { Numbering } from '$lib/api/numberings';
-import { documents } from '$lib/document/documents.svelte';
+import { documents, isTypeset } from '$lib/document/documents.svelte';
 import { walkPrinted } from '$lib/project/model/document';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import {
@@ -83,6 +87,8 @@ interface Counts {
   id: string;
   heading: boolean;
   by: string;
+  /** The kinds that it is counted by. */
+  own: readonly OwnKind[];
   reached: Reached[];
   reaching: Reaching[];
   /** It is the top of a text that only a box shows, which is counted by itself. */
@@ -92,8 +98,8 @@ interface Counts {
 /** The texts of a document in their order, and what they were found by. */
 interface Walked {
   by: string;
-  /** The kinds of the document, by which all its texts are counted: another list wherever something is said of one. */
-  own: readonly OwnKind[];
+  /** The kinds of the document: another list wherever something is said of one. */
+  kinds: readonly OwnKind[];
   nodes: Map<string, NodeRecord>;
   texts: Counts[];
   numberings: Reached[];
@@ -191,12 +197,12 @@ class Followed {
   /** The texts of the document, as they were found before where nothing has changed that says so. */
   #walk(ofType: readonly Numbering[]): Walked {
     const project = this.#project;
-    const own = kindsAt(project, this.#at);
+    const kinds = kindsAt(project, this.#at);
     const unprinted = unprintedAt(project, this.#at);
     const by = `${project.structure}:${project.documentsSaid}:${JSON.stringify([ofType, ...unprinted])}`;
     const nodes = new Map(project.nodes);
     const was = this.#walked;
-    if (was?.by === by && was.own === own && nodes.size === was.nodes.size) {
+    if (was?.by === by && was.kinds === kinds && nodes.size === was.nodes.size) {
       let isSame = true;
       for (const [id, node] of nodes) isSame &&= standsSame(node, was.nodes.get(id));
       if (isSame) return (this.#walked = { ...was, nodes });
@@ -204,9 +210,12 @@ class Followed {
     const texts: Counts[] = [];
     const numberings: Reached[] = [];
     const known = new Map<string, number>();
-    const ofKinds = kindsBy(own);
+    /** What the boxes on its pages show. */
+    const boxes = project.inBoxes(project.pagesOf(this.#at));
     /** The top of the text that only a box shows. */
     let top: string | null = null;
+    /** The elements that the next may stand under, the nearest last, each with the kinds that it is counted by. */
+    const open: { depth: number; own: readonly OwnKind[] }[] = [];
     const any = ofType.length > 0 || [...nodes.values()].some((node) => node.numberings.length);
     if (any)
       walkPrinted(project, this.#at, (placed, boxed) => {
@@ -214,6 +223,10 @@ class Followed {
         if (placed.part && partOf(project, placed.part)?.place === 'cover') return;
         const isBoxed = boxed && placed.root;
         if (isBoxed) top = placed.id;
+        while (open.length && (placed.root || open.at(-1)!.depth >= placed.depth)) open.pop();
+        const isOfItself = (isBoxed || boxes.has(placed.id)) && isTypeset(project, placed.id);
+        const own = isOfItself ? kindsAt(project, placed.id) : (open.at(-1)?.own ?? kinds);
+        open.push({ depth: placed.depth, own });
         const reached = numberingsReaching(project, placed.id, ofType, top);
         const reaching = holding(reached).map((one): Reaching => {
           const key = keyOf(one);
@@ -225,15 +238,22 @@ class Followed {
           return { n, of: one.of };
         });
         const heading = placed.printed && !placed.top && !unprinted.has(placed.id);
-        const by = `${heading}:${ofKinds}:${JSON.stringify(reaching)}`;
-        texts.push({ id: placed.id, heading, by, reached, reaching, isBoxed });
+        texts.push({
+          id: placed.id,
+          heading,
+          by: `${heading}:${kindsBy(own)}:${JSON.stringify(reaching)}`,
+          own,
+          reached,
+          reaching,
+          isBoxed,
+        });
       });
-    return (this.#walked = { by, own, nodes, texts, numberings });
+    return (this.#walked = { by, kinds, nodes, texts, numberings });
   }
 
   #counted(ofType: readonly Numbering[]): NumberedTexts {
     const project = this.#project;
-    const { texts: counts, numberings, own } = this.#walk(ofType);
+    const { texts: counts, numberings } = this.#walk(ofType);
     if (!counts.length) {
       this.#kept.clear();
       return NONE;
@@ -241,7 +261,7 @@ class Followed {
     const texts = new Map<string, NumberedText>();
     /** How far the count has come. */
     let counted = NOTHING_COUNTED;
-    for (const { id, heading, by, reached, reaching, isBoxed } of counts) {
+    for (const { id, heading, by, own, reached, reaching, isBoxed } of counts) {
       if (isBoxed) counted = NOTHING_COUNTED;
       const blocks = project.blocksOf(id);
       const last = this.#kept.get(id);

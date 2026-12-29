@@ -87,7 +87,18 @@
       "caption": {"scale": 0.8421, "lineScale": 0.8333},
       "reference": {"scale": 0.8421, "lineScale": 0.8333, "between": 2},
       "quote": {"scale": 0.9474, "lineScale": 0.9167, "indentStart": 10, "indentEnd": 10, "before": 6, "after": 6}
-    }
+    },
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "code": {"name": "@editor-code", "asWritten": true},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true},
+      "term": {"name": "@editor-term", "wordsMenu": true},
+      "mention": {"name": "@editor-mention", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -152,16 +163,8 @@
     {"part": "bibliography"}
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
-  "passageKinds": [],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
-  },
+  "passageKinds": ["text", "quote", "code", "draft"],
+  "kindKeys": {"1": "quote", "3": "item", "4": "numbered", "5": "code"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

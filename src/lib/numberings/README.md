@@ -70,7 +70,8 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
   whether it is not printed.
 - **The texts of a document are counted by the kinds of that document** (`kindsAt` in `project/model/document-kinds.ts`), as its
   pages count them: also the texts of a chapter within it that is typeset by itself, which is counted by its own kinds where it is
-  seen alone. So the count is the same here and on the pages. The ticks of a numbering are of the kinds of the document of the
+  seen alone, and where a box shows it, with all that is under it: there it is set by its own design, and read by its own kinds.
+  So the count is the same here and on the pages. The ticks of a numbering are of the kinds of the document of the
   element that it belongs to. What is kept of a text goes by what is said of its kinds that a count asks: what each is based
   on, and whether it is printed.
 - **A number that was typed alone on a line** is given to what comes right after it, and goes past what the numbering does not

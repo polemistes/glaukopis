@@ -29,6 +29,7 @@ use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said, read};
 use super::sheet::{BOXES, Carries, lay_alone};
+use glaukopis_document::OwnKind;
 
 /// What is said of less than the whole document.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -39,6 +40,8 @@ pub struct Nearer {
     /// The designs of elements that have a document type of their own, by their ids: each holds where the element is a
     /// text of its own in a box (`own.rs`).
     pub types: BTreeMap<String, Design>,
+    /// The kinds of those of them whose kinds are not the document's: each list holds where the design does.
+    pub kinds: BTreeMap<String, Vec<OwnKind>>,
     pub adjusted: Vec<Adjusted>,
     /// The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it.
     pub writes: Option<Place>,

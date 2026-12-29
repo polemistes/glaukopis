@@ -124,7 +124,7 @@ export interface Template {
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];
-  /** The kinds of paragraph and of words it puts in hand, by id. Its design has them (`kinds/<id>/menu`), and that is what a document reads. */
+  /** The kinds that stand in its menu of paragraphs, by id. Its design has them (`kinds/<id>/menu`), and that is what a document reads. */
   passageKinds: string[];
   /**
    * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit, "1"

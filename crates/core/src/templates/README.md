@@ -16,7 +16,8 @@ The shell uses all of it, and the export reads the order of the parts from the t
 
 - A type that comes with Glaukopis says only what is other than the type it is based on, one
   chain down to `plain`. What its design comes to is `design_of`, laid together here before the
-  page engine sees it.
+  page engine sees it. But its file says all of its kinds of paragraph and of words, also those that the type it is based on
+  has: `scripts/kinds-into-types.py` writes them there.
 - **A type that something is sent in by has the pages of the manuscript**, and the choices of that, which are of those
   pages; all else is as the type it is based on has it. So is what captions begin with, and that the names of authors
   stand by the name of a chapter, though these are said in the design (`kept_of_base`): they are of what is written.

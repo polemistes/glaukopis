@@ -228,6 +228,9 @@ describe('a project that an earlier version wrote, opened after the first start'
     const p = new Project(null);
     intoProject(everything(), p);
     p.begin('Medea');
+    // Every type brings a kind, by its design having it.
+    const { type, design } = p.node(PROJECT)!.heldType!;
+    p.holdType(PROJECT, { type, design: { ...design, kinds: { text: { name: 'Text' } } } });
     holds(Y.encodeStateAsUpdate(p.doc));
     await openProject('medea');
     holds(null);

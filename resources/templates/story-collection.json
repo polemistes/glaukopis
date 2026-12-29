@@ -97,7 +97,18 @@
       "contents": {"grid": false},
       "contents-1": {"weight": 400, "before": 3},
       "contents-2": {"indentStart": 0, "before": 3}
-    }
+    },
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "epigraph": {"name": "@editor-epigraph", "basedOn": "quote"},
+      "attribution": {"name": "@editor-attribution", "basedOn": "quote"},
+      "break": {"name": "@editor-break"},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "contents": [
     {"kind": "cover"},
@@ -110,17 +121,8 @@
     {"kind": "about-the-author"}
   ],
   "kinds": ["cover", "copyright", "dedication", "epigraph", "acknowledgements", "about-the-author"],
-  "passageKinds": ["epigraph", "attribution", "break"],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution",
-    "8": "break"
-  },
+  "passageKinds": ["text", "quote", "epigraph", "attribution", "break", "draft"],
+  "kindKeys": {"1": "quote", "3": "item", "4": "numbered", "6": "epigraph", "7": "attribution", "8": "break"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

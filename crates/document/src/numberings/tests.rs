@@ -213,7 +213,7 @@ fn a_document_is_counted_through_its_parts_and_its_text_and_what_a_box_shows_by_
         ..Default::default()
     };
     let of_type = [numbering(json!({"id": "T", "numbers": "lines", "every": 1, "kinds": {"heading": true}}))];
-    let count = |doc: &Document| Numbered::of(doc, &of_type, &|element| element != Some("e"));
+    let count = |doc: &Document| Numbered::of(doc, &of_type, &|element| element != Some("e"), &|_| None);
     let of = count(&doc);
     assert_eq!(labels(&of, "d", B1), ["P 2=2", "T 2=2"].map(String::from).into_iter().rev().collect::<Vec<_>>());
     // The numbering of the element does not reach the next, and the name of that is not printed.
@@ -273,7 +273,7 @@ fn paragraphs(of: &Numbered, element: &str, count: u32) -> Vec<String> {
 fn twice(of_type: Value, blocks: &Value) -> Numbered {
     let of_type: Vec<Numbering> = serde_json::from_value(of_type).unwrap();
     let sections = ["a", "b"].map(|id| section(id, 1, "", &[], blocks.clone())).to_vec();
-    Numbered::of(&Document { sections, ..Default::default() }, &of_type, &|_| true)
+    Numbered::of(&Document { sections, ..Default::default() }, &of_type, &|_| true, &|_| None)
 }
 
 #[test]
@@ -290,7 +290,7 @@ fn the_lines_of_the_page_are_counted_when_the_pages_are_made() {
     assert_eq!(labels(&of, "a", B0), ["C 1=1"], "nothing is said of them before that");
     assert_eq!(of.refers(Some("a"), B0, 12, "G"), Refers::Waits);
     assert_eq!(of.instead(Some("a"), 0, true), "00 000");
-    let on = of.on_pages(&all, &[]);
+    let on = of.on_pages(&all);
     assert_eq!(labels(&on, "a", B0), ["G 1=1 ( 1)", "C 1=1", "G 9=9 (1 9)", "G 10=10 (1 10)"]);
     assert_eq!(labels(&on, "b", B0), ["G 11=11 (1 11)", "C 2=2", "G 9=9 (2 9)", "G 10=10 (2 10)"]);
     // By the place, what is said of the line is changed; where there is none, by the letter that it begins with.
@@ -299,12 +299,12 @@ fn the_lines_of_the_page_are_counted_when_the_pages_are_made() {
     let refers = |at| on.refers(Some("a"), B0, at, "G");
     assert_eq!((refers(12), refers(9)), (Refers::Says("1 9"), Refers::Says(" 1")));
     // It begins again at the place, which stands where the second line begins.
-    let on = numbered(json!({"at": "C"}), json!([{"l": ["One line {C}and another, and more"]}])).on_pages(&all, &[]);
+    let on = numbered(json!({"at": "C"}), json!([{"l": ["One line {C}and another, and more"]}])).on_pages(&all);
     assert_eq!(labels(&on, "b", B0), ["G 3=3 (1 3)", "C 2=2", "G 1=1 (2 1)", "G 2=2 (2 2)"]);
     // On each page, though another text of the page comes between.
     let lines = |id| (id, B0.to_vec(), vec![(0, 1), (9, 2)]);
     let all = Fell { lines: vec![lines("a"), lines("b")], ..Default::default() };
-    let on = numbered(json!("page"), json!([{"l": ["One line and another, and more"]}])).on_pages(&all, &[]);
+    let on = numbered(json!("page"), json!([{"l": ["One line and another, and more"]}])).on_pages(&all);
     let both = ["a", "b"].map(|element| labels(&on, element, B0).concat());
     assert_eq!(both, ["G 1=1 ( 1)G 1=1 ( 1)", "G 2=2 ( 2)G 2=2 ( 2)"]);
 }
@@ -329,7 +329,7 @@ fn the_lines_of_the_page_are_those_of_its_running_text() {
     };
     for (kinds, of_note) in [(json!({}), vec![]), (json!({"note": true}), vec!["G 4=4".to_owned()])] {
         let of_type = numbering(json!({"id": "G", "numbers": "page-lines", "every": 1, "kinds": kinds}));
-        let on = Numbered::of(&doc, &[of_type], &|_| true).on_pages(&fell, &[]);
+        let on = Numbered::of(&doc, &[of_type], &|_| true, &|_| None).on_pages(&fell);
         assert_eq!([labels(&on, "a", B0), labels(&on, "b", B0)], [["G 1=1"], ["H 1=1"]]);
         assert_eq!([labels(&on, "c", &[Step::Made(0)]), labels(&on, "c", B0)], [["G 2=2"], ["G 3=3"]]);
         assert_eq!(labels(&on, "a", &note), of_note);
@@ -348,7 +348,7 @@ fn the_lines_of_the_page_are_counted_where_their_numbering_is_on() {
         section("b", 1, "", &[], start),
         section("c", 1, "", &[], json!([{"l": ["x"]}])),
     ];
-    let of = Numbered::of(&Document { sections, ..Default::default() }, &[numbering(lines)], &|_| true);
+    let of = Numbered::of(&Document { sections, ..Default::default() }, &[numbering(lines)], &|_| true, &|_| None);
     let line = |id, steps: &[Step]| (id, steps.to_vec(), vec![(0, 1)]);
     let made = &[Step::Made(0)];
     let note = vec![Step::Block(0), Step::Note(0)];
@@ -370,7 +370,7 @@ fn the_lines_of_the_page_are_counted_where_their_numbering_is_on() {
         notes: vec![("c", "a", note.clone()), ("c", "b", note.clone())],
         ..Default::default()
     };
-    let on = of.on_pages(&fell, &[]);
+    let on = of.on_pages(&fell);
     let numbers = |id, steps: &[Step]| labels(&on, id, steps).concat();
     assert_eq!([numbers("a", B0), numbers("a", B1)], ["G 1=1", ""], "it is stopped at the second paragraph");
     assert_eq!([numbers("b", made), numbers("b", B0)], ["", ""], "and is not on in the next element");
@@ -402,7 +402,7 @@ fn what_leans_on_a_count_that_begins_again_on_each_page_is_told_by_the_pages() {
     });
     let page = |n| if n < 4 { 1 } else { 2 };
     let lines = (0..5).map(|n| ("a", vec![Step::Block(n)], vec![(0, page(n))])).collect();
-    let on = of.on_pages(&Fell { lines, ..Default::default() }, &[]);
+    let on = of.on_pages(&Fell { lines, ..Default::default() });
     // What is a part of the one before is no number that anything begins again at.
     assert_eq!(paragraphs(&on, "a", 5), ["P 1=1", "V 1=1 (11)", "Q a=1a", "P 1", "Q b=1b", "P 1=1"]);
 }
@@ -422,7 +422,7 @@ fn a_number_stands_with_the_first_that_is_read_after_it() {
     ];
     let blocks = vec![Block::paragraph(content)];
     let doc = Document { sections: vec![Section { blocks, ..Default::default() }], ..Default::default() };
-    let of = Numbered::of(&doc, &of_type, &|_| true);
+    let of = Numbered::of(&doc, &of_type, &|_| true, &|_| None);
     let at = |one: &NumberAt| (one.at, one.with, one.number.set, one.number.label.is_some());
     let at: Vec<_> = of.numbers(None, B0).iter().map(at).collect();
     assert_eq!(at, [(0, 2, true, true), (5, 7, false, true), (10, 12, false, false)]);

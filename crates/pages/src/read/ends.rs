@@ -56,12 +56,7 @@ pub(super) struct Ending {
 
 /// Where the notes stand, in the order of the row: `calls` says whether an
 /// element calls any of them.
-pub(super) fn ends(
-    row: &[Stretch],
-    settled: &[Settled],
-    design: &Design,
-    calls: &dyn Fn(&Stretch) -> bool,
-) -> Vec<End> {
+pub(super) fn ends(row: &[Stretch], settled: &[Settled], design: &Design, calls: &dyn Fn(usize) -> bool) -> Vec<End> {
     let mut deep = AsDeep::of(&design.notes.ends, design);
     let begins = |(n, stretch): (usize, &Stretch)| deep.at(stretch, settled[n].over).then_some(n);
     let mut heads: Vec<Option<usize>> = row.iter().enumerate().filter_map(begins).map(Some).collect();
@@ -76,7 +71,7 @@ pub(super) fn ends(
             let over = |n: &usize| settled[*n].over.filter(|over| *over >= from && Some(*over) != *of);
             let last = std::iter::successors(Some(at - 1), over).last().unwrap_or(at - 1);
             let is_back = row[last].makes || row[last].as_.is_some_and(|part| place_of(part) == Where::Back);
-            if !is_back || Some(last) == *of || row[last..at].iter().any(calls) {
+            if !is_back || Some(last) == *of || (last..at).any(calls) {
                 break;
             }
             at = last;
@@ -91,14 +86,15 @@ impl Reader<'_> {
     /// Each with the element its notes will be, by its number among all, where any are called before it: so a
     /// contents, made before they are, can list them.
     pub(super) fn ends(&self) -> Vec<(End, Option<usize>)> {
-        let calls_with = |stretch: &Stretch, usual: NotePlace| {
+        let calls_with = |n: usize, usual: NotePlace| {
+            let stretch = &self.row[n];
             let mut found = false;
             let mut look = |line: &[Inline]| found |= line.iter().any(|inline| self.calls_at_end(inline, usual));
             stretch.heading.into_iter().for_each(&mut look);
-            walk_printed(stretch.blocks, self.own, &mut |_| {}, &mut look);
+            walk_printed(stretch.blocks, self.kinds_in(n), &mut |_| {}, &mut look);
             found
         };
-        let calls = |stretch: &Stretch| calls_with(stretch, self.whole.notes.at);
+        let calls = |n: usize| calls_with(n, self.whole.notes.at);
         // What only boxes show comes after all of the document; and every text of its own has its notes at its end.
         let upto = self.row.iter().position(|stretch| stretch.apart).unwrap_or(self.row.len());
         let mut all = ends(&self.row[..upto], &self.settled, self.whole, &calls);
@@ -112,7 +108,7 @@ impl Reader<'_> {
             // The notes called since the last end stand at this one, but for those of a text of its own.
             let (since, text) = if end.own { (end.of.unwrap_or(0), end.of) } else { (from.min(end.at), None) };
             let usual = self.of_text_at(since.min(self.row.len().saturating_sub(1))).notes.at;
-            let called = (since..end.at).any(|n| self.settled[n].text == text && calls_with(&self.row[n], usual));
+            let called = (since..end.at).any(|n| self.settled[n].text == text && calls_with(n, usual));
             if !end.own {
                 from = from.max(end.at);
             }

@@ -34,7 +34,7 @@ mean; that is not repeated here.
   (`crates/core/src/templates/`);
 - what is said of less than the whole document (`Nearer`, `adjusting.rs`): of the
   design within one element, and of one place alone, a paragraph, a line, a
-  picture, a page;
+  picture, a page; and the designs and the kinds of the elements that have a document type of their own;
 - what was answered to its questions, and the folder with the files of pictures.
 
 **Out** come:
@@ -177,7 +177,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `borrowed.rs`, `letters.rs` | Which of the fonts each word is set in; Typst asked for letters |
 | `syllables.rs` | Where a word may be divided, by the rules of its language: those of a library, or of a file that was made for TeX (`resources/hyphenation/`) |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
-| `own.rs` | A text of its own in a box: which design holds in it, and what its elements are there |
+| `own.rs` | A text of its own in a box: which design holds in it, by which kinds it is read, and what its elements are there |
 | `within.rs` | The design that holds within one element |
 | `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
 | `adjusting.rs` | What is said of one place alone, among it which places are tied and where the pages that are kept began |
@@ -648,7 +648,10 @@ it would be where it stands in the tree. Its levels are counted from it, and wha
 numbered by itself: its notes stand in its box, or in the box for notes of the page, which those of one that stands
 by its line come too late for. It looks as the document whose pages it is on, without the levels, the numbers and the other parts
 of that, or as a document type of its own (`Nearer::types`), with what is said within it over
-that. It can do what the running text can: a page that ends in it, numberings of the elements in
+that. The kinds that it is read by go with that design: they are those of the document, or, of one with a type of its own, its
+own (`Nearer::kinds`), where they are others. So whoever asks something of a kind in one text asks the list of that (`Reader::own`,
+`Reader::kinds_in`), and that of the document only of the document as a whole. In the running text an element with a type of
+its own has the design and the kinds of the document, as all else there. It can do what the running text can: a page that ends in it, numberings of the elements in
 it, but none of the document type, pages of its own for an element in it (`uses/#<id>`, where those
 have a box for it), and the rules of how pages end. What an element of it is by the tree is
 kept for a contents that lists it from outside (`ByTree`). It is there where its name is printed, in the order of the row; but

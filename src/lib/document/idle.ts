@@ -11,6 +11,8 @@ import { partSpec } from '$lib/project/model/parts';
 import { asStep, fromStep } from './design-paths';
 import { documents, isTypeset } from './documents.svelte';
 import { isAnother } from './held-types.svelte';
+import { kindsKept } from './kinds-whole';
+import { withChanges } from './laid';
 
 /**
  * What is said to hold within the elements under `at` that a design has
@@ -86,7 +88,9 @@ export function setAsIdle(project: Project, at: string, design: Design): Map<str
 /**
  * The same where the type chosen is another than the one the document has;
  * nothing where it is not, nor of an element that was not typeset: what holds
- * in it does so on the pages of what is typeset over it, as before.
+ * in it does so on the pages of what is typeset over it, as before. A kind that
+ * the type has not stays in the document, and what is said of it in an element
+ * holds as it did.
  */
 export async function idleWith(
   project: Project,
@@ -97,7 +101,7 @@ export async function idleWith(
   const none = { adjusted: new Map(), setAs: new Map() };
   if (!isTypeset(project, at) || !isAnother(project, at, chosen)) return none;
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
-  return held?.design
-    ? { adjusted: idleUnder(project, at, held.design), setAs: setAsIdle(project, at, held.design) }
-    : none;
+  if (!held?.design) return none;
+  const design = withChanges(held.design, kindsKept(project, at, held));
+  return { adjusted: idleUnder(project, at, design), setAs: setAsIdle(project, at, design) };
 }

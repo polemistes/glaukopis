@@ -47,7 +47,7 @@ export async function chooseTypeTold(
     ? choicesOf(project, at).filter((choice) => choice.own)
     : [];
   const goes = [
-    ...changesTold(project, at, goesWith(project, at, id)),
+    ...changesTold(project, at, await goesWith(project, at, id, options)),
     ...choices.map((choice) => t('pages-type-goes-choice', { name: choiceName(choice) })),
   ];
   const { adjusted, setAs } = await idleWith(project, at, id, options);

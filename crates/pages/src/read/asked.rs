@@ -19,12 +19,14 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::adjusting::Nearer;
 use super::design::Design;
 use super::made::Details;
 use super::order::{Stretch, in_order};
+use super::own;
 use glaukopis_document::breaks;
 use glaukopis_document::parts::GeneratedPart;
-use glaukopis_document::{Block, Document, Inline, walk_printed};
+use glaukopis_document::{Block, Document, Inline, OwnKind, walk_printed};
 
 /// What must be asked before a document is read.
 #[derive(Debug, Default)]
@@ -143,8 +145,8 @@ fn asked_as(tex: &str) -> String {
 }
 
 /// Goes through what is printed of an element, every line of text and every
-/// block, in the order it is read in.
-fn through<'a>(s: &Stretch<'a>, doc: &Document, line: &mut dyn FnMut(&'a [Inline]), tex: &mut dyn FnMut(&str)) {
+/// block, in the order it is read in. `own` are the kinds that it is read by.
+fn through<'a>(s: &Stretch<'a>, own: &[OwnKind], line: &mut dyn FnMut(&'a [Inline]), tex: &mut dyn FnMut(&str)) {
     if let Some(heading) = s.heading {
         line(heading);
     }
@@ -153,12 +155,13 @@ fn through<'a>(s: &Stretch<'a>, doc: &Document, line: &mut dyn FnMut(&'a [Inline
             tex(written);
         }
     };
-    walk_printed(s.blocks, &doc.kinds, &mut display, line);
+    walk_printed(s.blocks, own, &mut display, line);
 }
 
-/// All that must be asked of a document before it is read.
-pub fn questions<'a>(doc: &'a Document, design: &Design) -> Questions<'a> {
+/// All that must be asked of a document before it is read, with what is said of less than the whole of it.
+pub fn questions<'a>(doc: &'a Document, design: &Design, nearer: &Nearer) -> Questions<'a> {
     let stretches = &in_order(doc, design);
+    let kinds = own::kinds_of_each(stretches, design, nearer);
     let mut wanted: Vec<(bool, String)> = Vec::new();
     let mut lines: Vec<Vec<&[Inline]>> = Vec::new();
     let mut display = Vec::new();
@@ -171,9 +174,10 @@ pub fn questions<'a>(doc: &'a Document, design: &Design) -> Questions<'a> {
             }
         }
     }
-    for stretch in stretches {
+    for (stretch, own) in stretches.iter().zip(&kinds) {
         let mut here = Vec::new();
-        through(stretch, doc, &mut |line| here.push(line), &mut |tex| display.push((true, tex.trim().to_owned())));
+        let own = own.as_deref().unwrap_or(&doc.kinds);
+        through(stretch, own, &mut |line| here.push(line), &mut |tex| display.push((true, tex.trim().to_owned())));
         here.iter().for_each(|line| inline(line, &mut wanted));
         // The title that a title page prints stands nowhere else.
         if stretch.makes {

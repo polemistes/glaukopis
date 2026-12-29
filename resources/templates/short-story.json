@@ -69,7 +69,16 @@
       "heading-section": {"weight": 700, "before": 28, "after": 0}
     },
     "levels": ["section"],
-    "parts": {"section": {"numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}},
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "break": {"name": "@editor-break"},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -132,17 +141,8 @@
   ],
   "contents": [{"part": "title-page"}, {"part": "body"}],
   "kinds": [],
-  "passageKinds": ["break"],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution",
-    "8": "break"
-  },
+  "passageKinds": ["text", "quote", "break", "draft"],
+  "kindKeys": {"1": "quote", "3": "item", "4": "numbered", "8": "break"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

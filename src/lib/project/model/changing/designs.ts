@@ -115,50 +115,44 @@ export interface PagesSaid {
 }
 
 /**
- * A path of the design with a kind of the writer's own named by the id that
- * `kind` gives it: its style, `styles/<id>`, with what is said of it at a depth,
- * `styles/<id>-2`, and of its sign, `styles/<id>-sign`; and what else is said of
- * it, `kinds/<id>`. An id has no hyphen in it.
+ * Whether a style is of a kind: the one of its own, by its id, or one that is named from that. Those say how it looks at a
+ * depth, `quote-2`, and where it is ticked, `todo-done`; how its sign looks, `item-sign`; and how it looks where it stands
+ * after another, `attribution-after-quote`.
  */
-export function kindRenamed(path: string, kind: (id: string) => string): string {
-  return path.replace(
-    /^(styles|kinds)\/([^/-]+)/,
-    (_, under: string, id: string) => `${under}/${kind(id)}`,
-  );
-}
+export const isStyleOf = (style: string, kind: string): boolean =>
+  style.startsWith(kind) && /^(-\d+|-done)?(-sign|-after-.+)?$/.test(style.slice(kind.length));
 
-/** Which kinds of paragraph a numbering counts, with those of the writer's own named so. */
-export const ticksRenamed = <T>(ticks: T, kind: (id: string) => string): T =>
-  record(ticks)
-    ? (Object.fromEntries(Object.entries(ticks).map(([id, on]) => [kind(id), on])) as T)
-    : ticks;
-/** A numbering with them named so. */
-export const numberingRenamed = <T>(of: T, kind: (id: string) => string): T =>
-  record(of) && 'kinds' in of ? { ...of, kinds: ticksRenamed(of.kinds, kind) } : of;
+/** One word of a design with the kinds named so: an id, the name of a style of it, or a path with either in it. */
+const wordRenamed = (word: string, kind: (id: string) => string): string =>
+  word
+    .split('/')
+    .map((step) =>
+      step
+        .split('-after-')
+        .map((style) => {
+          if (kind(style) !== style) return kind(style);
+          const [, of, rest] = /^(.+?)((?:-\d+|-done)?(?:-sign)?)$/s.exec(style) ?? [];
+          return of ? kind(of) + rest : style;
+        })
+        .join('-after-'),
+    )
+    .join('/');
 
-/** A design, or a piece of one, with the kinds of the writer's own named so, also those that keys give and that numberings count. */
-export function kindsRenamed<T extends object>(design: T, kind: (id: string) => string): T {
-  const out = { ...design } as Record<string, unknown>;
-  for (const under of ['styles', 'kinds'])
-    if (record(out[under]))
-      out[under] = Object.fromEntries(
-        Object.entries(out[under]).map(([name, said]) => [
-          kindRenamed(`${under}/${name}`, kind).slice(under.length + 1),
-          said,
-        ]),
-      );
-  if (record(out.keys))
-    out.keys = Object.fromEntries(
-      Object.entries(out.keys).map(([digit, of]) => [digit, keyRenamed(of, kind)]),
-    );
-  if (record(out.numberings))
-    out.numberings = Object.fromEntries(
-      Object.entries(out.numberings).map(([id, of]) => [id, numberingRenamed(of, kind)]),
-    );
-  return out as T;
+/**
+ * What a design says, all of it, a piece of it or a path in it, with the kinds of the writer's own named by the ids that
+ * `kind` gives them, wherever it names one: by what is said of it and of how it looks (`isStyleOf`), by a key, by what a
+ * numbering counts, and by what says it by its id, as which kind another is based on, which one is the ordinary, which
+ * kind of words one begins with, and which style a box is set in. Such an id is made up, and nothing else that a design says
+ * is one: so every word is looked at, whatever it is of.
+ */
+export function kindsRenamed<T>(said: T, kind: (id: string) => string): T {
+  if (typeof said === 'string') return wordRenamed(said, kind) as T;
+  if (Array.isArray(said)) return said.map((one: unknown) => kindsRenamed(one, kind)) as T;
+  if (!record(said)) return said;
+  return Object.fromEntries(
+    Object.entries(said).map(([name, one]) => [wordRenamed(name, kind), kindsRenamed(one, kind)]),
+  ) as T;
 }
-const keyRenamed = (of: unknown, kind: (id: string) => string) =>
-  typeof of === 'string' ? kind(of) : of;
 
 /** What a file or another program says of the pages of an element, as an element can hold it; nothing where there is nothing. */
 export function cleanPagesSaid(value: unknown): PagesSaid | null {
@@ -524,7 +518,7 @@ export const designChanges = {
   /**
    * Has an element say of its pages what another said (`pagesCarried`), once it has the text of that: part of the
    * change that makes it. `point` gives the id that an element, an image, a tie or a box drawn has here, and `kind`
-   * that of a kind of paragraph or of words of the writer's own, whose look is said by its id.
+   * that of a kind of paragraph or of words of the writer's own, which what is said names by its id.
    */
   takePages(
     this: Project,
@@ -541,21 +535,13 @@ export const designChanges = {
       [WITHIN, said.within],
     ] as const)
       for (const [path, value] of Object.entries(changes ?? {})) {
-        // The pages of one element, which are said of it by its id; and the style of a kind, by its.
-        const there = kindRenamed(
-          path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id)),
-          kind,
-        );
+        // The pages of one element are said of it by its id.
+        const there = path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id));
         const now = pointed(value, point, path.endsWith('/carries'));
-        const named = /^numberings\/[^/]+\/kinds$/.test(path)
-          ? ticksRenamed(now, kind)
-          : path.startsWith('keys/')
-            ? keyRenamed(now, kind)
-            : now;
-        n.set(under + there, named);
+        n.set(under + kindsRenamed(there, kind), kindsRenamed(now, kind));
       }
     for (const one of said.adjusted ?? []) {
-      const now = pointed(one.said, point);
+      const now = kindsRenamed(pointed(one.said, point), kind);
       // Half of a tie names the element of the other half: its copy, where that was copied with it. Else
       // it names the one it named, and ties nothing where that is not in this document.
       if (one.on === 'tie' && typeof now.with === 'string') now.with = point(now.with);

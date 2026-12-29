@@ -3,7 +3,10 @@
 // the fields of src/lib/api/templates.ts, that its contents name only the
 // generated parts and the kinds of elements of the catalogue, its
 // kinds of passage only those there are, the keys of its kinds digits that
-// give kinds of paragraph of the catalogue or of its own (0 only text),
+// give kinds of paragraph of the catalogue (0 only text), that a type which
+// says its kinds in its design says all of them, each with its name as a word
+// of the program and in one of the two menus at least, with its ordinary one
+// among them and no key for a kind that it does not have,
 // its group one of the groups, its outputs only the targets there are, that what it is based on exists, that
 // the reference style it names exists, that its design is an object,
 // that each option of its choices is an id with a piece of design (the
@@ -32,23 +35,29 @@ const FIELDS = new Set([
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
 const SOURCE_FIELDS = ['name', 'url', 'checked', 'confidence', 'notes'];
 const GROUPS = new Set(['plain', 'article', 'book', 'fiction', 'stage', 'poetry', 'other', 'journal', 'publisher', 'style-guide', 'own']);
+/** The groups that are left aside for now (`src/lib/document/publication-types.svelte.ts`). */
+const NOT_OFFERED = new Set(['journal', 'publisher', 'style-guide']);
 const PARTS = new Set(['half-title', 'title-page', 'keywords', 'contents', 'list-of-figures', 'list-of-tables', 'body', 'notes', 'bibliography']);
 const KINDS = new Set([
   'front-section', 'back-section', 'own-page', 'cover',
   'abstract', 'dedication', 'epigraph', 'copyright', 'foreword', 'preface', 'cast', 'setting', 'standfirst', 'recipient',
   'acknowledgements', 'appendix', 'afterword', 'glossary', 'about-the-author', 'signature', 'blurb',
 ]);
-const PASSAGE_KINDS = new Set([
-  'text', 'quote', 'list', 'numbered', 'attribution', 'epigraph', 'verse', 'speaker', 'direction',
-  'scene', 'action', 'character', 'dialogue', 'parenthetical', 'transition',
-  'headword', 'gloss', 'code', 'break', 'draft',
-]);
-/** The kinds of paragraph of the catalogue, by their ids as they are now: what a key may give. */
+/** The points of lists: what every text has, and no kinds that a type says. */
+const POINTS = new Set(['item', 'numbered', 'todo']);
+/** The kinds of paragraph of the catalogue that a type can bring, and those of words. */
 const PARAGRAPH_KINDS = new Set([
-  'text', 'quote', 'item', 'numbered', 'attribution', 'epigraph', 'line', 'speaker', 'direction',
+  'text', 'quote', 'attribution', 'epigraph', 'line', 'speaker', 'direction',
   'scene', 'action', 'character', 'dialogue', 'parenthetical', 'transition',
   'headword', 'gloss', 'code', 'break', 'draft',
 ]);
+const WORD_KINDS = new Set(['foreign', 'title', 'term', 'mention']);
+/** What the design of a type says of a kind: the menu of paragraphs is not among it, since `passageKinds` says that. */
+const KIND_FIELDS = new Set(['name', 'basedOn', 'begins', 'wordsMenu', 'printed', 'asWritten']);
+/** The words that the window names the kinds by, each as a sign for it. */
+const KIND_NAMES = new Set(
+  [...readFileSync(join(root, '..', 'locales', 'en', 'editor.ftl'), 'utf8').matchAll(/^(editor-[\w-]+) =/gm)].map(([, name]) => `@${name}`),
+);
 const REQUIREMENT_FIELDS = ['words', 'abstractWords', 'keywords', 'anonymous', 'note'];
 /** Said where the notes are counted in the limit of words, and nowhere else. */
 const WITH_NOTES = 'withNotes';
@@ -210,7 +219,24 @@ for (const file of files) {
     for (const kind of inContents) if (!template.kinds.includes(kind)) fault(file, `the contents place ${kind}, which kinds does not list`);
   }
   if (!Array.isArray(template.passageKinds)) fault(file, 'passageKinds is not a list');
-  else for (const kind of template.passageKinds) if (!PASSAGE_KINDS.has(kind)) fault(file, `not a kind of passage: ${kind}`);
+  else for (const kind of template.passageKinds) if (!PARAGRAPH_KINDS.has(kind)) fault(file, `not a kind of paragraph: ${kind}`);
+  // The kinds that it brings, each with all that is said of it. Those that are not offered for now say none.
+  const inMenu = Array.isArray(template.passageKinds) ? template.passageKinds : [];
+  const { kinds: brings, ordinary } = template.design ?? {};
+  if (brings !== undefined) {
+    if (!brings || typeof brings !== 'object' || Array.isArray(brings)) fault(file, 'the kinds of the design are not an object');
+    else {
+      for (const [kind, said] of Object.entries(brings)) {
+        if (!PARAGRAPH_KINDS.has(kind) && !WORD_KINDS.has(kind)) fault(file, `brings a kind there is not: ${kind}`);
+        for (const field of Object.keys(said ?? {})) if (!KIND_FIELDS.has(field)) fault(file, `says of ${kind} what is not said of a kind: ${field}`);
+        if (!KIND_NAMES.has(said?.name)) fault(file, `the name of ${kind} is no word of the program: ${said?.name}`);
+        if (said?.basedOn !== undefined && !Object.hasOwn(brings, said.basedOn)) fault(file, `${kind} is based on a kind that the type does not bring: ${said.basedOn}`);
+        if (!inMenu.includes(kind) && said?.wordsMenu !== true) fault(file, `${kind} stands in neither menu`);
+      }
+      for (const kind of inMenu) if (!Object.hasOwn(brings, kind)) fault(file, `the menu has a kind that the type does not bring: ${kind}`);
+    }
+    if (!inMenu.includes(ordinary)) fault(file, `the ordinary kind is none that the type brings: ${ordinary}`);
+  } else if (!NOT_OFFERED.has(template.group)) fault(file, 'brings no kinds, not even its ordinary one');
   if (template.kindKeys !== undefined) {
     const keys = template.kindKeys;
     if (!keys || typeof keys !== 'object' || Array.isArray(keys)) fault(file, 'kindKeys is not an object');
@@ -219,8 +245,8 @@ for (const file of files) {
       for (const [digit, kind] of Object.entries(keys)) {
         if (!/^[0-9]$/.test(digit)) fault(file, `kindKeys has a key that is not a digit: ${digit}`);
         else if (digit === '0' && kind !== 'text') fault(file, `Ctrl+Alt+0 is text, not ${kind}`);
-        else if (!PARAGRAPH_KINDS.has(kind) && !(template.passageKinds ?? []).includes(kind)) {
-          fault(file, `Ctrl+Alt+${digit} gives what is no kind of paragraph: ${kind}`);
+        else if (!POINTS.has(kind) && !(brings ? inMenu.includes(kind) : PARAGRAPH_KINDS.has(kind))) {
+          fault(file, `Ctrl+Alt+${digit} gives what is no kind of paragraph there: ${kind}`);
         } else if (given.has(kind)) fault(file, `${kind} has two keys`);
         given.add(kind);
       }

@@ -185,6 +185,8 @@
   });
   const body = $derived(s?.kind === 'body');
   const name = $derived(s?.kind === 'title');
+  /** The element whose text has the cursor, or, where none has it, the one in view: its document sets the tools. */
+  const element = $derived(elementOf(s?.view) ?? s?.element ?? at ?? null);
   /** The kind of words at the cursor, or the first in what is selected. One of the writer's own that was deleted is none. */
   const wordKind = $derived.by(() => {
     const kind = s ? kindMarkOf(s.view.state) : null;
@@ -194,8 +196,8 @@
   const wordsLabel = $derived(
     wordKind
       ? wordKind.name === 'foreign' && wordKind.lang
-        ? `${nameOf(project, 'foreign')}: ${languageName(wordKind.lang)}`
-        : nameOf(project, wordKind.name)
+        ? `${nameOf(project, 'foreign', element)}: ${languageName(wordKind.lang)}`
+        : nameOf(project, wordKind.name, element)
       : t('editor-words-kind'),
   );
   /** The language of the passage at the cursor, or the first in what is selected, where it has one of its own. */
@@ -247,8 +249,6 @@
   /** Whether what is selected has any of the marks of the menu Marks: bold and italic have their own buttons. */
   const marked = $derived(!!s && MARKS.some((m) => s.marks[m.name]));
 
-  /** The element whose text has the cursor, or, where none has it, the one in view: its document sets the tools. */
-  const element = $derived(elementOf(s?.view) ?? s?.element ?? at ?? null);
   /** What is said of that element as a document, with what it inherits, and from where. */
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
@@ -692,7 +692,7 @@
    */
   function wordsItems(view: EditorView): MenuItem[] {
     const ofWords = (id: string): MenuItem => ({
-      label: nameOf(project, id),
+      label: nameOf(project, id, element),
       hint: specOf(id)?.hint(),
       icon: iconOf(id),
       checked: wordKind?.name === id,

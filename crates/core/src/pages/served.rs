@@ -69,7 +69,8 @@ pub struct Wanted {
     /// What is said otherwise than its design, each by its path: each of
     /// these is laid on what those before it came to.
     pub changes: Vec<Said>,
-    /// What is said within an element of it, and of one place alone; and the designs of those that have a type of their own.
+    /// What is said within an element of it, and of one place alone; and the designs and the kinds of those that have a
+    /// type of their own.
     pub nearer: NearerSaid,
     pub tools: Tools,
     pub resources: PathBuf,
@@ -355,7 +356,7 @@ fn read(wanted: &Wanted, design: &Design, nearer: &Nearer, dir: &Path, stop: &At
         stop,
     };
     let document = wanted.document.for_readers();
-    let (answers, _) = ask_of_others(&document, &questions(&document, design), &means)?;
+    let (answers, _) = ask_of_others(&document, &questions(&document, design, nearer), &means)?;
     Ok(read_with(&document, design, nearer, answers, wanted.pictures.as_deref()))
 }
 

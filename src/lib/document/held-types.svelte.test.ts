@@ -3,6 +3,7 @@ import type { Template, TemplateSummary } from '$lib/api/templates';
 import { designAt } from './designs';
 import { makePortable, portable } from '$lib/projects/portable';
 import { leanDocument } from '$lib/project/model/document';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { Project } from '$lib/project/model/project.svelte';
 import { writeBody } from '$lib/project/model/blocks';
 import { field, fillBody, paragraph } from '$lib/project/model/text';
@@ -28,6 +29,8 @@ let types: Record<string, Template> = {};
 let sizes: Record<string, number> = {};
 /** What the captions of each begin with. */
 let begins: Record<string, { figure?: string; equation?: string }> = {};
+/** What the design of each says besides. */
+let designs: Record<string, Record<string, unknown>> = {};
 
 const mapped = <T, U>(of: Record<string, T>, to: (one: T) => U) =>
   Object.fromEntries(Object.entries(of).map(([id, one]) => [id, to(one)]));
@@ -36,6 +39,7 @@ function fresh() {
   types = { plain: type('plain'), journal: type('journal'), mine: type('mine') };
   sizes = { plain: 12, journal: 11, mine: 13 };
   begins = {};
+  designs = {};
 }
 fresh();
 
@@ -61,6 +65,7 @@ vi.mock('$lib/api/templates', async (original) => ({
   templatesDesign: async (id: string) => ({
     styles: { text: { size: sizes[id] } },
     ...(begins[id] ? { captions: mapped(begins[id], (text) => ({ text })) } : {}),
+    ...designs[id],
   }),
   templatesGet: async (id: string) => {
     if (!types[id]) throw new Error(`the document type “${id}” is not there`);
@@ -75,7 +80,8 @@ vi.mock('$lib/api/documents', async (original) => ({
 
 const { documents, documentRequest, isTypeset, templateName, typesetAt, typesetOver } =
   await import('./documents.svelte');
-const { chooseType, holdTypes, typesetFrom } = await import('./held-types.svelte');
+const { chooseType, goesWith, holdTypes, typesetFrom } = await import('./held-types.svelte');
+const { designNow } = await import('./held-choices');
 const { holdStyles } = await import('$lib/styles/held-styles.svelte');
 
 /** Lets what was asked of the mocked core arrive, and what follows it run. */
@@ -380,6 +386,70 @@ describe('a document holds its type as it was when it was chosen', () => {
     delete types.mine;
     await changedOnTheComputer();
     expect(sizeAt(q, copy)).toBe(13);
+  });
+});
+
+describe('the kinds of a document that is given another type', () => {
+  it('are those of the new type in full, and each that this has not stays as it was, in one step of undo', async () => {
+    fresh();
+    const aside = { italic: true, colour: '@pale' };
+    designs = {
+      journal: {
+        colours: { pale: '#ccc' },
+        keys: { '1': 'aside' },
+        kinds: {
+          quote: { name: 'Quotation', menu: true },
+          aside: { name: 'Aside', basedOn: 'quote', printed: false },
+        },
+        styles: { quote: { size: 9 }, aside, 'aside-after-quote': { before: 4 } },
+      },
+      mine: {
+        kinds: { quote: { name: 'Quote', asWritten: true } },
+        // It says something of the one that it has not.
+        styles: { quote: { size: 8 }, aside: { weight: 700 }, 'aside-sign': { size: 6 } },
+      },
+    };
+    await changedOnTheComputer();
+    const p = await aDocument('journal');
+    const lament = p.createPassageKind({ name: 'Lament', family: 'paragraph', basedOn: 'aside' })!;
+    const goes = { 'styles/quote/size': 11, 'kinds/quote/printed': false, 'keys/2': 'aside' };
+    p.sayDesign(PROJECT, {
+      ...goes,
+      'styles/aside/size': 10,
+      'kinds/aside/menu': true,
+      [`styles/${lament}/italic`]: true,
+    });
+    const said = () => [kindsAt(p, PROJECT), designNow(p, PROJECT)];
+    const before = said();
+    expect(await goesWith(p, PROJECT, 'mine')).toEqual(goes);
+
+    await chooseType(p, PROJECT, 'mine');
+    expect(kindsAt(p, PROJECT)).toEqual([
+      { id: 'quote', name: 'Quote', family: 'paragraph', basedOn: '', asWritten: true },
+      { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: 'quote', printed: false },
+      p.passageKinds[0],
+    ]);
+    const now = designNow(p, PROJECT);
+    expect(now).toMatchObject({ colours: { pale: '#ccc' }, kinds: { aside: { menu: true } } });
+    expect(now.keys).toBeUndefined();
+    expect(now.styles).toEqual({
+      quote: { size: 8 },
+      aside: { ...aside, size: 10 },
+      'aside-sign': {},
+      'aside-after-quote': { before: 4 },
+      [lament]: { italic: true },
+    });
+    p.undo();
+    expect(said()).toEqual(before);
+
+    // Back to the type that has it, all of it is that of the type, and only what was adjusted is told of.
+    p.redo();
+    expect(await goesWith(p, PROJECT, 'journal')).toEqual({
+      'styles/aside/size': 10,
+      'kinds/aside/menu': true,
+    });
+    await chooseType(p, PROJECT, 'journal');
+    expect(p.designSaid(PROJECT)).toEqual({ [`styles/${lament}/italic`]: true });
   });
 });
 

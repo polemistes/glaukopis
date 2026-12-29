@@ -43,7 +43,7 @@ pub(crate) fn read_whole(
     style: &str,
     pictures: Option<PathBuf>,
 ) -> Read {
-    let answers = answered(doc, style, &questions(doc, design));
+    let answers = answered(doc, style, &questions(doc, design, nearer));
     read(doc, design, nearer, answers, pictures.as_deref())
 }
 

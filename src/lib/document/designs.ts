@@ -13,6 +13,8 @@
  */
 
 import type { DesignChanges, PagesRequest } from '$lib/api/pages';
+import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf, isTypeset, type TypeHolder } from './documents.svelte';
 
@@ -147,9 +149,15 @@ export function designAt(project: Project, at: string, document: Elements): Desi
       const all = [...said, within[id] ?? {}].reduce(laidOver);
       if (Object.keys(all).length) within[id] = all;
     }
-    // One that a box shows is set by its own type there.
-    for (const id of typeset.filter((id) => there.has(id)).sort())
-      types[id] = ofOwnPages(project, holderOf(project, id));
+    // One that a box shows is set by its own type there, and read by its own kinds.
+    const kinds = kindsAt(project, at);
+    for (const id of typeset.filter((id) => there.has(id)).sort()) {
+      const own = kindsAt(project, id);
+      types[id] = {
+        ...ofOwnPages(project, holderOf(project, id)),
+        ...(own === kinds ? {} : { kinds: kindsCarried(own) }),
+      };
+    }
   }
   return {
     ...designOf(project, at),

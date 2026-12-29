@@ -183,12 +183,25 @@ export function specOf(id: string): KindSpec | undefined {
 }
 
 /**
- * The name of a kind: of the catalogue by its words, or of the writer's
- * own by its name. One that is neither, of the writer's own that was deleted
- * since, is set as the ordinary kind, and is called so.
+ * What a list of kinds calls one of its kinds, as it is said to the writer. A name that begins with an at-sign is one of
+ * the program's words, by the name of its message (`@editor-verse`), and is said in the language of the window: so a kind
+ * that a document type brings is called *Speaker* or *Replikk*. Any other name is as it was written. Nothing, where the
+ * list has no name of it, or a word that there is none of.
+ */
+export function nameSaid(name: string | undefined): string | undefined {
+  if (!name?.startsWith('@')) return name || undefined;
+  const word = name.slice(1);
+  return has(word) ? t(word) : undefined;
+}
+
+/**
+ * The name of a kind: what the list of its document calls it, and else of
+ * the catalogue by its words. One that is neither, of the writer's own that
+ * was deleted since, is set as the ordinary kind, and is called so.
  */
 export function kindName(id: string, own: readonly { id: string; name?: string }[] = []): string {
-  const named = (one: string) => specOf(one)?.label() ?? own.find((k) => k.id === one)?.name;
+  const named = (one: string) =>
+    nameSaid(own.find((k) => k.id === one)?.name) ?? specOf(one)?.label();
   return named(id) ?? named(ordinaryKind()) ?? '';
 }
 

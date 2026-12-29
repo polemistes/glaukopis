@@ -3,8 +3,9 @@
 // says how). A copy of each is opened here. Before anything else is shown this version says that documents were made by an
 // earlier version, with Convert and Quit, and nothing is written; Convert converts them (`src/lib/home/shaping.ts`,
 // `src/lib/project/model/earlier/`): every word that a document held is in it afterwards, nothing in it is of a shape that
-// is no longer read, the document as it was is among its earlier versions, it opens with its text shown and nothing said,
-// and at the start after that nothing is asked and nothing written.
+// is no longer read, its design says a name of every kind that its texts are of, which the program had for all documents then,
+// the document as it was is among its earlier versions, it opens with its text shown and nothing said, and at the start after
+// that nothing is asked and nothing written.
 // Where Snippets held anything, it asks for that too, after the documents, and makes a document in the Inbox of each snippet
 // and each stack (`src/lib/notebook/converting.ts`; what becomes of folders and images is in `converting.mjs`): each has every
 // word that the program reads of it in Snippets, holds nothing of a shape that is no longer read, and opens; and Snippets
@@ -177,6 +178,32 @@ function oldShapesIn(doc) {
   return [...found];
 }
 
+/** The kinds that every text can have, and no document says: the points of a list, by an earlier name too, and the captions. */
+const OF_EVERY_TEXT = ['text', 'item', 'list', 'numbered', 'todo', 'caption', 'table-caption', 'caption-number'];
+/**
+ * The kinds that the texts of a project are of and their documents say no name of, but for the writer's own. The document of an
+ * element is that of the nearest at or over it that says a document type, and else that of the top.
+ */
+function kindsUnsaidIn(doc) {
+  const nodes = doc.getMap('nodes');
+  const own = doc.getMap('passageKinds');
+  const unsaid = new Set();
+  for (const id of nodes.keys()) {
+    let at = id;
+    while (at !== 'project' && !nodes.get(at).get('document')?.template) at = nodes.get(at).get('parent');
+    const of = (kind) => {
+      const now = kind === 'verse' ? 'line' : kind;
+      if (!now || OF_EVERY_TEXT.includes(now) || own.has(now)) return;
+      if (!nodes.get(at).get(`design:kinds/${now}/name`)) unsaid.add(now);
+    };
+    eachIn(doc, (part) => {
+      if (part instanceof Y.XmlText) for (const { attributes } of part.toDelta()) of(attributes?.kind?.name);
+      else if (part.nodeName === 'paragraph') of(part.getAttribute('kind'));
+    }, new Set([id]));
+  }
+  return [...unsaid];
+}
+
 /** Opens a document from the start screen, and says whether it opens and shows its text, with nothing said. */
 async function opens(app, name, { id, name: called }, was) {
   await app.home();
@@ -209,6 +236,8 @@ async function isWhole(app, name, { id, name: called }, was) {
   check(`${name}, “${called}”: every word is there (${sumOf(was)})`, lost.length === 0, lost.slice(0, 12).join(' '));
   const left = oldShapesIn(now);
   check(`${name}, “${called}”: nothing in it is of a shape that is no longer read`, left.length === 0, left.join(', '));
+  const unsaid = kindsUnsaidIn(now);
+  check(`${name}, “${called}”: it says the kinds that its texts are of`, unsaid.length === 0, unsaid.join(', '));
 }
 
 /** The data folders to go through: those named, or all that there are. */

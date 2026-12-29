@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { isEarlier } from '$lib/project/model/earlier/earlier';
 import { wordsOf } from '$lib/project/model/earlier/words';
 import { FORM, formOf, holdsOldShape } from '$lib/project/model/form';
@@ -313,6 +314,8 @@ describe('a text as an earlier version wrote it', () => {
       expect(wordsOf(there.doc).get(id)!.body).toEqual(was);
       expect(there.refs.has('porson')).toBe(true);
       expect(there.passageKind('ours')?.name).toBe('Ours');
+      // Of a kind that the program had, the document says itself what it was.
+      expect(kindsAt(there, id)).toContainEqual(expect.objectContaining({ id: 'line' }));
       // It opens, and there is nothing left to do as it does.
       expect(holdsOldShape(there.doc) || isEarlier(there.doc)).toBe(false);
     }

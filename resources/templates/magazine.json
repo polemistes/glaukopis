@@ -317,7 +317,15 @@
       "contents": {"like": "article"}
     },
     "levels": ["article", "section", "subsection"],
-    "contents": {"has": {"section": false, "subsection": false}}
+    "contents": {"has": {"section": false, "subsection": false}},
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -363,16 +371,8 @@
   ],
   "contents": [{"part": "contents"}, {"part": "body"}],
   "kinds": ["standfirst"],
-  "passageKinds": [],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
-  },
+  "passageKinds": ["text", "quote", "draft"],
+  "kindKeys": {"1": "quote", "3": "item", "4": "numbered"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

@@ -66,17 +66,25 @@ pub struct Holds {
     pub mark: u64,
     /// What was said of styles in the elements that it is made of, the nearest last. It is in the design already.
     of_styles: Vec<OfStyles>,
+    /// The kinds that what stands in it is read by, where they are not those of the document: of an element that has a type
+    /// of its own (`own.rs`).
+    kinds: Option<Arc<[OwnKind]>>,
 }
 
 impl Holds {
-    fn of(design: Design, of_styles: Vec<OfStyles>) -> Arc<Holds> {
+    fn of(design: Design, of_styles: Vec<OfStyles>, kinds: Option<Arc<[OwnKind]>>) -> Arc<Holds> {
         let mut h = DefaultHasher::new();
         serde_json::to_string(&design).unwrap_or_default().hash(&mut h);
-        Arc::new(Holds { design, mark: h.finish(), of_styles })
+        Arc::new(Holds { design, mark: h.finish(), of_styles, kinds })
     }
 
     /// A design with the changes of one more element laid on it. Gives back what of them could not be read too.
-    fn with(about: &Design, of_styles_about: &[OfStyles], changes: &Said) -> Option<(Arc<Holds>, Vec<String>)> {
+    fn with(
+        about: &Design,
+        of_styles_about: &[OfStyles],
+        kinds: Option<Arc<[OwnKind]>>,
+        changes: &Said,
+    ) -> Option<(Arc<Holds>, Vec<String>)> {
         let about = serde_json::to_value(about).unwrap_or_default();
         let (design, left_out) = Design::changed(about, changes).ok()?;
         let read = changes.iter().filter(|(path, _)| !left_out.contains(path));
@@ -85,7 +93,7 @@ impl Holds {
         if !said.is_empty() {
             all.push(said);
         }
-        Some((Holds::of(design, all), left_out))
+        Some((Holds::of(design, all, kinds), left_out))
     }
 }
 
@@ -110,7 +118,7 @@ impl Design {
     /// How a paragraph of a kind looks in a box: running text is of the style that the box says it is, and what the box says
     /// of its letters holds over that; and `within`, what is said within the element that it stands in, over both.
     pub fn in_box(&self, of: &BoxDesign, kind: &str, own: &[OwnKind], within: Option<&Said>) -> Look {
-        let holds = within.and_then(|within| Some(Holds::with(self, &[], within)?.0));
+        let holds = within.and_then(|within| Some(Holds::with(self, &[], None, within)?.0));
         let design = holds.as_ref().map_or(self, |holds| &holds.design);
         let style = of.text_style.as_deref().filter(|_| kind == ordinary_kind()).unwrap_or(kind);
         let mut said = design.paragraph(style, 0, own);
@@ -150,7 +158,7 @@ impl Within {
             let mut holds = open.last().map_or(0, |over| over.1);
             if let Some(changes) = stretch.element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
                 if let Some((with, left_out)) =
-                    Holds::with(out.design(holds).unwrap_or(whole), out.of_styles(holds), changes)
+                    Holds::with(out.design(holds).unwrap_or(whole), out.of_styles(holds), None, changes)
                 {
                     out.designs.push(with);
                     out.left_out.extend(left_out);
@@ -174,10 +182,16 @@ impl Within {
     }
 
     /// Takes in one more design, and gives back its number. `made_of` is the number of the one that it was made of, in
-    /// whose elements it holds too, where it was made of any.
-    pub(super) fn add(&mut self, design: Design, made_of: Option<usize>) -> usize {
-        let of_styles = made_of.map_or(Vec::new(), |nth| self.of_styles(nth).to_vec());
-        self.designs.push(Holds::of(design, of_styles));
+    /// whose elements it holds too: what stands in it is read by the same kinds.
+    pub(super) fn add(&mut self, design: Design, made_of: usize) -> usize {
+        self.designs.push(Holds::of(design, self.of_styles(made_of).to_vec(), self.kinds_of(made_of)));
+        self.designs.len()
+    }
+
+    /// The same of the design of an element that has a type of its own, which is made of no other, with the kinds of that
+    /// element where those are not the document's.
+    pub(super) fn add_typed(&mut self, design: Design, kinds: Option<&[OwnKind]>) -> usize {
+        self.designs.push(Holds::of(design, Vec::new(), kinds.map(Arc::from)));
         self.designs.len()
     }
 
@@ -204,7 +218,8 @@ impl Within {
             let mut holds = open.last().map_or(by, |over| over.1);
             if let Some(changes) = row[n].element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
                 // What could not be read was told of already.
-                let with = Holds::with(self.design(holds).unwrap_or(whole), self.of_styles(holds), changes);
+                let about = self.design(holds).unwrap_or(whole);
+                let with = Holds::with(about, self.of_styles(holds), self.kinds_of(holds), changes);
                 if let Some((with, _)) = with {
                     self.designs.push(with);
                     holds = self.designs.len();
@@ -218,6 +233,16 @@ impl Within {
     /// A design by its number; none for that of the document.
     pub fn design(&self, nth: usize) -> Option<&Design> {
         self.designs.get(nth.checked_sub(1)?).map(|holds| &holds.design)
+    }
+
+    /// The kinds that go with a design, by its number, where they are not those of the document.
+    pub(super) fn kinds_of(&self, nth: usize) -> Option<Arc<[OwnKind]>> {
+        self.designs.get(nth.checked_sub(1)?)?.kinds.clone()
+    }
+
+    /// The kinds that an element is read by, where they are not those of the document.
+    pub(super) fn kinds_in(&self, element: usize) -> Option<&[OwnKind]> {
+        self.designs.get(self.nth(element).checked_sub(1)?)?.kinds.as_deref()
     }
 
     /// What was said of styles in the elements that a design is made of, by its number, the nearest last.

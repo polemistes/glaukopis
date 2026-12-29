@@ -3,13 +3,16 @@ import { EditorView } from 'prosemirror-view';
 import { describe, expect, it } from 'vitest';
 import { ySyncPlugin } from 'y-prosemirror';
 import * as Y from 'yjs';
+import type { Template } from '$lib/api/templates';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { term } from '$lib/i18n';
+import { writeBody } from '../blocks';
 import { captionedOf, captionsOf } from '../captions';
 import { buildDocument } from '../document';
+import { kindsAt, ordinaryKindAt } from '../document-kinds';
 import { captionSide } from '../families';
 import { EarlierForm, FORM, formOf, holdsOldShape } from '../form';
-import { migrate } from '../migrate';
+import { LABELS_AS, migrate } from '../migrate';
 import { linesOf } from '../lines';
 import {
   countText,
@@ -100,7 +103,7 @@ describe('a document of an earlier version', () => {
     'is left as it is when that is done again before anything else is: %s',
     (name) => {
       const doc = docOf(ALL[name]);
-      expect(bringForward(doc, term)).toBe(name !== 'NOTHING');
+      expect(bringForward(doc, term)).toBe(true);
       const state = Y.encodeStateAsUpdate(doc);
       expect(isEarlier(doc)).toBe(false);
       expect(bringForward(doc, term)).toBe(false);
@@ -660,6 +663,103 @@ describe('the inline numbers of an earlier version', () => {
     expect(verse.content[0]).toMatchObject({ kind: 'place', marks: { strong: true } });
     const note = verse.content.at(-1) as { content: Inline[] };
     expect(note.content[1]).toEqual(t('327a', { strong: {} }));
+  });
+});
+
+describe('the kinds that an earlier version had for every document', () => {
+  const words = (kind: string, marks: Record<string, unknown> = {}) =>
+    paragraph([t(`Of ${kind}`, marks)], kind);
+  const kindOf = (id: string, name: string, more: Record<string, unknown> = {}) => ({
+    id,
+    name: `@editor-${name}`,
+    family: 'paragraph',
+    basedOn: '',
+    ...more,
+  });
+
+  /** A project with a chapter that is typeset by itself, with an element under it, and a letter that is of no kind but one. */
+  function project(isOfThen: boolean) {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const [one, chapter, letter] = ['One', 'Chapter', 'Letter'].map((title) =>
+      p.addChild(PROJECT, { title })!,
+    );
+    const under = p.addChild(chapter, { title: 'Under it' })!;
+    p.setDocument(chapter, { template: 'article' });
+    p.setDocument(letter, { template: 'letter' });
+    const aside = p.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: 'draft' })!;
+    const texts = {
+      [one]: [words('verse'), words('draft'), words('text', { kind: { name: 'title' } })],
+      [chapter]: [words('epigraph'), words('code'), words(aside)],
+      [under]: [words('numbered'), words('text', { kind: { name: 'speaker' } }), words('gone')],
+      [letter]: [words('text'), words('item'), words('caption')],
+    };
+    p.transact(() => {
+      for (const id in texts) writeBody(p.fragment(id, 'body')!, texts[id]);
+      if (isOfThen) p.doc.getMap('meta').delete(LABELS_AS);
+    });
+    return { p, one, chapter, under, letter, aside };
+  }
+
+  it('are said by each document, as many as its own texts are of, with what the program said of each', () => {
+    const { p, one, chapter, under, letter, aside } = project(true);
+    convert(p.doc);
+    const own = { id: aside, name: 'Aside', basedOn: 'draft' };
+    expect(kindsAt(p, one)).toMatchObject([
+      kindOf('draft', 'draft', { printed: false }),
+      // The id that a verse had before: the text has it still.
+      kindOf('line', 'verse'),
+      kindOf('title', 'title-of-work', { family: 'words' }),
+      own,
+    ]);
+    expect(p.fragment(one, 'body')!.toString()).toContain('kind="verse"');
+    // What a kind is based on is there too, also that of one of the writer's own.
+    expect(kindsAt(p, chapter)).toMatchObject([
+      kindOf('code', 'code', { asWritten: true }),
+      kindOf('draft', 'draft', { printed: false }),
+      kindOf('epigraph', 'epigraph', { basedOn: 'quote' }),
+      kindOf('quote', 'quotation'),
+      kindOf('speaker', 'speaker'),
+      own,
+    ]);
+    expect(kindsAt(p, under)).toBe(kindsAt(p, chapter));
+    expect(p.designSaid(chapter)).toMatchObject({
+      'kinds/code/menu': true,
+      'kinds/speaker/menu': true,
+      'kinds/speaker/wordsMenu': true,
+    });
+    expect([p.designSaid(letter), 'kinds/title/menu' in p.designSaid(PROJECT)]).toEqual([
+      {},
+      false,
+    ]);
+  });
+
+  it('are said with the ordinary one where a document holds a type that brings none, and of no project of this version', () => {
+    const { p, one, chapter } = project(false);
+    expect(isEarlier(p.doc)).toBe(false);
+    // But where the texts alone are of an earlier one, as what was in Snippets.
+    expect(isEarlier(p.doc, true)).toBe(true);
+    const type = { id: 'article', name: 'Article' } as Template;
+    const quote = { name: '@editor-quotation' };
+    p.holdType(chapter, { type, design: { kinds: { quote } } }, true);
+    expect(isEarlier(p.doc)).toBe(false);
+
+    p.holdType(chapter, { type, design: { kinds: { quote: { menu: true } } } }, true);
+    p.sayDesign(chapter, { 'kinds/code/name': 'Listing', 'kinds/quote/menu': false });
+    convert(p.doc);
+    expect(kindsAt(p, one).map(({ id }) => id)).toEqual([p.passageKinds[0].id]);
+    expect(kindsAt(p, chapter).map(({ id, name }) => [id, name])).toEqual([
+      ['quote', '@editor-quotation'],
+      ['code', 'Listing'],
+      ['draft', '@editor-draft'],
+      ['epigraph', '@editor-epigraph'],
+      ['speaker', '@editor-speaker'],
+      ['text', '@editor-text'],
+      [p.passageKinds[0].id, 'Aside'],
+    ]);
+    expect(p.designSaid(chapter)).toMatchObject({ ordinary: 'text', 'kinds/quote/menu': false });
+    expect(ordinaryKindAt(p, chapter)).toBe('text');
+    expect(isEarlier(p.doc)).toBe(false);
   });
 });
 

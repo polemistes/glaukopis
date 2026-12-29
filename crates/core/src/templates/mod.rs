@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::changes::{self, Area};
+use crate::document::kinds::{Point, ordinary_kind};
 use crate::error::{Error, IoContext, Result};
 use crate::tr;
 use glaukopis_pages::{Design, TEXT, laid_over};
@@ -243,7 +244,7 @@ pub struct Template {
     pub contents: Vec<ContentsItem>,
     /// The kinds of elements it puts in hand, by catalogue id.
     pub kinds: Vec<String>,
-    /// The kinds of paragraph and of words it puts in hand, by id.
+    /// The kinds that stand in its menu of paragraphs, by id. What each kind that it brings is, its design says.
     pub passage_kinds: Vec<String>,
     /// The kinds of paragraph Ctrl+Alt with a digit gives, by the digit, "1"
     /// to "9"; Ctrl+Alt+0 is text, said here or not.
@@ -305,8 +306,9 @@ pub(crate) fn brought(id: &str) -> Vec<crate::document::Section> {
 }
 
 /// A kind of paragraph or of words of the writer's own, as a type carries it:
-/// as the document has it (`OwnKind` in `src/lib/api/documents.ts`), with how
-/// it looks in the window, which the core does not read.
+/// as the project has it (`OwnKind` in `src/lib/api/documents.ts`), with how
+/// it looks in the window, which the core does not read. What the document says
+/// of it, as whether it is printed, is in the design of the type (`kinds/<id>`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct KindOfOwn {
@@ -333,9 +335,10 @@ const OWN_FIELDS: [&str; 9] =
     ["id", "name", "group", "description", "source", "basedOn", "design", "fonts", "ownKinds"];
 
 impl Template {
-    /// The root template: title page, body, notes, bibliography; no kinds;
-    /// no requirements; the document output with every target. The same as
-    /// `resources/templates/plain.json`, for where the file is not there.
+    /// The root template: the text and its notes; no kinds of elements, and of
+    /// paragraphs the ordinary one alone; no requirements; the document output
+    /// with every target. The same as `resources/templates/plain.json`, for
+    /// where the file is not there, but for its design.
     pub fn plain() -> Self {
         use GeneratedPart::{Body, Notes};
         Template {
@@ -344,19 +347,12 @@ impl Template {
             group: Group::Plain,
             // The text and where the notes go: it suggests no part.
             contents: [Body, Notes].into_iter().map(|part| ContentsItem::Part { part }).collect(),
-            // The kinds most writers reach for, after text, which is 0.
-            kind_keys: [
-                ("1", "quote"),
-                ("2", "line"),
-                ("3", "item"),
-                ("4", "numbered"),
-                ("5", "code"),
-                ("6", "epigraph"),
-                ("7", "attribution"),
-            ]
-            .into_iter()
-            .map(|(digit, kind)| (digit.to_owned(), kind.to_owned()))
-            .collect(),
+            passage_kinds: vec![ordinary_kind().into()],
+            // The points of lists, which every text has, after text, which is 0.
+            kind_keys: [("3", Point::Sign), ("4", Point::Number)]
+                .into_iter()
+                .map(|(digit, point)| (digit.to_owned(), point.kind().to_owned()))
+                .collect(),
             outputs: vec![Output::document()],
             style: Some("harvard-cite-them-right".into()),
             // The number of the page, for which the design that lies under all others has a box.
@@ -423,8 +419,8 @@ impl Template {
         self.fonts.sort();
         self.fonts.dedup();
         let mut seen = std::collections::BTreeSet::new();
-        self.own_kinds.retain(|k| id_ok(&k.id) && !k.name.trim().is_empty() && seen.insert(k.id.clone()));
-        self.own_kinds.truncate(60);
+        // All of them, however many: the design says things of each, and the texts of the document are of them.
+        self.own_kinds.retain(|k| !k.id.trim().is_empty() && !k.name.trim().is_empty() && seen.insert(k.id.clone()));
     }
 }
 
@@ -1088,8 +1084,10 @@ mod tests {
         assert!(sent.numberings().len() == 1 && of("manuscript").numberings().is_empty());
         for id in ["plain", "a", "gone", "../x"] {
             let mut design = templates.design_of(id);
-            // Of a chain that goes round the keys of the kinds are those of the plain document, which no pages read.
-            design.as_object_mut().unwrap().remove("keys");
+            // Of a chain that goes round the kinds in the menu and their keys are those of the plain document, which no pages read.
+            for of_the_window in ["keys", "kinds"] {
+                design.as_object_mut().unwrap().remove(of_the_window);
+            }
             assert_eq!(design, Design::plain_said(), "{id}");
         }
         // A list tells of the pages by the design, where there is one.
@@ -1124,10 +1122,14 @@ mod tests {
             designs.reverse();
             let under = designs.iter().fold(Design::plain_said(), |d, id| laid_over(&d, &file(id)["design"]));
             let mut whole = templates.design_of(&t.id);
-            // Which kinds of paragraph are in hand, and their keys, are the window's to read.
-            for of_the_window in ["keys", "kinds"] {
-                whole.as_object_mut().unwrap().remove(of_the_window);
+            // Which kinds of paragraph stand in the menu, and their keys, are beside the design in the file of a type, and
+            // are the window's to read.
+            whole.as_object_mut().unwrap().remove("keys");
+            let kinds = whole["kinds"].as_object_mut().unwrap();
+            for said in kinds.values_mut() {
+                said.as_object_mut().unwrap().remove("menu");
             }
+            kinds.retain(|_, said| *said != serde_json::json!({}));
             let besides: serde_json::Map<String, Value> = ["notes", "captions", "parts"]
                 .into_iter()
                 .filter(|name| under[*name] != whole[*name])
@@ -1317,11 +1319,14 @@ mod tests {
             KindOfOwn { id: "k1".into(), name: "Again".into(), ..Default::default() },
             KindOfOwn { id: "k2".into(), name: " ".into(), ..Default::default() },
         ];
+        let more = |n| KindOfOwn { id: format!("own-{n}"), name: format!("Kind {n}"), ..Default::default() };
+        mine.own_kinds.extend((1..=90).map(more));
         let saved = templates.save_own(mine).unwrap();
         assert_eq!(saved.id, "own-the-journal-of-northern-studies");
         let back = templates.get(&saved.id).unwrap();
         assert!(back.kind_keys.is_empty(), "nothing of what it was made from: {back:?}");
-        assert_eq!(back.own_kinds.iter().map(|k| k.name.as_str()).collect::<Vec<_>>(), ["Verse"]);
+        let kinds: Vec<_> = back.own_kinds.iter().map(|k| k.name.as_str()).collect();
+        assert_eq!((kinds.len(), &kinds[..2]), (91, &["Verse", "Kind 1"][..]), "each once, and all of them");
         let design = templates.design_of(&saved.id);
         assert_eq!(design, whole, "the design it was saved with, and nothing laid over it");
         let d = Design::deserialize(&design).unwrap();
@@ -1481,6 +1486,17 @@ mod bundled {
                     crate::document::kinds::entry_of(kind).is_some(),
                     "{name}: there is no kind of passage “{kind}”"
                 );
+            }
+            // The kinds that its design brings, its ordinary one among them, are said to be as the list has them.
+            let design = Design::deserialize(&templates.design_of(&name)).unwrap();
+            let brought = || design.kinds.iter().filter(|(_, said)| said.name.is_some());
+            assert!(brought().any(|(kind, _)| Some(kind) == design.ordinary.as_ref()), "{name}: no ordinary kind");
+            for (kind, said) in brought() {
+                let entry = crate::document::kinds::entry_of(kind);
+                let entry = entry.unwrap_or_else(|| panic!("{name}: there is no kind “{kind}”"));
+                assert_eq!(said.based_on.as_deref(), entry.based_on, "{name}: {kind}");
+                assert_eq!(said.printed, entry.unprinted.then_some(false), "{name}: {kind}");
+                assert_eq!(said.as_written, entry.as_written.then_some(true), "{name}: {kind}");
             }
             for (digit, kind) in &t.kind_keys {
                 let entry = crate::document::kinds::entry_of(kind);

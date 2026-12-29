@@ -511,8 +511,8 @@ pub struct Read {
     /// What each contents lists that asks what Word and Writer cannot make of
     /// the names alone, by the number of its element (`made.rs`).
     pub listed: HashMap<usize, Vec<Listed>>,
-    /// The kinds of paragraph and of words of the writer's own that it was read
-    /// with: what a kind is based on, when its look is asked for by itself.
+    /// The kinds of the document: what one is based on, when its look in the
+    /// design of the document is asked for by itself.
     pub own: Vec<OwnKind>,
 }
 
@@ -582,7 +582,8 @@ pub(crate) fn read_counted(
     let mut within = Within::of(row, design, &nearer.within);
     let mut row = row.to_vec();
     print_names(&mut row, &within);
-    let numbered = Arc::new(numbered(doc, design, &row));
+    let printed: HashSet<Option<&str>> =
+        row.iter().filter(|stretch| stretch.heading.is_some()).map(|stretch| stretch.element).collect();
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
     let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(|one| one.all_named(design)).collect();
     let (mut settled, pages) = settle(&row, design, &within, &drawn);
@@ -591,6 +592,7 @@ pub(crate) fn read_counted(
     once_for_each(&mut row, &mut settled, &mut within);
     own::settle(&mut row, &mut settled, &mut within, design, nearer);
     let row = &row[..];
+    let numbered = Arc::new(numbered(doc, design, &printed, row, &within));
     let mut reader = Reader {
         doc,
         row,
@@ -621,7 +623,7 @@ pub(crate) fn read_counted(
         targets: HashMap::new(),
         counts: Counts::default(),
         astray: 0,
-        noughts: noughts(row, &doc.kinds, design),
+        noughts: noughts(row, &within, &doc.kinds, design),
         listed: None,
         element: 0,
         text: kinds::ordinary_kind().into(),
@@ -703,11 +705,19 @@ pub(crate) fn read_counted(
     (out, reader.headings, things)
 }
 
-/// The numbers of the numberings of a document, those of its type among them. `row` has the names that are printed.
-fn numbered(doc: &Document, design: &Design, row: &[Stretch]) -> Numbered {
-    let printed: HashSet<Option<&str>> =
-        row.iter().filter(|stretch| stretch.heading.is_some()).map(|stretch| stretch.element).collect();
-    Numbered::of(doc, &design.numberings(), &|element| printed.contains(&element))
+/// The numbers of the numberings of a document, those of its type among them. `printed` are the elements whose names are,
+/// and each text is counted by the kinds that it is read by.
+fn numbered(
+    doc: &Document,
+    design: &Design,
+    printed: &HashSet<Option<&str>>,
+    row: &[Stretch],
+    within: &Within,
+) -> Numbered {
+    let its = row.iter().enumerate().filter_map(|(n, stretch)| Some((stretch.element?, within.kinds_in(n)?)));
+    let its: HashMap<&str, &[OwnKind]> = its.collect();
+    let kinds_of = |element: Option<&str>| its.get(element?).copied();
+    Numbered::of(doc, &design.numberings(), &|element| printed.contains(&element), &kinds_of)
 }
 
 fn about(doc: &Document) -> About {
@@ -883,6 +893,8 @@ pub(super) struct Reader<'a> {
     writes: Option<&'a Place>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
+    /// The kinds that what is read now is read by: those of the document, or of the element with a type of its own in whose
+    /// text it stands, which a box shows (`own.rs`). They change with the design.
     pub(super) own: &'a [OwnKind],
     pub(super) language: Option<&'a str>,
     pub(super) asked: Answers,
@@ -1041,10 +1053,16 @@ impl<'a> Reader<'a> {
         self.laid(&under, &[&Said::from_iter(said.map(|(name, value)| (name.to_owned(), value)))])
     }
 
-    /// From here on that design holds which does in an element.
+    /// From here on that design holds which does in an element, and the kinds that it is read by.
     pub(super) fn hold(&mut self, n: usize) {
         self.by = self.within.nth(n);
         self.design = self.within.design(self.by).unwrap_or(self.whole);
+        self.own = self.kinds_in(n);
+    }
+
+    /// The kinds that an element is read by, by its number in the row.
+    pub(super) fn kinds_in(&self, n: usize) -> &'a [OwnKind] {
+        self.within.kinds_in(n).unwrap_or(&self.doc.kinds)
     }
 
     /// The design of the text that is read: that of the document, or of a text of its own.
@@ -1072,7 +1090,7 @@ impl<'a> Reader<'a> {
 
     /// From here on that of the document holds.
     pub(super) fn hold_whole(&mut self) {
-        (self.design, self.by) = (self.whole, 0);
+        (self.design, self.by, self.own) = (self.whole, 0, &self.doc.kinds);
     }
 
     /// The words a paragraph of a style and a look has at a break between boxes, where its look says any: in the
@@ -1426,7 +1444,8 @@ impl<'a> Reader<'a> {
                 let (style, depth, _) = heading_style(stretch);
                 let look = self.name_under(stretch).look.clone();
                 let sign = Sign::read(&look.sign, self.language);
-                let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
+                let usual =
+                    || self.whole.paragraph(&style, depth, &self.doc.kinds).get("numbered") == Some(&true.into());
                 let counts = look.numbered || !usual();
                 let mut overs = std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m));
                 let in_other = overs.any(|m| row[m].is_other());
@@ -3298,10 +3317,10 @@ const ON_A_PAGE: usize = 1_500;
 /// As many noughts as the number of a page of a document is likely to have
 /// figures: told by how long it is and where its numbers begin, and not by its
 /// pages, of which nothing is known yet.
-fn noughts(row: &[Stretch], own: &[OwnKind], design: &Design) -> &'static str {
+fn noughts(row: &[Stretch], within: &Within, own: &[OwnKind], design: &Design) -> &'static str {
     let mut letters = 0;
-    for stretch in row {
-        walk_printed(stretch.blocks, own, &mut |_| {}, &mut |line| {
+    for (n, stretch) in row.iter().enumerate() {
+        walk_printed(stretch.blocks, within.kinds_in(n).unwrap_or(own), &mut |_| {}, &mut |line| {
             let of = |i: &Inline| if let Inline::Text { text, .. } = i { text.len() } else { 0 };
             letters += line.iter().map(of).sum::<usize>();
         });

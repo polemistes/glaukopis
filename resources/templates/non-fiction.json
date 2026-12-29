@@ -157,7 +157,21 @@
       "contents": {"grid": false, "indentEnd": 30, "tabs": [{"align": "end", "past": true}]},
       "contents-1": {"weight": 400, "before": 6},
       "contents-2": {"indentStart": 0, "before": 6}
-    }
+    },
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "epigraph": {"name": "@editor-epigraph", "basedOn": "quote"},
+      "attribution": {"name": "@editor-attribution", "basedOn": "quote"},
+      "break": {"name": "@editor-break"},
+      "code": {"name": "@editor-code", "asWritten": true},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true},
+      "term": {"name": "@editor-term", "wordsMenu": true},
+      "mention": {"name": "@editor-mention", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -316,10 +330,9 @@
     "glossary",
     "about-the-author"
   ],
-  "passageKinds": ["epigraph", "attribution", "break"],
+  "passageKinds": ["text", "quote", "epigraph", "attribution", "break", "code", "draft"],
   "kindKeys": {
     "1": "quote",
-    "2": "line",
     "3": "item",
     "4": "numbered",
     "5": "code",

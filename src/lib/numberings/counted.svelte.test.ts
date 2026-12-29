@@ -201,6 +201,33 @@ describe('the numbers of the texts of a document', () => {
     expect(numbersOfTexts(p, PROJECT).texts.get(one)).toBe(before);
   });
 
+  it('are counted by its own kinds in an element that is typeset by itself where a box shows it, with what is under it', () => {
+    const aside = paragraph([{ kind: 'text', text: 'to myself', marks: {} }], 'aside');
+    const { p, ids } = project([aside, verse('a')], [aside, verse('b')], [aside, verse('c')]);
+    const [, chapter, last] = ids;
+    const section = p.addChild(chapter, { title: 'Two' })!;
+    writeBody(p.fragment(section, 'body')!, [aside, verse('d')]);
+    p.setDocument(chapter, { template: 'article' });
+    p.sayDesign(chapter, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    p.addNumberings(PROJECT, [{ id: 'P', numbers: 'paragraphs' }]);
+    const all = () => [ids[0], chapter, section, last].map((id) => labels(p, PROJECT, id));
+    const counted = (...numbers: string[][]) => expect(all()).toEqual(numbers);
+    counted(['1', '2'], ['3', '4'], ['5', '6'], ['7', '8']);
+    // One that a box takes out of the running text is counted where it was written,
+    p.sayDesign(PROJECT, { 'pages/text/boxes/small/carries': { element: chapter } });
+    counted(['1', '2'], ['3'], ['4'], ['5', '6']);
+    // and one that only the box shows is counted by itself.
+    const over = p.addChild(PROJECT, { title: 'Not printed' })!;
+    p.setExcluded(over, true);
+    p.move([chapter], over);
+    p.addNumberings(chapter, [{ id: 'Q', numbers: 'paragraphs' }]);
+    counted(['1', '2'], ['1'], ['2'], ['3', '4']);
+    // What the document says of the kind is of all else.
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    p.sayDesign(chapter, { 'kinds/aside/printed': true });
+    counted(['1'], ['1', '2'], ['3', '4'], ['2']);
+  });
+
   it('have the names that are printed among them where these are ticked', () => {
     const { p, ids } = project([verse('a')], [verse('b')]);
     p.addNumberings(PROJECT, [{ id: 'L', numbers: 'lines', kinds: { heading: true } }]);

@@ -11,6 +11,8 @@ What v0.3.3 and v0.1.0 wrote in a document and this version does not read is mad
 
 - `src/lib/project/model/earlier/` does it, within the shared document. `earlier/shaping.ts` is the way in: `shapingOf` tells what
   is to be written for a stored document to be in shape, and `inShape` gives it so to whoever reads it and writes nothing.
+- `earlier/kinds.ts` has each document say in its design the kinds of paragraph and of words that its texts are of, with a table
+  of its own (`KINDS_THEN`) of what the program said of each when it had them for every document. Nothing else reads that table.
 - `src/lib/home/shaping.ts` goes through all documents at the first start, and `ShapingFirst.svelte` asks. `App.svelte` starts it
   (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…` and `project-shaped-failed`.
 - A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.
@@ -31,7 +33,8 @@ asks whether to make documents in the Inbox of what they hold. Both stay on the 
 **The texts go over as they stand**, with what the program no longer reads: a caption within an image or a table,
 an inline number, how lines were numbered, a sheet of rich text. Each document is then brought into the shape of this version
 before it is written, as every older document is (`shapeMade` in `src/lib/projects/changes/document-of.ts`), since the pass over
-those has been by then. One that cannot be is made as it stood, and the conversion counts it among those that failed.
+those has been by then. `textsOfThen` tells the conversion that the texts are of an earlier version, which a document that was
+just made does not tell itself. One that cannot be is made as it stood, and the conversion counts it among those that failed.
 
 It was taken out of the program once, in commit `2a434a990`, and is put back as it was: that commit shows all that
 belongs to it, though it took out a way to import dictionaries too, which is not put back.

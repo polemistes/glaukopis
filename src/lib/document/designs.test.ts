@@ -93,6 +93,12 @@ describe('how the pages of a document are asked for', () => {
       within: { [part]: size(7), [tides]: size({ by: 2 }) },
       types: { [part]: own },
     });
+    // Its kinds go with its design where they are others than the document's.
+    p.sayDesign(PROJECT, { 'kinds/aside/name': 'Aside' });
+    expect(asked(p, PROJECT).types).toEqual({ [part]: { ...own, kinds: [] } });
+    p.sayDesign(part, { 'kinds/aside/name': 'Aside', 'kinds/aside/printed': false });
+    const aside = { id: 'aside', name: 'Aside', family: 'paragraph', basedOn: '', printed: false };
+    expect(asked(p, PROJECT).types?.[part].kinds).toEqual([aside]);
   });
 
   it('has what is adjusted at one place in any element of it', () => {

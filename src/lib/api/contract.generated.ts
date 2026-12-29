@@ -2059,6 +2059,12 @@ export const template: templates.Template = {
   ],
   "description": "",
   "design": {
+    "kinds": {
+      "text": {
+        "name": "@editor-text"
+      }
+    },
+    "ordinary": "text",
     "pages": {
       "text": {
         "boxes": {
@@ -2121,13 +2127,8 @@ export const template: templates.Template = {
   "group": "plain",
   "id": "plain",
   "kindKeys": {
-    "1": "quote",
-    "2": "line",
     "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
+    "4": "numbered"
   },
   "kinds": [],
   "name": "Plain document",
@@ -2145,7 +2146,9 @@ export const template: templates.Template = {
       ]
     }
   ],
-  "passageKinds": [],
+  "passageKinds": [
+    "text"
+  ],
   "requirements": {
     "abstractWords": null,
     "anonymous": false,

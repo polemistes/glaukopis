@@ -9,16 +9,25 @@
 //! where the writer gave it one ([`Nearer::types`](super::adjusting::Nearer)). What is
 //! said within it is laid over either.
 //!
+//! It is read by the kinds that go with the design it has: those of the document,
+//! or, where it has a type of its own, its own ([`Nearer::kinds`]), which say what
+//! of it is printed, what is kept as written and what each kind is based on. In
+//! the running text an element with a type of its own is as all else there: it has
+//! the design and the kinds of the document.
+//!
 //! What something of it is by where it stands in the tree of the document
 //! is kept beside that ([`ByTree`]), for a contents that lists it among the rest.
 
 use std::collections::HashMap;
 
-use super::adjusting::Nearer;
-use super::carried::{Pages, Settled, Taken};
+use std::sync::Arc;
+
+use super::adjusting::{Drawn, Nearer};
+use super::carried::{self, Pages, Settled, Taken};
 use super::design::{Design, DownTo};
-use super::order::{ByTree, Stretch, settle_levels};
+use super::order::{ByTree, Stretch, print_names, settle_levels};
 use super::within::Within;
+use glaukopis_document::OwnKind;
 
 /// The elements of a text of its own, by their numbers in the row: from the one at the top up to the first after it.
 pub(super) fn reach(row: &[Stretch], top: usize) -> std::ops::Range<usize> {
@@ -62,13 +71,13 @@ pub(super) fn settle(
     for top in tops {
         let reach = reach(row, top);
         let heading = settled[top].taken.as_ref().is_some_and(|taken: &Taken| taken.how.heading);
-        let typed = row[top].element.and_then(|id| nearer.types.get(id));
+        let typed = row[top].element.and_then(|id| Some((nearer.types.get(id)?, nearer.kinds.get(id))));
         let place = settled[top].over.map_or(0, |over| within.nth(over));
         let by = match typed {
-            Some(design) => within.add(design.clone(), None),
+            Some((design, kinds)) => within.add_typed(design.clone(), kinds.map(Vec::as_slice)),
             None => *known.entry(place).or_insert_with(|| {
                 let own = without_levels(within.design(place).unwrap_or(whole));
-                within.add(own, Some(place))
+                within.add(own, place)
             }),
         };
         let usual = within.nth(top);
@@ -96,4 +105,19 @@ pub(super) fn settle(
             }
         }
     }
+}
+
+/// The kinds that each element is read by, where they are not those of the document: what is asked before a document is
+/// read (`asked.rs`) goes by them too. Nothing is settled for it where no element has kinds of its own.
+pub(super) fn kinds_of_each(row: &[Stretch], whole: &Design, nearer: &Nearer) -> Vec<Option<Arc<[OwnKind]>>> {
+    if nearer.kinds.is_empty() {
+        return vec![None; row.len()];
+    }
+    let mut row = row.to_vec();
+    let mut within = Within::of(&row, whole, &nearer.within);
+    print_names(&mut row, &within);
+    let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(|one| one.all_named(whole)).collect();
+    let (mut settled, _) = carried::settle(&row, whole, &within, &drawn);
+    settle(&mut row, &mut settled, &mut within, whole, nearer);
+    (0..row.len()).map(|n| within.kinds_of(within.nth(n))).collect()
 }

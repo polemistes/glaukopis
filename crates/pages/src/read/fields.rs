@@ -462,7 +462,7 @@ impl<'a> Reader<'a> {
     fn count_block(&mut self, n: usize, block: &'a Block, place: &Place) {
         match block {
             Block::Paragraph { name, content, short, .. } => {
-                if !is_draft(name, &self.doc.kinds) {
+                if !is_draft(name, self.own) {
                     let first = self.out.counts.len();
                     self.count_line(n, content, &|| place.clone());
                     if let Some(short) = short.as_deref().map(str::trim).filter(|short| !short.is_empty()) {

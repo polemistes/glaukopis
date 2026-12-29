@@ -111,7 +111,7 @@ export function nameOfCarried(carried: Portable): string {
  */
 function shapeMade(made: Project, name: string): { why: unknown } | null {
   try {
-    const shaping = shapingOf(name, Y.encodeStateAsUpdate(made.doc), []);
+    const shaping = shapingOf(name, Y.encodeStateAsUpdate(made.doc), [], true);
     if (shaping) Y.applyUpdate(made.doc, shaping.change, TIDY);
     return null;
   } catch (why) {

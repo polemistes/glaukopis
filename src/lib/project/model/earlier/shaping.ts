@@ -23,11 +23,14 @@ export interface Shaping {
  * an earlier version wrote otherwise is brought forward first
  * (`earlier.ts`). Fails where what comes of it would not
  * hold all that the project holds, so that nothing of it is written.
+ * `textsOfThen` tells of a project that was just made of texts that such a
+ * version wrote.
  */
 export function shapingOf(
   name: string,
   state: Uint8Array | null,
   updates: Uint8Array[],
+  textsOfThen?: boolean,
 ): Shaping | null {
   if (formOfStored(state, updates) > FORM) return null;
   const doc = new Y.Doc();
@@ -41,10 +44,10 @@ export function shapingOf(
       }
     }
     if (doc.getMap('nodes').size === 0 && doc.getMap('maps').size === 0) return null;
-    if (!needsMigration(doc) && !isEarlier(doc)) return null;
+    if (!needsMigration(doc) && !isEarlier(doc, textsOfThen)) return null;
     const before = Y.encodeStateAsUpdate(doc);
     const vector = Y.encodeStateVector(doc);
-    bringInto(doc, () => migrate(doc, name, newTextLanguage(), term), term);
+    bringInto(doc, () => migrate(doc, name, newTextLanguage(), term), term, textsOfThen);
     return { before, change: Y.encodeStateAsUpdate(doc, vector) };
   } finally {
     doc.destroy();

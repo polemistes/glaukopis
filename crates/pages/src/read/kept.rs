@@ -100,7 +100,7 @@ impl Reader<'_> {
     /// A paragraph keeps with what comes next, or with what is before it. A note to oneself stands between no two.
     fn keeps(&mut self, block: &Block, place: &Place, next: bool) -> bool {
         let Block::Paragraph { name, indent, .. } = block else { return false };
-        if is_draft(name, &self.doc.kinds) {
+        if is_draft(name, self.own) {
             return true;
         }
         let stands = Stands { depth: *indent + 1, ..Stands::of(kinds::renamed(name)) };
@@ -157,7 +157,7 @@ impl Reader<'_> {
     /// A paragraph is a caption, or a note to oneself among such.
     fn is_caption(&self, block: &Block) -> bool {
         let Block::Paragraph { name, .. } = block else { return false };
-        let facts = kinds::facts(name, &self.doc.kinds);
+        let facts = kinds::facts(name, self.own);
         facts.unprinted || facts.is_caption()
     }
 

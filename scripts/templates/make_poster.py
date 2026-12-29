@@ -190,6 +190,8 @@ def design():
     for name, page in fonts("inter")["pages"].items():
         style = g["pages"][name]["boxes"]["title"]["style"]
         style["weight"] = page["boxes"]["title"]["style"]["weight"]
+    g["kinds"] = {"text": {"name": "@editor-text"}}
+    g["ordinary"] = "text"
     return g
 
 
@@ -254,16 +256,8 @@ def template():
         ],
         "contents": [{"part": "body"}],
         "kinds": [],
-        "passageKinds": [],
-        "kindKeys": {
-            "1": "quote",
-            "2": "line",
-            "3": "item",
-            "4": "numbered",
-            "5": "code",
-            "6": "epigraph",
-            "7": "attribution",
-        },
+        "passageKinds": ["text"],
+        "kindKeys": {"3": "item", "4": "numbered"},
         "requirements": {"words": None, "abstractWords": None, "keywords": None, "anonymous": False, "note": ""},
         "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}],
     }

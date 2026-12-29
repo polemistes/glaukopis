@@ -184,7 +184,9 @@
     "colours": {"accent": "#2b4a6f"},
     "uses": {"all": {"page": "text", "then": ["more"]}},
     "levels": ["section"],
-    "parts": {"section": {"numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}},
+    "kinds": {"text": {"name": "@editor-text"}},
+    "ordinary": "text"
   },
   "elements": [
     {
@@ -1207,16 +1209,8 @@
   ],
   "contents": [{"part": "body"}],
   "kinds": [],
-  "passageKinds": [],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
-  },
+  "passageKinds": ["text"],
+  "kindKeys": {"3": "item", "4": "numbered"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

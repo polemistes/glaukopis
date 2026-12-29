@@ -32,9 +32,10 @@ const FEW = 3;
 const MANY = 18;
 
 /**
- * The kinds of paragraph that a text in a design is of, one after another: those that stand in the menu beside the
- * plain ones and have the first digits, as a speaker and a direction; and the kind that the design says is its ordinary
- * one. The lines are running lines in every kind: nothing knows of a kind that its lines are lines.
+ * The kinds of paragraph that a text in a design is of, one after another: those that stand in the menu and have the
+ * first digits, where there are several, as a speaker and a direction; and the kind that the design says is its ordinary
+ * one. A text is made up of such kinds together: one that is alone, as a quotation, stands in a text now and then. The
+ * lines are running lines in every kind: nothing knows of a kind that its lines are lines.
  */
 export function kindsOf(design: Design): string[] {
   const keys = (design.keys ?? {}) as Record<string, string | null>;
@@ -43,7 +44,7 @@ export function kindsOf(design: Design): string[] {
   const own: string[] = [];
   for (let digit = 1; inMenu(keys[digit]); digit++) own.push(keys[digit]!);
   const ordinary = typeof design.ordinary === 'string' ? design.ordinary.trim() : '';
-  return [...own, ordinary ? renamed(ordinary) : ordinaryKind()];
+  return [...(own.length > 1 ? own : []), ordinary ? renamed(ordinary) : ordinaryKind()];
 }
 
 /** A text of so many paragraphs of the kinds: of those that a type has of its own one is short and the next longer. */

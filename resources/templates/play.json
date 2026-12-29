@@ -120,7 +120,15 @@
       "standfirst": {"like": "act", "numbered": "never"}
     },
     "notes": {"again": "act"},
-    "levels": ["act", "scene"]
+    "levels": ["act", "scene"],
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "line": {"name": "@editor-verse"},
+      "speaker": {"name": "@editor-speaker", "wordsMenu": true},
+      "direction": {"name": "@editor-direction", "wordsMenu": true},
+      "draft": {"name": "@editor-draft", "printed": false}
+    },
+    "ordinary": "text"
   },
   "choices": [
     {
@@ -149,8 +157,8 @@
   ],
   "contents": [{"part": "title-page"}, {"kind": "cast"}, {"kind": "setting"}, {"part": "body"}],
   "kinds": ["cast", "setting"],
-  "passageKinds": ["verse", "speaker", "direction"],
-  "kindKeys": {"1": "speaker", "2": "direction", "3": "line", "4": "quote", "5": "item", "6": "numbered"},
+  "passageKinds": ["text", "line", "speaker", "direction", "draft"],
+  "kindKeys": {"1": "speaker", "2": "direction", "3": "line", "5": "item", "6": "numbered"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

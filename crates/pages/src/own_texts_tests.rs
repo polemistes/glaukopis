@@ -21,7 +21,7 @@ use crate::tell::map_tests::maps_are_right;
 use crate::tell::on_pages::Rule;
 use crate::tell::told::{Trouble, stamp_of, told as pages_told};
 use glaukopis_document::fixtures::{cite, count, field, field_of, para, text};
-use glaukopis_document::{Block, BreakKind, Contributor, Document, Says, Section};
+use glaukopis_document::{Block, BreakKind, Contributor, Document, Inline, OwnKind, Says, Section};
 
 /// An element that is not printed, with so many words that tell it from every other, as the window hands it over: the
 /// first of its own at the top, and what stands under it as deep as it does there.
@@ -170,7 +170,7 @@ fn what_is_cited_in_a_box_is_asked_of_the_bibliography_of_the_document() {
     shown.blocks.push(para(vec![text("As was said "), cite("r1", None)]));
     let works = Section { as_: Some("bibliography".into()), made: Some(Default::default()), ..told("all", 1, 0) };
     let all = with(vec![told("a", 1, 10), works], vec![shown]);
-    let asked = questions(&all, &first(json!({})));
+    let asked = questions(&all, &first(json!({})), &Nearer::default());
     let ranges: Vec<_> = asked.ranges.iter().map(|range| (range.lists.clone(), range.lines.len())).collect();
     assert_eq!(ranges, [(vec![1], 1)]);
 }
@@ -753,7 +753,7 @@ fn a_text_in_a_box_has_the_levels_and_the_numbers_of_a_type_of_its_own() {
     let mut all = three();
     all.sections[2].blocks.push(para(vec![text("In "), field_of(Says::Name, "act"), text(".")]));
     let nearer = Nearer { types: [("b".to_owned(), own)].into(), ..Nearer::default() };
-    let answers = crate::answers_tests::answered(&all, STYLE, &questions(&all, &d));
+    let answers = crate::answers_tests::answered(&all, STYLE, &questions(&all, &d, &nearer));
     let book = Book::new(crate::read::reading::read(&all, &d, &nearer, answers, None), d.clone());
     assert_eq!(names(&book, "small"), ["heading-act: Act I: Of c"]);
     assert_eq!(names(&book, "text")[1], "heading-chapter: 2 Of d");
@@ -765,6 +765,41 @@ fn a_text_in_a_box_has_the_levels_and_the_numbers_of_a_type_of_its_own() {
         all.flat_map(|(_, p)| &p.filled.things).filter(|put| matches!(put.of, Of::Note { .. })).count()
     };
     assert!(notes("small") == 0 && notes("text") > 0);
+}
+
+#[test]
+fn a_text_in_a_box_is_read_by_the_kinds_of_a_type_of_its_own_and_in_the_running_text_by_those_of_the_document() {
+    let aside = |of: &str| Block::of_kind("aside", vec![text(&format!("aside{of}"))]);
+    let said = |printed| vec![OwnKind { id: "aside".into(), printed: Some(printed), ..OwnKind::default() }];
+    let mut all = three();
+    all.kinds = said(true);
+    for of in &mut all.sections[1..4] {
+        of.blocks.push(aside(of.element.as_deref().unwrap()));
+    }
+    let nearer = Nearer {
+        types: [("b".to_owned(), Design::plain())].into(),
+        kinds: [("b".to_owned(), said(false))].into(),
+        ..Nearer::default()
+    };
+    let told_of = |mut d: Design| {
+        crate::read::reading_tests::number_by(&mut d, "p", json!({"id": "p", "numbers": "paragraphs"}));
+        let book = Book::new(read_whole(&all, &d, &nearer, STYLE, None), d.clone());
+        // What is asked before the document is read goes by them too.
+        let mut asking = all.clone();
+        asking.sections[2].blocks.push(Block::of_kind("aside", vec![Inline::math("x")]));
+        let asked = questions(&asking, &d, &nearer).formulas.len();
+        let last = book.flow.read.numbered.numbers(Some("d"), &[Step::Block(2)])[0].number.label.clone();
+        // In which box each stands, whatever page that is on.
+        let stands = |of: &str| {
+            let there = stands_in(&book.flow, &book.pages, &format!("aside{of}")).concat();
+            there.split_once('.').map(|(_, name)| name.to_owned())
+        };
+        (["b", "c", "d"].map(stands), last.unwrap_or_default(), asked)
+    };
+    let in_text = Some("text".to_owned());
+    // The chapter and the section under it are in the box, and those after it in the text.
+    assert_eq!(told_of(leveled(json!({}))), ([None, None, in_text.clone()], "9".into(), 0));
+    assert_eq!(told_of(design(json!({}))), ([0; 3].map(|_| in_text.clone()), "11".into(), 1));
 }
 
 #[test]
@@ -804,7 +839,7 @@ fn the_lines_of_a_text_in_a_box_are_numbered_by_a_numbering_of_its_own() {
             }
             None => crate::read::reading_tests::number_by(&mut d, "l", said.clone()),
         }
-        let answers = crate::answers_tests::answered(&all, STYLE, &questions(&all, &d));
+        let answers = crate::answers_tests::answered(&all, STYLE, &questions(&all, &d, &Nearer::default()));
         let book = Book::new(crate::read::reading::read(&all, &d, &Nearer::default(), answers, None), d.clone());
         let page = &book.pages[0];
         let of = |name: &str| {

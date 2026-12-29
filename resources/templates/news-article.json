@@ -14,20 +14,20 @@
   "design": {
     "levels": ["section"],
     "others": ["standfirst"],
-    "parts": {"section": {"numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}},
+    "kinds": {
+      "text": {"name": "@editor-text"},
+      "quote": {"name": "@editor-quotation"},
+      "draft": {"name": "@editor-draft", "printed": false},
+      "foreign": {"name": "@editor-foreign", "wordsMenu": true},
+      "title": {"name": "@editor-title-of-work", "wordsMenu": true}
+    },
+    "ordinary": "text"
   },
   "contents": [{"kind": "standfirst"}, {"part": "body"}],
   "kinds": ["standfirst"],
-  "passageKinds": [],
-  "kindKeys": {
-    "1": "quote",
-    "2": "line",
-    "3": "item",
-    "4": "numbered",
-    "5": "code",
-    "6": "epigraph",
-    "7": "attribution"
-  },
+  "passageKinds": ["text", "quote", "draft"],
+  "kindKeys": {"1": "quote", "3": "item", "4": "numbered"},
   "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
   "outputs": [{"id": "document", "targets": ["html", "markdown", "docx", "odt", "pdf"]}]
 }

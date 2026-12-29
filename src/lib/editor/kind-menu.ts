@@ -28,7 +28,9 @@ import type { EditorView } from 'prosemirror-view';
 import { kindKeysAt, menuSaid } from '$lib/document/kinds-said';
 import { t } from '$lib/i18n';
 import { openProjects } from '$lib/opened/open-projects.svelte';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
 import { lookOfKind } from '$lib/sides/looks';
 import type { MenuItem } from '$lib/ui/menu.svelte';
@@ -80,9 +82,9 @@ export function iconOf(id: string): typeof Pilcrow {
   return spec ? (ICONS[spec.id] ?? GROUP_ICONS[groupOf(spec.id)]) : PenLine;
 }
 
-/** The name of a kind, of the catalogue or the writer's own. */
-export const nameOf = (project: Project | null, id: string): string =>
-  kindName(id, project?.passageKinds);
+/** The name of a kind, as the document of an element calls it: that of the top of the project where no element is said. */
+export const nameOf = (project: Project | null, id: string, element?: string | null): string =>
+  kindName(id, kindsAt(project, element ?? PROJECT));
 
 /** Does something to a text, which has the cursor again. */
 export function run(command: Command, view: EditorView | undefined) {
@@ -175,13 +177,13 @@ export function paragraphKinds(
   // Read as it is given, since the kind may have been made after the menu was opened.
   const give = (id: string) => {
     project?.checkpoint();
-    run(setKind(id, ownOf(project, 'paragraph')), view);
+    run(setKind(id, kindsAt(project, at ?? PROJECT)), view);
     project?.checkpoint();
   };
   const kind = kindOf(view.state);
   const mixed = kindsIn(view.state).length > 1;
   const at = project && element && project.node(element) ? element : null;
-  const keys = kindKeysOf(at ? kindKeysAt(project!, at) : null, project?.passageKinds ?? []);
+  const keys = kindKeysOf(at ? kindKeysAt(project!, at) : null, kindsAt(project, at ?? PROJECT));
   const ofParagraphs = (id: string) =>
     (specOf(id) ?? project?.passageKind(id))?.family === 'paragraph';
   const item = (id: string): MenuItem => {
@@ -189,7 +191,7 @@ export function paragraphKinds(
     // The key the document type gives the kind, before one of its own.
     const digit = digitOfKind(keys, id);
     return {
-      label: nameOf(project, id),
+      label: nameOf(project, id, at),
       hint: spec?.hint(),
       icon: iconOf(id),
       shortcut: digit !== undefined ? keysOfDigit(digit) : spec?.shortcut,

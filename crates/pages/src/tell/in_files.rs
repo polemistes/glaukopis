@@ -102,7 +102,10 @@ pub struct MadeLine {
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     // What only boxes show is in no such file.
     let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
-    told_where_written(without.as_ref().unwrap_or(doc), design, nearer)
+    // An element with a type of its own that a box shows stands in the text there, which is written by the kinds of the
+    // document.
+    let by_those = (!nearer.kinds.is_empty()).then(|| Nearer { kinds: Default::default(), ..nearer.clone() });
+    told_where_written(without.as_ref().unwrap_or(doc), design, by_those.as_ref().unwrap_or(nearer))
 }
 
 /// The same of what only boxes show too, after all the rest: for a text where it is written.
