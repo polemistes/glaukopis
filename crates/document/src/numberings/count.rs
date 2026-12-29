@@ -15,7 +15,7 @@ struct Counted {
     count: Option<Count>,
     /// The count begins again at the next.
     anew: bool,
-    /// The passage of the last that was counted, and its page, where that is known.
+    /// The stretch of the last that was counted, and its page, where that is known.
     run: Option<u64>,
     page: Option<u32>,
     /// There is one before the next, which that may be part of.
@@ -90,8 +90,6 @@ impl<'a> Counter<'a> {
         for &n in here {
             let is_anew = *self.numberings[n].again() == NumbersAgain::Element;
             for one in &mut self.counted[n] {
-                // A passage does not go over from one element to the next.
-                one.run = None;
                 one.anew |= is_anew;
             }
         }
@@ -184,7 +182,7 @@ impl<'a> Counter<'a> {
         }
         let is_first_there = self.turn_to(n, lane, page);
         let at = &self.counted[n][nth];
-        let is_another = *of.again() == NumbersAgain::Passage && at.run != Some(run);
+        let is_another = *of.again() == NumbersAgain::Start && at.run != Some(run);
         let begins = at.count.is_none() || at.anew || is_another || is_first_there;
         let is_first = at.count.is_none() || said.again.unwrap_or(begins);
         let goes_on = || at.count.clone().filter(|_| !is_first).unwrap_or_else(|| Count::beginning(of));

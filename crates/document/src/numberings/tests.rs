@@ -56,9 +56,8 @@ fn block(short: &Value) -> Block {
         content.extend(words(line.as_str().or(line["w"].as_str()).unwrap()));
     }
     let mut out = kind(short.get("k").map_or("text", |kind| kind.as_str().unwrap()), content);
-    if let Block::Paragraph { numberings, new, .. } = &mut out {
-        *new = short.get("new").is_some();
-        *numberings = short.get("on").map(|on| serde_json::from_value(on.clone()).unwrap()).unwrap_or_default();
+    if let Block::Paragraph { numberings, .. } = &mut out {
+        *numberings = short.get("turn").map(|on| serde_json::from_value(on.clone()).unwrap()).unwrap_or_default();
     }
     out
 }
@@ -128,7 +127,7 @@ fn what_cannot_be_read_takes_nothing_else_with_it() {
     // One of which it is not known what it numbers is none, and the others stand.
     let doc: Document = serde_json::from_value(json!({"title": [], "references": [], "sections": [
         {"level": 0, "heading": null, "numbered": ["a/L"], "numbersOff": ["T"], "blocks": [{"kind": "paragraph",
-            "numberings": {"L": true, "M": "x"}, "content": [
+            "numberings": {"L": {"from": true, "after": "x"}, "M": "x", "N": {"from": 3}, "O": true}, "content": [
             {"kind": "linemark", "numbers": {"L": {"number": "4", "shown": "x", "joined": true}, "M": 7}},
             {"kind": "place", "numbering": "V", "said": {"again": false}}, {"kind": "place", "numbering": "V", "said": 5}]}]}],
         "numberings": [{"key": "a/K", "id": "K", "numbers": "words"}, {"key": "a/L", "id": "L", "numbers": "lines", "again": "page"}]}))
@@ -138,7 +137,7 @@ fn what_cannot_be_read_takes_nothing_else_with_it() {
     // Written again, all says what it says and nothing more.
     let again = serde_json::to_value(&doc.sections[0]).unwrap();
     assert_eq!((&again["numbered"], &again["numbersOff"]), (&json!(["a/L"]), &json!(["T"])));
-    let paragraph = json!({"kind": "paragraph", "name": "text", "indent": 0, "numberings": {"L": true}, "content": [
+    let paragraph = json!({"kind": "paragraph", "name": "text", "indent": 0, "numberings": {"L": {"from": true}}, "content": [
         {"kind": "linemark", "numbers": {"L": {"number": "4", "joined": true}}},
         {"kind": "place", "numbering": "V", "said": {"again": false}}, {"kind": "place", "numbering": "V"}]});
     assert_eq!(again["blocks"][0], paragraph);
@@ -335,6 +334,49 @@ fn the_lines_of_the_page_are_those_of_its_running_text() {
         assert_eq!([labels(&on, "c", &[Step::Made(0)]), labels(&on, "c", B0)], [["G 2=2"], ["G 3=3"]]);
         assert_eq!(labels(&on, "a", &note), of_note);
     }
+}
+
+/// What the program makes of an element is counted as the numbering stands where the text of the element begins, and a
+/// note at the end as it stands at the end of the text that the note is called in.
+#[test]
+fn the_lines_of_the_page_are_counted_where_their_numbering_is_on() {
+    let lines = json!({"id": "G", "numbers": "page-lines", "every": 1, "again": "start", "kinds": {"note": true}});
+    let stop = json!([{"l": ["x"]}, {"l": ["y"], "turn": {"G": {"from": false}}}]);
+    let start = json!([{"l": ["x"]}, {"l": ["y"], "turn": {"G": {"from": true}}}]);
+    let sections = vec![
+        section("a", 1, "", &[], stop),
+        section("b", 1, "", &[], start),
+        section("c", 1, "", &[], json!([{"l": ["x"]}])),
+    ];
+    let of = Numbered::of(&Document { sections, ..Default::default() }, &[numbering(lines)], &|_| true);
+    let line = |id, steps: &[Step]| (id, steps.to_vec(), vec![(0, 1)]);
+    let made = &[Step::Made(0)];
+    let note = vec![Step::Block(0), Step::Note(0)];
+    let fell = Fell {
+        lines: [
+            ("a", B0),
+            ("a", B1),
+            ("b", made),
+            ("b", B0),
+            ("b", B1),
+            ("c", made),
+            ("c", B0),
+            ("a", &note),
+            ("b", &note),
+        ]
+        .map(|(id, steps)| line(id, steps))
+        .to_vec(),
+        made: vec![("b", 1), ("c", 1)],
+        notes: vec![("c", "a", note.clone()), ("c", "b", note.clone())],
+        ..Default::default()
+    };
+    let on = of.on_pages(&fell, &[]);
+    let numbers = |id, steps: &[Step]| labels(&on, id, steps).concat();
+    assert_eq!([numbers("a", B0), numbers("a", B1)], ["G 1=1", ""], "it is stopped at the second paragraph");
+    assert_eq!([numbers("b", made), numbers("b", B0)], ["", ""], "and is not on in the next element");
+    assert_eq!(numbers("b", B1), "G 1=1", "the count begins again where it is started");
+    assert_eq!([numbers("c", made), numbers("c", B0)], ["G 2=2", "G 3=3"]);
+    assert_eq!([numbers("a", &note), numbers("b", &note)], ["", "G 4=4"]);
 }
 
 #[test]

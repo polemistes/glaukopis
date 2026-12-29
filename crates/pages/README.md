@@ -135,7 +135,7 @@ told.
 | space, `Space` | The room of a column, with what is in its way |
 | put, `Put` | Something in its place in a column; what it is, is `Stands` |
 | aside, `Aside` | Words beside a line that are no part of the text: the writer's words in the margin, a number |
-| numbering, `Numbering` | What is numbered along the text, and how: its passages, its paragraphs, its lines as they were written or as they fall on the page, or places in it. A text has as many as are said for it, by the document or by its type (`crates/document/src/numberings.rs`). A number is of a numbering, `Along` where it stands beside a line or over it |
+| numbering, `Numbering` | What is numbered along the text, and how: its paragraphs, its lines as they were written or as they fall on the page, places in it, or each stretch of it as a whole. It is on from where it is started to where it is stopped, and a stretch is what stands between the two. A text has as many as are said for it, by the document or by its type (`crates/document/src/numberings.rs`). A number is of a numbering, `Along` where it stands beside a line or over it |
 | piece, `Piece` | One column of text on a page, with all that is put in it; it may be made smaller as a whole |
 | state, `State` | All that the pages before have decided of what comes: how far the text has come, and what is still owed |
 | opening | The pages that are seen together: two that face each other, or one that faces none |

@@ -510,7 +510,7 @@ describe('the numbers of lines of an earlier version', () => {
     }
   });
 
-  it('are of numberings of the project that hold where they are turned on', () => {
+  it('are of numberings of the project that are on only where they are started', () => {
     const project = opened(LINES);
     const all = project.node(PROJECT)!.numberings;
     expect(all.filter((of) => of.numbers === 'lines')).toHaveLength(6);
@@ -526,10 +526,48 @@ describe('the numbers of lines of an earlier version', () => {
       kinds: { table: true },
     });
     expect(first.content[0]).toEqual({ kind: 'linemark', numbers: { [lines]: { number: '1' } } });
-    // Not turned on for what was not counted, and only what was said by hand is said.
+    // On from the first through a speaker, who is not counted, and only what was said by hand is said.
+    expect(first.numberings).toEqual({ [lines]: { from: true } });
     expect(nurse.numberings).toBeUndefined();
+    expect(after.numberings).toBeUndefined();
     expect(after.content.filter((i) => i.kind === 'linemark')).toEqual([
       { kind: 'linemark', margin: 'ia. trim.', numbers: { [lines]: { counted: false } } },
+    ]);
+  });
+
+  it('are started once and stopped once with speakers among them, and stopped where a kind that is counted was left out', () => {
+    const doc = docOf(NOTHING);
+    const [id, n] = [...doc.getMap<Y.Map<unknown>>('nodes')].find(([at]) => at !== PROJECT)!;
+    const paragraph = (words: string, kind: string, from?: string) => {
+      const made = new Y.XmlElement('paragraph');
+      const said = { numbering: 'counted', every: 1, only: 'line', from };
+      for (const [name, value] of Object.entries({ kind, indent: 0, ...(from ? said : {}) }))
+        made.setAttribute(name, value as string);
+      made.insert(0, [new Y.XmlText(words)]);
+      return made;
+    };
+    const body = n.get('body') as Y.XmlFragment;
+    body.delete(0, body.length);
+    body.insert(0, [
+      ...[paragraph('Nurse', 'speaker', '1'), paragraph('a', 'line', '1')],
+      ...[paragraph('Medea', 'speaker', '1'), paragraph('She weeps.', 'direction', '1')],
+      ...[paragraph('b', 'line', '1'), paragraph('She leaves.', 'direction', '1')],
+      ...[paragraph('Not numbered', 'line'), paragraph('c', 'line', '7')],
+      ...[paragraph('A word on it', 'text', '7'), paragraph('d', 'line', '7')],
+      ...[paragraph('Another alone', 'line', '40'), paragraph('Not numbered', 'line')],
+    ]);
+    convert(doc);
+    const project = new Project(null);
+    project.load(Y.encodeStateAsUpdate(doc), []);
+    const { title } = project.node(id)!;
+    const blocks = blocksOf(project, title) as ParagraphBlock[];
+    expect(blocks.map((p) => Object.values(p.numberings ?? {}))).toEqual([
+      ...[[], [{ from: true }], [], [], [], [{ after: false }], []],
+      ...[[{ from: true }], [{ from: false }], [{ from: true, after: false }]],
+      ...[[{ from: true, after: false }], []],
+    ]);
+    expect(linesPrinted(project)[title]).toEqual([
+      ...['', 'L1', '', '', 'L2', '', '', 'L7', '', 'L8', 'L40', ''],
     ]);
   });
 

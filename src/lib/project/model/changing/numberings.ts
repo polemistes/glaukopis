@@ -1,5 +1,5 @@
 /**
- * Numberings changed: those of an element, where they hold, and what is said by hand of a number. All of it is done in the
+ * Numberings changed: those of an element, where they are started and stopped, and what is said by hand of a number. All of it is done in the
  * shared document, so that it is the same from the text, from the pages and from a list, whether an editor shows the
  * text or not. A place is named as the pages name it (`Spot`): the way to a paragraph, and a letter in it.
  *
@@ -7,7 +7,7 @@
  */
 
 import * as Y from 'yjs';
-import type { Numbering, NumberingsHeld, NumberSaid } from '$lib/api/numberings';
+import type { Numbering, NumberingsTurned, NumberSaid } from '$lib/api/numberings';
 import type { Spot, Step } from '$lib/api/pages';
 import { newId } from '$lib/util/id';
 import { isDraft } from '../families';
@@ -24,11 +24,13 @@ import {
 } from '../numberings-kept';
 import {
   numberingIn,
-  numberingsHeldIn,
+  numberingsTurnedIn,
+  numberingTurnedIn,
   numberSaidIn,
   numbersSaidIn,
   saysSame,
 } from '../numberings-read';
+import type { TurnedAt } from '../numberings-turned';
 import type { Project } from '../project.svelte';
 import { sharedAt } from '../spots';
 import { paragraph as paragraphOf } from '../text';
@@ -176,12 +178,16 @@ function placeAt(paragraph: Y.XmlElement, at: number, id: string) {
     : null;
 }
 
-/** Turns a numbering on or off for a paragraph alone; with nothing it holds for it as it is said of itself. */
-export function hold(paragraph: Y.XmlElement, id: string, on: boolean | null) {
-  const next: NumberingsHeld = { ...numberingsHeldIn(paragraph.getAttribute('numberings')) };
-  if (on === null) delete next[id];
-  else next[id] = on;
-  set(paragraph, 'numberings', Object.keys(next).length ? next : null);
+/**
+ * Says where a numbering is started and stopped at a paragraph: from it on, and after it. What is `null` is said no more,
+ * and what is left out stays as it is.
+ */
+export function turn(paragraph: Y.XmlElement, id: string, said: Pick<TurnedAt, 'from' | 'after'>) {
+  const all: NumberingsTurned = { ...numberingsTurnedIn(paragraph.getAttribute('numberings')) };
+  const next = numberingTurnedIn({ ...all[id], ...said });
+  if (next) all[id] = next;
+  else delete all[id];
+  set(paragraph, 'numberings', Object.keys(all).length ? all : null);
 }
 
 /** The mark of the line that a place is in, and where that stands or would. */
@@ -256,7 +262,7 @@ export const numberingChanges = {
 
   /**
    * Takes a numbering away, and with it all that is said of it in the texts that it reached: its places, what was said by
-   * hand of its numbers, and where it was turned on and off.
+   * hand of its numbers, and where it was started and stopped.
    */
   removeNumbering(this: Project, element: string, id: string) {
     const node = this.yNodes.get(element);
@@ -304,7 +310,7 @@ export const numberingChanges = {
             set(el, 'numbers', Object.keys(rest).length ? rest : null);
             if (!says(el.getAttributes())) take();
           } else if (el.nodeName === 'paragraph') {
-            const { [id]: gone, ...rest } = numberingsHeldIn(el.getAttribute('numberings')) ?? {};
+            const { [id]: gone, ...rest } = numberingsTurnedIn(el.getAttribute('numberings')) ?? {};
             if (gone !== undefined) set(el, 'numberings', Object.keys(rest).length ? rest : null);
           }
         });
@@ -320,18 +326,17 @@ export const numberingChanges = {
     this.transact(() => turnNumberings(node, [id], on));
   },
 
-  /** Turns a numbering on or off for some paragraphs alone; with nothing it holds for them as it is said of itself. */
-  holdNumbering(
-    this: Project,
-    paragraphs: readonly { element: string; steps: readonly Step[] }[],
-    id: string,
-    on: boolean | null,
-  ) {
+  /**
+   * Says where a numbering is started and stopped at some paragraphs of the text of an element (`turn`). What to say so
+   * that it is on or off for some paragraphs is told by `turnedFor` (`numberings-turned.ts`).
+   */
+  turnNumberingAt(this: Project, element: string, id: string, turned: readonly TurnedAt[]) {
+    if (!turned.length) return;
     sayForm(this);
     this.transact(() => {
-      for (const { element, steps } of paragraphs) {
+      for (const { steps, ...said } of turned) {
         const paragraph = paragraphAt(this, { element, steps: [...steps] });
-        if (paragraph) hold(paragraph, id, on);
+        if (paragraph) turn(paragraph, id, said);
       }
     });
     saidOfNumber(this);

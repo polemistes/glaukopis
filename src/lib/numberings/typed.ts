@@ -20,8 +20,10 @@ import {
   NOTHING_COUNTED,
   paragraphsOf,
   readNumber,
+  standingIn,
   stepOf,
   unitsOf,
+  type Found,
   type ParagraphIn,
   type Reaching,
   type Unit,
@@ -218,17 +220,20 @@ export function foundIn(content: readonly Inline[], like: Like) {
     });
 }
 
-/** What is like that in the texts of some elements, but where the numbering is turned off for a paragraph, and in draft notes. */
+/**
+ * What is like that in the texts of some elements, but in the paragraphs that the numbering is not on for, and in draft
+ * notes. `on` of a text is whether the numbering is on as it begins (`onBefore`): where that is not said, it is.
+ */
 export function findLike(
-  texts: readonly { element: string; blocks: readonly Block[] }[],
+  texts: readonly { element: string; blocks: readonly Block[]; on?: boolean }[],
   like: Like,
   own: readonly BasedKind[] = [],
   of: Pick<Numbering, 'id'> | null = null,
 ): Typed[] {
   const out: Typed[] = [];
-  for (const { element, blocks } of texts)
-    for (const { p, steps } of paragraphsOf(blocks)) {
-      if (isDraft(p.name, own) || (of && p.numberings?.[of.id] === false)) continue;
+  for (const { element, blocks, on: before = true } of texts)
+    for (const { p, steps, on } of standingIn(blocks, of ?? { id: '' }, before)) {
+      if (isDraft(p.name, own) || !on) continue;
       for (const one of foundIn(p.content, like)) out.push({ element, steps, ...one });
     }
   return out;
@@ -322,7 +327,8 @@ export interface TextCounted {
   element: string;
   blocks: readonly Block[];
   reaching: readonly Reaching[];
-  units: readonly Unit[];
+  /** What was found in it as the document was counted (`unitsOf`). */
+  found: Pick<Found, 'units' | 'stands'>;
   /** It is not in the document that is counted: what the count comes to in it is not known. */
   apart?: boolean;
 }
@@ -356,19 +362,21 @@ export function becomingOf(
   const byElement = grouped(typed, (one) => one.element);
   const out = new Map<Typed, Becomes>();
   let counted = NOTHING_COUNTED;
-  for (const { element, blocks, reaching, units: before, apart } of texts) {
+  for (const { element, blocks, reaching, found: before, apart } of texts) {
     const here = byElement.get(element) ?? [];
-    let units = before;
+    let found = before;
     const wanted = { number: new Map<Unit, string>(), said: new Set<Unit>() };
     const its = new Map<Typed, { unit: Unit; at: Place }>();
+    const last = apart ? NOTHING_COUNTED : counted;
     if (here.length) {
-      const isNamed = before.some(({ spot }) => spot.steps[0] === 'name');
+      const isNamed = before.units.some(({ spot }) => spot.steps[0] === 'name');
       const made = withPlaces(blocks, here, of);
-      units = unitsOf(made.blocks, isNamed, reaching, own);
+      found = unitsOf(made.blocks, isNamed, reaching, own, last);
       // The lines of the page are not known, but a line of the text begins one.
+      const asLines = [{ n, of: { ...of, numbers: 'lines' as const } }];
       const mine = isOfPage
-        ? unitsOf(made.blocks, false, [{ n, of: { ...of, numbers: 'lines' } }], own)
-        : units.filter((unit) => unit.n === n);
+        ? unitsOf(made.blocks, false, asLines, own, last).units
+        : found.units.filter((unit) => unit.n === n);
       const unitFor = whichHas(made.blocks, mine, of, own);
       for (const [one, spot] of made.at) {
         const unit = unitFor(spot, one.number);
@@ -380,8 +388,7 @@ export function becomingOf(
         if (!unit.holds && one.number) unit.said = { ...unit.said, counted: true };
       }
     }
-    const last = apart ? NOTHING_COUNTED : counted;
-    const { numbers, after } = countText(units, reaching, last, wanted);
+    const { numbers, after } = countText(found, reaching, last, wanted);
     if (!apart) counted = after;
     const isKnown = !apart && !isOfPage && of.again !== 'page';
     for (const [one, { unit, at }] of its) {

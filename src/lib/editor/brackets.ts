@@ -1,15 +1,13 @@
 /**
  * The name of a run: paragraphs of one kind standing
  * together, with the speakers and directions among them, are one,
- * and have the name of their kind in the left margin, at their first line,
- * and "numbered" after it where a numbering holds for them. It is seen while the
- * formatting marks are shown (app.css), and pressed for the menu of the run: which
- * numberings hold for it, its language, selecting it, making it text, and where a run begins.
+ * and have the name of their kind in the left margin, at their first line.
+ * It is seen while the formatting marks are shown (app.css), and pressed for the menu of the
+ * run: which numberings are on for it, its language, selecting it, and making it text.
  *
  * Nothing is stored: the run is found anew from the kinds of the
- * paragraphs (`base/shape.ts`). Text has a name only where a numbering is
- * turned on for it alone, one at those that stand together with the same turned on, and not
- * at all the text standing together; speakers and directions of their own have none.
+ * paragraphs (`base/shape.ts`). Text has no name, and neither have speakers and directions
+ * of their own.
  *
  * The name is a widget at the start of the run's first paragraph, one empty element whose
  * words the style sheet writes, so that it takes no room from the text and is no part of it. The
@@ -18,9 +16,7 @@
  */
 
 import Globe from '@lucide/svelte/icons/globe';
-import Merge from '@lucide/svelte/icons/merge';
 import Pilcrow from '@lucide/svelte/icons/pilcrow';
-import SplitSquareVertical from '@lucide/svelte/icons/split-square-vertical';
 import TextSelect from '@lucide/svelte/icons/box-select';
 import {
   Plugin,
@@ -32,69 +28,25 @@ import {
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import type { Node } from 'prosemirror-model';
-import type { Numbering, NumberingsHeld } from '$lib/api/numberings';
 import type { BasedKind } from '$lib/project/model/families';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
 import { withinLines } from './base/changes';
 import { spotAt } from './base/places';
-import { eachHolder, kindOfNode, runsIn, type Placed, type Run } from './base/shape';
+import { eachHolder, kindOfNode, runsIn, type Run } from './base/shape';
 import { hooksOf } from './base/ui.svelte';
 
-export const bracketsKey = new PluginKey<Drawn>('run-brackets');
-
-/** The numberings that are turned on for a paragraph alone, of those that reach it, as one word; empty where none is. */
-function turnedOn(node: Node, reaching: readonly Numbering[]): string {
-  const held = (node.attrs.numberings ?? {}) as NumberingsHeld;
-  return reaching
-    .filter(({ id }) => held[id])
-    .map(({ id }) => id)
-    .join(' ');
-}
-
-/** Those of some paragraphs standing together that a numbering is turned on for alone, parted where another is. */
-function turnedOnIn(paragraphs: readonly Placed[], reaching: readonly Numbering[]): Placed[][] {
-  const out: Placed[][] = [];
-  let last = '';
-  for (const p of paragraphs) {
-    const on = turnedOn(p.node, reaching);
-    if (on && on === last) out[out.length - 1].push(p);
-    else if (on) out.push([p]);
-    last = on;
-  }
-  return out;
-}
+export const bracketsKey = new PluginKey<DecorationSet>('run-brackets');
 
 /**
- * What has a name in the margin among the children of a node whose content
- * begins at `start`: every run of a kind, whole; of a run of text, that for which
- * a numbering is turned on alone. Runs of speakers and directions alone have none.
- * `reaching` are the numberings that hold where the text stands.
+ * The runs that have a name in the margin among the children of a node whose content begins at `start`: those of every
+ * kind but text. Runs of speakers and directions alone have none.
  */
-export function bracketsIn(
-  parent: Node,
-  start: number,
-  own: readonly BasedKind[] = [],
-  reaching: readonly Numbering[] = [],
-): Run[] {
-  const out: Run[] = [];
-  for (const run of runsIn(parent, start, own)) {
-    if (run.among) continue;
-    if (run.kind !== 'text') out.push(run);
-    else
-      for (const paragraphs of turnedOnIn(run.paragraphs, reaching))
-        out.push({ kind: run.kind, paragraphs, among: false });
-  }
-  return out;
-}
+export const bracketsIn = (parent: Node, start: number, own: readonly BasedKind[] = []): Run[] =>
+  runsIn(parent, start, own).filter((run) => !run.among && run.kind !== 'text');
 
-/**
- * The run whose first paragraph begins at `pos`, where there is one: as
- * it is named, where it is, so that the menu of the name of
- * text is of what the name stands at, and not of all the text
- * standing together.
- */
+/** The run whose first paragraph begins at `pos`, where there is one. */
 export function runFrom(
   state: EditorState,
   pos: number,
@@ -102,13 +54,8 @@ export function runFrom(
 ): Run | null {
   if (pos < 0 || pos >= state.doc.content.size) return null;
   const $pos = state.doc.resolve(pos);
-  const first = (runs: Run[]) => runs.find((r) => r.paragraphs[0].pos === pos);
-  const reaching = bracketsKey.getState(state)?.reaching;
-  return (
-    first(bracketsIn($pos.parent, $pos.start(), own, reaching)) ??
-    first(runsIn($pos.parent, $pos.start(), own)) ??
-    null
-  );
+  const runs = runsIn($pos.parent, $pos.start(), own);
+  return runs.find((run) => run.paragraphs[0].pos === pos) ?? null;
 }
 
 /** The run the cursor is in, and which of its paragraphs the cursor is in; nothing outside a paragraph. */
@@ -167,38 +114,6 @@ export function runToText(pos: number, own: readonly BasedKind[] = []): Command 
         }
       dispatch(tr.scrollIntoView());
     }
-    return true;
-  };
-}
-
-/** Whether a new run can begin at the paragraph the cursor is in: within a run, and not at its first. */
-export function canBeginRun(state: EditorState, own: readonly BasedKind[] = []): boolean {
-  const at = runAt(state, own);
-  return !!at && at.index > 0;
-}
-
-/** A new run of its kind begins at the paragraph the cursor is in, though the one before is of the same kind. */
-export function beginRun(own: readonly BasedKind[] = []): Command {
-  return (state, dispatch) => {
-    const at = runAt(state, own);
-    if (!at || at.index === 0) return false;
-    const { node, pos } = at.run.paragraphs[at.index];
-    if (dispatch)
-      dispatch(
-        state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, new: true }).scrollIntoView(),
-      );
-    return true;
-  };
-}
-
-/** The run that begins at `pos` is joined with the run before it again, where it was begun as a new one. */
-export function joinRunBefore(pos: number, own: readonly BasedKind[] = []): Command {
-  return (state, dispatch) => {
-    const run = runFrom(state, pos, own);
-    const begun = run?.paragraphs.find((p) => p.node.attrs.new === true);
-    if (!begun) return false;
-    if (dispatch)
-      dispatch(state.tr.setNodeMarkup(begun.pos, undefined, { ...begun.node.attrs, new: null }));
     return true;
   };
 }
@@ -266,8 +181,6 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
   const own = hooks?.passageKinds?.() ?? [];
   const run = runFrom(state, pos, own);
   if (!run) return;
-  const at = runAt(state, own);
-  const inside = at?.run.paragraphs[0].pos === pos;
   const exec = (command: Command) => {
     if (view.isDestroyed) return;
     command(view.state, view.dispatch, view);
@@ -276,7 +189,7 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
   const current = runLanguage(state, pos, own);
   const numbering = hooks?.numberingItem?.(
     run.paragraphs.map((p) => ({ steps: spotAt(state.doc, p.pos + 1, 'body').steps })),
-    [run.kind],
+    false,
   );
   const items: MenuItem[] = [
     ...(numbering ? [numbering] : []),
@@ -303,20 +216,7 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
     {
       label: t('editor-run-to-text'),
       icon: Pilcrow,
-      disabled: run.kind === 'text',
       action: () => exec(runToText(pos, own)),
-    },
-    {
-      label: t('editor-run-begin'),
-      icon: SplitSquareVertical,
-      disabled: !inside || !canBeginRun(state, own),
-      action: () => exec(beginRun(own)),
-    },
-    {
-      label: t('editor-run-join'),
-      icon: Merge,
-      disabled: !run.paragraphs.some((p) => p.node.attrs.new === true),
-      action: () => exec(joinRunBefore(pos, own)),
     },
   ];
   openMenu(anchor, items, { align: 'start', onclose: () => view.focus() });
@@ -348,29 +248,19 @@ export function nameElement(words: string, press: (el: HTMLElement) => void): HT
   return el;
 }
 
-/** The names as they are drawn: see `names`. */
-interface Drawn {
-  /** The names of the runs, and their kinds on their paragraphs. */
-  runs: DecorationSet;
-  /** The numberings that hold where the text stands, by which it was drawn. */
-  reaching: readonly Numbering[];
-}
-
 /**
  * The names of all runs: on each paragraph its run's kind, on the
  * first that it is the first, with the name at its start. `name` gives the words
- * for a kind: of the catalogue, or a kind of the writer's own; `reaching`
- * are the numberings that hold where the text stands.
+ * for a kind: of the catalogue, or a kind of the writer's own.
  */
 function names(
   state: EditorState,
   own: readonly BasedKind[],
   name: (kind: string) => string,
-  reaching: readonly Numbering[],
-): Drawn {
+): DecorationSet {
   const list: Decoration[] = [];
   eachHolder(state.doc, (parent, start) => {
-    for (const run of bracketsIn(parent, start, own, reaching)) {
+    for (const run of bracketsIn(parent, start, own)) {
       const words = wordsOfRun(run, name);
       run.paragraphs.forEach(({ node, pos }, i) => {
         const first = i === 0 ? { 'data-run-first': '' } : {};
@@ -390,12 +280,12 @@ function names(
       );
     }
   });
-  return { runs: DecorationSet.create(state.doc, list), reaching };
+  return DecorationSet.create(state.doc, list);
 }
 
 /**
- * Draws the names of the runs. `own` gives the kinds of the writer's own, `name` the
- * words for a kind, and `reaching` the numberings that hold where the text stands.
+ * Draws the names of the runs. `own` gives the kinds of the writer's own, and `name` the
+ * words for a kind.
  *
  * A run is found from the kinds of paragraphs and from what stands between
  * them, and from nothing within their lines: a change that only writes in
@@ -410,18 +300,17 @@ function names(
 export function runBrackets(
   own: () => readonly BasedKind[] = () => [],
   name: (kind: string) => string = (kind) => kind,
-  reaching: () => readonly Numbering[] = () => [],
-): Plugin<Drawn> {
-  return new Plugin<Drawn>({
+): Plugin<DecorationSet> {
+  return new Plugin<DecorationSet>({
     key: bracketsKey,
     state: {
-      init: (_config, state) => names(state, own(), name, reaching()),
+      init: (_config, state) => names(state, own(), name),
       apply: (tr, drawn, _old, state) => {
         if (tr.getMeta(bracketsKey) || (tr.docChanged && !withinLines(tr)))
-          return names(state, own(), name, reaching());
-        return tr.docChanged ? { ...drawn, runs: drawn.runs.map(tr.mapping, tr.doc) } : drawn;
+          return names(state, own(), name);
+        return tr.docChanged ? drawn.map(tr.mapping, tr.doc) : drawn;
       },
     },
-    props: { decorations: (state) => bracketsKey.getState(state)?.runs },
+    props: { decorations: (state) => bracketsKey.getState(state) },
   });
 }

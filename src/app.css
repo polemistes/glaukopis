@@ -515,6 +515,7 @@ body.dragging * {
   initial-value: 0px;
 }
 .prose p:has(> .run-label),
+.prose p:has(> .numbering-turns),
 .prose p[data-margins],
 [data-number-sides] p {
   position: relative;
@@ -525,18 +526,33 @@ body.dragging * {
    (`data-name`), so that they are no part of the text.
    `--names-room` is how far it is from the text to where the margin ends, which is said by
    what the text stands in: nothing is seen where nothing is said. A name that has no room is cut. */
-.prose .run-label {
+.prose .run-label,
+.prose .numbering-turns {
   /* How far from the text it ends. */
   --name-out: 10px;
+  /* On the line that the words stand on: how far it is moved by what its smaller letters are over them. */
+  --name-down: calc(var(--text-size, 17px) * 0.43 - 3.8px);
   position: absolute;
   right: calc(100% + var(--name-out) + var(--inset));
   max-width: max(0px, var(--names-room, 0px) - var(--name-out) - 3px);
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-marks='on'] .prose .run-label,
+:root[data-marks='on'] .prose .numbering-turns {
+  opacity: 1;
+}
+:root[data-marks='on'] .prose .run-label,
+:root[data-marks='on'] .prose [data-numbering-turn] {
+  pointer-events: auto;
+}
+.prose .run-label,
+.prose [data-numbering-turn] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* On the line that the words stand on: as high as the line, and moved by what its smaller letters are over them. */
-  line-height: 1lh;
-  margin-top: calc(var(--text-size, 17px) * 0.43 - 3.8px);
   font-family: var(--font-ui);
   font-size: 10.5px;
   font-style: normal;
@@ -546,18 +562,16 @@ body.dragging * {
   text-transform: none;
   text-indent: 0;
   color: var(--ink-4);
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  opacity: 0;
-  pointer-events: none;
 }
-:root[data-marks='on'] .prose .run-label {
-  opacity: 1;
-  pointer-events: auto;
+.prose .run-label {
+  /* As high as the line. */
+  line-height: 1lh;
+  margin-top: var(--name-down);
+  cursor: pointer;
 }
 /* Over the lines of the associations, and those of how deep the elements stand. */
-.prose .run-label::before {
+.prose .run-label::before,
+.prose [data-numbering-turn]::after {
   content: attr(data-name);
   background: var(--paper);
 }
@@ -566,7 +580,8 @@ body.dragging * {
 }
 /* Where numbers stand at the left, all names of the text are outside them: as far out as the numbers reach, and as they
    can be pressed. */
-[data-number-sides~='left'] .run-label {
+[data-number-sides~='left'] .run-label,
+[data-number-sides~='left'] .numbering-turns {
   --name-out: calc(
     max(var(--numbers-gap, 0.25cm) + 3 * var(--number-sign), var(--numbers-left, 0px)) + 6px
   );
@@ -582,6 +597,76 @@ body.dragging * {
 [data-annotations='left'] p[data-margins] > .run-label {
   margin-top: -9px;
   line-height: 14px;
+}
+/* Where numberings are started and stopped (editor/numbering-turns.ts), in the column of the names. What holds those of a
+   paragraph is as high as that: they stand from its first line down, under the name of its kind where it has one, and those
+   that are said for after it from its last line up. Where there are more of them than lines, it reaches further down. */
+.prose .numbering-turns {
+  --row: 13px;
+  --named: 0px;
+  --over: 0px;
+  /* From the top of a line to a row at the height of its words. */
+  --to-row: calc((1lh - var(--row)) / 2 + var(--name-down));
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: calc(var(--over) + var(--named) + var(--to-row)) 0 calc(1lh - var(--row) - var(--to-row));
+}
+.prose p:has(> .run-label) > .numbering-turns {
+  --named: var(--row);
+}
+/* Under a number that stands over the first line. */
+.prose p:has(> .line-number[data-side='above']:not([data-place])) > .numbering-turns {
+  --over: 1lh;
+}
+.prose .numbering-turns > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.prose .numbering-turns > [data-line='last'] {
+  margin-top: auto;
+}
+.prose [data-numbering-turn] {
+  max-width: 100%;
+  line-height: var(--row);
+}
+/* A start has the sign that points on, and a stop the square. */
+.prose [data-numbering-turn]::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 6px;
+  margin-right: 3px;
+  background: currentColor;
+}
+.prose [data-numbering-turn='start']::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.prose [data-numbering-turn='stop']::before {
+  height: 5px;
+}
+/* Where the names stand over the first line they do too, at the other end of it, and those of the last line under that. */
+.prose .parallel-side + .parallel-side .numbering-turns,
+[data-annotations='left'] p[data-margins] > .numbering-turns {
+  top: -9px;
+  min-height: calc(100% + 18px);
+  padding: 0;
+}
+.prose .parallel-side + .parallel-side .numbering-turns {
+  right: 0;
+  max-width: min(100%, var(--names-room, 0px));
+}
+.prose .parallel-side + .parallel-side .numbering-turns > * {
+  flex-direction: row;
+  justify-content: flex-end;
+  column-gap: 6px;
+}
+/* In the margin, where the words beside the first line stand under the name, they come under those. */
+[data-annotations='left'] p[data-margins]:has(> .run-label) > .numbering-turns {
+  padding-top: calc(9px + 1lh);
 }
 /* None where something else stands at the left: in a cell, beside others in a row, at an image that the text flows to the
    left of, and at the end of the line of an equation. */

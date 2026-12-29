@@ -9,7 +9,7 @@
  * | Fonts, sizes and colours of words outside a sheet | Nothing (`inline.ts`) |
  * | Captions in images and tables, and the numbers of those and of equations | Paragraphs, with a count in them (`captions.ts`) |
  * | Inline numbers | Numbers at places; words in a note (`inline.ts`) |
- * | Numbered lines | A numbering, held for their paragraphs (`lines.ts`) |
+ * | Numbered lines | A numbering, started and stopped at their paragraphs (`lines.ts`) |
  * | Lines of the page numbered by the document | A numbering of the element (`pages.ts`) |
  *
  * - It is written so that two copies which do it apart have written the very same (`batch.ts`), and so of the content alone:

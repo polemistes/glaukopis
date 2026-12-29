@@ -27,8 +27,6 @@ editor-direction-hint = Det som blir gjort på scenen: på ei eiga linje, eller 
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Merk desse avsnitta
 editor-run-to-text = Gjer det til tekst
-editor-run-begin = Byrj eit nytt løp her
-editor-run-join = Slå saman med løpet framfor
 editor-kinds-text = Tekst
 editor-kinds-quotation = Sitat
 editor-kinds-verse = Vers

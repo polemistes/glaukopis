@@ -30,8 +30,6 @@ editor-direction-hint = Det som gjøres på scenen: på en egen linje, eller som
 # Etter navnet på slaget, der linjene i løpet er nummerert: «Vers · nummerert».
 editor-run-select = Merk disse avsnittene
 editor-run-to-text = Gjør det til tekst
-editor-run-begin = Begynn et nytt løp her
-editor-run-join = Slå sammen med løpet foran
 editor-kinds-text = Tekst
 editor-kinds-quotation = Sitat
 editor-kinds-verse = Vers

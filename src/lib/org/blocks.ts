@@ -17,9 +17,9 @@
  * paragraph is `#+ATTR_GLAUKOPIS: :lang de`, or before its block where every
  * paragraph of the block is in it; a paragraph's indent where it is not
  * the nesting of a list, `:indent 2`; a new run that closing the block does
- * not say, `:new t`; the numberings that are turned on or off for it alone,
- * `:numberings "verse -lines"` (`numberings.ts`), before its block where they are
- * so for every paragraph of that.
+ * not say, `:new t`; the numberings that are started and stopped at it,
+ * `:numberings "verse -lines"` (`numberings.ts`), before its block where that is
+ * from the first paragraph of it on, or after the last.
  *
  * Texts side by side are `#+BEGIN_parallel` with `#+BEGIN_left` and
  * `#+BEGIN_right` in it; figures, formulas and tables side by side
@@ -30,6 +30,7 @@
  * are.
  */
 
+import type { NumberingsTurned } from '$lib/api/numberings';
 import type {
   Block,
   BreakBlock,
@@ -62,9 +63,17 @@ import {
   type InlineWriting,
 } from './inline';
 import { bool, jsonOf, num, ownSlugs, readPlist, str, writePlist, type Value } from './properties';
-import { numberingsHeldIn } from '$lib/project/model/numberings-read';
+import { numberingsTurnedIn } from '$lib/project/model/numberings-read';
 import type { PassageKindRecord, RefRecord } from '$lib/project/model/types';
-import { heldText, NOT_KINDS, readHeld, wordsFor, type Words } from './numberings';
+import {
+  bothTurned,
+  NOT_KINDS,
+  onlyTurned,
+  readTurned,
+  turnedText,
+  wordsFor,
+  type Words,
+} from './numberings';
 import type { PointedAs } from './types';
 
 /** What writing and reading a text needs of the project it belongs to. */
@@ -116,15 +125,34 @@ function withLang(content: Inline[], tag: string): Inline[] {
   );
 }
 
-/** Which numberings are turned on and off for a paragraph, as its settings line says it. */
-const held = (p: ParagraphBlock, ctx: TextContext): string =>
-  heldText(p.numberings, ctx.writing.numberingWord);
+/** Which numberings are started and stopped at a paragraph, as its settings line says it. */
+const turned = ({ numberings }: Pick<ParagraphBlock, 'numberings'>, ctx: TextContext): string =>
+  turnedText(numberings, ctx.writing.numberingWord);
 
-/** A settings line read, with the numberings that it turns on and off by their ids. */
+/** The same of the paragraphs of a block: what the settings line of the block says, and what those of the paragraphs in it do. */
+function turnedIn(
+  ps: readonly ParagraphBlock[],
+  ctx: TextContext,
+): { ofBlock: string; ofEach: string[] } {
+  const last = ps.length - 1;
+  const from = ps.map((p) => onlyTurned(p.numberings, 'from'));
+  const after = ps.map((p) => onlyTurned(p.numberings, 'after'));
+  return {
+    ofBlock: turned({ numberings: bothTurned(from[0], after[last]) }, ctx),
+    ofEach: ps.map((_, k) =>
+      turned(
+        { numberings: bothTurned(k ? from[k] : undefined, k < last ? after[k] : undefined) },
+        ctx,
+      ),
+    ),
+  };
+}
+
+/** A settings line read, with the numberings that are started and stopped by their ids. */
 function readAttr(line: string, ctx: TextContext): Map<string, unknown> {
   const said = readPlist(line.replace(/^#\+attr_glaukopis:/i, ''));
   const numberings = str(said.get('numberings'));
-  if (numberings) said.set('numberings', readHeld(numberings, ctx.reading.numberingOf));
+  if (numberings) said.set('numberings', readTurned(numberings, ctx.reading.numberingOf));
   return said;
 }
 
@@ -156,6 +184,46 @@ const isBreak = (kind: string, ctx: TextContext) => baseOf(kind, ctx.own) === 'b
 
 /** Whether a paragraph holds anything: an empty one is not written, as Org has none, but for a break. */
 const holds = (p: ParagraphBlock, ctx: TextContext) => p.content.length > 0 || isBreak(p.name, ctx);
+
+/**
+ * The blocks that are written, without the paragraphs that are not. Where numberings are started and stopped at one of those
+ * is said at the paragraph right after it, or after the one right before it.
+ */
+function written<T extends Block>(
+  blocks: readonly T[],
+  isWritten: (p: ParagraphBlock) => boolean,
+): T[] {
+  const out: T[] = [];
+  /** How the numberings stand after those that were left out since the last that was not. */
+  let left: Record<string, boolean> = {};
+  const say = (where: 'from' | 'after'): NumberingsTurned =>
+    Object.fromEntries(Object.entries(left).map(([id, on]) => [id, { [where]: on }]));
+  const settle = () => {
+    const before = out.at(-1);
+    if (Object.keys(left).length && before?.kind === 'paragraph')
+      out[out.length - 1] = {
+        ...before,
+        numberings: bothTurned(before.numberings, say('after')),
+      };
+    left = {};
+  };
+  for (const one of blocks) {
+    if (one.kind === 'paragraph' && !isWritten(one)) {
+      for (const [id, { from, after }] of Object.entries(one.numberings ?? {})) {
+        const on = after ?? from;
+        if (on !== undefined) left[id] = on;
+      }
+    } else if (one.kind === 'paragraph' && Object.keys(left).length) {
+      out.push({ ...one, numberings: bothTurned(say('from'), one.numberings) });
+      left = {};
+    } else {
+      settle();
+      out.push(one);
+    }
+  }
+  settle();
+  return out;
+}
 
 // ---- writing ----
 
@@ -271,7 +339,7 @@ function sdLines(p: ParagraphBlock, ctx: TextContext, langSaid: boolean): string
 function paragraphSaid(
   p: ParagraphBlock,
   opts: { lang: boolean; indent: boolean; isNew: boolean | null; boxed?: boolean },
-  /** The numberings that are turned on and off for it, where its block does not say so. */
+  /** The numberings that are started and stopped at it, where its block does not say so. */
   numberings: string,
 ): [string, Value | undefined][] {
   return [
@@ -294,17 +362,17 @@ function proseBlockLines(
   ps: ParagraphBlock[],
   ctx: TextContext,
   blockLang: string | null,
-  blockHeld: string | null,
+  /** The numberings that are started and stopped at each, where the block does not say so. */
+  turnedAt: readonly string[],
 ): string[] {
   const out: string[] = [];
   let firstReal = true;
-  for (const p of ps) {
+  for (const [k, p] of ps.entries()) {
     if (!holds(p, ctx)) continue;
     // The first paragraph's new run is said of the block.
     const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
     if (!isSD(p)) firstReal = false;
-    const own = blockHeld ? '' : held(p, ctx);
-    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, own));
+    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, turnedAt[k]));
     if (out.length) out.push('');
     out.push(...said);
     const content = blockLang || wholeLang(p) ? withoutLang(p.content) : p.content;
@@ -318,17 +386,17 @@ function verseLines(
   ps: ParagraphBlock[],
   ctx: TextContext,
   blockLang: string | null,
-  blockHeld: string | null,
+  /** The numberings that are started and stopped at each, where the block does not say so. */
+  turnedAt: readonly string[],
 ): string[] {
   const out: string[] = [];
   let last: ParagraphBlock | null = null;
   let firstReal = true;
-  for (const p of ps) {
+  for (const [k, p] of ps.entries()) {
     if (!holds(p, ctx)) continue;
     const isNew = !isSD(p) && firstReal ? null : p.new ? true : null;
     if (!isSD(p)) firstReal = false;
-    const own = blockHeld ? '' : held(p, ctx);
-    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, own));
+    const said = attrLine(paragraphSaid(p, { lang: !blockLang, indent: true, isNew }, turnedAt[k]));
     // Two stanzas are parted by a blank line, and so are two speakers, or two directions, one after the other.
     if (last && (last.name === p.name || (!isSD(last) && !isSD(p)))) out.push('');
     out.push(...said);
@@ -380,7 +448,7 @@ function listLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
             isNew: p.new && k === 0 ? true : p.new ? true : null,
             boxed: p.name === 'todo',
           },
-          held(p, ctx),
+          turned(p, ctx),
         ),
       ),
     );
@@ -419,7 +487,7 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
   const out: string[] = [];
   const said = (p: ParagraphBlock) =>
     attrLine(
-      paragraphSaid(p, { lang: true, indent: true, isNew: p.new ? true : null }, held(p, ctx)),
+      paragraphSaid(p, { lang: true, indent: true, isNew: p.new ? true : null }, turned(p, ctx)),
     );
   const words = (p: ParagraphBlock) =>
     prose(wholeLang(p) ? withoutLang(p.content) : p.content, ctx);
@@ -502,7 +570,7 @@ function equationLines(e: EquationBlock): string[] {
 /** The cell of a simple table as one line; null where it would not be one. */
 function simpleCell(cell: TableCell, ctx: TextContext): string | null {
   if (cell.colspan !== 1 || cell.rowspan !== 1) return null;
-  const ps = cell.content.filter((b) => b.kind !== 'paragraph' || holds(b, ctx));
+  const ps = written(cell.content, (p) => holds(p, ctx));
   if (!ps.length) return '';
   if (ps.length !== 1 || ps[0].kind !== 'paragraph') return null;
   const p = ps[0];
@@ -633,7 +701,7 @@ function unitLines(
             ...paragraphSaid(
               p,
               { lang: true, indent: true, isNew: p.new ? true : null },
-              held(p, ctx),
+              turned(p, ctx),
             ),
           ]),
           ...prose(lang ? withoutLang(p.content) : p.content, ctx),
@@ -648,7 +716,7 @@ function unitLines(
             ...paragraphSaid(
               u.p,
               { lang: true, indent: true, isNew: u.p.new ? true : null },
-              held(u.p, ctx),
+              turned(u.p, ctx),
             ),
           ]),
           ...sdLines(u.p, ctx, !!wholeLang(u.p)),
@@ -665,7 +733,7 @@ function unitLines(
               ...paragraphSaid(
                 p,
                 { lang: false, indent: true, isNew: p.new ? true : null },
-                held(p, ctx),
+                turned(p, ctx),
               ),
             ]),
             '-----',
@@ -696,29 +764,32 @@ function unitLines(
       const firstNew = first ? (!!first.new === inferred ? null : !!first.new) : null;
       const langs = u.ps.filter((p) => holds(p, ctx)).map(wholeLang);
       const blockLang = langs.length && langs.every((l) => l && l === langs[0]) ? langs[0] : null;
-      const helds = new Set(u.ps.filter((p) => holds(p, ctx)).map((p) => held(p, ctx)));
-      const blockHeld = helds.size > 1 ? null : ([...helds][0] ?? '');
+      const { ofBlock, ofEach } = turnedIn(u.ps, ctx);
       const said = attrLine([
         ['kind', u.kindAttr ?? undefined],
         ['lang', blockLang ?? undefined],
-        ['numberings', blockHeld],
+        ['numberings', ofBlock],
         ['new', u.told ?? firstNew ?? undefined],
       ]);
       let inner: string[];
       const name = u.name;
-      if (u.form === 'verse') inner = verseLines(u.ps, ctx, blockLang, blockHeld);
+      if (u.form === 'verse') inner = verseLines(u.ps, ctx, blockLang, ofEach);
       else if (u.form === 'src') {
         const src = srcLines(
           blockLang ? u.ps.map((p) => ({ ...p, content: withoutLang(p.content) })) : u.ps,
         );
-        if (src && blockHeld !== null) inner = src;
+        // Within a source block nothing can be said of one line.
+        if (src && !ofEach.some(Boolean)) inner = src;
         else
           return unitLines(
-            { ...u, form: 'generic', name: u.kindAttr ?? 'code', kindAttr: null },
+            {
+              ...{ ...u, form: 'generic', name: u.kindAttr ?? 'code', kindAttr: null },
+              ps: written(u.ps, (p) => holds(p, ctx)),
+            },
             ctx,
             before,
           );
-      } else inner = proseBlockLines(u.ps, ctx, blockLang, blockHeld);
+      } else inner = proseBlockLines(u.ps, ctx, blockLang, ofEach);
       const last = real[real.length - 1];
       return {
         lines: [...said, `#+BEGIN_${name}`, ...inner, `#+END_${name}`],
@@ -734,11 +805,7 @@ function togetherLines(
   ctx: TextContext,
   before: Before | null,
 ): { items: string[][]; after: Before | null } {
-  const units = unitsOf(
-    // An empty line among those of code is one of them (`srcLines`).
-    ps.filter((p) => holds(p, ctx) || groupingOf(p.name, ctx.own) === 'code'),
-    ctx,
-  );
+  const units = unitsOf(ps, ctx);
   const items: string[][] = [];
   let at = before;
   for (const u of units) {
@@ -750,7 +817,12 @@ function togetherLines(
 }
 
 /** The lines of a text: its blocks, parted by blank lines. */
-export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] {
+export function bodyLines(all: readonly Block[], ctx: TextContext): string[] {
+  const blocks = written(
+    all,
+    // An empty line among those of code is one of them (`srcLines`).
+    (p) => holds(p, ctx) || groupingOf(p.name, ctx.own) === 'code',
+  );
   const items: string[][] = [];
   let before: Before | null = null;
   let k = 0;
@@ -826,8 +898,8 @@ function sayOn(
 ): ParagraphBlock {
   let out = p;
   // What a paragraph says itself holds over what is said of the block that it stands in.
-  const numberings = numberingsHeldIn(said.get('numberings'));
-  if (numberings) out = { ...out, numberings: { ...numberings, ...out.numberings } };
+  const numberings = numberingsTurnedIn(said.get('numberings'));
+  if (numberings) out = { ...out, numberings: bothTurned(numberings, out.numberings) };
   if (which.lang) {
     const lang = str(said.get('lang'));
     if (lang && lang !== 't') out = { ...out, content: withLang(out.content, lang) };
@@ -852,14 +924,23 @@ function sayOn(
   return makeParagraph(out.content, out.name, out);
 }
 
+/** The same on all the paragraphs of a block; but its numberings are started at the first, and what comes after it is after the last. */
 function sayOnAll(
   blocks: Block[],
   said: Map<string, unknown>,
   which: { lang: boolean; indent: boolean },
 ): Block[] {
-  return blocks.map((b) =>
-    b.kind === 'paragraph' ? sayOn(b, said, { ...which, isNew: false }) : b,
-  );
+  const all = numberingsTurnedIn(said.get('numberings')) ?? {};
+  const ps = blocks.filter((b) => b.kind === 'paragraph');
+  const [first, last] = [ps[0], ps.at(-1)];
+  return blocks.map((b) => {
+    if (b.kind !== 'paragraph') return b;
+    const numberings = bothTurned(
+      b === first ? onlyTurned(all, 'from') : undefined,
+      b === last ? onlyTurned(all, 'after') : undefined,
+    );
+    return sayOn(b, new Map([...said, ['numberings', numberings]]), { ...which, isNew: false });
+  });
 }
 
 /** The line where the block that begins at `from` ends, by its name, blocks of the same name within it counted; the end of the lines where it does not. */
@@ -1039,12 +1120,12 @@ function verseOf(lines: string[], kind: string, ctx: TextContext): ParagraphBloc
   const out: ParagraphBlock[] = [];
   let stanza: string[] = [];
   let said: Map<string, unknown> | null = null;
+  /** A stanza ends. What is said before a speaker or a direction, where none has begun, is said of that. */
   const close = () => {
-    if (stanza.length) {
-      let p = makeParagraph(readContentLines(stanza, 'verse', ctx.reading), kind);
-      if (said) p = sayOn(p, said, { lang: true, indent: true, isNew: true });
-      if (p.content.length) out.push(p);
-    }
+    if (!stanza.length) return;
+    let p = makeParagraph(readContentLines(stanza, 'verse', ctx.reading), kind);
+    if (said) p = sayOn(p, said, { lang: true, indent: true, isNew: true });
+    if (p.content.length) out.push(p);
     stanza = [];
     said = null;
   };

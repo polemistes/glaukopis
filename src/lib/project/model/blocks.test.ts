@@ -19,10 +19,10 @@ const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): I
 const p = (...content: Inline[]): Block => paragraph(content);
 const br: Inline = { kind: 'break' };
 
-/** Verse for which one numbering is turned on, and another off. */
+/** Verse at which one numbering is started, and stopped after it, and another is stopped. */
 const V: Pick<ParagraphBlock, 'indent' | 'numberings'> = {
   indent: 0,
-  numberings: { L: true, S: false },
+  numberings: { L: { from: true, after: false }, S: { from: false } },
 };
 
 /** A text with everything in it, as the application reads a text. */
@@ -122,7 +122,7 @@ const everything: Block[] = [
   pagebreak(),
   {
     kind: 'parallel',
-    left: [paragraph([t('Εἴθ᾽ ὤφελ᾽')], 'line', { indent: 0, numberings: { L: true } })],
+    left: [paragraph([t('Εἴθ᾽ ὤφελ᾽')], 'line', { indent: 0, numberings: { L: { from: true } } })],
     right: [p(t('If only.'))],
   },
   paragraph([t('one')], 'item'),
@@ -250,7 +250,7 @@ describe('text written without an editor', () => {
           t('had never'),
         ],
         'line',
-        { indent: 1, numberings: { L: true }, new: true },
+        { indent: 1, numberings: { L: { from: true, after: false } }, new: true },
       ),
       pagebreak('page'),
       pagebreak('column'),
@@ -270,7 +270,12 @@ describe('text written without an editor', () => {
     });
     expect(shape(verse)).toEqual({
       name: 'paragraph',
-      attrs: { kind: 'line', indent: 1, numberings: { L: true }, new: true },
+      attrs: {
+        kind: 'line',
+        indent: 1,
+        numberings: { L: { from: true, after: false } },
+        new: true,
+      },
       children: [
         {
           name: 'linemark',

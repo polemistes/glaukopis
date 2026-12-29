@@ -3,31 +3,32 @@
   import type { Numbering } from '$lib/api/numberings';
   import { t } from '$lib/i18n';
   import { numberingIn } from '$lib/project/model/numberings-read';
+  import { turnedFor } from '$lib/project/model/numberings-turned';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { newId } from '$lib/util/id';
   import type { NewNumberingAsked } from './asking.svelte';
   import { canBelongTo, reachingAt, step } from './changing';
   import NumberingSettings from './NumberingSettings.svelte';
-  import { againOfNew, heldDraft, type Change } from './settings';
+  import { againOfNew, startedDraft, type Change } from './settings';
 
   interface Props extends NewNumberingAsked {
     onclose: () => void;
   }
 
-  let { project, at, element, paragraphs, kinds = [], onclose }: Props = $props();
+  let { project, at, element, started, inTable = false, onclose }: Props = $props();
 
   // What is asked for as the dialog opens, and from then on the writer's.
   // svelte-ignore state_referenced_locally
   let of = $state.raw<Numbering>({
     id: newId(),
-    ...(paragraphs ? heldDraft(kinds, project.passageKinds) : { numbers: 'lines' }),
+    ...(started ? startedDraft(inTable) : { numbers: 'lines' }),
   });
   // svelte-ignore state_referenced_locally
   let owner = $state(element);
   const reaching = $derived(reachingAt(project, at, owner).map((one) => one.of));
 
-  /** Whether the writer has said where the count begins again. Until then that goes by where the numbering holds. */
+  /** Whether the writer has said where the count begins again. Until then that goes by where the numbering is started, and what it numbers. */
   let isAgainSaid = false;
   function change(said: Change) {
     // With what is numbered it may be said no more, and that is not the writer's word.
@@ -39,7 +40,15 @@
   function add() {
     step(project, () => {
       const id = project.addNumbering(owner, of, of.id);
-      if (id && paragraphs && of.chosen) project.holdNumbering(paragraphs, id, true);
+      if (!id || !started) return;
+      // It is on nowhere yet: it is started here, for these paragraphs or from the first of them on.
+      const { paragraphs, alone } = started;
+      const blocks = project.blocksOf(element);
+      project.turnNumberingAt(
+        element,
+        id,
+        turnedFor(blocks, { id }, false, paragraphs, true, !alone),
+      );
     });
     onclose();
   }
@@ -57,7 +66,6 @@
       options: canBelongTo(project, element),
       onchange: (to) => (owner = to),
     }}
-    holdsAtOnce
   />
   {#snippet footer()}
     <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>

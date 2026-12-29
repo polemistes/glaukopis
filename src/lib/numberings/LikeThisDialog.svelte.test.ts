@@ -235,12 +235,15 @@ describe('Make numbers of all like this', () => {
     ['a line of its own before it', [['[12]', 'text'], ['Sing goddess'], ['of Achilles']]],
     ['a line of its own in it', [['[12]'], ['Nurse', 'speaker'], ['of Achilles']]],
     ['what a speaker is called', [['Nurse [12]', 'speaker'], ['of Achilles']]],
-  ])('gives a passage the number that stood in %s', (_, poem) => {
+  ])('gives a stretch the number that stood in %s, where the stretches are numbered', (_, poem) => {
     const { project, ids, open } = asked('[12] a', '');
     const body = (id: string, of: string[][]) =>
       writeBody(
         project.fragment(id, 'body')!,
-        of.map(([text, kind = 'line']) => paragraph([words(text)], kind)),
+        of.map(([text, kind = 'line'], n) => ({
+          ...paragraph([words(text)], kind),
+          ...(n ? {} : { numberings: { S: { from: true } } }),
+        })),
       );
     body(ids[0], poem);
     body(ids[1], [['Tell me, muse']]);

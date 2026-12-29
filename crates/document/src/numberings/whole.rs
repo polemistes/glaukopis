@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 use super::count::{Counter, Number};
-use super::units::{Lane, Reached, SaidOfLine, Stood, Unit, Units, counts_kind, rank_of, units_of};
+use super::units::{Lane, Reached, SaidOfLine, Stands, Stood, Unit, Units, counts_kind, rank_of, units_of};
 use super::written::patterned;
 use super::{NOTES, Numbering, NumberingHanded, Numbers, NumbersAgain};
 use crate::kinds::{OwnKind, plain_kind};
@@ -109,6 +109,9 @@ pub struct NumberedText {
     begins: bool,
     /// What a cross-reference to the last place before it says, in each of the three texts, by the numberings of places.
     before: Vec<(Reached, LastPlace)>,
+    /// How each numbering of the lines of the page that reaches it stands as it begins, and after it: whether it is on,
+    /// and which stretch that is. By these what the program makes of it is counted, and the notes at its end.
+    stood: [Vec<(Reached, bool, u64)>; 2],
 }
 
 /// What a cross-reference to the last place in each of the three texts says.
@@ -202,8 +205,16 @@ impl Numbered {
             let off = |n: &Reached| text.apart || text.numbers_off.contains(&numberings[*n].id);
             let mut reaching: Vec<Reached> = (0..types).filter(|n| !off(n)).collect();
             reaching.extend(text.numbered.iter().filter_map(|key| keys.get(key.as_str())));
-            let Units { paragraphs, units } = units_of(text.blocks, text.heading, &numberings, &reaching, own);
             let before = counting.begin(&reaching, text.begins);
+            let of_lines: Vec<Reached> =
+                reaching.iter().copied().filter(|n| numberings[*n].numbers == Numbers::PageLines).collect();
+            let stood_now = |stands: &[[Stands; 3]]| -> Vec<(Reached, bool, u64)> {
+                of_lines.iter().map(|n| (*n, stands[*n][0].on, stands[*n][0].stretch)).collect()
+            };
+            let stood_before = stood_now(&counting.stands);
+            let found = units_of(text.blocks, text.heading, &numberings, &reaching, own, &mut counting.stands);
+            let stood = [stood_before, stood_now(&counting.stands)];
+            let Units { paragraphs, units } = found;
             let mut numbers = Vec::new();
             let paragraph = |stood: Stood| {
                 let begins = numbers.len();
@@ -220,6 +231,7 @@ impl Numbered {
                 units: if is_of_pages { units } else { Vec::new() },
                 begins: text.begins,
                 before,
+                stood,
             });
         }
         out.numberings = numberings;
@@ -247,10 +259,10 @@ impl Numbered {
                 *there = there.filter(|_| there == boxed);
             }
         }
-        // What is no paragraph of the writer's text has the lines of the page alone.
-        let more = |steps: Vec<Step>, reaching: &[Reached], holds: &dyn Fn(&Numbering) -> bool| {
-            let line = |n: &Reached| (*n, !self.numberings[*n].chosen && holds(&self.numberings[*n]), u64::MAX);
-            Stood { steps, lines: reaching.iter().filter(|n| of_lines(n)).map(line).collect(), ..Default::default() }
+        // What is no paragraph of the writer's text has the lines of the page alone, where the numbering is on.
+        let more = |steps: Vec<Step>, stood: &[(Reached, bool, u64)], holds: &dyn Fn(&Numbering) -> bool| {
+            let line = |&(n, on, stretch): &(Reached, bool, u64)| (n, on && holds(&self.numberings[n]), stretch);
+            Stood { steps, lines: stood.iter().map(line).collect(), ..Default::default() }
         };
         let mut texts: Vec<NumberedText> = Vec::with_capacity(self.texts.len());
         for (text, boxed) in self.texts.iter().zip(&boxed) {
@@ -264,6 +276,7 @@ impl Numbered {
                 reaching: text.reaching.clone(),
                 begins: text.begins,
                 before,
+                stood: text.stood.clone(),
                 ..Default::default()
             };
             // What the program makes of an element stands under its name, and before its own text.
@@ -271,7 +284,7 @@ impl Numbered {
             let made = pages
                 .made(element)
                 .into_iter()
-                .map(|steps| more(steps, &here, &|of| counts_kind(of, plain_kind(), own)));
+                .map(|steps| more(steps, &text.stood[0], &|of| counts_kind(of, plain_kind(), own)));
             let of_writer = |one: &Paragraph| one.stood.clone();
             let (name, own_text) = text.paragraphs.split_at(names);
             for stood in name.iter().map(of_writer).chain(made).chain(own_text.iter().map(of_writer)) {
@@ -285,7 +298,8 @@ impl Numbered {
                 counting.counter.go_on(&there.reaching);
                 let rank = rank_of(&self.numberings, &there.reaching);
                 let fell = pages.lines(called_in.as_deref(), &steps);
-                let stood = more(steps, &there.reaching, &|of| of.ticks(NOTES));
+                // A note is counted as the numbering stands at the end of the text that it is called in.
+                let stood = more(steps, &there.stood[1].clone(), &|of| of.ticks(NOTES));
                 counting.paragraph(there, stood, &[], &fell, &rank);
             }
         }
@@ -375,12 +389,7 @@ impl Numbered {
         let all = self.reaching_all(text);
         let found = || match of.numbers {
             Numbers::Places => text.last_place(n, steps, at),
-            Numbers::Passages => {
-                let paragraph = text.paragraph(steps)?;
-                let run = paragraph.stood.passages.iter().find(|(of, _)| *of == n)?.1;
-                let before = &text.numbers[..paragraph.numbers.end];
-                before.iter().find(|one| one.n == n && one.run == run)?.number.said()
-            }
+            Numbers::Passages => self.passage(*nth, n, steps)?.number.said(),
             Numbers::Paragraphs | Numbers::Lines | Numbers::PageLines => {
                 let its = |one: &&NumberAt| one.n == n && (one.from..=one.upto).contains(&at);
                 text.numbers(steps).iter().find(its)?.number.said()
@@ -408,7 +417,11 @@ impl Numbered {
                 .is_some_and(|one| units(one).iter().filter(its).any(|unit| (unit.from..=unit.upto).contains(&at))),
             Numbers::Passages => paragraph.is_some_and(|one| {
                 let run = one.stood.passages.iter().find(|(of, _)| *of == n).map(|(_, run)| *run);
-                text.units[..one.stood.units.end].iter().filter(its).any(|unit| Some(unit.run) == run)
+                // The stretch may have its number in an element before, of the same text.
+                let begins = self.texts[..=nth].iter().rposition(|text| text.begins).unwrap_or(0);
+                let before = self.texts[begins..nth].iter().flat_map(|text| &text.units);
+                let here = &text.units[..one.stood.units.end];
+                before.chain(here).filter(its).any(|unit| unit.lane == one.stood.lane && Some(unit.run) == run)
             }),
             Numbers::Places => {
                 let lane = Lane::of(steps);
@@ -427,6 +440,24 @@ impl Numbered {
                 before.any(|unit| its(&unit) && is_seen(unit))
             }
         }
+    }
+
+    /// The number of the stretch that a paragraph of a text is of, where the stretches themselves are numbered by a
+    /// numbering: it stands in the same of the three texts, in this element or in one before it of the same text.
+    fn passage(&self, nth: usize, n: Reached, steps: &[Step]) -> Option<&NumberAt> {
+        let text = &self.texts[nth];
+        let paragraph = text.paragraph(steps)?;
+        let run = paragraph.stood.passages.iter().find(|(of, _)| *of == n)?.1;
+        let lane = paragraph.stood.lane;
+        fn its(text: &NumberedText, upto: usize, (n, lane, run): (Reached, Lane, u64)) -> Option<&NumberAt> {
+            let numbers = text.paragraphs.iter().filter(|one| one.stood.lane == lane && one.numbers.end <= upto);
+            numbers.flat_map(|one| &text.numbers[one.numbers.clone()]).find(|one| one.n == n && one.run == run)
+        }
+        if let Some(found) = its(text, paragraph.numbers.end, (n, lane, run)) {
+            return Some(found);
+        }
+        let begins = self.texts[..=nth].iter().rposition(|text| text.begins).unwrap_or(0);
+        self.texts[begins..nth].iter().rev().find_map(|text| its(text, usize::MAX, (n, lane, run)))
     }
 
     /// What stands in a line in the stead of a number of an element that only the pages know, as wide as that is likely to
@@ -517,6 +548,8 @@ impl NumberedText {
 struct Counting<'a> {
     counter: Counter<'a>,
     numberings: &'a [Numbering],
+    /// How each numbering stands, where the texts have been gone through so far.
+    stands: Vec<[Stands; 3]>,
     last: HashMap<Reached, LastPlace>,
     /// The numberings of the lines of the page that counted the last line there was.
     on_line: HashSet<Reached>,
@@ -524,7 +557,14 @@ struct Counting<'a> {
 
 impl<'a> Counting<'a> {
     fn new(numberings: &'a [Numbering]) -> Counting<'a> {
-        Counting { counter: Counter::new(numberings), numberings, last: HashMap::new(), on_line: HashSet::new() }
+        let stands = numberings.iter().map(|of| [Stands::first(of); 3]).collect();
+        Counting {
+            counter: Counter::new(numberings),
+            numberings,
+            stands,
+            last: HashMap::new(),
+            on_line: HashSet::new(),
+        }
     }
 
     /// The text of the next element begins, which may be the first of a text of its own. What the last places before it are.
@@ -532,6 +572,7 @@ impl<'a> Counting<'a> {
         if is_new {
             self.counter.forget();
             self.last.clear();
+            self.stands = self.numberings.iter().map(|of| [Stands::first(of); 3]).collect();
         }
         self.counter.begin(reaching);
         reaching.iter().filter_map(|n| Some((*n, self.last.get(n)?.clone()))).collect()

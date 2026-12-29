@@ -238,19 +238,19 @@ try {
     ),
   );
 
-  // --- What holds for one stanza alone ---
+  // --- Started and stopped at a stanza, with the cursor alone: from that paragraph on ---
   await app.addNumberings({ id: 'other', name: 'Other lines', numbers: 'lines', chosen: true, every: 1, position: 'right' });
   await toLine(7);
   await app.textMenu('Numbering', 'Other lines');
-  check('one that is turned on for a stanza numbers its lines alone', (await numbers(1)) === '1 2 3 4 5', await numbers(1));
+  check('one that is started at a stanza numbers the lines from there on', (await numbers(1)) === '1 2 3 4 5', await numbers(1));
   await toLine(7);
   await app.textMenu('Numbering', 'Verse lines');
-  check('and one that is turned off for it numbers the other', (await numbers()) === '- - 1234! 1235 -', await numbers());
+  check('and one that is stopped there numbers those before it alone', (await numbers()) === '- - 1234! 1235 -', await numbers());
   await toLine(7);
   await app.textMenuAtCursor();
   await app.chooseInMenu('Numbering');
   const held = await app.inMenu();
-  check('which of them hold is ticked', held.includes('Verse lines') && held.includes('+Other lines') && held.includes('New…'), held.join(' | '));
+  check('those that are on there are ticked', held.includes('Verse lines') && held.includes('+Other lines') && held.includes('New…'), held.join(' | '));
   await app.screenshot('line-numbers-3-numbering');
   await app.closeMenu();
   await toLine(7);

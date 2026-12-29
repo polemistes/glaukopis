@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { HEADINGS, TABLES, type Numbering } from '$lib/api/numberings';
-import { countsKind } from '$lib/project/model/numberings';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { namesOf } from './names';
@@ -14,13 +13,13 @@ import {
   firstOf,
   formChanged,
   formChoices,
-  heldDraft,
   isTicked,
   kindTicked,
   kindTicks,
   numbersChanged,
   positionChanged,
   positionsFor,
+  startedDraft,
 } from './settings';
 
 const lines: Numbering = { id: 'l', numbers: 'lines' };
@@ -38,7 +37,7 @@ describe('the settings of a numbering', () => {
   });
 
   it('go on to what else it numbers, but for what that cannot have', () => {
-    const above: Numbering = { ...lines, position: 'above', again: 'passage', every: 1 };
+    const above: Numbering = { ...lines, position: 'above', again: 'start', every: 1 };
     expect(numbersChanged(above, 'page-lines')).toEqual({
       numbers: 'page-lines',
       position: undefined,
@@ -49,13 +48,9 @@ describe('the settings of a numbering', () => {
       every: undefined,
     });
     expect(positionsFor('page-lines')).not.toContain('text');
-    // One that holds where it is turned on counts the same kinds there: text by itself is no passage.
-    const chosen: Numbering = { ...lines, chosen: true, kinds: { line: false } };
-    const kinds = { line: false, text: true };
-    expect(numbersChanged(chosen, 'passages')).toEqual({ numbers: 'passages', kinds });
-    expect(numbersChanged({ ...chosen, numbers: 'passages', kinds }, 'lines')).toEqual({
-      ...{ numbers: 'lines', kinds: { line: false } },
-    });
+    // The same kinds are counted, whatever it numbers.
+    const kinds = { line: false };
+    expect(numbersChanged({ ...lines, kinds }, 'passages')).toEqual({ numbers: 'passages' });
   });
 
   it('offer the forms by their first numbers, and begin with the first of the form', () => {
@@ -88,11 +83,11 @@ describe('the settings of a numbering', () => {
     expect(canBeginAt(all, 'v').map(({ id }) => id)).toEqual(['l', 'p']);
     const offered = againChoices(verse, [lines, places, page], namesOf(all));
     expect(offered.slice(3).map(({ label }) => label)).toEqual([
-      ...['In each passage', 'At each “Lines”', 'At each “Page”'],
+      ...['At each start', 'At each “Lines”', 'At each “Page”'],
     ]);
     expect(againOf(againKey(verse.again))).toEqual({ at: 'p' });
     expect(againOf(againKey(undefined))).toBeUndefined();
-    // Passages do not begin again in each passage; and one that is gone is shown until another is chosen.
+    // Of a numbering of the stretches themselves each start is one of them; and one that is gone is shown until another is chosen.
     const gone: Numbering = { id: 'g', numbers: 'passages', again: { at: 'no' } };
     expect(againChoices(gone, [], new Map()).map(({ value }) => value)).toEqual([
       ...['never', 'page', 'element', 'at:no'],
@@ -121,13 +116,10 @@ describe('the kinds of paragraph of a numbering', () => {
     expect(kindTicked(elsewhere, HEADINGS, false, own)).toEqual({ kinds: { other: false } });
   });
 
-  it('are those of the paragraphs alone in one that is made for these', () => {
-    const { kinds, ...rest } = heldDraft(['refrain'], own);
-    expect(rest).toEqual({ numbers: 'lines', chosen: true, again: 'passage' });
-    const of: Numbering = { ...lines, kinds };
-    expect(countsKind(of, 'refrain', own)).toBe(true);
-    for (const id of ['line', 'song', 'text', 'quote', 'speaker'])
-      expect(countsKind(of, id, own), id).toBe(false);
+  it('are as they say themselves in one that is started in the text, and what is in a table where that is', () => {
+    const started = { numbers: 'lines', chosen: true, again: 'start' };
+    expect(startedDraft(false)).toEqual(started);
+    expect(startedDraft(true)).toEqual({ ...started, kinds: { [TABLES]: true } });
   });
 
   it('are offered with those that the document uses first, and no draft note', () => {

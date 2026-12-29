@@ -12,6 +12,7 @@ All that the editor and those that work on a text need, without the editor itsel
 | `ui.svelte.ts` | What an editor asks of the window around it, and what each editor was handed (`EditorHooks`) |
 | `selected.ts` | What is selected in the editor that has the cursor, told to the tools for writing: of a text, a name and a note |
 | `references.svelte.ts` | The works that are cited: what a citation says, the project whose texts are written, and the copies of the works that a project keeps, which are as the library has them now for as long as it has them |
+| `numberings-parted.ts` | Which part of a paragraph that is parted has the starts and the stops of numberings that were said at it |
 | `places.ts` | A place in a text, as the pages know it, found in an editor |
 | `changes.ts` | What a change touched |
 | `field-marks.ts` | The marks of what stands among words and is none, a field, a citation, a formula, held alike in the editor and in the shared document, which keeps marks of words alone |

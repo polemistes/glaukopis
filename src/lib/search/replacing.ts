@@ -23,6 +23,8 @@ import { Fragment, Slice, type Node } from 'prosemirror-model';
 import { ReplaceStep, Transform } from 'prosemirror-transform';
 import { updateYFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
+import type { NumberingsTurned } from '$lib/api/numberings';
+import { numberingsParted } from '$lib/editor/base/numberings-parted';
 import { bodySchema } from '$lib/project/model/schema';
 import { nodeOf } from './nodes';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -426,7 +428,33 @@ function putIn(doc: Node, from: number, to: number, words: string): ReplaceStep 
     if (still !== null) those[still] = paragraph;
   });
   const paragraphs = parts.map((content, i) => (those[i] ??= those[i - 1]).copy(content));
-  return new ReplaceStep(from, to, new Slice(Fragment.fromArray(paragraphs), 1, 1));
+  // Where a numbering is started and stopped is said at one of the parts of a paragraph alone, as where Enter parts it:
+  // what is said from it on at the first, and what is said for after it at the last.
+  let isLeftChanged = false;
+  for (let first = 0; first < paragraphs.length;) {
+    let last = first;
+    while (those[last + 1] === those[first]) last++;
+    const said = those[first].attrs.numberings as NumberingsTurned | null;
+    if (last > first && said) {
+      const [atFirst, atLast] = numberingsParted(said, false, false);
+      for (let i = first; i <= last; i++) {
+        const numberings = i === first ? atFirst : i === last ? atLast : null;
+        paragraphs[i] = paragraphs[i].type.create(
+          { ...paragraphs[i].attrs, numberings },
+          paragraphs[i].content,
+        );
+      }
+      isLeftChanged ||= first === 0 && atLast !== null;
+    }
+    first = last + 1;
+  }
+  if (!isLeftChanged)
+    return new ReplaceStep(from, to, new Slice(Fragment.fromArray(paragraphs), 1, 1));
+  // The paragraph that it begins in says something else than it did: it is put in whole, with what stood before the words.
+  const $left = doc.resolve(from);
+  const head = $left.parent.content.cut(0, $left.parentOffset);
+  paragraphs[0] = paragraphs[0].copy(head.append(paragraphs[0].content));
+  return new ReplaceStep($left.before(), to, new Slice(Fragment.fromArray(paragraphs), 0, 1));
 }
 
 /**

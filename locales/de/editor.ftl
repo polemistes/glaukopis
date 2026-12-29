@@ -27,8 +27,6 @@ editor-direction-hint = Was auf der Bühne geschieht: in einer eigenen Zeile ode
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Diese Absätze auswählen
 editor-run-to-text = Zu Text machen
-editor-run-begin = Hier eine neue Folge beginnen
-editor-run-join = Mit der Folge davor verbinden
 editor-kinds-text = Text
 editor-kinds-quotation = Zitat
 editor-kinds-verse = Vers

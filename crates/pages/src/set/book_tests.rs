@@ -143,7 +143,7 @@ fn number(doc: &mut Document, design: &mut Design, dice: &mut Dice) -> bool {
         let again = match (dice.next(6), before) {
             (0, _) => json!("page"),
             (1, _) => json!("element"),
-            (2, _) => json!("passage"),
+            (2, _) => json!("start"),
             (3, Some(before)) => json!({ "at": before }),
             _ => json!("never"),
         };
@@ -159,6 +159,8 @@ fn number(doc: &mut Document, design: &mut Design, dice: &mut Dice) -> bool {
             "kinds": kinds,
             "distance": 3 + dice.next(12),
             "fromParagraph": dice.next(2) == 0,
+            // One in four is on only from where it is started in the text.
+            "chosen": dice.next(4) == 0,
         });
         if let Some(before) = before.filter(|_| dice.next(2) == 0) {
             said["text"] = format!("%{{{before}}}.%n").into();
@@ -216,9 +218,15 @@ fn change_numbers(doc: &mut Document, dice: &mut Dice) -> &'static str {
     match dice.next(5) {
         0 => {
             if numberings.remove(id).is_none() {
-                numberings.insert(id.into(), dice.next(2) == 0);
+                // From it on, after it, or both.
+                let (where_, [from, after]) = (dice.next(3), [0, 1].map(|_| Some(dice.next(2) == 0)));
+                let turned = glaukopis_document::numberings::Turned {
+                    from: from.filter(|_| where_ != 1),
+                    after: after.filter(|_| where_ != 0),
+                };
+                numberings.insert(id.into(), turned);
             }
-            "a numbering turned on or off for a paragraph"
+            "a numbering started or stopped at a paragraph"
         }
         1 | 2 => {
             let long = |of: &Inline| matches!(of, Inline::Text { text, .. } if text.len() > 20);

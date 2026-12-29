@@ -210,7 +210,7 @@ describe('the passages of a text', () => {
           t('Argo had flown'),
         ],
         'line',
-        { indent: 0, numberings: { L: true } },
+        { indent: 0, numberings: { L: { from: true, after: false } } },
       ),
     ];
     const text = 'If only the\nArgo had flown';
@@ -233,7 +233,7 @@ describe('the passages of a text', () => {
           t('Ah had flown'),
         ],
         'line',
-        { indent: 0, numberings: { L: true } },
+        { indent: 0, numberings: { L: { from: true, after: false } } },
       ),
     ]);
   });

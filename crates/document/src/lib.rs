@@ -35,7 +35,7 @@ use bib::names::Person;
 pub use kinds::OwnKind;
 pub use lines::{Line, Mark, lines_of};
 pub use links::safe_href;
-use numberings::{NumberSaid, NumberingHanded, NumberingsHeld, NumbersSaid};
+use numberings::{NumberSaid, NumberingHanded, NumberingsTurned, NumbersSaid};
 pub use people::{affiliation_lines, joined, role_lines};
 pub use steps::{Step, walk_ways};
 
@@ -304,9 +304,9 @@ pub enum Block {
         /// Steps of indentation, of an item of a list or any paragraph indented.
         #[serde(default)]
         indent: u32,
-        /// Which numberings are turned on or off for it alone, by their ids.
-        #[serde(default, deserialize_with = "numberings::sound_each", skip_serializing_if = "BTreeMap::is_empty")]
-        numberings: NumberingsHeld,
+        /// Which numberings are started and stopped at it, by their ids.
+        #[serde(default, deserialize_with = "numberings::sound_turned", skip_serializing_if = "BTreeMap::is_empty")]
+        numberings: NumberingsTurned,
         /// Begins a new run of its kind.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         new: bool,
@@ -530,7 +530,7 @@ impl Block {
         Block::Paragraph {
             name: name.to_owned(),
             indent: 0,
-            numberings: NumberingsHeld::new(),
+            numberings: NumberingsTurned::new(),
             new: false,
             done: false,
             short: None,

@@ -10,7 +10,7 @@
 import { untrack } from 'svelte';
 import type { MapNumber, PageMap, Spot } from '$lib/api/pages';
 import { numbersSelected } from '$lib/editor/numbered';
-import { numbersOfTexts } from '$lib/numberings/counted.svelte';
+import { numbersOfTexts, onBeforeText } from '$lib/numberings/counted.svelte';
 import { dragNumber, numberDrag, type Landing } from '$lib/numberings/dragging.svelte';
 import { typeNumber } from '$lib/numberings/field.svelte';
 import { numberMenu } from '$lib/numberings/menu';
@@ -29,8 +29,8 @@ import { putting } from '$lib/numberings/putting.svelte';
 import { wordsOf } from '$lib/numberings/standing';
 import {
   compareSpots,
-  holdsFor,
-  isOnFor,
+  countsFor,
+  standingIn,
   paragraphsOf,
   positionOf,
 } from '$lib/project/model/numberings';
@@ -477,17 +477,22 @@ export class NumbersOnPages {
     const { reaching = [] } = numbersOfTexts(this.#project, this.#at).texts.get(element) ?? {};
     const ofLines = reaching.filter(({ of }) => of.numbers === 'page-lines');
     if (!isOn || !ofLines.length || !this.#pages.isAsMade(element)) return [];
-    const [all, own] = [
-      [...paragraphsOf(this.#project.blocksOf(element))],
-      this.#project.passageKinds,
-    ];
+    const own = this.#project.passageKinds;
+    const blocks = this.#project.blocksOf(element);
+    /** The paragraphs that each such numbering is on for and does not count, by the ways to them. */
+    const uncounted = ofLines.map(({ of }) => {
+      const before = onBeforeText(this.#project, this.#at, element, of);
+      const ways = [...standingIn(blocks, of, before)]
+        .filter(({ p, inTable, on }) => on && !countsFor(of, p, inTable, own))
+        .map(({ steps }) => JSON.stringify(steps));
+      return new Set(ways);
+    });
     const things = map.boxes.flatMap((box) => box.things);
     return things.flatMap(({ place, lines = [] }) => {
       const { steps } = place;
-      const there = place.element === element && all.find((one) => sameWay(one.steps, steps));
-      if (!there) return [];
-      const { p, inTable } = there;
-      const holding = ofLines.filter(({ of }) => isOnFor(of, p) && !holdsFor(of, p, inTable, own));
+      if (place.element !== element) return [];
+      const way = JSON.stringify(steps);
+      const holding = ofLines.filter((_, nth) => uncounted[nth].has(way));
       return lines
         .filter((line) => line.words.length && isOn(line))
         .flatMap(({ words: [[, , at]] }) =>

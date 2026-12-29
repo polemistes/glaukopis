@@ -323,7 +323,7 @@ export const thingChanges = {
         const block = sharedBlocks(into, before + at).length;
         moveSaid(this, id, first, said, block);
         const moved = into.toArray().slice(before + at, before + at + long);
-        joinNumberings(this, id, first, moved);
+        joinNumberings(this, id, first, moved, block);
         settleJoined(this, first, block, ofType);
       }
       for (const { at, threads } of commented) moveThreads(threads, first, into, before + at);

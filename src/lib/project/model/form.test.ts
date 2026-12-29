@@ -266,7 +266,7 @@ describe('captions, numbers and blocks as an earlier version wrote them', () => 
     };
     const now = said(
       'paragraph',
-      { kind: 'line', numberings: { L: true } },
+      { kind: 'line', numberings: { L: { from: true } } },
       said('linemark', { number: '5', margin: 'ia.', numbers: { L: { shown: true } } }),
       said('place', { numbering: 'P' }),
     );

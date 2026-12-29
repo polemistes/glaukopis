@@ -614,10 +614,10 @@
       // What the design says of the lines, and the numbers along them: see above.
       lines: () => drawnWith?.lines ?? PLAIN_LINES,
       numbered: () => told,
-      numberingItem: (paragraphs: readonly { steps: Step[] }[], kinds: string[]) =>
+      numberingItem: (paragraphs: readonly { steps: Step[] }[], alone: boolean) =>
         untrack(() =>
           kind === 'body' && owner && within
-            ? (holder.numberingItem?.(owner, within, paragraphs, kinds) ?? null)
+            ? (holder.numberingItem?.(owner, within, paragraphs, alone) ?? null)
             : null,
         ),
       // The windows of an annotation and of a language, and the language of the document for the one of a language.

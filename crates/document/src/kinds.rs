@@ -11,7 +11,7 @@
 //! The catalogue here is the kinds that come with the application: how the
 //! document groups paragraphs of each that stand together, whether a
 //! numbering counts their lines, whether a kind may also stand on words,
-//! what makes a passage and what is on no page, what each is based on, and
+//! what stands among other kinds and what is on no page, what each is based on, and
 //! what its style is called in Word and Writer. Whoever asks something of a
 //! kind asks it here and not by its name, so that a kind is what is said of it.
 //! The interface has the same facts (`src/lib/project/model/families.ts`)
@@ -65,9 +65,10 @@ pub struct Entry {
     pub counted: bool,
     /// Whether it may also stand on words, as a speaker and a direction may.
     pub words: bool,
-    /// Whether paragraphs of it stand among those of another kind, and part no passage.
+    /// Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the
+    /// margin.
     pub among: bool,
-    /// Whether paragraphs of it that stand together are no passage of themselves.
+    /// Whether paragraphs of it that stand together have no name of their kind in the margin.
     pub plain: bool,
     /// Whether it is no part of the text that is printed.
     pub unprinted: bool,

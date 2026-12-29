@@ -4,9 +4,8 @@ A plan, written 2026-12-27 from what the owner said. **It is built, on their wor
 waits for them to try it. How it is now is said by the `README.md` of each part and by the guide, and where they differ from this
 file, they hold.
 
-**One part is made anew and is not built** (the owner, 2026-12-29): *Started and stopped by hand*, below, in the place of
-numbered passages. The owner has answered what it asked, and it waits for their word. Until it is built the program has
-numbered passages, as the guide tells of them.
+**One part is made anew** (the owner, 2026-12-29): *Started and stopped by hand*, below, in the place of passages that were found
+by the kinds of paragraphs. It is built, on their word of the same day, and waits for them to try it.
 
 It was made from the beginning, without regard to how lines are numbered in the program today, and takes the place of that. Afterwards the two
 were compared, and what was to be kept of the old is in here.
@@ -27,7 +26,7 @@ An element can have numbers along its text. Three things hold for all of it:
   two of lines that count differently and look different.
 - **A numbering holds for the element and all that is under it** in the tree, and the count goes on from one element to
   the next. In an element under it, it can be turned off for that element and what is under that.
-- **It can also hold for some of the text alone:** see *Numbered passages*.
+- **It can be on for some of the text alone:** it is started and stopped at any paragraph. See *Started and stopped by hand*.
 - **A document type can have numberings**, as an element can. They hold for the whole document, are seen in the list of its topmost
   element as those of the document type, and are changed or turned off there as other things of the type are. *Mind*, *PLOS ONE* and
   *Nature* have one, which numbers the lines on the page as they do today.
@@ -46,7 +45,6 @@ Under *More*:
 | --- | --- | --- |
 | *Name* | Any | What it numbers |
 | *Belongs to* | The element, or one of those over it | The element |
-| *Holds* | *Everywhere*, *Where it is turned on* | *Everywhere* |
 | *Kinds of paragraph* | Which kinds are counted, each ticked or not | All but headings, captions, notes and what is in tables |
 | *Count empty lines* | Ticked or not | Not ticked |
 | *Form* | 1, a, A, i, I, and any other that numbers elsewhere in the program can have | 1 |
@@ -54,15 +52,15 @@ Under *More*:
 | *In cross-references* | The same, for a cross-reference to the number | `%n` |
 | *Begin with* | Any number | 1 |
 | *Step* | How much each number is raised by | 1 |
-| *Begin again* | *Never*, *On each page*, *In each element*, *In each passage*, *At each “…”* | *Never* |
+| *Begin again* | *Never*, *On each page*, *In each element*, *At each start*, *At each “…”* | *Never*; *At each start* in one that is started in the text |
 | *First number* | *As the others*, *Always shown*, *Never shown* | *As the others* |
 | *Distance* | The space between the number and the text, *From the column* or *From the paragraph*, which differ where a paragraph is set in | Enough to be clear of the text, *From the column* |
 | *Format* | Font, size, colour, raised and the rest, as for other characters | As the text, a little smaller |
 
 What each choice of *Number* numbers:
 
-- **Passages:** each passage as a whole, at its first line, however many paragraphs it has. What a passage is, is said under
-  *Numbered passages*. *Begin again* has no *In each passage* here.
+- **Passages:** each stretch from where the numbering is started to where it is stopped, as a whole, at its first line, however many
+  paragraphs it has. See *Started and stopped by hand*. *Begin again* has no *At each start* here.
 - **Paragraphs:** each paragraph, at its first line.
 - **Lines:** each line as the writer has broken it. It ends at a line break or where the paragraph ends. One that is too
   long for the page and goes on below is still one line, and has its number where it begins.
@@ -72,7 +70,7 @@ What each choice of *Number* numbers:
 Headers and footers cannot be counted, as they come again on each page.
 
 **Two texts side by side** are counted each by itself, and the text around them by itself. The count of a side goes on from the
-same side of the two before it. A numbering can be turned off for one side.
+same side of the two before it. A numbering can be stopped, or started, for one side.
 
 ## Numberings that belong together
 
@@ -86,9 +84,10 @@ Where an element has more than one numbering, one can lean on another. This is o
 
 ## Started and stopped by hand
 
-**Not built.** In the place of numbered passages, which were found by the kinds of paragraphs: the paragraphs of one kind that
-stood together. The owner (2026-12-29): a passage can be of any text, the ordinary kind too, and nothing ends one but the
-writer; and since only numbering needs passages, a numbering is started at any place and stopped at any place.
+**Built 2026-12-29**, and waits for the owner to try it. It is in the place of numbered passages, which were found by the kinds of
+paragraphs: the paragraphs of one kind that stood together. The owner (2026-12-29): a passage can be of any text, the ordinary kind
+too, and nothing ends one but the writer; and since only numbering needs passages, a numbering is started at any place and stopped
+at any place.
 
 - **A numbering is on from where it is started to where it is stopped.** A stretch is the text from a start to the next stop,
   or to the end of the element that the numbering belongs to. No rule finds a stretch by the kinds of its paragraphs.
@@ -163,7 +162,7 @@ This is the same for every numbering, whatever it numbers, and is done at the nu
   - *Shown*: whether this number is printed, whatever *Show every* says. A number that was typed is shown until this is
     unticked.
   - *Position*: for this number alone.
-  - *Begin again here*: see *Numbered passages*.
+  - *Begin again here*: see *Started and stopped by hand*.
   - *As counted*: what was changed here is taken away.
   - *Settings…*: the settings of the numbering.
 - **What was changed is seen** as a thin grey line under the number, shown and hidden with the ¶ signs, and never printed.
@@ -256,13 +255,13 @@ that is wrong, and not a new function that is lacking.
 | Chapters and verses, the verse small and raised, referred to as 3:16 | Two of *Places*; the verse begins again at each chapter, its first number is never shown, and it is `%{Chapter}:%n` in cross-references |
 | Pages of an old edition with sections a to e, the margin having 17, b, c, and referred to as 17b | Two of *Places*; the section has the form a, begins again at each page, its first number is never shown, and it is `%{Page}%n` in cross-references |
 | Pages with columns, 1094a, and every fifth line of the old edition, referred to as 1094a5 | Two of *Places*; the line begins with 5, has the step 5, begins again at each page, and is `%{Page}%n` in cross-references |
-| Poems here and there in the prose of a whole book, each from 1 | *Lines* at the topmost element, for the kind the poems have, beginning again in each passage |
-| Code in many chapters, with every line and also the empty ones numbered | The same for the kind that code has, with *Show every* 1 and *Count empty lines* |
-| Code that goes on after a paragraph of text | As above, with *Begin again here* unticked at its first line |
-| “Listing 3” over each piece of code, and “Listing 3, line 12” in a cross-reference | *Passages* named Listing, with `Listing %n`, *Above*; *Lines* that begin again at each of these, with `Listing %{Listing}, line %n` in cross-references |
-| Poems of several stanzas, numbered as poems | *Passages*, for the kind the poems have |
-| Two of ten poems numbered, and the others not | One that is turned on for these two alone |
-| An original and its translation side by side, the original alone numbered | *Lines*, turned off for the other side |
+| Poems here and there in the prose of a whole book, each from 1 | *Lines* at the topmost element, started for each poem, with *At each start*. Where each poem is an element of its own, *In each element*, for the kind the poems have, and nothing is started by hand |
+| Code in many chapters, with every line and also the empty ones numbered | The same for each piece of code, with *Show every* 1 and *Count empty lines* |
+| Code that goes on after a paragraph of text | As above, with *Begin again here* unticked at the first line after that paragraph |
+| “Listing 3” over each piece of code, and “Listing 3, line 12” in a cross-reference | *Passages* named Listing, with `Listing %n`, *Above*, and *Lines* that begin again at each of these, with `Listing %{Listing}, line %n` in cross-references; both started for each piece of code |
+| Poems of several stanzas, numbered as poems | *Passages*, started for each poem |
+| Two of ten poems numbered, and the others not | One that is started for these two alone |
+| An original and its translation side by side, the original alone numbered | *Lines*, stopped at the first paragraph of the other side |
 | Two canonical systems at once | Two numberings of *Places*, one in each margin |
 
 ## Settled while it was built
@@ -273,22 +272,30 @@ The owner was away, and had said that what did not fit was to be made to fit.
   by hand. What stands in tables is counted where *Tables* is ticked among the kinds, and the names of elements where *Headings* is. The
   number of a heading cannot be changed by hand.
 - **The ticks begin as each kind says itself**, which is how it was: speakers, stage directions, captions and draft notes are not ticked.
-- **A draft note is nowhere**, and parts no passage.
+- **A draft note is nowhere**, and is of no stretch.
+- **A stop stands after a paragraph only where none follows it** in what holds them, as at the end of a text or before a table, so that
+  what comes after is as it was. Everywhere else it is the paragraph that follows that says it.
+- **One of two texts side by side is a part of the text that it stands in.** It begins as the text stands where the two are, and what
+  is started or stopped in it holds to the end of that side and no further.
+- **A numbering made with *New…*** counts the kinds as they say themselves, whichever the selected paragraphs are of, and *Tables*
+  where they stand in a table.
+- **What only lines on the page count, and is no paragraph of the writer's,** has no start or stop of its own. A note at the end of the
+  text is counted as its numbering stands at the end of the text that it is called in, and what the program makes of an element as it
+  stands where the text of the element begins.
 - **What only a box on the pages shows** is a text of its own. The numberings of the elements over it, and of the document type, do
   not reach it, so that no header is given numbers.
 - **In the text, a number is small and raised from the start**, as the inline number was, and in a margin as large as the numbers of
   lines were. *Format* is laid over that.
 - **Lines on the page stand in a margin alone.** In the text or above, they would change the lines that they count.
 - **The document is given the numbering** that *Insert › Number* makes where there is none, so that the numbers go on in the next element.
-- **Plain text is no passage from the start** in a numbering of *Passages*: *Text* is not ticked there. One that holds where it is
-  turned on keeps its ticks when another *Number* is chosen, so that one made for some plain text goes on to number that.
+- **Plain text is counted in a numbering of *Passages*** as any other kind is, and the ticks of a numbering stay as they are when
+  another *Number* is chosen.
 - **A number at a place has *Remove* in its menu**, and not *Numbered*, since it is there only as it was put.
-- **The kinds always decide what is counted**, also where a numbering is turned on for some paragraphs: a speaker among them is
+- **The kinds always decide what is counted**, also where a numbering is started for some paragraphs: a speaker among them is
   counted only where *Speaker* is ticked. A single line of another kind is counted where *Numbered* is ticked at it. It has no number
   to point at before that, and has *Numbered* in the right-click menu of the text, under *This number*, wherever the numbering
-  holds. Where lines that are counted are selected with it, those are what is meant.
-- **In the right-click menu of the text** what is done with a number is called *This number*, as an element has a *Number* there already. The
-  bracket parts and joins *passages*, and no longer *runs*.
+  is on. Where lines that are counted are selected with it, those are what is meant.
+- **In the right-click menu of the text** what is done with a number is called *This number*, as an element has a *Number* there already.
 - **A numbering of a document type** is changed in the element that is typeset, and turned off anywhere under it.
 - **The list *Numbering* is a section of its own** in Document properties. What is changed there holds at once, and *Cancel* does not take it back.
 - **A numbering that prints or begins again at one that only the pages count** is told by the pages alone as well.

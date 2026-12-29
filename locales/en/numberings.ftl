@@ -20,6 +20,7 @@ numberings-down = Move down
 ## What a numbering numbers, which is also what it is called where it has no name.
 
 numberings-number = Number
+# Each stretch of the text from where the numbering is started to where it is stopped, as a whole.
 numberings-of-passages = Passages
 numberings-of-paragraphs = Paragraphs
 numberings-of-lines = Lines
@@ -47,9 +48,6 @@ numberings-more = More
 numberings-name = Name
 # The element that has it: it holds for that and all that is under it.
 numberings-belongs = Belongs to
-numberings-holds = Holds
-numberings-holds-everywhere = Everywhere
-numberings-holds-chosen = Where it is turned on
 # Which of them are counted.
 numberings-kinds = Kinds of paragraph
 # Among the kinds of paragraph: the names of elements.
@@ -74,7 +72,8 @@ numberings-again = Begin again
 numberings-again-never = Never
 numberings-again-page = On each page
 numberings-again-element = In each element
-numberings-again-passage = In each passage
+# Wherever the numbering is started in the text.
+numberings-again-start = At each start
 # At each number of another numbering, by its name: At each “Chapter”.
 numberings-again-at = At each “{ $name }”
 numberings-first = First number

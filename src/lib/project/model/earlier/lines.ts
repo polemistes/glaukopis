@@ -1,13 +1,14 @@
 /**
  * The numbers of lines. A paragraph said how its lines were numbered, and consecutive paragraphs that said the same were a
  * stretch, which counted by itself; a line said by a mark at its start what was otherwise with its number. Now a numbering
- * belongs to an element, holds here only for the paragraphs that were numbered, and a line says of it what is otherwise.
+ * belongs to an element, is started at the first of the paragraphs that were numbered and stopped after the last of them, and
+ * a line says of it what is otherwise.
  *
  * What is printed beside each line is worked out by the rule of the old program (`countedBefore`), and then what has to be
  * said for the count of now to print the same (`saidFor`). So a number stays what it was where the two count otherwise, as after
  * *4-6*, or where a number was given to a line that was not counted; it is typed there.
  *
- * - One numbering for each *Show every* and each side, on the top of the project, turned on for the paragraphs of the stretches.
+ * - One numbering for each *Show every* and each side, on the top of the project, started and stopped at the stretches.
  * - A stretch that had no numbers but those that were typed has them as numbers at places, at the start of the lines: nothing
  *   is counted between them.
  * - A stretch that never printed anything, since no number was given it to begin from, is not numbered.
@@ -15,7 +16,7 @@
  */
 
 import * as Y from 'yjs';
-import { TABLES, type Numbering, type NumberSaid } from '$lib/api/numberings';
+import { TABLES, type Numbering, type NumberingTurned, type NumberSaid } from '$lib/api/numberings';
 import { idOf } from '$lib/util/id';
 import { baseOf, countedKind, renamed } from '../families';
 import type { Held, Part } from '../made-alike';
@@ -202,7 +203,7 @@ export function saidFor(lines: readonly Wanted[], of: Numbering): (NumberSaid | 
   });
 }
 
-/** It is turned on for the paragraphs that were numbered, which may stand in a table. */
+/** It is on only from where it is started to where it is stopped (`turnedFor`), which may be in a table. */
 const linesNumbering = (every: number, side: 'left' | 'right'): Numbering => ({
   id: idOf(`earlier lines ${every} ${side}`),
   numbers: 'lines',
@@ -269,6 +270,29 @@ const isPoint = (paragraph: Y.XmlElement, text: Text): boolean =>
   baseOf(kindOf(paragraph), text.own) === 'numbered';
 
 /**
+ * Where a numbering is started and stopped for those paragraphs of a stretch that were counted to be counted, and no other. It
+ * is started at the first of them, and stopped at one that was not counted though its kind is, as where only another kind
+ * was, or after the stretch. One of a kind that is not counted, as a speaker among verse, is passed over and stops nothing.
+ */
+function* turnedFor(
+  stretch: readonly Y.XmlElement[],
+  holds: (paragraph: Y.XmlElement) => boolean,
+  isOfCounted: (paragraph: Y.XmlElement) => boolean,
+): Generator<[Y.XmlElement, NumberingTurned]> {
+  let was = false;
+  for (const [nth, paragraph] of stretch.entries()) {
+    const is: boolean = holds(paragraph) || (was && !isOfCounted(paragraph));
+    const isLast = nth === stretch.length - 1;
+    if (is !== was || (is && isLast))
+      yield [
+        paragraph,
+        { ...(is === was ? {} : { from: is }), ...(is && isLast ? { after: false } : {}) },
+      ];
+    was = is;
+  }
+}
+
+/**
  * Has some paragraphs be numbered so that what was printed beside their lines is printed there: `before` tells that, line by
  * line, `byHand` what the writer had said, and `holds` which paragraphs are counted.
  */
@@ -293,8 +317,9 @@ export function* numbered(
       })),
       of,
     );
-    for (const paragraph of stretch)
-      if (holds(paragraph)) batch.say(paragraph, 'numberings', { [of.id]: true });
+    const isOfCounted = (paragraph: Y.XmlElement) => countedKind(kindOf(paragraph), text.own);
+    for (const [paragraph, turned] of turnedFor(stretch, holds, isOfCounted))
+      batch.say(paragraph, 'numberings', { [of.id]: turned });
     for (const [n, line] of lines.entries())
       markLine(batch, line, of.id, now[n], isPoint(line.paragraph, text));
   } else for (const line of lines) markLine(batch, line, '', null, isPoint(line.paragraph, text));

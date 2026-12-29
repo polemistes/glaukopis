@@ -41,6 +41,7 @@
   import { continued } from '$lib/editor/continued';
   import { drawNames, kindsNamed, menuOfName } from '$lib/editor/kinds-named';
   import { linesShown, measuresOf } from '$lib/editor/lines-shown';
+  import { drawTurns, turnsIn } from '$lib/editor/numbering-turns';
   import { holderOf } from '$lib/editor/project-holder';
   import { editorUi } from '$lib/editor/base/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
@@ -203,16 +204,20 @@
 
   // The names of its kinds in the margin, with the marks of formatting: as the editor has them.
   let drawnText = $state<HTMLElement>();
-  // By itself, so that they are not found anew where the numbers alone are others.
-  const reaching = $derived(numbered?.reaching);
-  const named = $derived(
-    panes.marks && html
-      ? kindsNamed(blocks, project.passageKinds, reaching?.map(({ of }) => of) ?? [])
-      : [],
-  );
+  const named = $derived(panes.marks && html ? kindsNamed(blocks, project.passageKinds) : []);
   $effect(() => {
     void html;
     if (drawnText) drawNames(drawnText, named, pressName);
+  });
+  // And where numberings are started and stopped. The numberings by themselves, so that they are not found anew where the
+  // numbers alone are others.
+  const reaching = $derived(numbered?.reaching);
+  const turned = $derived(
+    turnsIn(panes.marks && html ? blocks : [], reaching?.map(({ of }) => of) ?? []),
+  );
+  $effect(() => {
+    void html;
+    if (drawnText) drawTurns(drawnText, turned);
   });
 
   /** Which of them was pressed: its menu is opened when the text has its editor. */

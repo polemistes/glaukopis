@@ -27,8 +27,6 @@ editor-direction-hint = Ciò che si fa sulla scena: su una riga a sé, o come pa
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Seleziona questi paragrafi
 editor-run-to-text = Fanne testo
-editor-run-begin = Comincia qui una nuova serie
-editor-run-join = Unisci alla serie precedente
 editor-kinds-text = Testo
 editor-kinds-quotation = Citazione
 editor-kinds-verse = Versi

@@ -20,14 +20,16 @@ number-position-inner = Inner margin
 number-position-outer = Outer margin
 number-position-text = In the text
 number-position-above = Above
+# Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = Begin again here
 # Takes away what was changed of a number by hand.
 number-as-counted = As counted
 number-settings = Settings…
 
-## Which numberings hold for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin
+## Which numberings are on for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin
 
 number-numbering = Numbering
+# Makes one that is started for those paragraphs.
 number-new-numbering = New…
 # Opens the list of the numberings of the element whose text it is, where one is added for all of it: Numbering › This element…
 number-of-element = This element…

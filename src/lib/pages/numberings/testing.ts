@@ -77,7 +77,8 @@ function pageLines(
     for (const thing of things(maps, element)) {
       const { steps } = thing.place;
       const blocks = project.blocksOf(element);
-      if (!holdsAt(of, blocks, { steps, at: 0 })) continue;
+      // A test has its numberings on from the top, or started where it says so in the text of the element itself.
+      if (!holdsAt(of, blocks, { steps, at: 0 }, [], !of.chosen)) continue;
       for (const { n, from, to } of linesOf(thing)) {
         const place = placesIn(blocks).findLast(
           (one) =>

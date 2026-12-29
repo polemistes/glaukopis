@@ -61,13 +61,17 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
 
 ## Numbering
 
-Much of this goes when a numbering is started and stopped by hand (`docs/plans/numbering-a-text.md`).
-
 - **The pages in a window of their own, and the phone, have no *This element…*** in the menu *Numbering*, since neither has a
   window of properties to open.
-- **In the window of *New…*, *Begin again* lies under *More*.** With *More* closed, one does not see it turn when *Everywhere*
-  is chosen.
-- **A kind of the writer's own that is based on *Text*** is counted as a passage of its own, where text is not.
+- **A stop or a start is gone with its paragraph** where that is joined to the one before it, as by Backspace at its first
+  letter, or deleted, or made the name of an element. All that comes after a stop that is gone is then numbered, and nothing
+  says so. The paragraph after the last of those that a numbering is turned on for is where its stop stands, so that it is
+  not unlikely. Search and replace does the same where what it replaces goes over two paragraphs.
+- **A paragraph that begins again**, as *Begin a new passage here* had it, has the name of its kind in the margin once more,
+  and no way to have it otherwise but in a point of a numbered list. Only what was written before has it elsewhere.
+- **A number that was typed alone on a line** is given to nothing where a paragraph of a kind that is not counted stands
+  between it and the first line that is, in the same stretch. That was to keep it out of another passage, which the kinds
+  no longer part.
 
 ## Kinds
 

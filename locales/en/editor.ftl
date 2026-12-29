@@ -29,8 +29,6 @@ editor-direction-hint = What is done on the stage: on a line of its own, or as w
 ## run); its menu says what is said of them.
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
-editor-run-begin = Begin a new passage here
-editor-run-join = Join with the passage before
 editor-kinds-text = Text
 editor-kinds-quotation = Quotation
 editor-kinds-verse = Verse
@@ -271,6 +269,13 @@ editor-annotation-left = Left margin
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.
 editor-line-continues = Begins where the line before ended
+
+# In the right-click menu of the text, in a point of a numbered list, with a check where the list is counted from 1 there.
+editor-list-begin-again = Begin again here
+
+# Read aloud of what is seen in the margin where a numbering is started and stopped, with the formatting marks. { $name } is the name of the numbering.
+editor-numbering-start = Start of { $name }
+editor-numbering-stop = Stop of { $name }
 
 ## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
 

@@ -85,10 +85,11 @@ describe('a number that is dragged', () => {
   });
 
   it('past a place where the count begins again is the number that it was', () => {
-    const again: Numbering = { ...L, again: 'passage' };
-    const texts = [[verse('a', 'b'), { ...verse('c', 'd'), new: true as const }]];
+    const again: Numbering = { ...L, again: 'start' };
+    const started = { L: { from: true } };
+    const texts = [[verse('a', 'b'), { ...verse('c', 'd'), numberings: started }]];
     expect(dragged(texts, again, 1, 3).after).toEqual(['1', '-', '-', '2!']);
-    // The first of a passage has the beginning go with it, both ways.
+    // The first of a stretch has the beginning go with it, both ways.
     expect(dragged(texts, again, 2, 3).after).toEqual(['1', '2', '-', '1']);
     expect(dragged(texts, again, 2, 1).after).toEqual(['1', '1!', '2!', '3']);
   });

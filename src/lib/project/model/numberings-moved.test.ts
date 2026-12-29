@@ -116,6 +116,34 @@ describe('the numbers of a text that is joined to another', () => {
   });
 });
 
+describe('a numbering that was started in an element before', () => {
+  const begun = { ...paragraph([words('a')]), numberings: { L: { from: true } } };
+  const started = (...texts: Block[][]) => {
+    const made = project({ text: [begun] }, ...texts.map((text) => ({ text })));
+    made.p.addNumberings(PROJECT, [{ ...LINES, id: 'L', chosen: true }]);
+    return made;
+  };
+
+  it('has a line that is divided be one still', () => {
+    const { p, ids } = started([paragraph([words('of the')])], [paragraph([words('sea')])]);
+    const [, first, rest] = ids;
+    const whole = [paragraph([words('of the sea')])];
+    goOnInRest(p, first, rest, whole, numberingsReaching(p, first));
+    const joined = linemark({ numbers: { L: { joined: true } } });
+    expect(p.blocksOf(rest)).toEqual([paragraph([joined, words('sea')])]);
+  });
+
+  it('is stopped for a text that it was turned off for, where that is joined to one that it is on in', () => {
+    const { p, ids } = started([paragraph([words('b')])], [paragraph([words('c')])]);
+    const [, into, from] = ids;
+    p.turnNumbering(from, 'L', false);
+    p.moveText(from, into);
+    expect(p.blocksOf(into)).toMatchObject([
+      ...[{ content: [{ text: 'b' }] }, { numberings: { L: { from: false, after: true } } }],
+    ]);
+  });
+});
+
 describe('an element that is divided', () => {
   it('is numbered in both its parts, and as before where they are joined again', () => {
     const { p, ids } = project({ text: poem('L'), own: [{ ...LINES, id: 'L' }] });
@@ -136,24 +164,21 @@ describe('an element that is divided', () => {
     expect(p.node(under)!.numberings).toEqual([]);
   });
 
-  it('has a count of the document type, and of the lines of the page, go on through a passage, until the parts are joined', () => {
+  it('has a count go on from the one part into the other by itself, and lets go of what said so by hand once they are joined', () => {
     const lines = (...given: Inline[][]): Block[] => given.map((line) => paragraph(line, 'line'));
-    const ofType: Numbering[] = [{ ...LINES, id: 'T', again: 'passage' }];
+    const ofType: Numbering[] = [{ ...LINES, id: 'T', again: 'start' }];
     const whole = lines([words('a')], [words('b')], [words('c')]);
     const { p, ids } = project({ text: lines([words('a')]) }, { text: lines([words('c')]) });
     const [first, rest] = ids;
-    p.addNumberings(PROJECT, [{ id: 'S', numbers: 'page-lines', again: 'passage' }]);
+    p.addNumberings(PROJECT, [{ id: 'S', numbers: 'page-lines', again: 'start' }]);
     goOnInRest(p, first, rest, whole, numberingsReaching(p, first, ofType));
+    // A stretch goes on from the text of one element into that of the next: nothing is said for that.
+    expect(p.blocksOf(rest)).toEqual(lines([words('c')]));
+    const at = { element: rest, steps: [{ block: 0 }], at: 0 };
+    p.sayNumber(at, { id: 'T', numbers: 'lines' }, { again: false });
     const mark = linemark({ numbers: { T: { again: false } } });
-    const place = { kind: 'place', numbering: 'S', said: { again: false } } as const;
-    expect(p.blocksOf(rest)).toEqual(lines([mark, place, words('c')]));
-    p.checkpoint();
+    expect(p.blocksOf(rest)).toEqual(lines([mark, words('c')]));
     p.moveText(rest, first, { ofType });
     expect(p.blocksOf(first)).toEqual(lines([words('a')], [words('c')]));
-    // Where something stands between them it is said still, since the count would begin again.
-    p.undo();
-    p.setTitle(rest, 'b');
-    p.moveText(rest, first, { named: true, ofType });
-    expect(p.blocksOf(first).at(-1)).toEqual(lines([mark, place, words('c')])[0]);
   });
 });

@@ -1,7 +1,7 @@
 // Runs and what is said of them: paragraphs of one kind standing
 // together are one run, with the name of the kind in the left margin at its
-// first line while the formatting marks are shown; the name's menu, which begins a new run
-// at a paragraph, joins it again and makes a run text, its line breaks
+// first line while the formatting marks are shown; the name's menu, which
+// makes a run text, its line breaks
 // kept; the numbers in the margin, of a numbering of the lines, one of them
 // typed in its place; page and column breaks from Insert, seen in the
 // text and in what the document is exported as, where the page break begins
@@ -188,38 +188,19 @@ try {
   await runMenu();
   const items = await menuItems();
   check(
-    'the name opens the menu of the run',
-    ['Numbering', 'Language', 'Select these paragraphs', 'Make it text', 'Begin a new passage here', 'Join with the passage before (off)'].every((w) => items.includes(w)),
+    'the name opens the menu of the run, in which nothing begins or joins a passage',
+    ['Numbering', 'Language', 'Select these paragraphs', 'Make it text'].every((w) => items.includes(w)) &&
+      !items.some((w) => /passage/i.test(w)),
     items.join(' | '),
   );
   await app.screenshot('runs-4-menu');
-  await choose('Begin a new passage here');
-  check(
-    'a new run begins at the second stanza, the numbers as they were',
-    (await shape()) === 'line@line*:2 line@line*:2 line@line:2' &&
-      (await app.exists(`${prose} > p:nth-of-type(2)[data-new]`)) &&
-      (await labels()).join(' | ') === 'Verse | Verse' &&
-      (await shownNumbers()) === '- - 44! 45 - -',
-    `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
-  );
-  await app.screenshot('runs-5-begun');
 
-  // Joined again from the second run's menu, then begun anew.
-  await runMenu(1);
-  await choose('Join with the passage before');
-  check('joined with the run before, the verse is one run again', (await shape()) === 'line@line*:2 line@line:2 line@line:2', await shape());
-  await toLine(2);
-  await runMenu();
-  await choose('Begin a new passage here');
-
-  // The second run is made text: the kind is all that changes.
-  await toLine(3);
-  await runMenu(1);
+  // The run is made text: the kind is all that changes.
   await choose('Make it text');
   check(
-    'made text, the second run keeps its line breaks and its numbers, and has no name',
-    (await shape()) === 'line@line*:2 text:2 text:2' &&
-      (await labels()).join(' | ') === 'Verse' &&
+    'made text, the run keeps its line breaks and its numbers, and has no name',
+    (await shape()) === 'text:2 text:2 text:2' &&
+      (await labels()).join(' | ') === '' &&
       (await shownNumbers()) === '- - 44! 45 - -',
     `${await shape()}; ${(await labels()).join(' | ')}; ${await shownNumbers()}`,
   );

@@ -317,8 +317,11 @@ export interface EditorHooks {
   goTo?: (element: string, id: string) => void;
   /** The numbers along the text, as they are now; nothing where its texts have none. */
   numbered?: () => NumbersAlong | undefined;
-  /** *Numbering* in the menu of some paragraphs of the text, each by the way to it, with their kinds; nothing where there are no numberings. */
-  numberingItem?: (paragraphs: readonly { steps: Step[] }[], kinds: string[]) => MenuItem | null;
+  /**
+   * *Numbering* in the menu of some paragraphs of the text, each by the way to it: of exactly those, or from the first of them
+   * on where there is the cursor `alone`. Nothing where there are no numberings.
+   */
+  numberingItem?: (paragraphs: readonly { steps: Step[] }[], alone: boolean) => MenuItem | null;
   /** Asks for the words beside the line the cursor is in, in *Annotation*. */
   askAnnotation?: (view: EditorView) => void;
   /** Asks for the language of what is selected, by its tag; `tag` is the one it has now. */

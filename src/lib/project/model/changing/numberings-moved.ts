@@ -6,18 +6,25 @@
 
 import * as Y from 'yjs';
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
-import { TABLES } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
-import { renamed } from '../families';
+import { walkDocument } from '../document';
 import { FORM, raiseForm } from '../form';
-import { countsItself, countsKind, isGoneOnFrom, unitsOf, type Unit } from '../numberings';
+import {
+  countsItself,
+  countText,
+  isGoneOnFrom,
+  standingIn,
+  unitsOf,
+  type CountedTo,
+  type Unit,
+} from '../numberings';
 import { addNumberingsTo, numberingsKept, turnedOffIn, turnNumberings } from '../numberings-kept';
-import { holding, type Reached } from '../numberings-reach';
-import { numberingsHeldIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
+import { holding, numberingsReaching, type Reached } from '../numberings-reach';
+import { numberingsTurnedIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
+import { turnedFor } from '../numberings-turned';
 import type { Project } from '../project.svelte';
 import { readBody } from '../text';
-import { hold } from './numberings';
 
 /** What is kept of the numberings of an element, as the document has it now, within a change too. */
 const ownNow = (p: Project, element: string) => ({
@@ -45,6 +52,36 @@ function reachingNow(
   return out;
 }
 
+/** The element that has a numbering which reaches another; of one of the document type, that of the document. */
+function ownerOf(p: Project, element: string, id: string): string {
+  const seen = new Set<string>();
+  for (let at: unknown = element; typeof at === 'string' && !seen.has(at);) {
+    if (ownNow(p, at).own.some((of) => of.id === id)) return at;
+    seen.add(at);
+    at = p.yNodes.get(at)?.get('parent');
+  }
+  return p.pagesOf(element);
+}
+
+/**
+ * A numbering that reaches an element, as it stands where the text of that begins: a stretch goes on from the texts before
+ * it, so that one that was started there is given as one that is started at the top, and one that was stopped as one that
+ * is not. An element that is not in the text of its document has no texts before it.
+ */
+function asItBegins(p: Project, element: string, of: Numbering): Numbering {
+  const owner = ownerOf(p, element, of.id);
+  let on = !of.chosen;
+  let isThere = false;
+  walkDocument(p, owner, ({ id }) => {
+    isThere ||= id === element;
+    if (isThere) return;
+    const its = numberingsReaching(p, id, [of]).find((one) => one.of.id === of.id);
+    if (!its || its.off || (its.at ?? owner) !== owner) return;
+    for (const one of standingIn(p.blocksOf(id), of, on)) if (!one.text) on = one.after;
+  });
+  return isThere && on === !!of.chosen ? { ...of, chosen: on ? undefined : true } : of;
+}
+
 /** Gives an element numberings of its own, last among those that it has. */
 function give(p: Project, element: string, numberings: readonly Numbering[]) {
   const node = p.yNodes.get(element);
@@ -67,16 +104,25 @@ export function shareNumberings(p: Project, from: string, to: string) {
 }
 
 /**
- * What some numberings number in a text, that of each by itself. The lines of the page are told by those that the writer
- * broke: a count of them begins again in the same passages.
+ * What some numberings number in a text, that of each by itself, and how far the count has come after it. The lines of the
+ * page are told by those that the writer broke: a count of them begins again at the same starts. `before` is how far the
+ * count had come before the text: with nothing, each numbering is on or not as it says itself (`asItBegins`).
  */
-function unitsIn(p: Project, blocks: readonly Block[], numberings: readonly Numbering[]) {
+function unitsIn(
+  p: Project,
+  blocks: readonly Block[],
+  numberings: readonly Numbering[],
+  before?: CountedTo,
+) {
   const all = numberings.map((of, n) => ({
     n,
     of: of.numbers === 'page-lines' ? { ...of, numbers: 'lines' as const } : of,
   }));
-  const units = unitsOf(blocks, false, all, p.passageKinds);
-  return numberings.map((_, n) => units.filter((unit) => unit.n === n));
+  const found = unitsOf(blocks, false, all, p.passageKinds, before);
+  return {
+    units: numberings.map((_, n) => found.units.filter((unit) => unit.n === n)),
+    after: countText(found, all, before).after,
+  };
 }
 
 /**
@@ -95,7 +141,7 @@ function saidInRest(
   const were = whole.slice(-rest.length);
   const at = rest[0];
   const counted = countsItself(of, at);
-  // One that is in both parts, as a passage, or a line whose midst is the name now, is one still.
+  // One that is in both parts, as a line whose midst is the name now, is one still.
   const isInBoth = first.length + rest.length > whole.length && of.numbers !== 'page-lines';
   const isJoined = isInBoth && goesOn(were[0]) && goesOn(first.at(-1)!);
   let wanted = isInBoth ? {} : were[0].said;
@@ -103,25 +149,18 @@ function saidInRest(
   else if (isInBoth && counted && !goesOn(were[0])) wanted = { counted: false };
   const said: { at: Unit; say: Partial<NumberSaid> }[] = [];
   if (!saysSame(at.said, wanted)) {
-    // What was said by hand in the midst of a passage or a paragraph said nothing there, and does not now.
+    // What was said by hand in the midst of a paragraph said nothing there, and does not now.
     const nothing = Object.fromEntries(Object.keys(at.said).map((key) => [key, undefined]));
     said.push({ at, say: { ...nothing, ...wanted } });
   }
-  if (isJoined || of.again !== 'passage') return said;
-  const last = whole.slice(0, first.length).findLast(goesOn);
-  const next = were.findIndex(goesOn);
-  if (next < 0 || were[next].run !== last?.run) return said;
-  const { again, joined, number } = were[next].said;
-  if (again === undefined && !joined && !number)
-    said.push({ at: rest[next], say: { again: false } });
   return said;
 }
 
 /**
- * The same division, once both parts stand as they are to be: where it fell within a passage, the first line of the second
- * part says of each numbering what keeps its numbers as they were, that the count does not begin again there, or that the
- * passage is a part of the one before. `whole` is the text as it was, and `reached` the numberings that reached it. Nothing
- * is said of one that begins again in each element, nor of one that the second part has as its own from now on.
+ * The same division, once both parts stand as they are to be: the first line of the second part says of each numbering what
+ * keeps its numbers as they were. A stretch goes on from the first part into the second by itself, and the count with it.
+ * `whole` is the text as it was, and `reached` the numberings that reached it. Nothing is said of one that begins again in
+ * each element, nor of one that the second part has as its own from now on.
  */
 export function goOnInRest(
   p: Project,
@@ -135,11 +174,11 @@ export function goOnInRest(
     .filter(({ of, at }) => of.again !== 'element' && (isUnder || at !== from))
     .map(({ of }) => of);
   if (!numberings.length) return;
-  const [all, first, rest] = [whole, p.blocksOf(from), p.blocksOf(to)].map((blocks) =>
-    unitsIn(p, blocks, numberings),
-  );
+  const begun = numberings.map((of) => asItBegins(p, from, of));
+  const [all, first] = [whole, p.blocksOf(from)].map((blocks) => unitsIn(p, blocks, begun));
+  const rest = unitsIn(p, p.blocksOf(to), begun, first.after);
   const said = numberings.flatMap((of, n) =>
-    saidInRest(of, all[n], first[n], rest[n]).map((one) => ({ ...one, of })),
+    saidInRest(of, all.units[n], first.units[n], rest.units[n]).map((one) => ({ ...one, of })),
   );
   if (!said.length) return;
   // From the end, since what is put in at the beginning of a line moves what comes after it.
@@ -155,7 +194,7 @@ const blockOf = ([step]: readonly Step[]): number =>
 
 /**
  * A text has been joined to that of another element, in which it stands from a block on. What its first numbers said only so
- * that the count went on, or so that the passage was one with that before it, is said no more where that is so by itself.
+ * that the count went on, or so that the stretch was one with that before it, is said no more where that is so by itself.
  */
 export function settleJoined(
   p: Project,
@@ -166,7 +205,8 @@ export function settleJoined(
   const numberings = [...reachingNow(p, into, ofType).values()];
   const text = p.fragment(into, 'body');
   if (!numberings.length || !text) return;
-  const units = unitsIn(p, readBody(text, p.passageKinds), numberings);
+  const begun = numberings.map((of) => asItBegins(p, into, of));
+  const { units } = unitsIn(p, readBody(text, p.passageKinds), begun);
   const isBefore = (unit: Unit) => blockOf(unit.spot.steps) < block;
   p.transact(() => {
     for (const [n, of] of numberings.entries()) {
@@ -194,7 +234,7 @@ export function settleJoined(
       if (of.again === 'page' || typeof of.again === 'object') continue;
       const last = units[n].findLast((unit) => isBefore(unit) && isGoneOnFrom(of, unit));
       const next = units[n].find((unit) => !isBefore(unit) && isGoneOnFrom(of, unit));
-      if (!last || !next || (of.again === 'passage' && last.run !== next.run)) continue;
+      if (!last || !next || (of.again === 'start' && last.run !== next.run)) continue;
       // What is said of a line of the page stands after the mark of the line.
       const { steps, at } = next.spot;
       const spots = of.numbers === 'page-lines' ? [next.spot, { steps, at: at + 1 }] : [next.spot];
@@ -226,12 +266,12 @@ function renameIn(parts: readonly unknown[], ids: ReadonlyMap<string, string>) {
     const name = el.nodeName;
     const by = name === 'place' && ids.get(el.getAttribute('numbering') ?? '');
     if (by) set(el, 'numbering', by);
-    const [numbers, held] = [
+    const [numbers, turned] = [
       numbersSaidIn(el.getAttribute('numbers')),
-      numberingsHeldIn(el.getAttribute('numberings')),
+      numberingsTurnedIn(el.getAttribute('numberings')),
     ];
     if (numbers) set(el, 'numbers', anew(numbers));
-    if (held) set(el, 'numberings', anew(held));
+    if (turned) set(el, 'numberings', anew(turned));
   }
 }
 
@@ -250,15 +290,20 @@ function pointersRenamed(p: Project, text: string, ids: ReadonlyMap<string, stri
 }
 
 /**
- * The text of an element has been joined to that of another, `moved` in it, and the element it was of goes. Its numbers stay
- * as they are, and no other text is given any: a numbering of the one that goes is the other's from then on, turned on for
- * these paragraphs alone, and one that was turned off for it is turned off for these. Where the other has one that says the
- * same, that is the one that numbers them.
+ * The text of an element has been joined to that of another, `moved` in it from a block on, and the element it was of goes.
+ * Its numbers stay as they are, and no other text is given any: a numbering of the one that goes is the other's from then
+ * on, started where the text that came begins and stopped after it, and one that was turned off for it is stopped for these
+ * paragraphs. Where the other has one that says the same, that is the one that numbers them.
  */
-export function joinNumberings(p: Project, from: string, into: string, moved: readonly unknown[]) {
+export function joinNumberings(
+  p: Project,
+  from: string,
+  into: string,
+  moved: readonly unknown[],
+  block: number,
+) {
   const { own, off } = ownNow(p, from);
   const reaching = reachingNow(p, into);
-  const kinds = p.passageKinds;
   const ids = new Map<string, string>();
   const now = (id: string) => ids.get(id) ?? id;
   let left = own.filter((of) => !reaching.has(of.id) && !off.includes(of.id));
@@ -281,15 +326,31 @@ export function joinNumberings(p: Project, from: string, into: string, moved: re
       renameIn(moved, ids);
       pointersRenamed(p, from, ids);
     }
-    const paragraphs = [...within(moved)].filter(({ el }) => el.nodeName === 'paragraph');
-    for (const { el, inTable } of paragraphs) {
-      const kind = renamed(String((el.getAttribute('kind') as unknown) || 'text'));
-      const held = numberingsHeldIn(el.getAttribute('numberings')) ?? {};
-      for (const of of left) {
-        if (of.numbers === 'places' || of.chosen || held[of.id] !== undefined) continue;
-        if ((!inTable || of.kinds?.[TABLES]) && countsKind(of, kind, kinds)) hold(el, of.id, true);
+    const text = p.fragment(into, 'body');
+    const blocks = text ? readBody(text, p.passageKinds) : [];
+    const isMoved = ({ steps }: { steps: readonly Step[] }) => blockOf(steps) >= block;
+    for (const of of left) {
+      // The numbers of places stand wherever they were put.
+      if (of.numbers === 'places') continue;
+      // It is the other's from now on, and on only where it is started: in the text itself, where it was on as that began.
+      const came = [...standingIn(blocks, of, false)].filter((one) => isMoved(one) && !one.text);
+      const [first, last] = [came.at(0), came.at(-1)];
+      if (!first || !last) continue;
+      const starts = !of.chosen && first.p.numberings?.[of.id]?.from === undefined;
+      if (starts) p.turnNumberingAt(into, of.id, [{ steps: first.steps, from: true }]);
+      let on = !of.chosen;
+      for (const { p: paragraph } of came) {
+        const said = paragraph.numberings?.[of.id];
+        on = said?.after ?? said?.from ?? on;
       }
-      for (const id of wasOff) hold(el, id, false);
+      // What comes after the text, as the elements under the other, it is not to reach.
+      if (on) p.turnNumberingAt(into, of.id, [{ steps: last.steps, after: false }]);
+    }
+    for (const id of wasOff) {
+      const of = reaching.get(id)!;
+      const ways = [...standingIn(blocks, of, false)].filter(isMoved).map(({ steps }) => steps);
+      const isOn = !asItBegins(p, into, of).chosen;
+      p.turnNumberingAt(into, id, turnedFor(blocks, of, isOn, ways, false, true));
     }
     give(
       p,

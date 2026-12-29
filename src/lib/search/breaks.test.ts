@@ -365,12 +365,35 @@ describe('replacing with breaks', () => {
     expect(readBody(pr.fragment(elements[0], 'body')!)).toEqual(before);
   });
 
+  it('says where a numbering is started and stopped at one part alone of a paragraph that it divides', () => {
+    const turned = (numberings: NonNullable<Extract<Block, { kind: 'paragraph' }>['numberings']>) =>
+      ({ indent: 0, numberings }) as const;
+    const divided = (numberings: Parameters<typeof turned>[0]) => {
+      const { pr, elements } = project([
+        paragraph([t('One; two; three.')], 'text', turned(numberings)),
+      ]);
+      expect(replaceIn(pr, elements, '; ', '.\\p')).toBe(2);
+      return readBody(pr.fragment(elements[0], 'body')!);
+    };
+    // What is said from it on stays with its first words, and what is said for after it with its last.
+    expect(divided({ L: { from: true } })).toEqual([
+      paragraph([t('One.')], 'text', turned({ L: { from: true } })),
+      p(t('two.')),
+      p(t('three.')),
+    ]);
+    expect(divided({ L: { from: true, after: false }, M: { after: true } })).toEqual([
+      paragraph([t('One.')], 'text', turned({ L: { from: true } })),
+      p(t('two.')),
+      paragraph([t('three.')], 'text', turned({ L: { after: false }, M: { after: true } })),
+    ]);
+  });
+
   it.skipIf(!NEW_SCHEMA)(
     'keeps the kind of the paragraph after, and the mark of its first line, where a paragraph break stands there still',
     () => {
       const verse = paragraph([linemark({ number: '12', margin: 'ia.' }), t('Two.')], 'line', {
         indent: 1,
-        numberings: { L: true },
+        numberings: { L: { from: true } },
       });
       const replaced = (blocks: Block[], words: string, by: string) => {
         const { pr, elements } = project(blocks);

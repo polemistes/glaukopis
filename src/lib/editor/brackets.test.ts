@@ -1,18 +1,6 @@
-import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Numbering } from '$lib/api/numberings';
-import {
-  beginRun,
-  canBeginRun,
-  joinRunBefore,
-  languageOverRun,
-  runAt,
-  runFrom,
-  runLanguage,
-  runToText,
-  selectRun,
-} from './brackets';
+import { languageOverRun, runAt, runFrom, runLanguage, runToText, selectRun } from './brackets';
 import { menuState } from '$lib/ui/menu.svelte';
 import { runsIn } from './base/shape';
 import { editorOf, shapeOf, text } from './testing';
@@ -26,17 +14,8 @@ const { '/src/app.css': sheet } = import.meta.glob<string>('/src/app.css', {
 
 const views: EditorView[] = [];
 
-/** An editor in a text that these numberings reach. */
-function at(
-  blocks: string[],
-  own: { id: string; basedOn: string; name?: string }[] = [],
-  numberings: Numbering[] = [],
-) {
-  const reaching = numberings.map((of, n) => ({ n, of }));
-  const v = editorOf(blocks, {
-    passageKinds: () => own,
-    numbered: () => ({ reaching, numbers: [] }),
-  });
+function at(blocks: string[], own: { id: string; basedOn: string; name?: string }[] = []) {
+  const v = editorOf(blocks, { passageKinds: () => own });
   views.push(v);
   return v;
 }
@@ -110,13 +89,12 @@ describe('runs', () => {
 });
 
 describe('the name of a run', () => {
-  it('stands at the first of the paragraphs of a kind, and at none of text, unless it is numbered', () => {
+  it('stands at the first of the paragraphs of a kind, and at none of text, also where a numbering is started there', () => {
     const v = at(
-      ['text: a', 'speaker: Nurse', 'line: b', 'line: c', 'text #L: d', 'text #L: e', 'k1: f'],
+      ['text: a', 'speaker: Nurse', 'line: b', 'line: c', 'text #L: d', 'text: e', 'k1: f'],
       [{ id: 'k1', basedOn: 'text', name: 'Letter' }],
-      [{ id: 'L', numbers: 'lines', chosen: true }],
     );
-    expect(names(v)).toEqual(['Verse: Nurse b c', 'Text: d e', 'Letter: f']);
+    expect(names(v)).toEqual(['Verse: Nurse b c', 'Letter: f']);
     const first = v.dom.querySelectorAll(':scope > p')[1];
     expect(first.getAttribute('data-run')).toBe('line');
     expect(first.hasAttribute('data-run-first')).toBe(true);
@@ -172,57 +150,9 @@ describe('the name of a run', () => {
     expect(down.defaultPrevented).toBe(true);
     name.click();
     const labels = menuState.current!.items.flatMap((one) => ('label' in one ? [one.label] : []));
-    expect(labels).toEqual([
-      'Language',
-      'Select these paragraphs',
-      'Make it text',
-      'Begin a new passage here',
-      'Join with the passage before',
-    ]);
+    expect(labels).toEqual(['Language', 'Select these paragraphs', 'Make it text']);
     expect(v.state.selection.from).toBe(from);
     menuState.close();
-  });
-});
-
-describe('the name of numbered paragraphs', () => {
-  const L: Numbering = { id: 'L', numbers: 'lines', chosen: true };
-  const S: Numbering = { id: 'S', numbers: 'paragraphs', chosen: true };
-
-  it('that are text stands at what a numbering is turned on for alone, and not at all the text standing together', () => {
-    const v = at(['text: a', 'text: b', 'text #L: c', 'text #L: d', 'text #-L: e'], [], [L]);
-    expect(names(v)).toEqual(['Text: c d']);
-    expect(v.dom.querySelectorAll(':scope > p')[2].hasAttribute('data-run-first')).toBe(true);
-    // One that holds for all text gives it none, and neither does one that reaches it no more.
-    expect(names(at(['text: a', 'text #S: b'], [], [{ ...L, chosen: undefined }]))).toEqual([]);
-  });
-
-  it('that are text is one for each that has the same turned on', () => {
-    const v = at(['text #L: a', 'text #L: b', 'text #L,S: c', 'text: d', 'text #S: e'], [], [L, S]);
-    expect(names(v)).toEqual(['Text: a b', 'Text: c', 'Text: e']);
-  });
-
-  it('says so where any of them is, also where that is known on the pages alone', () => {
-    const v = at(['line: a', 'speaker: Chorus', 'line #L: b', 'text: d'], [], [L]);
-    expect(names(v)).toEqual(['Verse: a Chorus b']);
-    const ofPages = at(['line #L: a'], [], [{ ...L, numbers: 'page-lines' }]);
-    expect(names(ofPages)).toEqual(['Verse: a']);
-    // A numbering of places is no numbering of the lines.
-    expect(names(at(['line: a'], [], [{ id: 'P', numbers: 'places' }]))).toEqual(['Verse: a']);
-  });
-
-  it('has the menu of what it stands at: selecting it selects those paragraphs alone', () => {
-    const v = at(['text: x', 'text #L: Arma virumque', 'text #L: cano|', 'text: y'], [], [L]);
-    const first = v.state.doc.child(0).nodeSize;
-    expect(runFrom(v.state, first)?.paragraphs.map((p) => p.node.textContent)).toEqual([
-      'Arma virumque',
-      'cano',
-    ]);
-    expect(selectRun(first)(v.state, v.dispatch)).toBe(true);
-    expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe(
-      'Arma virumquecano',
-    );
-    // All the text standing together is a run still, where it begins.
-    expect(runFrom(v.state, 0)?.paragraphs).toHaveLength(4);
   });
 });
 
@@ -250,18 +180,6 @@ describe('the menu of a run', () => {
     expect(runLanguage(v.state, 3)).toBeNull();
     // Only where a run begins.
     expect(selectRun(4)(v.state)).toBe(false);
-  });
-
-  it('begins a new run at the cursor`s paragraph, not at the first, and joins it with the one before again', () => {
-    const v = at(['line: a|', 'line: b', 'line: c']);
-    expect(canBeginRun(v.state)).toBe(false);
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 4)));
-    expect(canBeginRun(v.state)).toBe(true);
-    beginRun()(v.state, v.dispatch);
-    expect(shapeOf(v)).toEqual(['line: a', 'line new: |b', 'line: c']);
-    expect(names(v)).toEqual(['Verse: a', 'Verse: b c']);
-    expect(joinRunBefore(3)(v.state, v.dispatch)).toBe(true);
-    expect(shapeOf(v)).toEqual(['line: a', 'line: |b', 'line: c']);
-    expect(joinRunBefore(0)(v.state)).toBe(false);
+    expect(runFrom(v.state, 3)?.paragraphs).toHaveLength(2);
   });
 });

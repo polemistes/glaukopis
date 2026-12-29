@@ -42,7 +42,7 @@ import type {
   Run,
   TextObject,
 } from './types';
-import { heldChanged, numberingIds, numberingsChanged, type ElementNumbered } from './numberings';
+import { numberingIds, numberingsChanged, turnedChanged, type ElementNumbered } from './numberings';
 import { withoutRewriting, type Read } from './written-anew';
 
 /** What stands for an object in the text of a piece. */
@@ -449,8 +449,8 @@ export interface BranchReading extends BranchChanges {
   all: Passage[];
   /** The elements in the order of the text, with whether they were there before and after. */
   order: { element: string; before: boolean; after: boolean; level: number }[];
-  /** For which paragraphs of the element that is read a numbering is turned on or off otherwise. */
-  held: ElementNumbered['held'][number][];
+  /** The paragraphs of the element that is read at which a numbering is started or stopped otherwise. */
+  turned: ElementNumbered['turned'][number][];
 }
 
 interface ElementAt {
@@ -598,7 +598,7 @@ export function readBranch(
     elements: [],
     all: [],
     order: [],
-    held: [],
+    turned: [],
   };
   const numbered: ElementNumbered[] = [];
   const nodes = doc.getMap('nodes') as unknown as AnyType;
@@ -725,8 +725,8 @@ export function readBranch(
       if (!(fragment instanceof Y.XmlFragment)) continue;
       readBlocks(fragment, [], { element: id, part }, before, after, was, who, options, reading);
     }
-    const held = reading.held.splice(0);
-    if (a && b) numbered.push({ element: id, node, held });
+    const turned = reading.turned.splice(0);
+    if (a && b) numbered.push({ element: id, node, turned });
   }
   const between = { before, after, who };
   const ids = (all: Map<string, ElementAt>, moment: At) =>
@@ -960,7 +960,7 @@ function readText(
     pieces,
   };
   reading.all.push(passage);
-  reading.held.push(...heldChanged(element, { before, after, who }));
+  reading.turned.push(...turnedChanged(element, { before, after, who }));
   if (differs(passage)) reading.passages.push(passage);
   for (const n of notes) {
     const item = n.element._item!;

@@ -1,6 +1,6 @@
 /**
  * What changed of the numberings of the elements between two moments (`api/numberings.ts`): those that belong to an element,
- * where they are turned off, and for which paragraphs they are turned on or off alone. Each is a change of its own.
+ * where they are turned off, and at which paragraphs they are started and stopped. Each is a change of its own.
  *
  * Where a numbering is gone, so is all that was said of it, by the one act of taking it away: that is told with it, and
  * taken back with it. The numbers that it had in the text are among the passages, as other things in the text are.
@@ -9,9 +9,9 @@
 import * as Y from 'yjs';
 import type { Numbering } from '$lib/api/numberings';
 import { keysOfNumbering, numberingsBy, turnedOffBy } from '$lib/project/model/numberings-kept';
-import { numberingsHeldIn, saysSame } from '$lib/project/model/numberings-read';
+import { numberingsTurnedIn, saysSame } from '$lib/project/model/numberings-read';
 import { entryAt, idWord, keysOf, valueAt, type At } from './moments';
-import type { ElementChange, NumberingHeld } from './types';
+import type { ElementChange, NumberingTurnedAt } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyType = Y.AbstractType<any>;
@@ -60,18 +60,18 @@ export const numberingIds = (nodes: Iterable<AnyType>, at: At): Set<string> =>
 
 const idOf = ({ id }: Numbering) => id;
 
-/** For which paragraphs a numbering is said otherwise than it was: of a paragraph that was there at both moments. */
-export function heldChanged(block: Y.XmlElement, between: Between): (NumberingHeld & By)[] {
+/** Which numberings are started or stopped at a paragraph otherwise than they were: of one that was there at both moments. */
+export function turnedChanged(block: Y.XmlElement, between: Between): (NumberingTurnedAt & By)[] {
   const item = block._item!;
   if (!between.before.seen(item) || !between.after.seen(item)) return [];
-  const said = (at: At) => numberingsHeldIn(valueAt(block, 'numberings', at)) ?? {};
+  const said = (at: At) => numberingsTurnedIn(valueAt(block, 'numberings', at)) ?? {};
   const [then, now] = [said(between.before), said(between.after)];
   const ids = [...new Set([...Object.keys(then), ...Object.keys(now)])];
   return ids
-    .filter((id) => then[id] !== now[id])
+    .filter((id) => !saysSame(then[id], now[id]))
     .map((id) => ({
       ...{ id, block: idWord(item.id), was: then[id] ?? null, is: now[id] ?? null },
-      by: whoChanged(block, 'numberings', between, (value) => numberingsHeldIn(value)?.[id]),
+      by: whoChanged(block, 'numberings', between, (value) => numberingsTurnedIn(value)?.[id]),
     }));
 }
 
@@ -80,11 +80,11 @@ interface By {
   by: string | null;
 }
 
-/** An element that was there at both moments, with what was said otherwise of its paragraphs. */
+/** An element that was there at both moments, with where numberings are started and stopped otherwise in its text. */
 export interface ElementNumbered {
   element: string;
   node: AnyType;
-  held: readonly (NumberingHeld & By)[];
+  turned: readonly (NumberingTurnedAt & By)[];
 }
 
 /**
@@ -119,7 +119,7 @@ export function numberingsChanged(
       out.push({ element, kind: 'numberings', order, by: who.find((by) => by !== null) ?? null });
     }
   }
-  for (const { element, node, held } of elements) {
+  for (const { element, node, turned } of elements) {
     const at = (moment: At) => turnedOffBy(keysOf(node), (key) => valueAt(node, key, moment));
     const [then, now] = [at(between.before), at(between.after)];
     for (const id of new Set([...then, ...now])) {
@@ -136,17 +136,17 @@ export function numberingsChanged(
         ...{ numbering: { id }, by },
       });
     }
-    for (const { id, by, ...one } of held) {
+    for (const { id, by, ...one } of turned) {
       if (gone.has(id)) {
         const change = wentWith(id)?.numbering;
-        if (change) (change.held ??= []).push(one);
+        if (change) (change.turned ??= []).push(one);
         continue;
       }
       const known = out.find(
-        (c) => c.element === element && c.kind === 'numbering-held' && c.numbering?.id === id,
+        (c) => c.element === element && c.kind === 'numbering-turned' && c.numbering?.id === id,
       );
-      if (known) known.numbering!.held!.push(one);
-      else out.push({ element, kind: 'numbering-held', numbering: { id, held: [one] }, by });
+      if (known) known.numbering!.turned!.push(one);
+      else out.push({ element, kind: 'numbering-turned', numbering: { id, turned: [one] }, by });
     }
   }
   return out;

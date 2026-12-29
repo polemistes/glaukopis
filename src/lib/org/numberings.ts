@@ -12,11 +12,17 @@
  * it where another is called that. Two that have the same id, as an element and its copy have, are called the same. The
  * numberings that are turned off for an element are a property of it, `:NUMBERINGS_OFF: verse`.
  *
- * In the text, `:numberings "verse -lines"` on the settings line of a block turns one on and one off for it. What is said
- * by hand of the number of a line stands at its end, with what else is said of the line, `{:lines 312 shown}`, and a number
- * at a place stands there, `{@verse}`, or with what was typed `{@verse 17a}`. After the name come the number, bare or in
- * quotes, and any of the words of `SAID`, each with `not-` before it where that is otherwise. A cross-reference to the
- * number of a place is `[[id:…][@verse]]`.
+ * In the text, `:numberings "verse -lines"` on the settings line of a paragraph starts one numbering there and stops
+ * another, from the paragraph on; and with `>` after the word it is said of what comes after the paragraph: `-verse>`. One
+ * numbering can be said both of, as `"verse -verse>"`, which has it on for that paragraph alone. On the settings line of a
+ * block, what is said from the paragraph on is said of the first of its paragraphs, and what is said for after it of the last,
+ * so that a block is numbered from its first line to its last by that same line before it; what is said at any other stands
+ * before that in the block. The words stand in the order of the letters, so that the same is always written the same.
+ *
+ * What is said by hand of the number of a line stands at its end, with what else is said of the line, `{:lines 312 shown}`,
+ * and a number at a place stands there, `{@verse}`, or with what was typed `{@verse 17a}`. After the name come the number,
+ * bare or in quotes, and any of the words of `SAID`, each with `not-` before it where that is otherwise. A cross-reference
+ * to the number of a place is `[[id:…][@verse]]`.
  *
  * One that the file does not have, as those of a document type, is called by its id, with `id:` before it where that could
  * be taken for something else.
@@ -27,7 +33,7 @@ import {
   NUMBER_POSITIONS,
   TABLES,
   type Numbering,
-  type NumberingsHeld,
+  type NumberingsTurned,
   type NumberSaid,
   type NumbersSaid,
 } from '$lib/api/numberings';
@@ -89,24 +95,80 @@ export function wordsFor(numberings: readonly Numbering[]): Words {
 const renamed = (pattern: string | undefined, other: (name: string) => string) =>
   pattern && othersNamed(pattern, other);
 
-/** Which are turned on and off, on one line: `verse -lines`. */
-export const heldText = (held: NumberingsHeld | undefined, word: (id: string) => string): string =>
-  Object.entries(held ?? {})
-    .map(([id, on]) => `${on ? '' : '-'}${word(id)}`)
+/** One that is ticked, started or turned on, by its word, or with `-` before that where it is not: `verse`, `-lines`. */
+const signed = (word: string, on: boolean) => `${on ? '' : '-'}${word}`;
+const readSigned = (said: string): [word: string, on: boolean] =>
+  said.startsWith('-') ? [said.slice(1), false] : [said, true];
+
+/** What is ticked and what is not, on one line, as the kinds that a numbering counts: `letter -quote`. */
+export const ticksText = (
+  ticks: Record<string, boolean> | undefined,
+  word: (id: string) => string,
+): string =>
+  Object.entries(ticks ?? {})
+    .map(([id, on]) => signed(word(id), on))
     .join(' ');
 
-export function readHeld(text: string, id: (word: string) => string): NumberingsHeld {
-  const out: NumberingsHeld = {};
+export function readTicks(text: string, id: (word: string) => string): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
   for (const said of text.split(/\s+/).filter(Boolean)) {
-    const isOff = said.startsWith('-');
-    out[id(isOff ? said.slice(1) : said)] = !isOff;
+    const [word, on] = readSigned(said);
+    out[id(word)] = on;
   }
+  return out;
+}
+
+/** What stands after the word of a numbering where it is started or stopped after the paragraph. No word ends in it: a name is made of letters, digits and hyphens, and an id with any other sign is written with the number of that. */
+const AFTER = '>';
+
+/** Where numberings are started and stopped at a paragraph, on one line: `-lines verse verse>`. */
+export const turnedText = (
+  turned: NumberingsTurned | undefined,
+  word: (id: string) => string,
+): string =>
+  Object.entries(turned ?? {})
+    .map(([id, said]) => ({ word: word(id), said }))
+    .sort((a, b) => (a.word < b.word ? -1 : 1))
+    .flatMap(({ word, said: { from, after } }) => [
+      ...(from === undefined ? [] : [signed(word, from)]),
+      ...(after === undefined ? [] : [signed(word, after) + AFTER]),
+    ])
+    .join(' ');
+
+export function readTurned(text: string, id: (word: string) => string): NumberingsTurned {
+  const out: NumberingsTurned = {};
+  for (const said of text.split(/\s+/).filter(Boolean)) {
+    const isAfter = said.endsWith(AFTER);
+    const [word, on] = readSigned(isAfter ? said.slice(0, -AFTER.length) : said);
+    if (word) out[id(word)] = { ...out[id(word)], [isAfter ? 'after' : 'from']: on };
+  }
+  return out;
+}
+
+/** Only what is said from a paragraph on, or only what is said for after it. */
+export const onlyTurned = (
+  turned: NumberingsTurned | undefined,
+  where: 'from' | 'after',
+): NumberingsTurned =>
+  Object.fromEntries(
+    Object.entries(turned ?? {}).flatMap(([id, { [where]: on }]) =>
+      on === undefined ? [] : [[id, { [where]: on }]],
+    ),
+  );
+
+/** Two such together: what the second says holds over what the first does. */
+export function bothTurned(
+  a: NumberingsTurned | undefined,
+  b: NumberingsTurned | undefined,
+): NumberingsTurned {
+  const out = { ...a };
+  for (const [id, said] of Object.entries(b ?? {})) out[id] = { ...out[id], ...said };
   return out;
 }
 
 // ---- those of an element ----
 
-const AGAIN = ['page', 'element', 'passage'] as const;
+const AGAIN = ['page', 'element', 'start'] as const;
 
 /** The drawer of the numberings of an element; nothing where it has none. */
 export function writeNumberings(
@@ -125,7 +187,7 @@ export function writeNumberings(
       ['every', of.every],
       ['position', of.position],
       ['chosen', of.chosen],
-      ['kinds', heldText(of.kinds, kinds.wordOf)],
+      ['kinds', ticksText(of.kinds, kinds.wordOf)],
       ['empty', of.empty],
       ['form', of.form],
       ['text', renamed(of.text, wordOf)],
@@ -180,7 +242,7 @@ export function numberingsOf(
         every: num(said.get('every')),
         position: said.get('position'),
         chosen: bool(said.get('chosen')),
-        kinds: counted && readHeld(counted, kinds.idOf),
+        kinds: counted && readTicks(counted, kinds.idOf),
         empty: bool(said.get('empty')),
         form: str(said.get('form')),
         text: renamed(str(said.get('text')), idOf),

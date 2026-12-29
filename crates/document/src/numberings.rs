@@ -5,14 +5,24 @@
 //! Nothing here is named for a kind of text or made for one: every setting is the same for every numbering.
 //!
 //! How they count is the same rule as the window has (`src/lib/project/model/numberings.ts`), and both are held to
-//! `tests/numberings.json`. A text is gone through once, in its order, with all its numberings at a time. What each of
-//! them numbers there is its *unit*: a passage, a paragraph, a line, a place (`units.rs`). For every unit
-//! (`count.rs`):
+//! `tests/numberings.json`.
 //!
-//! - It is counted where the numbering holds for its paragraph, the kind of that is ticked and there is something in it
-//!   to read, or where the writer said that it is. A numbering that is turned on for some paragraphs counts no other
-//!   kinds among them than those that are ticked.
-//! - The count begins again where that is said of the numbering, or by hand of this unit.
+//! **A numbering is on from where it is started to where it is stopped.** One that is added in the list of an element is
+//! started at the top of that element, and any is started and stopped by hand at a paragraph, from it on or after it
+//! ([`NumberingsTurned`]). A *stretch* is the text from a start to the next stop, or to the end of the element that the
+//! numbering belongs to: it goes on from the text of one element into that of the next, and no rule finds one by the
+//! kinds of its paragraphs. A start where the numbering is on already begins another stretch. How each numbering stands is
+//! carried from text to text with the count ([`Stands`]).
+//!
+//! A text is gone through once, in its order, with all its numberings at a time. What each of them numbers there is its
+//! *unit*: a stretch, a paragraph, a line, a place (`units.rs`). For every unit (`count.rs`):
+//!
+//! - It is counted where the numbering is on at its paragraph, the kind of that is ticked and there is something in it
+//!   to read, or where the writer said that it is. A paragraph of a kind that is not ticked is passed over, and ends
+//!   nothing.
+//! - A stretch is one unit where the stretches themselves are numbered ([`Numbers::Passages`]), at the first line in it
+//!   that is counted.
+//! - The count begins again where that is said of the numbering, as at each start, or by hand of this unit.
 //! - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
 //!   1094a1, 7 after 4-6, -2 after -3 (`written.rs`). Something without a number is printed, and the count goes on as if
 //!   the unit was not there.
@@ -43,7 +53,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 pub use count::{Counter, Number, Usually};
-pub use units::{Lane, Reached, Unit, Units, units_of};
+pub use units::{Lane, Reached, Stands, Unit, Units, units_of};
 pub use whole::{LineOnPage, NumberAt, Numbered, NumberedText, OnPages, Paragraph, Refers, TextIn, texts_of};
 pub use written::{IN_LETTERS, named_in, patterned, read_number, write_number};
 
@@ -53,8 +63,8 @@ pub const HEADINGS: &str = "heading";
 pub const TABLES: &str = "table";
 pub const NOTES: &str = "note";
 
-/// What a numbering numbers: each passage as a whole, each paragraph, each line as the writer broke it, each line as it
-/// falls on the page, or the places in the text where the writer puts a number.
+/// What a numbering numbers: each of its stretches as a whole, each paragraph, each line as the writer broke it, each line
+/// as it falls on the page, or the places in the text where the writer puts a number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Numbers {
@@ -77,7 +87,8 @@ pub enum NumberPosition {
     Above,
 }
 
-/// Where the count begins again: nowhere, or at each of these; or at each number of another numbering, by its id.
+/// Where the count begins again: nowhere, on each page, in each element or at each start of the numbering; or at each
+/// number of another numbering, by its id.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NumbersAgain {
@@ -85,7 +96,7 @@ pub enum NumbersAgain {
     Never,
     Page,
     Element,
-    Passage,
+    Start,
     At(String),
 }
 
@@ -114,12 +125,12 @@ pub struct Numbering {
     /// The left margin where nothing is said, and in the text for places.
     #[serde(default, deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
     pub position: Option<NumberPosition>,
-    /// It holds only for the paragraphs where it is turned on, and of these counts those of its kinds.
+    /// It is not started at the top of its element: it is on only from where the writer starts it.
     #[serde(default, deserialize_with = "sound", skip_serializing_if = "std::ops::Not::not")]
     pub chosen: bool,
     /// The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their
-    /// ids; and [`HEADINGS`], [`TABLES`] and [`NOTES`], which are not. So it is also for a paragraph that the numbering
-    /// is turned on for.
+    /// ids; and [`HEADINGS`], [`TABLES`] and [`NOTES`], which are not. Those that are not counted are passed over, and
+    /// end no stretch.
     #[serde(default, deserialize_with = "sound_each", skip_serializing_if = "BTreeMap::is_empty")]
     pub kinds: BTreeMap<String, bool>,
     /// Empty lines are counted too.
@@ -260,7 +271,7 @@ pub struct NumberingHanded {
     pub of: Numbering,
 }
 
-/// What the writer said by hand of one number, or of a line that has none. For a passage and a paragraph it stands at
+/// What the writer said by hand of one number, or of a line that has none. For a stretch and a paragraph it stands at
 /// the first line of it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -293,9 +304,19 @@ impl NumberSaid {
 /// What is said by hand at a line, by the ids of the numberings.
 pub type NumbersSaid = BTreeMap<String, NumberSaid>;
 
-/// Which numberings are turned on and off for a paragraph alone, by their ids: where they hold, while its kind says whether
-/// it is counted there.
-pub type NumberingsHeld = BTreeMap<String, bool>;
+/// Where a numbering is started and stopped by hand at a paragraph: `true` starts it and `false` stops it, from the
+/// paragraph on, and after it. A stop stands after a paragraph only where none follows it in the same text.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Turned {
+    #[serde(default, deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
+    pub from: Option<bool>,
+    #[serde(default, deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
+    pub after: Option<bool>,
+}
+
+/// The numberings that are started and stopped at a paragraph, by their ids. Its kind says whether it is counted where
+/// one is on.
+pub type NumberingsTurned = BTreeMap<String, Turned>;
 
 /// A value that cannot be read is as if it was not said, and takes nothing else with it.
 pub(crate) fn sound<'de, D: Deserializer<'de>, T: DeserializeOwned + Default>(from: D) -> Result<T, D::Error> {
@@ -308,6 +329,13 @@ pub(crate) fn sound_each<'de, D: Deserializer<'de>, T: DeserializeOwned>(
 ) -> Result<BTreeMap<String, T>, D::Error> {
     let Value::Object(said) = Value::deserialize(from)? else { return Ok(BTreeMap::new()) };
     Ok(said.into_iter().filter_map(|(name, value)| Some((name, serde_json::from_value(value).ok()?))).collect())
+}
+
+/// The same of where numberings are started and stopped at a paragraph: one of which nothing can be read is left out.
+pub(crate) fn sound_turned<'de, D: Deserializer<'de>>(from: D) -> Result<NumberingsTurned, D::Error> {
+    let mut said: NumberingsTurned = sound_each(from)?;
+    said.retain(|_, one| *one != Turned::default());
+    Ok(said)
 }
 
 /// The same of a list, as that of the numberings of a document or of a design (`numberings`).

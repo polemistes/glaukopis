@@ -47,7 +47,7 @@ export const positionsFor = (numbers: Numbers): readonly NumberPosition[] =>
 export const isOfParagraphs = ({ numbers }: Pick<Numbering, 'numbers'>): boolean =>
   numbers !== 'places';
 
-/** Whether the names of elements can be counted among the kinds: none is a passage. */
+/** Whether the names of elements can be counted among the kinds: none is of a stretch that is numbered as one. */
 export const hasHeadings = ({ numbers }: Pick<Numbering, 'numbers'>): boolean =>
   numbers !== 'passages';
 
@@ -90,8 +90,9 @@ export function againChoices(
   others: readonly Numbering[],
   names: ReadonlyMap<string, string>,
 ): { value: string; label: string }[] {
-  const plain = ['never', 'page', 'element', 'passage'].filter(
-    (one) => one !== 'passage' || of.numbers !== 'passages',
+  // Where the stretches themselves are numbered, each start is one of them.
+  const plain = ['never', 'page', 'element', 'start'].filter(
+    (one) => one !== 'start' || of.numbers !== 'passages',
   );
   const ids = canBeginAt([...others, of], of.id).map(({ id }) => id);
   // One that is gone is shown until another is chosen.
@@ -121,22 +122,14 @@ export const firstOf = (of: Numbering): string => numberIn(formOf(of), 1);
 
 // ---- what is changed with what ----
 
-/**
- * It is to number something else: what that cannot have is said no more. One that holds only where it is turned on counts the
- * same kinds there as before, also where these say otherwise of themselves for what it numbers now.
- */
-export function numbersChanged(
-  of: Numbering,
-  numbers: Numbers,
-  own: readonly BasedKind[] = [],
-): Change {
+/** It is to number something else: what that cannot have is said no more. */
+export function numbersChanged(of: Numbering, numbers: Numbers): Change {
   const next: Numbering = { ...of, numbers };
   return {
     numbers,
     ...(of.position && !positionsFor(numbers).includes(of.position) ? { position: undefined } : {}),
-    ...(numbers === 'passages' && of.again === 'passage' ? { again: undefined } : {}),
+    ...(numbers === 'passages' && of.again === 'start' ? { again: undefined } : {}),
     ...(of.every === everyOf({ ...next, every: undefined }) ? { every: undefined } : {}),
-    ...(of.chosen ? { kinds: kindsSaid(next, (id) => isTicked(of, id, own), own) } : {}),
   };
 }
 
@@ -259,16 +252,19 @@ export const allTicked = (of: Numbering, on: boolean, own: readonly BasedKind[])
 });
 
 /**
- * Where the count of a new numbering begins again as long as the writer has not said it: in each passage where it holds for
- * some paragraphs alone, and nowhere where it holds everywhere. Of passages themselves there is none to begin again in.
+ * Where the count of a new numbering begins again as long as the writer has not said it: at each start where it is started in
+ * the text, and nowhere where it is started at the top of its element. Where the stretches themselves are numbered, each
+ * start is one of them.
  */
 export const againOfNew = (of: Pick<Numbering, 'numbers' | 'chosen'>): NumbersAgain | undefined =>
-  of.chosen && of.numbers !== 'passages' ? 'passage' : undefined;
+  of.chosen && of.numbers !== 'passages' ? 'start' : undefined;
 
-/** What a new numbering is that holds for some paragraphs alone, and counts these kinds of them. */
-export const heldDraft = (kinds: readonly string[], own: readonly BasedKind[]): NumberingDraft => {
-  const wanted = kinds.map(renamed);
-  const said = kindsSaid({ numbers: 'lines' }, (id) => wanted.includes(id), own);
-  const held = { numbers: 'lines', chosen: true } as const;
-  return { ...held, again: againOfNew(held), ...(said ? { kinds: said } : {}) };
+/** What a new numbering is that is started in the text: `inTable` where that is in a table, which it then counts. */
+export const startedDraft = (inTable: boolean): NumberingDraft => {
+  const started = { numbers: 'lines', chosen: true } as const;
+  return {
+    ...started,
+    again: againOfNew(started),
+    ...(inTable ? { kinds: { [TABLES]: true } } : {}),
+  };
 };

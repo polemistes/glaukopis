@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DesignSaid, DesignShown } from '$lib/api/design';
 import type { Numbering } from '$lib/api/numberings';
 import type { Design } from '$lib/api/pages';
+import type { ParagraphBlock } from '$lib/api/text';
 import type { Template } from '$lib/api/templates';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
@@ -152,11 +153,13 @@ describe('the list of the numberings of an element', () => {
       all('[data-numbering-setting]').map((el) => el.dataset.numberingSetting);
     // No element is over the topmost one, and there is no other numbering.
     expect(settingsShown()).toEqual([
-      ...['numbers', 'every', 'position', 'name', 'chosen', 'kinds', 'empty', 'form', 'text'],
+      ...['numbers', 'every', 'position', 'name', 'kinds', 'empty', 'form', 'text'],
       ...['refers', 'begin', 'step', 'again', 'first', 'distance', 'font', 'size', 'colour'],
       'style',
     ]);
     expect(all('[data-numbering-put]')).toHaveLength(0);
+    // Added in the list, it is on from the top of the element, and its count goes on through all of it.
+    expect(one<HTMLSelectElement>('[data-numbering-setting="again"] select').value).toBe('never');
     await say('numbers', 'places');
     expect(settingsShown()).not.toContain('kinds');
     await say('position', 'above');
@@ -364,7 +367,7 @@ describe('the list of the numberings of an element', () => {
       contents: [],
     } as unknown as Template;
     const design = {
-      numberings: { t: { numbers: 'page-lines', every: 1, chosen: true } },
+      numberings: { t: { numbers: 'page-lines', every: 1, empty: true } },
     } as unknown as Design;
     project.setDocument(PROJECT, { template: 'mind' });
     project.holdType(PROJECT, { type, design }, true);
@@ -379,8 +382,8 @@ describe('the list of the numberings of an element', () => {
     await say('every', '10');
     expect(project.designSaid(PROJECT)).toEqual({ 'numberings/t/every': 10 });
     await press('[data-numbering-more]');
-    await say('chosen', 'everywhere');
-    expect(project.designSaid(PROJECT)['numberings/t/chosen']).toBe(false);
+    await press('[data-numbering-setting="empty"] input');
+    expect(project.designSaid(PROJECT)['numberings/t/empty']).toBe(false);
     await press('[data-numbering-as-type]');
     expect(project.designSaid(PROJECT)).toEqual({});
     await press('[data-numbering] input');
@@ -411,113 +414,69 @@ describe('the settings of a numbering, asked for anywhere', () => {
     expect([own(project), all('dialog').length]).toEqual([[], 0]);
   });
 
-  it('are those of a new one, which is there once it is added, and holds for some paragraphs alone', async () => {
+  /** What each paragraph of a text says of where a numbering is started and stopped. */
+  const turned = (project: Shown, id: string, of: string) =>
+    project.blocksOf(id).map((block) => (block as ParagraphBlock).numberings?.[of]);
+
+  it('are those of a new one, which is there once it is added, and is started for the paragraphs it was asked for', async () => {
     const { project, chapter } = sea();
     const poem = project.addChild(chapter, { title: 'A song', body: 'One.\n\nTwo.' })!;
     project.undoManager.clear();
+    const paragraphs = [[{ block: 0 }]];
+    const ask = async (alone: boolean) => {
+      const started = { paragraphs, alone };
+      askNewNumbering({ project, at: PROJECT, element: poem, started });
+      await settled();
+    };
     await host();
-    askNewNumbering({
-      ...{ project, at: PROJECT, element: poem, kinds: ['text'] },
-      paragraphs: [{ element: poem, steps: [{ block: 0 }] }],
-    });
-    await settled();
+    await ask(false);
+    const rows = all('[data-numbering-setting]').map((row) => row.dataset.numberingSetting);
+    expect(rows).toEqual(['numbers', 'every', 'position']);
     await say('every', '1');
     await press('[data-numbering-more]');
     await say('belongs', PROJECT);
     expect(own(project)).toEqual([]);
     await press('[data-numbering-add]');
     const [of] = project.node(PROJECT)!.numberings;
-    expect(of).toMatchObject({ numbers: 'lines', every: 1, chosen: true, again: 'passage' });
-    const held = project
-      .blocksOf(poem)
-      .map((block) => (block.kind === 'paragraph' ? block.numberings : null));
-    expect(held).toEqual([{ [of.id]: true }, undefined]);
+    expect(of).toMatchObject({ numbers: 'lines', every: 1, chosen: true, again: 'start' });
+    expect(turned(project, poem, of.id)).toEqual([{ from: true }, { from: false }]);
+    expect(shownIn(project, poem).map(({ label }) => label)).toEqual(['1']);
     project.undo();
-    expect(own(project)).toEqual([]);
+    expect([own(project), turned(project, poem, of.id)]).toEqual([[], [undefined, undefined]]);
     expect(all('dialog')).toHaveLength(0);
-  });
-
-  it('have where a new one holds among what is seen at once, and what it belongs to where that is everywhere', async () => {
-    const { project, chapter } = sea();
-    const part = project.addChild(chapter, { title: 'A part', body: 'One.\n\nTwo.' })!;
-    const rows = () => all('[data-numbering-setting]').map((row) => row.dataset.numberingSetting);
-    const once = ['numbers', 'every', 'position'];
-    await host();
-    askNewNumbering({
-      ...{ project, at: PROJECT, element: part, kinds: ['text'] },
-      paragraphs: [{ element: part, steps: [{ block: 0 }] }],
-    });
-    await settled();
-    expect(rows()).toEqual([...once, 'chosen']);
-    expect(one<HTMLSelectElement>('[data-numbering-setting="chosen"] select').value).toBe('chosen');
-    await say('chosen', 'everywhere');
-    expect(rows()).toEqual([...once, 'chosen', 'belongs']);
-    await say('belongs', chapter);
-    // They are not under More as well. What a place belongs to is, since where it holds is not said of it.
-    await press('[data-numbering-more]');
-    expect([...new Set(rows())]).toEqual(rows());
-    await say('numbers', 'places');
-    expect(rows().slice(0, 5)).toEqual([...once, 'name', 'belongs']);
-    await say('numbers', 'lines');
+    // With the cursor alone it is on from its paragraph on.
+    await ask(true);
     await press('[data-numbering-add]');
-    const [of] = project.node(chapter)!.numberings;
-    expect(of).not.toHaveProperty('chosen');
-    expect(shownIn(project, part).map(({ label }) => label)).toEqual(['1', '2']);
-    // Of one that is there, both are under More.
-    askNumbering({ project, at: PROJECT, element: part, id: of.id });
-    await settled();
-    expect(rows()).toEqual(once);
-    await press('[data-numbering-more]');
-    expect(rows().slice(3, 6)).toEqual(['name', 'belongs', 'chosen']);
-    await press('[data-numbering-remove]');
+    const [{ id }] = project.node(poem)!.numberings;
+    expect(turned(project, poem, id)).toEqual([{ from: true }, undefined]);
   });
 
-  it('have the count of a new one go on where it holds everywhere, but where the writer says when it begins again', async () => {
+  it('have the count of a new one begin again at each start, but where the writer says when it does', async () => {
     const { project, chapter } = sea();
+    writeBody(project.fragment(chapter, 'body')!, [paragraph([words('Of the winds.')])]);
     const again = () => one<HTMLSelectElement>('[data-numbering-setting="again"] select').value;
     const ask = async () => {
-      askNewNumbering({
-        ...{ project, at: PROJECT, element: chapter, kinds: ['text'] },
-        paragraphs: [{ element: chapter, steps: [{ block: 0 }] }],
-      });
+      const started = { paragraphs: [[{ block: 0 }]], alone: true };
+      askNewNumbering({ project, at: PROJECT, element: chapter, started });
       await settled();
       await press('[data-numbering-more]');
     };
     await host();
     await ask();
-    expect(again()).toBe('passage');
-    await say('chosen', 'everywhere');
-    expect(again()).toBe('never');
-    // Passages cannot begin again in each of them. What is said no more for that, the writer has not said.
+    expect(again()).toBe('start');
+    // The stretches themselves cannot begin again at each of them. What is said no more for that, the writer has not said.
     await say('numbers', 'passages');
-    await say('chosen', 'chosen');
     expect(again()).toBe('never');
     await say('numbers', 'lines');
-    expect(again()).toBe('passage');
-    await say('chosen', 'everywhere');
-    await press('[data-numbering-add]');
-    const [of] = project.node(chapter)!.numberings;
-    expect([of.chosen, of.again]).toEqual([undefined, undefined]);
-    // Of one that is there, each is what the writer says.
-    askNumbering({ project, at: PROJECT, element: chapter, id: of.id });
-    await settled();
-    await press('[data-numbering-more]');
-    await say('chosen', 'chosen');
+    expect(again()).toBe('start');
+    await say('again', 'never');
+    await say('numbers', 'paragraphs');
     expect(again()).toBe('never');
-    await press('[data-numbering-remove]');
-    // What was chosen by hand stays, also where it is what would have been there.
-    for (const said of ['never', 'passage']) {
-      await ask();
-      await say('again', said);
-      await say('chosen', 'everywhere');
-      expect(again()).toBe(said);
-      await say('chosen', 'chosen');
-      expect(again()).toBe(said);
-      await press('[data-numbering-add]');
-    }
+    await press('[data-numbering-add]');
+    expect(own(project, chapter)).toEqual([{ numbers: 'paragraphs', chosen: true }]);
   });
 
-  it('say which kinds of the passage that a new one is made for are counted, then and later', async () => {
+  it('say which kinds are counted, of a new one and later', async () => {
     const { project, chapter } = sea();
     const said = ['Who is there?', 'A friend.', 'Of whom?', 'Of the house.'];
     writeBody(project.fragment(chapter, 'body')!, [
@@ -531,21 +490,23 @@ describe('the settings of a numbering, asked for anywhere', () => {
     };
     await host();
     // All of it is marked, and New… chosen in the menu of the text.
-    const paragraphs = [0, 1, 2, 3, 4].map((block) => ({ element: chapter, steps: [{ block }] }));
-    const kinds = ['speaker', 'text'];
-    const menu = numberingItem({ project, at: PROJECT, paragraphs, kinds });
+    const paragraphs = [0, 1, 2, 3, 4].map((block) => [{ block }]);
+    const menu = numberingItem({
+      project,
+      at: PROJECT,
+      element: chapter,
+      paragraphs,
+      alone: false,
+    });
     const made = (menu as { items: MenuItem[] }).items.at(-1) as { action: () => void };
     made.action();
     await settled();
-    await say('every', '1');
     await press('[data-numbering-more]');
-    await say('again', 'never');
-    // Of the kinds that are marked, those are ticked that are counted where nothing is said of them.
-    expect(one('[data-numbering-setting="kinds"] button .shown').textContent!.trim()).toBe('Text');
+    // The speaker says itself that it is not counted.
     await tick('speaker');
     await press('[data-numbering-add]');
     expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
-    // Unticked in the settings, the speaker is not counted, though the numbering is on for all of the passage.
+    // Unticked in the settings it is not, though the numbering is on for all of them.
     const [{ id }] = project.node(chapter)!.numberings;
     askNumbering({ project, at: PROJECT, element: chapter, id });
     await settled();

@@ -2,9 +2,10 @@
  * The keys of a text, the same in every kind of paragraph:
  *
  * - Enter parts the paragraph where the cursor is; the new one is of the
- *   same kind, with the same indent and numbering. On an empty paragraph of
- *   a kind it makes the paragraph text instead, which is how one leaves a
- *   list, a verse or a dialogue.
+ *   same kind, with the same indent. Where a numbering is started or stopped
+ *   at the paragraph, that stays with its words (`numberings-parted.ts`). On
+ *   an empty paragraph of a kind it makes the paragraph text instead, which
+ *   is how one leaves a list, a verse or a dialogue.
  * - Shift+Enter begins a new line within the paragraph.
  * - Where the writer has Enter make the line break (`lineEnterKey`), the
  *   two change places, and Enter where a line break stands makes the
@@ -36,10 +37,10 @@ import {
 import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { BasedKind } from '$lib/project/model/families';
-import { saysSame } from '$lib/project/model/numberings-read';
 import { catalogueKindOf } from './kinds';
 import { changedRanges } from './changes';
 import { inParagraph } from './in-paragraph';
+import { numberingsParted } from './numberings-parted';
 import { kindOfNode, linesOfNode, markLine, marksAnything, type LineAt } from './shape';
 
 /** The paragraph a place is in, with where it begins, its lines, and the line the place is in; nothing outside a paragraph. */
@@ -80,10 +81,11 @@ function emptyParagraph(paragraph: Node): boolean {
 
 /**
  * Enter: the paragraph parted at the cursor, the part after of the same
- * kind, indent and numbering; a line mark at the start of the line goes
+ * kind and indent; a line mark at the start of the line goes
  * with the line it begins. A line break right at the cursor becomes the
  * break between the two paragraphs, so that no empty line is left. On an
- * empty paragraph of a kind, the paragraph is made text.
+ * empty paragraph of a kind, the paragraph is made text, and the numberings
+ * that are on there stay on: nothing ends one but the writer.
  */
 export const enterKey: Command = (state, dispatch) => {
   const { selection } = state;
@@ -92,13 +94,6 @@ export const enterKey: Command = (state, dispatch) => {
   if (!$from.sameParent($to) || $from.parent.type.name !== 'paragraph') return false;
   const paragraph = $from.parent;
   if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== 'text') {
-    // Leaving a list, a verse or a dialogue leaves what was turned on and off for it too, where
-    // the paragraph is the last that has it so: what is written after it is numbered as other text is.
-    const next = $from.node(-1).maybeChild($from.index(-1) + 1);
-    const goesOn =
-      next?.type.name === 'paragraph' &&
-      saysSame(next.attrs.numberings, paragraph.attrs.numberings);
-    const leaves = goesOn ? {} : { numberings: null };
     if (dispatch)
       dispatch(
         state.tr
@@ -106,9 +101,9 @@ export const enterKey: Command = (state, dispatch) => {
             ...paragraph.attrs,
             kind: 'text',
             indent: 0,
+            new: null,
             done: null,
             short: null,
-            ...leaves,
           })
           .scrollIntoView(),
       );
@@ -132,13 +127,23 @@ export const enterKey: Command = (state, dispatch) => {
   } else if (after?.type.name === 'hard_break' && at === line.end) {
     tr.delete(at, at + 1);
   }
+  const $cut = tr.doc.resolve(cut);
+  const had = found.paragraph.attrs;
+  const [first, second] = numberingsParted(
+    had.numberings,
+    cut === $cut.start(),
+    cut === $cut.end(),
+  );
   // A new point to tick is not ticked, and what stands for a caption in a list stays with its first part.
-  const attrs = { ...found.paragraph.attrs, new: null, done: null, short: null };
+  const isTicked = start && had.done === true;
+  const attrs = { ...had, numberings: second, new: null, done: isTicked || null, short: null };
   tr.split(cut, 1, [{ type: found.paragraph.type, attrs }]);
-  if (start && found.paragraph.attrs.done === true) {
-    tr.setNodeMarkup(found.pos, undefined, { ...found.paragraph.attrs, done: null });
-    tr.setNodeMarkup(tr.doc.resolve(cut + 2).before(), undefined, { ...attrs, done: true });
-  }
+  if (isTicked || had.numberings)
+    tr.setNodeMarkup(found.pos, undefined, {
+      ...had,
+      numberings: first,
+      done: isTicked ? null : had.done,
+    });
   // The cursor at the start of the new paragraph, after its line mark if it has one.
   const $start = tr.doc.resolve(cut + 2);
   const mark = $start.nodeAfter?.type.name === 'linemark' ? 1 : 0;

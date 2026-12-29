@@ -58,11 +58,11 @@ describe('two who write at once', () => {
     const { ann, bo, at, meet, all, spot } = two(poem);
     const before = all();
     ann.sayNumber(spot(0, 0), L, { number: '312' });
-    ann.holdNumbering([spot(0, 0)], 'V', false);
+    ann.turnNumberingAt(at, 'V', [{ steps: [{ block: 0 }], from: false }]);
     ann.addNumbering(at, { numbers: 'passages' }, 'P');
     ann.putPlace(spot(1, 1), 'V');
     bo.sayNumber(spot(0, 4), L, { shown: true });
-    bo.holdNumbering([spot(1, 0)], 'V', true);
+    bo.turnNumberingAt(at, 'V', [{ steps: [{ block: 1 }], from: true }]);
     bo.turnNumbering(at, 'L', false);
     bo.changeNumbering(PROJECT, 'L', { every: 1 });
     bo.putPlace(spot(2, 1), 'V', { number: '7' });
@@ -80,11 +80,11 @@ describe('two who write at once', () => {
             words('cd'),
           ],
           'line',
-          { indent: 0, numberings: { V: false } },
+          { indent: 0, numberings: { V: { from: false } } },
         ),
         paragraph([words('e'), { kind: 'place' as const, numbering: 'V' }, words('f')], 'line', {
           indent: 0,
-          numberings: { V: true },
+          numberings: { V: { from: true } },
         }),
         paragraph(
           [words('g'), { kind: 'place', numbering: 'V', said: { number: '7' } }, words('h')],
@@ -104,7 +104,7 @@ describe('two who write at once', () => {
       text: undefined,
     });
     const [first, second, third] = text as Extract<Block, { kind: 'paragraph' }>[];
-    expect([first.numberings, second.numberings]).toEqual([undefined, { V: true }]);
+    expect([first.numberings, second.numberings]).toEqual([undefined, { V: { from: true } }]);
     expect(first.content.map((i) => (i.kind === 'linemark' ? i.numbers : i.kind))).toEqual([
       ...['text', 'break', { L: { shown: true } }, 'text'],
     ]);
@@ -116,14 +116,14 @@ describe('two who write at once', () => {
   });
 
   it('of one line, of one numbering and of one paragraph come to the same', () => {
-    const { ann, bo, meet, all, spot } = two(poem);
+    const { ann, bo, at, meet, all, spot } = two(poem);
     for (const [who, number, on] of [
       [ann, '10', true],
       [bo, '20', false],
     ] as const) {
       who.sayNumber(spot(0, 0), L, { number });
       who.sayNumber(spot(0, 4), L, { number });
-      who.holdNumbering([spot(0, 0)], 'L', on);
+      who.turnNumberingAt(at, 'L', [{ steps: [{ block: 0 }], from: on }]);
       who.changeNumbering(PROJECT, 'L', { name: number });
     }
     meet();
@@ -134,7 +134,7 @@ describe('two who write at once', () => {
     );
     expect(own).toHaveLength(2);
     expect(['10', '20']).toContain(own[0].name);
-    expect([true, false]).toContain(numberings!.L);
+    expect([true, false]).toContain(numberings!.L.from);
     expect(['10', '20']).toContain(typed.at(-1));
     // What one says after that is said beside what holds.
     ann.sayNumber(spot(1, 0), L, { counted: false });

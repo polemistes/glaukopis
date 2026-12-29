@@ -445,8 +445,10 @@ function kindRules(
     // line break and nothing else.
     const sign = `content: "${css(look.text)}"; letter-spacing: 0.4em; color: var(--ink-3);`;
     rules.push(`${selector}:empty::before { ${sign} }`);
-    // Also with the name of the kind beside it: `data-blank` says that nothing stands after its last break.
-    rules.push(`${selector}[data-blank]:not(:has(> :not(.run-label)))::before { ${sign} }`);
+    // Also with the name of the kind beside it, or a numbering that is started there: `data-blank` says that nothing stands after its last break.
+    rules.push(
+      `${selector}[data-blank]:not(:has(> :not(.run-label, .numbering-turns)))::before { ${sign} }`,
+    );
     rules.push(`${selector}:has(> .ProseMirror-trailingBreak:only-child)::before { ${sign} }`);
   }
   if (words && through.has('mention')) {

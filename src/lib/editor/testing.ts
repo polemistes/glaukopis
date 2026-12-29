@@ -3,9 +3,9 @@
  *
  *     line>1 #L,-S new: {n=12,i=1,L=7}Sing, goddess / {-L}the wrath|
  *
- * The kind of the paragraph, its indent after `>`, the numberings that are turned on for it after `#`,
- * those that are turned off with `-`,
- * `new`, and `done` for a point to tick that is ticked; after the colon its content, where ` / ` is a line break,
+ * The kind of the paragraph, its indent after `>`, after `#` the numberings that are started at it, `L` from it on and
+ * `L>` after it, and those that are stopped, `-L` and `-L>`,
+ * `new` where a list begins again, and `done` for a point to tick that is ticked; after the colon its content, where ` / ` is a line break,
  * `{…}` a line mark (`n=` its number, `m=` its margin words, `i=` its
  * indent, `^` begins where the line before ended, `L=` the number typed there in the numbering `L`, and
  * `-L` that it is not counted by that) and `|` the cursor. The numberings have a capital letter for an id. `pagebreak` and `pagebreak
@@ -17,7 +17,7 @@
 import type { Node } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import type { NumberingsHeld, NumbersSaid } from '$lib/api/numberings';
+import type { NumberingsTurned, NumbersSaid } from '$lib/api/numberings';
 import { bodyPlugins } from './plugins';
 import type { EditorHooks } from './base/ui.svelte';
 import { bodySchema } from '$lib/project/model/schema';
@@ -53,7 +53,26 @@ function writeMark(node: Node): string {
   return `{${out.join(',')}}`;
 }
 
-const HEAD = /^([\w-]+)(?:>(\d))?(?: #([A-Z,-]+))?( new)?( done)?: ?(.*)$/;
+/** What is said of numberings at a paragraph, as written after `#`. */
+function readTurned(said: string): NumberingsTurned {
+  const out: NumberingsTurned = {};
+  for (const one of said.split(',')) {
+    const [, stops, id, after] = /^(-?)([A-Z])(>?)$/.exec(one)!;
+    out[id] = { ...out[id], [after ? 'after' : 'from']: !stops };
+  }
+  return out;
+}
+
+/** The same written. */
+const writeTurned = (said: NumberingsTurned): string =>
+  Object.entries(said)
+    .flatMap(([id, { from, after }]) => [
+      ...(from === undefined ? [] : [`${from ? '' : '-'}${id}`]),
+      ...(after === undefined ? [] : [`${after ? '' : '-'}${id}>`]),
+    ])
+    .join();
+
+const HEAD = /^([\w-]+)(?:>(\d))?(?: #([A-Z,>-]+))?( new)?( done)?: ?(.*)$/;
 
 /** A text read from its blocks written out, with where the cursor is, if it is said. */
 export function text(...blocks: string[]): { doc: Node; cursor: number | null } {
@@ -69,7 +88,7 @@ export function text(...blocks: string[]): { doc: Node; cursor: number | null } 
     }
     const m = HEAD.exec(block);
     if (!m) throw new Error(`Not a block: ${block}`);
-    const [, kind, indent, held, isNew, done, content] = m;
+    const [, kind, indent, turned, isNew, done, content] = m;
     const inline: Node[] = [];
     let at = pos + 1;
     for (const piece of content.split(/( \/ |\{[^}]*\}|\|)/)) {
@@ -86,9 +105,7 @@ export function text(...blocks: string[]): { doc: Node; cursor: number | null } 
       {
         kind,
         indent: Number(indent ?? 0),
-        numberings: held
-          ? Object.fromEntries(held.split(',').map((one) => [one.at(-1), one.length === 1]))
-          : null,
+        numberings: turned ? readTurned(turned) : null,
         new: isNew ? true : null,
         done: done ? true : null,
       },
@@ -108,10 +125,7 @@ function writeBlock(node: Node, pos: number, cursor: number | null): string {
   const a = node.attrs;
   let head = String(a.kind);
   if (a.indent) head += `>${a.indent}`;
-  if (a.numberings)
-    head += ` #${Object.entries(a.numberings as NumberingsHeld)
-      .map(([id, on]) => (on ? id : `-${id}`))
-      .join()}`;
+  if (a.numberings) head += ` #${writeTurned(a.numberings)}`;
   if (a.new) head += ' new';
   if (a.done) head += ' done';
   if (a.short) head += ` short=${a.short}`;

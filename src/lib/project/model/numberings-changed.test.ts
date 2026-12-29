@@ -84,7 +84,7 @@ describe('the numberings of an element', () => {
       [
         {
           ...paragraph([linemark({ numbers: { N: { joined: true } } }), place('N'), words('b')]),
-          numberings: { N: true },
+          numberings: { N: { from: true, after: false } },
         },
       ],
     );
@@ -333,12 +333,16 @@ describe('what is said of a number by hand', () => {
   it('comes over to another who has the project, as it is', () => {
     const { p, one } = project([paragraph([words('abcd')])]);
     p.putPlace(at(one, 2), 'P', { number: '9' });
-    p.holdNumbering([{ element: one, steps: [{ block: 0 }] }], 'P', false);
+    const steps = [{ block: 0 }];
+    p.turnNumberingAt(one, 'P', [{ steps, from: false, after: true }]);
     const other = new Project(null);
     Y.applyUpdate(other.doc, Y.encodeStateAsUpdate(p.doc));
     expect(other.blocksOf(one)).toEqual(p.blocksOf(one));
-    expect(p.blocksOf(one)[0]).toMatchObject({ numberings: { P: false } });
-    p.holdNumbering([{ element: one, steps: [{ block: 0 }] }], 'P', null);
+    expect(p.blocksOf(one)[0]).toMatchObject({ numberings: { P: { from: false, after: true } } });
+    // What is said no more goes, and what is left out stays.
+    p.turnNumberingAt(one, 'P', [{ steps, from: null }]);
+    expect(p.blocksOf(one)[0]).toMatchObject({ numberings: { P: { after: true } } });
+    p.turnNumberingAt(one, 'P', [{ steps, after: null }]);
     expect(p.blocksOf(one)[0]).not.toHaveProperty('numberings');
   });
 });

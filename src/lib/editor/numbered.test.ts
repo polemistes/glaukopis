@@ -380,7 +380,7 @@ describe('a line that is copied, cut or dragged', () => {
 });
 
 describe('what is selected', () => {
-  it('is told as its paragraphs with their kinds, and the numbers of its lines', async () => {
+  it('is told as its paragraphs, or as the cursor alone, and the numbers of its lines', async () => {
     const S: Numbering = { id: 'S', numbers: 'paragraphs' };
     const { view } = await editor(
       [L, S],
@@ -390,29 +390,41 @@ describe('what is selected', () => {
       numbersSelected(view.state, hooksOf.get(view)!.numbered!()).map((n) => `${n.n}:${n.label}`);
     cursor(view, 4);
     expect(numbers()).toEqual(['1:1', '0:2']);
+    expect(paragraphsSelected(view.state)).toEqual({
+      paragraphs: [{ steps: [{ block: 0 }] }],
+      alone: true,
+    });
     cursor(view, 4, 9);
     expect(numbers()).toEqual(['1:1', '0:2', '0:3', '0:4', '1:2']);
     expect(paragraphsSelected(view.state)).toEqual({
       paragraphs: [{ steps: [{ block: 0 }] }, { steps: [{ block: 1 }] }],
-      kinds: ['line', 'text'],
+      alone: false,
     });
   });
 
-  it('has a menu of numberings, by which one is turned on for it alone', async () => {
+  it('has a menu of numberings, by which one is turned on for exactly that, and which is seen in the margin', async () => {
     const { p, ids, view } = await editor(
       [{ ...L, chosen: true, every: 1 }],
-      [paragraph([words('a')]), paragraph([words('b')])],
+      [paragraph([words('a')]), paragraph([words('b')]), paragraph([words('c')])],
     );
-    expect(drawn(view)).toEqual(['', '']);
-    const item = hooksOf.get(view)!.numberingItem!([{ steps: [{ block: 1 }] }], ['text']);
+    expect(drawn(view)).toEqual(['', '', '']);
+    const item = hooksOf.get(view)!.numberingItem!([{ steps: [{ block: 1 }] }], false);
     if (item?.kind !== 'submenu') throw new Error('no menu');
     (item.items[0] as { action: () => void }).action();
     await told();
-    expect(p.blocksOf(ids[0])[1]).toMatchObject({ numberings: { L: true } });
-    expect(drawn(view)).toEqual(['', '1']);
-    // Text has a name where one is turned on for it alone.
-    const name = view.dom.querySelector<HTMLElement>('.run-label');
-    expect(name?.dataset.name).toBe('Text');
-    expect(name?.closest('p')).toBe(view.dom.querySelectorAll('p')[1]);
+    expect(p.blocksOf(ids[0]).slice(1)).toMatchObject([
+      { numberings: { L: { from: true } } },
+      { numberings: { L: { from: false } } },
+    ]);
+    expect(drawn(view)).toEqual(['', '1', '']);
+    const marks = [...view.dom.querySelectorAll<HTMLElement>('[data-numbering-turn]')];
+    const all = view.dom.querySelectorAll('p');
+    expect(marks.map((el) => [el.dataset.numberingTurn, el.dataset.name])).toEqual([
+      ['start', 'Verse'],
+      ['stop', 'Verse'],
+    ]);
+    expect(marks.map((el) => el.closest('p'))).toEqual([all[1], all[2]]);
+    // Text has no name for it.
+    expect(view.dom.querySelector('.run-label')).toBeNull();
   });
 });

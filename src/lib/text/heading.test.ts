@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Fragment, Node } from 'prosemirror-model';
 import { AllSelection, EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
-import { headingAt, headingOfSelection, madeOf, nameDoc } from './heading';
+import { cutAt, headingAt, headingOfSelection, madeOf, nameDoc } from './heading';
 
 const s = bodySchema;
 const p = (...content: (Node | string)[]) =>
@@ -68,7 +68,7 @@ function at(d: Node, words: string, end = false): number {
   return found;
 }
 
-/** The old text once the heading is cut from it, as the text's editor cuts it. */
+/** The old text once the heading is cut from it. */
 function after(d: Node, cutFrom: number): Node {
   const state = EditorState.create({ schema: s, doc: d });
   const done = state.apply(state.tr.delete(cutFrom, d.content.size)).doc;
@@ -195,6 +195,20 @@ describe('a paragraph made an element, with the cursor', () => {
     expect(name.textContent).toBe('Iliad of Homer');
     expect(name.firstChild!.firstChild!.marks.map((m) => m.type.name)).toEqual(['em']);
   });
+});
+
+it('a numbering that is started at a paragraph of which a line is made the name is so at its first letter, and one stopped after it at its last', () => {
+  const said = { L: { from: true, after: false } };
+  const parts = (line: string) => {
+    const d = doc(s.node('paragraph', { numberings: said }, lines().child(1).content), p('Below.'));
+    const h = headingAt(d, at(d, line));
+    const old = cutAt(EditorState.create({ doc: d }), h).doc;
+    return [old, h.body].map((text) => text.firstChild!.attrs.numberings);
+  };
+  expect(parts('Second')).toEqual([{ L: { from: true } }, { L: { after: false } }]);
+  expect(parts('First')).toEqual([null, said]);
+  // The name was the last of it, and what comes after that is as it was.
+  expect(parts('Third')).toEqual([said, null]);
 });
 
 describe('a paragraph made an element, whatever marks its words have', () => {

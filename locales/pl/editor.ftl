@@ -26,8 +26,6 @@ editor-direction-hint = Co dzieje się na scenie: w osobnym wersie albo jako sł
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Zaznacz te akapity
 editor-run-to-text = Zamień w tekst
-editor-run-begin = Zacznij tu nowy ciąg
-editor-run-join = Połącz z poprzednim ciągiem
 editor-kinds-text = Tekst
 editor-kinds-quotation = Cytat
 editor-kinds-verse = Wiersz

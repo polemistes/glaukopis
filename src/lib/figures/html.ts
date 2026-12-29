@@ -197,8 +197,8 @@ const said = (name: string, record: object | undefined): string =>
 
 /**
  * The attributes of a paragraph beyond its words, those that are the
- * defaults left out: its kind, its indent, and which numberings are turned on
- * and off for it.
+ * defaults left out: its kind, its indent, and which numberings are started
+ * and stopped at it.
  */
 function paragraphAttrs(p: ParagraphBlock): string {
   return (

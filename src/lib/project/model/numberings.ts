@@ -2,13 +2,20 @@
  * How the numberings of a text count (`api/numberings.ts`). The same rule is kept in Rust
  * (`crates/document/src/numberings.rs`), by which the pages are made; both are held to `tests/numberings.json`.
  *
- * A text is gone through once, in its order, with all its numberings at a time. What each of them numbers there is its
- * *unit*: a passage, a paragraph, a line, a place. For every unit:
+ * **A numbering is on from where it is started to where it is stopped.** One that is added in the list of an element is
+ * started at the top of that element, and any is started and stopped by hand at a paragraph, from it on or after it
+ * (`NumberingsTurned`). A *stretch* is the text from a start to the next stop, or to the end of the element that the
+ * numbering belongs to: it goes on from the text of one element into that of the next, and no rule finds one by the kinds
+ * of its paragraphs. A start where the numbering is on already begins another stretch. How each numbering stands is carried
+ * from text to text with the count (`Stands`).
  *
- * - It is counted where the numbering holds for its paragraph, the kind of that is ticked and there is something in it to
- *   read, or where the writer said that it is. A numbering that is turned on for some paragraphs counts no other kinds
- *   among them than those that are ticked.
- * - The count begins again where that is said of the numbering, or by hand of this unit.
+ * A text is gone through once, in its order, with all its numberings at a time. What each of them numbers there is its
+ * *unit*: a stretch, a paragraph, a line, a place. For every unit:
+ *
+ * - It is counted where the numbering is on at its paragraph, the kind of that is ticked and there is something in it to
+ *   read, or where the writer said that it is. A paragraph of a kind that is not ticked is passed over, and ends nothing.
+ * - A stretch is one unit where the stretches themselves are numbered (`passages`), at the first line in it that is counted.
+ * - The count begins again where that is said of the numbering, as at each start, or by hand of this unit.
  * - What was typed by hand is its number, and the count goes on from the last number in that: 46 after 45a, 1094a2 after
  *   1094a1, 7 after 4-6, -2 after -3. Something without a number is printed, and the count goes on as if the unit was
  *   not there.
@@ -34,7 +41,7 @@ import {
 import type { Spot, Step } from '$lib/api/pages';
 import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import { numberIn } from '$lib/util/number-forms';
-import { factsOf, isDraft, isPlain, renamed, type BasedKind } from './families';
+import { factsOf, isDraft, renamed, type BasedKind } from './families';
 
 // ---- what is not said of a numbering ----
 
@@ -87,31 +94,94 @@ export function countsKind(of: Numbering, kind: string, own: readonly BasedKind[
     const mine = own.find((k) => k.id === at);
     at = mine?.basedOn ? renamed(mine.basedOn) : null;
   }
-  // All plain text that stands together is no passage of its own, as a poem is: where it is to be one, that is said.
-  if (of.numbers === 'passages' && isPlain(kind)) return false;
   return factsOf(kind, own).counted;
 }
 
 /**
- * Whether a numbering that reaches a text holds where a paragraph of it stands: as was said of the paragraph, or else
- * everywhere, but of one that holds only where it is turned on. Which of the paragraphs there it counts, their kinds say.
- * The numbers of places stand wherever they were put, but where they are turned off.
+ * Whether a numbering counts a paragraph where it is on: a kind that is not ticked is not counted, nor is what stands in a
+ * table where that is not. Of places no kind is asked: they stand wherever they were put.
  */
-export const isOnFor = (of: Numbering, p: Pick<ParagraphBlock, 'numberings'>): boolean =>
-  p.numberings?.[of.id] ?? (of.numbers === 'places' || !of.chosen);
-
-/**
- * Whether it holds for a paragraph and counts it: a kind that is not ticked is not counted, nor is what stands in a table
- * where that is not. Of places no kind is asked.
- */
-export function holdsFor(
+export function countsFor(
   of: Numbering,
-  p: Pick<ParagraphBlock, 'name' | 'numberings'>,
+  p: Pick<ParagraphBlock, 'name'>,
   inTable = false,
   own: readonly BasedKind[] = [],
 ): boolean {
-  if (of.numbers === 'places') return isOnFor(of, p);
-  return isOnFor(of, p) && (!inTable || !!of.kinds?.[TABLES]) && countsKind(of, p.name, own);
+  if (of.numbers === 'places') return true;
+  return (!inTable || !!of.kinds?.[TABLES]) && countsKind(of, p.name, own);
+}
+
+// ---- where a numbering is on ----
+
+/** Which of the three texts something is of: the text itself, or the left or the right of two side by side. */
+type Lane = 0 | 1 | 2;
+
+/** Something of each of the three texts. */
+export type InLanes<T> = readonly [T, T, T];
+
+/**
+ * How a numbering stands at a place in one of the three texts: whether it is on, which stretch that is, by a number of its
+ * own, and whether that stretch has had its number there, where the stretches themselves are numbered.
+ *
+ * One of two texts side by side is a part of the text that it stands in: it begins as that stands there, and what is
+ * started and stopped in it holds to its end and no further.
+ */
+export interface Stands {
+  on: boolean;
+  stretch: number;
+  begun: boolean;
+  /** How many starts there have been, in any of the three: each gives a stretch its number. Kept of the text itself. */
+  starts: number;
+}
+
+/**
+ * How a numbering stands where it has reached nothing yet, at the top of the element that it belongs to: started, but
+ * where it is on only from where the writer starts it. The numbers of places stand wherever they were put, but where
+ * they are stopped.
+ */
+const standsFirst = (of: Numbering): Stands => ({
+  on: of.numbers === 'places' || !of.chosen,
+  stretch: 0,
+  begun: false,
+  starts: 0,
+});
+
+/** Whether a numbering is on as a text begins, where the count has come so far. */
+export const onBefore = ({ n, of }: Reaching, before: CountedTo = NOTHING_COUNTED): boolean =>
+  before[n]?.[0].on ?? standsFirst(of).on;
+
+/** A paragraph of a text as one numbering stands at it. */
+export interface StoodAt extends Gone {
+  /** Whether it was on before anything that is said at the paragraph. */
+  before: boolean;
+  /** Whether it is on for the paragraph. */
+  on: boolean;
+  /** Whether it is on after it. */
+  after: boolean;
+}
+
+/**
+ * How one numbering stands at each paragraph of a text, in the order they are counted. `before` is whether it is on as the
+ * text begins (`onBefore`).
+ */
+export function* standingIn(
+  blocks: readonly Block[],
+  { id }: Pick<Numbering, 'id'>,
+  before: boolean,
+): Generator<StoodAt> {
+  let [inText, inSide, side] = [before, before, 0];
+  for (const one of gone(blocks)) {
+    // One of two texts side by side begins as the text stands where they are.
+    if (one.text && one.text !== side) inSide = inText;
+    side = one.text;
+    const was = one.text ? inSide : inText;
+    const said = one.p.numberings?.[id];
+    const on = said?.from ?? was;
+    const after = said?.after ?? on;
+    if (one.text) inSide = after;
+    else inText = after;
+    yield { ...one, before: was, on, after };
+  }
 }
 
 // ---- numbers as they are written ----
@@ -231,24 +301,34 @@ export const namedIn = (pattern: string | undefined): string[] =>
 
 // ---- the units of a text ----
 
-/** Which of the three texts something is of: the text itself, or the left or the right of two side by side. */
-type Lane = 0 | 1 | 2;
-
 /** Something in the text of an element that one of the numberings may give a number. */
 export interface Unit {
   /** Which of the numberings, by its number among those of the document. */
   n: number;
   spot: Pick<Spot, 'steps' | 'at'>;
-  /** Of a passage that has more paragraphs than one: the way to the last of them. */
+  /** Of a stretch that has more paragraphs than one in this text: the way to the last of them. */
   upto?: Step[];
   said: NumberSaid;
-  /** Whether the numbering holds for the paragraph and counts it. */
+  /** Whether the numbering is on at the paragraph and counts it. */
   holds: boolean;
   /** Whether there is nothing in it to read. */
   blank: boolean;
   lane: Lane;
-  /** Which passage it is of, by its number in the text. */
+  /** Which stretch it is of (`Stands.stretch`); of one that the numbering is not on for, the last before it. */
   run: number;
+}
+
+/** What the numberings that reach a text may number in it, and how each stands after it. */
+export interface Found {
+  /** In the order they are counted. */
+  units: Unit[];
+  /** How each numbering stands after the text, by its number among those of the document. */
+  stands: Readonly<Record<number, InLanes<Stands>>>;
+  /**
+   * Of the stretches that went on from the text before and had their number there, where the stretches themselves are
+   * numbered: the way to the last paragraph of each in this text.
+   */
+  goesOn: Readonly<Record<number, InLanes<Step[] | null>>>;
 }
 
 /** A numbering that reaches a text, with its number among those of the document. */
@@ -354,21 +434,80 @@ function* within(block: Block, steps: Step[], inTable: boolean): Generator<Parag
         yield* paragraphsOf(cell.content, [...steps, { cell: [row, n] }], true);
 }
 
+/** A paragraph that the count goes through. */
+export interface Gone extends ParagraphIn {
+  /** Which of the three texts it is of. */
+  lane: Lane;
+  /** Which text it stands in: nought of the text itself, and a number of its own of each of two texts side by side. */
+  text: number;
+}
+
 /**
- * What the numberings that reach a text may number in it, in the order it is counted. `heading` where the name of the
- * element is printed.
+ * The paragraphs of a text that the count goes through, in its order: those of the text, of two texts side by side, of
+ * the cells of tables, and what stands beside each other.
+ */
+function* gone(
+  blocks: readonly Block[],
+  steps: readonly Step[] = [],
+  [lane, text]: readonly [Lane, number] = [0, 0],
+  sides = { count: 0 },
+): Generator<Gone> {
+  for (const [nth, block] of blocks.entries()) {
+    const at: Step[] = [...steps, { block: nth }];
+    if (block.kind === 'paragraph') yield { p: block, steps: at, inTable: false, lane, text };
+    else if (block.kind === 'parallel') {
+      yield* gone(block.left, [...at, { side: 0 }], [1, ++sides.count], sides);
+      yield* gone(block.right, [...at, { side: 1 }], [2, ++sides.count], sides);
+    } else if (block.kind === 'table') yield* goneInCells(block, at, lane, text);
+    else if (block.kind === 'row')
+      for (const [k, item] of block.items.entries()) {
+        if (item.kind === 'paragraph')
+          yield { p: item, steps: [...at, { of: k }], inTable: false, lane, text };
+        else if (item.kind === 'table') yield* goneInCells(item, [...at, { of: k }], lane, text);
+      }
+  }
+}
+
+function* goneInCells(
+  table: Extract<Block, { kind: 'table' }>,
+  at: readonly Step[],
+  lane: Lane,
+  text: number,
+): Generator<Gone> {
+  for (const [row, all] of table.rows.entries())
+    for (const [nth, cell] of all.entries())
+      for (const [k, p] of cell.content.entries())
+        if (p.kind === 'paragraph') {
+          const steps: Step[] = [...at, { cell: [row, nth] }, { block: k }];
+          yield { p, steps, inTable: true, lane, text };
+        }
+}
+
+/**
+ * What the numberings that reach a text may number in it, in the order it is counted, and how each stands after it.
+ * `heading` where the name of the element is printed. `before` is how far the count had come before the text: of that,
+ * how each numbering stood (`Stands`) is what is asked.
  */
 export function unitsOf(
   blocks: readonly Block[],
   heading: boolean,
   reaching: readonly Reaching[],
   own: readonly BasedKind[] = [],
-): Unit[] {
+  before: CountedTo = NOTHING_COUNTED,
+): Found {
+  const stands: Record<number, [Stands, Stands, Stands]> = {};
+  for (const { n, of } of reaching) {
+    const was: InLanes<Stands> = before[n] ?? [standsFirst(of), standsFirst(of), standsFirst(of)];
+    stands[n] = was.map(({ on, stretch, begun, starts }) => ({
+      ...{ on, stretch, begun, starts },
+    })) as (typeof stands)[number];
+  }
+  const goesOn: Record<number, [Step[] | null, Step[] | null, Step[] | null]> = {};
   const here = reaching.filter(({ of }) => of.numbers !== 'page-lines');
-  if (!here.length) return [];
   const order = rankOf(here);
   const out: Unit[] = [];
-  let run = 0;
+  /** Of the stretches that are numbered themselves, the unit that each was given in this text. */
+  const given = new Map<number, [Unit | null, Unit | null, Unit | null]>();
 
   /** Units that stand at one place are counted in the order of what leans on what. */
   const put = (units: Unit[]) => {
@@ -376,61 +515,79 @@ export function unitsOf(
     out.push(...units);
   };
 
+  /** Has a numbering be of another stretch in one of the three texts: none of its units there is of that yet. */
+  const goOver = (n: number, lane: Lane, stretch: number) => {
+    Object.assign(stands[n][lane], { stretch, begun: false });
+    const units = given.get(n);
+    if (units) units[lane] = null;
+  };
+
+  /** What is said at a paragraph of where the numberings are started and stopped: from it on, or after it. */
+  const turned = ({ p, lane }: Gone, where: 'from' | 'after') => {
+    if (!p.numberings) return;
+    for (const { n, of } of reaching) {
+      const on = p.numberings[of.id]?.[where];
+      if (on === undefined) continue;
+      stands[n][lane].on = on;
+      // A start where it is on already begins another stretch.
+      if (on) goOver(n, lane, ++stands[n][0].starts);
+    }
+  };
+
+  /** One of two texts side by side begins: each numbering stands in it as in the text where the two are. */
+  const enter = (lane: Lane) => {
+    for (const { n } of reaching) {
+      const [{ on, stretch }, side] = [stands[n][0], stands[n][lane]];
+      side.on = on;
+      if (side.stretch !== stretch) goOver(n, lane, stretch);
+    }
+  };
+
   if (heading) {
     const units: Unit[] = [];
     for (const { n, of } of here) {
       if (of.numbers === 'places' || of.numbers === 'passages' || !of.kinds?.[HEADINGS]) continue;
       const spot = { steps: ['name'] as Step[], at: 0 };
-      units.push({ n, spot, said: {}, holds: !of.chosen, blank: false, lane: 0, run });
+      const { on, stretch } = stands[n][0];
+      units.push({ n, spot, said: {}, holds: on, blank: false, lane: 0, run: stretch });
     }
-    run++;
     put(units);
   }
 
-  /** The paragraphs that stand in one text, one after another; what is no paragraph parts them, and a draft note is not there. */
-  const paragraphs = (
-    all: readonly { p: ParagraphBlock | null; steps: Step[] }[],
-    lane: Lane,
-    inTable: boolean,
-  ) => {
-    const list = all.filter(({ p }) => !p || !isDraft(p.name, own));
-    const runs = runsOf(
-      list.map(({ p }) => p),
-      own,
-    );
-    /** Of each numbering that a run of plain text is parted by, whether it was on for the paragraph before. */
-    const held = new Map<number, { run: number; on: boolean; part: number }>();
-    /** The numberings of passages, with the unit that they were given last. */
-    const begun = new Map<number, Unit>();
-    for (const [k, { p, steps }] of list.entries()) {
-      if (!p) continue;
+  let side = 0;
+  for (const one of gone(blocks)) {
+    const { p, steps, inTable, lane } = one;
+    if (one.text && one.text !== side) enter(lane);
+    side = one.text;
+    turned(one, 'from');
+    // A draft note is nowhere: nothing in it is counted, and it is of no stretch.
+    if (here.length && !isDraft(p.name, own)) {
       const lines = linesIn(p.content);
       const blank = lines.every((line) => line.blank);
-      const passage = run + runs[k] * list.length;
       const atStart: Unit[] = [];
-      const runIn = new Map<number, number>();
+      const holds = new Map<number, boolean>();
       for (const { n, of } of here) {
-        const is = holdsFor(of, p, inTable, own);
-        // Plain text is a passage where the numbering is on, and not all of the text that stands together.
-        let part = passage;
-        if (isPlain(p.name)) {
-          const on = isOnFor(of, p);
-          const last = held.get(n);
-          part = last && last.run === passage && last.on === on ? last.part : passage + k;
-          held.set(n, { run: passage, on, part });
-        }
-        runIn.set(n, part);
-        const unit = { n, holds: is, lane, run: part };
+        const at = stands[n][lane];
+        const is = at.on && countsFor(of, p, inTable, own);
+        holds.set(n, is);
+        const unit = { n, holds: is, lane, run: at.stretch };
         if (of.numbers === 'passages') {
-          const there = begun.get(n);
-          if (there?.run === part) {
-            there.upto = steps;
+          if (at.on && at.begun) {
+            // It is of the stretch that has its number: in this text, or in one before.
+            const its = given.get(n)?.[lane];
+            if (its) its.upto = steps;
+            else (goesOn[n] ??= [null, null, null])[lane] = steps;
             continue;
           }
-          if ((!is && !lines[0].said[of.id]) || (blank && !of.empty)) continue;
-          const said = lines[0].said[of.id] ?? {};
-          const made: Unit = { ...unit, spot: { steps, at: 0 }, said, blank: false };
-          begun.set(n, made);
+          const said = lines[0].said[of.id];
+          if ((!is && !said) || (blank && !of.empty)) continue;
+          const made: Unit = { ...unit, spot: { steps, at: 0 }, said: said ?? {}, blank: false };
+          // What is counted by hand where the numbering is not on is one by itself.
+          if (at.on) {
+            at.begun = true;
+            if (!given.has(n)) given.set(n, [null, null, null]);
+            given.get(n)![lane] = made;
+          }
           atStart.push(made);
         } else if (of.numbers === 'paragraphs') {
           atStart.push({
@@ -447,9 +604,9 @@ export function unitsOf(
           if (of.numbers === 'lines')
             first.push({
               n,
-              holds: holdsFor(of, p, inTable, own),
+              holds: holds.get(n)!,
               lane,
-              run: runIn.get(n)!,
+              run: stands[n][lane].stretch,
               spot: { steps, at: line.at },
               said: line.said[of.id] ?? {},
               blank: line.blank,
@@ -466,9 +623,9 @@ export function unitsOf(
           group = place.group;
           units.push({
             n: found.n,
-            holds: isOnFor(found.of, p),
+            holds: holds.get(found.n)!,
             lane,
-            run: runIn.get(found.n)!,
+            run: stands[found.n][lane].stretch,
             spot: { steps, at: place.at },
             said: place.said,
             blank: false,
@@ -477,101 +634,9 @@ export function unitsOf(
         put(units);
       }
     }
-    run += (list.length + 1) * (list.length + 1);
-  };
-
-  const texts = (list: readonly Block[], steps: Step[], lane: Lane) => {
-    let together: { p: ParagraphBlock | null; steps: Step[] }[] = [];
-    const settle = () => {
-      if (together.length) paragraphs(together, lane, false);
-      together = [];
-    };
-    for (const [nth, block] of list.entries()) {
-      const at: Step[] = [...steps, { block: nth }];
-      if (block.kind === 'paragraph') {
-        together.push({ p: block, steps: at });
-        continue;
-      }
-      settle();
-      if (block.kind === 'parallel') {
-        texts(block.left, [...at, { side: 0 }], 1);
-        texts(block.right, [...at, { side: 1 }], 2);
-      } else if (block.kind === 'table') {
-        cells(block, at, lane);
-      } else if (block.kind === 'row') {
-        for (const [k, item] of block.items.entries()) {
-          if (item.kind === 'paragraph')
-            paragraphs([{ p: item, steps: [...at, { of: k }] }], lane, false);
-          else if (item.kind === 'table') cells(item, [...at, { of: k }], lane);
-        }
-      }
-    }
-    settle();
-  };
-  const cells = (table: Extract<Block, { kind: 'table' }>, at: Step[], lane: Lane) => {
-    for (const [row, all] of table.rows.entries())
-      for (const [nth, cell] of all.entries()) {
-        const list = cell.content.map((p, k) => ({
-          p: p.kind === 'paragraph' ? p : null,
-          steps: [...at, { cell: [row, nth] as [number, number] }, { block: k }] as Step[],
-        }));
-        if (list.some(({ p }) => p)) paragraphs(list, lane, true);
-      }
-  };
-  texts(blocks, [], 0);
-  return out;
-}
-
-/**
- * Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with those of the kinds
- * that stand among others, as the name beside them has it (`runsIn` in `editor/base/shape.ts`).
- */
-function runsOf(list: readonly (ParagraphBlock | null)[], own: readonly BasedKind[]): number[] {
-  const out: number[] = new Array<number>(list.length).fill(0);
-  let last = -1;
-  let current: { kind: string; among: boolean } | null = null;
-  let waiting: number[] = [];
-  let parted = false;
-  const settle = () => {
-    if (!waiting.length) return;
-    if (!current || current.among) {
-      current = { kind: renamed(list[waiting[0]]!.name), among: true };
-      last++;
-    }
-    for (const k of waiting) out[k] = last;
-    waiting = [];
-  };
-  for (const [k, p] of list.entries()) {
-    if (!p) {
-      settle();
-      current = null;
-      parted = false;
-      continue;
-    }
-    const kind = renamed(p.name);
-    if (factsOf(kind, own).among) {
-      if (p.new && !parted) {
-        settle();
-        parted = true;
-      }
-      waiting.push(k);
-      continue;
-    }
-    // `settle` changes it too, which the checker does not see.
-    const on = current as { kind: string; among: boolean } | null;
-    const goesOn = !!on && !on.among && on.kind === kind && !p.new && !parted;
-    parted = false;
-    if (!goesOn) {
-      if (isPlain(kind)) settle();
-      current = { kind, among: false };
-      last++;
-    }
-    for (const w of waiting) out[w] = last;
-    waiting = [];
-    out[k] = last;
+    turned(one, 'after');
   }
-  settle();
-  return out;
+  return { units: out, stands, goesOn };
 }
 
 /** The order in which numberings are counted at one place: each after those that it leans on, and else as they stand. */
@@ -595,18 +660,20 @@ function rankOf(here: readonly Reaching[]): Map<number, number> {
 
 // ---- the count ----
 
-/** How far one numbering has counted in one of the three texts. */
-interface Counted {
+/** How far one numbering has counted in one of the three texts, and how it stands there. */
+interface Counted extends Stands {
   count: Count | null;
   /** The count begins again at the next. */
   anew: boolean;
-  /** The passage of the last that was counted. */
+  /** The stretch of the last that was counted. */
   run: number;
   /** The last number, as it is printed in a pattern and as a cross-reference says it. */
   label: string | null;
   refers: string;
   /** What a cross-reference to what comes after a place says: that of the last, also where what was typed there has no number in it. */
   last: string | null;
+  /** Where the stretches themselves are numbered: what a cross-reference says of the last that was given a number, or nothing where it is not counted. */
+  passage: string | null;
 }
 
 /**
@@ -646,13 +713,15 @@ export interface Usually {
   begins: boolean;
 }
 
-const fresh = (): Counted => ({
+const fresh = (of: Numbering): Counted => ({
+  ...standsFirst(of),
   count: null,
   anew: true,
   run: -1,
   label: null,
   refers: '',
   last: null,
+  passage: null,
 });
 
 /** Numbers that some units are to have, as those that were typed in the text: what is to be said of them by hand for that. */
@@ -663,11 +732,11 @@ export interface Wanted {
 }
 
 /**
- * The numbers of the units of one text (`unitsOf`), and how far the count has come after it. `reaching` are the
- * numberings that reach it.
+ * The numbers of what was found in one text (`unitsOf`, with the same `before`), and how far the count has come after it.
+ * `reaching` are the numberings that reach it.
  */
 export function countText(
-  units: readonly Unit[],
+  { units, stands }: Pick<Found, 'units' | 'stands'>,
   reaching: readonly Reaching[],
   before: CountedTo = NOTHING_COUNTED,
   wanted?: Wanted,
@@ -677,11 +746,11 @@ export function countText(
   for (const key of Object.keys(before))
     after[+key] = before[+key].map((c) => ({ ...c })) as (typeof after)[number];
   for (const { n, of } of reaching) {
-    after[n] ??= [fresh(), fresh(), fresh()];
-    for (const lane of after[n]) {
-      // A passage does not go over from one element to the next.
-      lane.run = -1;
-      if (of.again === 'element') lane.anew = true;
+    after[n] ??= [fresh(of), fresh(of), fresh(of)];
+    for (const [lane, one] of after[n].entries()) {
+      if (of.again === 'element') one.anew = true;
+      // How it stands after the text is told by what was found in it.
+      if (stands[n]) Object.assign(one, stands[n][lane]);
     }
   }
   const byNumber = new Map(reaching.map((one) => [one.n, one.of]));
@@ -712,13 +781,15 @@ export function countText(
     const set = Object.keys(said).length > 0;
     const told = { n, spot, position, set };
     const counted = countsItself(of, unit);
+    const isPassage = of.numbers === 'passages';
     if (!isCounted(of, unit)) {
       const usually = { counted, shown: false, begins: false };
       if (holds || set)
         numbers.push({ ...told, label: null, printed: null, refers: '', joined: false, usually });
+      if (isPassage) at.passage = null;
       continue;
     }
-    const begins = !at.count || at.anew || (of.again === 'passage' && at.run !== run);
+    const begins = !at.count || at.anew || (of.again === 'start' && at.run !== run);
     const isFirst = !at.count || (said.again ?? begins);
     let typed = said.number?.trim() ?? '';
     const want = wanted?.number.get(unit);
@@ -737,7 +808,7 @@ export function countText(
       const usually = { counted, shown: false, begins: false };
       const { label, refers } = at;
       numbers.push({ ...told, label, printed: words, refers, joined: true, usually });
-      Object.assign(at, { run, anew: false });
+      Object.assign(at, { run, anew: false, passage: refers });
       say(n, lane, { last: at.refers });
       continue;
     }
@@ -747,6 +818,7 @@ export function countText(
       const printed = said.shown === false ? null : words;
       const usually = { counted, shown: true, begins: false };
       numbers.push({ ...told, label: typed, printed, refers, joined: false, usually });
+      at.passage = refers;
       say(n, lane, { last: refers });
       continue;
     }
@@ -766,6 +838,7 @@ export function countText(
       const usually = { counted, shown, begins };
       numbers.push({ ...told, label, printed, refers, joined: false, begins: isFirst, usually });
       Object.assign(at, { count: { ...count, n: count.n + stepOf(of) }, anew: false, run });
+      at.passage = refers;
       say(n, lane, { label, refers, last: refers });
     }
     beginAgain(of.id, lane);
@@ -782,6 +855,24 @@ export function sameCounted(a: CountedTo, b: CountedTo): boolean {
     keys.every((n) => !!b[+n] && a[+n].every((one, lane) => sameLane(one, b[+n][lane])))
   );
 }
+
+/**
+ * Whether the numberings that reach a text stand alike in two counts as it begins, so that what was found in it by the one
+ * (`unitsOf`) is what the other finds.
+ */
+export const sameStanding = (a: CountedTo, b: CountedTo, reaching: readonly Reaching[]): boolean =>
+  a === b ||
+  reaching.every(({ n }) => {
+    const [one, other] = [a[n], b[n]];
+    if (!one || !other) return one === other;
+    return one.every(
+      (lane, k) =>
+        lane.on === other[k].on &&
+        lane.stretch === other[k].stretch &&
+        lane.begun === other[k].begun &&
+        lane.starts === other[k].starts,
+    );
+  });
 
 /** Whether two say the same in all but the count itself, and in that. */
 const sameLane = ({ count: a, ...one }: Counted, { count: b, ...other }: Counted): boolean =>
@@ -810,16 +901,20 @@ const laneOf = (steps: readonly Step[]): Lane => {
   return side ? ((side.side + 1) as Lane) : 0;
 };
 
-/** Whether a numbering holds for the paragraph that a letter of a text is in: of one that only the pages count, that has its number there. */
+/**
+ * Whether a numbering is on at the paragraph that a letter of a text is in, and counts it: of one that only the pages
+ * count, that has its number there. `before` is whether it is on as the text begins (`onBefore`).
+ */
 export function holdsAt(
   of: Numbering,
   blocks: readonly Block[],
   spot: Pick<Spot, 'steps' | 'at'>,
   own: readonly BasedKind[] = [],
+  before = true,
 ): boolean {
   const way = wayOf(calledFrom(spot).steps).join();
-  for (const { p, steps, inTable } of paragraphsOf(blocks))
-    if (wayOf(steps).join() === way) return holdsFor(of, p, inTable, own);
+  for (const { p, steps, inTable, on } of standingIn(blocks, of, before))
+    if (wayOf(steps).join() === way) return on && countsFor(of, p, inTable, own);
   return false;
 }
 
@@ -832,22 +927,25 @@ function calledFrom(spot: Pick<Spot, 'steps' | 'at'>): Pick<Spot, 'steps' | 'at'
 }
 
 /**
- * What a cross-reference to a letter of a text says of a numbering: that of the line, the paragraph or the passage which the
+ * What a cross-reference to a letter of a text says of a numbering: that of the line, the paragraph or the stretch which the
  * letter is in, also where its number is not shown; and of places that of the last before the letter or at it, also in
  * a text before this one. Words in a note have that of what the note is called from. Nothing where there is no such number,
  * and where only the pages know it (`isOfPages`): `all` are the numberings that reach the text.
  *
- * `units` are those of the text, `numbers` what they came to and `before` how far the count had come (`countText`).
+ * `units` and `goesOn` are what was found in the text (`unitsOf`), `numbers` what the units came to and `before` how far the
+ * count had come (`countText`).
  */
 export function refersAt(
   {
     units,
+    goesOn,
     numbers,
     before,
-  }: Record<'units', readonly Unit[]> & {
-    numbers: readonly NumberAt[];
-    before: CountedTo;
-  },
+  }: Pick<Found, 'goesOn'> &
+    Record<'units', readonly Unit[]> & {
+      numbers: readonly NumberAt[];
+      before: CountedTo;
+    },
   { n, of }: Reaching,
   letter: Pick<Spot, 'steps' | 'at'>,
   all: readonly Numbering[] = [],
@@ -868,15 +966,21 @@ export function refersAt(
     });
     return last ? last.refers : (before[n]?.[lane].last ?? null);
   }
+  const paragraph = { steps: spot.steps, at: 0 };
   const unit = units.findLast((one) => {
     if (!isIt(one) || laneOf(one.spot.steps) !== lane) return false;
-    // A passage is of paragraphs that stand together; what stands in another text, as in a cell, is not among them.
-    const { steps } = one.spot;
-    if (steps.length !== spot.steps.length) return false;
+    // A line and a paragraph are of the text that they stand in; a stretch goes through what stands in it, as a table.
+    if (of.numbers !== 'passages' && one.spot.steps.length !== spot.steps.length) return false;
     const begins = compareSpots(one.spot, spot) <= 0;
-    const upto = one.upto ?? steps;
-    return begins && compareSpots({ steps: spot.steps, at: 0 }, { steps: upto, at: 0 }) <= 0;
+    const upto = one.upto ?? one.spot.steps;
+    return begins && compareSpots(paragraph, { steps: upto, at: 0 }) <= 0;
   });
-  const found = unit && numbers.find((one) => isIt(one) && !compareSpots(one.spot, unit.spot));
+  if (!unit) {
+    // It may be of a stretch that goes on from a text before, and has its number there.
+    const upto = of.numbers === 'passages' ? goesOn[n]?.[lane] : null;
+    const isOfIt = !!upto && compareSpots(paragraph, { steps: upto, at: 0 }) <= 0;
+    return isOfIt ? (before[n]?.[lane].passage ?? null) : null;
+  }
+  const found = numbers.find((one) => isIt(one) && !compareSpots(one.spot, unit.spot));
   return found && found.label !== null ? found.refers : null;
 }

@@ -1,33 +1,25 @@
 /**
- * What is done with a number where it stands, and with the numbers of all that is selected; and which numberings hold for some
+ * What is done with a number where it stands, and with the numbers of all that is selected; and which numberings are on for some
  * paragraphs. The menus are the same from an editor, a text that is drawn without one, and the pages: all is said in the shared
  * document, by where the numbers stand.
  */
 
 import Hash from '@lucide/svelte/icons/hash';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
-import { NUMBER_POSITIONS, TABLES, type NumberSaid } from '$lib/api/numberings';
+import { NUMBER_POSITIONS, type NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { countedKind } from '$lib/project/model/families';
-import {
-  countsKind,
-  isOnFor,
-  paragraphsOf,
-  positionOf,
-  type NumberAt,
-  type ParagraphIn,
-} from '$lib/project/model/numberings';
-import { keyOf, numberingsReaching, type Reached } from '$lib/project/model/numberings-reach';
+import { countsFor, positionOf, standingIn, type NumberAt } from '$lib/project/model/numberings';
+import { numberingsReaching, type Reached } from '$lib/project/model/numberings-reach';
+import { turnedFor } from '$lib/project/model/numberings-turned';
 import type { Project } from '$lib/project/model/project.svelte';
-import { sameWay } from '$lib/project/model/spots';
 import { PROJECT } from '$lib/project/model/types';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { viewing } from '$lib/sides/viewing.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { askNewNumbering, askNumbering } from './asking.svelte';
 import { namesAt } from './changing';
-import { numbersOfTexts } from './counted.svelte';
+import { numbersOfTexts, onBeforeText } from './counted.svelte';
 import { nameOf, namesOf } from './names';
 import { comesFirst, isFixed, numberingOf, spotOf, type NumberIn } from './numbers';
 
@@ -193,54 +185,51 @@ export function numberItem(ask: In & { numbers: readonly NumberIn[] }): MenuItem
   return items.length ? { kind: 'submenu', label, icon: Hash, items } : null;
 }
 
-/** A paragraph, by the element whose text it is in and the way to it there. */
-export interface ParagraphAt {
-  element: string;
-  steps: Step[];
-}
-
 /**
- * *Numbering* in the menu of some paragraphs: the numberings that reach them, each ticked where it holds for all of them,
- * *New…*, and the list of those of the element whose text it is, among its properties. Where a numbering holds is said of the
- * paragraphs, and which of them it counts there by its kinds. `kinds` are those that the paragraphs have: a new one counts those
- * of them that are counted where nothing is said of a kind, and the others where the writer ticks them. Nothing where there is
- * no paragraph.
+ * *Numbering* in the menu of some paragraphs of the text of an element, each by the way to it: the numberings that reach
+ * them, each ticked where it is on for all of them, *New…*, and the list of those of the element, among its properties. With
+ * paragraphs selected, one that is chosen is turned on, or off, for exactly those; with the cursor `alone`, from the paragraph
+ * it is in. Which of the paragraphs it counts where it is on, its kinds say. Nothing where there is no paragraph.
  */
 export function numberingItem({
   project,
   at,
+  element,
   paragraphs,
-  kinds,
-}: In & { paragraphs: readonly ParagraphAt[]; kinds: string[] }): MenuItem | null {
-  const inTexts = new Map<string, ParagraphIn[]>();
-  const found = paragraphs.flatMap((one) => {
-    let all = inTexts.get(one.element);
-    if (!all) inTexts.set(one.element, (all = [...paragraphsOf(project.blocksOf(one.element))]));
-    const there = all.find(({ steps }) => sameWay(steps, one.steps));
-    return there ? [{ ...there, element: one.element }] : [];
-  });
-  if (!found.length) return null;
-  const { element } = found[0];
+  alone,
+}: In & { element: string; paragraphs: readonly Step[][]; alone: boolean }): MenuItem | null {
+  const blocks = project.blocksOf(element);
+  const ways = new Set(paragraphs.map((steps) => JSON.stringify(steps)));
+  /** The paragraphs as a numbering stands at them, which is on as the text begins or not. */
+  const stoodFor = (of: Reached['of']) => {
+    const before = onBeforeText(project, at, element, of);
+    const found = [...standingIn(blocks, of, before)].filter(({ steps }) =>
+      ways.has(JSON.stringify(steps)),
+    );
+    return { before, found };
+  };
+  const first = [...standingIn(blocks, { id: '' }, false)].filter(({ steps }) =>
+    ways.has(JSON.stringify(steps)),
+  );
+  if (!first.length) return null;
   const { texts } = numbersOfTexts(project, at);
-  // One that is not printed is counted by none, but what holds for its paragraphs is told all the same.
+  // One that is not printed is counted by none, but what is on for its paragraphs is told all the same.
   const reached = texts.get(element)?.reached ?? numberingsReaching(project, element);
-  const reaches = ({ element: other }: ParagraphAt, one: Reached) =>
-    other === element ||
-    !!texts.get(other)?.reached.some((theirs) => keyOf(theirs) === keyOf(one) && !theirs.off);
   const own = project.passageKinds;
   const names = namesOf(reached.map(({ of }) => of));
   const items = reached.map((one): MenuItem => {
-    const can = !one.off && found.every((paragraph) => reaches(paragraph, one));
-    // One that it does not count, among others that it does, does not say whether it holds for them.
-    const counted = found.filter(({ p }) => countsKind(one.of, p.name, own));
-    const checked = can && (counted.length ? counted : found).every(({ p }) => isOnFor(one.of, p));
-    // Of one that is as it would be when nothing is said of it, nothing is.
-    const on = isOnFor(one.of, {}) === !checked ? null : !checked;
+    const { before, found } = stoodFor(one.of);
+    // One that it does not count, among others that it does, does not say whether it is on for them.
+    const counted = found.filter(({ p, inTable }) => countsFor(one.of, p, inTable, own));
+    const checked = !one.off && (counted.length ? counted : found).every(({ on }) => on);
     return {
       label: names.get(one.of.id)!,
       checked,
-      disabled: !can,
-      action: () => asOne(project, () => project.holdNumbering(found, one.of.id, on)),
+      disabled: one.off,
+      action: () => {
+        const turned = turnedFor(blocks, one.of, before, paragraphs, !checked, !alone);
+        asOne(project, () => project.turnNumberingAt(element, one.of.id, turned));
+      },
     };
   });
   return {
@@ -257,11 +246,8 @@ export function numberingItem({
             project,
             at,
             element,
-            paragraphs: found.map(({ element, steps }) => ({ element, steps })),
-            kinds: [
-              ...kinds.filter((kind) => countedKind(kind, own)),
-              ...(found.some(({ inTable }) => inTable) ? [TABLES] : []),
-            ],
+            started: { paragraphs: [...paragraphs], alone },
+            inTable: first.some(({ inTable }) => inTable),
           }),
       },
       // Its properties are shown where the view of a project is: not over the pages in a window of their own, nor on the phone.

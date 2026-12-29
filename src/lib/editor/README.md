@@ -14,12 +14,13 @@ caption, a note and the text of a snippet are all written in it.
 | `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts`, `copied-looks.ts` | What is copied and pasted, and how what is copied looks to other programs |
 | `copied-texts.ts` | The texts of a project read for a copy that no editor makes |
-| `point-numbers.ts` | What stands before the points of lists, as the design of the document has it for their kind (`project/model/points.ts`) |
+| `point-numbers.ts` | What stands before the points of lists, as the design of the document has it for their kind (`project/model/points.ts`); and a numbered list that begins again at a point, *Begin again here* |
 | `numbered.ts` | The numbers along a text (`numberings/`), as they stand where one writes, and which of them and which paragraphs are selected |
 | `annotations.ts`, `AnnotationDialog.svelte` | The words beside a line in the margin |
 | `lines-shown.ts` | What of the design of the document its lines are drawn with, here and where the text is drawn without an editor |
 | `place-numbers.svelte.ts`, `numbers-put.ts` | The numbers at places in the text; and *Number*, *Place numbers* and *Make numbers of all like this…*, as items of a menu and a key |
-| `brackets.ts`, `kinds-named.ts` | The names of the kinds in the left margin, seen with the formatting marks, and the menu of each: in an editor, and in a text that is drawn without one |
+| `brackets.ts`, `kinds-named.ts` | The names of the kinds in the left margin, seen with the formatting marks, and the menu of each: in an editor, and in a text that is drawn without one. Text has no name |
+| `numbering-turns.ts` | Where numberings are started and stopped by hand, seen in the same margin with the formatting marks, in both |
 | `continues.ts`, `parallel.ts`, `ticking.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
 | `undo.ts` | Undo by the project's own history: a step remembers where the cursor was before it and after it, and it is put there again. And where the cursor is when what was selected is taken away |
@@ -35,6 +36,14 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
 - **The numbers along a text are told to the editor** (`followNumbers`), as they are counted for the whole document. After a change that may
   have taken some of them with it that is done before anything is seen; else where they come out as others.
 - A copy of a line has nothing with it of what was said by hand of its number, and one that is cut has.
+- Where a numbering is started or stopped at a paragraph that is parted, by Enter or as an element is made of a line of it, that
+  stands at one of the two and never at both: what is said from the paragraph on goes with its first letter, and what is said for
+  after it with its last (`editor/base/numberings-parted.ts`). Nothing ends a stretch but the writer: a list, a verse or a dialogue
+  that is left by Enter leaves the numberings on.
+- A start and a stop in the margin are told by the name of their numbering, and only those of the numberings that reach the text
+  are there. Those of a paragraph are one element that is as high as it, so that none stands on another or on the name of the
+  kind: a start, and a stop from the paragraph on, at its first line, under the name of the kind; one that is said for after
+  it at its last. They are only seen.
 - The cursor stands after the mark of a line, so that what is selected from there has not the mark in it. The mark goes with
   a line that is copied, cut or taken away whole all the same, and stays with one that something is left of, and with the words
   of one that others are pasted or dropped before (`withLineMarks` and `lineMarks` in `editor/base/keys.ts`).

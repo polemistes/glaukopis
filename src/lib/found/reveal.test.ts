@@ -59,7 +59,7 @@ const TEXT: Block[] = [
       t('had never flown'),
     ],
     'line',
-    { indent: 0, numberings: { L: true } },
+    { indent: 0, numberings: { L: { from: true } } },
   ),
 ];
 

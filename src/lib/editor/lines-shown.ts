@@ -7,6 +7,7 @@ import type { EditorState, Transaction } from 'prosemirror-state';
 import type { DesignShown } from '$lib/api/design';
 import { bracketsKey } from './brackets';
 import type { LinesShown } from './base/ui.svelte';
+import { turnsKey } from './numbering-turns';
 import { pointsKey } from './point-numbers';
 
 /** How far each step sets in, in points, until the design is known: as the plain design has it (`indent_step` in `crates/pages/src/read/settings.rs`). */
@@ -39,15 +40,17 @@ export function measuresOf(shown: DesignShown | undefined): string {
 }
 
 /**
- * Has the names of runs and the signs of lists drawn anew, as when the
- * design, the kinds of the writer's own, the numberings, or the language of the
- * interface, have changed: they are not drawn anew on every keystroke.
+ * Has the names of runs, the signs of lists, and where numberings are started and
+ * stopped drawn anew, as when the design, the kinds of the writer's own, the
+ * numberings, or the language of the interface, have changed: they are not drawn
+ * anew on every keystroke.
  */
 export function redrawShape(view: { state: EditorState; dispatch: (tr: Transaction) => void }) {
   view.dispatch(
     view.state.tr
       .setMeta(bracketsKey, true)
       .setMeta(pointsKey, true)
+      .setMeta(turnsKey, true)
       .setMeta('addToHistory', false),
   );
 }

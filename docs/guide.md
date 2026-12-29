@@ -584,8 +584,9 @@ every paragraph, **↵** at a break
 within a paragraph, and a small ring over a **hard space**, a space that no
 line is broken at, as between a number and its unit, written with
 **Ctrl+Shift+Space**, a small **→** over a tab, thin brackets around words that are the target of a
-cross-reference, and the names of the kinds of paragraph in the left margin (see *Kinds of
-paragraph and of words*). The marks are on the screen only: they are not
+cross-reference, the names of the kinds of paragraph in the left margin (see *Kinds of
+paragraph and of words*), and in the margin too where a numbering is started and stopped (see
+*Numbering some of the text*). The marks are on the screen only: they are not
 printed, copied or searched. The button hides them and shows them again,
 everywhere.
 
@@ -1047,20 +1048,15 @@ written and no kind is chosen.
 While **Formatting marks** are shown (the button with **¶** in the bar), paragraphs of one kind
 standing together have the name of their kind in the left margin, at their first line, in small grey
 letters: *Quotation*, *Verse*, *Code*, the name of a kind of your own. Speakers and directions among
-them do not part them, nor have a name of their own. Text has none,
-unless a numbering is turned on for it alone. A name that the margin has no room for is cut, and is
-shown whole when the pointer rests on it. In the cells of a table, among things beside each other, and
-in the box of an element in the diagram there are no names. What is said of the paragraphs
-is said at the name: press it for its menu. **Numbering** has the
-numberings that they can have, and **New…** (see *Numbered passages*);
+them do not part them, nor have a name of their own. Text has none. A name that the margin has no
+room for is cut, and is shown whole when the pointer rests on it. In the cells of a table, among
+things beside each other, and in the box of an element in the diagram there are no names. What is said of the paragraphs
+is said at the name: press it for its menu. **Numbering** turns numberings on and off for
+these paragraphs, and has **New…** (see *Numbering some of the text*);
 **Language** gives them all a language of its own, as *Language of the
 selection* in the menu of spelling gives one to what is selected; **Select these paragraphs** selects
 them; **Make it text** makes the paragraphs of the kind text, and changes
-nothing else, so that a poem keeps its lines; **Begin a new passage here** makes
-the paragraph the cursor is in begin a passage of its own, with its own name, though the one
-before is of the same kind, as for two quotations one after the other, which
-the document then sets apart too; **Join with the passage before** makes them
-one again.
+nothing else, so that a poem keeps its lines.
 
 The menu shows first the kinds written together with those where the
 cursor is — at a line of verse, **Verse**, **Speaker** and **Stage
@@ -1082,7 +1078,9 @@ kind, by its group:
 Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
 quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
 numbered list at 7, and the points after it count on from it: so a list
-goes on after paragraphs of text between its points. A numbered list within
+goes on after paragraphs of text between its points. Where two numbered lists
+follow each other, right-click the first point of the second and choose
+**Begin again here**, and it is 1. A numbered list within
 another has letters, *a.*, and the one that it stands in goes on after it.
 
 **To do** is a point with a box before it. A press on the box ticks it,
@@ -1362,7 +1360,7 @@ The numbers of chapters, images, notes and lists are other things: see *Levels a
 | **Lines** | Each line as you have broken it, with a line break or a new paragraph. One that is too long for the page and goes on below is still one line, and so is a paragraph of prose |
 | **Lines on the page** | Each line as it falls on the finished page. The numbers move when the text or the page changes |
 | **Paragraphs** | Each paragraph, at its first line |
-| **Passages** | The paragraphs that stand together with one name in the margin, as one, at the first line of them (see *Numbered passages*) |
+| **Passages** | The text from where the numbering is started to where it is stopped, as one, at its first line (see *Numbering some of the text*) |
 | **Places** | The places where you put a number yourself, also in the middle of a line (see *Numbers in the text*) |
 
 **Show every** says how often a number is seen: at every fifth line, and at each of the others,
@@ -1385,7 +1383,8 @@ Two texts side by side are counted each by itself, and the text around them by i
 ### Where a numbering holds
 
 A numbering holds for the element that it was added to and for everything under it, and the count
-goes on from one element to the next. For the whole document add it in **Document properties**, and
+goes on from one element to the next. For some of the text alone, see *Numbering some of the text*.
+For the whole document add it in **Document properties**, and
 for a chapter in **Properties…** in the right-click menu of the chapter. From the text you come to the
 same list in the right-click menu, or in that of the name of a kind in the margin: **Numbering** › **This element…** is the
 list of the element whose text it is. In the text of the topmost element it is called **The whole
@@ -1400,54 +1399,49 @@ element and everything under it.
 What stands in a box of its own on the pages, as a header, has only the numberings of its own
 element.
 
-### Numbered passages
+### Numbering some of the text
 
-Poems, code or anything else can be numbered here and there among other text. A **passage** is the
-paragraphs that stand together with one name in the margin (see *Kinds of paragraph and of words*). In the menu of the
-name, **Begin a new passage here** parts a passage in two, and **Join with the passage before** makes two
-into one.
+Poems, code or anything else can be numbered here and there among other text. A numbering is on
+from where it is started to where it is stopped, and you start and stop it at any paragraph,
+whatever its kind. One that you add in the list is started at the top of its element.
 
-**One passage.** Press its name in the margin, or select the paragraphs and right-click, and choose
-**Numbering** › **New…**. The new numbering is for these paragraphs alone, since **Holds**
-is set to **Where it is turned on**, and begins again in each passage. The kinds that they have are checked in **Kinds of paragraph**, but for those that are not
-counted unless you check them, as speakers and stage directions. Choose the settings, and press **Add**. What you go on to write among the paragraphs is
-numbered too.
+**Start one.** Select the paragraphs, right-click, and choose **Numbering** › **New…**. Choose the
+settings, and press **Add**. The new numbering is on for exactly these paragraphs. With the cursor
+alone in a paragraph, and nothing selected, it is on from there until you stop it.
 
-**A few more.** Open the same menu at another passage, and choose the numbering by its name. It is
-checked where it holds; chosen once more, it is turned off there. It is in the menu of all text
-under the element that it belongs to: for passages in several chapters, choose the document at
-**Belongs to**.
+**Start and stop it elsewhere.** **Numbering** in the same menu has the numberings of the element and of those
+over it, each checked where it is on. With paragraphs selected, choose one to turn it on for exactly
+those, or off where it is checked. With the cursor alone it is turned on, or off, from the paragraph
+that the cursor is in. A numbering is in the menu of all text under the element that it belongs to: for poems
+in several chapters, choose the document at **Belongs to**, under **More**. To turn one off for all of an
+element and what is under it, choose **This element…** there (see *Where a numbering holds*).
 
-**All of a kind**, as all the poems in a book. Make the numbering with **New…** at one of them,
-choose **Everywhere** at **Holds**, and the document at **Belongs to**, right under it. It then
-holds for all paragraphs of the kinds that are checked in **Kinds of paragraph**, which here is **Verse**. A poem
-that you write later is numbered as you write it, and how they all look is changed in one place.
-With **Everywhere**, **Begin again** turns to **Never**, and the count goes on from one poem to the
-next. For each poem to begin from 1, choose **In each passage** there, under **More**. What you have
-chosen at **Begin again** yourself stays, whatever you choose at **Holds**.
+**A passage** is the text from a start to the next stop, or to the end of the element that the
+numbering belongs to. It goes on from the text of one element into that of the next. What you write in it is
+numbered, and what you write after the stop is not. A start where the numbering is on already begins another
+passage. A start and a stop belong to their paragraphs, and go with them when you move, copy or cut
+them. A paragraph that you move into a passage is numbered with it, and one that you move out is
+not. What you start or stop in one of two texts side by side holds for that one alone.
 
-The same menu has every numbering that holds there. Uncheck one, and it is off for the paragraphs
-that are selected, as for one of two texts side by side. For all of the element instead, and what is
-under it, choose **This element…** there (see *Where a numbering holds*).
+While **Formatting marks** are shown, a start and a stop are seen in the margin at their lines, each
+with the name of the numbering.
 
-**Which paragraphs are counted.** The menu says where a numbering holds. Of the paragraphs there,
-those are counted whose kind is checked in **Kinds of paragraph**, under **More** in the settings. To
-number a passage of another kind, check that kind too; and check **Tables** for what stands in a
-table. For a single line of another kind, as one speaker, right-click the line, and check **This
-number** › **Numbered**.
+**Where the count begins again.** A numbering that you made with **New…** has **At each start** at
+**Begin again**, so that every passage is counted from 1. One that you added in the list has
+**Never**. For code that goes on after a paragraph of text, right-click the number of the first
+line after that, and uncheck **Begin again here**: the count goes on from the passage before. At any other
+line you can check it, and the count begins again there.
 
-**A count that goes on** from the passage before, as in code that is parted by a paragraph of text:
-right-click the number of the first line, and uncheck **Begin again here**. At any other line you
-can check it, and the count begins again there.
+**Which paragraphs are counted.** Of the paragraphs in a passage, those are counted whose kind is
+checked in **Kinds of paragraph**, under **More** in the settings. The others, as speakers and stage
+directions, are passed over, and end nothing. Check **Tables** for what stands in a table; it is
+checked from the start where you choose **New…** in one. For a single line of another kind, as one
+speaker, right-click the line, and check **This number** › **Numbered**.
 
-**An element that is divided** within a passage keeps its numbers: **Begin again here** is unchecked at
-the first line of the new element, and in a numbering of *Passages* **Part of the one before** is
-checked there. Change that at the number, and the count begins again. Where **Begin again** is **In
-each element**, it does so by itself.
-
-**Numbers for the passages themselves**, as *Listing 3*, are a numbering of **Passages**. The
-paragraphs of text between them are no passages, unless you check **Text** in **Kinds of paragraph**. The
-numbers of their lines can begin again at each of them (see *Several numberings together*).
+**Numbers for the passages themselves**, as *Listing 3*, are a numbering of **Passages**: each, from
+a start to a stop, has one number, at its first line. The numbers of the lines in them can begin
+again at each of them (see *Several numberings together*). For a passage to be counted as one with
+that before it, right-click its number, and check **Part of the one before**.
 
 ### Changing a number
 
@@ -1490,7 +1484,9 @@ selected; with several numberings, each has a menu there, by its name.
   that line counted too. A number in *Places* has **Remove** in its stead.
 - **Shown** says whether the number is printed. It is counted all the same.
 - **Position** is that of this number alone.
-- **Begin again here** has the count begin again at the line, or go on through it.
+- **Begin again here** has the count begin again at the line, or go on through it. It is checked
+  wherever the count begins again by itself, as at a start of the numbering where **Begin again** is
+  **At each start**.
 - **As counted** takes away all that you have changed at the line.
 - **Settings…** opens the settings of the numbering.
 
@@ -1596,15 +1592,14 @@ one.
 | **Position** | Where the numbers stand |
 | **Name** | What the numbering is called in the list, in the menus and by the other numberings. Without a name it is called by what it numbers |
 | **Belongs to** | The element that it holds for, with all that is under it |
-| **Holds** | **Everywhere**, or **Where it is turned on**: only for the paragraphs that you turn it on for |
-| **Kinds of paragraph** | Which kinds are counted, also of the paragraphs that you turn it on for. **Headings** and **Tables** stand last among them, and for *Lines on the page* **Notes at the end** |
+| **Kinds of paragraph** | Which kinds are counted, wherever the numbering is on. **Headings** and **Tables** stand last among them, and for *Lines on the page* **Notes at the end** |
 | **Count empty lines** | Empty lines are counted too |
 | **Form** | *1, 2, 3*; *a, b, c*; *A, B, C*; *i, ii, iii*; *I, II, III* |
 | **Text** | What is printed, with `%n` for the number |
 | **In cross-references** | The same for a cross-reference to the number |
 | **Begin with** | The first number: *41*, *1094a*, *0567* |
 | **Step** | How much each number is more than the one before |
-| **Begin again** | Where the count begins again: **Never**, **On each page**, **In each element**, **In each passage**, or at each number of another numbering |
+| **Begin again** | Where the count begins again: **Never**, **On each page**, **In each element**, **At each start**, or at each number of another numbering |
 | **First number** | Whether the number is seen where the count begins: **As the others**, **Always shown**, **Never shown** |
 | **Distance** | The space between the number and the text, measured **From the column** or **From the paragraph**; the two differ where a paragraph is set in |
 | **Format** | How the numbers look |
@@ -1639,7 +1634,8 @@ other notes have. **Note numbers** gives all of them their signs again.
 **Saved numberings**, under the list, keeps the numberings of the element under a name, with **Save
 as…**. Choose the name there in another element, in any document, and that is given the same
 numberings. They are its own from then on: what is changed there does not change those that are
-saved, nor the other way. What you have changed at single numbers is not saved with them. The same
+saved, nor the other way. What you have changed at single numbers is not saved with them, nor where
+you have started and stopped them: one that you made with **New…** is on only where you start it. The same
 menu has **Rename**, **Replace**, which puts the numberings of this element in the place of those
 that were saved, and **Delete**. They follow you to your other computers.
 
@@ -1661,13 +1657,14 @@ when you save it (see *What you are writing*).
 | Chapters and verses, referred to as *3:16* | Two of *Places* (see *Several numberings together*) |
 | The pages of an old edition and their sections, with *17*, *b*, *c* in the margin, referred to as *17b* | Two of *Places*, both in the margin. The first called *Page*. The second with **Form** *a, b, c*, **Begin again** *At each “Page”*, **First number** *Never shown*, **In cross-references** `%{Page}%n` |
 | The columns of an old edition, *1094a*, and every fifth of its lines, referred to as *1094a5* | Two of *Places*. The first called *Column*, **Begin with** *1094a*. The second with **Begin with** *5*, **Step** 5, **Begin again** *At each “Column”*, **In cross-references** `%{Column}%n` |
-| Poems here and there in a book of prose, each from 1 | *Lines* that belong to the document, with only *Verse* in **Kinds of paragraph**, **Begin again** *In each passage* |
-| Code in many chapters, with a number at every line, the empty ones too | The same with only *Code*, **Show every** 1, and **Count empty lines** checked |
-| Code that goes on after a paragraph of text | As above, with **Begin again here** unchecked at its first line |
-| *Listing 3* over each piece of code, and *Listing 3, line 12* in a cross-reference | Two numberings, both with only *Code* in **Kinds of paragraph**. *Passages*, called *Listing*, **Text** `Listing %n`, **Position** *Above*. *Lines*, **Begin again** *At each “Listing”*, **In cross-references** `Listing %{Listing}, line %n` |
-| Poems of several stanzas, with a number for each poem | *Passages*, with only *Verse* in **Kinds of paragraph** |
+| Poems here and there in a book of prose, each from 1 | **Numbering** › **New…** with the first of them selected: *Lines* that belong to the document. The same numbering chosen in the menu at each of the others |
+| The same, where each poem is an element of its own | *Lines* added to the document, with only *Verse* in **Kinds of paragraph**, **Begin again** *In each element*. Nothing is started by hand |
+| Code in many chapters, with a number at every line, the empty ones too | As the poems, started at each piece of code, with **Show every** 1, and **Count empty lines** checked |
+| Code that goes on after a paragraph of text | As above, with **Begin again here** unchecked at the first line after that paragraph |
+| *Listing 3* over each piece of code, and *Listing 3, line 12* in a cross-reference | Two numberings that belong to the document, both turned on for each piece of code. *Passages*, called *Listing*, **Text** `Listing %n`, **Position** *Above*. *Lines*, **Begin again** *At each “Listing”*, **In cross-references** `Listing %{Listing}, line %n` |
+| Poems of several stanzas, with a number for each poem | *Passages*, turned on for each poem |
 | Two of ten poems numbered, and the others not | **Numbering** › **New…** at the first of the two, and the same numbering chosen at the other |
-| An original and its translation side by side, the original alone numbered | *Lines*, turned off in the menu **Numbering** for the paragraphs of the translation |
+| An original and its translation side by side, the original alone numbered | *Lines*, turned off in the menu **Numbering** with the cursor in the first paragraph of the translation |
 | The numbers of two editions at once | Two of *Places*, one in each margin |
 
 The numbers are on the pages, in print and in the PDF. Word, Writer, LaTeX, web pages and e-books
@@ -7059,8 +7056,8 @@ What is one change:
   formula, a number or a note put into a sentence where nothing else of it changed. The
   text of a note, of what is said of an image, and of a cell is gone through
   sentence by sentence.
-- **A numbering** (see *Numbering a text*) added to an element, deleted or changed, turned off or on, or put in another
-  order. One that is added or deleted is one change with the numbers it has in the text.
+- **A numbering** (see *Numbering a text*) added to an element, deleted or changed, turned off or on, started or stopped in
+  the text, or put in another order. One that is added or deleted is one change with the numbers it has in the text.
 
 **Paragraph**, beside **Sentence** at the top of the panel, makes each paragraph that changed
 one change: for a quick look at text much rewritten. **Show as Org** shows the text of

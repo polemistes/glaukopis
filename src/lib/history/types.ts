@@ -12,7 +12,7 @@
  * here is said in the report of the one who changes it.
  */
 
-import type { Numbering } from '$lib/api/numberings';
+import type { Numbering, NumberingTurned } from '$lib/api/numberings';
 
 /** Someone who writes in a project: an installation of the application. */
 export interface Person {
@@ -177,10 +177,10 @@ export interface ElementChange {
     | 'numbering'
     /** Its numberings were put in another order. */
     | 'numberings'
-    /** A numbering was turned off for it, or on again, or for some of its paragraphs alone. */
+    /** A numbering was turned off for it, or on again; or it is started or stopped otherwise in its text. */
     | 'numbering-off'
     | 'numbering-on'
-    | 'numbering-held'
+    | 'numbering-turned'
     | string;
   /** Of a change of whether its name is printed: what it said before. */
   was?: boolean | null;
@@ -204,15 +204,15 @@ export interface NumberingChange {
   index?: number;
   /** Of one that is gone: the elements that it was turned off for. */
   off?: string[];
-  /** The paragraphs that it is turned on or off for otherwise than it was. */
-  held?: NumberingHeld[];
+  /** The paragraphs at which it is started or stopped otherwise than it was. */
+  turned?: NumberingTurnedAt[];
 }
 
-/** What was said of a numbering for a paragraph alone, by its block, and what is: nothing where nothing was. */
-export interface NumberingHeld {
+/** Where a numbering was started and stopped at a paragraph, by its block, and where it is: nothing where it was not. */
+export interface NumberingTurnedAt {
   block: string;
-  was: boolean | null;
-  is: boolean | null;
+  was: NumberingTurned | null;
+  is: NumberingTurned | null;
 }
 
 /**

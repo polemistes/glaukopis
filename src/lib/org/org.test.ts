@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Block, Inline } from '$lib/api/text';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
 import type { Numbering } from '$lib/api/numberings';
 import { br, everything, mark, p, place, t, trapBlocks, TRAPS } from './fixtures';
@@ -65,7 +65,8 @@ describe('the numberings of a text as Org', () => {
   ];
 
   it('are called by their names in the text, or by what they number, and by the id of one that is nowhere', () => {
-    const on = { numberings: { x3: true, lines: false } };
+    const on = { numberings: { x3: { from: true }, lines: { from: false } } };
+    const off = { numberings: { x3: { after: false } } };
     const text = written(
       [
         p([place('x2', { number: '3' }), place('x1'), t('In the '), place('x1'), t('beginning')]),
@@ -77,7 +78,7 @@ describe('the numberings of a text as Org', () => {
           'line',
           on,
         ),
-        p([t('of Achilles')], 'line', on),
+        p([t('of Achilles')], 'line', off),
         p([t('see '), { kind: 'crossref', target: 'a', form: 'numbering', numbering: 'x1' }]),
       ],
       { numberings },
@@ -86,7 +87,7 @@ describe('the numberings of a text as Org', () => {
       lines(
         '{@chapter 3}{@verse}In the {@verse}beginning',
         '',
-        '#+ATTR_GLAUKOPIS: :numberings "lines -id:lines"',
+        '#+ATTR_GLAUKOPIS: :numberings "-id:lines lines -lines>"',
         '#+BEGIN_VERSE',
         '  Sing, goddess {:lines 312 :lines-2 not-shown}',
         'the wrath',
@@ -97,6 +98,76 @@ describe('the numberings of a text as Org', () => {
         'see [[id:a][@verse]]',
       ),
     );
+  });
+
+  it('are started and stopped at a paragraph, from it on and after it, and with a block at its first and after its last', () => {
+    const at = (numberings: ParagraphBlock['numberings']) => ({ numberings });
+    const text = written(
+      [
+        p([t('for')], 'code', at({ x3: { from: true } })),
+        p([t('  each')], 'code'),
+        p([t('end')], 'code', at({ x3: { after: false } })),
+        p([t('Nurse')], 'speaker', at({ x3: { from: true, after: false } })),
+        p([t('If only')], 'line', at({ x4: { from: true } })),
+        p([t('the Argo')], 'line', at({ x4: { after: true }, 'a>': { from: false } })),
+        p([t('had never')], 'line', at({ x4: { from: false }, '-b': { after: false } })),
+        p([t('It goes on')], 'text', at({ 'a>': { from: true, after: false } })),
+      ],
+      { numberings },
+    );
+    expect(text).toBe(
+      lines(
+        '#+ATTR_GLAUKOPIS: :numberings "lines -lines>"',
+        '#+BEGIN_SRC',
+        ...['for', '  each', 'end'],
+        '#+END_SRC',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings "-id:-b> lines"',
+        '#+BEGIN_VERSE',
+        '#+ATTR_GLAUKOPIS: :numberings -lines>',
+        '@ Nurse',
+        '#+ATTR_GLAUKOPIS: :numberings lines-2',
+        'If only',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings "-id:a%3e; lines-2>"',
+        'the Argo',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings -lines-2',
+        'had never',
+        '#+END_VERSE',
+        '',
+        '#+ATTR_GLAUKOPIS: :numberings "id:a%3e; -id:a%3e;>"',
+        'It goes on',
+      ),
+    );
+    // Of one line in a source block nothing can be said: what is said of an empty one is said of the next.
+    const code = [p([t('a')], 'code'), p([], 'code', at({ x3: { from: true } }))];
+    expect(writeBlocks([...code, p([t('b')], 'code')], { numberings })).toBe(
+      lines('#+BEGIN_code', ...['a', '', '#+ATTR_GLAUKOPIS: :numberings lines', 'b'], '#+END_code'),
+    );
+  });
+
+  it('are started and stopped beside an empty paragraph where that is said of it, which is not written', () => {
+    const at = (from: boolean, after?: boolean) => ({
+      numberings: { x3: { from, ...(after === undefined ? {} : { after }) } },
+    });
+    const table: Block = {
+      ...{ kind: 'table', id: '', width: 0 },
+      rows: [[{ content: [p([t('In it')])], colspan: 1, rowspan: 1, header: false }]],
+    };
+    const text = writeBlocks(
+      [
+        ...[p([], 'text', at(true)), p([t('One')]), p([t('two')])],
+        ...[p([], 'text', at(true, false)), p([]), p([t('three')])],
+        ...[p([], 'text', at(true)), p([t('four')], 'text', at(false)), p([], 'text', at(true))],
+        table,
+      ],
+      { numberings },
+    );
+    expect(readBlocks(text, { numberings })).toEqual([
+      ...[p([t('One')], 'text', at(true)), p([t('two')]), p([t('three')], 'text', at(false))],
+      ...[p([t('four')], 'text', at(false, true)), table],
+    ]);
   });
 
   it('stand in a drawer of the element, with those that are turned off among its properties', () => {

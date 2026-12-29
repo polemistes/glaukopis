@@ -1,7 +1,11 @@
 # The numberings of a text
 
-Numbers along a text: of its passages, paragraphs, lines, the lines of its pages, or places in it. An element has as many
-numberings as the writer wants, and each is made of the same settings (`api/numberings.ts`). None is named for a kind of text.
+Numbers along a text: of its paragraphs, lines, the lines of its pages, or places in it, or of whole stretches of it. An element
+has as many numberings as the writer wants, and each is made of the same settings (`api/numberings.ts`). None is named for a
+kind of text.
+
+A numbering is on from where it is started to where it is stopped. A *stretch* is the text from a start to the next stop, or to the
+end of the element that the numbering belongs to. *Passages* under *Number* has the stretches themselves numbered.
 
 | File | What it does |
 | --- | --- |
@@ -24,27 +28,43 @@ numberings as the writer wants, and each is made of the same settings (`api/numb
 | `standing.ts`, `aside.ts` | Where they stand beside a text and in it: a room in the margin for each numbering, and, once the text is laid out, the numbers of places beside the lines that these fall in |
 | `drawn.svelte.ts` | The numbers put into a text that is drawn without an editor. In an editor `editor/numbered.ts` does it |
 | `pressing.ts` | What a press on a number does, in both: the field, a drag, the menu. On the pages it is `pages/numberings/` that has them pressed, with the same field, drag and menu |
-| `menu.ts` | The menu of a number, or of the lines that are selected; and *Numbering* in the menu of some paragraphs, with the way to the list of the element whose text it is, where the window has its properties |
+| `menu.ts` | The menu of a number, or of the lines that are selected; and *Numbering* in the menu of some paragraphs, where numberings are started and stopped, with the way to the list of the element whose text it is, where the window has its properties |
 | `field.svelte.ts`, `dragging.svelte.ts`, `NumberField.svelte` | The field in which another number is typed, and the sign of where one that is dragged would land. `NumberField` is once in each window |
 | `moving.ts` | What a drag to another line does |
 | `numbers.ts` | A number and the text it is in: which numbering it is of, what is counted before it, and which numbers the menu of some lines is about |
 
 What a numbering is and how it counts lies in `project/model/`, under this: `numberings.ts` has the rule, `numberings-reach.ts`
-which of them hold in an element, `numberings-read.ts` what is kept of them, `numberings-kept.ts` how an element keeps each by
-itself, and `changing/numberings.ts` all that changes them.
+which of them hold in an element, `numberings-turned.ts` what to say so that one is on or off for some paragraphs,
+`numberings-read.ts` what is kept of them, `numberings-kept.ts` how an element keeps each by itself, and
+`changing/numberings.ts` all that changes them.
 
 ## What must be kept
 
 - **The count is the same here and on the pages.** `project/model/numberings.ts` and `crates/document/src/numberings.rs` are
   held to `tests/numberings.json`. What is new in one is put into that list, and then into both.
-- **Where a numbering holds is one thing, and what it counts there another.** The first is said of the element and of the
-  paragraphs (`isOnFor`), and is what *Numbering* in the menu of the text ticks and changes. The second its kinds say, and *Tables*
-  of what stands in a table (`holdsFor` has both). Nothing is counted against its kind but a line that this is said of by hand.
-  Such a line has no number to press before that; the menu of the text finds it (`numbersMeant`), where no other line that is
-  selected has a number of that numbering.
-- **Nothing is decided by the name of a kind.** What the count asks of one the kind says of itself, in the catalogue
-  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is counted, whether it stands
-  among others and parts no passage, whether what stands together of it is no passage of itself, and whether it is not printed.
+- **A numbering is on from each start to the next stop.** One added in the list of an element is started at the top of that
+  element; one that is made in the text (`chosen`) is on only from where the writer starts it. Starts and stops are said of
+  paragraphs (`NumberingsTurned`), and go with them. No kind of paragraph begins or ends a stretch, and a start where the numbering is
+  on already begins another.
+- **A stretch goes on from the text of one element into that of the next.** How each numbering stands is carried with the count from
+  text to text (`Stands`), and is a part of what the units of a text are found by: who asks for these gives the count before the
+  text (`countedBefore`, `onBeforeText`).
+- **Where a numbering is on is one thing, and what it counts there another.** The first is what *Numbering* in the menu of the text
+  ticks and changes. The second its kinds say, and *Tables* of what stands in a table (`countsFor`): what is not counted is passed
+  over, and ends nothing. Nothing is counted against its kind but a line that this is said of by hand. Such a line has no number to
+  press before that; the menu of the text finds it (`numbersMeant`), where no other line that is selected has a number of that
+  numbering.
+- **With paragraphs selected, a numbering is turned on or off for exactly those**, and all others are as they were: what is said within
+  them is said no more, and the paragraph that follows them says how it goes on. **With the cursor alone it is from its paragraph on**:
+  one start, or one stop (`turnedFor`).
+- **A stop stands after a paragraph only where none follows it in what holds them**, as at the end of a text or before a table: so it
+  holds for the elements that come after, whatever is written in them.
+- **One of two texts side by side is a part of the text that it stands in.** It begins as that stands where the two are, and what is
+  started or stopped in it holds to its end and no further. The two are counted each by itself all the same.
+- **Nothing is decided by the name of a kind.** What is asked of one the kind says of itself, in the catalogue
+  (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike): whether it is counted where the numbering
+  says nothing of it, and whether it is not printed; and, where a number that was typed stood alone, whether it stands among others,
+  so that the number goes past it to what comes after.
 - **What only the pages know is not told in the text**: the lines of the page, and a count that begins again on each page.
 - **One way to change a number.** The text, the pages and the lists all call the same methods of `Project`, with a place in the
   text (`Spot`). `menu.ts`, `field.svelte.ts`, `dragging.svelte.ts` and `moving.ts` know nothing of an editor.
@@ -59,19 +79,18 @@ itself, and `changing/numberings.ts` all that changes them.
   a number after it. Who names one asks `namesAt` (`changing.ts`), and never tells some of them apart by themselves.
 - A numbering is known by its id, and the nearest over a text is meant: so a copy of an element keeps what is said in its
   text, and is counted by its own.
-- What is said by hand of a passage or a paragraph stands at its first line.
+- What is said by hand of a paragraph stands at its first line, and of a stretch at the first line in it that is counted.
 - **Settings of a numbering that is there hold as they are changed**, each as a step of undo. A new one asked for by *New…* is
-  nowhere before it is added. That it holds for some paragraphs alone is seen there at once, and not under *More*
-  (`holdsAtOnce`), and *Belongs to* with it where it is to hold everywhere. *Begin again* goes by *Holds* there, for as long as the
-  writer has not chosen it (`againOfNew`): *In each passage* where it holds for some paragraphs alone, *Never* where it holds
-  everywhere. In a numbering that is there already neither changes the other.
+  nowhere before it is added, and is started for the paragraphs that it was asked for in the same step. It has *At each start* at
+  *Begin again*, and *Never* where the stretches themselves are numbered, for as long as the writer has not chosen it (`againOfNew`).
+  It counts the kinds that say themselves that they are, and what stands in a table where it was asked for in one (`startedDraft`).
 - A numbering of the document type is changed in the element that is typeset alone, and turned off in any. What is nothing where the
   type says something is said to be nothing (`null`, or `false`), or the type's would hold.
 - **What has nothing to say is not among the settings**, and what is as it would be without a word is not said: `settings.ts` has both,
   so that a numbering that is to number something else is as one of that from the start.
 - Saved numberings are a setting of the writer's (`savedNumberings`), and follow them to their other computers. What is added from
   a set has ids of its own, by which its numberings name each other.
-- **What a cross-reference says of a place is part of the rule** (`refersAt`): that of the line, the paragraph or the passage which
+- **What a cross-reference says of a place is part of the rule** (`refersAt`): that of the line, the paragraph or the stretch which
   the letter is in, and of places the last before it, also in an element before. `asked` in the list holds it.
 - **A number at a place is no part of the words.** It is an element with nothing in it, and what it shows is drawn by the style
   sheet, so that spelling, search, the count of words and what reads the page pass over it by themselves.

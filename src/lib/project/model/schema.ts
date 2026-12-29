@@ -9,7 +9,7 @@
 
 import { CAPTION } from './families';
 import { colourOf } from '$lib/util/colours';
-import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
+import { numberingsTurnedIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 import { SAYS, type CiteItem, type CiteMode, type InlineCrossRef, type Says } from '$lib/api/text';
@@ -389,8 +389,8 @@ const bodyNodes: Record<string, NodeSpec> = {
    * `new` is true where the paragraph begins a
    * new run of its kind beside another of the same kind. `done` is true
    * where a point to tick is ticked. `short` is what a list of figures or of tables has for a caption
-   * instead of what it says. `numberings` says which numberings are turned on or off for the
-   * paragraph alone, by their ids (`api/numberings.ts`). What is not said
+   * instead of what it says. `numberings` says which numberings are started and stopped at the
+   * paragraph, by their ids (`api/numberings.ts`). What is not said
    * is nothing, never false, so that it is not stored.
    */
   paragraph: {
@@ -412,7 +412,7 @@ const bodyNodes: Record<string, NodeSpec> = {
           return {
             kind: el.getAttribute('data-kind') || 'text',
             indent: indentAttr(el.getAttribute('data-indent')),
-            numberings: numberingsHeldIn(recordIn(el, 'data-numberings')),
+            numberings: numberingsTurnedIn(recordIn(el, 'data-numberings')),
             new: el.hasAttribute('data-new') ? true : null,
             done: el.hasAttribute('data-done') ? true : null,
             short: wordsAttr(el.getAttribute('data-short')),

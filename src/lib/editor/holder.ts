@@ -91,12 +91,12 @@ export interface TextHolder {
   numbersAlong?(element: string, at: string): NumbersAlong | undefined;
   /** Has the numbers that are drawn within an element of the window be pressed, dragged and asked for their menu. The function returned ends it. */
   numbersPressed?(root: HTMLElement, shown: () => Omit<NumbersShown, 'project'>): () => void;
-  /** *Numbering* in the menu of some paragraphs of the text of an element, with their kinds. */
+  /** *Numbering* in the menu of some paragraphs of the text of an element: of exactly those, or from there on where there is the cursor `alone`. */
   numberingItem?(
     element: string,
     at: string,
     paragraphs: readonly { steps: Step[] }[],
-    kinds: string[],
+    alone: boolean,
   ): MenuItem | null;
   /** The threads of comments on an element. */
   threadsOf(element: string): readonly Thread[];

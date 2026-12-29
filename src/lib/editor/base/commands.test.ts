@@ -96,8 +96,8 @@ describe('the kind of a paragraph', () => {
       expect(setKind(kind)(v.state, v.dispatch, v), kind).toBe(true);
       expect(kindsIn(v.state), kind).toEqual([kind]);
       expect(content(), kind).toBe(before);
-      // What is turned on for the second stays as it was.
-      expect(v.state.doc.child(1).attrs.numberings, kind).toEqual({ L: true });
+      // What is started at the second stays as it was.
+      expect(v.state.doc.child(1).attrs.numberings, kind).toEqual({ L: { from: true } });
     }
     expect(v.state.doc.childCount).toBe(2);
     // The old ids are understood.
@@ -144,7 +144,7 @@ describe('the kind of a paragraph', () => {
     expect(p.getAttribute('data-kind')).toBe('speaker');
     expect(p.getAttribute('data-indent')).toBe('1');
     expect(p.getAttribute('style')).toContain('--indent: 1');
-    expect(p.getAttribute('data-numberings')).toBe('{"L":true,"S":false}');
+    expect(p.getAttribute('data-numberings')).toBe('{"L":{"from":true},"S":{"from":false}}');
     expect(p.hasAttribute('data-new')).toBe(true);
     const mark = p.querySelector<HTMLElement>('span.linemark')!;
     expect(mark.getAttribute('data-number')).toBe('5');
@@ -160,7 +160,7 @@ describe('the kind of a paragraph', () => {
     expect(parsed).toEqual({
       kind: 'speaker',
       indent: 1,
-      numberings: { L: true, S: false },
+      numberings: { L: { from: true }, S: { from: false } },
       new: true,
       done: null,
       short: null,
@@ -254,21 +254,21 @@ describe('the keys, the same in every kind', () => {
     }
   });
 
-  it('Enter in verse makes a new stanza of the same kind, indent and numbering, the mark staying with its line', () => {
+  it('Enter in verse makes a new stanza of the same kind and indent, the mark staying with its line', () => {
     const v = at(['line>1 #L new: {n=1}Sing, goddess / |{n=2,i=1}the wrath']);
     // The cursor is put after the mark of its line.
     expect(shapeOf(v)).toEqual(['line>1 #L new: {n=1}Sing, goddess / {n=2,i=1}|the wrath']);
     press(v, 'Enter');
-    // The line break became the break between the stanzas; the second is no new run.
+    // The line break became the break between the stanzas; the second is no new run, and the numbering is on in it from the first.
     expect(shapeOf(v)).toEqual([
       'line>1 #L new: {n=1}Sing, goddess',
-      'line>1 #L: {n=2,i=1}|the wrath',
+      'line>1: {n=2,i=1}|the wrath',
     ]);
     // At the end of the last line, a new stanza, empty.
     v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)));
     press(v, 'Enter');
-    expect(shapeOf(v)[2]).toBe('line>1 #L: |');
-    // Enter on it again: the paragraph is text, which is how one leaves the verse, and its numbering with it.
+    expect(shapeOf(v)[2]).toBe('line>1: |');
+    // Enter on it again: the paragraph is text, which is how one leaves the verse.
     press(v, 'Enter');
     expect(shapeOf(v)[2]).toBe('text: |');
     // And on an empty paragraph of text, Enter parts it as ever.
@@ -276,10 +276,22 @@ describe('the keys, the same in every kind', () => {
     expect(shapeOf(v)).toHaveLength(4);
   });
 
-  it('an empty paragraph of a kind made text between two of the same numberings keeps them', () => {
-    const v = at(['line #L: one', 'line #L: |', 'line #L: three']);
-    press(v, 'Enter');
-    expect(shapeOf(v)[1]).toBe('text #L: |');
+  it('Enter leaves where a numbering is started with the first letter of the paragraph, and where it is stopped after it with the last', () => {
+    /** The text after Enter at the cursor. */
+    const entered = (block: string) => {
+      const v = at([block]);
+      press(v, 'Enter');
+      return shapeOf(v);
+    };
+    expect(entered('text #L,-L>: on|e')).toEqual(['text #L: on', 'text #-L>: |e']);
+    expect(entered('text #L,-L>: |one')).toEqual(['text: ', 'text #L,-L>: |one']);
+    expect(entered('text #L,-L>: one|')).toEqual(['text #L,-L>: one', 'text: |']);
+    // What is left of a line break at the cursor is an empty paragraph too.
+    expect(entered('line #L,-L>:  / |one')).toEqual(['line: ', 'line #L,-L>: |one']);
+    expect(entered('line #L,-L>: one / |')).toEqual(['line #L,-L>: one', 'line: |']);
+    expect(entered('todo #-L done: |one')).toEqual(['todo: ', 'todo #-L done: |one']);
+    // One of a kind that is made text ends nothing.
+    expect(entered('line #L,-L>: |')).toEqual(['text #L,-L>: |']);
   });
 
   it('Shift+Enter at the start of a line leaves its mark with it', () => {

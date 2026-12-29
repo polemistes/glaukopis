@@ -8,7 +8,7 @@
 
 import { t } from '$lib/i18n';
 import { namesAt } from '$lib/numberings/changing';
-import { numbersOfTexts, refersIn } from '$lib/numberings/counted.svelte';
+import { numbersOfTexts, onBeforeText, refersIn } from '$lib/numberings/counted.svelte';
 import { nameOf } from '$lib/numberings/names';
 import { targetsIn } from '$lib/project/model/in-lines';
 import { inShort, type Pointed } from '$lib/project/model/labels';
@@ -43,7 +43,8 @@ function numbersThere({ project, at }: InDocument, { id, element, words }: Point
       const says = refersIn(project, at, element, one, spot);
       return says === null ? [] : [{ of, name, says }];
     }
-    const holds = holdsAt(of, project.blocksOf(element), spot, project.passageKinds);
+    const before = onBeforeText(project, at, element, of);
+    const holds = holdsAt(of, project.blocksOf(element), spot, project.passageKinds, before);
     return holds ? [{ of, name, says: unknownNumber(name, words) }] : [];
   });
 }

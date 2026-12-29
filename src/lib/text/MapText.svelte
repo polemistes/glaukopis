@@ -17,8 +17,10 @@
   import Merge from '@lucide/svelte/icons/merge';
   import SplitSquareVertical from '@lucide/svelte/icons/split-square-vertical';
   import PanelRight from '@lucide/svelte/icons/panel-right';
+  import ListRestart from '@lucide/svelte/icons/list-restart';
   import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
   import { continueLine, continuesAt } from '$lib/editor/continues';
+  import { beginListAgain, beginsAgainAt, beginsAgainIn } from '$lib/editor/point-numbers';
   import { numbersSelected, paragraphsSelected } from '$lib/editor/numbered';
   import { numbersOfTexts } from '$lib/numberings/counted.svelte';
   import { takePressed, type PressedLine } from '$lib/numberings/drawn.svelte';
@@ -76,7 +78,7 @@
   import { isAncestor } from '$lib/project/model/tree';
   import { pieces } from '$lib/ui/pieces';
   import type { Folding } from '$lib/opened/folding.svelte';
-  import { headingOfSelection, madeOf, nameDoc, selectsWords } from './heading';
+  import { cutAt, headingOfSelection, madeOf, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
   import {
     bracketsOf,
@@ -624,7 +626,7 @@
       return newId;
     });
     if (made && heading.cutFrom < state.doc.content.size) {
-      view.dispatch(state.tr.delete(heading.cutFrom, state.doc.content.size));
+      view.dispatch(cutAt(state, heading));
       // Those on words that are the name now, which can have no comment on a part of it, are on the element.
       const still = new Set(onWords());
       const named = were.filter(
@@ -1385,21 +1387,20 @@
     if (inParagraph) {
       // Of a text that got its editor by the press, what was pressed is told: there is nothing in the editor yet.
       const selected = view && !drawn ? paragraphsSelected(view.state) : null;
-      const inText = <Of extends object>(one: Of) => ({ element: id, ...one });
+      const paragraphs = drawn ? [drawn] : (selected?.paragraphs ?? []);
       const numbering = numberingItem({
         project,
         at: documentAt,
-        paragraphs: drawn
-          ? [inText({ steps: drawn.steps })]
-          : (selected?.paragraphs ?? []).map(inText),
-        kinds: drawn ? [drawn.kind] : (selected?.kinds ?? []),
+        element: id,
+        paragraphs: paragraphs.map(({ steps }) => steps),
+        alone: !!drawn || !!selected?.alone,
       });
       const numbers =
         drawn?.numbers ??
         (view
           ? numbersMeant(project, documentAt, id, (all) => numbersSelected(view.state, all))
           : []
-        ).map((number) => inText({ number }));
+        ).map((number) => ({ element: id, number }));
       const number = numberItem({ project, at: documentAt, numbers });
       extra.push(...(numbering ? [numbering] : []), ...(number ? [number] : []), {
         label: t('editor-annotation-item'),
@@ -1426,6 +1427,23 @@
           v.focus();
         },
       });
+      // Whether a numbered list begins again at the point the cursor is in.
+      const again = drawn
+        ? beginsAgainIn(project.blocksOf(id), drawn.steps, own)
+        : view && beginsAgainAt(view.state, own);
+      if (again)
+        extra.push({
+          label: t('editor-list-begin-again'),
+          icon: ListRestart,
+          checked: again.on,
+          disabled: !again.on && !again.can,
+          action: () => {
+            const v = editors.get(id)?.body?.getView();
+            if (!v) return;
+            beginListAgain(!again.on, own)(v.state, v.dispatch);
+            v.focus();
+          },
+        });
     }
     // Where a number that was typed is selected: all that are like it can be made numbers.
     if (view) extra.push(...likeThisItems(view));

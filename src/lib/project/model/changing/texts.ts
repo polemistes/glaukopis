@@ -209,7 +209,7 @@ export const textChanges = {
       const block = sharedBlocks(target, start + before).length;
       if (said) moveSaid(this, from, into, said, block);
       if (moved) {
-        joinNumberings(this, from, into, target.toArray().slice(start + before));
+        joinNumberings(this, from, into, target.toArray().slice(start + before), block);
         settleJoined(this, into, block, options.ofType);
       }
       moveThreads(threads, into, target, start + before);

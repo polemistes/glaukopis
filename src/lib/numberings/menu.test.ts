@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { TABLES, type Numbering, type NumberSaid } from '$lib/api/numberings';
+import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
-import type { Block, TableCell } from '$lib/api/text';
+import type { Block, ParagraphBlock, TableCell } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -15,7 +15,6 @@ import { makeNumbers, typedLike } from './making';
 import { numberingItem, numberMenu } from './menu';
 import { numbersMeant, numbersOfLines } from './numbers';
 import { numberingsAt } from './putting.svelte';
-import { heldDraft } from './settings';
 import { lines, projectOf, shown, verse, words } from './testing';
 import { likeAt } from './typed';
 
@@ -133,6 +132,27 @@ describe('the menu of a number', () => {
     expect(lines(p)).toEqual(['1', '2', '3', '4']);
   });
 
+  it('has the count begin again at each start ticked, and go on from the stretch before where that is unticked', () => {
+    const { p, ids } = projectOf([
+      verse('a', 'b'),
+      { ...paragraph([words('Of the sea.')]), numberings: { L: { from: false } } },
+      { ...verse('c', 'd'), numberings: { L: { from: true } } },
+    ]);
+    p.addNumberings(PROJECT, [{ ...L, again: 'start' }]);
+    const again = 'Begin again here';
+    const pressed = (nth: number) => {
+      press(menuOf(p, ids[0], nth), again);
+      return lines(p);
+    };
+    expect(lines(p)).toEqual(['1', '2', '1', '2']);
+    const ticked = [1, 2, 3].map((nth) => stands(menuOf(p, ids[0], nth))[4]);
+    expect(ticked).toEqual([`-${again}`, `+${again}`, `-${again}`]);
+    expect(pressed(2)).toEqual(['1', '2', '3!', '4']);
+    expect(pressed(2)).toEqual(['1', '2', '1', '2']);
+    // At any other line it can be ticked as well.
+    expect(pressed(3)).toEqual(['1', '2', '1', '1!']);
+  });
+
   it('numbers a line that is not counted, and has nothing to show or begin at one', () => {
     const { p, ids } = projectOf([verse('a', '', 'c')]);
     p.addNumberings(PROJECT, [L]);
@@ -149,7 +169,8 @@ describe('the menu of a number', () => {
 
   it('numbers a line of a kind that is not counted, where no other lines are meant that are', () => {
     const nurse = paragraph([words('Nurse')], 'speaker');
-    const quoted = [paragraph([words('d')], 'quote'), paragraph([words('e')], 'quote')];
+    const started = { ...paragraph([words('d')], 'quote'), numberings: { S: { from: true } } };
+    const quoted = [started, paragraph([words('e')], 'quote')];
     const table: Block = { kind: 'table', id: 't', width: 0, rows: [[cellOf([verse('f')])]] };
     const { p, ids } = projectOf([nurse, verse('a', 'b'), ...quoted, table]);
     p.addNumberings(PROJECT, [
@@ -172,7 +193,7 @@ describe('the menu of a number', () => {
     expect(stands((itemOf(menuAt(first, verses), 'Verse') as { items: MenuItem[] }).items)[1]).toBe(
       '+Numbered',
     );
-    // The one that holds where it is turned on does not hold there, and the speaker is of the passage that is counted.
+    // The one that is started nowhere is not on there, and the speaker is of the stretch that is counted.
     const menu = menuAt(first);
     expect(stands(menu)).toEqual([
       ...['-Part of the one before (grey)', '-Numbered', '-Shown (grey)', 'Position'],
@@ -184,18 +205,18 @@ describe('the menu of a number', () => {
     press(menuAt(first), 'Numbered');
     expect(lines(p)).toEqual(['1', '1', '2']);
     expect(p.numberSaid({ element: id, steps: first, at: 0 }, L)).toBeNull();
-    // A passage of such a kind is numbered at its first line.
+    // A stretch of such a kind alone is numbered at its first line.
     expect(menuAt(quote).map(label)).toEqual(['Verse', 'Stanza']);
     expect(stands(menuAt(second)).slice(0, 2)).toEqual(['-Part of the one before', '-Numbered']);
     press(menuAt(quote), 'Stanza', 'Numbered');
     expect(shown(p, id).filter(({ n }) => n === 1)).toMatchObject([
       ...[{ label: '1' }, { label: '2', spot: { steps: quote } }],
     ]);
-    // And what stands in a table where that is not ticked.
+    // And what stands in a table where that is not ticked, which is of the same stretch.
     const cell: Step[] = [{ block: 4 }, { cell: [0, 0] }, { block: 0 }];
-    press(menuAt(cell), 'Verse', 'Numbered');
+    press(menuAt(cell), 'Numbered');
     expect(p.numberSaid({ element: id, steps: cell, at: 0 }, L)).toEqual({ counted: true });
-    p.holdNumbering([{ element: id, steps: first }], 'C', true);
+    p.turnNumberingAt(id, 'C', [{ steps: first, from: true }]);
     expect(menuAt(first).map(label)).toEqual(['Verse', 'Chosen']);
   });
 
@@ -249,9 +270,11 @@ describe('the menu of a number', () => {
       { id: 'M', numbers: 'lines' },
     ]);
     expect(menuOf(p, ids[0], 0, 1).map(label)).toEqual(['Lines', 'Lines (2)']);
-    const paragraphs = [{ element: ids[0], steps: [{ block: 0 }] }];
-    const held = numberingItem({ project: p, at: PROJECT, paragraphs, kinds: ['line'] });
-    expect(stands((held as { items: MenuItem[] }).items)).toEqual(['+Lines', '+Lines (2)', 'New…']);
+    const paragraphs = [[{ block: 0 }]];
+    const item = numberingItem({
+      ...{ project: p, at: PROJECT, element: ids[0], paragraphs, alone: true },
+    });
+    expect(stands((item as { items: MenuItem[] }).items)).toEqual(['+Lines', '+Lines (2)', 'New…']);
   });
 
   it('takes a number at a place away where it is to be none', () => {
@@ -275,133 +298,119 @@ describe('the menu of a number', () => {
 });
 
 describe('Numbering, in the menu of some paragraphs', () => {
-  const at = (element: string, ...blocks: number[]) =>
-    blocks.map((block) => ({ element, steps: [{ block }] }));
-  const itemsOf = (p: Project, paragraphs: ReturnType<typeof at>) =>
-    (
-      numberingItem({ project: p, at: PROJECT, paragraphs, kinds: ['line'] }) as {
-        items: MenuItem[];
-      }
-    ).items;
+  const C: Numbering = { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true };
+  const ways = (...blocks: number[]): Step[][] => blocks.map((block) => [{ block }]);
+  const itemsOf = (p: Project, element: string, paragraphs: Step[][], alone = false) => {
+    const item = numberingItem({ project: p, at: PROJECT, element, paragraphs, alone });
+    return (item as { items: MenuItem[] }).items;
+  };
+  /** What each paragraph of a text says of where the numberings are started and stopped. */
+  const turned = (p: Project, id: string) =>
+    p.blocksOf(id).map((block) => (block as ParagraphBlock).numberings);
+  const [START, STOP] = [{ C: { from: true } }, { C: { from: false } }];
 
-  it('has those that reach them, ticked where they hold, and turns them on and off there alone', () => {
-    const { p, ids } = projectOf([verse('a'), paragraph([words('b')]), verse('c')]);
-    p.addNumberings(PROJECT, [
-      { ...L, kinds: { text: false } },
-      { id: 'C', name: 'Chosen', numbers: 'lines', chosen: true },
-    ]);
+  it('has those that reach them, ticked where they are on for all of them, and turns them on and off for exactly those', () => {
+    const { p, ids } = projectOf([verse('a'), verse('b'), verse('c'), verse('d')]);
     const [id] = ids;
-    const held = () =>
-      p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
-    expect(stands(itemsOf(p, at(id, 0, 2)))).toEqual(['+Verse', '-Chosen', 'New…']);
-    press(itemsOf(p, at(id, 0)), 'Verse');
-    expect(held()).toEqual([{ L: false }, undefined, undefined]);
-    // Where it holds for some and not for others, it is not ticked, and is turned on for the others.
-    expect(stands(itemsOf(p, at(id, 0, 2)))[0]).toBe('-Verse');
-    press(itemsOf(p, at(id, 0, 2)), 'Verse');
-    expect(held()).toEqual([undefined, undefined, undefined]);
-    press(itemsOf(p, at(id, 0, 1)), 'Verse');
-    expect(held()).toEqual([{ L: false }, { L: false }, undefined]);
-    press(itemsOf(p, at(id, 2)), 'Chosen');
-    expect(held()[2]).toEqual({ C: true });
+    p.addNumberings(PROJECT, [L, C]);
+    expect(stands(itemsOf(p, id, ways(0, 2)))).toEqual(['+Verse', '-Chosen', 'New…']);
+    press(itemsOf(p, id, ways(1, 2)), 'Chosen');
+    expect(turned(p, id)).toEqual([undefined, START, undefined, STOP]);
+    expect(stands(itemsOf(p, id, ways(1, 2)))[1]).toBe('+Chosen');
+    // Where it is on for some and not for others, it is not ticked, and is turned on for all of them.
+    expect(stands(itemsOf(p, id, ways(2, 3)))[1]).toBe('-Chosen');
+    press(itemsOf(p, id, ways(1)), 'Chosen');
+    expect(turned(p, id)).toEqual([undefined, undefined, START, STOP]);
+    // Each is one step.
     p.undo();
-    expect(held()).toEqual([{ L: false }, { L: false }, undefined]);
+    expect(turned(p, id)).toEqual([undefined, START, undefined, STOP]);
+    p.undo();
+    expect(turned(p, id)).toEqual([undefined, undefined, undefined, undefined]);
   });
 
-  it('says where it holds, and leaves to its kinds what is counted there', () => {
-    const { p, ids } = projectOf([
-      paragraph([words('Nurse')], 'speaker'),
-      verse('a'),
-      paragraph([words('b')]),
-    ]);
-    const [id] = ids;
-    p.addNumberings(PROJECT, [{ ...L, chosen: true, kinds: { text: false } }]);
-    const held = () =>
-      p.blocksOf(id).map((block) => (block.kind === 'paragraph' ? block.numberings : null));
-    const on = { L: true };
-    press(itemsOf(p, at(id, 0, 1)), 'Verse');
-    expect([held(), lines(p)]).toEqual([[on, on, undefined], ['1']]);
-    // Where only such are selected as it does not count, it is told whether it is on there.
-    expect(stands(itemsOf(p, at(id, 0)))[0]).toBe('+Verse');
-    press(itemsOf(p, at(id, 0)), 'Verse');
-    expect(held()).toEqual([undefined, on, undefined]);
-    expect(stands(itemsOf(p, at(id, 0)))[0]).toBe('-Verse');
-    // Among others that it counts, they say nothing of that.
-    expect(stands(itemsOf(p, at(id, 0, 1, 2)))[0]).toBe('+Verse');
-    press(itemsOf(p, at(id, 2)), 'Verse');
-    expect([held(), lines(p)]).toEqual([[undefined, on, on], ['1']]);
-    // Ticked, that kind is counted where it is on.
-    p.changeNumbering(PROJECT, 'L', { kinds: undefined });
-    expect(lines(p)).toEqual(['1', '2']);
-    press(itemsOf(p, at(id, 0, 1, 2)), 'Verse');
-    expect([held(), lines(p)]).toEqual([[undefined, undefined, undefined], []]);
-  });
-
-  it('asks for a new one that counts the kinds that say themselves that they are, and what is in a table where that is marked', () => {
-    const { p, ids } = projectOf([
-      paragraph([words('Nurse')], 'speaker'),
-      paragraph([words('Enter all.')], 'direction'),
-      paragraph([words('a')]),
-      { kind: 'table', id: 't', width: 0, rows: [[cellOf([paragraph([words('b')])])]] },
-    ]);
-    const chorus = p.createPassageKind({
-      ...{ name: 'Chorus', family: 'paragraph', basedOn: 'speaker' },
-    })!;
-    const song = p.createPassageKind({ name: 'Song', family: 'paragraph', basedOn: 'line' })!;
-    const asks = (paragraphs: { element: string; steps: Step[] }[], kinds: string[]) => {
-      const item = numberingItem({ project: p, at: PROJECT, paragraphs, kinds });
-      press((item as { items: MenuItem[] }).items, t('number-new-numbering'));
-      return asked.anew.mock.lastCall![0] as { paragraphs: unknown; kinds: string[] };
-    };
-    const [id] = ids;
-    const all = ['speaker', 'direction', 'text', chorus, song];
-    // It is turned on for all that is marked, so that one that is ticked is counted.
-    expect(asks(at(id, 0, 1, 2), all)).toMatchObject({
-      ...{ paragraphs: at(id, 0, 1, 2), kinds: ['text', song] },
-    });
-    expect(asks(at(id, 0), ['speaker']).kinds).toEqual([]);
-    const cell = { element: id, steps: [{ block: 3 }, { cell: [0, 0] }, { block: 0 }] as Step[] };
-    expect(asks([cell], ['text']).kinds).toEqual(['text', TABLES]);
-    // So it is counted where it stands.
-    const draft = heldDraft(['text', TABLES], p.passageKinds);
-    expect(draft).toMatchObject({ chosen: true, kinds: { [TABLES]: true, line: false } });
-    p.addNumbering(PROJECT, draft, 'N');
-    p.holdNumbering([cell], 'N', true);
+  it('turns one on for the last of a text alone, so that it is on in none that follows', () => {
+    const { p, ids } = projectOf([verse('a'), verse('b')], [verse('c')]);
+    p.addNumberings(PROJECT, [C]);
+    press(itemsOf(p, ids[0], ways(1)), 'Chosen');
+    expect(turned(p, ids[0])).toEqual([undefined, { C: { from: true, after: false } }]);
     expect(lines(p)).toEqual(['1']);
+    expect(stands(itemsOf(p, ids[1], ways(0)))[0]).toBe('-Chosen');
   });
 
-  it('has one that is turned off for the element in grey, and asks for a new one', () => {
+  it('turns one on, and off, from the paragraph on that the cursor is in, also in the texts that follow', () => {
+    const { p, ids } = projectOf([verse('a'), verse('b')], [verse('c'), verse('d')]);
+    p.addNumberings(PROJECT, [C]);
+    press(itemsOf(p, ids[0], ways(1), true), 'Chosen');
+    expect([turned(p, ids[0]), lines(p)]).toEqual([
+      [undefined, START],
+      ['1', '2', '3'],
+    ]);
+    expect(stands(itemsOf(p, ids[1], ways(1), true))[0]).toBe('+Chosen');
+    press(itemsOf(p, ids[1], ways(1), true), 'Chosen');
+    expect([turned(p, ids[1]), lines(p)]).toEqual([
+      [undefined, STOP],
+      ['1', '2'],
+    ]);
+    p.undo();
+    expect(lines(p)).toEqual(['1', '2', '3']);
+  });
+
+  it('is ticked by those of them that it counts, and by the others where it counts none', () => {
+    const nurse = paragraph([words('Nurse')], 'speaker');
+    const { p, ids } = projectOf([nurse, verse('a'), paragraph([words('b')])]);
+    const [id] = ids;
+    p.addNumberings(PROJECT, [C]);
+    press(itemsOf(p, id, ways(0, 1)), 'Chosen');
+    press(itemsOf(p, id, ways(0)), 'Chosen');
+    expect(turned(p, id)).toEqual([undefined, START, STOP]);
+    const ticked = [ways(0), ways(0, 1), ways(0, 1, 2)].map(
+      (some) => stands(itemsOf(p, id, some))[0],
+    );
+    expect(ticked).toEqual(['-Chosen', '+Chosen', '-Chosen']);
+  });
+
+  it('asks for a new one that is to be started for them, or from the one that the cursor is in', () => {
+    const table: Block = {
+      ...{ kind: 'table', id: 't', width: 0, rows: [[cellOf([paragraph([words('b')])])]] },
+    };
+    const { p, ids } = projectOf([verse('a'), verse('b'), table]);
+    const [id] = ids;
+    const [some, cell]: Step[][][] = [ways(0, 1), [[{ block: 2 }, { cell: [0, 0] }, { block: 0 }]]];
+    press(itemsOf(p, id, some), t('number-new-numbering'));
+    expect(asked.anew).toHaveBeenLastCalledWith({
+      ...{ project: p, at: PROJECT, element: id },
+      ...{ started: { paragraphs: some, alone: false }, inTable: false },
+    });
+    press(itemsOf(p, id, cell, true), t('number-new-numbering'));
+    expect(asked.anew.mock.lastCall![0]).toMatchObject({
+      ...{ started: { paragraphs: cell, alone: true }, inTable: true },
+    });
+  });
+
+  it('has one that is turned off for the element in grey, and is not there where there is no paragraph', () => {
     const { p, ids } = projectOf([verse('a')]);
     p.addNumberings(PROJECT, [L]);
     p.turnNumbering(ids[0], 'L', false);
-    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['-Verse (grey)', 'New…']);
-    press(itemsOf(p, at(ids[0], 0)), t('number-new-numbering'));
-    expect(asked.anew).toHaveBeenCalledWith({
-      project: p,
-      at: PROJECT,
-      element: ids[0],
-      paragraphs: at(ids[0], 0),
-      kinds: ['line'],
-    });
-    expect(
-      numberingItem({ project: p, at: PROJECT, paragraphs: at(ids[0], 9), kinds: [] }),
-    ).toBeNull();
+    expect(stands(itemsOf(p, ids[0], ways(0)))).toEqual(['-Verse (grey)', 'New…']);
+    const none = { project: p, at: PROJECT, element: ids[0], paragraphs: ways(9), alone: true };
+    expect(numberingItem(none)).toBeNull();
   });
 
   it('has the list of the element whose text it is, where the window has its properties', () => {
     const { p, ids } = projectOf([verse('a')]);
     writeBody(p.fragment(PROJECT, 'body')!, [verse('b')]);
     p.addNumberings(PROJECT, [L]);
-    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['+Verse', 'New…']);
+    const items = (element: string) => itemsOf(p, element, ways(0), true);
+    expect(stands(items(ids[0]))).toEqual(['+Verse', 'New…']);
     viewing.there = true;
     onTestFinished(() => {
       viewing.there = false;
       aboutDocumentUi.close();
     });
-    expect(stands(itemsOf(p, at(ids[0], 0)))).toEqual(['+Verse', 'New…', 'This element…']);
-    press(itemsOf(p, at(ids[0], 0)), 'This element…');
+    expect(stands(items(ids[0]))).toEqual(['+Verse', 'New…', 'This element…']);
+    press(items(ids[0]), 'This element…');
     expect(aboutDocumentUi.request).toEqual({ project: p, at: ids[0], section: 'numbering' });
-    press(itemsOf(p, at(PROJECT, 0)), 'The whole document…');
+    press(items(PROJECT), 'The whole document…');
     expect(aboutDocumentUi.request).toEqual({ project: p, at: PROJECT, section: 'numbering' });
   });
 });

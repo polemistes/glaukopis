@@ -14,7 +14,8 @@ function linesShown(p: Element): Node[][] {
   for (const node of p.childNodes) {
     const is = (css: string) => node instanceof Element && node.matches(css);
     if (is('.hard-break')) out.push([]);
-    else if (!is('.linemark, .line-number, .line-margin, .run-label')) out.at(-1)!.push(node);
+    else if (!is('.linemark, .line-number, .line-margin, .run-label, .numbering-turns'))
+      out.at(-1)!.push(node);
   }
   return out;
 }

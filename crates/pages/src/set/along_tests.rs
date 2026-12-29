@@ -508,10 +508,10 @@ fn the_map_has_every_line_that_a_number_can_be_said_of() {
 }
 
 #[test]
-fn where_a_numbering_is_turned_on_the_kinds_that_are_ticked_are_counted() {
-    let on = |block: Block| {
+fn where_a_numbering_is_started_the_kinds_that_are_ticked_are_counted_until_it_is_stopped() {
+    let turned = |block: Block, on: bool| {
         let Block::Paragraph { name, content, .. } = block else { panic!() };
-        let said = json!({"kind": "paragraph", "name": name, "content": content, "numberings": {"n": true}});
+        let said = json!({"kind": "paragraph", "name": name, "content": content, "numberings": {"n": {"from": on}}});
         serde_json::from_value::<Block>(said).unwrap()
     };
     let by_hand = |said: Value| Inline::Place {
@@ -526,12 +526,12 @@ fn where_a_numbering_is_turned_on_the_kinds_that_are_ticked_are_counted() {
             _ => by_hand(json!({"counted": true})),
         };
         let all = vec![
-            on(kind("speaker", vec![text("Nurse")])),
-            on(para(vec![text("Who is there?")])),
-            on(para(vec![text("A friend.")])),
-            on(kind("speaker", vec![mark, text("All")])),
-            para(vec![text("Of whom?")]),
-            on(para(vec![text("Of the house.")])),
+            turned(kind("speaker", vec![text("Nurse")]), true),
+            para(vec![text("Who is there?")]),
+            para(vec![text("A friend.")]),
+            kind("speaker", vec![mark, text("All")]),
+            turned(para(vec![text("Of whom?")]), false),
+            turned(para(vec![text("Of the house.")]), true),
         ];
         let kinds = json!({"text": true, "speaker": false});
         let said = json!({"numbers": numbers, "every": 1, "chosen": true, "kinds": kinds});

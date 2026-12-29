@@ -18,7 +18,7 @@
 import * as Y from 'yjs';
 import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem } from '$lib/api/text';
-import { numberingsHeldIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
+import { numberingsTurnedIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
 import { baseOf, factsOf, isDraft, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
@@ -283,7 +283,7 @@ function lineMarkOf(el: Y.XmlElement): InlineLineMark {
 
 /**
  * A paragraph from an element that holds inline content, with what is said
- * of it: its kind, its indent, and which numberings are turned on and off for it.
+ * of it: its kind, its indent, and which numberings are started and stopped at it.
  * A paragraph of the shape before kept a number and its margin words on itself: those
  * become a line mark at its start, where it has none.
  */
@@ -294,7 +294,7 @@ function paragraphOf(el: Y.XmlElement): ParagraphBlock {
   if (saysAnything(old) && content[0]?.kind !== 'linemark') content.unshift(old);
   return paragraph(content, name, {
     indent: indentOf(el.getAttribute('indent') as unknown),
-    numberings: numberingsHeldIn(el.getAttribute('numberings') as unknown) ?? undefined,
+    numberings: numberingsTurnedIn(el.getAttribute('numberings') as unknown) ?? undefined,
     new: (el.getAttribute('new') as unknown) === true ? true : undefined,
     done: (el.getAttribute('done') as unknown) === true ? true : undefined,
     short: text(el.getAttribute('short') as unknown).trim() || undefined,

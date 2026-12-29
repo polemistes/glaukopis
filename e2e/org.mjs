@@ -44,7 +44,7 @@ function projectFolders(data) {
 const pastedHtml = (work) =>
   [
     '<p data-pm-slice="0 0 []" data-kind="speaker">Nurse</p>',
-    `<p data-kind="line" data-numberings='${JSON.stringify({ n1: true })}'><span class="linemark" data-numbers='${JSON.stringify({ n1: { number: '312' } })}'></span>If only the Argo had never flown<br>through the dark Clashing Rocks</p>`,
+    `<p data-kind="line" data-numberings='${JSON.stringify({ n1: { from: true } })}'><span class="linemark" data-numbers='${JSON.stringify({ n1: { number: '312' } })}'></span>If only the Argo had never flown<br>through the dark Clashing Rocks</p>`,
     '<p data-kind="quote"><span data-numbering="n2" class="place-number"></span>Sing, goddess, the wrath of Achilles.</p>',
     '<p data-kind="item">The ship</p>',
     '<p data-kind="item">The fleece</p>',

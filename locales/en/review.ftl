@@ -65,7 +65,7 @@ review-numbering-changed = Numbering “{ $name }” changed
 # For an element and what is under it.
 review-numbering-off = Numbering “{ $name }” turned off
 review-numbering-on = Numbering “{ $name }” turned on
-review-numbering-held = Numbering “{ $name }” turned on or off for paragraphs
+review-numbering-turned = Numbering “{ $name }” started or stopped in the text
 review-numbering-ordered = Numberings in another order
 # Where a change is: the name of the element.
 review-in = In “{ $element }”

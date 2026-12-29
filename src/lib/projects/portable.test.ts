@@ -72,10 +72,10 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
     paragraph([t('In a kind of my own.')], own.passage),
     paragraph([t('Sing, goddess.')], 'epigraph'),
     { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2' },
-    paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: true } }),
+    paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: { from: true } } }),
     paragraph([linemark({ number: '1' }), t('If only the Argo')], 'line', {
       indent: 1,
-      numberings: { L: true },
+      numberings: { L: { after: false } },
     }),
     paragraph([t('If only.')], 'dialogue'),
     {
@@ -442,7 +442,7 @@ describe('elements to another project', () => {
         'line',
         {
           indent: 0,
-          numberings: { v: true, l: false },
+          numberings: { v: { from: true, after: false }, l: { from: false } },
         },
       ),
       para({ kind: 'crossref', target: scene, form: 'numbering', numbering: 'v' }),

@@ -26,8 +26,6 @@ editor-direction-hint = Ce se face pe scenă: pe un rând separat sau ca cuvinte
 ## run), named by the kind; its menu says what is said of them.
 editor-run-select = Selectează aceste paragrafe
 editor-run-to-text = Fă din ele text
-editor-run-begin = Începe aici un șir nou
-editor-run-join = Unește cu șirul dinainte
 editor-kinds-text = Text
 editor-kinds-quotation = Citat
 editor-kinds-verse = Versuri

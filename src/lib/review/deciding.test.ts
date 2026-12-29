@@ -663,7 +663,7 @@ describe('a change of a numbering', () => {
         lineMark({ L: { counted: false } }),
         'the wrath',
       ],
-      { kind: 'line', numberings: { L: true } },
+      { kind: 'line', numberings: { L: { from: true, after: false } } },
     ),
   ];
   const numbered = async () => {
@@ -706,11 +706,14 @@ describe('a change of a numbering', () => {
     const turned = () => {
       b.turnNumbering(part, 'L', true);
       b.turnNumbering(part, 'V', false);
-      const paragraphs = [0, 1].map((block) => ({ element: PROJECT, steps: [{ block }] }));
-      b.holdNumbering(paragraphs, 'L', false);
+      // Started at the first and not at the second, after which it is stopped as it was.
+      b.turnNumberingAt(PROJECT, 'L', [
+        { steps: [{ block: 0 }], from: true },
+        { steps: [{ block: 1 }], from: null },
+      ]);
     };
     expect(await bo(turned)).toEqual([
-      'numbering-held L bo 0',
+      'numbering-turned L bo 0',
       'numbering-on L bo 0',
       'numbering-off V bo 0',
     ]);

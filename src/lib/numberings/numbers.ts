@@ -15,7 +15,7 @@ import {
 import type { Reached } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
-import { numbersOfTexts, unitsOfText, type NumberedText } from './counted.svelte';
+import { countedBefore, numbersOfTexts, unitsOfText, type NumberedText } from './counted.svelte';
 import { allTicked } from './settings';
 
 /** A number, or a line that has none, and the element whose text it is in. */
@@ -89,7 +89,7 @@ export function comesFirst(project: Project, at: string, number: NumberIn): bool
   return false;
 }
 
-/** The numbers of the lines of a paragraph from one letter to another: of the lines, of the paragraph and its passage, and those that stand among the words `among` is about. */
+/** The numbers of the lines of a paragraph from one letter to another: of the lines, of the paragraph and its stretch, and those that stand among the words `among` is about. */
 export function numbersOfLines(
   { numbers, reaching }: Pick<NumberedText, 'numbers' | 'reaching'>,
   steps: readonly Step[],
@@ -105,7 +105,7 @@ export function numbersOfLines(
   });
 }
 
-/** Of something in a text that a numbering holds for and does not count: a number that is none, which can be given it by hand. */
+/** Of something in a text that a numbering is on for and does not count: a number that is none, which can be given it by hand. */
 export const noNumber = (
   one: Pick<NumberAt, 'n' | 'spot' | 'position'>,
 ): NumberAt & { usually: Usually } => ({
@@ -114,7 +114,7 @@ export const noNumber = (
 });
 
 /**
- * What in the text of an element a numbering holds for and does not count, as its kind is not ticked, or as it stands in a
+ * What in the text of an element a numbering is on for and does not count, as its kind is not ticked, or as it stands in a
  * table where that is not. It is asked for where a menu is opened, by the rule itself with all kinds ticked, and is among the
  * numbers nowhere else: no room is kept beside such lines, and no number is dragged to them.
  */
@@ -133,7 +133,7 @@ function uncountedIn(project: Project, at: string, element: string): NumberAt[] 
     ({ holds, said }) => holds || Object.keys(said).length,
   );
   const keys = new Set(told.map(keyOf));
-  /** A passage is one that is counted also where that begins further down in it, after a paragraph of another kind. */
+  /** A stretch is one that is counted also where that begins further down in it, after a paragraph of another kind. */
   const isTold = (unit: Unit) =>
     keys.has(keyOf(unit)) ||
     (!!unit.upto &&
@@ -143,7 +143,8 @@ function uncountedIn(project: Project, at: string, element: string): NumberAt[] 
           compareSpots(spot, unit.spot) >= 0 &&
           compareSpots({ ...spot, at: 0 }, { steps: unit.upto!, at: 0 }) <= 0,
       ));
-  return unitsOf(project.blocksOf(element), false, ticked, own).flatMap((unit) => {
+  const before = countedBefore(project, at, element);
+  return unitsOf(project.blocksOf(element), false, ticked, own, before).units.flatMap((unit) => {
     const of = byNumber.get(unit.n)!;
     if (!unit.holds || of.numbers === 'places' || isTold(unit)) return [];
     return [noNumber({ n: unit.n, spot: unit.spot, position: positionOf(of) })];
@@ -152,7 +153,7 @@ function uncountedIn(project: Project, at: string, element: string): NumberAt[] 
 
 /**
  * The numbers that the menu of some lines of a text is about: those that `taken` takes of all numbers there, `more` of them being
- * known by the pages alone. Where a numbering has none for any of the lines, though it holds there, they are lines of kinds that
+ * known by the pages alone. Where a numbering has none for any of the lines, though it is on there, they are lines of kinds that
  * it does not count, and those are what is meant: each is there with no number, to be given one. Among others that are counted
  * they are passed over, as a speaker among the lines of a verse.
  */

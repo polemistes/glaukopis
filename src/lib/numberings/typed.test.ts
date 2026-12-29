@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Numbering } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
-import { unitsOf, type Reaching } from '$lib/project/model/numberings';
+import { countText, NOTHING_COUNTED, unitsOf, type Reaching } from '$lib/project/model/numberings';
 import { linemark, paragraph } from '$lib/project/model/text';
 import {
   becomingOf,
@@ -119,6 +119,17 @@ describe('what is like a number that was typed', () => {
     ]);
   });
 
+  it('is found only where the numbering is on that it is to be of', () => {
+    const turned = (words: string, from: boolean): Block => ({
+      ...paragraph(line(words)),
+      numberings: { L: { from } },
+    });
+    const blocks = [p('[1] a'), turned('[2] b', true), p('[3] c'), turned('[4] d', false)];
+    const texts = [{ element: 'e', blocks, on: false }];
+    const all = findLike(texts, like('[1] a', '[1]')!, [], { id: 'L' });
+    expect(numbers(all)).toEqual(['2', '3']);
+  });
+
   it('goes out of the text with one of the two spaces that it stood between', () => {
     const cases: [words: string, selected: string, left: string][] = [
       ['[1] In the [2] beginning[3] was', '[1]', '|In the |beginning| was'],
@@ -176,12 +187,12 @@ describe('what the numbers that were typed become', () => {
     without: string[] = [],
   ) {
     const reaching: Reaching[] = [...others, of].map((one, n) => ({ n, of: one }));
-    const all = texts.map((blocks, n) => ({
-      element: `e${n}`,
-      blocks,
-      reaching,
-      units: unitsOf(blocks, false, reaching),
-    }));
+    let counted = NOTHING_COUNTED;
+    const all = texts.map((blocks, n) => {
+      const found = unitsOf(blocks, false, reaching, [], counted);
+      counted = countText(found, reaching, counted).after;
+      return { element: `e${n}`, blocks, reaching, found };
+    });
     const typed = findLike(all, selected).filter(({ number }) => !without.includes(number));
     const becomes = becomingOf(all, reaching.at(-1)!, typed);
     return typed.map((one) => {
@@ -240,23 +251,23 @@ describe('what the numbers that were typed become', () => {
     expect(made([[marked]], like('[7]', '[7]')!, lines)).toEqual(['7 {"number":"7"}']);
   });
 
-  it('are those of the passages they stand in, or that begin right after where nothing else is there', () => {
-    const passages: Numbering = { id: 'S', numbers: 'passages' };
-    const poem = (...stanzas: string[]) => stanzas.map((stanza) => p(stanza, 'line'));
-    const found = (...blocks: Block[]) => made([blocks], like('[1]', '[1]')!, passages);
-    expect(found(...poem('a', 'b [3]'), p('Text.'), ...poem('c', 'd [4]'))).toEqual([
+  it('are those of the stretches they stand in, or that have their number right after where nothing else is there', () => {
+    const stretches: Numbering = { id: 'S', numbers: 'passages' };
+    const poem = (...stanzas: string[]): Block[] =>
+      stanzas.map((stanza, n) => ({
+        ...paragraph(line(stanza), 'line'),
+        ...(n ? {} : { numberings: { S: { from: true } } }),
+      }));
+    const found = (...texts: Block[][]) => made(texts, like('[1]', '[1]')!, stretches);
+    expect(found([...poem('a', 'b [3]'), p('Text.'), ...poem('c', 'd [4]')])).toEqual([
       '3 {"number":"3"}',
       '4',
     ]);
-    // Of two in one passage it is the last, for both.
-    expect(found(...poem('a [3]', 'b [5]'))).toEqual(['5 {"number":"5"}', '5 {"number":"5"}']);
-    expect(found(p('[3]'), p(''), ...poem('a'))).toEqual(['3 {"number":"3"}']);
-    // Text is no passage by itself: it is one where it has a number of its own.
-    expect(found(p('So it goes [3]'), ...poem('a [4]'))).toEqual([
-      '3 {"number":"3","counted":true}',
-      '4',
-    ]);
-    expect(found(p('[3]'), p('So it goes'), ...poem('a'))).toEqual(['nothing']);
+    // Of two in one stretch it is the last, for both.
+    expect(found(poem('a [3]', 'b [5]'))).toEqual(['5 {"number":"5"}', '5 {"number":"5"}']);
+    expect(found([p('[3]'), p(''), p('So it goes')])).toEqual(['3 {"number":"3"}']);
+    // One that goes on from a text before has its number there, and not where this stands.
+    expect(found(poem('a'), [p('b [3]')])).toEqual(['nothing']);
   });
 
   it('are those of the line, or the paragraph, that comes right after where they stood alone', () => {

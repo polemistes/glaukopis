@@ -23,10 +23,13 @@ export interface NewNumberingAsked {
   at: string;
   /** The element that it is to belong to, where nothing else is chosen. */
   element: string;
-  /** It is to hold for these paragraphs alone. */
-  paragraphs?: { element: string; steps: Step[] }[];
-  /** The kinds that it is to count, with `TABLES` among them where they stand in a table. */
-  kinds?: string[];
+  /**
+   * It is to be started in the text of the element, and not at the top of what it belongs to: for exactly these paragraphs, by
+   * the way to each, or, with the cursor `alone`, from the first of them on.
+   */
+  started?: { paragraphs: Step[][]; alone: boolean };
+  /** They stand in a table: it is to count what stands in one. */
+  inTable?: boolean;
 }
 
 class NumberingUi {

@@ -4,7 +4,7 @@
  * read from there in `project/model/text.ts`.
  */
 
-import type { NumberingsHeld, NumberSaid, NumbersSaid } from './numberings';
+import type { NumberingsTurned, NumberSaid, NumbersSaid } from './numberings';
 
 /** One work cited, with what is said about the place in it. */
 export interface CiteItem {
@@ -186,8 +186,8 @@ export interface ParagraphBlock {
   kind: 'paragraph';
   name: string;
   indent: number;
-  /** Which numberings are turned on or off for it alone, by their ids. */
-  numberings?: NumberingsHeld;
+  /** Which numberings are started and stopped at it, by their ids. */
+  numberings?: NumberingsTurned;
   /** Begins a new run of its kind. */
   new?: true;
   /** A point to tick that is ticked. */

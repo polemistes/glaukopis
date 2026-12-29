@@ -13,7 +13,7 @@ import {
 } from '$lib/project/model/numberings-reach';
 import type { Project } from '$lib/project/model/project.svelte';
 import { subtree } from '$lib/project/model/tree';
-import { numbersOfTexts, unitsOfText } from './counted.svelte';
+import { foundInText, numbersOfTexts, onBeforeText } from './counted.svelte';
 import { asOneStep, placingMade } from './putting.svelte';
 import { becomingOf, findLike, type Like, type TextCounted, type Typed } from './typed';
 
@@ -42,7 +42,11 @@ export function typedLike(project: Project, at: string, like: Like, by: Reached 
     holding(numberingsReaching(project, id, ofType)).some((one) => keyOf(one) === keyOf(reached));
   const texts = subtree(project.tree(), reached.at ?? at)
     .filter(isIts)
-    .map((element) => ({ element, blocks: project.blocksOf(element) }));
+    .map((element) => ({
+      element,
+      blocks: project.blocksOf(element),
+      on: onBeforeText(project, at, element, reached.of),
+    }));
   return findLike(texts, like, project.passageKinds, reached.of);
 }
 
@@ -62,7 +66,7 @@ function textsWith(project: Project, at: string, reached: Reached, typed: readon
       element,
       blocks: project.blocksOf(element),
       reaching: under.has(element) ? [...reaching, { n, of: reached.of }] : reaching,
-      units: unitsOfText(project, at, element),
+      found: foundInText(project, at, element),
     };
   });
   const known = new Set(ids);
@@ -72,7 +76,7 @@ function textsWith(project: Project, at: string, reached: Reached, typed: readon
       element,
       blocks: project.blocksOf(element),
       reaching: [{ n, of: reached.of }],
-      units: [],
+      found: { units: [], stands: {} },
       apart: true,
     });
   return { n, texts: all };

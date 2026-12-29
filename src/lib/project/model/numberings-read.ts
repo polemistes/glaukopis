@@ -1,13 +1,14 @@
 /**
  * What is kept of numberings, read: a numbering of an element, what is said by hand at a line or a place, and which
- * numberings are turned on or off for a paragraph. What cannot be read of one is left out, and takes nothing else with it.
+ * numberings are started and stopped at a paragraph. What cannot be read of one is left out, and takes nothing else with it.
  */
 
 import {
   NUMBER_POSITIONS,
   NUMBERS,
   type Numbering,
-  type NumberingsHeld,
+  type NumberingsTurned,
+  type NumberingTurned,
   type NumberPosition,
   type NumbersAgain,
   type NumberSaid,
@@ -51,16 +52,35 @@ export function numbersSaidIn(value: unknown): NumbersSaid | null {
   return Object.keys(out).length ? out : null;
 }
 
-/** The numberings that are turned on or off for a paragraph; nothing where none is. */
-export function numberingsHeldIn(value: unknown): NumberingsHeld | null {
-  const out: NumberingsHeld = {};
+/** Where one numbering is started and stopped at a paragraph; nothing where that is nothing. */
+export function numberingTurnedIn(value: unknown): NumberingTurned | null {
+  const said = recordOf(value);
+  const out: NumberingTurned = {};
+  if (typeof said?.from === 'boolean') out.from = said.from;
+  if (typeof said?.after === 'boolean') out.after = said.after;
+  return Object.keys(out).length ? out : null;
+}
+
+/** The numberings that are started and stopped at a paragraph; nothing where none is. */
+export function numberingsTurnedIn(value: unknown): NumberingsTurned | null {
+  const out: NumberingsTurned = {};
+  for (const [id, one] of Object.entries(recordOf(value) ?? {})) {
+    const turned = numberingTurnedIn(one);
+    if (id && turned) out[id] = turned;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** What is ticked and what is not, by names, as the kinds that a numbering counts; nothing where nothing is said. */
+export function ticksIn(value: unknown): Record<string, boolean> | null {
+  const out: Record<string, boolean> = {};
   for (const [id, on] of Object.entries(recordOf(value) ?? {}))
     if (id && typeof on === 'boolean') out[id] = on;
   return Object.keys(out).length ? out : null;
 }
 
 function againIn(value: unknown): NumbersAgain | undefined {
-  if (value === 'page' || value === 'element' || value === 'passage') return value;
+  if (value === 'page' || value === 'element' || value === 'start') return value;
   const at = words(recordOf(value)?.at);
   return at ? { at } : undefined;
 }
@@ -88,7 +108,7 @@ export function numberingIn(value: unknown): Numbering | null {
   if (position) out.position = position;
   const again = againIn(said.again);
   if (again) out.again = again;
-  const kinds = numberingsHeldIn(said.kinds);
+  const kinds = ticksIn(said.kinds);
   if (kinds) out.kinds = kinds;
   const look = recordOf(said.look);
   if (look && Object.keys(look).length) out.look = look;

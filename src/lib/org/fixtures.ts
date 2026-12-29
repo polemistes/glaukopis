@@ -446,7 +446,7 @@ const numberings: Numbering[] = [
       table: true,
       'a kind that is gone': false,
     },
-    ...{ empty: true, again: 'passage', first: 'always' },
+    ...{ empty: true, again: 'start', first: 'always' },
   },
   { id: 'n-lines2', numbers: 'lines', again: 'element' },
   {
@@ -456,7 +456,7 @@ const numberings: Numbering[] = [
   { ...{ id: 'n-page', name: 'Lines', numbers: 'page-lines' }, again: 'page' },
 ];
 
-/** What a text says of numberings: at places, of its lines, and by which are turned on and off for a paragraph. */
+/** What a text says of numberings: at places, of its lines, and where they are started and stopped, from a paragraph on and after it. */
 const numbered: Block[] = [
   p([
     ...[
@@ -487,20 +487,25 @@ const numbered: Block[] = [
       ...[t('of Achilles')],
     ],
     'line',
-    { numberings: { 'n-lines': true, 'n-lines2': false } },
+    { numberings: { 'n-lines': { from: true }, 'n-lines2': { from: false } } },
   ),
-  p([t('A second stanza')], 'line', { numberings: { 'n-lines': true, 'n-lines2': false } }),
-  p([t('So it goes')], 'quote', { numberings: { lines: false } }),
+  p([t('A second stanza')], 'line', {
+    numberings: { 'n-lines2': { from: true, after: false }, 'n-lines': { from: true } },
+  }),
+  p([t('A third')], 'line', {
+    numberings: { 'n-verse': { from: true }, 'n-lines': { after: false } },
+  }),
+  p([t('So it goes')], 'quote', { numberings: { lines: { from: false, after: true } } }),
   p([t('and goes')], 'quote'),
-  p([t('A list')], 'item', { numberings: { 'n "§': true } }),
+  p([t('A list')], 'item', { numberings: { 'n "§': { from: true, after: false } } }),
   p([mark({ number: '5', numbers: { 'n-lines': { number: '7-9' } } }), t('of points')], 'numbered'),
-  p([t('return x;')], 'code', { numberings: { 'n-lines': true } }),
-  p([t('and more')], 'code', { numberings: { 'n-lines': true } }),
-  p([t('and none')], 'code', { new: true, numberings: { 'n-lines': true } }),
+  p([t('return x;')], 'code', { numberings: { 'n-lines': { from: true } } }),
+  p([t('and more')], 'code', { numberings: { 'n-lines': { after: false } } }),
+  p([t('and one')], 'code', { new: true, numberings: { 'n-lines': { from: true, after: false } } }),
   p([t('of these')], 'code'),
-  p([], 'break', { numberings: { 'n-lines': false } }),
-  p([t('Nurse')], 'speaker', { numberings: { 'n-lines': true } }),
-  p([t('The mast')], 'caption', { numberings: { 'n-lines': true } }),
+  p([], 'break', { numberings: { 'n-lines': { from: false } } }),
+  p([t('Nurse')], 'speaker', { numberings: { 'n-lines': { from: true } } }),
+  p([t('The mast')], 'caption', { numberings: { 'n-lines': { after: false } } }),
   {
     ...{ kind: 'table', id: 'numbered-table', width: 0 },
     rows: [
@@ -510,7 +515,7 @@ const numbered: Block[] = [
       ],
       [
         cell([p([mark({ numbers: { 'n-lines': { number: '9' } } }), t('of lines')])]),
-        cell([p([t('or not')], 'text', { numberings: { 'n-lines': false } })]),
+        cell([p([t('or not')], 'text', { numberings: { 'n-lines': { from: false } } })]),
       ],
     ],
   },
@@ -519,7 +524,7 @@ const numbered: Block[] = [
     left: [p([place('n-chapter', { number: '3' }), t('Μῆνιν ἄειδε')], 'line')],
     right: [
       p([mark({ numbers: { 'n-lines2': { number: '4-6' } } }), t('Sing')], 'line', {
-        numberings: { 'n-lines2': true },
+        numberings: { 'n-lines2': { from: true } },
       }),
     ],
   },

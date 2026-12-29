@@ -28,9 +28,9 @@ export interface KindFacts {
   counted: boolean;
   /** Whether the kind may also stand on a run of words, as a speaker and a direction may. */
   words?: boolean;
-  /** Whether paragraphs of it stand among those of another kind, and part no passage. */
+  /** Whether paragraphs of it stand among those of another kind, and do not part those under the name of that in the margin. */
   among?: boolean;
-  /** Whether paragraphs of it that stand together are no passage of themselves (`isPlain`). */
+  /** Whether paragraphs of it that stand together have no name of their kind in the margin (`isPlain`). */
   plain?: boolean;
   /** Whether it is no part of the text that is printed. */
   unprinted?: boolean;

@@ -21,7 +21,14 @@
  */
 
 import { Fragment, type Node } from 'prosemirror-model';
-import { TextSelection, type Selection } from 'prosemirror-state';
+import {
+  TextSelection,
+  type EditorState,
+  type Selection,
+  type Transaction,
+} from 'prosemirror-state';
+import type { NumberingsTurned } from '$lib/api/numberings';
+import { numberingsParted } from '$lib/editor/base/numberings-parted';
 import { titleSchema } from '$lib/project/model/schema';
 
 /** The marks a name may have: those of the title's schema. */
@@ -103,6 +110,8 @@ export interface Heading {
   holds: string[];
   /** The position from which the old text is cut to its end: the end of what stays of the paragraph, or the start of the paragraph where nothing of it stays. */
   cutFrom: number;
+  /** What stays said, at what stays of the paragraph, of the numberings that are started and stopped there; nothing where none of it stays. */
+  stays?: NumberingsTurned | null;
 }
 
 /**
@@ -225,14 +234,26 @@ export function headingAt(doc: Node, from: number, to: number = from): Heading {
 
   const { words, holds } = wordsAndWhatElse(content.cut(first, last));
   const paragraph = trimmedStart(content.cut(endsAtBreak ? last + 1 : last));
+  const isStaying = cutFrom > $from.before(1);
+  const [stays, goes] = numberingsParted(block.attrs.numberings, !isStaying, !paragraph.size);
+  const rest = block.type.create({ ...block.attrs, numberings: goes }, paragraph);
   return {
     name: words,
-    body: (paragraph.size ? Fragment.from(block.copy(paragraph)) : Fragment.empty).append(
+    body: (paragraph.size ? Fragment.from(rest) : Fragment.empty).append(
       doc.content.cut($from.after(1)),
     ),
     holds,
     cutFrom,
+    ...(isStaying ? { stays } : {}),
   };
+}
+
+/** Cuts from the old text what is made an element of. */
+export function cutAt({ tr }: EditorState, { cutFrom, stays }: Heading): Transaction {
+  tr.delete(cutFrom, tr.doc.content.size);
+  return stays === undefined
+    ? tr
+    : tr.setNodeAttribute(tr.doc.resolve(cutFrom).before(1), 'numberings', stays);
 }
 
 /** Whether words are selected: a selection of text that is not empty, not a picture, the cells of a table or everything at once. */

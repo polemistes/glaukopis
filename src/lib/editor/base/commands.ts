@@ -20,7 +20,7 @@ import {
 } from 'prosemirror-state';
 import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
-import { captionSide, renamed, type BasedKind } from '$lib/project/model/families';
+import { captionSide, groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import { notify } from '$lib/ui/toast.svelte';
@@ -128,8 +128,8 @@ const KEEPS_INDENT = ['item', 'numbered', 'todo', 'line'];
  * The indent is kept where the kind is an item or a line of
  * verse, or based on one, and taken away otherwise; the numbering, the line
  * marks and every word stay, but for what paragraphs of a kind begin with
- * (`begins.ts`). Ticked is said of a point to tick only, and what stands for it in a list of a caption
- * only: each goes where the paragraph becomes of another kind. A kind of words is
+ * (`begins.ts`). Ticked is said of a point to tick only, that a list begins again of a point only, and what stands for it in a
+ * list of a caption only: each goes where the paragraph becomes of another kind. A kind of words is
  * toggled on the words instead, as `toggleKind` does. An id that is not in the catalogue is a
  * kind of the writer's own, which `own` says what it is based on.
  */
@@ -144,11 +144,13 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
       const keeps = KEEPS_INDENT.includes(catalogueKindOf(kind, own));
       const ticks = catalogueKindOf(kind, own) === 'todo';
       const isCaption = !!captionSide(kind, own);
+      const isList = groupingOf(kind, own) === 'list';
       for (const { node, pos } of paragraphs) {
         const attrs = {
           ...node.attrs,
           kind,
           indent: keeps ? node.attrs.indent : 0,
+          new: isList ? (node.attrs.new ?? null) : null,
           done: ticks ? (node.attrs.done ?? null) : null,
           short: isCaption ? (node.attrs.short ?? null) : null,
         };
@@ -156,6 +158,7 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
         if (
           attrs.kind !== node.attrs.kind ||
           attrs.indent !== node.attrs.indent ||
+          attrs.new !== (node.attrs.new ?? null) ||
           attrs.done !== (node.attrs.done ?? null) ||
           attrs.short !== (node.attrs.short ?? null)
         )

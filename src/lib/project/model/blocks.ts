@@ -17,7 +17,7 @@ import * as Y from 'yjs';
 import { FORM_OF_IMAGE_IN_CELL, formOfMark, formOfNode, formOfSaid, raiseForm } from './form';
 import { bodySchema, figureWidth, foundAttrs, GROUND, TARGET, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
-import { numberingsHeldIn, numberSaidIn, numbersSaidIn } from './numberings-read';
+import { numberingsTurnedIn, numberSaidIn, numbersSaidIn } from './numberings-read';
 import { newId } from '$lib/util/id';
 import { blocksText, indentOf, notesInBrackets } from './text';
 import type {
@@ -253,7 +253,7 @@ function lineMarkElement(m: InlineLineMark): Y.XmlElement {
 
 /**
  * A paragraph as the editors write one: its kind and indent always; which
- * numberings are turned on and off for it, whether it begins a new run, whether a point to tick is ticked and what stands for a caption in a
+ * numberings are started and stopped at it, whether it begins a new run, whether a point to tick is ticked and what stands for a caption in a
  * list only where said.
  */
 function paragraphElement(p: ParagraphBlock): Y.XmlElement {
@@ -262,7 +262,7 @@ function paragraphElement(p: ParagraphBlock): Y.XmlElement {
     {
       kind: p.name || 'text',
       indent: indentOf(p.indent),
-      numberings: numberingsHeldIn(p.numberings),
+      numberings: numberingsTurnedIn(p.numberings),
       new: p.new ? true : null,
       done: p.done ? true : null,
       short: p.short?.trim() || null,

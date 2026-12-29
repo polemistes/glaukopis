@@ -14,7 +14,7 @@ const BR = '<span class="hard-break"><br></span>';
 describe('a text as HTML', () => {
   it('draws a stanza: its lines parted, with what is said of each before it, and no numbers, which come where it is shown', () => {
     const html = blocksHtml([
-      paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: false } }),
+      paragraph([t('Nurse')], 'speaker', { indent: 0, numberings: { L: { from: false } } }),
       paragraph(
         [
           t('If only the Argo'),
@@ -30,7 +30,7 @@ describe('a text as HTML', () => {
       ),
     ]);
     expect(html).toBe(
-      '<p data-kind="speaker" data-numberings="{&quot;L&quot;:false}">Nurse</p>' +
+      '<p data-kind="speaker" data-numberings="{&quot;L&quot;:{&quot;from&quot;:false}}">Nurse</p>' +
         '<p data-kind="line" data-margins>If only the Argo' +
         BR +
         '<span class="line-margin" data-words="ia."></span>' +

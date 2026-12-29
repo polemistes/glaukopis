@@ -6,7 +6,6 @@
 import type { Node } from 'prosemirror-model';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import type { Numbering } from '$lib/api/numberings';
 import type { Block } from '$lib/api/text';
 import type { BasedKind } from '$lib/project/model/families';
 import { paragraphsOf } from '$lib/project/model/numberings';
@@ -40,7 +39,7 @@ function standingTogether(blocks: readonly Block[]): Together[] {
     let last = out.at(-1);
     if (last?.holder !== holder || last.next !== place)
       out.push((last = { first: n, holder, next: place, nodes: [] }));
-    const attrs = { kind: p.name, numberings: p.numberings ?? null, new: p.new ? true : null };
+    const attrs = { kind: p.name, new: p.new ? true : null };
     last.nodes.push(bodySchema.nodes.paragraph.create(attrs));
     last.next++;
     n++;
@@ -48,14 +47,13 @@ function standingTogether(blocks: readonly Block[]): Together[] {
   return out;
 }
 
-/** The names in a text. `reaching` are the numberings that hold in it. */
+/** The names in a text. */
 export function kindsNamed(
   blocks: readonly Block[],
   own: readonly (BasedKind & { name?: string })[],
-  reaching: readonly Numbering[],
 ): KindNamed[] {
   return standingTogether(blocks).flatMap(({ first, nodes }) =>
-    bracketsIn(bodySchema.nodes.doc.create(null, nodes), 0, own, reaching).map((run) => ({
+    bracketsIn(bodySchema.nodes.doc.create(null, nodes), 0, own).map((run) => ({
       paragraph: first + nodes.indexOf(run.paragraphs[0].node),
       words: wordsOfRun(run, (kind) => kindName(kind, own)),
     })),

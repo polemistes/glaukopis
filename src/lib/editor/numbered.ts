@@ -21,7 +21,7 @@ import { withinLines } from './base/changes';
 import { paragraphsIn } from './base/commands';
 import { lineAtPos } from './base/keys';
 import { farInto, paragraphsHere, placesIn, spotAt, type ParagraphHere } from './base/places';
-import { kindOfNode, linesOfNode, marksAnything } from './base/shape';
+import { linesOfNode, marksAnything } from './base/shape';
 import type { NumbersAlong } from './base/ui.svelte';
 
 interface Drawn {
@@ -246,14 +246,11 @@ export function numbersSelected(state: EditorState, along: NumbersAlong | undefi
   });
 }
 
-/** The paragraphs that are selected, or the one the cursor is in, by the way to each, and their kinds. */
+/** The paragraphs that are selected, or the one the cursor is in, by the way to each; and whether there is the cursor `alone`. */
 export function paragraphsSelected(state: EditorState): {
   paragraphs: { steps: Step[] }[];
-  kinds: string[];
+  alone: boolean;
 } {
-  const all = selectedHere(state);
-  return {
-    paragraphs: all.map(({ steps }) => ({ steps })),
-    kinds: [...new Set(all.map(({ node }) => kindOfNode(node)))],
-  };
+  const paragraphs = selectedHere(state).map(({ steps }) => ({ steps }));
+  return { paragraphs, alone: state.selection.empty };
 }

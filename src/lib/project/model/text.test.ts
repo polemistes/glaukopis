@@ -61,14 +61,14 @@ function el(
 }
 
 describe('the shape texts are written in', () => {
-  it('reads paragraphs of a kind with the numberings turned on and off for them, line marks and breaks', () => {
+  it('reads paragraphs of a kind with the numberings started and stopped at them, line marks and breaks', () => {
     const fragment = body(
       el('paragraph', {}, ['Plain.']),
       el('paragraph', { kind: 'text', indent: 0 }, ['Also plain.']),
-      el('paragraph', { kind: 'speaker', indent: 0, numberings: { L: true } }, ['Nurse']),
+      el('paragraph', { kind: 'speaker', indent: 0, numberings: { L: { from: true } } }, ['Nurse']),
       el(
         'paragraph',
-        { kind: 'line', indent: 1, numberings: { L: true }, new: true },
+        { kind: 'line', indent: 1, numberings: { L: { after: false } }, new: true },
         el('linemark', { number: '45', margin: 'ia.', indent: 2 }),
         ['If only'],
         el('hard_break', {}),
@@ -76,7 +76,11 @@ describe('the shape texts are written in', () => {
         ['the Argo'],
       ),
       el('pagebreak', { what: 'column' }),
-      el('paragraph', { kind: 'quote', indent: 0, numberings: { L: false } }, ['Sing.']),
+      el(
+        'paragraph',
+        { kind: 'quote', indent: 0, numberings: { L: { from: false }, S: true, T: {} } },
+        ['Sing.'],
+      ),
       el('pagebreak', { what: 'page' }),
     );
     expect(readBody(fragment)).toEqual([
@@ -84,7 +88,7 @@ describe('the shape texts are written in', () => {
       paragraph([t('Also plain.')]),
       paragraph([t('Nurse')], 'speaker', {
         indent: 0,
-        numberings: { L: true },
+        numberings: { L: { from: true } },
       }),
       paragraph(
         [
@@ -95,10 +99,10 @@ describe('the shape texts are written in', () => {
           t('the Argo'),
         ],
         'line',
-        { indent: 1, numberings: { L: true }, new: true },
+        { indent: 1, numberings: { L: { after: false } }, new: true },
       ),
       pagebreak('column'),
-      paragraph([t('Sing.')], 'quote', { indent: 0, numberings: { L: false } }),
+      paragraph([t('Sing.')], 'quote', { indent: 0, numberings: { L: { from: false } } }),
       pagebreak('page'),
     ]);
     // A line mark is no word, and a break no text.

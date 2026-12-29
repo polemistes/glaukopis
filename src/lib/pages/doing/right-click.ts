@@ -34,15 +34,20 @@ function onMarked({ lent: { pages, writing } }: Doing, { page, x, y }: Point): b
   return !!map && writing.isOnMark(map, x, y);
 }
 
-/** Of the paragraphs that are selected in a text, or the one the cursor is in: which numberings hold for them, and the menu of the numbers of their lines. */
+/** Of the paragraphs that are selected in a text, or the one the cursor is in: which numberings are on for them, and the menu of the numbers of their lines. */
 function ofNumbers({ lent: { project, at, writing, numbers } }: Doing): MenuItem[] {
   const { paragraphs: of } = writing;
   if (!of) return [];
   const { element, view } = of;
-  const { paragraphs, kinds } = paragraphsSelected(view.state);
-  const here = paragraphs.map(({ steps }) => ({ element, steps }));
+  const { paragraphs, alone } = paragraphsSelected(view.state);
   const items = [
-    numberingItem({ project, at, paragraphs: here, kinds }),
+    numberingItem({
+      project,
+      at,
+      element,
+      paragraphs: paragraphs.map(({ steps }) => steps),
+      alone,
+    }),
     numberItem({ project, at, numbers: numbers.selected() }),
   ].filter((one) => one !== null);
   return items.length ? [{ kind: 'separator' }, ...items] : [];

@@ -22,7 +22,7 @@ import type {
   Reference,
   Version,
 } from '$lib/history/types';
-import { hold } from '$lib/project/model/changing/numberings';
+import { turn } from '$lib/project/model/changing/numberings';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import {
@@ -76,8 +76,8 @@ function canonical(value: unknown): string {
 export function stateOf(c: Change): string {
   if (c.change) {
     const { kind, after, before, numbering, order } = c.change;
-    const { is, held } = numbering ?? {};
-    const more = numbering || order ? [is ?? null, held ?? null, order ?? null] : [];
+    const { is, turned } = numbering ?? {};
+    const more = numbering || order ? [is ?? null, turned ?? null, order ?? null] : [];
     return canonical([kind, after ?? null, before ?? null, ...more]);
   }
   if (c.object) return canonical([c.object.status, c.object.after ?? null]);
@@ -589,22 +589,23 @@ export class Review {
     }
   }
 
-  /** Has a numbering be what it was, and where it is turned on and off. */
+  /** Has a numbering be what it was, and turned off, started and stopped where it was. */
   #rejectNumbering(element: string, kind: string, change: NumberingChange) {
     const { project } = this;
-    const { id, was, is, index = 0, off = [], held = [] } = change;
+    const { id, was, is, index = 0, off = [], turned = [] } = change;
     if (kind === 'numbering-off' || kind === 'numbering-on')
       project.turnNumbering(element, id, kind === 'numbering-off');
     else if (is && !was) project.removeNumbering(element, id);
     else if (was) project.putNumbering(element, was, index);
     for (const one of off) project.turnNumbering(one, id, false);
-    const paragraphs = held.flatMap(({ block, was }) =>
+    const paragraphs = turned.flatMap(({ block, was }) =>
       linesOf(project.doc, block)
         .slice(0, 1)
-        .map((paragraph) => ({ paragraph, on: was })),
+        .map((paragraph) => ({ paragraph, was })),
     );
     project.transact(() => {
-      for (const { paragraph, on } of paragraphs) hold(paragraph, id, on);
+      for (const { paragraph, was } of paragraphs)
+        turn(paragraph, id, { from: was?.from ?? null, after: was?.after ?? null });
     });
   }
 

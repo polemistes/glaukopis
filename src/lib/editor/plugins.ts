@@ -48,6 +48,7 @@ import {
 } from './base/commands';
 import { boxRule, ticking } from './ticking';
 import { runBrackets } from './brackets';
+import { numberingTurns } from './numbering-turns';
 import { beginAs } from './base/begins';
 import {
   breakKey,
@@ -563,11 +564,9 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
     // The name of every run, in the margin: see `brackets.ts`.
-    runBrackets(
-      own,
-      (kind) => kindName(kind, own()),
-      () => hooks.numbered?.()?.reaching.map((one) => one.of) ?? [],
-    ),
+    runBrackets(own, (kind) => kindName(kind, own())),
+    // Where numberings are started and stopped, in the same margin: see `numbering-turns.ts`.
+    numberingTurns(() => hooks.numbered?.()?.reaching.map((one) => one.of) ?? []),
     // Tables: before the keys of the text, since Tab and the arrows mean something of their own in them.
     ...tablePlugins(),
     keymap(keys),

@@ -27,8 +27,6 @@ editor-direction-hint = 舞台でなされること。独立した行に、ま�
 # まとまりの行に番号が振られているとき、種類の名前の後に付く：「韻文 · 番号付き」。
 editor-run-select = これらの段落を選択
 editor-run-to-text = 本文にする
-editor-run-begin = ここから新しいまとまり
-editor-run-join = 前のまとまりとつなげる
 editor-kinds-text = 本文
 editor-kinds-quotation = 引用文
 editor-kinds-verse = 韻文

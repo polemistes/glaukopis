@@ -26,7 +26,8 @@ sides show it.
 
 - **Only the elements that were written in last have an editor.** The others are drawn as HTML
   (`figures/html.ts`, `figures/hydrate.svelte.ts`), with the numbers along them (`numberings/drawn.svelte.ts`) and
-  the names of the kinds in the margin (`editor/kinds-named.ts`), and must look the same.
+  the names of the kinds in the margin (`editor/kinds-named.ts`), and where numberings are started and stopped
+  (`editor/numbering-turns.ts`), and must look the same.
 - The menu of a text that was only drawn is asked for as its editor is made and has nothing in it: which line was
   pressed is told by what was drawn (`takePressed`).
 - **The names of the kinds stand in the room that the left margin has**, `--names-room` of `TextSection.svelte`: the text does

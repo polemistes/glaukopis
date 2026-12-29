@@ -4,12 +4,16 @@
  * design). `crates/document/src/numberings.rs` has the same. How they are counted is in
  * `project/model/numberings.ts`.
  *
+ * A numbering is on from where it is started to where it is stopped: a *stretch* is the text from a start to the next
+ * stop, or to the end of the element that the numbering belongs to. One that is added in the list of an element is started
+ * at the top of that element; the writer starts and stops it at any paragraph (`NumberingsTurned`).
+ *
  * Nothing here is named for a kind of text or made for one: every setting is the same for every numbering.
  */
 
 /**
- * What a numbering numbers: each passage as a whole, each paragraph, each line as the writer broke it, each line as it
- * falls on the page, or the places in the text where the writer puts a number.
+ * What a numbering numbers: each of its stretches as a whole (`passages`), each paragraph, each line as the writer broke
+ * it, each line as it falls on the page, or the places in the text where the writer puts a number.
  */
 export const NUMBERS = ['passages', 'paragraphs', 'lines', 'page-lines', 'places'] as const;
 export type Numbers = (typeof NUMBERS)[number];
@@ -18,8 +22,8 @@ export type Numbers = (typeof NUMBERS)[number];
 export const NUMBER_POSITIONS = ['left', 'right', 'inner', 'outer', 'text', 'above'] as const;
 export type NumberPosition = (typeof NUMBER_POSITIONS)[number];
 
-/** Where the count begins again: nowhere, or at each of these; or at each number of another numbering, by its id. */
-export type NumbersAgain = 'never' | 'page' | 'element' | 'passage' | { at: string };
+/** Where the count begins again: nowhere, on each page, in each element or at each start of the numbering; or at each number of another numbering, by its id. */
+export type NumbersAgain = 'never' | 'page' | 'element' | 'start' | { at: string };
 
 /** How a number is written, by an example of it. */
 export const NUMBER_FORMS = ['1', 'a', 'A', 'i', 'I'] as const;
@@ -41,9 +45,9 @@ export interface Numbering {
   every?: number;
   /** The left margin where nothing is said, and in the text for places. */
   position?: NumberPosition;
-  /** It holds only for the paragraphs where it is turned on, and of these counts those of its kinds. */
+  /** It is not started at the top of its element: it is on only from where the writer starts it. */
   chosen?: true;
-  /** The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their ids; and `HEADINGS`, `TABLES` and `NOTES`, which are not. So it is also for a paragraph that the numbering is turned on for. */
+  /** The kinds of paragraph that are counted or not where that is otherwise than the kinds themselves say, by their ids; and `HEADINGS`, `TABLES` and `NOTES`, which are not. Those that are not counted are passed over, and end no stretch. */
   kinds?: Record<string, boolean>;
   /** Empty lines are counted too. */
   empty?: true;
@@ -69,7 +73,7 @@ export interface Numbering {
 }
 
 /**
- * What the writer said by hand of one number, or of a line that has none. For a passage and a paragraph it stands at the
+ * What the writer said by hand of one number, or of a line that has none. For a stretch and a paragraph it stands at the
  * first line of it. What is not said is left out.
  */
 export interface NumberSaid {
@@ -89,5 +93,14 @@ export interface NumberSaid {
 /** What is said by hand at a line, by the ids of the numberings. */
 export type NumbersSaid = Record<string, NumberSaid>;
 
-/** Which numberings are turned on and off for a paragraph alone, by their ids: where they hold, while its kind says whether it is counted there. */
-export type NumberingsHeld = Record<string, boolean>;
+/**
+ * Where a numbering is started and stopped by hand at a paragraph: `true` starts it and `false` stops it, `from` the
+ * paragraph on, and `after` it. A stop stands after a paragraph only where none follows it in the same text.
+ */
+export interface NumberingTurned {
+  from?: boolean;
+  after?: boolean;
+}
+
+/** The numberings that are started and stopped at a paragraph, by their ids. Its kind says whether it is counted where one is on. */
+export type NumberingsTurned = Record<string, NumberingTurned>;

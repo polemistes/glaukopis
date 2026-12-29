@@ -73,12 +73,13 @@ function made(project: Project): TextHolder {
     },
     numbersAlong: (element, at) => numbersOfTexts(project, at).texts.get(element),
     numbersPressed: (root, shown) => numbersPressed(root, () => ({ project, ...shown() })),
-    numberingItem: (element, at, paragraphs, kinds) =>
+    numberingItem: (element, at, paragraphs, alone) =>
       numberingItem({
         project,
         at,
-        paragraphs: paragraphs.map(({ steps }) => ({ element, steps })),
-        kinds,
+        element,
+        paragraphs: paragraphs.map(({ steps }) => steps),
+        alone,
       }),
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),

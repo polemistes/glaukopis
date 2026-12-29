@@ -16,10 +16,13 @@ import {
   compareSpots,
   countText,
   NOTHING_COUNTED,
+  onBefore,
   refersAt,
   sameCounted,
+  sameStanding,
   unitsOf,
   type CountedTo,
+  type Found,
   type NumberAt,
   type Reaching,
   type Unit,
@@ -67,8 +70,8 @@ interface Kept {
   blocks: readonly Block[];
   /** What its units were found by, besides the text: whether its name is printed, the numberings, the kinds. */
   by: string;
-  /** What in it may have a number, and how far the count had come before it. */
-  units: readonly Unit[];
+  /** What in it may have a number, and how far the count had come before it: how the numberings stood there is a part of what that was found by. */
+  found: Found;
   before: CountedTo;
   numbered: NumberedText;
 }
@@ -232,11 +235,14 @@ class Followed {
         numbered = last.numbered;
         last.before = counted;
       } else {
-        const units = isSame ? last.units : unitsOf(blocks, heading, reaching, own);
-        numbered = { reaching, ...countText(units, reaching, counted), reached };
+        const found =
+          isSame && sameStanding(last.before, counted, reaching)
+            ? last.found
+            : unitsOf(blocks, heading, reaching, own, counted);
+        numbered = { reaching, ...countText(found, reaching, counted), reached };
         // Words written in a line give none of its numbers another place: what follows them is not told.
         if (last?.by === by && sameNumbers(last.numbered, numbered)) numbered = last.numbered;
-        this.#kept.set(id, { blocks, by, units, before: counted, numbered });
+        this.#kept.set(id, { blocks, by, found, before: counted, numbered });
       }
       if (!sameReached(numbered.reached, reached)) {
         numbered = { ...numbered, reached };
@@ -304,7 +310,34 @@ export const numbersOfTexts = (project: Project, at: string): NumberedTexts =>
 
 /** What in the text of an element may have a number, in the document of another. */
 export const unitsOfText = (project: Project, at: string, element: string): readonly Unit[] =>
-  followedOf(project, at).keptOf(element)?.units ?? [];
+  followedOf(project, at).keptOf(element)?.found.units ?? [];
+
+/** The same with how each numbering stands after the text; nothing found where it is not counted. */
+export const foundInText = (
+  project: Project,
+  at: string,
+  element: string,
+): Pick<Found, 'units' | 'stands'> =>
+  followedOf(project, at).keptOf(element)?.found ?? { units: [], stands: {} };
+
+/** How far the count had come before the text of an element, in the document of another; nothing where that is not counted. */
+export const countedBefore = (project: Project, at: string, element: string): CountedTo =>
+  followedOf(project, at).keptOf(element)?.before ?? NOTHING_COUNTED;
+
+/**
+ * Whether a numbering is on as the text of an element begins, in the document of another: as the count came to it, or, of a
+ * text that is not counted there, as it is where it has reached nothing yet.
+ */
+export function onBeforeText(
+  project: Project,
+  at: string,
+  element: string,
+  of: Numbering,
+): boolean {
+  const kept = followedOf(project, at).keptOf(element);
+  const n = kept?.numbered.reaching.find((one) => one.of === of)?.n ?? -1;
+  return onBefore({ n, of }, kept?.before);
+}
 
 /**
  * The number that one more of a numbering of places would have, if it was put right after a place in a text, or as the first of a
@@ -317,14 +350,16 @@ export function labelAfter(
   after: SpotAt | null,
 ): string | null {
   const kept = after?.element ? followedOf(project, at).keptOf(after.element) : undefined;
-  const there = kept && after ? kept.units.filter((one) => compareSpots(one.spot, after) <= 0) : [];
+  const there =
+    kept && after ? kept.found.units.filter((one) => compareSpots(one.spot, after) <= 0) : [];
+  const lane = there.at(-1)?.lane ?? 0;
   const next: Unit = {
-    ...{ n, spot: after ?? { steps: [], at: 0 }, said: {}, holds: true, blank: false },
-    lane: there.at(-1)?.lane ?? 0,
-    run: there.findLast((one) => one.n === n)?.run ?? 0,
+    ...{ n, spot: after ?? { steps: [], at: 0 }, said: {}, holds: true, blank: false, lane },
+    run: there.findLast((one) => one.n === n)?.run ?? kept?.before[n]?.[lane].stretch ?? 0,
   };
   const reaching = kept?.numbered.reaching ?? [{ n, of }];
-  const { numbers } = countText([...there, next], reaching, kept?.before);
+  const found = { units: [...there, next], stands: kept?.found.stands ?? {} };
+  const { numbers } = countText(found, reaching, kept?.before);
   return numbers.find((one) => one.spot === next.spot)?.label ?? null;
 }
 
@@ -343,7 +378,7 @@ export function refersIn(
   if (!kept) return null;
   const { numbers, reaching } = kept.numbered;
   return refersAt(
-    { ...kept, numbers },
+    { ...kept.found, numbers, before: kept.before },
     one,
     spot,
     reaching.map(({ of }) => of),

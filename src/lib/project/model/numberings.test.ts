@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import lists from '../../../../tests/numberings.json';
-import type { Numbering, NumbersSaid } from '$lib/api/numberings';
+import type { Numbering, NumberingsTurned, NumbersSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block, Inline, TableCell } from '$lib/api/text';
 import {
+  countsFor,
   countText,
-  holdsFor,
   NOTHING_COUNTED,
   numberAfter,
+  onBefore,
   paragraphsOf,
   readNumber,
   refersAt,
   sameCounted,
+  standingIn,
   unitsOf,
   writeNumber,
 } from './numberings';
+import { turnedFor } from './numberings-turned';
 import { linemark, paragraph } from './text';
 
 interface Line {
@@ -24,8 +27,8 @@ interface Line {
 interface Short {
   k?: string;
   l?: (string | Line)[];
-  on?: Record<string, boolean>;
-  new?: true;
+  /** Where numberings are started and stopped at it. */
+  turn?: NumberingsTurned;
   figure?: true;
   left?: Short[];
   right?: Short[];
@@ -82,11 +85,7 @@ function blockOf(short: Short): Block {
       ...wordsOf(said ? said.w : (line as string)),
     ];
   });
-  return {
-    ...paragraph(content, short.k),
-    ...(short.on ? { numberings: short.on } : {}),
-    ...(short.new ? { new: true as const } : {}),
-  };
+  return { ...paragraph(content, short.k), ...(short.turn ? { numberings: short.turn } : {}) };
 }
 
 // The pages are held to the same (`crates/document/src/numberings.rs`).
@@ -103,9 +102,9 @@ describe('the numberings of a text', () => {
           heading = false,
         }: Told = Array.isArray(given) ? { text: given } : given;
         const here = all.filter((one) => !reach || reach.includes(one.of.id));
-        const units = unitsOf(text.map(blockOf), heading, here);
-        const { numbers, after } = countText(units, here, counted);
-        said.push({ units, numbers, before: counted });
+        const found = unitsOf(text.map(blockOf), heading, here, [], counted);
+        const { numbers, after } = countText(found, here, counted);
+        said.push({ ...found, numbers, before: counted });
         counted = after;
         return numbers.map(({ n, label, printed, refers }) => {
           const said = `${all[n].of.id} ${label ?? '-'}`;
@@ -170,13 +169,14 @@ describe('what is told of a number besides', () => {
   };
 
   it('is whether the count begins at it, and how it would be where nothing was said by hand', () => {
-    const of: Numbering = { ...lines, every: 2, again: 'passage' };
+    const of: Numbering = { ...lines, every: 2, again: 'start' };
     const said = (s: NumbersSaid['L']) => ({ w: 'a', s: { L: s } });
+    const start = { L: { from: true } };
     expect(
       told(
         [
           { k: 'line', l: ['a', 'b', said({ counted: false }), said({ shown: true })] },
-          { k: 'line', new: true, l: [said({ again: false }), said({ again: true })] },
+          { k: 'line', turn: start, l: [said({ again: false }), said({ again: true })] },
           { k: 'direction', l: [said({ counted: true })] },
           { k: 'line', l: [said({ joined: true }), said({ number: '*' })] },
         ],
@@ -213,23 +213,168 @@ describe('the paragraphs of a text', () => {
     ]);
   });
 
-  it('are counted by a numbering where it holds and their kind is ticked', () => {
-    const p = (name: string, on?: Record<string, boolean>) => ({ name, numberings: on });
-    expect(holdsFor(lines, p('line'))).toBe(true);
-    expect(holdsFor(lines, p('speaker'))).toBe(false);
-    expect(holdsFor(lines, p('speaker', { L: true }))).toBe(false);
-    expect(holdsFor(lines, p('line', { L: false }))).toBe(false);
-    const chosen: Numbering = { ...lines, chosen: true };
-    expect([holdsFor(chosen, p('line')), holdsFor(chosen, p('line', { L: true }))]).toEqual([
-      false,
+  it('are counted by a numbering where their kind is ticked, and what stands in a table where that is', () => {
+    const p = (name: string) => ({ name });
+    expect([countsFor(lines, p('line')), countsFor(lines, p('speaker'))]).toEqual([true, false]);
+    expect(countsFor({ ...lines, kinds: { line: false } }, p('line'))).toBe(false);
+    expect(countsFor(lines, p('line'), true)).toBe(false);
+    expect(countsFor({ ...lines, kinds: { table: true } }, p('line'), true)).toBe(true);
+    // A number at a place stands wherever it was put.
+    expect([countsFor(places, p('speaker')), countsFor(places, p('text'), true)]).toEqual([
+      true,
       true,
     ]);
-    expect(holdsFor({ ...chosen, kinds: { line: false } }, p('line', { L: true }))).toBe(false);
-    expect(holdsFor(lines, p('line'), true)).toBe(false);
-    expect(holdsFor(chosen, p('line', { L: true }), true)).toBe(false);
-    expect([holdsFor(places, p('speaker')), holdsFor(places, p('text', { P: false }))]).toEqual([
-      true,
-      false,
+  });
+});
+
+describe('where a numbering is on', () => {
+  const at = (texts: Short[], of: Numbering, before = onBefore({ n: 0, of })) =>
+    [...standingIn(texts.map(blockOf), of, before)]
+      .map((one) => [one.before, one.on, one.after].map((is) => (is ? '+' : '-')).join(''))
+      .join(' ');
+
+  it('is from each start to the next stop, from the top of its element where nothing else is said', () => {
+    const texts: Short[] = [
+      { l: ['a'] },
+      { l: ['b'], turn: { L: { from: false } } },
+      { l: ['c'], turn: { L: { from: true, after: false } } },
+      { l: ['d'], turn: { L: { after: true } } },
+      { l: ['e'] },
+    ];
+    expect(at(texts, lines)).toBe('+++ +-- -+- --+ +++');
+    expect(at(texts, { ...lines, chosen: true })).toBe('--- --- -+- --+ +++');
+    // What is said of another numbering says nothing of this one.
+    expect(at(texts, { ...lines, id: 'M' })).toBe('+++ +++ +++ +++ +++');
+  });
+
+  it('is in one of two texts side by side as where the two stand, and what is said in it holds to its end', () => {
+    const texts: Short[] = [
+      { l: ['a'] },
+      { left: [{ l: ['b'], turn: { L: { from: false } } }, { l: ['c'] }], right: [{ l: ['d'] }] },
+      { l: ['e'], turn: { L: { from: false } } },
+      { left: [{ l: ['f'] }], right: [{ l: ['g'], turn: { L: { from: true } } }] },
+      { l: ['h'] },
+    ];
+    expect(at(texts, lines)).toBe('+++ +-- --- +++ +-- --- -++ ---');
+  });
+
+  it('goes on from the text of one element into that of the next', () => {
+    const here = [{ n: 0, of: { ...lines, chosen: true as const } }];
+    const first = [blockOf({ l: ['a'] }), blockOf({ l: ['b'], turn: { L: { from: true } } })];
+    const found = unitsOf(first, false, here);
+    const { after } = countText(found, here);
+    expect([onBefore(here[0]), onBefore(here[0], after)]).toEqual([false, true]);
+    expect(unitsOf([blockOf({ l: ['c'] })], false, here, [], after).units[0].holds).toBe(true);
+    expect(unitsOf([blockOf({ l: ['c'] })], false, here).units[0].holds).toBe(false);
+  });
+});
+
+describe('what is said so that a numbering is on or off for some paragraphs', () => {
+  const ways = (...blocks: number[]) => blocks.map((block) => [{ block }]);
+  const five: Short[] = ['a', 'b', 'c', 'd', 'e'].map((word) => ({ l: [word] }));
+  /** The text with what is said laid over it, as the numbering then stands at each paragraph. */
+  const turned = (texts: Short[], before: boolean, said: ReturnType<typeof turnedFor>) => {
+    const next = texts.map((one, block) => {
+      const its = said.find(({ steps }) => JSON.stringify(steps) === JSON.stringify([{ block }]));
+      if (!its) return one;
+      const now: Record<string, boolean> = { ...one.turn?.L };
+      for (const where of ['from', 'after'] as const)
+        if (its[where] === null) delete now[where];
+        else if (its[where] !== undefined) now[where] = its[where];
+      return { ...one, turn: Object.keys(now).length ? { L: now } : undefined };
+    });
+    const on = [...standingIn(next.map(blockOf), lines, before)].map((one) => (one.on ? '+' : '-'));
+    return [on.join(''), next.map((one) => one.turn?.L ?? null)] as const;
+  };
+  const say = (texts: Short[], before: boolean, blocks: number[], on: boolean, exactly: boolean) =>
+    turned(
+      texts,
+      before,
+      turnedFor(texts.map(blockOf), lines, before, ways(...blocks), on, exactly),
+    );
+
+  it('is a start at the first of them and a stop at the paragraph after the last, for exactly those', () => {
+    const [on, said] = say(five, false, [1, 2], true, true);
+    expect(on).toBe('-++--');
+    expect(said).toEqual([null, { from: true }, null, { from: false }, null]);
+  });
+
+  it('is a stop for after the last where no paragraph follows it, so that what comes after the text is as it was', () => {
+    const [on, said] = say(five, false, [3, 4], true, true);
+    expect(on).toBe('---++');
+    expect(said).toEqual([null, null, null, { from: true }, { after: false }]);
+    const last = said.at(-1)!;
+    expect(last).toEqual({ after: false });
+  });
+
+  it('is a stop and a start about them where it is turned off for some of a stretch', () => {
+    const [on, said] = say(five, true, [1, 2], false, true);
+    expect(on).toBe('+--++');
+    expect(said).toEqual([null, { from: false }, null, { from: true }, null]);
+    // Off for the last of a text, it is started again for what comes after that.
+    expect(say(five, true, [4], false, true)[1].at(-1)).toEqual({ from: false, after: true });
+  });
+
+  it('is one start or one stop where it is from a paragraph on, and a stop only where there is something to stop', () => {
+    expect(say(five, false, [2], true, false)).toEqual([
+      '--+++',
+      [null, null, { from: true }, null, null],
+    ]);
+    expect(say(five, true, [2], false, false)[0]).toBe('++---');
+    const started: Short[] = five.map((one, n) =>
+      n === 2 ? { ...one, turn: { L: { from: true } } } : one,
+    );
+    // What was started there is started no more, and nothing is stopped where it was not on.
+    expect(say(started, false, [2], false, false)).toEqual([
+      '-----',
+      [null, null, null, null, null],
+    ]);
+    // A start where it is on already is another stretch.
+    expect(say(five, true, [2], true, false)[1][2]).toEqual({ from: true });
+  });
+
+  it('lets go of what was said within them, and leaves what the paragraph after them says itself', () => {
+    const texts: Short[] = [
+      { l: ['a'], turn: { L: { from: true } } },
+      { l: ['b'], turn: { L: { from: false, after: true } } },
+      { l: ['c'], turn: { L: { from: false } } },
+      { l: ['d'], turn: { L: { from: true } } },
+      { l: ['e'] },
+    ];
+    const [on, said] = say(texts, false, [1, 2], true, true);
+    expect(on).toBe('+++++');
+    expect(said).toEqual([{ from: true }, { from: true }, null, { from: true }, null]);
+  });
+
+  it('is said within one of two texts side by side alone, and nothing at its end', () => {
+    const texts: Short[] = [
+      { l: ['a'] },
+      { left: [{ l: ['b'] }, { l: ['c'] }], right: [{ l: ['d'] }] },
+      { l: ['e'] },
+    ];
+    const side = (block: number) => [{ block: 1 }, { side: 0 }, { block }];
+    const blocks = texts.map(blockOf);
+    expect(turnedFor(blocks, lines, false, [side(0), side(1)], true, true)).toEqual([
+      { steps: side(0), from: true },
+    ]);
+    // All of it, with the two side by side among it: one start, and one stop after the last.
+    const all = [
+      [{ block: 0 }],
+      side(0),
+      side(1),
+      [{ block: 1 }, { side: 1 }, { block: 0 }],
+      [{ block: 2 }],
+    ];
+    expect(turnedFor(blocks, lines, false, all, true, true)).toEqual([
+      { steps: [{ block: 0 }], from: true },
+      { steps: [{ block: 2 }], after: false },
+    ]);
+  });
+
+  it('is a stop for after a paragraph that a table follows', () => {
+    const texts: Short[] = [{ l: ['a'] }, { cells: [[[{ l: ['b'] }]]] }, { l: ['c'] }];
+    expect(turnedFor(texts.map(blockOf), lines, false, ways(0), true, true)).toEqual([
+      { steps: [{ block: 0 }], from: true, after: false },
     ]);
   });
 });

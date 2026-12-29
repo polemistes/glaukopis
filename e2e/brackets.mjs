@@ -1,16 +1,14 @@
-// The name of a run, measured: it stands in the left margin at the first line
-// of the run, on the sheet, outside the numbers and never over the text, and
-// there is no line beside the paragraphs. Three cases, with a numbering that holds where it is turned on. Six
-// paragraphs of prose, for the third and the
-// fourth of which it is turned on: text has a name where a numbering is turned on for it alone, so
-// that the third has one and no others. A verse of four lines with a
-// speaker between, numbered, and a fifth line added after it with Enter:
-// one name for them all. And a verse of three paragraphs of which
-// the last two are numbered: its name stands in line with the others, outside the numbers. Then what is
-// seen without the formatting marks, which is nothing, and the names of a text that
-// has no editor, the menu of one of which is opened.
+// What stands in the left margin of a text while the formatting marks are shown, measured: the name of a run of one kind,
+// at its first line, and where a numbering is started and stopped, each with the name of the numbering. They stand on the
+// sheet, outside the numbers and never over the text, and there is no line beside the paragraphs. Three cases, with a
+// numbering that is on only from where it is started. Six paragraphs of prose, of which it is turned on for the third and
+// the fourth: text has no name, the start is seen at the third and the stop at the fifth. A verse of four lines with a
+// speaker between, numbered, which ends the text: its stop stands after its last paragraph, and a line added after it with
+// Enter is not numbered. And a verse of three paragraphs of which the last two are numbered: its name stands in line with
+// the others, outside the numbers. Then what is seen without the formatting marks, which is nothing, and the same in a text
+// that has no editor, the menu of a name of which is opened.
 //
-// It is turned on in Numbering, in the right-click menu of the text.
+// It is turned on in Numbering, in the right-click menu of the text, for the paragraphs that are selected.
 
 import { App, sleep } from './harness.mjs';
 
@@ -90,7 +88,8 @@ async function numberHere() {
 /**
  * Every paragraph of the text as it is drawn: its words' beginning, the run
  * it is marked with, and where its name ends and begins and its first number begins
- * in the margin, in pixels from the left edge of the text; nothing where it has none.
+ * in the margin, in pixels from the left edge of the text; nothing where it has none. And the starts and stops of
+ * numberings that are seen at it, each with its name, which line of the paragraph it is said at and where it stands.
  */
 const drawn = () =>
   app.exec(
@@ -114,12 +113,36 @@ const drawn = () =>
          seen: getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().width > 8,
        })(p.querySelector(':scope > .run-label')),
        number: at(p.querySelector('.line-number:not([data-unshown])')),
+       turns: Array.from(p.querySelectorAll('[data-numbering-turn]')).map((el) => {
+         const [box, its] = [el.getBoundingClientRect(), p.getBoundingClientRect()];
+         return {
+           is: el.dataset.numberingTurn,
+           name: el.dataset.name,
+           line: el.parentElement.dataset.line,
+           right: Math.round((box.right - edge) * 10) / 10,
+           top: Math.round(box.top - its.top),
+           fromEnd: Math.round(its.bottom - box.bottom),
+           seen: getComputedStyle(el.closest('.numbering-turns')).opacity === '1' && box.width > 4,
+         };
+       }),
      }));`,
     prose,
   );
 
-/** Which of these paragraphs have a name, and where each ends, as one line for the log. */
-const places = (ps) => ps.map((p) => (p.name ? `${p.name.words} ${p.name.left}..${p.name.right}${p.name.cut ? ' (cut)' : ''}` : '-')).join(' | ');
+/** Which of these paragraphs have a name, and where each ends, with the starts and stops that are seen at them, as one line for the log. */
+const places = (ps) =>
+  ps
+    .map((p) => {
+      const name = p.name ? `${p.name.words} ${p.name.left}..${p.name.right}${p.name.cut ? ' (cut)' : ''}` : '-';
+      return name + p.turns.map((turn) => ` ${turn.is} of ${turn.name} at the ${turn.line} line, ${turn.top} down, to ${turn.right}`).join('');
+    })
+    .join(' | ');
+
+/** The starts and stops at each of these paragraphs, as one line. */
+const turned = (ps) => ps.map((p) => p.turns.map((turn) => `${turn.is}:${turn.line}`).join('+') || '-').join(' ');
+
+/** Whether a start or a stop is seen in the margin, outside the numbers that stand there and never over the text. */
+const turnStands = (p, turn) => !!turn && turn.seen && turn.right <= 0 && (p.number === null || turn.right <= p.number + 0.5);
 
 /** Whether a name is seen in the margin at the first line of its paragraph: on the sheet, and outside the numbers that stand there. */
 const stands = (p) =>
@@ -186,14 +209,20 @@ try {
     text.map((p) => p.numbers).join(' '),
   );
   check(
-    'text has a name where a numbering is turned on for it alone: the first of those two paragraphs has it, the others not',
-    text.map((p) => p.name?.words ?? '-').join(', ') === '-, -, Text, -, -, -' &&
-      text.map((p) => p.run ?? '-').join(' ') === '- - text text - -' &&
-      text[2].first &&
-      !text[3].first,
+    'text has no name in the margin, numbered or not',
+    text.every((p) => p.name === null && p.run === null),
     `${places(text)}; ${text.map((p) => p.run ?? '-').join(' ')}`,
   );
-  check('it stands in the margin, outside the numbers', stands(text[2]), JSON.stringify(text[2]));
+  check(
+    'where the numbering is started and where it is stopped is seen, each with its name: at the third paragraph and at the fifth',
+    turned(text) === '- - start:first - stop:first -' && text.flatMap((p) => p.turns).every((turn) => turn.name === 'Lines of these'),
+    places(text),
+  );
+  check(
+    'they stand in the margin at the first lines, outside the numbers',
+    turnStands(text[2], text[2].turns[0]) && turnStands(text[4], text[4].turns[0]) && text[2].turns[0].top < 16 && text[4].turns[0].top < 16,
+    places(text),
+  );
   check('there is no line beside the paragraphs', !(await app.exists(`${prose} .run-line`)));
   await app.screenshot('brackets-1-prose');
 
@@ -224,20 +253,29 @@ try {
   const verse = ps.slice(6, 10);
   console.log(`verse: names ${places(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`);
   check(
-    'the verse with its speaker and the line added after is one run, numbered',
-    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line line@line# line@line#',
+    'the verse with its speaker and the line added after is one run, and the line that was written after the stop is not numbered',
+    verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line line@line# line@line',
     verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' '),
+  );
+  check(
+    'its start is seen under the name of its kind, and its stop at the last line of the paragraph that it stands after',
+    turned(verse) === 'start:first - stop:last -' &&
+      turnStands(verse[0], verse[0].turns[0]) &&
+      verse[0].turns[0].top >= 16 &&
+      turnStands(verse[2], verse[2].turns[0]) &&
+      verse[2].turns[0].fromEnd < 16 &&
+      verse[2].turns[0].top >= 16,
+    places(verse),
   );
   check(
     'it has one name, at its first line',
     verse.map((p) => p.name?.words ?? '-').join(', ') === 'Verse, -, -, -' && stands(verse[0]),
     places(verse),
   );
-  check('it ends where the name of the numbered prose ends', Math.abs(verse[0].name.right - text[2].name.right) <= 1, `${verse[0].name.right} and ${text[2].name.right}`);
   // Where there is no room for the whole name it is said where one points at it.
-  await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
+  await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[0]`, prose));
   await sleep(200);
-  const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1].title`, prose);
+  const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[0].title`, prose);
   check('a name that is cut is said whole where one points at it', title === (verse[0].name.cut ? 'Verse' : ''), `${title}; ${places(verse)}`);
   await app.screenshot('brackets-2-verse');
 
@@ -281,7 +319,11 @@ try {
   // --- Without the formatting marks ---
   await app.barMenu('data-whitespace', 'Formatting marks');
   await sleep(300);
-  check('without the formatting marks no name is seen', (await drawn()).every((p) => !p.name?.seen), places(await drawn()));
+  check(
+    'without the formatting marks no name is seen, nor a start or a stop',
+    (await drawn()).every((p) => !p.name?.seen && p.turns.every((turn) => !turn.seen)),
+    places(await drawn()),
+  );
   await app.screenshot('brackets-4-without-marks');
   await app.barMenu('data-whitespace', 'Formatting marks');
   await sleep(300);
@@ -294,9 +336,9 @@ try {
   await app.waitFor(`${prose}.static`, 8000);
   await sleep(400);
   const without = await drawn();
-  check('a text without an editor has the same names in the same places', places(without) === were, `${places(without)} for ${were}`);
+  check('a text without an editor has the same names, starts and stops in the same places', places(without) === were, `${places(without)} for ${were}`);
   await app.screenshot('brackets-5-drawn');
-  await app.click(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[2]`, prose));
+  await app.click(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
   await app.waitFor('.menu', 3000);
   await sleep(300);
   const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);

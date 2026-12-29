@@ -13,6 +13,7 @@ reads it.
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
+| `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
 | `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table; and what of one is what it begins with, and what the writer's own words (`begunAs`) |
@@ -55,8 +56,8 @@ reads it.
   its id, and its order among the others, a key that sorts, under `numberingOrder:` and its id. So two who each add one have both,
   and what is changed of one takes nothing from another. Of two with the same order, the ids tell which is first. One without an
   order is taken away, whatever another changed in it at the same moment; what they said is there when that is undone. Each that
-  is turned off for an element is said by itself too, under `numberingOff:` and its id. What is turned on or off for one paragraph,
-  and what is said at one line, are each one value of the text: of two who change the same at once, the last holds.
+  is turned off for an element is said by itself too, under `numberingOff:` and its id. Where numberings are started and stopped at one
+  paragraph, and what is said at one line, are each one value of the text: of two who change the same at once, the last holds.
 - An element is known by its id, a place in a text by Yjs's relative positions, and never by a
   number of letters. What an undo brings back has other numbers in the shared document, and so has the rest of a
   paragraph that is divided or gets a note put into it: the places kept in the document are written again then (`renewed.ts`).
@@ -80,10 +81,11 @@ reads it.
   numberings that it had, and gives none to any other text (`changing/numberings-moved.ts`). Under an element that a numbering
   does not reach, what is said of that stays in the text and says nothing. Where an element is divided, a numbering that belongs
   to one over it counts on through both parts, and no number changes; one that belongs to the element itself is given to the new
-  part as a numbering of its own, which counts from its beginning there. Where the text is divided within a passage, a paragraph or a
-  line, the first line of the new part says by hand what keeps the numbers so (`goOnInRest`): that the count does not begin again
-  there, or that what was divided is a part of the one before. Once the parts are joined again, what of that says nothing is said no
-  more (`settleJoined`).
+  part as a numbering of its own, which counts from its beginning there. A stretch goes on from the one part into the other by itself.
+  Where the text is divided within a paragraph or a line, the first line of the new part says by hand that what was divided is a part
+  of the one before (`goOnInRest`), and once the parts are joined again, what of that says nothing is said no more (`settleJoined`).
+  Where a text is joined to another, a numbering of the element that goes is started where that text begins and stopped after it.
+  Whether a numbering is on where a text begins is told by the texts before it (`asItBegins`).
 - *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 
