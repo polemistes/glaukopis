@@ -5,8 +5,8 @@ waits for them to try it. How it is now is said by the `README.md` of each part 
 file, they hold.
 
 **One part is made anew and is not built** (the owner, 2026-12-29): *Started and stopped by hand*, below, in the place of
-numbered passages. It waits for the owner's word, and for their answers to the questions at its end. Until it is built the
-program has numbered passages, as the guide tells of them.
+numbered passages. The owner has answered what it asked, and it waits for their word. Until it is built the program has
+numbered passages, as the guide tells of them.
 
 It was made from the beginning, without regard to how lines are numbered in the program today, and takes the place of that. Afterwards the two
 were compared, and what was to be kept of the old is in here.
@@ -95,7 +95,7 @@ writer; and since only numbering needs passages, a numbering is started at any p
 - **Added in the list of an element**, a numbering is started at the top of that element, as now.
 - **Numbering**, in the right-click menu of the text, has the numberings of the element and of those over it, each ticked
   where it is on. With paragraphs selected, choosing one turns it on, or off, for exactly those. With the cursor alone, it
-  turns it on, or off, from that paragraph on (question 1).
+  turns it on, or off, from that paragraph on.
 - **New…**, in the same place, adds a numbering that is started so: for the paragraphs selected, or from the paragraph the
   cursor is in.
 - ***Holds* is no setting any more.** A numbering is on from each start to the next stop.
@@ -113,23 +113,18 @@ writer; and since only numbering needs passages, a numbering is started at any p
 - **What is written within a stretch is numbered**, and what is written after its stop is not. A start and a stop belong to
   their paragraphs, and go with them when they are moved, copied or cut. A paragraph that is moved into a stretch is numbered
   with it, and one that is moved out is not.
+- **A start and a stop are seen in the text** while formatting marks are shown, in the margin at their lines, each with the
+  name of its numbering, in the manner of the names of the kinds there.
 - **Off for an element further down**, with all under it, is said in its *Properties…*, as now.
 
 **What goes:** passages found by kinds, with the bracket that plain text got where a numbering was turned on for it alone;
 *Begin a new passage here* and *Join with the passage before*; *Holds*; *In each passage*.
 
 **A numbered list that begins again.** *Begin a new passage here* also had a numbered list begin again at 1, where two lists
-follow each other. That stays, as a thing of the list: *Begin again here* in the right-click menu of the point (question 3).
+follow each other. That stays, as a thing of the list: *Begin again here* in the right-click menu of the point.
 
 **What is lost:** one numbering no longer numbers every stretch of one kind in a document from 1 with nothing marked. Each
 stretch is started by hand, unless each is an element of its own, where *In each element* does it.
-
-### Questions for the owner
-
-1. **With the cursor alone, choosing a numbering turns it on, or off, from that paragraph on; with paragraphs selected, for
-   exactly those.** Is that right, or should the menu have *Start here* and *Stop here* as items of their own?
-2. **Should a start and a stop be seen in the text** while formatting marks are shown?
-3. **The name for a numbered list beginning again at a point:** *Begin again here*, as at a number.
 
 ## Saved numberings
 
