@@ -439,6 +439,7 @@
       "own-types.ts",
       "papers.ts",
       "profiles.ts",
+      "publication-types.svelte.ts",
       "stands.ts",
       "templates.ts",
       "type-file.ts",

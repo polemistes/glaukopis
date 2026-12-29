@@ -54,6 +54,7 @@
   import OwnTypeNaming from './OwnTypeNaming.svelte';
   import OwnTypeSaving from './OwnTypeSaving.svelte';
   import { chooseOnPages, chooseTypeTold, levelsOnPages } from '$lib/pages';
+  import { PUBLICATION_GROUPS } from '../publication-types.svelte';
   import { confidenceWords, templateGroupWords, typeDescribed } from '../templates';
   import { takeInType } from '../type-file';
 
@@ -76,8 +77,6 @@
     'stage',
     'other',
   ];
-  /** Whom a document is written for: the second step. */
-  const SUBMISSION: readonly TemplateGroup[] = ['journal', 'publisher', 'style-guide'];
 
   const node = $derived(project.node(at));
   /** What the element says of its own. */
@@ -192,7 +191,7 @@
 
   /** The type the second step is narrowed to: the one in use, where it is of those groups; nothing for all. */
   const narrowedTo = $derived(inUse && KINDS.includes(inUse.group) ? inUse.id : null);
-  const submissions = $derived(all.filter((s) => SUBMISSION.includes(s.group)));
+  const submissions = $derived(all.filter((s) => PUBLICATION_GROUPS.includes(s.group)));
   /** Those made for the type in use; while something is searched for, every one that is found. */
   const offered = $derived.by(() => {
     if (q) return submissions.filter(fits);
@@ -202,7 +201,7 @@
     return made.length ? made : submissions;
   });
   const submissionGroups = $derived(
-    SUBMISSION.map((group) => ({
+    PUBLICATION_GROUPS.map((group) => ({
       group,
       label: templateGroupWords(group),
       templates: offered.filter((s) => s.group === group),
@@ -210,7 +209,9 @@
   );
   /** The second step is open where a template of it is in use, while something is searched for, and where the writer opened it. */
   let stepOpened = $state(false);
-  const stepOpen = $derived(stepOpened || !!q || (!!inUse && SUBMISSION.includes(inUse.group)));
+  const stepOpen = $derived(
+    stepOpened || !!q || (!!inUse && PUBLICATION_GROUPS.includes(inUse.group)),
+  );
   const nothingFound = $derived(
     !!q &&
       !ownTemplates.length &&
