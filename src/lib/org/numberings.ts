@@ -50,8 +50,8 @@ export interface Words {
 const PLAIN = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 const BY_ID = 'id:';
 
-/** An id as it is written, and read again, with any sign in it that is none of a word by its number. */
-const idWritten = (id: string) =>
+/** An id said to be one, as it is written, and read again, with any sign in it that is none of a word by its number. */
+export const idWritten = (id: string) =>
   BY_ID + id.replace(/[^\p{L}\p{N}_-]/gu, (sign) => `%${sign.codePointAt(0)!.toString(16)};`);
 const idRead = (word: string) =>
   word

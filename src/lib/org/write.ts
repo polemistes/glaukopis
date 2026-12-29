@@ -8,11 +8,11 @@
 
 import type { Block, Inline } from '$lib/api/text';
 import { headlineSign } from './escape';
-import { bodyLines, takenName, targetsOf, textContext, type TextContext } from './blocks';
+import { bodyLines, slugsOf, targetsOf, textContext, type TextContext } from './blocks';
 import { writeLine } from './inline';
+import { kindsOfElements } from './kinds';
 import { byWords, wordsFor, writeNumberings, type Words } from './numberings';
 import {
-  ownSlugs,
   writeComments,
   writeElementKinds,
   writeParagraphKinds,
@@ -95,32 +95,34 @@ function elementLines(
     for (const [id, style] of Object.entries(p.styles ?? {}))
       out.push('', ...writeStyle(id, style));
   }
-  const { documentKinds: own } = e;
-  const body = bodyLines(e.blocks, own ? { ...ctx, own } : ctx);
+  const body = bodyLines(e.blocks, ctx);
   if (body.length) out.push('', ...body);
   return out;
 }
 
 /** The whole project as Org. */
 export function writeProject(p: OrgProject): string {
-  const slugs = ownSlugs(p.paragraphKinds, takenName);
+  const kindsAt = kindsOfElements(p);
+  const documents = new Set(p.elements.map((_, n) => kindsAt(n)));
+  const slugs = slugsOf(p.paragraphKinds, [...documents].flat());
   const targets = new Map<string, PointedAs>();
   for (const e of p.elements) targetsOf(e.blocks, targets);
   const unsure = unsureWords();
   const numberings = wordsFor(p.elements.flatMap((e) => e.numberings ?? []));
-  const ctx = textContext({
-    paragraphKinds: p.paragraphKinds,
-    slugs,
-    numberings,
-    references: p.references,
-    targets,
-    unsure: unsure.add,
-  });
+  const contexts = new Map(
+    [...documents].map((documentKinds) => [
+      documentKinds,
+      textContext({
+        ...{ paragraphKinds: p.paragraphKinds, documentKinds, slugs, numberings, targets },
+        ...{ references: p.references, unsure: unsure.add },
+      }),
+    ]),
+  );
   const out = [`#+TITLE: ${p.title.replace(/\s*\n\s*/g, ' ')}`];
   if (p.language) out.push(`#+LANGUAGE: ${p.language}`);
   out.push('#+BIBLIOGRAPHY: references.bib');
   for (const [n, e] of p.elements.entries())
-    out.push('', ...elementLines(e, p, ctx, n === 0, slugs, numberings));
+    out.push('', ...elementLines(e, p, contexts.get(kindsAt(n))!, n === 0, slugs, numberings));
   unsure.tell('project');
   return `${out.join('\n')}\n`;
 }

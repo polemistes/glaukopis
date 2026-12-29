@@ -1,8 +1,9 @@
 /**
  * The Org form of a project, read. The
  * reader is tolerant and never fails on what a file holds: a sign it does
- * not know stays the text it is; an unknown keyword line is ignored; an
- * unknown block makes a kind of the writer's own, based on text; Org's own
+ * not know stays the text it is; an unknown keyword line is ignored; a
+ * block of a name that no kind of its document is called by makes a kind of
+ * the writer's own, based on text; Org's own
  * things that have no place here — tags other than `noexport`, states of
  * tasks, priorities, scheduling, drawers it does not know, properties it
  * does not know — are kept as text in a draft paragraph at the start of
@@ -10,14 +11,19 @@
  * with the project's headline is taken whole as the project: what stands
  * before the first headline is its text, and every headline stands under
  * it.
+ *
+ * What the file says of its elements is read before any of their texts, since
+ * those are read by the numberings and by the kinds that it says there.
  */
 
 import type { Block } from '$lib/api/text';
+import type { BasedKind } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { KindRecord, PassageKindRecord, RefRecord } from '$lib/project/model/types';
 import { HEADLINE_WORDS, headlineSign, slug, trimLine } from './escape';
 import { keptAsDraft, readBody, textContext, type TextContext } from './blocks';
 import { readLine } from './inline';
+import { kindsOfElements } from './kinds';
 import {
   byWords,
   numberingsOf,
@@ -25,6 +31,7 @@ import {
   wordsFor,
   wordsIn,
   type NumberingLine,
+  type Words,
 } from './numberings';
 import {
   readComments,
@@ -173,17 +180,11 @@ function readWhole(
     references,
   };
   const ownSlugs = new Map<string, string>();
-  let ctx: TextContext | null = null;
-  /** What the file calls its numberings by: known once the drawers of all the elements are read. */
-  let numberings = wordsFor([]);
-  const context = () =>
-    (ctx ??= textContext({
-      paragraphKinds: project.paragraphKinds,
-      slugs: ownSlugs,
-      references,
-      citeId,
-      numberings,
-      targets: new Map(),
+  /** What the texts of a document are read with, by its kinds. */
+  const contextOf = (documentKinds: readonly BasedKind[], numberings: Words): TextContext =>
+    textContext({
+      ...{ paragraphKinds: project.paragraphKinds, documentKinds, slugs: ownSlugs },
+      ...{ references, citeId, numberings, targets: new Map() },
       make: (name, isWords, basedOn) => {
         const id = `own-${slug(name)}`;
         if (!project.paragraphKinds.some((k) => k.id === id)) {
@@ -199,7 +200,7 @@ function readWhole(
         ownSlugs.set(id, name);
         return id;
       },
-    }));
+    });
 
   const synthetic =
     !sections.length || !/^\s*:ID:\s+project\s*$/im.test(sectionDrawer(sections[0]));
@@ -207,7 +208,6 @@ function readWhole(
     project.elements.push({
       ...blankElement('project', 0),
       name: title ? [{ kind: 'text', text: title, marks: {} }] : [],
-      blocks: readBody(preambleBody, context()),
     });
   }
 
@@ -274,7 +274,6 @@ function readWhole(
           const got = readParagraphKinds(inner);
           project.paragraphKinds.push(...got.kinds);
           for (const [id, s] of got.slugs) ownSlugs.set(id, s);
-          ctx = null;
         } else if (name === 'COMMENTS') commentLines.push(inner);
         else if (name === 'NUMBERINGS') lines.push(...readNumberingLines(inner));
         else kept.push(ls.slice(i, end + 1).map((l) => l.trim()));
@@ -318,15 +317,26 @@ function readWhole(
     });
   }
 
-  numberings = wordsIn(heads.flatMap((head) => head.numberings));
-  ctx = null;
+  // What the file calls its numberings by, and the kinds of each of its documents, are known before any text is read.
+  const numberings = wordsIn(heads.flatMap((head) => head.numberings));
   const kinds = byWords(ownSlugs);
+  const { paragraphKinds, elements: before } = project;
+  const elements = [...before, ...heads.map(({ element }) => element)];
+  const kindsAt = kindsOfElements({ elements, paragraphKinds });
+  const contexts = new Map<readonly BasedKind[], TextContext>();
+  const contextAt = (at: number) => {
+    const documentKinds = kindsAt(at);
+    let context = contexts.get(documentKinds);
+    if (!context) contexts.set(documentKinds, (context = contextOf(documentKinds, numberings)));
+    return context;
+  };
+  if (synthetic) elements[0].blocks = readBody(preambleBody, contextAt(0));
   for (const { element, name, kept, links, kindName, commentLines, ...head } of heads) {
     const threads: OrgThread[] = [];
     const own = numberingsOf(head.numberings, numberings, kinds);
     if (own.length) element.numberings = own;
     if (head.off.length) element.numberingsOff = head.off.map(numberings.idOf);
-    const c = context();
+    const c = contextAt(project.elements.length);
     element.name = readLine(name, c.reading);
     const body: Block[] = readBody(head.body, c);
     element.blocks = [...kept.map(keptAsDraft), ...body];

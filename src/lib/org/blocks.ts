@@ -3,7 +3,9 @@
  *
  * A paragraph is written as a block named by its kind, every kind in the same
  * way: by its id, `#+BEGIN_speaker`, or, for a kind of the writer's own, by the
- * slug of its name, `#+BEGIN_ships-log`. What a text has by itself is written
+ * slug of its name, `#+BEGIN_ships-log`. An id stands by its very letters, and
+ * after `id:` where a block of that name is something else, `#+BEGIN_id:row`, or
+ * the document does not have the kind. What a text has by itself is written
  * as Org has it: the ordinary paragraph bare, points as Org's lists, a break as
  * `-----`; a point or a break of a kind of the writer's own has the name of that
  * on the settings line before it, `:kind chore`. The lines of a paragraph are
@@ -16,9 +18,8 @@
  * (`escapeCodeLine`). A paragraph there that is more than words, as one with
  * marks in it or with something said of its line, is written as in the block of
  * any other kind, up to the next blank line, after a settings line that says
- * `:as-written nil`. The reader knows such a block by the kinds that it is
- * handed. A file says of a kind only what it is based on, so where that is not
- * enough the settings line before the block says it: `:as-written t`, or `nil`.
+ * `:as-written nil`. Such a block is known by the kinds of the document that the
+ * text is in, which the writer and the reader are both handed.
  *
  * What is said of a paragraph stands on the line before it: the language of a whole
  * paragraph is `#+ATTR_GLAUKOPIS: :lang de`, or before its block where every
@@ -50,15 +51,8 @@ import type {
   TableCell,
 } from '$lib/api/text';
 import { captioned, captionedOf, captionKind, type Captioned } from '$lib/project/model/captions';
-import { KIND_FACTS, type BasedKind } from '$lib/project/model/families';
-import {
-  escapeCodeLine,
-  isConstruct,
-  isEscapedLine,
-  slug,
-  trimLine,
-  unescapeCodeLine,
-} from './escape';
+import type { BasedKind } from '$lib/project/model/families';
+import { escapeCodeLine, isConstruct, isEscapedLine, trimLine, unescapeCodeLine } from './escape';
 import { readGrid, writeGrid } from './grid';
 import {
   RESERVED_NAMES,
@@ -77,6 +71,7 @@ import {
   HEADWORD,
   isAsWritten,
   isBreak,
+  isKnown,
   ORDINARY,
   ORG_BLOCKS,
   pointOf,
@@ -87,6 +82,8 @@ import { numberingsTurnedIn } from '$lib/project/model/numberings-read';
 import type { PassageKindRecord, RefRecord } from '$lib/project/model/types';
 import {
   bothTurned,
+  byWords,
+  idWritten,
   NOT_KINDS,
   onlyTurned,
   readTurned,
@@ -102,11 +99,7 @@ export interface TextContext {
   reading: InlineReading;
   /** The kinds of the document that the text is in, by which its paragraphs are written and read. */
   own: readonly BasedKind[];
-  /** The kinds as the file has them, of which it says what each is based on, and nothing that a document says of it. */
-  inFile: readonly BasedKind[];
-  /** The name the block of a kind of the writer's own is written by; nothing for one of the catalogue. */
-  ownName: (id: string) => string | null;
-  /** The id of a kind by the name its block was written by: of the catalogue, of the writer's own, or one made for it, based on another. */
+  /** The id of a kind by what it is called in the file; that of one made for the name where nothing is called so, based on another. */
   kindOf: (name: string, basedOn?: string) => string;
 }
 
@@ -248,15 +241,19 @@ type Unit =
       told?: boolean;
     };
 
-/** What a kind is called in the file: by its id, or one of the writer's own by the slug of its name. */
-const called = (kind: string, ctx: TextContext): string => ctx.ownName(kind) ?? kind;
-
-/** What a settings line says of a block, and of a paragraph in it: whether its lines stand as they are written. */
+/** What a settings line says of a paragraph in a block that is kept as written: whether it stands so too. */
 const AS_WRITTEN = 'as-written';
+
+/** What the block of a kind is named: what the kind is called, but its id said to be one where a block of that name is something else. */
+function blockName(kind: string, ctx: TextContext): string {
+  const name = ctx.writing.kindName(kind);
+  const lower = name.toLowerCase();
+  return BLOCK_NAMES.has(lower) && ORG_BLOCKS.get(lower) !== kind ? idWritten(kind) : name;
+}
 
 /** What a settings line says of a kind: its name, where it is another than what is written so is read as. */
 const saidKind = (kind: string, otherwise: string, ctx: TextContext): string | undefined =>
-  kind === otherwise ? undefined : called(kind, ctx);
+  kind === otherwise ? undefined : ctx.writing.kindName(kind);
 
 /** How a paragraph of a kind is written. */
 function formOf(kind: string, ctx: TextContext): Unit['t'] {
@@ -605,7 +602,6 @@ function unitLines(
       };
     case 'block': {
       const { kind, ps } = u;
-      const asWritten = isAsWritten(kind, ctx.own);
       const inferred = before?.kind === kind;
       const isNew = !!ps[0].new;
       const langs = ps.filter((p) => p.content.length).map(wholeLang);
@@ -615,10 +611,10 @@ function unitLines(
         ['lang', blockLang ?? undefined],
         ['numberings', ofBlock],
         ['new', u.told ?? (isNew === inferred ? undefined : isNew)],
-        [AS_WRITTEN, asWritten === isAsWritten(kind, ctx.inFile) ? undefined : asWritten],
       ]);
-      const inner = (asWritten ? linesAsWritten : blockLines)(ps, ctx, blockLang, ofEach);
-      const name = called(kind, ctx);
+      const write = isAsWritten(kind, ctx.own) ? linesAsWritten : blockLines;
+      const inner = write(ps, ctx, blockLang, ofEach);
+      const name = blockName(kind, ctx);
       return {
         lines: [...said, `#+BEGIN_${name}`, ...inner, `#+END_${name}`],
         after: { kind },
@@ -1228,8 +1224,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
           const read = () => {
             if (lower === 'verse') return verseOf(inner, kind, ctx);
             if (lower === 'src' || lower === 'example') return sourceOf(inner, kind);
-            const asWritten = bool(said.get(AS_WRITTEN)) ?? isAsWritten(kind, ctx.own);
-            return asWritten ? asWrittenOf(inner, kind, ctx) : ofKind(inner, kind);
+            return isAsWritten(kind, ctx.own) ? asWrittenOf(inner, kind, ctx) : ofKind(inner, kind);
           };
           const got = settle(read(), said);
           push(got, lastOf(got));
@@ -1409,7 +1404,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
 
 // ---- what a text is written and read with ----
 
-/** The names that are signs of their own as blocks, and may not be the name of a kind of the writer's own. */
+/** The names of blocks, in small letters, that are signs of their own, of Org or of this form: a kind is not called by one there. */
 const BLOCK_NAMES = new Set([
   'verse',
   'quote',
@@ -1425,9 +1420,26 @@ const BLOCK_NAMES = new Set([
   'right',
 ]);
 
-/** Whether a name is taken by the catalogue, by Org or by our own signs. */
-export const takenName = (name: string): boolean =>
-  !!KIND_FACTS[name] || BLOCK_NAMES.has(name) || RESERVED_NAMES.has(name) || NOT_KINDS.has(name);
+/**
+ * What a file calls each kind of the writer's own by: a word made of its name, which is none of Org's signs or of ours, and
+ * no other kind by its id, of the kinds of the documents that the file is of.
+ */
+export function slugsOf(
+  own: PassageKindRecord[],
+  documentKinds: readonly BasedKind[],
+): Map<string, string> {
+  const ids = new Set(documentKinds.map(({ id }) => id));
+  for (const { id } of own) ids.delete(id);
+  return ownSlugs(
+    own,
+    (name) =>
+      ids.has(name) ||
+      isKnown(name) ||
+      BLOCK_NAMES.has(name) ||
+      RESERVED_NAMES.has(name) ||
+      NOT_KINDS.has(name),
+  );
+}
 
 /** What a cross-reference may point to in these blocks: their figures, tables and equations, and their counts. */
 export function targetsOf(blocks: readonly Block[], into = new Map<string, PointedAs>()) {
@@ -1458,7 +1470,7 @@ export function textContext(opts: {
   paragraphKinds: PassageKindRecord[];
   /** The kinds of the document that the text is in; the writer's own where they are not given. */
   documentKinds?: readonly BasedKind[];
-  /** The names the blocks of the writer's own kinds are written by; made from their names where not given. */
+  /** What the kinds of the writer's own are called by; made from their names where not given (`slugsOf`). */
   slugs?: Map<string, string>;
   references: RefRecord[];
   /** The id of a work cited by a key that none of the references has, as `InlineReading.citeId`; without it, the key stands for the id. */
@@ -1472,26 +1484,24 @@ export function textContext(opts: {
   numberings?: Words;
 }): TextContext {
   const { wordOf, idOf } = opts.numberings ?? wordsFor([]);
-  const kinds = opts.paragraphKinds;
-  const inFile = kinds.map(({ id, basedOn }) => ({ id, basedOn }));
-  const slugs = opts.slugs ?? ownSlugs(kinds, takenName);
-  const bySlug = new Map([...slugs].map(([id, s]) => [s, id]));
+  const own = opts.documentKinds ?? opts.paragraphKinds;
+  const kinds = byWords(opts.slugs ?? slugsOf(opts.paragraphKinds, own));
+  const ids = new Set(own.map(({ id }) => id));
+  const isThere = (id: string) => ids.has(id) || isKnown(id);
   const keys = new Map(opts.references.map((r) => [r.id, r.key]));
-  const ids = new Map(opts.references.map((r) => [r.key, r.id]));
+  const works = new Map(opts.references.map((r) => [r.key, r.id]));
+  /** By the very letters of what a kind is called, and else as one who writes by hand may have it, in others. */
   const kindOf = (name: string, words: boolean, basedOn: string) => {
-    const lower = name.toLowerCase();
-    if (KIND_FACTS[lower]) return lower;
-    const own = bySlug.get(name) ?? bySlug.get(lower);
-    if (own) return own;
-    if (kinds.some((k) => k.id === name)) return name;
-    if (!opts.make) return name;
-    const made = opts.make(name, words, basedOn);
-    bySlug.set(name, made);
-    return made;
+    for (const word of [name, name.toLowerCase()]) {
+      const id = kinds.idOf(word);
+      if (id !== word || isThere(id)) return id;
+    }
+    return opts.make?.(name, words, basedOn) ?? name;
   };
   return {
     writing: {
-      kindName: (id) => (KIND_FACTS[id] ? id : (slugs.get(id) ?? id)),
+      // One that the document does not have is told from a name that nobody knows.
+      kindName: (id) => (isThere(id) ? kinds.wordOf(id) : idWritten(id)),
       citeKey: (id) => keys.get(id) || id,
       refPrefix: (target) => opts.targets.get(target) ?? 'id',
       unsure: opts.unsure,
@@ -1499,12 +1509,10 @@ export function textContext(opts: {
     },
     reading: {
       kindOf: (name) => kindOf(name, true, ''),
-      citeId: (key) => ids.get(key) ?? (opts.citeId ? opts.citeId(key) : key),
+      citeId: (key) => works.get(key) ?? (opts.citeId ? opts.citeId(key) : key),
       numberingOf: idOf,
     },
-    own: opts.documentKinds ?? inFile,
-    inFile,
-    ownName: (id) => (KIND_FACTS[id] ? null : (slugs.get(id) ?? slug(id))),
+    own,
     kindOf: (name, basedOn = ORDINARY) => kindOf(name, false, basedOn),
   };
 }

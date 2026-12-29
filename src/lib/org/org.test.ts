@@ -816,24 +816,50 @@ describe('the Org form of a text', () => {
     expect(readBlocks(writeBlocks([p([], 'code')]))).toEqual([p([], 'code')]);
   });
 
-  it('writes the text of any kind as it is where its document keeps that as written, and says so where the file does not', () => {
+  it('writes the text of any kind as it is where its document keeps that as written', () => {
     const kept = '  a *not bold*, [a]{sc} {> 2} \\\\';
     const said = (id: string, asWritten: boolean) => ({
       ...{ id, name: id, family: 'paragraph' as const, basedOn: '', asWritten },
     });
     const documentKinds = [said('quote', true), said('code', false), said('k3', true)];
     const blocks = ['quote', 'code', 'k3'].map((kind) => p([t(kept)], kind));
-    const text = written(blocks, { paragraphKinds: own, documentKinds });
     const escaped = '\\  a \\*not bold\\*, [a]\\{sc\\} \\{> 2\\} \\\\\\';
-    expect(text).toBe(
+    expect(written(blocks, { paragraphKinds: own, documentKinds })).toBe(
       lines(
-        ...['#+ATTR_GLAUKOPIS: :as-written t', '#+BEGIN_quote', kept, '#+END_quote', ''],
-        ...['#+ATTR_GLAUKOPIS: :as-written nil', '#+BEGIN_code', escaped, '#+END_code', ''],
-        ...['#+ATTR_GLAUKOPIS: :as-written t', '#+BEGIN_log', kept, '#+END_log'],
+        ...['#+BEGIN_quote', kept, '#+END_quote', '', '#+BEGIN_code', escaped, '#+END_code', ''],
+        ...['#+BEGIN_log', kept, '#+END_log'],
       ),
     );
-    // Read without the kinds of the document, as a whole file is, it is the same.
-    expect(readBlocks(text, { paragraphKinds: own })).toEqual(blocks);
+  });
+
+  it('calls a kind by the very letters of its id, and says that it is an id where the name is another’s or the document has not the kind', () => {
+    const ids = ['k9Fz', 'k9fz', 'Quote', 'row', 'comment', 'a b', 'link', 'aside'];
+    const kind = (id: string) => ({ id, name: id, family: 'paragraph' as const, basedOn: '' });
+    const paragraphKinds = [{ ...kind('own1'), name: 'Aside', order: 'a' }];
+    const documentKinds = [...ids.map(kind), ...paragraphKinds];
+    const all = [...ids, 'own1', 'gone', 'speaker'];
+    const text = written(
+      [
+        ...all.map((id) => p([t('x')], id)),
+        p(all.flatMap((id) => [t('x', { kind: { name: id, lang: '' } }), t(' ')])),
+      ],
+      { paragraphKinds, documentKinds },
+    );
+    expect(text.match(/(?<=BEGIN_).*/g)).toEqual([
+      ...['k9Fz', 'k9fz', 'id:Quote', 'id:row', 'id:comment', 'id:a%20;b', 'link', 'aside'],
+      ...['aside-2', 'id:gone', 'speaker'],
+    ]);
+    expect(text.match(/(?<=x\]\{)[^}]*/g)).toEqual([
+      ...['k9Fz', 'k9fz', 'Quote', 'row', 'comment', 'kind name=id:a%20;b', 'kind name=link'],
+      ...['aside', 'aside-2', 'kind name=id:gone', 'speaker'],
+    ]);
+    // By hand, in other letters: what Org has of its own, and a kind that is there in small ones.
+    expect(readBlocks('#+begin_QUOTE\nx\n#+end_quote\n#+BEGIN_ASIDE\ny\n#+END_ASIDE')).toEqual([
+      ...[p([t('x')], 'quote'), p([t('y')], 'ASIDE')],
+    ]);
+    expect(readBlocks('#+BEGIN_ASIDE\ny\n#+END_ASIDE', { documentKinds })).toEqual([
+      p([t('y')], 'aside'),
+    ]);
   });
 
   it('escapes a code line that looks like a headline after its indentation, as Org does', () => {

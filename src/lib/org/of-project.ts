@@ -26,9 +26,9 @@ import { citedRecords } from '$lib/project/model/rewrite-refs';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import { PROJECT, type Note, type RefRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { takenName } from './blocks';
+import { slugsOf } from './blocks';
+import { parentsOf } from './kinds';
 import { byWords, wordsFor, writeNumberings } from './numberings';
-import { ownSlugs } from './properties';
 import type { OrgElement, OrgLink, OrgProject, OrgThread } from './types';
 import { writeBlocks } from './write';
 
@@ -56,7 +56,6 @@ export function orgOf(project: Project): OrgProject {
     if (!n) continue;
     place.set(id, elements.length);
     const pages = project.pagesSaid(id);
-    const kinds = kindsAt(project, id);
     elements.push({
       id,
       depth: tree.depth.get(id) ?? 0,
@@ -82,7 +81,6 @@ export function orgOf(project: Project): OrgProject {
       ...(pages ? { pages } : {}),
       ...(n.numberings.length ? { numberings: n.numberings } : {}),
       ...(n.numberingsOff.length ? { numberingsOff: n.numberingsOff } : {}),
-      ...(kinds !== project.passageKinds ? { documentKinds: kinds } : {}),
     });
   }
 
@@ -168,19 +166,7 @@ export function intoProject(org: OrgProject, project: Project) {
     });
     const known = (id: string | null) => (id ? (idOf.get(id) ?? null) : null);
 
-    // Under what each stands: the nearest before it that stands higher.
-    const parents: (string | null)[] = [];
-    const stack: { depth: number; id: string }[] = [];
-    org.elements.forEach((e, i) => {
-      if (i === 0) {
-        parents.push(null);
-        stack.push({ depth: -Infinity, id: ids.get(0)! });
-        return;
-      }
-      while (stack.length > 1 && stack[stack.length - 1].depth >= e.depth) stack.pop();
-      parents.push(stack[stack.length - 1].id);
-      stack.push({ depth: e.depth, id: ids.get(i)! });
-    });
+    const parents = parentsOf(org.elements).map((up) => (up === null ? null : ids.get(up)!));
     const children = new Map<string, number[]>();
     parents.forEach((parent, i) => {
       if (parent === null) return;
@@ -411,7 +397,6 @@ export function branchText(project: Project, at: string, under = true): string {
     numberings,
   };
   const words = wordsFor(numberings);
-  const kinds = byWords(ownSlugs(project.passageKinds, takenName));
   const out: string[] = [];
   for (const id of under ? tree.sequence : [at]) {
     const depth = (tree.depth.get(id) ?? top) - top;
@@ -419,11 +404,12 @@ export function branchText(project: Project, at: string, under = true): string {
     out.push(`${'*'.repeat(depth + 1)} ${name}`.trimEnd());
     const { numberings: own = [], numberingsOff: off = [] } = project.node(id) ?? {};
     if (off.length) out.push(`:NUMBERINGS_OFF: ${off.map(words.wordOf).join(' ')}`);
-    out.push(...writeNumberings(own, words, kinds));
-    const body = writeBlocks(project.blocksOf(id), {
-      ...options,
-      documentKinds: kindsAt(project, id),
-    });
+    const documentKinds = kindsAt(project, id);
+    if (own.length)
+      out.push(
+        ...writeNumberings(own, words, byWords(slugsOf(project.passageKinds, documentKinds))),
+      );
+    const body = writeBlocks(project.blocksOf(id), { ...options, documentKinds });
     if (body) out.push('', body.replace(/\n$/, ''));
     out.push('');
   }

@@ -90,7 +90,7 @@ const SPAN_NAMES: Record<string, string> = {
   '.underline': 'underline',
 };
 
-/** The names a kind of the writer's own may not be written by, being signs of their own here. */
+/** The names in the brackets that are signs of their own: a kind is not called by one there. */
 export const RESERVED_NAMES = new Set([
   ...Object.keys(SPAN_NAMES),
   'lang',
@@ -303,7 +303,7 @@ export const sameInlines = (a: readonly Inline[], b: readonly Inline[]): boolean
 
 /** What writing words needs of the project: names of kinds, keys of references, what cross-references point to. */
 export interface InlineWriting {
-  /** The name a kind of words is written by: the id of one of the catalogue, the slug of one of the writer's own. */
+  /** What a kind is called in the file: its id, or for one of the writer's own the slug of its name. */
   kindName: (id: string) => string;
   /** The key a reference is cited by. */
   citeKey: (id: string) => string;
@@ -491,9 +491,8 @@ function spanSpec(name: string, value: unknown, w: Writing): string {
       return `link href=${specValue(String(held.href ?? ''))}`;
     case 'kind': {
       const kind = w.kindName(String(held.name ?? ''));
-      const named = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(kind)
-        ? kind
-        : `kind name=${specValue(kind)}`;
+      const isPlain = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(kind) && !RESERVED_NAMES.has(kind);
+      const named = isPlain ? kind : `kind name=${specValue(kind)}`;
       return held.lang ? `${named} lang=${specValue(String(held.lang))}` : named;
     }
     case 'found': {
@@ -702,7 +701,7 @@ export function writeLine(
 
 /** What reading words needs of the project: kinds of words by their names, references by their keys. */
 export interface InlineReading {
-  /** The id of a kind of words by the name it is written by. */
+  /** The id of a kind of words by what it is called. */
   kindOf: (name: string) => string;
   /** The id of a reference by its key; null where there is none, and what cites it is then a loose citation. */
   citeId: (key: string) => string | null;

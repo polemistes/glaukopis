@@ -745,7 +745,8 @@ export function writeParagraphKinds(
       return kindLine(k.name, [
         ['id', k.id],
         ...(k.family === 'words' ? ([['words', true]] as [string, Value][]) : []),
-        ['based-on', k.basedOn],
+        // One of paragraphs that is based on none says so, since by hand that is said of the ordinary one by nothing.
+        ['based-on', k.basedOn || (k.family === 'words' ? undefined : false)],
         ['order', k.order],
         ['slug', s !== slug(k.name) ? s : undefined],
       ]);
@@ -769,7 +770,10 @@ export function readParagraphKinds(lines: string[]): {
       id: str(said.get('id')) || `own-${slug(name)}`,
       name,
       family: (said.get('words') === true ? 'words' : 'paragraph') as KindFamily,
-      basedOn: str(said.get('based-on')) ?? (said.get('words') === true ? '' : ORDINARY),
+      basedOn:
+        bool(said.get('based-on')) === false
+          ? ''
+          : (str(said.get('based-on')) ?? (said.get('words') === true ? '' : ORDINARY)),
       order: str(said.get('order')) ?? String(kinds.length),
     };
     kinds.push(kind);

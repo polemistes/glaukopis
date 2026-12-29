@@ -461,6 +461,10 @@ const kinds: Block[] = [
   p([t('And one of a kind of our own.')], 'own-reminder'),
   p([t('SELECT * FROM crew;')], 'own-query'),
   p([t('  -- the rowers')], 'own-query'),
+  // Kinds that the design of the document alone says, by ids that differ in the size of a letter, or that a block of another sort has.
+  p([t('To '), t('Medea', { kind: { name: 'k9fz', lang: 'el' } })], 'k9Fz'),
+  p([t('  as it is, *all* of it')], 'k9fz'),
+  p([t('Of a row')], 'row'),
 ];
 
 /** Numberings with every setting there is, some of which name another, and two that have no name or the same. */
@@ -801,10 +805,20 @@ export function everything(): OrgProject {
         newTextsIn: 'kinds',
         heldType: {
           type: template,
-          design: { styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
+          design: {
+            ...{ styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
+            kinds: {
+              quote: { name: 'Citation', printed: false },
+              k9Fz: { name: 'Aside', printed: false },
+              row: { name: 'Row', basedOn: 'k9Fz' },
+            },
+          },
         },
         pages: {
-          design: { 'styles/text/size': 10.5, 'uses/#scene1': { page: 'opening' } },
+          design: {
+            ...{ 'styles/text/size': 10.5, 'uses/#scene1': { page: 'opening' } },
+            ...{ 'kinds/k9fz/name': 'Letter for letter', 'kinds/k9fz/asWritten': true },
+          },
           within: { 'styles/text/size': { by: 1 } },
         },
       }),
@@ -889,6 +903,18 @@ export function everything(): OrgProject {
         ...{ id: 'numbered-copy', depth: 1, name: [t('Copied')] },
         numberings: [{ id: 'n-verse', name: 'Line', numbers: 'places' }],
         blocks: [p([place('n-verse'), t('Counted by its own')])],
+      }),
+      // One that is typeset by itself, whose document has a kind that the whole lacks, and lacks one that the whole has.
+      element({
+        ...{ id: 'letter', depth: 1, name: [t('A letter')], document: { template: 'letter' } },
+        pages: { design: { 'kinds/closing/name': 'Closing', 'kinds/closing/asWritten': true } },
+      }),
+      element({
+        ...{ id: 'letter-under', depth: 2, name: [t('Its end')] },
+        blocks: [
+          p([t('Yours, *Jason*')], 'closing'),
+          p([t('Not said '), t('here', { kind: { name: 'k9Fz', lang: '' } })], 'k9fz'),
+        ],
       }),
     ],
     elementKinds: [

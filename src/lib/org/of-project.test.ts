@@ -3,6 +3,8 @@ import * as Y from 'yjs';
 import { writeBody } from '$lib/project/model/blocks';
 import { CAPTIONS } from '$lib/project/model/earlier/fixtures';
 import { firstOf, shapedOf, stateOf } from '$lib/project/model/earlier/testing';
+import type { HeldType } from '$lib/project/model/changing/held-types';
+import { kindsAt } from '$lib/project/model/document-kinds';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
@@ -370,15 +372,53 @@ describe('the Org form of a project as the program has it', () => {
       pr.transact(() => writeBody(pr.fragment(id, 'body')!, [p([t('To *myself*.')], own)]));
     const aside = (words: string) => `#+BEGIN_aside\n${words}\n#+END_aside\n`;
     const plain = aside('To \\*myself\\*.');
-    const asWritten = `#+ATTR_GLAUKOPIS: :as-written t\n${aside('To *myself*.')}`;
+    const asWritten = aside('To *myself*.');
     pr.sayDesign(PROJECT, { [`kinds/${own}/asWritten`]: true });
     expect(branchText(pr, scene)).toBe(`* Scene\n\n${asWritten}`);
     expect(branchText(pr, letter)).toBe(`* Letter\n\n${plain}`);
     const whole = writeProject(orgOf(pr));
     for (const text of [plain, asWritten]) expect(whole.split(text)).toHaveLength(2);
-    // Either is read as it was written, though the file is read without the kinds of the documents.
     const back = readProject(whole).elements.map(({ blocks }) => blocks);
     expect(back.slice(1)).toEqual([scene, letter].map((id) => pr.blocksOf(id)));
+  });
+
+  it('keeps every text of its kind, and the kinds of every document, where a design alone says them', () => {
+    const first = new Project(null);
+    first.begin('Medea');
+    const scene = first.addChild(PROJECT, { title: 'Scene' })!;
+    const letter = first.addChild(PROJECT, { title: 'Letter' })!;
+    const under = first.addChild(letter, { title: 'Under it' })!;
+    const type = { id: 'essay', name: 'An essay', passageKinds: ['quote', 'k9Fz', 'ship'] };
+    const kinds = {
+      quote: { name: '@editor-quotation', printed: false },
+      k9Fz: { name: 'Aside', basedOn: 'quote' },
+      ship: { name: 'Ship', wordsMenu: true, basedOn: 'title' },
+    };
+    first.setDocument(PROJECT, { template: 'essay' });
+    first.holdType(PROJECT, { type, design: { kinds, ordinary: 'text' } } as unknown as HeldType);
+    first.setDocument(letter, { template: 'letter' });
+    first.sayDesign(letter, { 'kinds/closing/name': 'Closing', 'kinds/closing/asWritten': true });
+    // One of the writer's own that is called as the kind of the letter is by its id, and has nothing from any other.
+    const own = first.createPassageKind({ name: 'Closing', family: 'paragraph', basedOn: '' })!;
+    const words = [t('The '), t('Argo', { kind: { name: 'ship', lang: '' } }), t(' *sails*')];
+    const texts = [scene, letter, under].map(
+      (id) =>
+        [id, ['quote', 'k9Fz', 'closing', own, 'text'].map((kind) => p(words, kind))] as const,
+    );
+    first.transact(() => {
+      for (const [id, blocks] of texts) writeBody(first.fragment(id, 'body')!, blocks);
+    });
+
+    const org = orgOf(first);
+    const second = new Project(null);
+    intoProject(readProject(writeProject(org), org.references), second);
+    for (const id of [PROJECT, scene, letter, under]) {
+      expect(kindsAt(second, id)).toEqual(kindsAt(first, id));
+      expect(second.blocksOf(id)).toEqual(first.blocksOf(id));
+      expect(second.node(id)!.words).toBe(first.node(id)!.words);
+    }
+    expect(kindsAt(second, under).map(({ id }) => id)).toEqual(['closing', own]);
+    expect(second.passageKinds).toEqual(first.passageKinds);
   });
 
   it('reads what an earlier version wrote as it is now, so that nothing differs but what was changed', async () => {
