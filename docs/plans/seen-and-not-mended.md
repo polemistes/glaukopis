@@ -75,8 +75,17 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
 Four faults that were seen while the kinds were gone through are named in `docs/plans/kinds-with-the-document.md`, which takes
 them away. These it does not name:
 
-- **The test that holds the two lists of kinds to each other** compares their ids, families, groups and what they are based
-  on, and not whether a kind is counted or can stand on words (`src/lib/editor/base/kinds.test.ts`).
+- **A line that begins where the one before it ended is measured as one line**, however long. Where the line before runs over
+  several lines of the page, the next is set in by its whole length, which can be more than the column. It was so for verse,
+  and text of any kind meets it more often. Read in the code of the pages.
+- **The files that are made** have a rule of their own for such a line: it goes on from the line before of every kind but
+  speakers and stage directions, where the window and the pages go by the last line of its own kind. Read in the code.
+- **A caption of a kind of the writer's own**, one that is based on *Caption*, is not set where the captions of the program
+  are on screen, since the style sheets go by the two names; and a change of one is told in the history as that of a plain
+  paragraph. Read in the code.
+- **In the Org form a settings line before a point of a list** stands at the left edge, which ends the list for Org itself, so
+  that Emacs shows several lists. It was so for a language or a numbering, and is so now for every point of a kind of the
+  writer's own, which has such a line. What the program reads is as it was written.
 - **A Word file that is brought in** knows the styles of the program alone: a paragraph in the style of a kind of the writer's
   own, and words in *Speaker Char*, come back as plain. Read in the code.
 
