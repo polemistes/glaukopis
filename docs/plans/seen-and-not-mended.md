@@ -1,0 +1,134 @@
+# Seen and not mended
+
+Faults and rough places that were seen while other things were mended, 2026-12-28 and 29, and left as they were. **The owner
+decides about each, and nothing of it is mended before.** Where it is known, it says whether the thing was tried in the program
+or only read in the code. What is mended is taken out of this file in the same commit.
+
+What is not done or not certain about the pages as a whole is in `docs/plans/page-engine-doubts.md`, as before.
+
+## The pages
+
+- **Three or more lines on end can end in a hyphen at the right of an image.** Two divided words in a row are the most that is
+  let through, but the count begins anew at the first part of every line that an image parts. Read in the code.
+- **With two texts kept in step, a change in one paragraph makes all the pages anew.** Measured with 307 pages. It was so before
+  the tie that cannot hold was mended.
+- **A table in an element is set as narrow as the narrowest box of its text, from the beginning.** Since a row that is divided
+  is set anew for the narrower box, that is no longer needed. Read in the code.
+- **In text from right to left, a letter with a mark that no font has is printed twice, with boxes.**
+- **The triangle names twelve of the letters that a font lacks**, in the order of their codes, so the capitals come first and
+  the small letters, which are what one sees in the text, are cut off. Tried.
+- ***Lines more or fewer* is offered for a note at the foot and for a caption**, where it does nothing. Read in the code.
+- **A paragraph with a note in it loses its line more or fewer when the note gets another number**, since the words are taken
+  as they are printed. The same holds for a single line. Read in the code.
+- **In scripts written without spaces between the words**, as Chinese, Thai or Lao, each letter is a word by the rule of
+  Unicode. A font with only some of the letters is still mixed with another there.
+- **The panel names the font of the style at a word that is set in another font**, borrowed or the font of its script.
+- **The guide says that all fonts of Glaukopis but Courier Prime have Greek and Cyrillic.** New Computer Modern Math has 2 of
+  the 64 basic Cyrillic letters.
+- **One throw of the dice takes nearly three minutes** (the twenty-fourth of the fifth design). The program was as slow there
+  before.
+- **A page that is white for a moment when the wheel is thrown** cannot be seen as the scripts run the program, and waits for
+  the owner's own eyes.
+
+## Boxes, in the panel beside the pages
+
+- **With several unlike boxes selected, − or + at the line at one side** gives all of them the least thickness and a step, not
+  each its own. Read in the code.
+- ***Text wrap* with *All boxes*** also gives every box the *Distance* of the selected one. Read in the code.
+- **A box on its side whose height is not said:** switching *As high as its text* off says the height that it has lying. Read
+  in the code.
+- **− does nothing where one of the boxes cannot go lower**, so − at *Distance* does nothing if one box has 0. It is so at
+  *Width* too, and was left so; the owner may see it otherwise.
+
+## Captions
+
+- ***Add captions* does not reach images in texts that only boxes show.**
+- ***Update captions* keeps words that the program cannot tell from the writer's:** a caption that reads *Photo: Harbour*,
+  with no *Count* in it, becomes *Image: Photo: Harbour*.
+- **With an empty line, *Update captions* is active** and takes the beginnings away. It could be grey there.
+- **The other fields in a line of *Captions***, as *Chapter number*, have no menu there, so the words before and after them
+  cannot be changed in that place.
+
+## The list of documents, and the text
+
+- **Elements dragged out of an open document onto the row of another document** are not in the undo of the list. Read in the
+  code.
+- **In a long document that is unfolded, the arrows in the list may make it jump.** Read in the code.
+- **A line that begins where the one before ended** is remembered on the pages for verse alone, and in the window and the
+  files for every kind but speakers and stage directions. Read in the code.
+- **The menu of scripts**, where a font for a script is added, has some 160 lines and fills the height of the window. It has
+  no field to search in.
+
+## Numbering
+
+Much of this goes when a numbering is started and stopped by hand (`docs/plans/numbering-a-text.md`).
+
+- **The pages in a window of their own, and the phone, have no *This element…*** in the menu *Numbering*, since neither has a
+  window of properties to open.
+- **In the window of *New…*, *Begin again* lies under *More*.** With *More* closed, one does not see it turn when *Everywhere*
+  is chosen.
+- **A kind of the writer's own that is based on *Text*** is counted as a passage of its own, where text is not.
+
+## Kinds
+
+Four faults that were seen while the kinds were gone through are named in `docs/plans/kinds-with-the-document.md`, which takes
+them away. These it does not name:
+
+- **The test that holds the two lists of kinds to each other** compares their ids, families, groups and what they are based
+  on, and not whether a kind is counted or can stand on words (`src/lib/editor/base/kinds.test.ts`).
+- **A Word file that is brought in** knows the styles of the program alone: a paragraph in the style of a kind of the writer's
+  own, and words in *Speaker Char*, come back as plain. Read in the code.
+
+## Files brought in
+
+- **A readable folder (`project.org`) that is opened** takes its images into the library before the question about its
+  references, and *Cancel* leaves them there. It is the fault that a project file had, which is mended. Read in the code.
+- **In Markdown with notes by reference, a note within a note is dropped** by Pandoc itself, before the program sees it.
+- **An image in a note that becomes an element of its own** loses the width and the side that it had.
+
+## The phone
+
+- **Nothing that an older version wrote is converted on the phone.**
+- **Where the core itself makes a document of a note**, as on the phone, only the words and the files are kept: tables,
+  citations and looks are lost. Its own description says that this is meant so.
+
+## What older versions wrote
+
+- **A computer with the older version that writes into a shared document while it is open here** is not guarded against.
+- **In the history of a document that was converted**, taking back a single change from before the conversion may not bring a
+  table or an image back as it was.
+- **A readable folder** loses no word, but its lines are not numbered, and numbers in the text stand as ordinary text.
+- **Some numbers print otherwise:** lines of the page count on through the document, not anew on each page; and a document
+  that named no type is taken as plain, so its captions get no number.
+- **Looks are not brought over**, beyond the reference style, and document types of the writer's own are read as plain. This
+  is as the owner chose: text and structure first.
+
+## Document types
+
+- **A document that neither says nor holds a type** is given the usual type when it is opened. If the usual type was one for a
+  publication, it now gets the plain document. Whether a document of 0.3.3 can be in that state is not looked at.
+- ***See them on the pages*** does not show the own type of a document that has a type for a publication, and marks the first
+  of the list. It did so before those types were taken out of what is offered.
+- **No test that stands** holds *Default document type* in the settings to what is offered while those types are not.
+
+## The scripts, and comments
+
+- **`e2e/languages.mjs` fails until the translations are made:** it looks for English in the Bokmål window, and finds what
+  was written in English alone since 2026-12-26. It could count a phrase as left over only where Bokmål has that message.
+- **`e2e/cut.mjs` compares pixels**, and fails where four scripts run side by side. Alone it passes.
+- **Two comments are out of date:** the head of `src-tauri/src/phone.rs` says that the phone takes nothing of its home, and
+  `src/lib/phone/starting.ts` that the places begin at the snippets, where the first is now the Inbox.
+- **The head of `src/lib/document/window/checklist.ts`** names a remark that is no longer made, of a second element of a kind
+  that a document has one of.
+- **Pointers to plans that are history** still stand outside the comments of the code: in `Cargo.toml`,
+  `scripts/try-screen/Cargo.toml`, the Android part under `src-phone/gen/android/`, `packaging/windows/shortcuts.nsh` and its
+  `.wxs`, `.github/workflows/try-screen.yml`, the name of a test in `src/lib/document/own-types.test.ts`, and the heads of
+  `scripts/templates/make_leaflet.py` and `make_poster.py`.
+
+## Asked of the owner, and not answered
+
+- **Whether `CLAUDE-all.md` may go**, once the other computer has the five rules of it in its own instructions.
+- **The page with nothing but notes**, which was explained and not decided.
+- **What the folder `~/.local/share/org.glaukopis.Glaukopis` is.** Nobody looks into it without the owner's word.
+- **Help is turned off**, and its script asks for a chapter that is gone.
+- **The plugin for Firefox** is to be given out anew when the owner says so.
