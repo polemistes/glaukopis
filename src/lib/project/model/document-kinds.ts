@@ -11,6 +11,9 @@
  * of the window. Who has a project asks by it (`kindsAt`). Who has a shared document alone, as it is or as it was at a moment, has
  * the same list made of that (`kindsIn`).
  *
+ * An element that is typeset by itself is also a part of the document that it stands in. On the pages of that its text is read
+ * by the kinds of that, and a kind that only the element's own document has is there as this has it (`kindsOn`).
+ *
  * **The list of a document is one object for as long as nothing that it is made of is another**: whoever counts and draws goes
  * by that, and would do all of it anew at every keystroke for a list that was made at each asking.
  */
@@ -22,6 +25,7 @@ import { HELD_TYPE, heldTypeOf, type HeldType } from './changing/held-types';
 import { ordinaryKind, type BasedKind } from './families';
 import { isRecord, laidPieces, type Said } from './page-designs';
 import type { Project } from './project.svelte';
+import { isLeftOut } from './standing';
 import type { Tree } from './tree';
 import { PROJECT, type DocumentSettings } from './types';
 
@@ -174,6 +178,66 @@ function hadAt(p: Project, element: string): Had {
  */
 export const kindsAt = (project: Project | null, element: string): readonly OwnKind[] =>
   project ? hadAt(project, element).kinds : NONE;
+
+/** What the documents that an element stands in on the pages of another have besides the kinds of that, and all of them. */
+interface Joined {
+  /** The lists that it was made of: that of the document whose pages they are, and then from the inside outwards. */
+  of: readonly (readonly OwnKind[])[];
+  lacked: readonly OwnKind[];
+  kinds: readonly OwnKind[];
+}
+
+/** Those that were asked about, by the element whose pages they are and the innermost that is typeset on them. */
+const joined = new WeakMap<Project, Map<string, Joined>>();
+
+function joinedOn(project: Project, at: string, element: string): Joined | null {
+  const { parent } = project.tree();
+  const inner: string[] = [];
+  let up: string | null | undefined = element;
+  for (; up && up !== at; up = parent.get(up)) if (typeSaid(project.yNodes.get(up))) inner.push(up);
+  // One that is not under it is on none of its pages.
+  if (!up || !inner.length) return null;
+  const of = [at, ...inner].map((id) => kindsAt(project, id));
+  let all = joined.get(project);
+  if (!all) joined.set(project, (all = new Map()));
+  const key = `${at} ${inner[0]}`;
+  const was = all.get(key);
+  if (was?.of.length === of.length && of.every((kinds, n) => kinds === was.of[n])) return was;
+  const [whole, ...lists] = of;
+  const ids = new Set(whole.map(({ id }) => id));
+  const lacked = lists.flat().filter(({ id }) => !ids.has(id) && !!ids.add(id));
+  const now = { of, lacked, kinds: lacked.length ? [...whole, ...lacked] : whole };
+  all.set(key, now);
+  return now;
+}
+
+/**
+ * The kinds that the document whose pages are those of `at` has not, and an element on them has, since it is, or stands in,
+ * one that is typeset by itself: each as the innermost of the documents between the two that has it says it.
+ */
+export const kindsLacked = (project: Project, at: string, element: string): readonly OwnKind[] =>
+  joinedOn(project, at, element)?.lacked ?? NONE;
+
+/**
+ * The kinds by which the text of an element is read on the pages of `at`: those of the document that these are of, and after
+ * them what it lacks of the kinds of the element's own (`kindsLacked`). Where it lacks none they are the very list of that
+ * document. But where a box shows an element that is typeset by itself, that and all under it is a text of its own on
+ * the pages, set by its own design, and is read by its own kinds alone.
+ */
+export function kindsOn(project: Project, at: string, element: string): readonly OwnKind[] {
+  const way = project.pathTo(element);
+  const boxes = project.inBoxes(project.pagesOf(at));
+  let shown: string | null = null;
+  for (const id of boxes.size ? way.slice(way.indexOf(at) + 1) : []) {
+    const node = project.node(id);
+    // What a box shows of something that is not printed stands by itself.
+    if (isLeftOut(node)) shown = null;
+    else if (boxes.has(id) && node?.document.template) shown = id;
+  }
+  return shown
+    ? kindsAt(project, shown)
+    : (joinedOn(project, at, element)?.kinds ?? kindsAt(project, at));
+}
 
 /** The ordinary kind of the document that an element is of: what a paragraph of it is where nothing else is said. */
 export const ordinaryKindAt = (project: Project | null, element: string): string =>

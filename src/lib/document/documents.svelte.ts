@@ -472,10 +472,12 @@ export async function documentRequest(
   const template = await templateUsed(project, at);
   const { style } = await documents.choiceRead(project, at);
   const document = buildDocument(project, at);
+  // The text of a file is written by the kinds of the document alone.
+  const { kindsWithin: _, ...design } = designAt(project, at, document);
   return {
     document,
     ...styleAsked(project, style),
-    ...designAt(project, at, document),
+    ...design,
     template,
     output: 'document',
     key: projectId,

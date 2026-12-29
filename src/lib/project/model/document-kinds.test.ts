@@ -4,7 +4,7 @@ import type { Template } from '$lib/api/templates';
 import { designOfType, typeOf } from '$lib/document/typed';
 import { writeBody } from './blocks';
 import { buildDocument } from './document';
-import { kindsAt, ordinaryKindAt } from './document-kinds';
+import { kindsAt, kindsOn, ordinaryKindAt } from './document-kinds';
 import { Project } from './project.svelte';
 import { paragraph } from './text';
 import { PROJECT } from './types';
@@ -145,6 +145,40 @@ describe('the kinds of a document', () => {
     const ofPlay = ['text', 'line', 'speaker', 'direction', 'draft'];
     expect([has(chapter, 'paragraph'), has(chapter, 'words')]).toEqual([ofPlay, []]);
     expect(ordinaryKindAt(p, one)).toBe('text');
+  });
+
+  it('are on the pages of a document its own, and after them those that only the documents within it have which a text is of', () => {
+    const { p, one, chapter } = project();
+    const poem = p.addChild(chapter, { title: 'Poem' })!;
+    const line = p.addChild(poem, { title: 'Line' })!;
+    p.setDocument(poem, { template: 'poems' });
+    const say = (at: string, id: string, name: string) =>
+      p.sayDesign(at, { [`kinds/${id}/name`]: name });
+    const on = (at: string, element: string) => kindsOn(p, at, element).map(({ name }) => name);
+    say(PROJECT, 'quote', 'Quotation');
+    // Where nothing is lacking it is the very list of the document.
+    expect(kindsOn(p, PROJECT, line)).toBe(kindsAt(p, PROJECT));
+    say(chapter, 'quote', 'Quote');
+    say(chapter, 'aside', 'Aside');
+    say(chapter, 'line', 'Line');
+    say(poem, 'line', 'Verse');
+    expect(on(PROJECT, one)).toEqual(['Quotation']);
+    expect(on(PROJECT, chapter)).toEqual(['Quotation', 'Aside', 'Line']);
+    // Of several the innermost says it.
+    expect(on(PROJECT, line)).toEqual(['Quotation', 'Verse', 'Aside']);
+    expect(on(chapter, line)).toEqual(['Aside', 'Line', 'Quote']);
+    expect(kindsOn(p, poem, line)).toBe(kindsAt(p, poem));
+    // It is one list for as long as those that it is made of are.
+    const kinds = kindsOn(p, PROJECT, line);
+    p.sayDesign(poem, { 'styles/line/size': 9 });
+    p.transact(() => writeBody(p.fragment(line, 'body')!, [aside()]));
+    expect(kindsOn(p, PROJECT, poem)).toBe(kinds);
+    say(chapter, 'aside', 'Remark');
+    expect(on(PROJECT, line)).toEqual(['Quotation', 'Verse', 'Remark']);
+    // Where a box shows one that is typeset by itself, its own are all there are.
+    p.sayDesign(PROJECT, { 'pages/text/boxes/small/carries': { element: chapter } });
+    expect(kindsOn(p, PROJECT, line)).toBe(kindsAt(p, chapter));
+    expect(on(PROJECT, one)).toEqual(['Quotation']);
   });
 
   it('are one list for as long as what they are made of is the same', () => {

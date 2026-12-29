@@ -5,7 +5,10 @@
 //! Such an element has a design of its own, made of the one that holds where
 //! it stands with its changes laid on that. So a length that was asked to be
 //! more there is so much more than in what is about it, and one within
-//! another has both. Where it says something of its pages, it has pages of its
+//! another has both. Under what is said within it lies what it has of kinds
+//! that the document has not, where it is typeset by itself too
+//! ([`KindsWithin`](super::adjusting::KindsWithin)): the list that its text is
+//! read by goes with its design. Where it says something of its pages, it has pages of its
 //! own, and begins one: but not where that is only their margins, which hold
 //! for its text where it stands, on the pages it stands on (`Sheet::insets`).
 //!
@@ -18,6 +21,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use super::adjusting::{KindsWithin, Nearer};
 use super::design::{Design, of_step};
 use super::order::Stretch;
 use super::settings::{Look, Said, is_whole, length_of, over};
@@ -66,8 +70,8 @@ pub struct Holds {
     pub mark: u64,
     /// What was said of styles in the elements that it is made of, the nearest last. It is in the design already.
     of_styles: Vec<OfStyles>,
-    /// The kinds that what stands in it is read by, where they are not those of the document: of an element that has a type
-    /// of its own (`own.rs`).
+    /// The kinds that what stands in it is read by, where they are not those of the document alone: of an element that has a
+    /// type of its own.
     kinds: Option<Arc<[OwnKind]>>,
 }
 
@@ -94,6 +98,20 @@ impl Holds {
             all.push(said);
         }
         Some((Holds::of(design, all, kinds), left_out))
+    }
+
+    /// A design with the kinds that an element has besides those of the document, `own`. How they look is said by a design,
+    /// and so no nearer to a text than what a box says.
+    fn with_kinds(
+        about: &Design,
+        of_styles: &[OfStyles],
+        own: &[OwnKind],
+        more: &KindsWithin,
+    ) -> Option<(Arc<Holds>, Vec<String>)> {
+        let about = serde_json::to_value(about).unwrap_or_default();
+        let (design, left_out) = Design::changed(about, &more.said).ok()?;
+        let kinds = [own, &more.kinds].concat();
+        Some((Holds::of(design, of_styles.to_vec(), Some(kinds.into())), left_out))
     }
 }
 
@@ -144,9 +162,11 @@ pub struct Within {
 }
 
 impl Within {
-    pub fn of(row: &[Stretch], whole: &Design, said: &BTreeMap<String, Said>) -> Within {
+    /// `own` are the kinds of the document.
+    pub fn of(row: &[Stretch], whole: &Design, own: &[OwnKind], nearer: &Nearer) -> Within {
         let mut out = Within::default();
-        if !row.iter().any(|stretch| stretch.element.is_some_and(|id| said.contains_key(id))) {
+        let Nearer { within: said, kinds_within: kinds, .. } = nearer;
+        if !row.iter().any(|of| of.element.is_some_and(|id| said.contains_key(id) || kinds.contains_key(id))) {
             return out;
         }
         // Those that the next may stand under, the nearest last, each with the design that holds in it.
@@ -155,23 +175,49 @@ impl Within {
             while open.last().is_some_and(|over| over.0 >= stretch.depth) {
                 open.pop();
             }
-            let mut holds = open.last().map_or(0, |over| over.1);
-            if let Some(changes) = stretch.element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
-                if let Some((with, left_out)) =
-                    Holds::with(out.design(holds).unwrap_or(whole), out.of_styles(holds), None, changes)
-                {
-                    out.designs.push(with);
-                    out.left_out.extend(left_out);
-                    holds = out.designs.len();
-                }
-                if changes.keys().any(|path| makes_pages(path)) {
-                    out.paged.push(n);
-                }
+            let over = open.last().map_or(0, |over| over.1);
+            let (holds, left_out) = out.laid(over, stretch, whole, Some(own), nearer);
+            out.left_out.extend(left_out);
+            let changes = stretch.element.and_then(|id| said.get(id));
+            if changes.is_some_and(|changes| changes.keys().any(|path| makes_pages(path))) {
+                out.paged.push(n);
             }
             open.push((stretch.depth, holds));
             out.of.push(holds);
         }
         out
+    }
+
+    /// The number of the design that holds in an element, where another does in what it stands in, by its number: that one
+    /// with what the element has of kinds besides those of the document, `own`, laid on it where these are given, and then
+    /// with what is said within the element. Gives back what of it could not be read too.
+    fn laid(
+        &mut self,
+        over: usize,
+        stretch: &Stretch,
+        whole: &Design,
+        own: Option<&[OwnKind]>,
+        nearer: &Nearer,
+    ) -> (usize, Vec<String>) {
+        let (mut holds, mut unread) = (over, Vec::new());
+        let Some(id) = stretch.element else { return (holds, unread) };
+        if let Some((own, more)) = own.zip(nearer.kinds_within.get(id)) {
+            let about = self.design(holds).unwrap_or(whole);
+            if let Some((with, left_out)) = Holds::with_kinds(about, self.of_styles(holds), own, more) {
+                self.designs.push(with);
+                unread.extend(left_out);
+                holds = self.designs.len();
+            }
+        }
+        if let Some(changes) = nearer.within.get(id).filter(|changes| !changes.is_empty()) {
+            let about = self.design(holds).unwrap_or(whole);
+            if let Some((with, left_out)) = Holds::with(about, self.of_styles(holds), self.kinds_of(holds), changes) {
+                self.designs.push(with);
+                unread.extend(left_out);
+                holds = self.designs.len();
+            }
+        }
+        (holds, unread)
     }
 
     /// Has it known of every element which design holds in it, of so many as there are.
@@ -201,30 +247,24 @@ impl Within {
     }
 
     /// Has a design hold in some elements, the first of which all the others stand under, with what is said within any
-    /// of them laid over it.
+    /// of them laid over it; and with what they have of kinds besides those of the document, where these are given.
     pub(super) fn hold(
         &mut self,
         row: &[Stretch],
         which: std::ops::Range<usize>,
         by: usize,
         whole: &Design,
-        said: &BTreeMap<String, Said>,
+        own: Option<&[OwnKind]>,
+        nearer: &Nearer,
     ) {
         let mut open: Vec<(u8, usize)> = Vec::new();
         for n in which {
             while open.last().is_some_and(|over| over.0 >= row[n].depth) {
                 open.pop();
             }
-            let mut holds = open.last().map_or(by, |over| over.1);
-            if let Some(changes) = row[n].element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
-                // What could not be read was told of already.
-                let about = self.design(holds).unwrap_or(whole);
-                let with = Holds::with(about, self.of_styles(holds), self.kinds_of(holds), changes);
-                if let Some((with, _)) = with {
-                    self.designs.push(with);
-                    holds = self.designs.len();
-                }
-            }
+            let over = open.last().map_or(by, |over| over.1);
+            // What could not be read was told of already.
+            let (holds, _) = self.laid(over, &row[n], whole, own, nearer);
             open.push((row[n].depth, holds));
             self.of[n] = holds;
         }

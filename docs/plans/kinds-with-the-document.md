@@ -18,9 +18,8 @@ and set on its pages.
 `scripts/kinds-into-types.py`, each named by a word of the program, which the window says in its own language; a kind is
 called what the list of its document calls it; a kind that the new type lacks stays in a document that is given another
 type, and kinds go along with text that is carried into another project; a chapter that is typeset by itself is read by its
-own kinds where a box shows it; and the conversion at the first start has each document of an older project say the kinds
-that its texts are of. **What is left of the step**: in the whole, a chapter that is typeset by itself is still read by the
-kinds of the whole alone, and not yet by its own for those that the whole lacks (*Settled while it was built*); the Org copy
+own kinds where a box shows it, and in the whole for the kinds that the whole lacks; and the conversion at the first start
+has each document of an older project say the kinds that its texts are of. **What is left of the step**: the Org copy
 reads a kind that only a design says as one of the writer's own, where a whole file is read; and the two dialogs where a
 kind of the writer's own is made ask the writer's own alone, which is as it should be until the menus are made anew in the
 fifth step.

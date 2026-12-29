@@ -227,7 +227,7 @@ impl Request {
             within: self.within.clone(),
             types: self.types.clone(),
             adjusted: self.adjusted.clone(),
-            writes: None,
+            ..NearerSaid::default()
         };
         let nearer = nearer.laid(&mut said);
         let design = design.pointed(&self.document);

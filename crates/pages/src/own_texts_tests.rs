@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use super::laid_tests::{doc, element, stands_in, told};
 use super::page_tests::{STYLE, design, figure_with, in_box, made, pieces};
-use crate::read::adjusting::Nearer;
+use crate::read::adjusting::{KindsWithin, Nearer};
 use crate::read::asked::questions;
 use crate::read::design::Design;
 use crate::read::reading::{Step, What};
@@ -800,6 +800,43 @@ fn a_text_in_a_box_is_read_by_the_kinds_of_a_type_of_its_own_and_in_the_running_
     // The chapter and the section under it are in the box, and those after it in the text.
     assert_eq!(told_of(leveled(json!({}))), ([None, None, in_text.clone()], "9".into(), 0));
     assert_eq!(told_of(design(json!({}))), ([0; 3].map(|_| in_text.clone()), "11".into(), 1));
+}
+
+#[test]
+fn a_kind_that_only_a_chapter_with_a_type_of_its_own_has_is_as_the_chapter_says_in_the_running_text() {
+    let own = |id: &str, printed| OwnKind { id: id.into(), printed, ..OwnKind::default() };
+    let mut all = doc(vec![told("a", 1, 8), told("b", 1, 8), told("c", 2, 8), told("d", 1, 8)]);
+    for of in &mut all.sections {
+        let id = of.element.clone().unwrap();
+        of.blocks.extend(["aside", "song"].map(|kind| Block::of_kind(kind, vec![text(&format!("{kind}-{id}"))])));
+    }
+    let more = KindsWithin {
+        kinds: vec![own("aside", Some(false)), own("song", None)],
+        said: json!({"styles/song": {"size": 17}}).as_object().cloned().unwrap(),
+    };
+    // The paragraphs of the two kinds, each with the size of its letters.
+    let set = |all: &Document, within: Value| {
+        let within = serde_json::from_value(within).unwrap();
+        let nearer = Nearer { within, kinds_within: [("b".to_owned(), more.clone())].into(), ..Nearer::default() };
+        let read = read_whole(all, &design(json!({})), &nearer, STYLE, None);
+        let of = |item: &crate::read::reading::Item| match &item.what {
+            What::Text(text) if ["aside", "song"].contains(&item.kind.as_str()) => {
+                Some(format!("{} {}", text.ready.text, text.ready.look.size))
+            }
+            _ => None,
+        };
+        read.items.iter().filter_map(of).collect::<Vec<_>>()
+    };
+    // It is so in the section under the chapter too, and nowhere else.
+    let around =
+        |within: &[&'static str]| [&["aside-a 10", "song-a 10"], within, &["aside-d 10", "song-d 10"]].concat();
+    assert_eq!(set(&all, json!({})), around(&["song-b 17", "song-c 17"]));
+    // What the writer said within the chapter holds over how the kind looks there.
+    let said = json!({"b": {"styles/song/size": 19}, "c": {"styles/song/size": {"by": 1}}});
+    assert_eq!(set(&all, said), around(&["song-b 19", "song-c 20"]));
+    // A kind that the document has too is as the document says it.
+    all.kinds = vec![own("aside", Some(true))];
+    assert_eq!(set(&all, json!({})), around(&["aside-b 10", "song-b 17", "aside-c 10", "song-c 17"]));
 }
 
 #[test]

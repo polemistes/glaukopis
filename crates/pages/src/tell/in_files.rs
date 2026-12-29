@@ -102,16 +102,17 @@ pub struct MadeLine {
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     // What only boxes show is in no such file.
     let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
-    // An element with a type of its own that a box shows stands in the text there, which is written by the kinds of the
-    // document.
-    let by_those = (!nearer.kinds.is_empty()).then(|| Nearer { kinds: Default::default(), ..nearer.clone() });
+    // All of the text is written by the kinds of the document there, also that of an element with a type of its own.
+    let has_others = !(nearer.kinds.is_empty() && nearer.kinds_within.is_empty());
+    let by_those =
+        has_others.then(|| Nearer { kinds: Default::default(), kinds_within: Default::default(), ..nearer.clone() });
     told_where_written(without.as_ref().unwrap_or(doc), design, by_those.as_ref().unwrap_or(nearer))
 }
 
 /// The same of what only boxes show too, after all the rest: for a text where it is written.
 pub fn told_where_written(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, InTexts) {
     let mut row = in_order(doc, design);
-    let within = Within::of(&row, design, &nearer.within);
+    let within = Within::of(&row, design, &doc.kinds, nearer);
     print_names(&mut row, &within);
     let is_unprinted = |of: &&Stretch| of.name.is_some() && of.heading.is_none();
     let unprinted = row.iter().filter(is_unprinted).filter_map(|of| of.element.map(str::to_owned)).collect();

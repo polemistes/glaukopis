@@ -27,7 +27,7 @@ import type { OwnKind } from '$lib/api/documents';
 import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { askedId, numberedId, outlineDocument, walkPrinted } from '$lib/project/model/document';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import { kindsOn } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { tellUnprinted } from '$lib/numberings/unprinted.svelte';
 import { boxedOver } from '$lib/project/model/standing';
@@ -90,15 +90,19 @@ export function topOf(project: Project, element: string): string {
   return project.pathTo(element)[1] ?? PROJECT;
 }
 
-const captions = new WeakMap<NodeRecord, { own: readonly OwnKind[]; facts: CaptionFacts }>();
+const captions = new WeakMap<NodeRecord, WeakMap<readonly OwnKind[], CaptionFacts>>();
 
-/** What the captions in the text of an element say: read once for as long as the element is as it is, and its document has the same kinds. */
-function captionsIn(project: Project, node: NodeRecord): CaptionFacts {
-  const own = kindsAt(project, node.id);
+/**
+ * What the captions in the text of an element say in the document of `at`: read once for as long as the element is as it is,
+ * for each list of kinds that it is read by, since it may be seen by itself and in the whole at once.
+ */
+function captionsIn(project: Project, at: string, node: NodeRecord): CaptionFacts {
+  const own = kindsOn(project, at, node.id);
   let known = captions.get(node);
-  if (known?.own !== own)
-    captions.set(node, (known = { own, facts: captionFacts(project.blocksOf(node.id), own) }));
-  return known.facts;
+  if (!known) captions.set(node, (known = new WeakMap()));
+  let facts = known.get(own);
+  if (!facts) known.set(own, (facts = captionFacts(project.blocksOf(node.id), own)));
+  return facts;
 }
 
 /** Whether the reference style of a document makes a note of each citation. */
@@ -175,7 +179,7 @@ export function numbersOf(
     notes.notes += node.notes - elsewhere + (cited ? node.citations : 0);
     notes.placed += elsewhere;
     noted.set(top, notes);
-    const captions = node.set.length ? captionsIn(project, node) : null;
+    const captions = node.set.length ? captionsIn(project, at, node) : null;
     node.set.forEach((s, nth) => {
       const written = told.things[numberedId(placed.id, nth)];
       if (s.kind === 'count') numbers.count.push(written?.number ? written : null);
@@ -301,7 +305,7 @@ function sameWords(a: Record<string, string>, b: Record<string, string>): boolea
 /** What the numbers of the document of an element are asked for with. */
 function numbersAsked(project: Project, at: string): NumbersAsked {
   const document = outlineDocument(project, at);
-  const { design, changes, within, types, adjusted } = designAt(project, at, document);
+  const { design, changes, within, types, kindsWithin, adjusted } = designAt(project, at, document);
   // Of what is said of one place alone, what is said of the name of an element, and what boxes of single pages show.
   const names = adjusted?.filter(({ on, from, said }) =>
     on === 'paragraph'
@@ -314,6 +318,7 @@ function numbersAsked(project: Project, at: string): NumbersAsked {
     ...(changes ? { changes } : {}),
     ...(within ? { within } : {}),
     ...(types ? { types } : {}),
+    ...(kindsWithin ? { kindsWithin } : {}),
     ...(names?.length ? { adjusted: names } : {}),
   };
 }

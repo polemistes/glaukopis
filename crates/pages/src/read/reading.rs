@@ -579,7 +579,7 @@ pub(crate) fn read_counted(
     asked: Answers,
     pictures: Option<&Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
-    let mut within = Within::of(row, design, &nearer.within);
+    let mut within = Within::of(row, design, &doc.kinds, nearer);
     let mut row = row.to_vec();
     print_names(&mut row, &within);
     let printed: HashSet<Option<&str>> =
@@ -590,7 +590,7 @@ pub(crate) fn read_counted(
     let figures = figures(&settled, &pages, &drawn);
     // What a box shows is a text of its own, whose levels and design are not those of the document.
     once_for_each(&mut row, &mut settled, &mut within);
-    own::settle(&mut row, &mut settled, &mut within, design, nearer);
+    own::settle(&mut row, &mut settled, &mut within, design, &doc.kinds, nearer);
     let row = &row[..];
     let numbered = Arc::new(numbered(doc, design, &printed, row, &within));
     let mut reader = Reader {
@@ -893,8 +893,8 @@ pub(super) struct Reader<'a> {
     writes: Option<&'a Place>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
-    /// The kinds that what is read now is read by: those of the document, or of the element with a type of its own in whose
-    /// text it stands, which a box shows (`own.rs`). They change with the design.
+    /// The kinds that what is read now is read by: those of the document, with those that an element with a type of its own
+    /// has besides (`within.rs`), or, where a box shows such an element, those of that (`own.rs`). They change with the design.
     pub(super) own: &'a [OwnKind],
     pub(super) language: Option<&'a str>,
     pub(super) asked: Answers,

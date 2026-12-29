@@ -139,6 +139,8 @@ export interface NumbersAsked extends DesignSaid {
   within?: Record<string, DesignChanges>;
   /** The designs of elements of it that have a document type of their own, by their ids, and their kinds. */
   types?: PagesRequest['types'];
+  /** What there is within elements of it of kinds that it has not itself, by their ids. */
+  kindsWithin?: PagesRequest['kindsWithin'];
   /** What is said of the name of one element alone: that it is to have no number, or how it is written. */
   adjusted?: PagesRequest['adjusted'];
 }

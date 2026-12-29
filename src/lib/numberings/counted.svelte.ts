@@ -3,10 +3,9 @@
  * at once, by the same rule as the pages count them (`project/model/numberings.ts`), and never asked for.
  *
  * A number belongs to a document, as that of an image does (`figures/numbering.svelte.ts`): a chapter that is seen by
- * itself is counted from its own beginning. The texts are counted in the order of the document and by its kinds
- * (`kindsAt`), as its pages count them: also those of an element within it that is typeset by itself, which has kinds of
- * its own where it is seen alone. But where a box shows such an element it is a text of its own on the pages, set by its own
- * design, and it is counted there by its own kinds, with all that is under it.
+ * itself is counted from its own beginning. The texts are counted in the order of the document, each by the kinds that its
+ * pages read it by (`kindsOn`): those of the document, and in an element within it that is typeset by itself those besides
+ * that only this has. Where a box shows such an element, it and all under it is counted by its own kinds alone.
  *
  * Of each text is kept what in it may have a number, for as long as it is as it was, and how far the count had come before
  * it: so a text that was written in is gone through again, and those after it only where the count comes out as another.
@@ -16,9 +15,9 @@
 
 import type { OwnKind } from '$lib/api/documents';
 import type { Numbering } from '$lib/api/numberings';
-import { documents, isTypeset } from '$lib/document/documents.svelte';
+import { documents } from '$lib/document/documents.svelte';
 import { walkPrinted } from '$lib/project/model/document';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import { kindsAt, kindsOn } from '$lib/project/model/document-kinds';
 import {
   compareSpots,
   countText,
@@ -210,12 +209,8 @@ class Followed {
     const texts: Counts[] = [];
     const numberings: Reached[] = [];
     const known = new Map<string, number>();
-    /** What the boxes on its pages show. */
-    const boxes = project.inBoxes(project.pagesOf(this.#at));
     /** The top of the text that only a box shows. */
     let top: string | null = null;
-    /** The elements that the next may stand under, the nearest last, each with the kinds that it is counted by. */
-    const open: { depth: number; own: readonly OwnKind[] }[] = [];
     const any = ofType.length > 0 || [...nodes.values()].some((node) => node.numberings.length);
     if (any)
       walkPrinted(project, this.#at, (placed, boxed) => {
@@ -223,10 +218,7 @@ class Followed {
         if (placed.part && partOf(project, placed.part)?.place === 'cover') return;
         const isBoxed = boxed && placed.root;
         if (isBoxed) top = placed.id;
-        while (open.length && (placed.root || open.at(-1)!.depth >= placed.depth)) open.pop();
-        const isOfItself = (isBoxed || boxes.has(placed.id)) && isTypeset(project, placed.id);
-        const own = isOfItself ? kindsAt(project, placed.id) : (open.at(-1)?.own ?? kinds);
-        open.push({ depth: placed.depth, own });
+        const own = kindsOn(project, this.#at, placed.id);
         const reached = numberingsReaching(project, placed.id, ofType, top);
         const reaching = holding(reached).map((one): Reaching => {
           const key = keyOf(one);

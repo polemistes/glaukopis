@@ -3,7 +3,7 @@
 import { TABLES } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { SpotAt } from '$lib/project/model/changing/numberings';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import { kindsOn } from '$lib/project/model/document-kinds';
 import {
   compareSpots,
   isOfPages,
@@ -122,7 +122,7 @@ export const noNumber = (
 function uncountedIn(project: Project, at: string, element: string): NumberAt[] {
   const { reaching = [] } = numbersOfTexts(project, at).texts.get(element) ?? {};
   if (!reaching.length) return [];
-  const own = kindsAt(project, at);
+  const own = kindsOn(project, at, element);
   const ticked = reaching.map(({ n, of }) => {
     const kinds = { ...allTicked(of, true, own).kinds, [TABLES]: true };
     return { n, of: { ...of, kinds } };

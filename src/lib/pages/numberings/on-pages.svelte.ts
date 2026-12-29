@@ -27,7 +27,7 @@ import {
 } from '$lib/numberings/numbers';
 import { putting } from '$lib/numberings/putting.svelte';
 import { wordsOf } from '$lib/numberings/standing';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import { kindsOn } from '$lib/project/model/document-kinds';
 import {
   compareSpots,
   countsFor,
@@ -478,7 +478,7 @@ export class NumbersOnPages {
     const { reaching = [] } = numbersOfTexts(this.#project, this.#at).texts.get(element) ?? {};
     const ofLines = reaching.filter(({ of }) => of.numbers === 'page-lines');
     if (!isOn || !ofLines.length || !this.#pages.isAsMade(element)) return [];
-    const own = kindsAt(this.#project, this.#at);
+    const own = kindsOn(this.#project, this.#at, element);
     const blocks = this.#project.blocksOf(element);
     /** The paragraphs that each such numbering is on for and does not count, by the ways to them. */
     const uncounted = ofLines.map(({ of }) => {

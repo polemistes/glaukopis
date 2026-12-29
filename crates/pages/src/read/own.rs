@@ -13,12 +13,13 @@
 //! or, where it has a type of its own, its own ([`Nearer::kinds`]), which say what
 //! of it is printed, what is kept as written and what each kind is based on. In
 //! the running text an element with a type of its own is as all else there: it has
-//! the design and the kinds of the document.
+//! the design and the kinds of the document, and of its own kinds and their looks
+//! those alone that the document has not (`within.rs`).
 //!
 //! What something of it is by where it stands in the tree of the document
 //! is kept beside that ([`ByTree`]), for a contents that lists it among the rest.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use std::sync::Arc;
 
@@ -59,6 +60,7 @@ pub(super) fn settle(
     settled: &mut [Settled],
     within: &mut Within,
     whole: &Design,
+    own: &[OwnKind],
     nearer: &Nearer,
 ) {
     let tops: Vec<usize> = (0..row.len()).filter(|&n| settled[n].taken.is_some()).collect();
@@ -68,6 +70,8 @@ pub(super) fn settle(
     within.fill(row.len());
     // Many texts stand on the pages of one design, and have the same of it.
     let mut known: HashMap<usize, usize> = HashMap::new();
+    // Those of an element with a type of its own, and those within them.
+    let mut of_types: HashSet<usize> = HashSet::new();
     for top in tops {
         let reach = reach(row, top);
         let heading = settled[top].taken.as_ref().is_some_and(|taken: &Taken| taken.how.heading);
@@ -80,8 +84,13 @@ pub(super) fn settle(
                 within.add(own, place)
             }),
         };
+        let stands_in = settled[top].over.and_then(|over| settled[over].text);
+        if typed.is_some() || stands_in.is_some_and(|text| of_types.contains(&text)) {
+            of_types.insert(top);
+        }
         let usual = within.nth(top);
-        within.hold(row, reach.clone(), by, whole, &nearer.within);
+        let own = (!of_types.contains(&top)).then_some(own);
+        within.hold(row, reach.clone(), by, whole, own, nearer);
         settled[top].text_design = Some(within.nth(top));
         // Its name stands where it does in the tree, as a heading there.
         if heading && typed.is_none() {
@@ -109,15 +118,20 @@ pub(super) fn settle(
 
 /// The kinds that each element is read by, where they are not those of the document: what is asked before a document is
 /// read (`asked.rs`) goes by them too. Nothing is settled for it where no element has kinds of its own.
-pub(super) fn kinds_of_each(row: &[Stretch], whole: &Design, nearer: &Nearer) -> Vec<Option<Arc<[OwnKind]>>> {
-    if nearer.kinds.is_empty() {
+pub(super) fn kinds_of_each(
+    row: &[Stretch],
+    whole: &Design,
+    own: &[OwnKind],
+    nearer: &Nearer,
+) -> Vec<Option<Arc<[OwnKind]>>> {
+    if nearer.kinds.is_empty() && nearer.kinds_within.is_empty() {
         return vec![None; row.len()];
     }
     let mut row = row.to_vec();
-    let mut within = Within::of(&row, whole, &nearer.within);
+    let mut within = Within::of(&row, whole, own, nearer);
     print_names(&mut row, &within);
     let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(|one| one.all_named(whole)).collect();
     let (mut settled, _) = carried::settle(&row, whole, &within, &drawn);
-    settle(&mut row, &mut settled, &mut within, whole, nearer);
+    settle(&mut row, &mut settled, &mut within, whole, own, nearer);
     (0..row.len()).map(|n| within.kinds_of(within.nth(n))).collect()
 }

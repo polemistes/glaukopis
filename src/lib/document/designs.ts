@@ -17,11 +17,12 @@ import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf, isTypeset, type TypeHolder } from './documents.svelte';
+import { kindsWithin } from './kinds-whole';
 
 /** What of a request for pages says how they are made. */
 export type DesignAsked = Pick<
   PagesRequest,
-  'design' | 'changes' | 'within' | 'types' | 'adjusted'
+  'design' | 'changes' | 'within' | 'types' | 'kindsWithin' | 'adjusted'
 >;
 
 /**
@@ -128,6 +129,7 @@ const ofText = (said: DesignChanges): DesignChanges =>
 export function designAt(project: Project, at: string, document: Elements): DesignAsked {
   const within: Record<string, DesignChanges> = {};
   const types: NonNullable<DesignAsked['types']> = {};
+  const brought: NonNullable<DesignAsked['kindsWithin']> = {};
   const adjusted: PagesRequest['adjusted'] = [];
   const saying = project.elementsOfPages();
   const typeset = project.documentElements().filter((id) => id !== at && isTypeset(project, id));
@@ -141,11 +143,13 @@ export function designAt(project: Project, at: string, document: Elements): Desi
     // What a box shows is a text of its own there, by itself: what it stands in in the document, as *Boxes*, is not over
     // it on the pages, and what holds within that is said with what holds within it.
     const inBoxes = new Set(document.boxed?.flatMap(({ element }) => element ?? []));
-    for (const id of saying.length ? inBoxes : []) {
+    const over = (id: string) => {
       const way = project.pathTo(id);
-      const over = way.slice(way.indexOf(at) + 1, -1);
-      if (over.some((one) => inBoxes.has(one))) continue;
-      const said = over.map((one) => ofText(project.withinSaid(one)));
+      return way.slice(way.indexOf(at) + 1, -1);
+    };
+    const alone = new Set([...inBoxes].filter((id) => !over(id).some((one) => inBoxes.has(one))));
+    for (const id of saying.length ? alone : []) {
+      const said = over(id).map((one) => ofText(project.withinSaid(one)));
       const all = [...said, within[id] ?? {}].reduce(laidOver);
       if (Object.keys(all).length) within[id] = all;
     }
@@ -158,11 +162,17 @@ export function designAt(project: Project, at: string, document: Elements): Desi
         ...(own === kinds ? {} : { kinds: kindsCarried(own) }),
       };
     }
+    // In the text of the document it is as all else there, but for the kinds that the document has not: those are as it says them.
+    for (const id of typeset.length ? [...Object.keys(types), ...alone] : []) {
+      const more = kindsWithin(project, at, id, alone.has(id));
+      if (more) brought[id] = more;
+    }
   }
   return {
     ...designOf(project, at),
     ...(Object.keys(within).length ? { within } : {}),
     ...(Object.keys(types).length ? { types } : {}),
+    ...(Object.keys(brought).length ? { kindsWithin: brought } : {}),
     ...(adjusted.length ? { adjusted } : {}),
   };
 }

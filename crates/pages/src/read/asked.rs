@@ -161,7 +161,7 @@ fn through<'a>(s: &Stretch<'a>, own: &[OwnKind], line: &mut dyn FnMut(&'a [Inlin
 /// All that must be asked of a document before it is read, with what is said of less than the whole of it.
 pub fn questions<'a>(doc: &'a Document, design: &Design, nearer: &Nearer) -> Questions<'a> {
     let stretches = &in_order(doc, design);
-    let kinds = own::kinds_of_each(stretches, design, nearer);
+    let kinds = own::kinds_of_each(stretches, design, &doc.kinds, nearer);
     let mut wanted: Vec<(bool, String)> = Vec::new();
     let mut lines: Vec<Vec<&[Inline]>> = Vec::new();
     let mut display = Vec::new();

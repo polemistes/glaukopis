@@ -68,10 +68,11 @@ which of them hold in an element, `numberings-turned.ts` what to say so that one
 - **Nothing is decided by the name of a kind.** What is asked of one the kind says of itself, in the list of the kinds of its
   document and then in the catalogue (`project/model/families.ts`, and `crates/document/src/kinds.rs`, which are held alike):
   whether it is not printed.
-- **The texts of a document are counted by the kinds of that document** (`kindsAt` in `project/model/document-kinds.ts`), as its
-  pages count them: also the texts of a chapter within it that is typeset by itself, which is counted by its own kinds where it is
-  seen alone, and where a box shows it, with all that is under it: there it is set by its own design, and read by its own kinds.
-  So the count is the same here and on the pages. The ticks of a numbering are of the kinds of the document of the
+- **Each text is counted by the kinds that the pages of the document read it by** (`kindsOn` in
+  `project/model/document-kinds.ts`): those of the document, and in a chapter within it that is typeset by itself those besides
+  that only the chapter has. Where a box shows such a chapter, it is counted by its own kinds alone, with all that is under it.
+  Whoever asks how a text is counted asks by that document and the element, and never by the document alone. So the count is the
+  same here and on the pages. The ticks of a numbering are of the kinds of the document of the
   element that it belongs to. What is kept of a text goes by what is said of its kinds that a count asks: what each is based
   on, and whether it is printed.
 - **A number that was typed alone on a line** is given to what comes right after it, and goes past what the numbering does not

@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use crate::document::OwnKind;
 use crate::tr;
-use glaukopis_pages::{Adjusted, Design, Nearer, Place, Said};
+use glaukopis_pages::{Adjusted, Design, KindsWithin, Nearer, Place, Said};
 
 /// A design as an element holds it, and what is said otherwise for its pages, each laid on what those before it came to.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -34,6 +34,9 @@ pub struct NearerSaid {
     pub within: BTreeMap<String, Said>,
     /// The elements that have a document type of their own, by their ids, each with its design and its kinds.
     pub types: BTreeMap<String, DesignHeld>,
+    /// What there is within elements of kinds that the document has not, by their ids.
+    #[serde(rename = "kindsWithin")]
+    pub kinds_within: BTreeMap<String, KindsWithin>,
     pub adjusted: Vec<Adjusted>,
     /// The paragraph that the writer is in, who writes on the pages.
     pub writes: Option<Place>,
@@ -42,8 +45,8 @@ pub struct NearerSaid {
 impl NearerSaid {
     /// As the engine is given it. What cannot be read of a design is told in `said`, and left out.
     pub fn laid(self, said: &mut Vec<String>) -> Nearer {
-        let NearerSaid { within, types, adjusted, writes } = self;
-        let mut out = Nearer { within, adjusted, writes, ..Nearer::default() };
+        let NearerSaid { within, types, kinds_within, adjusted, writes } = self;
+        let mut out = Nearer { within, kinds_within, adjusted, writes, ..Nearer::default() };
         for (id, DesignHeld { design, changes, kinds }) in types {
             out.kinds.extend(kinds.map(|kinds| (id.clone(), kinds)));
             out.types.insert(id, laid(design, &changes, said));
@@ -75,6 +78,7 @@ mod tests {
                 "a": {"design": {"styles": {"text": {"size": 8}}}, "changes": [{"styles/text/size": {"by": 1}}]},
                 "b": {"kinds": [{"id": "k1", "name": "Aside", "printed": false}]},
             },
+            "kindsWithin": {"b": {"kinds": [{"id": "k2"}], "said": {"styles/k2/size": 9}}},
         }))
         .unwrap();
         let mut said = Vec::new();
@@ -92,6 +96,8 @@ mod tests {
         // The kinds of one that says none are those of the document.
         assert_eq!(nearer.kinds.keys().collect::<Vec<_>>(), ["b"]);
         assert_eq!(nearer.kinds["b"][0].printed, Some(false));
+        let more = &nearer.kinds_within["b"];
+        assert_eq!((more.kinds[0].id.as_str(), &more.said["styles/k2/size"]), ("k2", &json!(9)));
     }
 
     /// What is wrong with it is told as of the document's own design, and the rest of it holds.

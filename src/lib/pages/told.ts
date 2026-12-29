@@ -12,7 +12,8 @@ import { familyOf } from '$lib/fonts/said';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import { fieldName } from '$lib/figures/fields';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import type { OwnKind } from '$lib/api/documents';
+import { kindsAt, kindsOn } from '$lib/project/model/document-kinds';
 import { POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -86,12 +87,22 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
   continued: 'pages-style-continued',
 };
 
-/** The kind that a style is of, where it is of one that is no plain text: of one that looks otherwise at each depth, or after something, the style says that last. */
-export function kindOfStyle(
+/** The kinds of a document, or those that the text of an element is read by on its pages. */
+export const kindsHere = (
   { project, at }: Pick<About, 'project' | 'at'>,
+  element?: string | null,
+): readonly OwnKind[] => (element ? kindsOn(project, at, element) : kindsAt(project, at));
+
+/**
+ * The kind that a style is of, where it is of one that is no plain text: of one that looks otherwise at each depth, or after
+ * something, the style says that last. `element` is the one whose text has it, where it is asked of a text on the pages.
+ */
+export function kindOfStyle(
+  about: Pick<About, 'project' | 'at'>,
   style: string,
+  element?: string | null,
 ): string | undefined {
-  const own = kindsAt(project, at);
+  const own = kindsHere(about, element);
   const kind = style.replace(/-(\d+|after-.+)$/, '');
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   return [style, kind].find(known);
@@ -101,12 +112,16 @@ export function kindOfStyle(
  * What a text is, by the name of its style in the design: a paragraph by
  * its kind, as the writer knows that; what the program makes by what it is;
  * one whose style is of the design alone, as that of a dedication, is a
- * paragraph.
+ * paragraph. `element` is the one that it stands in, where it is one text.
  */
-export function textName(about: Pick<About, 'project' | 'at'>, style: string): string {
+export function textName(
+  about: Pick<About, 'project' | 'at'>,
+  style: string,
+  element?: string | null,
+): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
-  const id = kindOfStyle(about, style);
-  if (id) return kindName(id, kindsAt(about.project, about.at));
+  const id = kindOfStyle(about, style, element);
+  if (id) return kindName(id, kindsHere(about, element));
   return calledOnPages(style) ?? t('pages-thing-paragraph');
 }
 
@@ -301,7 +316,9 @@ export function nameOf(way: Way, about: About, there?: There): string {
       // The number of an element that stands by itself is that, whatever style it has.
       if (place.steps.length === 1 && place.steps[0] === 'number') return t('pages-number');
       if (kind === 'text')
-        return style === 'line-margin' ? t('pages-thing-margin') : textName(about, style);
+        return style === 'line-margin'
+          ? t('pages-thing-margin')
+          : textName(about, style, place.element);
       if (kind === 'note') return t('pages-thing-note');
       return t(kind === 'picture' ? 'pages-thing-picture' : 'pages-thing-formula');
     }

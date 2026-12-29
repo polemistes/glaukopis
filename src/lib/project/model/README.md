@@ -12,7 +12,7 @@ reads it.
 | `tree.ts` | The tree, read from the flat table of elements |
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, the lines of a paragraph, and the parts of a table |
-| `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); and the same of a shared document alone (`kindsIn`), for the search and the history |
+| `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); those by which its text is read on the pages of a document that it is a part of (`kindsOn`); and the same of a shared document alone (`kindsIn`), for the search and the history |
 | `numberings.ts`, `numberings-reach.ts`, `numberings-read.ts` | How the numberings of a text count, which of them hold in an element, and what is kept of them, read |
 | `numberings-turned.ts` | What to say of where a numbering is started and stopped, so that it is on or off for some paragraphs |
 | `numberings-kept.ts` | How an element keeps its numberings, and which are turned off for it, in the shared document, and every writing of them there |
@@ -50,6 +50,10 @@ reads it.
   element is that of the nearest typeset one at or over it, also where a box or the pages of another show its text: the words,
   the notes and the rest that is counted once for an element are counted by that one. A text is read again where its document
   comes to have other kinds for draft notes or for breaks, and no other text is.
+- **On the pages of a document a text is read by the kinds of that document first** (`kindsOn`), and a kind that this has not is as
+  the text's own document has it, or else the nearest of those between the two. So a chapter that is typeset by itself keeps in the
+  whole what only it has, and a kind that both have is as the whole has it. Where a box shows such a chapter its own kinds are all
+  there are. What asks how a text counts or stands on pages goes by this, and what the document itself has is `kindsAt`.
 - **The list of the kinds of a document is one object for as long as nothing that it is made of is another**, since whoever
   counts and draws goes by that. It is looked at anew when the documents say something (`documentsSaid`), and made anew where the
   type that is held, what is said otherwise of the kinds, or the writer's own have changed. Where no design says a kind it is

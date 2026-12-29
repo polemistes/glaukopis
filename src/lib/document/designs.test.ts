@@ -101,6 +101,70 @@ describe('how the pages of a document are asked for', () => {
     expect(asked(p, PROJECT).types?.[part].kinds).toEqual([aside]);
   });
 
+  it('has within an element that is typeset itself the kinds that the document has not, and how they look, as its own design says it', () => {
+    const { p, part, tides } = book();
+    const held = (id: string, design: Record<string, unknown>) => ({
+      ...type(id, 8),
+      design,
+    });
+    p.holdType(
+      PROJECT,
+      held('book', {
+        colours: { ink: '#000' },
+        kinds: { quote: { name: 'Quotation' } },
+        // What it says of a kind that it has not is not said of that of the chapter.
+        styles: { text: { size: 10 }, 'verse-sign': { sign: '*' } },
+      }),
+      true,
+    );
+    p.setDocument(part, { template: 'poems' });
+    p.holdType(
+      part,
+      held('poems', {
+        colours: { ink: '#111', sea: '#00f' },
+        kinds: { quote: { name: 'Quote' }, verse: { name: 'Verse', printed: true } },
+        styles: {
+          text: { size: 8 },
+          quote: { size: 7 },
+          verse: { colour: '@sea', behind: '@ink' },
+          'verse-2': { indentStart: 20 },
+        },
+      }),
+      true,
+    );
+    p.sayDesign(part, { 'styles/verse/size': 9 });
+    sayDesignIn(p, PROJECT, { 'styles/verse/size': 12 }, part);
+    const verse = { id: 'verse', name: 'Verse', family: 'paragraph', basedOn: '', printed: true };
+    const said = {
+      'styles/verse-sign': {},
+      'styles/verse': { colour: '@sea', behind: '@ink' },
+      'styles/verse/size': 9,
+      'styles/verse-2': { indentStart: 20 },
+      'colours/sea': '#00f',
+    };
+    // What the writer said within it is apart from that, and is laid over it.
+    const { within, kindsWithin } = asked(p, PROJECT);
+    expect(within).toEqual({ [part]: { 'styles/verse/size': 12 } });
+    expect(kindsWithin).toEqual({ [part]: { kinds: [verse], said } });
+    expect(asked(p, part).kindsWithin).toBeUndefined();
+    // What stands in it has that too, and says of itself only what it has besides.
+    const poem = p.addChild(tides, { title: 'A poem', body: '' })!;
+    p.setDocument(poem, { template: 'poems' });
+    p.holdType(poem, held('poems', { kinds: { verse: { name: 'Line' } } }), true);
+    const line = { id: 'verse', name: 'Line', family: 'paragraph', basedOn: '' };
+    expect(asked(p, PROJECT).kindsWithin?.[poem]).toEqual({
+      kinds: [line],
+      said: { 'styles/verse-sign': {}, 'styles/verse': {}, 'styles/verse-2': {} },
+    });
+    // One that only a box shows stands there without what it is in.
+    p.sayDesign(PROJECT, { 'pages/text/boxes/small/carries': { element: tides } });
+    p.setExcluded(part, true);
+    expect(asked(p, PROJECT).kindsWithin?.[tides]).toEqual({ kinds: [verse], said });
+    // The document has a kind that it says itself.
+    p.sayDesign(PROJECT, { 'kinds/verse/name': 'Verse' });
+    expect(asked(p, PROJECT).kindsWithin).toBeUndefined();
+  });
+
   it('has what is adjusted at one place in any element of it', () => {
     const { p, part, tides, other } = book();
     const from = { steps: [{ block: 0 }], at: 0 };

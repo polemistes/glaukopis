@@ -5,7 +5,7 @@
 
 import type { Numbering } from '$lib/api/numberings';
 import { documents } from '$lib/document/documents.svelte';
-import { kindsAt } from '$lib/project/model/document-kinds';
+import { kindsOn } from '$lib/project/model/document-kinds';
 import {
   holding,
   keyOf,
@@ -38,7 +38,6 @@ const reachedBy = (of: Reached | ToBe): Reached => ('draft' in of ? triedAs(of) 
 export function typedLike(project: Project, at: string, like: Like, by: Reached | ToBe): Typed[] {
   const reached = reachedBy(by);
   const ofType = documents.shownAt(project, at)?.numberings ?? [];
-  const own = kindsAt(project, at);
   const isIts = (id: string) =>
     'draft' in by ||
     holding(numberingsReaching(project, id, ofType)).some((one) => keyOf(one) === keyOf(reached));
@@ -47,7 +46,7 @@ export function typedLike(project: Project, at: string, like: Like, by: Reached 
     .map((element) => ({
       element,
       blocks: project.blocksOf(element),
-      own,
+      own: kindsOn(project, at, element),
       on: onBeforeText(project, at, element, reached.of),
     }));
   return findLike(texts, like, reached.of);
@@ -59,7 +58,6 @@ export function typedLike(project: Project, at: string, like: Like, by: Reached 
  */
 function textsWith(project: Project, at: string, reached: Reached, typed: readonly Typed[]) {
   const { numberings, texts } = numbersOfTexts(project, at);
-  const own = kindsAt(project, at);
   const there = numberings.findIndex((one) => keyOf(one) === keyOf(reached));
   const n = there < 0 ? numberings.length : there;
   const ids = texts.size ? [...texts.keys()] : project.tree(at).sequence;
@@ -69,7 +67,7 @@ function textsWith(project: Project, at: string, reached: Reached, typed: readon
     return {
       element,
       blocks: project.blocksOf(element),
-      own,
+      own: kindsOn(project, at, element),
       reaching: under.has(element) ? [...reaching, { n, of: reached.of }] : reaching,
       found: foundInText(project, at, element),
     };
@@ -80,7 +78,7 @@ function textsWith(project: Project, at: string, reached: Reached, typed: readon
     all.push({
       element,
       blocks: project.blocksOf(element),
-      own,
+      own: kindsOn(project, at, element),
       reaching: [{ n, of: reached.of }],
       found: { units: [], stands: {} },
       apart: true,

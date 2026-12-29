@@ -2,16 +2,21 @@
  * All that is said of a kind of paragraph or of words in the design of a document, by which another design can have it as it
  * is there: what it is (`kinds/<id>` in the design), and how it looks, by its style and those that are named from that. So a
  * kind stays in a document that is given another type (`held-types.svelte.ts`), and goes along with the texts that are of it
- * into another project (`projects/portable.ts`): the document says it itself from then on.
+ * into another project (`projects/portable.ts`): the document says it itself from then on. And so a text that is typeset by
+ * itself has its own kinds on the pages of the document that it is a part of, where that has them not (`kindsWithin`): there
+ * nothing is said of them by that document, which is asked for with them each time.
  *
  * A style is said as the type gave it, whole, and what the document said over that as it said it. So it is as it was
  * whatever else the design has that it comes into, and what the writer adjusted is told from what the kind came with. Its key
  * is none of it: the keys are those of the type.
  */
 
-import type { DesignChanges } from '$lib/api/pages';
+import type { OwnKind } from '$lib/api/documents';
+import type { DesignChanges, KindsWithin } from '$lib/api/pages';
 import { isStyleOf } from '$lib/project/model/changing/designs';
 import { HELD_TYPE, heldTypeOf, type HeldType } from '$lib/project/model/changing/held-types';
+import { kindsCarried } from '$lib/project/model/changing/passage-kinds';
+import { kindsAt, kindsLacked } from '$lib/project/model/document-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DocumentSettings } from '$lib/project/model/types';
 import { asStep, fromStep } from './design-paths';
@@ -190,4 +195,76 @@ export function kindsTaken(
     Object.keys(design).length ? now : undefined,
     kinds.filter(([id]) => !hasKind(now, id)),
   );
+}
+
+/** How the kinds of a project look within its elements, as they were worked out, and by what was said then. */
+interface Worked {
+  said: number;
+  own: readonly OwnKind[];
+  looks: Map<string, DesignChanges>;
+}
+const worked = new WeakMap<Project, Worked>();
+
+/** The kinds that a document lacks of some others, the innermost first, by their ids: each whole, as the first of those that has it says it. */
+function* lackedWhole(
+  project: Project,
+  at: string,
+  documents: readonly string[],
+): Generator<[string, KindWhole]> {
+  const there = new Set(kindsAt(project, at).map(({ id }) => id));
+  for (const document of documents) {
+    const of = ofDocument(project, document);
+    for (const { id } of kindsAt(project, document)) {
+      if (there.has(id)) continue;
+      there.add(id);
+      yield [id, wholeOf(of, id)];
+    }
+  }
+}
+
+/** How those kinds look, as changes of the design of the document that lacks them, which has what `over` have already. What each kind is goes in the list of them. */
+function looksWithin(
+  project: Project,
+  at: string,
+  documents: readonly string[],
+  over: readonly string[],
+): DesignChanges {
+  const { design, changes } = ofDocument(project, project.pagesOf(at));
+  let now = Object.keys(design).length ? withChanges(design, changes) : undefined;
+  if (now && over.length) now = withChanges(now, saidIn(now, lackedWhole(project, at, over)));
+  const said = Object.entries(saidIn(now, lackedWhole(project, at, documents)));
+  return Object.fromEntries(said.filter(([path]) => !path.startsWith('kinds/')));
+}
+
+/**
+ * What an element that is typeset by itself, or stands in one, has on the pages of `at` of kinds that the document of these
+ * has not: the kinds, and how they look, as its own design says it. Nothing where that document has them all. How those look
+ * that an element over it has holds in it too, and is not said again, but where it stands on the pages without that
+ * (`alone`), as what a box shows by itself.
+ */
+export function kindsWithin(
+  project: Project,
+  at: string,
+  element: string,
+  alone = false,
+): KindsWithin | null {
+  const kinds = kindsLacked(project, at, element);
+  if (!kinds.length) return null;
+  const [said, own] = [project.documentsSaid, project.passageKinds];
+  let all = worked.get(project);
+  if (all?.said !== said || all.own !== own)
+    worked.set(project, (all = { said, own, looks: new Map() }));
+  const key = `${at} ${element} ${alone}`;
+  let looks = all.looks.get(key);
+  if (!looks) {
+    const way = project.pathTo(element);
+    const documents = way
+      .slice(way.indexOf(at) + 1)
+      .filter((id) => !!project.node(id)?.document.template)
+      .reverse();
+    const its = alone ? documents.length : 1;
+    looks = looksWithin(project, at, documents.slice(0, its), documents.slice(its));
+    all.looks.set(key, looks);
+  }
+  return { kinds: kindsCarried(kinds), said: looks };
 }

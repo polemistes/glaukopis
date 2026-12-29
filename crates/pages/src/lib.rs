@@ -256,6 +256,9 @@ pub use read::settings::Said;
 /// What is said of less than the whole document: within an element, and of one place.
 pub use read::adjusting::Nearer;
 
+/// What an element that has a type of its own has of kinds besides those of the document it stands in.
+pub use read::adjusting::KindsWithin;
+
 /// What is said of one place alone.
 pub use read::adjusting::Adjusted;
 

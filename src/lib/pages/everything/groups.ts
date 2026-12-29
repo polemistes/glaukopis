@@ -35,7 +35,15 @@ import {
   type Taken,
 } from '../adjusting';
 import { designName, kebab } from '../names';
-import { hundredths, kindOfStyle, lengthTold, mmBoth, pageName, type About } from '../told';
+import {
+  hundredths,
+  kindOfStyle,
+  kindsHere,
+  lengthTold,
+  mmBoth,
+  pageName,
+  type About,
+} from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { columnOf } from '../dragging';
 import { isHigh, roomOf } from '../drawn-boxes';
@@ -937,8 +945,9 @@ function numbersIt({ way }: Taken): boolean {
 
 /** Whether it is a caption, or every one of a kind: its number is a field among its own words. */
 function isCaption({ way }: Taken, about: About): boolean {
-  const kind = way.over ? way.kind?.id : kindOfStyle(about, way.thing?.style ?? '');
-  return !!kind && !!captionSide(kind, kindsAt(about.project, about.at));
+  const element = way.over ? null : way.thing?.place.element;
+  const kind = way.over ? way.kind?.id : kindOfStyle(about, way.thing?.style ?? '', element);
+  return !!kind && !!captionSide(kind, kindsHere(about, element));
 }
 
 /** What is said of the sign or the number that stands before a paragraph. */

@@ -232,6 +232,12 @@ export interface BoxOn {
   empty?: boolean;
 }
 
+/** The other side of it is `KindsWithin` in `crates/pages/src/read/adjusting.rs`. */
+export interface KindsWithin {
+  kinds: OwnKind[];
+  said: DesignChanges;
+}
+
 export interface PagesRequest {
   /** Tells the pages from others that are shown at the same time. */
   key: string;
@@ -256,6 +262,13 @@ export interface PagesRequest {
    * the one and read by the others where a box shows it as a text of its own.
    */
   types?: Record<string, { design?: Design; changes?: DesignChanges[]; kinds?: OwnKind[] }>;
+  /**
+   * What the text of the document has of kinds that the document itself has not, by the ids of the elements that bring them,
+   * which are typeset by themselves too: all such kinds that the element and what stands under it is read by, after those of
+   * the document, and how those look that none over it brings, as changes of the design. They hold under what is said
+   * `within` it, and not where a box shows an element that is among `types`.
+   */
+  kindsWithin?: Record<string, KindsWithin>;
   adjusted?: AdjustedAt[];
   /** The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it. */
   writes?: TextPlace;

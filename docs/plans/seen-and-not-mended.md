@@ -89,11 +89,17 @@ them away. These it does not name:
 - **A Word file that is brought in** knows the styles of the program alone: a paragraph in the style of a kind of the writer's
   own, and words in *Speaker Char*, come back as plain. Read in the code.
 - **The files of other kinds are handed the kinds of the whole alone.** A kind that only a chapter with a type of its own
-  has is written there as the whole has it, or as ordinary text, where the pages have it as the chapter says it. Read in the
-  code.
-- **A work that is cited only in a paragraph which the whole does not print**, but a chapter with a type of its own does where
-  a box shows it, is not carried with the document, so the citation in the box gets no answer and the work is not listed as
-  missing (`Document::cited`). Read in the code, and not tried.
+  has is written there as ordinary text, where the pages have it as the chapter says it: also one that the chapter says is
+  not printed, so a note to oneself of a kind that was made in a type of the writer's own comes out in the Word file of the
+  whole. A kind that the list of the program still knows keeps what that says of it. Read in the code.
+- **A work that is cited only in a paragraph which the whole does not print**, but a chapter with a type of its own does, is
+  not carried with the document, so the citation gets no answer and the work is not listed as missing (`Document::cited`):
+  what is carried is found by the kinds of the whole alone. Read in the code, and not tried.
+- **The look of a kind that only a chapter has can be changed on the pages of the whole, and nothing comes of it**: what the
+  whole says of a kind that it lacks does not hold in the chapter, and nothing brings the kind into the whole yet. Read in
+  the code, and not tried. It is to be settled with the menus of the fifth step of `kinds-with-the-document.md`.
+- **A chapter within a chapter that a box shows** is read by the kinds of the outer one alone there, where the outer one seen
+  by itself has the inner one's kinds for what it lacks. Read in the code.
 - **Text that is moved from one document of a project to another**, or that comes to stand in a document as *Typeset from
   here* is turned on over it, does not bring its kinds along: a kind that the other document lacks is ordinary text there,
   until it is brought into it. Into another project they go along.

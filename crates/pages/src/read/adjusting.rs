@@ -42,9 +42,23 @@ pub struct Nearer {
     pub types: BTreeMap<String, Design>,
     /// The kinds of those of them whose kinds are not the document's: each list holds where the design does.
     pub kinds: BTreeMap<String, Vec<OwnKind>>,
+    /// What there is within elements of kinds that the document has not, by their ids: it holds under what is said within
+    /// them (`within.rs`), in the text of the document, and in no box that shows an element with a type of its own.
+    pub kinds_within: BTreeMap<String, KindsWithin>,
     pub adjusted: Vec<Adjusted>,
     /// The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it.
     pub writes: Option<Place>,
+}
+
+/// The kinds that the text of an element has besides those of the document that it stands in, since it is of a document of
+/// its own too: each is as that one says it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct KindsWithin {
+    /// All that the text of the element has so, in the order they are asked in, after the document's own.
+    pub kinds: Vec<OwnKind>,
+    /// How those look that no element over this one has: changes of the design that holds there.
+    pub said: Said,
 }
 
 /// What an adjustment is made at.
