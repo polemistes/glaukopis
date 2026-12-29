@@ -96,7 +96,12 @@ measurements on 2026-12-22.
   and `languages` where words were added. A script takes two to three minutes.
   Where a helper of the harness was changed, one or two scripts that use it.
 - **The whole of the tests, and the long dice of the pages (`dice.yml`), are
-  GitHub's**, on every push. Work is done when both have passed. From 16 to
+  GitHub's**: the tests on every push, and the dice on a push that changes the page
+  engine or what it stands on, which `dice.yml` lists under `paths`. A change to the
+  window, a plan or the guide cannot change what the dice try, and starts none. Work
+  that reaches the engine is done when both have passed. A run of the dice takes two
+  and a half to three and a half hours, and no session waits for it (the owner,
+  2026-12-29): work goes on, and whoever is at work looks once when it has ended. From 16 to
   18 December the dice failed in every run that finished while work went on; then
   nobody can tell a new fault from an old one. So what fails is mended before anything new is
   begun, or the owner is told and says otherwise.

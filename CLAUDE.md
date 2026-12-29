@@ -165,9 +165,13 @@ after (`cargo fmt --all`, `pnpm format`).
   Rust changed, clippy and the tests of the modules that were changed; and the
   scripts of `e2e/` whose part was touched. Say first how many scripts,
   and about how long they take.
-- **GitHub runs the whole**, on every push, with the long test of the pages.
-  Look once at how it went before beginning the next piece of work. What fails
-  there is mended first, or the owner is told; it is never left to go on failing.
+- **GitHub runs the whole**, on every push, and the long test of the pages on a
+  push that changes the page engine or what it stands on (the head of
+  `.github/workflows/dice.yml` lists it). Look once at how the tests went before
+  beginning the next piece of work. **No session waits for the long test** (the
+  owner, 2026-12-29): it takes about three hours, so work goes on, and whoever is
+  at work looks once when it has ended. What fails there is mended first, or the
+  owner is told; it is never left to go on failing.
 - **Before a package or a release the owner is to rely on**, everything is run
   here too.
 - **While the owner reports one fault after another**, make the changes and keep
