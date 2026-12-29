@@ -1,5 +1,4 @@
-# The long dice of the pages, on a push to the branch main that changes the
-# page engine or what it stands on (`paths` below): the tests of
+# The long dice of the pages, once a night: the tests of
 # `crates/pages/src/set/book_tests.rs` thrown twenty times as long
 # (GLAUKOPIS_DICE=20), in a build that is optimized. They make thousands of
 # changes to documents of every design and type, and hold the pages kept
@@ -8,41 +7,21 @@
 # (the owner's word, 2026-12-15: the time on tests cut where the end is not
 # the worse for it).
 #
-# A push that changes nothing of what they try starts none (the owner,
-# 2026-12-29): the window, a plan or the guide. A run takes two and a half to
-# three and a half hours, and no session waits for it: work goes on, and
-# whoever is at work looks once when it has ended.
+# Once a night, and not at every push (the owner, 2026-12-29): a run takes two
+# and a half to three and a half hours, and no session waits for it. The dice
+# fall the same every time, so a night is passed over where nothing that they
+# try has changed since they last passed: the page engine and what it stands
+# on (`tried` below). A run that is asked for by hand is always thrown, as
+# before a package or a release.
 #
-# A run that has begun is never cancelled: with several sessions pushing, one
-# would never end. Of the pushes made meanwhile only the last is thrown, after
-# it.
+# A run that has begun is never cancelled.
 
 name: Dice
 
 on:
-  push:
-    branches: [main]
-    # All that the engine is built of or reads as these tests run. What is
-    # added to that is added here.
-    paths:
-      # The engine, and the crates it stands on.
-      - 'crates/pages/**'
-      - 'crates/document/**'
-      - 'crates/base/**'
-      # What writes its PDFs, and what the tests read them with.
-      - 'crates/krilla/**'
-      - 'crates/pdf-text/**'
-      # The document types, the fonts and the hyphenation.
-      - 'resources/**'
-      # The words that documents print and the core says, which the base is built with.
-      - 'locales/*/document.ftl'
-      - 'locales/*/core*.ftl'
-      # What the tests share.
-      - 'tests/**'
-      # Which versions of other people's code it is built with.
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - '.github/workflows/dice.yml'
+  schedule:
+    # 02:17 by the clock of GitHub, when the work of the day is over.
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -53,7 +32,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Whether this night is thrown. Where it cannot be told, it is.
+  changed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      thrown: ${{ steps.since.outputs.thrown }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ASKED_BY: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Whether anything that the dice try has changed since they last passed
+        id: since
+        run: |
+          # All that the engine is built of or reads as these tests run. What is
+          # added to that is added here: the engine and the crates it stands on,
+          # what writes its PDFs and what the tests read them with, the document
+          # types, the fonts and the hyphenation, what the tests share, the words
+          # that documents print and the core says, which the base is built with,
+          # and which versions of other people's code it is built with.
+          tried=(
+            crates/pages crates/document crates/base
+            crates/krilla crates/pdf-text
+            resources tests
+            'locales/*/document.ftl' 'locales/*/core*.ftl'
+            Cargo.toml Cargo.lock
+            .github/workflows/dice.yml
+          )
+          throw() {
+            echo "$1"
+            echo "thrown=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          if [ "$ASKED_BY" = workflow_dispatch ]; then throw "Asked for by hand: thrown."; fi
+          # The last run that passed: one that threw, or a night that was passed
+          # over since nothing had changed from one that did.
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/dice.yml/runs?branch=main&status=success&per_page=1"
+          last=$(gh api "$runs" --jq '.workflow_runs[0].head_sha // empty') || throw "The earlier runs could not be read: thrown."
+          if [ -z "$last" ]; then throw "No run has passed yet: thrown."; fi
+          git fetch --quiet --no-tags --depth=1 origin "$last" || throw "What passed last, $last, could not be fetched: thrown."
+          if git diff --quiet "$last" HEAD -- "${tried[@]}"; then
+            echo "Nothing that the dice try has changed since $last passed: this night is passed over."
+            echo "thrown=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat "$last" HEAD -- "${tried[@]}" | tail -n 20
+            throw "Changed since $last passed: thrown."
+          fi
+
   dice:
+    needs: changed
+    if: needs.changed.outputs.thrown == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:

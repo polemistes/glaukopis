@@ -1,4 +1,5 @@
-# The tests, on every push and pull request: the core, the server and the
+# The tests, on every push and pull request that changes more than text
+# (`paths` below): the core, the server and the
 # application in Rust, and the interface. Pandoc, Tesseract with English,
 # Poppler and the program Typst (which the tests of OCR make their scans
 # with) are installed, and GLAUKOPIS_TESTS_NEED_ALL makes a test that would
@@ -9,9 +10,23 @@
 
 name: Tests
 
+# A push of plans and other text alone starts none (the owner, 2026-12-29):
+# all under `docs/`, and the papers at the top, which neither the program nor
+# a test reads. The guide is no such text: Help is made of it, and tests hold
+# it to its rules. A later line wins over an earlier one.
 on:
   push:
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/guide.md'
+      - '!*.md'
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/guide.md'
+      - '!*.md'
   workflow_dispatch:
 
 permissions:
