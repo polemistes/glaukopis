@@ -32,6 +32,7 @@ Object.assign(globalThis, { IntersectionObserver: Observer, ResizeObserver: Obse
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { passageGone, selectedPassage } = await import('$lib/comments/marks');
+const { catalogueKindsCss } = await import('$lib/editor/base/kinds');
 const { hooksOf, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { Folding } = await import('$lib/opened/folding.svelte');
 const { writeBody } = await import('$lib/project/model/blocks');
@@ -40,6 +41,7 @@ const { linemark, paragraph } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { numbersOfTexts } = await import('$lib/numberings/counted.svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');
+const { panes } = await import('$lib/sides/panes.svelte');
 const { default: MapText } = await import('./MapText.svelte');
 const { everything, takeJump } = await import('$lib/search/everything.svelte');
 
@@ -232,6 +234,95 @@ it('puts the cursor in the line that was pressed beside, in either margin, and n
   // And in that at the left, where the associations stand.
   expect(press('.margin svg', 40, 160)).toBe(9);
   expect(asked).toHaveBeenLastCalledWith({ left: 101, top: 160 });
+});
+
+describe('the names of the kinds in the margin', () => {
+  const of = (text: string, name: string) => ({ ...para(text), name });
+  const names = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('.run-label')].map(
+      (el) => `${el.dataset.name}: ${el.closest('p')!.textContent}`,
+    );
+  const later = async () => {
+    await new Promise((done) => setTimeout(done, 40));
+    flushSync();
+  };
+
+  it('are those of the editor in a text that is only drawn, while the marks of formatting are shown', async () => {
+    const texts = [
+      ...[para('a'), of('Nurse', 'speaker'), of('b', 'line'), of('c', 'line'), of('', 'break')],
+      ...[of('d', 'quote'), { ...of('e', 'quote'), new: true }, of('f', 'item'), of('g', 'item')],
+      {
+        kind: 'parallel',
+        ...{ left: [of('h', 'line'), of('i', 'line')], right: [of('j', 'line'), para('k')] },
+      },
+      {
+        ...of('l', 'line'),
+        content: [linemark({ indent: 1 }), { kind: 'text', text: 'l', marks: {} }],
+      },
+    ] as Block[];
+    const { project, view } = await written(...texts);
+    const other = project.addChild(PROJECT, { title: 'Two' })!;
+    project.transact(() => writeBody(project.fragment(other, 'body')!, texts));
+    await later();
+    const drawn = document.querySelector(`[data-section="${other}"] .prose.body.static`)!;
+    expect(names(drawn)).toEqual([
+      ...['Verse: Nurse', 'Break: ', 'Quotation: d', 'Quotation: e', 'List: f'],
+      ...['Verse: h', 'Verse: j', 'Verse: l'],
+    ]);
+    expect(names(view.dom)).toEqual(names(drawn));
+    // They are no part of the text, and a break in which nothing is written keeps its sign.
+    expect(drawn.textContent).toBe('aNursebcdefghijkl');
+    const signs = catalogueKindsCss().matchAll(/^(.*)::before \{ content: "\* \* \*"/gm);
+    const asterisks = drawn.querySelector('p[data-kind="break"]')!;
+    expect([...signs].some(([, one]) => asterisks.matches(one))).toBe(true);
+    panes.marks = false;
+    flushSync();
+    expect(names(drawn)).toEqual([]);
+    panes.marks = true;
+    flushSync();
+    expect(names(drawn)).toHaveLength(8);
+    // One more numbering is said at once, and its numbers stand where they do without the names.
+    const some = { id: 'L', name: 'Lines', numbers: 'lines', position: 'text', every: 1 } as const;
+    project.addNumberings(PROJECT, [some]);
+    await later();
+    expect(names(drawn)).toContain('Verse · numbered: Nurse');
+    const order = (root: Element) =>
+      [...[...root.querySelectorAll('p')].at(-1)!.querySelectorAll(':scope > span')].map(
+        (el) => el.classList[0],
+      );
+    expect(order(drawn)).toEqual(['run-label', 'linemark', 'line-number']);
+    expect(order(view.dom)).toEqual(order(drawn));
+  });
+
+  it('open their menu in a text that is only drawn, which gets its editor, with the cursor in the paragraphs', async () => {
+    const { project } = await written(para('One.'));
+    const other = project.addChild(PROJECT, { title: 'Two' })!;
+    const blocks = [para('a'), of('b', 'quote'), para('c'), of('d', 'line'), of('e', 'line')];
+    project.transact(() => writeBody(project.fragment(other, 'body')!, blocks));
+    await later();
+    const section = document.querySelector(`[data-section="${other}"]`)!;
+    const name = section.querySelectorAll<HTMLElement>('.static .run-label')[1];
+    name.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    await later();
+    // The press alone does nothing to the text, so that it can be let go on what was pressed.
+    expect(name.isConnected).toBe(true);
+    name.click();
+    await later();
+    const labels = menuState.current!.items.flatMap((one) => ('label' in one ? [one.label] : []));
+    expect(labels).toEqual(
+      expect.arrayContaining(['Numbering', 'Select these paragraphs', 'Make it text']),
+    );
+    const view = viewsByDom.get(section.querySelector('.body .ProseMirror')!)!;
+    expect(view.state.selection.$from.parent.textContent).toBe('d');
+    const make = menuState.current!.items.find(
+      (one) => 'label' in one && one.label === 'Make it text',
+    );
+    (make as { action: () => void }).action();
+    expect(project.blocksOf(other).map((b) => (b as { name: string }).name)).toEqual([
+      ...['text', 'quote', 'text', 'text', 'text'],
+    ]);
+    menuState.close();
+  });
 });
 
 describe('the menu of a paragraph', () => {

@@ -405,7 +405,7 @@ function declarations(look: Cue, family: KindFamily): string[] {
   if (family === 'paragraph') {
     if (look.align) out.push(`text-align: ${look.align === 'justified' ? 'justify' : look.align};`);
     const indentLeft = points(look.indentLeft);
-    // The bracket of a run and the numbers in the margin stand where the paragraph would without it (app.css).
+    // The name of a run and the numbers in the margin stand where the paragraph would without it (app.css).
     if (indentLeft !== null)
       out.push(`--inset: ${em(indentLeft)}; margin-left: ${em(indentLeft)};`);
     const indentRight = points(look.indentRight);
@@ -445,6 +445,8 @@ function kindRules(
     // line break and nothing else.
     const sign = `content: "${css(look.text)}"; letter-spacing: 0.4em; color: var(--ink-3);`;
     rules.push(`${selector}:empty::before { ${sign} }`);
+    // Also with the name of the kind beside it: `data-blank` says that nothing stands after its last break.
+    rules.push(`${selector}[data-blank]:not(:has(> :not(.run-label)))::before { ${sign} }`);
     rules.push(`${selector}:has(> .ProseMirror-trailingBreak:only-child)::before { ${sign} }`);
   }
   if (words && through.has('mention')) {

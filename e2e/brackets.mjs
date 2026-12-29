@@ -1,13 +1,14 @@
-// The bracket of a run, measured: its segments, one beside each paragraph,
-// are to stand in one line, outside the numbers where the run is numbered
-// at the left. Three cases, with a numbering that holds where it is turned on. Six
+// The name of a run, measured: it stands in the left margin at the first line
+// of the run, on the sheet, outside the numbers and never over the text, and
+// there is no line beside the paragraphs. Three cases, with a numbering that holds where it is turned on. Six
 // paragraphs of prose, for the third and the
-// fourth of which it is turned on: text has a bracket where a numbering is turned on for it alone, so
-// that those two have it and no others. A verse of four lines with a
+// fourth of which it is turned on: text has a name where a numbering is turned on for it alone, so
+// that the third has one and no others. A verse of four lines with a
 // speaker between, numbered, and a fifth line added after it with Enter:
-// one offset for all its segments. And a verse of three paragraphs of which
-// the last two are numbered: the bracket stands outside the numbers along
-// the whole run, the paragraph that is not numbered too.
+// one name for them all. And a verse of three paragraphs of which
+// the last two are numbered: its name stands in line with the others, outside the numbers. Then what is
+// seen without the formatting marks, which is nothing, and the names of a text that
+// has no editor, the menu of one of which is opened.
 //
 // It is turned on in Numbering, in the right-click menu of the text.
 
@@ -22,13 +23,13 @@ function check(name, ok, detail = '') {
 /** The text of the element written in: found by its section once it is made. */
 let prose = '.text-view .section .body .prose';
 
-/** The words of the text in a paragraph, without the widgets of the bracket, the numbers and the margin. */
+/** The words of the text in a paragraph, without the widgets of the numbers and the margin. */
 const TEXT_NODES = `(p) => {
   const out = [];
   const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode()))
-    if (!node.parentElement.closest('.run-line, .line-number, .line-margin')) out.push(node);
+    if (!node.parentElement.closest('.line-number, .line-margin')) out.push(node);
   return out;
 }`;
 
@@ -88,13 +89,14 @@ async function numberHere() {
 
 /**
  * Every paragraph of the text as it is drawn: its words' beginning, the run
- * it is marked with, and where its segment of a bracket and its first number
- * stand, in pixels from the left edge of the text; nothing where it has none.
+ * it is marked with, and where its name ends and begins and its first number begins
+ * in the margin, in pixels from the left edge of the text; nothing where it has none.
  */
 const drawn = () =>
   app.exec(
     `const root = document.querySelector(arguments[0]);
      const edge = root.getBoundingClientRect().left;
+     const sheet = document.querySelector('.text-view .page').getBoundingClientRect().left - edge;
      const at = (el) => (el ? Math.round((el.getBoundingClientRect().left - edge) * 10) / 10 : null);
      return Array.from(root.querySelectorAll(':scope > p')).map((p) => ({
        words: (${TEXT_NODES})(p).map((n) => n.data).join('').slice(0, 18),
@@ -102,27 +104,26 @@ const drawn = () =>
        run: p.getAttribute('data-run'),
        first: p.hasAttribute('data-run-first'),
        numbers: !!p.querySelector('.line-number'),
-       line: at(p.querySelector(':scope > .run-line')),
+       name: ((el) => el && {
+         words: el.dataset.name,
+         left: at(el),
+         right: Math.round((el.getBoundingClientRect().right - edge) * 10) / 10,
+         onSheet: el.getBoundingClientRect().left - edge >= sheet,
+         cut: el.scrollWidth > el.clientWidth,
+         atFirstLine: Math.abs(el.getBoundingClientRect().top - p.getBoundingClientRect().top) < 8,
+         seen: getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().width > 8,
+       })(p.querySelector(':scope > .run-label')),
        number: at(p.querySelector('.line-number:not([data-unshown])')),
      }));`,
     prose,
   );
 
-/** The offsets of the segments of these paragraphs, as one line for the log. */
-const offsets = (ps) => ps.map((p) => (p.line === null ? '-' : p.line)).join(' ');
+/** Which of these paragraphs have a name, and where each ends, as one line for the log. */
+const places = (ps) => ps.map((p) => (p.name ? `${p.name.words} ${p.name.left}..${p.name.right}${p.name.cut ? ' (cut)' : ''}` : '-')).join(' | ');
 
-/** Whether the segments of these paragraphs stand within a pixel of each other. */
-const straight = (ps) => {
-  const lines = ps.map((p) => p.line);
-  return lines.every((l) => l !== null) && Math.max(...lines) - Math.min(...lines) <= 1;
-};
-
-/** The labels of the brackets, in their order. */
-const labels = () =>
-  app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-run-first] .run-label')).map((l) => l.textContent.trim())`,
-    prose,
-  );
+/** Whether a name is seen in the margin at the first line of its paragraph: on the sheet, and outside the numbers that stand there. */
+const stands = (p) =>
+  !!p.name && p.name.seen && p.name.atFirstLine && p.name.onSheet && p.name.right < 0 && (p.number === null || p.name.right < p.number);
 
 const app = await App.launch({ width: 1360, height: 900 });
 try {
@@ -178,26 +179,22 @@ try {
   await numberHere();
   let ps = await drawn();
   const text = ps.slice(0, 6);
-  console.log(`prose: segments at ${offsets(text)}; numbers at ${text.map((p) => p.number ?? '-').join(' ')}`);
+  console.log(`prose: names ${places(text)}; numbers at ${text.map((p) => p.number ?? '-').join(' ')}`);
   check(
     'the third and fourth of six paragraphs of prose are numbered',
     text.map((p) => (p.numbers ? '#' : '-')).join('') === '--##--',
     text.map((p) => p.numbers).join(' '),
   );
   check(
-    'text has a bracket where a numbering is turned on for it alone: those two paragraphs have it, the others not',
-    text.map((p) => (p.line === null ? '-' : '|')).join('') === '--||--' &&
+    'text has a name where a numbering is turned on for it alone: the first of those two paragraphs has it, the others not',
+    text.map((p) => p.name?.words ?? '-').join(', ') === '-, -, Text · numbered, -, -, -' &&
       text.map((p) => p.run ?? '-').join(' ') === '- - text text - -' &&
       text[2].first &&
       !text[3].first,
-    `${offsets(text)}; ${text.map((p) => p.run ?? '-').join(' ')}`,
+    `${places(text)}; ${text.map((p) => p.run ?? '-').join(' ')}`,
   );
-  check('its label says it is numbered text', (await labels()).join(' | ') === 'Text · numbered', (await labels()).join(' | '));
-  check(
-    'its two segments stand in one line, outside the numbers',
-    straight(text.slice(2, 4)) && text.slice(2, 4).every((p) => p.number !== null && p.line < p.number),
-    `${offsets(text.slice(2, 4))}; numbers at ${text.slice(2, 4).map((p) => p.number).join(' ')}`,
-  );
+  check('it stands in the margin, outside the numbers', stands(text[2]), JSON.stringify(text[2]));
+  check('there is no line beside the paragraphs', !(await app.exists(`${prose} .run-line`)));
   await app.screenshot('brackets-1-prose');
 
   // --- A verse of four lines with a speaker between, numbered, and a fifth line added after with Enter ---
@@ -225,18 +222,23 @@ try {
   await sleep(400);
   ps = await drawn();
   const verse = ps.slice(6, 10);
-  console.log(`verse: segments at ${offsets(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`);
+  console.log(`verse: names ${places(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`);
   check(
     'the verse with its speaker and the line added after is one run, numbered',
     verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' ') === 'line@line# speaker@line line@line# line@line#',
     verse.map((p) => `${p.kind}@${p.run}${p.numbers ? '#' : ''}`).join(' '),
   );
   check(
-    'every segment of its bracket stands in one line, outside the numbers',
-    straight(verse) && verse.every((p) => p.number === null || p.line < p.number),
-    `${offsets(verse)}; numbers at ${verse.map((p) => p.number ?? '-').join(' ')}`,
+    'it has one name, at its first line',
+    verse.map((p) => p.name?.words ?? '-').join(', ') === 'Verse · numbered, -, -, -' && stands(verse[0]),
+    places(verse),
   );
-  check('it stands where the bracket of the numbered prose stands', straight([verse[0], text[2]]), `${verse[0].line} and ${text[2].line}`);
+  check('it ends where the name of the numbered prose ends', Math.abs(verse[0].name.right - text[2].name.right) <= 1, `${verse[0].name.right} and ${text[2].name.right}`);
+  // Where there is no room for the whole name it is said where one points at it.
+  await app.hover(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1]`, prose));
+  await sleep(200);
+  const title = await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[1].title`, prose);
+  check('a name that is cut is said whole where one points at it', title === (verse[0].name.cut ? 'Verse · numbered' : ''), `${title}; ${places(verse)}`);
   await app.screenshot('brackets-2-verse');
 
   // --- A verse of three paragraphs, its last two numbered ---
@@ -258,10 +260,10 @@ try {
   ps = await drawn();
   const between = ps[10];
   const second = ps.slice(11, 14);
-  console.log(`second verse: segments at ${offsets(second)}; numbers at ${second.map((p) => p.number ?? '-').join(' ')}`);
+  console.log(`second verse: names ${places(second)}; numbers at ${second.map((p) => p.number ?? '-').join(' ')}`);
   check(
-    'the prose between the two verses is not numbered and has no bracket',
-    between.kind === 'text' && !between.numbers && between.line === null,
+    'the prose between the two verses is not numbered and has no name',
+    between.kind === 'text' && !between.numbers && between.name === null,
     JSON.stringify(between),
   );
   check(
@@ -270,11 +272,42 @@ try {
     second.map((p) => `${p.run}${p.numbers ? '#' : ''}`).join(' '),
   );
   check(
-    'its bracket stands outside the numbers along the whole run, beside the paragraph that is not numbered too',
-    straight(second) && straight([second[0], verse[0]]) && second.every((p) => p.number === null || p.line < p.number),
-    `${offsets(second)}; the first verse at ${verse[0].line}`,
+    'its name stands outside the numbers, in line with the first, though its first paragraph is not numbered',
+    stands(second[0]) && Math.abs(second[0].name.right - verse[0].name.right) <= 1,
+    `${places(second)}; the first verse ${places([verse[0]])}`,
   );
   await app.screenshot('brackets-3-partly-numbered');
+
+  // --- Without the formatting marks ---
+  await app.barMenu('data-whitespace', 'Formatting marks');
+  await sleep(300);
+  check('without the formatting marks no name is seen', (await drawn()).every((p) => !p.name?.seen), places(await drawn()));
+  await app.screenshot('brackets-4-without-marks');
+  await app.barMenu('data-whitespace', 'Formatting marks');
+  await sleep(300);
+
+  // --- In a text that has no editor, as the texts of a document have before one writes in them ---
+  const were = places(await drawn());
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await app.view('text');
+  await app.waitFor(`${prose}.static`, 8000);
+  await sleep(400);
+  const without = await drawn();
+  check('a text without an editor has the same names in the same places', places(without) === were, `${places(without)} for ${were}`);
+  await app.screenshot('brackets-5-drawn');
+  await app.click(await app.exec(`return document.querySelectorAll(arguments[0] + ' .run-label')[2]`, prose));
+  await app.waitFor('.menu', 3000);
+  await sleep(300);
+  const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
+  check(
+    'its name pressed opens the menu, and the text has its editor',
+    items.includes('Select these paragraphs') && (await app.exists(`${prose}[contenteditable="true"]`)),
+    items,
+  );
+  await app.screenshot('brackets-6-menu');
+  await app.press('Escape');
+  await app.waitGone('.menu', 3000);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

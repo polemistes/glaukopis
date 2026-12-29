@@ -206,8 +206,8 @@
   });
 
   // What the design of the document that is shown says of the lines, and the kinds of the writer's own, whose
-  // names stand on the brackets of runs, as those of the catalogue do in the language of the interface. The
-  // brackets and the signs of lists are not drawn anew on every keystroke, so the editor is told to
+  // names stand beside their runs, as those of the catalogue do in the language of the interface. The
+  // names and the signs of lists are not drawn anew on every keystroke, so the editor is told to
   // draw them anew when what they are drawn with changes. That is what this
   // depends on; the rest is read untracked.
   const designShown = $derived(
@@ -403,7 +403,7 @@
   /** The kinds of paragraph of the writer's own, as much as the shape of a text needs of them. */
   const ownKinds = $derived(holder.passageKinds.filter((k) => k.family === 'paragraph'));
 
-  // The windows the menus and the bracket of a run ask for through the
+  // The windows the menus and the name of a run ask for through the
   // hooks: the words beside the line the cursor is in, and the language of what is
   // selected.
   let annotating = $state<(AnnotationAsked & { view: EditorView }) | null>(null);

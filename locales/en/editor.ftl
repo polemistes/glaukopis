@@ -25,11 +25,10 @@ editor-speaker-hint = Who speaks: on a line of its own, or as words within a lin
 editor-direction = Stage direction
 editor-direction-hint = What is done on the stage: on a line of its own, or as words within a line
 
-## The bracket at the left of paragraphs of one kind standing together (a
-## run), named by the kind; its menu says what is said of them.
+## The name of the kind at the left of paragraphs of one kind standing together (a
+## run); its menu says what is said of them.
 # After the name of the kind, where a numbering holds for the run: "Verse · numbered".
 editor-bracket-numbered = numbered
-editor-run-label-hint = { $kind }
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
 editor-run-begin = Begin a new passage here

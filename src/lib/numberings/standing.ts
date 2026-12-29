@@ -40,7 +40,7 @@ interface Lane {
 }
 
 const FROM_THE_TEXT = 'var(--numbers-gap, 0.25cm)';
-/** How far all numbers at a side reach, by which the bracket and the words beside a line stand outside them. */
+/** How far all numbers at a side reach, by which the names of the kinds and the words beside a line stand outside them. */
 const REACH: Record<Side, string> = { left: '--numbers-left', right: '--numbers-right' };
 
 /** How far out each of them stands, as custom properties by which the numbers find their place, and how far all reach. */

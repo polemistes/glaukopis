@@ -303,7 +303,7 @@ export interface EditorHooks {
   inView?: string;
   /**
    * The kinds of paragraph of the writer's own, by which Tab knows a line
-   * of verse, the count which lines are counted, and the brackets the
+   * of verse, the count which lines are counted, and the margin the
    * names of runs: as the kind it is based on has it. None, where they are
    * not given.
    */

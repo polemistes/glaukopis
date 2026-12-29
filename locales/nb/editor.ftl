@@ -29,7 +29,6 @@ editor-direction-hint = Det som gjøres på scenen: på en egen linje, eller som
 ## navnet på slaget; menyen dens sier det som sies om dem.
 # Etter navnet på slaget, der linjene i løpet er nummerert: «Vers · nummerert».
 editor-bracket-numbered = nummerert
-editor-run-label-hint = { $kind }
 editor-run-select = Merk disse avsnittene
 editor-run-to-text = Gjør det til tekst
 editor-run-begin = Begynn et nytt løp her

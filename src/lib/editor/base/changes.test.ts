@@ -22,7 +22,7 @@ afterEach(() => {
 
 /**
  * What is drawn over a text, paragraph by paragraph: the kind of its run,
- * whether it begins it, whether it is current, the label, and the
+ * whether it begins it, its name, and the
  * words in the margin.
  */
 function drawn(v: EditorView): string[] {
@@ -30,8 +30,7 @@ function drawn(v: EditorView): string[] {
     const parts = [
       p.getAttribute('data-run') ?? '-',
       p.hasAttribute('data-run-first') ? 'first' : '',
-      p.hasAttribute('data-current') ? 'current' : '',
-      p.querySelector('.run-label')?.textContent ?? '',
+      p.querySelector<HTMLElement>('.run-label')?.dataset.name ?? '',
       [...p.querySelectorAll('.line-margin')].map((el) => el.textContent).join(' '),
     ];
     return parts.join('|');
@@ -84,8 +83,8 @@ describe('what is drawn over a text, on every change', () => {
   it('is what a new editor of the same text draws, after writing and moving of every kind', () => {
     const v = at(VERSE);
     const same = () => expect(drawn(v)).toEqual(drawnAnew(v));
-    expect(drawn(v)[1]).toBe('line|first||Verse|the proem');
-    expect(drawn(v)[2]).toBe('line||||');
+    expect(drawn(v)[1]).toBe('line|first|Verse|the proem');
+    expect(drawn(v)[2]).toBe('line|||');
     same();
     type(v, ' and more');
     same();
@@ -95,7 +94,7 @@ describe('what is drawn over a text, on every change', () => {
     same();
     type(v, 'ever ');
     same();
-    // Out of the verse and into the quotation: another run is current.
+    // Out of the verse and into the quotation.
     const quote =
       v.state.doc.child(0).nodeSize +
       v.state.doc.child(1).nodeSize +
@@ -138,7 +137,7 @@ describe('what is drawn over a text, on every change', () => {
       passageKinds: () => own,
     });
     views.push(v);
-    const label = () => v.dom.querySelector('.run-label')?.textContent;
+    const label = () => v.dom.querySelector<HTMLElement>('.run-label')?.dataset.name;
     expect(label()).toBe('Chorus');
     own = [{ id: 'chorus', basedOn: 'line', name: 'Choir' }];
     type(v, 's');

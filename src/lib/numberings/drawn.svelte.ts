@@ -102,7 +102,7 @@ function put({ el, p }: Drawn, numbers: readonly Put[]) {
     putThere((stands) => stands === 'above');
     putThere((stands) => stands === 'left' || stands === 'right');
     // Those in the text stand before its words, and after how far the line is set in.
-    while (next instanceof Element && next.matches('.line-margin, .linemark'))
+    while (next instanceof Element && next.matches('.run-label, .line-margin, .linemark'))
       next = next.nextSibling;
     putThere((stands) => stands === 'text');
   }

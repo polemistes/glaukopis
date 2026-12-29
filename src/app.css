@@ -498,12 +498,11 @@ body.dragging * {
   margin-top: 0.62em;
 }
 /* Runs: paragraphs of one kind standing together. Nothing is
-   stored of them: the editor draws a thin faint line at their left, the
-   bracket, by a widget at the start of each paragraph (editor/brackets.ts),
-   with a label at its head that names the kind. The line stands where the
-   paragraphs would stand without the indent of their kind, `--inset`, so
-   that it runs straight through a run of kinds set in differently; the
-   numbers in the margin stand by the same edge. `--inset` is a length, so
+   stored of them: the editor marks them, and puts the name of the kind at the
+   first (editor/brackets.ts), as does the text that is drawn without one
+   (editor/kinds-named.ts). The name stands in the left margin, by the edge where the
+   paragraphs would stand without the indent of their kind, `--inset`, as the
+   numbers in the margin do. `--inset` is a length, so
    that what it comes to in a paragraph is what its widgets take from it.
    The cues of each kind are the editor's own, and reach no document:
    every look lives in a layout. Their measures, `--inset` among them, are
@@ -515,88 +514,81 @@ body.dragging * {
   inherits: true;
   initial-value: 0px;
 }
-.prose p[data-run],
+.prose p:has(> .run-label),
 .prose p[data-margins],
 [data-number-sides] p {
   position: relative;
 }
-.prose .run-line {
-  position: absolute;
-  /* Measured by the size of the text, not of its paragraph, so that a
-     speaker or a direction in a run of a kind set larger or smaller has its
-     segment in line with the others. */
-  font-size: var(--text-size, 17px);
-  /* Up into the gap before the paragraph, over the line of the one before, which is of the run too. */
-  top: -2.5em;
-  bottom: 0;
-  left: calc(-10px - var(--inset));
-  width: 1px;
-  background: var(--line);
-  text-indent: 0;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.prose p[data-run-first] > .run-line {
-  top: 0;
-}
-/* Where the numbers stand at the left, the bracket stands outside them, so
-   that it runs past the numbers rather than through them: along the whole
-   run where any of its paragraphs is numbered (`data-run-numbers`, which
-   the editor sets on all of them), so that it does not jump in beside
-   those that are not. As far out as the numbers reach (`--numbers-left`). */
-.prose p[data-run-numbers] > .run-line {
-  left: calc(
-    -1 * max(var(--numbers-gap, 0.25cm) + 3em, var(--numbers-left, 0px) + 0.8em) - var(--inset)
-  );
-}
-/* The bracket is darker while the cursor is in the run. */
-.prose p[data-current] > .run-line {
-  background: var(--line-strong);
-}
-/* The label of a run, at the head of its bracket: the name of its kind,
-   small, hanging over the bracket's top in the gap before the run, so that
-   it takes no room from the text; seen while the cursor is in the run or
-   the pointer rests on its first paragraph, and pressed for the menu of
-   the run. */
+/* The name of a run: small and grey, at the height of its first line. It is there to
+   who hears the window read aloud, and seen, and pressed for the menu of the run, while
+   the marks of formatting are shown. An empty element, whose words are written here
+   (`data-name`), so that they are no part of the text.
+   `--names-room` is how far it is from the text to where the margin ends, which is said by
+   what the text stands in: nothing is seen where nothing is said. A name that has no room is cut. */
 .prose .run-label {
+  /* How far from the text it ends. */
+  --name-out: 10px;
   position: absolute;
-  /* Along the bracket, at its left, reading upwards from the run's first
-     line: it covers no text, whatever stands before the run. */
-  top: 0;
-  right: 3px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  padding: 0.3em 0 0.35em;
-  border-radius: 2px;
-  background: var(--paper);
-  font-family: var(--font-ui);
-  font-size: 0.62em;
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  font-style: normal;
-  font-variant: normal;
-  text-indent: 0;
-  color: var(--ink-3);
+  right: calc(100% + var(--name-out) + var(--inset));
+  max-width: max(0px, var(--names-room, 0px) - var(--name-out) - 3px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  /* On the line that the words stand on: as high as the line, and moved by what its smaller letters are over them. */
+  line-height: 1lh;
+  margin-top: calc(var(--text-size, 17px) * 0.43 - 3.8px);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  text-indent: 0;
+  color: var(--ink-4);
   cursor: pointer;
-  pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
   opacity: 0;
-  transition: opacity var(--fast) var(--ease);
+  pointer-events: none;
 }
-.prose p[data-run-first]:hover .run-label,
-.prose p[data-current] .run-label {
+:root[data-marks='on'] .prose .run-label {
   opacity: 1;
+  pointer-events: auto;
+}
+/* Over the lines of the associations, and those of how deep the elements stand. */
+.prose .run-label::before {
+  content: attr(data-name);
+  background: var(--paper);
 }
 .prose .run-label:hover {
-  color: var(--ink);
+  color: var(--ink-2);
 }
-.prose.static .run-line {
-  display: none;
+/* Where numbers stand at the left, all names of the text are outside them: as far out as the numbers reach, and as they
+   can be pressed. */
+[data-number-sides~='left'] .run-label {
+  --name-out: calc(
+    max(var(--numbers-gap, 0.25cm) + 3 * var(--number-sign), var(--numbers-left, 0px)) + 6px
+  );
+}
+/* The right one of two texts has the other at its left: its names stand over the first line, in the gap between the paragraphs.
+   So does one in the margin where the words beside a line stand there. */
+.prose .parallel-side + .parallel-side .run-label {
+  right: auto;
+  left: calc(-1 * var(--inset));
+  max-width: min(100%, var(--names-room, 0px));
+}
+.prose .parallel-side + .parallel-side .run-label,
+[data-annotations='left'] p[data-margins] > .run-label {
+  margin-top: -9px;
+  line-height: 14px;
+}
+/* None where something else stands at the left: in a cell, beside others in a row, at an image that the text flows to the
+   left of, and at the end of the line of an equation. */
+.prose :is(td, th, .row-of),
+.prose .figure[data-around][data-stand='right'] + p[data-kind='caption'],
+.prose .equation + p[data-kind='caption'] {
+  --names-room: 0px;
 }
 /* Lists: points with a sign or a number before them, or a box to tick, a
    deeper indent a list within the list. What stands before a point is said on
@@ -1584,24 +1576,16 @@ span.math.selected {
 .prose p[data-margins]:not([data-annotations='left'] *) {
   margin-right: min(calc(var(--annotations-gap-across, 0.25cm) + 7.2em), 30%);
 }
-/* At the left, at their length, but never under the bracket of the run and
-   its label, which are the text view's and which the page has not: where
-   the length would put them there, just outside it. */
+/* At the left, as far from the text as at the right. */
 [data-annotations='left'] .line-margin {
   left: auto;
-  right: calc(100% + max(var(--annotations-gap-across, 0.25cm), 2.2em) + var(--inset));
+  right: calc(100% + var(--annotations-gap-across, 0.25cm) + var(--inset));
   text-align: right;
 }
-/* On the side where numbers stand, at the length the design gives them there, and past the numbers: at the
-   left outside the bracket too, which stands outside the numbers. */
+/* On the side where numbers stand, at the length the design gives them there, and past the numbers. */
 [data-annotations='left'][data-number-sides~='left'] .line-margin {
   right: calc(
-    100% +
-      max(
-        var(--annotations-gap-beside, 1.5cm),
-        var(--numbers-gap, 0.25cm) + 5.6em,
-        var(--numbers-left, 0px) + 3em
-      ) +
+    100% + max(var(--annotations-gap-beside, 1.5cm), var(--numbers-left, 0px) + 0.8em) +
       var(--inset)
   );
 }

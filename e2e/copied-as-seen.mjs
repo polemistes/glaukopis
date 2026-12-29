@@ -109,8 +109,8 @@ try {
     app.exec(
       `const prose = ${section(name)}.querySelector('.body .prose');
        return Array.from(prose.children).map((b) => {
-         // The words alone: not the number of a note, which counts through the document, nor the label of a run of a kind.
-         const words = (e) => { const c = e.cloneNode(true); c.querySelectorAll('.note-mark, .run-label').forEach((m) => m.remove()); return c.textContent.replace(/\\s+/g, ' ').trim(); };
+         // The words alone: not the number of a note, which counts through the document.
+         const words = (e) => { const c = e.cloneNode(true); c.querySelectorAll('.note-mark').forEach((m) => m.remove()); return c.textContent.replace(/\\s+/g, ' ').trim(); };
          if (b.matches('p')) return (b.dataset.kind || 'text') + (b.dataset.indent ? '/' + b.dataset.indent : '') + ':' + words(b)
            + (b.querySelector('em') ? ' +em' : '') + (b.querySelector('.citation') ? ' +citation' : '') + (b.querySelector('.footnote') ? ' +note' : '') + (b.querySelector('.hard-break') ? ' +break' : '');
          if (b.querySelector('table')) return 'table:' + Array.from(b.querySelectorAll('tr')).map((r) => Array.from(r.querySelectorAll('td, th')).map((c) => c.textContent.trim()).join(',')).join(';');

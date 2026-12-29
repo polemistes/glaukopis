@@ -183,7 +183,7 @@ try {
   const under = await app.exec(
     `const at = (e) => e.getBoundingClientRect();
      const figures = [...document.querySelectorAll('.text-view .row-of > figure')], captions = [...document.querySelectorAll('.text-view .row-of > p[data-kind="caption"]')];
-     return captions.map((c, i) => { const w = c.cloneNode(true); w.querySelectorAll('.run-line').forEach((e) => e.remove()); return w.textContent + ':' + (at(c).top >= at(figures[i]).bottom - 1 && Math.abs(at(c).left - at(figures[i]).left) < 3); }).join('|')`,
+     return captions.map((c, i) => c.textContent + ':' + (at(c).top >= at(figures[i]).bottom - 1 && Math.abs(at(c).left - at(figures[i]).left) < 3)).join('|')`,
   );
   check('each with its caption under it', under === 'A vase:true|The shield again:true', under);
   await app.waitFor('.figure-panel', 3000);

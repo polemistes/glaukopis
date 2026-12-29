@@ -27,10 +27,10 @@ const say = (id, value, anew = true) =>
   (anew ? (does) => remade(app, does) : async (does) => (await does(), await sleep(600)))(() =>
     app.panel.say(id, value),
   );
-/** The paragraphs of the text, without the widgets of the bracket and the numbers. */
+/** The paragraphs of the text, without the widgets of the numbers. */
 const paragraphsJs = `Array.from(document.querySelectorAll('.text-view .body .prose > p')).map((p) => {
      const c = p.cloneNode(true);
-     c.querySelectorAll('.run-line, .line-number, .line-margin').forEach((w) => w.remove());
+     c.querySelectorAll('.line-number, .line-margin').forEach((w) => w.remove());
      return { p, words: c.textContent.trim() };
    })`;
 const cursorAtEnd = async (words) => {

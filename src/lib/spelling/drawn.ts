@@ -284,18 +284,19 @@ function markAll(el: HTMLElement, s: Shown) {
   }
 }
 
-const isOfNumbers = ({ type, addedNodes, removedNodes }: MutationRecord): boolean =>
+const isBeside = ({ type, addedNodes, removedNodes }: MutationRecord): boolean =>
   type === 'childList' &&
   [...addedNodes, ...removedNodes].every(
-    (node) => node instanceof Element && node.matches('.line-number'),
+    (node) => node instanceof Element && node.matches('.line-number, .run-label'),
   );
 
 /** For an element whose name or text is drawn without an editor. */
 export function spellingMarks(el: HTMLElement, drawn: Drawn) {
   // Put in anew, or filled in afterwards, as formulas are: looked at again.
   const changes = new MutationObserver((all) => {
-    // The numbers beside the lines are no words, and may be put in anew with every line that is written elsewhere.
-    if (all.every(isOfNumbers)) return;
+    // The numbers beside the lines are no words, and may be put in anew with every line that is written elsewhere; nor are
+    // the names of the kinds, which come with the marks of formatting.
+    if (all.every(isBeside)) return;
     s.stale = true;
     if (s.visible) want(el);
   });

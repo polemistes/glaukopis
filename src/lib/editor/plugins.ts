@@ -562,7 +562,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     pointNumbers(own, () => hooks.lines?.().kinds),
     // A press on the box of a point to tick: see `ticking.ts`.
     ticking(own),
-    // The bracket of every run, with its name: see `brackets.ts`.
+    // The name of every run, in the margin: see `brackets.ts`.
     runBrackets(
       own,
       (kind) => kindName(kind, own()),

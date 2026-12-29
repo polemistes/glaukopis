@@ -111,10 +111,10 @@ try {
     await sleep(150);
   };
 
-  /** The paragraphs of the text, without the widgets of the bracket and the numbers. */
+  /** The paragraphs of the text, without the widgets of the numbers. */
   const paragraphsJs = `Array.from(document.querySelectorAll('.text-view .body .prose > p')).map((p) => {
        const c = p.cloneNode(true);
-       c.querySelectorAll('.run-line, .line-number, .line-margin').forEach((w) => w.remove());
+       c.querySelectorAll('.line-number, .line-margin').forEach((w) => w.remove());
        return { p, words: c.textContent.trim() };
      })`;
 
@@ -330,7 +330,7 @@ try {
   check('the kind button reads Letter', await buttonReads('Letter'));
   const ownRun = await app.exec(
     `const found = ${paragraphsJs}.find((e) => e.words.includes('Dear reader'));
-     return found.p.getAttribute('data-run') === found.p.getAttribute('data-kind') && found.p.querySelector('.run-label')?.textContent.trim();`,
+     return found.p.getAttribute('data-run') === found.p.getAttribute('data-kind') && found.p.querySelector('.run-label')?.dataset.name;`,
   );
   check('its run is named by it', ownRun === 'Letter', String(ownRun));
   await app.screenshot('kinds-4-own-kind');

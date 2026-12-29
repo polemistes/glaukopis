@@ -27,7 +27,6 @@ editor-direction-hint = Vad som görs på scenen: på en egen rad, eller som ord
 ## run), named by the kind; its menu says what is said of them.
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
 editor-bracket-numbered = numrerad
-editor-run-label-hint = { $kind } · tryck för det som sägs om de här styckena
 editor-run-select = Markera de här styckena
 editor-run-to-text = Gör det till text
 editor-run-begin = Börja en ny följd här

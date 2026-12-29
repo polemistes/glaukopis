@@ -1,25 +1,20 @@
 /**
- * The bracket of a run: paragraphs of one kind standing
- * together, with the speakers and directions among them, are seen as one,
- * by a thin line at their left and a small label at its head with the name
- * of the kind, and "numbered" where a numbering holds for it.
+ * The name of a run: paragraphs of one kind standing
+ * together, with the speakers and directions among them, are one,
+ * and have the name of their kind in the left margin, at their first line,
+ * and "numbered" after it where a numbering holds for them. It is seen while the
+ * formatting marks are shown (app.css), and pressed for the menu of the run: which
+ * numberings hold for it, its language, selecting it, making it text, and where a run begins.
+ *
  * Nothing is stored: the run is found anew from the kinds of the
- * paragraphs (`base/shape.ts`). Text has a bracket only where a numbering is
- * turned on for it alone, one beside those that stand together with the same turned on, and not
- * along all the text standing together; speakers and directions of their own have none.
+ * paragraphs (`base/shape.ts`). Text has a name only where a numbering is
+ * turned on for it alone, one at those that stand together with the same turned on, and not
+ * at all the text standing together; speakers and directions of their own have none.
  *
- * The label is seen while the cursor is in the run or the pointer rests on
- * it, and pressed for the menu of the run: which numberings hold for it, its
- * language, selecting it, making it text, and where a run begins.
- *
- * The line and the label are widgets at the start of the run's paragraphs,
- * so that they take no room from the text and are no part of it; the
+ * The name is a widget at the start of the run's first paragraph, one empty element whose
+ * words the style sheet writes, so that it takes no room from the text and is no part of it. The
  * paragraphs of a run are marked `data-run` with its kind, the first
- * `data-run-first`, and those of the run the cursor is in `data-current`.
- * Where the numbers of any paragraph of a run stand at the left, all of them are marked
- * `data-run-numbers`, so that the whole
- * bracket stands outside the numbers, not only its segments
- * beside the paragraphs that are numbered: it would jump where they end.
+ * `data-run-first`. A text that is drawn without an editor has the same names (`kinds-named.ts`).
  */
 
 import Globe from '@lucide/svelte/icons/globe';
@@ -39,7 +34,7 @@ import { t } from '$lib/i18n';
 import type { Node } from 'prosemirror-model';
 import type { Numbering, NumberingsHeld } from '$lib/api/numberings';
 import type { BasedKind } from '$lib/project/model/families';
-import { holdsFor, isOfPages, positionOf } from '$lib/project/model/numberings';
+import { holdsFor } from '$lib/project/model/numberings';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
@@ -73,7 +68,7 @@ function turnedOnIn(paragraphs: readonly Placed[], reaching: readonly Numbering[
 }
 
 /**
- * What is drawn with a bracket among the children of a node whose content
+ * What has a name in the margin among the children of a node whose content
  * begins at `start`: every run of a kind, whole; of a run of text, that for which
  * a numbering is turned on alone. Runs of speakers and directions alone have none.
  * `reaching` are the numberings that hold where the text stands.
@@ -97,8 +92,8 @@ export function bracketsIn(
 
 /**
  * The run whose first paragraph begins at `pos`, where there is one: as
- * its bracket is drawn, where one is, so that the menu of the bracket of
- * text is of what the bracket stands beside, and not of all the text
+ * it is named, where it is, so that the menu of the name of
+ * text is of what the name stands at, and not of all the text
  * standing together.
  */
 export function runFrom(
@@ -328,66 +323,15 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
   openMenu(anchor, items, { align: 'start', onclose: () => view.focus() });
 }
 
-/**
- * The line of a bracket beside one paragraph of a run, as a widget at its
- * start; at the head of the run, with the label of the run on it, which is
- * pressed for the menu of the run.
- */
-function line(
-  head: { words: string; kind: string } | null,
-): (view: EditorView, getPos: () => number | undefined) => HTMLElement {
-  return (view, getPos) => {
-    const el = document.createElement('span');
-    el.className = 'run-line';
-    if (!head) {
-      el.setAttribute('aria-hidden', 'true');
-      return el;
-    }
-    const label = document.createElement('span');
-    label.className = 'run-label';
-    label.setAttribute('role', 'button');
-    label.setAttribute('tabindex', '-1');
-    label.dataset.kind = head.kind;
-    label.textContent = head.words;
-    label.title = t('editor-run-label-hint', { kind: head.words });
-    // The text keeps its cursor: the label is not a place in it.
-    label.addEventListener('mousedown', (event) => event.preventDefault());
-    label.addEventListener('click', (event) => {
-      event.preventDefault();
-      const pos = getPos();
-      if (pos === undefined || !view.editable) return;
-      runMenu(view, view.state.doc.resolve(pos).before(), label);
-    });
-    el.append(label);
-    return el;
-  };
-}
-
-/** The brackets as they are drawn: see `brackets`. */
-interface Drawn {
-  /** The lines and labels of the runs, and their kinds on their paragraphs. */
-  runs: DecorationSet;
-  /** Where the text of each run drawn with a bracket begins and ends. */
-  spans: { from: number; to: number }[];
-  /** Which of them the selection is in, or touches. */
-  current: string;
-  /** All that is drawn: the runs, and `data-current` on the paragraphs of the run the cursor is in. */
-  shown: DecorationSet;
-  /** The numberings that hold where the text stands, by which it was drawn. */
-  reaching: readonly Numbering[];
-}
-
-/**
- * Whether any paragraph of a run is numbered, and whether any of the numbers stand at the left where one writes,
- * by what is said of the numberings that hold for them.
- */
-function numberedIn(
+/** What the name of a run says: its kind, by `name`, and that it is numbered where any of its paragraphs is. */
+export function wordsOfRun(
   run: Run,
+  name: (kind: string) => string,
   own: readonly BasedKind[],
   reaching: readonly Numbering[],
   inTable: boolean,
-): { is: boolean; atLeft: boolean } {
-  const holding = reaching.filter(
+): string {
+  const isNumbered = reaching.some(
     (of) =>
       of.numbers !== 'places' &&
       run.paragraphs.some(({ node }) => {
@@ -395,107 +339,85 @@ function numberedIn(
         return holdsFor(of, { name: kindOfNode(node), numberings }, inTable, own);
       }),
   );
-  const atLeft = holding.some((of) => {
-    const position = positionOf(of);
-    return !isOfPages(of) && position !== 'right' && position !== 'outer';
+  return isNumbered ? `${name(run.kind)} · ${t('editor-bracket-numbered')}` : name(run.kind);
+}
+
+/** The name of a run as it is drawn, the same wherever that is: `press` is called where it is pressed. */
+export function nameElement(words: string, press: (el: HTMLElement) => void): HTMLElement {
+  const el = document.createElement('span');
+  el.className = 'run-label';
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '-1');
+  el.setAttribute('aria-label', words);
+  el.dataset.name = words;
+  // Said where one points only if there is no room for all of it.
+  el.addEventListener('pointerenter', () => {
+    el.title = el.scrollWidth > el.clientWidth ? words : '';
   });
-  return { is: holding.length > 0, atLeft };
+  // The text keeps its cursor: the name is not a place in it.
+  el.addEventListener('mousedown', (event) => event.preventDefault());
+  el.addEventListener('click', (event) => {
+    event.preventDefault();
+    press(el);
+  });
+  return el;
+}
+
+/** The names as they are drawn: see `names`. */
+interface Drawn {
+  /** The names of the runs, and their kinds on their paragraphs. */
+  runs: DecorationSet;
+  /** The numberings that hold where the text stands, by which it was drawn. */
+  reaching: readonly Numbering[];
 }
 
 /**
- * The brackets of every run: on each paragraph its run's kind, on the
- * first that it is the first, the line beside each with the label on the
- * first, and on each that numbers stand at the left of the run, where any do;
- * and where the text of each run begins and ends. `name` gives the words
+ * The names of all runs: on each paragraph its run's kind, on the
+ * first that it is the first, with the name at its start. `name` gives the words
  * for a kind: of the catalogue, or a kind of the writer's own; `reaching`
  * are the numberings that hold where the text stands.
  */
-function brackets(
+function names(
   state: EditorState,
   own: readonly BasedKind[],
   name: (kind: string) => string,
   reaching: readonly Numbering[],
-): Pick<Drawn, 'runs' | 'spans' | 'reaching'> {
+): Drawn {
   const list: Decoration[] = [];
-  const spans: Drawn['spans'] = [];
   eachHolder(state.doc, (parent, start) => {
     const inTable = parent.type.name === 'table_cell' || parent.type.name === 'table_header';
     for (const run of bracketsIn(parent, start, own, reaching)) {
-      spans.push(spanOf(run));
-      const { is, atLeft } = numberedIn(run, own, reaching, inTable);
-      const words = is ? `${name(run.kind)} · ${t('editor-bracket-numbered')}` : name(run.kind);
+      const words = wordsOfRun(run, name, own, reaching, inTable);
       run.paragraphs.forEach(({ node, pos }, i) => {
-        list.push(
-          Decoration.node(pos, pos + node.nodeSize, {
-            'data-run': run.kind,
-            ...(i === 0 ? { 'data-run-first': '' } : {}),
-            ...(atLeft ? { 'data-run-numbers': '' } : {}),
-          }),
-        );
-        const head = i === 0 ? { words, kind: run.kind } : null;
-        list.push(
-          Decoration.widget(pos + 1, line(head), {
-            side: -3,
-            key: head ? `run-head:${run.kind}:${words}` : 'run-line',
-            ignoreSelection: true,
-            stopEvent: () => !!head,
-          }),
-        );
+        const first = i === 0 ? { 'data-run-first': '' } : {};
+        list.push(Decoration.node(pos, pos + node.nodeSize, { 'data-run': run.kind, ...first }));
       });
+      list.push(
+        Decoration.widget(
+          run.paragraphs[0].pos + 1,
+          (view, getPos) =>
+            nameElement(words, (el) => {
+              const pos = getPos();
+              if (pos === undefined || !view.editable) return;
+              runMenu(view, view.state.doc.resolve(pos).before(), el);
+            }),
+          { side: -3, key: `run-name:${words}`, ignoreSelection: true, stopEvent: () => true },
+        ),
+      );
     }
   });
-  return { runs: DecorationSet.create(state.doc, list), spans, reaching };
-}
-
-/** The indices of the runs the selection is in, or touches. */
-function currentOf(state: EditorState, spans: Drawn['spans']): number[] {
-  const { from, to } = state.selection;
-  const out: number[] = [];
-  spans.forEach((span, i) => {
-    if (from <= span.to + 1 && to >= span.from - 1) out.push(i);
-  });
-  return out;
+  return { runs: DecorationSet.create(state.doc, list), reaching };
 }
 
 /**
- * The brackets with `data-current` on the paragraphs of the runs the
- * selection is in, or touches. `before`, what was drawn before, mapped
- * through the change: where the same runs are current, it is kept.
- */
-function withCurrent(
-  state: EditorState,
-  drawn: Pick<Drawn, 'runs' | 'spans' | 'reaching'>,
-  before?: { current: string; shown: DecorationSet },
-): Drawn {
-  const indices = currentOf(state, drawn.spans);
-  const current = indices.join(' ');
-  if (before && before.current === current) return { ...drawn, current, shown: before.shown };
-  const marked: Decoration[] = [];
-  for (const i of indices) {
-    // The paragraphs of a run stand one after the other in what holds them.
-    state.doc.nodesBetween(drawn.spans[i].from, drawn.spans[i].to, (node, pos) => {
-      if (node.type.name !== 'paragraph') return true;
-      marked.push(Decoration.node(pos, pos + node.nodeSize, { 'data-current': '' }));
-      return false;
-    });
-  }
-  return {
-    ...drawn,
-    current,
-    shown: marked.length ? drawn.runs.add(state.doc, marked) : drawn.runs,
-  };
-}
-
-/**
- * Draws the brackets of the runs: their lines and labels, and which run the
- * cursor is in. `own` gives the kinds of the writer's own, `name` the
+ * Draws the names of the runs. `own` gives the kinds of the writer's own, `name` the
  * words for a kind, and `reaching` the numberings that hold where the text stands.
  *
  * A run is found from the kinds of paragraphs and from what stands between
  * them, and from nothing within their lines: a change that only writes in
- * lines (`withinLines`), as a keystroke does, moves the brackets with the
- * text and finds no run anew; one that only moves the cursor changes only
- * which run is current. Any other change, and the word that the kinds of
+ * lines (`withinLines`), as a keystroke does, moves the names with the
+ * text and finds no run anew, and one that only moves the cursor changes nothing.
+ * Any other change, and the word that the kinds of
  * the writer's own or their names have changed (a transaction with this
  * plugin's key as its meta, which `redrawShape` sends), draws them anew
  * from the whole text, which took some milliseconds on every keystroke and
@@ -509,28 +431,13 @@ export function runBrackets(
   return new Plugin<Drawn>({
     key: bracketsKey,
     state: {
-      init: (_config, state) => withCurrent(state, brackets(state, own(), name, reaching())),
+      init: (_config, state) => names(state, own(), name, reaching()),
       apply: (tr, drawn, _old, state) => {
         if (tr.getMeta(bracketsKey) || (tr.docChanged && !withinLines(tr)))
-          return withCurrent(state, brackets(state, own(), name, reaching()));
-        if (tr.docChanged)
-          return withCurrent(
-            state,
-            {
-              reaching: drawn.reaching,
-              runs: drawn.runs.map(tr.mapping, tr.doc),
-              spans: drawn.spans.map(({ from, to }) => ({
-                from: tr.mapping.map(from, -1),
-                to: tr.mapping.map(to, 1),
-              })),
-            },
-            { current: drawn.current, shown: drawn.shown.map(tr.mapping, tr.doc) },
-          );
-        return tr.selectionSet
-          ? withCurrent(state, drawn, { current: drawn.current, shown: drawn.shown })
-          : drawn;
+          return names(state, own(), name, reaching());
+        return tr.docChanged ? { ...drawn, runs: drawn.runs.map(tr.mapping, tr.doc) } : drawn;
       },
     },
-    props: { decorations: (state) => bracketsKey.getState(state)?.shown },
+    props: { decorations: (state) => bracketsKey.getState(state)?.runs },
   });
 }

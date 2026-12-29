@@ -524,7 +524,7 @@ export function unitsOf(
 
 /**
  * Which passage each of some paragraphs that stand together is of, from nought: those of one kind, with those of the kinds
- * that stand among others, as the bracket beside them has it (`runsIn` in `editor/base/shape.ts`).
+ * that stand among others, as the name beside them has it (`runsIn` in `editor/base/shape.ts`).
  */
 function runsOf(list: readonly (ParagraphBlock | null)[], own: readonly BasedKind[]): number[] {
   const out: number[] = new Array<number>(list.length).fill(0);

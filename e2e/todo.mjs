@@ -30,7 +30,7 @@ const SHOWN = '.text-view .section .body';
 /** The points to tick in what the selector names, each as `[X] words` or `[ ] words`. */
 const points = (app, scope) =>
   app.exec(
-    // The words alone, without what the editor draws into a paragraph: the name on the bracket of a run of points.
+    // The words alone, without what the editor draws into a paragraph.
     `return Array.from(document.querySelectorAll(arguments[0] + ' p[data-kind="todo"]'))
        .map((p) => {
          const words = p.cloneNode(true);

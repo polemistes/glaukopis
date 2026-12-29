@@ -141,7 +141,6 @@ try {
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return Array.from(s.querySelectorAll('.body .prose > p')).map((p) => (p.dataset.kind || 'text') + ':' + p.textContent.replace(/\\s+/g, ' ').trim());`,
   );
-  // The bracket of a run names it before its first paragraph: only the end of each is the text.
   const is = (kind, words) => shape.some((p) => p.startsWith(`${kind}:`) && p.endsWith(words));
   check(
     'the text has a speaker, verse, a quotation, a list and paragraphs',

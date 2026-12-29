@@ -27,7 +27,6 @@ editor-direction-hint = Ciò che si fa sulla scena: su una riga a sé, o come pa
 ## run), named by the kind; its menu says what is said of them.
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
 editor-bracket-numbered = con numeri
-editor-run-label-hint = { $kind } · premi per ciò che si dice di questi paragrafi
 editor-run-select = Seleziona questi paragrafi
 editor-run-to-text = Fanne testo
 editor-run-begin = Comincia qui una nuova serie

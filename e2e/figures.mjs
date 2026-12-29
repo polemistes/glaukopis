@@ -215,7 +215,7 @@ try {
   await app.keys('After the figure.');
   const under = () =>
     app.exec(
-      `const f = document.querySelector('.box .text figure'); const out = [document.querySelectorAll('.box .text figure').length]; for (let e = f.nextElementSibling; e; e = e.nextElementSibling) { const w = e.cloneNode(true); w.querySelectorAll('.run-line').forEach((l) => l.remove()); out.push((e.dataset.kind ?? '') + ':' + w.textContent); } return out.join('|')`,
+      `const f = document.querySelector('.box .text figure'); const out = [document.querySelectorAll('.box .text figure').length]; for (let e = f.nextElementSibling; e; e = e.nextElementSibling) out.push((e.dataset.kind ?? '') + ':' + e.textContent); return out.join('|')`,
     );
   check('what is typed then goes on after it: the plain document gives nothing a caption', (await under()) === '1|:After the figure.', await under());
   await app.screenshot('figures-4-figure');

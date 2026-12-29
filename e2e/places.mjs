@@ -31,7 +31,7 @@ const text = () =>
     `const read = (node) => [...node.childNodes].map((child) =>
        child.nodeType === 3 ? child.data
        : child.classList?.contains('place-number') ? '{' + (child.dataset.words || '*') + '}'
-       : child.classList?.contains('run-line') ? '' : read(child)).join('');
+       : read(child)).join('');
      return [...document.querySelectorAll('${PROSE} > p')].map(read).join(' / ')`,
   );
 /** Where a letter of some words stands in the window. */

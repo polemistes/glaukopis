@@ -26,7 +26,6 @@ editor-direction-hint = 舞台でなされること。独立した行に、ま�
 ## そのメニューで、これらの段落について決めることを決める。
 # まとまりの行に番号が振られているとき、種類の名前の後に付く：「韻文 · 番号付き」。
 editor-bracket-numbered = 番号付き
-editor-run-label-hint = { $kind } · 押すと、これらの段落のメニューを開きます
 editor-run-select = これらの段落を選択
 editor-run-to-text = 本文にする
 editor-run-begin = ここから新しいまとまり

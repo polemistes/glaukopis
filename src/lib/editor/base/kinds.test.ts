@@ -231,7 +231,7 @@ describe('the cues on screen of a kind of the writer`s own', () => {
   it('a kind based on an epigraph is indented as that is', () => {
     const css = passageKindsCss([kind('k1', { basedOn: 'epigraph' })]);
     expect(css).toContain('.prose p[data-kind="k1"] {');
-    // The indent is also its inset, by which the bracket and the numbers stand at the edge of the text.
+    // The indent is also its inset, by which the name and the numbers stand at the edge of the text.
     expect(css).toContain('--inset: 9.6em; margin-left: 9.6em;');
     // From the quotation an epigraph is based on, and from the epigraph itself.
     expect(css).toContain('margin-top: 0.51em;');

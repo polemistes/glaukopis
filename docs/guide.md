@@ -583,8 +583,9 @@ at once. It is so in every text, and stays as you choose it.
 every paragraph, **↵** at a break
 within a paragraph, and a small ring over a **hard space**, a space that no
 line is broken at, as between a number and its unit, written with
-**Ctrl+Shift+Space**, a small **→** over a tab, and thin brackets around words that are the target of a
-cross-reference. The marks are on the screen only: they are not
+**Ctrl+Shift+Space**, a small **→** over a tab, thin brackets around words that are the target of a
+cross-reference, and the names of the kinds of paragraph in the left margin (see *Kinds of
+paragraph and of words*). The marks are on the screen only: they are not
 printed, copied or searched. The button hides them and shows them again,
 everywhere.
 
@@ -1043,20 +1044,21 @@ kinds of the document in view. Where AltGr writes a sign with a digit, as @ on
 a Norwegian keyboard on Windows, which sends AltGr as Ctrl+Alt, the sign is
 written and no kind is chosen.
 
-Where you write, paragraphs of one kind standing together are shown by a
-thin line at their left, their **bracket**; speakers and directions among
-them do not part them, nor have a bracket of their own. Text has none,
-unless a numbering is turned on for it alone. While the cursor is among them, or the
-pointer rests on the first, the head of the bracket names their kind:
-*Quotation*, *Verse*, *Code*, the name of a kind of your own, and
-*· numbered* after it where a numbering holds for them. What is said of them
-is said there: press the name for its menu. **Numbering** has the
+While **Formatting marks** are shown (the button with **¶** in the bar), paragraphs of one kind
+standing together have the name of their kind in the left margin, at their first line, in small grey
+letters: *Quotation*, *Verse*, *Code*, the name of a kind of your own, and
+*· numbered* after it where a numbering holds for them. Speakers and directions among
+them do not part them, nor have a name of their own. Text has none,
+unless a numbering is turned on for it alone. A name that the margin has no room for is cut, and is
+shown whole when the pointer rests on it. In the cells of a table, among things beside each other, and
+in the box of an element in the diagram there are no names. What is said of the paragraphs
+is said at the name: press it for its menu. **Numbering** has the
 numberings that they can have, and **New…** (see *Numbered passages*);
 **Language** gives them all a language of its own, as *Language of the
 selection* in the menu of spelling gives one to what is selected; **Select these paragraphs** selects
 them; **Make it text** makes the paragraphs of the kind text, and changes
 nothing else, so that a poem keeps its lines; **Begin a new passage here** makes
-the paragraph the cursor is in begin a bracket of its own, though the one
+the paragraph the cursor is in begin a passage of its own, with its own name, though the one
 before is of the same kind, as for two quotations one after the other, which
 the document then sets apart too; **Join with the passage before** makes them
 one again.
@@ -1119,8 +1121,8 @@ nothing selected, what you type next is of the kind.
 **Language of the selection**, in the menu of the spelling button in the
 bar, gives what is selected a language of its own, from one word to many
 paragraphs. A language is no kind of words, and is not under **Words kind**: a Greek quotation, a Latin phrase, a
-German paragraph in a Norwegian text; from a bracket it is given to all the
-paragraphs beside it at once. It has no look: the words keep their
+German paragraph in a Norwegian text; from the name of a kind in the margin it is given to all the
+paragraphs that the name is of at once. It has no look: the words keep their
 italics, their kind and all else, and have only a faint dotted line
 under them, with the name of their language when the pointer rests on it. The
 menu offers the languages of texts; **Other language…** takes any other by
@@ -1172,7 +1174,7 @@ dialog too.
 - **Key** is **Ctrl+Alt** and a digit. One that another kind has, whose name stands beside it,
   is taken from that.
 - **In the menu** has the kind stand among those at hand, or only under **More…**.
-Paragraphs of a kind of your own standing together have a bracket named by it,
+Paragraphs of a kind of your own standing together have its name in the margin,
 so that paragraphs of a kind *Letter* stand together as a letter. A kind of
 your own is kept with the document, so that those you share it with have it.
 **Change a kind of your own…**, where the document has some, lists them, to
@@ -1361,7 +1363,7 @@ The numbers of chapters, images, notes and lists are other things: see *Levels a
 | **Lines** | Each line as you have broken it, with a line break or a new paragraph. One that is too long for the page and goes on below is still one line, and so is a paragraph of prose |
 | **Lines on the page** | Each line as it falls on the finished page. The numbers move when the text or the page changes |
 | **Paragraphs** | Each paragraph, at its first line |
-| **Passages** | The paragraphs that stand together under one bracket, as one, at the first line of them (see *Numbered passages*) |
+| **Passages** | The paragraphs that stand together with one name in the margin, as one, at the first line of them (see *Numbered passages*) |
 | **Places** | The places where you put a number yourself, also in the middle of a line (see *Numbers in the text*) |
 
 **Show every** says how often a number is seen: at every fifth line, and at each of the others,
@@ -1386,7 +1388,7 @@ Two texts side by side are counted each by itself, and the text around them by i
 A numbering holds for the element that it was added to and for everything under it, and the count
 goes on from one element to the next. For the whole document add it in **Document properties**, and
 for a chapter in **Properties…** in the right-click menu of the chapter. From the text you come to the
-same list in the right-click menu, or in that of a bracket: **Numbering** › **This element…** is the
+same list in the right-click menu, or in that of the name of a kind in the margin: **Numbering** › **This element…** is the
 list of the element whose text it is. In the text of the topmost element it is called **The whole
 document…**.
 
@@ -1402,11 +1404,11 @@ element.
 ### Numbered passages
 
 Poems, code or anything else can be numbered here and there among other text. A **passage** is the
-paragraphs that stand under one bracket (see *Kinds of paragraph and of words*). In the menu of the
-bracket, **Begin a new passage here** parts a passage in two, and **Join with the passage before** makes two
+paragraphs that stand together with one name in the margin (see *Kinds of paragraph and of words*). In the menu of the
+name, **Begin a new passage here** parts a passage in two, and **Join with the passage before** makes two
 into one.
 
-**One passage.** Press the name of its bracket, or select the paragraphs and right-click, and choose
+**One passage.** Press its name in the margin, or select the paragraphs and right-click, and choose
 **Numbering** › **New…**. The new numbering is for these paragraphs alone, since **Holds**
 is set to **Where it is turned on**, and begins again in each passage. The kinds that they have are checked in **Kinds of paragraph**, but for those that are not
 counted unless you check them, as speakers and stage directions. Choose the settings, and press **Add**. What you go on to write among the paragraphs is

@@ -25,9 +25,13 @@ sides show it.
 ## What must be kept
 
 - **Only the elements that were written in last have an editor.** The others are drawn as HTML
-  (`figures/html.ts`, `figures/hydrate.svelte.ts`), with the numbers along them (`numberings/drawn.svelte.ts`), and must look the same.
+  (`figures/html.ts`, `figures/hydrate.svelte.ts`), with the numbers along them (`numberings/drawn.svelte.ts`) and
+  the names of the kinds in the margin (`editor/kinds-named.ts`), and must look the same.
 - The menu of a text that was only drawn is asked for as its editor is made and has nothing in it: which line was
   pressed is told by what was drawn (`takePressed`).
+- **The names of the kinds stand in the room that the left margin has**, `--names-room` of `TextSection.svelte`: the text does
+  not move for them, and a name that is longer is cut. Where what holds a text says no such room, as the box of an element and the
+  window of a snippet, none is seen.
 - What another part marks in the text (a search, a review, spelling, comments) is marked both in an
   editor and in the drawn text.
 - What is pressed stays under the pointer, and the cursor comes to its letter: also as the drawn text

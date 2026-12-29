@@ -1395,7 +1395,7 @@ export class App {
        // before the one after, so that it lands on the cursor's own line. The
        // selection may stand on the paragraph itself, between its children,
        // as it does after a window closes: the text beside that place is taken.
-       const drawn = (n) => !!n.parentElement?.closest('.run-line, .line-number, .line-margin, .linemark');
+       const drawn = (n) => !!n.parentElement?.closest('.line-number, .line-margin, .linemark');
        const lastText = (n) => { if (!n) return null; if (n.nodeType === 3) return drawn(n) ? null : n; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t = null, x; while ((x = w.nextNode())) if (!drawn(x)) t = x; return t; };
        const firstText = (n) => { if (!n) return null; if (n.nodeType === 3) return drawn(n) ? null : n; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) if (!drawn(x)) return x; return null; };
        let node = s.focusNode, offset = s.focusOffset;

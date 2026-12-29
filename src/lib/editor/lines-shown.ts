@@ -39,7 +39,7 @@ export function measuresOf(shown: DesignShown | undefined): string {
 }
 
 /**
- * Has the brackets of runs and the signs of lists drawn anew, as when the
+ * Has the names of runs and the signs of lists drawn anew, as when the
  * design, the kinds of the writer's own, the numberings, or the language of the
  * interface, have changed: they are not drawn anew on every keystroke.
  */

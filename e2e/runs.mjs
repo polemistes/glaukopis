@@ -1,9 +1,9 @@
 // Runs and what is said of them: paragraphs of one kind standing
-// together are seen as one run, with a bracket and a label that names the
-// kind while the cursor is in it; the label's menu, which begins a new run
+// together are one run, with the name of the kind in the left margin at its
+// first line while the formatting marks are shown; the name's menu, which begins a new run
 // at a paragraph, joins it again and makes a run text, its line breaks
 // kept; the numbers in the margin, of a numbering of the lines, one of them
-// typed in its place, the label then saying "numbered"; page and column breaks from Insert, seen in the
+// typed in its place, the name then saying "numbered"; page and column breaks from Insert, seen in the
 // text and in what the document is exported as, where the page break begins
 // a page.
 
@@ -31,7 +31,7 @@ async function toLine(i) {
        let node;
        while ((node = walker.nextNode())) {
          if (node.nodeType === 1 && node.classList.contains('hard-break')) lines.push((line = []));
-         if (node.nodeType === 3 && !node.parentElement.closest('.run-line, .line-number, .line-margin')) line.push(node);
+         if (node.nodeType === 3 && !node.parentElement.closest('.line-number, .line-margin')) line.push(node);
        }
      }
      const line = lines[arguments[1]];
@@ -55,10 +55,10 @@ const shape = () =>
 /** The numbers of the lines, one after the other: "-" where none is printed, "!" where something was changed by hand. */
 const shownNumbers = () => app.numbersAlong(prose);
 
-/** The labels of the runs, in their order. */
+/** The names of the runs, in their order. */
 const labels = () =>
   app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-run-first] .run-label')).map((l) => l.textContent.trim())`,
+    `return Array.from(document.querySelectorAll(arguments[0] + ' > p[data-run-first] .run-label')).map((l) => l.dataset.name)`,
     prose,
   );
 
@@ -68,7 +68,7 @@ const menuItems = () =>
     `return Array.from(document.querySelectorAll('.menu [role^="menuitem"]')).map((i) => (i.querySelector('.label > .truncate') ?? i).textContent.replace(/\\s+/g, ' ').trim() + (i.disabled || i.getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))`,
   );
 
-/** Opens the menu of a run from its label: the first run, or the one given. */
+/** Opens the menu of a run from its name: the first run, or the one given. */
 async function runMenu(n = 0) {
   const all = await app.findAll(`${prose} > p[data-run-first] .run-label`);
   await app.exec(`arguments[0].click();`, { 'element-6066-11e4-a52e-4f735466cecf': all[n] });
@@ -138,29 +138,39 @@ try {
   await sleep(300);
   check('the three stanzas are one run of verse', (await shape()) === 'line@line*:2 line@line:2 line@line:2', await shape());
 
-  // --- The bracket: the run the cursor is in, and its label ---
+  // --- The name of the run, in the margin while the formatting marks are shown ---
   await toLine(2);
-  const bracket = await app.exec(
-    `const ps = Array.from(document.querySelectorAll(arguments[0] + ' > p'));
-     const l = ps[0].querySelector('span.run-line > span.run-label[data-kind="line"][role="button"]');
-     const box = l?.getBoundingClientRect();
-     return { current: ps.every((p) => p.hasAttribute('data-current')), lines: ps.every((p) => !!p.querySelector('span.run-line')),
-              label: l?.textContent.trim() ?? null,
-              seen: !!box && box.width > 0 && getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).opacity !== '0' };`,
-    prose,
-  );
+  const nameNow = () =>
+    app.exec(
+      `const names = document.querySelectorAll(arguments[0] + ' span.run-label[role="button"]');
+       const l = names[0];
+       const box = l?.getBoundingClientRect();
+       const p = l?.closest('p').getBoundingClientRect();
+       return { count: names.length, name: l?.dataset.name ?? null, told: l?.getAttribute('aria-label') ?? null,
+                inMargin: !!box && box.width > 0 && box.right < p.left && box.left >= document.querySelector('.text-view .page').getBoundingClientRect().left,
+                atFirstLine: !!box && Math.abs(box.top - p.top) < 8, seen: !!l && getComputedStyle(l).opacity !== '0' };`,
+      prose,
+    );
+  const name = await nameNow();
   check(
-    'with the cursor in the verse, its paragraphs are the current run, each with its line, and the label names it',
-    bracket.current && bracket.lines && bracket.label === 'Verse' && bracket.seen,
-    JSON.stringify(bracket),
+    'the verse has one name, at its first line in the left margin',
+    name.count === 1 && name.name === 'Verse' && name.inMargin && name.atFirstLine && name.seen,
+    JSON.stringify(name),
   );
-  await app.screenshot('runs-1-bracket');
+  await app.screenshot('runs-1-name');
+  await app.barMenu('data-whitespace', 'Formatting marks');
+  await sleep(300);
+  const hidden = await nameNow();
+  check('without the formatting marks it is not seen, and still told to who hears the text', !hidden.seen && hidden.told === 'Verse', JSON.stringify(hidden));
+  await app.barMenu('data-whitespace', 'Formatting marks');
+  await sleep(300);
+  check('and is there again with them', (await nameNow()).seen);
 
   // --- A numbering of the lines, and one of the numbers typed in its place ---
   await toLine(0);
   await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines' });
   check('the verse is counted from 1, every 5', (await shownNumbers()) === '- - - - 5 -', await shownNumbers());
-  check('the label says the run is numbered', (await labels()).join(' | ') === 'Verse · numbered', (await labels()).join(' | '));
+  check('the name says the run is numbered', (await labels()).join(' | ') === 'Verse · numbered', (await labels()).join(' | '));
   await app.typeNumber(prose, 2, '44');
   const given = await app.exec(
     `return document.querySelectorAll(arguments[0] + ' > p')[1].querySelector('span.linemark')?.getAttribute('data-numbers') ?? null`,
@@ -178,7 +188,7 @@ try {
   await runMenu();
   const items = await menuItems();
   check(
-    'the label opens the menu of the run',
+    'the name opens the menu of the run',
     ['Numbering', 'Language', 'Select these paragraphs', 'Make it text', 'Begin a new passage here', 'Join with the passage before (off)'].every((w) => items.includes(w)),
     items.join(' | '),
   );
@@ -207,7 +217,7 @@ try {
   await runMenu(1);
   await choose('Make it text');
   check(
-    'made text, the second run keeps its line breaks and its numbers, and has no bracket',
+    'made text, the second run keeps its line breaks and its numbers, and has no name',
     (await shape()) === 'line@line*:2 text:2 text:2' &&
       (await labels()).join(' | ') === 'Verse · numbered' &&
       (await shownNumbers()) === '- - 44! 45 - -',

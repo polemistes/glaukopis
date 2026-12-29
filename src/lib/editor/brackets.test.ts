@@ -13,8 +13,16 @@ import {
   runToText,
   selectRun,
 } from './brackets';
+import { menuState } from '$lib/ui/menu.svelte';
 import { runsIn } from './base/shape';
 import { editorOf, shapeOf, text } from './testing';
+
+// `styles` has the style sheet read, which vitest leaves empty by itself (vite.config.ts).
+const { '/src/app.css': sheet } = import.meta.glob<string>('/src/app.css', {
+  query: '?raw&styles',
+  import: 'default',
+  eager: true,
+});
 
 const views: EditorView[] = [];
 
@@ -42,20 +50,13 @@ function runs(...blocks: string[]): string[] {
   );
 }
 
-/** The words of a paragraph as drawn, without the bracket and the numbers beside it. */
-function words(p: Element): string {
-  const copy = p.cloneNode(true) as Element;
-  for (const widget of copy.querySelectorAll('.run-line, .line-number')) widget.remove();
-  return copy.textContent ?? '';
-}
-
-/** The brackets drawn: the label of each, and the words of the paragraphs it is beside. */
-function brackets(v: EditorView): string[] {
+/** The names in the margin, each with the words of the paragraphs that it is of: it stands at the first of them. */
+function names(v: EditorView): string[] {
   const out: string[] = [];
   for (const p of v.dom.querySelectorAll(':scope > p')) {
-    const label = p.querySelector('.run-label');
-    if (label) out.push(`${label.textContent}:`);
-    if (p.hasAttribute('data-run')) out[out.length - 1] += ` ${words(p)}`;
+    const name = p.querySelector<HTMLElement>('.run-label');
+    if (name) out.push(`${name.dataset.name}:`);
+    if (p.hasAttribute('data-run')) out[out.length - 1] += ` ${p.textContent}`;
   }
   return out;
 }
@@ -108,79 +109,108 @@ describe('runs', () => {
   });
 });
 
-describe('the bracket of a run', () => {
-  it('is drawn beside the paragraphs of a kind, named by it, and not beside text, unless it is numbered', () => {
+describe('the name of a run', () => {
+  it('stands at the first of the paragraphs of a kind, and at none of text, unless it is numbered', () => {
     const v = at(
       ['text: a', 'speaker: Nurse', 'line: b', 'line: c', 'text #L: d', 'text #L: e', 'k1: f'],
       [{ id: 'k1', basedOn: 'text', name: 'Letter' }],
       [{ id: 'L', numbers: 'lines', chosen: true }],
     );
-    expect(brackets(v)).toEqual(['Verse: Nurse b c', 'Text · numbered: d e', 'Letter: f']);
+    expect(names(v)).toEqual(['Verse: Nurse b c', 'Text · numbered: d e', 'Letter: f']);
     const first = v.dom.querySelectorAll(':scope > p')[1];
     expect(first.getAttribute('data-run')).toBe('line');
     expect(first.hasAttribute('data-run-first')).toBe(true);
-    expect(first.querySelector('.run-line > .run-label')).not.toBeNull();
-    // A line beside each paragraph of the run.
-    expect(v.dom.querySelectorAll('.run-line')).toHaveLength(6);
   });
 
-  it('is marked current while the cursor is in its run', () => {
-    const v = at(['quote: a|', 'quote: b', 'text: c', 'line: d']);
-    const current = () =>
-      [...v.dom.querySelectorAll('p[data-current]')].map((p) => words(p)).join(',');
-    expect(current()).toBe('a,b');
-    v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)));
-    expect(current()).toBe('d');
-  });
-});
-
-describe('the bracket beside numbered lines', () => {
-  const L: Numbering = { id: 'L', numbers: 'lines', chosen: true };
-  const S: Numbering = { id: 'S', numbers: 'paragraphs', chosen: true };
-  /** Of each paragraph as drawn: `<` where its bracket keeps clear of numbers at the left, and `|` where it has a segment of one. */
-  const sides = (v: EditorView) =>
-    [...v.dom.querySelectorAll(':scope > p')]
-      .map(
-        (p) =>
-          `${p.hasAttribute('data-run-numbers') ? '<' : '-'}${p.querySelector(':scope > .run-line') ? '|' : ''}`,
-      )
-      .join(' ');
-
-  it('of text is beside what a numbering is turned on for alone, and not beside all the text standing together', () => {
-    const v = at(['text: a', 'text: b', 'text #L: c', 'text #L: d', 'text #-L: e'], [], [L]);
-    expect(brackets(v)).toEqual(['Text · numbered: c d']);
-    expect(sides(v)).toBe('- - <| <| -');
-    expect(v.dom.querySelectorAll(':scope > p')[2].hasAttribute('data-run-first')).toBe(true);
-    // One that holds for all text gives it none, and neither does one that reaches it no more.
-    expect(brackets(at(['text: a', 'text #S: b'], [], [{ ...L, chosen: undefined }]))).toEqual([]);
-  });
-
-  it('of text is one for each that has the same turned on', () => {
-    const v = at(['text #L: a', 'text #L: b', 'text #L,S: c', 'text: d', 'text #S: e'], [], [L, S]);
-    expect(brackets(v)).toEqual([
-      'Text · numbered: a b',
-      'Text · numbered: c',
-      'Text · numbered: e',
+  it('is seen, and pressed, only while the marks of formatting are shown, and there is no line; it is told to who hears the text all the same', () => {
+    const v = at(['text: a', 'quote: b|', 'line: c', 'line: d']);
+    v.dom.classList.add('prose');
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = [...sheet.matchAll(/^[^{}]*\.run-l[^{}]*\{[^{}]*\}/gm)].join('\n');
+    const all = [...v.dom.querySelectorAll<HTMLElement>('.run-label')];
+    const seen = () =>
+      all.map((el) => {
+        const { opacity, pointerEvents } = getComputedStyle(el);
+        return `${opacity} ${pointerEvents}`;
+      });
+    const { marks } = document.documentElement.dataset;
+    document.documentElement.dataset.marks = 'off';
+    expect(seen()).toEqual(['0 none', '0 none']);
+    // All of them at once, wherever the cursor is.
+    document.documentElement.dataset.marks = 'on';
+    expect(seen()).toEqual(['1 auto', '1 auto']);
+    if (marks === undefined) delete document.documentElement.dataset.marks;
+    else document.documentElement.dataset.marks = marks;
+    style.remove();
+    // One element for each, with no words in it that would be of the text.
+    expect(v.dom.querySelectorAll('[class*="run-l"]')).toHaveLength(2);
+    expect(v.dom.textContent).toBe('abcd');
+    expect(all.map((el) => [el.getAttribute('role'), el.getAttribute('aria-label')])).toEqual([
+      ['button', 'Quotation'],
+      ['button', 'Verse'],
     ]);
   });
 
-  it('of a kind stands outside the numbers along the whole run, beside what is not numbered too', () => {
+  it('is said whole where one points at it only if it is cut', () => {
+    const v = at(['quote: a']);
+    const name = v.dom.querySelector<HTMLElement>('.run-label')!;
+    const point = (wide: number) => {
+      Object.defineProperty(name, 'scrollWidth', { configurable: true, value: wide });
+      Object.defineProperty(name, 'clientWidth', { configurable: true, value: 40 });
+      name.dispatchEvent(new Event('pointerenter'));
+      return name.title;
+    };
+    expect([point(60), point(40)]).toEqual(['Quotation', '']);
+  });
+
+  it('opens the menu of the run where it is pressed, the cursor staying where it is', () => {
+    const v = at(['quote: a', 'text: b|']);
+    const { from } = v.state.selection;
+    const name = v.dom.querySelector<HTMLElement>('.run-label')!;
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    name.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    name.click();
+    const labels = menuState.current!.items.flatMap((one) => ('label' in one ? [one.label] : []));
+    expect(labels).toEqual([
+      'Language',
+      'Select these paragraphs',
+      'Make it text',
+      'Begin a new passage here',
+      'Join with the passage before',
+    ]);
+    expect(v.state.selection.from).toBe(from);
+    menuState.close();
+  });
+});
+
+describe('the name of numbered paragraphs', () => {
+  const L: Numbering = { id: 'L', numbers: 'lines', chosen: true };
+  const S: Numbering = { id: 'S', numbers: 'paragraphs', chosen: true };
+
+  it('that are text stands at what a numbering is turned on for alone, and not at all the text standing together', () => {
+    const v = at(['text: a', 'text: b', 'text #L: c', 'text #L: d', 'text #-L: e'], [], [L]);
+    expect(names(v)).toEqual(['Text · numbered: c d']);
+    expect(v.dom.querySelectorAll(':scope > p')[2].hasAttribute('data-run-first')).toBe(true);
+    // One that holds for all text gives it none, and neither does one that reaches it no more.
+    expect(names(at(['text: a', 'text #S: b'], [], [{ ...L, chosen: undefined }]))).toEqual([]);
+  });
+
+  it('that are text is one for each that has the same turned on', () => {
+    const v = at(['text #L: a', 'text #L: b', 'text #L,S: c', 'text: d', 'text #S: e'], [], [L, S]);
+    expect(names(v)).toEqual(['Text · numbered: a b', 'Text · numbered: c', 'Text · numbered: e']);
+  });
+
+  it('says so where any of them is, also where that is known on the pages alone', () => {
     const v = at(['line: a', 'speaker: Chorus', 'line #L: b', 'text: d'], [], [L]);
-    expect(brackets(v)).toEqual(['Verse · numbered: a Chorus b']);
-    expect(sides(v)).toBe('<| <| <| -');
-  });
-
-  it('stays in where the numbers stand at the right, or are known on the pages alone', () => {
-    const verse = ['line #L: a'];
-    expect(sides(at(verse, [], [{ ...L, position: 'right' }]))).toBe('-|');
-    const ofPages = at(verse, [], [{ ...L, numbers: 'page-lines' }]);
-    expect(brackets(ofPages)).toEqual(['Verse · numbered: a']);
-    expect(sides(ofPages)).toBe('-|');
+    expect(names(v)).toEqual(['Verse · numbered: a Chorus b']);
+    const ofPages = at(['line #L: a'], [], [{ ...L, numbers: 'page-lines' }]);
+    expect(names(ofPages)).toEqual(['Verse · numbered: a']);
     // A numbering of places is no numbering of the lines.
-    expect(brackets(at(['line: a'], [], [{ id: 'P', numbers: 'places' }]))).toEqual(['Verse: a']);
+    expect(names(at(['line: a'], [], [{ id: 'P', numbers: 'places' }]))).toEqual(['Verse: a']);
   });
 
-  it('of numbered text has the menu of what it is beside: selecting it selects those paragraphs alone', () => {
+  it('has the menu of what it stands at: selecting it selects those paragraphs alone', () => {
     const v = at(['text: x', 'text #L: Arma virumque', 'text #L: cano|', 'text: y'], [], [L]);
     const first = v.state.doc.child(0).nodeSize;
     expect(runFrom(v.state, first)?.paragraphs.map((p) => p.node.textContent)).toEqual([
@@ -229,7 +259,7 @@ describe('the menu of a run', () => {
     expect(canBeginRun(v.state)).toBe(true);
     beginRun()(v.state, v.dispatch);
     expect(shapeOf(v)).toEqual(['line: a', 'line new: |b', 'line: c']);
-    expect(brackets(v)).toEqual(['Verse: a', 'Verse: b c']);
+    expect(names(v)).toEqual(['Verse: a', 'Verse: b c']);
     expect(joinRunBefore(3)(v.state, v.dispatch)).toBe(true);
     expect(shapeOf(v)).toEqual(['line: a', 'line: |b', 'line: c']);
     expect(joinRunBefore(0)(v.state)).toBe(false);

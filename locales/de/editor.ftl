@@ -27,7 +27,6 @@ editor-direction-hint = Was auf der Bühne geschieht: in einer eigenen Zeile ode
 ## run), named by the kind; its menu says what is said of them.
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
 editor-bracket-numbered = nummeriert
-editor-run-label-hint = { $kind } · klicken für das, was von diesen Absätzen gilt
 editor-run-select = Diese Absätze auswählen
 editor-run-to-text = Zu Text machen
 editor-run-begin = Hier eine neue Folge beginnen

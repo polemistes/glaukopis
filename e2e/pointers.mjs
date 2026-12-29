@@ -174,7 +174,7 @@ try {
   await until('the words to follow', async () => (await pointers())[0] === 'Figure 2');
   check('a figure put before it, and the words say its new number', true);
   const captions = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view figure + p[data-kind="caption"]')).map((p) => { const c = p.cloneNode(true); c.querySelectorAll('.run-line').forEach((e) => e.remove()); return c; }).map((p) => p.textContent.replace(/[\\u00a0\\s]+/g, ' ').trim()).join('|')`,
+    `return Array.from(document.querySelectorAll('.text-view figure + p[data-kind="caption"]')).map((p) => p.textContent.replace(/[\\u00a0\\s]+/g, ' ').trim()).join('|')`,
   );
   check('which is the number in the caption', captions === 'Figure 1.|Figure 2. The shield of Achilles', captions);
 

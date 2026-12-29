@@ -25,7 +25,7 @@ number-begins = Begin again here
 number-as-counted = As counted
 number-settings = Settings…
 
-## Which numberings hold for some paragraphs, in the right-click menu of the text and in the menu of a bracket
+## Which numberings hold for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin
 
 number-numbering = Numbering
 number-new-numbering = New…

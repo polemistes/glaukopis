@@ -3,7 +3,7 @@
  * passage: the text's own language first, then the languages
  * texts are written in, and any other by its tag. The menu of spelling in
  * the row of tools has it for what is selected, and the
- * bracket of a passage for the whole passage; the menu of
+ * name of a passage for the whole passage; the menu of
  * spelling has the language of the document as well.
  */
 

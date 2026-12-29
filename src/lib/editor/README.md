@@ -19,7 +19,8 @@ caption, a note and the text of a snippet are all written in it.
 | `annotations.ts`, `AnnotationDialog.svelte` | The words beside a line in the margin |
 | `lines-shown.ts` | What of the design of the document its lines are drawn with, here and where the text is drawn without an editor |
 | `place-numbers.svelte.ts`, `numbers-put.ts` | The numbers at places in the text; and *Number*, *Place numbers* and *Make numbers of all like this…*, as items of a menu and a key |
-| `brackets.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
+| `brackets.ts`, `kinds-named.ts` | The names of the kinds in the left margin, seen with the formatting marks, and the menu of each: in an editor, and in a text that is drawn without one |
+| `continues.ts`, `parallel.ts`, `ticking.ts`, `ground.ts`, `spaces.ts` | One thing each that a text can have |
 | `continued.ts` | The lines that begin where the one before ended, in a text drawn without an editor |
 | `undo.ts` | Undo by the project's own history: a step remembers where the cursor was before it and after it, and it is put there again. And where the cursor is when what was selected is taken away |
 

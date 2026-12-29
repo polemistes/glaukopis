@@ -219,6 +219,7 @@
       "continues.ts",
       "copied-texts.ts",
       "holder.ts",
+      "kinds-named.ts",
       "lines-shown.ts",
       "numbered.ts",
       "numbers-put.ts",

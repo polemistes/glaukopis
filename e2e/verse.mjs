@@ -20,15 +20,14 @@ function check(name, ok, detail = '') {
 let prose = '.text-view .section .body .prose';
 
 /**
- * The paragraphs of the text, each as its kind and its lines: the label of a
- * run, the numbers and the margin words are widgets in the paragraph, and are
+ * The paragraphs of the text, each as its kind and its lines: the numbers and the margin words are widgets in the paragraph, and are
  * taken out before its words are read.
  */
 const paragraphs = () =>
   app.exec(
     `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) => {
        const c = p.cloneNode(true);
-       c.querySelectorAll('.run-line, .line-number, .line-margin').forEach((w) => w.remove());
+       c.querySelectorAll('.line-number, .line-margin').forEach((w) => w.remove());
        c.querySelectorAll('.hard-break').forEach((b) => b.replaceWith('\\n'));
        return { kind: p.getAttribute('data-kind') ?? 'text', lines: c.textContent.split('\\n').map((l) => l.trim()) };
      })`,
@@ -41,7 +40,7 @@ async function cursorAfter(words) {
     `const walker = document.createTreeWalker(document.querySelector(arguments[0]), NodeFilter.SHOW_TEXT);
      let node;
      while ((node = walker.nextNode())) {
-       if (node.parentElement.closest('.run-line, .line-number, .line-margin')) continue;
+       if (node.parentElement.closest('.line-number, .line-margin')) continue;
        const at = node.data.indexOf(arguments[1]);
        if (at < 0) continue;
        const s = getSelection(); s.collapse(node, at + arguments[1].length);
@@ -146,10 +145,10 @@ try {
   await app.waitForText('.pane-bar [data-paragraph-kind]', 'Verse', 3000);
   const label = await app.exec(
     `const first = document.querySelectorAll(arguments[0] + ' > p[data-run="line"]');
-     return { run: first.length, head: document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.textContent.trim() ?? null };`,
+     return { run: first.length, head: document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.dataset.name ?? null };`,
     prose,
   );
-  check('the verse is one run, bracketed and named', label.run === 3 && label.head === 'Verse', JSON.stringify(label));
+  check('the verse is one run, and named', label.run === 3 && label.head === 'Verse', JSON.stringify(label));
 
   // --- The first paragraph is the speaker, chosen from the kinds of the verse ---
   await cursorAfter('Nurse');
@@ -178,8 +177,8 @@ try {
   const numbers = await app.numbersAlong(prose);
   check('the speaker is not counted, and the count runs across the stanza', numbers === '- 2 - 4 -', numbers);
   check(
-    'the bracket says the verse is numbered',
-    (await app.exec(`return document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.textContent.trim()`, prose)) ===
+    'the name of the kind says the verse is numbered',
+    (await app.exec(`return document.querySelector(arguments[0] + ' > p[data-run-first] .run-label')?.dataset.name`, prose)) ===
       'Verse · numbered',
   );
   await app.screenshot('verse-1-lines');
@@ -235,7 +234,7 @@ try {
       `const walker = document.createTreeWalker(document.querySelector(arguments[0]), NodeFilter.SHOW_TEXT);
        let node;
        while ((node = walker.nextNode())) {
-         if (node.parentElement.closest('.run-line, .line-number, .line-margin')) continue;
+         if (node.parentElement.closest('.line-number, .line-margin')) continue;
          const at = node.data.indexOf(arguments[1]);
          if (at < 0) continue;
          const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + arguments[1].length);
@@ -301,7 +300,7 @@ try {
        let node;
        while ((node = walker.nextNode())) {
          const at = node.data.indexOf(arguments[0]);
-         if (at < 0 || node.parentElement.closest('.run-line, .line-number, .line-margin')) continue;
+         if (at < 0 || node.parentElement.closest('.line-number, .line-margin')) continue;
          const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + arguments[0].length);
          return Math.round(r.getBoundingClientRect().left - root.getBoundingClientRect().left);
        }

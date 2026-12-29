@@ -39,6 +39,7 @@
   import { pressedOn } from '$lib/editor/pressed';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { continued } from '$lib/editor/continued';
+  import { drawNames, kindsNamed, menuOfName } from '$lib/editor/kinds-named';
   import { linesShown, measuresOf } from '$lib/editor/lines-shown';
   import { holderOf } from '$lib/editor/project-holder';
   import { editorUi } from '$lib/editor/base/ui.svelte';
@@ -50,6 +51,7 @@
   import { isOfName } from '$lib/numberings/numbers';
   import { besideText } from '$lib/numberings/standing';
   import { pressedFound } from '$lib/sides/found.svelte';
+  import { panes } from '$lib/sides/panes.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { drawnWordAt, spellingMarks } from '$lib/spelling/drawn';
@@ -198,6 +200,35 @@
   /** The numbers that its name has in them, where names are counted: before it, or over it. */
   const ofName = $derived(along?.numbers.filter((one) => isOfName(one) && one.printed) ?? []);
   const beside = $derived(besideText(numbered, linesShown(design).annotations));
+
+  // The names of its kinds in the margin, with the marks of formatting: as the editor has them.
+  let drawnText = $state<HTMLElement>();
+  // By itself, so that they are not found anew where the numbers alone are others.
+  const reaching = $derived(numbered?.reaching);
+  const named = $derived(
+    panes.marks && html
+      ? kindsNamed(blocks, project.passageKinds, reaching?.map(({ of }) => of) ?? [])
+      : [],
+  );
+  $effect(() => {
+    void html;
+    if (drawnText) drawNames(drawnText, named, pressName);
+  });
+
+  /** Which of them was pressed: its menu is opened when the text has its editor. */
+  let pressedName: number | null = null;
+
+  function pressName(nth: number) {
+    if (linkable) return onpick(node.id);
+    pressedName = nth;
+    onactivate(node.id, 'body', 'keep');
+  }
+
+  function menuOfPressed(view: EditorView) {
+    if (pressedName !== null) menuOfName(view, pressedName);
+    pressedName = null;
+  }
+
   /** Whether the cursor is in its text. */
   let writing = $state(false);
   /** Whether the text was left for a box it asked for, a work to cite or something to refer to: it stays open while the box does. */
@@ -508,12 +539,14 @@
               onfocused(node.id, 'body');
             }}
             onblur={outOfText}
+            onready={menuOfPressed}
             oncite={onkeep}
           />
         {:else if html}
           <!-- Made by blocksHtml, which escapes all text. -->
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           <div
+            bind:this={drawnText}
             class="prose body static"
             lang={language ?? ''}
             style="{measuresOf(design)}; {beside.style}"
@@ -570,6 +603,9 @@
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);
     padding: 0;
+    /* From the edge of the sheet to the text, for the names of the kinds (app.css): the room within the sheet, the margin
+       of the associations where that is narrowest (`MapText`), and the gutter. */
+    --names-room: calc(12px + 40px + 44px);
   }
   .gutter {
     position: relative;
@@ -643,6 +679,9 @@
     --step: min(24px, 4cqi);
     --cap: 30cqi;
     margin-left: min(calc((var(--level) - 1) * var(--step)), var(--cap));
+    --names-room: calc(
+      12px + 40px + 44px + max(0px, min((var(--level) - 1) * var(--step), var(--cap)))
+    );
   }
   .section.depth-indent.level-0 {
     margin-left: 0;

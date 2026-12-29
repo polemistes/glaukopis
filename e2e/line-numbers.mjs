@@ -34,7 +34,7 @@ async function toLine(i) {
        let node;
        while ((node = walker.nextNode())) {
          if (node.nodeType === 1 && node.classList.contains('hard-break')) lines.push((line = []));
-         if (node.nodeType === 3 && !node.parentElement.closest('.run-line, .line-number, .line-margin')) line.push(node);
+         if (node.nodeType === 3 && !node.parentElement.closest('.line-number, .line-margin')) line.push(node);
        }
      }
      const line = lines[arguments[1]];
@@ -142,16 +142,17 @@ try {
   await app.addNumberings({ id: 'verse', name: 'Verse lines', numbers: 'lines' });
   check('every fifth line has its number, across the stanzas', (await numbers()) === '- - - - 5 - - - - 10', await numbers());
   check(
-    'they stand in the margin, outside the text and inside the bracket',
+    'they stand in the margin, outside the text, and the name of the kind outside them',
     await app.exec(
       `const p = document.querySelectorAll(arguments[0] + ' > p')[0]; const n = p.querySelector('.line-number:not([data-unshown])').getBoundingClientRect();
-       return n.right < p.getBoundingClientRect().left && p.querySelector('.run-line').getBoundingClientRect().left < n.left;`,
+       const name = p.querySelector('.run-label').getBoundingClientRect();
+       return n.right < p.getBoundingClientRect().left && name.width > 0 && name.right < n.left;`,
       prose,
     ),
   );
   check(
-    'the bracket says that the verse is numbered',
-    (await app.exec(`return document.querySelector(arguments[0] + ' .run-label')?.textContent.trim()`, prose)) === 'Verse · numbered',
+    'the name of the kind says that the verse is numbered',
+    (await app.exec(`return document.querySelector(arguments[0] + ' .run-label')?.dataset.name`, prose)) === 'Verse · numbered',
   );
 
   // --- A number typed where none is printed, and one left as it was ---
@@ -194,7 +195,7 @@ try {
   // The fourth and the fifth, from the words of the one to those of the other.
   await app.exec(
     `const p = document.querySelectorAll(arguments[0] + ' > p')[0]; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const all = []; let n;
-     while ((n = w.nextNode())) if (!n.parentElement.closest('.run-line, .line-number, .line-margin')) all.push(n);
+     while ((n = w.nextNode())) if (!n.parentElement.closest('.line-number, .line-margin')) all.push(n);
      const [first, last] = all.slice(-2); getSelection().setBaseAndExtent(first, 2, last, 3);`,
     prose,
   );

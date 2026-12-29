@@ -2,7 +2,7 @@
  * The shape of a text as the editor finds it in its nodes: the
  * lines of a paragraph, each with the line mark that begins it, and the
  * runs of paragraphs of one kind. Nothing here is stored: a run is seen,
- * and drawn by its bracket (`editor/brackets.ts`).
+ * and has the name of its kind in the margin (`editor/brackets.ts`).
  */
 
 import type { Node } from 'prosemirror-model';

@@ -148,11 +148,11 @@ describe('the numbers along a text where one writes', () => {
     expect(drawn(view)).toEqual(['Stanza 1 above 1 right 7! text 2 right 8 text']);
     const [p] = view.dom.querySelectorAll('p');
     const order = [...p.children].flatMap(
-      (el) => /line-number|run-line|linemark/.exec(el.className) ?? [],
+      (el) => /line-number|run-label|linemark/.exec(el.className) ?? [],
     );
     expect(order.slice(0, 5)).toEqual([
       'line-number',
-      'run-line',
+      'run-label',
       'line-number',
       'linemark',
       'line-number',
@@ -410,8 +410,9 @@ describe('what is selected', () => {
     await told();
     expect(p.blocksOf(ids[0])[1]).toMatchObject({ numberings: { L: true } });
     expect(drawn(view)).toEqual(['', '1']);
-    // Text has a bracket where one is turned on for it alone.
-    expect(view.dom.querySelector('.run-label')?.textContent).toBe('Text · numbered');
-    expect(view.dom.querySelectorAll('p')[1].hasAttribute('data-run-numbers')).toBe(true);
+    // Text has a name where one is turned on for it alone.
+    const name = view.dom.querySelector<HTMLElement>('.run-label');
+    expect(name?.dataset.name).toBe('Text · numbered');
+    expect(name?.closest('p')).toBe(view.dom.querySelectorAll('p')[1]);
   });
 });

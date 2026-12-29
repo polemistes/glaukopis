@@ -66,7 +66,7 @@ const plain = (said) => said.replace(/[\u00a0\s]+/g, ' ').replace('¶', '').trim
 const inText = async () =>
   (
     await app.exec(
-      `return [...document.querySelectorAll('.text-view p:is([data-kind="caption"], [data-kind="table-caption"])')].map((p) => { const c = p.cloneNode(true); c.querySelectorAll('.run-line').forEach((e) => e.remove()); return c.textContent; })`,
+      `return [...document.querySelectorAll('.text-view p:is([data-kind="caption"], [data-kind="table-caption"])')].map((p) => p.textContent)`,
     )
   ).map(plain);
 /** What each caption of the text stands beside: an image or an equation before it, a table after it. */
