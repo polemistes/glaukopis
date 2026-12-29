@@ -12,8 +12,12 @@ the program; what a type assumes lies in the type, and never in the core; and no
 
 - **Every paragraph has a kind**, and a kind is a name: *Quotation*. Some words can be given one too. A kind of the writer's
   own has what it is based on besides.
-- **One kind of a document is its ordinary kind:** what a new paragraph is, until it is given another. The type says which.
-  The program knows that a document has one, and not what it is called.
+- **One kind of a document is its ordinary kind:** what a paragraph is where nothing else is said. That is the first paragraph
+  of a new text, the one that Enter makes after an empty paragraph of another kind, and a paragraph whose kind the document
+  does not have. The type says which kind it is. The program knows that a document has one, and not what it is called.
+- **Nothing else is special about the ordinary kind** (the owner, 2026-12-29). It has its name in the margin, its tick in a
+  numbering, its key and its look as every other kind has. What a look does not say is as the document's own look has it,
+  for the ordinary kind as for the others.
 - ***Plain* is a type as the others**, with one kind, *Text*, which it says is the ordinary one. The types that are based
   on it have that from it, until one says otherwise.
 - **There is one sort of kind.** Any kind can be given to a paragraph or to some words, from the menu of the one
@@ -133,7 +137,7 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
 - **Where a kind is made and changed** it has its name and what it is based on, and *Look*, as today.
 - **The kinds are seen in the text by their names**, in small grey letters in the margin at the first line of each stretch
   of one kind, while formatting marks are shown, and by nothing else: there is no line beside them. Each stretch of one kind
-  has its name, a speaker's name among verses too. The bar names the kind of the paragraph, and of the words, that the cursor
+  has its name, a speaker's name among verses too, and the ordinary kind as any other. The bar names the kind of the paragraph, and of the words, that the cursor
   is in, as today.
 - **Which kind is the ordinary one** is said with the looks of the document, as *Ordinary paragraph*, with the kinds of the
   document to choose among.
@@ -181,8 +185,8 @@ Each step leaves the program whole, and the first two change nothing that is see
    are (`CATALOGUE` in `crates/document/src/kinds.rs`, `KIND_FACTS` in `src/lib/project/model/families.ts`), where one of
    them stands already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
    does for every kind what it did for one: the page engine, the editor, the Org form. Three facts go: that a kind is
-   counted, since a new numbering has every kind ticked; that it stands among others, since no rule finds a passage by
-   kinds; and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
+   counted, since a new numbering has every kind ticked; that it stands among others, and that it is plain text, since no
+   rule finds a passage by kinds; and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
 2. **The design holds what is said of each kind**, beside what it begins with (`kinds/<id>/…`). The engine and the core are
    handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
