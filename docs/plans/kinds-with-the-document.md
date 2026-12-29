@@ -16,6 +16,10 @@ and set on its pages. **What is left of the step** is the names in the menus of 
 writer's own is made, which still ask the writer's own alone, and the kinds of a chapter with a type of its own where a box
 shows it: they are taken with the third step.
 
+**Being built now, before the third step** (the owner's answers of 2026-12-29): nothing asks how the paragraphs of a kind
+stand together but the files of other kinds, so Tab, a contents of first lines and the Org form go by one rule for every
+kind (*What becomes a look, or a tool for any text*, *What else follows*).
+
 A paragraph can have a kind: a quotation, a verse, a speaker. So can words. Today the kinds that come with the program are
 one list of twenty-nine, written into the program itself, twice, and a document type only chooses among them. The owner: the
 program does not foresee what a writer will write; every document type can be built from nothing, also those that come with
@@ -102,10 +106,22 @@ looks are set as today:
 What the program does today for one kind by its name becomes one of these, for every kind alike:
 
 - **Signs that stand about the words of a kind**, as the parentheses of a remark in a screenplay or the quotation marks of words
-  that are mentioned, are said by its look: *Begins with*, which a kind of paragraph has today, and *Ends with*, for kinds of
-  paragraphs and of words alike. Quotation marks follow the language of the text.
+  that are mentioned, are said by its look, as *Sign before* and *Sign after*, for kinds of paragraphs and of words alike (the
+  owner, 2026-12-29). They are drawn about the words of every paragraph, or every stretch of words, of the kind, and are never
+  in the text. Each can be the quotation mark of the language of the text. *Begins with* stays as it is: words that are
+  written into a paragraph once, where it is given the kind, and are the writer's from then on.
 - **How paragraphs of the same kind stand together**, as the paragraphs of a quotation or the verses of a stanza do, is the room
-  between them, which the look says.
+  between them, which the look says. **Nothing else is said of it** (the owner, 2026-12-29): a kind is its name and its look,
+  and the program does not know that the lines of one kind are lines, or that another is a quotation. So:
+  - **Tab sets in the line, in every kind.** A paragraph that the writer did not break is one line, and Tab moves its
+    beginning in. A point of a list goes a level deeper, as it did. **How a whole paragraph is set in is said by the look
+    of its kind, and by nothing else** (the owner, 2026-12-29): no key does it by hand.
+  - **The grey lines that stand in a document without text**, on the pages where its type is chosen, are running lines for
+    every type.
+  - **A contents of first lines** takes the first line where the writer broke the paragraph into lines, and otherwise as many
+    words as there is room for, whatever the kind.
+  - **Paragraphs that are kept as written** and stand together are a line apart, and not two, where a text is copied as plain
+    words: by the setting, and by no kind.
 - **A break** is a kind whose look says what it prints. A paragraph that prints something is not empty, though it has no
   words. That what comes after it begins without an indent is said by its look too.
 - **A line that the writer broke is a line**, in a paragraph of any kind. So is a line that begins where the one before it
@@ -165,8 +181,9 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
 
 ## What else follows
 
-- **The readable copy** (Org) writes a kind as a block by its id, and a point of a list as Org has it. The two signs that were
-  made for speakers and stage directions go.
+- **The readable copy** (Org) writes a kind as a block by its id, every kind in the same way, and a point of a list as Org
+  has it. It has none of the blocks that Org has of its own, for verse, a quotation, code or a comment: to Org itself a verse
+  is then ordinary text with a sign at the end of each line. The two signs that were made for speakers and stage directions go.
 - **What is left of the highlight from before it had colours**, which is a kind of words in the list today, becomes the
   highlight that there is.
 - **Projects that are there** are brought forward by the conversion at the first start: each gets the kinds that its texts are
@@ -177,8 +194,9 @@ A kind keeps the id that it has today, so that texts which are of it stay of it.
 What a kind is called in a file of another kind than the PDF, and what in a file that is brought in becomes which kind, are
 not part of this plan. A web page, a Word file, Markdown and LaTeX have a quotation, a block of lines, a block of code and a
 list of words that are explained, and a kind may come to say which of these it is there; that is decided with those files
-(`docs/plans/word-and-writer.md`). Until then the files that are made and brought in do as they do today, and what they ask of
-the kinds by their ids lies with them, as the last of it.
+(`docs/plans/word-and-writer.md`). Until then the files that are made and brought in, and what is copied for other programs,
+do as they do today, and what they ask of the kinds by their ids lies with them, as the last of it. They come behind all
+else (the owner, 2026-12-29): nothing in the document, where one writes or on the pages is as it is for their sake.
 
 ## Faults that this takes away
 
@@ -196,13 +214,8 @@ Seen while the program was gone through for this, and not mended by themselves:
   paragraph of its own kind, whatever stands between the two. So the second half of a line of verse that two speakers share
   begins where the first half ended, though the name of who speaks it is a paragraph between them. A cell of a table, one of
   two texts side by side and a row of images are each a text by themselves for this.
-- **A contents of first lines** has the first line whole of a kind whose lines are lines, as verse, and of any other as many
-  words as there is room for, as it had: one rule for all would have changed one of the two.
 - **A kind of the writer's own is what it is based on** wherever something is asked of it: a point of a list in a mind map, in
   the Org form and where a sign is typed for one; a quotation or a caption where those are known.
-- **The Org form keeps the blocks that Org has of its own** for verse, a quotation, code and a draft note, asked by what is
-  said of the kind, and writes every other kind as a block by its id, a speaker and a stage direction among them. Verse and
-  code as blocks by their ids would be ordinary text to Org, with a sign at the end of every line.
 - **When a document is given another type, the kinds of the new type are taken in full** (the owner, 2026-12-29): what was
   adjusted of a kind for the whole document goes, as all else that was adjusted for the whole document does, and the writer
   is told of it first. A kind that the new type does not have stays in the document as it was.
@@ -229,7 +242,9 @@ Each step leaves the program whole, and the first two change nothing that is see
    them stands already, and every place that names a kind asks them, or asks whether a paragraph is a point or a caption, or
    does for every kind what it did for one: the page engine, the editor, the Org form. Three facts go: that a kind is
    counted, since a new numbering has every kind ticked; that it stands among others, and that it is plain text, since no
-   rule finds a passage by kinds; and that it is also for words, since every kind is. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
+   rule finds a passage by kinds; and that it is also for words, since every kind is. How the paragraphs of a kind stand
+   together is asked by nothing but the files of other kinds that are made, and what is copied for other programs; no design
+   says it. `.claude/briefs/kinds-inventory.md` has every place, by file and line.
 2. **The design holds what is said of each kind**, beside what it begins with (`kinds/<id>/…`). The engine and the core are
    handed it with the document, and ask that before the lists.
 3. **The types bring their kinds.** The files of the types (`resources/templates/`) get their kinds, written out of the lists
@@ -238,6 +253,6 @@ Each step leaves the program whole, and the first two change nothing that is see
 4. **The lists go.** Out of the core and the window, with the copies of them in the checks. What the files that are made and
    brought in ask of them moves to lie with those (`crates/core/src/export/`, `crates/core/src/import/`), and what the
    conversion of older projects needs stays with that (`src/lib/project/model/earlier/`).
-5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Ends with*; the menus
-   with the kinds of the other types.
+5. **The window:** the two settings and the ticks for the menus where the look of a kind is said; *Sign before* and *Sign
+   after*; the menus with the kinds of the other types.
 6. **The guide**, the `README.md` of each part, the words, and the scripts of `e2e/` that name a kind.
