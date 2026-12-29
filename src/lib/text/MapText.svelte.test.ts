@@ -306,8 +306,10 @@ describe('the names of the kinds in the margin', () => {
     await later();
     // The press alone does nothing to the text, so that it can be let go on what was pressed.
     expect(name.isConnected).toBe(true);
+    // No menu of a test before this one is taken for it, and the text may take a while to get its editor.
+    menuState.close();
     name.click();
-    await later();
+    for (let n = 0; n < 50 && !menuState.current; n++) await later();
     const labels = menuState.current!.items.flatMap((one) => ('label' in one ? [one.label] : []));
     expect(labels).toEqual(
       expect.arrayContaining(['Numbering', 'Select these paragraphs', 'Make it text']),
