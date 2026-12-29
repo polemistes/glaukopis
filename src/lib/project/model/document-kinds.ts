@@ -91,13 +91,12 @@ const saysTheSame = (one: DesignChanges, other: DesignChanges) => {
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 /** What a design says of a kind beside its name and what it is based on; nothing where it says none of that. */
-function settingsSaid(said: unknown): Pick<OwnKind, 'printed' | 'asWritten' | 'group'> | null {
+function settingsSaid(said: unknown): Pick<OwnKind, 'printed' | 'asWritten'> | null {
   if (!isRecord(said)) return null;
-  const { printed, asWritten, group } = said;
+  const { printed, asWritten } = said;
   const out = {
     ...(typeof printed === 'boolean' ? { printed } : {}),
     ...(typeof asWritten === 'boolean' ? { asWritten } : {}),
-    ...(text(group) ? { group: text(group) } : {}),
   };
   return Object.keys(out).length ? out : null;
 }

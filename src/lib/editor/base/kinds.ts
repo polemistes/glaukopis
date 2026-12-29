@@ -1,9 +1,8 @@
 /**
  * The kinds of paragraph and of words that come with the application, with
  * the words the tools name them by: the catalogue of the editor. What a
- * kind is for the shape of a text — how the document groups paragraphs of
- * it, whether it may stand on words too — is said once, in
- * `project/model/families.ts`, and taken from there;
+ * kind is for the shape of a text, as whether it may stand on words too, is
+ * said once, in `project/model/families.ts`, and taken from there;
  * a kind carries no look, which every layout has. A kind is a label and
  * nothing more: no kind follows another on Enter, and Tab does the same in
  * every kind. Also the kinds at hand of a project, and the cues
@@ -31,13 +30,13 @@ import type { PassageKindRecord } from '$lib/project/model/types';
 
 export { WORD_KINDS };
 
-/** The groups the tools show the kinds in. They are the menu's only: the document groups paragraphs by `families.ts`. */
+/** The groups the tools show the kinds in. They are the menu's only. */
 export type KindGroup = 'text' | 'quotation' | 'verse' | 'script' | 'list' | 'more' | 'words';
 
 export interface KindSpec {
   id: string;
   family: KindFamily;
-  /** How the document groups paragraphs of it, as `families.ts` has it; `words` for a kind of words. */
+  /** How another program is given paragraphs of it, as `families.ts` has it; `words` for a kind of words. */
   group: Grouping | 'words';
   /** The id of the kind it is based on, where it is based on one. */
   basedOn?: string;

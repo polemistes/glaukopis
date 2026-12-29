@@ -501,7 +501,7 @@ function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
       const was = before?.type.name === 'paragraph' ? kindOfNode(before) : null;
       const close =
         was !== null &&
-        ((groupingOf(kind, own) === 'code' && groupingOf(was, own) === 'code') ||
+        ((isAsWritten(kind, own) && isAsWritten(was, own)) ||
           (CLOSE_AFTER[kind]?.includes(was) ?? false));
       out.push({ text: kind === 'parenthetical' ? `(${words})` : words, close });
       continue;
@@ -549,16 +549,12 @@ export function seenText(slice: Slice, seen: Seen): string {
   return pieces.map((p, i) => (i ? (p.close ? '\n' : '\n\n') : '') + p.text).join('');
 }
 
-/** Whether an element of the HTML copied is a paragraph of a kind grouped so. */
-function groupedAs(
-  el: ChildNode | null,
-  grouping: string,
-  own: readonly BasedKind[],
-): el is HTMLElement {
+/** Whether an element of the HTML copied is a paragraph, and one whose kind is so. */
+function paragraphOf(el: ChildNode | null, is: (kind: string) => boolean): el is HTMLElement {
   return (
     el instanceof HTMLElement &&
     el.tagName === 'P' &&
-    groupingOf(el.getAttribute('data-kind') || ordinaryKind(), own) === grouping
+    is(el.getAttribute('data-kind') || ordinaryKind())
   );
 }
 
@@ -572,12 +568,15 @@ function groupedAs(
  */
 function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
   const doc = holder.ownerDocument ?? document;
+  const isPoint = (kind: string) => !!pointOf(kind, own);
+  // What another program is given as a quotation is asked of the list of kinds that lies with such files, and of no document.
+  const isQuoted = (kind: string) => groupingOf(kind, own) === 'quote';
   let at: ChildNode | null = holder.firstChild;
   while (at) {
-    if (groupedAs(at, 'list', own)) {
+    if (paragraphOf(at, isPoint)) {
       const run: HTMLElement[] = [at];
       let next = at.nextSibling;
-      while (groupedAs(next, 'list', own) && !next.hasAttribute('data-new')) {
+      while (paragraphOf(next, isPoint) && !next.hasAttribute('data-new')) {
         run.push(next);
         next = next.nextSibling;
       }
@@ -586,7 +585,7 @@ function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
       at = next;
       continue;
     }
-    if (groupedAs(at, 'quote', own)) {
+    if (paragraphOf(at, isQuoted)) {
       const quote = doc.createElement('blockquote');
       holder.insertBefore(quote, at);
       let next: ChildNode | null = at;
@@ -594,7 +593,7 @@ function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
         const p: HTMLElement = next as HTMLElement;
         next = p.nextSibling;
         quote.appendChild(p);
-      } while (groupedAs(next, 'quote', own) && !next.hasAttribute('data-new'));
+      } while (paragraphOf(next, isQuoted) && !next.hasAttribute('data-new'));
       at = quote.nextSibling;
       continue;
     }

@@ -51,13 +51,15 @@ describe('grey lines where a text will stand', () => {
     expect([...running]).toEqual([chapter]);
   });
 
-  it('are of the kinds that a type puts first, a speaker and what is said, and else of its text', () => {
+  it('are of the kinds that a type puts first, a speaker and what is said, and of its ordinary kind', () => {
     const kinds = (id: string) => kindsOf(designOfType(id));
     expect(kinds('plain')).toEqual(['text']);
     expect(kinds('novel')).toEqual(['text']);
-    expect(kinds('poems')).toEqual(['line']);
-    expect(kinds('play')).toEqual(['speaker', 'direction', 'line']);
+    expect(kinds('play')).toEqual(['speaker', 'direction', 'text']);
     expect(kinds('screenplay').slice(0, 4)).toEqual(['scene', 'action', 'character', 'dialogue']);
+    // A type says which kind is its ordinary one, and nothing knows that the lines of a kind are lines.
+    expect(kindsOf({ ...designOfType('poems'), ordinary: 'line' })).toEqual(['line']);
+    expect(kinds('poems')).toEqual(['text']);
   });
 
   it('stand after the place of an image where that is what a page is for', () => {

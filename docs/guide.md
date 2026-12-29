@@ -931,7 +931,7 @@ every kind of text:
 | **Shift+Enter** | A new line within the paragraph. |
 | **Enter**, where it is chosen to make a **Line break** (the button with **¶**) | A new line within the paragraph; once more, a new paragraph. Shift+Enter is then the new paragraph at once. |
 | **Backspace** at the start of a line | Joins it to the line before; at the start of a paragraph, to the paragraph before, whose kind holds. |
-| **Tab**, **Shift+Tab** | Sets a line of verse, or any other paragraph, in a step more, or back a step. |
+| **Tab**, **Shift+Tab** | Sets the line in a step more, or back a step. A point of a list goes a level deeper, or back. |
 
 Nothing else changes lines or paragraphs: changing the kind of a paragraph
 changes its kind and nothing more.
@@ -943,8 +943,9 @@ line break, a line with **Enter** and a stanza with Enter twice. Choose
 each of its lines a line. Enter within a line parts the stanza there, the line
 break becoming the break between the two. Tab sets the line the cursor is in
 in a step, for the shorter lines of lyric, and Shift+Tab takes it back; over
-several lines selected, each of them. In any other kind of paragraph Tab sets
-the whole paragraph in. The step is 14 points, half a centimetre, unless **For
+several lines selected, each of them. It does so in a paragraph of any kind: one
+that you did not break is one line, and Tab moves its beginning in. How a whole
+paragraph is set in is said by the look of its kind. The step is 14 points, half a centimetre, unless **For
 each step in** says another on the pages, and the steps stand where you
 write and in every kind of file: in the PDF, in LaTeX, on a page of the web,
 and in Word and Writer as four spaces that do not break for each step. A
@@ -999,7 +1000,7 @@ the pages, **Tabs** in the panel of a paragraph has its stops: how far in each
 stands, whether what comes there begins, ends or has its middle at it, and what
 fills the room before it, as dots. After the last of them, and where a paragraph
 has none, there is one at every half inch. In LaTeX and on a page of the web a
-tab is a wide space. The key **Tab** alone sets the paragraph in. A name has no
+tab is a wide space. The key **Tab** alone sets the line in. A name has no
 tabs.
 
 ### Kinds of paragraph and of words
@@ -3135,8 +3136,8 @@ element that has none; in which **Order**, as in the document or
 Norwegian puts æ, ø and å last; and **Only** the elements of one level or other
 part, such as the poems and not the parts of the book, or **All**. The same
 switches stand for each level as **In the contents** in **Levels**. The first words are
-the first line of a poem, or as many words as there is room for in one line of
-the entry. Said **In** the contents itself, it holds for that one alone: a book
+the first line, where you broke the paragraph into lines, as in a poem, and else as many
+words as there is room for in one line of the entry. Said **In** the contents itself, it holds for that one alone: a book
 of songs can have one register of titles and one of first lines. A poem without
 a title is in the contents of *Poems* by its first line.
 

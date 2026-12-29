@@ -37,9 +37,11 @@ reads it.
 ## What must be kept
 
 - **The names of nodes, marks and maps are what is stored.** They are not changed.
-- **A kind is what is said of it, and nothing goes by its name.** Whether it is printed, whether it is kept as written and how
-  the document groups its paragraphs is asked of `families.ts`, with the kinds of the document that the text is in, since each of those has what
-  the one that it is based on has, but for what is said of itself: that holds before what the catalogue says. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
+- **A kind is what is said of it, and nothing goes by its name.** Whether it is printed and whether it is kept as written
+  is asked of `families.ts`, with the kinds of the document that the text is in, since each of those has what
+  the one that it is based on has, but for what is said of itself: that holds before what the catalogue says. How the
+  paragraphs of a kind stand together no kind says, and nothing asks it where a text is written, counted or set on pages;
+  the catalogue has it for what is copied to other programs alone (`groupingOf`). The points of lists and the captions are no kinds of a document but belong to what a text is, and are
   asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too
   (`ordinaryKind`).
 - **The kinds of a text are those of its document**, and are asked by project and element (`kindsAt` in `document-kinds.ts`): the kinds that the design of

@@ -75,7 +75,8 @@ The Lantern
     // One that has no name and no number says nothing of it.
     assert_eq!(lists("names"), ["The Lantern"]);
     let words = lists("words");
-    // Of verse the first line, whole; of other text as many words as have room in one line of the entry.
+    // Of a paragraph that was broken into lines the first line, whole; of another as many words as have room in one line
+    // of the entry.
     assert_eq!(words[..2], ["Wind in the wires,", "My father hung a lantern"]);
     let prose = &words[2];
     assert!(PROSE.starts_with(prose.as_str()) && PROSE[prose.len()..].starts_with(' '), "{prose}");

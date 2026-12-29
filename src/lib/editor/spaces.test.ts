@@ -86,7 +86,7 @@ describe('the hard space', () => {
 });
 
 describe('the tab', () => {
-  it('is written at the cursor, and the key Tab goes on setting the paragraph in', () => {
+  it('is written at the cursor, and the key Tab goes on setting the line in', () => {
     const view = editor('Soup 90');
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5, 6)));
     const press = (more: KeyboardEventInit) =>
@@ -98,7 +98,7 @@ describe('the tab', () => {
     expect(view.state.doc.firstChild!.attrs.indent).toBe(0);
     press({});
     expect(view.state.doc.textContent).toBe(`Soup${TAB}90`);
-    expect(view.state.doc.firstChild!.attrs.indent).toBe(1);
+    expect(view.state.doc.firstChild!.firstChild!.attrs.indent).toBe(1);
   });
 
   it('has its sign, in an editor and in a text drawn without one', () => {

@@ -40,7 +40,7 @@ use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What,
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Begins, Look, Said, key_of};
 use super::sheet::Carries;
-use glaukopis_document::kinds::{OwnKind, facts, is_draft};
+use glaukopis_document::kinds::{OwnKind, is_draft};
 use glaukopis_document::{
     Block, Contributor, Document, Inline, Role, affiliation_lines, joined, plain, role_lines, term,
 };
@@ -397,10 +397,9 @@ impl<'a> Reader<'a> {
 
     /// The first words of an element, by its number in the row: those of the
     /// first paragraph of its text, or of what stands under it, that has words
-    /// which are printed, of whatever kind that is. Of one whose lines are
-    /// lines, as those of verse, and of any that the writer broke into lines,
-    /// it is the first line, whole; of another as many words as have room in
-    /// one line of the entry with the rest of what that says.
+    /// which are printed, of whatever kind that is. Of one that the writer
+    /// broke into lines it is the first line, whole; of another as many words
+    /// as have room in one line of the entry with the rest of what that says.
     fn first_words(
         &mut self,
         m: usize,
@@ -410,14 +409,14 @@ impl<'a> Reader<'a> {
         let (row, doc) = (self.row, self.doc);
         let own = &doc.kinds;
         let under = row[m + 1..].iter().take_while(|stretch| stretch.depth > row[m].depth);
-        let Some((kind, content)) =
+        let Some(content) =
             std::iter::once(&row[m]).chain(under).find_map(|stretch| first_paragraph(stretch.blocks, own))
         else {
             return Vec::new();
         };
         let words: Vec<Inline> = content.iter().filter(|inline| is_said(inline)).cloned().collect();
-        let in_lines = facts(kind, own).group == "lines" || words.iter().any(|inline| matches!(inline, Inline::Break));
-        if in_lines {
+        // Where the writer broke the paragraph into lines, its first line is a line, whatever its kind.
+        if words.iter().any(|inline| matches!(inline, Inline::Break)) {
             let line = words.split(|inline| matches!(inline, Inline::Break)).find(|line| !plain(line).is_empty());
             return trimmed(line.unwrap_or_default().to_vec());
         }
@@ -761,13 +760,13 @@ fn has_formula(list: &[Inline]) -> bool {
     list.iter().any(|inline| matches!(inline, Inline::Math { .. }))
 }
 
-/// The first paragraph with words in a text, with the kind it is of: of any kind but one that is not printed.
-fn first_paragraph<'b>(blocks: &'b [Block], own: &[OwnKind]) -> Option<(&'b str, &'b [Inline])> {
+/// The first paragraph with words in a text: of any kind but one that is not printed.
+fn first_paragraph<'b>(blocks: &'b [Block], own: &[OwnKind]) -> Option<&'b [Inline]> {
     blocks.iter().find_map(|block| match block {
         Block::Paragraph { name, .. } if is_draft(name, own) => None,
-        Block::Paragraph { name, content, .. } => {
+        Block::Paragraph { content, .. } => {
             let said = content.iter().any(|inline| is_said(inline) && !matches!(inline, Inline::Break));
-            (said && !plain(content).is_empty()).then_some((name.as_str(), content.as_slice()))
+            (said && !plain(content).is_empty()).then_some(content.as_slice())
         }
         Block::Parallel { left, .. } => first_paragraph(left, own),
         Block::Row { items } => first_paragraph(items, own),

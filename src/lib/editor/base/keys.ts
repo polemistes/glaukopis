@@ -12,8 +12,8 @@
  *   paragraph break of the two.
  * - Backspace at the start of a line joins it to the line before; at the
  *   start of a paragraph, to the paragraph before, whose kind holds.
- * - Tab and Shift+Tab indent and outdent: a line by itself in a kind whose
- *   lines are lines, as verse, any other paragraph as a whole.
+ * - Tab and Shift+Tab indent and outdent a line by itself, where a paragraph
+ *   that was not broken is one line; a point of a list as a whole.
  *
  * And the line marks kept where they belong: at the start of a line, with
  * the cursor after them, never before. So what is selected from the start of
@@ -36,7 +36,7 @@ import {
 } from 'prosemirror-state';
 import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
-import { groupingOf, ordinaryKind, type BasedKind } from '$lib/project/model/families';
+import { ordinaryKind, pointOf, type BasedKind } from '$lib/project/model/families';
 import { changedRanges } from './changes';
 import { inParagraph } from './in-paragraph';
 import { numberingsParted } from './numberings-parted';
@@ -253,20 +253,16 @@ export function lineStartAt(doc: Node, pos: number): boolean {
   return $pos.parentOffset === 0 || $pos.nodeBefore?.type.name === 'hard_break';
 }
 
-/** Whether the lines of paragraphs of a kind are lines, as those of verse, which are indented one by one. */
-export function linesIndented(kind: string, own: readonly BasedKind[] = []): boolean {
-  return groupingOf(kind, own) === 'lines';
-}
-
 /** Steps of indentation, from none to eight. */
 const steps = (n: number) => Math.max(0, Math.min(8, n));
 
 /**
- * Tab and Shift+Tab: in lines of verse, the lines the selection touches
- * are indented a step more or less, each by its mark, which is made where
- * there is none and taken away where it then says nothing; any other
- * paragraph is indented as a whole. Nothing outside a paragraph, and
- * nothing where nothing would change.
+ * Tab and Shift+Tab: the lines that the selection touches are set in a step
+ * more or less, each by its mark, which is made where there is none and taken
+ * away where it then says nothing. It is so in a paragraph of any kind, and
+ * one that the writer did not break is one line. A point of a list is set in
+ * as a whole, which is how deep it stands in its list. Nothing outside a
+ * paragraph, and nothing where nothing would change.
  */
 export function indentKey(by: 1 | -1, own: () => readonly BasedKind[] = () => []): Command {
   return (state, dispatch) => {
@@ -285,7 +281,7 @@ export function indentKey(by: 1 | -1, own: () => readonly BasedKind[] = () => []
     });
     for (const { node, pos } of paragraphs) {
       inside = true;
-      if (mark && linesIndented(kindOfNode(node), kinds)) {
+      if (mark && !pointOf(kindOfNode(node), kinds)) {
         for (const line of linesOfNode(node, pos)) {
           if (line.end < from || line.start > to) continue;
           const now = Number(line.mark?.attrs.indent) || 0;

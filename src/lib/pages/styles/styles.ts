@@ -10,7 +10,7 @@ import { isRecord } from '$lib/document/laid';
 import { designReader } from '$lib/document/levels';
 import { CATALOGUE, specOf } from '$lib/editor/base/kinds';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { groupingOf } from '$lib/project/model/families';
+import { pointOf } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { styleTold } from '../told';
 
@@ -34,9 +34,7 @@ function isOfWords(own: readonly OwnKind[], name: string): boolean {
 
 /** The styles of the signs and the numbers of lists, of each kind of them, those of a ticked point among them. */
 const signsOfLists = (own: readonly OwnKind[]): string[] => [
-  ...[...CATALOGUE, ...own].flatMap(({ id }) =>
-    groupingOf(id, own) === 'list' ? [`${id}-sign`] : [],
-  ),
+  ...[...CATALOGUE, ...own].flatMap(({ id }) => (pointOf(id, own) ? [`${id}-sign`] : [])),
   'todo-done-sign',
 ];
 

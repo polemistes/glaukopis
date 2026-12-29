@@ -96,7 +96,7 @@ describe('the kinds of a document', () => {
       ordinary: 'speech',
       kinds: {
         aside: { name: 'Aside', printed: false, menu: true, wordsMenu: false },
-        ship: { name: 'Ship', wordsMenu: true, basedOn: 'title', asWritten: true, group: 'none' },
+        ship: { name: 'Ship', wordsMenu: true, basedOn: 'title', asWritten: true },
         quote: { menu: true },
       },
     };
@@ -110,7 +110,6 @@ describe('the kinds of a document', () => {
         family: 'words',
         basedOn: 'title',
         asWritten: true,
-        group: 'none',
       },
       p.passageKinds[0],
     ]);

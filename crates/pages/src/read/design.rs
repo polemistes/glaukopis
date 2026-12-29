@@ -415,10 +415,6 @@ pub struct KindSaid {
     /// else. It is not so where nobody says it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_written: Option<bool>,
-    /// How paragraphs of it that stand together are grouped: `lines`, `quote`, `list`, `code`, `glossary` or `none`
-    /// (`crates/document/src/kinds.rs`). A type says it in its file, and the window has no setting for it.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub group: Option<String>,
 }
 
 /// What is told of in a contents. Said within the element of one contents, it
@@ -1202,17 +1198,17 @@ mod tests {
     fn what_is_said_of_a_kind_is_kept_through_types_and_changes_and_a_null_lets_it_go() {
         let of_type = json!({"ordinary": "speech", "kinds": {
             "quote": {"name": "Quotation", "menu": true, "wordsMenu": false, "begins": {"text": "“", "kind": "term"}},
-            "epigraph": {"name": "Epigraph", "basedOn": "quote", "printed": true, "asWritten": true, "group": "none"},
+            "epigraph": {"name": "Epigraph", "basedOn": "quote", "printed": true, "asWritten": true},
         }});
         let said = laid_over(&Design::plain_said(), &of_type);
         let first = json!({"kinds/quote/printed": false, "kinds/quote/asWritten": true, "kinds/epigraph/name": null});
-        let then = json!({"ordinary": "verse", "kinds/epigraph/group": "lines", "kinds/quote/wordsMenu": "often"});
+        let then = json!({"ordinary": "verse", "kinds/epigraph/asWritten": false, "kinds/quote/wordsMenu": "often"});
         let changes = [first, then].map(|c| c.as_object().unwrap().clone());
         let kinds = json!({
             "quote": {"name": "Quotation", "menu": true, "wordsMenu": false, "begins": {"text": "“", "kind": "term"},
                 "printed": false, "asWritten": true},
             // One whose name is let go is not there, whatever else is said of it.
-            "epigraph": {"basedOn": "quote", "printed": true, "asWritten": true, "group": "lines"},
+            "epigraph": {"basedOn": "quote", "printed": true, "asWritten": false},
         });
         let (d, left_out) = Design::with(said.clone(), &changes).unwrap();
         assert_eq!(left_out, ["kinds/quote/wordsMenu"]);

@@ -84,8 +84,6 @@ export interface KindOfDesign {
    * is not so where nobody says it.
    */
   asWritten?: boolean;
-  /** How paragraphs of it that stand together are grouped (`Grouping` in `project/model/families.ts`). */
-  group?: string;
 }
 
 /**

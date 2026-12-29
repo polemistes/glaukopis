@@ -1,10 +1,10 @@
 /**
  * What the kinds of paragraph and of words are, as far as the shape of a
- * text needs to know, without the words of the interface: how the document
- * groups paragraphs of a kind that stand together, whether a kind may also
- * stand on words, and what is on no page. Whether a kind is counted no kind
- * says: a numbering says that of each (`numberings.ts`). A list of kinds says
- * some of this of its kinds itself (`BasedKind`): that is asked first, and the
+ * text needs to know, without the words of the interface: whether a kind may
+ * also stand on words, what is on no page, and what is kept as written.
+ * Whether a kind is counted no kind says: a numbering says that of each
+ * (`numberings.ts`). A list of kinds says of its kinds itself whether each is
+ * printed and kept as written (`BasedKind`): that is asked first, and the
  * catalogue here for what nobody there says (`factsOf`). Whoever asks
  * something of a kind asks it here and not by its name, so that a kind is what
  * is said of it. Read by the readers of texts, the search in its thread of its
@@ -12,26 +12,25 @@
  * adds the words.
  *
  * A kind is a label and nothing more: no kind follows another, joins what
- * is before it, or belongs anywhere by rule. The grouping is the
- * document's business, which the writer never sees or steers.
+ * is before it, or belongs anywhere by rule. How its paragraphs stand
+ * together is nothing that a kind says, and nothing asks it where a text is
+ * written, counted or set on pages. The catalogue has it all the same
+ * (`Grouping`), for what is copied to other programs and the files of other
+ * kinds alone, which lie behind all else.
  *
  * The points of lists and the captions are no kinds of a document, but belong to what a text is, and are asked for by
  * what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too (`ordinaryKind`).
  */
 
 /**
- * How the document sets paragraphs of a kind that stand together: lines of
- * verse as a line block, quoted paragraphs as a block quote, items as a
- * list, lines of code as a code block, headwords and glosses as a
- * description list; each a paragraph of its own where nothing groups them.
+ * How a file of another kind, or what is copied to another program, has paragraphs of a kind that stand together: lines
+ * of verse as a line block, quoted paragraphs as a block quote, items as a list, lines of code as a code block, headwords
+ * and glosses as a description list; each a paragraph of its own where nothing groups them. No document says it of a kind.
  */
 export type Grouping = 'lines' | 'quote' | 'list' | 'code' | 'glossary' | 'none';
-const GROUPINGS: readonly string[] = ['lines', 'quote', 'list', 'code', 'glossary', 'none'];
-const isGrouping = (word: string | undefined): word is Grouping =>
-  word !== undefined && GROUPINGS.includes(word);
 
 export interface KindFacts {
-  /** `words` for a kind of words only; otherwise how the document groups paragraphs of it. */
+  /** `words` for a kind of words only; otherwise how another program is given paragraphs of it (`Grouping`). */
   grouping: Grouping | 'words';
   /** Whether the kind may also stand on a run of words, as a speaker and a direction may. */
   words?: boolean;
@@ -112,8 +111,6 @@ export interface BasedKind {
   printed?: boolean;
   /** Whether it is kept as written (`KindFacts`). */
   asWritten?: boolean;
-  /** How the document groups paragraphs of it, by one of the words of `Grouping`: any other word is as if nothing was said. */
-  group?: string;
 }
 
 /**
@@ -206,17 +203,18 @@ export function factsOf(id: string, own: readonly BasedKind[] = []): KindFacts {
     kinds.find((kind) => kind[what] !== undefined)?.[what];
   const printed = said('printed');
   const asWritten = said('asWritten');
-  const grouping = kinds.map(({ group }) => group).find(isGrouping);
-  if (printed === undefined && asWritten === undefined && grouping === undefined) return facts;
+  if (printed === undefined && asWritten === undefined) return facts;
   return {
     ...facts,
-    grouping: grouping ?? facts.grouping,
     unprinted: printed === undefined ? facts.unprinted : !printed,
     asWritten: asWritten ?? facts.asWritten,
   };
 }
 
-/** How the document groups paragraphs of a kind; `words` for a kind of words only. */
+/**
+ * How another program is given paragraphs of a kind that stand together, by what the kind is or is based on (`Grouping`);
+ * `words` for a kind of words only. Asked where something is copied for other programs, and by nothing of the document.
+ */
 export function groupingOf(id: string, own: readonly BasedKind[] = []): Grouping | 'words' {
   return factsOf(id, own).grouping;
 }

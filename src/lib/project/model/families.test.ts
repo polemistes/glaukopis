@@ -80,7 +80,7 @@ describe('the facts of kinds', () => {
       { id: 'text', printed: false },
       { id: 'aside', printed: false },
       { id: 'listing', basedOn: 'code', asWritten: false },
-      { id: 'song', basedOn: 'quote', group: 'lines' },
+      { id: 'song', basedOn: 'quote', asWritten: true },
       { id: 'refrain', basedOn: 'song' },
       { id: 'draft', printed: true },
       { id: 'quote' },
@@ -91,8 +91,8 @@ describe('the facts of kinds', () => {
     expect(isDraft('aside', list)).toBe(true);
     // One based on code that says it is not kept as written, and is as code in all else.
     expect([isAsWritten('listing', list), groupingOf('listing', list)]).toEqual([false, 'code']);
-    // One based on another of the list that says how it is grouped, and rests on what that one does.
-    expect([groupingOf('refrain', list), baseOf('refrain', list)]).toEqual(['lines', 'quote']);
+    // One based on another of the list that says it is kept as written, and rests on what that one does.
+    expect([isAsWritten('refrain', list), baseOf('refrain', list)]).toEqual([true, 'quote']);
     // What is said of a kind that the catalogue has too.
     expect([isDraft('draft', list), baseOf('draft', list)]).toEqual([false, 'draft']);
     // One that says nothing is as the catalogue has it, whatever is said of the ordinary kind.

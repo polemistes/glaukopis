@@ -19,14 +19,13 @@ export type PassageKindDraft = Pick<PassageKindRecord, 'name' | 'family' | 'base
 
 /** Some kinds as a document and a type carry them: what each is, with what is said of it, and nothing of how it is kept. */
 export const kindsCarried = (kinds: readonly OwnKind[]): OwnKind[] =>
-  kinds.map(({ id, name, family, basedOn, printed, asWritten, group }) => ({
+  kinds.map(({ id, name, family, basedOn, printed, asWritten }) => ({
     id,
     name,
     family,
     basedOn,
     ...(printed !== undefined ? { printed } : {}),
     ...(asWritten !== undefined ? { asWritten } : {}),
-    ...(group !== undefined ? { group } : {}),
   }));
 
 /** The writer's own kinds of a project, carried so. */

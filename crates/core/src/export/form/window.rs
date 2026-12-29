@@ -96,7 +96,7 @@ pub struct ShownSign {
 impl ShownSign {
     /// Those of a kind, as far down as they are another.
     fn of(design: &Design, id: &str, own: &[OwnKind]) -> Vec<Self> {
-        if kinds::facts(id, own).group != "list" {
+        if kinds::point_of(id, own).is_none() {
             return Vec::new();
         }
         let at = |depth: u32| {

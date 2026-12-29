@@ -85,8 +85,6 @@ export interface OwnKind {
   printed?: boolean;
   /** Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. */
   asWritten?: boolean;
-  /** How the document groups paragraphs of it that stand together (`Grouping` in `project/model/families.ts`). */
-  group?: string;
 }
 
 export interface ExportSection {

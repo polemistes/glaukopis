@@ -22,7 +22,6 @@ import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import {
   captionSide,
-  groupingOf,
   ordinaryKind,
   pointOf,
   renamed,
@@ -130,9 +129,9 @@ export function kindsIn(state: EditorState): string[] {
 /**
  * Makes the paragraphs the selection touches of one kind, or the one the
  * cursor is in: never more, never less, and nothing but the label changes.
- * The indent is kept where the kind is a point of a list or its lines are
- * lines, as those of verse, and taken away otherwise; the numbering, the line
- * marks and every word stay, but for what paragraphs of a kind begin with
+ * The indent of the paragraph as a whole is kept where the kind is a point of
+ * a list, whose depth it is, and taken away otherwise; the numbering, the line
+ * marks, with what each line is set in, and every word stay, but for what paragraphs of a kind begin with
  * (`begins.ts`). Ticked is said of a point to tick only, that a list begins again of a point only, and what stands for it in a
  * list of a caption only: each goes where the paragraph becomes of another kind. A kind of words is
  * toggled on the words instead, as `toggleKind` does. An id that is not in the catalogue is a
@@ -147,13 +146,12 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
     if (dispatch) {
       const tr = state.tr;
       const point = pointOf(kind, own);
-      const keeps = !!point || groupingOf(kind, own) === 'lines';
       const isCaption = !!captionSide(kind, own);
       for (const { node, pos } of paragraphs) {
         const attrs = {
           ...node.attrs,
           kind,
-          indent: keeps ? node.attrs.indent : 0,
+          indent: point ? node.attrs.indent : 0,
           new: point ? (node.attrs.new ?? null) : null,
           done: point === 'tick' ? (node.attrs.done ?? null) : null,
           short: isCaption ? (node.attrs.short ?? null) : null,

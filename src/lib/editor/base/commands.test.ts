@@ -121,21 +121,24 @@ describe('the kind of a paragraph', () => {
     expect(v.state.doc.textContent).toBe('OneTwoThree');
   });
 
-  it('keeps the indent of an item and a line, and of a kind based on one, and takes it away otherwise', () => {
+  it('keeps the indent of a point of a list, and of a kind based on one, and takes it away otherwise', () => {
     const own = [
-      { id: 'k1', basedOn: 'line' },
+      { id: 'k1', basedOn: 'item' },
       { id: 'k2', basedOn: 'k1' },
     ];
-    const v = at(['item>2: Point|'], own);
+    const v = at(['item>2: {i=1}Point|'], own);
     const indent = () => v.state.doc.firstChild!.attrs.indent;
     setKind('numbered', own)(v.state, v.dispatch, v);
     expect(indent()).toBe(2);
-    setKind('line', own)(v.state, v.dispatch, v);
-    expect(indent()).toBe(2);
     setKind('k2', own)(v.state, v.dispatch, v);
     expect(indent()).toBe(2);
-    setKind('quote', own)(v.state, v.dispatch, v);
-    expect(indent()).toBe(0);
+    // How deep a point stands is nothing to a paragraph of any other kind; what its line is set in by stays.
+    for (const kind of ['line', 'quote']) {
+      setKind('item', own)(v.state, v.dispatch, v);
+      v.dispatch(v.state.tr.setNodeAttribute(0, 'indent', 2));
+      setKind(kind, own)(v.state, v.dispatch, v);
+      expect(shapeOf(v)).toEqual([`${kind}: {i=1}Point|`]);
+    }
   });
 
   it('is drawn as a paragraph with its kind and its settings, and read back', () => {
@@ -328,7 +331,7 @@ describe('the keys, the same in every kind', () => {
     }
   });
 
-  it('Tab indents a line of verse by its mark, and any other paragraph as a whole', () => {
+  it('Tab indents a line by its mark in a paragraph of any kind, and a point of a list as a whole', () => {
     const v = at(['line: Sing / |goddess / the wrath']);
     press(v, 'Tab');
     expect(shapeOf(v)).toEqual(['line: Sing / {i=1}|goddess / the wrath']);
@@ -343,17 +346,16 @@ describe('the keys, the same in every kind', () => {
     press(w, 'Tab');
     press(w, 'Tab', { shiftKey: true });
     expect(shapeOf(w)).toEqual(['line: {n=7}|Sing']);
-    // A kind based on a line does the same.
-    const k = at(['k1: |Sing'], [{ id: 'k1', basedOn: 'line' }]);
-    press(k, 'Tab');
-    expect(shapeOf(k)).toEqual(['k1: {i=1}|Sing']);
-    // Prose and a list: the paragraph.
-    const x = at(['text: |Sing', 'item: Point']);
+    // A paragraph that was not broken is one line, of whatever kind it is; a point of a list goes deeper as a whole.
+    const x = at(['text: |Sing', 'k1: Muse', 'item: Point'], [{ id: 'k1', basedOn: 'quote' }]);
     press(x, 'Tab');
-    expect(shapeOf(x)).toEqual(['text>1: |Sing', 'item: Point']);
+    expect(shapeOf(x)).toEqual(['text: {i=1}|Sing', 'k1: Muse', 'item: Point']);
+    x.dispatch(x.state.tr.setSelection(TextSelection.create(x.state.doc, 9)));
+    press(x, 'Tab');
+    expect(shapeOf(x)[1]).toBe('k1: {i=1}M|use');
     x.dispatch(x.state.tr.setSelection(TextSelection.atEnd(x.state.doc)));
     for (let i = 0; i < 10; i++) press(x, 'Tab');
-    expect(shapeOf(x)[1]).toBe('item>8: Point|');
+    expect(shapeOf(x)[2]).toBe('item>8: Point|');
     // Shift+Tab with no indent to take away does nothing.
     const y = at(['text: |Sing']);
     press(y, 'Tab', { shiftKey: true });
