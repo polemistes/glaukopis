@@ -52,3 +52,28 @@ describe('the parts of the window', () => {
     expect(come).toEqual(told.sort());
   });
 });
+
+// A thread of its own has no runes: a file with them, reached from one, stops the whole thread as it starts, and no test of
+// the window sees that. The search through everything, the history and the writing of the Org form run so.
+it('what runs in a thread of its own reaches no file that keeps state for the window', () => {
+  const all = new Map(files);
+  const reached = (from: string): string[] => {
+    const seen = new Set([from]);
+    const queue = [from];
+    for (let at = queue.shift(); at; at = queue.shift())
+      for (const { to, types, later } of all.get(at) ?? [])
+        if (!types && !later && !seen.has(to)) {
+          seen.add(to);
+          queue.push(to);
+        }
+    return [...seen];
+  };
+  const threads = [...all.keys()].filter((file) => file.endsWith('.worker.ts'));
+  expect(threads.length).toBeGreaterThan(0);
+  const withState = threads.flatMap((thread) =>
+    reached(thread)
+      .filter((file) => /\.svelte(\.ts)?$/.test(file))
+      .map((file) => `${short(thread)} reaches ${short(file)}`),
+  );
+  expect(withState).toEqual([]);
+});

@@ -8,7 +8,6 @@ import * as Y from 'yjs';
 import type { Numbering, NumberSaid } from '$lib/api/numberings';
 import type { Step } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
-import { walkDocument } from '../document';
 import { FORM, raiseForm } from '../form';
 import {
   countsItself,
@@ -24,6 +23,7 @@ import { holding, numberingsReaching, type Reached } from '../numberings-reach';
 import { numberingsTurnedIn, numbersSaidIn, saysSame, withIds } from '../numberings-read';
 import { turnedFor } from '../numberings-turned';
 import type { Project } from '../project.svelte';
+import { isWithoutText } from '../standing';
 import { readBody } from '../text';
 
 /** What is kept of the numberings of an element, as the document has it now, within a change too. */
@@ -66,20 +66,31 @@ function ownerOf(p: Project, element: string, id: string): string {
 /**
  * A numbering that reaches an element, as it stands where the text of that begins: a stretch goes on from the texts before
  * it, so that one that was started there is given as one that is started at the top, and one that was stopped as one that
- * is not. An element that is not in the text of its document has no texts before it.
+ * is not. An element that is not under the one that the numbering belongs to has no texts before it.
+ *
+ * The texts before it are those of the tree in its order, without what is left out of the text with all under it. That is the
+ * order of the document but where its type has a part stand elsewhere than in the tree. The walk of a document itself
+ * (`document.ts`) is not asked: it knows the names of the parts, and with them the words of the window, which what reads
+ * texts in a thread of its own, as the search does, cannot have (`earlier/` brings this file there).
  */
 function asItBegins(p: Project, element: string, of: Numbering): Numbering {
   const owner = ownerOf(p, element, of.id);
+  const tree = p.tree(owner);
+  if (!tree.sequence.includes(element)) return of;
   let on = !of.chosen;
-  let isThere = false;
-  walkDocument(p, owner, ({ id }) => {
-    isThere ||= id === element;
-    if (isThere) return;
+  const out = new Set<string>();
+  for (const id of tree.sequence) {
+    if (id === element) break;
+    const over = tree.parent.get(id);
+    if ((!!over && out.has(over)) || (id !== owner && isWithoutText(p.node(id)))) {
+      out.add(id);
+      continue;
+    }
     const its = numberingsReaching(p, id, [of]).find((one) => one.of.id === of.id);
-    if (!its || its.off || (its.at ?? owner) !== owner) return;
+    if (!its || its.off || (its.at ?? owner) !== owner) continue;
     for (const one of standingIn(p.blocksOf(id), of, on)) if (!one.text) on = one.after;
-  });
-  return isThere && on === !!of.chosen ? { ...of, chosen: on ? undefined : true } : of;
+  }
+  return on === !!of.chosen ? { ...of, chosen: on ? undefined : true } : of;
 }
 
 /** Gives an element numberings of its own, last among those that it has. */
