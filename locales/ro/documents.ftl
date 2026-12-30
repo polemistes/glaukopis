@@ -9,7 +9,7 @@ documents-title-into = Importă în „{ $name }”
 documents-title-element = Importă în acest element
 documents-title-project = Importă un document
 documents-reading = Se citește { $file }…
-documents-no-pandoc = Fișierele de acest fel sunt citite de Pandoc, care nu este instalat sau nu a putut fi găsit. Unde se află se poate spune în setări.
+documents-no-pandoc = Fișierele de acest tip sunt citite de Pandoc, care nu este instalat sau nu a putut fi găsit. Unde se află se poate spune în setări.
 documents-unread = Fișierul nu s-a putut citi.
 documents-title = Titlu
 # What a document made of a file is called when the file has no title.
@@ -22,7 +22,7 @@ documents-heading-depth = Titlu { $depth }
 
 ## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
 
-documents-numbers = Lasă afară numerele ({ $count })
+documents-numbers = Omite numerele ({ $count })
 # In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
 documents-numbers-no-name = fără nume
 

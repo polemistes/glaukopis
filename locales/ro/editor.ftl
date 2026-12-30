@@ -56,9 +56,9 @@ editor-dragged-cannot-stand = Ce s-a tras nu poate sta aici
 editor-tab = Tabulator
 editor-page-break = Sfârșit de pagină
 editor-column-break = Sfârșit de coloană
-editor-paragraph-kind = Fel de paragraf
+editor-paragraph-kind = Tip de paragraf
 # Said of the button that shows the kind of paragraph the cursor is in.
-editor-paragraph-kind-now = Fel de paragraf: { $kind }
+editor-paragraph-kind-now = Tip de paragraf: { $kind }
 
 ## The menus of the kinds of paragraph and of words: those of the document, and under them those
 ## of the other document types, by type. And a kind of the writer's own, in its dialog.
@@ -66,11 +66,11 @@ editor-paragraph-kind-now = Fel de paragraf: { $kind }
 # A submenu with the document types that have kinds which the document lacks, each with those.
 editor-kinds-of-types = Alte tipuri de document
 editor-kinds-mixed = Amestecate
-editor-kinds-make = Fă un fel…
-editor-kinds-change-own = Modifică un fel propriu…
+editor-kinds-make = Fă un tip de paragraf…
+editor-kinds-change-own = Modifică un tip propriu…
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Aspect
-editor-words-make = Fă un fel de cuvinte…
+editor-words-make = Fă un tip de cuvinte…
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Cuvinte simple
 # The language of a passage, from a word to many paragraphs: it has no look of its own.
@@ -82,10 +82,10 @@ editor-language-tag = Codul limbii
 editor-language-no-tag = Acesta nu este un cod de limbă: un cod este de felul „grc”, „la” sau „de-CH”.
 editor-language-unnamed = O limbă pentru care sistemul nu are nume: codul se păstrează așa cum este scris.
 editor-language-suggested = Limbi citate des
-editor-own-kind-new = Un fel propriu
-editor-own-kind-change = Modifică felul
+editor-own-kind-new = Un tip propriu
+editor-own-kind-change = Modifică tipul
 editor-own-kind-name = Nume
-editor-own-kind-name-taken = Există deja un fel cu acest nume.
+editor-own-kind-name-taken = Există deja un tip cu acest nume.
 editor-own-kind-based-on = Bazat pe
 editor-own-kind-look = Aspect
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
@@ -97,15 +97,15 @@ editor-kind-printed = Se tipărește
     .also = notă, ciornă, ascuns
 editor-kind-as-written = Păstrat cum e scris
     .also = cod, literal, spații
-editor-kind-menu = Meniul Fel de paragraf
-editor-kind-words-menu = Meniul Fel de cuvinte
+editor-kind-menu = Meniul Tip de paragraf
+editor-kind-words-menu = Meniul Tip de cuvinte
 editor-own-kind-create = Creează
-editor-own-kind-delete-title = Ștergeți felul „{ $name }”?
+editor-own-kind-delete-title = Ștergeți tipul „{ $name }”?
 editor-own-kind-delete-message = { $count ->
-    [0] Niciun text nu este de acest fel.
-    [one] Ce este de acest fel într-un element rămâne cum este și se așază ca text în documente.
-    [few] Ce este de acest fel în { $count } elemente rămâne cum este și se așază ca text în documente.
-   *[other] Ce este de acest fel în { $count } de elemente rămâne cum este și se așază ca text în documente.
+    [0] Niciun text nu este de acest tip.
+    [one] Ce este de acest tip într-un element rămâne cum este și apare ca text în documente.
+    [few] Ce este de acest tip în { $count } elemente rămâne cum este și apare ca text în documente.
+   *[other] Ce este de acest tip în { $count } de elemente rămâne cum este și apare ca text în documente.
 }
 
 ## Citing, notes, and what is put into the text.
@@ -223,8 +223,8 @@ editor-note-place-end = La sfârșitul textului
 editor-note-placeholder = Textul notei
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-editor-words-kind = Fel de cuvinte
-editor-words-kind-now = Fel de cuvinte: { $kind }
+editor-words-kind = Tip de cuvinte
+editor-words-kind-now = Tip de cuvinte: { $kind }
 editor-marks = Marcaje
 # The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
 editor-more = Mai mult

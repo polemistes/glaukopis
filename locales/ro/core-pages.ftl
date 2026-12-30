@@ -3,7 +3,7 @@
 # What could not be found, in error-not-found: "not found: the pages of the document".
 core-pages-the-pages = paginile documentului
 core-pages-stopped = Paginile nu se mai fac.
-core-pages-time = Facerea paginilor a durat mai mult decât are voie și a fost oprită.
+core-pages-time = Crearea paginilor a durat mai mult decât are voie și a fost oprită.
 core-pages-memory = Paginile au luat mai multă memorie decât au voie și au fost oprite.
 # $message: why, as the system or the program said it, in English.
 core-pages-ended = Paginile nu s-au putut face: { $message }
@@ -12,12 +12,12 @@ core-pages-not-started = Paginile nu s-au putut face: procesul care le face nu s
 # The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
 core-pages-design-unread = Macheta nu s-a putut citi, și se folosește cea implicită: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.
-core-pages-change-unread = O modificare a felului cum arată documentul nu s-a putut citi și este lăsată afară: { $path }
+core-pages-change-unread = O modificare a felului în care arată documentul nu s-a putut citi și este omisă: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.
 core-pages-nowhere = { $count ->
-    [one] O trimitere din text la o pagină este la ceva ce nu stă pe nicio pagină. Este așezată ca ?.
-    [few] { $count } trimiteri din text la pagini sunt la ceva ce nu stă pe nicio pagină. Sunt așezate ca ?.
-   *[other] { $count } de trimiteri din text la pagini sunt la ceva ce nu stă pe nicio pagină. Sunt așezate ca ?.
+    [one] O trimitere din text la o pagină se referă la ceva ce nu stă pe nicio pagină. Apare ca ?.
+    [few] { $count } trimiteri din text la pagini se referă la ceva ce nu stă pe nicio pagină. Apar ca ?.
+   *[other] { $count } de trimiteri din text la pagini se referă la ceva ce nu stă pe nicio pagină. Apar ca ?.
 }
 # Where a PDF was asked for.
 core-pages-none = Documentul nu are pagini.
@@ -42,7 +42,7 @@ core-pages-archive-shading = { $page ->
    *[other] Nu se poate face un PDF/A: o imagine de la pagina { $page } are un gradient care se repetă sau merge în cerc, ceea ce un asemenea fișier nu poate avea.
 }
 # A special ink is an ink of its own, printed by its name. $name: its name.
-core-pages-archive-ink = Nu se poate face un PDF/A: culoarea spot „{ $name }” este definită în două feluri.
+core-pages-archive-ink = Nu se poate face un PDF/A: culoarea spot „{ $name }” este definită în două moduri.
 core-pages-archive-too-large = Nu se poate face un PDF/A: documentul este mai mare decât poate fi un asemenea fișier.
 core-pages-archive-not-made = Din acest document nu s-a putut face un PDF/A.
 # A file that was to be the profile of a press is far larger than any such is.

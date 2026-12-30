@@ -33,7 +33,7 @@ doing-after-run = După „{ $name }”
 doing-add-before = Adaugă o pagină înainte
     .also = nouă, inserează, în plus
 # A new page after it with the same boxes, empty.
-doing-duplicate = Dublează
+doing-duplicate = Duplică
     .also = copiază, aceleași casete, pagină nouă
 doing-earlier = Mută mai în față
     .also = ordine, înainte, prima
@@ -45,7 +45,7 @@ doing-later = Mută mai în spate
 doing-cut = Taie
     .also = mută, decupează
 doing-copy = Copiază
-    .also = dublează, din nou, la fel
+    .also = duplică, dublează, din nou, la fel
 doing-paste = Lipește
     .also = inserează
 doing-delete = Șterge

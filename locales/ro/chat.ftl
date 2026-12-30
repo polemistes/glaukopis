@@ -3,7 +3,7 @@
 chat-title = Discuție
 chat-between = Între document și discuție
 chat-none = Niciun mesaj încă
-chat-none-detail = Ce se scrie aici este văzut de toți cei care au documentul și se păstrează cu el. Nu face niciodată parte din text.
+chat-none-detail = Ce se scrie aici este văzut de toți cei cu care este partajat documentul și se păstrează cu el. Nu face niciodată parte din text.
 chat-write = Scrieți un mesaj
 chat-send = Trimite
 chat-someone = Cineva

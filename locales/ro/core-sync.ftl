@@ -41,7 +41,7 @@ core-sync-server-full-notes = { $count ->
    *[other] Serverul este plin. { $count } de fișiere din ce ați adunat nu sunt pe celelalte dispozitive ale dumneavoastră.
 }
 core-sync-file-not-sent = „{ $name }” nu s-a putut trimite serverului. { $why }
-core-sync-file-not-fetched = „{ $name }” nu s-a putut lua de pe server. { $why }
+core-sync-file-not-fetched = „{ $name }” nu s-a putut descărca de pe server. { $why }
 core-sync-file-not-as-named = Ce a dat serverul nu este fișierul cerut: s-a stricat pe drum sau acolo unde este păstrat.
 # The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Fără titlu

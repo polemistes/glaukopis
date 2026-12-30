@@ -3,38 +3,38 @@
 
 ## Making a document.
 
-core-export-picture-missing = Imaginea „{ $name }” nu este pe acest calculator și este lăsată afară.
+core-export-picture-missing = Imaginea „{ $name }” nu este pe acest calculator și este omisă.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
-    [one] Fișierul unei imagini nu s-a putut pune acolo unde se face documentul, iar imaginea este lăsată afară din el: { $error }
-    [few] Fișierele a { $count } imagini nu s-au putut pune acolo unde se face documentul, iar imaginile sunt lăsate afară din el: { $error }
-   *[other] Fișierele a { $count } de imagini nu s-au putut pune acolo unde se face documentul, iar imaginile sunt lăsate afară din el: { $error }
+    [one] Fișierul unei imagini nu s-a putut pune acolo unde se face documentul, iar imaginea este omisă din el: { $error }
+    [few] Fișierele a { $count } imagini nu s-au putut pune acolo unde se face documentul, iar imaginile sunt omise din el: { $error }
+   *[other] Fișierele a { $count } de imagini nu s-au putut pune acolo unde se face documentul, iar imaginile sunt omise din el: { $error }
 }
 core-export-cover-left-out = Imaginea copertei nu s-a putut pune acolo unde se face cartea, iar cartea nu are copertă: { $error }
 core-export-pages-uncounted = Unele pagini nu se numără. Acest tip de fișier numără fiecare pagină, așa că numerele de după ele sunt mai mari decât pe pagini.
 core-export-astray = { $count ->
-    [one] O trimitere din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Este așezată ca [?].
-    [few] { $count } trimiteri din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Sunt așezate ca [?].
-   *[other] { $count } de trimiteri din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Sunt așezate ca [?].
+    [one] O trimitere din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Apare ca [?].
+    [few] { $count } trimiteri din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Apar ca [?].
+   *[other] { $count } de trimiteri din text se referă la ceva ce nu se paginează, sau la numărul a ceva ce nu are număr. Apar ca [?].
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
-    [one] Un număr din { $name } este lăsat afară.
-    [few] { $count } numere din { $name } sunt lăsate afară.
-   *[other] { $count } de numere din { $name } sunt lăsate afară.
+    [one] Un număr din { $name } este omis.
+    [few] { $count } numere din { $name } sunt omise.
+   *[other] { $count } de numere din { $name } sunt omise.
 }
 core-export-left-annotations = { $count ->
-    [one] O adnotare este lăsată afară.
-    [few] { $count } adnotări sunt lăsate afară.
-   *[other] { $count } de adnotări sunt lăsate afară.
+    [one] O adnotare este omisă.
+    [few] { $count } adnotări sunt omise.
+   *[other] { $count } de adnotări sunt omise.
 }
 core-export-left-boxes = { $count ->
-    [one] Ce arată o casetă pe pagini este lăsat afară.
-    [few] Ce arată { $count } casete pe pagini este lăsat afară.
-   *[other] Ce arată { $count } de casete pe pagini este lăsat afară.
+    [one] Ce arată o casetă pe pagini este omis.
+    [few] Ce arată { $count } casete pe pagini este omis.
+   *[other] Ce arată { $count } de casete pe pagini este omis.
 }
 # Of a numbering of the lines as they fall on the pages; $name: what it is called.
-core-export-left-lines = Numerele din { $name } sunt lăsate afară.
+core-export-left-lines = Numerele din { $name } sunt omise.
 # A numbering without a name, by what it numbers.
 core-export-numbers-passages = Pasaje
 core-export-numbers-paragraphs = Paragrafe
@@ -71,7 +71,7 @@ core-export-formula-unexpected = { $what } nu era așteptat acolo unde stă.
 core-export-formula-unreadable = Formula nu s-a putut citi.
 core-export-formula-too-long = Formula este prea lungă.
 # In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
-core-export-formula-as-written = „{ $formula }” este așezată cum a fost scrisă. { $problem }
+core-export-formula-as-written = „{ $formula }” apare cum a fost scrisă. { $problem }
 
 ## Reference styles.
 
@@ -79,7 +79,7 @@ core-export-style-bad-id = „{ $id }” nu poate fi identificatorul unui stil
 core-export-not-a-style = Acesta nu este un stil: { $error }.
 core-export-not-a-style-begin = Acesta nu este un stil: nu începe cu <style>.
 core-export-dependent-style = Acest stil doar numește un alt stil, din care își ia forma. Luați-l pe acela după numele lui.
-core-export-style-unreadable = Stilul nu s-a putut citi înapoi.
+core-export-style-unreadable = Stilul nu s-a putut reciti.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
 core-export-style-held-unread = Stilul de citare păstrat în document nu s-a putut citi, iar în locul lui se folosește Harvard. { $error }
 core-export-style-needs-name = Un stil are nevoie de un nume.

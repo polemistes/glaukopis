@@ -68,7 +68,7 @@ adjust-group-tones = Culori
 adjust-group-caption = Legendă
 adjust-group-ruled = Linii
 adjust-group-cells = Celule
-adjust-group-point = Cifre aliniate
+adjust-group-point = Alinierea cifrelor
 adjust-group-inside = Spațiu înăuntru
 adjust-group-columns = Coloane
 adjust-group-places = Loc
@@ -82,7 +82,7 @@ adjust-group-spine = Lățimea cotorului
 adjust-group-captions = Legende
 adjust-group-choices = Alegeri
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
-adjust-group-kind = Fel de paragraf
+adjust-group-kind = Tip de paragraf
 # All styles that the document has, each opening what can be said of it.
 adjust-group-styles = Stiluri
     .also = aspecte, formate, formatare
@@ -280,7 +280,7 @@ adjust-sign-room = Spațiu după el
     .also = marcator
 adjust-sign-apart = În afara textului
     .also = număr agățat
-adjust-sign-over = Pe un rând al lui
+adjust-sign-over = Pe un rând propriu
     .also = deasupra
 # What stands about the words of a kind of paragraph or of words, as a parenthesis or a quotation mark, and is no part of the text.
 adjust-sign-before = Semn înainte
@@ -307,7 +307,7 @@ adjust-authors-over = Deasupra numelui
 adjust-authors-nowhere = Nicăieri
 adjust-short = Colontitlu
     .also = titlu curent, titlu scurt, antet
-adjust-run-in = Titlu în rând
+adjust-run-in = Titlu în rând cu textul
     .also = titlu în text, titlu lateral
 adjust-run-room = Spațiu înaintea acelui text
 # The same of a paragraph, as the name of a speaker, whose speech goes on on the line of it.
@@ -467,7 +467,7 @@ adjust-line-colour = Culoarea liniilor
     .also = linie
 adjust-cell-room = Spațiu deasupra și dedesubt
     .also = marginile celulei
-adjust-cell-sides = Spațiu în părți
+adjust-cell-sides = Spațiu lateral
     .also = marginile celulei
 adjust-cell-stands = Aliniere verticală
     .also = sus, mijloc, jos
@@ -603,13 +603,13 @@ adjust-heading = Titlu
 # A box is no higher than the text in it. A switch.
 adjust-as-content = Înaltă cât textul ei
 # The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
-adjust-continued-on = Continuare la pagina
+adjust-continued-on = Continuare în pagina
 # What that line says, in a field under the switch: words with the number of the page in them.
 adjust-continued-on-says = Cuvinte
-    .also = continuă la pagina
+    .also = continuă în pagina, continuare la pagina
 adjust-continued-from = Urmare din pagina
 adjust-continued-from-says = Cuvinte
-    .also = continuare de la pagina
+    .also = urmare din pagina, continuare de la pagina
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Micșorează ca să încapă, până la
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
@@ -717,7 +717,7 @@ adjust-design-cover = Copertă
 
 ## The spine of the book that a cover is for.
 
-adjust-spine-pages = Paginile cărții
+adjust-spine-pages = Numărul de pagini
     .also = număr de pagini, volum
 adjust-spine-paper = Gramajul hârtiei
     .also = g/m², greutatea hârtiei
@@ -739,5 +739,5 @@ adjust-design-over = Cuvinte peste imagine
 adjust-design-spot = Imagine și cuvinte
 adjust-design-around = În jurul unei imagini
 # A page of three columns with a quotation from the text in large letters over them.
-adjust-design-quote = Citat scos în față
+adjust-design-quote = Citat scos în evidență
 adjust-design-contents = Cuprins

@@ -12,4 +12,4 @@ core-notebook-shared-empty = nu s-a partajat nimic
 # A file another app handed over could not be read from it; $name is what the other app calls the file.
 core-notebook-shared-unread = { $name } nu s-a putut citi
 # Firefox was set up, and what was written was read back otherwise; $found is the file or key of the registry, or the path it held.
-core-notebook-firefox-not-read-back = ce s-a scris pentru Firefox nu s-a citit la loc cum a fost scris: { $found }
+core-notebook-firefox-not-read-back = la recitire, ce s-a scris pentru Firefox nu era cum a fost scris: { $found }

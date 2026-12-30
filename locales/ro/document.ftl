@@ -18,7 +18,7 @@ document-references-and-notes = Referințe și note
 document-contents = Cuprins
 document-figure = Figura
 # The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
-document-continued-on = Continuare la pagina
+document-continued-on = Continuare în pagina
 document-continued-from = Urmare din pagina
 document-fig = Fig.
 document-figures = Figuri

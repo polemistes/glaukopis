@@ -16,7 +16,7 @@ ocr-no-language = Tesseract nu are date pentru limba „{ $language }”.
 ocr-no-languages = Tesseract nu are date pentru nicio limbă. Importați una din Setări › Programe sau instalați una cu gestionarul de pachete al sistemului, precum tesseract-data-eng pe Arch.
 ocr-not-pdf = „{ $file }” nu este un PDF.
 ocr-no-pages = „{ $file }” nu are pagini.
-ocr-locked = „{ $file }” este încuiat cu o parolă, iar paginile lui nu se pot desena.
+ocr-locked = „{ $file }” este blocat cu o parolă, iar paginile lui nu se pot desena.
 ocr-unreadable = „{ $file }” nu s-a putut citi ca PDF. Poate fi stricat.
 ocr-page-not-drawn = Pagina { $page } nu s-a putut desena.
 ocr-no-such-page = PDF-ul nu are pagina { $page }: are { $pages }.
@@ -32,9 +32,9 @@ ocr-child-not-started = „{ $file }” nu s-a putut citi, fiindcă nu s-a putut
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = PDF-ul este încuiat și nu poate primi text căutabil. Textul lui poate fi totuși adus într-un document ca elemente.
+ocr-searchable-locked = PDF-ul este blocat și nu poate primi text căutabil. Textul lui poate fi totuși adus într-un document ca elemente.
 ocr-searchable-unreadable = PDF-ul nu a putut primi text căutabil: { $message }
-ocr-not-whole = ce s-a făcut nu s-a citit înapoi întreg și nu a fost păstrat.
+ocr-not-whole = la recitire, ce s-a făcut nu era întreg, așa că nu a fost păstrat.
 
 ## What the one who reads a PDF should know, before the elements are made.
 

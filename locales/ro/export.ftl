@@ -7,12 +7,12 @@ export-kind = Tip de fișier
 export-pdf-about = Așa cum se tipărește
 export-docx-about = Ce cer cele mai multe edituri și reviste
 export-odt-about = Pentru LibreOffice Writer și altele
-export-latex-about = De așezat cu LuaLaTeX sau XeLaTeX
+export-latex-about = De paginat cu LuaLaTeX sau XeLaTeX
 export-markdown-about = Text simplu, cu citările drept chei
 export-html = Pagină web
 export-html-about = Un singur fișier, de citit într-un browser
 export-epub = Carte electronică
-export-epub-about = EPUB, pentru cititoarele de cărți electronice și aplicațiile care le citesc; textul îl așază cititorul
+export-epub-about = EPUB, pentru cititoarele de cărți electronice și aplicațiile care le citesc; textul îl așază aparatul sau aplicația
 export-biblatex = Păstrează citările drept comenzi BibLaTeX
 export-biblatex-hint = Referințele se scriu într-un fișier .bib lângă fișier. Stilul de citare este atunci cel din BibLaTeX cel mai apropiat de cel ales.
 
@@ -31,7 +31,7 @@ export-breaks = Sfârșituri de pagină
 export-columns = Coloane
 export-columns-one = Una
 export-fields = Câmpuri
-export-as-fields = Ca câmpuri
+export-as-fields = Drept câmpuri
 export-as-words = Ca text
 export-notes = Notele de pe margine
 export-as-footnotes = Ca note de subsol
@@ -43,7 +43,7 @@ export-boxes-near = Lângă text
 # Each as paragraphs of the text.
 export-boxes-text = În text
 export-annotations = Adnotări
-export-left-out = Lăsate afară
+export-left-out = Omise
 export-in-line = În rând
 # The lines are counted by the program that opens the file.
 export-counted-word = Numerele rândurilor din Word
@@ -71,7 +71,7 @@ export-run = Exportă…
 export-working = Se face fișierul…
 export-failed = Fișierul nu s-a putut face.
 export-stop = Oprește
-export-stopped = Facerea a fost oprită. Nu s-a scris niciun fișier.
+export-stopped = Crearea fișierului a fost oprită. Nu s-a scris niciun fișier.
 # Under the name of the file that was made: another file made with it.
 export-also = cu { $file }
 export-missing = { $count ->
@@ -142,8 +142,16 @@ export-lack-pages = { $count ->
    *[other] Paginile { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: o imagine, { $name }, are { $dots } puncte pe inch, iar o tipografie cere { $asked }.
-export-lack-not-sharp-nameless = { $pages }: o imagine are { $dots } puncte pe inch, iar o tipografie cere { $asked }.
+export-lack-not-sharp = { $pages }: o imagine, { $name }, are { $dots ->
+    [one] { $dots } punct
+    [few] { $dots } puncte
+   *[other] { $dots } de puncte
+} pe inch, iar o tipografie cere { $asked }.
+export-lack-not-sharp-nameless = { $pages }: o imagine are { $dots ->
+    [one] { $dots } punct
+    [few] { $dots } puncte
+   *[other] { $dots } de puncte
+} pe inch, iar o tipografie cere { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: ceva ajunge până la { $sides } a paginii, unde nu este bleed.
 export-lack-edge-nowhere = { $pages }: ceva ajunge până la { $sides } a paginii, iar paginile nu au bleed.
@@ -177,8 +185,8 @@ export-short-past-nameless = Pagina { $page }: { $kind ->
     [picture] o imagine
    *[text] un text
 } trece de marginea de jos a paginii.
-export-short-past-turned = Pagina { $page }: un tabel culcat din „{ $name }” trece de marginea laterală a paginii.
-export-short-past-turned-nameless = Pagina { $page }: un tabel culcat trece de marginea laterală a paginii.
+export-short-past-turned = Pagina { $page }: un tabel rotit din „{ $name }” trece de marginea laterală a paginii.
+export-short-past-turned-nameless = Pagina { $page }: un tabel rotit trece de marginea laterală a paginii.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 export-short-past-wide = Pagina { $page }: o ecuație din „{ $name }” este mai lată decât caseta ei și trece de marginea casetei.
 export-short-past-wide-nameless = Pagina { $page }: o ecuație este mai lată decât caseta ei și trece de marginea casetei.
@@ -207,7 +215,7 @@ export-booklet-move = Mută paginile dinăuntru spre pliu
 # Under it: when that is needed. A booklet that is not cut needs nothing moved.
 export-booklet-move-when = Pentru o broșură care se taie după ce este capsată.
 # How the paper's thickness is said: the field beside it is its weight, or its thickness.
-export-booklet-by = Spune prin
+export-booklet-by = Se indică prin
 export-booklet-weight = Gramaj
 export-booklet-thickness = Grosime
 # Grams a square metre, as a pack of paper says its weight.

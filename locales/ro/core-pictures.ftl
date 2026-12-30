@@ -1,7 +1,7 @@
 # What the core says of the store of pictures, in English.
 # See locales/README.md.
 
-core-pictures-not-a-picture = fișierul nu este o imagine de un fel care se poate folosi: PNG, JPEG, SVG, GIF, WebP, TIFF sau BMP
+core-pictures-not-a-picture = fișierul nu este o imagine de un tip care se poate folosi: PNG, JPEG, SVG, GIF, WebP, TIFF sau BMP
 core-pictures-unreadable = imaginea nu s-a putut citi: { $error }
 core-pictures-not-as-asked = ce a sosit nu este imaginea care a fost cerută
 core-pictures-too-large = imaginea are peste { $most } MB, cât poate avea cel mult o imagine

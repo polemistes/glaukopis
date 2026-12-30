@@ -28,7 +28,7 @@ io-creating-temporary = la crearea unui dosar temporar
 io-opening = la deschiderea { $path }
 io-removing = la ștergerea { $path }
 io-copying = la copierea { $path }
-io-flushing = la golirea { $path }
+io-flushing = la încheierea scrierii în { $path }
 io-replacing = la înlocuirea { $path }
 io-backing-up = la copierea de siguranță a { $path }
 io-setting-aside = la punerea deoparte a { $path }
@@ -55,19 +55,19 @@ network-wait = { $host } ne cere să așteptăm înainte de a întreba din nou
 network-status = { $host } a răspuns cu o eroare ({ $status })
 # $most is in megabytes.
 network-too-large = { $host } a răspuns cu mai mult decât primește Glaukopis ({ $most } MB)
-network-tls = nu s-a putut face o legătură sigură cu { $host }: poate că certificatul lui nu este recunoscut pe acest dispozitiv, sau ceva dintre ele, precum un proxy sau un firewall, stă în cale
+network-tls = nu s-a putut face o legătură sigură cu { $host }: poate că certificatul lui nu este considerat de încredere pe acest dispozitiv, sau ceva de pe drum, precum un proxy sau un firewall, stă în cale
 network-redirects = { $host } a trimis întrebarea de la o adresă la alta de prea multe ori
 network-stalled = răspunsul de la { $host } s-a oprit pe drum
 network-not-understood = { $host } a răspuns într-un fel care nu s-a putut înțelege
 # What else went wrong; what was said of it is in the log of the run.
 network-failed = { $host } nu a putut fi întrebat; jurnalul rulării spune de ce
 # A way of asking, GET or POST, that the application does not use.
-network-method = { $method } nu este un fel de cerere folosit aici
+network-method = { $method } nu este un tip de cerere folosit aici
 
 ## When the application is opened a second time.
 
 core-in-use-title = Glaukopis este deja deschis
-core-in-use = Glaukopis este deja deschis și lucrează în { $path }. Numai unul poate lucra acolo o dată, ca să nu scrie fiecare peste ce a scris celălalt. Continuați în cel care este deschis.
+core-in-use = Glaukopis este deja deschis și lucrează în { $path }. Acolo nu poate lucra decât unul singur la un moment dat, ca să nu scrie fiecare peste ce a scris celălalt. Continuați în cel care este deschis.
 
 ## When the application cannot start: its data cannot be made or read.
 

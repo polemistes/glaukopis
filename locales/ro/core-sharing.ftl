@@ -6,7 +6,7 @@
 core-sharing-enter-address = Introduceți adresa serverului.
 core-sharing-no-spaces = Adresa unui server nu are spații în ea.
 # The scheme is what was typed before "://".
-core-sharing-scheme = Un server se atinge prin http sau https, nu prin „{ $scheme }”.
+core-sharing-scheme = La un server se ajunge prin http sau https, nu prin „{ $scheme }”.
 core-sharing-not-an-address = Aceasta nu arată a adresă de server.
 core-sharing-no-server = Nu este niciun server Glaukopis la { $host }. Verificați adresa cu cel care v-a dat-o.
 core-sharing-no-answer-behind = { $host } există, dar serverul din spatele lui nu răspunde
@@ -52,7 +52,7 @@ core-sharing-many-computers = Sunt deja sincronizate șaisprezece dispozitive, c
 core-sharing-many-codes = Sunt deja cinci coduri deschise; retrageți unul.
 core-sharing-no-computer = Nu există un asemenea dispozitiv printre cele sincronizate.
 core-sharing-no-computer-name = Dispozitivul nu are nume.
-core-sharing-bad-kind = Felul unui document are între una și șaisprezece litere mici.
+core-sharing-bad-kind = Tipul unui document are între una și șaisprezece litere mici.
 core-sharing-bad-document = Identificatorul documentului nu este unul pe care serverul să-l poată folosi.
 core-sharing-many-documents = Serverul păstrează atâtea documente pentru aceste dispozitive câte are voie.
 core-sharing-not-an-exchange = Serverul nu a putut citi ce s-a trimis.
@@ -67,13 +67,13 @@ core-sharing-picture-too-large = { $host } nu primește o imagine atât de mare.
 core-sharing-picture-larger = O imagine este mai mare decât primește { $host } (cel mult { $most } MB) și nu ajunge la ceilalți.
 core-sharing-picture-not-sent = O imagine nu s-a putut trimite: { $error }.
 core-sharing-picture-says = O imagine cu metadate nu a fost trimisă: { $name }.
-core-sharing-picture-not-fetched = O imagine nu s-a putut lua: { $error }.
+core-sharing-picture-not-fetched = O imagine nu s-a putut descărca: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = Un fișier dat de { $host } nu este cel pe care îl înșira: s-a stricat pe drum sau acolo unde este păstrat.
+core-sharing-picture-not-as-listed = Un fișier dat de { $host } nu este cel din lista lui: s-a stricat pe drum sau acolo unde este păstrat.
 # The fonts that a document has with it. $name: the name of the file.
 core-sharing-font-larger = Fontul { $name } este mai mare decât primește { $host } (cel mult { $most } MB) și nu ajunge la ceilalți.
 core-sharing-font-not-sent = Fontul { $name } nu s-a putut trimite: { $error }.
-core-sharing-font-not-fetched = Fontul { $name } nu s-a putut lua: { $error }.
+core-sharing-font-not-fetched = Fontul { $name } nu s-a putut descărca: { $error }.
 
 ## Publishing and joining.
 

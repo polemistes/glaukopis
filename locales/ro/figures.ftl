@@ -127,11 +127,11 @@ figures-page-of = pagina cu { $what }
 figures-page-of-words = pagina cu „{ $words }”
 # The number that a numbering gives a place in the text, where only the pages know which: the name of the numbering, and the words.
 figures-number-of-words = { $name } la „{ $words }”
-figures-go-to = Mergi la ce se referă
+figures-go-to = Mergi la ținta trimiterii
 figures-pointed-gone = Ceea la ce se referă nu mai este în document
 # The same where it is there, but has no number, which the cross-reference is to show.
 figures-pointed-unnumbered = Ceea la ce se referă nu are număr
-figures-point-elsewhere = Referă-te la altceva…
+figures-point-elsewhere = Fă trimitere la altceva…
 
 ## Choosing what a cross-reference refers to.
 

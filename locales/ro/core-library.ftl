@@ -64,9 +64,9 @@ core-library-needs-name = Este nevoie de un nume.
 core-library-name-too-long = Numele acesta este prea lung.
 core-library-folder-in-itself = Un dosar nu poate fi pus în el însuși.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = Un fișier nu a fost dat referinței lui: nu mai este printre fișierele dumneavoastră.
-core-library-assign-reference-gone = „{ $name }” nu a fost dat referinței lui: nu mai aveți referința.
-core-library-assign-stored-gone = „{ $name }” nu a fost dat referinței lui: fișierul nu mai este unde se păstra, { $path }.
+core-library-assign-file-gone = Un fișier nu a fost atribuit referinței lui: nu mai este printre fișierele dumneavoastră.
+core-library-assign-reference-gone = „{ $name }” nu a fost atribuit referinței lui: nu mai aveți referința.
+core-library-assign-stored-gone = „{ $name }” nu a fost atribuit referinței lui: fișierul nu mai este unde se păstra, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } are litere care nu sunt în UTF-8, cum le scrie un editor care salvează în altă codificare. Se citesc ca � și așa vor fi scrise; fișierul cum era se păstrează ca { $aside } în același dosar.
 
@@ -74,9 +74,9 @@ core-library-not-utf8 = { $path } are litere care nu sunt în UTF-8, cum le scri
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = acest tip de fișier nu se arată în mic
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = „{ $name }” nu a fost luată printre fișiere: fișierul ei lipsește.
+core-library-picture-missing = „{ $name }” nu a fost preluată printre fișiere: fișierul ei lipsește.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = „{ $name }” nu a fost luată printre fișiere: fișierul ei nu este imaginea care era.
+core-library-picture-not-itself = „{ $name }” nu a fost preluată printre fișiere: fișierul ei nu este imaginea care era.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = { $most ->
     [one] Un fișier păstrează cel mult { $most } semn de carte.

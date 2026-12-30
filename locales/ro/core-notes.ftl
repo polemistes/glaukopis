@@ -21,11 +21,11 @@ core-notes-stopped = Citirea notelor a fost oprită.
 # $name is the note's name, or its file; $message says what went wrong.
 core-notes-unreadable = Nota „{ $name }” nu s-a putut citi: { $message }
 # $note is the note's name; $name the picture or file; $why one of the reasons below, or another.
-core-notes-picture-left-out = În nota „{ $note }”, „{ $name }” este lăsat afară: { $why }.
+core-notes-picture-left-out = În nota „{ $note }”, „{ $name }” este omis: { $why }.
 core-notes-file-unreadable = fișierul nu s-a putut citi
 core-notes-picture-outside = se află în afara dosarului care se citește, și se iau numai fișierele din acel dosar și de sub el
 core-notes-picture-not-found = nu a fost găsit în ce se citește
-core-notes-too-large = „{ $file }” este mai mare decât citește Glaukopis și este lăsat afară.
+core-notes-too-large = „{ $file }” este mai mare decât citește Glaukopis și este omis.
 core-notes-evernote-unreadable = „{ $file }” nu s-a putut citi ca export din Evernote: { $message }
 # $file is a file of OneNote, or a page of one; $message says what went wrong.
 core-notes-onenote-unreadable = „{ $file }” nu s-a putut citi ca fișier OneNote: { $message }
@@ -37,7 +37,7 @@ core-notes-onenote-time = a durat prea mult
 core-notes-onenote-memory = a luat mai multă memorie decât are voie
 core-notes-onenote-not-stored = OneNote nu l-a păstrat în fișier
 core-notes-encrypted = { $count ->
-    [one] { $count } notă cuprinde text pe care Evernote îl ține criptat. Acel text a fost lăsat afară.
-    [few] { $count } note cuprind text pe care Evernote îl ține criptat. Acel text a fost lăsat afară.
-   *[other] { $count } de note cuprind text pe care Evernote îl ține criptat. Acel text a fost lăsat afară.
+    [one] { $count } notă cuprinde text pe care Evernote îl ține criptat. Acel text a fost omis.
+    [few] { $count } note cuprind text pe care Evernote îl ține criptat. Acel text a fost omis.
+   *[other] { $count } de note cuprind text pe care Evernote îl ține criptat. Acel text a fost omis.
 }

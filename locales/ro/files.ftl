@@ -40,15 +40,15 @@ files-add-folder = Adaugă un dosar…
 files-add-folder-title = Adaugă un dosar
 files-more = Alte moduri de a adăuga
 files-taking-in = { $count ->
-    [one] Se ia un fișier…
-    [few] Se iau { $count } fișiere și dosare…
-   *[other] Se iau { $count } de fișiere și dosare…
+    [one] Se preia un fișier…
+    [few] Se preiau { $count } fișiere și dosare…
+   *[other] Se preiau { $count } de fișiere și dosare…
 }
-files-taking-in-progress = Se ia { $done } din { $count }: { $name }
+files-taking-in-progress = Se preia { $done } din { $count }: { $name }
 files-taken-in = { $count ->
-    [one] Un fișier luat
-    [few] { $count } fișiere luate
-   *[other] { $count } de fișiere luate
+    [one] Un fișier preluat
+    [few] { $count } fișiere preluate
+   *[other] { $count } de fișiere preluate
 }
 files-same = { $count ->
     [one] unul era deja aici
@@ -65,8 +65,8 @@ files-problems = { $count ->
     [few] { $count } nu s-au putut citi
    *[other] { $count } nu s-au putut citi
 }
-files-taken-none = Nu s-a luat nimic
-files-take-in-failed = Fișierele nu s-au putut lua
+files-taken-none = Nu s-a preluat nimic
+files-take-in-failed = Fișierele nu s-au putut prelua
 
 ## Empty, searched and filtered.
 
@@ -299,8 +299,8 @@ files-tally = { $name }: { $count ->
 files-go-through-head = Atribuie fișiere referințelor…
 files-go-through-chosen = { $count ->
     [one] Parcurge-l…
-    [few] Parcurge aceste { $count }…
-   *[other] Parcurge aceste { $count }…
+    [few] Parcurge cele { $count }…
+   *[other] Parcurge cele { $count }…
 }
 files-go-through-nothing = Fiecare fișier de aici aparține unei referințe
 files-folder-go-through = Parcurge fișierele neatribuite…
@@ -365,9 +365,9 @@ files-going-made-here = Făcută aici
 files-going-none = Niciunul dintre fișiere nu s-a putut parcurge.
 # The files the going-through did not reach, as when it was stopped: they keep no reference, and the bar offers them again.
 files-going-not-reached = { $count ->
-    [one] Un fișier nu a fost privit. Rămâne cum este, pentru altă dată.
-    [few] { $count } fișiere nu au fost privite. Rămân cum sunt, pentru altă dată.
-   *[other] { $count } de fișiere nu au fost privite. Rămân cum sunt, pentru altă dată.
+    [one] Un fișier nu a fost parcurs. Rămâne cum este, pentru altă dată.
+    [few] { $count } fișiere nu au fost parcurse. Rămân cum sunt, pentru altă dată.
+   *[other] { $count } de fișiere nu au fost parcurse. Rămân cum sunt, pentru altă dată.
 }
 files-going-counts = { $assign } de atribuit, { $later } mai târziu
 files-going-done = { $count ->
@@ -429,7 +429,7 @@ files-export-files-what = { $count ->
    *[other] Fișierele se scriu în dosarul pe care îl alegeți acum, sub numele referințelor lor, sau sub ale lor unde nu au referință.
 }
 files-export-bib = Cu un references.bib
-files-export-bib-hint = Lucrările cărora le aparțin fișierele, fiecare numindu-și fișierele acolo unde sunt scrise, astfel încât Zotero sau JabRef citesc dosarul întreg.
+files-export-bib-hint = Lucrările cărora le aparțin fișierele, fiecare numindu-și fișierele acolo unde sunt scrise, astfel încât Zotero sau JabRef să citească dosarul întreg.
 files-export-go = Alege dosarul…
 files-exporting = { $count ->
     [one] Se exportă un fișier…
@@ -458,7 +458,7 @@ files-exported-show = Arată
 files-export-failed = Fișierele nu s-au putut exporta
 files-reveal-failed = Dosarul nu s-a putut arăta
 files-export = Exportă…
-files-export-chosen = Exportă aceste { $count }…
+files-export-chosen = Exportă cele { $count }…
 files-export-all = Exportă toate fișierele…
 
 ## A file shown in a side of the window (2026-10-26).
@@ -539,9 +539,9 @@ files-remove-used = { $count ->
 }
 # Said when a font that documents are set in is to be removed.
 files-remove-used-font = { $count ->
-    [one] Un document este așezat cu el și va arăta altfel unde fontul nu este instalat.
-    [few] { $count } documente sunt așezate cu el și vor arăta altfel unde fontul nu este instalat.
-   *[other] { $count } de documente sunt așezate cu el și vor arăta altfel unde fontul nu este instalat.
+    [one] Un document îl folosește și va arăta altfel acolo unde fontul nu este instalat.
+    [few] { $count } documente îl folosesc și vor arăta altfel acolo unde fontul nu este instalat.
+   *[other] { $count } de documente îl folosesc și vor arăta altfel acolo unde fontul nu este instalat.
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
@@ -557,9 +557,9 @@ files-remove-many-used = { $count ->
    *[other] Printre ele sunt imagini din { $count } de documente, care nu vor arăta nimic în locul lor.
 }
 files-remove-many-used-font = { $count ->
-    [one] Un document este așezat cu un font dintre ele și va arăta altfel unde fontul nu este instalat.
-    [few] { $count } documente sunt așezate cu fonturi dintre ele și vor arăta altfel unde fonturile nu sunt instalate.
-   *[other] { $count } de documente sunt așezate cu fonturi dintre ele și vor arăta altfel unde fonturile nu sunt instalate.
+    [one] Un document folosește un font dintre ele și va arăta altfel acolo unde fontul nu este instalat.
+    [few] { $count } documente folosesc fonturi dintre ele și vor arăta altfel acolo unde fonturile nu sunt instalate.
+   *[other] { $count } de documente folosesc fonturi dintre ele și vor arăta altfel acolo unde fonturile nu sunt instalate.
 }
 files-remove-many-used-profile = { $count ->
     [one] Printre ele este profilul tipografiei pentru care se exportă un document, ceea ce nu se poate face fără el.
@@ -593,7 +593,7 @@ files-named-none = Numele erau deja după referințele lor
 
 # On the clipboard as a file, which a file manager or another program pastes; a picture as a picture too.
 files-copy = Copiază
-files-copy-chosen = Copiază aceste { $count }
+files-copy-chosen = Copiază cele { $count }
 # Of image snippets selected, their pictures.
 files-copy-images = { $count ->
     [one] Copiază imaginea

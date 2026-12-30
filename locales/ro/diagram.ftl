@@ -28,9 +28,9 @@ diagram-copied = { $count ->
    *[other] { $count } de elemente copiate, cu tot ce este sub ele
 }
 diagram-cut = { $count ->
-    [one] Un element este decupat: se mută acolo unde îl lipiți
-    [few] { $count } elemente sunt decupate: se mută acolo unde le lipiți
-   *[other] { $count } de elemente sunt decupate: se mută acolo unde le lipiți
+    [one] Un element este tăiat: se mută acolo unde îl lipiți
+    [few] { $count } elemente sunt tăiate: se mută acolo unde le lipiți
+   *[other] { $count } de elemente sunt tăiate: se mută acolo unde le lipiți
 }
 diagram-paste-here = Lipește aici
 diagram-nothing-copied = Nu este nimic copiat încă

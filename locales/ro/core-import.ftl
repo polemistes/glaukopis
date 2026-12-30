@@ -13,7 +13,7 @@ core-import-files = { $count ->
 ## Files of BibTeX and BibLaTeX.
 
 core-import-file-not-found = Fișierul „{ $name }” nu a fost găsit.
-core-import-empty-entry = Rândul { $line }: intrarea „{ $key }” este goală și a fost lăsată afară.
+core-import-empty-entry = Rândul { $line }: intrarea „{ $key }” este goală și a fost omisă.
 # Where in a file a reference that has no key was found.
 core-import-origin-line = rândul { $line }
 core-import-origin-key-line = { $key }, rândul { $line }
@@ -40,27 +40,27 @@ core-import-zotero-the-library = biblioteca { $id } din Zotero
 core-import-zotero-own-library = biblioteca proprie a utilizatorului din Zotero
 core-import-zotero-the-collection = colecția { $key } din Zotero
 core-import-zotero-unknown-base = Fișierul „{ $name }” nu a fost găsit. Zotero trimite la el dintr-un dosar ales de el, care nu este cunoscut aici.
-core-import-zotero-empty-item = Articolul { $key } din Zotero este gol și a fost lăsat afară.
+core-import-zotero-empty-item = Articolul { $key } din Zotero este gol și a fost omis.
 core-import-zotero-alone = { $count ->
-    [one] { $count } fișier sau notă stă în Zotero sub nicio referință și a fost lăsat afară.
-    [few] { $count } fișiere și note stau în Zotero sub nicio referință și au fost lăsate afară.
-   *[other] { $count } de fișiere și note stau în Zotero sub nicio referință și au fost lăsate afară.
+    [one] În Zotero, un fișier sau o notă nu ține de nicio referință: a rămas pe dinafară.
+    [few] În Zotero, { $count } fișiere și note nu țin de nicio referință și au fost omise.
+   *[other] În Zotero, { $count } de fișiere și note nu țin de nicio referință și au fost omise.
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
-core-import-zotero-not-a-field = Zotero îl numește pe { $name } ca { $role }, pentru care BibLaTeX nu are câmp. Numele a fost lăsat afară.
-core-import-zotero-collaborator = Zotero îl numește pe { $name } ca { $role }, pentru care BibLaTeX nu are câmp. Numele a fost pus printre colaboratori, iar rolul nu se păstrează.
-core-import-zotero-collaborator-unnamed = Zotero îl numește pe { $name } într-un rol căruia nu îi dă nume, iar BibLaTeX nu are câmp pentru asta. Numele a fost pus printre colaboratori.
-core-import-zotero-left-out = Câmpul „{ $field }” din Zotero nu are corespondent în BibLaTeX și a fost lăsat afară: { $value }
+core-import-zotero-not-a-field = În Zotero, { $name } apare ca { $role }, rol pentru care BibLaTeX nu are câmp. Numele a fost omis.
+core-import-zotero-collaborator = În Zotero, { $name } apare ca { $role }, rol pentru care BibLaTeX nu are câmp. Numele a fost pus printre colaboratori, iar rolul nu se păstrează.
+core-import-zotero-collaborator-unnamed = În Zotero, { $name } apare într-un rol fără nume, iar BibLaTeX nu are câmp pentru așa ceva. Numele a fost pus printre colaboratori.
+core-import-zotero-left-out = Câmpul „{ $field }” din Zotero nu are corespondent în BibLaTeX și a fost omis: { $value }
 
 ## Zotero's database.
 
 core-import-zotero-no-database = o bază de date Zotero ({ $file }) în { $path }
 core-import-zotero-copying = la copierea { $path } într-un dosar temporar
-core-import-zotero-locked = Zotero ține { $path } încuiat cât timp rulează, așa că nu s-a putut citi. Închideți Zotero și importați din nou
+core-import-zotero-locked = Zotero ține { $path } blocat cât timp rulează, așa că nu s-a putut citi. Închideți Zotero și importați din nou
 core-import-zotero-empty = fișierul este gol
 core-import-zotero-disturbed = Zotero scria în baza lui de date în timp ce era citită. Dacă lipsește ceva, închideți Zotero și importați din nou.
 core-import-zotero-backup-read = Baza de date a lui Zotero nu s-a putut citi ({ $error }). S-a citit în schimb copia ei de siguranță, { $backup }: ce s-a schimbat în Zotero de când a fost făcută copia lipsește.
-core-import-zotero-backup-read-locked = Zotero își ține baza de date încuiată cât timp rulează, așa că baza de date nu s-a putut citi. S-a citit în schimb copia ei de siguranță, { $backup }: lipsește ce s-a schimbat în Zotero de când a fost făcută copia. Închideți Zotero și importați din nou ca să se citească baza de date însăși.
+core-import-zotero-backup-read-locked = Zotero își ține baza de date blocată cât timp rulează, așa că baza de date nu s-a putut citi. S-a citit în schimb copia ei de siguranță, { $backup }: lipsește ce s-a schimbat în Zotero de când a fost făcută copia. Închideți Zotero și importați din nou ca să se citească baza de date însăși.
 core-import-zotero-not-a-database = { $path } nu este o bază de date a lui Zotero.
 core-import-zotero-unreadable = Baza de date Zotero are o formă care nu se poate citi aici: { $what }. Dacă a fost scrisă de o versiune veche de Zotero, deschiderea ei o dată într-una curentă o aduce la zi.
 core-import-zotero-unreadable-version = Baza de date Zotero are o formă care nu se poate citi aici (versiunea { $version } a bazei de date Zotero): { $what }. Dacă a fost scrisă de o versiune veche de Zotero, deschiderea ei o dată într-una curentă o aduce la zi.
@@ -99,12 +99,12 @@ core-import-table-more-than = mai mult de { $count }
 ## Files brought in, to become documents.
 
 core-import-document-stopped = Citirea a fost oprită.
-core-import-pdfs-stopped = Aflarea a ceea ce sunt fișierele a fost oprită. Nu s-a adăugat nimic.
-core-import-document-kind = „{ $file }” nu este de un fel care se poate aduce. Se pot aduce Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst și text simplu.
+core-import-pdfs-stopped = Identificarea fișierelor a fost oprită. Nu s-a adăugat nimic.
+core-import-document-kind = „{ $file }” nu este un tip de fișier care se poate aduce. Se pot aduce Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst și text simplu.
 core-import-document-too-large = „{ $file }” are peste 50 MB, mai mult decât se poate aduce.
-core-import-document-too-deep = „{ $file }” este îmbucat prea adânc ca să poată fi adus: părțile lui stau una în alta mai adânc decât se poate citi, câteva sute de niveluri. O pagină salvată de pe un site se poate salva din nou ca HTML simplu, sau textul ei se poate copia într-un document nou.
+core-import-document-too-deep = „{ $file }” este imbricat prea adânc ca să poată fi adus: părțile lui stau una în alta mai adânc decât se poate citi, câteva sute de niveluri. O pagină salvată de pe un site se poate salva din nou ca HTML simplu, sau textul ei se poate copia într-un document nou.
 # The kind is the kind of file: Word (DOCX), plain text.
-core-import-document-unreadable = „{ $file }” nu s-a putut citi ca { $kind }. Poate fi stricat sau de alt fel decât spune numele lui. Pandoc, care îl citește, a spus: { $message }
+core-import-document-unreadable = „{ $file }” nu s-a putut citi ca { $kind }. Poate fi stricat sau de alt tip decât spune numele lui. Pandoc, care îl citește, a spus: { $message }
 core-import-document-pandoc-unreadable = ce a făcut Pandoc din „{ $file }” nu s-a putut citi: { $error }
 # The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Fără titlu
@@ -141,8 +141,8 @@ core-import-document-bookmarks = { $count ->
 }
 core-import-document-bibliography = Fișierul are o bibliografie, sub „{ $heading }”. Este adusă ca text, ca și restul. Glaukopis face singur o bibliografie din ce se citează.
 core-import-document-bibliography-made = Fișierul are o bibliografie, făcută de gestionarul lui de referințe. Este adusă ca text, ca și restul. Glaukopis face singur o bibliografie din ce se citează.
-core-import-document-tracked = Fișierul are modificări urmărite. Textul este adus așa cum stă când toate sunt primite.
-core-import-document-comments = Fișierul are comentarii pe margine, care sunt lăsate afară.
+core-import-document-tracked = Fișierul are modificări urmărite. Textul este adus așa cum arată când toate sunt acceptate.
+core-import-document-comments = Fișierul are comentarii pe margine, care sunt omise.
 core-import-document-heading-notes = { $count ->
     [one] O notă la un titlu stă la începutul textului de sub el: un titlu nu poate avea notă.
     [few] { $count } note la titluri stau la începutul textului de sub ele: un titlu nu poate avea notă.
@@ -154,26 +154,26 @@ core-import-document-headings = { $count ->
    *[other] { $count } de titluri dintr-un citat, o listă sau un tabel sunt aduse ca paragrafe aldine.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } linie orizontală este lăsată afară.
-    [few] { $count } linii orizontale sunt lăsate afară.
-   *[other] { $count } de linii orizontale sunt lăsate afară.
+    [one] { $count } linie orizontală este omisă.
+    [few] { $count } linii orizontale sunt omise.
+   *[other] { $count } de linii orizontale sunt omise.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } bucată de HTML sau TeX brut este lăsată afară.
-    [few] { $count } bucăți de HTML sau TeX brut sunt lăsate afară.
-   *[other] { $count } de bucăți de HTML sau TeX brut sunt lăsate afară.
+    [one] { $count } bucată de HTML sau TeX brut este omisă.
+    [few] { $count } bucăți de HTML sau TeX brut sunt omise.
+   *[other] { $count } de bucăți de HTML sau TeX brut sunt omise.
 }
 core-import-document-pictures-wanting = { $count ->
-    [one] { $count } imagine pe care o ține fișierul nu este în textul citit și este lăsată afară. Poate sta în antetul sau în subsolul paginilor, ori într-un desen.
-    [few] { $count } imagini pe care le ține fișierul nu sunt în textul citit și sunt lăsate afară. Pot sta în antetul sau în subsolul paginilor, ori într-un desen.
-   *[other] { $count } de imagini pe care le ține fișierul nu sunt în textul citit și sunt lăsate afară. Pot sta în antetul sau în subsolul paginilor, ori într-un desen.
+    [one] { $count } imagine pe care o ține fișierul nu este în textul citit și este omisă. Poate sta în antetul sau în subsolul paginilor, ori într-un desen.
+    [few] { $count } imagini pe care le ține fișierul nu sunt în textul citit și sunt omise. Pot sta în antetul sau în subsolul paginilor, ori într-un desen.
+   *[other] { $count } de imagini pe care le ține fișierul nu sunt în textul citit și sunt omise. Pot sta în antetul sau în subsolul paginilor, ori într-un desen.
 }
 
 ## A picture of a file brought in that is left out, and why.
 
-core-import-document-picture-left-out = Imaginea „{ $name }” este lăsată afară: { $why }.
-core-import-document-picture-kind = este de un fel care nu se citește ({ $kind })
-core-import-document-picture-not-read = nu este o imagine de un fel care se citește
+core-import-document-picture-left-out = Imaginea „{ $name }” este omisă: { $why }.
+core-import-document-picture-kind = este de un tip care nu se citește ({ $kind })
+core-import-document-picture-not-read = nu este o imagine de un tip care se citește
 core-import-document-picture-unreadable = nu s-a putut citi
 core-import-document-picture-network = este în rețea, și de acolo nu se ia nimic
 core-import-document-picture-not-taken-out = nu s-a putut scoate din fișier
@@ -187,17 +187,17 @@ core-import-document-picture-file-unreadable = fișierul nu s-a putut citi
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Fișierul „{ $name }”, care se ia în text, este în afara dosarului fișierului adus și a fost lăsat afară: un fișier adus citește numai fișierele din dosarul lui și de sub el.
-core-import-document-include-not-found = Fișierul „{ $name }”, care se ia în text, nu a fost găsit în dosarul fișierului adus și a fost lăsat afară.
-core-import-document-include-network = „{ $name }”, care se ia în text, este în rețea, și de acolo nu se ia nimic: a fost lăsat afară.
-core-import-document-include-unreadable = Fișierul „{ $name }”, care se ia în text, nu s-a putut citi ca text (UTF-8) și a fost lăsat afară.
+core-import-document-include-outside = Fișierul „{ $name }”, care se ia în text, este în afara dosarului fișierului adus și a fost omis: un fișier adus citește numai fișierele din dosarul lui și de sub el.
+core-import-document-include-not-found = Fișierul „{ $name }”, care se ia în text, nu a fost găsit în dosarul fișierului adus și a fost omis.
+core-import-document-include-network = „{ $name }”, care se ia în text, este în rețea, și de acolo nu se ia nimic: a fost omis.
+core-import-document-include-unreadable = Fișierul „{ $name }”, care se ia în text, nu s-a putut citi ca text (UTF-8) și a fost omis.
 core-import-document-include-circle = Fișierul „{ $name }” se ia pe sine în text, prin fișierele pe care le ia; a fost citit o dată.
-core-import-document-include-too-deep = Fișierul „{ $name }” a fost lăsat afară: fișierele luate în text iau altele la o adâncime mai mare de { $count }.
-core-import-document-include-too-large = Fișierul „{ $name }” a fost lăsat afară: cu fișierele luate în text, ar avea peste 50 MB.
+core-import-document-include-too-deep = Fișierul „{ $name }” a fost omis: fișierele luate în text iau altele la o adâncime mai mare de { $count }.
+core-import-document-include-too-large = Fișierul „{ $name }” a fost omis: cu fișierele luate în text, ar avea peste 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
-core-import-document-include-module = Fișierul Typst „{ $name }” este importat ca întreg, sub un nume al lui, ceea ce nu se citește aici; a fost lăsat afară. Ce se importă din el pe nume se citește.
+core-import-document-include-module = Fișierul Typst „{ $name }” este importat ca întreg, sub un nume al lui, ceea ce nu se citește aici; a fost omis. Ce se importă din el pe nume se citește.
 
 ## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.
 
 # $name is the name of the file.
-core-import-read-as-western = „{ $name }” nu este scris nici în UTF-8, nici în UTF-16 și a fost citit ca vest-european (Windows-1252). Literele altor alfabete pot fi ieșit greșit: ca să fiți siguri, salvați fișierul ca UTF-8 și aduceți-l din nou.
+core-import-read-as-western = „{ $name }” nu este scris nici în UTF-8, nici în UTF-16 și a fost citit ca vest-european (Windows-1252). S-ar putea ca literele altor alfabete să fi ieșit greșit: ca să fiți siguri, salvați fișierul ca UTF-8 și aduceți-l din nou.
