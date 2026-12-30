@@ -26,6 +26,8 @@ style-browser-import-title = Importar un estilo de citas
 style-browser-fetch-failed = No se pudo obtener el estilo.
 style-browser-file-unread = No se pudo leer el archivo.
 
+## A new style, and a style kept in a document.
+
 ## The style editor.
 
 style-editor = Estilo de citas

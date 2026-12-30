@@ -2,86 +2,146 @@
 
 Las elecciones de la traducción española, una palabra por cada término de
 `locales/GLOSSARY.md`, y la forma de dirigirse a quien escribe. Se añade a
-esta lista según avanza la traducción.
+esta lista según avanza la traducción. Puesto al día para la 0.4.0
+(2026-12-30): lo que era *proyecto* es **documento**, y ya no hay *mapa*.
 
 ## La forma de tratamiento
 
 - Las órdenes (botones, menús, comandos de la paleta) van en infinitivo:
-  *Guardar*, *Cerrar*, *Traer un documento*, como en el software en español
-  de hoy.
+  *Guardar*, *Cerrar*, *Importar un documento*, como en el software en
+  español de hoy.
 - Donde hay que dirigirse a quien escribe, se usa **usted**, sin escribir
-  el pronombre: *elija*, *pulse*, *puede*, *sus proyectos*. Es la forma que
+  el pronombre: *elija*, *pulse*, *puede*, *sus documentos*. Es la forma que
   se lee igual de natural en España y en América; se evita el *tú*.
 - Siempre que se puede, se dice de modo impersonal: *se guarda*, *no se
   encontró*, *hace falta*.
+- Los nombres son nombres, y no descripciones: *Leyenda*, *Ampliar*,
+  *Sangrado*. En las acciones se omite el artículo donde el inglés es
+  breve: *Renombrar documento*, *Nuevo tablero*.
 - Español neutro: *equipo* (no *ordenador* ni *computadora*), *archivo* (no
   *fichero*), *carpeta*, *pulsar* una tecla o un botón, *reemplazar* (no
-  *sustituir*), *idioma* para la lengua de un mapa o de la interfaz,
+  *sustituir*), *idioma* para la lengua de un documento o de la interfaz,
   *Listo* por *Done*.
 - Tipografía: comillas angulares «…» (y “…” solo dentro de ellas), ¿ y ¡ de
-  apertura, puntos suspensivos `…`, raya — para los incisos. Las teclas se
-  escriben como en el teclado español: Ctrl, Mayús, Alt, Intro, Supr, Esc,
-  Tab, Retroceso, Inicio, Fin, Re Pág, Av Pág, Espacio.
+  apertura, puntos suspensivos `…`, raya — para los incisos, espacio antes de
+  `%` y de las unidades. Las teclas se escriben como en el teclado español:
+  Ctrl, Mayús, Alt, Intro, Supr, Esc, Tab, Retroceso, Inicio, Fin, Re Pág,
+  Av Pág, Espacio.
 - Formas del plural: `one`, `many` y `other`. `many` es la de los millones
   exactos («1.000.000 de páginas»): se escribe `[many] { $count } de páginas`.
 
 ## El trabajo
 
-- **project** — proyecto: un solo árbol de elementos, cuyo elemento de
-  arriba lleva el nombre del proyecto
-- **map** — mapa. Cualquier elemento se puede *abrir como mapa*, y se
-  *sube* al elemento de encima: *Subir a «…»*, *Subir*.
-- **the owl map** — *el mapa de la lechuza* (la lechuza de Atenea, la de la
-  tetradracma); en la interfaz, *el mapa de los proyectos*. Sus carpetas son
-  *rótulos*.
-- **element** — elemento; cualquier elemento se puede imprimir como
-  documento
-- **the centre** — el centro
-- **the diagram** — el diagrama
-- **the text** — el texto; *text mode*: el modo texto
+- **document** — documento: una obra, un solo árbol de elementos, cuyo
+  elemento de arriba lleva el nombre del documento. Hasta la 0.3.3 era el
+  *proyecto*. Nunca de un archivo: lo que se trae y lo que se exporta es un
+  *archivo*.
+- **map** — no hay. La vista es *el diagrama*; lo que se hace, un *documento*
+  o un *elemento*. **mind map** — mapa mental, un archivo de otro programa.
+- **element** — elemento; se *entra* en él, y se *sube* al de encima: *Subir a
+  «…»*. **sub-element** — subelemento; **child element**, **sibling element** —
+  subelemento, elemento del mismo nivel.
+- **typeset** — componer. **Typeset from here** — *Compuesto desde aquí*, en el
+  menú (con su marca) y como señal; *lo que se compone*.
+- **printed**, **not printed** — se imprime, *No se imprime*. Del nombre de un
+  elemento: *Se muestra*, *No se muestra*.
+- **the centre** — el elemento que se está viendo; donde aún se dice, el centro
+- **the diagram** — el diagrama; **the text** — el texto; **the pages** — las
+  páginas
 - **passage** — pasaje
-- **kind** — tipo (de elemento, de párrafo, de palabras). Nunca *estilo*.
-- **look** — aspecto (cómo se compone un tipo en el documento)
-- **layout** — **diseño**: cómo se ve la página de un documento (márgenes,
-  fuentes, encabezados, notas, el aspecto de los tipos). «Manuscrito» y «Un
-  libro de ficción» son diseños; *un diseño propio*, *sus diseños*. Es la
-  palabra del software en español para el diseño de página, y se entiende
-  igual en España y en América; *maquetación* (España) y *diagramación*
-  (América) son regionales, y *composición* es el trabajo del cajista, no
-  el conjunto de decisiones.
-- **format** — formato, **solo** para los formatos de archivo (Word, PDF,
-  EPUB…) y en *texto sin formato*; la barra de marcas y tipos de párrafo se
-  sigue llamando *Formato*, como en inglés. Hasta el 2026-10-18 *formato*
-  era también la palabra de lo que ahora es el *diseño*.
-- **template** — plantilla: de qué consta un documento de una clase (sus
-  partes y su orden, los tipos que pone a mano, el diseño y el estilo que
-  trae, lo que exige, los archivos que hace). *Requirements*: requisitos.
-- **style** — estilo (solo el estilo de citas y bibliografía)
-- **document settings** — ajustes del documento (la ventana del documento
-  de un elemento: plantilla, datos, partes, aspecto, idioma, lista de
-  comprobación); *details*: datos
-- **part** — parte (del documento): un tipo de elemento con un lugar en el
-  documento. **front matter** — preliminares; **back matter** — páginas
-  finales; **the cover** — la cubierta. Los términos de la edición en
-  español (Martínez de Sousa): *portada* es la **title page**, *anteportada*
-  la **half title**, *contracubierta* la de atrás; **blurb** — texto de
-  contracubierta; **standfirst** — entradilla; **copyright page** — página
-  de derechos; **cast** — reparto.
-- **checklist** — lista de comprobación: lo que exige la plantilla, frente a
-  lo que tiene el árbol
-- **document** — documento
+- **kind** — tipo, dicho entero: **tipo de párrafo**, **tipo de palabras**.
+  Solo *Tipo* a secas junto al párrafo de que se habla. Nunca de un elemento.
+- **type** — tipo, dicho entero: **tipo de archivo**, **tipo de documento**,
+  tipo de una referencia
+- **document type** — tipo de documento (nunca *plantilla*, que era la palabra
+  hasta la 0.3.3); *un tipo de documento propio*
+- **part** — parte: lo que un elemento es en el documento (capítulo, resumen,
+  cubierta). **level**, **Levels**, **Other parts** — nivel, Niveles, Otras
+  partes
+- **label** — etiqueta: un nombre y un color propios de un elemento
+  (personaje, lugar), que no cambian nada de lo que se imprime
+- **words** (de una asociación) — palabras
+- **look** — aspecto. *Diseño* ya no es el del documento entero (*layout*):
+  es el de una página.
+- **design** (de una página) — **diseño**: sus marcos, dónde están y qué
+  aspecto tienen; *Nuevo diseño*
+- **format** — formato, de archivo (Word, PDF, EPUB…), de un número y en
+  *texto sin formato*; la barra de marcas se llama *Formato*, como en inglés
+- **style** — estilo: el estilo de referencias; junto a las páginas, también
+  *estilo de texto*, *Nuevo estilo…*
+- **choice**, **option** — *elección* y *opción*: *Tamaño de página* es una
+  elección, *A5* una opción
+- **Document properties** — propiedades del documento; de un elemento,
+  *Propiedades*. *Details*: datos. *Checklist*: lista de comprobación.
+- **adjust** — ajustar; *Adjusted by hand*: ajustado a mano. **Fix**, **Fixed** —
+  Fijar, Fijado. **Reset** — Restablecer. **Applies to** — Se aplica a: *Solo
+  aquí*, *Cada Cita textual*.
+- **front matter** — preliminares; **back matter** — páginas finales; **the
+  cover** — la cubierta. **title block** — bloque de título; **half title** —
+  anteportada; **copyright page** — página de derechos; **blurb** — texto de
+  contracubierta; **standfirst** — entradilla; **cast** — reparto; **setting** —
+  ambientación; **foreword**, **preface**, **afterword** — prólogo, prefacio,
+  epílogo; **contents** — índice, y cada línea es una *entrada*
 - **the manuscript** — el manuscrito
-- **the preview** — la vista previa
-- **export** — exportar
-- **bring in** — traer (un documento se *trae* y se vuelve mapa); las
-  referencias de Zotero se *importan*.
-- **font** — fuente (y *letra* en «tamaño de letra»); el tipo de elemento
-  *source* es también *fuente*, en otro lugar de la interfaz.
+- **export**, **import** — exportar, importar
+- **bring in** — traer (un archivo se *trae*)
+- **font** — fuente
+
+## Numeraciones
+
+- **numbering** — numeración; **saved numberings** — numeraciones guardadas. Se
+  *activa* y se *desactiva*; un número se *muestra*, una línea se *numera*. Lo
+  que numera: pasajes, párrafos, líneas, líneas de la página, lugares.
+- **Begin again** — Empezar de nuevo; **Step** — Intervalo
+
+## En las páginas
+
+- **box** — **marco**, como en los programas de maquetación: *marco de texto*,
+  *marco de imagen*, *marco de elemento*. El recuadro de un elemento en el
+  diagrama es un *cuadro*.
+- **Only in boxes** — Solo en marcos
+- **Loose elements** — Elementos sueltos
+- **running text**, **main text** — texto corrido, texto principal
+- **header**, **footer** — cabecera, pie; **running head** — titulillo
+- **tie** — vínculo, vincular; *Holds*, *Does not hold*: Se cumple, No se cumple
+- **in step with** — a la par de
+- **facing pages** — páginas enfrentadas
+- **page size** — tamaño de página; **portrait**, **landscape** — vertical,
+  apaisada
+- **bleed** — sangrado (*sangría* es la del párrafo); **crop marks**, **fold
+  marks** — marcas de corte, marcas de plegado
+- **overprint**, **knockout** — sobreimpresión, calado; **spot colour** — tinta
+  plana; **printing press** — imprenta; **output profile** — perfil de salida
+- **booklet** — cuadernillo; **leaflet** — folleto, con sus *paneles*;
+  **spine** — lomo; **flap** — solapa
+- **baseline grid** — cuadrícula base
+- **line spacing** — interlineado; **indent** — sangría; **hanging indent** —
+  sangría francesa; **hyphenation** — división de palabras; **kerning** —
+  kerning; **drop cap** — letra capital; **ligatures** — ligaduras;
+  **swashes** — florituras; **tab** (de una línea) — tabulación
+- **run-in heading** — encabezado en línea; **pull quote** — cita destacada
+- **weight** — peso: Fina, Extraligera, Ligera, Normal, Media, Seminegrita,
+  Negrita, Extranegrita, Negra
+- **fit** — encaje; **crop** — recorte; **room**, **space** — espacio
+- **remark** — observación
+- **zoom in**, **zoom out** — Ampliar, Reducir
+
+## Lo que viene de fuera
+
+- **Inbox** — **Bandeja de entrada**, con mayúscula; una de sus carpetas
+  *recibe*: *Recibir aquí*
+- **surface** — **tablero** (la palabra de los programas en español para
+  aquello en que se disponen tarjetas); **card** — tarjeta; **gather** —
+  reunir; **expand**, **collapse** — expandir, contraer
+- **Snippets**, **snippet**, **stack** — Fragmentos, fragmento, pila; solo en
+  las palabras de la conversión
+- **convert** — convertir
+- **quick document** — documento rápido
 
 ## Referencias y citas
 
-- **the library** — la biblioteca
-- **reference** — referencia (una *obra*)
+- **reference** — referencia (una *obra*); **the library** — *sus
+  referencias*, *sus archivos*; donde aún se nombra, la biblioteca
 - **collection** — colección
 - **attachment** — adjunto
 - **note** — nota
@@ -89,12 +149,12 @@ esta lista según avanza la traducción.
 - **locator** — localizador
 - **lookup** — consulta (consultar en la red por DOI, ISBN o búsqueda)
 - **loose citations** — **citas sueltas**: citas de un texto traído de
-  fuera, aún sin vincular a una referencia de la biblioteca; *made into
-  citations*: se convierten en citas. *Suelta* es lo que no está atado
-  («hojas sueltas», «cabos sueltos»), como *loose*. Hasta el 2026-10-12 eran
-  *citas encontradas*.
-- **the files of the library** — los archivos de la biblioteca: un almacén
-  propio junto al de las imágenes, en carpetas propias
+  fuera, aún sin vincular a una referencia; *made into citations*: se
+  convierten en citas. *Suelta* es lo que no está atado («hojas sueltas»,
+  «cabos sueltos»), como *loose*.
+- **reference manager** — gestor de referencias
+- **metadata** — metadatos
+- **source** (de dónde viene algo) — fuente, procedencia
 
 ## Palabras y marcas
 
@@ -105,28 +165,36 @@ esta lista según avanza la traducción.
 - **highlight** — resaltado
 - **marks** — marcas: cursiva, negrita, versalitas, subrayado, superíndice,
   subíndice, tachado, código
+- **formatting marks** — marcas de formato (¶ ↵)
+- **annotation**, **margin note** — anotación, nota al margen
 
-## Imágenes, figuras, tablas y fórmulas
+## Imágenes, tablas y fórmulas
 
-- **picture** — imagen; la vista de la barra es *Imágenes*
-- **the store** — el almacén (de imágenes, y el de archivos)
-- **figure** — figura
-- **caption** — leyenda (bajo la figura, sobre la tabla)
-- **pointer** — remisión (a una figura, una tabla, un elemento, una página)
-- **table** — tabla
-- **formula** — fórmula
-- **placing** — colocación (aquí, arriba, al lado, flotante)
+- **image** — imagen, también la de un texto; **figure** — figura, solo de la
+  que se llama así en su leyenda y en el índice de figuras
+- **caption** — leyenda (bajo la imagen, sobre la tabla, junto a la ecuación);
+  **table caption** — leyenda de tabla
+- **field** — campo; **count** — número correlativo
+- **pointer**, **cross-reference** — remisión (a una imagen, una tabla, un
+  elemento, una página); **target** — destino
+- **table** — tabla; **header row** — fila de encabezado
+- **formula**, **equation** — fórmula, ecuación
+- **placing** — colocación
 
 ## Tiempo, comentarios, historial
 
-- **timeline** — línea de tiempo
-- **when** — cuándo
-- **comment** — comentario; un hilo se *resuelve* (*settled*: resuelto) y se
-  *vuelve a abrir*
-- **history** — historial
+- **timeline** — línea de tiempo; **lane** — carril; **span** — intervalo;
+  **chronology** — cronología
+- **time stamp** — datación: cuándo es un elemento. No *fecha*, que es la del
+  documento.
+- **comment** — comentario; un hilo se *resuelve* y se *vuelve a abrir*
+- **history** — historial; **version** — versión
 - **changes** / **review** — cambios / revisión
 - **sharing** — compartir; **working together** — trabajar juntos,
-  colaborar; **join** — unirse a un proyecto
+  colaborar; **join** — unirse a un documento
+- **chat** — chat; **reply**, **react** — responder, reaccionar
+- **synchronize** — sincronizar; **device** — dispositivo; *equipo* solo de
+  los ordenadores
 
 ## Lectura y comprobación
 
@@ -141,16 +209,23 @@ esta lista según avanza la traducción.
 
 ## La interfaz
 
-- **the rail** — la barra (de la izquierda)
-- **the panel at the side** — el panel lateral
-- **the Look panel** — el panel *Aspecto*, junto a la vista previa
-- **pane** — panel (una mitad de la pantalla dividida)
+- **the row at the top** — la fila de arriba
+- **the panel at the side**, **the document pane** — el panel lateral, el panel
+  del documento
+- **the list** — la lista (de documentos, a la izquierda)
+- **pane** — panel; **side**, **split view** — lado, vista dividida; **beside** —
+  al lado
+- **the path** — la ruta (encima de cada lado)
 - **the palette** — la paleta (de comandos)
 - **the writing tools** — las herramientas de escritura
-- **fold** / **fold away** — plegar / desplegar
+- **tab** (de archivos) — pestaña; **bookmark** — marcador
+- **fold** / **unfold** — plegar / desplegar
+- **keyboard shortcuts** — atajos de teclado
 - **settings** — ajustes
-- **data directory** — la carpeta de datos
+- **data folder** — la carpeta de datos
+- **trash** — papelera; **the log** — el registro
 - **credits** — créditos
+- **favourites** — favoritos
 
 ## Palabras fijadas sobre la marcha
 
@@ -159,26 +234,20 @@ esta lista según avanza la traducción.
   del documento o de una obra
 - **quotation** (tipo de párrafo) — cita textual; *block quotation*: cita
   en bloque. *Cita* a secas es siempre la cita bibliográfica.
-- **pattern document** (del que Word y OpenDocument toman sus estilos) —
-  documento modelo
 - **source** (la entrada como BibLaTeX o el XML de un estilo, frente al
-  formulario) — código; la fuente de la que vienen los requisitos de un
-  diseño o de una plantilla sigue siendo *fuente*
+  formulario) — código; la fuente de la que viene algo sigue siendo *fuente*
 - **speaker** / **character** (teatro / guion) — hablante / personaje;
   **stage direction** — acotación; **parenthetical** — paréntesis;
-  **scene heading** — encabezado de escena
+  **scene heading** — encabezado de escena; **screenplay** — guion;
+  **play** — obra de teatro
 - **headword** / **gloss** — lema / glosa; **epigraph** — epígrafe;
   **break** — separación; **draft note** — nota de borrador
-- **lane** (de la línea de tiempo) — carril; **span** — intervalo;
-  **chronology** — cronología
-- **running head** — cabecera; **hanging indent** — sangría francesa;
-  **typeface** — fuente; **line spacing** — interlineado
-- **settled** (un hilo de comentarios) — resuelto; **remark** — observación;
-  **tag** (clave que nombra una referencia) — etiqueta
+- **contributor** — colaborador; con un papel: *Autor*, *Editor*, *Traductor*,
+  *Ilustrador*
+- **tag** (clave que nombra una referencia) — etiqueta
 - **preprint** — preprint (la palabra que usan los investigadores);
   **item** (de Zotero) — ítem, como lo llama Zotero en español
-- **the rail** — la barra; **the panel at the side** — el panel lateral;
-  **Working** (la rueda que gira) — Trabajando
+- **Working** (la rueda que gira) — Trabajando
 
 ## Nombres que no se traducen
 

@@ -1,7 +1,7 @@
-# Comments: threads of notes on an element, or on a passage of its text, at the side of a project.
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Comentarios
-comments-between = Entre el mapa y los comentarios
+comments-between = Entre el documento y los comentarios
 comments-comment-on = Comentar…
 comments-comment = Comentar
 comments-write = Escriba un comentario. Intro lo envía; Mayús+Intro pasa a una línea nueva.
@@ -21,12 +21,13 @@ comments-all = Todos
 comments-none = Aún no hay comentarios
 comments-none-detail = Seleccione un texto y pulse Ctrl+Alt+C, o elija Comentar… en el menú de un elemento. Un comentario nunca forma parte del texto.
 comments-none-of-these = Ninguno de estos.
-comments-settle = Dar el hilo por resuelto
-comments-reopen = Volver a abrir el hilo
-comments-edit = Cambiar
-comments-edited = cambiado
+comments-settle = Resolver
+comments-reopen = Volver a abrir
+comments-edit = Editar
+comments-edited = editado
 comments-someone = Alguien
 comments-note-deleted = La nota se eliminó
+comments-passage-gone = Este pasaje ya no está en el texto: se eliminó, o se cortó y se pegó en otro lugar.
 # On an element in the diagram, and in the margin of the text.
 comments-element-hint = Pulse para ir al elemento; pulse dos veces para escribir en él
 comments-mark = { $count ->
@@ -36,7 +37,7 @@ comments-mark = { $count ->
 }
 comments-show-cards = Mostrar cada comentario bajo su elemento
 comments-mark-hint = { $count ->
-    [one] Un comentario abierto: pulse para mostrarlo bajo el elemento, o para ocultarlo
-    [many] { $count } de comentarios abiertos: pulse para mostrarlos bajo el elemento, o para ocultarlos
-   *[other] { $count } comentarios abiertos: pulse para mostrarlos bajo el elemento, o para ocultarlos
+    [one] Un comentario abierto
+    [many] { $count } de comentarios abiertos
+   *[other] { $count } comentarios abiertos
 }

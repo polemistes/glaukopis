@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = Historial
@@ -35,7 +35,7 @@ history-removed = { $count ->
    *[other] −{ $count } caracteres
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Volver al presente
 history-as-it-was = Como estaba { $when }
@@ -105,3 +105,5 @@ history-cut-failed = No se pudo cortar el historial.
 history-archive-until = hasta { $when }
 history-archived = El historial anterior a { $when } está archivado.
 history-deleted = El historial anterior a { $when } se ha eliminado.
+
+## The text as Org: as it was and as it is, as a difference of two Org texts

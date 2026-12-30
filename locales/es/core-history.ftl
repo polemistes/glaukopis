@@ -1,10 +1,10 @@
-# What the core says of the full history of a project, in English.
+# What the core says of the full history of a document, in English.
 # See locales/README.md.
 
 core-history-not-history = { $path } no es un historial guardado por Glaukopis.
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = El historial ha cambiado desde que se leyó. Inténtelo de nuevo.
-core-history-none = El proyecto no guarda historial.
+core-history-none = El documento no guarda historial.
 
 ## What was not found, shown after "not found: ".
 

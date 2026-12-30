@@ -1,9 +1,9 @@
-# A project: its view, the tabs of its maps, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = No se pudieron leer los proyectos
 
-## The view of a project
+## The view of a document
 
 project-open-failed = No se pudo abrir el proyecto
 # Shown under the words above when nothing more is known of why.
@@ -31,7 +31,7 @@ project-unshared-kept = Quien lo compartía lo ha quitado del servidor. Conserva
 project-left-out-kept = Conserva el proyecto como está ahora, y puede seguir trabajando en él por su cuenta. Lo que los demás escriban a partir de ahora no le llega.
 project-understood = Entendido
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Suelte una imagen sobre el elemento al que pertenece
 project-cited-in = { $count ->
@@ -46,9 +46,9 @@ project-cited-in-element = { $count ->
    *[other] { $count } referencias se citan en «el elemento»
 }
 
-## The tabs of the maps
+## The bar over a document: where one is, and what is done with the element in view
 
-# The name of a map, or of an element, that has none.
+# The name of an element that has none.
 project-untitled = Sin título
 project-copied-to = Copiado a «{ $name }»
 project-moved-to = Movido a «{ $name }»
@@ -99,7 +99,6 @@ project-read-on = Doble clic para seguir leyendo
 project-left-out-of-document = Fuera del documento
 
 ## The panels at the side: the references and the pictures
-
 project-nothing-found = No se encontró nada
 project-edit-reference = Editar la referencia…
 project-which-references = Qué referencias
@@ -111,7 +110,7 @@ project-no-references-hint = Lo que cite mientras escribe aparece aquí. Para ci
 project-cited-in-heading = Citada en
 project-not-cited = No se cita en este proyecto.
 project-references-drag = Arrastre una referencia a un texto para citarla ahí, o sobre un elemento para citarla al final de su texto.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } de este proyecto no está en su biblioteca.
     [many] { $count } de este proyecto no están en su biblioteca.
@@ -124,9 +123,11 @@ project-which-pictures = Qué imágenes
 project-search-pictures = Buscar imágenes
 project-a-picture = Una imagen
 project-not-on-computer = No está en este equipo
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Aún no se dice nada de ella
 project-no-pictures = Aún no hay imágenes
 project-pictures-drag = Arrastre una imagen a un texto para hacer una figura ahí, o sobre un elemento para ponerla al final de su texto.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } de este proyecto no está en este equipo.
     [many] { $count } de este proyecto no están en este equipo.
@@ -141,12 +142,12 @@ project-elements = { $count ->
     [many] { $count } de elementos
    *[other] { $count } elementos
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } está aquí
 project-link-placeholder = Cómo se relacionan
 project-link-label = Etiqueta de la asociación
 
-## A copy and its original, in another map.
+## A copy and its original.
 copy-title = La copia y su original
 copy-original-changed = El original ha cambiado desde que se copió, o desde la última vez que se vio.
 copy-original-same = El original está como cuando se copió.
@@ -189,10 +190,20 @@ status-count-done = { $count ->
     [many] { $count } de terminados
    *[other] { $count } terminados
 }
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } palabra escrita
     [many] { $count } de palabras escritas
    *[other] { $count } palabras escritas
 }
 status-progress = Cuánto ha avanzado el mapa
+
+## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## Export and print from the bar of a side (record 0091)
+
+## Fewer words, stage 2 (agent "chrome")
+
+## A file shown in a side of the window (2026-10-26).

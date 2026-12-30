@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Línea de tiempo
 timeline-view = La línea de tiempo
@@ -73,3 +73,5 @@ when-bc = a. C.
 when-month-of = { $year }, mes { $month }
 when-said-to = a
 when-said-approx = c.
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.

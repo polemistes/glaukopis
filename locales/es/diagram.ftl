@@ -1,4 +1,4 @@
-# A map as a diagram: the elements on a canvas, their branches and associations.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
 diagram-map = Mapa
 diagram-idea = Nombre
@@ -6,7 +6,6 @@ diagram-new-here = Nuevo elemento aquí
 diagram-open-as-map = Abrir como mapa
 diagram-show-all = Mostrar todo el mapa
 diagram-tidy = Ordenar todo el mapa
-# The keys are shown as keys, where the variables stand.
 diagram-hint-linking = Haga clic en el elemento con el que asociar, o vaya a él con las flechas y pulse { $enter } · { $esc } para dejarlo
 diagram-link-handle = Arrastre hasta otro elemento para asociarlos
 
@@ -16,7 +15,7 @@ diagram-view = Vista
 diagram-zoom-out = Alejar
 diagram-zoom-in = Acercar
 diagram-actual-size = Tamaño real
-# How large the map is shown, in hundredths of its size.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent } %
 
 ## Copying and pasting elements.
@@ -34,3 +33,7 @@ diagram-cut = { $count ->
 diagram-paste-here = Pegar aquí
 diagram-nothing-copied = Aún no se ha copiado nada
 diagram-pasted-elsewhere = Lo copiado es de otro proyecto, y no se puede pegar aquí
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+## The diagram as a picture (2026-10-26).

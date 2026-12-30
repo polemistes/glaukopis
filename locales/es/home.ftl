@@ -1,19 +1,19 @@
-# The projects: the list of them, and what is done with them.
+# The documents: the list of them, and what is done with them.
 
 home-join = Unirse a un proyecto compartido
 home-from-document = Un proyecto a partir de un documento…
 home-new = Nuevo proyecto
 
-## The two forms of the page: the last used projects as cards, all of them as a list
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
-# Under the cards, when there are more projects than they show.
+# Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = Más
 home-search = Buscar un proyecto
 home-search-none = Ningún proyecto se llama así.
 home-list-none = No hay proyectos.
 
-## Folders of projects
+## Folders of documents
 
 home-new-folder = Nueva carpeta
 home-folder-rename-title = Renombrar la carpeta
@@ -29,7 +29,13 @@ home-moved-to = «{ $name }» se movió a { $folder }
 home-moved-out = «{ $name }» ya no está en ninguna carpeta
 home-move-failed = No se pudo mover el proyecto
 
-## A map of the projects
+## The pane at the left, which shows one of three lists
+
+## The owl map: the documents drawn around the owl, the folders as plain labels
+
+# The bar over the map, at a folder: what holds it.
+
+## A map of the documents
 
 home-map-menu = Un mapa de los proyectos…
 home-map-title = Un mapa de los proyectos
@@ -51,10 +57,10 @@ home-map-failed = No se pudo hacer el mapa de los proyectos
 home-welcome = Le damos la bienvenida a Glaukopis
 home-begin = Empezar un proyecto
 
-## A project in the list
+## A document in the list
 
 # "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
-# The button that opens the menu of a project.
+# The button that opens the menu of a document.
 home-more-for = Más para { $name }
 home-deleted-projects = { $count ->
     [one] { $count } proyecto eliminado
@@ -62,13 +68,13 @@ home-deleted-projects = { $count ->
    *[other] { $count } proyectos eliminados
 }
 
-## The menu of a project
+## The menu of a document
 
 home-menu-rename = Renombrar…
 home-menu-duplicate = Duplicar…
 home-menu-history = Versiones anteriores…
 
-## Naming a project
+## Naming a document
 
 home-rename-title = Renombrar el proyecto
 home-duplicate-title = Duplicar el proyecto
@@ -77,11 +83,11 @@ home-name-placeholder = El título provisional del libro o el artículo
 home-name-missing = Dé un nombre al proyecto.
 home-create = Crear
 home-duplicate = Duplicar
-# The name a copy of a project is given, until it is given another.
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, copia
 home-failed = Eso no funcionó.
 
-## Deleting a project
+## Deleting a document
 
 home-delete-title = ¿Eliminar «{ $name }»?
 home-delete-message = El proyecto se mueve a la papelera de Glaukopis, de la que se puede recuperar. Sus referencias no se tocan.
@@ -104,13 +110,37 @@ home-purge-title = ¿Eliminar «{ $name }» definitivamente?
 home-purge-message = Después de esto, lo que contiene el proyecto no se puede recuperar. Sus referencias no se tocan.
 home-purge-failed = No se pudo eliminar el proyecto
 
-## Earlier versions of a project
+## Earlier versions of a document
 
 home-history-title = Versiones anteriores
 home-history-about = De «{ $name }». Una versión se abre como proyecto propio; este se queda como está.
 home-history-none = Aún no se ha guardado ninguna. Se guarda una versión de vez en cuando mientras trabaja: a menudo para lo reciente, más de tarde en tarde para lo antiguo.
 home-history-open = Abrir una copia
-# The name of the project an earlier version is opened as; "day" is the day it was kept.
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }, a { $day }
 home-history-unread = No se pudieron leer las versiones anteriores
 home-history-open-failed = No se pudo abrir esa versión
+
+## A document as one file
+
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
+
+## Changes of the home undone and done again
+
+## What a change of the home says, with a way back
+
+## The path over a side (stage 4 of the list, the path and the window as it was left)
+
+# In the menu of all documents, under a folder with nothing in it.
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
+
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
+
+## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
+
+## A document, or elements of one, dropped on the row of another document or of one of its elements
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents

@@ -22,6 +22,8 @@ core-lookup-crossref-for-book = Crossref, para el libro
 
 ## A service that did not answer as it should.
 
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } y { $last }
 core-lookup-unreadable = { $service } respondió con algo que no se pudo leer
 core-lookup-not-preprints = { $service } respondió con algo que no es una lista de preprints
 core-lookup-not-articles = { $service } respondió con algo que no es una lista de artículos
@@ -43,9 +45,10 @@ core-lookup-crossref-in-book = Una búsqueda no da los editores ni el ISBN del l
 core-lookup-book-unreadable = No se pudo leer lo que Crossref tiene sobre el libro: pueden faltar sus editores.
 core-lookup-book-not-fetched = No se pudo obtener lo que Crossref tiene sobre el libro: pueden faltar sus editores.
 core-lookup-chapter-author = Crossref no nombra ningún autor para el capítulo. Se ha puesto como autor al autor del libro.
+core-lookup-chapter-not-found = El capítulo no se encontró entre las partes del libro en lo que tiene Crossref: sus páginas y sus autores no se han tomado de ahí.
 core-lookup-group-name = «{ $name }» venía como nombre de una persona, «{ $family }, { $given }», y se ha tomado como nombre de un grupo.
-core-lookup-kind-none = El registro no dice de qué tipo de publicación se trata. Se ha puesto como «misc»: elija el tipo correcto.
-core-lookup-kind = El registro llama «{ $kind }» al tipo de publicación. Se ha puesto como «misc»: elija el tipo correcto.
+core-lookup-kind-none = El registro no tiene tipo de publicación. Se ha puesto como «misc»: elija el tipo correcto.
+core-lookup-kind = El tipo de publicación del registro es «{ $kind }». Se ha puesto como «misc»: elija el tipo correcto.
 core-lookup-publisher-capitals = La editorial estaba en mayúsculas, «{ $publisher }», y se ha escrito «{ $mended }».
 core-lookup-no-creators = El registro no nombra ningún autor ni editor.
 core-lookup-title-capitals = El título estaba en mayúsculas y se ha puesto en minúsculas: compruebe que los nombres tengan su mayúscula.
