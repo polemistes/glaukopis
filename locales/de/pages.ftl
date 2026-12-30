@@ -63,15 +63,15 @@ pages-font-letters = „{ $font }“ hat { $letters } nicht: gesetzt in { $other
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = Schrift für { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
-pages-font-restricted = Wer „{ $font }“ gemacht hat, hat vermerkt, dass sie nicht weitergegeben werden darf. In diesem Dokument aufbewahrt, geht ihre Datei an alle, die das Dokument bekommen; vielleicht haben Sie die Erlaubnis dazu.
+pages-font-restricted = Wer die Schrift „{ $font }“ gemacht hat, hat vermerkt, dass sie nicht weitergegeben werden darf. Wird sie in diesem Dokument aufbewahrt, geht ihre Datei an alle, die es bekommen; vielleicht haben Sie die Erlaubnis dazu.
 # The same, where the writer said that the document is to keep it all the same.
-pages-font-restricted-kept = Wer „{ $font }“ gemacht hat, hat vermerkt, dass sie nicht weitergegeben werden darf: Sie wird in diesem Dokument aufbewahrt, wie Sie es gesagt haben
+pages-font-restricted-kept = Wer die Schrift „{ $font }“ gemacht hat, hat vermerkt, dass sie nicht weitergegeben werden darf: Sie wird in diesem Dokument aufbewahrt, wie Sie es gesagt haben
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
-pages-font-left-out = „{ $font }“ wird nicht in diesem Dokument aufbewahrt: Wo sie nicht installiert ist, wird eine andere verwendet
+pages-font-left-out = Die Schrift „{ $font }“ wird nicht in diesem Dokument aufbewahrt: Wo sie nicht installiert ist, wird eine andere verwendet
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
-pages-font-large = „{ $font }“ hat { $size } MB: In diesem Dokument aufbewahrt, macht sie es um so viel größer
+pages-font-large = Die Schrift „{ $font }“ hat { $size } MB: In diesem Dokument aufbewahrt, macht sie es um so viel größer
 # The document is shared through a server ($host) that takes no file larger than $most megabytes, and the file of the font is larger: the others the document is shared with do not get it.
-pages-font-server = „{ $font }“ hat { $size } MB, und { $host } nimmt keine Datei über { $most } MB an: Die anderen bekommen sie nicht
+pages-font-server = Die Schrift „{ $font }“ hat { $size } MB, und { $host } nimmt keine Datei über { $most } MB an: Die anderen bekommen sie nicht
 # Buttons: the file of the font is to be put in the document, or not.
 pages-font-keep = Aufbewahren
 pages-font-leave-out = Weglassen
@@ -103,7 +103,7 @@ pages-tie-give-up = Nicht koppeln
 # In the panel of a tie: where its two words are to stand.
 pages-tie-holds = Hält
 pages-tie-same = Auf derselben Seite
-pages-tie-facing = Auf gegenüberliegenden Seiten
+pages-tie-facing = Auf einer Doppelseite
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
 pages-tie-unheld = Hält nicht
 pages-tie-unheld-box = Der andere Text hat auf diesen Seiten keinen Rahmen.
@@ -371,7 +371,7 @@ pages-holds = Gilt für: { $place }
 
 pages-type-title = { $name } wählen?
 # Before a list of what was adjusted, a line for each thing, as in pages-changed.
-pages-type-goes = Was Sie für das ganze Dokument angepasst haben, geht mit dem Dokumenttyp, den Sie verlassen:
+pages-type-goes = Was Sie für das ganze Dokument angepasst haben, entfällt mit dem Dokumenttyp, den Sie verlassen:
 # In that list, a line for each choice of the writer's own in the document (Page size, with A5 and A4).
 pages-type-goes-choice = Die Wahl { $name }
 # After the list. Undo is Ctrl+Z.
@@ -417,7 +417,7 @@ pages-add-picture-choose = Ein Bild wählen
 # Of the boxes that the text of an element runs through, the one that is chosen: "Box 2 of 3".
 pages-box-of = Rahmen { $number } von { $count }
 # On the button beside that: the boxes are pressed in the order the text is to run through them.
-pages-order = Folge
+pages-order = Reihenfolge
 # Beside "Box 2 of 3": takes the box before it in the order the text runs, or the one after.
 pages-box-previous = Voriger
 pages-box-next = Nächster
@@ -534,6 +534,7 @@ pages-design-first-of-every = Die erste Seite { $division ->
     [kapitel] jedes Kapitels
     [abschnitt] jedes Abschnitts
     [unterabschnitt] jedes Unterabschnitts
+    [unterunterabschnitt] jedes Unterunterabschnitts
     [teil] jedes Teils
     [akt] jedes Akts
     [szene] jeder Szene
@@ -542,6 +543,13 @@ pages-design-first-of-every = Die erste Seite { $division ->
     [folie] jeder Folie
     [anhang] jedes Anhangs
     [vorwort] jedes Vorworts
+    [geleitwort] jedes Geleitworts
+    [nachwort] jedes Nachworts
+    [zusammenfassung] jeder Zusammenfassung
+    [widmung] jeder Widmung
+    [danksagung] jeder Danksagung
+    [glossar] jedes Glossars
+    [doppelseite] jeder Doppelseite
    *[other] jedes Elements „{ $division }“
 }
 # Over the field in which the writer names a design made of the page.
@@ -650,7 +658,7 @@ pages-told-picture-smaller = Bild verkleinern
 ## worse. Where it cannot, the pages after it move. While the pages are kept, a
 ## list beside them says what was done.
 
-pages-keep = Seitenumbrüche beibehalten
+pages-keep = Umbrüche beibehalten
 # The title of that list.
 pages-kept-since = Seit die Seiten beibehalten werden
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.

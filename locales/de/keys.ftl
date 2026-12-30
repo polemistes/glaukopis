@@ -69,7 +69,7 @@ keys-tree-depth = Das Element tiefer oder weniger tief setzen: im Diagramm, wohi
 keys-tree-enter = Hineingehen: das ausgewählte Element wird das angezeigte
 keys-tree-up = Nach oben zum Element über dem angezeigten
 keys-tree-open = Öffnen: den Text des Elements; in der Liste das Dokument
-keys-tree-rename = Umbenennen; im Text zum Namen gehen, oder im Text des angezeigten Elements zum Pfad
+keys-tree-rename = Umbenennen; im Text zum Namen gehen oder im Text des angezeigten Elements zum Pfad
 keys-tree-delete = Löschen
 keys-tree-go = Auswahl wechseln
 keys-tree-more = Mehr auswählen
@@ -196,7 +196,7 @@ keys-pages-zoom-out = Verkleinern
 keys-pages-zoom-fit = Tatsächliche Größe
 keys-pages-first = Erste Seite
 keys-pages-last = Letzte Seite
-keys-pages-all = Alle Seiten, oder zurück zur Seite
+keys-pages-all = Alle Seiten oder zurück zur Seite
 keys-pages-cut = Ausschneiden
 keys-pages-copy = Kopieren
 keys-pages-paste = Einfügen
@@ -204,7 +204,7 @@ keys-pages-delete = Löschen
 keys-pages-delete-back = Löschen
 keys-pages-take-all = Alles auswählen
 # The arrows: they move what is selected.
-keys-pages-move = Verschieben, oder die Seiten umblättern
+keys-pages-move = Verschieben oder die Seiten umblättern
 keys-pages-move-far = Weiter verschieben
 # The page, where all pages are shown.
 keys-pages-shift = Die Seite verschieben, unter „Alle Seiten“

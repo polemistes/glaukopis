@@ -6,8 +6,8 @@
 core-export-picture-missing = Das Bild „{ $name }“ ist nicht auf diesem Computer und wird weggelassen.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
-    [one] Die Datei eines Bildes konnte nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und das Bild bleibt darin weg: { $error }
-   *[other] Die Dateien von { $count } Bildern konnten nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und die Bilder bleiben darin weg: { $error }
+    [one] Die Datei eines Bildes konnte nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und das Bild wird darin weggelassen: { $error }
+   *[other] Die Dateien von { $count } Bildern konnten nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und die Bilder werden darin weggelassen: { $error }
 }
 core-export-cover-left-out = Das Bild des Umschlags konnte nicht dorthin gelegt werden, wo das Buch erzeugt wird, und das Buch hat keinen Umschlag: { $error }
 core-export-pages-uncounted = Einige Seiten werden nicht gezählt. Diese Art von Datei zählt jede Seite, daher sind die Zahlen danach höher als auf den Seiten.

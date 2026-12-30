@@ -36,9 +36,9 @@ doing-add-before = Seite davor hinzufügen
 doing-duplicate = Duplizieren
     .also = kopieren, gleiche Rahmen, neue Seite
 doing-earlier = Nach vorn verschieben
-    .also = Folge, davor, erste
+    .also = Reihenfolge, davor, erste
 doing-later = Nach hinten verschieben
-    .also = Folge, danach
+    .also = Reihenfolge, danach
 
 ## What is done with boxes, images and tables, and with pages.
 
@@ -51,14 +51,14 @@ doing-paste = Einfügen
 doing-delete = Löschen
     .also = entfernen, wegnehmen, Papierkorb
 doing-front = In den Vordergrund
-    .also = darüber, oben, Ebene, Folge, verdeckt, nach vorn
+    .also = darüber, oben, Ebene, Reihenfolge, verdeckt, nach vorn
 doing-back = In den Hintergrund
-    .also = dahinter, darunter, unten, Ebene, Folge, nach hinten
+    .also = dahinter, darunter, unten, Ebene, Reihenfolge, nach hinten
 # The text of the box goes on in another box.
 # The points and the curves that a shape is made of, which are then changed on the page.
 doing-points = Punkte bearbeiten
     .also = Form, Kurve, Ecke, Knoten, Zuschnitt
-doing-go-on = In einem anderen Rahmen fortsetzen
+doing-go-on = In anderem Rahmen fortsetzen
     .also = weiter, verknüpfen, verketten, nächster, voll, Platz
 # A switch: gives the image, the table or the equation a caption, or takes it away.
 doing-caption = Beschriftung

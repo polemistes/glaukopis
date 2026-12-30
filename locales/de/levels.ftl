@@ -18,7 +18,7 @@ levels-line-number = Nummer
 levels-line-numbered = Nummer gezeigt
 levels-line-again = Wieder ab 1
 levels-line-named = Name gezeigt
-levels-line-together = Zusammen gesetzt
+levels-line-together = Nummer und Name
 levels-line-after = Nach der Überschrift
 # The room before an element whose name is not printed.
 levels-line-room = Abstand davor, ohne Namen

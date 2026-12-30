@@ -34,7 +34,7 @@ sharing-whence-on-title = Herkunft und Metadaten einschließen?
 sharing-whence-on = Die anderen sehen, woher jedes Element stammt und was darüber bekannt ist.
 sharing-whence-on-confirm = Einschließen
 sharing-whence-off-title = Herkunft und Metadaten weglassen?
-sharing-whence-off = Sie werden aus dem Dokument genommen und auf diesem Computer behalten. Was die anderen schon erhalten haben, wird nicht zurückgenommen.
+sharing-whence-off = Beides wird aus dem Dokument genommen und auf diesem Computer behalten. Was die anderen schon erhalten haben, wird nicht zurückgenommen.
 sharing-whence-off-confirm = Weglassen
 
 ## Invitations
@@ -119,7 +119,7 @@ sharing-stopped = Das Dokument wird nicht mehr geteilt
 sharing-leave = Verlassen
 sharing-leave-project = Dokument verlassen
 sharing-leave-title = Dieses Dokument verlassen?
-sharing-leave-message = Sie behalten das Dokument, wie es jetzt ist. Sie bekommen nicht mehr, was die anderen schreiben, und sie nicht, was Sie schreiben.
+sharing-leave-message = Sie behalten das Dokument, wie es jetzt ist. Sie bekommen nicht mehr, was die anderen schreiben, und die anderen nicht mehr, was Sie schreiben.
 sharing-left = Sie haben das Dokument verlassen
 sharing-untold-title = Dem Server konnte es nicht gesagt werden
 # "error" is what went wrong, as it was told.

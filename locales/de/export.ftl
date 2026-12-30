@@ -14,7 +14,7 @@ export-html-about = Eine Datei, im Browser zu lesen
 export-epub = E-Book
 export-epub-about = EPUB, für E-Reader und die Apps, die sie lesen; der Reader setzt den Text
 export-biblatex = Die Zitationen als Befehle von BibLaTeX behalten
-export-biblatex-hint = Die Quellen werden in eine .bib-Datei neben dem Dokument geschrieben. Der Zitierstil ist dann der von BibLaTeX, der dem gewählten am nächsten kommt.
+export-biblatex-hint = Die Quellen werden in eine .bib-Datei neben der Datei geschrieben. Der Zitierstil ist dann der von BibLaTeX, der dem gewählten am nächsten kommt.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -25,8 +25,8 @@ export-plain = Schlicht
 export-page = Seitengröße und Ränder
 export-as-pages = Wie auf den Seiten
 export-not-said = Nicht angegeben
-export-edges = Kopf und Fuß
-export-none = Nichts
+export-edges = Kopf- und Fußzeile
+export-none = Keine
 export-breaks = Seitenumbrüche
 export-columns = Spalten
 export-columns-one = Eine
@@ -61,14 +61,14 @@ export-spaces = { $count ->
 # The choices saved under a name, one for each who receives files.
 export-set = Voreinstellung
 export-set-none = Voreinstellungen
-export-set-save = Speichern als…
+export-set-save = Speichern unter…
 export-set-name = Name
 
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Als { $kind } exportieren
 export-run = Exportieren…
-export-working = Das Dokument wird erzeugt…
-export-failed = Das Dokument konnte nicht erzeugt werden.
+export-working = Die Datei wird erzeugt…
+export-failed = Die Datei konnte nicht erzeugt werden.
 export-stop = Anhalten
 export-stopped = Das Erzeugen wurde angehalten. Keine Datei wurde geschrieben.
 # Under the name of the file that was made: another file made with it.
@@ -115,7 +115,7 @@ export-press-coated-america = Gestrichenes Papier, Nordamerika
 export-press-web-america = Rollenoffset, Nordamerika
 export-press-web-america-lower = Rollenoffset, einfachere Qualität, Nordamerika
 # Over the presses that come with Glaukopis, where profiles of presses have been added.
-export-press-included = Mit Glaukopis
+export-press-included = In Glaukopis enthalten
 # Over the profiles of presses the writer added, which the document carries.
 export-press-added = Hinzugefügt
 # A profile is the file in which a printer says how their press prints.
@@ -181,12 +181,12 @@ export-short-past-wide-nameless = Seite { $page }: Eine Gleichung ist breiter al
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Nicht alles wird gedruckt
 export-short-print = Trotzdem drucken
-export-side-top = den oberen Rand
-export-side-foot = den unteren Rand
-export-side-left = den linken Rand
-export-side-right = den rechten Rand
+export-side-top = die Oberkante
+export-side-foot = die Unterkante
+export-side-left = die linke Kante
+export-side-right = die rechte Kante
 # The edge away from the spine, of a page that faces another.
-export-side-outer = den äußeren Rand
+export-side-outer = die äußere Kante
 
 # A booklet: the pages two to a sheet on both sides, in the order in which the sheets are folded once, one inside the
 # other, and stapled through the fold. Printed on one's own printer from More of the bar of a side, and made as a PDF.

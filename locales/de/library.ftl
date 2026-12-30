@@ -533,8 +533,8 @@ library-notes-this-project = In diesem Dokument
 library-notes-all-projects = In allen Dokumenten
 library-notes-keep-for-all = Für alle Dokumente behalten
 library-notes-write-for-all = Für alle Dokumente schreiben
-library-notes-carried = Die Quelle kam mit dem Dokument und ist nicht unter Ihren. Was hier geschrieben wird, ist bei allen, die das Dokument haben.
-library-notes-kept = Bei der Quelle aufbewahrt. Es geht mit einem Dokument, das das Werk zitiert.
+library-notes-carried = Die Quelle kam mit dem Dokument und ist nicht unter Ihren eigenen. Was hier geschrieben wird, ist bei allen, die das Dokument haben.
+library-notes-kept = Bei der Quelle aufbewahrt. Es wird mit jedem Dokument weitergegeben, das das Werk zitiert.
 library-notes-unread = Ihre Notizen konnten nicht gelesen werden
 library-notes-unsaved = Ihre Notiz konnte nicht gespeichert werden
 

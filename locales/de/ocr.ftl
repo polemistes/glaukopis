@@ -19,7 +19,7 @@ ocr-tried-blocks = { $count ->
     [one] Den Textblock zeigen
    *[other] Die { $count } Textblöcke zeigen
 }
-ocr-tried-blocks-hint = Die Textblöcke, die Tesseract gefunden hat, nummeriert in der Folge, in der es sie liest. Zwei Spalten, die als eine genommen werden, oder Anmerkungen, die in den Text geraten, werden in falscher Folge gelesen: ein anderer Aufbau der Seite trennt sie vielleicht.
+ocr-tried-blocks-hint = Die Textblöcke, die Tesseract gefunden hat, nummeriert in der Reihenfolge, in der es sie liest. Zwei Spalten, die als eine genommen werden, oder Anmerkungen, die in den Text geraten, werden in falscher Reihenfolge gelesen: ein anderer Aufbau der Seite trennt sie vielleicht.
 
 ocr-read = Text lesen
 ocr-read-pages = { $count ->

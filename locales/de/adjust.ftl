@@ -173,8 +173,8 @@ adjust-hyphenate = Silbentrennung
 adjust-hyphen-shortest = Kürzestes Wort
 adjust-hyphen-before = Buchstaben vor dem Trennstrich
 adjust-hyphen-after = Buchstaben danach
-adjust-hyphens-in-row = Trennstriche hintereinander
-    .also = Trennungen in Folge
+adjust-hyphens-in-row = Trennstriche in Folge
+    .also = Trennungen hintereinander
 adjust-hyphen-capitals = Wörter mit Großbuchstaben
     .also = Eigennamen, Substantive
 adjust-hyphen-last = Das letzte Wort einer Seite
@@ -208,14 +208,14 @@ adjust-end-lines = Mindestzeilen auf einer letzten Seite
     .also = Hurenkind, Ende, letzte Seite
 adjust-together = Zeilen zusammenhalten
     .also = nicht trennen, nicht teilen, kein Umbruch
-adjust-with-next = Mit dem nächsten zusammenhalten
+adjust-with-next = Mit nächstem zusammenhalten
     .also = Absätze nicht trennen, nächster Absatz
-adjust-with-before = Mit dem vorigen zusammenhalten
+adjust-with-before = Mit vorigem zusammenhalten
     .also = Absätze nicht trennen, voriger Absatz
 # Where a paragraph may be divided between pages: after any of its lines, or only where a sentence ends.
 adjust-parted-at = Geteilt
     .also = Satz, Seitenumbruch
-adjust-parted-at-line = Nach einer beliebigen Zeile
+adjust-parted-at-line = Nach jeder Zeile
 adjust-parted-at-sentence = Wo ein Satz endet
 # Words that the program puts under the part of a paragraph before a page break within it, as a screenplay has (MORE).
 adjust-break-under = Vor einem Seitenumbruch
@@ -283,7 +283,7 @@ adjust-sign-before = Zeichen davor
 adjust-sign-after = Zeichen danach
     .also = Anführungszeichen, Klammer, Suffix
 # Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
-adjust-set-together = Zusammen gesetzt
+adjust-set-together = Nummer und Name
     .also = Nummer neben dem Namen, darüber, auf derselben Zeile
 # Of a formula whose caption stands beside it.
 adjust-sign-first = Beschriftung links
@@ -506,8 +506,8 @@ adjust-past = Beschnitt
     .also = Anschnitt, Beschnittzugabe
 adjust-line-of-grid = Grundlinienraster
     .also = Zeilenraster, registerhaltig
-adjust-facing-even = Gegenüberliegende Seiten ausgleichen
-    .also = vertikaler Keil, Ausgleich
+adjust-facing-even = Doppelseiten ausgleichen
+    .also = gegenüberliegende Seiten, vertikaler Keil, Ausgleich
 adjust-single = Einzelseiten
     .also = Doppelseite, gegenüberliegende Seiten
 adjust-first-left = Erste Seite
@@ -557,7 +557,7 @@ adjust-from-foot = Von unten
 adjust-box-most = Maximale Höhe
     .also = Maximum, höchste
 # A text goes on from box to box on a page: which of them this is, 1 for the first.
-adjust-text-order = Folge des Textes
+adjust-text-order = Reihenfolge des Textes
     .also = Verkettung, nächster Rahmen
 # The order is that in which the boxes lie over each other.
 adjust-text-order-as-drawn = Wie sie liegen
@@ -583,11 +583,11 @@ adjust-anew = Ab 1 zählen
 adjust-same = Auf der nächsten Seite
     .also = geht weiter, derselbe, Kopfzeile, Fußzeile, wiederholen
 adjust-same-goes-on = Geht weiter
-adjust-same-same = Derselbe
+adjust-same-same = Derselbe Text
 # On which of two pages that face each other a box is that is on several pages, and how it stands on them: as each other's
 # mirror image, at the same place, or on the one alone. It stands under "Applies to".
-adjust-on-facing = Auf gegenüberliegenden Seiten
-    .also = linke Seite, rechte Seite, spiegeln, gleiche Stelle, Rücken, gerade, ungerade
+adjust-on-facing = Auf Doppelseiten
+    .also = gegenüberliegende Seiten, linke Seite, rechte Seite, spiegeln, gleiche Stelle, Rücken, gerade, ungerade
 adjust-facing-mirrored = Gespiegelt
 adjust-facing-same = An derselben Stelle
 adjust-facing-left = Nur linke Seite
@@ -600,10 +600,10 @@ adjust-as-content = So hoch wie sein Text
 # The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
 adjust-continued-on = Fortsetzung auf Seite
 # What that line says, in a field under the switch: words with the number of the page in them.
-adjust-continued-on-says = Wörter
+adjust-continued-on-says = Wortlaut
     .also = Fortsetzung auf Seite
 adjust-continued-from = Fortsetzung von Seite
-adjust-continued-from-says = Wörter
+adjust-continued-from-says = Wortlaut
     .also = Fortsetzung von Seite
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Passend verkleinern bis auf
@@ -667,7 +667,7 @@ adjust-contents-names = Namen
 adjust-contents-words = Erste Wörter
 # The name of each element, and its first words where it has none.
 adjust-contents-both = Namen, sonst erste Wörter
-adjust-contents-order = Folge
+adjust-contents-order = Reihenfolge
     .also = alphabetisch, sortieren
 adjust-contents-document = Wie im Dokument
 adjust-contents-alphabet = Alphabetisch
@@ -728,10 +728,10 @@ adjust-grams = { $grams } g/m²
 ## What the designs of pages are called that the picture book and the magazine bring.
 
 adjust-design-across = Bild über zwei Seiten
-adjust-design-words = Wörter unten
+adjust-design-words = Text unten
 adjust-design-picture = Bild
-adjust-design-over = Wörter über dem Bild
-adjust-design-spot = Bild und Wörter
+adjust-design-over = Text über dem Bild
+adjust-design-spot = Bild und Text
 adjust-design-around = Um ein Bild herum
 # A page of three columns with a quotation from the text in large letters over them.
 adjust-design-quote = Herausgestelltes Zitat

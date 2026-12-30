@@ -224,7 +224,7 @@ home-org-loose = { $count ->
 home-org-save-title = Den Ordner wählen, in den das Dokument als Org exportiert wird
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = { $files } ersetzen?
-home-org-replace-message = Der Ordner hat dies schon, und es geht verloren.
+home-org-replace-message = Der Ordner enthält dies schon, und es geht dabei verloren.
 home-org-replace = Ersetzen
 home-org-saved = „{ $name }“ wurde als Org exportiert
 home-org-save-failed = Das Dokument konnte nicht als Org exportiert werden
@@ -384,8 +384,8 @@ home-receive-here = Hier empfangen
 # On the row of the folder that receives.
 home-receives = Empfängt
 # Said after elements were dropped on a folder, with Undo: each is a document of its own there.
-home-document-of = „{ $name }“ ist jetzt ein Dokument in { $folder }
-home-documents-of = { $count } Dokumente wurden in { $folder } angelegt
+home-document-of = „{ $name }“ ist jetzt ein Dokument in „{ $folder }“
+home-documents-of = { $count } Dokumente wurden in „{ $folder }“ angelegt
 # In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
 home-add-files = Dateien hinzufügen…
 # The title of the system's dialog in which the files are chosen.

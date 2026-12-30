@@ -74,7 +74,7 @@ dials-printed-over = Überdruckt
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Ausgespart
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Überdruckt: über das gedruckt, was darunter ist, so dass beides zu sehen ist, wo sie sich treffen. Ausgespart: Was darunter ist, wird dort nicht gedruckt. Üblich ist, dass Schwarz überdruckt und alles andere ausgespart wird.
+dials-printed-about = Überdruckt: über das gedruckt, was darunter ist, so dass beides zu sehen ist, wo sie sich treffen. Ausgespart: Was darunter ist, wird dort nicht gedruckt. Wie üblich: Schwarz wird überdruckt, alles andere ausgespart.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Eine Farbe
 dials-shade-linear = Linear
@@ -238,5 +238,5 @@ dials-page = Seite { $number }
 # The last in the list, for the page of this number and all that follow.
 dials-pages-from = Ab Seite { $number }
 # A page that comes after all that repeat, whatever number it gets.
-dials-page-after = Nach ihnen
+dials-page-after = Danach
 dials-page-add = Seite hinzufügen

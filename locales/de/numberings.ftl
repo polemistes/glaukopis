@@ -113,7 +113,7 @@ numberings-space-below = Abstand darunter
 ## Those that are saved.
 
 numberings-saved = Gespeicherte Nummerierungen
-numberings-save-as = Speichern als…
+numberings-save-as = Speichern unter…
 numberings-save-title = Nummerierungen speichern
 numberings-rename = Umbenennen
 numberings-rename-title = „{ $name }“ umbenennen

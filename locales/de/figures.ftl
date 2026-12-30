@@ -120,7 +120,7 @@ figures-form-equation = Die Nummer, wie sie bei der Gleichung steht
 figures-form-its-number = Seine Nummer
 figures-form-its-name = Sein Name
 # Of a figure, a table, an equation and a part: the number of the page that it stands on.
-figures-form-page = Seine Seitenzahl
+figures-form-page = Die Seitenzahl
 # Seen in the text where that number is to be printed, since the text has no pages. $what: "Figure 2", or the name of a part.
 figures-page-of = Seite von { $what }
 # The same of words in a text that are made a target.
@@ -149,14 +149,14 @@ figures-targets-table-unsaid = Eine Tabelle ohne Beschriftung
 figures-targets-no-match = Keine Treffer
 figures-targets-none = Es gibt noch nichts, worauf verwiesen werden könnte: kein Bild, keine Tabelle, keine nummerierte Gleichung, keinen Teil mit Namen, keine Wörter, die zum Ziel gemacht sind.
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
-figures-targets-by-page = Durch die Seitenzahl
+figures-targets-by-page = Anhand der Seitenzahl
 
 ## Fields: names and numbers in a text that follow what they say. These are the
 ## names of what there is to choose among, and stand in the text where what a
 ## field says is known only on the pages.
 
 figures-field-page = Seitenzahl
-figures-field-pages = Zahl der Seiten
+figures-field-pages = Anzahl der Seiten
 figures-field-title = Titel
 figures-field-subtitle = Untertitel
 figures-field-author = Autor

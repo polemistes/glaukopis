@@ -126,9 +126,9 @@ type-choice-ground-black = Schwarz
 type-choice-ground-white = Weiß
 # Which way the title and the author on the spine of a book are read: from the
 # top down, or from the foot up.
-type-choice-spine = Rücken gelesen
-type-choice-spine-top = Von oben
-type-choice-spine-foot = Von unten
+type-choice-spine = Rückentitel
+type-choice-spine-top = Von oben nach unten
+type-choice-spine-foot = Von unten nach oben
 # How large the picture on the front of a cover is: within the margins, or to
 # the edges and past them.
 type-choice-picture = Bild auf der Vorderseite
@@ -170,8 +170,8 @@ type-choice-page-portrait = Hochformat, 216 × 280 mm
 # words over it.
 type-choice-spread = Jedes Bild
 type-choice-spread-across = Über beide Seiten
-type-choice-spread-facing = Mit den Wörtern gegenüber
-type-choice-spread-over = Je auf einer Seite, die Wörter darüber
+type-choice-spread-facing = Mit dem Text gegenüber
+type-choice-spread-over = Je eine Seite, der Text darüber
 # How large the words of a picture book are.
 type-choice-size = Textgröße
 type-choice-size-large = Groß

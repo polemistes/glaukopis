@@ -44,7 +44,7 @@ template-own-parts = Teile, die mitkommen
 # Over the elements that its boxes show and that are not the type's yet, each with a check.
 template-own-elements = Elemente in Rahmen
 template-own-pages-head = Seiten
-template-own-pages = { $pages }, und die Designs seiner Seiten
+template-own-pages = { $pages } sowie die Designs seiner Seiten
 template-own-name-taken = Ein eigener Dokumenttyp hat diesen Namen schon.
 template-own-replace-title = „{ $name }“ ersetzen?
 template-own-replace-message = Ein eigener Dokumenttyp hat diesen Namen schon. Dokumente, die ihn haben, behalten ihn, wie er ist.
@@ -105,4 +105,4 @@ template-requirement-anonymity = Anonym
 ## what it brings: only where its name does not say what it is.
 
 template-described-plain = Allgemeiner Text.
-template-described-non-fiction = Ein Buch, das von etwas erzählt, für alle Leser: Geschichte, Biografie, populäre Wissenschaft.
+template-described-non-fiction = Ein Buch, das von etwas erzählt, für alle Leser: Geschichte, Biografie, Populärwissenschaft.

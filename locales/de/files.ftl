@@ -463,13 +463,13 @@ files-remove-used = { $count ->
 }
 # Said when a font that documents are set in is to be removed.
 files-remove-used-font = { $count ->
-    [one] Ein Dokument ist in ihr gesetzt und wird anders aussehen, wo die Schrift nicht installiert ist.
-   *[other] { $count } Dokumente sind in ihr gesetzt und werden anders aussehen, wo die Schrift nicht installiert ist.
+    [one] Ein Dokument ist in dieser Schrift gesetzt und wird anders aussehen, wo sie nicht installiert ist.
+   *[other] { $count } Dokumente sind in dieser Schrift gesetzt und werden anders aussehen, wo sie nicht installiert ist.
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
-    [one] Sie ist das Profil der Druckmaschine, für die ein Dokument exportiert wird; ohne sie geht das nicht.
-   *[other] Sie ist das Profil der Druckmaschine, für die { $count } Dokumente exportiert werden; ohne sie geht das nicht.
+    [one] Sie ist das Profil der Druckmaschine, für die ein Dokument exportiert wird; ohne die Datei geht das nicht.
+   *[other] Sie ist das Profil der Druckmaschine, für die { $count } Dokumente exportiert werden; ohne die Datei geht das nicht.
 }
 
 # The same three, said where several files are to be removed.
@@ -478,8 +478,8 @@ files-remove-many-used = { $count ->
    *[other] Darunter sind Bilder in { $count } Dokumenten, die an ihrer Stelle nichts mehr zeigen werden.
 }
 files-remove-many-used-font = { $count ->
-    [one] Ein Dokument ist in einer Schrift darunter gesetzt und wird anders aussehen, wo die Schrift nicht installiert ist.
-   *[other] { $count } Dokumente sind in Schriften darunter gesetzt und werden anders aussehen, wo die Schriften nicht installiert sind.
+    [one] Darunter ist eine Schrift, in der ein Dokument gesetzt ist; es wird anders aussehen, wo sie nicht installiert ist.
+   *[other] Darunter sind Schriften, in denen { $count } Dokumente gesetzt sind; sie werden anders aussehen, wo die Schriften nicht installiert sind.
 }
 files-remove-many-used-profile = { $count ->
     [one] Darunter ist das Profil der Druckmaschine, für die ein Dokument exportiert wird; ohne es geht das nicht.

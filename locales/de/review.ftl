@@ -33,7 +33,7 @@ review-kind-changed = Geändert
 review-kind-added = Neuer Text
 review-kind-removed = Gelöschter Text
 review-kind-moved = Verschoben
-review-kind-divided = Geteilt
+review-kind-divided = Aufgeteilt
 review-kind-joined = Zusammengeführt
 review-kind-object = { $what ->
     [figure] Bild
@@ -68,7 +68,7 @@ review-numbering-changed = Nummerierung „{ $name }“ geändert
 review-numbering-off = Nummerierung „{ $name }“ ausgeschaltet
 review-numbering-on = Nummerierung „{ $name }“ eingeschaltet
 review-numbering-turned = Nummerierung „{ $name }“ im Text begonnen oder beendet
-review-numbering-ordered = Nummerierungen in anderer Folge
+review-numbering-ordered = Nummerierungen in anderer Reihenfolge
 # Where a change is: the name of the element.
 review-in = In „{ $element }“
 review-moved-from = Aus „{ $element }“
@@ -105,4 +105,4 @@ review-use-version = Diese Fassung nehmen
 review-no-history = Der Verlauf dieses Dokuments wird nicht geführt
 review-no-history-text = Änderungen werden aus dem Verlauf des Dokuments durchgesehen, der sagt, wer was geändert hat und wann. Er wird geführt von dem Augenblick an, in dem er eingeschaltet wird.
 review-turn-on = Verlauf führen
-review-turn-on-elsewhere = Er wird mit dem Verlauf des Dokuments eingeschaltet.
+review-turn-on-elsewhere = Eingeschaltet wird er beim Verlauf des Dokuments.

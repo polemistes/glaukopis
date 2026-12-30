@@ -60,7 +60,7 @@ notebook-about = Angaben
 # Of a web page: the day it was read.
 notebook-source-read = Gelesen
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Über
+notebook-about-way = Wie es kam
 # Of a snippet imported from another program: the program.
 notebook-about-program = Programm
 notebook-about-device = Gerät
@@ -172,8 +172,8 @@ notebook-import-reading = Wird gelesen… { $done } von { $count }: { $name }
 notebook-import-making = Die Dokumente werden angelegt…
 notebook-import-stop = Anhalten
 notebook-import-done = { $count ->
-    [one] Ein Dokument in { $folder } importiert
-   *[other] { $count } Dokumente in { $folder } importiert
+    [one] Ein Dokument in „{ $folder }“ importiert
+   *[other] { $count } Dokumente in „{ $folder }“ importiert
 }
 notebook-import-nothing = Es wurde nichts zum Importieren gefunden
 notebook-import-problems = { $count ->
@@ -337,7 +337,7 @@ notebook-converting-message = { $count ->
     [one] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Der eine Eintrag in den Schnipseln wird dort zu einem Dokument.
    *[other] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Die { $count } Schnipsel und Stapel in den Schnipseln werden dort zu Dokumenten: ein Schnipsel zu einem Dokument, ein Stapel zu einem Dokument mit seinen Schnipseln als Elementen.
 }
-notebook-converting-not-kept = Ihre Schlagwörter, die Anfangstexte, die Verbindungen zwischen Schnipseln und wo sie auf der Fläche lagen, bleiben nicht erhalten. Jeder Text, jedes Bild und jede Herkunft bleibt.
+notebook-converting-not-kept = Die Schlagwörter, die Anfangstexte, die Verbindungen zwischen Schnipseln und ihre Lage auf der Fläche bleiben nicht erhalten. Jeder Text, jedes Bild und jede Herkunft bleibt.
 notebook-converting-looking = Die Schnipsel werden gelesen
 notebook-converting-waiting = Es wird auf Ihre anderen Computer gewartet, damit nichts zweimal umgewandelt wird
 notebook-converting-go-on = Umwandeln, ohne zu warten

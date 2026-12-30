@@ -259,8 +259,8 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } ist hier
-project-link-placeholder = Wörter
-project-link-label = Wörter der Verbindung
+project-link-placeholder = Text
+project-link-label = Text der Verbindung
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Pfeil
 project-link-arrow-none = Kein Pfeil

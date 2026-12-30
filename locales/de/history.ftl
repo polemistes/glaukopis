@@ -12,7 +12,7 @@ history-reading = Der Verlauf wird gelesen…
 history-off = Der Verlauf dieses Dokuments wird nicht geführt.
 history-on-word = Jede Änderung wird aufbewahrt
 history-off-word = Nicht geführt
-history-off-about = Solange er geführt wird, wird jede Änderung aufbewahrt, mit wer sie gemacht hat und wann: das Dokument kann angesehen werden, wie es in jedem Augenblick war, und zurückgeholt werden. Das braucht Platz, und in einem geteilten Dokument zeigt es den anderen, was jeder geschrieben hat und wann.
+history-off-about = Solange er geführt wird, wird jede Änderung aufbewahrt, auch wer sie gemacht hat und wann: das Dokument kann so angesehen werden, wie es zu jedem Zeitpunkt war, und zurückgeholt werden. Das braucht Platz, und in einem geteilten Dokument sehen die anderen, was jeder geschrieben hat und wann.
 history-turn-on = Verlauf führen
 
 ## The moments
