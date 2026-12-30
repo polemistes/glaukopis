@@ -17,7 +17,7 @@ style-browser-subtitle = Más de diez mil estilos de revistas y editoriales, por
 style-browser-placeholder = El nombre de una revista, una editorial o un estilo
 style-browser-search = Buscar estilos
 # Beside a style that has been fetched already.
-style-browser-here = Aquí
+style-browser-here = Añadido
 style-browser-fetch = Obtener
 style-browser-none-found = Ningún estilo tiene estas palabras en su nombre.
 style-browser-about = Los estilos se obtienen del repositorio del proyecto Citation Style Language y se guardan con los suyos. Los que tiene se pueden cambiar a los deseos de una editorial en el editor de estilos.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = No se pudo obtener el estilo.
 style-browser-file-unread = No se pudo leer el archivo.
 
 ## A new style, and a style kept in a document.
+
+style-new = Nuevo estilo…
+style-new-title = Nuevo estilo
+style-new-name = Nombre
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Empezar a partir de
+style-new-create = Crear
+style-new-failed = No se pudo crear el estilo.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (guardado en el documento)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = No se pudo leer el estilo.
 style-save-failed = No se pudo guardar el estilo.
 style-delete-failed = No se pudo eliminar el estilo.
 style-delete-title = ¿Eliminar el estilo «{ $name }»?
-style-delete-message = Los mapas que lo usan pasarán a usar otro estilo.
+style-delete-message = Los documentos que lo usan pasarán a usar otro estilo.
 style-delete-confirm = Eliminar el estilo
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Cada una termina con
 style-author-repeated = Para un autor repetido
 style-author-repeated-hint = En lugar del nombre, en las entradas después de la primera
 style-hanging-indent = Sangría francesa
-style-second-field = Los números o etiquetas van
+style-hanging-indent-hint = El tipo de documento decide su medida
+style-second-field = Posición de los números
 style-second-field-line = En la línea
 style-second-field-column = En una columna propia
 style-second-field-margin = En el margen
@@ -199,7 +210,7 @@ style-term-form-short = Breve: ed., p.
 style-term-form-verb = Como verbo: editado por
 style-term-form-verb-short = Como verbo, breve: ed. por
 style-term-form-symbol = Como signo: §
-style-date-parts = La fecha se da
+style-date-parts = Fecha
 style-date-parts-year = Solo como el año
 style-date-parts-year-month = Como año y mes
 style-date-parts-full = Completa
@@ -220,8 +231,8 @@ style-sample-another = Otra, con una palabra delante
 style-sample-first-again = La primera de nuevo, en un capítulo
 style-sample-together = Dos obras juntas
 style-sample-in-sentence = Con el autor en la frase
-style-sample-examples = Mostrado con ejemplos: su biblioteca está vacía.
-style-sample-library = Mostrado con obras de su biblioteca.
+style-sample-examples = Mostrado con ejemplos: aún no tiene referencias.
+style-sample-library = Mostrado con obras que están entre sus referencias.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = «et al.»
 # The variables are one or more of those below: "the pages".
 style-part-label = La palabra antes de { $variables } («p.», «ed.»)
 style-part-role = La palabra para la función («ed.», «trad.»)
-style-part-substitute = Cuando no hay tal nombre, en su lugar
+style-part-substitute = Sustituto
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] El día
@@ -464,8 +475,8 @@ style-variable-first-reference-note-number = el número de la nota donde se cit�
     .bare = número de la nota donde se citó por primera vez
 style-variable-DOI = el DOI
     .bare = DOI
-style-variable-URL = la dirección
-    .bare = dirección
+style-variable-URL = la URL
+    .bare = URL
 style-variable-ISBN = el ISBN
     .bare = ISBN
 style-variable-ISSN = el ISSN

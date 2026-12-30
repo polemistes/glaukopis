@@ -29,32 +29,32 @@ tables-column-remove = Quitar la columna
 tables-join = Unir las celdas
 tables-split = Dividir la celda
 tables-headings = Encabezados
-tables-first-row-headings = La primera fila son encabezados
-tables-first-column-headings = La primera columna son encabezados
-tables-cell-stands = El contenido de la celda va
-tables-left = A la izquierda
-tables-middle = En el centro
-tables-right = A la derecha
-tables-the-table = La tabla…
+tables-first-row-headings = Fila de encabezado
+tables-first-column-headings = Columna de encabezado
+tables-cell-stands = Alineación
+tables-left = Izquierda
+tables-middle = Centro
+tables-right = Derecha
+tables-the-table = Propiedades de la tabla…
 tables-remove = Quitar la tabla
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Ancho
-tables-width-needed = Lo que necesite
+tables-width-needed = Automático
 tables-width-half = La mitad
 tables-width-three-quarters = Tres cuartos
 tables-width-whole = Entero
 
 ## A table asked for by its size.
 
-tables-ask = Una tabla de qué tamaño
+tables-ask = Insertar tabla
 tables-ask-heading = Una tabla
-tables-ask-grid = Señale el tamaño de la tabla
+tables-ask-grid = Tamaño de la tabla
 tables-ask-by = { $rows } por { $columns }
 tables-ask-rows = Filas
 tables-ask-columns = Columnas
-tables-ask-put = Insertarla
+tables-ask-put = Insertar
 
 ## A table from a file.
 
@@ -62,18 +62,20 @@ tables-from-file = Una tabla de un archivo
 tables-sheet = Hoja
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Hoja { $number }
-tables-first-rows = Las primeras filas, como quedarán
-tables-caption = Lo que se dice de la tabla
-tables-caption-placeholder = Su leyenda, que se puede cambiar en el texto
-tables-header-row = La primera fila contiene los encabezados
-tables-header-column = La primera columna contiene los encabezados
+tables-first-rows = Vista previa
+tables-caption = Leyenda
+tables-caption-placeholder = Leyenda
+tables-header-row = Fila de encabezado
+tables-header-column = Columna de encabezado
 tables-numbers-right = Las columnas con números se alinean a la derecha.
-tables-put = Ponerla en el texto
+tables-put = Insertar
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Una tabla
+tables-choose = Elegir una tabla
 # What the files that can be chosen there are called.
 tables-files = Tablas
 tables-unreadable = { $file } no se pudo leer como tabla
+tables-paste-rows = El texto tiene { $rows } filas. Una tabla de un texto puede tener { $most } como máximo: no es una hoja de cálculo. No se pegó nada.
+tables-paste-columns = El texto tiene { $columns } columnas. Una tabla de un texto puede tener { $most } como máximo: no es una hoja de cálculo. No se pegó nada.
 tables-cannot-stand = Aquí no puede ir una tabla
 tables-drop-on-text = Suelte una tabla sobre el texto al que pertenece
 

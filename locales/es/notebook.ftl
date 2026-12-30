@@ -356,7 +356,7 @@ notebook-converting-message = { $count ->
     [many] Lo que viene de fuera es ahora un documento, en la carpeta Bandeja de entrada. Con los { $count } de fragmentos y pilas que hay en Fragmentos se crean allí documentos: con un fragmento, un documento; con una pila, un documento con sus fragmentos como elementos.
    *[other] Lo que viene de fuera es ahora un documento, en la carpeta Bandeja de entrada. Con los { $count } fragmentos y pilas que hay en Fragmentos se crean allí documentos: con un fragmento, un documento; con una pila, un documento con sus fragmentos como elementos.
 }
-notebook-converting-not-kept = No se conservan sus etiquetas, los textos iniciales, las asociaciones entre fragmentos ni el lugar que ocupaban en la superficie. Sí se conservan todos los textos, imágenes y fuentes.
+notebook-converting-not-kept = No se conservan sus etiquetas, los textos iniciales, las asociaciones entre fragmentos ni el lugar que ocupaban en el tablero. Sí se conservan todos los textos, imágenes y fuentes.
 notebook-converting-looking = Leyendo Fragmentos
 notebook-converting-waiting = Esperando a sus otros equipos, para que nada se convierta dos veces
 notebook-converting-go-on = Convertir sin esperar

@@ -7,8 +7,8 @@ search-find = Buscar
 search-replace-with = Reemplazar por
 search-replace = Reemplazar
 search-replace-all = Reemplazar todo
-search-previous = El anterior
-search-next = El siguiente
+search-previous = Anterior
+search-next = Siguiente
 search-close = Cerrar la búsqueda
 search-show-replace = Reemplazar también
 search-hide-replace = Solo buscar
@@ -30,24 +30,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Mayúsculas tal como se escriben
+search-case = Distinguir mayúsculas
 search-whole-words = Solo palabras enteras
-search-accents = Letras con y sin tilde por igual
+search-accents = Ignorar las tildes
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
-search-regex = Una expresión regular
+search-regex = Una expresión regular: \n es un salto de línea dentro de un párrafo, \p un salto de párrafo
 search-selection = Solo en el texto seleccionado
 search-selection-none = Seleccione texto primero, para buscar solo en él
 search-labels = También citas, fórmulas y remisiones
-search-labels-outside = También lo que está fuera de los textos
+search-labels-outside = También citas, fórmulas y remisiones
 
 ## The search through everything
 
-search-everything-field = Buscar en los proyectos
-search-last-project = El último proyecto
-search-all-projects = Todos los proyectos
+search-everything-field = Buscar en los documentos
+search-last-project = El último documento
+search-all-projects = Todos los documentos
 search-reading = Leyendo { $name }…
-search-no-projects = No hay proyectos en los que buscar.
+search-no-projects = No hay documentos en los que buscar.
 search-more = { $count ->
     [one] y uno más
     [many] y { $count } más
@@ -58,14 +58,19 @@ search-everything-found = { $count ->
     [many] { $count } encontrados
    *[other] { $count } encontrados
 } { $projects ->
-    [one] en un proyecto
-    [many] en { $projects } de proyectos
-   *[other] en { $projects } proyectos
+    [one] en un documento
+    [many] en { $projects } de documentos
+   *[other] en { $projects } documentos
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = La asociación { $ends }
-search-where-note = Lo que piensa de { $work }
+search-where-note = Nota sobre { $work }
 # Said before what was found in a note.
 search-in-note = nota
 search-untitled = Sin título
 search-could-not-read = No se pudo leer { $name }.
+search-read-in-part = { $name } se leyó solo en parte, y se busca sin { $count ->
+    [one] un cambio que no se pudo leer
+    [many] { $count } de cambios que no se pudieron leer
+   *[other] { $count } cambios que no se pudieron leer
+}.
