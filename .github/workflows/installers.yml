@@ -33,6 +33,10 @@ on:
         description: Make only the packages of the collaboration server
         type: boolean
         default: false
+      tests_only:
+        description: Run only the tests of the core on each system, and make nothing
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -152,9 +156,11 @@ jobs:
       # ---- the application ----
 
       - name: Build the installers
+        if: ${{ !inputs.tests_only }}
         run: pnpm tauri build --bundles ${{ matrix.bundles }} --features bundled-sqlite
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.tests_only }}
         with:
           name: glaukopis-${{ matrix.name }}
           if-no-files-found: error
@@ -176,6 +182,7 @@ jobs:
   # Windows and macOS the program in a zip with a README of how to run it by
   # hand.
   server:
+    if: ${{ !inputs.tests_only }}
     strategy:
       fail-fast: false
       matrix:

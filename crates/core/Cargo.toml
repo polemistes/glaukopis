@@ -70,6 +70,10 @@ yrs = { version = "0.28", features = ["sync"] }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# The device's own time, which the system is asked for by libc elsewhere (`notebook/into_document.rs`).
+[target.'cfg(not(unix))'.dependencies]
+time = { workspace = true, features = ["local-offset"] }
+
 [target.'cfg(not(target_os = "android"))'.dependencies]
 ureq = { version = "3", default-features = false, features = ["native-tls"] }
 
