@@ -63,8 +63,8 @@ levels-look-text-none = Elija primero un estilo en Texto
 levels-no-number = sin número
 # The button under the levels, and the menu of a level with Over this and Under this.
 levels-add = Añadir nivel
-levels-over = Sobre este
-levels-under = Bajo este
+levels-over = Encima de este
+levels-under = Debajo de este
 # What a level that was added is called until the writer calls it something.
 levels-new = Nuevo nivel
 levels-menu = Más

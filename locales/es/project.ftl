@@ -105,7 +105,7 @@ project-leave-map = Subir a «{ $name }»
 # The owl before the name of the document itself, in the first pane: up to all the documents.
 # The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, compartido por usted
-project-badge-joined = { $name }, se ha unido a él
+project-badge-joined = { $name }, al que se ha unido
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copiar a «{ $name }»
 project-move-to-project = Mover a «{ $name }»

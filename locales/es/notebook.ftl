@@ -56,8 +56,8 @@ notebook-source-element = Elemento
 notebook-source-copied = Copiado
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
-notebook-from = De
-notebook-about = Acerca de
+notebook-from = Fuentes
+notebook-about = Datos
 # Of a web page: the day it was read.
 notebook-source-read = Leída
 # The way a snippet came: one of notebook-way-….
@@ -299,7 +299,7 @@ notebook-split-pages-unsure = { $count ->
     [many] { $count } dudosas
    *[other] { $count } dudosas
 }
-notebook-split-pages-not-sure = No es seguro dónde está el pliegue
+notebook-split-pages-not-sure = No está claro dónde está el pliegue
 notebook-split-pages-alike = El mismo lugar para todas
 notebook-split-pages-order = Orden de las páginas
 notebook-split-pages-left-first = Primero la página izquierda

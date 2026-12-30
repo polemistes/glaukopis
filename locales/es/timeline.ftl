@@ -15,9 +15,9 @@ timeline-lanes-chosen = Los carriles que eligió, en el orden del texto.
 timeline-lanes-reset = Otra vez cada subelemento directo del elemento a la vista
 timeline-one-lane = Un carril
 timeline-each-child = { $count ->
-    [one] Su hijo un carril
-    [many] Cada uno de sus { $count } de hijos un carril
-   *[other] Cada uno de sus { $count } hijos un carril
+    [one] Su subelemento, un carril
+    [many] Cada uno de sus { $count } de subelementos, un carril
+   *[other] Cada uno de sus { $count } subelementos, un carril
 }
 timeline-no-branches = El elemento a la vista aún no tiene nada debajo.
 timeline-lanes-by-kind = Carriles por etiqueta

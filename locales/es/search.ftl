@@ -32,7 +32,7 @@ search-replaced = { $count ->
 
 search-case = Distinguir mayúsculas
 search-whole-words = Solo palabras enteras
-search-accents = Ignorar las tildes
+search-accents = Ignorar los acentos
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Una expresión regular: \n es un salto de línea dentro de un párrafo, \p un salto de párrafo

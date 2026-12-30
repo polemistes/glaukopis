@@ -4,14 +4,14 @@
 # thing it can be. Which a type has is in its file, resources/templates/.
 
 # What a new choice and a new option are called until the writer calls them something.
-choice-unnamed = Elección { $number }
-choice-option-unnamed = Opción { $number }
+choice-unnamed = Opción { $number }
+choice-option-unnamed = Alternativa { $number }
 
 ## The choices of a document, in the panel beside the pages.
 
-choice-new = Nueva elección
-choice-option-new = Nueva opción
-choice-delete = Eliminar la elección
+choice-new = Nueva opción
+choice-option-new = Nueva alternativa
+choice-delete = Eliminar la opción
 choice-name = Nombre
 # The pencil at a choice, and at an option of one, which begins to change it.
 choice-edit = Editar { $name }

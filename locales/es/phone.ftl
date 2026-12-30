@@ -52,7 +52,11 @@ phone-not-made = No se creó un documento con lo reunido
 # Said in a folder of the Inbox that holds nothing.
 phone-inbox-none = Aquí no hay nada
 # In the row at the top while folders and documents are chosen by a long press: how many are chosen.
-phone-chosen = { $count } elegidos
+phone-chosen = { $count ->
+    [one] { $count } elegido
+    [many] { $count } elegidos
+   *[other] { $count } elegidos
+}
 # In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
 phone-move = Mover a…
 phone-move-title = Mover a

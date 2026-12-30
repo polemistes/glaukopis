@@ -16,7 +16,11 @@ files-shown-of = { $shown } de { $count ->
     [many] { $count } de archivos
    *[other] { $count } archivos
 }
-files-selected-of = { $selected } seleccionados de { $count }
+files-selected-of = { $selected ->
+    [one] { $selected } seleccionado de { $count }
+    [many] { $selected } seleccionados de { $count }
+   *[other] { $selected } seleccionados de { $count }
+}
 files-selected = { $count ->
     [one] { $count } archivo seleccionado
     [many] { $count } de archivos seleccionados
@@ -50,7 +54,11 @@ files-taken-in = { $count ->
     [many] { $count } de archivos añadidos
    *[other] { $count } archivos añadidos
 }
-files-same = { $count } ya estaban
+files-same = { $count ->
+    [one] { $count } ya estaba
+    [many] { $count } ya estaban
+   *[other] { $count } ya estaban
+}
 files-folders-made = { $count ->
     [one] una carpeta creada
     [many] { $count } de carpetas creadas
@@ -433,7 +441,11 @@ files-exported-folders = { $count ->
    *[other] { $count } carpetas
 }
 files-exported-bib = con un references.bib
-files-exported-stopped = se detuvo con { $count } pendientes
+files-exported-stopped = { $count ->
+    [one] se detuvo con { $count } pendiente
+    [many] se detuvo con { $count } pendientes
+   *[other] se detuvo con { $count } pendientes
+}
 files-exported-show = Mostrar
 files-export-failed = No se pudieron exportar los archivos
 files-reveal-failed = No se pudo mostrar la carpeta
@@ -498,7 +510,7 @@ files-pixels = { $width } × { $height }
 files-alt = Descripción
 files-preview-none = No hay vista previa para este tipo de archivo
 # Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
-files-made-from = Hecha a partir de
+files-made-from = Hecho a partir de
 # Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
     [one] Es una imagen de un documento, que no mostrará nada en su lugar.

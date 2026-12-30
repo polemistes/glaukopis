@@ -12,7 +12,7 @@ history-reading = Leyendo el historial…
 history-off = El historial de este documento no se guarda.
 history-on-word = Se guarda cada cambio
 history-off-word = No se guarda
-history-off-about = Mientras se guarda, se guarda cada cambio, con quién lo hizo y cuándo: el documento se puede ver como estaba en cualquier momento, y recuperarlo. Ocupa espacio, y en un documento compartido muestra a los demás qué escribió cada uno, y cuándo.
+history-off-about = Mientras se guarda, queda registrado cada cambio, quién lo hizo y cuándo: el documento se puede ver como estaba en cualquier momento, y recuperarlo así. Ocupa espacio, y en un documento compartido muestra a los demás qué escribió cada uno, y cuándo.
 history-turn-on = Guardar el historial
 
 ## The moments

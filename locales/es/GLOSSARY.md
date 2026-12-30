@@ -69,8 +69,9 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
   *texto sin formato*; la barra de marcas se llama *Formato*, como en inglés
 - **style** — estilo: el *estilo de citas* (*reference style*); junto a las
   páginas, también *estilo de texto*, *Nuevo estilo…*
-- **choice**, **option** — *elección* y *opción*: *Tamaño de página* es una
-  elección, *A5* una opción
+- **choice**, **option** — *opción* y *alternativa*: *Tamaño de página* es una
+  opción, *A5* una alternativa. No *elección*: *Elecciones*, a la cabeza de un
+  grupo, se lee como las de votar.
 - **Document properties** — propiedades del documento; de un elemento,
   *Propiedades*. *Details*: datos. *Checklist*: lista de comprobación.
 - **adjust** — ajustar; *Adjusted by hand*: ajustado a mano. **Fix**, **Fixed** —
@@ -123,6 +124,10 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
 - **run-in heading** — encabezado en línea; **pull quote** — cita destacada
 - **weight** — peso: Fina, Extraligera, Ligera, Normal, Media, Seminegrita,
   Negrita, Extranegrita, Negra
+- **hanging punctuation** — puntuación colgante (*volada* es la letra alzada);
+  **lining figures** — cifras alineadas; **figures in line** (en una columna) —
+  alineación de cifras
+- **laid by hand** (una página) — dispuesta a mano, no *compuesta*
 - **fit** — encaje; **crop** — recorte; **room**, **space** — espacio
 - **remark** — observación
 - **zoom in**, **zoom out** — Ampliar, Reducir

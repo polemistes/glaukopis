@@ -34,8 +34,8 @@ core-notes-onenote-not-started = No se pudieron leer los archivos de OneNote, po
 # $why is one of the two reasons below, or another.
 core-notes-onenote-given-up = Se abandonó la lectura de los archivos de OneNote: { $why }
 core-notes-onenote-time = tardaba demasiado
-core-notes-onenote-memory = ocupaba más memoria de la que puede
-core-notes-onenote-not-stored = OneNote no la había guardado en el archivo
+core-notes-onenote-memory = ocupaba más memoria de la permitida
+core-notes-onenote-not-stored = OneNote no había guardado su contenido en el archivo
 core-notes-encrypted = { $count ->
     [one] { $count } nota tiene texto que Evernote guarda cifrado. Ese texto se dejó fuera.
     [many] { $count } de notas tienen texto que Evernote guarda cifrado. Ese texto se dejó fuera.

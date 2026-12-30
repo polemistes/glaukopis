@@ -74,7 +74,7 @@ dials-printed-over = Sobreimpreso
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Calado
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Sobreimpreso: encima de lo que tiene debajo, de modo que ambos se ven donde coinciden. Calado: lo que tiene debajo no se imprime donde está. De costumbre, el negro se sobreimprime y todo lo demás se cala.
+dials-printed-about = Sobreimpreso: encima de lo que tiene debajo, de modo que ambos se ven donde coinciden. Calado: lo que tiene debajo no se imprime donde está. Como de costumbre: el negro se sobreimprime y todo lo demás se cala.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Un color
 dials-shade-linear = Lineal

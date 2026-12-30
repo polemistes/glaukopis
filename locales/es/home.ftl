@@ -53,7 +53,7 @@ home-enter = Entrar
 home-open = Abrir
 home-close = Cerrar
 home-new-menu = Nuevo documento o carpeta, o unirse a uno o abrirlo
-home-start-recent = Abiertos por última vez
+home-start-recent = Abiertos recientemente
 home-fold = Plegar
 home-unfold = Desplegar
 # Under a document that is not open, in the pane, when what it holds could not be read.
@@ -76,8 +76,8 @@ home-owl-new-folder = Nueva carpeta aquí
 
 ## A map of the documents
 
-home-map-menu = Un documento de todos los documentos…
-home-map-title = Un documento de todos los documentos
+home-map-menu = Un documento con todos los documentos…
+home-map-title = Un documento con todos los documentos
 home-map-about = Un documento nuevo: las carpetas como elementos, y bajo cada carpeta los documentos que contiene.
 home-map-name-default = Documentos
 home-map-what = Qué contiene el documento
@@ -85,7 +85,7 @@ home-map-names = Solo los nombres
 home-map-names-hint = Un elemento por cada documento, con su descripción como texto.
 home-map-everything = Con todo lo que contienen
 home-map-everything-hint = Bajo cada documento todos sus elementos, con sus nombres y textos.
-home-map-note = Las citas conservan sus referencias. Una remisión a una imagen, una tabla o una parte no apunta a nada en el documento nuevo, y los comentarios se quedan atrás.
+home-map-note = Las citas conservan sus referencias. Una remisión a una imagen, una tabla o una parte no apunta a nada en el documento nuevo, y los comentarios no se copian.
 home-map-reading = Leyendo «{ $name }»…
 home-map-working = Creando el documento…
 home-map-make = Crear el documento
@@ -246,20 +246,20 @@ home-renamed = «{ $old }» se llama ahora «{ $name }»
 home-project-made = Se creó «{ $name }»
 home-folder-made = Se creó la carpeta «{ $name }»
 home-moved-many-to = { $count ->
-    [one] { $count } cosa se movió a { $folder }
-    [many] { $count } de cosas se movieron a { $folder }
-   *[other] { $count } cosas se movieron a { $folder }
+    [one] Se movió { $count } documento o carpeta a { $folder }
+    [many] Se movieron { $count } de documentos o carpetas a { $folder }
+   *[other] Se movieron { $count } documentos o carpetas a { $folder }
 }
 home-moved-many-out = { $count ->
-    [one] { $count } cosa ya no está en ninguna carpeta
-    [many] { $count } de cosas ya no están en ninguna carpeta
-   *[other] { $count } cosas ya no están en ninguna carpeta
+    [one] { $count } documento o carpeta ya no está en ninguna carpeta
+    [many] { $count } de documentos o carpetas ya no están en ninguna carpeta
+   *[other] { $count } documentos o carpetas ya no están en ninguna carpeta
 }
 home-folder-deleted = Se eliminó la carpeta «{ $name }»; lo que contenía subió
 home-deleted-many = { $count ->
-    [one] { $count } cosa se eliminó
-    [many] { $count } de cosas se eliminaron
-   *[other] { $count } cosas se eliminaron
+    [one] Se eliminó { $count } documento o carpeta
+    [many] Se eliminaron { $count } de documentos o carpetas
+   *[other] Se eliminaron { $count } documentos o carpetas
 }
 home-not-in-trash = El documento ya no está en la papelera.
 home-folders-delete-title = { $count ->

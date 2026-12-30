@@ -12,7 +12,7 @@ library-form-key-made = se hace de autor y año
 library-form-date-problem = Escriba la fecha como 1979, 1979-05 o 1979-05-12; un intervalo como 1979/1985.
 library-form-remove-field = Quitar { $field }
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Como una frase
+library-form-sentence = Mayúscula solo al principio
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -153,9 +153,9 @@ library-import-new = { $count ->
    *[other] { $count } referencias nuevas
 }
 library-import-complete = { $count ->
-    [one] { $count } referencia que ya tiene gana datos
-    [many] { $count } de referencias que ya tiene ganan datos
-   *[other] { $count } referencias que ya tiene ganan datos
+    [one] { $count } referencia que ya tiene, y que recibe más datos
+    [many] { $count } de referencias que ya tiene, y que reciben más datos
+   *[other] { $count } referencias que ya tiene, y que reciben más datos
 }
 library-import-known = { $count ->
     [one] { $count } referencia que ya tiene
@@ -321,7 +321,7 @@ library-delete-files = { $files ->
         [one] Un archivo pertenece a lo que se elimina. Sigue entre sus archivos, a no ser que lo elimine también.
         [many] { $files } de archivos pertenecen a lo que se elimina. Siguen entre sus archivos, a no ser que los elimine también.
        *[other] { $files } archivos pertenecen a lo que se elimina. Siguen entre sus archivos, a no ser que los elimine también.
-    } Un archivo que tiene otra referencia se queda de todos modos.
+    } Un archivo que también es de otra referencia se queda de todos modos.
 library-delete-keep-files = Eliminar y conservar los archivos
 library-delete-failed = No se pudieron eliminar las referencias
 library-not-done = Eso no se pudo hacer
@@ -433,7 +433,7 @@ library-imported-added = { $count ->
 }
 library-imported-completed = { $count ->
     [one] { $count } completada
-    [many] { $count } de completadas
+    [many] { $count } completadas
    *[other] { $count } completadas
 }
 library-imported-skipped = { $count } que ya tenía
@@ -453,13 +453,13 @@ library-source-label = Código BibLaTeX
 library-zotero-title = Importar de Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = No se encontró Zotero en este equipo, en los lugares donde suele guardar sus datos. Si los guarda en otro sitio, indique dónde: la carpeta que contiene { $file }.
-library-zotero-lead = Lo que se importa se copia aquí, con sus archivos. Zotero solo se lee, y nada de él se cambia; puede estar abierto mientras tanto.
+library-zotero-lead = Lo que se importa se copia aquí, con sus archivos. Zotero solo se lee, y no se cambia nada en él; puede estar abierto mientras tanto.
 library-zotero-look = Buscar Zotero en este equipo
 library-zotero-choose = La carpeta de datos de Zotero
 library-zotero-none-there = Ahí no hay ningún Zotero.
 library-zotero-unread = No se pudo leer Zotero.
 # Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
-library-zotero-find-failed = No se pudo buscar en los lugares donde Zotero suele guardar sus datos. Si sabe dónde los guarda, indique dónde.
+library-zotero-find-failed = No se pudo buscar en los lugares donde Zotero suele guardar sus datos. Si sabe dónde los guarda, indíquelo.
 library-zotero-collections-unread = No se pudieron leer las colecciones, así que se importa todo: { $reason }
 library-zotero-library = Biblioteca
 # A library of Zotero, with the number of its references.

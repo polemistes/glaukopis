@@ -4,7 +4,7 @@
 
 ## The groups of templates, as the chooser lists them.
 
-template-group-own = Los suyos
+template-group-own = Propios
 template-group-plain = General
 template-group-article = Artículos y trabajos
 template-group-book = Libros y tesis

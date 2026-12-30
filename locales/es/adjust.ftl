@@ -64,7 +64,7 @@ adjust-group-tones = Colores
 adjust-group-caption = Leyenda
 adjust-group-ruled = Líneas
 adjust-group-cells = Celdas
-adjust-group-point = Cifras alineadas
+adjust-group-point = Alineación de cifras
 adjust-group-inside = Espacio interior
 adjust-group-columns = Columnas
 adjust-group-places = Lugar
@@ -76,7 +76,7 @@ adjust-group-folds = Pliegues
 adjust-group-spine = Ancho del lomo
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Leyendas
-adjust-group-choices = Elecciones
+adjust-group-choices = Opciones
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
 adjust-group-kind = Tipo de párrafo
 # All styles that the document has, each opening what can be said of it.
@@ -123,7 +123,7 @@ adjust-tabular = Cifras tabulares
     .also = tabulares, ancho fijo
 adjust-ligatures = Ligaduras
     .also = fi, fl
-adjust-rare-ligatures = Ligaduras raras
+adjust-rare-ligatures = Ligaduras poco comunes
     .also = discrecionales, ct, st
 adjust-old-ligatures = Ligaduras históricas
     .also = s larga
@@ -167,8 +167,8 @@ adjust-letter-spacing = Espaciado entre letras
 # The shortest that the last line of a paragraph may be.
 adjust-shortest-last = Última línea más corta
     .also = línea corta, viuda
-adjust-hang = Puntuación volada
-    .also = puntuación colgante, margen óptico
+adjust-hang = Puntuación colgante
+    .also = alineación óptica, margen óptico
 adjust-hyphenate = Dividir palabras
     .also = división de palabras, guiones, partición, separación silábica
 adjust-hyphen-shortest = Palabra más corta
@@ -190,7 +190,7 @@ adjust-indent-end = Desde la derecha
     .also = sangría derecha
 adjust-indent-hanging = Sangría francesa
     .also = sangría colgante
-adjust-indent-step = Por cada paso adentro
+adjust-indent-step = Por cada paso de sangría
     .also = tabulación, niveles
 adjust-lines-apart = Cada línea por separado
     .also = verso, poesía

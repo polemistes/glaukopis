@@ -375,7 +375,7 @@ pages-type-title = ¿Elegir { $name }?
 # Before a list of what was adjusted, a line for each thing, as in pages-changed.
 pages-type-goes = Lo que ha ajustado para todo el documento se va con el tipo de documento que deja:
 # In that list, a line for each choice of the writer's own in the document (Page size, with A5 and A4).
-pages-type-goes-choice = La elección { $name }
+pages-type-goes-choice = La opción { $name }
 # After the list. Undo is Ctrl+Z.
 pages-type-stays = Lo que ha ajustado en un elemento o en un lugar se queda.
 # Before a list, a line for each element, of what does nothing once another type is chosen: it was adjusted of something that only the old type has.
@@ -505,7 +505,7 @@ pages-all-find = Página o texto
 pages-all-found = { $at } de { $count }
 pages-all-not-found = No se encontró
 # Over the pages of the document that were laid out by hand, one by one.
-pages-all-laid = Compuestas a mano
+pages-all-laid = Dispuestas a mano
 # Over the pages after those laid by hand, on which what has no box yet stands as ordinary text.
 pages-all-rest = Aún sin colocar
 # Beside "Laid by hand": which pages they are.
@@ -615,10 +615,10 @@ pages-told-leave = Descartar
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = El encabezado «{ $name }» queda ahora solo, con su texto en la página siguiente.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Esto debe ir con lo que le sigue, y ahora queda solo, con ello en la página siguiente.
+pages-told-with-next = Esto debe ir con lo que le sigue, y ahora queda solo: lo que le sigue está en la página siguiente.
 pages-told-foot = Quedan demasiado pocas líneas de este párrafo al pie de la página, y el resto en la siguiente.
 pages-told-head = Quedan demasiado pocas líneas de este párrafo al principio de la página, y el resto en la anterior.
-pages-told-divided = Este párrafo debe mantenerse junto, y ahora está dividido entre dos páginas.
+pages-told-divided = Este párrafo debe quedar entero, y ahora está dividido entre dos páginas.
 pages-told-later = Una imagen o una tabla escrita aquí no cabía, y está en una página posterior.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = Quedan demasiado pocas líneas solas en esta página, la última antes de una página nueva.

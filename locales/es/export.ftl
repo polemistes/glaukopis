@@ -60,7 +60,7 @@ export-spaces = { $count ->
    *[other] { $count } espacios
 }
 # The choices saved under a name, one for each who receives files.
-export-set = Conjunto de elecciones
+export-set = Conjunto de opciones
 export-set-none = Conjuntos
 export-set-save = Guardar como…
 export-set-name = Nombre
@@ -169,13 +169,13 @@ export-short-past = Página { $page }: { $kind ->
     [table] una tabla
     [formula] una fórmula
     [picture] una imagen
-   *[text] texto
+   *[text] el texto
 } de «{ $name }» sobrepasa el pie de la página.
 export-short-past-nameless = Página { $page }: { $kind ->
     [table] una tabla
     [formula] una fórmula
     [picture] una imagen
-   *[text] texto
+   *[text] el texto
 } sobrepasa el pie de la página.
 export-short-past-turned = Página { $page }: una tabla girada de «{ $name }» sobrepasa el lado de la página.
 export-short-past-turned-nameless = Página { $page }: una tabla girada sobrepasa el lado de la página.
