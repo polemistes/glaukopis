@@ -2,7 +2,7 @@
 # See locales/README.md.
 
 core-notebook-reading = čtení Výstřižků
-core-notebook-picture-too-large = obrázek předaný Glaukopis je větší než { $most } MB
+core-notebook-picture-too-large = obrázek předaný programu Glaukopis je větší než { $most } MB
 # Of a snippet written in a window of its own (record 0109).
 core-notebook-note-empty = prázdný text se neodesílá
 core-notebook-note-too-large = text je větší než { $most } MB
@@ -12,4 +12,4 @@ core-notebook-shared-empty = nic nebylo sdíleno
 # A file another app handed over could not be read from it; $name is what the other app calls the file.
 core-notebook-shared-unread = { $name } nelze přečíst
 # Firefox was set up, and what was written was read back otherwise; $found is the file or key of the registry, or the path it held.
-core-notebook-firefox-not-read-back = co bylo zapsáno pro Firefox, se nepřečetlo zpět, jak bylo zapsáno: { $found }
+core-notebook-firefox-not-read-back = co bylo zapsáno pro Firefox, se při kontrole přečetlo jinak: { $found }

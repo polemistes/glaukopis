@@ -17,7 +17,7 @@ chooser-use = Použít
 # The cross at the right: back to the pages, nothing chosen.
 chooser-back = Zpět na stránky
 # An option of a choice, where the document has none of those the type names: it is left as it is.
-chooser-as-it-is = Jak je
+chooser-as-it-is = Beze změny
 
 # Under the type in use: opens beside the pages what each level of the document does, and its other parts.
 chooser-levels = Úrovně a součásti…

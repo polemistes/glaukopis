@@ -50,9 +50,9 @@ editor-transition = Přechod
 editor-comment = Komentář
 editor-parallel = Dva texty vedle sebe
 # It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
-editor-copied-cannot-stand = Zkopírované zde stát nemůže
+editor-copied-cannot-stand = Zkopírovaný obsah zde stát nemůže
 # The same of what was dragged there.
-editor-dragged-cannot-stand = Přetažené zde stát nemůže
+editor-dragged-cannot-stand = Přetažený obsah zde stát nemůže
 editor-tab = Tabulátor
 editor-page-break = Konec stránky
 editor-column-break = Konec sloupce
@@ -89,7 +89,7 @@ editor-own-kind-name-taken = Druh s tímto názvem už existuje.
 editor-own-kind-based-on = Založen na
 editor-own-kind-look = Vzhled
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
-editor-kind-begins = Začíná
+editor-kind-begins = Na začátku
     .also = označení, číslo, předpona, pořadové číslo
 editor-kind-key = Klávesa
     .also = zkratka, klávesnice

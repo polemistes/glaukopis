@@ -45,12 +45,12 @@ core-sharing-project-full = Pro soubor není místo: soubory jednoho dokumentu m
 
 core-sharing-no-home = Server už neuchovává, co tato zařízení synchronizují.
 # The texts of a document, the snippets or the library use something this version does not know.
-core-sharing-later = Na jiném zařízení něco zapsala novější verze Glaukopis. Chcete-li to synchronizovat, aktualizujte tuto.
+core-sharing-later = Na jiném zařízení něco zapsala novější verze Glaukopis. Chcete-li to synchronizovat, aktualizujte Glaukopis i zde.
 core-sharing-home-not-admitted = Server už toto zařízení nepouští: možná bylo odebráno z těch, která se synchronizují.
 core-sharing-home-full = Server synchronizuje zařízení tolika pisatelů, na kolik je nastaven.
 core-sharing-many-computers = Synchronizuje se už šestnáct zařízení, což je nejvíc; nejprve některé odeberte.
 core-sharing-many-codes = Otevřených kódů je už pět; některý zrušte.
-core-sharing-no-computer = Mezi těmi, která se synchronizují, takové zařízení není.
+core-sharing-no-computer = Mezi synchronizovanými zařízeními takové není.
 core-sharing-no-computer-name = Zařízení nemá název.
 core-sharing-bad-kind = Druh dokumentu je jedno až šestnáct malých písmen.
 core-sharing-bad-document = Id dokumentu není takové, jaké server může použít.
@@ -69,7 +69,7 @@ core-sharing-picture-not-sent = Obrázek se nepodařilo odeslat: { $error }.
 core-sharing-picture-says = Obrázek s metadaty nebyl odeslán: { $name }.
 core-sharing-picture-not-fetched = Obrázek se nepodařilo stáhnout: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = Soubor, který dal { $host }, není ten, který uvedl: poškodil se cestou nebo tam, kde je uchováván.
+core-sharing-picture-not-as-listed = Soubor, který poslal { $host }, není ten, který uváděl: poškodil se cestou nebo tam, kde je uchováván.
 # The fonts that a document has with it. $name: the name of the file.
 core-sharing-font-larger = Písmo { $name } je větší, než { $host } přijímá (nejvýše { $most } MB), a k ostatním se nedostane.
 core-sharing-font-not-sent = Písmo { $name } se nepodařilo odeslat: { $error }.

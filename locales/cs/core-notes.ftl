@@ -23,7 +23,7 @@ core-notes-unreadable = Poznámku „{ $name }“ nelze přečíst: { $message }
 # $note is the note's name; $name the picture or file; $why one of the reasons below, or another.
 core-notes-picture-left-out = V poznámce „{ $note }“ je „{ $name }“ vynecháno: { $why }.
 core-notes-file-unreadable = soubor nelze přečíst
-core-notes-picture-outside = leží mimo čtenou složku a berou se jen soubory v této složce a pod ní
+core-notes-picture-outside = leží mimo čtenou složku a přidávají se jen soubory z této složky a jejích podsložek
 core-notes-picture-not-found = nebylo to nalezeno v tom, co se čte
 core-notes-too-large = „{ $file }“ je větší, než Glaukopis čte, a je vynecháno.
 core-notes-evernote-unreadable = „{ $file }“ nelze přečíst jako export z Evernotu: { $message }

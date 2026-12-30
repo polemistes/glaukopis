@@ -69,7 +69,7 @@ adjust-group-caption = Popisek
 adjust-group-ruled = Čáry
 adjust-group-cells = Buňky
 adjust-group-point = Číslice pod sebou
-adjust-group-inside = Vnitřní okraj
+adjust-group-inside = Vnitřní odsazení
 adjust-group-columns = Sloupce
 adjust-group-places = Místo
 adjust-group-shapes = Tvar
@@ -231,7 +231,7 @@ adjust-break-over = Za koncem stránky
 # The style that those words are set in.
 adjust-break-style = Styl těchto slov
 # So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
-adjust-more-lines = O kolik řádků více či méně
+adjust-more-lines = Řádků více či méně
     .also = o řádek více, o řádek méně, stáhnout, uvolnit, vměstnat
 # The style that a style is based on: it has all of that where it says nothing of its own.
 adjust-based = Založen na
@@ -388,8 +388,8 @@ adjust-border-at-end = Čára vpravo
     .also = ohraničení, linka, tloušťka, barva
 adjust-corners = Zaoblené rohy
     .also = poloměr
-adjust-inset = Vnitřní okraj
-    .also = výplň, odsazení
+adjust-inset = Vnitřní odsazení
+    .also = výplň, vnitřní okraj
 adjust-inset-top = Nahoře
     .also = vnitřní okraj
 adjust-inset-bottom = Dole
@@ -452,7 +452,7 @@ adjust-caption-room = Mezera k popisku
 # The room between several that stand beside each other.
 adjust-apart = Mezi několika
 adjust-put-off = Plovoucí
-    .also = plout, další stránka
+    .also = plovoucí umístění, další stránka
 adjust-sideways = Otočeno o 90°
     .also = na šířku, otočit
 adjust-stretch = Celá šířka
@@ -611,7 +611,7 @@ adjust-continued-from = Pokračování ze strany
 adjust-continued-from-says = Slova
     .also = pokračování ze strany
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
-adjust-shrink = Zmenšit, aby se vešel, nejvýše na
+adjust-shrink = Zmenšit, aby se vešel, až na
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
 adjust-fits = Zmenšit, aby se vešel
 adjust-box-away = Vzdálenost
@@ -648,9 +648,9 @@ adjust-notes-title = Nadpis koncových poznámek
     .also = nadpis
 # What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
 # called, in one of the numberings of the document, by the name of that.
-adjust-notes-called-by = Odkazují podle
+adjust-notes-called-by = Označení
     .also = čísla řádků, kritický aparát, lemma
-adjust-notes-called-numbers = Čísel poznámek
+adjust-notes-called-numbers = Čísla poznámek
 adjust-notes-together = Jedna za druhou
     .also = v jednom odstavci, průběžně
 adjust-notes-before = Mezera nad nimi

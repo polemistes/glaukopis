@@ -53,7 +53,7 @@ core-library-collection-in-itself = Sbírku nelze vložit do ní samé.
 
 ## The files of references.
 
-core-library-not-in-library = „{ $path }“ není cesta mezi soubory
+core-library-not-in-library = „{ $path }“ není cesta v rámci vašich souborů
 core-library-not-a-file = { $path } není soubor
 
 ## The files of the library and their folders.

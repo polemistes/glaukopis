@@ -18,7 +18,7 @@ doing-words = Slova
 # In the menu of a right click, over a list of all that lies where the pointer is, of which one can be chosen.
 doing-select = Vybrat
 # What an action or a setting is of, where that is several things taken together, or an element of the document.
-doing-several = Více
+doing-several = Několik
 # The name of what is taken where that is several boxes together, over what can be done with them. $count is how many, two or more.
 doing-together = { $count ->
     [one] Vybrán { $count }

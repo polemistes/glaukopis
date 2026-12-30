@@ -68,13 +68,13 @@ dials-special-none = Žádná
 dials-special-amount = Množství
 # How the colour is printed where it meets what is under it. Three to choose from:
 dials-printed = Přetisk
-dials-printed-usual = Obvykle
+dials-printed-usual = Jako obvykle
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Přetisknout
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Vykrojit
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Přetisknout: vytiskne se na to, co je pod ní, takže kde se překrývají, je vidět obojí. Vykrojit: co je pod ní, se v jejím místě netiskne. Obvykle se černá přetiskuje a vše ostatní vykrajuje.
+dials-printed-about = Přetisknout: vytiskne se na to, co je pod ní, takže kde se překrývají, je vidět obojí. Vykrojit: co je pod ní, se v jejím místě netiskne. Jako obvykle: černá se přetiskuje a vše ostatní vykrajuje.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Jedna barva
 dials-shade-linear = Lineární

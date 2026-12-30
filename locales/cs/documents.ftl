@@ -9,7 +9,7 @@ documents-title-into = Importovat do prvku „{ $name }“
 documents-title-element = Importovat do tohoto prvku
 documents-title-project = Importovat dokument
 documents-reading = Čte se { $file }…
-documents-no-pandoc = Soubory tohoto druhu čte Pandoc, který není nainstalován nebo nebyl nalezen. Kde je, lze říci v nastavení.
+documents-no-pandoc = Soubory tohoto typu čte Pandoc, který není nainstalován nebo nebyl nalezen. Kde je, lze uvést v nastavení.
 documents-unread = Soubor nelze přečíst.
 documents-title = Název
 # What a document made of a file is called when the file has no title.
@@ -94,9 +94,9 @@ documents-found-made = { $count ->
    *[other] Bylo nalezeno { $count } citací, všechny vytvořené citačním manažerem.
 }
 documents-found-some-made = { $count ->
-    [one] Byla nalezena { $count } citace, { $made } z nich vytvořená citačním manažerem.
-    [few] Byly nalezeny { $count } citace, { $made } z nich vytvořené citačním manažerem.
-   *[other] Bylo nalezeno { $count } citací, { $made } z nich vytvořených citačním manažerem.
+    [one] Byla nalezena { $count } citace; { $made } z nich vytvořil citační manažer.
+    [few] Byly nalezeny { $count } citace; { $made } z nich vytvořil citační manažer.
+   *[other] Bylo nalezeno { $count } citací; { $made } z nich vytvořil citační manažer.
 }
 documents-at-once = Převést citace ze Zotera, jejichž díla jsou mezi vašimi záznamy
 documents-go-through-element = Projít citace, až bude soubor načten

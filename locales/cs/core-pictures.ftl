@@ -1,9 +1,9 @@
 # What the core says of the store of pictures, in English.
 # See locales/README.md.
 
-core-pictures-not-a-picture = soubor není obrázek druhu, který lze použít: PNG, JPEG, SVG, GIF, WebP, TIFF nebo BMP
+core-pictures-not-a-picture = soubor není obrázek žádného z typů, které lze použít: PNG, JPEG, SVG, GIF, WebP, TIFF nebo BMP
 core-pictures-unreadable = obrázek nelze přečíst: { $error }
-core-pictures-not-as-asked = co přišlo, není obrázek, o nějž bylo žádáno
+core-pictures-not-as-asked = co přišlo, není požadovaný obrázek
 core-pictures-too-large = obrázek je větší než { $most } MB, což je nejvíc, co obrázek smí mít
 core-pictures-not-whole = obrázek nepřišel celý
 # Shown after "not found: ".

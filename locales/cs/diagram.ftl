@@ -34,7 +34,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Vložit sem
 diagram-nothing-copied = Zatím není nic zkopírováno
-diagram-pasted-elsewhere = Zkopírované je z jiného dokumentu a sem je nelze vložit
+diagram-pasted-elsewhere = Zkopírovaný obsah je z jiného dokumentu a sem ho nelze vložit
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 

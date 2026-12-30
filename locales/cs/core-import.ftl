@@ -100,11 +100,11 @@ core-import-table-more-than = více než { $count }
 
 core-import-document-stopped = Čtení bylo zastaveno.
 core-import-pdfs-stopped = Zjišťování, co soubory jsou, bylo zastaveno. Nic nebylo přidáno.
-core-import-document-kind = „{ $file }“ není druhu, který lze načíst. Načíst lze Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst a prostý text.
+core-import-document-kind = „{ $file }“ není soubor typu, který lze načíst. Načíst lze Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst a prostý text.
 core-import-document-too-large = „{ $file }“ je větší než 50 MB, což je víc, než lze načíst.
-core-import-document-too-deep = „{ $file }“ je příliš hluboko vnořený, než aby šel načíst: jeho části leží jedna v druhé hlouběji, než lze přečíst, o několik set úrovní. Stránku uloženou z webu lze zkusit uložit znovu jako prosté HTML, nebo její text zkopírovat do nového dokumentu.
+core-import-document-too-deep = „{ $file }“ nelze načíst: jeho části jsou do sebe vnořeny hlouběji, než lze přečíst, tedy víc než několik set úrovní. Stránku uloženou z webu lze zkusit uložit znovu jako prosté HTML, nebo její text zkopírovat do nového dokumentu.
 # The kind is the kind of file: Word (DOCX), plain text.
-core-import-document-unreadable = „{ $file }“ nelze přečíst jako { $kind }. Může být poškozený, nebo jiného druhu, než říká jeho název. Pandoc, který jej čte, řekl: { $message }
+core-import-document-unreadable = „{ $file }“ nelze přečíst jako { $kind }. Může být poškozený, nebo jiného typu, než říká jeho název. Pandoc, který jej čte, řekl: { $message }
 core-import-document-pandoc-unreadable = co Pandoc udělal z „{ $file }“, nelze přečíst: { $error }
 # The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Bez názvu
@@ -135,12 +135,12 @@ core-import-document-endnote = { $count ->
    *[other] { $count } citací vytvořených EndNotem je načteno jako text, který zobrazují, a není mezi nepřiřazenými citacemi: co EndNote o dílech říká, nelze přečíst.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Soubor má { $count } citaci v záložce a co cituje, nelze přečíst: je to text, jak stojí. Zotero je ukládá jinak, když se to zvolí v nastavení dokumentu.
-    [few] Soubor má { $count } citace v záložkách a co citují, nelze přečíst: je to text, jak stojí. Zotero je ukládá jinak, když se to zvolí v nastavení dokumentu.
-   *[other] Soubor má { $count } citací v záložkách a co citují, nelze přečíst: je to text, jak stojí. Zotero je ukládá jinak, když se to zvolí v nastavení dokumentu.
+    [one] Soubor má { $count } citaci v záložce a nelze přečíst, co cituje: zůstává jen jako text. Zotero ukládá citace jinak, když se to zvolí v jeho nastavení dokumentu.
+    [few] Soubor má { $count } citace v záložkách a nelze přečíst, co citují: zůstávají jen jako text. Zotero ukládá citace jinak, když se to zvolí v jeho nastavení dokumentu.
+   *[other] Soubor má { $count } citací v záložkách a nelze přečíst, co citují: zůstávají jen jako text. Zotero ukládá citace jinak, když se to zvolí v jeho nastavení dokumentu.
 }
-core-import-document-bibliography = Soubor má bibliografii pod nadpisem „{ $heading }“. Je načtena jako text, jako vše ostatní. Glaukopis vytvoří vlastní bibliografii z toho, co se cituje.
-core-import-document-bibliography-made = Soubor má bibliografii, kterou vytvořil jeho citační manažer. Je načtena jako text, jako vše ostatní. Glaukopis vytvoří vlastní bibliografii z toho, co se cituje.
+core-import-document-bibliography = Soubor má bibliografii pod nadpisem „{ $heading }“. Načte se jako text, stejně jako vše ostatní. Glaukopis vytvoří vlastní bibliografii z toho, co se cituje.
+core-import-document-bibliography-made = Soubor má bibliografii, kterou vytvořil jeho citační manažer. Načte se jako text, stejně jako vše ostatní. Glaukopis vytvoří vlastní bibliografii z toho, co se cituje.
 core-import-document-tracked = Soubor má sledované změny. Text je načten tak, jak stojí po přijetí všech.
 core-import-document-comments = Soubor má komentáře na okraji, které jsou vynechány.
 core-import-document-heading-notes = { $count ->
@@ -159,9 +159,9 @@ core-import-document-rules = { $count ->
    *[other] { $count } vodorovných čar je vynecháno.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } úsek surového HTML nebo TeXu je vynechán.
-    [few] { $count } úseky surového HTML nebo TeXu jsou vynechány.
-   *[other] { $count } úseků surového HTML nebo TeXu je vynecháno.
+    [one] { $count } úsek kódu HTML nebo TeX je vynechán.
+    [few] { $count } úseky kódu HTML nebo TeX jsou vynechány.
+   *[other] { $count } úseků kódu HTML nebo TeX je vynecháno.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } obrázek, který soubor obsahuje, není v přečteném textu a je vynechán. Může stát v záhlaví či zápatí stránek, nebo v kresbě.
@@ -172,13 +172,13 @@ core-import-document-pictures-wanting = { $count ->
 ## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Obrázek „{ $name }“ je vynechán: { $why }.
-core-import-document-picture-kind = je druhu, který se nečte ({ $kind })
-core-import-document-picture-not-read = není to obrázek druhu, který se čte
+core-import-document-picture-kind = je typu, který se nečte ({ $kind })
+core-import-document-picture-not-read = není to obrázek typu, který se čte
 core-import-document-picture-unreadable = nelze jej přečíst
 core-import-document-picture-network = je na síti a odtud se nic nestahuje
 core-import-document-picture-not-taken-out = nelze jej ze souboru vyjmout
 core-import-document-picture-outside = není v souboru, ale jinde v tomto počítači, a odtud se nebere
-core-import-document-picture-outside-folder = je mimo složku načítaného souboru, který bere jen soubory ve své složce a pod ní
+core-import-document-picture-outside-folder = je mimo složku načítaného souboru a čtou se jen soubory z této složky a jejích podsložek
 core-import-document-picture-not-found = nebyl nalezen tam, kde načítaný soubor říká, že je
 core-import-document-picture-too-large = je větší než 50 MB
 core-import-document-picture-file-unreadable = soubor nelze přečíst
@@ -187,7 +187,7 @@ core-import-document-picture-file-unreadable = soubor nelze přečíst
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Vkládaný soubor „{ $name }“ je mimo složku načítaného souboru a byl vynechán: načítaný soubor čte jen soubory ve své složce a pod ní.
+core-import-document-include-outside = Vkládaný soubor „{ $name }“ je mimo složku načítaného souboru a byl vynechán: čtou se jen soubory z této složky a jejích podsložek.
 core-import-document-include-not-found = Vkládaný soubor „{ $name }“ nebyl ve složce načítaného souboru nalezen a byl vynechán.
 core-import-document-include-network = Vkládaný soubor „{ $name }“ je na síti, odkud se nic nestahuje: byl vynechán.
 core-import-document-include-unreadable = Vkládaný soubor „{ $name }“ nelze přečíst jako text (UTF-8) a byl vynechán.

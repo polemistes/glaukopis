@@ -42,6 +42,6 @@ core-sync-server-full-notes = { $count ->
 }
 core-sync-file-not-sent = „{ $name }“ nelze odeslat na server. { $why }
 core-sync-file-not-fetched = „{ $name }“ nelze stáhnout ze serveru. { $why }
-core-sync-file-not-as-named = Co server dal, není soubor, o nějž bylo žádáno: poškodil se cestou nebo tam, kde je uchováván.
+core-sync-file-not-as-named = Co server poslal, není požadovaný soubor: poškodil se cestou nebo tam, kde je uchováván.
 # The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Bez názvu

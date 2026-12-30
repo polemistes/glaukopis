@@ -11,7 +11,7 @@ core-export-files-not-placed = { $count ->
    *[other] Soubory { $count } obrázků nelze umístit tam, kde se dokument vytváří, a obrázky jsou z něj vynechány: { $error }
 }
 core-export-cover-left-out = Obrázek obálky nelze umístit tam, kde se kniha vytváří, a kniha obálku nemá: { $error }
-core-export-pages-uncounted = Některé stránky se nepočítají. Tento druh souboru počítá každou stránku, takže čísla za nimi jsou vyšší než na stránkách.
+core-export-pages-uncounted = Některé stránky se nepočítají. Tento typ souboru počítá každou stránku, takže čísla za nimi jsou vyšší než na stránkách.
 core-export-astray = { $count ->
     [one] Jeden křížový odkaz v textu míří na něco, co se nesází, nebo na číslo něčeho, co číslo nemá. Je vysázen jako [?].
     [few] { $count } křížové odkazy v textu míří na něco, co se nesází, nebo na číslo něčeho, co číslo nemá. Jsou vysázeny jako [?].
@@ -29,9 +29,9 @@ core-export-left-annotations = { $count ->
    *[other] { $count } marginálií je vynecháno.
 }
 core-export-left-boxes = { $count ->
-    [one] Co na stránkách ukazuje jeden rámeček, je vynecháno.
-    [few] Co na stránkách ukazují { $count } rámečky, je vynecháno.
-   *[other] Co na stránkách ukazuje { $count } rámečků, je vynecháno.
+    [one] Obsah jednoho rámečku na stránkách je vynechán.
+    [few] Obsah { $count } rámečků na stránkách je vynechán.
+   *[other] Obsah { $count } rámečků na stránkách je vynechán.
 }
 # Of a numbering of the lines as they fall on the pages; $name: what it is called.
 core-export-left-lines = Čísla z číslování „{ $name }“ jsou vynechána.

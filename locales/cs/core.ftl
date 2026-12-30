@@ -35,7 +35,7 @@ io-setting-aside = odkládání { $path }
 io-storing = ukládání { $path }
 io-no-directory = { $path } nemá složku
 # $most is in megabytes.
-io-too-large = { $path } je větší než { $most } MB, což je nejvíc, co se čte
+io-too-large = { $path } je větší než { $most } MB, a větší soubory se nečtou
 io-not-an-archive = { $path } není archiv zip: { $error }
 
 ## A file of the application's own that could not be read: it is set aside,
@@ -51,7 +51,7 @@ network-timeout = { $host } neodpověděl včas
 network-host-not-found = { $host } nebyl nalezen; je počítač připojen k síti?
 network-unreachable = { $host } je nedostupný
 network-nothing-there = { $host } na této adrese nic nemá
-network-wait = { $host } žádá, abychom před dalším dotazem počkali
+network-wait = { $host } žádá, aby se s dalším dotazem počkalo
 network-status = { $host } odpověděl chybou ({ $status })
 # $most is in megabytes.
 network-too-large = { $host } poslal v odpovědi víc, než Glaukopis přijímá ({ $most } MB)
@@ -60,7 +60,7 @@ network-redirects = { $host } příliš mnohokrát předal dotaz z jedné adresy
 network-stalled = odpověď od { $host } přestala přicházet
 network-not-understood = { $host } odpověděl způsobem, jemuž nelze rozumět
 # What else went wrong; what was said of it is in the log of the run.
-network-failed = { $host } se nelze zeptat; proč, říká protokol běhu
+network-failed = dotaz na { $host } selhal; důvod je v protokolu běhu
 # A way of asking, GET or POST, that the application does not use.
 network-method = { $method } není způsob dotazu, který se zde používá
 
@@ -80,18 +80,18 @@ core-start-failed-log = Více o tom, co se stalo, je v protokolu běhu, { $log }
 ## When something goes wrong inside Glaukopis itself.
 
 # What the program said of itself is given after the colon, in English.
-core-worker-panicked = Uvnitř Glaukopis se něco pokazilo a to, co se právě dělalo, bylo opuštěno: { $message }. Více je v protokolu běhu.
+core-worker-panicked = Uvnitř Glaukopis došlo k chybě a to, co se právě dělalo, bylo přerušeno: { $message }. Více je v protokolu běhu.
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 core-data-cannot-open-title = Složku nelze otevřít
-core-data-cannot-open = Glaukopis vše uchovává v { $path } a to nelze otevřít: { $error }
+core-data-cannot-open = Glaukopis vše uchovává ve složce { $path }, kterou nelze otevřít: { $error }
 core-data-usual = Použít obvyklou složku
 core-data-quit = Ukončit
 core-data-move-failed = Vše zůstává v { $from }: do { $to } to nelze přesunout. { $error }
 # A file of the data folder that is not whole where it was copied to.
-core-data-not-copied = { $path } se nezkopíroval celý.
-core-data-inside = { $to } je uvnitř { $from }, nebo { $from } uvnitř něj.
+core-data-not-copied = Soubor { $path } se nezkopíroval celý.
+core-data-inside = Složka { $to } je uvnitř složky { $from }, nebo naopak.
 
 # Said in place of the window where the data folder was written by a later version than this one. Glaukopis then ends, with nothing changed.
 core-data-later = Datová složka byla zapsána novější verzí Glaukopis. Chcete-li ji otevřít, aktualizujte Glaukopis.

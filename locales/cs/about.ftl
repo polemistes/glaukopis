@@ -57,7 +57,7 @@ about-language = Jazyk textu
 
 about-checklist-clear = Není co připomenout.
 about-requirement-words = Počet slov
-about-requirement-anonymous = K recenzi: přispěvatelé se netisknou.
+about-requirement-anonymous = Pro recenzní řízení: přispěvatelé se netisknou.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
 
@@ -91,7 +91,7 @@ about-contributor-orcid = ORCID přispěvatele { $number }
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymizovat
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
-about-names-in-text = Jména přispěvatelů stojí v textu:
+about-names-in-text = Jména přispěvatelů se vyskytují v textu:
 
 ## The tab Reference style, and what the document requires, in the tab Checklist.
 
