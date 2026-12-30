@@ -3381,8 +3381,14 @@ ways there are no more, as what it was divided into, how far down its contents w
 and pages before the text, is let go: the type is taken again as it is now.
 
 A document that cannot be converted with every word there still is not opened. You are told so,
-and nothing is written in it. On a phone, a document that has tables or images with captions in it as an
-earlier version kept them can be opened once it has been opened on a computer.
+and nothing is written in it. On a phone, a document of an earlier version can be opened once it has
+been opened on a computer.
+
+An earlier version of Glaukopis does not open what this one has converted or made. Those who share
+documents, and all the computers of one writer, are therefore updated together. If something was
+written on one of your computers before it was updated, and had not been sent, it is not lost: a
+caption that was changed on two computers can then stand twice, and you take away the one you do
+not want.
 
 ## What you are writing
 
@@ -5121,7 +5127,8 @@ computer is synchronized with your other computers, Glaukopis first waits
 for them, **Waiting for your other computers**, so that nothing is
 converted twice; **Convert without waiting** converts at once. The folder
 Snippets was kept in stays on the disk as it was, and Glaukopis does not
-write in it again.
+write in it again. What could not be converted is named, and you try it
+again or go on without it.
 
 ### What is taken in
 
@@ -6590,13 +6597,12 @@ document. It is kept on this computer only: on another computer of yours the
 shared document says nothing of where things came from.
 
 Those who share a document do best with the same version of Glaukopis. A
-later version may put into a text something an earlier one does not know:
-a highlight is such a thing.
-Where someone has, the earlier version is kept out of the document by the
-server, and says that the document has been written in by a later version:
-update Glaukopis. What you wrote meanwhile is kept, and brought along when
-you have. A version up to 0.2.13 says only that the server is not within
-reach.
+version whose documents are of a later file format than another version
+knows keeps that one out of the documents that it has opened: the earlier version says that the
+document has been written in by a later version, and is to be updated. What was
+written there meanwhile is kept, and brought along when it has been. Version 0.4.0 is
+such a one to every version before it. A version up to 0.2.13 says only that the server is
+not within reach.
 
 Your files are not shared; the references themselves are.
 The images in the texts of the document are shared: they are sent to the
@@ -7592,16 +7598,19 @@ robertemilberge.no, where the language packages come from too; nothing
 about you is sent. On Linux, Glaukopis is updated with the system's
 packages, and does not ask.
 
-A document that a later version of Glaukopis has written in, in a way this
-version does not know, is not opened by this one: it says that it was written by a later version, and nothing in it
-is changed. Update Glaukopis to open it.
+Every document says the version of its file format. One of a later format than this
+version knows is not opened: Glaukopis says that it was written by a later version, and nothing in it
+is changed. Update Glaukopis to open it. The folder in which Glaukopis keeps everything
+says it too, and Glaukopis does not start on one that a later version has written in.
 
 The other way round, documents that an earlier version made are converted
 the first time a new version starts, whether you open them or not. You are
 asked first, before anything else is shown: Glaukopis says how many
 documents were made by an earlier version, with **Convert** and **Quit**.
 **Convert** converts them, and each is kept as it was among its earlier
-versions. **Quit** leaves the program, and nothing has been changed; the
+versions. Where your computers are synchronized, Glaukopis first waits for what the others have
+sent; **Convert without waiting** converts at once. What could not be converted is named, and
+you try it again or go on: it is kept as it was, and tried again when you open it. **Quit** leaves the program, and nothing has been changed; the
 next start asks again. Where no document is from an earlier version, nothing
 is asked.
 

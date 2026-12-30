@@ -185,8 +185,8 @@ try {
   check('and from the text at Word', fromText === 'docx docx', fromText);
   const kinds = await app.exec(`return Array.from(document.querySelectorAll('dialog .kinds input')).map((i) => i.value)`);
   check(
-    'the kinds of file a document is made as, an e-book among them, and one PDF',
-    ['pdf', 'docx', 'odt', 'latex', 'markdown', 'html', 'epub'].every((k) => kinds.includes(k)) && !kinds.includes('pdflatex'),
+    'the kinds of file that are offered: PDF, Word and OpenDocument, and those left aside are not',
+    kinds.join(' ') === 'pdf docx odt',
     kinds.join(' '),
   );
   await app.screenshot('export-2-kinds');

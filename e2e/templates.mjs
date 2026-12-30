@@ -322,7 +322,7 @@ try {
   const kinds = await app.exec(`return Array.from(document.querySelectorAll('dialog[open] .kinds input')).map((i) => i.value)`);
   check(
     'the export offers the kinds of file the template makes, Word chosen first',
-    ['pdf', 'docx', 'odt', 'epub'].every((k) => kinds.includes(k)) &&
+    kinds.join(' ') === 'pdf docx odt' &&
       (await app.exec(`return document.querySelector('dialog[open] .kinds input:checked')?.value`)) === 'docx',
     kinds.join(' '),
   );

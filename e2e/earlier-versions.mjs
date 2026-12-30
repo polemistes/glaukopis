@@ -5,7 +5,8 @@
 // `src/lib/project/model/earlier/`): every word that a document held is in it afterwards, nothing in it is of a shape that
 // is no longer read, its design says a name of every kind that its texts are of, which the program had for all documents then,
 // the document as it was is among its earlier versions, it opens with its text shown and nothing said, and at the start after
-// that nothing is asked and nothing written.
+// that nothing is asked and nothing written. Every document says the version of its file format then, by which a version
+// without the converter knows that it has been converted; and the data folder says that of its own files.
 // Where Snippets held anything, it asks for that too, after the documents, and makes a document in the Inbox of each snippet
 // and each stack (`src/lib/notebook/converting.ts`; what becomes of folders and images is in `converting.mjs`): each has every
 // word that the program reads of it in Snippets, holds nothing of a shape that is no longer read, and opens; and Snippets
@@ -17,7 +18,7 @@
 // GLAUKOPIS_EARLIER_DATA names another folder of such data folders; arguments name those to go through, all where none is.
 // Screenshots in e2e/output/earlier-versions-<name>-<what>.png.
 
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +34,8 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
+/** The version of the file format of a document, as the window has it. */
+const FORM = Number(/^export const FORM = (\d+);$/m.exec(readFileSync(join(here, '..', 'src/lib/project/model/form.ts'), 'utf8'))[1]);
 const ASKING = '[data-shaping="asking"]';
 const OF_SNIPPETS = '[data-converting="asking"]';
 const WINDOW = '[data-projects-pane], .project';
@@ -236,6 +239,8 @@ async function isWhole(app, name, { id, name: called }, was) {
   check(`${name}, “${called}”: every word is there (${sumOf(was)})`, lost.length === 0, lost.slice(0, 12).join(' '));
   const left = oldShapesIn(now);
   check(`${name}, “${called}”: nothing in it is of a shape that is no longer read`, left.length === 0, left.join(', '));
+  const says = [...now.getMap('form').keys()].map(Number);
+  check(`${name}, “${called}”: it says the version of its file format`, Math.max(0, ...says) === FORM, says.join(', '));
   const unsaid = kindsUnsaidIn(now);
   check(`${name}, “${called}”: it says the kinds that its texts are of`, unsaid.length === 0, unsaid.join(', '));
 }
@@ -297,6 +302,8 @@ for (const name of names) {
     await app.waitFor(WINDOW, 30000);
     await sleep(1500);
     const said = await toasts(app);
+    const folder = existsSync(join(dataDir, 'format.json')) ? readFileSync(join(dataDir, 'format.json'), 'utf8') : '';
+    check(`${name}: the data folder says the version of its files`, folder === '{"format":1}', folder);
     check(`${name}: once converted nothing is said`, !(await app.exists('[data-shaping], [data-converting]')) && said.length === 0, said.join(' | '));
 
     for (const one of all) {
