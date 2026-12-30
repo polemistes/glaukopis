@@ -10,7 +10,7 @@ ocr-failed = Der Text konnte nicht gelesen werden.
 ocr-looking = { $file } wird angesehen…
 ocr-about-picture = Der Text wird aus dem Bild gelesen.
 # Where the pages of a PDF are pictures of too few dots to the inch to be read well.
-ocr-low-resolution = Die Seiten sind Bilder mit { $dpi } Punkten je Zoll: zu wenige, als dass ihre Buchstaben gut gelesen werden könnten, was auch gewählt wird.
+ocr-low-resolution = Die Seiten sind Bilder mit { $dpi } Punkten pro Zoll: zu wenige, als dass ihre Buchstaben gut gelesen werden könnten, was auch gewählt wird.
 ocr-low-resolution-text = Sie neu zu lesen, macht den Text, den das PDF hat, nicht besser.
 
 ocr-trying = Seite { $page } wird gelesen…
@@ -30,13 +30,13 @@ ocr-read-text-pages = Die Seiten mit Text nehmen
 ocr-take-text = Text nehmen
 ocr-reading = { $file } wird gelesen…
 ocr-reading-pages = { $done } von { $total } Seiten gelesen
-ocr-reading-hint = Eine Seite braucht ein paar Sekunden. Abbrechen hält das Lesen an.
+ocr-reading-hint = Eine Seite braucht ein paar Sekunden.
 
 ## How the text is read: what to try when a reading goes badly
 
-ocr-how-dpi = Auflösung, in Punkten je Zoll
+ocr-how-dpi = Auflösung (dpi)
 ocr-how-layout = Aufbau der Seite
-ocr-how-layout-auto = Wie Tesseract es beurteilt
+ocr-how-layout-auto = Automatisch
 ocr-how-layout-column = Eine Spalte
 ocr-how-layout-block = Ein Textblock
 ocr-how-layout-sparse = Verstreuter Text
@@ -53,13 +53,13 @@ ocr-language-remove = { $language } wegnehmen
 ocr-language-script = Schrift: { $script }
 ocr-language-fraktur = { $language }, Fraktur
 ocr-language-old = { $language }, älter
-ocr-language-vertical = { $language }, von oben nach unten geschrieben
+ocr-language-vertical = { $language }, vertikal
 
 ## A PDF of the library made searchable
 
 ocr-searchable-button = Durchsuchbar machen…
 ocr-searchable-title = Das PDF durchsuchbar machen
-ocr-searchable-damaged = Das PDF ließ sich nicht zum Ändern auseinandernehmen: es ist vielleicht beschädigt. Sein Text kann dennoch als Karte in ein Projekt eingelesen werden.
+ocr-searchable-damaged = Das PDF ließ sich nicht zum Ändern auseinandernehmen: es ist vielleicht beschädigt. Sein Text kann dennoch als Elemente in ein Dokument eingelesen werden.
 ocr-searchable-make = Durchsuchbar machen
 ocr-searchable-done = { $count ->
     [one] Das PDF ist durchsuchbar: eine Seite wurde gelesen
@@ -76,9 +76,9 @@ ocr-searchable-poorly = { $count ->
 
 ## A PDF of the library read into a document, as a tree of elements
 
-ocr-map-title = Den Text als Karte importieren
-ocr-map-into = In das Projekt
-ocr-map-new-project = Ein neues Projekt, nach ihm benannt
+ocr-map-title = Den Text importieren
+ocr-map-into = In das Dokument
+ocr-map-new-project = Ein neues Dokument, danach benannt
 ocr-map-make = Importieren
 ocr-map-making = Wird importiert…
 ocr-map-failed = Die Elemente konnten nicht angelegt werden.
@@ -98,8 +98,8 @@ ocr-settings-looking = Wird gesucht…
 ocr-settings-missing = Nicht gefunden. Nötig, um Text aus Scans und Bildern zu lesen. Installieren Sie tesseract mit der Paketverwaltung Ihres Systems, mit den Daten der Sprachen, die Sie lesen (unter Arch tesseract-data-deu für Deutsch, tesseract-data-eng für Englisch, tesseract-data-grc für Altgriechisch, …), oder geben Sie unten an, wo es ist.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Das gefundene Programm Tesseract braucht macOS { $least } oder neuer. Es wird nur gebraucht, um Text in Scans und Bildern zu lesen.
-ocr-settings-by-itself = Von selbst gefunden
-ocr-settings-where = Wo Tesseract ist
+ocr-settings-by-itself = Automatisch gefunden
+ocr-settings-where = Ort von Tesseract
 ocr-settings-look-failed = Nach Tesseract konnte nicht gesucht werden
 ocr-settings-title = Texterkennung (OCR)
 ocr-settings-has-none = Es hat die Daten keiner Sprache: importieren Sie unten eine, oder installieren Sie eine mit der Paketverwaltung Ihres Systems, etwa tesseract-data-deu.
@@ -113,7 +113,7 @@ ocr-settings-not-found = Tesseract wurde nicht gefunden. Geben Sie unten unter �
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
-ocr-text-title = Der Text, den das PDF hat
+ocr-text-title = Text des PDF
 
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
@@ -137,9 +137,9 @@ ocr-shape-hint = Überschriften, Zeilen als Zeilen bewahrt, Nummern am Rand, und
 ocr-structure = Elemente
 ocr-structure-headings = Nach seinen Überschriften
 ocr-page-marks = Kennzeichnen, wo jede Seite beginnt
-ocr-page-marks-hint = Eine Stellenmarke mit der Nummer der Seite, wo sie begann.
+ocr-page-marks-hint = Die Nummer der Seite, wo sie begann.
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
-ocr-made-title = Was daraus gemacht wird
+ocr-made-title = Struktur
 ocr-made-headings = { $count ->
     [0] Keine Überschriften gefunden
     [one] Nach seiner einen Überschrift
@@ -151,7 +151,7 @@ ocr-made-pages = { $count ->
 }
 ocr-made-failed = Die Elemente konnten nicht neu angelegt werden
 # The outline shown before a PDF read by its headings is made into elements.
-ocr-outline-title = Was angelegt wird
+ocr-outline-title = Vorschau
 ocr-outline-all = Alle { $count } zeigen
 
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
@@ -222,11 +222,11 @@ ocr-strip-failed = Die Seiten { $from }–{ $to } konnten nicht gezeichnet werde
 # lines on a page without text are ocr-text-page, ocr-text-title and
 # ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
 
-ocr-settings-heading = Wie Tesseract liest
+ocr-settings-heading = Einstellungen der Texterkennung
 # The button under the reading settings: the page in view is read with them.
 ocr-settings-try = Seite { $page } ausprobieren
 # A trial's settings said in a line, where no language was chosen: Tesseract then reads English.
-ocr-settings-said-no-language = Englisch, da keine gewählt ist
+ocr-settings-said-no-language = Englisch (Standard)
 # A trial's settings said in a line, where the page was made black and white before it was read.
 ocr-settings-said-contrast = S/W
 # How large the picture of the page is shown: the whole page in the pane, or its own size, or twice that.
@@ -236,10 +236,10 @@ ocr-picture-actual = 100 %
 ocr-picture-double = 200 %
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Seite { $label }
-ocr-pane-translated = Übertragen nach dem, was die Schriften sagen
+ocr-pane-translated = Glyphennamen entschlüsseln
 ocr-pane-sound = Liest sich als Text
-ocr-pane-poor = Liest sich nicht als Text: Buchstaben einer Schrift, die nicht sagt, welche sie sind, oder eine schlechte Lesung
-ocr-pane-tesseract = Was Tesseract gelesen hat
+ocr-pane-poor = Unlesbarer Text
+ocr-pane-tesseract = Text der Texterkennung
 ocr-pane-try-hint = Klicken Sie auf „Seite { $page } ausprobieren“, um diese Seite mit den Einstellungen daneben zu lesen.
 # How sure Tesseract was of a page tried, in one line: "Page 40: Low confidence (73%) · 89 of 251 words unsure". Low is under 80, good up to 89, high from 90.
 ocr-tried-page = Seite { $label }:
@@ -317,10 +317,10 @@ ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Lesen
 ocr-strip-source-pdf-hint = Übernimmt den Text, den das PDF hat.
 ocr-strip-source-read-hint = Wird mit Tesseract gelesen.
-ocr-strip-poor = Der Text, den sie hat, liest sich nicht als Text.
+ocr-strip-poor = Unlesbarer Text
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
-ocr-strip-band-none = Englisch, wo keine gewählt ist
-ocr-strip-band-dpi = { $dpi } Punkte je Zoll
+ocr-strip-band-none = Englisch (Standard)
+ocr-strip-band-dpi = { $dpi } dpi
 # Black and white, in short.
 ocr-strip-band-contrast = S/W
 ocr-strip-band-hint = { $count ->
@@ -333,7 +333,7 @@ ocr-summary-pages = { $pages ->
     [one] Eine Seite
    *[other] { $pages } Seiten
 }
-ocr-summary-scanned = gescannt mit { $dpi } Punkten je Zoll
+ocr-summary-scanned = gescannt mit { $dpi } dpi
 ocr-summary-no-text = { $pages ->
     [one] ohne eigenen Text
    *[other] ohne eigenen Text
@@ -352,10 +352,10 @@ ocr-summary-poor = { $poor ->
 }
 ocr-summary-poor-all = der sich nicht als Text liest
 # Over the choice of what every page takes.
-ocr-summary-whole = Woher der Text der Seiten kommt
+ocr-summary-whole = Quelle des Textes
 ocr-summary-mixed = Seite für Seite gewählt. Eine Wahl hier gilt wieder für jede Seite.
 # Under the reading settings, where no page is to be read with Tesseract.
-ocr-summary-idle = Sie gelten für die Seiten, die mit Tesseract gelesen werden; jetzt sind es keine.
+ocr-summary-idle = Keine Seite wird mit Tesseract gelesen.
 ocr-summary-pages-open = Die Seiten ansehen und ausprobieren…
 ocr-summary-picture-open = Ausprobieren…
 ocr-summary-back = Zurück zur Übersicht

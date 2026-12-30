@@ -7,8 +7,8 @@ search-find = Suchen
 search-replace-with = Ersetzen durch
 search-replace = Ersetzen
 search-replace-all = Alle ersetzen
-search-previous = Der vorige
-search-next = Der nächste
+search-previous = Voriger
+search-next = Nächster
 search-close = Suche schließen
 search-show-replace = Auch ersetzen
 search-hide-replace = Nur suchen
@@ -30,22 +30,22 @@ search-replaced = { $count ->
 
 search-case = Groß- und Kleinschreibung beachten
 search-whole-words = Nur ganze Wörter
-search-accents = Buchstaben mit und ohne Akzent gleich
+search-accents = Akzente übergehen
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Ein regulärer Ausdruck: \n ist ein Zeilenumbruch im Absatz, \p ein Absatzumbruch
 search-selection = Nur im ausgewählten Text
 search-selection-none = Wählen Sie zuerst Text aus, um nur darin zu suchen
 search-labels = Auch Zitationen, Formeln und Verweise
-search-labels-outside = Auch, was außerhalb der Texte steht
+search-labels-outside = Auch Zitationen, Formeln und Verweise
 
 ## The search through everything
 
-search-everything-field = Die Projekte durchsuchen
-search-last-project = Das letzte Projekt
-search-all-projects = Alle Projekte
+search-everything-field = Die Dokumente durchsuchen
+search-last-project = Das letzte Dokument
+search-all-projects = Alle Dokumente
 search-reading = { $name } wird gelesen…
-search-no-projects = Es gibt keine Projekte zu durchsuchen.
+search-no-projects = Es gibt keine Dokumente zu durchsuchen.
 search-more = { $count ->
     [one] und ein weiterer
    *[other] und { $count } weitere
@@ -54,12 +54,12 @@ search-everything-found = { $count ->
     [one] Ein Treffer
    *[other] { $count } Treffer
 } { $projects ->
-    [one] in einem Projekt
-   *[other] in { $projects } Projekten
+    [one] in einem Dokument
+   *[other] in { $projects } Dokumenten
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Die Verbindung { $ends }
-search-where-note = Was Sie von { $work } halten
+search-where-note = Notiz zu { $work }
 # Said before what was found in a note.
 search-in-note = Anmerkung
 search-untitled = Ohne Titel

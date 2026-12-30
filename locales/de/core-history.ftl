@@ -4,7 +4,7 @@
 core-history-not-history = { $path } ist kein Verlauf, den Glaukopis angelegt hat.
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = Der Verlauf hat sich geändert, seit er gelesen wurde. Versuchen Sie es noch einmal.
-core-history-none = Das Projekt führt keinen Verlauf.
+core-history-none = Das Dokument führt keinen Verlauf.
 
 ## What was not found, shown after "not found: ".
 

@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Enthält Datensätze aus dem Bibliothekskatalog von Si
 core-lookup-crossref-for-book = Crossref, für das Buch
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } und { $last }
 core-lookup-unreadable = { $service } hat mit etwas geantwortet, das nicht gelesen werden konnte
 core-lookup-not-preprints = { $service } hat mit etwas geantwortet, das keine Liste von Preprints ist
 core-lookup-not-articles = { $service } hat mit etwas geantwortet, das keine Liste von Artikeln ist
@@ -44,8 +47,8 @@ core-lookup-book-not-fetched = Was Crossref über das Buch hat, konnte nicht geh
 core-lookup-chapter-author = Crossref nennt keinen Autor für das Kapitel. Der Autor des Buches wurde als sein Autor eingetragen.
 core-lookup-chapter-not-found = Das Kapitel wurde in dem, was Crossref hat, nicht unter den Teilen des Buches gefunden: seine Seiten und seine Autoren wurden nicht von dort übernommen.
 core-lookup-group-name = „{ $name }“ war als Name einer Person angegeben, „{ $family }, { $given }“, und wurde als Name einer Gruppe genommen.
-core-lookup-kind-none = Der Datensatz nennt die Art der Veröffentlichung nicht. Sie wurde als „misc“ eingetragen: wählen Sie den richtigen Typ.
-core-lookup-kind = Der Datensatz nennt die Art der Veröffentlichung „{ $kind }“. Sie wurde als „misc“ eingetragen: wählen Sie den richtigen Typ.
+core-lookup-kind-none = Der Datensatz hat keinen Publikationstyp. Er wurde als „misc“ eingetragen: wählen Sie den richtigen Typ.
+core-lookup-kind = Der Publikationstyp des Datensatzes ist „{ $kind }“. Er wurde als „misc“ eingetragen: wählen Sie den richtigen Typ.
 core-lookup-publisher-capitals = Der Verlag stand in Großbuchstaben, „{ $publisher }“, und wurde „{ $mended }“ geschrieben.
 core-lookup-no-creators = Der Datensatz nennt keinen Autor und keinen Herausgeber.
 core-lookup-title-capitals = Der Titel stand in Großbuchstaben und wurde kleingeschrieben: sehen Sie nach, dass Namen ihre großen Anfangsbuchstaben haben.

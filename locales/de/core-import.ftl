@@ -43,8 +43,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero nennt { $name } als { $role }, wofür BibLaTeX kein Feld hat. Der Name wurde weggelassen.
-core-import-zotero-collaborator = Zotero nennt { $name } als { $role }, wofür BibLaTeX kein Feld hat. Der Name wurde unter die Mitarbeitenden gestellt (ein Herausgeber vom Typ „collaborator“), und die Rolle bleibt nicht erhalten.
-core-import-zotero-collaborator-unnamed = Zotero nennt { $name } in einer Rolle, der es keinen Namen gibt, und BibLaTeX hat dafür kein Feld. Der Name wurde unter die Mitarbeitenden gestellt (ein Herausgeber vom Typ „collaborator“).
+core-import-zotero-collaborator = Zotero nennt { $name } als { $role }, wofür BibLaTeX kein Feld hat. Der Name wurde unter die Mitarbeitenden gestellt, und die Rolle bleibt nicht erhalten.
+core-import-zotero-collaborator-unnamed = Zotero nennt { $name } in einer Rolle, der es keinen Namen gibt, und BibLaTeX hat dafür kein Feld. Der Name wurde unter die Mitarbeitenden gestellt.
 core-import-zotero-left-out = Zoteros Feld „{ $field }“ hat in BibLaTeX keine Entsprechung und wurde weggelassen: { $value }
 
 ## Zotero's database.
@@ -95,8 +95,8 @@ core-import-table-more-than = mehr als { $count }
 
 core-import-document-stopped = Das Einlesen wurde abgebrochen.
 core-import-pdfs-stopped = Das Feststellen, was die Dateien sind, wurde abgebrochen. Nichts wurde hinzugefügt.
-core-import-document-kind = „{ $file }“ ist von keiner Art, die als Dokument eingelesen werden kann. Eingelesen werden Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst und reiner Text.
-core-import-document-too-large = „{ $file }“ ist größer als 50 MB; mehr kann nicht als Dokument eingelesen werden.
+core-import-document-kind = „{ $file }“ ist von keiner Art, die eingelesen werden kann. Eingelesen werden Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst und reiner Text.
+core-import-document-too-large = „{ $file }“ ist größer als 50 MB; mehr kann nicht eingelesen werden.
 core-import-document-too-deep = „{ $file }“ ist zu tief verschachtelt, um eingelesen zu werden: seine Teile liegen tiefer ineinander, als gelesen werden kann, einige hundert Ebenen. Eine von einer Website gespeicherte Seite lässt sich als einfaches HTML neu speichern, oder ihr Text in ein neues Dokument kopieren.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = „{ $file }“ konnte nicht als { $kind } gelesen werden. Die Datei ist vielleicht beschädigt oder von anderer Art, als ihr Name sagt. Pandoc, das sie liest, sagte: { $message }
@@ -110,13 +110,13 @@ core-import-document-notebook = Jupyter-Notebook
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] { $count } Zitation wurde gefunden, die noch mit keiner Quelle Ihrer Bibliothek verbunden ist, erzeugt von einem Literaturverwaltungsprogramm. Sie steht im Text so, wie sie geschrieben wurde, und kann durchgegangen werden, sobald das Dokument eingelesen ist, und auch später.
-       *[none] { $count } Zitation wurde gefunden, die noch mit keiner Quelle Ihrer Bibliothek verbunden ist. Sie steht im Text so, wie sie geschrieben wurde, und kann durchgegangen werden, sobald das Dokument eingelesen ist, und auch später.
+        [all] { $count } Zitation wurde gefunden, die noch mit keiner Ihrer Quellen verbunden ist, erzeugt von einem Literaturverwaltungsprogramm. Sie steht im Text so, wie sie geschrieben wurde, und kann durchgegangen werden, sobald die Datei eingelesen ist, und auch später.
+       *[none] { $count } Zitation wurde gefunden, die noch mit keiner Ihrer Quellen verbunden ist. Sie steht im Text so, wie sie geschrieben wurde, und kann durchgegangen werden, sobald die Datei eingelesen ist, und auch später.
     }
    *[other] { $made ->
-        [all] { $count } Zitationen wurden gefunden, die noch mit keinen Quellen Ihrer Bibliothek verbunden sind, alle erzeugt von einem Literaturverwaltungsprogramm. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald das Dokument eingelesen ist, und auch später.
-        [some] { $count } Zitationen wurden gefunden, die noch mit keinen Quellen Ihrer Bibliothek verbunden sind, { $some } davon erzeugt von einem Literaturverwaltungsprogramm. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald das Dokument eingelesen ist, und auch später.
-       *[none] { $count } Zitationen wurden gefunden, die noch mit keinen Quellen Ihrer Bibliothek verbunden sind. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald das Dokument eingelesen ist, und auch später.
+        [all] { $count } Zitationen wurden gefunden, die noch nicht mit Ihren Quellen verbunden sind, alle erzeugt von einem Literaturverwaltungsprogramm. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald die Datei eingelesen ist, und auch später.
+        [some] { $count } Zitationen wurden gefunden, die noch nicht mit Ihren Quellen verbunden sind, { $some } davon erzeugt von einem Literaturverwaltungsprogramm. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald die Datei eingelesen ist, und auch später.
+       *[none] { $count } Zitationen wurden gefunden, die noch nicht mit Ihren Quellen verbunden sind. Sie stehen im Text so, wie sie geschrieben wurden, und können durchgegangen werden, sobald die Datei eingelesen ist, und auch später.
     }
 }
 core-import-document-endnote = { $count ->
@@ -124,13 +124,13 @@ core-import-document-endnote = { $count ->
    *[other] { $count } von EndNote erzeugte Zitationen werden als der Text eingelesen, den sie zeigen, und sind nicht unter den losen Zitationen: was EndNote über die Werke sagt, konnte nicht gelesen werden.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Das Dokument hält { $count } Zitation in einer Textmarke, und was sie zitiert, konnte nicht gelesen werden: sie ist Text, wie sie dasteht. Zotero legt sie so an, wo seine Dokumenteinstellungen es sagen.
-   *[other] Das Dokument hält { $count } Zitationen in Textmarken, und was sie zitieren, konnte nicht gelesen werden: sie sind Text, wie sie dastehen. Zotero legt sie so an, wo seine Dokumenteinstellungen es sagen.
+    [one] Die Datei hält { $count } Zitation in einer Textmarke, und was sie zitiert, konnte nicht gelesen werden: sie ist Text, wie sie dasteht. Zotero legt sie so an, wo seine Dokumenteinstellungen es sagen.
+   *[other] Die Datei hält { $count } Zitationen in Textmarken, und was sie zitieren, konnte nicht gelesen werden: sie sind Text, wie sie dastehen. Zotero legt sie so an, wo seine Dokumenteinstellungen es sagen.
 }
-core-import-document-bibliography = Das Dokument hat eine Liste dessen, was es zitiert, unter „{ $heading }“. Sie wird als Text eingelesen wie alles andere. Glaukopis erzeugt aus dem, was zitiert wird, ein eigenes Literaturverzeichnis.
-core-import-document-bibliography-made = Das Dokument hat eine Liste dessen, was es zitiert, erzeugt von seinem Literaturverwaltungsprogramm. Sie wird als Text eingelesen wie alles andere. Glaukopis erzeugt aus dem, was zitiert wird, ein eigenes Literaturverzeichnis.
-core-import-document-tracked = Das Dokument hat nachverfolgte Änderungen. Der Text wird so eingelesen, wie er steht, wenn alle angenommen sind.
-core-import-document-comments = Das Dokument hat Kommentare am Rand; sie werden weggelassen.
+core-import-document-bibliography = Die Datei hat ein Literaturverzeichnis, unter „{ $heading }“. Es wird als Text eingelesen wie alles andere. Glaukopis erzeugt aus dem, was zitiert wird, ein eigenes Literaturverzeichnis.
+core-import-document-bibliography-made = Die Datei hat ein Literaturverzeichnis, erzeugt von ihrem Literaturverwaltungsprogramm. Es wird als Text eingelesen wie alles andere. Glaukopis erzeugt aus dem, was zitiert wird, ein eigenes Literaturverzeichnis.
+core-import-document-tracked = Die Datei hat nachverfolgte Änderungen. Der Text wird so eingelesen, wie er steht, wenn alle angenommen sind.
+core-import-document-comments = Die Datei hat Kommentare am Rand; sie werden weggelassen.
 core-import-document-heading-notes = { $count ->
     [one] Eine Anmerkung zu einer Überschrift steht am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
    *[other] { $count } Anmerkungen zu Überschriften stehen am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
@@ -140,12 +140,12 @@ core-import-document-headings = { $count ->
    *[other] { $count } Überschriften in einem Zitat, einer Liste oder einer Tabelle werden als fette Absätze eingelesen.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } Linie quer über die Seite wird weggelassen.
-   *[other] { $count } Linien quer über die Seite werden weggelassen.
+    [one] { $count } waagerechte Linie wird weggelassen.
+   *[other] { $count } waagerechte Linien werden weggelassen.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } Stück, das in HTML oder TeX nur für die eine Art von Dokument geschrieben ist, wird weggelassen.
-   *[other] { $count } Stücke, die in HTML oder TeX nur für die eine Art von Dokument geschrieben sind, werden weggelassen.
+    [one] { $count } Stück mit rohem HTML oder TeX wird weggelassen.
+   *[other] { $count } Stücke mit rohem HTML oder TeX werden weggelassen.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } Bild, das die Datei enthält, ist nicht in dem gelesenen Text und wird weggelassen. Es steht vielleicht im Kopf oder Fuß der Seiten oder in einer Zeichnung.
@@ -161,8 +161,8 @@ core-import-document-picture-unreadable = es konnte nicht gelesen werden
 core-import-document-picture-network = es liegt im Netz, und von dort wird nichts geholt
 core-import-document-picture-not-taken-out = es konnte nicht aus der Datei herausgelöst werden
 core-import-document-picture-outside = es ist nicht in der Datei, sondern anderswo auf diesem Computer, und wird von dort nicht genommen
-core-import-document-picture-outside-folder = es liegt außerhalb des Ordners des Dokuments, und ein eingelesenes Dokument nimmt nur die Dateien in seinem eigenen Ordner und darunter
-core-import-document-picture-not-found = die Datei wurde nicht gefunden, wo das Dokument sie angibt
+core-import-document-picture-outside-folder = es liegt außerhalb des Ordners der eingelesenen Datei, die nur die Dateien in ihrem eigenen Ordner und darunter nimmt
+core-import-document-picture-not-found = es wurde nicht gefunden, wo die eingelesene Datei es angibt
 core-import-document-picture-too-large = es ist größer als 50 MB
 core-import-document-picture-file-unreadable = die Datei konnte nicht gelesen werden
 
@@ -170,13 +170,13 @@ core-import-document-picture-file-unreadable = die Datei konnte nicht gelesen we
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Die Datei „{ $name }“, die das Dokument einbindet, liegt außerhalb des Ordners des Dokuments und wurde weggelassen: ein eingelesenes Dokument liest nur die Dateien in seinem eigenen Ordner und darunter.
-core-import-document-include-not-found = Die Datei „{ $name }“, die das Dokument einbindet, wurde im Ordner des Dokuments nicht gefunden und wurde weggelassen.
-core-import-document-include-network = „{ $name }“, das das Dokument einbindet, liegt im Netz, und von dort wird nichts geholt: es wurde weggelassen.
-core-import-document-include-unreadable = Die Datei „{ $name }“, die das Dokument einbindet, konnte nicht als Text (UTF-8) gelesen werden und wurde weggelassen.
+core-import-document-include-outside = Die Datei „{ $name }“, die eingebunden wird, liegt außerhalb des Ordners der eingelesenen Datei und wurde weggelassen: eine eingelesene Datei liest nur die Dateien in ihrem eigenen Ordner und darunter.
+core-import-document-include-not-found = Die Datei „{ $name }“, die eingebunden wird, wurde im Ordner der eingelesenen Datei nicht gefunden und wurde weggelassen.
+core-import-document-include-network = „{ $name }“, das eingebunden wird, liegt im Netz, und von dort wird nichts geholt: es wurde weggelassen.
+core-import-document-include-unreadable = Die Datei „{ $name }“, die eingebunden wird, konnte nicht als Text (UTF-8) gelesen werden und wurde weggelassen.
 core-import-document-include-circle = Die Datei „{ $name }“ bindet über die Dateien, die sie einbindet, sich selbst ein; sie wurde einmal gelesen.
-core-import-document-include-too-deep = Die Datei „{ $name }“ wurde weggelassen: die Dateien, die das Dokument einbindet, binden andere tiefer als { $count } Ebenen ein.
-core-import-document-include-too-large = Die Datei „{ $name }“ wurde weggelassen: mit den Dateien, die das Dokument einbindet, wäre es größer als 50 MB.
+core-import-document-include-too-deep = Die Datei „{ $name }“ wurde weggelassen: die eingebundenen Dateien binden andere tiefer als { $count } Ebenen ein.
+core-import-document-include-too-large = Die Datei „{ $name }“ wurde weggelassen: mit den eingebundenen Dateien wäre das Eingelesene größer als 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
 core-import-document-include-module = Die Typst-Datei „{ $name }“ wird als Ganzes unter einem eigenen Namen importiert, und das wird hier nicht gelesen; sie wurde weggelassen. Was daraus mit Namen importiert wird, wird gelesen.
 

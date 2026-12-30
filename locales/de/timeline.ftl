@@ -7,7 +7,7 @@ timeline-axis = Achse
 timeline-axis-dates = Daten
 timeline-axis-units = Eigene Einheiten
 timeline-dates-hint = Jahre, mit BC oder BCE, wo nötig: 431 BC, ca. 480 BC, 1453-05, 1453-05-29, 5th century BC. Deutsche Monats- und Jahrhundertnamen werden noch nicht gelesen.
-timeline-unit = Wie eine Einheit heißt
+timeline-unit = Name der Einheit
 timeline-units-hint = Zeiten sind Zahlen der Einheit: Jahr 12, Tag 3 oder einfach 12. Sie können negativ sein.
 timeline-lanes = Bahnen
 timeline-lanes-given = Jedes Kind des angezeigten Elements ist eine Bahn, bis Sie wählen. Eine Bahn enthält, was in ihrem Zweig platziert ist; ihre eigene Platzierung, wenn sie eine hat, ist die Spanne der Bahn.
@@ -19,15 +19,15 @@ timeline-each-child = { $count ->
    *[other] Jedes der { $count } Kinder eine Bahn
 }
 timeline-no-branches = Das angezeigte Element hat noch nichts unter sich.
-timeline-lanes-by-kind = Bahnen nach Art
-timeline-lanes-by-kind-hint = Jedes Element einer Art eine eigene Bahn: jede Figur, jeder Ort.
+timeline-lanes-by-kind = Bahnen nach Etikett
+timeline-lanes-by-kind-hint = Jedes Element mit demselben Etikett eine eigene Bahn: jede Figur, jeder Ort.
 timeline-each-of-kind = Jedes eine Bahn
-timeline-chronology = Eine Chronologie zur Karte hinzufügen
+timeline-chronology = Dem Dokument eine Chronologie hinzufügen
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Wann
 timeline-chronology-what = Was
-timeline-chronology-made = Eine Chronologie wurde zur Karte hinzugefügt
-timeline-elsewhere = Anderswo in der Karte
+timeline-chronology-made = Dem Dokument wurde eine Chronologie hinzugefügt
+timeline-elsewhere = Anderswo im Dokument
 timeline-elsewhere-chosen = Die Bahnen sind gewählt: was in keiner von ihnen steht, steht hier. Klicken, um die Bahnen neu zu wählen.
 timeline-ordered = Der Reihe nach, ohne Daten
 timeline-unplaced = { $count ->
@@ -38,11 +38,11 @@ timeline-contradiction = kann nicht sein, wo es sein soll
 # Dragging what is placed, and placing what is not.
 timeline-moving = Durch Ziehen verschieben
 timeline-without = Elemente ohne Zeit
-timeline-waiting-hint = Sagt noch nichts über seine Zeit: anklicken, um zu sagen, wann es ist, oder entlang der Bahn ziehen, um es zu platzieren
+timeline-waiting-hint = Kein Zeitstempel
 timeline-unknown = verweist auf etwas, das nicht platziert ist, oder auf eine Zeit, die nicht gelesen werden kann
 
 ## Saying when an element is
-when-clear = Nicht mehr sagen
+when-clear = Zeitstempel entfernen
 when-kind = Zu einem Zeitpunkt oder über eine Spanne
 when-point = Zu einem Zeitpunkt
 when-span = Über eine Spanne

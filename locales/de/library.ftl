@@ -12,7 +12,7 @@ library-form-key-made = aus Autor und Jahr gebildet
 library-form-date-problem = Schreiben Sie ein Datum als 1979, 1979-05 oder 1979-05-12; einen Zeitraum als 1979/1985.
 library-form-remove-field = { $field } entfernen
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Schreibung wie im Satz
+library-form-sentence = Wie ein Satz
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 

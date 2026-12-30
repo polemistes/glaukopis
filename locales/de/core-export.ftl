@@ -3,20 +3,46 @@
 
 ## Making a document.
 
-core-export-picture-missing = Das Bild „{ $name }“ ist nicht auf diesem Computer und bleibt im Dokument weg.
+core-export-picture-missing = Das Bild „{ $name }“ ist nicht auf diesem Computer und wird weggelassen.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
     [one] Die Datei eines Bildes konnte nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und das Bild bleibt darin weg: { $error }
    *[other] Die Dateien von { $count } Bildern konnten nicht dorthin gelegt werden, wo das Dokument erzeugt wird, und die Bilder bleiben darin weg: { $error }
 }
 core-export-cover-left-out = Das Bild des Umschlags konnte nicht dorthin gelegt werden, wo das Buch erzeugt wird, und das Buch hat keinen Umschlag: { $error }
+core-export-pages-uncounted = Einige Seiten werden nicht gezählt. Diese Art von Datei zählt jede Seite, daher sind die Zahlen danach höher als auf den Seiten.
 core-export-astray = { $count ->
-    [one] Ein Verweis im Text zeigt auf etwas, das nicht im Dokument ist. Er wird als [?] gesetzt.
-   *[other] { $count } Verweise im Text zeigen auf etwas, das nicht im Dokument ist. Sie werden als [?] gesetzt.
+    [one] Ein Verweis im Text zeigt auf etwas, das nicht gesetzt wird, oder auf die Nummer von etwas, das keine hat. Er wird als [?] gesetzt.
+   *[other] { $count } Verweise im Text zeigen auf etwas, das nicht gesetzt wird, oder auf die Nummer von etwas, das keine hat. Sie werden als [?] gesetzt.
 }
+# What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
+core-export-left-numbers = { $count ->
+    [one] Eine Nummer von { $name } wird weggelassen.
+   *[other] { $count } Nummern von { $name } werden weggelassen.
+}
+core-export-left-annotations = { $count ->
+    [one] Eine Randbemerkung wird weggelassen.
+   *[other] { $count } Randbemerkungen werden weggelassen.
+}
+core-export-left-boxes = { $count ->
+    [one] Was ein Rahmen auf den Seiten zeigt, wird weggelassen.
+   *[other] Was { $count } Rahmen auf den Seiten zeigen, wird weggelassen.
+}
+# Of a numbering of the lines as they fall on the pages; $name: what it is called.
+core-export-left-lines = Die Nummern von { $name } werden weggelassen.
+# A numbering without a name, by what it numbers.
+core-export-numbers-passages = Passagen
+core-export-numbers-paragraphs = Absätze
+core-export-numbers-lines = Zeilen
+core-export-numbers-page-lines = Zeilen auf der Seite
+core-export-numbers-places = Stellen im Text
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } Texte des Dokuments wurden nicht gesendet und sind nicht aufbewahrt.
-core-export-reading-made = Lesen des erzeugten Dokuments
+core-export-reading-made = Lesen der erzeugten Datei
+
+# What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
+core-export-made-kept-citations = Die Zitationen bleiben, wie sie geschrieben wurden, und das Literaturverzeichnis von { $name } wird dem Programm überlassen, das sie setzt.
+core-export-made-biblatex-within = BibLaTeX kann die Zitationen unter { $name }, worunter weitere Literaturverzeichnisse stehen, nicht neu beginnen: sein Literaturverzeichnis führt auf, was darunter zitiert ist, nummeriert wie das ganze Dokument.
 # What stands for that name, where the element has none.
 core-export-element-unnamed = ein Element ohne Namen
 
@@ -45,6 +71,8 @@ core-export-not-a-style = Das ist kein Stil: { $error }.
 core-export-not-a-style-begin = Das ist kein Stil: er beginnt nicht mit <style>.
 core-export-dependent-style = Dieser Stil nennt nur einen anderen Stil, dessen Form er übernimmt. Holen Sie stattdessen jenen, unter seinem Namen.
 core-export-style-unreadable = Der Stil konnte nicht zurückgelesen werden.
+# The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
+core-export-style-held-unread = Der im Dokument aufbewahrte Zitierstil konnte nicht gelesen werden, und an seiner Stelle wird Harvard verwendet. { $error }
 core-export-style-needs-name = Ein Stil braucht einen Namen.
 core-export-style-own-only = Nur eigene Stile können gelöscht werden.
 # Shown after "not found: ".

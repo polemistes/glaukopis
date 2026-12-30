@@ -8,7 +8,7 @@ settings-error-fonts = Die Schriften dieses Computers konnten nicht aufgelistet 
 settings-error-templates = Die Dokumenttypen konnten nicht aufgelistet werden
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = Die Einstellungen konnten nicht gelesen werden und sind als { $path } beiseitegelegt; die Standardeinstellungen gelten
-settings-set-aside-person = Die Einstellungen konnten nicht gelesen werden und sind als { $path } beiseitegelegt; die Standardeinstellungen gelten, und dieses Gerät ist im Verlauf der Projekte eine neue Person
+settings-set-aside-person = Die Einstellungen konnten nicht gelesen werden und sind als { $path } beiseitegelegt; die Standardeinstellungen gelten, und dieses Gerät ist im Verlauf der Dokumente eine neue Person
 
 ## Appearance
 
@@ -24,11 +24,11 @@ settings-own = Ihre eigenen Farben
 settings-own-paper = Papier
 settings-own-ink = Tinte
 settings-own-accent = Akzent
-settings-own-gold = Zweite Stimme
+settings-own-gold = Zweiter Akzent
 settings-own-begin = Ausgehen von
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Schwer zu lesen: die Tinte steht auf dem Papier bei { $ink } zu 1 und der Akzent bei { $accent } zu 1; 4,5 und 3 oder mehr lesen sich gut.
-settings-text-size = Größe Ihres Textes im Editor
+settings-text-size = Textgröße im Editor
 settings-editor-font = Schrift des Editors
 settings-editor-font-default = Wie die Oberfläche (Literata)
 # How the text of a document shows how deep each element stands: on the screen only.
@@ -36,7 +36,7 @@ settings-editor-font-default = Wie die Oberfläche (Literata)
 settings-text-depth = Aufbau des Dokuments
 settings-text-depth-numbers = Nummern
 settings-text-depth-dots = Punkte
-settings-text-depth-indent = Eingezogen, mit Linien
+settings-text-depth-indent = Eingerückt
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Nummern der Überschriften
 settings-heading-numbers-printed = Wie das Dokument sie druckt
@@ -86,8 +86,8 @@ settings-program-old = Älter, als Glaukopis braucht: { $least } oder neuer.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = Das gefundene Programm { $program } braucht macOS { $least } oder neuer.
 # The field for the path to a program, and the title of the dialog that chooses it.
-settings-program-where = Wo { $program } ist
-settings-program-found-by-itself = Von selbst gefunden
+settings-program-where = Ort von { $program }
+settings-program-found-by-itself = Automatisch gefunden
 settings-look-again = Noch einmal nachsehen
 settings-error-programs = Nach den Programmen konnte nicht gesucht werden
 
@@ -95,7 +95,7 @@ settings-error-programs = Nach den Programmen konnte nicht gesucht werden
 
 settings-about = Über
 settings-licence = Freie Software unter der GNU General Public License, Version 3 oder später. Sie kommt ohne Gewähr.
-settings-data = Wo alles aufbewahrt wird
+settings-data = Datenordner
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = Bescheid geben, wenn eine neue Version erscheint
 settings-new-versions-on = Ein
@@ -121,7 +121,7 @@ settings-logs = Das Protokoll
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = Standardansicht für neue Projekte
+settings-default-view = Standardansicht für neue Dokumente
 settings-default-type = Standard-Dokumenttyp
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
@@ -136,9 +136,12 @@ settings-data-move-button = Verschieben
 settings-data-use-button = Verwenden
 settings-data-copying = Wird kopiert… { $done } von { $count } Dateien
 settings-data-failed = Der Ordner konnte nicht geändert werden
+
+# The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
+settings-inbox = Eingang
 settings-inbox-prefix = Namen beginnen mit
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = Ausgeschnittene Bilder werden aufbewahrt als
+settings-inbox-images = Bildformat
 settings-inbox-quality = Qualität
 
 settings-firefox-set-up = Firefox ist eingerichtet

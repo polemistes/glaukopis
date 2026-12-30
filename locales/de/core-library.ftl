@@ -48,20 +48,20 @@ core-library-collection-in-itself = Eine Sammlung kann nicht in sich selbst gele
 
 ## The files of references.
 
-core-library-not-in-library = „{ $path }“ ist kein Pfad innerhalb der Bibliothek
+core-library-not-in-library = „{ $path }“ ist kein Pfad unter den Dateien
 core-library-not-a-file = { $path } ist keine Datei
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = die Datei der Bibliothek
+core-library-the-file-of-library = die Datei
 core-library-the-folder = der Ordner
 core-library-needs-name = Ein Name ist nötig.
 core-library-name-too-long = Dieser Name ist zu lang.
 core-library-folder-in-itself = Ein Ordner kann nicht in sich selbst gelegt werden.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = Eine Datei wurde ihrer Quelle nicht zugeordnet: sie ist nicht mehr unter den Dateien der Bibliothek.
-core-library-assign-reference-gone = „{ $name }“ wurde seiner Quelle nicht zugeordnet: die Quelle ist nicht mehr in der Bibliothek.
-core-library-assign-stored-gone = „{ $name }“ wurde seiner Quelle nicht zugeordnet: die Datei ist nicht mehr dort, wo die Bibliothek sie aufbewahrt, { $path }.
+core-library-assign-file-gone = Eine Datei wurde ihrer Quelle nicht zugeordnet: sie ist nicht mehr unter Ihren Dateien.
+core-library-assign-reference-gone = „{ $name }“ wurde seiner Quelle nicht zugeordnet: Sie haben die Quelle nicht mehr.
+core-library-assign-stored-gone = „{ $name }“ wurde seiner Quelle nicht zugeordnet: die Datei ist nicht mehr dort, wo sie aufbewahrt wurde, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } hat Buchstaben, die nicht in UTF-8 sind, wie ein Editor sie schreibt, der in einer anderen Kodierung speichert. Sie werden als � gelesen und so geschrieben; die Datei, wie sie war, ist als { $aside } im selben Ordner aufbewahrt.
 
@@ -69,9 +69,9 @@ core-library-not-utf8 = { $path } hat Buchstaben, die nicht in UTF-8 sind, wie e
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = von diesem Dateityp gibt es kein Vorschaubild
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = „{ $name }“ wurde nicht in die Bibliothek aufgenommen: seine Datei fehlt.
+core-library-picture-missing = „{ $name }“ wurde nicht unter die Dateien aufgenommen: seine Datei fehlt.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = „{ $name }“ wurde nicht in die Bibliothek aufgenommen: seine Datei ist nicht das Bild, das sie war.
+core-library-picture-not-itself = „{ $name }“ wurde nicht unter die Dateien aufgenommen: seine Datei ist nicht das Bild, das sie war.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = Eine Datei behält höchstens { $most } Lesezeichen.
 core-library-bookmark-no-place = Ein Lesezeichen muss auf einer Seite der Datei liegen.

@@ -14,13 +14,13 @@ core-sharing-newer = Der Server ist neuer als diese Version von Glaukopis, die a
 
 ## What the server refuses, by its kind.
 
-core-sharing-no-room = Das Projekt ist nicht mehr auf dem Server.
-core-sharing-not-admitted = Der Server lässt diese Kopie des Projekts nicht mehr zu.
-core-sharing-not-owner = Das kann nur, wer das Projekt teilt.
+core-sharing-no-room = Das Dokument ist nicht mehr auf dem Server.
+core-sharing-not-admitted = Der Server lässt diese Kopie des Dokuments nicht mehr zu.
+core-sharing-not-owner = Das kann nur der Eigentümer.
 core-sharing-bad-code = Der Code ist nicht gültig. Er wurde vielleicht falsch eingegeben, schon verwendet oder zurückgezogen, oder er ist abgelaufen.
-core-sharing-exists = Das Projekt ist schon auf dem Server.
-core-sharing-full = Der Server hat so viele Projekte, wie er aufnehmen soll.
-core-sharing-password-asked = Dieser Server verlangt ein Passwort von denen, die Projekte über ihn teilen.
+core-sharing-exists = Das Dokument ist schon auf dem Server.
+core-sharing-full = Der Server hat so viele Dokumente, wie er aufnehmen soll.
+core-sharing-password-asked = Dieser Server verlangt ein Passwort von denen, die Dokumente über ihn teilen.
 core-sharing-password-wrong = Das Passwort ist nicht das, das der Server verlangt.
 core-sharing-too-many = Von hier aus wurde es zu oft versucht. Versuchen Sie es in zehn Minuten noch einmal.
 core-sharing-no-file = Der Server hat das Bild nicht.
@@ -29,8 +29,8 @@ core-sharing-server-error = { $host } hat mit einem Fehler geantwortet.
 ## What the server says in its own words, which are English, where the
 ## application knows them.
 
-core-sharing-no-name = Das Projekt hat keinen Namen.
-core-sharing-bad-id = Die Kennung des Projekts kann der Server nicht verwenden.
+core-sharing-no-name = Das Dokument hat keinen Namen.
+core-sharing-bad-id = Die Kennung des Dokuments kann der Server nicht verwenden.
 core-sharing-many-invitations = Es sind schon fünfzig Einladungen offen; ziehen Sie einige zurück.
 core-sharing-no-collaborator = Diese Person ist nicht unter den Mitwirkenden.
 core-sharing-not-whole = Die Datei ist nicht vollständig angekommen.
@@ -38,7 +38,7 @@ core-sharing-bad-file-name = Eine Datei ist nach dem SHA-256 ihres Inhalts benan
 core-sharing-not-as-named = Was gesendet wurde, ist nicht, was sein Name sagt: sein SHA-256 ist ein anderer.
 # The most is in the server's words: "25 MB".
 core-sharing-file-too-large = Die Datei ist größer, als dieser Server annimmt: eine Datei darf höchstens { $most } haben.
-core-sharing-project-full = Für die Datei ist kein Platz: die Dateien eines Projekts dürfen auf diesem Server zusammen höchstens { $most } haben.
+core-sharing-project-full = Für die Datei ist kein Platz: die Dateien eines Dokuments dürfen auf diesem Server zusammen höchstens { $most } haben.
 
 ## What the server refuses of the synchronization of a writer's own
 ## devices, which it keeps together as what it calls a home.
@@ -57,6 +57,7 @@ core-sharing-bad-document = Die Kennung des Dokuments kann der Server nicht verw
 core-sharing-many-documents = Der Server bewahrt für diese Geräte so viele Dokumente auf, wie er darf.
 core-sharing-not-an-exchange = Der Server konnte nicht lesen, was gesendet wurde.
 core-sharing-unreadable-change = Eine gesendete Änderung konnte nicht gelesen werden.
+core-sharing-document-too-large = Ein Dokument, die Quellen oder die Dateien wären größer, als dieser Server aufbewahrt.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Für die Datei ist kein Platz: die synchronisierten Dateien dürfen auf diesem Server zusammen höchstens { $most } haben.
 
@@ -65,12 +66,16 @@ core-sharing-home-files-full = Für die Datei ist kein Platz: die synchronisiert
 core-sharing-picture-too-large = { $host } nimmt kein so großes Bild an.
 core-sharing-picture-larger = Ein Bild ist größer, als { $host } annimmt (höchstens { $most } MB), und erreicht die anderen nicht.
 core-sharing-picture-not-sent = Ein Bild konnte nicht gesendet werden: { $error }.
-core-sharing-picture-says = Ein Bild, das angibt, wo, wann oder womit es gemacht wurde, wurde nicht gesendet: { $name }.
+core-sharing-picture-says = Ein Bild mit Metadaten wurde nicht gesendet: { $name }.
 core-sharing-picture-not-fetched = Ein Bild konnte nicht geholt werden: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = Ein Bild, das { $host } gab, ist nicht das, das es aufgeführt hat: es wurde unterwegs beschädigt oder dort, wo es aufbewahrt wird.
+core-sharing-picture-not-as-listed = Eine Datei, die { $host } gab, ist nicht die, die es aufgeführt hat: sie wurde unterwegs beschädigt oder dort, wo sie aufbewahrt wird.
+# The fonts that a document has with it. $name: the name of the file.
+core-sharing-font-larger = Die Schrift { $name } ist größer, als { $host } annimmt (höchstens { $most } MB), und erreicht die anderen nicht.
+core-sharing-font-not-sent = Die Schrift { $name } konnte nicht gesendet werden: { $error }.
+core-sharing-font-not-fetched = Die Schrift { $name } konnte nicht geholt werden: { $error }.
 
 ## Publishing and joining.
 
-core-sharing-shared-already = Das Projekt ist schon geteilt.
+core-sharing-shared-already = Das Dokument ist schon geteilt.
 core-sharing-own-code = Der Code gehört zu „{ $name }“, das von diesem Computer aus geteilt wird: Sie haben es schon.

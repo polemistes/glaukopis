@@ -17,7 +17,7 @@ style-browser-subtitle = Mehr als zehntausend Stile von Zeitschriften und Verlag
 style-browser-placeholder = Der Name einer Zeitschrift, eines Verlags oder eines Stils
 style-browser-search = Stile durchsuchen
 # Beside a style that has been fetched already.
-style-browser-here = Hier
+style-browser-here = Hinzugefügt
 style-browser-fetch = Holen
 style-browser-none-found = Kein Stil hat diese Wörter in seinem Namen.
 style-browser-about = Stile werden aus dem Repositorium des Projekts Citation Style Language geholt und bei Ihren eigenen aufbewahrt. Die Sie haben, können im Stileditor nach den Wünschen eines Verlags geändert werden.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = Der Stil konnte nicht geholt werden.
 style-browser-file-unread = Die Datei konnte nicht gelesen werden.
 
 ## A new style, and a style kept in a document.
+
+style-new = Neuer Stil…
+style-new-title = Neuer Stil
+style-new-name = Name
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Ausgehen von
+style-new-create = Anlegen
+style-new-failed = Der Stil konnte nicht angelegt werden.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (im Dokument aufbewahrt)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = Der Stil konnte nicht gelesen werden.
 style-save-failed = Der Stil konnte nicht gespeichert werden.
 style-delete-failed = Der Stil konnte nicht gelöscht werden.
 style-delete-title = Den Stil „{ $name }“ löschen?
-style-delete-message = Karten, die ihn verwenden, verwenden stattdessen einen anderen Stil.
+style-delete-message = Dokumente, die ihn verwenden, verwenden stattdessen einen anderen Stil.
 style-delete-confirm = Stil löschen
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Jeder endet mit
 style-author-repeated = Bei wiederholtem Autor
 style-author-repeated-hint = Anstelle des Namens, in den Einträgen nach dem ersten
 style-hanging-indent = Hängender Einzug
-style-second-field = Nummern oder Kürzel stehen
+style-hanging-indent-hint = Der Dokumenttyp bestimmt, wie tief
+style-second-field = Position der Nummern
 style-second-field-line = In der Zeile
 style-second-field-column = In einer eigenen Spalte
 style-second-field-margin = Am Rand
@@ -199,7 +210,7 @@ style-term-form-short = Kurz: Hrsg., S.
 style-term-form-verb = Als Verb: herausgegeben von
 style-term-form-verb-short = Als Verb, kurz: hrsg. von
 style-term-form-symbol = Als Zeichen: §
-style-date-parts = Das Datum wird angegeben
+style-date-parts = Datum
 style-date-parts-year = Nur als Jahr
 style-date-parts-year-month = Als Jahr und Monat
 style-date-parts-full = Vollständig
@@ -220,8 +231,8 @@ style-sample-another = Ein anderes, mit einem Wort davor
 style-sample-first-again = Das erste noch einmal, mit Kapitel
 style-sample-together = Zwei Werke zusammen
 style-sample-in-sentence = Mit dem Autor im Satz
-style-sample-examples = An Beispielen gezeigt: Ihre Bibliothek ist leer.
-style-sample-library = An Werken aus Ihrer Bibliothek gezeigt.
+style-sample-examples = An Beispielen gezeigt: Sie haben noch keine Quellen.
+style-sample-library = An Werken unter Ihren Quellen gezeigt.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = „et al.“
 # The variables are one or more of those below: "the pages".
 style-part-label = Das Wort vor { $variables } („S.“, „Hrsg.“)
 style-part-role = Das Wort für die Rolle („Hrsg.“, „Übers.“)
-style-part-substitute = Wenn es keinen solchen Namen gibt, an seiner Stelle
+style-part-substitute = Ersatz
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] Der Tag
@@ -464,8 +475,8 @@ style-variable-first-reference-note-number = die Nummer der Anmerkung, in der es
     .bare = Nummer der Anmerkung, in der es zuerst zitiert wurde
 style-variable-DOI = die DOI
     .bare = DOI
-style-variable-URL = die Adresse
-    .bare = Adresse
+style-variable-URL = die URL
+    .bare = URL
 style-variable-ISBN = die ISBN
     .bare = ISBN
 style-variable-ISSN = die ISSN

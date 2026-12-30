@@ -28,7 +28,7 @@ phone-camera-not-taken = Das Foto wurde nicht aufgenommen
 # In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
 phone-photographs = Fotos
 # The choice under it: photographs are kept as the camera made them.
-phone-photographs-as-they-are = Wie sie sind
+phone-photographs-as-they-are = Original
 # The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
 phone-photographs-smaller = Verkleinert
 # Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
@@ -44,3 +44,22 @@ phone-new-snippet = Neuer Schnipsel
 # Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Bild oder Datei
 phone-file-not-collected = Die Datei wurde nicht gesammelt
+# Said where a text written could not be made a document; what went wrong follows.
+phone-text-not-made = Aus dem Text wurde kein Dokument angelegt
+# Said where what was collected could not be made a document; what went wrong follows.
+phone-not-made = Aus dem Gesammelten wurde kein Dokument angelegt
+# Said in a folder of the Inbox that holds nothing.
+phone-inbox-none = Hier ist nichts
+# In the row at the top while folders and documents are chosen by a long press: how many are chosen.
+phone-chosen = { $count } ausgewählt
+# In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
+phone-move = Verschieben nach…
+phone-move-title = Verschieben nach
+# The button of the question of a new folder's name that makes it.
+phone-make = Anlegen
+# Said where a document of the Inbox could not be opened; what went wrong follows.
+phone-document-not-opened = Das Dokument konnte nicht geöffnet werden
+# In a document of pictures: the system's picker of pictures, to add pictures at its end.
+phone-picture-from-phone = Bild vom Telefon
+# Said where pictures could not be added to a document; what went wrong follows.
+phone-pictures-not-added = Die Bilder wurden nicht hinzugefügt

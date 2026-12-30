@@ -25,7 +25,7 @@ review-working = Die Änderungen werden ermittelt…
 review-failed = Die Änderungen konnten nicht ermittelt werden.
 review-nothing = Nichts mehr durchzusehen
 review-nothing-text = Jede Änderung, die die anderen seither gemacht haben, ist angenommen.
-review-list = Die Änderungen dieser Karte
+review-list = Die Änderungen
 
 ## What a change is.
 
@@ -33,14 +33,17 @@ review-kind-changed = Geändert
 review-kind-added = Neuer Text
 review-kind-removed = Gelöschter Text
 review-kind-moved = Verschoben
+review-kind-divided = Geteilt
+review-kind-joined = Zusammengeführt
 review-kind-object = { $what ->
-    [figure] Abbildung
+    [figure] Bild
     [table] Tabelle
     [equation] Gleichung
     [citation] Zitation
     [math] Formel
     [footnote] Anmerkung
     [crossref] Verweis
+    [place] Nummer
    *[other] Etwas, das kein Text ist
 }
 review-kind-put-in = { $what } eingefügt
@@ -52,9 +55,20 @@ review-element-moved = Element verschoben
 review-element-heading = Als Überschrift gedruckt
 review-element-no-heading = Nicht mehr als Überschrift gedruckt
 review-element-printed-usual = Name gedruckt, wie das Dokument es sagt
-review-element-excluded = Aus dem Dokument weggelassen
-review-element-included = Wieder ins Dokument aufgenommen
+review-element-excluded = Nicht mehr gedruckt
+review-element-included = Wieder gedruckt
+review-element-only-in-boxes = Von nun an nur in Rahmen
+review-element-not-only-in-boxes = Nicht mehr nur in Rahmen
 review-element-other = Element geändert
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Nummerierung „{ $name }“ hinzugefügt
+review-numbering-removed = Nummerierung „{ $name }“ gelöscht
+review-numbering-changed = Nummerierung „{ $name }“ geändert
+# For an element and what is under it.
+review-numbering-off = Nummerierung „{ $name }“ ausgeschaltet
+review-numbering-on = Nummerierung „{ $name }“ eingeschaltet
+review-numbering-turned = Nummerierung „{ $name }“ im Text begonnen oder beendet
+review-numbering-ordered = Nummerierungen in anderer Folge
 # Where a change is: the name of the element.
 review-in = In „{ $element }“
 review-moved-from = Aus „{ $element }“
@@ -72,7 +86,8 @@ review-was-under = War unter „{ $element }“
 review-accept = Annehmen
 review-reject = Verwerfen
 review-later = Später
-review-previous = Die vorige
+review-previous = Vorige Änderung
+review-rejected-elsewhere = Ein gelöschtes Element wird aus dem Verlauf zurückgeholt, eine Zelle mit ihrer Tabelle.
 review-versions = Verlauf dieser Änderung
 review-versions-count = { $count ->
     [one] Eine Fassung
@@ -87,7 +102,7 @@ review-use-version = Diese Fassung nehmen
 
 ## Without the history.
 
-review-no-history = Der Verlauf dieses Projekts wird nicht geführt
-review-no-history-text = Änderungen werden aus dem Verlauf des Projekts durchgesehen, der sagt, wer was geändert hat und wann. Er wird geführt von dem Augenblick an, in dem er eingeschaltet wird.
+review-no-history = Der Verlauf dieses Dokuments wird nicht geführt
+review-no-history-text = Änderungen werden aus dem Verlauf des Dokuments durchgesehen, der sagt, wer was geändert hat und wann. Er wird geführt von dem Augenblick an, in dem er eingeschaltet wird.
 review-turn-on = Verlauf führen
-review-turn-on-elsewhere = Er wird mit dem Verlauf des Projekts eingeschaltet.
+review-turn-on-elsewhere = Er wird mit dem Verlauf des Dokuments eingeschaltet.

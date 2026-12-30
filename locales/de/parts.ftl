@@ -24,7 +24,7 @@ parts-about-the-author = Über den Autor
 parts-signature = Unterschrift
 
 # What Glaukopis makes itself, printed where an element that is the part stands.
-parts-title-page = Titelseite
+parts-title-page = Titelblock
 parts-half-title = Schmutztitel
 parts-keywords = Schlüsselwörter
 parts-contents = Inhaltsverzeichnis
@@ -35,6 +35,6 @@ parts-bibliography = Literaturverzeichnis
 ## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Nur auf dem Umschlag gedruckt
-parts-placed-none = Nicht im Dokument gedruckt
+parts-placed-none = Nicht gedruckt
 parts-placed-cover-short = nur auf dem Umschlag
 parts-placed-none-short = nicht gedruckt

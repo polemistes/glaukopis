@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = Zeilen
+ocr-numbers-of-pages = Seiten
 ocr-no-headings = Es wurde keine Überschrift gefunden: die Seiten sind die Elemente.
 ocr-kind-picture = Bild
 
@@ -30,7 +32,7 @@ ocr-child-not-started = „{ $file }“ konnte nicht gelesen werden, da kein Pro
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = Das PDF ist gesperrt und kann nicht durchsuchbar gemacht werden. Sein Text kann dennoch als Karte in ein Projekt eingelesen werden.
+ocr-searchable-locked = Das PDF ist gesperrt und kann nicht durchsuchbar gemacht werden. Sein Text kann dennoch als Elemente in ein Dokument eingelesen werden.
 ocr-searchable-unreadable = Das PDF konnte nicht durchsuchbar gemacht werden: { $message }
 ocr-not-whole = was erzeugt wurde, ließ sich nicht vollständig zurücklesen und wurde nicht behalten.
 
@@ -74,4 +76,4 @@ ocr-remark-fraktur = Bücher in Fraktur, wie viele norwegische, dänische, schwe
 ocr-remark-fraktur-dan = Norwegische und dänische Bücher in Fraktur, wie viele vor etwa 1900, werden mit dem Modell „Fraktur (gebrochene Schrift), Norwegisch und Dänisch“ gelesen, vom Server von Glaukopis importiert und zuerst oder allein gewählt, welche Sprachen auch daneben stehen: es kennt æ, ø und å, die das deutsche Modell nicht kennt.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
-ocr-book-no-pages = Keines der Bilder konnte zu einer Seite gemacht werden.
+ocr-book-no-pages = Nichts konnte zu einer Seite gemacht werden.

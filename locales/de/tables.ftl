@@ -27,28 +27,28 @@ tables-column-remove = Spalte entfernen
 tables-join = Zellen verbinden
 tables-split = Zelle teilen
 tables-headings = Überschriften
-tables-first-row-headings = Die erste Zeile enthält Überschriften
-tables-first-column-headings = Die erste Spalte enthält Überschriften
-tables-cell-stands = Der Inhalt der Zelle steht
+tables-first-row-headings = Kopfzeile
+tables-first-column-headings = Kopfspalte
+tables-cell-stands = Ausrichtung
 tables-left = Links
-tables-middle = In der Mitte
+tables-middle = Mitte
 tables-right = Rechts
-tables-the-table = Die Tabelle…
+tables-the-table = Tabelleneigenschaften…
 tables-remove = Tabelle entfernen
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Breite
-tables-width-needed = Wie sie braucht
+tables-width-needed = Automatisch
 tables-width-half = Die Hälfte
 tables-width-three-quarters = Drei Viertel
 tables-width-whole = Ganz
 
 ## A table asked for by its size.
 
-tables-ask = Eine Tabelle welcher Größe
+tables-ask = Tabelle einfügen
 tables-ask-heading = Eine Tabelle
-tables-ask-grid = Zeigen Sie auf die Größe der Tabelle
+tables-ask-grid = Größe der Tabelle
 tables-ask-by = { $rows } mal { $columns }
 tables-ask-rows = Zeilen
 tables-ask-columns = Spalten
@@ -60,15 +60,15 @@ tables-from-file = Eine Tabelle aus einer Datei
 tables-sheet = Blatt
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Blatt { $number }
-tables-first-rows = Die ersten Zeilen, wie sie sein werden
-tables-caption = Was zur Tabelle gesagt wird
-tables-caption-placeholder = Ihre Beschriftung, die im Text geändert werden kann
-tables-header-row = Die erste Zeile enthält die Überschriften
-tables-header-column = Die erste Spalte enthält die Überschriften
+tables-first-rows = Vorschau
+tables-caption = Beschriftung
+tables-caption-placeholder = Beschriftung
+tables-header-row = Kopfzeile
+tables-header-column = Kopfspalte
 tables-numbers-right = Spalten mit Zahlen werden rechtsbündig gesetzt.
-tables-put = In den Text einfügen
+tables-put = Einfügen
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Eine Tabelle
+tables-choose = Eine Tabelle wählen
 # What the files that can be chosen there are called.
 tables-files = Tabellen
 tables-unreadable = { $file } konnte nicht als Tabelle gelesen werden

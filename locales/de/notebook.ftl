@@ -16,8 +16,8 @@ notebook-write = Schreiben Sie, oder fügen Sie ein, was Sie gefunden haben
 notebook-arrived = Zum Eingang hinzugefügt
 notebook-arrived-from = Zum Eingang hinzugefügt: { $title }
 notebook-arrived-many = { $count ->
-    [one] Eines zum Eingang hinzugefügt
-   *[other] { $count } zum Eingang hinzugefügt
+    [one] Ein Eintrag zum Eingang hinzugefügt
+   *[other] { $count } Einträge zum Eingang hinzugefügt
 }
 
 ## A snippet and its text
@@ -334,7 +334,7 @@ notebook-edit-all-left = { $count ->
 notebook-converting-title = Aus den Schnipseln wird der Eingang
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
-    [one] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Das Eine in den Schnipseln wird dort zu einem Dokument.
+    [one] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Der eine Eintrag in den Schnipseln wird dort zu einem Dokument.
    *[other] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Die { $count } Schnipsel und Stapel in den Schnipseln werden dort zu Dokumenten: ein Schnipsel zu einem Dokument, ein Stapel zu einem Dokument mit seinen Schnipseln als Elementen.
 }
 notebook-converting-not-kept = Ihre Schlagwörter, die Anfangstexte, die Verbindungen zwischen Schnipseln und wo sie auf der Fläche lagen, bleiben nicht erhalten. Jeder Text, jedes Bild und jede Herkunft bleibt.
@@ -344,7 +344,7 @@ notebook-converting-go-on = Umwandeln, ohne zu warten
 notebook-converting-going = Die Schnipsel werden umgewandelt: { $done } von { $count }
 # Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
 notebook-converting-failed-title = { $count ->
-    [one] Eines in den Schnipseln konnte nicht umgewandelt werden
-   *[other] { $count } in den Schnipseln konnten nicht umgewandelt werden
+    [one] Ein Eintrag in den Schnipseln konnte nicht umgewandelt werden
+   *[other] { $count } Einträge in den Schnipseln konnten nicht umgewandelt werden
 }
 notebook-converting-failed-message = Die Schnipsel bleiben auf diesem Computer, wie sie waren.

@@ -5,6 +5,8 @@
 core-cut-unread = das Bild des Bildschirms konnte nicht gelesen werden
 # The rectangle marked held nothing of the screen.
 core-cut-empty = nichts vom Bildschirm wurde markiert
+# The title of the small window that says the screen could not be read.
+core-cut-title = Glaukopis-Bildschirmausschnitt
 # A Wayland desktop that gives no program its screen: it has no piece of the screenshot portal, and grim is not there or cannot read it. $desktop is the desktop's name as the session gives it, or none.
 core-cut-no-way = Der Bildschirm kann auf diesem Desktop{ $desktop ->
         [none] {""}
