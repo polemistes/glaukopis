@@ -107,9 +107,9 @@ found-trouble-cannot = Qui non se ne può fare una citazione.
 found-people-two = { $first } e { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Un'opera
-found-work-looking = Ricerca di { $work } fra i tuoi riferimenti…
+found-work-looking = { $work }: ricerca fra i tuoi riferimenti…
 found-work-no-tag = { $work } è un'etichetta che nessuno dei tuoi riferimenti ha.
-found-work-not-found = { $work } non è stato trovato fra i tuoi riferimenti.
+found-work-not-found = { $work } non si trova fra i tuoi riferimenti.
 found-work-chosen = Scelto da te
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Come hai scelto per la stessa opera

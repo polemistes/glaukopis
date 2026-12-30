@@ -52,9 +52,9 @@ pages-picture-gone = Pagina { $page }: l'immagine «{ $name }» non c'è
 # The same, of a picture that has no name.
 pages-picture-gone-nameless = Pagina { $page }: il file di un'immagine non c'è
 # A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
-pages-too-much = Pagina { $page }: «{ $box }» ha più contenuto di quanto ne possa mostrare
+pages-too-much = Pagina { $page }: in «{ $box }» c'è più contenuto di quanto possa starci
 # The same, of a box that has no name.
-pages-too-much-nameless = Pagina { $page }: una cornice ha più contenuto di quanto ne possa mostrare
+pages-too-much-nameless = Pagina { $page }: in una cornice c'è più contenuto di quanto possa starci
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Pagina { $page }: da qui in poi il testo non ha cornici, e il resto non è stampato
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
