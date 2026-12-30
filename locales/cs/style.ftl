@@ -17,7 +17,7 @@ style-browser-subtitle = Přes deset tisíc stylů časopisů a nakladatelů, po
 style-browser-placeholder = Název časopisu, nakladatele nebo stylu
 style-browser-search = Hledat styly
 # Beside a style that has been fetched already.
-style-browser-here = Staženo
+style-browser-here = Přidáno
 style-browser-fetch = Stáhnout
 style-browser-none-found = Žádný styl nemá tato slova v názvu.
 style-browser-about = Styly se stahují z repozitáře projektu Citation Style Language a uchovávají s vašimi vlastními. Ty, které máte, lze v editoru stylů upravit podle přání nakladatele.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = Styl nelze stáhnout.
 style-browser-file-unread = Soubor nelze přečíst.
 
 ## A new style, and a style kept in a document.
+
+style-new = Nový styl…
+style-new-title = Nový styl
+style-new-name = Název
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Začít od
+style-new-create = Vytvořit
+style-new-failed = Styl nelze vytvořit.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (uloženo v dokumentu)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = Styl nelze přečíst.
 style-save-failed = Styl nelze uložit.
 style-delete-failed = Styl nelze smazat.
 style-delete-title = Smazat styl „{ $name }“?
-style-delete-message = Mapy, které ho používají, použijí místo něj jiný styl.
+style-delete-message = Dokumenty, které ho používají, použijí místo něj jiný styl.
 style-delete-confirm = Smazat styl
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Každý končí
 style-author-repeated = U opakovaného autora
 style-author-repeated-hint = Místo jména, v záznamech po prvním
 style-hanging-indent = Předsazení
-style-second-field = Čísla nebo návěští stojí
+style-hanging-indent-hint = Jak hluboké, určuje typ dokumentu
+style-second-field = Poloha čísel
 style-second-field-line = V řádku
 style-second-field-column = Ve vlastním sloupci
 style-second-field-margin = Na okraji
@@ -203,7 +214,7 @@ style-term-form-short = Krátké: ed., s.
 style-term-form-verb = Jako sloveso: editoval
 style-term-form-verb-short = Jako sloveso, krátce: ed.
 style-term-form-symbol = Jako znak: §
-style-date-parts = Datum se uvádí
+style-date-parts = Datum
 style-date-parts-year = Jen jako rok
 style-date-parts-year-month = Jako rok a měsíc
 style-date-parts-full = Celé
@@ -224,8 +235,8 @@ style-sample-another = Jiné, se slovem před ním
 style-sample-first-again = Opět první, na kapitole
 style-sample-together = Dvě díla spolu
 style-sample-in-sentence = S autorem ve větě
-style-sample-examples = Ukázáno na příkladech: vaše knihovna je prázdná.
-style-sample-library = Ukázáno na dílech z vaší knihovny.
+style-sample-examples = Ukázáno na příkladech: zatím nemáte žádné záznamy.
+style-sample-library = Ukázáno na dílech z vašich záznamů.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -252,7 +263,7 @@ style-part-et-al = „et al.“
 # The variables are one or more of those below: "the pages".
 style-part-label = Slovo před: { $variables } („s.“, „ed.“)
 style-part-role = Slovo pro roli („ed.“, „přel.“)
-style-part-substitute = Když takové jméno není, místo něj
+style-part-substitute = Náhrada
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] Den
@@ -468,8 +479,8 @@ style-variable-first-reference-note-number = číslo poznámky, kde bylo poprvé
     .bare = číslo poznámky, kde bylo poprvé citováno
 style-variable-DOI = DOI
     .bare = DOI
-style-variable-URL = adresu
-    .bare = adresa
+style-variable-URL = adresu URL
+    .bare = URL
 style-variable-ISBN = ISBN
     .bare = ISBN
 style-variable-ISSN = ISSN

@@ -22,7 +22,7 @@ dials-name-heading = Nadpisy
 dials-name-code = Kód
 dials-name-formula = Vzorce
 # The colour that stands out from that of the text.
-dials-name-accent = Zvýrazňující
+dials-name-accent = Akcent
 # A light colour, for what stands behind words.
 dials-name-pale = Bledá
 # Nearly black, for the words of a magazine.
