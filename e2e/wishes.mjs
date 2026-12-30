@@ -15,6 +15,7 @@ import {
   drawn,
   letGo,
   maps,
+  placeSaid,
   pointer,
   remade,
   scroller,
@@ -273,6 +274,8 @@ const begin = async (name, make, wishes) => {
   try {
     await app.home();
     await make();
+    // The poster and the magazine have boxes made for them, and have said it by then.
+    if (!['poster', 'magazine'].includes(name)) await placeSaid(app);
     await app.screenshot(`wish-${name}-0.png`);
     await wishes();
   } catch (error) {
@@ -433,6 +436,7 @@ try {
       };
       await broughtIn(app, 'Night Owls', write('poster.md', written('Night Owls', parts)));
       check('it is made a poster', await app.chooseWhat('Poster'));
+      await placeSaid(app);
       await sleep(1200);
       await drawn(app);
       // The whole sheet is seen.
@@ -587,6 +591,7 @@ try {
       };
       await broughtIn(app, 'The Fram', write('magazine.md', written('The Fram, no. 3', parts)));
       check('it is made a magazine', await app.chooseWhat('Magazine'));
+      await placeSaid(app);
       await sleep(1200);
       await drawn(app);
       // The cover goes; the first page is at the left, and four are added before those with the text.
