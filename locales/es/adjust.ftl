@@ -248,7 +248,6 @@ adjust-drop-lines = Altura en líneas
 adjust-drop-letters = Letras
     .also = letra capital, capitular, inicial
 adjust-drop-gap = Espacio después
-    .also = letra capital
 adjust-drop-font = Fuente
     .also = letra capital
 adjust-drop-colour = Color
