@@ -11,14 +11,16 @@ library-form-citation-key = Clave de cita
 library-form-key-made = se hace de autor y año
 library-form-date-problem = Escriba la fecha como 1979, 1979-05 o 1979-05-12; un intervalo como 1979/1985.
 library-form-remove-field = Quitar { $field }
+# A button at a title: it is written in small letters but for its first word.
+library-form-sentence = Mayúscula solo inicial
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
-library-names-kept-whole = Institución u otro nombre que se conserva entero
+library-names-kept-whole = Un solo campo
 library-names-prefix-suffix = Partícula y sufijo
 library-names-move-up = Subir
 library-names-move-down = Bajar
-library-names-more = Más para este nombre
+library-names-more = Más
 library-names-name = Nombre
 library-names-name-of = { $role }: nombre
 library-names-family = Apellidos
@@ -29,19 +31,24 @@ library-names-prefix = Partícula
 library-names-prefix-of = { $role }: partícula
 library-names-suffix = Sufijo
 library-names-suffix-of = { $role }: sufijo
+# The button under a field of names. Its own words, not the field's label
+# put in small letters, which is wrong in a language that writes nouns with
+# a capital.
+library-names-add = Añadir un nombre
+library-names-add-of = { $role }: añadir un nombre
 
 ## Words for references, wherever they are shown.
 
 library-untitled = Sin título
 library-no-author = Sin autor
 library-no-title = Sin título
-library-in-library = En su biblioteca
+library-in-library = Entre sus referencias
 
 ## Why a reference is taken for another: “the same DOI and the same file”.
 
 library-reason-doi = el mismo DOI
 library-reason-isbn = el mismo ISBN
-library-reason-identical = igual en todo lo que distingue una obra de otra
+library-reason-identical = datos idénticos
 # How far the title, the author and the year agree: the same, like (titles
 # that differ in a few letters or a subtitle, an author in common, years a
 # year apart), or none (one of them says nothing of it).
@@ -82,6 +89,11 @@ library-reason-alike = { $title ->
     }
 }
 library-reason-file = el mismo archivo
+library-reason-name = se llama igual
+library-reason-first-page = la primera página coincide
+library-reason-folder = en una carpeta que se llama igual
+library-reason-searched = de los servicios, por su título
+library-reason-words = por las palabras buscadas
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } y { $last }
 
@@ -93,20 +105,20 @@ library-size-megabytes = { $size } MB
 
 ## What may be in the library already, while a reference is written.
 
-library-duplicate-certain = Esto ya está en su biblioteca.
-library-duplicate-probable = Puede que esto ya esté en su biblioteca.
+library-duplicate-certain = Ya tiene esta referencia.
+library-duplicate-probable = Puede que ya tenga esta referencia.
 library-duplicate-use = Usar esta
 
 ## Duplicates in the library.
 
 library-duplicates-title = Duplicados
 library-duplicates-count = { $count ->
-    [one] { $count } referencia parece estar en la biblioteca más de una vez
-    [many] { $count } de referencias parecen estar en la biblioteca más de una vez
-   *[other] { $count } referencias parecen estar en la biblioteca más de una vez
+    [one] { $count } referencia parece estar más de una vez
+    [many] { $count } de referencias parecen estar más de una vez
+   *[other] { $count } referencias parecen estar más de una vez
 }
 library-duplicates-none = Sin duplicados
-    .text = Ninguna referencia parece estar en la biblioteca más de una vez.
+    .text = Ninguna referencia parece estar más de una vez.
 library-duplicates-no-more = No hay más duplicados
     .text = Las citas de las referencias que se fusionaron citan ahora las que se conservaron.
 library-duplicates-how = Cuando varias referencias se hacen una, la que conserva recibe de las otras lo que le falta, y conserva lo suyo donde difieren. Sus archivos y colecciones se juntan, y lo que las cita pasa a citar la conservada.
@@ -114,11 +126,11 @@ library-duplicates-same = Iguales
 library-duplicates-probably-same = Probablemente iguales
 library-duplicates-keep-which = La que conservar
 library-duplicates-kept = Conservada
-library-duplicates-different = Son distintas
-library-duplicates-merge = Hacerlas una
-library-duplicates-merging = Haciéndolas una…
-library-duplicates-failed = No se pudieron buscar duplicados en la biblioteca
-library-duplicates-merge-failed = No se pudieron hacer una
+library-duplicates-different = No son duplicados
+library-duplicates-merge = Fusionar
+library-duplicates-merging = Fusionando…
+library-duplicates-failed = No se pudieron buscar duplicados en las referencias
+library-duplicates-merge-failed = No se pudieron fusionar
 
 ## Importing references: what a file holds, against what the library has.
 
@@ -131,9 +143,9 @@ library-import-subtitle = { $count ->
    *[other] { $count } referencias en { $source }
 }
 library-import-review = { $count ->
-    [one] { $count } referencia puede estar ya en su biblioteca
-    [many] { $count } de referencias pueden estar ya en su biblioteca
-   *[other] { $count } referencias pueden estar ya en su biblioteca
+    [one] { $count } referencia que quizá ya tenga
+    [many] { $count } de referencias que quizá ya tenga
+   *[other] { $count } referencias que quizá ya tenga
 }
 library-import-new = { $count ->
     [one] { $count } referencia nueva
@@ -141,14 +153,14 @@ library-import-new = { $count ->
    *[other] { $count } referencias nuevas
 }
 library-import-complete = { $count ->
-    [one] { $count } referencia que ya está en su biblioteca gana datos
-    [many] { $count } de referencias que ya están en su biblioteca ganan datos
-   *[other] { $count } referencias que ya están en su biblioteca ganan datos
+    [one] { $count } referencia que ya tiene gana datos
+    [many] { $count } de referencias que ya tiene ganan datos
+   *[other] { $count } referencias que ya tiene ganan datos
 }
 library-import-known = { $count ->
-    [one] { $count } referencia ya está en su biblioteca
-    [many] { $count } de referencias ya están en su biblioteca
-   *[other] { $count } referencias ya están en su biblioteca
+    [one] { $count } referencia que ya tiene
+    [many] { $count } de referencias que ya tiene
+   *[other] { $count } referencias que ya tiene
 }
 library-import-repeated = { $count ->
     [one] { $count } referencia repetida dentro de la importación
@@ -158,7 +170,7 @@ library-import-repeated = { $count ->
 # The fields a reference of the library would be given: “Would gain: Publisher, Place”.
 library-import-would-gain = Ganaría: { $fields }
 library-import-gains-file = Archivo
-library-import-gains-zotero = Su clave en Zotero
+library-import-gains-zotero = Clave de Zotero
 library-import-what-to-do = Qué hacer
 library-import-merge = La misma obra: completar la que tengo
 library-import-skip = La misma obra: dejar la mía como está
@@ -189,7 +201,7 @@ library-import-failed = La importación falló.
 ## The library: the list of references, and what can be done with them.
 
 library-references = Referencias
-library-unread = No se pudo leer la biblioteca
+library-unread = No se pudieron leer las referencias
 library-all-references = Todas las referencias
 library-count = { $count ->
     [one] { $count } referencia
@@ -207,15 +219,20 @@ library-selected-of = { $count ->
    *[other] { $selected } de { $count } referencias seleccionadas
 }
 library-new-reference = Nueva referencia
-library-search = Buscar en la biblioteca
+library-search = Buscar
 library-search-in = Buscar en { $name }
 library-search-clear = Borrar la búsqueda
 library-sort = Ordenar
-library-sort-author = Autor
-library-sort-year = Año
-library-sort-title = Título
-library-sort-added = Fecha de adición
-library-sort-modified = Fecha de cambio
+library-sort-author = Por autor
+library-sort-year = Por año
+library-sort-title = Por título
+library-sort-added = Por fecha de adición
+library-sort-modified = Por fecha de cambio
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = De la A a la Z
+library-sort-z-a = De la Z a la A
+library-sort-newest = Primero las más recientes
+library-sort-oldest = Primero las más antiguas
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 
@@ -241,9 +258,9 @@ library-paste = Pegar referencias…
 library-add-pdfs = Añadir archivos PDF…
 library-import-zotero = Importar de Zotero…
 library-find-duplicates = Buscar duplicados…
-library-map-library = Un mapa de la biblioteca…
-library-map-collection = Un mapa de «{ $name }»…
-library-export-library = Exportar la biblioteca…
+library-map-library = Todas las referencias como elementos…
+library-map-collection = «{ $name }» como elementos…
+library-export-library = Exportar todas las referencias…
 library-export-collection = Exportar «{ $name }»…
 library-export-one = Exportar…
 library-export-many = { $count ->
@@ -254,33 +271,58 @@ library-export-many = { $count ->
 library-export-title = Exportar referencias
 # What a file of exported references is called, before it is given a name.
 library-export-file-references = referencias
-library-export-file-library = biblioteca
+library-export-file-library = referencias
 library-exported = { $count ->
     [one] { $count } referencia exportada
     [many] { $count } de referencias exportadas
    *[other] { $count } referencias exportadas
 }
 library-export-failed = La exportación falló
-library-empty = Su biblioteca está vacía
-    .text = Las referencias que añada aquí están disponibles en todos sus proyectos. Empiece con una, o traiga las que ya tiene.
+library-empty = Aún no hay referencias
+    .text = Las referencias que añada aquí están disponibles en todos sus documentos. Empiece con una, o traiga las que ya tiene.
 library-collection-empty = Aún no hay nada en esta colección
-    .text = Arrastre referencias aquí desde la biblioteca, o añada una nueva.
+    .text = Arrastre referencias hasta aquí, o añada una nueva.
 library-nothing-found = No se encontró nada
     .text = Ninguna referencia contiene todas estas palabras.
 library-open-file = Abrir el archivo
 library-file-open-failed = No se pudo abrir el archivo
 library-add-to-collection = Añadir a una colección
 library-remove-from = Quitar de «{ $name }»
+# Copying references as the usual reference style writes them in a bibliography.
+library-copy = Copiar
 library-copy-key = Copiar la clave de cita
 library-copied-key = Copiado «{ $key }»
 library-copy-biblatex = Copiar como BibLaTeX
 library-copied = Copiado
+library-copy-failed = No se copió nada
+# Said under "Nothing was copied": the reference style made nothing of what was to be copied.
+library-copy-nothing-written = El estilo de referencias no escribió nada.
 library-delete-one-title = ¿Eliminar «{ $name }»?
 library-delete-many-title = { $count ->
     [one] ¿Eliminar { $count } referencia?
     [many] ¿Eliminar { $count } de referencias?
    *[other] ¿Eliminar { $count } referencias?
 }
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
+library-delete-one-message = La referencia se elimina, y sale de todas las colecciones.{ $projects ->
+        [0] {""}
+        [one] {" "}Se cita en un documento, que conserva una copia de ella.
+        [many] {" "}Se cita en { $projects } de documentos, que conservan una copia de ella.
+       *[other] {" "}Se cita en { $projects } documentos, que conservan una copia de ella.
+    }
+library-delete-many-message = Se eliminan, y salen de todas las colecciones.{ $projects ->
+        [0] {""}
+        [one] {" "}Un documento que cita algunas de ellas conserva una copia de esas.
+        [many] {" "}{ $projects } de documentos que citan algunas de ellas conservan una copia de esas.
+       *[other] {" "}{ $projects } documentos que citan algunas de ellas conservan una copia de esas.
+    }
+# Said after the message above, where what is deleted has files.
+library-delete-files = { $files ->
+        [one] Un archivo pertenece a lo que se elimina. Sigue entre sus archivos, a no ser que lo elimine también.
+        [many] { $files } de archivos pertenecen a lo que se elimina. Siguen entre sus archivos, a no ser que los elimine también.
+       *[other] { $files } archivos pertenecen a lo que se elimina. Siguen entre sus archivos, a no ser que los elimine también.
+    } Un archivo que tiene otra referencia se queda de todos modos.
+library-delete-keep-files = Eliminar y conservar los archivos
 library-delete-failed = No se pudieron eliminar las referencias
 library-not-done = Eso no se pudo hacer
 
@@ -289,8 +331,8 @@ library-not-done = Eso no se pudo hacer
 library-collections = Colecciones
 # The documents that cite a work, in its pane.
 library-cited-in = Citada en
-library-not-cited = No se cita en ningún proyecto.
-library-cited-reading = Leyendo los proyectos…
+library-not-cited = No se cita en ningún documento.
+library-cited-reading = Leyendo los documentos…
 library-collections-hint = Las colecciones reúnen referencias para un tema o un trabajo. Una referencia puede estar en cuantas se quiera.
 library-collection-new = Nueva colección
 library-collection-new-inside = Nueva colección dentro
@@ -312,8 +354,8 @@ library-collection-delete = Eliminar la colección
 library-collection-delete-title = ¿Eliminar la colección «{ $name }»?
 # The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
-    [0] Las referencias se quedan en su biblioteca.
-   *[other] Las colecciones que contiene se eliminan también. Las referencias se quedan en su biblioteca.
+    [0] Las referencias en sí se quedan.
+   *[other] Las colecciones que contiene se eliminan también. Las referencias en sí se quedan.
 }
 library-collection-delete-failed = No se pudo eliminar la colección
 library-collection-count = { $count ->
@@ -324,18 +366,31 @@ library-collection-count = { $count ->
 
 ## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = Un mapa de la biblioteca
-library-map-title-collection = Un mapa de una colección
+library-map-title-library = Todas las referencias como elementos
+library-map-title-collection = Una colección como elementos
 # The name a document made of the whole library is given.
-library-map-library-name = La biblioteca
+library-map-library-name = Referencias
 library-map-name = Nombre
-library-map-name-hint = El nombre del proyecto, de su mapa, y del elemento del centro del mapa.
-library-map-what-library = Las colecciones se vuelven elementos, anidados como están, y cada referencia un elemento bajo su colección, cuyo texto es una cita de ella. Las referencias que no están en ninguna colección van en el centro.
+library-map-name-hint = El nombre del elemento de arriba, y de un documento nuevo creado para él.
+library-map-into = En el documento
+library-map-new-project = Un documento nuevo, con el mismo nombre
+library-map-what-library = Las colecciones se vuelven elementos, anidados como están, y cada referencia un elemento bajo su colección, cuyo texto es una cita de ella. Las referencias que no están en ninguna colección van arriba.
 library-map-what-collection = Las colecciones que contiene se vuelven elementos, anidados como están, y cada referencia un elemento bajo su colección, cuyo texto es una cita de ella.
-library-map-nothing = No hay referencias que poner en el mapa.
-library-map-make = Hacer el proyecto
-library-map-making = Haciendo el proyecto…
-library-map-failed = No se pudo hacer el proyecto.
+# What they are made of, under the number of them.
+library-map-collections = { $count ->
+    [one] Colección
+    [many] Colecciones
+   *[other] Colecciones
+}
+library-map-references = { $count ->
+    [one] Referencia
+    [many] Referencias
+   *[other] Referencias
+}
+library-map-nothing = No hay referencias con las que crear elementos.
+library-map-make = Crear los elementos
+library-map-making = Creando los elementos…
+library-map-failed = No se pudieron crear los elementos.
 
 ## Bringing references in, from anywhere in the application.
 
@@ -346,9 +401,9 @@ library-files = { $count ->
 }
 library-open-failed = No se pudo abrir la referencia
 library-known = { $count ->
-    [one] Ya está en su biblioteca
-    [many] Ya están en su biblioteca
-   *[other] Ya están en su biblioteca
+    [one] Ya la tiene
+    [many] Ya las tiene
+   *[other] Ya las tiene
 }
 library-nothing-to-import = Nada que importar
 library-none-found = No se encontraron referencias.
@@ -381,7 +436,7 @@ library-imported-completed = { $count ->
     [many] { $count } de completadas
    *[other] { $count } completadas
 }
-library-imported-skipped = { $count } ya en la biblioteca
+library-imported-skipped = { $count } que ya tenía
 library-imported-files = { $count ->
     [one] { $count } archivo guardado
     [many] { $count } de archivos guardados
@@ -398,10 +453,14 @@ library-source-label = Código BibLaTeX
 library-zotero-title = Importar de Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = No se encontró Zotero en este equipo, en los lugares donde suele guardar sus datos. Si los guarda en otro sitio, indique dónde: la carpeta que contiene { $file }.
-library-zotero-lead = Lo que se importa se copia en su biblioteca, con sus archivos. Zotero solo se lee, y nada de él se cambia; puede estar abierto mientras tanto.
+library-zotero-lead = Lo que se importa se copia aquí, con sus archivos. Zotero solo se lee, y nada de él se cambia; puede estar abierto mientras tanto.
+library-zotero-look = Buscar Zotero en este equipo
 library-zotero-choose = La carpeta de datos de Zotero
 library-zotero-none-there = Ahí no hay ningún Zotero.
 library-zotero-unread = No se pudo leer Zotero.
+# Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
+library-zotero-find-failed = No se pudo buscar en los lugares donde Zotero suele guardar sus datos. Si sabe dónde los guarda, indique dónde.
+library-zotero-collections-unread = No se pudieron leer las colecciones, así que se importa todo: { $reason }
 library-zotero-library = Biblioteca
 # A library of Zotero, with the number of its references.
 library-zotero-library-option = { $name } ({ $count })
@@ -444,14 +503,26 @@ library-pane-files = Archivos
 library-pane-attach = Adjuntar
 library-pane-attach-title = Adjuntar archivos
 library-pane-attach-failed = No se pudo adjuntar el archivo
+library-pane-attach-many-title = ¿Adjuntar { $count } archivos a «{ $title }»?
+library-pane-attach-many-message = Cada uno pasa a ser un archivo de esta referencia. Para asignar muchos archivos cada uno a su propia referencia, repáselos entre los archivos.
+library-pane-attach-many = Adjuntar { $count } archivos
+library-pane-add-files = Añadir desde Archivos…
+library-pane-add-files-title = Añadir archivos a «{ $title }»
+library-pane-unassign-all = Quitar los { $count } de esta referencia
+library-pane-unassign-all-title = ¿Quitar los { $count } archivos de «{ $title }»?
+library-pane-unassign-all-message = Siguen entre sus archivos, donde se pueden encontrar y asignar a otras referencias. Solo se eliminan desde allí.
+library-pane-unassign-all-confirm = Quitar { $count } archivos
 # Of a file that is attached, and not where it should be.
 library-pane-missing = falta
 library-pane-no-files = No hay archivos. Adjunte un PDF, o suelte uno aquí.
 library-pane-detach-failed = No se pudo quitar el archivo
+library-pane-unassign = Quitar de esta referencia
+library-pane-unassign-title = ¿Quitar «{ $name }» de esta referencia?
+library-pane-unassign-message = Sigue entre sus archivos, donde se puede encontrar y asignar a otra referencia. Solo se elimina desde allí.
 library-pane-leave-collection = Quitar de { $name }
 library-pane-duplicate = Duplicar
 library-pane-edit-source = Editar el código…
-library-pane-source-subtitle = La entrada como BibLaTeX. Casi todo es más fácil en el formulario.
+library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = No se pudo mostrar el código
 library-pane-added = Añadida el { $date }
 library-pane-added-changed = Añadida el { $added } · cambiada el { $changed }
@@ -463,12 +534,14 @@ library-lookup-label = Consultar una referencia
 library-lookup-failed = No se pudo consultar nada.
 # Where the reference came from: a service such as Crossref.
 library-lookup-filled = Completada con datos de { $source }.
+library-lookup-filled-empty = Solo se rellenaron desde { $source } los campos que seguían vacíos, porque mientras tanto usted había escrito en los demás.
+library-lookup-fill-all = Rellenar con todo lo que tiene
 library-lookup-others = { $count ->
     [one] { $count } registro más
     [many] { $count } de registros más
    *[other] { $count } registros más
 }
-library-lookup-scope = Qué buscar
+library-lookup-scope = Tipo
 library-lookup-any = Cualquier cosa
 library-lookup-books = Libros
 library-lookup-articles = Artículos
@@ -489,13 +562,13 @@ library-notes-on-work = Sus notas sobre esta obra
 library-notes-read = Leer sus notas
 library-notes-write = Escribir una nota
 library-notes-write-on-work = Escribir una nota sobre esta obra
-library-notes-not-in-library = Una referencia que no está en su biblioteca
-library-notes-this-project = En este proyecto
-library-notes-all-projects = En todos los proyectos
-library-notes-keep-for-all = Guardarla para todos los proyectos
-library-notes-write-for-all = Escribir para todos los proyectos
-library-notes-carried = La referencia vino con el proyecto, y no está en su biblioteca. Lo que se escribe aquí lo tienen todos los que tienen el proyecto.
-library-notes-kept = Se guarda con la referencia en su biblioteca. Acompaña a un proyecto que cite la obra.
+library-notes-not-in-library = Una referencia que no tiene
+library-notes-this-project = En este documento
+library-notes-all-projects = En todos los documentos
+library-notes-keep-for-all = Guardarla para todos los documentos
+library-notes-write-for-all = Escribir para todos los documentos
+library-notes-carried = La referencia vino con el documento, y no está entre las suyas. Lo que se escribe aquí lo tienen todos los que tienen el documento.
+library-notes-kept = Se guarda con la referencia. Acompaña a un documento que cite la obra.
 library-notes-unread = No se pudieron leer sus notas
 library-notes-unsaved = No se pudo guardar su nota
 
@@ -503,6 +576,11 @@ library-notes-unsaved = No se pudo guardar su nota
 
 ## The columns of the library, which can be dragged wider or narrower.
 
+library-resize-detail = Cambiar el tamaño del panel
+
 ## Fewer words, stage 2 (agent "chrome")
+
+# Importing a file of references: .bib, BibLaTeX or BibTeX.
+library-import-bibtex = Importar Bib(La)TeX…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
