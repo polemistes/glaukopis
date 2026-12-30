@@ -17,7 +17,7 @@ style-browser-subtitle = Meer dan tienduizend stijlen van tijdschriften en uitge
 style-browser-placeholder = De naam van een tijdschrift, een uitgever of een stijl
 style-browser-search = Stijlen zoeken
 # Beside a style that has been fetched already.
-style-browser-here = Hier
+style-browser-here = Toegevoegd
 style-browser-fetch = Ophalen
 style-browser-none-found = Geen stijl heeft deze woorden in haar naam.
 style-browser-about = Stijlen worden opgehaald uit de verzameling van het Citation Style Language-project en bij je eigen stijlen bewaard. Die je hebt, kun je in de stijleditor aanpassen aan de wensen van een uitgever.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = De stijl kon niet worden opgehaald.
 style-browser-file-unread = Het bestand kon niet worden gelezen.
 
 ## A new style, and a style kept in a document.
+
+style-new = Nieuwe stijl…
+style-new-title = Nieuwe stijl
+style-new-name = Naam
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Beginnen met
+style-new-create = Aanmaken
+style-new-failed = De stijl kon niet worden gemaakt.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (bewaard in het document)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = De stijl kon niet worden gelezen.
 style-save-failed = De stijl kon niet worden opgeslagen.
 style-delete-failed = De stijl kon niet worden gewist.
 style-delete-title = De stijl ‘{ $name }’ wissen?
-style-delete-message = Mindmaps die haar gebruiken, gebruiken dan een andere stijl.
+style-delete-message = Documenten die haar gebruiken, gebruiken dan een andere stijl.
 style-delete-confirm = Stijl wissen
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Elk eindigt met
 style-author-repeated = Bij een herhaalde auteur
 style-author-repeated-hint = In plaats van de naam, in de items na het eerste
 style-hanging-indent = Hangende inspringing
-style-second-field = Nummers of labels staan
+style-hanging-indent-hint = Het documenttype bepaalt hoe diep
+style-second-field = Positie van de nummers
 style-second-field-line = In de regel
 style-second-field-column = In een eigen kolom
 style-second-field-margin = In de marge
@@ -199,7 +210,7 @@ style-term-form-short = Kort: red., p.
 style-term-form-verb = Als werkwoord: geredigeerd door
 style-term-form-verb-short = Als werkwoord, kort: red. door
 style-term-form-symbol = Als teken: §
-style-date-parts = De datum wordt gegeven
+style-date-parts = Datum
 style-date-parts-year = Alleen als jaar
 style-date-parts-year-month = Als jaar en maand
 style-date-parts-full = Voluit
@@ -220,8 +231,8 @@ style-sample-another = Een ander, met een woord ervoor
 style-sample-first-again = Het eerste opnieuw, bij een hoofdstuk
 style-sample-together = Twee werken samen
 style-sample-in-sentence = Met de auteur in de zin
-style-sample-examples = Getoond op voorbeelden: je bibliotheek is leeg.
-style-sample-library = Getoond op werken uit je bibliotheek.
+style-sample-examples = Getoond op voorbeelden: je hebt nog geen referenties.
+style-sample-library = Getoond op werken uit je referenties.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = ‘et al.’
 # The variables are one or more of those below: "the pages".
 style-part-label = Het woord voor { $variables } (‘p.’, ‘red.’)
 style-part-role = Het woord voor de rol (‘red.’, ‘vert.’)
-style-part-substitute = Als die naam er niet is, in zijn plaats
+style-part-substitute = Vervanging
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] De dag
@@ -464,8 +475,8 @@ style-variable-first-reference-note-number = het nummer van de noot waarin het v
     .bare = nummer van de noot waarin het voor het eerst is geciteerd
 style-variable-DOI = de DOI
     .bare = DOI
-style-variable-URL = het adres
-    .bare = adres
+style-variable-URL = de URL
+    .bare = URL
 style-variable-ISBN = het ISBN
     .bare = ISBN
 style-variable-ISSN = het ISSN

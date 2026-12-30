@@ -4,7 +4,7 @@
 core-history-not-history = { $path } is geen geschiedenis die door Glaukopis is bijgehouden.
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = De geschiedenis is veranderd sinds ze werd gelezen. Probeer het opnieuw.
-core-history-none = Het project houdt geen geschiedenis bij.
+core-history-none = Het document houdt geen geschiedenis bij.
 
 ## What was not found, shown after "not found: ".
 

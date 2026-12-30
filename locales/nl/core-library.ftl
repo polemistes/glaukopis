@@ -35,6 +35,7 @@ core-library-merge-itself = Een item kan niet met zichzelf worden samengevoegd.
 core-library-the-reference = de referentie
 core-library-the-stored-file = het opgeborgen bestand { $path }
 core-library-the-file = het bestand { $path }
+core-library-file-is-program = ‘{ $name }’ is een programma of een script. Glaukopis start geen programma's, en het wordt niet geopend.
 core-library-the-collection = de verzameling
 core-library-the-collection-to-put-in = de verzameling om het in te zetten
 core-library-the-collection-to-move-to = de verzameling om het naartoe te verplaatsen
@@ -47,13 +48,30 @@ core-library-collection-in-itself = Een verzameling kan niet in zichzelf worden 
 
 ## The files of references.
 
-core-library-not-in-library = ‘{ $path }’ is geen pad binnen de bibliotheek
+core-library-not-in-library = ‘{ $path }’ is geen pad tussen de bestanden
 core-library-not-a-file = { $path } is geen bestand
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = het bestand van de bibliotheek
+core-library-the-file-of-library = het bestand
 core-library-the-folder = de map
 core-library-needs-name = Er is een naam nodig.
 core-library-name-too-long = Die naam is te lang.
 core-library-folder-in-itself = Een map kan niet in zichzelf worden gezet.
+# Why a file was not given to the reference chosen for it, when files are gone through.
+core-library-assign-file-gone = Een bestand is niet aan zijn referentie toegewezen: het staat niet meer tussen je bestanden.
+core-library-assign-reference-gone = ‘{ $name }’ is niet aan zijn referentie toegewezen: je hebt de referentie niet meer.
+core-library-assign-stored-gone = ‘{ $name }’ is niet aan zijn referentie toegewezen: het bestand is niet meer waar het werd bewaard, { $path }.
+# The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
+core-library-not-utf8 = { $path } heeft letters die niet in UTF-8 staan, zoals een editor ze schrijft die in een andere codering opslaat. Ze worden gelezen als �, en worden zo geschreven; het bestand zoals het was, wordt bewaard als { $aside } in dezelfde map.
+
+# One place for files (ADR 0070).
+# A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
+core-library-no-small = dit type bestand wordt niet klein getoond
+# An image of the old store of pictures whose file was not there when it was taken into the library.
+core-library-picture-missing = ‘{ $name }’ is niet tussen de bestanden opgenomen: het bestand ontbreekt.
+# An image of the old store of pictures whose file does not hold what its name says.
+core-library-picture-not-itself = ‘{ $name }’ is niet tussen de bestanden opgenomen: het bestand is niet de afbeelding die het was.
+# Bookmarks in a file (sources in tabs, 2026-10-29).
+core-library-too-many-bookmarks = Een bestand houdt ten hoogste { $most } bladwijzers.
+core-library-bookmark-no-place = Een bladwijzer moet bij een pagina van het bestand staan.

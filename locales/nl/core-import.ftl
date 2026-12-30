@@ -46,15 +46,19 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero noemt { $name } als { $role }, waarvoor BibLaTeX geen veld heeft. De naam is weggelaten.
+core-import-zotero-collaborator = Zotero noemt { $name } als { $role }, waarvoor BibLaTeX geen veld heeft. De naam is bij de medewerkers gezet, en de rol is niet bewaard.
+core-import-zotero-collaborator-unnamed = Zotero noemt { $name } in een rol waaraan het geen naam geeft, en BibLaTeX heeft daar geen veld voor. De naam is bij de medewerkers gezet.
 core-import-zotero-left-out = Het veld ‘{ $field }’ van Zotero heeft geen tegenhanger in BibLaTeX en is weggelaten: { $value }
 
 ## Zotero's database.
 
 core-import-zotero-no-database = een Zotero-databank ({ $file }) in { $path }
 core-import-zotero-copying = het kopiëren van { $path } naar een tijdelijke map
+core-import-zotero-locked = Zotero houdt { $path } vergrendeld zolang het draait, dus het kon niet worden gelezen. Sluit Zotero en importeer opnieuw
 core-import-zotero-empty = het bestand is leeg
 core-import-zotero-disturbed = Zotero schreef naar zijn databank terwijl die werd gelezen. Als er iets ontbreekt, sluit dan Zotero en importeer opnieuw.
 core-import-zotero-backup-read = De databank van Zotero kon niet worden gelezen ({ $error }). In plaats daarvan is de reservekopie { $backup } gelezen: wat in Zotero is veranderd sinds die kopie werd gemaakt, ontbreekt.
+core-import-zotero-backup-read-locked = Zotero houdt zijn database vergrendeld zolang het draait, dus de database kon niet worden gelezen. In plaats daarvan is de reservekopie ervan, { $backup }, gelezen: wat in Zotero is gewijzigd sinds die is gemaakt, ontbreekt. Sluit Zotero en importeer opnieuw om de database zelf te lezen.
 core-import-zotero-not-a-database = { $path } is geen databank van Zotero.
 core-import-zotero-unreadable = De databank van Zotero heeft een vorm die hier niet kan worden gelezen: { $what }. Als ze door een oude versie van Zotero is geschreven, brengt eenmaal openen in een huidige versie haar bij de tijd.
 core-import-zotero-unreadable-version = De databank van Zotero heeft een vorm die hier niet kan worden gelezen (versie { $version } van de databank van Zotero): { $what }. Als ze door een oude versie van Zotero is geschreven, brengt eenmaal openen in een huidige versie haar bij de tijd.
@@ -73,6 +77,7 @@ core-import-zotero-no-group-names = de namen van groepsbibliotheken zijn niet be
 
 core-import-pdf-empty = Het bestand ‘{ $name }’ is leeg.
 core-import-pdf-not-a-pdf = Het bestand ‘{ $name }’ is geen PDF.
+core-import-pdf-not-started = ‘{ $name }’ kon niet worden gelezen, omdat er geen proces kon worden gestart om het in te lezen: { $message }
 core-import-pdf-unreadable = Het bestand kon niet worden gelezen: het is beschadigd, met een wachtwoord beveiligd, of te groot.
 core-import-pdf-scan = Het bestand heeft geen tekstlaag: het is een scan.
 core-import-pdf-from-file = De gegevens komen uit het bestand zelf, niet uit een catalogus, en moeten worden nagekeken.
@@ -93,8 +98,9 @@ core-import-table-more-than = meer dan { $count }
 
 core-import-document-stopped = Het lezen is gestopt.
 core-import-pdfs-stopped = Het uitzoeken wat de bestanden zijn, is gestopt. Er is niets toegevoegd.
-core-import-document-kind = ‘{ $file }’ is niet van een soort die als document kan worden binnengehaald. Dat kunnen Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst en platte tekst.
-core-import-document-too-large = ‘{ $file }’ is groter dan 50 MB, en dat is meer dan als document kan worden binnengehaald.
+core-import-document-kind = ‘{ $file }’ is niet van een type dat kan worden binnengehaald. Dat kunnen Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst en platte tekst.
+core-import-document-too-large = ‘{ $file }’ is groter dan 50 MB, en dat is meer dan kan worden binnengehaald.
+core-import-document-too-deep = ‘{ $file }’ is te diep genest om te worden binnengehaald: de delen ervan liggen dieper in elkaar dan kan worden gelezen, enkele honderden niveaus. Een pagina die van een website is opgeslagen, kan opnieuw als gewone HTML worden opgeslagen, of de tekst ervan kan naar een nieuw document worden gekopieerd.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = ‘{ $file }’ kon niet als { $kind } worden gelezen. Het is misschien beschadigd, of van een andere soort dan zijn naam zegt. Pandoc, dat het leest, zei: { $message }
 core-import-document-pandoc-unreadable = wat Pandoc van ‘{ $file }’ heeft gemaakt, kon niet worden gelezen: { $error }
@@ -107,13 +113,13 @@ core-import-document-notebook = Jupyter-notebook
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Er is { $count } verwijzing gevonden die nog niet aan een referentie van je bibliotheek is gekoppeld, gemaakt door een programma dat referenties bijhoudt. Ze staat er als de tekst waarin ze is geschreven, en kan worden doorgenomen wanneer het document is binnengehaald, en later.
-       *[none] Er is { $count } verwijzing gevonden die nog niet aan een referentie van je bibliotheek is gekoppeld. Ze staat er als de tekst waarin ze is geschreven, en kan worden doorgenomen wanneer het document is binnengehaald, en later.
+        [all] Er is { $count } verwijzing gevonden die nog niet aan een van je referenties is gekoppeld, gemaakt door een referentieprogramma. Ze staat er als de tekst waarin ze is geschreven, en kan worden doorgenomen wanneer het bestand is binnengehaald, en later.
+       *[none] Er is { $count } verwijzing gevonden die nog niet aan een van je referenties is gekoppeld. Ze staat er als de tekst waarin ze is geschreven, en kan worden doorgenomen wanneer het bestand is binnengehaald, en later.
     }
    *[other] { $made ->
-        [all] Er zijn { $count } verwijzingen gevonden die nog niet aan referenties van je bibliotheek zijn gekoppeld, alle gemaakt door een programma dat referenties bijhoudt. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het document is binnengehaald, en later.
-        [some] Er zijn { $count } verwijzingen gevonden die nog niet aan referenties van je bibliotheek zijn gekoppeld, { $some } ervan gemaakt door een programma dat referenties bijhoudt. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het document is binnengehaald, en later.
-       *[none] Er zijn { $count } verwijzingen gevonden die nog niet aan referenties van je bibliotheek zijn gekoppeld. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het document is binnengehaald, en later.
+        [all] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld, alle gemaakt door een referentieprogramma. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
+        [some] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld, { $some } ervan gemaakt door een referentieprogramma. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
+       *[none] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
     }
 }
 core-import-document-endnote = { $count ->
@@ -121,13 +127,13 @@ core-import-document-endnote = { $count ->
    *[other] { $count } verwijzingen die door EndNote zijn gemaakt, worden binnengehaald als de tekst die ze tonen, en horen niet bij de losse verwijzingen: wat EndNote over de werken zegt, kon niet worden gelezen.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Het document bewaart { $count } verwijzing in een bladwijzer, en waarnaar ze verwijst kon niet worden gelezen: ze is tekst zoals ze er staat. Zotero bewaart ze anders als zijn documentvoorkeuren dat zeggen.
-   *[other] Het document bewaart { $count } verwijzingen in bladwijzers, en waarnaar ze verwijzen kon niet worden gelezen: ze zijn tekst zoals ze er staan. Zotero bewaart ze anders als zijn documentvoorkeuren dat zeggen.
+    [one] Het bestand bewaart { $count } verwijzing in een bladwijzer, en waarnaar ze verwijst, kon niet worden gelezen: ze is tekst zoals ze er staat. Zotero bewaart ze anders als zijn documentvoorkeuren dat zeggen.
+   *[other] Het bestand bewaart { $count } verwijzingen in bladwijzers, en waarnaar ze verwijzen, kon niet worden gelezen: ze zijn tekst zoals ze er staan. Zotero bewaart ze anders als zijn documentvoorkeuren dat zeggen.
 }
-core-import-document-bibliography = Het document heeft een lijst van wat het citeert, onder ‘{ $heading }’. Die wordt als tekst binnengehaald, net als de rest. Glaukopis maakt een eigen bibliografie van wat wordt geciteerd.
-core-import-document-bibliography-made = Het document heeft een lijst van wat het citeert, gemaakt door het programma dat zijn referenties bijhoudt. Die wordt als tekst binnengehaald, net als de rest. Glaukopis maakt een eigen bibliografie van wat wordt geciteerd.
-core-import-document-tracked = Het document heeft bijgehouden wijzigingen. De tekst wordt binnengehaald zoals hij is wanneer die alle worden aanvaard.
-core-import-document-comments = Het document heeft opmerkingen in de marge; die worden weggelaten.
+core-import-document-bibliography = Het bestand heeft een bibliografie, onder ‘{ $heading }’. Die wordt als tekst binnengehaald, net als de rest. Glaukopis maakt een eigen bibliografie van wat wordt geciteerd.
+core-import-document-bibliography-made = Het bestand heeft een bibliografie, gemaakt door zijn referentieprogramma. Die wordt als tekst binnengehaald, net als de rest. Glaukopis maakt een eigen bibliografie van wat wordt geciteerd.
+core-import-document-tracked = Het bestand heeft bijgehouden wijzigingen. De tekst wordt binnengehaald zoals hij is wanneer die alle worden aanvaard.
+core-import-document-comments = Het bestand heeft opmerkingen in de marge; die worden weggelaten.
 core-import-document-heading-notes = { $count ->
     [one] Een noot bij een kop staat aan het begin van de tekst eronder: een kop kan geen noot hebben.
    *[other] { $count } noten bij koppen staan aan het begin van de tekst eronder: een kop kan geen noot hebben.
@@ -137,12 +143,12 @@ core-import-document-headings = { $count ->
    *[other] { $count } koppen in een citaat, een lijst of een tabel worden binnengehaald als een vette alinea.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } lijn over de pagina is weggelaten.
-   *[other] { $count } lijnen over de pagina zijn weggelaten.
+    [one] { $count } horizontale lijn is weggelaten.
+   *[other] { $count } horizontale lijnen zijn weggelaten.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } stuk dat in HTML of TeX voor dat ene soort document alleen is geschreven, is weggelaten.
-   *[other] { $count } stukken die in HTML of TeX voor dat ene soort document alleen zijn geschreven, zijn weggelaten.
+    [one] { $count } stuk ruwe HTML of TeX is weggelaten.
+   *[other] { $count } stukken ruwe HTML of TeX zijn weggelaten.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } afbeelding in het bestand staat niet in de tekst die is gelezen, en is weggelaten. Ze kan in de kop- of voettekst van de pagina's staan, of in een tekening.
@@ -153,12 +159,13 @@ core-import-document-pictures-wanting = { $count ->
 
 core-import-document-picture-left-out = De afbeelding ‘{ $name }’ is weggelaten: { $why }.
 core-import-document-picture-kind = ze is van een soort die niet wordt gelezen ({ $kind })
-core-import-document-picture-not-read = het is geen afbeelding van een soort die wordt gelezen
+core-import-document-picture-not-read = het is geen afbeelding van een type dat wordt gelezen
 core-import-document-picture-unreadable = ze kon niet worden gelezen
 core-import-document-picture-network = ze staat op het netwerk, en daar wordt niets opgehaald
 core-import-document-picture-not-taken-out = ze kon niet uit het bestand worden gehaald
 core-import-document-picture-outside = ze staat niet in het bestand, maar elders op deze computer, en wordt daar niet vandaan gehaald
-core-import-document-picture-not-found = het bestand is niet gevonden waar het document zegt dat het staat
+core-import-document-picture-outside-folder = ze ligt buiten de map van het binnengehaalde bestand, en daarvan worden alleen de bestanden in zijn eigen map en daaronder gelezen
+core-import-document-picture-not-found = ze is niet gevonden waar het binnengehaalde bestand zegt dat ze staat
 core-import-document-picture-too-large = ze is groter dan 50 MB
 core-import-document-picture-file-unreadable = het bestand kon niet worden gelezen
 
@@ -166,4 +173,17 @@ core-import-document-picture-file-unreadable = het bestand kon niet worden gelez
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
+core-import-document-include-outside = Het bestand ‘{ $name }’, dat wordt ingevoegd, ligt buiten de map van het binnengehaalde bestand en is weggelaten: een binnengehaald bestand leest alleen de bestanden in zijn eigen map en daaronder.
+core-import-document-include-not-found = Het bestand ‘{ $name }’, dat wordt ingevoegd, is niet gevonden in de map van het binnengehaalde bestand en is weggelaten.
+core-import-document-include-network = ‘{ $name }’, dat wordt ingevoegd, staat op het netwerk, en daarvan wordt niets opgehaald: het is weggelaten.
+core-import-document-include-unreadable = Het bestand ‘{ $name }’, dat wordt ingevoegd, kon niet als tekst (UTF-8) worden gelezen en is weggelaten.
+core-import-document-include-circle = Het bestand ‘{ $name }’ voegt zichzelf in, via de bestanden die het invoegt; het is één keer gelezen.
+core-import-document-include-too-deep = Het bestand ‘{ $name }’ is weggelaten: de ingevoegde bestanden voegen andere in, meer dan { $count } diep.
+core-import-document-include-too-large = Het bestand ‘{ $name }’ is weggelaten: met de ingevoegde bestanden zou het groter zijn dan 50 MB.
+# A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
+core-import-document-include-module = Het Typst-bestand ‘{ $name }’ wordt in zijn geheel geïmporteerd, onder een eigen naam, en die wordt hier niet gelezen; het is weggelaten. Wat er op naam uit wordt geïmporteerd, wordt wel gelezen.
+
 ## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.
+
+# $name is the name of the file.
+core-import-read-as-western = ‘{ $name }’ is niet in UTF-8 en ook niet in UTF-16 geschreven, en is gelezen als West-Europees (Windows-1252). Letters van andere alfabetten kunnen verkeerd zijn overgekomen: sla het bestand voor de zekerheid op als UTF-8 en haal het opnieuw binnen.

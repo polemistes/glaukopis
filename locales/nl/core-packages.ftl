@@ -15,3 +15,5 @@ core-packages-fetch-status = { $url } kon niet worden opgehaald: de server antwo
 # $server is the address of the server, or the folder.
 core-packages-index = Wat { $server } aanbiedt, kan niet worden gelezen: { $message }
 core-packages-checksum = ‘{ $file }’ is niet wat de server zei dat het zou zijn. Er is niets geïmporteerd; probeer het later opnieuw.
+# What the site says is the newest version of Glaukopis (record 0099). $server is its address.
+core-packages-version = Wat { $server } over de nieuwste versie zegt, kan niet worden gelezen: { $message }

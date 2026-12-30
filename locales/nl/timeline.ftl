@@ -7,27 +7,27 @@ timeline-axis = As
 timeline-axis-dates = Datums
 timeline-axis-units = Eigen eenheden
 timeline-dates-hint = Jaren, met BC waar nodig: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC.
-timeline-unit = Hoe een eenheid heet
+timeline-unit = Naam van de eenheid
 timeline-units-hint = Tijden zijn aantallen van de eenheid: Jaar 12, Dag 3, of gewoon 12. Ze mogen negatief zijn.
 timeline-lanes = Banen
-timeline-lanes-given = Elk kind van de kern is een baan, tot je kiest. Een baan bevat wat in haar tak is geplaatst; haar eigen plaatsing, als ze er een heeft, is de spanne van de baan.
+timeline-lanes-given = Elk onderliggend element van het element in beeld is een baan, tot je kiest. Een baan bevat wat in haar tak is geplaatst; haar eigen plaatsing, als ze er een heeft, is de spanne van de baan.
 timeline-lanes-chosen = De banen die je hebt gekozen, in de volgorde van de tekst.
-timeline-lanes-reset = Weer elk kind van de kern
+timeline-lanes-reset = Weer elk onderliggend element van het element in beeld
 timeline-one-lane = Eén baan
 timeline-each-child = { $count ->
     [one] Zijn kind een baan
    *[other] Elk van { $count } kinderen een baan
 }
-timeline-no-branches = De mindmap heeft nog niets onder haar kern.
-timeline-lanes-by-kind = Banen per soort
-timeline-lanes-by-kind-hint = Elk element van een soort een eigen baan: elk personage, elke plaats.
+timeline-no-branches = Het element in beeld heeft nog niets onder zich.
+timeline-lanes-by-kind = Banen per label
+timeline-lanes-by-kind-hint = Elk element met hetzelfde label een eigen baan: elk personage, elke plaats.
 timeline-each-of-kind = Elk een baan
-timeline-chronology = Een chronologie aan de mindmap toevoegen
+timeline-chronology = Een chronologie aan het document toevoegen
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Wanneer
 timeline-chronology-what = Wat
-timeline-chronology-made = Er is een chronologie aan de mindmap toegevoegd
-timeline-elsewhere = Elders in de mindmap
+timeline-chronology-made = Er is een chronologie aan het document toegevoegd
+timeline-elsewhere = Elders in het document
 timeline-elsewhere-chosen = De banen zijn gekozen: wat in geen ervan staat, staat hier. Druk om de banen opnieuw te kiezen.
 timeline-ordered = Op volgorde, zonder datums
 timeline-unplaced = { $count ->
@@ -38,11 +38,11 @@ timeline-contradiction = kan niet zijn waar het zegt dat het is
 # Dragging what is placed, and placing what is not.
 timeline-moving = Verplaatsen door te slepen
 timeline-without = Elementen zonder tijd
-timeline-waiting-hint = Zegt nog niets over zijn tijd: druk erop om te zeggen wanneer het is, of sleep het langs de baan om het te plaatsen
+timeline-waiting-hint = Geen tijdstempel
 timeline-unknown = verwijst naar wat niet is geplaatst, of naar een tijd die niet kan worden gelezen
 
 ## Saying when an element is
-when-clear = Niet meer zeggen
+when-clear = Tijdstempel verwijderen
 when-kind = Op een punt, of over een spanne
 when-point = Op een punt
 when-span = Over een spanne
@@ -69,7 +69,17 @@ when-hint-units = Tijden zijn aantallen van de eenheid van de tijdlijn, ingestel
 when-bc = v.Chr.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, maand { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
+when-said-after-name = na { $name }
+when-said-before-name = voor { $name }
+when-said-during-name = tijdens { $name }
 when-said-to = tot
 when-said-approx = ca.
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+when-stamp = Tijdstempel…
+# The title of the dialog that says when an element is.
+when-stamp-title = Tijdstempel
+timeline-empty-stamp = Nog niets heeft een tijdstempel. Kies ‘Tijdstempel…’ in het menu van een element.

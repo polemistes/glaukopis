@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Bevat records uit de bibliotheekcatalogus van Sikt, be
 core-lookup-crossref-for-book = Crossref, voor het boek
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } en { $last }
 core-lookup-unreadable = { $service } antwoordde met iets dat niet kon worden gelezen
 core-lookup-not-preprints = { $service } antwoordde met iets dat geen lijst van preprints is
 core-lookup-not-articles = { $service } antwoordde met iets dat geen lijst van artikelen is
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Een zoekopdracht geeft de redacteuren en het ISBN
 core-lookup-book-unreadable = Wat Crossref over het boek heeft, kon niet worden gelezen: de redacteuren kunnen ontbreken.
 core-lookup-book-not-fetched = Wat Crossref over het boek heeft, kon niet worden opgehaald: de redacteuren kunnen ontbreken.
 core-lookup-chapter-author = Crossref noemt geen auteur voor het hoofdstuk. De auteur van het boek is als auteur ingevuld.
+core-lookup-chapter-not-found = Het hoofdstuk is niet gevonden tussen de delen van het boek in wat Crossref heeft: de pagina's en de auteurs ervan zijn daar niet van overgenomen.
 core-lookup-group-name = ‘{ $name }’ was gegeven als de naam van een persoon, ‘{ $family }, { $given }’, en is opgevat als de naam van een groep.
-core-lookup-kind-none = Het record noemt de soort publicatie niet. Ze is ingevuld als ‘misc’: kies het juiste type.
-core-lookup-kind = Het record noemt de soort publicatie ‘{ $kind }’. Ze is ingevuld als ‘misc’: kies het juiste type.
+core-lookup-kind-none = Het record heeft geen publicatietype. Het is ingevuld als ‘misc’: kies het juiste type.
+core-lookup-kind = Het publicatietype van het record is ‘{ $kind }’. Het is ingevuld als ‘misc’: kies het juiste type.
 core-lookup-publisher-capitals = De uitgever stond in hoofdletters, ‘{ $publisher }’, en is geschreven als ‘{ $mended }’.
 core-lookup-no-creators = Het record noemt geen auteur of redacteur.
 core-lookup-title-capitals = De titel stond in hoofdletters en is in kleine letters gezet: kijk na of namen hun hoofdletters hebben.
