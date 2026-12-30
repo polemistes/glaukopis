@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Szerokość
 figures-width-third = Jedna trzecia
 figures-width-half = Połowa
@@ -17,7 +16,7 @@ figures-choose-picture = Obraz
 # What the files that can be chosen there are called.
 figures-picture-files = Obrazy
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Nie udało się dodać obrazu
 figures-picture-not-kept = Nie udało się zachować tego, co powiedziano o obrazie
@@ -27,7 +26,7 @@ figures-picture-not-kept = Nie udało się zachować tego, co powiedziano o obra
 figures-stands = Stoi
 figures-stands-in-row = obok innych, w rzędzie
 figures-stands-alone = Znów osobno
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Gdzie stoi { $kind ->
         [figure] rycina
         [table] tabela
@@ -37,6 +36,7 @@ figures-side-left = Z lewej
 figures-side-middle = Pośrodku
 figures-side-right = Z prawej
 figures-text = Tekst
+# The kind as above.
 figures-flows-where = Czy tekst opływa { $kind ->
         [figure] rycinę
         [table] tabelę
@@ -84,7 +84,7 @@ figures-sign-arrow = Strzałka
 figures-sign-infinity = Nieskończoność
 figures-sign-words = Słowa we wzorze
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Pokazany jako
 figures-form-full = Słowo i numer
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Rycina, o której nic nie powiedziano
 figures-targets-table-unsaid = Tabela, o której nic nie powiedziano
 figures-targets-no-match = Nic w dokumencie nie odpowiada tym słowom.
 figures-targets-none = Nie ma jeszcze na co wskazać: żadnej ryciny, tabeli, numerowanego równania ani części z nazwą.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

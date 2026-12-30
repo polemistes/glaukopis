@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Oś czasu
 timeline-view = Oś czasu
@@ -75,3 +75,5 @@ when-bc = p.n.e.
 when-month-of = { $year }, miesiąc { $month }
 when-said-to = do
 when-said-approx = ok.
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.

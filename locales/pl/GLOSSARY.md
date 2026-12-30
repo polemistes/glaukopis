@@ -10,8 +10,8 @@ wszystkich plikach `locales/pl/`.
   *Usuń*, *Zmień nazwę*, *Cofnij*.
 - **Do piszącego** zwracamy się tylko tam, gdzie trzeba, w drugiej osobie
   liczby pojedynczej („ty”), pisanej małą literą: *Nie masz jeszcze
-  projektów*. Gdzie się da, bezosobowo lub przez *swój*: *swoje słowa*,
-  *własne rodzaje*.
+  dokumentów*. Gdzie się da, bezosobowo lub przez *swój*: *swoje słowa*,
+  *własne rodzaje*. Bez form czasu przeszłego, które zdradzają płeć.
 - **Program mówi o sobie** w trzeciej osobie lub bezosobowo: *Glaukopis
   nie może…*, *Nie udało się odczytać…*; nigdy „ja”.
 - **Cudzysłów** polski „…”; wielokropek `…`; półpauza `–` w zakresach
@@ -21,49 +21,101 @@ wszystkich plikach `locales/pl/`.
 - **Liczba mnoga**: formy `one`, `few`, `many` i na końcu `*[other]`
   (`other` jak `many`). Gdzie angielski pisze „{ $count } pages” bez
   wyboru, a polski odmienia rzeczownik, wybór dodajemy sami.
+- **Nazwy wstawiane przez zmienną** zostają w mianowniku: przed nazwą mówi
+  się, czym jest (*dokument „{ $name }”*), albo stawia dwukropek
+  (*Każdy: { $style }*).
 
 ## Praca
 
 | angielski | polski | uwagi |
 |---|---|---|
-| project | projekt | jedno drzewo elementów |
-| map | mapa | mapa myśli; w tekście zwykle samo „mapa” |
-| open as a map | otworzyć jako mapę | każdy element można otworzyć jako mapę |
-| up, up to … | w górę, w górę do „…” | do elementu wyżej, nad tym w widoku |
-| the owl map | mapa projektów | wszystkie projekty wokół sowy, foldery jako etykiety; przycisk: *Mapa* |
+| document | dokument | jedno drzewo elementów, które ma nazwę i które się udostępnia; nigdy o pliku. Dawniej *projekt* |
+| Documents | Dokumenty | |
+| mind map | mapa myśli | tylko plik innego programu (Freeplane, XMind); w samym Glaukopis nie ma żadnych „map” |
 | element | element | |
-| the centre | środek | element, z którego mapa wyrasta |
-| the diagram | diagram | widok mapy w prostokątach i liniach |
+| typeset | składać, złożyć; skład | |
+| typeset from here | Skład od tego miejsca | element składany osobno; to samo w menu i jako znak |
+| what is typeset | to, co jest składane | nigdy „dokument”, który jest całością |
+| printed / not printed | drukowany / Nie drukuje się | |
+| Enter (an element) | Wejdź | |
+| up to … | w górę: „…” | |
+| the centre, the element in view | element w widoku | |
+| the diagram | diagram | widok elementów w prostokątach i liniach |
 | the text | tekst | widok tekstowy; „w tekście” |
+| the pages | strony | trzeci widok |
 | passage | fragment | akapit lub ciąg akapitów traktowany jako jedno |
-| kind | rodzaj | rodzaj elementu, akapitu, słów; nigdy „typ” |
-| look | wygląd | jak rodzaj jest składany w dokumencie; należy do układu |
-| the Look panel | Wygląd, panel *Wygląd* | panel obok podglądu, gdzie ustawia się wygląd dokumentu |
-| layout | układ | jak wygląda strona dokumentu: marginesy, czcionki, nagłówki, przypisy, wygląd rodzajów; „Maszynopis” to układ. Pliki i kod mówią *format* |
-| format | format | tylko format pliku (Word, PDF); nigdy o układzie |
-| template | szablon | z czego składa się dokument danego rodzaju: części, rodzaje, układ i styl, wymagania, pliki; „Artykuł w czasopiśmie” to szablon |
-| document settings | ustawienia dokumentu | okno dokumentu elementu: szablon, dane, części, wygląd, język, lista kontrolna |
+| kind | rodzaj | rodzaj akapitu i rodzaj słów, nic więcej |
+| type | typ | typ pliku, typ publikacji, typ dokumentu |
+| part | część | czym jest element w dokumencie: rozdział, streszczenie, dedykacja, okładka |
+| level | poziom | rozdział, podrozdział… |
+| other parts | inne części | |
+| set as | składaj jako | |
+| label | etykieta | własna nazwa i kolor elementu; niczego nie zmienia w druku |
+| look | wygląd | |
+| document type | typ dokumentu | nigdy „szablon” |
+| Document properties, Properties | Właściwości dokumentu, Właściwości | |
 | details | dane | tytuł, autorzy, data, słowa kluczowe, identyfikatory |
-| part | część | rodzaj elementu, który ma miejsce w dokumencie: streszczenie, dedykacja, aneks, okładka |
-| front matter | część wstępna | jak w pracach dyplomowych: część wstępna, tekst główny, część końcowa |
-| back matter | część końcowa | |
-| the cover | okładka | |
-| checklist | lista kontrolna | co szablon wymaga, wobec tekstu i drzewa |
+| contributors | współtwórcy | autorzy, redaktorzy, tłumacze, ilustratorzy |
+| choice, option | wybór, opcja | co typ dokumentu daje do wyboru |
+| checklist | lista kontrolna | |
 | requirements | wymagania | |
-| style | styl | tylko styl cytowania; nigdy o wyglądzie |
+| style | styl | styl cytowania; na stronach także styl tekstu |
 | reference style | styl cytowania | |
-| document | dokument | |
-| the manuscript | maszynopis | dokument, jak wyjdzie z druku; co pokazuje podgląd |
-| the preview | podgląd | |
+| the manuscript | maszynopis | to, co jest składane, jak wyjdzie z druku |
 | export | eksport, wyeksportować | |
-| bring in | wczytać | dokument się *wczytuje*; z Zotero się *importuje* |
+| import | import, importować | |
+| bring in | wczytać | plik się *wczytuje* |
+| text file | plik tekstowy | Word, OpenDocument, Markdown… |
+| numbering | numeracja | |
+| saved numberings | zapisane numeracje | |
+| convert | konwertować, przekonwertować | |
+
+## Na stronach
+
+| angielski | polski | uwagi |
+|---|---|---|
+| box | ramka | miejsce na stronie, które coś pokazuje; to, co pokazuje, *zawiera* |
+| text box, image box, element box | ramka tekstu, ramka obrazu, ramka elementu | |
+| border | obramowanie | nie „ramka” |
+| Only in boxes | Tylko w ramkach | |
+| running text | tekst ciągły | |
+| main text | tekst główny | |
+| Loose elements | Elementy luźne | |
+| design (of pages) | makieta | |
+| adjust, adjusted | dostosować, dostosowane | |
+| fix, fixed | ustal, ustalone | |
+| let go, reset | przywróć | |
+| applies to | zakres | |
+| field | pole | nazwa lub numer, który sam się zmienia |
+| count | licznik | pole: ile ich dotąd było |
+| target | cel | cel odsyłacza |
+| cross-reference | odsyłacz | |
+| tie, untie | połącz, rozłącz; połączenie | dwa teksty, które mają stać obok siebie |
+| in step with | równolegle z | |
+| annotation | adnotacja | słowa obok wiersza, na marginesie |
+| entry (in the contents) | wpis | nie „pozycja”, to *reference* |
+| heading | nagłówek | |
+| header, footer | nagłówek strony, stopka | |
+| running head | żywa pagina | |
+| header row | wiersz nagłówka | tabeli |
+| drop cap | inicjał | |
+| line (of text) / line (rule) | wiersz / linia | |
+| line spacing | interlinia | |
+| justification | justowanie | |
+| hyphenation | dzielenie wyrazów | |
+| baseline grid | siatka linii bazowych | |
+| bleed, crop marks | spad, znaczniki cięcia | |
+| spot colour, overprint, knockout | kolor dodatkowy, nadruk, wybranie | |
+| opacity | krycie | |
+| recto, verso | strona prawa, strona lewa | |
+| facing pages, spread | strony sąsiednie, rozkładówka | |
 
 ## Części dokumentu
 
 | angielski | polski |
 |---|---|
+| title block | blok tytułowy |
 | half title | przedtytuł |
-| title page | strona tytułowa |
 | copyright page | strona redakcyjna |
 | abstract | streszczenie |
 | keywords | słowa kluczowe |
@@ -71,9 +123,8 @@ wszystkich plikach `locales/pl/`.
 | epigraph | motto |
 | foreword | słowo wstępne |
 | preface | przedmowa |
-| table of contents | spis treści |
+| table of contents, contents | spis treści |
 | list of figures / tables | spis rycin / spis tabel |
-| the text (body) | tekst główny |
 | notes | przypisy |
 | bibliography | bibliografia |
 | acknowledgements | podziękowania |
@@ -85,23 +136,35 @@ wszystkich plikach `locales/pl/`.
 | cast | osoby dramatu |
 | setting | miejsce akcji |
 | standfirst | lead |
-| blurb | notka na okładkę |
+| cover | okładka |
 
 ## Pozycje i cytowania
 
 | angielski | polski | uwagi |
 |---|---|---|
-| the library | biblioteka | |
-| reference | pozycja | pozycja bibliograficzna: książka, artykuł, rozdział |
+| References, reference | Pozycje, pozycja | pozycja bibliograficzna: książka, artykuł, rozdział. *Position* to *położenie* |
+| the library | biblioteka | gdzie angielski jeszcze tak mówi; częściej: *twoje pozycje*, *twoje pliki* |
+| Files | Pliki | |
 | collection | kolekcja | |
 | attachment | załącznik | |
-| the files of the library | pliki biblioteki | osobny zbiór plików obok obrazów, w folderach; plik należy do żadnej, jednej lub kilku pozycji |
-| take in (files) | przyjąć (pliki) | pliki *przyjmuje się* do biblioteki |
-| note | notatka | |
+| take in (files) | przyjąć (pliki) | |
+| note | notatka; przypis | *notatka* o pozycji, *przypis* w dokumencie |
+| endnote, footnote | przypis końcowy, przypis dolny | |
 | citation | cytowanie | pozycja przywołana w tekście, ze stronami |
 | locator | miejsce | strona, rozdział, wers, wiersz |
 | lookup | pobranie danych | po DOI, ISBN lub z wyszukiwania w sieci |
-| loose citations | niepowiązane cytowania | rozpoznane w wczytanym tekście, jeszcze niepowiązane z pozycją biblioteki; zakładka *Niepowiązane*. Nie „luźne” (to brzmi jak cytat niedokładny). Dawniej *znalezione cytowania* |
+| reference manager | program zarządzający bibliografią | |
+| loose citations | niepowiązane cytowania | rozpoznane w wczytanym tekście, jeszcze niepowiązane z pozycją |
+
+## Co przychodzi z zewnątrz
+
+| angielski | polski | uwagi |
+|---|---|---|
+| Inbox | Skrzynka | z dużej litery: *w Skrzynce*, *do Skrzynki* |
+| receive | odbierać | jeden folder w Skrzynce *odbiera* |
+| surface | plansza | rozkłada się na niej kopie jako karty; nie „tablica” (myli się z tabelą) |
+| card | karta | |
+| Snippets, snippet, stack | Skrawki, skrawek, stos | tylko o wcześniejszych wersjach |
 
 ## Słowa i wyróżnienia
 
@@ -111,32 +174,38 @@ wszystkich plikach `locales/pl/`.
 | title of a work | tytuł dzieła | |
 | term | termin | |
 | mention | omawiane słowo | słowo, o którym mowa jako o słowie; w cudzysłowie |
-| highlight | zakreślenie | dla oka na ekranie; nie drukuje się |
+| highlight | zakreślenie | |
 | marks | wyróżnienia | kursywa, pogrubienie, kapitaliki… |
+| formatting marks | znaki formatowania | |
 
-## Obrazy, ryciny, tabele, wzory
+## Obrazy, podpisy, tabele, wzory
 
 | angielski | polski | uwagi |
 |---|---|---|
-| picture | obraz | plik obrazu w zbiorze |
-| the store | zbiór | zbiór obrazów, wspólny dla projektów; widok *Obrazy* |
-| figure | rycina | obraz w tekście, z podpisem i numerem; skrót *Ryc.* |
+| image | obraz | zawsze, także w tekście |
+| figure | rycina | tylko w druku i w spisie rycin; skrót *Ryc.* |
 | caption | podpis | |
-| pointer | odsyłacz | do ryciny, tabeli, elementu, strony |
+| table caption | podpis tabeli | |
+| pointer | odsyłacz | |
 | table | tabela | |
-| formula | wzór | |
-| placing | umieszczenie | tutaj, u góry, z boku, pływające |
+| formula, equation | wzór, równanie | |
+| placing, position | umieszczenie, położenie | |
 
 ## Czas, komentarze, historia
 
 | angielski | polski | uwagi |
 |---|---|---|
 | timeline | oś czasu | |
+| time stamp | znacznik czasu | |
+| lane | tor | |
 | when | kiedy / czas | czas, jaki ma element |
 | comment | komentarz | wątek, odpowiedź, rozwiązany |
-| history | historia | |
+| history, earlier versions | historia, wcześniejsze wersje | |
 | changes / review | zmiany / przegląd | przyjąć, odrzucić |
-| sharing, working together | udostępnianie, wspólna praca | do projektu się *dołącza* |
+| sharing, working together | udostępnianie, wspólna praca | do dokumentu się *dołącza* |
+| chat | czat | |
+| synchronization, synchronize | synchronizacja, synchronizować | |
+| device | urządzenie | komputer lub telefon, który się synchronizuje |
 
 ## Czytanie i sprawdzanie
 
@@ -147,7 +216,7 @@ wszystkich plikach `locales/pl/`.
 | own words | własne słowa | |
 | reading text / OCR | rozpoznawanie tekstu / OCR | |
 | made searchable | przeszukiwalny | PDF z tekstem pod obrazem stron |
-| language package | pakiet językowy | słowniki pisowni i języki rozpoznawania tekstu, pobierane z serwera |
+| language package | pakiet językowy | |
 | counting words | liczenie słów | |
 | search / replace | szukaj / zamień | |
 | found | znaleziono, znalezione | |
@@ -156,15 +225,16 @@ wszystkich plikach `locales/pl/`.
 
 | angielski | polski | uwagi |
 |---|---|---|
-| the rail | pasek | pasek z lewej: Projekty, Biblioteka, Obrazy, Ustawienia |
-| the panel at the side | panel boczny | |
-| pane | okienko | jedna strona podziału |
+| the row at the top | rząd u góry | |
+| the panel at the side, the document pane | panel boczny, panel dokumentu | |
+| pane, side (of a split) | okienko | nie „strona”, to *page* |
+| split view | widok podzielony | |
 | the palette | paleta poleceń | |
 | the writing tools | narzędzia pisania | |
-| fold / unfold | zwinąć / rozwinąć | |
+| fold / unfold | zwiń / rozwiń | |
 | settings | ustawienia | |
-| data directory | folder danych | |
-| the project file | plik projektu | |
+| data folder | folder danych | |
+| favourites | ulubione | |
 | credits | podziękowania i licencje | kto i co złożyło się na program |
 
 ## Nazw nie tłumaczymy

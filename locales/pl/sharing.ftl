@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Udostępnij ten projekt
 sharing-lead = Inni mogą wtedy pracować nad projektem razem z tobą, w tym samym czasie, przez serwer. Projekt pozostaje też na twoim komputerze i można nad nim pracować bez serwera.
@@ -18,7 +18,7 @@ sharing-share-failed = Nie udało się udostępnić projektu.
 ## While it is shared
 
 sharing-shared-title = Udostępniony projekt
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Przez { $server }
 sharing-connected = Połączono. To, co napisane, jest od razu u innych.
 sharing-connecting = Łączenie…
@@ -31,7 +31,7 @@ sharing-invite = Zaproś
 sharing-code-label = Kod zaproszenia
 sharing-copy = Kopiuj zaproszenie
 sharing-copied-button = Skopiowano
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Wyślij go zapraszanej osobie, która wybiera { $join } i wpisuje serwer oraz kod. Jest { $expires }.
 sharing-make-code = Zrób kod zaproszenia
@@ -73,7 +73,7 @@ sharing-used = { $count ->
    *[other] użyty { $count } razy
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Dołącz do „{ $project }” w Glaukopis: wybierz „{ $join }” i wpisz
 sharing-invitation-server = Serwer: { $server }
 sharing-invitation-code = Kod: { $code }
@@ -83,7 +83,7 @@ sharing-invite-failed = Nie udało się zrobić zaproszenia
 sharing-copy-failed = Nie udało się skopiować zaproszenia
 sharing-withdraw-failed = Nie udało się wycofać zaproszenia
 
-## Who has the project
+## Who has the document
 
 sharing-who = Kto ma projekt
 sharing-list-unreachable = Lista jest na serwerze, z którym nie można się połączyć.
@@ -103,7 +103,7 @@ sharing-remove-failed = Nie udało się usunąć: { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Właściciel
 sharing-name-member = Współpracownik
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Teraz tutaj: { $names }
 sharing-is-here = { $name } jest tutaj
 
@@ -125,7 +125,7 @@ sharing-end-here = Zakończ tutaj
 sharing-keep = Udostępniaj dalej
 sharing-end-failed = Nie udało się zakończyć udostępniania
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Dołącz do udostępnionego projektu
 sharing-join-about = Z serwerem i kodem, które ci przysłano

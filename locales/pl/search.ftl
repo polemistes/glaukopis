@@ -1,4 +1,4 @@
-# Searching: in the text of a map, in the edit box of an element, and
+# Searching: in the text of a document, in the edit box of an element, and
 # through everything. See locales/README.md and docs/adr/0017.
 
 ## The bar over a text
@@ -36,6 +36,7 @@ search-case = Wielkie litery tak, jak napisano
 search-whole-words = Tylko całe słowa
 search-accents = Litery ze znakami diakrytycznymi i bez nich jednakowo
 search-accents-sign = ą=a
+# The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Wyrażenie regularne
 search-selection = Tylko w zaznaczonym tekście
 search-selection-none = Najpierw zaznacz tekst, by szukać tylko w nim
@@ -66,7 +67,7 @@ search-everything-found = { $count ->
     [many] w { $projects } projektach
    *[other] w { $projects } projektach
 }
-# An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
+# An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Powiązanie { $ends }
 search-where-note = Twoje notatki o { $work }
 # Said before what was found in a note.

@@ -34,6 +34,10 @@ io-backing-up = tworzenie kopii zapasowej { $path }
 io-storing = zachowywanie { $path }
 io-no-directory = { $path } nie ma folderu nadrzędnego
 
+## A file of the application's own that could not be read: it is set aside,
+## under its name with the time added, and the application goes on without
+## it. Shown at the foot of the window.
+
 ## The network.
 
 network-timeout = { $host } nie odpowiedział na czas
@@ -49,3 +53,9 @@ network-method = { $method } nie jest sposobem pytania, którego się tu używa
 
 core-in-use-title = Glaukopis jest już otwarty
 core-in-use = Glaukopis jest już otwarty i pracuje w { $path }. Tylko jeden może tam pracować naraz, by jeden nie nadpisywał tego, co zapisał drugi. Pracuj dalej w tym, który jest otwarty.
+
+## When the application cannot start: its data cannot be made or read.
+
+## When something goes wrong inside Glaukopis itself.
+
+## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

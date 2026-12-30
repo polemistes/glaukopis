@@ -11,7 +11,8 @@ spelling-add-failed = Nie udało się dodać słowa
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Nic tu nie jest błędnie napisane.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Nie ma słownika dla „{ $language }”: pisownia w tym języku nie jest sprawdzana.
 spelling-not-ready = Słownik jest wczytywany. Spróbuj za chwilę.
 spelling-off = Pisownia nie jest sprawdzana. Włącza się to w ustawieniach.
@@ -31,3 +32,5 @@ spelling-own-words-none = Nie dodano żadnych słów.
 spelling-remove-word = Usuń „{ $word }”
 spelling-settings-failed = Nie udało się wymienić słowników
 spelling-remove-failed = Nie udało się usunąć słowa
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.

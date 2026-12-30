@@ -10,7 +10,7 @@ core-packages-nothing = W tym, co wybrano, nie ma słownika pisowni (plików .af
 # $name is the name a package would give its files.
 core-packages-bad-name = „{ $name }” nie może być nazwą języka: nazwa składa się z liter, cyfr, _ i - i zaczyna się od języka, jak nb_NO albo nor.
 core-packages-empty = „{ $file }” jest pusty.
-# $url is the address; $message what went wrong.
+# $url is the address; $status the number the server answered with.
 core-packages-fetch-status = Nie udało się pobrać { $url }: serwer odpowiedział { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Nie da się odczytać tego, co oferuje { $server }: { $message }

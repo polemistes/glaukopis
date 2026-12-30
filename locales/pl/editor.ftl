@@ -19,8 +19,8 @@ editor-verse = Wiersz
 editor-speaker = Mówiący
 editor-direction = Didaskalia
 
-## The bracket at the left of paragraphs of one kind standing together (a
-## run), named by the kind; its menu says what is said of them.
+## The name of the kind at the left of paragraphs of one kind standing together (a
+## run); its menu says what is said of them.
 editor-run-select = Zaznacz te akapity
 editor-run-to-text = Zamień w tekst
 editor-attribution = Autor cytatu
@@ -51,10 +51,8 @@ editor-paragraph-kind = Rodzaj akapitu
 # Said of the button that shows the kind of paragraph the cursor is in.
 editor-paragraph-kind-now = Rodzaj akapitu: { $kind }
 
-## The kind menu: the kinds written with those where the cursor is, the kinds at hand,
-## the whole catalogue under "More…", and the layout that sets them at its foot.
-## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
-
+## The menus of the kinds of paragraph and of words: those of the document, and under them those
+## of the other document types, by type. And a kind of the writer's own, in its dialog.
 editor-kinds-mixed = Różne
 editor-kinds-make = Utwórz rodzaj…
 editor-kinds-change-own = Zmień własny rodzaj…
@@ -128,7 +126,7 @@ editor-citation-after = Po
 editor-citation-locator-kind = Rodzaj miejsca
 editor-citation-suppress-author = Autor jest wymieniony w moim zdaniu: podaj tylko rok
 editor-citation-remove-work = Usuń to dzieło
-# Stands in the text in place of a citation of a work that is in neither the library nor the project.
+# Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = [nie znaleziono pozycji]
 # Stands in the text in place of a citation of no work.
 editor-citation-empty = (cytowanie)
@@ -160,3 +158,13 @@ editor-note-place = Gdzie stoi przypis
 editor-note-place-foot = U dołu strony
 editor-note-place-end = Na końcu tekstu
 editor-note-placeholder = Tekst przypisu
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## The words beside a line, in the margin across from the numbers
+
+## Where a line begins, and the step (stage 4 of the contributors and the lines)
+
+## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
