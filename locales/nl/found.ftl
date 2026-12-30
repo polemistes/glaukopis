@@ -24,8 +24,8 @@ found-made-undo = Ctrl+Z neemt ze terug, als één stap.
 found-library-failed = Je referenties konden niet worden doorzocht.
 found-nothing = Niets om door te nemen
 found-nothing-looked = In de tekst in beeld is geen losse verwijzing meer over, ook geen tekst die er alleen maar op lijkt.
-found-nothing-looked-more = In de tekst in beeld is geen losse verwijzing meer over, ook geen tekst die er alleen maar op lijkt. Hierboven kan meer voor verwijzingen worden aangezien.
-found-nothing-not-looked = In de tekst in beeld is geen losse verwijzing meer over die door een programma is gemaakt, en geen tag. Tekst die alleen maar op een verwijzing lijkt, wordt gezocht wanneer je hierboven zegt wat ervoor moet worden aangezien: haakjes met een jaartal erin, of noten.
+found-nothing-looked-more = In de tekst in beeld is geen losse verwijzing meer over, ook geen tekst die er alleen maar op lijkt. Hierboven kan worden gekozen dat meer als verwijzing wordt opgevat.
+found-nothing-not-looked = In de tekst in beeld is geen losse verwijzing meer over die door een programma is gemaakt, en geen tag. Tekst die alleen maar op een verwijzing lijkt, wordt gezocht wanneer je hierboven aangeeft wat als verwijzing moet worden opgevat: haakjes met een jaartal erin, of noten.
 found-list-label = Losse verwijzingen
 found-untitled = Zonder titel
 found-in-a-note = In een noot
@@ -60,7 +60,7 @@ found-by-form = Lijkt op een verwijzing
 ## The citation that is to be made.
 
 found-the-citation = De verwijzing
-found-no-works = Ze noemt geen werk. Voeg er een toe, of laat haar de tekst die ze is.
+found-no-works = Er wordt geen werk in genoemd. Voeg er een toe, of laat het gewone tekst blijven.
 found-add-work = Een werk toevoegen
 found-author-in-text = Auteur in de tekst: Nagy (1979)
 found-pick-work = Het werk dat wordt geciteerd: auteur, titel, jaar
@@ -73,7 +73,7 @@ found-reference-failed = De referentie kon niet worden gemaakt
 found-in-note = Ze staat in een noot
 found-note-becomes = De noot wordt een verwijzing
 # What the note says besides its works, which becomes the words before them, after them, or both.
-found-note-around = Wat de noot verder zegt, komt voor en na haar werken{ $has ->
+found-note-around = Wat de noot verder zegt, komt voor en na de werken erin{ $has ->
         [before] : ‘{ $before }’ ervoor
         [after] : ‘{ $after }’ erna
        *[both] : ‘{ $before }’ ervoor, ‘{ $after }’ erna

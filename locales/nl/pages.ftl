@@ -105,7 +105,7 @@ pages-tie-holds = Houdt samen
 pages-tie-same = Op dezelfde pagina
 pages-tie-facing = Op tegenoverliggende pagina's
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
-pages-tie-unheld = Houdt niet
+pages-tie-unheld = Houdt niet samen
 pages-tie-unheld-box = De andere tekst heeft geen kader op deze pagina's.
 pages-tie-unheld-ties = Een andere koppeling vraagt iets wat niet tegelijk kan.
 # The two pages that a tie's words stand on, in its panel.
@@ -385,7 +385,7 @@ pages-type-idle-set-as = opgemaakt als { $part }
 pages-type-rest-stays = Wat je verder in één element of op één plaats hebt aangepast, blijft.
 pages-type-choose = Kiezen
 # Over a list of what the writer has changed or added among what the type that is left brought, each with a tick.
-pages-type-keep = Houden
+pages-type-keep = Behouden
 # A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
 pages-changed = { $of }: { $what }
 # Last in such a list.
@@ -583,7 +583,7 @@ pages-told-full-others = Dit kader is vol: { $count ->
     [one] een afbeelding of tabel erin heeft geen plaats en wordt niet afgedrukt.
    *[other] { $count } afbeeldingen of tabellen erin hebben geen plaats en worden niet afgedrukt.
 }
-pages-told-full-wide = Dit kader is vol: een woord erin is breder dan zijn regel.
+pages-told-full-wide = Dit kader is vol: een woord erin is breder dan de regel.
 pages-told-full = Dit kader is vol.
 # Beside where the running text would go on, where no page from here has a box for it.
 pages-told-no-box = Vanaf hier heeft de tekst geen kader. De rest wordt niet afgedrukt.
@@ -621,7 +621,7 @@ pages-told-past = { $what ->
 # Of a table turned on its side whose head and first row are higher than the page is wide.
 pages-told-past-turned = De kop en de eerste rij van deze gedraaide tabel zijn hoger dan de pagina breed is, en steken opzij uit.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = Deze vergelijking is breder dan haar kader, en steekt opzij uit.
+pages-told-past-wide = Deze vergelijking is breder dan het kader, en steekt opzij uit.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = De afbeelding op pagina { $page } reikt over de vouw heen tot op deze tekst.
 # The ways to mend what no longer fits.

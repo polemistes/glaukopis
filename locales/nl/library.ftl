@@ -12,7 +12,7 @@ library-form-key-made = gemaakt uit auteur en jaar
 library-form-date-problem = Schrijf een datum als 1979, 1979-05 of 1979-05-12; een periode als 1979/1985.
 library-form-remove-field = { $field } verwijderen
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Zinshoofdletters
+library-form-sentence = Zoals in een zin
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -90,7 +90,7 @@ library-reason-alike = { $title ->
 }
 library-reason-file = hetzelfde bestand
 library-reason-name = heet net zo
-library-reason-first-page = de eerste pagina klopt
+library-reason-first-page = de eerste pagina komt overeen
 library-reason-folder = in een map die net zo heet
 library-reason-searched = van de diensten, op de titel
 library-reason-words = van de gezochte woorden
@@ -120,7 +120,7 @@ library-duplicates-none = Geen duplicaten
     .text = Geen enkele referentie lijkt er meer dan eens te staan.
 library-duplicates-no-more = Geen duplicaten meer
     .text = Verwijzingen naar de samengevoegde referenties verwijzen nu naar de referenties die zijn behouden.
-library-duplicates-how = Wanneer referenties één worden gemaakt, krijgt de referentie die je behoudt van de andere wat haar ontbreekt, en houdt ze het hare waar ze verschillen. Hun bestanden en verzamelingen worden samengebracht, en wat ernaar verwijst, verwijst naar de behouden referentie.
+library-duplicates-how = Wanneer referenties worden samengevoegd, krijgt de referentie die je behoudt, van de andere wat er nog aan ontbreekt. Waar ze verschillen, blijft staan wat er al stond. Hun bestanden en verzamelingen worden samengebracht, en wat ernaar verwijst, verwijst naar de behouden referentie.
 library-duplicates-same = Dezelfde
 library-duplicates-probably-same = Waarschijnlijk dezelfde
 library-duplicates-keep-which = Welke te behouden
@@ -304,7 +304,7 @@ library-delete-files = { $files ->
         [one] Eén bestand hoort bij wat wordt gewist. Het blijft tussen je bestanden, tenzij je het ook wist.
        *[other] { $files } bestanden horen bij wat wordt gewist. Ze blijven tussen je bestanden, tenzij je ze ook wist.
     } Een bestand dat ook een andere referentie heeft, blijft hoe dan ook.
-library-delete-keep-files = Wissen, de bestanden houden
+library-delete-keep-files = Wissen, de bestanden behouden
 library-delete-failed = De referenties konden niet worden gewist
 library-not-done = Dat kon niet worden gedaan
 
@@ -354,8 +354,8 @@ library-map-name = Naam
 library-map-name-hint = De naam van het bovenste element, en van een nieuw document dat ervoor wordt gemaakt.
 library-map-into = In het document
 library-map-new-project = Een nieuw document, ernaar genoemd
-library-map-what-library = De verzamelingen worden elementen, genest zoals ze zijn, en elke referentie een element onder haar verzameling, met een verwijzing ernaar als tekst. Referenties in geen enkele verzameling staan bovenaan.
-library-map-what-collection = De verzamelingen erin worden elementen, genest zoals ze zijn, en elke referentie een element onder haar verzameling, met een verwijzing ernaar als tekst.
+library-map-what-library = De verzamelingen worden elementen, genest zoals ze zijn, en elke referentie een element onder de verzameling waarin ze staat, met een verwijzing ernaar als tekst. Referenties in geen enkele verzameling staan bovenaan.
+library-map-what-collection = De verzamelingen erin worden elementen, genest zoals ze zijn, en elke referentie een element onder de verzameling waarin ze staat, met een verwijzing ernaar als tekst.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Verzameling
@@ -378,7 +378,7 @@ library-files = { $count ->
 }
 library-open-failed = De referentie kon niet worden geopend
 library-known = { $count ->
-    [one] Je hebt ze al
+    [one] Je hebt die al
    *[other] Je hebt ze al
 }
 library-nothing-to-import = Niets te importeren
@@ -475,16 +475,16 @@ library-pane-attach-many-message = Elk wordt een bestand van deze referentie. Om
 library-pane-attach-many = { $count } bestanden bijvoegen
 library-pane-add-files = Uit Bestanden toevoegen…
 library-pane-add-files-title = Bestanden toevoegen aan ‘{ $title }’
-library-pane-unassign-all = Alle { $count } van deze referentie verwijderen
-library-pane-unassign-all-title = Alle { $count } bestanden van ‘{ $title }’ verwijderen?
+library-pane-unassign-all = Alle { $count } bij deze referentie weghalen
+library-pane-unassign-all-title = Alle { $count } bestanden bij ‘{ $title }’ weghalen?
 library-pane-unassign-all-message = Ze blijven tussen je bestanden, waar ze te vinden zijn en aan andere referenties kunnen worden toegewezen. Alleen daar worden ze gewist.
-library-pane-unassign-all-confirm = { $count } bestanden verwijderen
+library-pane-unassign-all-confirm = { $count } bestanden weghalen
 # Of a file that is attached, and not where it should be.
 library-pane-missing = ontbreekt
 library-pane-no-files = Geen bestanden. Voeg een PDF bij, of laat er hier een vallen.
 library-pane-detach-failed = Het bestand kon niet worden verwijderd
-library-pane-unassign = Van deze referentie verwijderen
-library-pane-unassign-title = ‘{ $name }’ van deze referentie verwijderen?
+library-pane-unassign = Bij deze referentie weghalen
+library-pane-unassign-title = ‘{ $name }’ bij deze referentie weghalen?
 library-pane-unassign-message = Het blijft tussen je bestanden, waar het te vinden is en aan een andere referentie kan worden toegewezen. Alleen daar wordt het gewist.
 library-pane-leave-collection = Uit { $name } verwijderen
 library-pane-duplicate = Dupliceren
@@ -502,7 +502,7 @@ library-lookup-failed = Er kon niets worden opgezocht.
 # Where the reference came from: a service such as Crossref.
 library-lookup-filled = Ingevuld vanuit { $source }.
 library-lookup-filled-empty = Alleen de velden die nog leeg waren, zijn ingevuld vanuit { $source }, omdat je intussen in de andere had geschreven.
-library-lookup-fill-all = Alles invullen wat het heeft
+library-lookup-fill-all = Alle gegevens ervan invullen
 library-lookup-others = { $count ->
     [one] { $count } ander record
    *[other] { $count } andere records

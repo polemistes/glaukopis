@@ -81,7 +81,7 @@ sharing-invitation = Neem deel aan ‘{ $project }’ in Glaukopis: kies ‘{ $j
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Code: { $code }
 sharing-copied = De uitnodiging is gekopieerd
-sharing-copied-detail = Plak haar in een bericht aan degene die je uitnodigt.
+sharing-copied-detail = Plak die in een bericht aan degene die je uitnodigt.
 sharing-invite-failed = De uitnodiging kon niet worden gemaakt
 sharing-copy-failed = De uitnodiging kon niet worden gekopieerd
 sharing-withdraw-failed = De uitnodiging kon niet worden ingetrokken
@@ -113,7 +113,7 @@ sharing-is-here = { $name } is hier
 ## Ending the sharing
 
 sharing-stop = Stoppen met delen
-sharing-stop-title = Stoppen met dit document te delen?
+sharing-stop-title = Stoppen met het delen van dit document?
 sharing-stop-message = Het document wordt van de server gehaald. Jij en iedereen met wie je het hebt gedeeld, houden het zoals het nu is, ieder voor zich.
 sharing-stopped = Het document wordt niet meer gedeeld
 sharing-leave = Verlaten

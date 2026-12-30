@@ -75,7 +75,7 @@ numberings-again-element = In elk element
 # Wherever the numbering is started in the text.
 numberings-again-start = Bij elk begin
 # At each number of another numbering, by its name: At each “Chapter”.
-numberings-again-at = Bij elke ‘{ $name }’
+numberings-again-at = Bij elk nummer van ‘{ $name }’
 numberings-first = Eerste nummer
 numberings-first-others = Zoals de andere
 numberings-first-always = Altijd getoond

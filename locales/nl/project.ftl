@@ -71,8 +71,8 @@ project-unshared-this = Dit document wordt niet meer gedeeld
 project-left-out = Je hoort niet meer bij de medewerkers
 project-unshared-unfetched = Het was nog niet opgehaald, dus er is niets van op deze computer.
 project-unshared-not-removed = Het document was nog niet opgehaald, en kon niet uit de lijst van documenten worden gehaald
-project-unshared-kept = Degene die het deelde, heeft het van de server gehaald. Je houdt het document zoals het nu is, en kunt er zelf aan verder werken.
-project-left-out-kept = Je houdt het document zoals het nu is, en kunt er zelf aan verder werken. Wat de anderen hierna schrijven, bereikt je niet.
+project-unshared-kept = Degene die het deelde, heeft het van de server gehaald. Je houdt het document zoals het nu is, en kunt er zelf verder aan werken.
+project-left-out-kept = Je houdt het document zoals het nu is, en kunt er zelf verder aan werken. Wat de anderen hierna schrijven, bereikt je niet.
 project-understood = Begrepen
 
 ## Files dropped on the document
@@ -100,7 +100,7 @@ project-leave-map = Omhoog naar ‘{ $name }’
 # The owl before the name of the document itself, in the first pane: up to all the documents.
 # The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, door jou gedeeld
-project-badge-joined = { $name }, deelgenomen
+project-badge-joined = { $name }, waaraan je deelneemt
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Kopiëren naar ‘{ $name }’
 project-move-to-project = Verplaatsen naar ‘{ $name }’
@@ -226,7 +226,7 @@ project-no-references = Nog geen referenties
 project-no-references-hint = Wat je tijdens het schrijven citeert, staat hier. Kies Citeren boven de tekst, of typ @, om te citeren.
 project-cited-in-heading = Geciteerd in
 project-not-cited = Niet geciteerd in dit document.
-project-references-drag = Sleep een referentie in een tekst om haar daar te citeren, of op een element om haar aan het eind van zijn tekst te citeren.
+project-references-drag = Sleep een referentie in een tekst om die daar te citeren, of op een element om die aan het eind van de tekst ervan te citeren.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } in dit document staat niet tussen je referenties.
@@ -243,7 +243,7 @@ project-not-on-computer = Niet op deze computer
 project-nothing-said = Geen beschrijving
 project-no-pictures = Nog geen afbeeldingen
 project-no-pictures-hint = Hier staan de afbeeldingen uit de teksten van het document. Alle afbeeldingen van je bestanden staan onder Alle.
-project-pictures-drag = Sleep een afbeelding in een tekst om haar daar te zetten, of op een element om haar aan het eind van zijn tekst te zetten.
+project-pictures-drag = Sleep een afbeelding in een tekst om die daar te plaatsen, of op een element om die aan het eind van de tekst ervan te plaatsen.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } in dit document staat niet op deze computer.
@@ -271,7 +271,7 @@ project-link-colour = Kleur
 project-link-colour-none = Geen
 
 ## A copy and its original.
-copy-title = De kopie en haar origineel
+copy-title = De kopie en het origineel
 copy-from = Gekopieerd van ‘{ $name }’
 copy-original-changed = Het origineel is veranderd sinds het is gekopieerd, of sinds dat voor het laatst is bekeken.
 copy-original-same = Het origineel is zoals het was toen het werd gekopieerd.
@@ -343,8 +343,8 @@ project-add-sibling = Nevenelement toevoegen
 project-delete-promote = Wissen, subelementen een niveau omhoog
 # An element deleted, and what is under its name kept: the text at the end of what stands before it,
 # the sub-elements one level up.
-project-delete-keep-text = Wissen, de tekst houden
-project-delete-keep-all = Wissen, de tekst en de subelementen houden
+project-delete-keep-text = Wissen, de tekst behouden
+project-delete-keep-all = Wissen, de tekst en de subelementen behouden
 project-delete-with = Wissen met subelementen
 
 ## A file shown in a side of the window (2026-10-26).

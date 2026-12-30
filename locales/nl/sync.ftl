@@ -17,7 +17,7 @@ sync-how-start = Hier beginnen
 sync-how-join = Deelnemen met een code
 sync-password = Wachtwoord van de server
 sync-code = Code
-sync-start = Beginnen te synchroniseren
+sync-start = Beginnen met synchroniseren
 sync-starting = Beginnen…
 sync-join = Deelnemen
 sync-joining = Deelnemen…
@@ -39,7 +39,7 @@ sync-seen = Laatst gezien: { $when }
 sync-computers-unread = Aan de server kon niet worden gevraagd welke apparaten er zijn.
 sync-add = Een apparaat toevoegen…
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
-sync-code-hint = Vul de code in op het andere apparaat, met { $join } onder Synchronisatie in de instellingen. Ze kan één keer worden gebruikt, tot { $until }.
+sync-code-hint = Vul de code in op het andere apparaat, met { $join } onder Synchronisatie in de instellingen. De code kan één keer worden gebruikt, tot { $until }.
 sync-code-failed = Er kon geen code worden gemaakt.
 sync-rename-title = Het apparaat hernoemen
 sync-remove-title = ‘{ $name }’ verwijderen?
@@ -48,10 +48,10 @@ sync-remove-message = Het wordt niet meer gesynchroniseerd. Wat erop staat, blij
 sync-remove-failed = ‘{ $name }’ kon niet worden verwijderd. { $why }
 sync-stop = Op dit apparaat stoppen met synchroniseren
 sync-stop-title = Op dit apparaat stoppen met synchroniseren?
-sync-stop-message = Wat op dit apparaat staat, blijft hier zoals het is. Wat op je andere apparaten wordt geschreven, komt hier niet meer, en wat hier wordt geschreven, gaat niet meer naar hen.
+sync-stop-message = Wat op dit apparaat staat, blijft hier zoals het is. Wat op je andere apparaten wordt geschreven, komt hier niet meer, en wat hier wordt geschreven, gaat niet meer naar die apparaten.
 sync-stop-message-alone = Wat op dit apparaat staat, blijft hier zoals het is. Het is het enige apparaat dat wordt gesynchroniseerd, dus er blijft niets op de server.
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-inbox = De Inbox blijft hier zoals ze is. Dit is het enige apparaat dat wordt gesynchroniseerd, dus er blijft niets op de server. Je andere documenten, je referenties en je bestanden staan niet op dit apparaat: wat de server ervan bewaart, wordt gewist.
+sync-stop-message-alone-inbox = De Inbox blijft hier zoals hij is. Dit is het enige apparaat dat wordt gesynchroniseerd, dus er blijft niets op de server. Je andere documenten, je referenties en je bestanden staan niet op dit apparaat: wat de server ervan bewaart, wordt gewist.
 sync-stop-confirm = Stoppen met synchroniseren
 sync-stop-failed = De synchronisatie kon niet worden gestopt
 

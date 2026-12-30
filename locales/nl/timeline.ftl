@@ -10,7 +10,7 @@ timeline-dates-hint = Jaren, met BC waar nodig: 431 BC, c. 480 BCE, May 1453, 14
 timeline-unit = Naam van de eenheid
 timeline-units-hint = Tijden zijn aantallen van de eenheid: Jaar 12, Dag 3, of gewoon 12. Ze mogen negatief zijn.
 timeline-lanes = Banen
-timeline-lanes-given = Elk onderliggend element van het element in beeld is een baan, tot je kiest. Een baan bevat wat in haar tak is geplaatst; haar eigen plaatsing, als ze er een heeft, is de spanne van de baan.
+timeline-lanes-given = Elk onderliggend element van het element in beeld is een baan, tot je kiest. Een baan bevat wat in de tak ervan is geplaatst; de eigen plaatsing van dat element, als het er een heeft, is de periode van de baan.
 timeline-lanes-chosen = De banen die je hebt gekozen, in de volgorde van de tekst.
 timeline-lanes-reset = Weer elk onderliggend element van het element in beeld
 timeline-one-lane = Eén baan
@@ -43,9 +43,9 @@ timeline-unknown = verwijst naar wat niet is geplaatst, of naar een tijd die nie
 
 ## Saying when an element is
 when-clear = Tijdstempel verwijderen
-when-kind = Op een punt, of over een spanne
+when-kind = Op een punt, of over een periode
 when-point = Op een punt
-when-span = Over een spanne
+when-span = Over een periode
 when-when = Wanneer
 when-start = Van
 when-end = Tot
@@ -65,7 +65,7 @@ when-approx = Ongeveer
 when-margin = Plus of min
 when-margin-unread = Dit kan niet als tijdsduur worden gelezen.
 when-hint-dates = Jaren, datums, maanden, eeuwen en decennia worden gelezen, met BC of BCE waar nodig. Een jaar staat voor het hele jaar.
-when-hint-units = Tijden zijn aantallen van de eenheid van de tijdlijn, ingesteld onder haar banen. ‘Jaar 12’ en ‘12’ zijn hetzelfde.
+when-hint-units = Tijden zijn aantallen van de eenheid van de tijdlijn, ingesteld onder de banen. ‘Jaar 12’ en ‘12’ zijn hetzelfde.
 when-bc = v.Chr.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, maand { $month }

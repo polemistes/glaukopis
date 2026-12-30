@@ -19,7 +19,7 @@ style-browser-search = Stijlen zoeken
 # Beside a style that has been fetched already.
 style-browser-here = Toegevoegd
 style-browser-fetch = Ophalen
-style-browser-none-found = Geen stijl heeft deze woorden in haar naam.
+style-browser-none-found = Geen stijl heeft deze woorden in zijn naam.
 style-browser-about = Stijlen worden opgehaald uit de verzameling van het Citation Style Language-project en bij je eigen stijlen bewaard. Die je hebt, kun je in de stijleditor aanpassen aan de wensen van een uitgever.
 style-browser-import = Een bestand importeren…
 style-browser-import-title = Een citeerstijl importeren
@@ -60,7 +60,7 @@ style-read-failed = De stijl kon niet worden gelezen.
 style-save-failed = De stijl kon niet worden opgeslagen.
 style-delete-failed = De stijl kon niet worden gewist.
 style-delete-title = De stijl ‘{ $name }’ wissen?
-style-delete-message = Documenten die haar gebruiken, gebruiken dan een andere stijl.
+style-delete-message = Documenten die deze stijl gebruiken, krijgen dan een andere.
 style-delete-confirm = Stijl wissen
 
 ## Common changes: names.

@@ -26,7 +26,7 @@ home-menu-move = Naar map verplaatsen
 home-menu-out = Uit de mappen
 home-folder-open-at-start = Uitgevouwen bij het starten
 home-folder-delete-title = De map ‘{ $name }’ wissen?
-home-folder-delete-message = De mappen en documenten erin blijven bewaard: ze schuiven op naar waar de map stond.
+home-folder-delete-message = De mappen en documenten erin blijven bewaard: ze komen op de plaats van de map te staan.
 home-folder-delete-confirm = Map wissen
 home-folder-failed = Dat kon niet met de map
 home-moved-to = ‘{ $name }’ is verplaatst naar { $folder }
@@ -135,7 +135,7 @@ home-delete-message = Het document wordt naar de prullenbak van Glaukopis verpla
 # On the phone, which keeps no trash of its own: the trash is on the computers.
 home-delete-message-phone = Het document wordt naar de prullenbak van Glaukopis op je computers verplaatst, waaruit het kan worden teruggehaald.
 home-delete-owner = Het document wordt naar de prullenbak van Glaukopis verplaatst, waaruit het kan worden teruggehaald. Het blijft op de server en bij degenen met wie je het deelt; om het van de server te halen, open je het en stop je eerst met delen.
-home-delete-member = Het document wordt naar de prullenbak van Glaukopis verplaatst, waaruit het kan worden teruggehaald. De anderen houden het hunne.
+home-delete-member = Het document wordt naar de prullenbak van Glaukopis verplaatst, waaruit het kan worden teruggehaald. De anderen houden hun exemplaar.
 home-delete-confirm = Document wissen
 home-deleted = ‘{ $name }’ is naar de prullenbak verplaatst
 home-delete-failed = Het document kon niet worden gewist
@@ -247,7 +247,7 @@ home-moved-many-out = { $count ->
     [one] { $count } item staat nu in geen map
    *[other] { $count } items staan nu in geen map
 }
-home-folder-deleted = De map ‘{ $name }’ is gewist; wat erin stond, is opgeschoven
+home-folder-deleted = De map ‘{ $name }’ is gewist; wat erin stond, staat nu een niveau hoger
 home-deleted-many = { $count ->
     [one] { $count } item is gewist
    *[other] { $count } items zijn gewist
@@ -257,7 +257,7 @@ home-folders-delete-title = { $count ->
     [one] { $count } map wissen?
    *[other] { $count } mappen wissen?
 }
-home-folders-delete-message = De mappen en documenten erin blijven bewaard: ze schuiven op naar waar de mappen stonden.
+home-folders-delete-message = De mappen en documenten erin blijven bewaard: ze komen op de plaats van de mappen te staan.
 home-folders-delete-confirm = Mappen wissen
 home-delete-many-title = { $count ->
     [one] { $count } document wissen?
@@ -297,7 +297,7 @@ home-mindmap-left-out-images = { $count ->
    *[other] { $count } afbeeldingen
 }
 home-mindmap-left-out-pictures = { $count ->
-    [one] Eén afbeelding in een tekst; haar bijschrift is behouden
+    [one] Eén afbeelding in een tekst; het bijschrift is behouden
    *[other] { $count } afbeeldingen in teksten; hun bijschriften zijn behouden
 }
 home-mindmap-left-out-clouds = { $count ->

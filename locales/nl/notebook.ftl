@@ -309,8 +309,8 @@ notebook-split-failed = De pagina's van ‘{ $name }’ konden niet worden gespl
 notebook-split-pages-stack-named = { $name } (pagina's)
 notebook-split-pages-stack = Pagina's
 notebook-split-left-whole = { $count ->
-    [one] Eén afbeelding kon niet worden gesplitst, en ligt er heel in.
-   *[other] { $count } afbeeldingen konden niet worden gesplitst, en liggen er heel in.
+    [one] Eén afbeelding kon niet worden gesplitst, en staat er in haar geheel in.
+   *[other] { $count } afbeeldingen konden niet worden gesplitst, en staan er in hun geheel in.
 }
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).

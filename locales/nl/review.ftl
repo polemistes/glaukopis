@@ -87,7 +87,7 @@ review-accept = Aanvaarden
 review-reject = Afwijzen
 review-later = Later
 review-previous = Vorige wijziging
-review-rejected-elsewhere = Een element dat is gewist, wordt uit de geschiedenis teruggehaald, en een cel met haar tabel.
+review-rejected-elsewhere = Een element dat is gewist, wordt uit de geschiedenis teruggehaald, en een cel samen met de tabel waarin ze stond.
 review-versions = Zijn geschiedenis
 review-versions-count = { $count ->
     [one] Eén versie

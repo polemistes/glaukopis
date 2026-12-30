@@ -36,7 +36,7 @@ phone-photographs-longest = Langste zijde, in pixels
 # Under Smaller: the field for the quality of the JPEG file, 1 to 100.
 phone-photographs-quality = Kwaliteit, 1 tot 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
-phone-photographs-not-kept = Alleen de kleinere foto wordt bewaard, niet de foto zoals ze kwam.
+phone-photographs-not-kept = Alleen de kleinere foto wordt bewaard, niet de oorspronkelijke foto.
 
 ## The Inbox on the phone (the plan of the Inbox on the phone).
 

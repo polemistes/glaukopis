@@ -84,7 +84,7 @@ settings-looking = Zoeken…
 settings-program-missing = Niet gevonden. { $need } Installeer het met de pakketbeheerder van je systeem, of zeg hieronder waar het staat.
 settings-program-old = Ouder dan Glaukopis nodig heeft: { $least } of nieuwer.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
-settings-program-needs-newer-system = De gevonden { $program } heeft macOS { $least } of nieuwer nodig.
+settings-program-needs-newer-system = De gevonden versie van { $program } vereist macOS { $least } of nieuwer.
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Locatie van { $program }
 settings-program-found-by-itself = Automatisch gevonden

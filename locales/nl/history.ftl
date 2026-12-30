@@ -121,4 +121,4 @@ history-deleted = De geschiedenis vóór { $when } is gewist.
 
 history-show-org = Als Org tonen
 history-org-about = De tekst van het element in beeld en alles eronder, als Org: zoals het toen was, en zoals het nu is. Regels die zijn weggehaald, zijn gemarkeerd met −, regels die zijn toegevoegd met +, en binnen een gewijzigde regel de woorden die zijn veranderd.
-history-org-same = De tekst is nu zoals ze toen was.
+history-org-same = De tekst is nu zoals hij toen was.

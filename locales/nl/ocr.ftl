@@ -59,7 +59,7 @@ ocr-language-vertical = { $language }, verticaal
 
 ocr-searchable-button = Doorzoekbaar maken…
 ocr-searchable-title = De PDF doorzoekbaar maken
-ocr-searchable-damaged = De PDF kon niet uit elkaar worden gehaald om te worden veranderd: hij is misschien beschadigd. Zijn tekst kan wel als elementen in een document worden binnengehaald.
+ocr-searchable-damaged = De PDF kon niet uit elkaar worden gehaald om te worden veranderd: hij is misschien beschadigd. De tekst ervan kan nog wel als elementen in een document worden binnengehaald.
 ocr-searchable-make = Doorzoekbaar maken
 ocr-searchable-done = { $count ->
     [one] De PDF is doorzoekbaar: één pagina is gelezen
@@ -97,7 +97,7 @@ ocr-picture-map = Er een element van maken
 ocr-settings-looking = Zoeken…
 ocr-settings-missing = Niet gevonden. Nodig om tekst uit scans en afbeeldingen te lezen. Installeer tesseract met de pakketbeheerder van je systeem, met de gegevens van de talen die je leest (tesseract-data-nld voor Nederlands op Arch, tesseract-data-eng voor Engels, tesseract-data-grc voor Oudgrieks, …), of zeg hieronder waar het staat.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
-ocr-settings-needs-newer-system = De gevonden Tesseract heeft macOS { $least } of nieuwer nodig. Hij is alleen nodig om tekst in scans en afbeeldingen te lezen.
+ocr-settings-needs-newer-system = De gevonden versie van Tesseract vereist macOS { $least } of nieuwer. Tesseract is alleen nodig om tekst in scans en afbeeldingen te lezen.
 ocr-settings-by-itself = Automatisch gevonden
 ocr-settings-where = Locatie van Tesseract
 ocr-settings-look-failed = Er kon niet naar Tesseract worden gezocht
@@ -157,8 +157,8 @@ ocr-outline-all = Alle { $count } tonen
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
 ocr-styles-title = Gevonden stijlen
 ocr-styles-about = { $count ->
-    [one] Eén tekststijl komt naast de hoofdtekst telkens terug. Zeg wat die is, of laat hem als tekst.
-   *[other] { $count } tekststijlen komen naast de hoofdtekst telkens terug. Zeg wat elk ervan is, of laat ze als tekst.
+    [one] Eén tekststijl komt naast de hoofdtekst telkens terug. Geef aan wat het is, of laat het gewone tekst blijven.
+   *[other] { $count } tekststijlen komen naast de hoofdtekst telkens terug. Geef van elk aan wat het is, of laat ze gewone tekst blijven.
 }
 # How often a style found occurs: "12 times on 9 pages".
 ocr-styles-often = { $count ->
@@ -232,7 +232,7 @@ ocr-picture-double = 200%
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Pagina { $label }
 ocr-pane-translated = Glyfnamen decoderen
-ocr-pane-sound = Leest als tekst
+ocr-pane-sound = Leesbare tekst
 ocr-pane-poor = Onleesbare tekst
 ocr-pane-tesseract = Herkende tekst
 ocr-pane-try-hint = Druk op ‘Pagina { $page } proberen’ om deze pagina met de instellingen ernaast te lezen.
@@ -260,16 +260,16 @@ ocr-trial-use = Deze instellingen gebruiken
 
 # The line over the strip of pages says what each page gets: the text the PDF has, or what Tesseract reads.
 ocr-pages-said-pdf = { $pages ->
-    [one] De pagina neemt de tekst die de PDF heeft.
-   *[other] Alle { $pages } pagina's nemen de tekst die de PDF heeft.
+    [one] De pagina krijgt de tekst die de PDF heeft.
+   *[other] Alle { $pages } pagina's krijgen de tekst die de PDF heeft.
 }
 ocr-pages-said-read = { $pages ->
     [one] De pagina wordt met Tesseract gelezen.
    *[other] Alle { $pages } pagina's worden met Tesseract gelezen.
 }
 ocr-pages-said-both = { $pdf ->
-    [one] Eén pagina neemt de tekst die de PDF heeft;
-   *[other] { $pdf } pagina's nemen de tekst die de PDF heeft;
+    [one] Eén pagina krijgt de tekst die de PDF heeft;
+   *[other] { $pdf } pagina's krijgen de tekst die de PDF heeft;
 } { $read ->
     [one] één wordt met Tesseract gelezen.
    *[other] { $read } worden met Tesseract gelezen.
@@ -280,8 +280,8 @@ ocr-pages-said-unreadable = { $pages ->
    *[other] Geen van de { $pages } pagina's kan worden gelezen: Tesseract is niet geïnstalleerd.
 }
 ocr-pages-said-both-unreadable = { $pdf ->
-    [one] Eén pagina neemt de tekst die de PDF heeft;
-   *[other] { $pdf } pagina's nemen de tekst die de PDF heeft;
+    [one] Eén pagina krijgt de tekst die de PDF heeft;
+   *[other] { $pdf } pagina's krijgen de tekst die de PDF heeft;
 } { $read ->
     [one] één kan niet zonder Tesseract worden gelezen.
    *[other] { $read } kunnen niet zonder Tesseract worden gelezen.
@@ -301,16 +301,16 @@ ocr-pages-selection = { $count ->
 }
 ocr-pages-all = Alle pagina's
 ocr-pages-pdf = De tekst van de PDF
-ocr-pages-pdf-hint = Deze pagina's nemen de tekst die de PDF heeft. Pagina's zonder tekst worden toch gelezen.
+ocr-pages-pdf-hint = Deze pagina's krijgen de tekst die de PDF heeft. Pagina's zonder tekst worden toch gelezen.
 ocr-pages-read = Met Tesseract lezen
 ocr-pages-read-hint = Deze pagina's worden opnieuw gelezen van afbeeldingen ervan, welke tekst ze ook hebben.
 ocr-pages-decide = Naar de kwaliteit van de tekst
-ocr-pages-decide-hint = Pagina voor pagina: tekst die als tekst leest, wordt genomen; tekst die dat niet doet, en pagina's zonder tekst, worden gelezen.
+ocr-pages-decide-hint = Pagina voor pagina: leesbare tekst wordt overgenomen; pagina's met onleesbare tekst en pagina's zonder tekst worden gelezen.
 
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Lezen
-ocr-strip-source-pdf-hint = Neemt de tekst die de PDF heeft.
+ocr-strip-source-pdf-hint = Krijgt de tekst die de PDF heeft.
 ocr-strip-source-read-hint = Wordt met Tesseract gelezen.
 ocr-strip-poor = Onleesbare tekst
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
@@ -342,10 +342,10 @@ ocr-summary-text-some = { $with ->
    *[other] { $with } ervan met eigen tekst
 }
 ocr-summary-poor = { $poor ->
-    [one] waarvan één niet als tekst leest
-   *[other] waarvan { $poor } niet als tekst lezen
+    [one] waarvan één met onleesbare tekst
+   *[other] waarvan { $poor } met onleesbare tekst
 }
-ocr-summary-poor-all = die niet als tekst leest
+ocr-summary-poor-all = die onleesbaar is
 # Over the choice of what every page takes.
 ocr-summary-whole = Bron van de tekst
 ocr-summary-mixed = Per pagina gekozen. Een keuze hier geldt weer voor elke pagina.

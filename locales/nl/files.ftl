@@ -60,7 +60,7 @@ files-take-in-failed = De bestanden konden niet worden opgenomen
 ## Empty, searched and filtered.
 
 files-empty = Nog geen bestanden
-files-empty-text = Voeg bestanden of een map toe, of laat ze hier vallen. Elk type bestand wordt bewaard, en een map houdt de mappen erin.
+files-empty-text = Voeg bestanden of een map toe, of laat ze hier vallen. Elk type bestand wordt bewaard, en de mappen in een map blijven behouden.
 files-folder-empty = Niets in deze map
 files-folder-empty-text = Laat bestanden hier vallen, of sleep ze hierheen uit een andere map.
 files-search = In de bestanden zoeken
@@ -114,7 +114,7 @@ files-at-top = Bovenste niveau
 ## Folders.
 
 files-folders = Mappen
-files-folders-hint = Mappen houden de bestanden op orde: één plaats voor elk bestand. Een map die wordt toegevoegd, houdt de mappen erin.
+files-folders-hint = Mappen houden de bestanden op orde: één plaats voor elk bestand. In een map die wordt toegevoegd, blijven de mappen behouden.
 files-folder-new = Nieuwe map
 files-folder-new-in = Nieuwe map in { $name }
 files-folder-new-inside = Nieuwe map erin
@@ -213,7 +213,7 @@ files-remove-folders-left = { $count ->
    *[other] { $count } mappen blijven daardoor leeg achter.
 }
 files-remove-with-folders = Verwijderen, met de lege mappen
-files-remove-keep-folders = Verwijderen, de mappen houden
+files-remove-keep-folders = Verwijderen, de mappen behouden
 files-removing = { $count } bestanden worden verwijderd…
 files-removed = { $count ->
     [0] Geen bestand verwijderd
@@ -343,7 +343,7 @@ files-going-made = { $count ->
     [one] één nieuwe referentie
    *[other] { $count } nieuwe referenties
 }
-files-going-later-count = { $count } voor later gelaten
+files-going-later-count = { $count } bewaard voor later
 files-going-undo = Ongedaan maken
 files-going-undone = { $count ->
     [0] Geen bestand teruggenomen
@@ -458,8 +458,8 @@ files-preview-none = Geen voorbeeld voor dit type bestand
 files-made-from = Gemaakt van
 # Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
-    [one] Het is een afbeelding in een document, dat er niets voor in de plaats toont.
-   *[other] Het is een afbeelding in { $count } documenten, die er niets voor in de plaats tonen.
+    [one] Het is een afbeelding in een document, dat op die plaats dan niets toont.
+   *[other] Het is een afbeelding in { $count } documenten, die op die plaats dan niets tonen.
 }
 # Said when a font that documents are set in is to be removed.
 files-remove-used-font = { $count ->
@@ -468,22 +468,22 @@ files-remove-used-font = { $count ->
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
-    [one] Het is het profiel van de drukpers waarvoor een document wordt geëxporteerd, wat niet zonder kan.
-   *[other] Het is het profiel van de drukpers waarvoor { $count } documenten worden geëxporteerd, wat niet zonder kan.
+    [one] Het is het profiel van de drukpers waarvoor een document wordt geëxporteerd. Zonder het profiel kan dat niet.
+   *[other] Het is het profiel van de drukpers waarvoor { $count } documenten worden geëxporteerd. Zonder het profiel kan dat niet.
 }
 
 # The same three, said where several files are to be removed.
 files-remove-many-used = { $count ->
-    [one] Er zijn afbeeldingen in een document bij, dat er niets voor in de plaats toont.
-   *[other] Er zijn afbeeldingen in { $count } documenten bij, die er niets voor in de plaats tonen.
+    [one] Er zijn afbeeldingen bij die in een document staan. Op hun plaats staat dan niets.
+   *[other] Er zijn afbeeldingen bij die in { $count } documenten staan. Op hun plaats staat dan niets.
 }
 files-remove-many-used-font = { $count ->
     [one] Een document is gezet in een lettertype dat erbij is, en ziet er anders uit waar dat niet is geïnstalleerd.
    *[other] { $count } documenten zijn gezet in lettertypen die erbij zijn, en zien er anders uit waar die niet zijn geïnstalleerd.
 }
 files-remove-many-used-profile = { $count ->
-    [one] Het profiel van de drukpers waarvoor een document wordt geëxporteerd, is erbij, en dat kan niet zonder.
-   *[other] Er zijn profielen bij van de drukpersen waarvoor { $count } documenten worden geëxporteerd, en dat kan niet zonder.
+    [one] Het profiel van de drukpers waarvoor een document wordt geëxporteerd, is erbij. Zonder het profiel kan dat niet.
+   *[other] Er zijn profielen bij van de drukpersen waarvoor { $count } documenten worden geëxporteerd. Zonder de profielen kan dat niet.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
@@ -504,7 +504,7 @@ files-named-kept = { $count ->
     [one] Eén bestand zonder referentie hield zijn naam
    *[other] { $count } bestanden zonder referentie hielden hun namen
 }
-files-named-none = De namen waren al die van hun referenties
+files-named-none = De bestanden waren al naar hun referenties genoemd
 
 ## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
 
