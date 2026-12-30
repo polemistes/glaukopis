@@ -296,7 +296,7 @@
 
       <h2>Windows</h2>
       <p>
-        For Windows 10 and 11, 64-bit. Pandoc, Tesseract and the fonts of Typst come with the
+        For Windows 10 and 11, 64-bit. Pandoc, Tesseract and the fonts come with the
         installer. If the WebView2 runtime is missing, which is rare, the installer fetches it.
       </p>
       <ul class="files">
@@ -385,10 +385,9 @@
 
       <h2>Arch Linux</h2>
       <p>
-        Packages for <code>pacman</code>, x86_64. Here Pandoc and the font Libertinus come from the
-        repositories and are installed with Glaukopis as its dependencies; Tesseract, the
-        dictionaries of Hunspell and the rest are optional, and <code>pacman -Qi glaukopis</code>
-        says what each is for.
+        Packages for <code>pacman</code>, x86_64. Here Pandoc comes from the repositories and is
+        installed with Glaukopis as its dependency; Tesseract, the dictionaries of Hunspell and the
+        rest are optional, and <code>pacman -Qi glaukopis</code> says what each is for.
       </p>
       <pre>sudo pacman -U glaukopis-0.3.3-1-x86_64.pkg.tar.zst</pre>
       <ul class="files">
@@ -434,8 +433,8 @@
 
       <h2>Debian, Ubuntu and Fedora</h2>
       <p>
-        One package each for <code>apt</code> and <code>dnf</code>, x86_64. Pandoc and the fonts of
-        Typst come with them. Tesseract, for reading scans and images, and the dictionaries of
+        One package each for <code>apt</code> and <code>dnf</code>, x86_64. Pandoc and the fonts
+        come with them. Tesseract, for reading scans and images, and the dictionaries of
         English are recommended from the system's own packages, so <code>apt</code> and
         <code>dnf</code> install them along unless told not to. Other distributions, and older
         releases of these, are not covered yet.
