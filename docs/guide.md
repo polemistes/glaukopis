@@ -1908,8 +1908,8 @@ What opens as you write, to choose a work or a field, or to write a note or a fo
 beside what it is of.
 
 **A box with nothing in it** is written in too: one you have just drawn at once, another as any text,
-by a click more. With the first letter, or with a **Field** that is put in there, it gets an element of its own in
-*Boxes* (see *What a box contains*), which is named by its first words when you leave it, but not in a box that prints
+by a click more. With the first letter, or with a **Field** that is put in there, it gets an element of its own
+where new texts go (see *What a box contains*), which is named by its first words when you leave it, but not in a box that prints
 that name, with **Heading**. Where the text of a box ends before it, the cursor goes to the end of that text.
 
 ### What can be done with it
@@ -1930,7 +1930,7 @@ table, an equation and a page. It is put on the page that is selected, or in vie
 another project in the same window:
 
 - **A box** stands there with all that is said of it, a little aside where that is the page it came from.
-  A text that stood whole in it is copied, as an element of its own in *Boxes*; a text that goes through more
+  A text that stood whole in it is copied, as an element of its own where new texts go; a text that goes through more
   boxes goes on in the copy. What was cut is put there with the same text again.
 - **An image**, a table or an equation goes with its caption into the box that is selected, or into a text where you write, and else gets a box of its own
   where it stood on its page (see *Images put on the pages*).
@@ -2212,7 +2212,7 @@ movement too.
 - **Freeform** is a shape that you draw point by point (see *Shapes of your own*).
 - An **image** is chosen first among the files of your computer, and then drawn, and
   keeps its form. It has a box of its own, also where you draw it over a text or beside one, with an element
-  of its own in *Boxes* that is called as its file. To have an image stand in the text, paste it there or drop it there
+  of its own, where new texts go, that is called as its file. To have an image stand in the text, paste it there or drop it there
   (see *Images put on the pages*).
 - An **image box** waits for an image, which stands in no text, and an **element box** for an element
   of the document (see *Boxes that wait*).
@@ -2240,7 +2240,7 @@ the document pane.
   says what one begins with. In a cell of a table it goes into that.
 - **Into a box** it goes that is selected, or that you let go of it over. A box with nothing in it, or that waits for something, has it then; in a box that shows an
   image it takes the place of that; and in a box with a text it is in that text, pasted after what stands of it in the box.
-- **Beside all of these** it gets a box of its own, with an element in *Boxes* that is called as its file: where you let go of it, or in the middle of what you see of the page.
+- **Beside all of these** it gets a box of its own, with an element, where new texts go, that is called as its file: where you let go of it, or in the middle of what you see of the page.
 
 Pasted while an image in a text is selected it stands after that. The same image as the box has that is selected gets a box of its own, a little aside, so that you can paste it several times.
 Several that are dropped together all come: one after the other in a text, and else each in a box, the first in that which you let go of them over.
@@ -2372,13 +2372,17 @@ element of its own, which is made with the type: last in the document, called as
 Call it something else, or move it, as you like. What stands in it is the type's: another option of a choice makes there
 what it needs and takes away what it needs no more, but nothing that you have changed. Delete it, and the boxes of the type show
 nothing; choose the type again, and it is made anew. When you choose
-another document type, it goes with all in it that is as the type made it. What you have changed or put there goes in *Boxes*, and
+another document type, it goes with all in it that is as the type made it. What you have changed or put there goes where new texts go, and
 is your own from then on.
 
-**Boxes.** What you write in a new box stands in *Boxes*, an element that is last in the document and **Only in boxes**. It is made
-when something needs it. Call it something else, or move it, as you like. **New texts in**, in the panel
-where nothing is selected, chooses another element for new texts to go in, as **New texts here** in
-the menu of an element does.
+**Where new texts go.** What is new in a box is an element of the document: what you write in a box with nothing in it, a new
+text, image or page number that you choose for one, an image, a table or an equation that gets a box of its own, and the text of a box or a page that
+you copy. The first time that you make something so, a small window asks for **New texts in**: the element that it is to stand
+under. A new element is chosen from the start, *Loose elements*, whose name you can write over; it is made last in the document,
+**Only in boxes** and folded. Or choose an element that is there, or the document itself. What you were writing is in the box
+once you have answered; **Cancel** leaves the box as it was. It is not asked again. **New texts in**, in the panel
+where nothing is selected, chooses another element for them, as **New texts here** in
+the menu of an element does; where the element is deleted, moved out of the document or made **Not printed**, it is asked anew.
 
 Files for Word, Writer and LaTeX have the header and the footer of the pages from what is **Only in boxes**, and
 those for Word and Writer the images there too. What else is so is in those two where you
@@ -2513,8 +2517,8 @@ letter has them from its document type, or as you draw them, wait for what is to
 dashed frame with **Drag an image here** or **Drag an element here** in
 it. Such a frame is only on the screen: it prints nothing, and no text goes round
 it. Drag an element onto it, by its row in the list at the left, and it contains
-that element. Drag an image onto it, or select it and paste one (see *Images put on the pages*): an element is made of it in
-*Boxes*, called as its file, and the box shows that. One from outside Glaukopis is taken
+that element. Drag an image onto it, or select it and paste one (see *Images put on the pages*): an element is made of it
+where new texts go, called as its file, and the box shows that. One from outside Glaukopis is taken
 in among your images as it is. Delete one that you do not need as any box.
 
 #### A text through several boxes
@@ -3635,8 +3639,8 @@ you have changed on them for the whole document, those you have laid one by one 
 choices, what each level does, what its captions begin with, what its bibliography and its
 notes are called, your own kinds of paragraph and of words, what is said of the keys and the
 menu of the kinds, and the fonts it carries that its
-pages are set in. The elements in *Boxes* that its boxes show go with it, with the images in
-them; a box that shows an element which stands elsewhere waits for one in the type. What
+pages are set in. The elements that its boxes show and that are there for them, under the element of its type or where new texts
+go, go with it, with the images in them; a box that shows an element which stands elsewhere waits for one in the type. What
 follows the text, as a box drawn beside it, and what you have adjusted at one place or
 within one element stay the document's own, and go into no type. The document then has the new type, and its pages are as they were. A name that one
 of your own types has asks whether that one is replaced; documents that have it

@@ -211,7 +211,7 @@ function written() {
   const deeper = add(elsewhere, 'Deeper');
 
   // What boxes on a page after all of the text show: an element of the text, whose name is printed over it, and one with
-  // another under it that is not; one that stands in *Boxes*; and a header, which is on many pages.
+  // another under it that is not; one that is only in boxes; and a header, which is on many pages.
   const boxed = add(
     top,
     'In a box',

@@ -1187,7 +1187,7 @@ fn the_name_of_an_element_that_only_a_box_shows_is_printed_where_the_box_has_its
     }
 }
 
-/// A header, the number of a page and a text in a box, each an element in *Boxes*, on pages whose boxes say of the text in
+/// A header, the number of a page and a text in a box, each an element that is only in boxes, on pages whose boxes say of the text in
 /// them what `of_box` has, and what is said within elements. Gives back the document, its design and its pages.
 fn of_their_own(of_box: &Value, within: &[(&str, Value)]) -> (Document, Design, Book) {
     let one = |id: &str, blocks: Vec<Block>| Section { blocks, ..beside(id, 1, 0) };

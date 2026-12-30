@@ -1,16 +1,14 @@
 /**
- * *Boxes*: the element in which what the boxes on the pages show stands, as the header, the number of
- * the page and what the writer puts in a new box. Each element that is typeset has its own, which
- * stands under it and is not printed in its text. It is made by the first that needs it, and stands
- * last. It is an ordinary element, which can be called something else and be moved: it is known by a
- * mark (`NodeRecord.boxes`).
+ * What the boxes on the pages show, as far as it is made for them: the elements that a document type brings, and what is new
+ * in a box.
  *
  * - **What a document type brings** (`ElementOfType`) stands under one element, made with it when the type is chosen: the
  *   last under what is typeset, called as the type is, *Only in boxes* and folded. It is an ordinary element, known by a
  *   fact that is kept with it (`NodeRecord.ofType`), and what stands in it is the type's. The type brings the
  *   elements that its design names, after the options that were taken. What the type calls each is kept
  *   with it (`given`), and the boxes name it so, so that the type is held as it is.
- * - **A new text** goes in *Boxes*, or in the element that the writer says (*New texts in*).
+ * - **What is new in a box** goes in the element that the writer has said (`NodeRecord.newTextsIn` of what is typeset), under
+ *   what is typeset. Where none is said, or it is there no more, the writer is asked (`new-texts.svelte.ts`).
  *
  * What is here writes in the project and makes no step of undo: whoever calls it does.
  */
@@ -20,7 +18,7 @@ import type { ElementOfType, Template } from '$lib/api/templates';
 import type { LeanSection } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
-import { term } from '$lib/i18n';
+import { t, term } from '$lib/i18n';
 import { writeBody } from '$lib/project/model/blocks';
 import {
   atEnd,
@@ -33,6 +31,7 @@ import type { HeldType } from '$lib/project/model/changing/held-types';
 import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { LOCAL, str } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isOut } from '$lib/project/model/standing';
 import { paragraph, readBody } from '$lib/project/model/text';
 import { newId } from '$lib/util/id';
 import { calledName, documents } from './documents.svelte';
@@ -97,52 +96,71 @@ function childrenOf(project: Project, id: string): string[] {
     .map(([child]) => child);
 }
 
-/** *Boxes* of an element that is typeset, made where it has none, as the last under it. */
-function boxesMade(project: Project, at: string): string {
-  const there = project.boxesOf(at);
-  if (there && project.yNodes.has(there)) return there;
-  const { language } = project.documentOf(at).settings;
-  const siblings = childrenOf(project, at);
-  const id = make(project, at, keyAt(project, siblings, siblings.length), {
-    name: calledIn(language, '@boxes'),
-  });
-  const node = project.yNodes.get(id)!;
-  node.set('boxes', true);
-  node.set('onlyInBoxes', true);
-  return id;
+/** Where what is new in a box is to go: in an element that is there, or in a new one that is called so. */
+export type Place = { element: string } | { name: string };
+
+/** Whether an element can hold what is new in the boxes of `at`: it is that or under it, as the shared document has it now, and is printed. */
+function isPlace(project: Project, at: string, id: unknown): id is string {
+  const seen = new Set<string>();
+  let one = id;
+  while (typeof one === 'string' && !seen.has(one)) {
+    const node = project.yNodes.get(one);
+    if (!node) return false;
+    if (one === at) return true;
+    if (node.get('excluded') === true) return false;
+    seen.add(one);
+    one = node.get('parent');
+  }
+  return false;
 }
 
-/** What *Boxes* of a typeset element is called, or will be when it is made. */
-export function boxesCalled(project: Project, at: string): string {
-  const there = project.node(project.boxesOf(at))?.title.trim();
-  return there || calledIn(project.documentOf(at).settings.language, '@boxes');
-}
-
-/** The element that new texts for the boxes of a typeset one go in, where that is another than its *Boxes*: it is there, and is of what is typeset. */
+/** The element that new texts for the boxes of a typeset one go in, where one is said: it is there, and is of what is typeset. Reactive. */
 export function newTextsIn(project: Project, at: string): string | null {
   const said = project.node(at)?.newTextsIn;
-  const there = said && project.tree(at).depth.has(said);
-  return there && said !== project.boxesOf(at) ? said : null;
+  return said && project.tree(at).depth.has(said) && !isOut(project, at, said) ? said : null;
 }
 
-/** The element that new texts for the boxes of a typeset one go in, which is there from then on. */
-export const placeForNew = (project: Project, at: string): string =>
-  newTextsIn(project, at) ?? project.transact(() => boxesMade(project, at));
+/**
+ * The element that what is new for the boxes of a typeset one goes in: the one that is said, and else `place`, which is said
+ * from then on. A new one is the last under what is typeset, *Only in boxes* and folded.
+ */
+export function placeForNew(
+  project: Project,
+  at: string,
+  place: Place = { name: t('pages-loose-elements') },
+): string {
+  const top = project.yNodes.get(at);
+  const said = top?.get('newTextsIn');
+  if (isPlace(project, at, said)) return said;
+  return project.transact(() => {
+    let id = 'element' in place && isPlace(project, at, place.element) ? place.element : null;
+    if (!id) {
+      const siblings = childrenOf(project, at);
+      const name = ('name' in place && place.name.trim()) || t('pages-loose-elements');
+      id = make(project, at, keyAt(project, siblings, siblings.length), { name });
+      const node = project.yNodes.get(id)!;
+      for (const fact of ['onlyInBoxes', 'collapsed']) node.set(fact, true);
+    }
+    top?.set('newTextsIn', id);
+    return id;
+  });
+}
 
 /**
- * Makes an element for a box of what is typeset, where new texts go: a name in
+ * Makes an element for a box of what is typeset, where new texts go (`under`): a name in
  * words, or `@` and one of the words of documents. Gives its id.
  */
 export function newForBox(
   project: Project,
   at: string,
   of: { name?: string; blocks?: readonly Block[] } = {},
+  under?: string,
 ): string {
   const { language } = project.documentOf(at).settings;
   return project.transact(() => {
-    const under = newTextsIn(project, at) ?? boxesMade(project, at);
-    const siblings = childrenOf(project, under);
-    return make(project, under, keyAt(project, siblings, atEnd(project, siblings)), {
+    const place = under ?? placeForNew(project, at);
+    const siblings = childrenOf(project, place);
+    return make(project, place, keyAt(project, siblings, atEnd(project, siblings)), {
       name: calledIn(language, of.name ?? ''),
       blocks: of.blocks,
     });
@@ -370,9 +388,11 @@ export function takeBrought(
     (children.get(holds) ?? []).every((id) => go.has(id));
   project.transact(() => {
     if (stays.length) {
-      const said = newTextsIn(project, at);
-      const isGoing = !!said && project.pathTo(said).includes(holds!);
-      putUnder(project, stays, said && !isGoing ? said : boxesMade(project, at));
+      // What goes is no place for what stays.
+      const said = project.node(at)?.newTextsIn;
+      if (said && project.pathTo(said).includes(holds!))
+        project.yNodes.get(at)?.delete('newTextsIn');
+      putUnder(project, stays, placeForNew(project, at));
     }
     // What went elsewhere with all under it is no more under what goes.
     const isKept = (id: string) =>

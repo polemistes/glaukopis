@@ -53,8 +53,7 @@
 
   function newText() {
     // The box is there before anything is written in it, as one that is drawn is.
-    const made = adjusting.containNew({}, { empty: true });
-    if (made) onwrite(made);
+    adjusting.containNew({}, { empty: true }, onwrite);
   }
 
   async function newImage() {
@@ -63,8 +62,7 @@
     // Another thing may be taken since it was asked for.
     const now = adjusting.now?.way;
     if (!picture || !taken || !now || !same(now, taken)) return;
-    adjusting.containNew(elementWith(picture));
-    onkeys();
+    adjusting.containNew(elementWith(picture), {}, onkeys);
   }
 
   function pageNumber() {
@@ -72,8 +70,8 @@
     adjusting.containNew(
       { name: '@page-number', blocks: PAGE_NUMBER },
       { same: true, textStyle: 'running' },
+      () => void tick().then(onkeys),
     );
-    void tick().then(onkeys);
   }
 
   const over = $derived([

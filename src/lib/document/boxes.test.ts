@@ -8,7 +8,8 @@ import { buildDocument, leanDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillBody, inlineText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import { newForBox, PAGE_NUMBER, takeBrought } from './boxes';
+import { newForBox, newTextsIn, PAGE_NUMBER, placeForNew, takeBrought } from './boxes';
+import { NewTexts } from './new-texts.svelte';
 import { designAt } from './designs';
 
 const para = (...content: Inline[]): Block => ({
@@ -88,7 +89,7 @@ describe('what a document type brings', () => {
     expect(under(p)).toEqual(['One', ['novel', ['Tittel', 'Sidetall']]]);
     const holds = p.ofTypeIn(PROJECT)!;
     expect(p.node(holds)).toMatchObject({ onlyInBoxes: true, ofType: true, collapsed: true });
-    expect([p.node(holds)!.given, p.boxesOf(PROJECT)]).toEqual([null, null]);
+    expect([p.node(holds)!.given, p.node(PROJECT)!.newTextsIn]).toEqual([null, null]);
     expect(p.blocksOf(boxed(p, 'title'))).toMatchObject([{ content: [{ says: 'title' }] }]);
     // What is added after it, or moved there, stands before it.
     p.addChild(PROJECT, { title: 'Two' });
@@ -126,7 +127,7 @@ describe('what a document type brings', () => {
     // What the new one brings is made anew, under an element of its own.
     expect(under(p)).toEqual([
       'One',
-      ['Boxes', ['Title', 'An owl']],
+      ['Loose elements', ['Title', 'An owl']],
       ['article', ['Title', 'Page number']],
     ]);
     expect([holds, number].map((id) => p.node(id))).toEqual([undefined, undefined]);
@@ -136,7 +137,7 @@ describe('what a document type brings', () => {
     expect(under(p)).toEqual(['One', ['Heads and feet', ['Title', 'Page number', 'An owl']]]);
     p.redo();
     choose(p, held('plain', []));
-    expect(under(p)).toEqual(['One', ['Boxes', ['Title', 'An owl']]]);
+    expect(under(p)).toEqual(['One', ['Loose elements', ['Title', 'An owl']]]);
     expect(p.node(made)).toBeDefined();
   });
 
@@ -146,7 +147,7 @@ describe('what a document type brings', () => {
     const holds = p.ofTypeIn(PROJECT)!;
     p.transact(() => fillBody(p.fragment(holds, 'body')!, 'What stands at the head.'));
     choose(p, held('article', [NUMBER]));
-    expect(under(p)).toEqual(['One', ['Boxes', ['novel']], ['article', ['Page number']]]);
+    expect(under(p)).toEqual(['One', ['Loose elements', ['novel']], ['article', ['Page number']]]);
     expect(p.node(holds)).toMatchObject({ ofType: false, onlyInBoxes: true });
   });
 
@@ -260,23 +261,79 @@ describe('what boxes show and is not in the text', () => {
 });
 
 describe('a new text for a box', () => {
-  it('goes in Boxes, or in the element that the writer says', () => {
+  it('goes in the element that the writer says: one that is there, or a new one, last, only in boxes and folded', () => {
     const { p, one } = book();
+    choose(p, held('novel', [TITLE]));
+    const made = placeForNew(p, PROJECT, { name: ' Beside the text ' });
     newForBox(p, PROJECT, { name: '@page-number', blocks: PAGE_NUMBER });
-    expect(under(p)).toEqual(['One', ['Boxes', ['Page number']]]);
+    expect(under(p)).toEqual(['One', ['novel', ['Title']], ['Beside the text', ['Page number']]]);
+    expect(p.node(made)).toMatchObject({ onlyInBoxes: true, collapsed: true, ofType: false });
+    expect(newTextsIn(p, PROJECT)).toBe(made);
+    // It is said once, and what is said holds.
+    expect(placeForNew(p, PROJECT, { element: one })).toBe(made);
     p.setNewTextsIn(PROJECT, one);
     newForBox(p, PROJECT, { name: 'An owl' });
-    expect(under(p)).toEqual([
-      ['One', ['An owl']],
-      ['Boxes', ['Page number']],
-    ]);
-    // Beside *Boxes*, which stands last; and in it again where the element is gone.
+    expect(under(p)[0]).toEqual(['One', ['An owl']]);
+    // The document itself can be the place: what is made there stands before what is only in boxes.
     p.setNewTextsIn(PROJECT, PROJECT);
     newForBox(p, PROJECT, { name: 'A cat' });
-    expect(under(p).at(-1)).toEqual(['Boxes', ['Page number']]);
+    expect((under(p) as string[]).slice(0, 2)).toEqual([['One', ['An owl']], 'A cat']);
+  });
+
+  it('is asked for anew where that is gone, or is not printed, or stands elsewhere', () => {
+    const { p, one } = book();
+    const owl = p.addChild(one, { title: 'An owl' })!;
+    p.setNewTextsIn(one, owl);
+    choose(p, held('article', []), one);
+    expect(newTextsIn(p, one)).toBe(owl);
+    p.setExcluded(owl, true);
+    expect(newTextsIn(p, one)).toBeNull();
+    p.setExcluded(owl, false);
+    p.move([owl], PROJECT);
+    expect(newTextsIn(p, one)).toBeNull();
+    expect(p.node(placeForNew(p, one))?.title).toBe('Loose elements');
     p.setNewTextsIn(PROJECT, 'gone');
-    newForBox(p, PROJECT, { name: 'A dog' });
-    expect(under(p).at(-1)).toEqual(['Boxes', ['Page number', 'A dog']]);
+    expect(newTextsIn(p, PROJECT)).toBeNull();
+  });
+});
+
+describe('the question where new texts go', () => {
+  it('is asked where nothing is said, and the place is made with what is made, in one step of undo', () => {
+    const { p, one } = book();
+    const newTexts = new NewTexts(p, PROJECT);
+    const made: string[] = [];
+    const make = (typed: string) => {
+      p.checkpoint();
+      p.transact(() => made.push(newForBox(p, PROJECT, { name: typed }, newTexts.under())));
+      p.checkpoint();
+    };
+    expect(newTexts.asksFirst(make)).toBe(true);
+    // Given up, nothing is made.
+    newTexts.asked!(null);
+    expect([newTexts.asked, made, under(p)]).toEqual([null, [], ['One']]);
+    newTexts.asksFirst(make);
+    newTexts.asked!({ name: 'Aside' }, 'An owl');
+    expect(under(p)).toEqual(['One', ['Aside', ['An owl']]]);
+    expect(newTexts.asksFirst(make)).toBe(false);
+    p.undo();
+    expect([under(p), newTexts.isSaid]).toEqual([['One'], false]);
+    newTexts.asksFirst(make);
+    newTexts.asked!({ element: one }, 'A cat');
+    expect(under(p)).toEqual([['One', ['A cat']]]);
+  });
+
+  it('is waited for by who can, and answered holds until something is made', async () => {
+    const { p } = book();
+    const newTexts = new NewTexts(p, PROJECT);
+    const given = newTexts.placed();
+    newTexts.asked!(null);
+    expect(await given).toBe(false);
+    const placed = newTexts.placed();
+    newTexts.asked!({ name: 'Aside' });
+    expect(await placed).toBe(true);
+    expect([newTexts.isSaid, under(p)]).toEqual([true, ['One']]);
+    expect(p.node(newTexts.under())?.title).toBe('Aside');
+    expect(await newTexts.placed()).toBe(true);
   });
 });
 
@@ -287,7 +344,6 @@ describe('a copy', () => {
     choose(p, held('novel', [TITLE]), one);
     const owl = newForBox(p, one, { name: 'An owl' });
     p.sayDesign(one, { 'pages/text/boxes/b1/carries': { element: owl } });
-    p.setNewTextsIn(one, p.boxesOf(one));
     return { p, one, owl };
   }
   const shows = (p: Project, at: string) => {
@@ -300,13 +356,14 @@ describe('a copy', () => {
     const [copy] = p.copy([one], PROJECT);
     expect(shows(p, copy)).toEqual(['An owl', true]);
     expect(p.pathTo(boxed(p, 'title', copy))).toContain(copy);
-    expect(p.node(copy)!.newTextsIn).toBe(p.boxesOf(copy));
+    // Where new texts go is an element of the copy too.
+    expect(p.pathTo(newTextsIn(p, copy)!)).toContain(copy);
 
     const other = book().p;
     const [there] = makePortable(other, portable(p, [one]), { under: PROJECT });
     expect(shows(other, there)).toEqual(['An owl', true]);
     expect(other.pathTo(boxed(other, 'title', there))).toContain(there);
-    expect(other.node(there)!.newTextsIn).toBe(other.boxesOf(there));
+    expect(other.pathTo(newTextsIn(other, there)!)).toContain(there);
   });
 
   it('of what a type brought is the writer’s own, where what has the type was not copied', () => {
@@ -316,8 +373,8 @@ describe('a copy', () => {
     expect(p.node(copy)!.given).toBeNull();
     expect(boxed(p, 'title', one)).toBe(title);
     const other = book().p;
-    const [boxes] = makePortable(other, portable(p, [p.boxesOf(one)!]), { under: PROJECT });
-    expect(other.node(boxes)!.boxes).toBe(false);
+    const [holds] = makePortable(other, portable(p, [p.ofTypeIn(one)!]), { under: PROJECT });
+    expect(other.node(holds)).toMatchObject({ ofType: false, onlyInBoxes: true });
     expect(other.givenIn(PROJECT).size).toBe(0);
   });
 });

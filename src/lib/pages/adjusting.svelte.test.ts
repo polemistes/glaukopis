@@ -1603,9 +1603,16 @@ describe('a text in a box of several pages', () => {
     }
   });
 
-  it('is the same on each where it is new', async () => {
+  it('is the same on each where it is new, and is made once it is said where new texts go', async () => {
     const { adjusting, project, said } = await ofAll();
-    const made = adjusting.containNew({}, { empty: true })!;
+    let made = '';
+    const make = () => adjusting.containNew({}, { empty: true }, (id) => (made = id));
+    expect(make()).toBeNull();
+    adjusting.newTexts.asked!(null);
+    expect([made, said().carries]).toEqual(['', 'nothing']);
+    make();
+    adjusting.newTexts.asked!({ name: 'Aside' });
+    expect(project.node(project.pathTo(made).at(-2)!)?.title).toBe('Aside');
     expect(said()).toMatchObject({ carries: { element: made }, same: true });
     project.undo();
     expect(said()).toEqual({ carries: 'nothing', width: 90, empty: true });

@@ -611,7 +611,7 @@ where the number alone is to stand there.
 - *what it carries* (`Carries`): the running `text`, the `notes`, the `name` or the
   `number` of the element, one `element` or one `figure` by its id, or nothing. The words of a
   head, with the number of the page and other fields, and an image that a box shows, are in such
-  an element, which is written in *Boxes* where nothing else shows it (`Document::boxed`): a design
+  an element, which is *Only in boxes* where nothing else shows it (`Document::boxed`): a design
   says none of them. What is seen of an image and in which colours is said of that (`style` of
   the box, for what is in it);
 - *what becomes of an element on the next page* (`same`): it goes on there, or it is the same on

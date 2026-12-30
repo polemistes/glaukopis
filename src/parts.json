@@ -444,6 +444,7 @@
       "kinds-of-types.ts",
       "kinds-said.ts",
       "levels.ts",
+      "new-texts.svelte.ts",
       "own-types.ts",
       "papers.ts",
       "profiles.ts",

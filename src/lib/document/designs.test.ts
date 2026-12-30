@@ -57,7 +57,7 @@ describe('how the pages of a document are asked for', () => {
   it('has what holds within an element that a boxed text stands in said within that text, which stands by itself on the pages', () => {
     const { p, part, tides } = book();
     const head = newForBox(p, PROJECT, { name: 'Head' });
-    const boxes = p.boxesOf(PROJECT)!;
+    const boxes = p.node(PROJECT)!.newTextsIn!;
     const shown = (id: string) => ({ 'pages/text/boxes/head/carries': { element: id } });
     sayDesignIn(p, PROJECT, shown(head));
     sayDesignIn(p, PROJECT, { ...size(9), 'pages/text/inner': 20 }, boxes);

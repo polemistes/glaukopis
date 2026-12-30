@@ -11,12 +11,21 @@ import { paragraph } from '$lib/project/model/text';
 import { sameOnMany } from '../boxes/same';
 import { giveToBox } from '../through/dropping';
 
+/** The element whose text the first letters in a box go in: the one that it contains, or where the text of the document runs the document itself; nothing where one is to be made. */
+function textOf(project: Project, at: string, box: MapBox): string | null {
+  const there = box.carries === 'text' ? at : box.carries === 'element' ? box.said : undefined;
+  return there && project.fragment(there, 'body') ? there : null;
+}
+/** Whether an element is made for the first letters in a box, which goes where new texts do. */
+export const isMadeFor = (project: Project, at: string, box: MapBox): boolean =>
+  !textOf(project, at, box);
+
 /**
  * The first letters written in a box of the document `at` that has no text, as part of a change, or
  * none, where something else is to be put there:
  * they are put in the element that it contains, or where the text of the document
  * runs in the document itself. Where it contains nothing an element is made of them, where new
- * texts go (`document/boxes.ts`), which it contains from then on, the same on each page where it is on many. Gives the element; nothing where
+ * texts go (`under`, asked only then), which it contains from then on, the same on each page where it is on many. Gives the element; nothing where
  * there is a text already.
  */
 export function writtenInBox(
@@ -25,10 +34,11 @@ export function writtenInBox(
   map: PageMap,
   box: MapBox,
   first: string,
+  under: () => string,
 ): string | null {
   const blocks = [paragraph(first ? [{ kind: 'text', text: first, marks: {} }] : [])];
-  const there = box.carries === 'text' ? at : box.carries === 'element' ? box.said : undefined;
-  const body = there ? project.fragment(there, 'body') : null;
+  const there = textOf(project, at, box);
+  const body = there && project.fragment(there, 'body');
   if (there && body) {
     if (!project.node(there)?.empty) return null;
     project.transact(() => {
@@ -37,7 +47,7 @@ export function writtenInBox(
     });
     return there;
   }
-  const element = newForBox(project, at, { blocks });
+  const element = newForBox(project, at, { blocks }, under());
   // A first letter has room in any box: where that is on many pages it is the same on each.
   giveToBox(
     project,

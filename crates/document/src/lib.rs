@@ -835,8 +835,8 @@ pub struct Document {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<Part>,
     pub sections: Vec<Section>,
-    /// What only boxes on its pages show, and is in none of its texts: elements in *Boxes*, or that stand under
-    /// one that is not printed. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from
+    /// What only boxes on its pages show, and is in none of its texts: elements that are *Only in boxes*, or stand under
+    /// one that is so. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from
     /// level 1. A file without pages has of it what is the same at the head
     /// or the foot of every page, and nothing else.
     #[serde(skip_serializing_if = "Vec::is_empty")]

@@ -91,7 +91,7 @@ export interface TemplateSummary {
 
 /**
  * An element that a document type brings with it, for a box of its design: a document that is given the type is
- * given it, in *Boxes*.
+ * given it, under one element.
  */
 export interface ElementOfType {
   /** The boxes of the design name it so. */

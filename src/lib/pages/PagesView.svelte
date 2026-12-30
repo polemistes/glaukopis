@@ -111,7 +111,7 @@
   import Numbers from './numberings/Numbers.svelte';
   import { NumbersOnPages } from './numberings/on-pages.svelte';
   import { Taking, type Point } from './taking.svelte';
-  import { newForBox } from '$lib/document/boxes';
+  import { newForBox, newTextsIn } from '$lib/document/boxes';
   import { elementWith, type PictureOf } from './adding/picture';
   import { drawBox, drawnIn, type Rect } from './drawn-boxes';
   import { layPage } from './laying';
@@ -131,7 +131,7 @@
     type Way,
   } from './ways';
   import { followable } from './leading';
-  import { nameByWords, writtenInBox } from './writing/made';
+  import { isMadeFor, nameByWords, writtenInBox } from './writing/made';
   import { textSaid } from './through/going-on';
   import Pen from './writing/Pen.svelte';
   import { printedBy } from './writing/printed';
@@ -153,6 +153,7 @@
   import { isOpen } from './shapes/runs';
   import AllPages from './all/AllPages.svelte';
   import { AllShown } from './all/shown.svelte';
+  import NewTextsAsked from './boxes/NewTextsAsked.svelte';
   import Marks from './told/Marks.svelte';
   import { Telling } from './told/telling.svelte';
   import Words from './told/Words.svelte';
@@ -762,9 +763,15 @@
     const map = pages.mapNow(page);
     const box = map?.boxes.find((one) => one.name === name);
     let made: string | null = null;
-    if (map && box) adjusting.change(() => (made = writtenInBox(project, at, map, box, text)));
+    const under = () => adjusting.newTexts.under();
+    if (map && box)
+      adjusting.change(() => (made = writtenInBox(project, at, map, box, text, under)));
     if (made && map && box && textSaid(project, at, map, box).heading === true) headed.add(made);
     return made;
+  };
+  writing.asks = ({ page, box: name }, then) => {
+    const box = pages.mapNow(page)?.boxes.find((one) => one.name === name);
+    return !!box && isMadeFor(project, at, box) && adjusting.newTexts.asksFirst(then);
   };
   writing.printed = printedBy(adjusting);
   /** Elements made in a box that prints the name of what it contains, which would have their first words twice. */
@@ -1303,7 +1310,7 @@
         return name;
       },
       drawn: () => drawnIn(project),
-      // An element made for a box, where new texts go, with words in it or an image of the library; and *Boxes*.
+      // An element made for a box, where new texts go and nothing is asked, with words in it or an image of the library; and those that are there for boxes: of the type, and what is new.
       forBox: (name: string, has: string | PictureOf) =>
         newForBox(
           project,
@@ -1317,7 +1324,7 @@
         project.checkpoint();
       },
       inBoxes: () =>
-        [project.ofTypeIn(at), project.boxesOf(at)]
+        [project.ofTypeIn(at), newTextsIn(project, at)]
           .flatMap((of) => project.tree().children.get(of ?? '') ?? [])
           .map((id) => ({
             id,
@@ -1799,6 +1806,9 @@
             sizes={pages.pages}
             middle={() => ({ page, ...middleOf(page) })}
           />
+          {#if adjusting.newTexts.asked}
+            <NewTextsAsked newTexts={adjusting.newTexts} about={adjusting.about} />
+          {/if}
           <Through
             {project}
             {projectId}

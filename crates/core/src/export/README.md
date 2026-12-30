@@ -33,7 +33,7 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 
 ## What must be kept
 
-- **What stands at the head and the foot of the pages** is what the elements in *Boxes* say that a
+- **What stands at the head and the foot of the pages** is what the elements say that are only in boxes and that a
   box shows alike on every page (`Document::boxed`, `margins` in `form/read.rs`). Nothing else of
   those elements is in a file.
 - **A caption is the paragraph that the writer wrote**, kept with what it is of by the rule of the pages (`kept` in

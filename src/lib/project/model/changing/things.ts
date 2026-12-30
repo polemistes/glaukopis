@@ -41,7 +41,7 @@ export interface ElementPicture {
   width?: number | null;
 }
 
-/** Where a new element goes: after one, among what stands with it; or under one, at a place among what is under it, at the end where none is given, before *Boxes*. */
+/** Where a new element goes: after one, among what stands with it; or under one, at a place among what is under it, at the end where none is given, before what is *Only in boxes*. */
 export type ThingPlace = { after: string } | { under: string; index?: number };
 
 /** What a new element is made with: its name, and what it remembers. */

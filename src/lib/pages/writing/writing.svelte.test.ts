@@ -668,14 +668,28 @@ describe('several paragraphs that are marked', () => {
   });
 });
 
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};
+
 describe('a box that has no text', () => {
+  /** Asked where new texts go, the writer takes what is chosen from the start. */
+  const answered = async (target: HTMLElement, settled: (ms?: number) => Promise<void>) => {
+    await settled();
+    const [ok] = [...target.querySelectorAll<HTMLElement>('dialog footer .button.primary')];
+    ok.click();
+    await settled(30);
+  };
   const box: MapBox = {
     ...{ name: 'side', carries: 'nothing', path: 'pages/text/boxes/side', order: 1 },
     ...{ x: 160, y: 40, width: 30, height: 60, things: [] },
   };
-  it('is written in: an element is made in Boxes with the first letter, and named by its first words when it is left', async () => {
+  it('is written in: it is asked where new texts go, an element is made there with the first letters, and named by its first words when it is left', async () => {
     const { click, target, project, cursor, settled, type, panel, key, text } = await setUp([box]);
-    const made = () => project.tree().children.get(project.boxesOf(PROJECT) ?? '') ?? [];
+    const made = () => project.tree().children.get(project.node(PROJECT)!.newTextsIn ?? '') ?? [];
     // It is a box of all pages.
     project.sayDesign(PROJECT, { 'pages/text/boxes/side/width': 30 });
     project.checkpoint();
@@ -701,7 +715,19 @@ describe('a box that has no text', () => {
     core.boxes = [box];
     pen.value = 'O';
     pen.dispatchEvent(new Event('input', { bubbles: true }));
+    await settled();
+    // Nothing is made until it is answered, and what is typed meanwhile comes after the first letter.
+    const asked = target.querySelector('[data-new-texts-asked]')!;
+    expect(made()).toEqual([]);
+    const types = (key: string) =>
+      asked.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    types('h');
+    types('Enter');
     const [id] = made();
+    expect([text(id), project.node(project.node(PROJECT)!.newTextsIn!)?.title]).toEqual([
+      ['Oh'],
+      'Loose elements',
+    ]);
     core.boxes = [{ ...box, carries: 'element', said: id }];
     await settled(30);
     // A first letter has room in it: so it is the same on each.
@@ -710,8 +736,7 @@ describe('a box that has no text', () => {
       'pages/text/boxes/side/carries': { element: id },
       'pages/text/boxes/side/same': true,
     });
-    expect(cursor()).toEqual([1, 165, 40]);
-    await type('h, the sea, and all that is in it');
+    await type(', the sea, and all that is in it');
     expect(project.node(id)?.title).toBe('');
     // The name is no step of undo, however long one waits: what was undone before can be redone, and the first then takes
     // back what was written last.
@@ -740,7 +765,8 @@ describe('a box that has no text', () => {
     const pen = target.querySelector<HTMLTextAreaElement>('[data-pen="empty"]')!;
     pen.value = 'O';
     pen.dispatchEvent(new Event('input', { bubbles: true }));
-    const [id] = project.tree().children.get(project.boxesOf(PROJECT)!)!;
+    await answered(target, settled);
+    const [id] = project.tree().children.get(project.node(PROJECT)!.newTextsIn!)!;
     core.boxes = [{ ...box, carries: 'element', said: id }];
     await settled(30);
     await type('h, the sea');
@@ -758,8 +784,8 @@ describe('a box that has no text', () => {
     const getData = (type: string) => (type === 'text/plain' ? words : '');
     Object.assign(paste, { clipboardData: { types: ['text/plain'], getData, files: [] } });
     pen.dispatchEvent(paste);
-    await settled(30);
-    const [id] = project.tree().children.get(project.boxesOf(PROJECT)!)!;
+    await answered(target, settled);
+    const [id] = project.tree().children.get(project.node(PROJECT)!.newTextsIn!)!;
     expect([paste.defaultPrevented, text(id)]).toEqual([
       true,
       ['Saturday', 'The hall opens#at ten', 'Sunday'],
@@ -782,7 +808,7 @@ describe('a box that has no text', () => {
     pen.dispatchEvent(new Event('input', { bubbles: true }));
     await settled(30);
     await type('h');
-    expect([text(id), project.boxesOf(PROJECT), project.node(id)?.title]).toEqual([
+    expect([text(id), project.node(PROJECT)!.newTextsIn, project.node(id)?.title]).toEqual([
       ['Oh'],
       null,
       'Aside',

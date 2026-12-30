@@ -169,7 +169,7 @@ export interface ExportDocument {
   parts: ExportPart[];
   sections: ExportSection[];
   /**
-   * What only boxes on its pages show, and is in none of its texts: elements in *Boxes*, or that stand under one
+   * What only boxes on its pages show, and is in none of its texts: elements that are *Only in boxes*, or stand under one
    * that is not printed. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from level 1.
    */
   boxed?: ExportSection[];

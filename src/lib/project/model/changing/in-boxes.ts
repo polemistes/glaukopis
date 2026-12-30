@@ -265,12 +265,6 @@ export const inBoxesChanges = {
     return out;
   },
 
-  /** *Boxes* of an element that is typeset, whatever it is called: of several, the first in the tree; nothing where it has none. */
-  boxesOf(this: Project, at: string): string | null {
-    const is = (id: string) => id !== at && !!this.nodes.get(id)?.boxes && ofWhom(this, id) === at;
-    return this.tree(at).sequence.find(is) ?? null;
-  },
-
   /** The elements that boxes on the pages of `at` name, by their ids and in the order of the tree. */
   elementsOnPages(this: Project, at: string): string[] {
     const named = this.namedOnPages(at);

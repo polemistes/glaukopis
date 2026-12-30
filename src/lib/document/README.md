@@ -11,7 +11,8 @@ there are, and what a document reads of the one it holds.
 | --- | --- |
 | `documents.svelte.ts` | What is typeset (`isTypeset`, `typesetAt`), the types and styles of the computer, and what is asked of a document: `holderOf`, `typeAt`, `templateUsed`, `documentRequest` |
 | `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
-| `boxes.ts` | What a type brings for the boxes on the pages: made under one element that is called as the type and known by a fact (`ofType`), and let go again; and *Boxes*, in which new texts go |
+| `boxes.ts` | What a type brings for the boxes on the pages: made under one element that is called as the type and known by a fact (`ofType`), and let go again; and what is new in a box, in the element that is said to have it (`newTextsIn`) |
+| `new-texts.svelte.ts` | Where what is new in a box goes, asked for the first time that something is made for one: whoever makes it asks first, and has the place said in the change that makes it |
 | `designs.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`) |
 | `choices.ts`, `held-choices.ts` | *Choices*: what an option says of a design and which one a design has, as plain functions; and those that a document holds with its type, made, called something, changed and chosen |
 | `words.ts` | Words in the language of the document, said with an @ (`@figure`) |

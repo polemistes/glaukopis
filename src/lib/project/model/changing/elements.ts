@@ -87,7 +87,7 @@ export function makeNode(
 }
 
 /** What is said of an element that a document type brought, or that holds what one brought: it is of what has the type, and not of another that it comes to stand in. */
-export const OF_THE_TYPESET = ['boxes', 'ofType', 'given'] as const;
+export const OF_THE_TYPESET = ['ofType', 'given'] as const;
 
 /**
  * Whether what is kept of an element under a key is not copied as it stands: its content, what documents of before said of
@@ -221,7 +221,7 @@ const isOfAnother = (p: Project) => (id: string) => !p.node(id)?.document.templa
 export const elementChanges = {
   /**
    * Adds an element under another. `index` is its place among the children,
-   * at the end when absent, before *Boxes*; `pos` where it stands, relative to its parent,
+   * at the end when absent, before what is *Only in boxes* there; `pos` where it stands, relative to its parent,
    * when it is not to be placed automatically.
    */
   addChild(
@@ -347,7 +347,7 @@ export const elementChanges = {
     });
   },
 
-  /** Says in which element new texts for the boxes of one that is typeset go; with nothing, in its *Boxes*. */
+  /** Says in which element what is new in the boxes of one that is typeset goes; with nothing, it is asked. */
   setNewTextsIn(this: Project, id: string, element: string | null) {
     set(this, id, 'newTextsIn', element, null);
   },
@@ -649,7 +649,7 @@ export const elementChanges = {
   },
 
   /**
-   * A branch made whole under an element, at the end of what is under it, before *Boxes*,
+   * A branch made whole under an element, at the end of what is under it, before what is *Only in boxes*,
    * in one step that undo takes back as one: for a document that is brought
    * in. The first of the parts is the top of the branch; every other says
    * which part it stands under, by the place of that part in the list, and

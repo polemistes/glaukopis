@@ -203,11 +203,6 @@ export interface NodeRecord {
   excluded: boolean;
   /** *Only in boxes*: it and all under it are in no running text, and each is printed where a box shows it. An element is one of the two or neither. */
   onlyInBoxes: boolean;
-  /**
-   * It is *Boxes* of what is typeset over it, whatever it is called: what boxes on the pages show stands in it, where
-   * the writer does not say otherwise (`document/boxes.ts`).
-   */
-  boxes: boolean;
   /** It holds what a document type brought for what is typeset over it, whatever it is called (`document/boxes.ts`). */
   ofType: boolean;
   /**
@@ -215,7 +210,7 @@ export interface NodeRecord {
    * made it.
    */
   given: string | null;
-  /** Of what is typeset: the element that new texts of its boxes go in, by its id; nothing where that is *Boxes*. */
+  /** Of what is typeset: the element that what is new in its boxes goes in, by its id; nothing where the writer has not said it yet (`document/new-texts.svelte.ts`). */
   newTextsIn: string | null;
   /** Where the element was copied from. */
   origin: Origin | null;

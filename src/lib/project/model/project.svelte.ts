@@ -1316,7 +1316,6 @@ export class Project {
       as: str(n.get('as')) || null,
       excluded: n.get('excluded') === true,
       onlyInBoxes: n.get('onlyInBoxes') === true,
-      boxes: n.get('boxes') === true,
       ofType: n.get('ofType') === true,
       given: str(n.get('given')) || null,
       newTextsIn: str(n.get('newTextsIn')) || null,

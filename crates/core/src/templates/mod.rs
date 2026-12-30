@@ -292,7 +292,7 @@ impl ElementOfType {
     }
 }
 
-/// What a document has in *Boxes* that was given a type that comes with the program: the elements that this brings.
+/// What a document has for its boxes that was given a type that comes with the program: the elements that this brings.
 #[cfg(test)]
 pub(crate) fn brought(id: &str) -> Vec<crate::document::Section> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");

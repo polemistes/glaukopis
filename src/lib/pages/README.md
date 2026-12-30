@@ -244,7 +244,7 @@ size* leads to *Size*, and *header* to *Add text box*. What is called just what 
 its name. The palette of Ctrl+K is another search, of what has keys.
 
 **Where an image goes that is put on the pages** is one rule, in `adding/into.ts`, whichever way it comes: into a text where the cursor is, or where it is let go of, also in a cell of a table; into a box
-that is selected, or that it is let go of on; and else into a box of its own, with an element in *Boxes*, as one that is drawn has wherever that is. So are a table and an equation
+that is selected, or that it is let go of on; and else into a box of its own, with an element where new texts go, as one that is drawn has wherever that is. So are a table and an equation
 pasted. In a text it stands between two paragraphs, and never in a place of its own on the page, which it is given by dragging it there. Where one writes, a paste by the menu is given to the editor as that of the key is (`Writing.paste`).
 
 **What is copied** (`copying.ts`) is held for the whole window (`clip.svelte.ts`), and holds nothing of the project it came
@@ -287,8 +287,9 @@ the page is of, and an image of a text that was given a place on the page (`figu
 number of a page and a mark that is on every page are elements as any other, with a field or an image
 in them.
 
-- **What a box needs for itself stands in *Boxes*** (`document/boxes.ts`), or where the
-  writer says that new texts go; what a story or a chapter is stands where it belongs in the tree, and has a box all the same. What a document type calls those that it brought is kept with them,
+- **What is new in a box goes where the writer says** (`document/boxes.ts`), and it is asked the first time that something is made for
+  one (`boxes/NewTextsAsked.svelte`, by `Adjusting.newTexts`): whoever makes something asks before it does, and goes on once it is
+  answered. Letters that are typed meanwhile come after the first; what a story or a chapter is stands where it belongs in the tree, and has a box all the same. What a document type calls those that it brought is kept with them,
   and the design names them so; the engine and its maps tell of each by its own id.
 - **A text stands in one place only**, and what a box shows is out of every other text by that alone (`project/model/standing.ts`): of
   the main text, and of what another box shows that it stands under. `elementsOf` in `boxes/contained.ts` says which are free for a

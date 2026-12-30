@@ -14,7 +14,7 @@
  * their keys, with all that the document says otherwise laid in by the core and
  * with its row of pages, those laid by hand among them, without what is said
  * within one element or follows the text; the numberings of its topmost element
- * that the writer ticks, which its design has from then on; the elements in *Boxes* that its
+ * that the writer ticks, which its design has from then on; the elements that are there for its boxes and that these
  * boxes show, with the images in them; the writer's own kinds of paragraph and
  * of words; and the fonts it carries that the design, an option of its choices or those kinds name, by
  * their hashes.
@@ -38,7 +38,7 @@ import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { documentWord } from '$lib/i18n';
 import { partOf } from '$lib/project/model/parts';
 import { subtree } from '$lib/project/model/tree';
-import { elementOf } from './boxes';
+import { elementOf, newTextsIn } from './boxes';
 import { optionDesigns, savedChoices } from './choices';
 import { asStep } from '$lib/project/model/design-paths';
 import { levelsAt } from './levels';
@@ -55,7 +55,7 @@ export interface OfDocument {
   style: string;
   /** Its design whole, as a type holds it. */
   design: Design;
-  /** The elements in *Boxes* that its boxes show, and those of the options of its choices. */
+  /** The elements that are there for its boxes and that these show, and those of the options of its choices. */
   elements: ElementOfType[];
   /** Its choices, whose boxes show those too. */
   choices: Choice[];
@@ -266,7 +266,7 @@ function* carryingIn(design: Design): Generator<{ path: string; box: Record<stri
 
 /**
  * The elements that the boxes of a design show, for a type to bring: those in
- * *Boxes* of the document, each by the name that the design has for it. A box
+ * the element of its type, and those that are where new texts go, each by the name that the design has for it. A box
  * that shows an element which stands elsewhere, or an image in the text, is
  * for the writer of the next document to fill: it waits for one in the type,
  * and what it showed is said by this document alone (`kept`).
@@ -274,7 +274,7 @@ function* carryingIn(design: Design): Generator<{ path: string; box: Record<stri
 function elementsForType(project: Project, at: string, type: Template, whole: Design) {
   const design = structuredClone(whole);
   const given = project.givenIn(at);
-  const holders = [project.ofTypeIn(at), project.boxesOf(at)];
+  const holders = [project.ofTypeIn(at), newTextsIn(project, at)];
   const kept: DesignChanges = {};
   const elements = new Map<string, ElementOfType>();
   const ofType = (name: string) => type.elements?.find((one) => one.id === name);
@@ -412,7 +412,7 @@ export async function saveOwnType(
     );
     // One that the type had before and has no more is not said to be off.
     for (const [id] of inDesign(of.design)) if (isLeft(id)) project.turnNumbering(at, id, true);
-    // Its options go on showing what they show, also what stands elsewhere than in Boxes.
+    // Its options go on showing what they show, also what stands elsewhere in the document.
     const choices = savedChoices(of.type.choices ?? []);
     const held = { ...type, ...(choices.length ? { choices } : {}) };
     project.holdType(at, { type: held, design: made.design ?? of.design }, true);

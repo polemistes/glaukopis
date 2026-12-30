@@ -488,20 +488,19 @@ export function labelItems(project: Project, ids: string[]): MenuItem[] {
 }
 
 /**
- * *New texts here* for the menu of an element: what the writer writes in a new box of what is typeset over it goes in it,
- * and in *Boxes* again where that is turned off. It is checked at *Boxes* where nothing else is said.
+ * *New texts here* for the menu of an element: what is new in a box of what is typeset over it goes in it. Turned off, it is
+ * asked anew the next time that something is made for a box.
  */
 function newTextsHere(project: Project, one: NodeRecord): MenuItem {
   const of = one.id === PROJECT ? PROJECT : typesetOver(project, one.id);
-  const said = newTextsIn(project, of);
-  const here = said ? said === one.id : project.boxesOf(of) === one.id;
+  const here = newTextsIn(project, of) === one.id;
   return {
     label: t('project-new-texts-here'),
     icon: SquarePen,
     checked: here || undefined,
     action: () => {
       project.checkpoint();
-      project.setNewTextsIn(of, here || one.boxes ? null : one.id);
+      project.setNewTextsIn(of, here ? null : one.id);
       project.checkpoint();
     },
   };

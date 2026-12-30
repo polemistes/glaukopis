@@ -47,7 +47,7 @@ export interface OrgElement {
   ofType: boolean;
   /** What the document type that it came with calls it; null where the writer made it. */
   given: string | null;
-  /** The element that new texts of its boxes go in, by its id; null where that is *Boxes*. */
+  /** The element that what is new in its boxes goes in, by its id; null where none is said. */
   newTextsIn: string | null;
   origin: string | null;
   pos: Position | null;

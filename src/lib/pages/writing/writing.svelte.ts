@@ -179,6 +179,8 @@ export class Writing implements Writer, Follows {
   editor: () => EditorView | undefined = () => undefined;
   /** What puts the first letters in a box, in an element that is made of them where there is none: gives the element. */
   makes: (at: Empty, text: string) => string | null = () => null;
+  /** Whether it is asked first where new texts go, before an element is made for what is to stand there: then it goes on once that is answered, with what was typed meanwhile. */
+  asks: (at: Empty, then: (typed: string) => void) => boolean = () => false;
   /** What is pasted there may be for the box itself, as an image is, and no text in it: whether it was. */
   pastes: (at: Empty, data: DataTransfer) => boolean = () => false;
   /** An element that was made here is named by its first words when it is left. */
@@ -1135,16 +1137,26 @@ export class Writing implements Writer, Follows {
     return true;
   }
 
-  /** The first letters in it, or none where a field is to stand there: an element is made of them, and the cursor goes on after them. */
-  first(text: string) {
+  /**
+   * The first letters in it, or none where something else is to stand there: an element is made of them, and the cursor goes on after
+   * them; then something can be done there. It may be asked first where new texts go: what was typed meanwhile comes after them.
+   */
+  first(text: string, then: () => void = () => {}) {
     const { empty } = this;
-    const element = empty && this.makes(empty, text);
-    if (!empty || !element) return;
+    if (!empty) return;
+    const goOn = (typed: string) => {
+      this.empty = empty;
+      this.first(text + typed, then);
+    };
+    if (this.asks(empty, goOn)) return;
+    const element = this.makes(empty, text);
+    if (!element) return;
     this.#goInto({ element, part: 'body' }, 'end', { page: empty.page, box: empty.box });
     // Until it is on the page, the cursor stands where the first letter does.
     if (this.head) this.#lines = { of: keyOf(this.head), lines: [empty.line] };
     this.#made = element;
     this.#pages.written();
+    then();
   }
 
   /** Something is pasted there before anything is written: an element is made for it, and takes it as any text does, with its paragraphs. Whether it could be. */
@@ -1152,11 +1164,11 @@ export class Writing implements Writer, Follows {
     const data = event.clipboardData;
     if (!data?.types.length || !this.empty) return false;
     if (this.pastes(this.empty, data)) return true;
-    this.first('');
-    const html = data.getData('text/html');
-    return this.with((view) =>
-      html ? view.pasteHTML(html, event) : view.pasteText(data.getData('text/plain'), event),
-    );
+    const [html, text] = ['text/html', 'text/plain'].map((of) => data.getData(of));
+    const put = (view: EditorView) =>
+      html ? view.pasteHTML(html, event) : view.pasteText(text, event);
+    this.first('', () => void this.with(put));
+    return true;
   }
 
   // ---- by the keys that go by lines ----

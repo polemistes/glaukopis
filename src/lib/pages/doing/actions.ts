@@ -514,15 +514,16 @@ export const ACTIONS = {
         ? !!lent.writing.empty && isTaken(lent, on)
         : on.thing === 'onward' || takesField(lent),
     run: ({ writing }) => {
-      if (writing.empty) writing.first('');
-      writing.with((view) => {
+      const choose = (view: EditorView) => {
         const at = writing.seen();
         const { inLine, printed } = writing;
         const fields = inLine ? (printed?.fields(inLine.onward) ?? []) : [];
         const put = (field: FieldOf) => (putField(view, field, fields), view.focus());
         const items = fields.map((field) => ({ label: field.name, action: () => put(field) }));
         if (at) openMenu(at, inLine ? items : fieldItems(view));
-      });
+      };
+      if (writing.empty) writing.first('', () => void writing.with(choose));
+      else writing.with(choose);
     },
   },
   insertNumber: {

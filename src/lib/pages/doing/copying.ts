@@ -26,7 +26,6 @@ import {
   type Step,
 } from '$lib/api/pages';
 import type { Block, Inline } from '$lib/api/text';
-import { placeForNew } from '$lib/document/boxes';
 import { thingLeaves } from '$lib/editor/things-moved';
 import {
   makePortable,
@@ -284,17 +283,34 @@ class Making {
     this.at = at;
   }
 
-  /** Has it a place where new elements go, before the change that makes them. */
-  begin(all: readonly (BoxHeld | ThingHeld)[]) {
-    if (all.some((one) => one.is === 'thing' || one.text))
-      this.#under = placeForNew(this.project, this.at);
+  /**
+   * Asks where new texts go, where something is made anew of what is held and that is not said: whether it can be done.
+   * What is asked is `needs`.
+   */
+  async asks({ newTexts }: On['adjusting'], needs: boolean): Promise<boolean> {
+    if (!needs) return true;
+    if (!(await newTexts.placed())) return false;
+    this.#place = () => newTexts.under();
+    return true;
+  }
+  #place: (() => string) | null = null;
+
+  /** Has it the place where new elements go, in the step of undo that makes them. */
+  begin() {
+    this.#under = this.#place?.() ?? null;
   }
 
   /** An element made anew, where new texts go; with `keepThings`, what stands in it is what was cut. */
-  element(of: Portable, keepThings = false): string | null {
-    if (!this.#under) return null;
+  element(of: Portable, keepThings = false, under = this.#under): string | null {
+    if (!under) return null;
     const how = { keepThings, ids: this.ids };
-    return makePortable(this.project, of, { under: this.#under }, null, how)[0] ?? null;
+    return makePortable(this.project, of, { under }, null, how)[0] ?? null;
+  }
+
+  /** Whether a box shows the element itself again, and not a copy: one that goes on elsewhere, or what was cut, where nothing else has got it since. */
+  isAgain({ text }: BoxHeld, cut: boolean, free: (id: string) => boolean): boolean {
+    if (!text || !this.isHere(text.id)) return false;
+    return !text.whole || (cut && (text.goesOn || free(text.id)) && !this.#given.has(text.id));
   }
 
   /** Whether an element can be shown on these pages as it is: another of the document that is typeset by itself has not what stands here, nor this one what stands there. */
@@ -303,13 +319,11 @@ class Making {
   }
 
   /** What a box contains again. */
-  carries({ carries, text }: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
+  carries(box: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
+    const { carries, text } = box;
     if (!text) return { carries, ...(typeof carries === 'object' ? { empty: true } : {}) };
-    const { id, portable: of, whole, goesOn } = text;
-    const isHere = this.isHere(id);
-    // What was cut is the same again, where nothing else has got it since; a text that goes on, goes on.
-    const back = cut && (goesOn || free(id)) && !this.#given.has(id);
-    const again = isHere && (!whole || back);
+    const { id, portable: of } = text;
+    const again = this.isAgain(box, cut, free);
     if (again) this.#given.add(id);
     const element = again ? id : this.element(of);
     return element ? { carries: { element } } : { carries: 'nothing', empty: true };
@@ -333,7 +347,8 @@ class Making {
 
   /** The blocks of a thing, to be put into a text of this document: with what it brings of works, kinds and files. */
   blocks(of: Portable, keepThings = false): Block[] {
-    const made = this.element(of, keepThings);
+    // It is made to be read, and is there no longer.
+    const made = this.element(of, keepThings, this.at);
     const body = made ? this.project.fragment(made, 'body') : null;
     const blocks = body ? readBody(body) : [];
     if (made) this.project.remove([made]);
@@ -440,15 +455,22 @@ function goesFor(
 }
 
 /** Puts an image, a table or an equation into a box, or into the text that stands in it. One step of undo. */
-function pasteInto(on: On, page: number, { box, into }: Goes, one: ThingHeld, held: Held): Put {
+async function pasteInto(
+  on: On,
+  page: number,
+  { box, into }: Goes,
+  one: ThingHeld,
+  held: Held,
+): Promise<Put | null> {
   const { project, at, adjusting } = on;
   const same = isSame(project, held, one);
   const making = new Making(project, at);
   const again = (element: string) =>
     same && sayAgain({ project, from: held.from.project }, element, one);
   let thing: string | undefined;
+  if (!(await making.asks(adjusting, !into && !isPictureBox(box)))) return null;
   project.checkpoint();
-  making.begin([one]);
+  making.begin();
   if (into) {
     const blocks = making.blocks(one.portable, same);
     blocksInto(project, into, blocks);
@@ -501,11 +523,14 @@ async function pasteThings(
   const last = await Promise.all(
     all.map((one) => (one.is === 'box' ? lastOf(on, map, one.carries) : {})),
   );
+  const free = (id: string) => !(id in pages.boxed);
+  const isMade = (one: BoxHeld | ThingHeld) =>
+    one.is === 'thing' || (!!one.text && !making.isAgain(one, held.cut, free));
+  if (!(await making.asks(on.adjusting, all.some(isMade)))) return null;
   // One after another, so that each finds what was made before it: between the two marks they are one step of undo.
   project.checkpoint();
   lay();
-  making.begin(all);
-  const free = (id: string) => !(id in pages.boxed);
+  making.begin();
   all.forEach((one, i) => {
     const rect = stands(one.rect);
     const order = inFront(map) + i;
@@ -549,20 +574,31 @@ async function pastePage(
   const made = laid && ownDesignIn(laid);
   if (!laid || !made) return null;
   const making = new Making(project, at);
-  project.checkpoint();
-  making.begin([...had.values()]);
   const boxes = { ...(design.boxes as Record<string, unknown> | undefined) };
   // The texts first, those with the most in them before what may stand in one of them.
   const many = (name: string) => manyOf(had.get(name)!);
-  const names = Object.keys(boxes).filter((name) => had.has(name));
-  for (const name of names.sort((a, b) => many(b) - many(a))) {
-    const [one, said] = [had.get(name)!, boxes[name]];
-    const { carries } = (said ?? {}) as BoxSaid;
+  const isSameOnPages = (name: string) => (boxes[name] as BoxSaid).same === true;
+  const names = Object.keys(boxes).filter((name) => {
+    const one = had.get(name);
+    if (!one) return false;
+    const { carries } = (boxes[name] ?? {}) as BoxSaid;
     // The core tells what named something as waiting, to be told what it contains.
     const waits = typeof carries === 'object' && Object.values(carries).includes('');
     // One that waited for something on the page that was copied waits here too.
-    if (!waits || (one.is === 'box' && !one.text)) continue;
-    const again = making.onPage(one, (said as BoxSaid).same === true);
+    return waits && (one.is === 'thing' || !!one.text);
+  });
+  const isMade = (name: string) => {
+    const one = had.get(name)!;
+    if (one.is === 'thing') return true;
+    const isThere = isSameOnPages(name) && making.isHere(one.text!.id);
+    return !isThere && !making.isAgain(one, false, () => false);
+  };
+  if (!(await making.asks(on.adjusting, names.some(isMade)))) return null;
+  project.checkpoint();
+  making.begin();
+  for (const name of names.sort((a, b) => many(b) - many(a))) {
+    const [one, said] = [had.get(name)!, boxes[name]];
+    const again = making.onPage(one, isSameOnPages(name));
     if (again) boxes[name] = { ...(said as object), empty: false, ...again };
   }
   const say = { ...laid.say, [designPath(made)]: { ...design, boxes } };

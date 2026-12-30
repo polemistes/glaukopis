@@ -468,7 +468,7 @@ fn what_goes_over_all_columns_stands_between_them_at_one_height() {
 }
 
 /// Chapters with their terms last, and things that are told by the way: the elements of each are called by its number
-/// and theirs, and what the heads and the feet of the pages say is in *Boxes*.
+/// and theirs, and what the heads and the feet of the pages say is only in boxes.
 fn textbook(chapters: usize) -> Document {
     let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };
     doc = with_boxed(&doc, &[("page-number", "{page}"), ("title", "{title}"), ("chapter", "{name-1}")]);
@@ -1201,7 +1201,7 @@ pub(super) mod tried {
         with(said)
     }
 
-    /// A document with what the heads and the feet of these designs say, as they are in *Boxes*.
+    /// A document with what the heads and the feet of these designs say, which are only in boxes.
     pub fn with_heads(doc: &Document) -> Document {
         let all = [
             ("page-number", "{page}"),

@@ -64,7 +64,7 @@ pub fn fields(words: &str) -> Vec<Inline> {
     out
 }
 
-/// An element that is seen only where a box shows it, as those in *Boxes*, with a paragraph of such words.
+/// An element that is seen only where a box shows it, with a paragraph of such words.
 pub fn boxed(id: &str, words: &str) -> Section {
     Section { depth: 1, element: Some(id.into()), blocks: vec![para(fields(words))], ..Default::default() }
 }

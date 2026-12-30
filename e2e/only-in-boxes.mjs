@@ -1,8 +1,9 @@
 // Elements that are only in boxes. The choice is in the menu of an element beside Not printed: the element and what is
 // under it leave the running text, and the words stand in its row in the list and in the outline, over its name in the text
 // and on its box in the diagram, whose outline is of dashes. What stands under it and is on no page is pale. A box that is
-// drawn has one of them on the page, and once that box is gone it is on no page again. Screenshots in
-// e2e/output/only-in-boxes-<what>.png.
+// drawn has one of them on the page. Then what is written in a box with nothing in it: the first time it is asked where new
+// texts go; given up, nothing is made; answered, all that was typed is in the box, and the text stands under a new element
+// that is only in boxes; the next time it is not asked. Screenshots in e2e/output/only-in-boxes-<what>.png.
 //
 //     node e2e/only-in-boxes.mjs
 
@@ -10,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, drawn, thingsOn, until } from './on-pages.mjs';
+import { broughtIn, click, drawn, maps, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -127,6 +128,81 @@ try {
   check('and is no longer Only in boxes', !(await checkedIn(ids.margin)).includes('Only in boxes'));
   await choosing(() => choose(ids.margin, 'Not printed'));
   check('neither, it is in the text again, but for what the box shows', /Margin/.test(await onPages()) && (await onPages()).match(/Tracks/g)?.length === 1, await onPages());
+  // ==== where what is new in a box goes ====
+  /** The rows of the list under the document itself, each with how deep it stands and whether it is only in boxes. */
+  const rows = () =>
+    app.exec(
+      `return Array.from(document.querySelectorAll('[data-projects-pane] .row[data-element]')).map((row) => (row.querySelector('[data-only-in-boxes]') ? '(' + row.querySelector('.name').textContent.trim() + ')' : row.querySelector('.name').textContent.trim())).join(' | ')`,
+    );
+  const empty = await hook('draw(1, arguments[0])', { carries: 'nothing', empty: true, away: 8, inner: 20, top: 400, width: 150, height: 60 });
+  await until('the empty box to be drawn', async () => (await hook('drawn()')).some((one) => one.box === empty));
+  await drawn(app);
+  const before = await rows();
+  /** Presses in the middle of a box on the first page. */
+  const pressBox = async (name) => {
+    await until('the box on its page', async () => (await maps(app, [1]))[0]?.boxes.some((box) => box.name === name), 20000);
+    const at = await app.execAsync(
+      `const map = await window.__glaukopisPages.map(1), box = map.boxes.find((b) => b.name === arguments[0]);
+       const [word] = await window.__glaukopisPages.word(1, '');
+       const sheet = document.querySelector('.pages-view [data-page="1"]');
+       sheet.scrollIntoView({ block: 'center' });
+       const r = sheet.getBoundingClientRect(), k = r.width / word.page.width;
+       return { x: Math.round(r.left + (box.x + box.width / 2) * k), y: Math.round(r.top + (box.y + 20) * k) };`,
+      name,
+    );
+    await click(app, at);
+    await sleep(400);
+  };
+  await pressBox(empty);
+  await pressBox(empty);
+  await until('the box to wait for a letter', () => app.exists('[data-pen="empty"]'));
+  await app.keys('Snow fell');
+  await app.waitFor('[data-new-texts-asked]', 5000);
+  await sleep(300);
+  await app.screenshot('only-in-boxes-asked.png');
+  const asked = await app.exec(
+    `const d = document.querySelector('[data-new-texts-asked] dialog');
+     return { title: d.querySelector('h2')?.textContent.trim(), name: d.querySelector('[data-place-name]').value, isNew: d.querySelector('[data-place-new]').checked, elements: Array.from(d.querySelectorAll('label.row')).map((r) => r.textContent.trim()) };`,
+  );
+  check('it is asked where new texts go, with a new element chosen that has a name', asked.title === 'New texts in' && asked.isNew && asked.name === 'Loose elements', JSON.stringify(asked));
+  check('and the elements of the document to choose among', ['The aurora', 'The margin', 'The tracks', 'The bear'].every((name) => asked.elements.includes(name)), asked.elements.join(', '));
+  await app.press('Escape');
+  await app.waitGone('[data-new-texts-asked]');
+  await sleep(500);
+  check('given up, nothing is made', (await rows()) === before && !/Snow/.test(await onPages()), await rows());
+  await pressBox(empty);
+  await pressBox(empty);
+  await until('the box to wait for a letter', () => app.exists('[data-pen="empty"]'));
+  await app.keys('Snow fell on the deck');
+  await app.waitFor('[data-new-texts-asked]', 5000);
+  await sleep(200);
+  await app.press('Enter');
+  await app.waitGone('[data-new-texts-asked]');
+  await sleep(600);
+  await app.keys(' all night');
+  await until('what was written on the page', async () => (await thingsOn(app)).some((thing) => thing.words.includes('Snow fell')), 20000);
+  await sleep(600);
+  const snow = (await thingsOn(app)).filter((thing) => thing.words.includes('Snow'));
+  check('answered, all that was typed is in the box, and one goes on writing', snow.length === 1 && snow[0].words === 'Snow fell on the deck all night' && snow[0].box === empty, JSON.stringify(snow.map((one) => [one.words, one.box])));
+  await app.press('Escape');
+  await app.press('Escape');
+  await sleep(400);
+  await unfold();
+  check('it stands under the new element, last and only in boxes', (await rows()).endsWith('(Loose elements) | Snow fell on the deck'), await rows());
+  await app.screenshot('only-in-boxes-written.png');
+  // It is asked once.
+  const second = await hook('draw(1, arguments[0])', { carries: 'nothing', empty: true, away: 8, inner: 20, top: 500, width: 150, height: 60 });
+  await until('the second box to be drawn', async () => (await hook('drawn()')).some((one) => one.box === second));
+  await drawn(app);
+  await pressBox(second);
+  await pressBox(second);
+  await app.keys('Ice lay still');
+  await sleep(800);
+  check('the next time it is not asked', !(await app.exists('[data-new-texts-asked]')) && /Ice/.test(await onPages()), await onPages());
+  await app.press('Escape');
+  await app.press('Escape');
+  await sleep(400);
+
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (err) {

@@ -11,6 +11,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { drawnIn } = await import('../drawn-boxes');
 const { Drawing } = await import('./drawing.svelte');
+const { NewTexts } = await import('$lib/document/new-texts.svelte');
 type Of<T extends new (...args: never[]) => unknown> = ConstructorParameters<T>;
 
 /** An image that is drawn on a page from one point to another. */
@@ -50,8 +51,13 @@ function drawsOn(number: number, text?: string) {
     project.transact(does);
     project.checkpoint();
   };
+  const newTexts = new NewTexts(project, PROJECT);
+  // Asked where new texts go, the writer has them in a new element.
+  newTexts.placed = async () => true;
   const drawing = new Drawing(
-    ...([pages, { letGo() {} }, { change }, project, PROJECT] as unknown as Of<typeof Drawing>),
+    ...([pages, { letGo() {} }, { change, newTexts }, project, PROJECT] as unknown as Of<
+      typeof Drawing
+    >),
   );
   return { project, drawing, map };
 }
@@ -63,19 +69,19 @@ describe('an image that is drawn on a page', () => {
     const { element } = box.said.carries as { element: string };
     expect(project.node(element)).toMatchObject({ title: 'owl' });
     expect(project.blocksOf(element)).toMatchObject([{ kind: 'figure', file: 'h1' }]);
-    expect(project.pathTo(element)).toContain(project.boxesOf(PROJECT));
+    expect(project.pathTo(element)).toContain(project.node(PROJECT)!.newTextsIn);
     // As wide as it was drawn, and as high as it comes to so.
     expect(box.said).toMatchObject({ inner: 20, top: 60, width: 100 });
     expect(box.said).not.toHaveProperty('height');
     project.undo();
-    expect([drawnIn(project), project.boxesOf(PROJECT)]).toEqual([[], null]);
+    expect([drawnIn(project), project.node(PROJECT)!.newTextsIn]).toEqual([[], null]);
   });
 
   it('stands in a box of its own over a text too, and nothing is put into that', async () => {
     const project = await draw(1, 'Twice a day the sea rises.');
     const [box] = drawnIn(project);
     const { element } = box.said.carries as { element: string };
-    expect(project.pathTo(element)).toContain(project.boxesOf(PROJECT));
+    expect(project.pathTo(element)).toContain(project.node(PROJECT)!.newTextsIn);
     const [sea] = project
       .tree(PROJECT)
       .sequence.filter((id) => project.node(id)?.title === 'The sea');

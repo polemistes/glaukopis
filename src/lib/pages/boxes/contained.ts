@@ -14,7 +14,7 @@ import { t } from '$lib/i18n';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import { hasSign, isDraft, isOfWords, ordinaryIn, POINT_KINDS } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
-import { isLeftOut, isWithoutText, standingOf } from '$lib/project/model/standing';
+import { isLeftOut, isOut, isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { carried, elementName, pageName, styleTold, type About } from '../told';
@@ -110,30 +110,28 @@ export function elementsOf(
   const walk = (id: string, depth: number, isUnderOut: boolean) => {
     for (const child of children.get(id) ?? []) {
       const has = boxes.get(child);
-      const isOut = isUnderOut || isLeftOut(project.node(child));
-      const isFree = (!has || has.gone) && !itself.has(child) && !isOut;
+      const isLeft = isUnderOut || isLeftOut(project.node(child));
+      const isFree = (!has || has.gone) && !itself.has(child) && !isLeft;
       out.push({
         id: child,
         name: elementName(about, child),
         depth,
         free: child === now || isFree,
       });
-      walk(child, depth + 1, isOut);
+      walk(child, depth + 1, isLeft);
     }
   };
   walk(at, 0, false);
   return out;
 }
 
-/** The elements that new texts can go in, in the same order: the document itself first. */
+/** The elements that new texts can go in, in the same order: the document itself first, and none that is *Not printed*. */
 export function placesForNew(about: Pick<About, 'project' | 'at' | 'called'>): ElementRow[] {
   const { project, at } = about;
-  const rows = elementsOf({ project, at, called: about.called }).filter(
-    ({ id }) => !project.node(id)?.boxes,
-  );
+  const rows = elementsOf({ project, at, called: about.called });
   return [
     { id: at, name: elementName(about, at), depth: 0, free: true },
-    ...rows.map((row) => ({ ...row, depth: row.depth + 1, free: true })),
+    ...rows.map((row) => ({ ...row, depth: row.depth + 1, free: !isOut(project, at, row.id) })),
   ];
 }
 

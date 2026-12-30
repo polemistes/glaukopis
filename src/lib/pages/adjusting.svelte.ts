@@ -116,6 +116,7 @@ import {
 import { numbering } from '$lib/figures/numbering.svelte';
 import type { Block } from '$lib/api/text';
 import { newForBox } from '$lib/document/boxes';
+import { NewTexts } from '$lib/document/new-texts.svelte';
 import { newId } from '$lib/util/id';
 import { placedFrom, placeOf } from './moving/sizing';
 import type { Pages } from './pages.svelte';
@@ -262,12 +263,15 @@ export class Adjusting {
   #picks = $state.raw(-1);
   /** The boxes that the text of the box that is taken runs through, as `through/` has them. */
   through = $state.raw<BoxesOfText | null>(null);
+  /** Where what is made for a box of these pages goes, and the question about that. */
+  readonly newTexts: NewTexts;
 
   constructor(taking: Taking, pages: Pages, project: Project, at: string) {
     this.#taking = taking;
     this.#pages = pages;
     this.#project = project;
     this.#at = at;
+    this.newTexts = new NewTexts(project, at);
   }
 
   // ---- what is taken ----
@@ -1253,18 +1257,25 @@ export class Adjusting {
   /**
    * Has the box that is taken contain a new element, which goes where new texts
    * of the document do (`document/boxes.ts`), at the place that is shown. One
-   * step of undo. Gives its id; nothing where no box is taken.
+   * step of undo. Gives its id; nothing where no box is taken, or where it is asked first where new texts go: `then` is
+   * called with it in any case, once it is made.
    */
-  containNew(of: { name?: string; blocks?: readonly Block[] } = {}, more: BoxSaid = {}) {
+  containNew(
+    of: { name?: string; blocks?: readonly Block[] } = {},
+    more: BoxSaid = {},
+    then: (made: string) => void = () => {},
+  ): string | null {
     const box = this.#now?.there?.box;
     if (!box || fromWay(this.#now!.way) !== 'box') return null;
-    let made: string | null = null;
+    if (this.newTexts.asksFirst(() => void this.containNew(of, more, then))) return null;
     // What is new has room in any box, as far as it has come.
     const same = this.#sameOnMany();
+    let made = '';
     this.change(() => {
-      made = newForBox(this.#project, this.#at, of);
+      made = newForBox(this.#project, this.#at, of, this.newTexts.under());
       this.sayOfBox({ ...same, ...more, carries: { element: made } });
     });
+    then(made);
     return made;
   }
 

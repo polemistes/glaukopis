@@ -140,7 +140,7 @@ export function designAt(project: Project, at: string, document: Elements): Desi
       if (Object.keys(said).length) within[id] = said;
       adjusted.push(...project.adjustedIn(id));
     }
-    // What a box shows is a text of its own there, by itself: what it stands in in the document, as *Boxes*, is not over
+    // What a box shows is a text of its own there, by itself: what it stands in in the document is not over
     // it on the pages, and what holds within that is said with what holds within it.
     const inBoxes = new Set(document.boxed?.flatMap(({ element }) => element ?? []));
     const over = (id: string) => {

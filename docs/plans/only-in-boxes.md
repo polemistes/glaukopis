@@ -5,14 +5,17 @@ built*. How it is now is said by the `README.md` of each part and by the guide.
 
 **Its first step is done** (2026-12-30): *Only in boxes* is a fact of an element, which has taken the place of the mark of
 *Boxes* in all that asks what is printed and where; nothing under something that is *Not printed* is printed, in a box
-neither; and what loses its last box is *Only in boxes*. *Boxes* is still made, and is known by its mark, until the fourth
-step.
+neither; and what loses its last box is *Only in boxes*.
 
 **Its second step is done** (2026-12-30): *Only in boxes* is in the menu of an element beside *Not printed*, and is seen in the
 list, the outline, the text and the diagram; what is changed in it is told in the history and can be taken back in a review.
 
 **Its third step is done** (2026-12-30): what a type brings stands under one element that is made with it. Where another type
-is chosen, all that the writer has changed or put there stays, and goes in *Boxes*, until the fifth step asks what of it is to be kept.
+is chosen, all that the writer has changed or put there stays, and goes where new texts go, until the fifth step asks what of it is
+to be kept.
+
+**Its fourth step is done** (2026-12-30): *Boxes* is made no more, and nothing knows it. The first time that something is made
+for a box it is asked where new texts go, with *Loose elements* chosen from the start.
 
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,

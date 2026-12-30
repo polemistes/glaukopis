@@ -233,8 +233,11 @@ export class Drawing {
     if (!map || !size) return;
     const said = saidOf(added, now.drawn, map, size);
     if (added === 'picture') {
-      const contains = () => newForBox(this.#project, this.#at, elementWith(picture!));
-      if (picture) await this.#made(now.page, map, said, { contains });
+      const { newTexts } = this.#adjusting;
+      if (!picture || !(await newTexts.placed())) return;
+      const contains = () =>
+        newForBox(this.#project, this.#at, elementWith(picture), newTexts.under());
+      await this.#made(now.page, map, said, { contains });
       return;
     }
     const bare = added === 'box' && !carries;

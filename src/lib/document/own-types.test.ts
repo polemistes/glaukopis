@@ -260,7 +260,7 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     expect(other.passageKind(kind)).toBeUndefined();
   });
 
-  it('takes the elements in Boxes along that its boxes show, and has a box wait for one where it showed another', async () => {
+  it('takes the elements along that its boxes show and that are there for them, and has a box wait for one where it showed another', async () => {
     const { p } = await aManuscript();
     const page = { kind: 'field' as const, says: 'page' as const };
     const text = (...content: Inline[]): Block => ({

@@ -133,7 +133,7 @@ describe('where an element stands', () => {
     expect([at(p, lead), only(p, lead)]).toEqual(['boxes', true]);
   });
 
-  it('what stands in Boxes is printed where a box shows it, and a header is counted with nothing', () => {
+  it('what is made for boxes is printed where a box shows it, and a header is counted with nothing', () => {
     const { p } = paper();
     const [shown, head, left] = ['One two', 'Head of all', 'No box has it'].map((words) =>
       newForBox(p, PROJECT, {
@@ -149,7 +149,7 @@ describe('where an element stands', () => {
     );
     p.sayDesign(PROJECT, { 'pages/text/boxes/head': box(head, { same: true }) });
     draw(p, shown);
-    expect([shown, head, left, p.boxesOf(PROJECT)!].map((id) => at(p, id))).toEqual([
+    expect([shown, head, left, p.node(PROJECT)!.newTextsIn!].map((id) => at(p, id))).toEqual([
       'box',
       'again',
       'boxes',

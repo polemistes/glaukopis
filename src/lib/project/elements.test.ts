@@ -395,16 +395,10 @@ describe('an element typeset from', () => {
         checked?: boolean;
         action: () => void;
       };
-    const boxes = p.addChild(PROJECT, { title: 'Boxes' })!;
-    p.yNodes.get(boxes)!.set('boxes', true);
-    expect([here(boxes).checked, here(a).checked]).toEqual([true, undefined]);
+    expect(here(a).checked).toBeUndefined();
     here(a).action();
     expect(p.node(PROJECT)!.newTextsIn).toBe(a);
-    expect([here(boxes).checked, here(a).checked, here(b).checked]).toEqual([
-      undefined,
-      true,
-      undefined,
-    ]);
+    expect([here(a).checked, here(b).checked]).toEqual([true, undefined]);
     here(a).action();
     expect(p.node(PROJECT)!.newTextsIn).toBeNull();
     // In a chapter that is typeset by itself it is of that.

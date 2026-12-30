@@ -155,6 +155,8 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { placeForNew } = await import('$lib/document/boxes');
+const { NewTexts } = await import('$lib/document/new-texts.svelte');
 const { cleanType } = await import('$lib/project/model/changing/held-types');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { setProject } = await import('$lib/editor/base/references.svelte');
@@ -248,6 +250,8 @@ async function setUp() {
   );
   const type = cleanType({ id: 'essay', name: 'Essay' })!;
   project.holdType(PROJECT, { type, design: { captions: BEGINS } } as never);
+  // It is said where new texts go, and not asked.
+  placeForNew(project, PROJECT);
   const text = (element: string, x: number): MapThing => ({
     kind: 'text',
     place: { element, steps: [{ block: 0 }] },
@@ -404,9 +408,10 @@ async function setUp() {
       return written.empty ? ({ page: 1, box: 'side' } as Writes['empty']) : null;
     },
     // It has a text then, with no letter in it.
-    first: (text) => {
+    first: (text, then) => {
       expect(text).toBe('');
       written.empty = false;
+      then?.();
     },
     head: written.head,
     copy: () => void written.copied++,
@@ -656,7 +661,7 @@ const wordsOf = (project: InstanceType<typeof Project>, id: string) =>
     .join(' ');
 /** The words of the texts that stand in no text but in boxes, where new ones go. */
 const made = ({ project }: There) => {
-  const boxes = project.boxesOf(PROJECT);
+  const boxes = project.node(PROJECT)!.newTextsIn;
   return boxes ? (project.tree().children.get(boxes) ?? []).map((id) => wordsOf(project, id)) : [];
 };
 /** What is said of a box of a design on its page alone. */
@@ -1694,7 +1699,11 @@ describe('what is held', () => {
     const { take, ways, doing, settled, project, two } = there;
     const leaflet = project.addChild(PROJECT, { title: 'Leaflet' })!;
     project.setDocument(leaflet, { template: 'essay' });
-    const on = { ...doing.lent, at: leaflet };
+    // Its own new texts go under it.
+    placeForNew(project, leaflet);
+    const newTexts = new NewTexts(project, leaflet);
+    const adjusting = Object.create(doing.lent.adjusting, { newTexts: { value: newTexts } });
+    const on = { ...doing.lent, at: leaflet, adjusting };
     const elements = () => {
       const all = project
         .elementsOfPages()
@@ -2089,12 +2098,13 @@ describe('what a box contains', () => {
     expect(said().adjusted).toEqual([
       { on: 'box', box: 'side', said: { carries: { element: made }, same: true } },
     ]);
-    const boxes = project.boxesOf(PROJECT)!;
+    const boxes = project.node(PROJECT)!.newTextsIn!;
     expect(project.node(made)?.title).toBe('An owl');
     expect(project.pathTo(made)).toEqual([PROJECT, boxes, made]);
     project.undo();
     expect(said().adjusted).toEqual([]);
-    expect([project.node(made), project.boxesOf(PROJECT)]).toEqual([undefined, null]);
+    // Where they go is said still.
+    expect([project.node(made), project.node(PROJECT)!.newTextsIn]).toEqual([undefined, boxes]);
   });
 });
 

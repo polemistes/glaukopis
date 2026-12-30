@@ -223,6 +223,12 @@ pages-own-first = { $name }, first page
 # Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = New texts in
     .also = place, elements, tree, under, boxes
+# In its place where none is chosen yet: it is asked the first time that something is made for a box.
+pages-new-texts-unsaid = Not chosen
+# In the window that asks for it: an element that is made for them, whose name can be written over. The name that it has from the start is after that.
+pages-new-texts-new = New element
+pages-new-texts-name = Name of the new element
+pages-loose-elements = Loose elements
 # To put a box in the middle of its page.
 pages-centre = Centre on page
     .also = middle, horizontally, vertically, align

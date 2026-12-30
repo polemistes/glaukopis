@@ -112,7 +112,11 @@ describe('what a box can contain', () => {
     expect(names(rows).slice(-1)).toEqual(['An owl']);
     expect(rows.at(-1)?.id).toBe(made);
     // New texts can go in any element but there, which is what is said where none is chosen.
-    expect(names(placesForNew(about(project))).slice(-2)).toEqual(['Left out', 'An owl']);
+    expect(names(placesForNew(about(project))).slice(-3)).toEqual([
+      '(Left out)',
+      'Loose elements',
+      'An owl',
+    ]);
   });
 
   it('is found by the words of a name, in any case and order', () => {

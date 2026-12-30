@@ -219,8 +219,8 @@ pub(super) fn image_of((file, extension): &(String, &str)) -> Value {
     json!({"element": format!("{IMAGE}{file}.{extension}")})
 }
 
-/// The elements that the images in the boxes of a design stand in, as they are added to *Boxes* when they are dragged
-/// there.
+/// The elements that the images in the boxes of a design stand in, as they are made where new texts go when they are
+/// dragged there.
 pub(super) fn images_of(design: &Design) -> Vec<Section> {
     let names = design.pages.keys();
     let boxes = names.flat_map(|name| [design.page(name, false), design.page(name, true)]).flat_map(|page| page.boxes);

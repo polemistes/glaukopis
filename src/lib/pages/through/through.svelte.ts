@@ -379,17 +379,24 @@ export class Through implements BoxesOfText {
     if (goes?.into) return this.#intoText(goes, all, at.point.page);
     const [project, box, names] = [this.#project, goes?.box, [] as string[]];
     const own = box ? all.slice(1) : all;
+    const isMade = !!own.length || (!!box && !isPictureBox(box));
+    const { newTexts } = this.#adjusting;
+    if (isMade && !(await newTexts.placed())) return;
     const draws = own.length
       ? await this.#boxesFor(on.map, size, at.point, own, box ? 1 : 0)
       : null;
     this.#adjusting.change(() => {
+      const under = isMade ? newTexts.under() : undefined;
       if (box) {
         const [picture] = all;
         if (isPictureBox(box)) anotherImage(project, box, picture);
-        else this.#giveImage(on.map, box, newForBox(project, this.#at, elementWith(picture)));
+        else {
+          const element = newForBox(project, this.#at, elementWith(picture), under);
+          this.#giveImage(on.map, box, element);
+        }
         names.push(box.name);
       }
-      names.push(...(draws?.() ?? []));
+      names.push(...(draws?.(under) ?? []));
     });
     await this.#pages.refresh();
     if (names.length) await this.#taking.takeNamed(names, at.point.page);
@@ -411,16 +418,16 @@ export class Through implements BoxesOfText {
     point: Point,
     all: readonly PictureOf[],
     from: number,
-  ): Promise<() => string[]> {
+  ): Promise<(under?: string) => string[]> {
     const [project, at] = [this.#project, this.#at];
     const on = await pageToDrawOn(project, at, this.#key, map, 'nothing');
-    return () => {
+    return (under) => {
       on.lay();
       return all.flatMap((picture, i) => {
         const by = (from + i) * ASIDE * size.width;
         const rect = usualAt('picture', map, size, { x: point.x + by, y: point.y + by }, picture);
         const said = saidOf('picture', { rect }, on.map, size);
-        const element = newForBox(project, at, elementWith(picture));
+        const element = newForBox(project, at, elementWith(picture), under);
         const order = inFront(on.map) + i;
         return drawBox(project, at, on.map, { ...said, carries: { element }, order }) ?? [];
       });

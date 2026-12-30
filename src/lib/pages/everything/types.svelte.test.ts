@@ -267,7 +267,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { differing, isSame, saidAll, valueAt } = await import('$lib/project/model/laid');
 const { designNow } = await import('$lib/document/held-choices');
 const { chooseType } = await import('$lib/document/held-types.svelte');
-const { newForBox } = await import('$lib/document/boxes');
+const { newForBox, placeForNew } = await import('$lib/document/boxes');
 const { choiceName, optionName, withOption } = await import('$lib/document/choices');
 const { documentAsType, ownTypeOf, partsForType, saveOwnType } =
   await import('$lib/document/own-types');
@@ -644,7 +644,11 @@ async function make(
         const id = at(said.carries, 'element');
         const brought = type.elements?.find((one) => one.id === id);
         if (brought && !project.node(String(id))) {
-          ids.push(...(project.boxesOf(PROJECT) ? [] : ['boxes']), brought.id);
+          if (!project.node(PROJECT)!.newTextsIn) {
+            ids.push('boxes');
+            step(() => placeForNew(project, PROJECT));
+          }
+          ids.push(brought.id);
           adjusting.containNew({ name: brought.name, blocks: brought.blocks });
         } else adjusting.sayOfBox({ carries: said.carries as CarriesSaid });
         await settled();
@@ -872,7 +876,7 @@ const BESIDE: Record<string, string> = {
     'where the requirements of a journal were read, which are the program’s to tell: the writer has the description and the note',
   basedOn: 'a convenience: one of the writer’s own is whole',
   design: 'all that is said of the pages, above',
-  elements: 'what boxes contain (`boxes/Contains.svelte`), in *Boxes*',
+  elements: 'what boxes contain (`boxes/Contains.svelte`)',
   style: 'the reference style, in Document properties',
   called: 'the names in the document that is saved',
   contents: 'the parts that are checked as it is saved',

@@ -49,7 +49,7 @@ const choose = (p: P, id: string, option: string) =>
     );
   });
 const inBoxes = (p: P) =>
-  [p.ofTypeIn(PROJECT), p.boxesOf(PROJECT)]
+  [p.ofTypeIn(PROJECT), p.node(PROJECT)!.newTextsIn]
     .flatMap((of) => p.tree(PROJECT).children.get(of ?? '') ?? [])
     .map((id) => p.node(id)!.title);
 
