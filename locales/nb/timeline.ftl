@@ -8,11 +8,11 @@ timeline-axis-dates = Datoer
 timeline-axis-units = Egne enheter
 timeline-dates-hint = År, med f.Kr. der det trengs: 431 f.Kr., ca. 480 f.Kr., mai 1453, 1453-05-29, 5. århundre f.Kr.
 timeline-unit = Enhetsnavn
-timeline-units-hint = Tider er tall av enheten: År 12, Dag 3, eller bare 12. De kan være negative.
+timeline-units-hint = Tider skrives med enheten og et tall: År 12, Dag 3, eller bare 12. Tallet kan være negativt.
 timeline-lanes = Baner
-timeline-lanes-given = Hvert barn av elementet du står i, er en bane, til du velger. En bane rommer det som er plassert i grenen; dens egen plassering, om den har en, er banens spenn.
+timeline-lanes-given = Hvert barn av elementet du står i, er en bane, til du velger. En bane rommer det som er plassert i grenen; har elementet selv et tidsrom, er det banens.
 timeline-lanes-chosen = Banene du valgte, i tekstens rekkefølge.
-timeline-lanes-reset = Hvert barn av elementet du står i igjen
+timeline-lanes-reset = Hvert barn av elementet du står i, på nytt
 timeline-one-lane = Én bane
 timeline-each-child = { $count ->
     [one] Barnet en bane
@@ -22,11 +22,11 @@ timeline-no-branches = Elementet du står i, har ingenting under seg ennå.
 timeline-lanes-by-kind = Baner etter merkelapp
 timeline-lanes-by-kind-hint = Hvert element som har den samme merkelappen, en egen bane: hver person, hvert sted.
 timeline-each-of-kind = Hver en bane
-timeline-chronology = Legg en kronologi til dokumentet
+timeline-chronology = Legg til en kronologi i dokumentet
 timeline-chronology-title = Kronologi
 timeline-chronology-when = Når
 timeline-chronology-what = Hva
-timeline-chronology-made = En kronologi ble lagt til dokumentet
+timeline-chronology-made = En kronologi ble lagt til i dokumentet
 timeline-elsewhere = Ellers i dokumentet
 timeline-elsewhere-chosen = Banene er valgt: det som ikke står i noen av dem, står her. Trykk for å velge banene på nytt.
 timeline-ordered = I rekkefølge, uten datoer
@@ -38,14 +38,14 @@ timeline-contradiction = kan ikke være der det sier det er
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flytt ved å dra
 timeline-without = Elementer uten tid
-timeline-waiting-hint = Ingen tidsstempel
+timeline-waiting-hint = Uten tidsstempel
 timeline-unknown = viser til noe som ikke er plassert, eller til en tid som ikke kan leses
 
 ## Saying when an element is
 when-clear = Fjern tidsstempel
-when-kind = På et tidspunkt, eller over et spenn
+when-kind = På et tidspunkt, eller over et tidsrom
 when-point = På et tidspunkt
-when-span = Over et spenn
+when-span = Over et tidsrom
 when-when = Når
 when-start = Fra
 when-end = Til
@@ -65,7 +65,7 @@ when-approx = Omtrent
 when-margin = Pluss eller minus
 when-margin-unread = Dette kan ikke leses som en tidslengde.
 when-hint-dates = År, datoer, måneder, århundrer og tiår leses, med f.Kr. der det trengs. Et år står for hele året.
-when-hint-units = Tider er tall av tidslinjens enhet, satt under banene. «År 12» og «12» er det samme.
+when-hint-units = Tider skrives med tidslinjens enhet, som er valgt under banene, og et tall. «År 12» og «12» er det samme.
 when-bc = f.Kr.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, måned { $month }

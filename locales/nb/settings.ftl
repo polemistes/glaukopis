@@ -149,6 +149,6 @@ settings-firefox-not-set-up = Firefox er ikke satt opp
 settings-firefox-other = Firefox er satt opp for en annen installasjon av Glaukopis
 settings-firefox-set-up-button = Sett opp
 settings-firefox-remove = Fjern
-settings-firefox-unread = Om Firefox er satt opp, kunne ikke leses
+settings-firefox-unread = Det gikk ikke å finne ut om Firefox er satt opp
 settings-firefox-not-set-up-error = Firefox kunne ikke settes opp
 settings-firefox-not-removed = Oppsettet for Firefox kunne ikke fjernes

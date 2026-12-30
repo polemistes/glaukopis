@@ -427,7 +427,7 @@ adjust-tone-own = Sine egne farger
 adjust-tone-grey = Grått
 adjust-tone-ink = Én farge
 adjust-ink = Fargen
-    .also = spottfarge, dupleks
+    .also = spesialfarge, trykkfarge, dupleks
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Gjennomsiktig farge
     .also = bakgrunn, fjern, klipp ut, frilegg, chroma key

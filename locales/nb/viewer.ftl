@@ -16,8 +16,8 @@ viewer-loading = Åpner filen …
 # The zoom of an image, fitted: all of it seen, however small that makes it.
 viewer-fit-image = Tilpass til visningen
 # The field in which a zoom is written, in percent.
-viewer-zoom-field = Zoom, i prosent
-viewer-zoom-choose = Velg en zoom
+viewer-zoom-field = Forstørrelse, i prosent
+viewer-zoom-choose = Velg en forstørrelse
 viewer-files-menu = Filer
 viewer-files-search = Finn en fil
 viewer-tree-empty = Ingenting her ennå
@@ -42,7 +42,7 @@ viewer-edit-keep = Behold som ny fil
 viewer-edit-keep-in-place = Behold
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskåret til { $width } × { $height } av { $fullWidth } × { $fullHeight }
-viewer-edit-leave-title = Gå ut uten å beholde?
+viewer-edit-leave-title = Gå ut uten å beholde endringene?
 viewer-edit-leave = Gå ut
 viewer-edit-kept = Beholdt som { $name }
 viewer-edit-not-kept = Det redigerte bildet kunne ikke beholdes

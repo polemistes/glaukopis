@@ -36,7 +36,7 @@ sync-computers = Enheter
 sync-this-computer = { $name } (denne enheten)
 # $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-seen = Sist sett { $when }
-sync-computers-unread = Serveren kunne ikke spørres om hvilke enheter som er med.
+sync-computers-unread = Det gikk ikke å få vite fra serveren hvilke enheter som er med.
 sync-add = Legg til en enhet …
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
 sync-code-hint = Skriv inn koden på den andre enheten, med { $join } under Synkronisering i innstillingene der. Den kan brukes én gang, til klokken { $until }.
@@ -49,9 +49,9 @@ sync-remove-failed = «{ $name }» kunne ikke fjernes. { $why }
 sync-stop = Slutt å synkronisere på denne enheten
 sync-stop-title = Slutte å synkronisere på denne enheten?
 sync-stop-message = Det som er på denne enheten, blir her som det er. Det som skrives på de andre enhetene dine, kommer ikke lenger hit, og det som skrives her, går ikke lenger til dem.
-sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
+sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Dette er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. De andre dokumentene dine, referansene og filene er ikke på denne enheten: det serveren har av dem, blir slettet.
+sync-stop-message-alone-inbox = Innboksen blir her som den er. Dette er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. De andre dokumentene dine, referansene og filene er ikke på denne enheten: det serveren har av dem, blir slettet.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 

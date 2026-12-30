@@ -101,7 +101,7 @@ numberings-as-text = Som teksten
 numberings-style = Stil
 numberings-bold = Fet
 numberings-italic = Kursiv
-numberings-small-capitals = Kapiteler
+numberings-small-capitals = Kapitéler
 numberings-raised = Hevet
 # Of one that stands above: where on the line, and the room under it.
 numberings-align = Justering

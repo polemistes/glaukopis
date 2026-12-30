@@ -49,7 +49,7 @@ style-depth-options = Vanlige endringer
 style-depth-parts = Del for del
 style-depth-source = Kilde
 style-scope = Hva som skal endres
-style-scope-citations = Henvisninger
+style-scope-citations = Kildehenvisninger
 style-scope-notes = Noter
 style-scope-bibliography = Litteraturliste
 style-bundled = Stilene som følger med Glaukopis, forblir som de er. Endringene dine lagres som en egen stil.
@@ -73,9 +73,9 @@ style-et-al-min = Fra hvor mange forfattere et al. brukes
 style-et-al-first = Hvor mange forfattere som nevnes før et al.
 style-et-al-empty = Står feltet tomt, nevnes alle
 # As the one before, for a work that has been cited before.
-style-et-al-again = Ved senere henvisninger, med { $min } eller flere, nevn de { $first } første
-style-et-al-again-min = Fra hvor mange forfattere et al. brukes i senere henvisninger
-style-et-al-again-first = Hvor mange forfattere som nevnes i senere henvisninger
+style-et-al-again = Ved senere kildehenvisninger, med { $min } eller flere, nevn de { $first } første
+style-et-al-again-min = Fra hvor mange forfattere et al. brukes i senere kildehenvisninger
+style-et-al-again-first = Hvor mange forfattere som nevnes i senere kildehenvisninger
 style-et-al-again-empty = Står feltet tomt, som første gang
 style-before-last-name = Foran det siste navnet
 # The word the style prints there, in the language of the document.
@@ -102,7 +102,7 @@ style-sort-separator-hint = Når etternavnet står først
 
 ## Common changes: the citation, or the note, and the entries of the bibliography.
 
-style-the-citation = Henvisningen
+style-the-citation = Kildehenvisningen
 style-the-note = Noten
 style-begins-with = Begynner med
 style-ends-with = Slutter med
@@ -151,11 +151,11 @@ style-hyphen-hint = J.-P. Sartre, ikke J.P. Sartre
 
 # The scope is citation or bibliography.
 style-parts-of = { $scope ->
-    [citation] Delene av henvisningen
+    [citation] Delene av kildehenvisningen
    *[bibliography] Delene av litteraturlisten
 }
 style-parts-none = { $scope ->
-    [citation] Denne stilen har ingen henvisning.
+    [citation] Denne stilen har ingen kildehenvisning.
    *[bibliography] Denne stilen har ingen litteraturliste.
 }
 style-parts-hint = Velg en del til venstre for å endre hvordan den skrives ut: det som står foran og etter den, skriften, de store bokstavene. Delene kan åpnes for å vise hva de består av.
@@ -318,7 +318,7 @@ style-locator = { $name ->
     [part] en del
     [rule] en regel
     [scene] en scene
-    [section] en seksjon
+    [section] en paragraf
     [sub-verbo] et oppslagsord
     [supplement] et tillegg
     [table] en tabell
@@ -333,8 +333,8 @@ style-locator = { $name ->
 
 style-position-first = verket vises til for første gang
 style-position-subsequent = verket er vist til før
-style-position-ibid = henvisningen er den samme som den forrige
-style-position-ibid-with-locator = henvisningen er den samme som den forrige, men til et annet sted
+style-position-ibid = kildehenvisningen er den samme som den forrige
+style-position-ibid-with-locator = kildehenvisningen er den samme som den forrige, men til et annet sted
 style-position-near-note = verket ble vist til i en note like før
 
 ## How a part is set: "italic, in quotation marks, before “, ”".
@@ -481,7 +481,7 @@ style-variable-number-of-pages = antallet sider
     .bare = antall sider
 style-variable-number = nummeret
     .bare = nummer
-style-variable-chapter = kapitlet
+style-variable-chapter = kapittelet
     .bare = kapittel
 style-variable-chapter-number = kapittelnummeret
     .bare = kapittelnummer
@@ -495,10 +495,10 @@ style-variable-original-publisher-place = det opprinnelige utgivelsesstedet
     .bare = opprinnelig utgivelsessted
 style-variable-locator = sidetallet
     .bare = sidetall
-style-variable-citation-number = nummeret på henvisningen
-    .bare = nummer på henvisning
-style-variable-citation-label = etiketten på henvisningen
-    .bare = etikett på henvisning
+style-variable-citation-number = nummeret på kildehenvisningen
+    .bare = nummer på kildehenvisning
+style-variable-citation-label = etiketten på kildehenvisningen
+    .bare = etikett på kildehenvisning
 style-variable-year-suffix = bokstaven etter årstallet
     .bare = bokstav etter årstall
 style-variable-first-reference-note-number = nummeret på noten der verket først ble vist til

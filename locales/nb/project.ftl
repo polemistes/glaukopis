@@ -11,14 +11,14 @@ project-open-failed-detail = Dokumentet kunne ikke åpnes.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette dokumentet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
 # Said where a document has images or tables with captions as an earlier version wrote them.
-project-earlier = Dette dokumentet er slik en tidligere versjon av Glaukopis skrev det, og er ikke konvertert, så det kan ikke åpnes. Ingenting i det er endret.
+project-earlier = Dette dokumentet er skrevet av en tidligere versjon av Glaukopis og er ikke konvertert, så det kan ikke åpnes. Ingenting i det er endret.
 # The same on a phone, which converts nothing.
 project-earlier-phone = Dette dokumentet er skrevet av en tidligere versjon av Glaukopis. Åpne det på en datamaskin først.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokumenter fra en tidligere versjon
 project-shaping-message = { $count ->
-    [one] Et dokument er laget av en tidligere versjon av Glaukopis. Det konverteres til denne versjonen nå, og slik det var, tas det vare på blant de tidligere versjonene sine.
-   *[other] { $count } dokumenter er laget av en tidligere versjon av Glaukopis. De konverteres til denne versjonen nå, og slik de var, tas de vare på blant de tidligere versjonene sine.
+    [one] Et dokument er laget av en tidligere versjon av Glaukopis. Det konverteres nå til denne versjonen, og dokumentet slik det var, tas vare på blant de tidligere versjonene av det.
+   *[other] { $count } dokumenter er laget av en tidligere versjon av Glaukopis. De konverteres nå til denne versjonen, og hvert dokument slik det var, tas vare på blant de tidligere versjonene av det.
 }
 project-shaping-convert = Konverter
 project-shaping-quit = Avslutt
@@ -174,7 +174,7 @@ project-pick-itself = Et element kan ikke legges i seg selv eller i det som stå
 project-tidy-branch = Rydd i denne grenen
 project-place-automatically = Plasser automatisk
 project-itself-stays = Selve dokumentet blir stående
-project-itself-stays-detail = Slett dokumentet fra lista.
+project-itself-stays-detail = Slett dokumentet fra listen.
 # One element was deleted, with the elements that were under it.
 project-deleted = { $under ->
     [0] «{ $name }» ble slettet
@@ -266,10 +266,10 @@ copy-title = Kopien og originalen
 copy-from = Kopiert fra «{ $name }»
 copy-original-changed = Originalen er endret siden den ble kopiert, eller siden det sist ble sett.
 copy-original-same = Originalen er som den var da den ble kopiert.
-copy-original-unknown = Om originalen er endret siden den ble kopiert, vites ikke: kopien ble laget før det ble tatt vare på.
+copy-original-unknown = Det er ikke kjent om originalen er endret siden den ble kopiert: kopien ble laget før slikt ble tatt vare på.
 copy-original-gone = Originalen finnes ikke lenger.
 copy-how-shown = Nedenfor står det bare originalen har, strøket over, og det bare denne kopien har, markert.
-copy-alike = Navnene og tekstene er like. De kan være ulike i det som ikke er ord: kildehenvisninger, bilder, merker.
+copy-alike = Navnene og tekstene er like. De kan være ulike i det som ikke er ord: kildehenvisninger, bilder, markeringer.
 copy-only-original = Bare i originalen
 copy-only-copy = Bare i denne kopien
 copy-go = Gå til originalen
@@ -302,7 +302,7 @@ status-progress = Fremdrift
 # The chevron at the start of a path, which opens the menu of all documents.
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Mer av stien
-project-switch-sides = Bytt side
+project-switch-sides = Bytt om sidene
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 project-bar-document = Dokument

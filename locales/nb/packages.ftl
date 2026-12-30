@@ -12,10 +12,10 @@ packages-update = Oppdater
 packages-have = Importert
 # $size is a number of megabytes, written already.
 packages-size = { $size } MB
-packages-none-offered = Tjeneren tilbyr ingen språk av dette slaget.
+packages-none-offered = Serveren tilbyr ingen språk av denne typen.
 # $server is the address of the server, or a folder.
 packages-server = Fra { $server }
-packages-server-label = Tjener eller mappe
+packages-server-label = Server eller mappe
 packages-server-change = Endre
 # $count is how many languages; $names their names, joined.
 packages-imported = { $name } er importert.

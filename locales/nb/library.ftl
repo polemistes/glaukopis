@@ -48,7 +48,7 @@ library-in-library = Blant referansene dine
 
 library-reason-doi = samme DOI
 library-reason-isbn = samme ISBN
-library-reason-identical = identiske detaljer
+library-reason-identical = identiske opplysninger
 # How far the title, the author and the year agree: the same, like (titles
 # that differ in a few letters or a subtitle, an author in common, years a
 # year apart), or none (one of them says nothing of it).
@@ -119,8 +119,8 @@ library-duplicates-count = { $count ->
 library-duplicates-none = Ingen duplikater
     .text = Ingen referanse ser ut til å finnes mer enn én gang.
 library-duplicates-no-more = Ingen flere duplikater
-    .text = Henvisninger til referansene som ble slått sammen, viser nå til dem som ble beholdt.
-library-duplicates-how = Når referanser slås sammen, får den du beholder, det den mangler fra de andre, og holder på sitt eget der de er ulike. Filene og samlingene deres føres sammen, og det som viser til dem, viser til den som beholdes.
+    .text = Kildehenvisninger til referansene som ble slått sammen, viser nå til dem som ble beholdt.
+library-duplicates-how = Når referanser slås sammen, får den du beholder, det den mangler, fra de andre, og beholder sitt eget der de er ulike. Filene og samlingene slås også sammen, og det som viser til de andre, viser til den som beholdes.
 library-duplicates-same = Samme verk
 library-duplicates-probably-same = Trolig samme verk
 library-duplicates-keep-which = Den som skal beholdes
@@ -354,8 +354,8 @@ library-map-name = Navn
 library-map-name-hint = Navnet på det øverste elementet, og på et nytt dokument som lages for det.
 library-map-into = Inn i dokumentet
 library-map-new-project = Et nytt dokument, oppkalt etter det
-library-map-what-library = Samlingene blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst. Referanser som ikke er i noen samling, står øverst.
-library-map-what-collection = Samlingene i den blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst.
+library-map-what-library = Samlingene blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en kildehenvisning til den som tekst. Referanser som ikke er i noen samling, står øverst.
+library-map-what-collection = Samlingene i den blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en kildehenvisning til den som tekst.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Samling
@@ -420,14 +420,14 @@ library-source-label = BibLaTeX-kode
 
 library-zotero-title = Importer fra Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
-library-zotero-not-found = Fant ingen Zotero på denne datamaskinen der den vanligvis har dataene sine. Har den dem et annet sted, så vis hvor: mappen med { $file }.
+library-zotero-not-found = Fant ikke Zotero på denne datamaskinen der programmet vanligvis har dataene sine. Ligger de et annet sted, så vis hvor: mappen med { $file }.
 library-zotero-lead = Det som importeres, kopieres hit, med filene sine. Zotero blir bare lest, og ingenting der endres; programmet kan gjerne være i gang imens.
 library-zotero-look = Let etter Zotero på denne datamaskinen
 library-zotero-choose = Datamappen til Zotero
-library-zotero-none-there = Det er ingen Zotero der.
+library-zotero-none-there = Fant ikke Zotero der.
 library-zotero-unread = Zotero kunne ikke leses.
 # Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
-library-zotero-find-failed = Stedene der Zotero vanligvis har dataene sine, kunne ikke gås gjennom. Vet du hvor den har dem, så vis hvor.
+library-zotero-find-failed = Det gikk ikke å gå gjennom stedene der Zotero vanligvis har dataene sine. Vet du hvor de er, så vis hvor.
 library-zotero-collections-unread = Samlingene kunne ikke leses, så alt importeres: { $reason }
 library-zotero-library = Bibliotek
 # A library of Zotero, with the number of its references.
@@ -477,7 +477,7 @@ library-pane-add-files = Legg til fra Filer …
 library-pane-add-files-title = Legg til filer til «{ $title }»
 library-pane-unassign-all = Fjern alle { $count } fra denne referansen
 library-pane-unassign-all-title = Fjerne alle { $count } filer fra «{ $title }»?
-library-pane-unassign-all-message = De blir værende blant filene dine, der de kan finnes og gis til andre referanser. De slettes bare derfra.
+library-pane-unassign-all-message = De blir værende blant filene dine, der du kan finne dem og gi dem til andre referanser. De slettes bare derfra.
 library-pane-unassign-all-confirm = Fjern { $count } filer
 # Of a file that is attached, and not where it should be.
 library-pane-missing = mangler
@@ -485,7 +485,7 @@ library-pane-no-files = Ingen filer. Legg ved en PDF, eller slipp en her.
 library-pane-detach-failed = Filen kunne ikke fjernes
 library-pane-unassign = Fjern fra denne referansen
 library-pane-unassign-title = Fjerne «{ $name }» fra denne referansen?
-library-pane-unassign-message = Den blir værende blant filene dine, der den kan finnes og gis til en annen referanse. Den slettes bare derfra.
+library-pane-unassign-message = Den blir værende blant filene dine, der du kan finne den og gi den til en annen referanse. Den slettes bare derfra.
 library-pane-leave-collection = Fjern fra { $name }
 library-pane-duplicate = Dupliser
 library-pane-edit-source = Rediger kildekoden …

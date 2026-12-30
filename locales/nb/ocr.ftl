@@ -5,9 +5,9 @@
 ## Reading
 
 ocr-filter = PDF-er og bilder
-ocr-no-tesseract = Tesseract, som leser tekst i bilder, er ikke installert eller ble ikke funnet. Installer det med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (på Arch: tesseract og tesseract-data-eng, tesseract-data-nor og så videre), eller si i innstillingene hvor det er.
+ocr-no-tesseract = Tesseract, som leser tekst i bilder, er ikke installert eller ble ikke funnet. Installer det med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (på Arch: tesseract og tesseract-data-eng, tesseract-data-nor og så videre), eller oppgi i innstillingene hvor det er.
 ocr-failed = Teksten kunne ikke leses.
-ocr-looking = Ser på { $file }…
+ocr-looking = Ser på { $file } …
 ocr-about-picture = Teksten leses fra bildet.
 # Where the pages of a PDF are pictures of too few dots to the inch to be read well.
 ocr-low-resolution = Sidene er bilder med { $dpi } punkter per tomme: for få til at bokstavene kan leses godt, uansett hva som velges.
@@ -28,7 +28,7 @@ ocr-read-pages = { $count ->
 }
 ocr-read-text-pages = Ta sidene som har tekst
 ocr-take-text = Ta teksten
-ocr-reading = Leser { $file }…
+ocr-reading = Leser { $file } …
 ocr-reading-pages = { $done } av { $total } sider lest
 ocr-reading-hint = En side tar noen sekunder.
 
@@ -47,17 +47,17 @@ ocr-how-hint = Det som kan prøves når en lesing går dårlig: høyere oppløsn
 
 ocr-languages = Språk i teksten
 ocr-languages-hint = Det mest sannsynlige først. Hvert språk til gjør lesingen langsommere, og ikke alltid bedre.
-ocr-language-add = Legg til et språk…
+ocr-language-add = Legg til et språk …
 ocr-language-remove = Ta bort { $language }
 # A script rather than a language: "Latin script".
 ocr-language-script = { $script }-skrift
 ocr-language-fraktur = { $language }, fraktur
 ocr-language-old = { $language }, eldre
-ocr-language-vertical = { $language }, vertikal
+ocr-language-vertical = { $language }, loddrett
 
 ## A PDF of the library made searchable
 
-ocr-searchable-button = Gjør søkbar…
+ocr-searchable-button = Gjør søkbar …
 ocr-searchable-title = Gjør PDF-en søkbar
 ocr-searchable-damaged = PDF-en kunne ikke tas fra hverandre for å endres: den kan være skadet. Teksten kan likevel tas inn i et dokument som elementer.
 ocr-searchable-make = Gjør søkbar
@@ -80,7 +80,7 @@ ocr-map-title = Importer teksten
 ocr-map-into = Inn i dokumentet
 ocr-map-new-project = Et nytt dokument, oppkalt etter den
 ocr-map-make = Importer
-ocr-map-making = Importerer…
+ocr-map-making = Importerer …
 ocr-map-failed = Elementene kunne ikke lages.
 
 ## The text of a picture of the store
@@ -94,8 +94,8 @@ ocr-picture-map = Lag et element av den
 
 ## Tesseract in the settings
 
-ocr-settings-looking = Leter…
-ocr-settings-missing = Ikke funnet. Trengs for å lese tekst fra skannede sider og bilder. Installer tesseract med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (tesseract-data-eng for engelsk på Arch, tesseract-data-nor for norsk, tesseract-data-grc for gammelgresk, …), eller si nedenfor hvor det er.
+ocr-settings-looking = Leter …
+ocr-settings-missing = Ikke funnet. Trengs for å lese tekst fra skannede sider og bilder. Installer tesseract med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (tesseract-data-eng for engelsk på Arch, tesseract-data-nor for norsk, tesseract-data-grc for gammelgresk, …), eller oppgi nedenfor hvor det er.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Tesseract-programmet som ble funnet, krever macOS { $least } eller nyere. Det trengs bare for å lese tekst i skanninger og bilder.
 ocr-settings-by-itself = Funnet automatisk
@@ -109,7 +109,7 @@ ocr-settings-languages = Språk for OCR
 ocr-settings-languages-hint = Glaukopis bruker Tesseract til OCR. Språkfilene du importerer her, brukes i stedet for dem du kan ha installert på systemet ditt.
 ocr-source-system = System
 ocr-source-imported = Importert
-ocr-settings-not-found = Tesseract ble ikke funnet. Si hvor det er under Programmer, nedenfor.
+ocr-settings-not-found = Tesseract ble ikke funnet. Oppgi hvor det er, under Programmer nedenfor.
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
@@ -132,7 +132,7 @@ ocr-searchable-readable-done = { $count ->
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Behold formen på sidene
-ocr-shape-hint = Overskrifter, linjer som holdes som linjer, numre i margen, og sidehodene tatt bort. Av blir sidene vanlige avsnitt.
+ocr-shape-hint = Overskrifter, linjer som beholdes som linjer, numre i margen, og kolumnetitlene utelatt. Er det slått av, blir sidene vanlige avsnitt.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elementer
 ocr-structure-headings = Etter overskriftene
@@ -168,8 +168,8 @@ ocr-styles-often = { $count ->
     [one] én side
    *[other] { $pages } sider
 }
-ocr-styles-own = Et eget slag …
-ocr-styles-own-name = Navn på slaget
+ocr-styles-own = En egen type …
+ocr-styles-own-name = Navn på typen
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.
 ocr-style-guess = { $kept ->
     [yes] { $look } linjer
@@ -203,7 +203,7 @@ ocr-script = { $script ->
    *[Latin] latinske
 }
 # $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
-ocr-languages-scripts-alike = Det { $a } alfabetet leses sammen med det { $b }: bokstaver som ligner hverandre i de to ({ $alike }), leses ofte som hverandre, og hele ord blir feil. For bare ett alfabet, ta de andre bort.
+ocr-languages-scripts-alike = Det { $a } alfabetet leses sammen med det { $b }: bokstaver som ligner hverandre i de to ({ $alike }), forveksles ofte, og hele ord blir feil. Ta bort de andre hvis teksten bare har ett alfabet.
 
 ## The strip of the pages of a PDF, drawn small, to choose a page from.
 
@@ -235,7 +235,7 @@ ocr-picture-double = 200 %
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Side { $label }
 ocr-pane-translated = Dekod glyfnavn
-ocr-pane-sound = Leses som tekst
+ocr-pane-sound = Lesbar tekst
 ocr-pane-poor = Uleselig tekst
 ocr-pane-tesseract = OCR-tekst
 ocr-pane-try-hint = Trykk «Prøv side { $page }» for å lese denne siden med innstillingene ved siden av.
@@ -308,7 +308,7 @@ ocr-pages-pdf-hint = Disse sidene tar teksten PDF-en har. Sider uten tekst leses
 ocr-pages-read = Les med Tesseract
 ocr-pages-read-hint = Disse sidene leses på nytt fra bilder av dem, uansett hvilken tekst de har.
 ocr-pages-decide = Avgjør etter hvor god teksten er
-ocr-pages-decide-hint = Side for side: tekst som leses som tekst, tas; tekst som ikke gjør det, og sider uten tekst, leses.
+ocr-pages-decide-hint = Side for side: tekst som er lesbar, brukes som den er; tekst som ikke er det, og sider uten tekst, leses med Tesseract.
 
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
@@ -345,10 +345,10 @@ ocr-summary-text-some = { $with ->
    *[other] { $with } av dem med egen tekst
 }
 ocr-summary-poor = { $poor ->
-    [one] hvorav én ikke leses som tekst
-   *[other] hvorav { $poor } ikke leses som tekst
+    [one] hvorav én ikke har lesbar tekst
+   *[other] hvorav { $poor } ikke har lesbar tekst
 }
-ocr-summary-poor-all = som ikke leses som tekst
+ocr-summary-poor-all = som ikke er lesbar
 # Over the choice of what every page takes.
 ocr-summary-whole = Tekstkilde
 ocr-summary-mixed = Valgt side for side. Et valg her gjelder alle sidene igjen.

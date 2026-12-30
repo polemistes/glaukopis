@@ -138,8 +138,8 @@ notebook-without-details-failed = Metadataene kunne ikke fjernes
 
 # What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importer notater
-notebook-import-folder = En mappe…
-notebook-import-file = En fil…
+notebook-import-folder = En mappe …
+notebook-import-file = En fil …
 notebook-import-programs = En mappe fra Obsidian, Joplin, Notion, Bear, Google Keep eller OneNote, eller med Markdown og tekst; en fil fra Evernote (.enex) eller OneNote (.one), eller én Markdown-fil.
 notebook-import-choose-folder = Velg en mappe med notater
 notebook-import-choose-file = Velg en fil med notater
@@ -284,7 +284,7 @@ notebook-split-pages-unsure = { $count ->
     [one] Én usikker
    *[other] { $count } usikre
 }
-notebook-split-pages-not-sure = Usikker på hvor bretten er
+notebook-split-pages-not-sure = Usikker på hvor falsen er
 notebook-split-pages-alike = Samme sted for alle
 notebook-split-pages-order = Rekkefølgen på sidene
 notebook-split-pages-left-first = Venstre side først
@@ -302,15 +302,15 @@ notebook-split-pages-previous = Bildet før
 notebook-split-pages-next = Bildet etter
 notebook-split-pages-images = Bildene
 # The line at the foot of the window while the folds are looked for, and while the images are split.
-notebook-split-looking = Leter etter bretten i «{ $name }», bilde { $done } av { $count }
+notebook-split-looking = Leter etter falsen i «{ $name }», bilde { $done } av { $count }
 notebook-split-working = Deler sidene i «{ $name }», bilde { $done } av { $count }
 notebook-split-failed = Sidene i «{ $name }» kunne ikke deles
 # What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
 notebook-split-pages-stack-named = { $name } (sider)
 notebook-split-pages-stack = Sider
 notebook-split-left-whole = { $count ->
-    [one] Ett bilde kunne ikke deles, og ligger der helt.
-   *[other] { $count } bilder kunne ikke deles, og ligger der helt.
+    [one] Ett bilde kunne ikke deles, og er tatt med udelt.
+   *[other] { $count } bilder kunne ikke deles, og er tatt med udelt.
 }
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
