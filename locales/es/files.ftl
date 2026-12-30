@@ -643,5 +643,247 @@ files-going-searching = Buscando por título…
 
 # In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.
 files-unclutter = Limpiar el archivo…
+# The same, for several PDFs at once.
+files-unclutter-many = Limpiar los archivos…
+files-without-title = Una copia de «{ $name }» sin…
+# Under the title of the window.
+files-without-beside = Se crea un archivo nuevo al lado.
+files-without-reading = Leyendo…
+files-without-nothing = No contiene nada que se pueda quitar.
+# The kinds of things a PDF holds besides its pages, each with a box.
+files-without-kind-comments = Comentarios y marcas
+files-without-kind-repeated = Imágenes repetidas
+files-without-kind-links = Enlaces
+files-without-kind-bookmarks = Marcadores
+files-without-kind-attached = Archivos adjuntos
+files-without-kind-forms = Formularios
+files-without-kind-scripts = Scripts
+files-without-kind-thumbnails = Miniaturas
+files-without-kind-about = Metadatos
+files-without-kind-programs = Datos de aplicaciones
+files-without-kind-unseen = Capa de texto oculta
+# How many of each kind there are.
+files-without-count-comments = { $count ->
+    [one] 1 comentario
+    [many] { $count } de comentarios
+   *[other] { $count } comentarios
+}
+files-without-count-links = { $count ->
+    [one] 1 enlace
+    [many] { $count } de enlaces
+   *[other] { $count } enlaces
+}
+files-without-count-bookmarks = { $count ->
+    [one] 1 marcador
+    [many] { $count } de marcadores
+   *[other] { $count } marcadores
+}
+files-without-count-attached = { $count ->
+    [one] 1 archivo
+    [many] { $count } de archivos
+   *[other] { $count } archivos
+}
+files-without-count-forms = { $count ->
+    [one] 1 campo
+    [many] { $count } de campos
+   *[other] { $count } campos
+}
+files-without-count-scripts = { $count ->
+    [one] 1 script
+    [many] { $count } de scripts
+   *[other] { $count } scripts
+}
+files-without-count-thumbnails = { $count ->
+    [one] en 1 página
+    [many] en { $count } de páginas
+   *[other] en { $count } páginas
+}
+files-without-count-programs = { $count ->
+    [one] en 1 lugar
+    [many] en { $count } de lugares
+   *[other] en { $count } lugares
+}
+files-without-count-unseen = { $count ->
+    [one] en 1 página
+    [many] en { $count } de páginas
+   *[other] en { $count } páginas
+}
+# Of a picture repeated: on how many pages it is drawn.
+files-without-on-pages = { $count ->
+    [one] en 1 página
+    [many] en { $count } de páginas
+   *[other] en { $count } páginas
+}
+# What stands for a picture repeated: its size in pixels.
+files-without-picture-alt = Una imagen de { $width } × { $height }
+files-without-signed = El PDF está firmado; la copia no.
+files-without-filled = Los valores rellenados se quitan con los formularios.
+# What the copy comes to: the size now, and the size after.
+files-without-comes-to = Aproximadamente { $before } → { $after }
+files-without-go = Hacer la copia
+# In the line at the foot of the window, while it is made.
+files-without-working = Haciendo una copia de «{ $name }»…
+files-without-progress = Haciendo una copia de «{ $name }», página { $done } de { $count }
+# The message when it is made: the size before, and the size after.
+files-without-made = Copia hecha: { $before } → { $after }
+files-without-failed = No se pudo hacer ninguna copia de «{ $name }»
 
 ## Many PDFs made smaller or copied together (record 0158; stage 4 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# Under the title of both windows for many.
+files-many-beside = Cada archivo nuevo se crea al lado de su PDF. No se quita ninguno.
+files-many-stop = Detener
+# Said where the estimates or the reading were stopped before the end.
+files-many-stopped = Se detuvo tras { $done } de { $count }
+# A fold of the list: the files that could not be read.
+files-many-failed = { $count ->
+    [one] 1 archivo no se pudo leer
+    [many] { $count } de archivos no se pudieron leer
+   *[other] { $count } archivos no se pudieron leer
+}
+# After Undo: the files made of many removed again.
+files-many-undone = { $count ->
+    [one] Se quitó el archivo creado
+    [many] Se quitaron los { $count } de archivos creados
+   *[other] Se quitaron los { $count } archivos creados
+}
+files-many-undo-failed = No se pudieron quitar los archivos creados
+files-smaller-many-title = Reducir { $count } PDF
+# While what each comes to is found, one file after another.
+files-smaller-many-trying = Probando { $done } de { $count }: { $name }
+# What one file comes to: its size now, and about what it will be.
+files-smaller-many-row = { $before } → aprox. { $after }
+files-smaller-many-no-images = Sin imágenes
+files-smaller-many-not-tried = Sin probar
+# A fold of the list: the files that would be less than a tenth smaller.
+files-smaller-many-little = { $count ->
+    [one] 1 archivo con poco que ganar
+    [many] { $count } de archivos con poco que ganar
+   *[other] { $count } archivos con poco que ganar
+}
+# Under the list: the files ticked, what they are together, and about what they come to.
+files-smaller-many-sum = { $count ->
+    [one] 1 archivo, { $before } → aprox. { $after }
+    [many] { $count } de archivos, { $before } → aprox. { $after }
+   *[other] { $count } archivos, { $before } → aprox. { $after }
+}
+files-smaller-many-go = Reducir ({ $count })
+files-smaller-many-unread = No se pudo averiguar en cuánto quedarían los archivos
+# In the line at the foot of the window, while they are made.
+files-smaller-many-working = Reduciendo { $count } PDF…
+files-smaller-many-progress = Reduciendo, { $done } de { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-smaller-many-made = { $count ->
+    [one] 1 archivo reducido: { $before } → { $after }
+    [many] { $count } de archivos reducidos: { $before } → { $after }
+   *[other] { $count } archivos reducidos: { $before } → { $after }
+}
+files-smaller-many-left = { $count ->
+    [one] 1 no quedaba más pequeño y no tiene archivo nuevo
+    [many] { $count } no quedaban más pequeños y no tienen archivo nuevo
+   *[other] { $count } no quedaban más pequeños y no tienen archivo nuevo
+}
+files-smaller-many-not-made = { $count ->
+    [one] 1 no se pudo reducir
+    [many] { $count } no se pudieron reducir
+   *[other] { $count } no se pudieron reducir
+}
+files-smaller-many-nothing = No se pudo reducir nada
+files-smaller-many-failed = No se pudieron reducir los archivos
+files-without-many-title = Copias de { $count } PDF sin…
+# While what each file holds is read, one file after another.
+files-without-many-reading = Leyendo { $done } de { $count }: { $name }
+# After how many of a kind there are, over many files: in how many files.
+files-without-in-files = { $count ->
+    [one] en 1 archivo
+    [many] en { $count } de archivos
+   *[other] en { $count } archivos
+}
+# Under the pictures repeated, where more files have them than are shown.
+files-without-many-more = { $count ->
+    [one] 1 archivo más
+    [many] { $count } de archivos más
+   *[other] { $count } archivos más
+}
+files-without-many-signed = { $count ->
+    [one] 1 archivo está firmado; su copia no.
+    [many] { $count } de archivos están firmados; sus copias no.
+   *[other] { $count } archivos están firmados; sus copias no.
+}
+files-without-many-filled = { $count ->
+    [one] Lo rellenado se quita con el formulario, en 1 archivo.
+    [many] Lo rellenado se quita con el formulario, en { $count } de archivos.
+   *[other] Lo rellenado se quita con el formulario, en { $count } archivos.
+}
+# What the copies come to: how many files hold something chosen, their sizes now, and about what they will be.
+files-without-many-comes-to = { $count ->
+    [one] 1 archivo, { $before } → aprox. { $after }
+    [many] { $count } de archivos, { $before } → aprox. { $after }
+   *[other] { $count } archivos, { $before } → aprox. { $after }
+}
+files-without-many-go = Hacer las copias ({ $count })
+files-without-many-unread = No se pudo leer lo que contienen los archivos
+# In the line at the foot of the window, while they are made.
+files-without-many-working = Haciendo { $count } copias…
+files-without-many-progress = Haciendo una copia, { $done } de { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-without-many-made = { $count ->
+    [one] 1 copia hecha: { $before } → { $after }
+    [many] { $count } de copias hechas: { $before } → { $after }
+   *[other] { $count } copias hechas: { $before } → { $after }
+}
+files-without-many-not-made = { $count ->
+    [one] 1 copia no se pudo hacer
+    [many] { $count } de copias no se pudieron hacer
+   *[other] { $count } copias no se pudieron hacer
+}
+files-without-many-nothing = No se pudo hacer ninguna copia
+files-without-many-failed = No se pudieron hacer las copias
+
+# The columns of the list of files (record 0168): the headings, the menu that chooses them, and the sort by folder.
+files-column-folder = Carpeta
+files-column-name = Nombre del archivo
+files-column-size = Tamaño
+files-column-reference = Referencia
+files-column-added = Fecha de adición
+files-column-kind = Tipo
+files-columns = Columnas
+files-sort-folder = Por carpeta
+
+# Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
+files-thing-show = Mostrar los elementos
+files-thing-hide = Ocultar los elementos
+files-thing-show-page = Mostrar en la página
+files-thing-page = Página { $page }
+files-thing-more = { $count ->
+    [one] y 1 más
+    [many] y { $count } más
+   *[other] y { $count } más
+}
+files-thing-none = No se pudo leer nada de ello.
+files-thing-untitled = Sin nombre
+files-thing-empty = Vacío
+# The kinds of comments and markings.
+files-thing-note = Nota
+files-thing-highlight = Resaltado
+files-thing-underline = Subrayado
+files-thing-struckOut = Tachado
+files-thing-text = Texto en la página
+files-thing-line = Línea
+files-thing-shape = Forma
+files-thing-drawing = Dibujo
+files-thing-stamp = Sello
+files-thing-marking = Marca
+# Where a link leads.
+files-thing-to-page = A la página { $page }
+files-thing-to-named = A «{ $name }» en el archivo
+files-thing-to-file = Al archivo { $name }
+files-thing-to-nowhere = Destino desconocido
+# Where a script runs.
+files-thing-runs-opening = Al abrir el archivo
+files-thing-runs-name = Con el nombre «{ $name }»
+files-thing-runs-field = En el campo «{ $name }»
+files-thing-runs-page = Al abrir o cerrar la página { $page }
+files-thing-runs-marking = En una marca de la página { $page }
+files-thing-runs-document = Al cerrar, guardar o imprimir el archivo
+files-thing-runs-other = En otro lugar del archivo
