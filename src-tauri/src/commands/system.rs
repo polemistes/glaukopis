@@ -388,7 +388,8 @@ pub async fn window_new(
 }
 
 /// The first window begins to convert what earlier versions wrote, or is done with it: until then no other window is made
-/// where the application is started again.
+/// where the application is started again. A phone converts nothing.
+#[cfg(desktop)]
 #[tauri::command]
 pub fn first_converts(on: bool) {
     crate::application::first_converts(on);
