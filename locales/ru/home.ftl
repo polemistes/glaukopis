@@ -29,7 +29,7 @@ home-folder-delete-title = Удалить папку «{ $name }»?
 home-folder-delete-message = Папки и документы в ней сохраняются: они поднимаются туда, где была папка.
 home-folder-delete-confirm = Удалить папку
 home-folder-failed = Этого не удалось сделать с папкой
-home-moved-to = «{ $name }» перемещён в { $folder }
+home-moved-to = «{ $name }» теперь в папке «{ $folder }»
 home-moved-out = «{ $name }» теперь вне папок
 home-move-failed = Не удалось переместить документ
 
@@ -252,10 +252,10 @@ home-renamed = «{ $old }» теперь называется «{ $name }»
 home-project-made = Создан документ «{ $name }»
 home-folder-made = Создана папка «{ $name }»
 home-moved-many-to = { $count ->
-    [one] В папку { $folder } перемещён { $count } документ или папка
-    [few] В папку { $folder } перемещено { $count } документа и папки
-    [many] В папку { $folder } перемещено { $count } документов и папок
-   *[other] В папку { $folder } перемещено { $count } документа и папки
+    [one] В папку «{ $folder }» перемещён { $count } документ или папка
+    [few] В папку «{ $folder }» перемещено { $count } документа и папки
+    [many] В папку «{ $folder }» перемещено { $count } документов и папок
+   *[other] В папку «{ $folder }» перемещено { $count } документа и папки
 }
 home-moved-many-out = { $count ->
     [one] Вне папок теперь { $count } документ или папка
@@ -440,12 +440,12 @@ home-receive-here = Принимать сюда
 # On the row of the folder that receives.
 home-receives = Принимает
 # Said after elements were dropped on a folder, with Undo: each is a document of its own there.
-home-document-of = «{ $name }» теперь документ в папке { $folder }
+home-document-of = «{ $name }» теперь документ в папке «{ $folder }»
 home-documents-of = { $count ->
-    [one] В папке { $folder } создан { $count } документ
-    [few] В папке { $folder } создано { $count } документа
-    [many] В папке { $folder } создано { $count } документов
-   *[other] В папке { $folder } создано { $count } документа
+    [one] В папке «{ $folder }» создан { $count } документ
+    [few] В папке «{ $folder }» создано { $count } документа
+    [many] В папке «{ $folder }» создано { $count } документов
+   *[other] В папке «{ $folder }» создано { $count } документа
 }
 # In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
 home-add-files = Добавить файлы…
