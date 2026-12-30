@@ -37,7 +37,7 @@ way. Three things decide it:
 | 9, built | What the owner chose of what the trials showed | `chosen-from-the-trials.md` | |
 | 10, built | What the owner chose of what the check of the whole led to | `chosen-from-the-check.md` | |
 | 11, built | The numbering of a text, made anew | `numbering-a-text.md` | |
-| 12 | What is done before 0.4.0, with the translations and the owner's own trial | `before-0-4-0.md` | |
+| 12, built | What is done before 0.4.0, with the translations; the owner's own trial is left | `before-0-4-0.md` | |
 | 13 | After 0.4.0: what was seen and not mended is gone through with the owner | `seen-and-not-mended.md` | |
 
 - **5 is done**: the owner has tried it (2026-12-26). **6 is built** the same day, and goes into `main` when

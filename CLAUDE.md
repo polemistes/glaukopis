@@ -31,8 +31,10 @@ mended before. What was seen while other things were
 mended, and left as it was, is in `docs/plans/seen-and-not-mended.md`, of the pages and of all else: the same holds for it. What stands
 there waits until 0.4.0 is out, and is not to be forgotten (the owner, 2026-12-30).
 
-**The next release is 0.4.0** (the owner, 2026-12-30), the last that converts what older versions wrote. What is done before it is in
-`docs/plans/before-0-4-0.md`, which waits for the owner's word.
+**The next release is 0.4.0** (the owner, 2026-12-30), the last that converts what older versions wrote. What was done before it is in
+`docs/plans/before-0-4-0.md`, built 2026-12-30: every document says the version of its file format from then on (`src/lib/project/model/form.ts`), which
+is raised with each change of what a document is stored as. Export… offers PDF, Word and Writer alone for now, by one switch
+(`src/lib/print/kinds-of-file.svelte.ts`), and nothing is removed.
 
 **What older versions wrote is converted, for a time** (the owner, 2026-12-28): at the first start, asked first, and each
 document is kept as it was among its earlier versions (`src/lib/home/shaping.ts`, `src/lib/project/model/earlier/`). Text and
@@ -139,8 +141,9 @@ written where it holds, in the text of the part, as if it had always been so.
   names the field, or says what holds while it is empty. An action on a project
   never requires closing it first.
 - **Words.** Every word the user sees is a Fluent message, `t('…')` in the window,
-  `tr!("core-…")` in the core, written **in English alone for now**: all translations,
-  Bokmål too, are made at the very end (the owner, 2026-12-26). Only the words that are
+  `tr!("core-…")` in the core, written **in English alone**: all translations,
+  Bokmål too, are made at the very end, before a release (the owner, 2026-12-26). They were made for 0.4.0, in the seventeen languages that it is
+  offered in besides English; `node scripts/locale-rest.mjs count` says what is left since. Only the words that are
   printed in a document (`document.ftl`) are still written in Bokmål and Nynorsk at once.
   An image is called *image*, never *picture*: in the interface, the guide, the plans
   and what is said to the owner.

@@ -1,7 +1,18 @@
 # Before 0.4.0
 
-A plan, written 2026-12-30 from what the owner said that day. **Nothing of it is built**, and it waits for their word. It is
-read from the code, and nothing of it was tried in the program.
+A plan, written 2026-12-30 from what the owner said that day. **It is built** (2026-12-30), on their word, and waits for them to try
+it. How it is now is said by the `README.md` of each part and by the guide, and where they differ from this file, they hold.
+
+What is otherwise than one may think:
+
+- **The data folder says one version for all its files but the documents**, in a file of its own, `format.json`, and not each file one: the
+  lists in it are read by several parts, and one number is enough to know what one meets.
+- **What two computers wrote in the same caption before either was converted stands twice**, and nothing is lost. A computer in which
+  something was written that it had not sent converts its own document before it takes in the converted one of another. Tried with documents
+  that 0.3.3 wrote: taken in first, what was written in a caption was lost.
+- **The app for Android** was tried on an emulator with Android 16, and not on a phone.
+- **The translations** were made and read by agents, each language by two. Nobody who speaks the languages has read them but as the owner
+  reads the Norwegian.
 
 0.4.0 converts what older versions wrote. Later versions are to have no converter, so whoever has an older version must go by
 way of this one. A later version must then know with certainty whether a document has been converted, and it can only know that
