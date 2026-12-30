@@ -19,7 +19,7 @@ numberings-down = Flyt ned
 
 ## What a numbering numbers, which is also what it is called where it has no name.
 
-numberings-number = Nummer
+numberings-number = Nummerér
 # Each stretch of the text from where the numbering is started to where it is stopped, as a whole.
 numberings-of-passages = Passager
 numberings-of-paragraphs = Afsnit

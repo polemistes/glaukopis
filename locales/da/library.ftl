@@ -215,8 +215,8 @@ library-sort = Sortér
 library-sort-author = Efter forfatter
 library-sort-year = Efter år
 library-sort-title = Efter titel
-library-sort-added = Efter dato tilføjet
-library-sort-modified = Efter dato ændret
+library-sort-added = Efter tilføjelsesdato
+library-sort-modified = Efter ændringsdato
 # Which way the references are sorted, under what they are sorted by: the words fit what that is.
 library-sort-a-z = A til Å
 library-sort-z-a = Å til A
@@ -421,7 +421,7 @@ library-source-label = BibLaTeX-kilde
 library-zotero-title = Importer fra Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = Der blev ikke fundet nogen Zotero på denne computer de steder, hvor den plejer at have sine data. Har den dem et andet sted, så vis hvor: den mappe, der indeholder { $file }.
-library-zotero-lead = Det, der importeres, kopieres hertil, med dets filer. Zotero bliver kun læst, og intet i den ændres; den kan godt køre imens.
+library-zotero-lead = Det, der importeres, kopieres hertil sammen med sine filer. Zotero bliver kun læst, og intet i den ændres; den kan godt køre imens.
 library-zotero-look = Led efter Zotero på denne computer
 library-zotero-choose = Zoteros datamappe
 library-zotero-none-there = Der er ingen Zotero der.

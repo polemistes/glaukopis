@@ -76,7 +76,7 @@ levels-together-over = Nummer over navnet
 levels-together-under = Nummer under navnet
 levels-together-apart = Hver for sig
 # Told where a level is set to have its number and its name each by itself and none of its elements is on the pages yet.
-levels-apart-later = Nummeret til { $level } får sin boks, hvor det første begynder.
+levels-apart-later = Nummeret til { $level } får sin boks, hvor det første element begynder.
 levels-after-on = Fortsæt
 levels-after-page = Ny side
 # The buttons of Look, each opening everything about it: of an other part also its text; and of each its entry in a contents.

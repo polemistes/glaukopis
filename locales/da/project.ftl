@@ -11,14 +11,14 @@ project-open-failed-detail = Dokumentet kunne ikke åbnes.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette dokument er skrevet af en nyere version af Glaukopis. Opdater Glaukopis for at åbne det.
 # Said where a document has images or tables with captions as an earlier version wrote them.
-project-earlier = Dette dokument er, som en tidligere version af Glaukopis skrev det, og er ikke konverteret, så det kan ikke åbnes. Intet i det er ændret.
+project-earlier = Dette dokument er skrevet af en tidligere version af Glaukopis og er ikke konverteret, så det kan ikke åbnes. Intet i det er ændret.
 # The same on a phone, which converts nothing.
 project-earlier-phone = Dette dokument er skrevet af en tidligere version af Glaukopis. Åbn det først på en computer.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokumenter fra en tidligere version
 project-shaping-message = { $count ->
-    [one] Et dokument er lavet af en tidligere version af Glaukopis. Det konverteres til denne version nu, og som det var, gemmes det blandt dets tidligere versioner.
-   *[other] { $count } dokumenter er lavet af en tidligere version af Glaukopis. De konverteres til denne version nu, og som de var, gemmes de blandt deres tidligere versioner.
+    [one] Et dokument er lavet af en tidligere version af Glaukopis. Det konverteres nu til denne version og gemmes også, som det var, blandt sine tidligere versioner.
+   *[other] { $count } dokumenter er lavet af en tidligere version af Glaukopis. De konverteres nu til denne version, og hvert af dem gemmes også, som det var, blandt sine tidligere versioner.
 }
 project-shaping-convert = Konvertér
 project-shaping-quit = Afslut
@@ -148,7 +148,7 @@ project-copy-to = Kopiér til
 project-cut = Klip
 project-join = Slå sammen
 project-joined = { $count } elementer slået sammen
-project-cut-not-removed = Det udklippede blev sat ind, men kunne ikke fjernes fra det dokument, det kom fra
+project-cut-not-removed = Det, der blev klippet, blev sat ind, men kunne ikke fjernes fra det dokument, det kom fra
 project-copy = Kopiér
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Sæt ind under det

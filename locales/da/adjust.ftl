@@ -30,12 +30,12 @@ adjust-lines-told = { $count ->
 }
 adjust-least = Mindst
 adjust-best = Bedst
-adjust-most = Mest
+adjust-most = Højst
 # What something is called that nothing is said of, and that follows from something else.
 adjust-as-the-rest = Som resten
 adjust-as-the-text = Som teksten
 adjust-as-the-document = Som dokumentet
-adjust-as-it-is = Som det kommer
+adjust-as-it-is = Som det falder ud
 adjust-any-number = Ubegrænset
 
 ## The groups.
@@ -71,7 +71,7 @@ adjust-group-shapes = Form
 adjust-group-grid = Gitter
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
-adjust-group-folds = False
+adjust-group-folds = Falsning
 adjust-group-spine = Rygbredde
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Billedtekster
@@ -643,7 +643,7 @@ adjust-notes-title = Overskrift til slutnoter
     .also = overskrift
 # What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
 # called, in one of the numberings of the document, by the name of that.
-adjust-notes-called-by = Henvises til med
+adjust-notes-called-by = Betegnes med
     .also = linjenumre, kritisk apparat, lemma
 adjust-notes-called-numbers = Notenumre
 adjust-notes-together = Efter hinanden

@@ -74,7 +74,7 @@ dials-printed-over = Overtrykkes
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Udspares
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Overtrykkes: oven på det, der er under den, så begge ses, hvor de mødes. Udspares: det, der er under den, trykkes ikke der, hvor den står. Normalt overtrykkes sort, og alt andet udspares.
+dials-printed-about = Overtrykkes: oven på det, der er under den, så begge ses, hvor de mødes. Udspares: det, der er under den, trykkes ikke der, hvor den står. Som normalt: sort overtrykkes, og alt andet udspares.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Én farve
 dials-shade-linear = Lineært
@@ -103,7 +103,7 @@ dials-shade-place-none = Jævnt
 
 # A field in which a part of the name of a font is written.
 dials-font-find = Find en skrift
-dials-font-not-found = Ingen sådan skrift
+dials-font-not-found = Ingen skrift fundet
 dials-font-add = Tilføj en skrift
 dials-font-add-script = Tilføj en skrift til et skriftsystem
 dials-font-gone = Skriften er ikke på denne computer

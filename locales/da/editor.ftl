@@ -86,7 +86,7 @@ editor-own-kind-new = En egen art
 editor-own-kind-change = Ændr arten
 editor-own-kind-name = Navn
 editor-own-kind-name-taken = Der er allerede en art med det navn.
-editor-own-kind-based-on = Bygger på
+editor-own-kind-based-on = Baseret på
 editor-own-kind-look = Udseende
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
 editor-kind-begins = Begynder med

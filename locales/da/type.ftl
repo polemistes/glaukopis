@@ -69,7 +69,7 @@ type-choice-poems-begin-next = På en ny side
 type-choice-poems-begin-same = På samme side
 # Where the name of who speaks stands in a play: on the line where the speech
 # begins, or on a line of its own over it.
-type-choice-speakers = Talernes navne
+type-choice-speakers = Rollenavne
 type-choice-speakers-before = Før replikken
 type-choice-speakers-over = Over replikken
 # How the headings of the scenes of a screenplay are set: INT. KITCHEN - NIGHT.
@@ -80,8 +80,8 @@ type-choice-scenes-bold = Fede
 # Handed in or sent: the paper, the thesis, the report and the letter.
 # Whether the headings of a paper have numbers, 1, 1.1, or not.
 type-choice-headings = Overskrifter
-type-choice-headings-plain = Ikke nummereret
-type-choice-headings-numbered = Nummereret
+type-choice-headings-plain = Ikke nummererede
+type-choice-headings-numbered = Nummererede
 # Whether a thesis is printed on one side of each sheet, or on both, with
 # pages that face each other.
 type-choice-sides = Udskrives på

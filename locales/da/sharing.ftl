@@ -3,7 +3,7 @@
 ## Before the document is shared
 
 sharing-share-title = Del dette dokument
-sharing-lead = Andre kan så arbejde på dokumentet sammen med dig, på samme tid, gennem en server. Det bliver også på din computer og kan arbejdes på uden serveren.
+sharing-lead = Andre kan så arbejde på dokumentet sammen med dig, på samme tid, gennem en server. Det bliver også på din computer, og du kan arbejde på det uden serveren.
 sharing-server = Server
 sharing-unreachable = Serveren kunne ikke nås.
 sharing-unencrypted = Det, der sendes til denne server, krypteres ikke undervejs. Brug den på et netværk, du stoler på.

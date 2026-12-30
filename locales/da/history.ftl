@@ -12,7 +12,7 @@ history-reading = Læser historikken…
 history-off = Historikken for dette dokument gemmes ikke.
 history-on-word = Hver ændring gemmes
 history-off-word = Gemmes ikke
-history-off-about = Mens den gemmes, gemmes hver ændring, med hvem der gjorde den, og hvornår: dokumentet kan ses, som det var på ethvert tidspunkt, og hentes tilbage. Det tager plads, og i et delt dokument viser det de andre, hvad hver især skrev, og hvornår.
+history-off-about = Mens den gemmes, gemmes hver ændring, med oplysning om, hvem der lavede den, og hvornår: dokumentet kan ses, som det var på ethvert tidspunkt, og hentes tilbage. Det tager plads, og i et delt dokument viser det de andre, hvad hver især skrev, og hvornår.
 history-turn-on = Gem historikken
 
 ## The moments

@@ -185,7 +185,7 @@ files-read-text = Læs teksten…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
 files-without-details = Kopi uden metadata
-files-without-details-done = Beholdt som { $name }
+files-without-details-done = Gemt som { $name }
 files-without-details-nothing = Ingen metadata at fjerne
 files-without-details-failed = Metadataene kunne ikke fjernes
 files-bring-in = Hent ind som elementer…
@@ -286,7 +286,7 @@ files-going-finding = { $count ->
    *[other] Finder ud af, hvad de { $count } filer er…
 }
 files-going-progress = { $done } af { $count }: { $name }
-files-going-finding-hint = Hver fil læses for at finde en identifikator og en titel, dens navn læses, og dens første side sammenlignes med dine referencer. Det, der findes ud af, huskes, så længe programmet er åbent.
+files-going-finding-hint = Hver fil læses for at finde en identifikator og en titel, dens navn læses, og dens første side sammenlignes med dine referencer. Det fundne huskes, så længe programmet er åbent.
 files-going-stop = Stop
 files-going-failed = Det lykkedes ikke at finde ud af, hvad filerne er
 files-going-all-certain = { $count ->

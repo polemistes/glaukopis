@@ -46,8 +46,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev udeladt.
-core-import-zotero-collaborator = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev ført op blandt dem, der har medvirket, og rollen er ikke bevaret.
-core-import-zotero-collaborator-unnamed = Zotero angiver { $name } i en rolle, den ikke giver noget navn, og det har BibLaTeX ikke noget felt for. Navnet blev ført op blandt dem, der har medvirket.
+core-import-zotero-collaborator = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev opført blandt medarbejderne, og rollen er ikke bevaret.
+core-import-zotero-collaborator-unnamed = Zotero angiver { $name } i en rolle, den ikke giver noget navn, og det har BibLaTeX ikke noget felt for. Navnet blev opført blandt medarbejderne.
 core-import-zotero-left-out = Zoteros felt »{ $field }« har intet modstykke i BibLaTeX og blev udeladt: { $value }
 
 ## Zotero's database.
@@ -127,8 +127,8 @@ core-import-document-endnote = { $count ->
    *[other] { $count } kildehenvisninger lavet af EndNote hentes ind som den tekst, de viser, og er ikke blandt de løse kildehenvisninger: det, EndNote siger om værkerne, kunne ikke læses.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Filen har én kildehenvisning i et bogmærke, og det, den henviser til, kunne ikke læses: den står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
-   *[other] Filen har { $count } kildehenvisninger i bogmærker, og det, de henviser til, kunne ikke læses: de står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
+    [one] Filen har én kildehenvisning i et bogmærke, og det, den henviser til, kunne ikke læses: den står som tekst. Zotero gemmer dem anderledes, hvis dens dokumentindstillinger siger det.
+   *[other] Filen har { $count } kildehenvisninger i bogmærker, og det, de henviser til, kunne ikke læses: de står som tekst. Zotero gemmer dem anderledes, hvis dens dokumentindstillinger siger det.
 }
 core-import-document-bibliography = Filen har en litteraturliste under »{ $heading }«. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
 core-import-document-bibliography-made = Filen har en litteraturliste, lavet af dens referenceprogram. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
@@ -165,7 +165,7 @@ core-import-document-picture-network = det ligger på nettet, og derfra hentes i
 core-import-document-picture-not-taken-out = det kunne ikke tages ud af filen
 core-import-document-picture-outside = det ligger ikke i filen, men et andet sted på denne computer, og hentes ikke derfra
 core-import-document-picture-outside-folder = det ligger uden for mappen med den fil, der hentes ind, og den tager kun filerne i sin egen mappe og under den
-core-import-document-picture-not-found = det blev ikke fundet, hvor den fil, der hentes ind, siger, det er
+core-import-document-picture-not-found = det blev ikke fundet der, hvor det skal ligge ifølge den fil, der hentes ind
 core-import-document-picture-too-large = det er større end 50 MB
 core-import-document-picture-file-unreadable = filen kunne ikke læses
 

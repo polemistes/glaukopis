@@ -31,7 +31,7 @@ chat-edit = Rediger
 # After the words of a message its writer changed.
 chat-edited = redigeret
 # Over the field, while an answer is written: $name wrote the message answered.
-chat-answering = Svarer { $name }
+chat-answering = Svar til { $name }
 chat-editing = Redigerer besked
 # In the place of a message that was deleted, over its answers.
 chat-gone = Slettet besked

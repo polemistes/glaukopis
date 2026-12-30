@@ -655,7 +655,8 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   **small capitals / all capitals** — kapitæler / versaler; **lining / old-style
   figures** — versaltal / minuskeltal; **swashes** — svungne bogstaver
 - **baseline grid** — grundlinjegitter; **bleed** — beskæringstillæg; **crop
-  marks** — skæremærker; **fold / fold marks** — fals / falsemærker; **spine** —
+  marks** — skæremærker; **fold / fold marks** — fals / falsemærker (gruppen
+  *Folds* hedder Falsning, da flertallet *false* ligner et engelsk ord); **spine** —
   ryg; *spine width* — rygbredde; **facing pages** — modstående sider;
   **booklet** — hæfte; **panel** (af en folder eller et omslag) — panel
 - **header / footer** — sidehoved / sidefod; **running head** — klummetitel;
@@ -676,6 +677,10 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 - **Members / Owner** (af et delt dokument) — Deltagere / Ejer
 - **reference manager** — referenceprogram; **metadata** — metadata;
   **affiliation** — tilhørsforhold
+- **speaker names** (i et skuespil) — rollenavne; arten *Speaker* — Taler
+- **label** på en association — etiket, som på et element; *mærkat* siges kun om
+  en kildehenvisning, der skrives som [Ber26]
+- **Zotero** er fælleskøn (*den*), **Pandoc** og **Tesseract** intetkøn (*det*)
 - **document types**: faglitteratur, lærebog, billedbog, magasin, plakat, folder,
   bogomslag
 - Hvor engelsk sætter *each* eller *every* foran det, skribenten kalder et

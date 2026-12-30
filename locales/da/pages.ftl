@@ -199,7 +199,7 @@ pages-contains-new-text = Ny tekst
 # The same with an image, which is asked for.
 pages-contains-new-image = Nyt billede…
 pages-contains-find = Find et element
-pages-contains-none-found = Intet sådant element
+pages-contains-none-found = Intet element fundet
 # Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
 pages-contains-on = s. { $page }
 # The same where it goes on through boxes on several pages.
@@ -511,7 +511,7 @@ pages-all-all = Alle
 pages-all-adjusted = Justeret i hånden
 pages-all-look = Til eftersyn
 pages-all-none-adjusted = Ingen side er justeret i hånden.
-pages-all-none-look = Der er intet at se efter.
+pages-all-none-look = Der er intet at efterse.
 # The three dots at a page, which open its menu.
 pages-all-menu = Mere
 # The page is shown with what is said of its design, and other designs for it.
@@ -621,10 +621,10 @@ pages-told-leave = Luk
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Overskriften »{ $name }« står nu alene, med sin tekst på næste side.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Dette skal stå sammen med det, der følger, og står nu alene, med det på næste side.
+pages-told-with-next = Dette skal stå sammen med det, der følger, men står nu alene, mens det følgende er på næste side.
 pages-told-foot = For få linjer af dette afsnit står nederst på siden, resten på den næste.
 pages-told-head = For få linjer af dette afsnit står øverst på siden, resten på siden før.
-pages-told-divided = Dette afsnit skal holdes sammen og er nu delt mellem to sider.
+pages-told-divided = Dette afsnit skal holdes sammen, men er nu delt mellem to sider.
 pages-told-later = Et billede eller en tabel, der er skrevet her, havde ikke plads og står på en senere side.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = For få linjer står alene på denne side, den sidste før en ny side.
@@ -683,7 +683,7 @@ pages-numbers-counted = Tælles med
 # The number of the page that is taken.
 pages-numbers-this-page = Denne side er
 # Of an element.
-pages-numbers-first-page = Dens første side er
+pages-numbers-first-page = Dets første side er
 # The number that the first page has, among what goes with a document type.
 pages-numbers-first = Første sidetal
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.

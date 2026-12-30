@@ -35,9 +35,9 @@ doing-add-before = Tilføj side før
 # A new page after it with the same boxes, empty.
 doing-duplicate = Dupliker
     .also = kopiér, samme bokse, ny side
-doing-earlier = Flyt tidligere
+doing-earlier = Flyt mod begyndelsen
     .also = rækkefølge, før, først
-doing-later = Flyt senere
+doing-later = Flyt mod slutningen
     .also = rækkefølge, efter
 
 ## What is done with boxes, images and tables, and with pages.
@@ -90,7 +90,7 @@ doing-go-to-text = Gå til teksten
 # Takes away the tie that a word has with a word in another text.
 # Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
 doing-tie = Bind
-    .also = trin, sammen, samme højde, oversættelse, knyt
+    .also = takt, sammen, samme højde, oversættelse, knyt
 doing-untie = Løsn
     .also = løs, binding
 

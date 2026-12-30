@@ -337,7 +337,7 @@ notebook-converting-message = { $count ->
     [one] Det, der kommer udefra, er nu et dokument i mappen Indbakke. Den ene ting i Udklip gøres til et dokument der.
    *[other] Det, der kommer udefra, er nu et dokument i mappen Indbakke. De { $count } udklip og bunker i Udklip gøres til dokumenter der: et udklip til et dokument, en bunke til et dokument med sine udklip som elementer.
 }
-notebook-converting-not-kept = Deres tags, begyndelsesteksterne, associationerne mellem udklip, og hvor de lå på fladen, beholdes ikke. Det gør enhver tekst, ethvert billede og enhver kilde.
+notebook-converting-not-kept = Deres tags, begyndelsesteksterne, associationerne mellem udklip, og hvor de lå på fladen, beholdes ikke. Alle tekster, billeder og kilder beholdes.
 notebook-converting-looking = Læser Udklip
 notebook-converting-waiting = Venter på dine andre computere, så intet konverteres to gange
 notebook-converting-go-on = Konvertér uden at vente
