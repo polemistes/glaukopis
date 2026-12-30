@@ -32,13 +32,13 @@ ocr-read-text-pages = Prendi le pagine che hanno testo
 ocr-take-text = Prendi il testo
 ocr-reading = Lettura di { $file }…
 ocr-reading-pages = { $done } di { $total } pagine lette
-ocr-reading-hint = Una pagina richiede qualche secondo. Annulla ferma la lettura.
+ocr-reading-hint = Una pagina richiede qualche secondo.
 
 ## How the text is read: what to try when a reading goes badly
 
-ocr-how-dpi = Risoluzione, in punti per pollice
+ocr-how-dpi = Risoluzione (dpi)
 ocr-how-layout = Impaginazione
-ocr-how-layout-auto = Come giudica Tesseract
+ocr-how-layout-auto = Automatica
 ocr-how-layout-column = Una colonna
 ocr-how-layout-block = Un blocco di testo
 ocr-how-layout-sparse = Testo sparso
@@ -55,13 +55,13 @@ ocr-language-remove = Togli { $language }
 ocr-language-script = scrittura { $script }
 ocr-language-fraktur = { $language }, Fraktur
 ocr-language-old = { $language }, antico
-ocr-language-vertical = { $language }, scritto in verticale
+ocr-language-vertical = { $language }, verticale
 
 ## A PDF of the library made searchable
 
 ocr-searchable-button = Rendi ricercabile…
 ocr-searchable-title = Rendi il PDF ricercabile
-ocr-searchable-damaged = Il PDF non si è potuto smontare per modificarlo: può essere danneggiato. Il suo testo si può comunque portare in un progetto come mappa.
+ocr-searchable-damaged = Il PDF non si è potuto smontare per modificarlo: può essere danneggiato. Il suo testo si può comunque portare in un documento, come elementi.
 ocr-searchable-make = Rendi ricercabile
 ocr-searchable-done = { $count ->
     [one] Il PDF è ricercabile: è stata letta una pagina
@@ -81,9 +81,9 @@ ocr-searchable-poorly = { $count ->
 
 ## A PDF of the library read into a document, as a tree of elements
 
-ocr-map-title = Importa il testo come mappa
-ocr-map-into = Nel progetto
-ocr-map-new-project = Un nuovo progetto, con il suo nome
+ocr-map-title = Importa il suo testo
+ocr-map-into = Nel documento
+ocr-map-new-project = Un nuovo documento, con il suo nome
 ocr-map-make = Importa
 ocr-map-making = Importazione…
 ocr-map-failed = Gli elementi non si sono potuti fare.
@@ -103,8 +103,8 @@ ocr-settings-looking = Ricerca…
 ocr-settings-missing = Non trovato. Serve per leggere il testo da scansioni e immagini. Installa tesseract con il gestore dei pacchetti del tuo sistema, con i dati delle lingue che leggi (su Arch tesseract-data-ita per l'italiano, tesseract-data-eng per l'inglese, tesseract-data-grc per il greco antico, …), oppure di' qui sotto dove si trova.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = La versione di Tesseract trovata richiede macOS { $least } o più recente. Serve solo per leggere il testo in scansioni e immagini.
-ocr-settings-by-itself = Trovato da sé
-ocr-settings-where = Dove si trova Tesseract
+ocr-settings-by-itself = Trovato automaticamente
+ocr-settings-where = Posizione di Tesseract
 ocr-settings-look-failed = Non si è potuto cercare Tesseract
 ocr-settings-title = Riconoscimento ottico dei caratteri (OCR)
 ocr-settings-has-none = Non ha i dati di nessuna lingua: importane una qui sotto, o installane una con il gestore dei pacchetti del tuo sistema, come tesseract-data-ita.
@@ -118,7 +118,7 @@ ocr-settings-not-found = Tesseract non è stato trovato. Di' dove si trova sotto
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
-ocr-text-title = Il testo che il PDF contiene
+ocr-text-title = Testo del PDF
 
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
@@ -143,9 +143,9 @@ ocr-shape-hint = Titoli, righe tenute come righe, numeri nel margine, e le testa
 ocr-structure = Elementi
 ocr-structure-headings = Secondo i suoi titoli
 ocr-page-marks = Segna dove comincia ogni pagina
-ocr-page-marks-hint = Un segno di riferimento con il numero della pagina, dove cominciava.
+ocr-page-marks-hint = Il numero della pagina, dove cominciava.
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
-ocr-made-title = Che cosa se ne fa
+ocr-made-title = Struttura
 ocr-made-headings = { $count ->
     [0] Nessun titolo trovato
     [one] Secondo il suo unico titolo
@@ -159,7 +159,7 @@ ocr-made-pages = { $count ->
 }
 ocr-made-failed = Gli elementi non si sono potuti rifare
 # The outline shown before a PDF read by its headings is made into elements.
-ocr-outline-title = Che cosa si farà
+ocr-outline-title = Anteprima
 ocr-outline-all = Mostra tutti i { $count }
 
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
@@ -231,11 +231,11 @@ ocr-strip-failed = Le pagine { $from }–{ $to } non si sono potute disegnare.
 # lines on a page without text are ocr-text-page, ocr-text-title and
 # ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
 
-ocr-settings-heading = Come legge Tesseract
+ocr-settings-heading = Impostazioni dell'OCR
 # The button under the reading settings: the page in view is read with them.
 ocr-settings-try = Prova la pagina { $page }
 # A trial's settings said in a line, where no language was chosen: Tesseract then reads English.
-ocr-settings-said-no-language = Inglese, perché nessuna lingua è scelta
+ocr-settings-said-no-language = Inglese (predefinito)
 # A trial's settings said in a line, where the page was made black and white before it was read.
 ocr-settings-said-contrast = B/N
 # How large the picture of the page is shown: the whole page in the pane, or its own size, or twice that.
@@ -245,10 +245,10 @@ ocr-picture-actual = 100%
 ocr-picture-double = 200%
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Pagina { $label }
-ocr-pane-translated = Tradotto secondo ciò che dicono i font
+ocr-pane-translated = Decodifica i nomi dei glifi
 ocr-pane-sound = Si legge come testo
-ocr-pane-poor = Non si legge come testo: lettere di un font che non dice quali sono, o una lettura cattiva
-ocr-pane-tesseract = Ciò che ha letto Tesseract
+ocr-pane-poor = Testo illeggibile
+ocr-pane-tesseract = Testo dell'OCR
 ocr-pane-try-hint = Premi «Prova la pagina { $page }» per leggere questa pagina con le impostazioni qui accanto.
 # How sure Tesseract was of a page tried, in one line: "Page 40: Low confidence (73%) · 89 of 251 words unsure". Low is under 80, good up to 89, high from 90.
 ocr-tried-page = Pagina { $label }:
@@ -337,10 +337,10 @@ ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Letta
 ocr-strip-source-pdf-hint = Prende il testo che il PDF contiene.
 ocr-strip-source-read-hint = È letta con Tesseract.
-ocr-strip-poor = Il testo che ha non si legge come testo.
+ocr-strip-poor = Testo illeggibile
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
-ocr-strip-band-none = Inglese, perché nessuna lingua è scelta
-ocr-strip-band-dpi = { $dpi } punti per pollice
+ocr-strip-band-none = Inglese (predefinito)
+ocr-strip-band-dpi = { $dpi } dpi
 # Black and white, in short.
 ocr-strip-band-contrast = B/N
 ocr-strip-band-hint = { $count ->
@@ -355,7 +355,7 @@ ocr-summary-pages = { $pages ->
     [many] { $pages } pagine
    *[other] { $pages } pagine
 }
-ocr-summary-scanned = scansione a { $dpi } punti per pollice
+ocr-summary-scanned = scansione a { $dpi } dpi
 ocr-summary-no-text = { $pages ->
     [one] senza testo proprio
     [many] senza testo proprio
@@ -378,10 +378,10 @@ ocr-summary-poor = { $poor ->
 }
 ocr-summary-poor-all = che non si legge come testo
 # Over the choice of what every page takes.
-ocr-summary-whole = Che cosa prendono le pagine
+ocr-summary-whole = Origine del testo
 ocr-summary-mixed = Scelto pagina per pagina. Una scelta qui vale di nuovo per ogni pagina.
 # Under the reading settings, where no page is to be read with Tesseract.
-ocr-summary-idle = Valgono per le pagine lette con Tesseract; ora non ce n'è nessuna.
+ocr-summary-idle = Nessuna pagina è letta con Tesseract.
 ocr-summary-pages-open = Guarda le pagine e provale…
 ocr-summary-picture-open = Provala…
 ocr-summary-back = Torna al riepilogo

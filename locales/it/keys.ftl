@@ -165,7 +165,7 @@ keys-new-window = Nuova finestra
 ## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
 
 keys-place-surface = Su un tavolo
-keys-surface-expand = Espandi i cartellini scelti, o comprimili
+keys-surface-expand = Espandi i cartellini scelti, o contraili
 keys-surface-copy = Copia i cartellini scelti, con tutto ciò che hanno sotto
 keys-surface-gather = Raggruppa ciò che è scelto sotto un nuovo elemento
 keys-surface-rename = Rinomina

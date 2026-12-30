@@ -29,7 +29,7 @@ phone-camera-not-taken = La foto non è stata scattata
 # In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
 phone-photographs = Foto
 # The choice under it: photographs are kept as the camera made them.
-phone-photographs-as-they-are = Come sono
+phone-photographs-as-they-are = Originali
 # The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
 phone-photographs-smaller = Più piccole
 # Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
@@ -45,3 +45,22 @@ phone-new-snippet = Nuovo ritaglio
 # Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Immagine o file
 phone-file-not-collected = Il file non è stato raccolto
+# Said where a text written could not be made a document; what went wrong follows.
+phone-text-not-made = Del testo non si è fatto un documento
+# Said where what was collected could not be made a document; what went wrong follows.
+phone-not-made = Di ciò che è stato raccolto non si è fatto un documento
+# Said in a folder of the Inbox that holds nothing.
+phone-inbox-none = Qui non c'è nulla
+# In the row at the top while folders and documents are chosen by a long press: how many are chosen.
+phone-chosen = { $count } scelti
+# In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
+phone-move = Sposta in…
+phone-move-title = Sposta in
+# The button of the question of a new folder's name that makes it.
+phone-make = Crea
+# Said where a document of the Inbox could not be opened; what went wrong follows.
+phone-document-not-opened = Il documento non si è potuto aprire
+# In a document of pictures: the system's picker of pictures, to add pictures at its end.
+phone-picture-from-phone = Immagine dal telefono
+# Said where pictures could not be added to a document; what went wrong follows.
+phone-pictures-not-added = Le immagini non sono state aggiunte

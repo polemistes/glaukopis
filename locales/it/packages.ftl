@@ -15,7 +15,7 @@ packages-size = { $size } MB
 packages-none-offered = Il server non offre lingue di questo tipo.
 # $server is the address of the server, or a folder.
 packages-server = Da { $server }
-packages-server-label = Il server da cui si importano le lingue: un indirizzo, o una cartella
+packages-server-label = Server o cartella
 packages-server-change = Cambia
 # $count is how many languages; $names their names, joined.
 packages-imported = { $name } è stato importato.
