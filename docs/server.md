@@ -79,7 +79,7 @@ sudo dnf install ./glaukopis-server-<version>-1.x86_64.rpm
 ```
 
 on Fedora 40 or newer. For ARM the names end in `_arm64.deb` and
-`.aarch64.rpm`; nobody has tried those yet. The package holds what the Arch
+`.aarch64.rpm`. Nobody has tried these packages yet. The package holds what the Arch
 package holds, and the server is set up the same way, by the four steps above:
 the password in
 `/etc/glaukopis-server.conf`, `systemctl enable --now glaukopis-server`, Caddy

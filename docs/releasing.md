@@ -15,7 +15,10 @@ x.y.z* and nothing more: never "a version to test", and no paragraph about
 testing in its notes. That much
 may not work as expected, and may break things, is said until 1.0.0 in the
 description of the program, on GitHub and at the top of the page of packages
-(the owner, 2026-12-30).
+(the owner, 2026-12-30). The top of that page and the text of the release also
+say which packages have been tried, and that the others are not tested: only
+those for Arch Linux have been (the owner, 2026-12-30). A system is taken out of
+that sentence when somebody has tried its package.
 
 ## The Arch packages
 

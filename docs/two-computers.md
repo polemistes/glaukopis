@@ -224,9 +224,8 @@ Linux on ARM begins with the release after 0.3.3 (the owner, 2026-12-09):
    `glaukopis-server_X.Y.Z_arm64.deb` and
    `glaukopis-server-X.Y.Z-1.aarch64.rpm`, kept as the artifacts
    `glaukopis-linux-arm` and `glaukopis-server-linux-arm` of the run. They are
-   offered from 0.4.0 on, and the page and the text of the release say that
-   they are not tested, until somebody has tried them (the owner,
-   2026-12-30).
+   offered from 0.4.0 on, and said not to be tested, as all but the Arch
+   packages are (`docs/releasing.md`).
 
 Where 0.3.3 stands: the release is out and complete, without ARM, and stays
 so. `glaukopis`, `glaukopis-server` and `pandoc-bin` for aarch64 are built
