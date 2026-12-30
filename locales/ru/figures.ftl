@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Ширина
 figures-width-third = Треть
 figures-width-half = Половина
@@ -17,7 +16,7 @@ figures-choose-picture = Изображение
 # What the files that can be chosen there are called.
 figures-picture-files = Изображения
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Не удалось добавить изображение
 figures-picture-not-kept = Не удалось сохранить сказанное об изображении
@@ -27,7 +26,7 @@ figures-picture-not-kept = Не удалось сохранить сказанн
 figures-stands = Стоит
 figures-stands-in-row = рядом с другими, в ряд
 figures-stands-alone = Снова отдельно
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Где стоит { $kind ->
         [figure] рисунок
         [table] таблица
@@ -37,6 +36,7 @@ figures-side-left = Слева
 figures-side-middle = Посередине
 figures-side-right = Справа
 figures-text = Текст
+# The kind as above.
 figures-flows-where = Обтекает ли текст { $kind ->
         [figure] рисунок
         [table] таблицу
@@ -84,7 +84,7 @@ figures-sign-arrow = Стрелка
 figures-sign-infinity = Бесконечность
 figures-sign-words = Слова внутри формулы
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Показывается как
 figures-form-full = Слово и номер
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Рисунок, о котором ничего �
 figures-targets-table-unsaid = Таблица, о которой ничего не сказано
 figures-targets-no-match = В документе ничего не отзывается на эти слова.
 figures-targets-none = Указывать пока не на что: ни рисунка, ни таблицы, ни нумерованного уравнения, ни части с названием.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

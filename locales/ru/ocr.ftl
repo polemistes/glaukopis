@@ -1,4 +1,4 @@
-# Text read from PDFs and pictures by Tesseract: in the dialog of documents
+# Text read from PDFs and pictures by Tesseract: in the dialog of files
 # brought in, in the files of a reference, in the store of pictures, and in
 # the settings. See locales/README.md.
 
@@ -9,6 +9,7 @@ ocr-no-tesseract = Tesseract, который читает текст на изо
 ocr-failed = Не удалось прочитать текст.
 ocr-looking = Просмотр { $file }…
 ocr-about-picture = Текст читается с изображения.
+
 ocr-read = Прочитать текст
 ocr-read-text-pages = Взять страницы с текстом
 ocr-take-text = Взять текст
@@ -58,7 +59,7 @@ ocr-searchable-failed = { $count ->
    *[other] { $count } страницы не удалось прочитать.
 }
 
-## A map from a PDF of the library
+## A PDF of the library read into a document, as a tree of elements
 
 ocr-map-title = Карта текста
 ocr-map-into = В проект
@@ -84,3 +85,21 @@ ocr-settings-look-failed = Не удалось поискать Tesseract
 ocr-settings-has-none = У него нет данных ни одного языка: установите данные какого-нибудь, например tesseract-data-eng.
 ocr-settings-first = Читать сначала на
 ocr-settings-how = Как текст читается сначала
+
+## What becomes of the text a PDF has (the same in every dialog that reads one).
+
+## What is found of the text a PDF has, and what can be done with it (ADR 0044).
+
+## The shape of the pages, and scripts whose letters look alike (ADR 0045).
+
+## The strip of the pages of a PDF, drawn small, to choose a page from.
+
+# The panes of the workbench: the picture of the page in view, the text the
+# PDF has for it, what Tesseract read of it with the page's trials, and the
+# column of the reading settings beside them. The panes' titles and their
+# lines on a page without text are ocr-text-page, ocr-text-title and
+# ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
+
+# The pages of the workbench
+
+## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.

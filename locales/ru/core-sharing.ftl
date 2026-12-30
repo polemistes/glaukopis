@@ -1,4 +1,4 @@
-# What the core says of sharing projects through a server, in English.
+# What the core says of sharing documents through a server, in English.
 # See locales/README.md.
 
 ## The address of a server, as it was typed.
@@ -37,6 +37,9 @@ core-sharing-not-whole = Файл пришёл не целиком.
 # The most is in the server's words: "25 MB".
 core-sharing-file-too-large = Файл больше, чем принимает этот сервер: один файл может быть не больше { $most }.
 core-sharing-project-full = Для файла нет места: файлы одного проекта на этом сервере могут занимать вместе не больше { $most }.
+
+## What the server refuses of the synchronization of a writer's own
+## devices, which it keeps together as what it calls a home.
 
 ## The pictures of the figures, which are sent and fetched one by one.
 

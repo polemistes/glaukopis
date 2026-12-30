@@ -31,11 +31,19 @@ document-reference-not-found = [источник не найден]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Изображения здесь нет: {"{}"}]
 document-the-file = файл
+# What a document is divided into, as it stands before a number, "Chapter 3",
+# and as an element that is one is called. A document type says which of them
+# its documents have: a part, of a book that is in parts, holds chapters, and
+# a chapter sections.
 document-part = Часть
 document-chapter = Глава
 document-section = Раздел
+# What stands before the letter of an appendix, "Appendix A".
 document-appendix = Приложение
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = см.
 document-sample-argues = утверждает иное.
+
+## The contributors: the lines of the editors, the translators and the illustrators on the title
+## page; the braces stand for their names.

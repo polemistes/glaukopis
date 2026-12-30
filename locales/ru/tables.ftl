@@ -80,4 +80,3 @@ tables-cannot-stand = Таблица здесь стоять не может
 tables-drop-on-text = Перетащите таблицу на текст, к которому она относится
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

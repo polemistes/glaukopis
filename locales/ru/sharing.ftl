@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Поделиться этим проектом
 sharing-lead = Тогда другие смогут работать над проектом вместе с вами, одновременно, через сервер. Он остаётся и на вашем компьютере, и над ним можно работать без сервера.
@@ -18,7 +18,7 @@ sharing-share-failed = Не удалось поделиться проектом
 ## While it is shared
 
 sharing-shared-title = Совместный проект
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Через { $server }
 sharing-connected = Подключено. Написанное сразу же у остальных.
 sharing-connecting = Подключение…
@@ -31,7 +31,7 @@ sharing-invite = Пригласить
 sharing-code-label = Код приглашения
 sharing-copy = Копировать приглашение
 sharing-copied-button = Скопировано
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Отправьте его тому, кого приглашаете: тот выбирает { $join } и вводит сервер и код. Он { $expires }.
 sharing-make-code = Создать код приглашения
@@ -68,7 +68,7 @@ sharing-used = { $count ->
    *[other] использован { $count } раза
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Присоединяйтесь к «{ $project }» в Glaukopis: выберите «{ $join }» и введите
 sharing-invitation-server = Сервер: { $server }
 sharing-invitation-code = Код: { $code }
@@ -78,7 +78,7 @@ sharing-invite-failed = Не удалось создать приглашени�
 sharing-copy-failed = Не удалось скопировать приглашение
 sharing-withdraw-failed = Не удалось отозвать приглашение
 
-## Who has the project
+## Who has the document
 
 sharing-who = У кого есть проект
 sharing-list-unreachable = Список на сервере, а он недоступен.
@@ -98,7 +98,7 @@ sharing-remove-failed = Не удалось убрать { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Владелец
 sharing-name-member = Участник
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Сейчас здесь: { $names }
 sharing-is-here = { $name } здесь
 
@@ -120,7 +120,7 @@ sharing-end-here = Прекратить здесь
 sharing-keep = Продолжать делиться
 sharing-end-failed = Не удалось прекратить совместную работу
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Присоединиться к совместному проекту
 sharing-join-about = С сервером и кодом, которые вам прислали

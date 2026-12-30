@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Шкала времени
 timeline-view = Шкала времени
@@ -75,3 +75,5 @@ when-bc = до н. э.
 when-month-of = { $year }, месяц { $month }
 when-said-to = по
 when-said-approx = ок.
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.

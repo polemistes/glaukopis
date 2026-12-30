@@ -33,7 +33,7 @@ found-nothing-not-looked = В этой карте не осталось найд
 found-list-label = Что осталось разобрать
 found-untitled = Без названия
 found-in-a-note = В сноске
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = В «{ $element }»
 found-in-note-of = В сноске к «{ $element }»
 # Set small and high after the words a note stands after.
@@ -126,3 +126,5 @@ found-work-may-be = Может быть
 found-work-another = Другой…
 found-work-find = Найти…
 found-work-add = Добавить в библиотеку
+
+## Fewer words, stage 2 (agent "chrome")

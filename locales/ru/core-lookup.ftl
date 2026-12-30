@@ -21,7 +21,6 @@ core-lookup-thanks-sikt = Содержит записи из библиотеч�
 core-lookup-crossref-for-book = Crossref, о книге
 
 ## A service that did not answer as it should.
-
 core-lookup-unreadable = { $service } ответил чем-то, что не удалось прочитать
 core-lookup-not-preprints = { $service } ответил чем-то, что не является списком препринтов
 core-lookup-not-articles = { $service } ответил чем-то, что не является списком статей
