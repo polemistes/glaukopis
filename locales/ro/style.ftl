@@ -17,7 +17,7 @@ style-browser-subtitle = Peste zece mii de stiluri ale revistelor și editurilor
 style-browser-placeholder = Numele unei reviste, al unei edituri sau al unui stil
 style-browser-search = Caută stiluri
 # Beside a style that has been fetched already.
-style-browser-here = Aici
+style-browser-here = Adăugat
 style-browser-fetch = Ia-l
 style-browser-none-found = Niciun stil nu are aceste cuvinte în nume.
 style-browser-about = Stilurile se iau din depozitul proiectului Citation Style Language și se păstrează alături de ale dumneavoastră. Cele pe care le aveți se pot modifica după dorințele unei edituri în editorul de stiluri.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = Stilul nu s-a putut lua.
 style-browser-file-unread = Fișierul nu s-a putut citi.
 
 ## A new style, and a style kept in a document.
+
+style-new = Stil nou…
+style-new-title = Stil nou
+style-new-name = Nume
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Începe de la
+style-new-create = Creează
+style-new-failed = Stilul nu s-a putut face.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (păstrat în document)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = Stilul nu s-a putut citi.
 style-save-failed = Stilul nu s-a putut salva.
 style-delete-failed = Stilul nu s-a putut șterge.
 style-delete-title = Ștergeți stilul „{ $name }”?
-style-delete-message = Hărțile care îl folosesc vor folosi în schimb alt stil.
+style-delete-message = Documentele care îl folosesc vor folosi în schimb alt stil.
 style-delete-confirm = Șterge stilul
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Fiecare se încheie cu
 style-author-repeated = La un autor repetat
 style-author-repeated-hint = În locul numelui, în intrările de după prima
 style-hanging-indent = Alineat agățat
-style-second-field = Numerele sau etichetele stau
+style-hanging-indent-hint = Tipul de document hotărăște cât de adânc
+style-second-field = Poziția numerelor
 style-second-field-line = În rând
 style-second-field-column = Într-o coloană a lor
 style-second-field-margin = Pe margine
@@ -203,7 +214,7 @@ style-term-form-short = Scurtă: ed., p.
 style-term-form-verb = Ca verb: editat de
 style-term-form-verb-short = Ca verb, scurt: ed. de
 style-term-form-symbol = Ca semn: §
-style-date-parts = Data se dă
+style-date-parts = Dată
 style-date-parts-year = Numai ca an
 style-date-parts-year-month = Ca an și lună
 style-date-parts-full = Întreagă
@@ -224,8 +235,8 @@ style-sample-another = Alta, cu un cuvânt înainte
 style-sample-first-again = Prima din nou, la un capitol
 style-sample-together = Două lucrări împreună
 style-sample-in-sentence = Cu autorul în propoziție
-style-sample-examples = Arătat pe exemple: biblioteca dumneavoastră este goală.
-style-sample-library = Arătat pe lucrări din biblioteca dumneavoastră.
+style-sample-examples = Arătat pe exemple: nu aveți încă nicio referință.
+style-sample-library = Arătat pe lucrări dintre referințele dumneavoastră.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -252,7 +263,7 @@ style-part-et-al = „et al.”
 # The variables are one or more of those below: "the pages".
 style-part-label = Cuvântul dinaintea { $variables } („p.”, „ed.”)
 style-part-role = Cuvântul pentru rol („ed.”, „trad.”)
-style-part-substitute = Când nu există un asemenea nume, în locul lui
+style-part-substitute = Înlocuitor
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] Ziua
@@ -468,8 +479,8 @@ style-variable-first-reference-note-number = numărul notei în care a fost cita
     .bare = numărul notei în care a fost citată prima dată
 style-variable-DOI = DOI-ul
     .bare = DOI
-style-variable-URL = adresa
-    .bare = adresă
+style-variable-URL = URL-ul
+    .bare = URL
 style-variable-ISBN = ISBN-ul
     .bare = ISBN
 style-variable-ISSN = ISSN-ul

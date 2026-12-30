@@ -29,32 +29,32 @@ tables-column-remove = Scoate coloana
 tables-join = Unește celulele
 tables-split = Desparte celula
 tables-headings = Capete
-tables-first-row-headings = Primul rând este cap de tabel
-tables-first-column-headings = Prima coloană este cap de tabel
-tables-cell-stands = Ce cuprinde celula stă
-tables-left = La stânga
-tables-middle = La mijloc
-tables-right = La dreapta
-tables-the-table = Tabelul…
+tables-first-row-headings = Rând antet
+tables-first-column-headings = Coloană antet
+tables-cell-stands = Aliniere
+tables-left = Stânga
+tables-middle = Centru
+tables-right = Dreapta
+tables-the-table = Proprietățile tabelului…
 tables-remove = Scoate tabelul
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Lățime
-tables-width-needed = Cât are nevoie
+tables-width-needed = Automată
 tables-width-half = Jumătate
 tables-width-three-quarters = Trei sferturi
 tables-width-whole = Întreagă
 
 ## A table asked for by its size.
 
-tables-ask = Un tabel de ce mărime
+tables-ask = Inserează un tabel
 tables-ask-heading = Un tabel
-tables-ask-grid = Arătați mărimea tabelului
+tables-ask-grid = Mărimea tabelului
 tables-ask-by = { $rows } pe { $columns }
 tables-ask-rows = Rânduri
 tables-ask-columns = Coloane
-tables-ask-put = Pune-l
+tables-ask-put = Inserează
 
 ## A table from a file.
 
@@ -62,18 +62,28 @@ tables-from-file = Un tabel dintr-un fișier
 tables-sheet = Foaie
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Foaia { $number }
-tables-first-rows = Primele rânduri, așa cum vor fi
-tables-caption = Ce se spune despre tabel
-tables-caption-placeholder = Legenda lui, care se poate schimba în text
-tables-header-row = Primul rând cuprinde capetele
-tables-header-column = Prima coloană cuprinde capetele
+tables-first-rows = Previzualizare
+tables-caption = Legendă
+tables-caption-placeholder = Legendă
+tables-header-row = Rând antet
+tables-header-column = Coloană antet
 tables-numbers-right = Coloanele care cuprind numere se așază la dreapta.
-tables-put = Pune-l în text
+tables-put = Inserează
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Un tabel
+tables-choose = Alegeți un tabel
 # What the files that can be chosen there are called.
 tables-files = Tabele
 tables-unreadable = { $file } nu s-a putut citi ca tabel
+tables-paste-rows = { $rows ->
+    [one] Textul are { $rows } rând.
+    [few] Textul are { $rows } rânduri.
+   *[other] Textul are { $rows } de rânduri.
+} Un tabel dintr-un text poate avea cel mult { $most }: nu este o foaie de calcul. Nu s-a lipit nimic.
+tables-paste-columns = { $columns ->
+    [one] Textul are { $columns } coloană.
+    [few] Textul are { $columns } coloane.
+   *[other] Textul are { $columns } de coloane.
+} Un tabel dintr-un text poate avea cel mult { $most }: nu este o foaie de calcul. Nu s-a lipit nimic.
 tables-cannot-stand = Un tabel nu poate sta aici
 tables-drop-on-text = Trageți un tabel pe textul căruia îi aparține
 

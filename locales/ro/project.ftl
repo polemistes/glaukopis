@@ -395,4 +395,4 @@ project-make-document = Paginează de aici
 # In the same menu: what is written in a new box on the pages goes in this element. Checked where it does.
 project-new-texts-here = Textele noi aici
 # The sign of such an element, in the path, the list and the diagram.
-project-the-document = Paginat de aici
+project-the-document = Paginează de aici

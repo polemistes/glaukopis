@@ -7,7 +7,7 @@ search-find = Caută
 search-replace-with = Înlocuiește cu
 search-replace = Înlocuiește
 search-replace-all = Înlocuiește tot
-search-previous = Cea dinainte
+search-previous = Precedenta
 search-next = Următoarea
 search-close = Închide căutarea
 search-show-replace = Și înlocuiește
@@ -30,24 +30,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Majusculele așa cum sunt scrise
+search-case = Potrivește majusculele
 search-whole-words = Numai cuvinte întregi
-search-accents = Literele cu și fără diacritice deopotrivă
+search-accents = Ignoră diacriticele
 search-accents-sign = ș=s
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
-search-regex = O expresie regulată
+search-regex = O expresie regulată: \n este un sfârșit de rând într-un paragraf, \p un sfârșit de paragraf
 search-selection = Numai în textul selectat
 search-selection-none = Selectați întâi un text, ca să căutați numai în el
 search-labels = Și citările, formulele și trimiterile
-search-labels-outside = Și ce stă în afara textelor
+search-labels-outside = Și citările, formulele și trimiterile
 
 ## The search through everything
 
-search-everything-field = Caută în proiecte
-search-last-project = Ultimul proiect
-search-all-projects = Toate proiectele
+search-everything-field = Caută în documente
+search-last-project = Ultimul document
+search-all-projects = Toate documentele
 search-reading = Se citește { $name }…
-search-no-projects = Nu sunt proiecte în care să se caute.
+search-no-projects = Nu sunt documente în care să se caute.
 search-more = { $count ->
     [one] și încă una
     [few] și încă { $count }
@@ -58,14 +58,19 @@ search-everything-found = { $count ->
     [few] { $count } găsite
    *[other] { $count } găsite
 } { $projects ->
-    [one] într-un proiect
-    [few] în { $projects } proiecte
-   *[other] în { $projects } de proiecte
+    [one] într-un document
+    [few] în { $projects } documente
+   *[other] în { $projects } de documente
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Asocierea { $ends }
-search-where-note = Ce credeți despre { $work }
+search-where-note = Notă despre { $work }
 # Said before what was found in a note.
 search-in-note = notă
 search-untitled = Fără titlu
 search-could-not-read = { $name } nu s-a putut citi.
+search-read-in-part = { $name } a fost citit numai în parte și se caută fără { $count ->
+    [one] o modificare care nu s-a putut citi
+    [few] { $count } modificări care nu s-au putut citi
+   *[other] { $count } de modificări care nu s-au putut citi
+}.

@@ -7,28 +7,28 @@ timeline-axis = Axă
 timeline-axis-dates = Date
 timeline-axis-units = Unități proprii
 timeline-dates-hint = Ani, cu BC unde este nevoie, scriși așa cum îi citește programul: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC.
-timeline-unit = Cum se numește o unitate
+timeline-unit = Numele unității
 timeline-units-hint = Timpurile sunt numere de unități: Anul 12, Ziua 3, sau doar 12. Pot fi negative.
 timeline-lanes = Benzi
-timeline-lanes-given = Fiecare copil al centrului este o bandă, până alegeți. O bandă cuprinde ce este așezat în ramura ei; așezarea ei proprie, dacă are una, este întinderea benzii.
+timeline-lanes-given = Fiecare copil al elementului afișat este o bandă, până alegeți. O bandă cuprinde ce este așezat în ramura ei; așezarea ei proprie, dacă are una, este întinderea benzii.
 timeline-lanes-chosen = Benzile pe care le-ați ales, în ordinea textului.
-timeline-lanes-reset = Din nou fiecare copil al centrului
+timeline-lanes-reset = Din nou fiecare copil al elementului afișat
 timeline-one-lane = O bandă
 timeline-each-child = { $count ->
     [one] Copilul lui o bandă
     [few] Fiecare dintre cei { $count } copii o bandă
    *[other] Fiecare dintre cei { $count } de copii o bandă
 }
-timeline-no-branches = Harta nu are încă nimic sub centrul ei.
-timeline-lanes-by-kind = Benzi după tip
-timeline-lanes-by-kind-hint = Fiecare element de un tip o bandă a lui: fiecare personaj, fiecare loc.
+timeline-no-branches = Elementul afișat nu are încă nimic sub el.
+timeline-lanes-by-kind = Benzi după etichetă
+timeline-lanes-by-kind-hint = Fiecare element cu aceeași etichetă o bandă a lui: fiecare personaj, fiecare loc.
 timeline-each-of-kind = Fiecare o bandă
-timeline-chronology = Adaugă o cronologie la hartă
+timeline-chronology = Adaugă o cronologie la document
 timeline-chronology-title = Cronologie
 timeline-chronology-when = Când
 timeline-chronology-what = Ce
-timeline-chronology-made = S-a adăugat o cronologie la hartă
-timeline-elsewhere = Altundeva în hartă
+timeline-chronology-made = S-a adăugat o cronologie la document
+timeline-elsewhere = Altundeva în document
 timeline-elsewhere-chosen = Benzile sunt alese: ce nu stă în niciuna dintre ele stă aici. Apăsați ca să alegeți benzile din nou.
 timeline-ordered = În ordine, fără date
 timeline-unplaced = { $count ->
@@ -40,11 +40,11 @@ timeline-contradiction = nu poate fi acolo unde spune că este
 # Dragging what is placed, and placing what is not.
 timeline-moving = Mută prin tragere
 timeline-without = Elemente fără timp
-timeline-waiting-hint = Nu spune încă nimic despre timpul lui: apăsați-l ca să spuneți când este, sau trageți-l de-a lungul benzii ca să-l așezați
+timeline-waiting-hint = Fără marcaj de timp
 timeline-unknown = se referă la ce nu este așezat, sau la un timp care nu se poate citi
 
 ## Saying when an element is
-when-clear = Nu mai spune
+when-clear = Scoate marcajul de timp
 when-kind = Într-un punct, sau pe o întindere
 when-point = Într-un punct
 when-span = Pe o întindere
@@ -71,7 +71,17 @@ when-hint-units = Timpurile sunt numere de unități ale cronologiei, stabilite 
 when-bc = î.Hr.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, luna { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
+when-said-after-name = după { $name }
+when-said-before-name = înainte de { $name }
+when-said-during-name = în timpul { $name }
 when-said-to = până la
 when-said-approx = c.
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+when-stamp = Marcaj de timp…
+# The title of the dialog that says when an element is.
+when-stamp-title = Marcaj de timp
+timeline-empty-stamp = Nimic nu are încă un marcaj de timp. Alegeți „Marcaj de timp…” din meniul unui element.
