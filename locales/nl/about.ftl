@@ -107,12 +107,12 @@ about-words-of = { $limit ->
 }
 # Where the notes are counted in the limit.
 about-words-of-with-notes = { $limit ->
-    [one] { $count } van { $limit } woord, met de noten
-   *[other] { $count } van { $limit } woorden, met de noten
+    [one] { $count } van { $limit } woord, inclusief noten
+   *[other] { $count } van { $limit } woorden, inclusief noten
 }
 about-limit-words = Maximum aantal woorden
 # A tick under the word limit: the words of the notes are counted in it.
-about-limit-with-notes = Met de noten
+about-limit-with-notes = Inclusief noten
 about-limit-abstract-words = Maximum aantal woorden van de samenvatting
 about-limit-keywords = Maximum aantal trefwoorden
 # What the limits count, and anything else that is asked for: a few lines of the writer's own.

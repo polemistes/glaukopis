@@ -33,7 +33,7 @@ core-notes-onenote-not-started = De bestanden van OneNote konden niet worden gel
 # $why is one of the two reasons below, or another.
 core-notes-onenote-given-up = Het lezen van de bestanden van OneNote is opgegeven: { $why }
 core-notes-onenote-time = het duurde te lang
-core-notes-onenote-memory = het nam meer geheugen in dan het mag
+core-notes-onenote-memory = het gebruikte meer geheugen dan is toegestaan
 core-notes-onenote-not-stored = OneNote had het niet in het bestand opgeslagen
 core-notes-encrypted = { $count ->
     [one] { $count } notitie bevat tekst die Evernote versleuteld bewaart. Die tekst is weggelaten.

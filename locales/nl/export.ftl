@@ -153,12 +153,12 @@ export-short-figure = Pagina { $page }: { $kind ->
     [table] een tabel
     [formula] een formule
    *[picture] een afbeelding
-} in ‘{ $name }’ past niet in haar kader.
+} in ‘{ $name }’ past niet in het kader.
 export-short-figure-nameless = Pagina { $page }: { $kind ->
     [table] een tabel
     [formula] een formule
    *[picture] een afbeelding
-} past niet in haar kader.
+} past niet in het kader.
 export-short-box = Pagina { $page }: een kader toont niet alles wat erin staat.
 # Something of the running text that has no room on any page and stands past its foot, or a table turned on its side past the side of the page; $kind: table, formula, picture or text; $name: the element it is written in.
 export-short-past = Pagina { $page }: { $kind ->
@@ -176,8 +176,8 @@ export-short-past-nameless = Pagina { $page }: { $kind ->
 export-short-past-turned = Pagina { $page }: een gedraaide tabel in ‘{ $name }’ steekt opzij uit de pagina.
 export-short-past-turned-nameless = Pagina { $page }: een gedraaide tabel steekt opzij uit de pagina.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Pagina { $page }: een vergelijking in ‘{ $name }’ is breder dan haar kader, en steekt opzij uit.
-export-short-past-wide-nameless = Pagina { $page }: een vergelijking is breder dan haar kader, en steekt opzij uit.
+export-short-past-wide = Pagina { $page }: een vergelijking in ‘{ $name }’ is breder dan het kader, en steekt opzij uit.
+export-short-past-wide-nameless = Pagina { $page }: een vergelijking is breder dan het kader, en steekt opzij uit.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Niet alles wordt afgedrukt
 export-short-print = Toch afdrukken

@@ -31,7 +31,7 @@ core-pictures-split-too-narrow = de afbeelding is te smal om te worden gesplitst
 
 # Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
 core-pictures-batch-stopped = Het werk aan de afbeeldingen is gestopt.
-core-pictures-batch-time = Het werk aan de afbeeldingen duurde langer dan het mag, en is gestopt. Een afbeelding is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
-core-pictures-batch-memory = Het werk aan de afbeeldingen nam meer geheugen in dan het mag, en is gestopt. Een afbeelding is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
+core-pictures-batch-time = Het werk aan de afbeeldingen duurde langer dan is toegestaan, en is gestopt. Een afbeelding is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
+core-pictures-batch-memory = Het werk aan de afbeeldingen gebruikte meer geheugen dan is toegestaan, en is gestopt. Een afbeelding is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
 core-pictures-batch-failed = Het werk aan de afbeeldingen kon niet worden gedaan: { $message }
-core-pictures-batch-not-started = Het werk aan de afbeeldingen kon niet worden gedaan, omdat er geen proces kon worden gestart om het in te doen: { $message }
+core-pictures-batch-not-started = Het werk aan de afbeeldingen kon niet worden gedaan, omdat daarvoor geen proces kon worden gestart: { $message }

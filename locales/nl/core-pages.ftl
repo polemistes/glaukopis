@@ -3,8 +3,8 @@
 # What could not be found, in error-not-found: "not found: the pages of the document".
 core-pages-the-pages = de pagina's van het document
 core-pages-stopped = De pagina's worden niet meer gemaakt.
-core-pages-time = Het maken van de pagina's duurde langer dan het mag, en is gestopt.
-core-pages-memory = De pagina's namen meer geheugen in dan ze mogen, en zijn gestopt.
+core-pages-time = Het maken van de pagina's duurde langer dan is toegestaan, en is gestopt.
+core-pages-memory = Het maken van de pagina's gebruikte meer geheugen dan is toegestaan, en is gestopt.
 # $message: why, as the system or the program said it, in English.
 core-pages-ended = De pagina's konden niet worden gemaakt: { $message }
 # The pages are made by a process of their own, and the system would not start it.

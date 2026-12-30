@@ -69,7 +69,7 @@ core-export-formula-as-written = ‘{ $formula }’ is gezet zoals ze is geschre
 core-export-style-bad-id = ‘{ $id }’ kan niet het id van een stijl zijn
 core-export-not-a-style = Dit is geen stijl: { $error }.
 core-export-not-a-style-begin = Dit is geen stijl: het begint niet met <style>.
-core-export-dependent-style = Deze stijl noemt alleen een andere stijl, waarvan ze haar vorm overneemt. Haal die in plaats daarvan op bij haar naam.
+core-export-dependent-style = Deze stijl noemt alleen een andere stijl, waarvan hij de vorm overneemt. Haal in plaats daarvan die stijl op, bij zijn naam.
 core-export-style-unreadable = De stijl kon niet worden teruggelezen.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
 core-export-style-held-unread = De citeerstijl die in het document wordt bewaard, kon niet worden gelezen, en in plaats daarvan wordt Harvard gebruikt. { $error }

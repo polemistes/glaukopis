@@ -40,6 +40,6 @@ core-sync-server-full-notes = { $count ->
 }
 core-sync-file-not-sent = ‘{ $name }’ kon niet naar de server worden verstuurd. { $why }
 core-sync-file-not-fetched = ‘{ $name }’ kon niet van de server worden opgehaald. { $why }
-core-sync-file-not-as-named = Wat de server gaf, is niet het bestand waarom werd gevraagd: het is onderweg beschadigd, of waar het wordt bewaard.
+core-sync-file-not-as-named = Wat de server gaf, is niet het bestand waarom werd gevraagd: het is beschadigd, onderweg of op de plaats waar het wordt bewaard.
 # The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Zonder titel

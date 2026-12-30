@@ -7,8 +7,8 @@ checklist-words = { $count ->
 }
 # Where the document type counts the notes in its limit.
 checklist-words-with-notes = { $count ->
-    [one] { $count } woord, met de noten; het documenttype staat er { $limit } toe.
-   *[other] { $count } woorden, met de noten; het documenttype staat er { $limit } toe.
+    [one] { $count } woord, inclusief noten; het documenttype staat er { $limit } toe.
+   *[other] { $count } woorden, inclusief noten; het documenttype staat er { $limit } toe.
 }
 checklist-abstract-words = { $count ->
     [one] De samenvatting heeft { $count } woord; het documenttype staat er { $limit } toe.

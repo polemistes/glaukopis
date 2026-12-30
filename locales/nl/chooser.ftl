@@ -3,7 +3,7 @@
 
 chooser-title = Wat schrijf je?
 chooser-search = Documenttypen zoeken
-chooser-none-found = Niets heet zo.
+chooser-none-found = Er is niets met die naam.
 chooser-submission = Schrijf je voor een tijdschrift, een uitgever of een stijlgids?
 chooser-of-project = Bewaard in het document: niet tussen de documenttypen op deze computer.
 

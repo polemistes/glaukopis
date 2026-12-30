@@ -58,10 +58,10 @@ core-import-zotero-locked = Zotero houdt { $path } vergrendeld zolang het draait
 core-import-zotero-empty = het bestand is leeg
 core-import-zotero-disturbed = Zotero schreef naar zijn databank terwijl die werd gelezen. Als er iets ontbreekt, sluit dan Zotero en importeer opnieuw.
 core-import-zotero-backup-read = De databank van Zotero kon niet worden gelezen ({ $error }). In plaats daarvan is de reservekopie { $backup } gelezen: wat in Zotero is veranderd sinds die kopie werd gemaakt, ontbreekt.
-core-import-zotero-backup-read-locked = Zotero houdt zijn database vergrendeld zolang het draait, dus de database kon niet worden gelezen. In plaats daarvan is de reservekopie ervan, { $backup }, gelezen: wat in Zotero is gewijzigd sinds die is gemaakt, ontbreekt. Sluit Zotero en importeer opnieuw om de database zelf te lezen.
+core-import-zotero-backup-read-locked = Zotero houdt zijn databank vergrendeld zolang het draait, dus de databank kon niet worden gelezen. In plaats daarvan is de reservekopie ervan, { $backup }, gelezen: wat in Zotero is gewijzigd sinds die is gemaakt, ontbreekt. Sluit Zotero en importeer opnieuw om de databank zelf te lezen.
 core-import-zotero-not-a-database = { $path } is geen databank van Zotero.
-core-import-zotero-unreadable = De databank van Zotero heeft een vorm die hier niet kan worden gelezen: { $what }. Als ze door een oude versie van Zotero is geschreven, brengt eenmaal openen in een huidige versie haar bij de tijd.
-core-import-zotero-unreadable-version = De databank van Zotero heeft een vorm die hier niet kan worden gelezen (versie { $version } van de databank van Zotero): { $what }. Als ze door een oude versie van Zotero is geschreven, brengt eenmaal openen in een huidige versie haar bij de tijd.
+core-import-zotero-unreadable = De databank van Zotero heeft een vorm die hier niet kan worden gelezen: { $what }. Als ze door een oude versie van Zotero is geschreven, open haar dan eenmaal in een huidige versie: dan wordt ze bijgewerkt.
+core-import-zotero-unreadable-version = De databank van Zotero heeft een vorm die hier niet kan worden gelezen (versie { $version } van de databank van Zotero): { $what }. Als ze door een oude versie van Zotero is geschreven, open haar dan eenmaal in een huidige versie: dan wordt ze bijgewerkt.
 core-import-zotero-no-table = de tabel ‘{ $table }’ ontbreekt
 core-import-zotero-no-column = de tabel ‘{ $table }’ heeft geen kolom ‘{ $column }’
 # What is lacking where a table is not there: one of the six below.
@@ -98,7 +98,7 @@ core-import-table-more-than = meer dan { $count }
 
 core-import-document-stopped = Het lezen is gestopt.
 core-import-pdfs-stopped = Het uitzoeken wat de bestanden zijn, is gestopt. Er is niets toegevoegd.
-core-import-document-kind = ‘{ $file }’ is niet van een type dat kan worden binnengehaald. Dat kunnen Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst en platte tekst.
+core-import-document-kind = ‘{ $file }’ is van een type dat niet kan worden binnengehaald. Wel kan dat met Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst en platte tekst.
 core-import-document-too-large = ‘{ $file }’ is groter dan 50 MB, en dat is meer dan kan worden binnengehaald.
 core-import-document-too-deep = ‘{ $file }’ is te diep genest om te worden binnengehaald: de delen ervan liggen dieper in elkaar dan kan worden gelezen, enkele honderden niveaus. Een pagina die van een website is opgeslagen, kan opnieuw als gewone HTML worden opgeslagen, of de tekst ervan kan naar een nieuw document worden gekopieerd.
 # The kind is the kind of file: Word (DOCX), plain text.
@@ -118,7 +118,7 @@ core-import-document-found = { $count ->
     }
    *[other] { $made ->
         [all] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld, alle gemaakt door een referentieprogramma. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
-        [some] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld, { $some } ervan gemaakt door een referentieprogramma. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
+        [some] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld, waarvan { $some } gemaakt door een referentieprogramma. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
        *[none] Er zijn { $count } verwijzingen gevonden die nog niet aan je referenties zijn gekoppeld. Ze staan er als de tekst waarin ze zijn geschreven, en kunnen worden doorgenomen wanneer het bestand is binnengehaald, en later.
     }
 }

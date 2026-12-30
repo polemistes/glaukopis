@@ -9,7 +9,7 @@ documents-title-into = Importeren in ‘{ $name }’
 documents-title-element = Importeren in dit element
 documents-title-project = Een document importeren
 documents-reading = { $file } wordt gelezen…
-documents-no-pandoc = Bestanden van dit type worden gelezen door Pandoc, dat niet is geïnstalleerd of niet kon worden gevonden. Waar het staat, kan in de instellingen worden gezegd.
+documents-no-pandoc = Bestanden van dit type worden gelezen door Pandoc, dat niet is geïnstalleerd of niet kon worden gevonden. Waar het staat, kan in de instellingen worden opgegeven.
 documents-unread = Het bestand kon niet worden gelezen.
 documents-title = Titel
 # What a document made of a file is called when the file has no title.
@@ -85,7 +85,7 @@ documents-found-made = { $count ->
     [one] Er is één verwijzing gevonden, gemaakt door een referentieprogramma.
    *[other] Er zijn { $count } verwijzingen gevonden, alle gemaakt door een referentieprogramma.
 }
-documents-found-some-made = Er zijn { $count } verwijzingen gevonden, { $made } ervan gemaakt door een referentieprogramma.
+documents-found-some-made = Er zijn { $count } verwijzingen gevonden, waarvan { $made } gemaakt door een referentieprogramma.
 documents-at-once = Zotero-verwijzingen naar werken uit je referenties omzetten
 documents-go-through-element = De verwijzingen doornemen wanneer het bestand is binnengehaald
 documents-go-through-project = De verwijzingen doornemen wanneer het document is gemaakt

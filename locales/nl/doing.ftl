@@ -35,9 +35,9 @@ doing-add-before = Pagina ervoor toevoegen
 # A new page after it with the same boxes, empty.
 doing-duplicate = Dupliceren
     .also = kopiëren, dezelfde kaders, nieuwe pagina
-doing-earlier = Naar voren verplaatsen
+doing-earlier = Eerder plaatsen
     .also = volgorde, ervoor, eerste
-doing-later = Naar achteren verplaatsen
+doing-later = Later plaatsen
     .also = volgorde, erna
 
 ## What is done with boxes, images and tables, and with pages.
@@ -79,7 +79,7 @@ doing-insert-number = Nummer invoegen
 doing-place-numbers = Nummers plaatsen
     .also = nummer, nummering, invoegen, volgnummer
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-doing-like-this = Van alle zoals dit nummers maken…
+doing-like-this = Alle soortgelijke in nummers omzetten…
     .also = nummer, nummering, omzetten, zoeken
 # Words beside the line that the cursor is on, in the margin.
 doing-annotation = Kanttekening…

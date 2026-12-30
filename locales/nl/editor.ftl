@@ -80,7 +80,7 @@ editor-language-other = Andere taal…
 editor-language-other-title = De taal van de passage
 editor-language-tag = Taalcode
 editor-language-no-tag = Dat is geen taalcode: een taalcode is bijvoorbeeld ‘grc’, ‘la’ of ‘de-CH’.
-editor-language-unnamed = Een taal waarvoor het systeem geen naam heeft: de code blijft zoals ze is geschreven.
+editor-language-unnamed = Een taal waarvoor het systeem geen naam heeft: de code blijft zoals die is geschreven.
 editor-language-suggested = Talen die vaak worden aangehaald
 editor-own-kind-new = Een eigen soort
 editor-own-kind-change = De soort wijzigen
@@ -95,7 +95,7 @@ editor-kind-key = Toets
     .also = sneltoets, toetsenbord
 editor-kind-printed = Afgedrukt
     .also = notitie, klad, verborgen
-editor-kind-as-written = Houden zoals geschreven
+editor-kind-as-written = Behouden zoals geschreven
     .also = code, letterlijk, spaties
 editor-kind-menu = Menu Soort alinea
 editor-kind-words-menu = Menu Soort woorden
@@ -125,9 +125,9 @@ editor-number = Nummer
 # Turned on, each press in the text puts the next number there.
 editor-place-numbers = Nummers plaatsen
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-editor-numbers-like-this = Van alle zoals dit nummers maken…
+editor-numbers-like-this = Alle soortgelijke in nummers omzetten…
 # The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
-editor-like-title = Van alle zoals dit nummers maken
+editor-like-title = Alle soortgelijke in nummers omzetten
 editor-like-numbering = Nummering
 editor-like-new = Nieuw
 editor-like-belongs = Hoort bij

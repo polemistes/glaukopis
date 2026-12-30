@@ -94,4 +94,4 @@ core-data-not-copied = { $path } is niet in zijn geheel gekopieerd.
 core-data-inside = { $to } ligt binnen { $from }, of { $from } erbinnen.
 
 # Said in place of the window where the data folder was written by a later version than this one. Glaukopis then ends, with nothing changed.
-core-data-later = De gegevensmap is geschreven met een latere versie van Glaukopis. Werk Glaukopis bij om haar te openen.
+core-data-later = De gegevensmap is geschreven met een latere versie van Glaukopis. Werk Glaukopis bij om die te openen.

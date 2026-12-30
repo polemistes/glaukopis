@@ -35,7 +35,7 @@ adjust-most = Maximaal
 adjust-as-the-rest = Zoals de rest
 adjust-as-the-text = Zoals de tekst
 adjust-as-the-document = Zoals het document
-adjust-as-it-is = Zoals het komt
+adjust-as-it-is = Zoals het uitkomt
 adjust-any-number = Elk aantal
 
 ## The groups.
@@ -606,9 +606,9 @@ adjust-continued-from = Vervolg van pagina
 adjust-continued-from-says = Woorden
     .also = vervolg van pagina
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
-adjust-shrink = Verkleinen tot het past, tot
+adjust-shrink = Passend verkleinen, tot minimaal
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
-adjust-fits = Verkleinen tot het past
+adjust-fits = Passend verkleinen
 adjust-box-away = Afstand
     .also = tekstomloop, verschuiving
 adjust-away-none = Over de tekst

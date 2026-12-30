@@ -34,7 +34,7 @@ comments-mark = { $count ->
     [one] Eén open opmerking
    *[other] { $count } open opmerkingen
 }
-comments-show-cards = Elke opmerking onder haar element tonen
+comments-show-cards = Elke opmerking onder het element ervan tonen
 comments-mark-hint = { $count ->
     [one] Eén open opmerking
    *[other] { $count } open opmerkingen

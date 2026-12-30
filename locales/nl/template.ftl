@@ -4,7 +4,7 @@
 
 ## The groups of templates, as the chooser lists them.
 
-template-group-own = Je eigen
+template-group-own = Eigen typen
 template-group-plain = Algemeen
 template-group-article = Artikelen en papers
 template-group-book = Boeken en scripties
@@ -63,7 +63,7 @@ template-own-delete-failed = Het documenttype kon niet worden gewist.
 
 template-requirement-words = Maximum aantal woorden
 # After the limit of words, where a journal counts the notes in it: “Word limit 12,000, notes included”.
-template-requirement-with-notes = met de noten
+template-requirement-with-notes = inclusief noten
 template-requirement-abstract-words = Maximum aantal woorden van de samenvatting
 template-requirement-keywords = Maximum aantal trefwoorden
 # Beside a number of 0, in the place of its unit.

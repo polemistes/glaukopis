@@ -28,7 +28,7 @@ dials-name-pale = Bleek
 # Nearly black, for the words of a magazine.
 dials-name-ink = Donker
 # The colour of what is said beside the text, as a caption and a date.
-dials-name-soft = Bijtekst
+dials-name-soft = Secundaire tekst
 dials-name-grey = Grijs
 dials-name-white = Wit
 # The colour of the whole of a cover.
@@ -74,7 +74,7 @@ dials-printed-over = Overdrukken
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Uitsparen
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Overdrukken: boven op wat eronder ligt, zodat beide te zien zijn waar ze elkaar raken. Uitsparen: wat eronder ligt, wordt daar niet gedrukt. Gewoonlijk wordt zwart overgedrukt en al het andere uitgespaard.
+dials-printed-about = Overdrukken: boven op wat eronder ligt, zodat beide te zien zijn waar ze elkaar overlappen. Uitsparen: wat eronder ligt, wordt daar niet gedrukt. Gewoonlijk wordt zwart overgedrukt en al het andere uitgespaard.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Eén kleur
 dials-shade-linear = Lineair
@@ -150,7 +150,7 @@ dials-form-ordn = Rangtelwoorden
 dials-form-sups = Superscript
 dials-form-subs = Subscript
 # The lowered figures of H2O.
-dials-form-sinf = Wetenschappelijke onderschriften
+dials-form-sinf = Wetenschappelijk subscript
 # Hyphens, brackets and the like that are as high as capitals.
 dials-form-case = Vormen op kapitaalhoogte
 dials-form-cpsp = Meer ruimte tussen kapitalen
@@ -200,14 +200,14 @@ dials-tab-remove = De tab verwijderen
 # How far from the start of the line a tab is.
 dials-tab-at = Positie
 # In place of a length: the tab is where the line ends.
-dials-tab-end = Regeleinde
+dials-tab-end = Eind van de regel
 dials-tab-align = Uitlijning
 # What follows begins at the tab, has its middle there, or ends there.
 dials-tab-start = Links
 dials-tab-middle = Midden
 dials-tab-align-end = Rechts
 # Before a small field: what fills the way to the tab, as the dots in a table of contents.
-dials-tab-fill = Vulling
+dials-tab-fill = Vulteken
 # A box to tick: the tab takes no heed of the indent at the end of the lines, and may stand past it.
 dials-tab-past = Inspringing rechts negeren
 

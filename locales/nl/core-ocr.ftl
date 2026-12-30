@@ -25,14 +25,14 @@ ocr-picture-unreadable = De afbeelding kon niet worden gelezen: { $message }
 ocr-not-made = Tesseract heeft { $path } niet gemaakt.
 ocr-not-made-said = Tesseract heeft { $path } niet gemaakt en zei: { $message }
 ocr-drawing = Een tekening (SVG) heeft geen afbeelding in zich om tekst uit te lezen.
-ocr-child-time = Het lezen van ‘{ $file }’ duurde langer dan het mag, en is gestopt. Het bestand is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
-ocr-child-memory = Het lezen van ‘{ $file }’ nam meer geheugen in dan het mag, en is gestopt. Het bestand is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
+ocr-child-time = Het lezen van ‘{ $file }’ duurde langer dan is toegestaan, en is gestopt. Het bestand is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
+ocr-child-memory = Het lezen van ‘{ $file }’ gebruikte meer geheugen dan is toegestaan, en is gestopt. Het bestand is misschien beschadigd, of gemaakt op een manier die niet kan worden gelezen.
 ocr-child-failed = ‘{ $file }’ kon niet worden gelezen: { $message }
 ocr-child-not-started = ‘{ $file }’ kon niet worden gelezen, omdat er geen proces kon worden gestart om het in te lezen: { $message }
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = De PDF is vergrendeld en kan niet doorzoekbaar worden gemaakt. Zijn tekst kan wel als elementen in een document worden binnengehaald.
+ocr-searchable-locked = De PDF is vergrendeld en kan niet doorzoekbaar worden gemaakt. De tekst ervan kan nog wel als elementen in een document worden binnengehaald.
 ocr-searchable-unreadable = De PDF kon niet doorzoekbaar worden gemaakt: { $message }
 ocr-not-whole = wat is gemaakt, kwam niet heel terug bij het teruglezen, en is niet bewaard.
 
@@ -45,7 +45,7 @@ ocr-remark-more-failed = { $count ->
 }
 ocr-remark-empty = Er is geen tekst gevonden.
 ocr-remark-poorly = { $count ->
-    [one] Eén pagina is slecht gelezen: { $pages }. Een andere taal, het Fraktur-model voor gotische letters, of een andere indeling leest haar misschien beter; probeer dat voordat je haar opnieuw leest.
+    [one] Eén pagina is slecht gelezen: { $pages }. Een andere taal, het Fraktur-model voor gotische letters, of een andere indeling leest die misschien beter; probeer dat voordat je de pagina opnieuw leest.
    *[other] { $count } pagina's zijn slecht gelezen: { $pages }. Een andere taal, het Fraktur-model voor gotische letters, of een andere indeling leest ze misschien beter; probeer één pagina voordat je ze alle opnieuw leest.
 }
 
