@@ -71,9 +71,9 @@ core-in-use = O Glaukopis já está aberto, a trabalhar em { $path }. Só um pod
 
 ## When the application cannot start: its data cannot be made or read.
 
-core-start-failed-title = O Glaukopis não pôde iniciar-se
+core-start-failed-title = Não foi possível iniciar o Glaukopis
 # What went wrong is given after the colon, as "creating /home/…/library: Permission denied".
-core-start-failed = O Glaukopis não pôde iniciar-se. O que correu mal: { $error }
+core-start-failed = Não foi possível iniciar o Glaukopis. O que correu mal: { $error }
 # Said after core-start-failed, where the log of the run could be written.
 core-start-failed-log = Mais do que aconteceu está no registo da sessão, { $log }
 

@@ -24,7 +24,7 @@ home-folder-name-placeholder = Nome da pasta
 home-folder-name-missing = Dê um nome à pasta.
 home-menu-move = Mover para a pasta
 home-menu-out = Fora das pastas
-home-folder-open-at-start = Desdobrada ao começar
+home-folder-open-at-start = Desdobrada ao iniciar
 home-folder-delete-title = Eliminar a pasta «{ $name }»?
 home-folder-delete-message = As pastas e os documentos que contém ficam: sobem para onde a pasta estava.
 home-folder-delete-confirm = Eliminar a pasta
@@ -246,20 +246,20 @@ home-renamed = «{ $old }» chama-se agora «{ $name }»
 home-project-made = «{ $name }» foi feito
 home-folder-made = A pasta «{ $name }» foi feita
 home-moved-many-to = { $count ->
-    [one] { $count } coisa foi movida para { $folder }
-    [many] { $count } coisas foram movidas para { $folder }
-   *[other] { $count } coisas foram movidas para { $folder }
+    [one] { $count } item foi movido para { $folder }
+    [many] { $count } itens foram movidos para { $folder }
+   *[other] { $count } itens foram movidos para { $folder }
 }
 home-moved-many-out = { $count ->
-    [one] { $count } coisa não está agora em nenhuma pasta
-    [many] { $count } coisas não estão agora em nenhuma pasta
-   *[other] { $count } coisas não estão agora em nenhuma pasta
+    [one] { $count } item não está agora em nenhuma pasta
+    [many] { $count } itens não estão agora em nenhuma pasta
+   *[other] { $count } itens não estão agora em nenhuma pasta
 }
 home-folder-deleted = A pasta «{ $name }» foi eliminada; o que nela estava subiu
 home-deleted-many = { $count ->
-    [one] { $count } coisa foi eliminada
-    [many] { $count } coisas foram eliminadas
-   *[other] { $count } coisas foram eliminadas
+    [one] { $count } item foi eliminado
+    [many] { $count } itens foram eliminados
+   *[other] { $count } itens foram eliminados
 }
 home-not-in-trash = O documento já não está no lixo.
 home-folders-delete-title = { $count ->
@@ -360,9 +360,9 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } associações a tópicos que não estão lá
 }
 home-mindmap-left-out-references = { $count ->
-    [one] Uma remissão para uma imagem, uma tabela ou uma parte, que lá não tem para que apontar
-    [many] { $count } remissões para imagens, tabelas ou partes, que lá não têm para que apontar
-   *[other] { $count } remissões para imagens, tabelas ou partes, que lá não têm para que apontar
+    [one] Uma remissão para uma imagem, uma tabela ou uma parte, que lá não tem nada para onde apontar
+    [many] { $count } remissões para imagens, tabelas ou partes, que lá não têm nada para onde apontar
+   *[other] { $count } remissões para imagens, tabelas ou partes, que lá não têm nada para onde apontar
 }
 
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)

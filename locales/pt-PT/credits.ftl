@@ -13,7 +13,7 @@ credits-open = Abre { $url }
 
 ## The groups
 
-credits-group-built-on = Sobre que é construído
+credits-group-built-on = O que lhe serve de base
 credits-group-copied = Código que lhe foi incorporado
 credits-group-fonts = Fontes
 credits-group-data = Estilos, dicionários e outros dados
@@ -123,5 +123,5 @@ credits-what-latex = Faz ficheiros PDF do LaTeX em que um documento se faz, com 
 credits-what-lucide = Os ícones da interface.
 credits-what-feather = Alguns dos ícones do Lucide são desenhados a partir dos do Feather.
 credits-name-owl = A coruja do Glaukopis
-credits-what-owl = A marca e o ícone do Glaukopis: a coruja de Atena, desenhada por Robert Emil Berge a partir de uma fotografia de um tetradracma ateniense. Quem usar o desenho nomeia-o como quem o desenhou, e o Classical Numismatic Group, Inc. (http://www.cngcoins.com) como a origem daquilo de que foi desenhado.
+credits-what-owl = A marca e o ícone do Glaukopis: a coruja de Atena, desenhada por Robert Emil Berge a partir de uma fotografia de um tetradracma ateniense. Quem usar o desenho nomeia-o como quem o desenhou, e o Classical Numismatic Group, Inc. (http://www.cngcoins.com) como a origem do que lhe serviu de modelo.
 credits-what-owl-photo = A fotografia a partir da qual a coruja foi desenhada: um tetradracma ateniense de 454–404 a.C., do Classical Numismatic Group, Inc. (http://www.cngcoins.com).

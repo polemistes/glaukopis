@@ -109,7 +109,7 @@ ocr-settings-look-failed = Não foi possível procurar o Tesseract
 ocr-settings-title = Reconhecimento ótico de caracteres (OCR)
 ocr-settings-has-none = Não tem os dados de nenhuma língua: importe os de uma abaixo, ou instale os de uma com o gestor de pacotes do sistema, como tesseract-data-por.
 ocr-settings-first = Línguas predefinidas do OCR
-ocr-settings-how = Definições predefinidas do OCR
+ocr-settings-how = Predefinições do OCR
 ocr-settings-languages = Línguas do OCR
 ocr-settings-languages-hint = O Glaukopis usa o Tesseract para o OCR. Os ficheiros de língua que aqui importar são usados em vez dos que possa ter instalados no sistema.
 ocr-source-system = Sistema
@@ -138,7 +138,7 @@ ocr-searchable-readable-done = { $count ->
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Manter a forma das páginas
-ocr-shape-hint = Os títulos, as linhas mantidas como linhas, os números na margem, e os títulos correntes deixados de fora. Desligado, as páginas tornam-se parágrafos simples.
+ocr-shape-hint = Os títulos, as linhas mantidas como linhas, os números na margem, e os títulos correntes deixados de fora. Se não estiver ligado, as páginas tornam-se parágrafos simples.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elementos
 ocr-structure-headings = Pelos seus títulos
@@ -165,9 +165,9 @@ ocr-outline-all = Mostrar todos os { $count }
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
 ocr-styles-title = Estilos encontrados
 ocr-styles-about = { $count ->
-    [one] Um estilo de texto repete-se a par do corpo. Diga o que é, ou deixe-o como texto.
-    [many] { $count } estilos de texto repetem-se a par do corpo. Diga o que é cada um, ou deixe-os como texto.
-   *[other] { $count } estilos de texto repetem-se a par do corpo. Diga o que é cada um, ou deixe-os como texto.
+    [one] Além do corpo do texto, há um estilo que se repete. Diga o que é, ou deixe-o como texto.
+    [many] Além do corpo do texto, há { $count } estilos que se repetem. Diga o que é cada um, ou deixe-os como texto.
+   *[other] Além do corpo do texto, há { $count } estilos que se repetem. Diga o que é cada um, ou deixe-os como texto.
 }
 # How often a style found occurs: "12 times on 9 pages".
 ocr-styles-often = { $count ->

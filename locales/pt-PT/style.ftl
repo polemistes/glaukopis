@@ -32,7 +32,7 @@ style-new = Novo estilo…
 style-new-title = Novo estilo
 style-new-name = Nome
 # What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
-style-new-from = Começar de
+style-new-from = A partir de
 style-new-create = Criar
 style-new-failed = Não foi possível fazer o estilo.
 # A reference style kept in the document and not on this computer, in the list of styles.
@@ -124,7 +124,7 @@ style-entry-ends-with = Cada uma acaba em
 style-author-repeated = Para um autor repetido
 style-author-repeated-hint = Em vez do nome, nas entradas depois da primeira
 style-hanging-indent = Avanço pendente
-style-hanging-indent-hint = Quanto, decide o tipo de documento
+style-hanging-indent-hint = O tipo de documento decide a medida
 style-second-field = Posição dos números
 style-second-field-line = Na linha
 style-second-field-column = Numa coluna própria
@@ -232,7 +232,7 @@ style-sample-first-again = A primeira de novo, num capítulo
 style-sample-together = Duas obras juntas
 style-sample-in-sentence = Com o autor na frase
 style-sample-examples = Mostrado com exemplos: ainda não tem referências.
-style-sample-library = Mostrado com obras de entre as suas referências.
+style-sample-library = Mostrado com obras das suas referências.
 
 ## The source of a style, where it cannot be read as one.
 

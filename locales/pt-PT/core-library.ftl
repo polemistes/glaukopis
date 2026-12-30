@@ -60,9 +60,9 @@ core-library-needs-name = É preciso um nome.
 core-library-name-too-long = Esse nome é demasiado longo.
 core-library-folder-in-itself = Uma pasta não pode ser posta dentro de si mesma.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = Um ficheiro não foi dado à sua referência: já não está entre os seus ficheiros.
-core-library-assign-reference-gone = «{ $name }» não foi dado à sua referência: já não tem a referência.
-core-library-assign-stored-gone = «{ $name }» não foi dado à sua referência: o ficheiro já não está onde estava guardado, { $path }.
+core-library-assign-file-gone = Um ficheiro não foi atribuído à sua referência: já não está entre os seus ficheiros.
+core-library-assign-reference-gone = «{ $name }» não foi atribuído à sua referência: já não tem a referência.
+core-library-assign-stored-gone = «{ $name }» não foi atribuído à sua referência: o ficheiro já não está onde estava guardado, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } tem letras que não estão em UTF-8, como as escreve um editor que guarda noutra codificação. São lidas como �, e assim serão escritas; o ficheiro como estava fica guardado como { $aside } na mesma pasta.
 

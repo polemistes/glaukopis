@@ -90,7 +90,7 @@ melhor «nenhum» do que «0».
 | the pages | as páginas |
 | typeset, typesetting | compor, a composição |
 | typeset from here | composto a partir daqui (no menu, com o visto, e como sinal) |
-| printed / not printed | impresso / não impresso; «Não se imprime» no menu de um elemento |
+| printed / not printed | impresso / não impresso, também no menu de um elemento; «não se imprime» nas frases |
 | passage | passagem |
 | run (paragraphs of one kind together) | sequência |
 | kind | tipo, dito por inteiro: **tipo de parágrafo**, **tipo de palavras**. «Tipo» só ao lado do parágrafo de que se fala. Nunca de um elemento |

@@ -145,10 +145,10 @@ export-lack-pages = { $count ->
 export-lack-not-sharp = { $pages }: uma imagem, { $name }, tem { $dots } pontos por polegada, e uma gráfica pede { $asked }.
 export-lack-not-sharp-nameless = { $pages }: uma imagem tem { $dots } pontos por polegada, e uma gráfica pede { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
-export-lack-edge = { $pages }: algo chega até { $sides } da página, onde não há sangria.
-export-lack-edge-nowhere = { $pages }: algo chega até { $sides } da página, e as páginas não têm sangria.
+export-lack-edge = { $pages }: algo atinge { $sides } da página, onde não há sangria.
+export-lack-edge-nowhere = { $pages }: algo atinge { $sides } da página, e as páginas não têm sangria.
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
-export-lack-words = { $pages }: há palavras a menos de { $mm } mm de { $sides } da página, onde ela é cortada, e podem ficar cortadas.
+export-lack-words = { $pages }: há palavras a menos de { $mm } mm do corte da página ({ $sides }), e podem ficar cortadas.
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
 export-short-element = Página { $page }: a moldura de «{ $name }» não mostra todo o seu texto.
 export-short-element-things = Página { $page }: a moldura de «{ $name }» não mostra tudo o que nela está.
@@ -170,18 +170,18 @@ export-short-past = Página { $page }: { $kind ->
     [formula] uma fórmula
     [picture] uma imagem
    *[text] texto
-} em «{ $name }» passa do fundo da página.
+} em «{ $name }» ultrapassa o fundo da página.
 export-short-past-nameless = Página { $page }: { $kind ->
     [table] uma tabela
     [formula] uma fórmula
     [picture] uma imagem
    *[text] texto
-} passa do fundo da página.
-export-short-past-turned = Página { $page }: uma tabela deitada em «{ $name }» passa do lado da página.
-export-short-past-turned-nameless = Página { $page }: uma tabela deitada passa do lado da página.
+} ultrapassa o fundo da página.
+export-short-past-turned = Página { $page }: uma tabela deitada em «{ $name }» sai pelo lado da página.
+export-short-past-turned-nameless = Página { $page }: uma tabela deitada sai pelo lado da página.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Página { $page }: uma equação em «{ $name }» é mais larga do que a sua moldura, e passa do seu lado.
-export-short-past-wide-nameless = Página { $page }: uma equação é mais larga do que a sua moldura, e passa do seu lado.
+export-short-past-wide = Página { $page }: uma equação em «{ $name }» é mais larga do que a sua moldura, e sai dela pelo lado.
+export-short-past-wide-nameless = Página { $page }: uma equação é mais larga do que a sua moldura, e sai dela pelo lado.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Nem tudo se imprime
 export-short-print = Imprimir mesmo assim

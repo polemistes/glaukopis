@@ -77,7 +77,7 @@ template-called-paper = Trabalho académico
 template-called-article = Artigo científico
 template-called-report = Relatório
 template-called-book = Livro académico
-template-called-non-fiction = Não-ficção
+template-called-non-fiction = Não ficção
 template-called-textbook = Manual
 template-called-thesis = Tese
 template-called-novel = Romance
@@ -105,4 +105,4 @@ template-requirement-anonymity = Anónimo
 ## what it brings: only where its name does not say what it is.
 
 template-described-plain = Texto genérico.
-template-described-non-fiction = Um livro que fala de alguma coisa, para qualquer leitor: uma história, uma biografia, divulgação científica.
+template-described-non-fiction = Um livro que trata de um assunto, para qualquer leitor: uma história, uma biografia, divulgação científica.

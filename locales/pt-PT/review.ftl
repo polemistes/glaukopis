@@ -35,7 +35,7 @@ review-kind-added = Texto novo
 review-kind-removed = Texto eliminado
 review-kind-moved = Movido
 review-kind-divided = Dividido
-review-kind-joined = Juntado
+review-kind-joined = Unido
 review-kind-object = { $what ->
     [figure] Imagem
     [table] Tabela
@@ -68,7 +68,7 @@ review-numbering-changed = Numeração «{ $name }» alterada
 # For an element and what is under it.
 review-numbering-off = Numeração «{ $name }» desativada
 review-numbering-on = Numeração «{ $name }» ativada
-review-numbering-turned = Numeração «{ $name }» começada ou parada no texto
+review-numbering-turned = Numeração «{ $name }» iniciada ou terminada no texto
 review-numbering-ordered = Numerações por outra ordem
 # Where a change is: the name of the element.
 review-in = Em «{ $element }»

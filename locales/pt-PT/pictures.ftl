@@ -21,4 +21,4 @@ pictures-pdf-left-out = { $count ->
    *[other] De { $count } elementos não foi possível fazer páginas.
 }
 # In the editor of images, beside Keep: the same edit for every picture under the element the picture stands under.
-pictures-keep-all-under = Manter em todas sob «{ $name }»
+pictures-keep-all-under = Guardar para todas sob «{ $name }»

@@ -37,15 +37,15 @@ viewer-edit-percent = { $percent } %
 # Puts one slider back at 100 %.
 viewer-edit-as-it-was = Repor
 viewer-edit-start-again = Começar de novo
-viewer-edit-keep = Manter como novo ficheiro
+viewer-edit-keep = Guardar como novo ficheiro
 # Where the image edited is the picture of an element, which the edited image takes the place of.
-viewer-edit-keep-in-place = Manter
+viewer-edit-keep-in-place = Guardar
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Recortar para { $width } × { $height } de { $fullWidth } × { $fullHeight }
-viewer-edit-leave-title = Sair sem manter?
+viewer-edit-leave-title = Sair sem guardar?
 viewer-edit-leave = Sair
 viewer-edit-kept = Guardada como { $name }
-viewer-edit-not-kept = Não foi possível manter a imagem editada
+viewer-edit-not-kept = Não foi possível guardar a imagem editada
 viewer-edit-not-opened = Não foi possível abrir a imagem para a editar
 viewer-edit-too-large-title = Demasiado grande para ser editada
 viewer-edit-too-large-message = A imagem tem mais de { $most } MB, o máximo que uma imagem pode ter. Pode fazer-se uma cópia mais pequena, e editar essa.
@@ -119,9 +119,9 @@ viewer-edit-cut-away = Aparar
 viewer-edit-cut-none = Nada
 viewer-edit-cut-little = Um pouco
 viewer-edit-cut-more = Mais
-viewer-edit-keep-split = Manter como dois ficheiros
+viewer-edit-keep-split = Guardar como dois ficheiros
 # Where the image split is the picture of an element, which the two take the place of, each an element.
-viewer-edit-keep-split-in-place = Manter como duas imagens
+viewer-edit-keep-split-in-place = Guardar como duas imagens
 viewer-edit-split-kept = A imagem está dividida em dois ficheiros
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -131,4 +131,4 @@ viewer-edit-straighten-find = Encontrar
 viewer-edit-no-lines = Não se encontraram linhas de texto
 
 # One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
-viewer-edit-keep-all = Manter em todas
+viewer-edit-keep-all = Guardar para todas

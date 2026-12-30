@@ -16,9 +16,9 @@ notebook-write = Escreva, ou cole o que encontrou
 notebook-arrived = Acrescentado à Caixa de entrada
 notebook-arrived-from = Acrescentado à Caixa de entrada: { $title }
 notebook-arrived-many = { $count ->
-    [one] Uma coisa acrescentada à Caixa de entrada
-    [many] { $count } coisas acrescentadas à Caixa de entrada
-   *[other] { $count } coisas acrescentadas à Caixa de entrada
+    [one] Um item acrescentado à Caixa de entrada
+    [many] { $count } itens acrescentados à Caixa de entrada
+   *[other] { $count } itens acrescentados à Caixa de entrada
 }
 
 ## A snippet and its text
@@ -186,9 +186,9 @@ notebook-import-done = { $count ->
 }
 notebook-import-nothing = Não se encontrou nada para importar
 notebook-import-problems = { $count ->
-    [one] Não foi possível ler uma coisa: { $first }
-    [many] Não foi possível ler { $count } coisas: { $first }
-   *[other] Não foi possível ler { $count } coisas: { $first }
+    [one] Não foi possível ler um item: { $first }
+    [many] Não foi possível ler { $count } itens: { $first }
+   *[other] Não foi possível ler { $count } itens: { $first }
 }
 
 ## The files of what was taken in, put among the library's
@@ -352,19 +352,19 @@ notebook-edit-all-left = { $count ->
 notebook-converting-title = Os Fragmentos passam a ser a Caixa de entrada
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
-    [one] O que vem de fora é agora um documento, na pasta Caixa de entrada. Da única coisa que está em Fragmentos faz-se lá um documento.
+    [one] O que vem de fora é agora um documento, na pasta Caixa de entrada. Do único item que está em Fragmentos faz-se lá um documento.
     [many] O que vem de fora é agora um documento, na pasta Caixa de entrada. Dos { $count } fragmentos e pilhas que estão em Fragmentos fazem-se lá documentos: de um fragmento um documento, de uma pilha um documento com os seus fragmentos como elementos.
    *[other] O que vem de fora é agora um documento, na pasta Caixa de entrada. Dos { $count } fragmentos e pilhas que estão em Fragmentos fazem-se lá documentos: de um fragmento um documento, de uma pilha um documento com os seus fragmentos como elementos.
 }
-notebook-converting-not-kept = As suas etiquetas, os textos iniciais, as associações entre fragmentos e o lugar onde estavam na superfície não se mantêm. Mantêm-se todos os textos, imagens e origens.
+notebook-converting-not-kept = As suas etiquetas, os textos iniciais, as associações entre fragmentos e o lugar que tinham no mural não se mantêm. Mantêm-se todos os textos, imagens e origens.
 notebook-converting-looking = A ler os Fragmentos
 notebook-converting-waiting = À espera dos seus outros computadores, para que nada se converta duas vezes
 notebook-converting-go-on = Converter sem esperar
 notebook-converting-going = A converter os Fragmentos: { $done } de { $count }
 # Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
 notebook-converting-failed-title = { $count ->
-    [one] Não foi possível converter uma coisa dos Fragmentos
-    [many] Não foi possível converter { $count } coisas dos Fragmentos
-   *[other] Não foi possível converter { $count } coisas dos Fragmentos
+    [one] Não foi possível converter um item dos Fragmentos
+    [many] Não foi possível converter { $count } itens dos Fragmentos
+   *[other] Não foi possível converter { $count } itens dos Fragmentos
 }
 notebook-converting-failed-message = Os Fragmentos ficam neste computador como estavam.

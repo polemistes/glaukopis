@@ -7,8 +7,8 @@ settings-error-save = Não foi possível guardar as definições
 settings-error-fonts = Não foi possível enumerar as fontes deste computador
 settings-error-templates = Não foi possível enumerar os tipos de documento
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
-settings-set-aside = Não foi possível ler as definições, e foram postas de lado como { $path }; usam-se as de origem
-settings-set-aside-person = Não foi possível ler as definições, e foram postas de lado como { $path }; usam-se as de origem, e este dispositivo é uma nova pessoa no histórico dos documentos
+settings-set-aside = Não foi possível ler as definições, que foram postas de lado como { $path }; usam-se as predefinidas
+settings-set-aside-person = Não foi possível ler as definições, que foram postas de lado como { $path }; usam-se as predefinidas, e este dispositivo é uma nova pessoa no histórico dos documentos
 
 ## Appearance
 

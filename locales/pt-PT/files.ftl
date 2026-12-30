@@ -16,7 +16,7 @@ files-shown-of = { $shown } de { $count ->
     [many] { $count } ficheiros
    *[other] { $count } ficheiros
 }
-files-selected-of = { $selected } selecionados de { $count }
+files-selected-of = { $selected } de { $count } selecionados
 files-selected = { $count ->
     [one] { $count } ficheiro selecionado
     [many] { $count } ficheiros selecionados
@@ -50,16 +50,20 @@ files-taken-in = { $count ->
     [many] { $count } ficheiros acrescentados
    *[other] { $count } ficheiros acrescentados
 }
-files-same = { $count } já lá estavam
+files-same = { $count ->
+    [one] { $count } já lá estava
+    [many] { $count } já lá estavam
+   *[other] { $count } já lá estavam
+}
 files-folders-made = { $count ->
     [one] uma pasta feita
     [many] { $count } pastas feitas
    *[other] { $count } pastas feitas
 }
 files-problems = { $count ->
-    [one] um não se conseguiu ler
-    [many] { $count } não se conseguiram ler
-   *[other] { $count } não se conseguiram ler
+    [one] não foi possível ler um
+    [many] não foi possível ler { $count }
+   *[other] não foi possível ler { $count }
 }
 files-taken-none = Nada foi acrescentado
 files-take-in-failed = Não foi possível acrescentar os ficheiros
@@ -78,9 +82,9 @@ files-nothing-found-text = Nenhum ficheiro tem essas palavras no nome, nem na su
 files-nothing-passes = Nenhum ficheiro daqui passa nos filtros.
 files-filters = Filtrar
 files-filters-on = { $count ->
-    [one] Filtrar: um está ligado
-    [many] Filtrar: { $count } estão ligados
-   *[other] Filtrar: { $count } estão ligados
+    [one] Filtrar: um filtro ativo
+    [many] Filtrar: { $count } filtros ativos
+   *[other] Filtrar: { $count } filtros ativos
 }
 files-filter-kind = Tipo
 files-filter-all = Todos os tipos
@@ -137,21 +141,21 @@ files-folder-delete = Eliminar a pasta
 files-folder-delete-title = Eliminar a pasta «{ $name }»?
 files-folder-delete-empty = A pasta está vazia.
 files-folder-delete-subfolders = { $count ->
-    [one] A pasta contém uma subpasta. Que se faz dela?
-    [many] A pasta contém { $count } subpastas. Que se faz delas?
-   *[other] A pasta contém { $count } subpastas. Que se faz delas?
+    [one] A pasta contém uma subpasta. O que fazer com ela?
+    [many] A pasta contém { $count } subpastas. O que fazer com elas?
+   *[other] A pasta contém { $count } subpastas. O que fazer com elas?
 }
 files-folder-move-up = Subir um nível
 files-folder-delete-all-under = Eliminar todas as pastas sob esta
 files-folder-delete-files = { $count ->
-    [one] A pasta contém um ficheiro. Que se faz dele?
-    [many] A pasta contém { $count } ficheiros. Que se faz deles?
-   *[other] A pasta contém { $count } ficheiros. Que se faz deles?
+    [one] A pasta contém um ficheiro. O que fazer com ele?
+    [many] A pasta contém { $count } ficheiros. O que fazer com eles?
+   *[other] A pasta contém { $count } ficheiros. O que fazer com eles?
 }
 files-folder-delete-files-under = { $count ->
-    [one] A pasta e as pastas sob ela contêm um ficheiro. Que se faz dele?
-    [many] A pasta e as pastas sob ela contêm { $count } ficheiros. Que se faz deles?
-   *[other] A pasta e as pastas sob ela contêm { $count } ficheiros. Que se faz deles?
+    [one] A pasta e as pastas sob ela contêm um ficheiro. O que fazer com ele?
+    [many] A pasta e as pastas sob ela contêm { $count } ficheiros. O que fazer com eles?
+   *[other] A pasta e as pastas sob ela contêm { $count } ficheiros. O que fazer com eles?
 }
 # Said after the question above, where files to be deleted belong to references.
 files-folder-delete-files-assigned = { $count ->
@@ -359,12 +363,12 @@ files-going-not-reached = { $count ->
 }
 files-going-counts = { $assign } a atribuir, { $later } mais tarde
 files-going-done = { $count ->
-    [0] Nada a dar
-    [one] Dar um ficheiro à sua referência
-    [many] Dar { $count } ficheiros às suas referências
-   *[other] Dar { $count } ficheiros às suas referências
+    [0] Nada a atribuir
+    [one] Atribuir um ficheiro à sua referência
+    [many] Atribuir { $count } ficheiros às suas referências
+   *[other] Atribuir { $count } ficheiros às suas referências
 }
-files-going-applying = A dar os ficheiros às suas referências…
+files-going-applying = A atribuir os ficheiros às suas referências…
 files-going-source = Os ficheiros
 files-going-assigned = { $count ->
     [0] Nenhum ficheiro atribuído
@@ -377,13 +381,17 @@ files-going-made = { $count ->
     [many] { $count } novas referências
    *[other] { $count } novas referências
 }
-files-going-later-count = { $count } deixados para mais tarde
+files-going-later-count = { $count ->
+    [one] { $count } deixado para mais tarde
+    [many] { $count } deixados para mais tarde
+   *[other] { $count } deixados para mais tarde
+}
 files-going-undo = Anular
 files-going-undone = { $count ->
-    [0] Nenhum ficheiro retomado
-    [one] Um ficheiro retomado
-    [many] { $count } ficheiros retomados
-   *[other] { $count } ficheiros retomados
+    [0] Nenhuma atribuição anulada
+    [one] Anulou-se a atribuição de um ficheiro
+    [many] Anulou-se a atribuição de { $count } ficheiros
+   *[other] Anulou-se a atribuição de { $count } ficheiros
 }
 files-going-undone-made = { $count ->
     [one] uma nova referência removida
@@ -392,9 +400,9 @@ files-going-undone-made = { $count ->
 }
 # In the menu of the head of the files, while the last going-through can be undone.
 files-undo-last = { $count ->
-    [one] Anular: um ficheiro dado à sua referência
-    [many] Anular: { $count } ficheiros dados às suas referências
-   *[other] Anular: { $count } ficheiros dados às suas referências
+    [one] Anular: um ficheiro atribuído à sua referência
+    [many] Anular: { $count } ficheiros atribuídos às suas referências
+   *[other] Anular: { $count } ficheiros atribuídos às suas referências
 }
 
 ## Exporting.
@@ -501,9 +509,9 @@ files-preview-none = Não há pré-visualização para este tipo de ficheiro
 files-made-from = Feito a partir de
 # Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
-    [one] É uma imagem num documento, que deixará de mostrar algo no seu lugar.
-    [many] É uma imagem em { $count } documentos, que deixarão de mostrar algo no seu lugar.
-   *[other] É uma imagem em { $count } documentos, que deixarão de mostrar algo no seu lugar.
+    [one] É uma imagem num documento, que nada mostrará no seu lugar.
+    [many] É uma imagem em { $count } documentos, que nada mostrarão no seu lugar.
+   *[other] É uma imagem em { $count } documentos, que nada mostrarão no seu lugar.
 }
 # Said when a font that documents are set in is to be removed.
 files-remove-used-font = { $count ->
@@ -520,14 +528,14 @@ files-remove-used-profile = { $count ->
 
 # The same three, said where several files are to be removed.
 files-remove-many-used = { $count ->
-    [one] Entre eles há imagens num documento, que deixará de mostrar algo no seu lugar.
-    [many] Entre eles há imagens em { $count } documentos, que deixarão de mostrar algo no seu lugar.
-   *[other] Entre eles há imagens em { $count } documentos, que deixarão de mostrar algo no seu lugar.
+    [one] Entre eles há imagens de um documento, que nada mostrará no seu lugar.
+    [many] Entre eles há imagens de { $count } documentos, que nada mostrarão no seu lugar.
+   *[other] Entre eles há imagens de { $count } documentos, que nada mostrarão no seu lugar.
 }
 files-remove-many-used-font = { $count ->
-    [one] Um documento é composto numa fonte de entre eles, e terá outro aspeto onde ela não estiver instalada.
-    [many] { $count } documentos são compostos em fontes de entre eles, e terão outro aspeto onde elas não estiverem instaladas.
-   *[other] { $count } documentos são compostos em fontes de entre eles, e terão outro aspeto onde elas não estiverem instaladas.
+    [one] Um documento é composto numa das fontes que estão entre eles, e terá outro aspeto onde ela não estiver instalada.
+    [many] { $count } documentos são compostos em fontes que estão entre eles, e terão outro aspeto onde elas não estiverem instaladas.
+   *[other] { $count } documentos são compostos em fontes que estão entre eles, e terão outro aspeto onde elas não estiverem instaladas.
 }
 files-remove-many-used-profile = { $count ->
     [one] Entre eles está o perfil de impressão com que um documento é exportado, o que não se pode fazer sem ele.
@@ -622,7 +630,7 @@ files-find-read-title = Título
 files-find-read-people = Pessoas
 files-find-read-year = Ano
 files-find-read-number = Número
-files-find-read-nothing = Nada se conseguiu ler nele.
+files-find-read-nothing = Não se conseguiu ler nada nele.
 files-find-proposals = Propostas
 files-find-words = Procurar por
 files-find-search = Procurar
@@ -630,9 +638,9 @@ files-find-stop = Parar
 files-find-this = Esta
 files-find-other = Outra referência…
 files-find-new = Nova referência
-files-find-given = Dado a { $reference }
+files-find-given = Atribuído a { $reference }
 files-find-failed = Não foi possível encontrar a referência
-files-find-give-failed = Não foi possível dar o ficheiro à referência
+files-find-give-failed = Não foi possível atribuir o ficheiro à referência
 files-proposed-searched = Uma nova referência · de { $source }, pelo título
 files-proposed-words = Uma nova referência · de { $source }, pelas palavras procuradas
 files-proposed-sent = Procurou-se: { $words }
@@ -768,7 +776,7 @@ files-smaller-many-sum = { $count ->
    *[other] { $count } ficheiros, { $before } → cerca de { $after }
 }
 files-smaller-many-go = Reduzir ({ $count })
-files-smaller-many-unread = Não foi possível saber quanto ficariam a ter os ficheiros
+files-smaller-many-unread = Não foi possível saber com que tamanho ficariam os ficheiros
 # In the line at the foot of the window, while they are made.
 files-smaller-many-working = A reduzir o tamanho de { $count } PDF…
 files-smaller-many-progress = A reduzir, { $done } de { $count }: { $name }
@@ -779,9 +787,9 @@ files-smaller-many-made = { $count ->
    *[other] { $count } ficheiros reduzidos: { $before } → { $after }
 }
 files-smaller-many-left = { $count ->
-    [one] 1 não ficou mais pequeno e não teve novo ficheiro
-    [many] { $count } não ficaram mais pequenos e não tiveram novo ficheiro
-   *[other] { $count } não ficaram mais pequenos e não tiveram novo ficheiro
+    [one] 1 não ficou mais pequeno, e dele não se fez um novo ficheiro
+    [many] { $count } não ficaram mais pequenos, e deles não se fizeram novos ficheiros
+   *[other] { $count } não ficaram mais pequenos, e deles não se fizeram novos ficheiros
 }
 files-smaller-many-not-made = { $count ->
     [one] 1 não pôde ser reduzido
@@ -860,7 +868,7 @@ files-thing-more = { $count ->
     [many] e mais { $count }
    *[other] e mais { $count }
 }
-files-thing-none = Nada disto se conseguiu ler.
+files-thing-none = Não se conseguiu ler nada disto.
 files-thing-untitled = Sem nome
 files-thing-empty = Vazio
 # The kinds of comments and markings.

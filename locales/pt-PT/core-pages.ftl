@@ -10,7 +10,7 @@ core-pages-ended = Não foi possível fazer as páginas: { $message }
 # The pages are made by a process of their own, and the system would not start it.
 core-pages-not-started = Não foi possível fazer as páginas: não se conseguiu iniciar o processo que as faz.
 # The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
-core-pages-design-unread = Não foi possível ler o design, e usa-se o de origem: { $message }
+core-pages-design-unread = Não foi possível ler o design, e usa-se o predefinido: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.
 core-pages-change-unread = Não foi possível ler uma alteração ao aspeto do documento, que fica de fora: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.
@@ -35,7 +35,7 @@ core-pages-archive-letters = { $page ->
    *[other] Não se pode fazer um PDF/A: as letras «{ $letters }» da página { $page } não estão em nenhuma das fontes que há.
 }
 # $font: the name of the font, as it names itself.
-core-pages-archive-licence = Não se pode fazer um PDF/A: a licença da fonte «{ $font }» não a deixa ser posta num ficheiro.
+core-pages-archive-licence = Não se pode fazer um PDF/A: a licença da fonte «{ $font }» não permite que ela seja posta num ficheiro.
 # A shading that repeats or goes round, as a drawing may have, is not allowed in a PDF for an archive. $page as above.
 core-pages-archive-shading = { $page ->
     [0] Não se pode fazer um PDF/A: uma imagem tem um gradiente que se repete ou dá a volta, o que um ficheiro desses não pode ter.

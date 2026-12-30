@@ -12,7 +12,7 @@ library-form-key-made = feita do autor e do ano
 library-form-date-problem = Escreva uma data como 1979, 1979-05 ou 1979-05-12; um intervalo como 1979/1985.
 library-form-remove-field = Remover { $field }
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Como uma frase
+library-form-sentence = Como numa frase
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -90,7 +90,7 @@ library-reason-alike = { $title ->
 }
 library-reason-file = o mesmo ficheiro
 library-reason-name = com um nome como o dela
-library-reason-first-page = a primeira página concorda
+library-reason-first-page = a primeira página coincide
 library-reason-folder = numa pasta com um nome como o dela
 library-reason-searched = dos serviços, pelo título
 library-reason-words = das palavras procuradas
@@ -113,12 +113,12 @@ library-duplicate-use = Usar esta
 
 library-duplicates-title = Duplicados
 library-duplicates-count = { $count ->
-    [one] { $count } referência parece estar lá mais de uma vez
-    [many] { $count } referências parecem estar lá mais de uma vez
-   *[other] { $count } referências parecem estar lá mais de uma vez
+    [one] { $count } referência parece estar repetida
+    [many] { $count } referências parecem estar repetidas
+   *[other] { $count } referências parecem estar repetidas
 }
 library-duplicates-none = Sem duplicados
-    .text = Nenhuma referência parece estar lá mais de uma vez.
+    .text = Nenhuma referência parece estar repetida.
 library-duplicates-no-more = Não há mais duplicados
     .text = As citações das referências que se fundiram citam agora as que ficaram.
 library-duplicates-how = Quando as referências se fazem uma só, a que fica recebe das outras o que lhe falta, e guarda o seu onde diferem. Os ficheiros e as coleções juntam-se, e o que as citava cita a que ficou.
@@ -504,13 +504,13 @@ library-pane-attach = Anexar
 library-pane-attach-title = Anexar ficheiros
 library-pane-attach-failed = Não foi possível anexar o ficheiro
 library-pane-attach-many-title = Anexar { $count } ficheiros a «{ $title }»?
-library-pane-attach-many-message = Cada um torna-se um ficheiro desta referência. Para dar muitos ficheiros cada um à sua referência, percorra-os entre os ficheiros.
+library-pane-attach-many-message = Cada um torna-se um ficheiro desta referência. Para atribuir muitos ficheiros, cada um à sua referência, percorra-os em Ficheiros.
 library-pane-attach-many = Anexar { $count } ficheiros
 library-pane-add-files = Acrescentar de Ficheiros…
 library-pane-add-files-title = Acrescentar ficheiros a «{ $title }»
 library-pane-unassign-all = Remover todos os { $count } desta referência
 library-pane-unassign-all-title = Remover todos os { $count } ficheiros de «{ $title }»?
-library-pane-unassign-all-message = Ficam entre os seus ficheiros, onde podem ser encontrados e dados a outras referências. Só daí são eliminados.
+library-pane-unassign-all-message = Ficam entre os seus ficheiros, onde podem ser encontrados e atribuídos a outras referências. Só aí é que se eliminam.
 library-pane-unassign-all-confirm = Remover { $count } ficheiros
 # Of a file that is attached, and not where it should be.
 library-pane-missing = em falta
@@ -518,7 +518,7 @@ library-pane-no-files = Sem ficheiros. Anexe um PDF, ou largue um aqui.
 library-pane-detach-failed = Não foi possível remover o ficheiro
 library-pane-unassign = Remover desta referência
 library-pane-unassign-title = Remover «{ $name }» desta referência?
-library-pane-unassign-message = Fica entre os seus ficheiros, onde pode ser encontrado e dado a outra referência. Só daí é eliminado.
+library-pane-unassign-message = Fica entre os seus ficheiros, onde pode ser encontrado e atribuído a outra referência. Só aí é que se elimina.
 library-pane-leave-collection = Remover de { $name }
 library-pane-duplicate = Duplicar
 library-pane-edit-source = Editar o código…
