@@ -34,8 +34,7 @@ language would use, not a transliteration of the English.
   which is the whole. In Bokmål *Brekk om herfra*, and *det som brekkes om*.
 - **printed**, **not printed** — an element that stays in the document
   and is left out of what is typeset is *not printed* (never *left out of
-  the document*); so is a name that is no heading, a draft note and a
-  highlight. In Bokmål *skrives ut*, *skrives ikke ut*.
+  the document*); so is a name that is no heading, and a draft note. In Bokmål *skrives ut*, *skrives ikke ut*.
 - **the centre** — the element in view, which the diagram is drawn around.
 - **the diagram** — the view where the elements are drawn as boxes and lines.
 - **the text** — the view where the document is read and written as a running
@@ -53,12 +52,11 @@ language would use, not a transliteration of the English.
 - **kind** — what a paragraph or some words *are*, as against how they look:
   a paragraph has a kind (text, quotation, verse, list, dialogue…), and a run
   of words may have a kind (foreign words, the title of a work, a term, a
-  mention, a highlight). The same word is used for both, and for nothing else:
-  a file and a snippet have a *type*, and an element is a *part* (the owner's
+  mention). The same word is used for both, and for nothing else:
+  a file has a *type*, and an element is a *part* (the owner's
   word, 2026-12-11). A kind is a meaning, never a look. The messages and the
   code still say `kind` of an element.
-- **type** — what a file is (an image, a PDF, a text file, another file), what
-  a snippet is (a text or an image), and what a reference is (a book, an
+- **type** — what a file is (an image, a PDF, a text file, another file), and what a reference is (a book, an
   article…): never *kind*, which is a paragraph's and a run of
   words'. *File type* in the details of a file. Not to be confused with a
   *document type*, which is said in full. In Bokmål *type*, and *filtype*.
@@ -135,8 +133,7 @@ language would use, not a transliteration of the English.
   folder.
 - **attachment** — a file kept with a reference, usually its PDF.
 - **note** — a note written on a reference, in the library, and a footnote
-  or endnote of a document. Never a snippet: what was a note in the
-  notebook has been a *snippet* since 2026-11-24.
+  or endnote of a document.
 - **citation** — a reference cited in the text, with its pages: what the
   style turns into "(Berge 2026, 12)" or a footnote.
 - **locator** — the part of a citation that says where: page, chapter,
@@ -148,26 +145,37 @@ language would use, not a transliteration of the English.
   offered to be matched with it; *made into citations* when they are. Until
   2026-10-12 the interface called them *found citations*.
 
-## Snippets
+## What comes from outside
 
-- **Snippets** — the place in the library, between *References* and
-  *Files*, for whatever is collected outside all documents. It is named by
-  what it holds, as *References* and *Files* are, with a capital. Until
-  2026-11-24 it was *the notebook*, and no word for the whole is shown now.
-  In Bokmål *Snutter*, with a capital as *Referanser* and *Filer* have.
-- **snippet** — one thing collected: a piece of text or an image, with a
-  name, and as much as is known of where it came from. A snippet is no
-  element and belongs to no document, and a text snippet is no quotation
-  until the writer makes it one. What was a *note* in the notebook is a
-  snippet; the word *note* is a note on a reference or a footnote, never a
-  snippet. In Bokmål *en snutt, snutten, snutter, snuttene*.
-- **box** — where snippets lie: a surface to sort them on, or a list. One
-  box receives what comes from outside. Not the box of a diagram, which is
-  how an element is drawn. In Bokmål *boks*.
-- **stack** — snippets in order, with stacks in it: the shape of a branch
-  of a document and nothing else of one. It goes into a document as elements. A
-  snippet lies in one place, loose in its box or in one stack. In Bokmål
-  *bunke*.
+- **Inbox** — the folder among the documents that is always there, in which
+  what comes from outside is put, each thing as a document: a page of the web,
+  an image, a part of the screen that was cut, what a phone sent. With a
+  capital. One folder in it *receives*. In Bokmål *Innboks*.
+- **surface** — a thing of its own beside the documents, on which copies of
+  elements and images are laid out as *cards*, to be moved about; never a
+  document. In Bokmål *flate*, and *kort*.
+- **Snippets**, **snippet**, **stack** — of earlier versions, and said only
+  where what they held is converted into the Inbox at the first start: the
+  place for what was collected, one thing collected, and several in order. In
+  Bokmål *Snutter*, *snutt*, *bunke*. On the phone *New snippet* is a short
+  text that is written there and becomes a document in the Inbox.
+- **convert** — to make what an earlier version of Glaukopis wrote what this
+  version reads. In Bokmål *konvertere*.
+
+## On the pages
+
+- **box** — a place on a page that shows something: a text, an image, a page
+  number. What it shows is what it *contains*. A box is drawn on one page, or
+  stands on all pages that have it. In Bokmål *boks*.
+- **Only in boxes** — said of an element that is in no running text, and is
+  printed only where a box shows it; beside *Not printed*. In Bokmål *Bare i
+  bokser*.
+- **running text** — the text of the document as it goes on from page to
+  page, as against what stands in boxes.
+- **Loose elements** — the name that is offered for the element under which
+  new texts for boxes are put.
+- **target** — words that are marked, so that a cross-reference can point to
+  them. In Bokmål *mål*.
 
 ## Words and marks
 
@@ -178,8 +186,7 @@ language would use, not a transliteration of the English.
 - **term** — a kind of words: a word where it is introduced or defined.
 - **mention** — a kind of words: a word spoken of *as a word*, set in the
   quotation marks of the language of the document.
-- **highlight** — a kind of words for the eye on the screen; it does not
-  print.
+- **highlight** — a colour behind words, as of a marker pen.
 - **marks** — italics, bold, small capitals, underline, superscript,
   subscript, struck through, code: how letters look, as against kinds.
 

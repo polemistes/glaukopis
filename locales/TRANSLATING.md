@@ -118,6 +118,22 @@ field-editoratype-organizer = { field-editortype-organizer }
    glossary words that were hard to choose and why; the messages whose
    English you found unclear, by name; and anything you left as it was.
 
+## What is left of a language
+
+```
+node scripts/locale-rest.mjs count
+node scripts/locale-rest.mjs take fr <folder>
+node scripts/locale-rest.mjs put fr <folder>
+```
+
+The first says how much is left of each language: what it lacks, and what was
+translated before its English was changed, as the history of the files has it.
+The second takes that out into a folder, in parts that can be translated one
+at a time, with the comments; the translations go into `done/` beside them,
+and the third puts them where the English has them. What says the same as the
+English still is put into `done/` as it was. The history is asked, so what was
+translated counts as done when it is committed.
+
 ## In a spreadsheet
 
 A language can also be read through and mended in a spreadsheet, which is
