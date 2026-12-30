@@ -193,7 +193,7 @@ keys-pages-zoom-in = Vergrößern
 keys-pages-zoom-in-equal = Vergrößern
 keys-pages-zoom-out = Verkleinern
 # As they are shown before another size is chosen: smaller than on paper only where the view is narrow.
-keys-pages-zoom-fit = Originalgröße
+keys-pages-zoom-fit = Tatsächliche Größe
 keys-pages-first = Erste Seite
 keys-pages-last = Letzte Seite
 keys-pages-all = Alle Seiten, oder zurück zur Seite

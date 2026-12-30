@@ -16,24 +16,27 @@ Bild ab, Einfg.
 
 ## Die Arbeit
 
-- **project** — das Projekt (ein Baum von Elementen; sein oberstes Element
-  trägt den Namen des Projekts)
+- **document** — das Dokument (ein Baum von Elementen; sein oberstes Element
+  trägt den Namen des Dokuments; bis 0.3.3 *project*, „das Projekt“). Eine
+  Datei ist nie ein Dokument: was eingelesen und was exportiert wird, ist
+  *eine Datei*. **document file** — die Dokumentdatei; **Glaukopis file** —
+  die Glaukopis-Datei
 - **the tree** — der Baum
-- **map** — die Karte (eine Gedankenkarte; nicht „Mindmap“). Jedes Element
-  kann *als Karte geöffnet* werden; man geht *nach oben* zum Element
-  darüber: „Nach oben“, „Hinauf zu „…““
-- **the owl map** — die Eulenkarte; **the map of the projects** — die Karte
-  der Projekte; **the owl** — die Eule
+- **map** — gibt es nicht mehr: die Ansicht heißt *das Diagramm*, was angelegt
+  wird, ist ein *Dokument* oder ein *Element*. Nur **mind map** (eine Datei
+  eines anderen Programms) bleibt, die Mindmap
 - **element** — das Element
 - **the element in view** — das angezeigte Element; **the text in view** —
   der angezeigte Text
-- **at the top** (einer Karte, eines Dokuments) — oben; das oberste Element
+- **at the top** (eines Dokuments) — oben; das oberste Element
 - **the centre** — die Mitte
 - **the diagram** — das Diagramm
 - **the text** — der Text; „text mode“ — die Textansicht
 - **passage** — die Passage
-- **kind** — die Art (Art des Elements, Absatzart, Art von Wörtern; nie
-  „Wortart“, das ist Grammatik)
+- **kind** — die Art: die Absatzart, die Art von Wörtern (nie „Wortart“, das
+  ist Grammatik). Ein Element hat keine Art: es ist ein *Teil* (**part**) und
+  kann ein *Etikett* (**label**) haben; eine Datei und eine Quelle haben
+  einen *Typ* (**type**)
 - **look** — das Aussehen (wie eine Art im Dokument gesetzt wird; auch der
   Name der Ansicht, in der das ganze Aussehen eines Dokuments eingestellt
   wird: „Aussehen“, in Meldungen in Anführungszeichen, da es sonst wie ein
@@ -54,8 +57,8 @@ Bild ab, Einfg.
   Teile und ihre Folge, die Arten, die es zur Hand gibt, sein Aussehen und
   sein Zitierstil, seine Vorgaben, seine Dateien). Dateien und Code sagen
   *template*. **requirements** (eines Dokumenttyps) — die Vorgaben
-- **document settings** — die Dokumenteinstellungen (das Fenster des
-  Dokuments eines Elements); **details** (Titel, Autoren, Datum…) — die
+- **Document properties** — die Dokumenteigenschaften; eines Elements darin
+  **Properties**, „Eigenschaften“; **details** (Titel, Autoren, Datum…) — die
   Angaben; **affiliation** — die Institution; **identifiers** — die
   Kennungen
 - **checklist** — die Checkliste
@@ -70,23 +73,18 @@ Bild ab, Einfg.
   **acknowledgements** — die Danksagung; **appendix** — der Anhang (auch
   *attachment* ist der Anhang; der Zusammenhang trennt sie); **afterword** —
   das Nachwort; **blurb** — der Klappentext
-- **the Look panel** — *Aussehen*, ein Reiter der Seitenleiste neben der
-  Vorschau; seine Bereiche: **Parts** — „Teile“ (die Teile des Dokuments,
-  die der Dokumenttyp vorschlägt), **Type** — „Schrift“, **Paragraphs** —
-  „Absätze“
-- **document** — das Dokument
 - **the manuscript** — das Manuskript
 - **the preview** — die Vorschau
-- **export** — exportieren, der Export. Auch ein Projekt wird *exportiert*,
+- **export** — exportieren, der Export. Auch ein Dokument wird *exportiert*,
   als Datei, als Org oder als Mindmap: „Als Datei exportieren…“; was
-  geschrieben wird, verlässt das Programm und ist nicht mehr das Projekt
+  geschrieben wird, verlässt das Programm und ist nicht mehr das Dokument
   (nie „speichern unter“; das Wort des Eigentümers, 2026-11-21)
-- **import** — eine Projektdatei, eine Org-Datei oder eine Mindmap wird
-  *importiert* und ein neues Projekt daraus gemacht: „Projektdatei
+- **import** — eine Glaukopis-Datei, eine Org-Datei oder eine Mindmap wird
+  *importiert* und ein neues Dokument daraus gemacht: „Glaukopis-Datei
   importieren…“ (nie „öffnen“, das sagt, dass in der Datei gearbeitet
   wird)
-- **bring in** — einlesen (ein Dokument wird eingelesen und wird zur
-  Karte); Quellen aus Zotero werden *importiert*, ebenso Sprachpakete
+- **bring in** — einlesen (eine Datei wird eingelesen und wird zu einem
+  Dokument oder zu Elementen); Quellen aus Zotero werden *importiert*, ebenso Sprachpakete
 
 ## Quellen und Zitationen
 
@@ -126,10 +124,10 @@ Bild ab, Einfg.
 ## Bilder, Abbildungen, Tabellen und Formeln
 
 - **picture** — das Bild
-- **the store** — der Fundus (alle Bilder, von allen Projekten geteilt; die
-  dritte Ansicht der Leiste heißt *Bilder*)
-- **figure** — die Abbildung
-- **caption** — die Beschriftung
+- **figure** — die Abbildung, nur wo eine Beschriftung oder ein Verzeichnis so
+  sagt (*Abbildung 1*, *Abbildungsverzeichnis*); im Text steht ein *Bild*
+- **caption** — die Beschriftung, wie Word sie nennt (für Bilder, Tabellen und
+  Gleichungen); **Table caption** — die Tabellenbeschriftung
 - **pointer** — der Verweis
 - **table** — die Tabelle
 - **formula** — die Formel
@@ -145,8 +143,8 @@ Bild ab, Einfg.
 - **changes** / **review** — die Änderungen / die Durchsicht; annehmen,
   verwerfen
 - **sharing**, **working together** — das Teilen, geteilt; die
-  Zusammenarbeit; man *tritt* einem geteilten Projekt *bei*
-- **the chat** (eines geteilten Projekts, ein Tab des Dokumentbereichs) —
+  Zusammenarbeit; man *tritt* einem geteilten Dokument *bei*
+- **the chat** (eines geteilten Dokuments, ein Tab des Dokumentbereichs) —
   der Chat, wie Teams, Zoom und Nextcloud ihn nennen: das gewöhnliche Wort,
   nicht „Gespräch“; **message** — die Nachricht (nicht „Meldung“, das sagt
   das Programm); **the conversation** (alle Nachrichten des Chats) — die
@@ -165,13 +163,10 @@ Bild ab, Einfg.
 
 ## Die Oberfläche
 
-- **the rail** — die Leiste (links, mit den Ansichten Projekte,
-  Bibliothek, Bilder, Einstellungen)
-- **the panel at the side** — die Seitenleiste
-- **the bar over the map** — die Leiste über der Karte
-- **pane** — die Hälfte (eine Seite der geteilten Ansicht, zwei Karten
-  nebeneinander); seit 0.2.4 *die Seite* des Fensters, siehe unten
-- **the palette** — die Palette (der Kasten der Befehle)
+- **side** (des Fensters) — die Fensterseite, wo Seiten eines Dokuments nahe
+  sind, sonst die Seite; **pane**, **panel** — der Bereich
+- **Commands** (die Palette) — „Befehle“; **Keyboard shortcuts** —
+  „Tastenkombinationen“
 - **the writing tools** — die Schreibwerkzeuge
 - **fold**, **fold away** — einklappen; **unfold** — ausklappen
 - **settings** — die Einstellungen; **your details** — Ihre Angaben
@@ -197,9 +192,9 @@ Bild ab, Einfg.
 - **moment** (im Verlauf) — der Zeitpunkt; **version** — die Fassung;
   „as it was { $when }“ — „Stand { $when }“
 - **tag**, **label** (Zitierschlüssel im Text, Nummernstil) — das Kürzel
-- **member** (eines geteilten Projekts) — das Mitglied; **collaborators** —
+- **member** (eines geteilten Dokuments) — das Mitglied; **collaborators** —
   die Mitwirkenden; **owner** — der Eigentümer
-- **make** (a map, a project, a reference) — anlegen; (a document, a
+- **make** (a map, a document, a reference) — anlegen; (a document, a
   preview) — erzeugen
 - **left out** — weggelassen; **status** (eines Elements) — der Stand
 - **redo** — Wiederherstellen; **press** (eine Schaltfläche) — klicken,
@@ -219,12 +214,11 @@ Bild ab, Einfg.
 - **language tag** — das Sprachkürzel („grc“, „de-CH“); **a break within a
   paragraph** — der Zeilenumbruch
 - **credits** — die Nachweise (wie Bildnachweis)
-- **the home page** — die Startseite; **things** (Ordner und Projekte auf der
-  Karte der Projekte) — die Einträge
+- **things** (Ordner und Dokumente in der Liste) — die Einträge
 - **take in** (Dateien in den Speicher der Bibliothek) — aufnehmen
 - **styles of text** (in einem PDF gefunden) — die Textstile, nie „Stil“
   allein, das ist der Zitierstil; **the body** — der Fließtext
-- **the words of a language** (der Oberfläche, als Projekt) — die Texte;
+- **the words of a language** (der Oberfläche, als Dokument) — die Texte;
   **a message** (einer Fluent-Datei) — der Eintrag
 - **your usual** (Aussehen, Zitierstil, Dokumenttyp aus den Einstellungen) —
   wie gewohnt; seit 2026-11-22 zeigt die erste Wahl der drei Standards, wo
@@ -237,10 +231,7 @@ Bild ab, Einfg.
   Dokumenttyps; im Menü „Was dieses Dokument ist…“. Nicht „Auswahl“, das ist *selected*.
 - **About this document** — Über dieses Dokument (das Fenster der
   Dokumenteinstellungen eines Elements, früher selbst so genannt)
-- **chip** — das Etikett (das kleine Schild, das auf einer Zeile der
-  Vorschau sagt, was sie ist, und das Aussehen dort öffnet; auch die Leiste
-  der Etiketten oben in *Aussehen*). „Chip“ ist in deutscher Software kaum
-  ein Wort; ein *Etikett* klebt an etwas und sagt, was es ist.
+- **chip** — gibt es nicht mehr; *Etikett* heißt jetzt **label**, siehe unten
 - **running head** — der Kolumnentitel; **header** / **footer** — die
   Kopfzeile / die Fußzeile (siehe oben)
 - **summary** (einer Lesung, wie der Dialog sich öffnet) — die Übersicht
@@ -273,17 +264,17 @@ Bild ab, Einfg.
 
 Das Fenster:
 
-- **the list** — die Liste (links: der eine Baum aller Projekte und Ordner);
-  „die Liste der Projekte“
-- **the start screen** — der Startbildschirm (wenn kein Projekt offen ist)
-- **side** (des Fensters, jede mit einem eigenen Projekt) — die Seite, wie
+- **the list** — die Liste (links: der eine Baum aller Dokumente und Ordner);
+  „die Liste der Dokumente“
+- **the start screen** — der Startbildschirm (wenn kein Dokument offen ist)
+- **side** (des Fensters, jede mit einem eigenen Dokument) — die Seite, wie
   schon in „Diese Seite schließen“; **Switch sides** — „Seiten tauschen“.
   Wo Seiten eines Dokuments nahe sind, *die Fensterseite*. Ersetzt die
   frühere *Hälfte* (pane).
 - **the path** (oben über jeder Seite: wo man im Baum ist) — der Pfad
 - **Split view** — die geteilte Ansicht, als Schaltfläche „Geteilte
   Ansicht“, kurz „Teilen“
-- **the typesetting pane** — der Umbruch; die Schaltfläche „Umbruch“. Wie
+- **the typesetting pane** (bis 0.3.3, jetzt *die Seiten*) — der Umbruch; die Schaltfläche „Umbruch“. Wie
   das norwegische *Ombrekking*: die Seiten, wie Typst sie setzt, mit
   *Aussehen* daneben. Nicht „Satz“, das man als Satz eines Textes liest.
   Ältere Einträge sagen noch *Vorschau*, wie das Englische *preview*.
@@ -322,8 +313,6 @@ Die Elemente:
 
 Aussehen und Einstellungen:
 
-- **look chip** — das Etikett (siehe *chip*); in den Einstellungen
-  „Etiketten des Aussehens“
 - **Default document type**, **Default look**, **Default citation style** —
   „Standard-Dokumenttyp“, „Standard-Aussehen“, „Standard-Zitierstil“;
   **None** — „Keine“
@@ -334,7 +323,7 @@ Die Mitwirkenden:
 
 - **contributor** — die Mitwirkenden (Plural); einzeln, in den Feldern,
   „Person 1“, „Person hinzufügen“, um *der/die Mitwirkende* zu meiden.
-  (Die Mitglieder eines geteilten Projekts heißen in zwei Meldungen auch
+  (Die Mitglieder eines geteilten Dokuments heißen in zwei Meldungen auch
   Mitwirkende; die Zusammenhänge trennen sie.)
 - **role** — die Rolle: **Author** — Autor; **Editor** — Herausgeber;
   **Translator** — Übersetzer (das Maskulinum, wie schon „Autor“ im Text)
@@ -365,7 +354,7 @@ Die Nummerierung der Zeilen:
 Eine Datei in einer Ansicht:
 
 - **a file in a view** — eine Datei in einer Ansicht: eine Seite des
-  Fensters zeigt statt einer Karte eine Datei der Bibliothek, ein PDF oder
+  Fensters zeigt statt eines Dokuments eine Datei der Bibliothek, ein PDF oder
   ein Bild; **the viewer** — die Dateiansicht (die Seite mit der Datei und
   ihrer Leiste; nicht „Betrachter“, das ein eigenes Programm nennt). Wo die
   Seiten eines Dokuments nahe sind, heißt die Seite des Fensters *die
@@ -380,12 +369,12 @@ Eine Datei in einer Ansicht:
   die Ansicht“; **The whole image in the view** — „Das ganze Bild in der
   Ansicht“; **Go to page** — „Zu Seite gehen“
 - **tab** — der Tab, die Tabs (eine Datei, offen in einer Ansicht; **the
-  tabs of a project** — die Tabs eines Projekts, „Die Tabs von „…““). Das
+  tabs of a document** — die Tabs eines Dokuments, „Die Tabs von „…““). Das
   Wort der Browser und Editoren, die jeder täglich sieht: „Tab schließen“,
   „Die anderen Tabs schließen“, „Nächster Tab“ wie in Firefox. Nicht
   „Reiter“, das GNOME sagt und sonst niemand, und nicht „Registerkarte“,
-  das ein Formular meint. **Add to a project's tabs…** — „Zu den Tabs eines
-  Projekts hinzufügen…“; **The project's tabs** — „Die Tabs des Projekts“
+  das ein Formular meint. **Add to a document's tabs…** — „Zu den Tabs eines
+  Dokuments hinzufügen…“; **The document's tabs** — „Die Tabs des Dokuments“
 - **bookmark** — das Lesezeichen (wie in jedem Browser); **Mark this
   place** — „Hier ein Lesezeichen setzen“ (nicht „markieren“, das ist
   *highlight*); **the contents** (das eigene Inhaltsverzeichnis einer
@@ -437,10 +426,8 @@ Ein Ort für Dateien:
   **Medium**, **Large** — „Klein“, „Mittel“, „Groß“; **Include
   subfolders** — „Mit Unterordnern“; **No preview for this kind of
   file** — „Keine Vorschau für diese Art von Datei“
-- **Used in** — „Verwendet in“: „Eine Abbildung in „…““, „Eine Abbildung in
-  3 Projekten“, „Noch nicht verwendet“
-- **What it shows, in words** (die Worte für Leser, die es nicht sehen) —
-  „Was es zeigt, in Worten“
+- **Used in** — „Verwendet in“: „Ein Bild in „…““, „Ein Bild in
+  3 Dokumenten“, „Noch nicht verwendet“
 - **Made from** (vor dem Namen der Datei, aus der eine Kopie gemacht
   wurde) — „Entstanden aus“; **Copies made from it** — „Daraus entstandene
   Kopien“
@@ -453,15 +440,12 @@ Ein Ort für Dateien:
   Kataloge, neben „(Hrsg.)“
 - **Name by the reference** / **Name by their references** — „Nach der
   Quelle benennen“ / „Nach ihren Quellen benennen“
-- **Images** (der Ordner, in den die Bilder des alten Fundus kamen) —
-  „Bilder“; **Library** (die dritte Wahl der Bilder neben einem Projekt) —
-  „Bibliothek“
 
 Mindmaps und das Diagramm als Bild:
 
 - **mind map** (eine Datei von Freeplane, FreeMind oder XMind) — die
-  Mindmap, die Mindmaps. Die eigenen Karten bleiben *Karten*; die der
-  anderen Programme heißen, wie Duden und die Programme sie nennen. **Import
+  Mindmap, die Mindmaps. Das Wort gilt nur für die Dateien der
+  anderen Programme, wie Duden und die Programme sie nennen. **Import
   a mind map…** — „Mindmap importieren…“; **Export as a mind map…** — „Als
   Mindmap exportieren…“ (bis 2026-11-21 „öffnen“ und „speichern“);
   **Freeplane and FreeMind**, **XMind**, **OPML** bleiben
@@ -511,7 +495,7 @@ Der Kern:
   Markierung“. *Lila*, nicht „Purpur“, für *purple*; *Violett* bleibt
   *violet* der Arten.
 - **Clear the note** — „Schnipsel leeren“ (bis 2026-11-24 „Notiz leeren“)
-- **later version** (von Glaukopis, die in ein Projekt oder in die
+- **later version** (von Glaukopis, die in ein Dokument oder in die
   Schnipsel geschrieben hat) — „neuere Version“, wie in der Meldung des Kerns;
   **Update Glaukopis** — „Bringen Sie Glaukopis auf den neuesten Stand“;
   **Written in by a later version** — „Mit einer neueren Version
@@ -533,7 +517,7 @@ Der Kern:
   der Zusammenhang verlangt, „die Synchronisierung“ oder „diese Geräte“,
   nicht „Zuhause“ und nicht „Heimat“
 - **code** (kurz, auf einem Gerät erzeugt, auf dem anderen eingegeben) — der
-  Code, wie bei den Einladungen zu geteilten Projekten; **Join with a code**
+  Code, wie bei den Einladungen zu geteilten Dokumenten; **Join with a code**
   — „Mit einem Code beitreten“
 - **Document type** — der Dokumenttyp, wie schon oben. Seit 2026-11-22 sagt
   die Oberfläche nie *Vorlage* und nie *Layout* (das Wort des Eigentümers);
@@ -550,13 +534,15 @@ Der Kern:
 - **shared** (was eine andere App an Glaukopis übergeben hat) — „geteilt“,
   wie das Teilen-Menü von Android: „es wurde nichts geteilt“ (klein, da es
   hinter anderen Wörtern steht)
-- **devices met** (der Zeitpunkt, ab dem ein Projekt nach dem Getrenntsein
+- **devices met** (der Zeitpunkt, ab dem ein Dokument nach dem Getrenntsein
   durchgesehen wird) — „Geräte verbunden“: „Seit „Geräte verbunden““
 
-## Schnipsel (2026-11-24)
+## Schnipsel (2026-11-24, bis 0.3.3)
 
-Das Notizbuch ist zu *Schnipsel* geworden (englisch *Snippets*, bokmål
-*Snutter*); die Namen der Einträge sind geblieben (`notebook-…`).
+Seit 0.4.0 gibt es die Schnipsel nicht mehr: was von außen kommt, wird ein
+Dokument im *Eingang*. *Schnipsel* und *Stapel* sagt nur noch die Umwandlung
+beim ersten Start, und das Telefon („Neuer Schnipsel“). Was hier steht, gilt
+dafür.
 
 - **Snippets** (der Ort in der Bibliothek, zwischen *Quellen* und *Dateien*;
   in der Leiste, in der Wahl der Bibliothek, in den Tasten) — **Schnipsel**,
@@ -583,7 +569,7 @@ Das Notizbuch ist zu *Schnipsel* geworden (englisch *Snippets*, bokmål
   Diagramms, das ein Element zeigt, und nie „Kasten“ (so heißt die
   Palette).
 - **stack** — **der Stapel**, die Stapel: Schnipsel in einer Folge, mit
-  Stapeln darin; er geht als Elemente in eine Karte. Ein Schnipsel liegt
+  Stapeln darin; er geht als Elemente in ein Dokument. Ein Schnipsel liegt
   an einem Ort, lose in seiner Box oder in einem Stapel. **Make a stack**
   (der Befehl) — „Stapeln“; **Take apart** — „Auflösen“ (die Schnipsel
   liegen danach lose, wo der Stapel war; nicht „Löschen“, denn das nimmt
@@ -628,32 +614,6 @@ Typ und Art:
   Angaben zur Datei. **Art** bleibt *kind*: die Art eines Elements, eines
   Absatzes, von Wörtern (nie für Dateien). Der *Dokumenttyp* wird voll
   gesagt.
-
-Die Seitenaufteilung:
-
-- **arrangement** (einer Seite) — die **Seitenaufteilung** (nach dem
-  norwegischen *Sideinndeling*); nicht „Layout“, nicht „Vorlage“.
-  **frame** — der **Rahmen**, die Rahmen (wie in Satzprogrammen; nicht zu
-  verwechseln mit dem *Rahmen* einer Mindmap von XMind: der Zusammenhang
-  trennt sie). **Split across** / **Split down** — „Quer teilen“ / „Längs
-  teilen“; **Join** (Rahmen, Elemente) — „Zusammenführen“; **Holds** —
-  „Enthält“; **Heading over one/two/three/six** — „Überschrift über einem /
-  zwei / drei / sechs“; **title page** — die Titelseite (bis 0.3.1 in
-  „Aussehen“ noch „Erste Seite“; *erste Seite* bleibt die Seite 1 eines
-  Dokuments in der Dateiansicht).
-
-Die Fläche:
-
-- **surface** — die **Fläche**: wo Schnipsel und Stapel als Kärtchen liegen
-  („Die Fläche von „…““, „Auf der Fläche“). **card** — das **Kärtchen**
-  (nicht „Karte“, das ist *map*; ein Kärtchen ist klein wie ein Schnipsel).
-  **the pile** (was keinen Platz auf der Fläche hat) — im Code der Haufen;
-  die Oberfläche sagt dafür „Nicht platziert“. **Spread out** —
-  **Ausbreiten**, in einem Menü „Auf der Fläche ausbreiten“; **Remove from
-  surface** — „Von der Fläche nehmen“ (nichts wird gelöscht); **Take out of
-  the stack** — „Aus dem Stapel nehmen“; **Stack** (der Befehl) — „Stapeln“,
-  wie zuvor. **Stack as Stack / Text / Diagram** — „Stapel“, „Text“,
-  „Diagramm“.
 
 Die Dateien der Bibliothek:
 
@@ -717,15 +677,91 @@ Das Telefon:
 Sonstiges:
 
 - **Where it came from** (die Herkunft eines Elements) — „Woher es stammt“,
-  wie schon bei den Schnipseln; **Include where things came from** — „Die
-  Herkunft der Dinge einschließen“. **Earlier versions** (eines Projekts) —
-  „Frühere Fassungen“, wie zuvor; **project made by an earlier version** —
-  „Projekt aus einer früheren Version“.
-- **The typesetting pane in a window of its own** — der *Umbruch* „In einem
-  eigenen Fenster“: „Umbruch · Name des Projekts“.
-- **Name as a heading** / **Printed** / **Not printed** — „Name als
-  Überschrift“, „Gedruckt“, „Nicht gedruckt“; **Names printed** — „Namen
-  gedruckt“.
+  wie schon bei den Schnipseln; **Include sources and metadata** —
+  „Herkunft und Metadaten einschließen“. **Earlier versions** (eines Dokuments) —
+  „Frühere Fassungen“, wie zuvor; **document made by an earlier version** —
+  „Dokument aus einer früheren Version“.
+- **Name as a heading** — „Name als Überschrift“: **Shown** / **Not shown** —
+  „Gezeigt“, „Nicht gezeigt“. **Not printed** (ein Element) — „Nicht gedruckt“
+
+## Seit 0.4.0 (2026-12-30)
+
+Der Eingang und die Flächen:
+
+- **Inbox** — der Eingang (der Ordner unter den Dokumenten, der immer da ist;
+  nicht „Posteingang“, das ist die Post): „Zum Eingang hinzugefügt“, „In den
+  Eingang“. **Receives** — „Empfängt“, **Receive here** — „Hier empfangen“
+- **Quick document** — das Schnelldokument (wie die Schnellnotiz)
+- **surface** — die Fläche; **card** — die Karte (früher „Kärtchen“, solange
+  *Karte* noch *map* war); **Gather** — „Sammeln“; **Expand** / **Collapse** —
+  „Ausklappen“ / „Einklappen“
+- **convert** — umwandeln, die Umwandlung (nicht „konvertieren“)
+
+Die Seiten:
+
+- **the pages** — die Seiten; **page number** — die Seitenzahl
+- **typeset** — setzen, gesetzt; **Typeset from here** — „Ab hier setzen“, im
+  Menü und als Zeichen am Element; **what is typeset** — was gesetzt wird
+- **box** — der Rahmen, wie in den deutschen Satzprogrammen: der Textrahmen,
+  der Bildrahmen, der Elementrahmen; **Only in boxes** — „Nur in Rahmen“;
+  **running text** — der Fließtext; **main text** — der Haupttext
+- **border** — die Umrandung (nicht „Rahmen“, das ist *box*, und nicht „Rand“,
+  das ist *margin*)
+- **margin** — der Rand; **room**, **space**, **distance** — der Abstand;
+  **spaces** (zwischen Wörtern) — die Wortzwischenräume
+- **Loose elements** — „Lose Elemente“
+- **adjust** — anpassen; **adjusted by hand** — von Hand angepasst; **Fix**,
+  **Fixed** — „Fixieren“, „Fixiert“; **Reset** — „Zurücksetzen“; **Applies
+  to** — „Gilt für“; **Only here** — „Nur hier“
+- **style** (auf den Seiten) — der Stil, die Stile; **Text style** — der
+  Textstil; in der Zitation bleibt es der Zitierstil
+- **design** (einer Seite) — das Design, die Designs
+- **choice** — die Wahl, in der Mehrzahl die Wahlmöglichkeiten; **option** —
+  die Option
+- **tie** — die Kopplung, koppeln; **In step with** — „Im Gleichlauf mit“
+- **level** — die Ebene; **other part** — der weitere Teil, „Weitere Teile“;
+  **Set as** — „Setzen als“
+- **every** … (vor dem Namen eines Stils oder einer Ebene) — „Alle „Zitat““,
+  „Alle Überschriften „Kapitel““, da das Geschlecht des Namens nicht bekannt
+  ist; **in each** — „Je Kapitel“
+- **title block** — der Titelblock (nicht „Titelseite“); **half title** — der
+  Schmutztitel; **running head** — der Kolumnentitel; **header**, **footer** —
+  die Kopfzeile, die Fußzeile
+- **drop cap** — die Initiale; **run-in heading** — die Spitzmarke; **pull
+  quote** — das herausgestellte Zitat; **text wrap** — der Textumfluss;
+  **float** — gleitend; **baseline grid** — das Grundlinienraster;
+  **hyphenation** — die Silbentrennung; **kerning** — das Kerning; **lining**,
+  **old-style**, **tabular figures** — Versalziffern, Mediävalziffern,
+  Tabellenziffern
+- **spine** — der Rücken; **fold** — der Falz, zwischen zwei Seiten eines
+  Buches der Bund; **panel** (eines Faltblatts) — das Feld
+- **bleed** — der Beschnitt; **crop marks**, **fold marks** — Schnittmarken,
+  Falzmarken; **spot colour** — die Sonderfarbe; **overprint**, **knockout** —
+  überdrucken, aussparen; **press** — die Druckmaschine; **coated**,
+  **uncoated** — gestrichen, ungestrichen; **booklet** — die Broschüre;
+  **sheet** — der Bogen
+
+Der Text:
+
+- **numbering** — die Nummerierung; **number** — die Nummer; **Place numbers**
+  — „Nummern setzen“
+- **target** — das Ziel, „Ziel für Verweise“
+- **field** — das Feld; **count** — die laufende Nummer; die Felder heißen
+  nach dem, was sie sagen: „Seitenzahl“, „Kapitel, Name“
+- **annotation**, **margin note** — die Randbemerkung, wie zuvor
+- **label** (eines Elements, ein Name und eine Farbe) — das Etikett
+- **starting text** — der Anfangstext
+
+Sonstiges:
+
+- **among your references** / **files** — unter Ihren Quellen / Dateien (die
+  Oberfläche sagt kaum noch *Bibliothek*)
+- **text file** — die Textdatei; **reference manager** — das
+  Literaturverwaltungsprogramm; **metadata** — die Metadaten; **sources and
+  metadata** — „Herkunft und Metadaten“
+- **Zoom in** / **Zoom out** — „Vergrößern“ / „Verkleinern“; **Fit width** —
+  „An Breite anpassen“; **Merge** — „Zusammenführen“; **Ignore** — übergehen
+- **word limit** — das Wortlimit
 
 ## Namen, die nicht übersetzt werden
 

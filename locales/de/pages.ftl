@@ -445,7 +445,7 @@ pages-all-boxes-of = Alle Rahmen von „{ $name }“
 # While the order of the boxes is said anew: what to do, pressing them one after another.
 pages-order-press = Klicken Sie die Rahmen der Reihe nach an
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
-pages-order-pages = Folge der Seiten
+pages-order-pages = Reihenfolge der Seiten
 
 ## Two texts kept in step all through: chosen in the panel of a box of either, by three ways, each of which says first what it found.
 

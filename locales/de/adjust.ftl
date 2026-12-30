@@ -28,9 +28,9 @@ adjust-lines-told = { $count ->
     [one] { $count } Zeile
    *[other] { $count } Zeilen
 }
-adjust-least = Mindestens
+adjust-least = Minimal
 adjust-best = Optimal
-adjust-most = Höchstens
+adjust-most = Maximal
 # What something is called that nothing is said of, and that follows from something else.
 adjust-as-the-rest = Wie das Übrige
 adjust-as-the-text = Wie der Text
@@ -215,7 +215,7 @@ adjust-with-before = Mit dem vorigen zusammenhalten
 # Where a paragraph may be divided between pages: after any of its lines, or only where a sentence ends.
 adjust-parted-at = Geteilt
     .also = Satz, Seitenumbruch
-adjust-parted-at-line = Nach jeder Zeile
+adjust-parted-at-line = Nach einer beliebigen Zeile
 adjust-parted-at-sentence = Wo ein Satz endet
 # Words that the program puts under the part of a paragraph before a page break within it, as a screenplay has (MORE).
 adjust-break-under = Vor einem Seitenumbruch
@@ -347,7 +347,7 @@ adjust-spaces = Wortzwischenräume
     .also = eng, weit, Blocksatz
 adjust-over = Abstand darüber
     .also = Durchschuss
-adjust-space = Zwischenraum
+adjust-space = Wortzwischenraum
     .also = Kerning
 
 ## The ground and the border, of a paragraph, a box, a cell.
@@ -538,7 +538,7 @@ adjust-panels-page-width = Seitenbreite { $length }
 
 adjust-box-width = Breite
 adjust-box-height = Höhe
-adjust-from = Platziert ab
+adjust-from = Gemessen ab
     .also = Position
 adjust-from-margins = Den Rändern
 adjust-from-page = Den Kanten der Seite

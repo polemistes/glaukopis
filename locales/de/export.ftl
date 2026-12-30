@@ -59,8 +59,8 @@ export-spaces = { $count ->
    *[other] { $count } Leerzeichen
 }
 # The choices saved under a name, one for each who receives files.
-export-set = Satz von Optionen
-export-set-none = Sätze
+export-set = Voreinstellung
+export-set-none = Voreinstellungen
 export-set-save = Speichern als…
 export-set-name = Name
 
