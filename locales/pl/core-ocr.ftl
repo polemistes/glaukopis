@@ -47,10 +47,10 @@ ocr-remark-more-failed = { $count ->
 }
 ocr-remark-empty = Nie znaleziono żadnego tekstu.
 ocr-remark-poorly = { $count ->
-    [one] Jedna strona została odczytana słabo: { $pages }. Inny język, model Fraktur do pisma gotyckiego albo inny układ mogą ją odczytać lepiej; wypróbuj to, zanim odczytasz ją ponownie.
-    [few] { $count } strony zostały odczytane słabo: { $pages }. Inny język, model Fraktur do pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
-    [many] { $count } stron zostało odczytanych słabo: { $pages }. Inny język, model Fraktur do pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
-   *[other] { $count } stron zostało odczytanych słabo: { $pages }. Inny język, model Fraktur do pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
+    [one] Jedna strona została odczytana słabo: { $pages }. Inny język, model fraktury dla pisma gotyckiego albo inny układ mogą ją odczytać lepiej; wypróbuj to, zanim odczytasz ją ponownie.
+    [few] { $count } strony zostały odczytane słabo: { $pages }. Inny język, model fraktury dla pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
+    [many] { $count } stron zostało odczytanych słabo: { $pages }. Inny język, model fraktury dla pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
+   *[other] { $count } stron zostało odczytanych słabo: { $pages }. Inny język, model fraktury dla pisma gotyckiego albo inny układ mogą je odczytać lepiej; wypróbuj to na jednej stronie, zanim odczytasz ponownie wszystkie.
 }
 
 ## What a reading of a PDF came to (ADR 0044).
@@ -81,9 +81,9 @@ ocr-why-no-tesseract = Tesseract, który odczytuje tekst z obrazów, nie jest za
 ## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.
 
 # Under pages read poorly, where the language read was once set in Gothic type, and neither Norwegian nor Danish was read.
-ocr-remark-fraktur = Książki składane pismem gotyckim, jak wiele norweskich, duńskich, szwedzkich i niemieckich sprzed około 1900 roku, czyta się modelem Fraktur (pismo gotyckie), niemiecki, wybranym jako pierwszy albo jedyny, niezależnie od ich języka. Nie zna on liter æ, ø ani å i odczytuje je jako e, o i a.
+ocr-remark-fraktur = Książki składane pismem gotyckim, jak wiele norweskich, duńskich, szwedzkich i niemieckich sprzed około 1900 roku, czyta Fraktura (pismo gotyckie), niemiecka, wybrana jako pierwsza albo jedyna, niezależnie od ich języka. Nie zna ona liter æ, ø ani å i odczytuje je jako e, o i a.
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
-ocr-remark-fraktur-dan = Norweskie i duńskie książki składane pismem gotyckim, jak wiele sprzed około 1900 roku, czyta się modelem Fraktur (pismo gotyckie), norweski i duński, importowanym z serwera Glaukopis i wybranym jako pierwszy albo jedyny, niezależnie od języków obok niego: zna on æ, ø i å, których niemiecki nie zna.
+ocr-remark-fraktur-dan = Norweskie i duńskie książki składane pismem gotyckim, jak wiele sprzed około 1900 roku, czyta Fraktura (pismo gotyckie), norweska i duńska, importowana z serwera Glaukopis i wybrana jako pierwsza albo jedyna, niezależnie od języków obok niej: zna ona æ, ø i å, których niemiecka nie zna.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
 ocr-book-no-pages = Z niczego nie dało się zrobić strony.

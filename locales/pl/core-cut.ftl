@@ -17,6 +17,6 @@ core-cut-no-session = Nie da się odczytać ekranu: Glaukopis nie został urucho
 # The system was asked for the screen and refused, or failed; $reason is what it said.
 core-cut-failed = Nie udało się odczytać ekranu: { $reason }
 # Of macOS: screencapture gave nothing, as where Screen Recording is not allowed for Glaukopis.
-core-cut-not-allowed = Nie udało się odczytać ekranu. W systemie macOS trzeba zezwolić programowi Glaukopis na nagrywanie ekranu, w Ustawieniach systemowych, w części Prywatność i ochrona.
+core-cut-not-allowed = Nie udało się odczytać ekranu. W systemie macOS trzeba zezwolić programowi Glaukopis na nagrywanie ekranu, w Ustawieniach systemowych, w części Prywatność i ochrona › Nagrywanie ekranu.
 # What the portal answered when it ended the asking otherwise than with a picture.
 core-cut-portal-ended = pulpit zakończył pytanie, nie dając obrazu
