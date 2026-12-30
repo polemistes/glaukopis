@@ -443,7 +443,7 @@ pages-all-boxes-of = 「{ $name }」のすべてのボックス
 # While the order of the boxes is said anew: what to do, pressing them one after another.
 pages-order-press = ボックスを順に押してください
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
-pages-order-pages = ページの順
+pages-order-pages = ページの順序
 
 ## Two texts kept in step all through: chosen in the panel of a box of either, by three ways, each of which says first what it found.
 

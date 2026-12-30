@@ -6,7 +6,7 @@ checklist-words = { $count ->
 }
 # Where the document type counts the notes in its limit.
 checklist-words-with-notes = { $count ->
-   *[other] 注を含めて{ $count }語です。文書種別の上限は{ $limit }語です。
+   *[other] { $count }語（注を含む）。文書種別の上限は{ $limit }語です。
 }
 checklist-abstract-words = { $count ->
    *[other] 要旨は{ $count }語です。文書種別の上限は{ $limit }語です。

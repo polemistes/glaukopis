@@ -301,8 +301,7 @@ notebook-split-failed = 「{ $name }」のページを分割できませんで�
 notebook-split-pages-stack-named = { $name }（ページ）
 notebook-split-pages-stack = ページ
 notebook-split-left-whole = { $count ->
-    [1] 1枚の画像は分割できず、そのままスタックに入っています。
-   *[other] { $count }枚の画像は分割できず、そのままスタックに入っています。
+   *[other] { $count }枚の画像は分割できず、そのまま中に入っています。
 }
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -323,7 +322,7 @@ notebook-edit-all-left = { $count ->
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
 
-notebook-converting-title = スニペットはインボックスになります
+notebook-converting-title =スニペットはインボックスになります
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
     [1] 外から来るものは、これからは「インボックス」フォルダーの文書になります。スニペットにある1件を、そこに文書として作ります。

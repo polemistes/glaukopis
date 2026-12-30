@@ -42,8 +42,8 @@ text-notes = { $count }件の注
 # The keys are shown as keys, where the variables stand.
 text-keys = { $alt }+{ $enter }で新しい要素 · { $alt }+{ $shift }+{ $enter }でその下に要素 · { $at }で引用
 # The same while the cursor is in a paragraph with words, and while words are selected: these are made the element.
-text-keys-paragraph = { $alt }+{ $enter } 段落を要素にする · { $alt }+{ $shift }+{ $enter } 下の要素にする · { $at } 引用する
-text-keys-selection = { $alt }+{ $enter } 選択範囲を要素にする · { $alt }+{ $shift }+{ $enter } 下の要素にする · { $at } 引用する
+text-keys-paragraph = { $alt }+{ $enter }で段落を要素に · { $alt }+{ $shift }+{ $enter }でその下の要素に · { $at }で引用
+text-keys-selection = { $alt }+{ $enter }で選択範囲を要素に · { $alt }+{ $shift }+{ $enter }でその下の要素に · { $at }で引用
 
 ## Fewer words, stage 2 (agent "chrome")
 

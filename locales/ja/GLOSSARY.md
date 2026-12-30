@@ -5,6 +5,104 @@
 ファイルが食い違うところでは、英語のファイルが正しい（GLOSSARY.md のほうが
 古い）。
 
+## 2026-12-30 の変更：0.4.0（文書、インボックス、ページ、ラベル、番号付け）
+
+この節がいちばん新しい。下の古い節と食い違うところでは、この節が正しい。
+
+### やめた語
+
+- **project — プロジェクト** をやめた。英語が 2026-12-10 から **document** と言う
+  → **文書**。ファイルは決して「文書」と言わない：取り込むもの、書き出したものは
+  **ファイル**（「ファイルを取り込んでいます…」「ファイルを作成しています…」）。
+  **document file** 文書ファイル；**shared document** 共有の文書；
+  **the list of documents** 文書の一覧。
+- **map — マップ** をやめた。表示は **ダイアグラム**、作られるのは **文書** か
+  **要素**。**マインドマップ** はほかのプログラムのファイルのことだけ。
+- **the library — ライブラリ** をやめた（文献とファイルは別々の場所になった）。
+  場所は **文献** と **ファイル**。**your references** — 文献、手元の文献；
+  **your files** — 手元のファイル；**among your references** — 手元の文献にあり；
+  **Add from Files…** 「ファイル」から追加…。Zoteroのライブラリはそのまま。
+- **Snippets — スニペット**、**stack — スタック** は、以前のバージョンのものを
+  変換するときと、電話の「新しいスニペット」だけで言う。
+- **kind of an element — 要素の種類** をやめた。書き手が要素に付ける名前と色は
+  **Label** → **ラベル**（関連付けのラベルと同じ語。英語も同じ）。文書の中で
+  要素が何であるか（章、要旨、表紙）は **part** → **部分**。**種類** は段落と
+  語句だけ、**種別** はファイル、文献、文書だけ。
+- **left out of the document — 文書から除外** をやめた → **Not printed**
+  **印刷しない**。**除外／除く**（left out）は、書き出し、取り込み、共有で
+  含めないもの。
+- **title page — タイトルページ** をやめた。部分としては **title block** →
+  **標題部**（独立したページになるとは限らない）。
+- **settle — 解決**（コメント）は **Resolve** になった（語は変わらない）。
+
+### 外から来るもの
+
+- **Inbox** — **インボックス**（「受信箱」「受信トレイ」はメールのものなので避けた）；
+  **Receive here** ここで受け取る；**Receives** 受け取り先；
+  **To the Inbox** インボックスへ。
+- **Quick document**（すぐ書くためのウィンドウ）— **クイック文書**。
+- **surface** — **キャンバス**（これまでどおり）；**card** — **カード**；
+  **Gather** — まとめる；**Expand / Collapse** — 展開する / 折りたたむ；
+  **Remove from surface** — キャンバスから外す。
+- **convert** — **変換**、変換する；**metadata** — **メタデータ**；
+  **sources**（要素の）— 出どころ。
+
+### ページと組版
+
+- **Typeset from here** — **ここから組版**（メニューも、しるしも同じ）。
+- **Pages**（三つ目の表示）— **ページ**；**Page { $page }** — 「{ $page }ページ」。
+- **box** — **ボックス**：テキストボックス、画像ボックス、要素ボックス；
+  **Contains** — 内容；**Only in boxes** — **ボックス内のみ**；
+  **running text / main text** — **本文**（ボックスの中にあるものに対して）；
+  **Loose elements** — **ばらの要素**；**New texts in** — 新しいテキストの入れ先。
+- **level** — **レベル**；**Set as** — 次として設定；**Other parts** —
+  その他の部分；**As it stands**（置かれた位置によって決まる）— 位置のとおり。
+- **choice / option**（文書種別が選ばせるもの）— **選択項目** / **選択肢**。
+- **design**（ページの）— **デザイン**；**style**（テキストの）— **スタイル**、
+  テキストスタイル（引用スタイルとは前後の語で区別する）；**Reset** — リセット。
+- **adjust** — **調整**；**Adjusted by hand** — 手で調整；**Fix / Fixed** —
+  固定 / 固定中；**Applies to** — **適用範囲**；**Only here** ここだけ；
+  **From here on** ここから先；**Every …** すべての…。
+- **tie**（二つのテキストの語を同じページに置く）— **結び付け**、結び付ける；
+  **In step with** — **並行するテキスト**、「…」と並行。
+- **margins** — 余白：左、右、上、下の余白；**inner** — **ノド側**；
+  **outer** — **小口側**。**Room inside**（枠の内側）は 内側の余白。
+- **bleed** — **裁ち落とし**；**crop marks** — **トンボ**；**fold marks** —
+  折りトンボ；**spine** — **背**、背幅；**panel**（折り本の）— **面**；
+  **spot colour** — **特色**；**overprint** — オーバープリント；**knockout** —
+  ノックアウト；**press** — 印刷機；**output profile** — 出力プロファイル；
+  **booklet** — **小冊子**；**turned on the short edge** — 短辺とじ。
+- **header / footer** — ヘッダー / フッター；**running head** — 柱；
+  **drop cap** — ドロップキャップ；**baseline grid** — ベースライングリッド；
+  **text wrap** — テキストの回り込み；**float** — フロート；
+  **run-in heading** — 追い込み見出し；**pull quote** — 抜き出し引用。
+- **hyphenation** — ハイフネーション；**kerning** — カーニング；
+  **ligatures** — 合字；**tracking (Space between letters)** — 字間；
+  **word / letter spacing**（均等配置の）— 単語間隔 / 文字間隔；
+  **justification** — 均等配置；**justified** — 両端揃え；**alignment** —
+  行揃え、テキスト以外は揃え；**keep with next** — 次の段落と分離しない；
+  **hanging punctuation** — 約物のぶら下げ。フォントの太さはカタカナ
+  （ライト、レギュラー、ボールド）、文字飾りは太字。
+
+### 番号、フィールド、キャプション
+
+- **numbering** — **番号付け**；**saved numberings** — 保存した番号付け；
+  **turned off** — オフ；**Begin again** — 振り直し、ここから振り直す；
+  **Place numbers** — 番号を置く；**Position** — 位置。
+- **field** — **フィールド**；**count** — **通し番号**；**{ $level } number** —
+  「章の番号」；**{ $level } name** — 「章の名前」。
+- **caption** — キャプション；**Table caption** — 表のキャプション；
+  **target** — **参照先**（相互参照の参照先）。
+- **annotation** — 注記（これまでどおり）。
+- **document.ftl** — **MORE / CONT'D** つづく / つづき；**Continued on page**
+  続きは p.；**Continued from page** 承前 p.；**Subsection / Subsubsection**
+  項 / 目；**Illustrated by** …絵。
+
+### 検索の語（`.also`）
+
+設定を探すときの別名で、表示されない。日本語で打ちそうな語（InDesignやWordの
+用語も）を、「, 」で区切って書く。
+
 ## 2026-12-03 の追加：0.3.1（ライブラリのファイル、区割り、キャンバス、電話）
 
 - **box** — **ボックス** をやめた。英語はスニペットの箱を **folder** と呼ぶように
@@ -179,7 +277,7 @@
 ## 文体と表記
 
 - **メッセージ・説明・ヒント**は丁寧体（です・ます）。書き手に呼びかけるのは
-  必要なときだけで、「あなた」は使わない（your library → 「ライブラリ」、
+  必要なときだけで、「あなた」は使わない（your references → 「文献」「手元の文献」、
   your notes → 「自分のメモ」、Your own → 「独自の…」）。
 - **ボタン・メニュー項目・タブ・見出し**は、日本語のソフトウェアの慣例に従って
   名詞形または動詞の辞書形：「開く」「保存」「削除」「名前を変更」「取り消す」。
@@ -199,7 +297,7 @@
 - **複数形**：日本語は other のみ。`[one]` の行は除き、`*[other]` を残す。
   `[0]` などの数の指定は、言い方がよくなるときは残す。
 - **助数詞**：要素・ファイル・フォルダー・キーワード・フォント → 個；
-  文献・引用・コメント・変更・指摘・メッセージ・プロジェクト・招待 → 件；
+  文献・引用・コメント・変更・指摘・メッセージ・文書・招待 → 件；
   画像 → 枚；ページ → ページ；語 → 語；行 → 行；人 → 人；回数 → 回。
 - **「…できませんでした」**：英語の “X could not be …” は「Xを…できません
   でした」。“Delete “X”?” は「「X」を削除しますか？」。
@@ -207,11 +305,11 @@
 
 ## 作業
 
-- **project** — プロジェクト（要素の一本のツリー。いちばん上の要素が
-  プロジェクトの名をもつ）
+- **document** — 文書（要素の一本のツリー。いちばん上の要素が文書の名を
+  もつ。2026-12-10 まで **project**、プロジェクト）
 - **the tree** — ツリー；**branch** — 枝（「この枝を整理」）
-- **at the top** — いちばん上、最上位（プロジェクトの最上位、最上位の要素）
-- **map** — マップ（マインドマップ。ある要素と、その下の要素を描いたもの）
+- **at the top** — いちばん上、最上位（文書の最上位、最上位の要素）
+- **mind map** — マインドマップ（ほかのプログラムのファイルだけ）
 - **element** — 要素；**sub-elements** — 下位要素（その要素の下にあるもの
   すべて）；**child element** — 子要素；**sibling element** — 同じ階層の
   要素（「子要素を追加」「同じ階層に要素を追加」）
@@ -224,48 +322,46 @@
   「開く」）。**Up to “X”** — 「X」へ上がる；**up** — 上へ
 - **the original**（コピーの元）— 原本
 - **copy** — コピー；**cut** — 切り取り；**paste** — 貼り付け；
-  **Duplicate…**（プロジェクトや文献を複製）— 複製…
+  **Duplicate…**（文書や文献を複製）— 複製…
 - **the centre** — 中心
 - **the diagram** — ダイアグラム（「図」は figure に取っておく）
 - **the text** — テキスト；"text mode" — テキスト表示。段落の種類の
   **Text** は「本文」（ビューの「テキスト」と区別する）
 - **passage** — 箇所（「選択した箇所」）
-- **kind** — 種類（要素の種類、段落の種類、語句の種類。三つとも同じ語）。
-  **type** は「種別」で、種類とは別（文献の種別、文書種別）
+- **kind** — 種類（段落の種類、語句の種類）。**type** は「種別」で、種類とは別
+  （文献の種別、ファイルの種別、文書種別）。要素に付けるのは **ラベル**
 - **association** — 関連付け、関連付ける；**label**（関連付けの、行の、
   文中番号の）— ラベル
 - **outline** — アウトライン；**heading** — 見出し；**level**（見出しの）—
   レベル；**name**（要素の）— 名前
 - **status** — 状態：**Idea** アイデア、**Draft** 下書き、**Done** 完了
-- **left out**（文書から）— 除外する（「文書から除外」）
-- **document** — 文書
+- **printed / not printed** — 印刷する / 印刷しない
 - **the manuscript** — 原稿
 - **the preview** — プレビュー
 - **export** — 書き出す、書き出し
-- **bring in** — 取り込む、取り込み（文書を取り込むとマップになる）。
+- **bring in** — 取り込む、取り込み（ファイルを取り込むと文書か要素になる）。
   英語が **import** と言うもの（Zotero からの文献、.bib、言語パッケージ、
-  PDFのテキストをマップとして）は「インポート」。
+  PDFのテキスト）は「インポート」。
 - **take in**（ファイルをライブラリの保管場所に）— 収める（取り込むとは別）
-- **make**（マップ、プロジェクト、文献を）— 作る；（文書、プレビューを）—
-  作成する
+- **make**（文書、要素、文献を）— 作る；（書き出すファイルを）— 作成する
 
 ## ウィンドウ：一覧、側、パス、ペイン
 
-- **the list**（左の、すべてのプロジェクトとフォルダーの一本のツリー）—
-  一覧；**the list of projects** — プロジェクト一覧。段落の種類の **list**
-  は「リスト」で、別の語。
-- **the start screen** — スタート画面（プロジェクトを開いていないときの画面）
-- **the rail** — ナビゲーションバー（プロジェクト、ライブラリ、画像、設定）；
+- **the list**（左の、文書とフォルダー、文献、ファイルの一覧）— 一覧；
+  **the list of documents** — 文書の一覧。段落の種類の **list** は「リスト」で、
+  別の語。
+- **the start screen** — スタート画面（文書を開いていないときの画面）
+- **the rail** — ナビゲーションバー（文書、文献、ファイル、検索、設定）；
   **the house** in the rail — ホーム
-- **side** — 側（がわ）。ウィンドウの片側で、それぞれ自分のプロジェクトを
-  もつ。**this side** この側、**the other side** もう一方の側、
+- **side** — 側（がわ）。ウィンドウの片側で、それぞれ自分の文書をもつ。
+  **this side** この側、**the other side** もう一方の側、
   **the side you are in / the active side** 作業中の側。
   **Close this side** — この側を閉じる；**Switch sides** — 左右を入れ替える
 - **beside** — 隣（**Open beside** 隣に開く、**Show beside** 隣に表示、
   **Enter beside** 隣で中に入る）
 - **Split view** — 分割表示；短く **Split** — 分割；
   **One at a time** — 一つだけ表示
-- **the path**（側の上端の、フォルダー › プロジェクト › 要素）— パス
+- **the path**（側の上端の、フォルダー › 文書 › 要素）— パス
   （Finder の「パスバー」と同じ）；**Where you are** — 現在の位置；
   **crumb**（パスの一つ）— パスの項目；**More of the path** — パスの続き
 - **the bar**（各側のアイコンの列）— ツールバー
@@ -284,14 +380,13 @@
 - **trash** — ごみ箱；**Bring back** — 復元；**Remove for good** —
   完全に削除
 - **the cursor** — カーソル；**grip**（見出しの横のつまみ）— つまみ
-- **the owl** — フクロウ；**the owl map / the map of the projects** —
-  プロジェクトのマップ
-- **folder** — フォルダー；**things**（フォルダーとプロジェクト）— 項目
+- **the owl** — フクロウ
+- **folder** — フォルダー；**things**（フォルダーと文書）— 項目
 - **Earlier versions** — 以前のバージョン；**version**（履歴の）—
   バージョン（書誌の edition は「版」）；**moment** — 時点；
   **as it was { $when }** / **as of { $day }** — 「{ $when }時点」
 - **press**（ボタンも、キーも）— 押す；**click** — クリック
-- **project file** — プロジェクトファイル
+- **document file** — 文書ファイル；**Glaukopis file** — Glaukopisファイル
 
 ## 文書：文書種別、見た目（2026-11-23 に「テンプレート」「レイアウト」を除いた）
 
@@ -343,8 +438,7 @@
   **standfirst** リード；**acknowledgements** 謝辞；**appendix** 付録；
   **afterword** あとがき；**glossary** 用語集；**about the author**
   著者紹介；**signature** 署名；**blurb** 内容紹介
-- **title page** — タイトルページ；**half title** — 前扉；
-  **front page**（見た目の欄の部分、ラベル）— 最初のページ
+- **title block** — 標題部；**half title** — 前扉
 - **running head** — 柱（ページの上に繰り返し出る見出し）；
   **header** / **footer** — ヘッダー / フッター（その中の左・中央・右の
   位置）；**page number** — ページ番号
@@ -432,9 +526,7 @@
 ## 画像・図・表・数式
 
 - **image**（もとの picture）— 画像
-- **the store** — 画像庫（すべてのプロジェクトで共有。ナビゲーションバーの
-  三つ目は「画像」）
-- **figure** — 図
+- **figure** — 図（キャプションで「図1」と呼ばれるものだけ。ほかは画像）
 - **caption** — キャプション
 - **cross-reference**（もとの pointer）— 相互参照
 - **inline number**（もとの reference mark：3:16、327a、1094a1）— 文中番号
@@ -492,7 +584,7 @@
 ## 2026-10-31 の追加：側に表示したファイル、タブ、ブックマーク、画像の編集、マインドマップ、印刷
 
 - **a file in a view / the viewer** — 側に表示したファイル。ウィンドウの
-  片側（側）はマップの代わりにライブラリのファイル（PDF、画像）を表示できる。
+  片側（側）は文書の代わりにファイル（PDF、画像）を表示できる。
   インターフェースに「ビューアー」という語は出さず、「ファイル」「ファイルの
   表示」と言う。**the view**（ズームで言う、ファイルを表示している側）—
   表示（**As wide as the view** 幅に合わせる；**The whole image in the
@@ -506,13 +598,13 @@
   **Go to page** — ページへ移動
 - **zoom** — ズーム（既出）；**Zoom, in percent** — ズーム（%）；
   **Choose a zoom** — ズームを選ぶ。百分率は「{ $percent }%」（スペースなし）
-- **tab** — タブ；**the tabs of a project** — プロジェクトのタブ
-  （**The tabs of { $name }** 「{ $name }のタブ」；**The project's tabs**
-  プロジェクトのタブ；**Add to a project's tabs…** プロジェクトのタブに追加…；
+- **tab** — タブ；**the tabs of a document** — 文書のタブ
+  （**The tabs of { $name }** 「{ $name }のタブ」；**The document's tabs**
+  文書のタブ；**Add to a document's tabs…** 文書のタブに追加…；
   **Add files to the tabs** タブにファイルを追加）；**The tab's menu** —
   タブのメニュー；**Close the tab** — タブを閉じる；**Close the other
   tabs** — ほかのタブを閉じる；**Open again in a new tab** — 新しいタブで
-  もう一度開く；**Show in the library** — ライブラリで表示；**No longer
+  もう一度開く；**Show in Files** — 「ファイル」で表示；**No longer
   in the library** — もうライブラリにありません
 - **bookmark** — ブックマーク；**Mark this place** — この場所をブックマーク
   （キーの名も同じ）；**Bookmarks and contents** — ブックマークと目次；
@@ -554,7 +646,7 @@
   とおり名前の後に）— 「{ $names }訳」（スペースなし）；**Name by the
   reference** — 文献に基づいて名前を付ける
 - **mind map** — マインドマップ；Freeplane、FreeMind、XMind、OPML は
-  そのまま；**left out**（マインドマップとプロジェクトのあいだで置き場所の
+  そのまま；**left out**（マインドマップと文書のあいだで置き場所の
   ないもの）— 除外する（文書の「除外」と同じ語）。それらのプログラムの
   もの：**cloud** — クラウド（Freeplane）；**summary** — サマリー；
   **boundary** — 囲み（XMind）；**hyperlink** — ウェブページやファイルへの
@@ -576,9 +668,9 @@
 
 ## 2026-11-13 の追加：チャット、関連付けの矢印と色、側のツールバーの印刷と書き出し
 
-- **chat**（共有プロジェクトの、文書ペインのタブ）— チャット（日本語の
-  ソフトウェアでふつうの語）。**Between the map and the chat** —
-  マップとチャットの境
+- **chat**（共有文書の、文書ペインのタブ）— チャット（日本語の
+  ソフトウェアでふつうの語）。**Between the document and the chat** —
+  文書とチャットの境
 - **message**（チャットの）— メッセージ（助数詞は件）；**Write a message**
   （入力欄）— メッセージを入力；**Send** — 送信
 - **the conversation**（チャットのメッセージ全部）— 会話。
