@@ -60,10 +60,10 @@ Page Down, piltangenterna. Pluralformer: one, other.
   **Properties** — Egenskaper
 - **details** — uppgifter (titel, författare, datum, nyckelord, identifierare)
 - **part** — del (delen, delar, delarna): vad ett element är i dokumentet, som
-  sammanfattningen, en dedikation, ett appendix, omslaget. Platserna: **front
+  sammanfattningen, en dedikation, en bilaga, omslaget. Platserna: **front
   matter** — inledande delar; **back matter** — avslutande delar; **the
-  cover** — omslaget. *Appendix* heter appendix (tryckt i ett dokument:
-  *Bilaga*); *glossary* heter ordförklaringar, inte ordlista (som är
+  cover** — omslaget. *Appendix* heter bilaga, både i menyerna och
+  tryckt i ett dokument; *glossary* heter ordförklaringar, inte ordlista (som är
   stavningens). *Preface* (författarens eget) heter förord, *foreword* (av
   någon annan) företal, så att de två hålls isär.
 - **title block** — titelblock (titelblocket), inte *titelsida*
@@ -101,7 +101,9 @@ Page Down, piltangenterna. Pluralformer: one, other.
 - **note** (i biblioteket) — anteckning; **note** i en text (fotnot,
   slutnot) — not (noten, noterna)
 - **citation** — källhänvisning (källhänvisningen); kort: hänvisning,
-  där det är tydligt; verbet *cite* = hänvisa
+  där det är tydligt; verbet *cite* = hänvisa. Alltid med *det* i passiv:
+  *ett verk som det hänvisas till*, aldrig *som hänvisas till*; *Cited in* =
+  Hänvisningar i
 - **locator** — ställe (stället i verket): sida, kapitel, vers, rad
 - **lookup** — slå upp; uppslagning
 - **loose citations** — lösa källhänvisningar (fliken: *Lösa
@@ -641,6 +643,12 @@ Där det som står ovan säger något annat gäller det som står här.
   tryckprofil; **coated**, **uncoated** — bestruket, obestruket; **web
   offset** — rulloffset; **gravure** — djuptryck
 - **slide** (en nivå) — presentationsbild, eftersom *bild* är en bild
+- **affiliation** — affiliering (som lärosätena säger), inte *tillhörighet*
+- **make** (ett dokument, ett element, en sida, en yta, en stil) — skapa
+  (*Skapa dokumentet*, *Skapar filen…*); *göra* om att göra något till något
+  annat (*Gör stycket till ett element*), mindre eller sökbart
+- **press** (på sidorna) — klicka på
+- **over** (ovanpå en bild eller en text) — ovanpå; *över* är ovanför
 - **starting text** — starttext
 
 ## Namn som inte översätts

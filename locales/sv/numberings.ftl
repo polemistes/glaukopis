@@ -32,7 +32,7 @@ numberings-of-places = Ställen
 ## The settings that are seen at once.
 
 # Every fifth, say: a number stands beside it.
-numberings-every = Visa var
+numberings-every = Visa var n:te
 numberings-position = Placering
 numberings-position-left = Vänstermarginal
 numberings-position-right = Högermarginal

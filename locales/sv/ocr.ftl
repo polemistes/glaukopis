@@ -238,7 +238,7 @@ ocr-pane-translated = Avkoda glyfnamn
 ocr-pane-sound = Läses som text
 ocr-pane-poor = Oläslig text
 ocr-pane-tesseract = OCR-text
-ocr-pane-try-hint = Tryck på ”Pröva sida { $page }” för att läsa den här sidan med inställningarna bredvid.
+ocr-pane-try-hint = Klicka på ”Pröva sida { $page }” för att läsa den här sidan med inställningarna bredvid.
 # How sure Tesseract was of a page tried, in one line: "Page 40: Low confidence (73%) · 89 of 251 words unsure". Low is under 80, good up to 89, high from 90.
 ocr-tried-page = Sida { $label }:
 ocr-confidence-low = Låg säkerhet ({ $confidence } %)

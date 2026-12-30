@@ -52,7 +52,7 @@ core-export-element-unnamed = ett element utan namn
 ## The pattern document, from which Word and OpenDocument take their styles.
 
 core-export-pattern-unreadable = mönsterdokumentet kunde inte läsas: { $error }
-core-export-pattern-lacks = mönsterdokumentet har ingen { $name }
+core-export-pattern-lacks = mönsterdokumentet saknar { $name }
 core-export-pattern-reading = läsningen av mönsterdokumentet
 core-export-pattern-writing = skrivningen av mönsterdokumentet
 

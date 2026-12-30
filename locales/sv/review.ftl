@@ -46,9 +46,9 @@ review-kind-object = { $what ->
     [place] Nummer
    *[other] Något som inte är text
 }
-review-kind-put-in = { $what } insatt
-review-kind-taken-out = { $what } borttagen
-review-kind-altered = { $what } ändrad
+review-kind-put-in = Infogat: { $what }
+review-kind-taken-out = Borttaget: { $what }
+review-kind-altered = Ändrat: { $what }
 review-element-added = Element tillagt
 review-element-removed = Element raderat
 review-element-moved = Element flyttat

@@ -46,8 +46,8 @@ sharing-copied-button = Kopierad
 # "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Skicka den till den du bjuder in, som väljer { $join } och skriver in servern och koden. Den är { $expires }.
-sharing-make-code = Gör en inbjudningskod
-sharing-make-another = Gör en kod till
+sharing-make-code = Skapa en inbjudningskod
+sharing-make-another = Skapa en kod till
 sharing-options = Alternativ
 sharing-fewer-options = Färre alternativ
 sharing-for = För
@@ -82,7 +82,7 @@ sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Kod: { $code }
 sharing-copied = Inbjudan kopierades
 sharing-copied-detail = Klistra in den i ett meddelande till den du bjuder in.
-sharing-invite-failed = Inbjudan kunde inte göras
+sharing-invite-failed = Inbjudan kunde inte skapas
 sharing-copy-failed = Inbjudan kunde inte kopieras
 sharing-withdraw-failed = Inbjudan kunde inte återkallas
 

@@ -316,7 +316,7 @@ pages-text-after = Texten efter
 # The text goes round it; where it has a shape of its own, round that or round a square.
 pages-text-round = Runt den
 # Of a box: the text of another box is printed over it, or it hides that text.
-pages-text-over = Trycks över den
+pages-text-over = Trycks ovanpå den
 pages-text-under = Döljs av den
 
 ## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
