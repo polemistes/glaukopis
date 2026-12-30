@@ -3,11 +3,11 @@
 ## The menu of a misspelt word.
 
 spelling-looking = 候補を探しています…
-spelling-no-suggestions = 辞書に似た語がありません
+spelling-no-suggestions = 候補はありません
 spelling-add-word = 登録語に追加
-spelling-ignore = このプロジェクトでは無視
+spelling-ignore = この文書では無視
 spelling-add-failed = 語を追加できませんでした
-spelling-suggest-failed = 候補を調べられませんでした
+spelling-suggest-failed = 候補を見つけられませんでした
 
 ## What the menu says where there is no misspelt word (F7).
 
@@ -32,9 +32,16 @@ spelling-dictionaries-none = まだありません。下でインポートする
 spelling-source-application = Glaukopisに付属
 spelling-source-imported = インポート済み
 spelling-source-system = システム
-spelling-source-own = 自分で置いたもの
+spelling-source-own = 自分で追加
 spelling-own-words-none = 追加した語はありません。
+spelling-words-manage = 追加した語と無視する語を管理
+spelling-words-title = 追加した語と無視する語
+# Over the names of the documents in which words are ignored, in the list where a language is chosen.
+spelling-ignored-in = 語を無視する文書
+spelling-ignored-none = この文書で無視する語はありません。
 spelling-words-language-label = 言語
+# The same, where the documents in which words are ignored can be chosen too.
+spelling-words-choice-label = 言語または文書
 # A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language }（{ $count }）
 spelling-word-to-add = 追加する語

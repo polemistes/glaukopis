@@ -21,28 +21,28 @@ tables-column-remove = 列を削除
 tables-join = セルを結合
 tables-split = セルを分割
 tables-headings = 見出し
-tables-first-row-headings = 最初の行を見出しにする
-tables-first-column-headings = 最初の列を見出しにする
-tables-cell-stands = セルの内容の配置
+tables-first-row-headings = 見出し行
+tables-first-column-headings = 見出し列
+tables-cell-stands = 行揃え
 tables-left = 左
 tables-middle = 中央
 tables-right = 右
-tables-the-table = 表…
+tables-the-table = 表のプロパティ…
 tables-remove = 表を削除
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = 幅
-tables-width-needed = 必要に応じて
+tables-width-needed = 自動
 tables-width-half = 半分
 tables-width-three-quarters = 4分の3
 tables-width-whole = 全幅
 
 ## A table asked for by its size.
 
-tables-ask = 表の大きさ
+tables-ask = 表を挿入
 tables-ask-heading = 表
-tables-ask-grid = マス目で表の大きさを指定
+tables-ask-grid = 表の大きさ
 tables-ask-by = { $rows }行×{ $columns }列
 tables-ask-rows = 行
 tables-ask-columns = 列
@@ -54,15 +54,15 @@ tables-from-file = ファイルからの表
 tables-sheet = シート
 # A sheet of a file that has no name of its own.
 tables-sheet-number = シート{ $number }
-tables-first-rows = 最初の数行（このようになります）
-tables-caption = 表の説明
-tables-caption-placeholder = キャプション。テキストの中で変更できます
-tables-header-row = 最初の行は見出し
-tables-header-column = 最初の列は見出し
+tables-first-rows = プレビュー
+tables-caption = キャプション
+tables-caption-placeholder = キャプション
+tables-header-row = 見出し行
+tables-header-column = 見出し列
 tables-numbers-right = 数値の列は右寄せにします。
-tables-put = テキストに挿入
+tables-put = 挿入
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = 表
+tables-choose = 表を選ぶ
 # What the files that can be chosen there are called.
 tables-files = 表
 tables-unreadable = { $file }を表として読み込めませんでした

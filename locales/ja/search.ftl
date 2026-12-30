@@ -26,24 +26,24 @@ search-replaced = { $count ->
 
 search-case = 大文字と小文字を区別
 search-whole-words = 単語単位
-search-accents = アクセント記号の有無を区別しない
+search-accents = アクセント記号を無視
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = 正規表現：\nは段落内改行、\pは段落の区切り
 search-selection = 選択したテキストのみ
 search-selection-none = その中だけを検索するには、先にテキストを選択してください
 search-labels = 引用、数式、相互参照も
-search-labels-outside = テキストの外にあるものも
+search-labels-outside = 引用、数式、相互参照も
 
 ## The search through everything
 
-search-everything-field = プロジェクトを検索
-search-last-project = 最後に開いたプロジェクト
-search-all-projects = すべてのプロジェクト
+search-everything-field = 文書を検索
+search-last-project = 最後に開いた文書
+search-all-projects = すべての文書
 search-reading = { $name }を読み込んでいます…
-search-no-projects = 検索するプロジェクトがありません。
+search-no-projects = 検索する文書がありません。
 search-more = ほか{ $count }件
-search-everything-found = { $projects }件のプロジェクトで{ $count }件見つかりました
+search-everything-found = { $projects }件の文書で{ $count }件見つかりました
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = 関連付け：{ $ends }
 search-where-note = { $work }についてのメモ

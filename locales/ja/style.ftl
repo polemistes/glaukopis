@@ -17,7 +17,7 @@ style-browser-subtitle = 学術誌や出版社のスタイル一万種以上を�
 style-browser-placeholder = 学術誌、出版社、またはスタイルの名前
 style-browser-search = スタイルを検索
 # Beside a style that has been fetched already.
-style-browser-here = 取得済み
+style-browser-here = 追加済み
 style-browser-fetch = 取得
 style-browser-none-found = 名前にこの語を含むスタイルはありません。
 style-browser-about = スタイルはCitation Style Languageプロジェクトのリポジトリから取得し、独自のスタイルと一緒に保管します。手元のスタイルは、スタイルエディターで出版社の要望に合わせて変えられます。
@@ -27,6 +27,16 @@ style-browser-fetch-failed = スタイルを取得できませんでした。
 style-browser-file-unread = ファイルを読み込めませんでした。
 
 ## A new style, and a style kept in a document.
+
+style-new = 新しいスタイル…
+style-new-title = 新しいスタイル
+style-new-name = 名前
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = もとにするもの
+style-new-create = 作成
+style-new-failed = スタイルを作れませんでした。
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name }（文書に保存）
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = スタイルを読み込めませんでした。
 style-save-failed = スタイルを保存できませんでした。
 style-delete-failed = スタイルを削除できませんでした。
 style-delete-title = スタイル「{ $name }」を削除しますか？
-style-delete-message = このスタイルを使っているマップは、代わりに別のスタイルを使います。
+style-delete-message = このスタイルを使っている文書は、代わりに別のスタイルを使います。
 style-delete-confirm = スタイルを削除
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = 各項目の終わり
 style-author-repeated = 同じ著者が続くとき
 style-author-repeated-hint = 2番目以降の項目で、名前の代わりに
 style-hanging-indent = ぶら下げインデント
-style-second-field = 番号やラベルの位置
+style-hanging-indent-hint = 深さは文書種別が決めます
+style-second-field = 番号の位置
 style-second-field-line = 行の中
 style-second-field-column = 独立した列
 style-second-field-margin = 余白
@@ -199,7 +210,7 @@ style-term-form-short = 略語：ed.、p.
 style-term-form-verb = 動詞形：edited by
 style-term-form-verb-short = 動詞形の略語：ed. by
 style-term-form-symbol = 記号：§
-style-date-parts = 日付の示し方
+style-date-parts = 日付
 style-date-parts-year = 年だけ
 style-date-parts-year-month = 年と月
 style-date-parts-full = 省略しない
@@ -220,8 +231,8 @@ style-sample-another = 別の文献、前に語を付けて
 style-sample-first-again = 最初の文献をもう一度、章を指定
 style-sample-together = 二つの文献を一緒に
 style-sample-in-sentence = 著者名を文中に出して
-style-sample-examples = 例で示しています。ライブラリが空です。
-style-sample-library = ライブラリの文献で示しています。
+style-sample-examples = 例で示しています。文献はまだありません。
+style-sample-library = 手元の文献で示しています。
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = 「et al.」
 # The variables are one or more of those below: "the pages".
 style-part-label = { $variables }の前の語（「p.」「版」）
 style-part-role = 役割を表す語（「編」「訳」）
-style-part-substitute = その名前がないとき、代わりに
+style-part-substitute = 代替
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] 日
@@ -494,8 +505,8 @@ style-variable-first-reference-note-number = 最初に引用した注の番号
     .bare = 最初に引用した注の番号
 style-variable-DOI = DOI
     .bare = DOI
-style-variable-URL = アドレス
-    .bare = アドレス
+style-variable-URL = URL
+    .bare = URL
 style-variable-ISBN = ISBN
     .bare = ISBN
 style-variable-ISSN = ISSN

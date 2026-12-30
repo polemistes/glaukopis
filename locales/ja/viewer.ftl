@@ -9,16 +9,16 @@ viewer-go-to-page = ページへ移動
 viewer-fit-width = 幅に合わせる
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = このページを描けませんでした：{ $why }
-viewer-not-found = ファイルはもうライブラリにありません。
+viewer-not-found = ファイルはもう手元のファイルにありません。
 viewer-locked = ファイルはパスワードを求めるため、表示できません。
 viewer-not-shown = この種別のファイルはここでは表示できません。別のプログラムで開いてください。
 viewer-loading = ファイルを開いています…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = 画像全体を表示
+viewer-fit-image = 全体を表示
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = ズーム（%）
 viewer-zoom-choose = ズームを選ぶ
-viewer-files-menu = ライブラリのファイル
+viewer-files-menu = ファイル
 viewer-files-search = ファイルを探す
 viewer-tree-empty = まだ何もありません
 
@@ -35,7 +35,7 @@ viewer-edit-saturation = 彩度
 # How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent }%
 # Puts one slider back at 100 %.
-viewer-edit-as-it-was = 元の値に戻す
+viewer-edit-as-it-was = リセット
 viewer-edit-start-again = 最初からやり直す
 viewer-edit-keep = 新しいファイルとして保存
 # Where the image edited is the picture of an element, which the edited image takes the place of.
@@ -59,13 +59,13 @@ viewer-tab-menu = タブのメニュー
 viewer-tab-close = タブを閉じる
 viewer-tab-close-others = ほかのタブを閉じる
 viewer-tab-again = 新しいタブでもう一度開く
-viewer-tab-in-library = ライブラリで表示
-viewer-tab-gone = もうライブラリにありません
+viewer-tab-in-library = 「ファイル」で表示
+viewer-tab-gone = もう手元のファイルにありません
 viewer-tabs-none = ファイルはまだありません
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = { $name }のタブ
 viewer-places = ブックマークと目次
-viewer-bookmark-here = この場所をブックマーク
+viewer-bookmark-here = ブックマークを追加
 viewer-bookmarks = ブックマーク
 viewer-bookmarks-none = ブックマークはまだありません
 # The default name of a bookmark, and the small page said beside one.
@@ -75,7 +75,10 @@ viewer-bookmark-rename = 名前を変更
 viewer-bookmark-remove = 削除
 viewer-bookmark-not-kept = ブックマークを保存できませんでした
 viewer-contents = 目次
-viewer-contents-none = このファイルには独自の目次がありません
+viewer-contents-none = 目次なし
+
+# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+viewer-back = 戻る
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -93,6 +96,9 @@ viewer-print-to = ～
 viewer-print-drawing = 印刷のために{ $count }ページを描いています…
 viewer-print-stop = 中止
 viewer-print-failed = 印刷のためにページを描けませんでした
+
+# The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
+viewer-to-notebook = インボックスへ
 # The pages while a part of one is being marked.
 viewer-mark-part = ページの一部を選ぶ
 # The menu at the button, where the file belongs to more than one reference.
@@ -100,7 +106,7 @@ viewer-to-notebook-which = どの文献ですか？
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = 分割
-viewer-edit-split-line = 画像を分割する線
+viewer-edit-split-line = 分割線
 viewer-edit-split-order = ページの順序
 viewer-edit-split-left-first = 左のページが先
 viewer-edit-split-right-first = 右のページが先
@@ -109,6 +115,8 @@ viewer-edit-cut-none = なし
 viewer-edit-cut-little = 少し
 viewer-edit-cut-more = 多め
 viewer-edit-keep-split = 2つのファイルとして保存
+# Where the image split is the picture of an element, which the two take the place of, each an element.
+viewer-edit-keep-split-in-place = 2枚の画像として保存
 viewer-edit-split-kept = 画像を2つのファイルに分割しました
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -116,3 +124,6 @@ viewer-edit-straighten = 傾きを補正
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = 検出
 viewer-edit-no-lines = テキストの行が見つかりませんでした
+
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
+viewer-edit-keep-all = すべてに保存

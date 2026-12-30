@@ -3,11 +3,21 @@
 ## What is said of it, and of what arrives
 
 notebook-title = スニペット
+# Said where what waits to be taken in could not be made documents.
+notebook-unreadable = 届いたものを読み込めませんでした
+# Said under notebook-unreadable of a text written in the window Quick document, by an earlier version or a later one: no document is made of it, and it is tried again at the next start.
+notebook-note-unreadable = クイック文書に、このバージョンのGlaukopisでは読み込めないものが含まれています。クイック文書は残り、中身は何も変わりません。
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = スニペットは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
 notebook-redo = やり直す
 notebook-name = 名前
 notebook-write = 書くか、見つけたものを貼り付けてください
+# What came from outside has arrived: from the plugin for Firefox, the window a thing is written in by itself, a cut of the screen, a phone.
+notebook-arrived = インボックスに追加しました
+notebook-arrived-from = インボックスに追加しました：{ $title }
+notebook-arrived-many = { $count ->
+   *[other] { $count }件をインボックスに追加しました
+}
 
 ## A snippet and its text
 
@@ -17,6 +27,9 @@ notebook-file-not-here = このデバイスにファイルがありません
 
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = 取り込めなかったファイルがあります
+
+# Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
+notebook-from-file-not-added = インボックスに追加できませんでした
 
 ## Sources
 
@@ -36,7 +49,7 @@ notebook-source-file-changed = 最終変更日
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = 撮影日
 notebook-source-file-where = 撮影場所
-notebook-source-element-project = プロジェクト
+notebook-source-element-project = 文書
 notebook-source-element = 要素
 notebook-source-copied = コピーした日
 
@@ -70,6 +83,7 @@ notebook-way-selection = Firefoxの選択部分
 notebook-way-area = Firefoxのページの一部
 notebook-way-image = Firefoxの画像
 notebook-way-page = Firefoxのページ
+notebook-way-window = クイック文書
 notebook-way-shared = 電話で共有
 notebook-way-camera = 電話のカメラ
 notebook-way-screen = 画面から切り取り
@@ -93,7 +107,7 @@ notebook-read-done = { $count ->
 }
 notebook-read-failed = { $name }のテキストを読み取れませんでした
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
-notebook-make-text = 読み取った語をテキストにする
+notebook-make-text = テキストに変換
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (テキスト)
 notebook-made-text-none = これらの画像には、読み取れた語がありませんでした
@@ -113,9 +127,9 @@ notebook-pdf-failed = { $name }のPDFを作成できませんでした
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
-notebook-without-details = 情報を除いたコピー
-notebook-without-details-nothing = ファイルに、取り除く情報がありません
-notebook-without-details-failed = 情報を除いたコピーを作れませんでした
+notebook-without-details = メタデータを取り除く
+notebook-without-details-nothing = 取り除くメタデータがありません
+notebook-without-details-failed = メタデータを取り除けませんでした
 
 ## Notes from other programs
 
@@ -145,11 +159,16 @@ notebook-import-files = { $count ->
    *[other] 画像・ファイル{ $count }件
 }
 notebook-import-none = ここにはノートが見つかりませんでした。
-notebook-import-to-know = 知っておくこと
+notebook-import-to-know = 確認事項
 notebook-import-unread = これはノートとして読み込めませんでした。
 notebook-import-do = インポート
 notebook-import-reading = { $count }件中{ $done }件を読み込み中：{ $name }
+# While a document is made of each note that was read.
+notebook-import-making = 文書を作っています…
 notebook-import-stop = 中止
+notebook-import-done = { $count ->
+   *[other] { $count }件の文書を「{ $folder }」にインポートしました
+}
 notebook-import-nothing = インポートするものが見つかりませんでした
 notebook-import-problems = { $count ->
    *[other] { $count }件を読み込めませんでした：{ $first }
@@ -157,10 +176,20 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-picture-not-moved = { $name }をライブラリのファイルに入れられませんでした
+notebook-pane-picture-not-moved = { $name }をファイルに入れられませんでした
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
+
+# The title of the window.
+notebook-note-window-title = クイック文書
+notebook-note-window-placeholder = クイック文書を書く
+notebook-note-window-send = インボックスへ
 notebook-note-window-add-file = ファイルを追加…
+# A button in the row of the window: takes away everything written in it, so that it is empty. Undo brings it back.
+notebook-note-window-clear = クリア
+notebook-note-window-not-sent = インボックスに入れられませんでした
+# Said in a window that stays when what was written in it is sent: the field is empty again.
+notebook-note-window-sent = インボックスに送りました
 
 ## Ways in
 
@@ -188,6 +217,12 @@ notebook-about-back = 語句のアドレス
 notebook-about-image = 画像のアドレス
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-inbox = ページをインボックスへ…
+notebook-pages-title = 「{ $name }」のページをインボックスへ
+# Under the title of the dialog.
+notebook-pages-beside = ページごとに要素のある文書を作ります。
 notebook-pages-range = ページ
 notebook-pages-counting = ページを数えています…
 # The choice of every page of the PDF, with how many it has.
@@ -200,16 +235,22 @@ notebook-pages-from = ページ
 notebook-pages-to = ～
 notebook-pages-resolution = 解像度（dpi）
 # Under the resolution.
-notebook-pages-scans = スキャンのページは、その画像のまま保たれます。
+notebook-pages-scans = スキャンのページは、元の画像のまま保たれます。
+notebook-pages-go = 文書を作る
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = 「{ $name }」のページを画像にしています…
 notebook-pages-progress = 「{ $name }」のページを画像にしています：{ $count }ページ中{ $done }ページ目
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = { $number }ページ
+# The message when the document is made.
+notebook-pages-made = { $count ->
+   *[other] { $count }ページの文書を作りました
+}
 notebook-pages-left-out = { $count ->
     [1] 1ページを描けませんでした。
    *[other] { $count }ページを描けませんでした。
 }
+notebook-pages-failed = 「{ $name }」のページから文書を作れませんでした
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
@@ -281,3 +322,20 @@ notebook-edit-all-left = { $count ->
 }
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = スニペットはインボックスになります
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [1] 外から来るものは、これからは「インボックス」フォルダーの文書になります。スニペットにある1件を、そこに文書として作ります。
+   *[other] 外から来るものは、これからは「インボックス」フォルダーの文書になります。スニペットにある{ $count }件のスニペットとスタックを、そこに文書として作ります。スニペットは一つの文書に、スタックは中のスニペットを要素とする一つの文書になります。
+}
+notebook-converting-not-kept = タグ、最初に入るテキスト、スニペットどうしの関連付け、キャンバス上の位置は残りません。テキスト、画像、出どころはすべて残ります。
+notebook-converting-looking = スニペットを読み込んでいます
+notebook-converting-waiting = 二重に変換しないように、ほかのコンピューターを待っています
+notebook-converting-go-on = 待たずに変換
+notebook-converting-going = スニペットを変換しています：{ $done } / { $count }
+# Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
+notebook-converting-failed-title = { $count ->
+   *[other] スニペットのうち{ $count }件を変換できませんでした
+}
+notebook-converting-failed-message = スニペットは、このコンピューターに元のまま残ります。

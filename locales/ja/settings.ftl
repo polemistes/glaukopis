@@ -8,7 +8,7 @@ settings-error-fonts = このコンピューターのフォントを一覧にで
 settings-error-templates = 文書種別を一覧にできませんでした
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = 設定を読み込めなかったため、{ $path }に退避しました。既定の設定を使います
-settings-set-aside-person = 設定を読み込めなかったため、{ $path }に退避しました。既定の設定を使います。プロジェクトの履歴では、このデバイスは新しい人として扱われます
+settings-set-aside-person = 設定を読み込めなかったため、{ $path }に退避しました。既定の設定を使います。文書の履歴では、このデバイスは新しい人として扱われます
 
 ## Appearance
 
@@ -24,11 +24,11 @@ settings-own = 独自の配色
 settings-own-paper = 紙
 settings-own-ink = インク
 settings-own-accent = アクセント
-settings-own-gold = 第二の色
+settings-own-gold = 第二のアクセント
 settings-own-begin = もとにする配色
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = 読みにくい配色です。紙に対するコントラスト比は、インクが{ $ink }対1、アクセントが{ $accent }対1です。それぞれ4.5以上、3以上なら読みやすくなります。
-settings-text-size = テキストエディターの文字の大きさ
+settings-text-size = エディターの文字サイズ
 settings-editor-font = エディターのフォント
 settings-editor-font-default = インターフェースと同じ（Literata）
 # How the text of a document shows how deep each element stands: on the screen only.
@@ -36,7 +36,7 @@ settings-editor-font-default = インターフェースと同じ（Literata）
 settings-text-depth = 文書の構造
 settings-text-depth-numbers = 番号
 settings-text-depth-dots = 点
-settings-text-depth-indent = 字下げと線
+settings-text-depth-indent = 字下げ
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = 見出しの番号
 settings-heading-numbers-printed = 文書に印字されるとおり
@@ -95,7 +95,7 @@ settings-error-programs = プログラムを探せませんでした
 
 settings-about = Glaukopisについて
 settings-licence = GNU General Public Licenseバージョン3またはそれ以降のもとで配布されるフリーソフトウェアです。無保証です。
-settings-data = データの保存場所
+settings-data = データフォルダー
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = 新しいバージョンが出たら知らせる
 settings-new-versions-on = オン
@@ -121,7 +121,7 @@ settings-logs = ログ
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = 新しいプロジェクトの既定の表示
+settings-default-view = 新しい文書の既定の表示
 settings-default-type = 既定の文書種別
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
@@ -136,9 +136,12 @@ settings-data-move-button = 移動
 settings-data-use-button = 使う
 settings-data-copying = ファイルをコピーしています… { $done }/{ $count }
 settings-data-failed = フォルダーを変更できませんでした
+
+# The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
+settings-inbox = インボックス
 settings-inbox-prefix = 名前の先頭
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = 切り取った画像の保存形式
+settings-inbox-images = 画像の形式
 settings-inbox-quality = 品質
 
 settings-firefox-set-up = Firefoxはセットアップ済みです

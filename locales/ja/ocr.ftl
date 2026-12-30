@@ -27,13 +27,13 @@ ocr-read-text-pages = テキストのあるページを使う
 ocr-take-text = テキストを使う
 ocr-reading = { $file }を読み取っています…
 ocr-reading-pages = { $total }ページ中{ $done }ページを読み取りました
-ocr-reading-hint = 1ページに数秒かかります。「キャンセル」で読み取りを中止します。
+ocr-reading-hint = 1ページに数秒かかります。
 
 ## How the text is read: what to try when a reading goes badly
 
 ocr-how-dpi = 解像度（dpi）
 ocr-how-layout = ページのレイアウト
-ocr-how-layout-auto = Tesseractの判断に任せる
+ocr-how-layout-auto = 自動
 ocr-how-layout-column = 1段組み
 ocr-how-layout-block = 一つのテキストブロック
 ocr-how-layout-sparse = まばらなテキスト
@@ -56,7 +56,7 @@ ocr-language-vertical = { $language }（縦書き）
 
 ocr-searchable-button = 検索可能にする…
 ocr-searchable-title = PDFを検索可能にする
-ocr-searchable-damaged = 変更のためにPDFを分解できませんでした。壊れているかもしれません。テキストをマップとしてプロジェクトに取り込むことはできます。
+ocr-searchable-damaged = 変更のためにPDFを分解できませんでした。壊れているかもしれません。テキストを要素として文書に取り込むことはできます。
 ocr-searchable-make = 検索可能にする
 ocr-searchable-done = PDFを検索可能にしました：{ $count }ページを読み取りました
 ocr-searchable-failed = { $count }ページを読み取れませんでした。
@@ -64,9 +64,9 @@ ocr-searchable-poorly = { $count }ページの読み取りが不十分でした�
 
 ## A PDF of the library read into a document, as a tree of elements
 
-ocr-map-title = テキストをマップとしてインポート
-ocr-map-into = インポート先のプロジェクト
-ocr-map-new-project = 新しいプロジェクト（同じ名前で）
+ocr-map-title = テキストをインポート
+ocr-map-into = インポート先の文書
+ocr-map-new-project = 新しい文書（同じ名前で）
 ocr-map-make = インポート
 ocr-map-making = インポートしています…
 ocr-map-failed = 要素を作れませんでした。
@@ -86,7 +86,7 @@ ocr-settings-looking = 探しています…
 ocr-settings-missing = 見つかりません。スキャンや画像からテキストを読み取るのに必要です。システムのパッケージマネージャーで、読む言語のデータとともにtesseractをインストールするか（Archでは英語はtesseract-data-eng、ノルウェー語はtesseract-data-nor、古代ギリシア語はtesseract-data-grc、…）、下でその場所を指定してください。
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = 見つかったTesseractにはmacOS { $least }以降が必要です。スキャンや画像のテキストを読み取るときにだけ必要です。
-ocr-settings-by-itself = 自動で見つかりました
+ocr-settings-by-itself = 自動で検出
 ocr-settings-where = Tesseractの場所
 ocr-settings-look-failed = Tesseractを探せませんでした
 ocr-settings-title = 文字認識（OCR）
@@ -101,7 +101,7 @@ ocr-settings-not-found = Tesseractが見つかりませんでした。下の「�
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
-ocr-text-title = PDFがもつテキスト
+ocr-text-title = PDFのテキスト
 
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
@@ -122,9 +122,9 @@ ocr-shape-hint = 見出し、改行を保った行、余白の番号を保ち、
 ocr-structure = 要素
 ocr-structure-headings = 見出しごと
 ocr-page-marks = 各ページの始まりに印を付ける
-ocr-page-marks-hint = ページが始まったところに、そのページ番号の文中番号を置きます。
+ocr-page-marks-hint = ページが始まったところに、そのページ番号を置きます。
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
-ocr-made-title = 作るもの
+ocr-made-title = 構成
 ocr-made-headings = { $count ->
     [0] 見出しは見つかりませんでした
    *[other] 見出しごと（{ $count }個）
@@ -132,7 +132,7 @@ ocr-made-headings = { $count ->
 ocr-made-pages = ページごと（{ $count }ページ）
 ocr-made-failed = 要素を作り直せませんでした
 # The outline shown before a PDF read by its headings is made into elements.
-ocr-outline-title = 作られるもの
+ocr-outline-title = プレビュー
 ocr-outline-all = { $count }個すべて表示
 
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
@@ -192,11 +192,11 @@ ocr-strip-failed = { $from }–{ $to }ページを描画できませんでした
 # lines on a page without text are ocr-text-page, ocr-text-title and
 # ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
 
-ocr-settings-heading = Tesseractの読み取り方
+ocr-settings-heading = 文字認識（OCR）の設定
 # The button under the reading settings: the page in view is read with them.
 ocr-settings-try = { $page }ページを試す
 # A trial's settings said in a line, where no language was chosen: Tesseract then reads English.
-ocr-settings-said-no-language = 英語（言語を選んでいないため）
+ocr-settings-said-no-language = 英語（既定）
 # A trial's settings said in a line, where the page was made black and white before it was read.
 ocr-settings-said-contrast = 白黒
 # How large the picture of the page is shown: the whole page in the pane, or its own size, or twice that.
@@ -206,10 +206,10 @@ ocr-picture-actual = 100%
 ocr-picture-double = 200%
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = { $label }ページ
-ocr-pane-translated = フォントの示すとおりに変換
+ocr-pane-translated = グリフ名を解読
 ocr-pane-sound = テキストとして読める
-ocr-pane-poor = テキストとして読めません：どの文字かを示さないフォントの文字か、読み取りが不十分です
-ocr-pane-tesseract = Tesseractが読み取ったもの
+ocr-pane-poor = 読めないテキスト
+ocr-pane-tesseract = 文字認識のテキスト
 ocr-pane-try-hint = 「{ $page }ページを試す」を押すと、隣の設定でこのページを読み取ります。
 # How sure Tesseract was of a page tried, in one line: "Page 40: Low confidence (73%) · 89 of 251 words unsure". Low is under 80, good up to 89, high from 90.
 ocr-tried-page = { $label }ページ：
@@ -274,9 +274,9 @@ ocr-strip-source-pdf = PDF
 ocr-strip-source-read = 読取
 ocr-strip-source-pdf-hint = PDFがもつテキストを使います。
 ocr-strip-source-read-hint = Tesseractで読み取ります。
-ocr-strip-poor = このページのテキストは、テキストとして読めません。
+ocr-strip-poor = 読めないテキスト
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
-ocr-strip-band-none = 英語（言語を選んでいないとき）
+ocr-strip-band-none = 英語（既定）
 ocr-strip-band-dpi = { $dpi } dpi
 # Black and white, in short.
 ocr-strip-band-contrast = 白黒
@@ -300,10 +300,10 @@ ocr-summary-text-some = うち{ $with }ページにテキストあり
 ocr-summary-poor = そのうち{ $poor }ページはテキストとして読めない
 ocr-summary-poor-all = ただしテキストとして読めない
 # Over the choice of what every page takes.
-ocr-summary-whole = 各ページのテキストの取り方
+ocr-summary-whole = テキストの取り方
 ocr-summary-mixed = ページごとに選ばれています。ここで選ぶと、またすべてのページに適用されます。
 # Under the reading settings, where no page is to be read with Tesseract.
-ocr-summary-idle = Tesseractで読み取るページに適用されます。今はそのようなページはありません。
+ocr-summary-idle = Tesseractで読み取るページはありません。
 ocr-summary-pages-open = ページを見て試す…
 ocr-summary-picture-open = 試す…
 ocr-summary-back = 概要に戻る

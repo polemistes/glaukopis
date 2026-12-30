@@ -3,7 +3,7 @@
 kinds-kind = ラベル
 # For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
 kinds-what-it-is = { $name }：{ $part }
-kinds-what-it-is-nothing = { $name }：そのまま
+kinds-what-it-is-nothing = { $name }：位置のとおり
 kinds-title = ラベル
 kinds-subtitle = この文書の要素に付ける独自のラベルです。それぞれに色があります。印刷されるものは何も変わりません。
 kinds-new = 新しいラベル

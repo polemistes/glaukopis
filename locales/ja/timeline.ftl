@@ -7,7 +7,7 @@ timeline-axis = 軸
 timeline-axis-dates = 日付
 timeline-axis-units = 独自の単位
 timeline-dates-hint = 年。必要ならBCを付けます：431 BC、c. 480 BCE、1453-05、1453-05-29、5th century BC。日本語の書き方（紀元前431年など）はまだ読み取れません。
-timeline-unit = 単位の呼び名
+timeline-unit = 単位の名前
 timeline-units-hint = 時期は単位の数で書きます：12 年、3 日、または単に12。負の数も使えます。
 timeline-lanes = レーン
 timeline-lanes-given = 選ぶまでは、表示中の要素の子要素がそれぞれレーンになります。レーンには、その枝の中で時期が記されたものが入ります。レーンの要素自体に時期が記されていれば、それがレーンの期間です。
@@ -19,15 +19,15 @@ timeline-each-child = { $count ->
    *[other] 子要素{ $count }個をそれぞれレーンに
 }
 timeline-no-branches = 表示中の要素の下にはまだ何もありません。
-timeline-lanes-by-kind = 種類ごとのレーン
-timeline-lanes-by-kind-hint = ある種類の要素を、それぞれ一つのレーンに：人物ごと、場所ごとに。
+timeline-lanes-by-kind = ラベルごとのレーン
+timeline-lanes-by-kind-hint = 同じラベルの要素を、それぞれ一つのレーンに：人物ごと、場所ごとに。
 timeline-each-of-kind = それぞれをレーンに
-timeline-chronology = 年表をマップに追加
+timeline-chronology = 年表を文書に追加
 timeline-chronology-title = 年表
 timeline-chronology-when = 時期
 timeline-chronology-what = 事柄
-timeline-chronology-made = マップに年表を追加しました
-timeline-elsewhere = マップのほかの場所
+timeline-chronology-made = 文書に年表を追加しました
+timeline-elsewhere = 文書のほかの場所
 timeline-elsewhere-chosen = レーンは選ばれています。どのレーンにも入らないものはここに入ります。押すとレーンを選び直せます。
 timeline-ordered = 順序のみ、日付なし
 timeline-unplaced = 要素{ $count }個を配置できませんでした：
@@ -35,7 +35,7 @@ timeline-contradiction = 記された位置に置くことができません
 # Dragging what is placed, and placing what is not.
 timeline-moving = ドラッグで移動
 timeline-without = 時期のない要素
-timeline-waiting-hint = まだ時期が記されていません。押して時期を記すか、レーンに沿ってドラッグして配置します
+timeline-waiting-hint = 時期なし
 timeline-unknown = 配置されていないもの、または読み取れない時期を参照しています
 
 ## Saying when an element is

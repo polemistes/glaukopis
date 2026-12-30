@@ -2,39 +2,39 @@
 
 ## Before the document is shared
 
-sharing-share-title = このプロジェクトを共有
-sharing-lead = 共有すると、ほかの人がサーバーを通じて、同時にこのプロジェクトで一緒に作業できます。プロジェクトはこのコンピューターにも残り、サーバーなしでも作業できます。
+sharing-share-title = この文書を共有
+sharing-lead = 共有すると、ほかの人がサーバーを通じて、同時にこの文書で一緒に作業できます。文書はこのコンピューターにも残り、サーバーなしでも作業できます。
 sharing-server = サーバー
 sharing-unreachable = サーバーに接続できませんでした。
 sharing-unencrypted = このサーバーへ送られるものは、途中で暗号化されません。信頼できるネットワークで使ってください。
 sharing-password = サーバーのパスワード
-sharing-password-hint = このサーバーでプロジェクトを共有する人に求められます。招待される人には必要ありません。
+sharing-password-hint = このサーバーで文書を共有する人に求められます。招待される人には必要ありません。
 sharing-your-name = 表示名
-sharing-your-name-hint = プロジェクトを共有する相手に表示されます。
+sharing-your-name-hint = 文書を共有する相手に表示されます。
 sharing-share = 共有
 sharing-sharing = 共有しています…
-sharing-share-failed = プロジェクトを共有できませんでした。
+sharing-share-failed = 文書を共有できませんでした。
 
 ## While it is shared
 
-sharing-shared-title = 共有プロジェクト
+sharing-shared-title = 共有の文書
 # Under the title: the server the document is shared through.
 sharing-through = { $server }経由
 sharing-connected = 接続済み。書いたものはすぐにほかの人に届きます。
 sharing-connecting = 接続中…
 sharing-offline = サーバーに接続できません。書いたものはここに保たれ、接続でき次第送られます。
-sharing-too-large = サーバーが最新の変更を受け付けません。それを加えると、プロジェクトがサーバーの保てる大きさを超えるためです。変更はここに保たれています。サーバーの管理者は、より大きなプロジェクトを許可できます。
+sharing-too-large = サーバーが最新の変更を受け付けません。それを加えると、文書がサーバーの保てる大きさを超えるためです。変更はここに保たれています。サーバーの管理者は、より大きな文書を許可できます。
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
-sharing-later = このプロジェクトには、より新しいバージョンのGlaukopisで書き込まれた内容があります。ほかの人と作業を続けるにはGlaukopisを更新してください。書いたものはここに保たれ、更新後に送られます。
+sharing-later = この文書には、より新しいバージョンのGlaukopisで書き込まれた内容があります。ほかの人と作業を続けるにはGlaukopisを更新してください。書いたものはここに保たれ、更新後に送られます。
 # The title of the dialog that says sharing-later.
 sharing-later-title = より新しいバージョンで書き込まれました
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
-sharing-whence = 出どころを含める
-sharing-whence-on-title = 出どころを含めますか？
+sharing-whence = 出どころとメタデータを含める
+sharing-whence-on-title = 出どころとメタデータを含めますか？
 sharing-whence-on = 各要素の出どころと、それについてわかっていることが、ほかの人に表示されます。
 sharing-whence-on-confirm = 含める
-sharing-whence-off-title = 出どころを除外しますか？
-sharing-whence-off = プロジェクトから取り除かれ、このコンピューターに保管されます。すでにほかの人が受け取ったものは取り戻されません。
+sharing-whence-off-title = 出どころとメタデータを除外しますか？
+sharing-whence-off = 文書から取り除かれ、このコンピューターに保管されます。すでにほかの人が受け取ったものは取り戻されません。
 sharing-whence-off-confirm = 除外
 
 ## Invitations
@@ -82,11 +82,11 @@ sharing-withdraw-failed = 招待を取り消せませんでした
 
 ## Who has the document
 
-sharing-who = プロジェクトを持っている人
+sharing-who = メンバー
 sharing-list-unreachable = 一覧はサーバーにありますが、サーバーに接続できません。
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = 所有者
-sharing-the-owner = 共有している人
+sharing-the-owner = 所有者
 sharing-you = { $name }（自分）
 sharing-here = 今ここにいる
 sharing-not-here = 今はいない
@@ -95,7 +95,7 @@ sharing-last-here = 最後にいた：{ $ago }
 sharing-remove-member = { $name }を外す
 sharing-none-joined = まだ誰も参加していません。
 sharing-remove-title = { $name }を外しますか？
-sharing-remove-message = { $name }はプロジェクトを今のまま持ち続けますが、これ以降に書かれたものは届かなくなります。
+sharing-remove-message = { $name }は文書を今のまま持ち続けますが、これ以降に書かれたものは届かなくなります。
 sharing-remove-failed = { $name }を外せませんでした
 # What the others see you called, when you have not given a name.
 sharing-name-owner = 所有者
@@ -107,27 +107,27 @@ sharing-is-here = { $name }がここにいます
 ## Ending the sharing
 
 sharing-stop = 共有をやめる
-sharing-stop-title = このプロジェクトの共有をやめますか？
-sharing-stop-message = プロジェクトはサーバーから削除されます。自分も共有相手も、それぞれ今のままのプロジェクトを持ち続けます。
-sharing-stopped = プロジェクトはもう共有されていません
+sharing-stop-title = この文書の共有をやめますか？
+sharing-stop-message = 文書はサーバーから削除されます。自分も共有相手も、それぞれ今のままの文書を持ち続けます。
+sharing-stopped = 文書はもう共有されていません
 sharing-leave = 退出
-sharing-leave-project = プロジェクトから退出
-sharing-leave-title = このプロジェクトから退出しますか？
-sharing-leave-message = プロジェクトは今のまま手元に残ります。これ以降、ほかの人が書いたものは届かず、自分が書いたものもほかの人に届きません。
-sharing-left = プロジェクトから退出しました
+sharing-leave-project = 文書から退出
+sharing-leave-title = この文書から退出しますか？
+sharing-leave-message = 文書は今のまま手元に残ります。これ以降、ほかの人が書いたものは届かず、自分が書いたものもほかの人に届きません。
+sharing-left = 文書から退出しました
 sharing-untold-title = サーバーに知らせることができませんでした
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error }それでも、このコンピューターでは共有を終えられます。その場合、サーバーに知らせることができるまで、プロジェクトはサーバーに残ります。
+sharing-untold-message = このコンピューターでは、それでも共有を終えられます。その場合、サーバーに知らせることができるまで、文書はサーバーに残ります。{ $error }
 sharing-end-here = ここで終える
 sharing-keep = 共有を続ける
 sharing-end-failed = 共有を終えられませんでした
 
 ## Joining a shared document
 
-sharing-join-title = 共有プロジェクトに参加
+sharing-join-title = 共有の文書に参加
 sharing-join-about = 送られてきたサーバーとコードで
 sharing-code = コード
-sharing-your-name-join-hint = プロジェクトのほかの人に表示されます。
+sharing-your-name-join-hint = 文書のほかの人に表示されます。
 sharing-join = 参加
 sharing-joining = 参加しています…
 sharing-failed = うまくいきませんでした。
