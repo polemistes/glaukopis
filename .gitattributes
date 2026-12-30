@@ -1,0 +1,3 @@
+# Every file is checked out as it is kept, also on Windows, where git would else end the lines otherwise: tests read the
+# sources and what stands in files beside them.
+* -text
