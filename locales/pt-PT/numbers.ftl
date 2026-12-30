@@ -24,7 +24,7 @@ number-position-above = Acima
 # Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = Recomeçar aqui
 # Takes away what was changed of a number by hand.
-number-as-counted = Como contado
+number-as-counted = Segundo a contagem
 number-settings = Definições…
 
 ## Which numberings are on for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin

@@ -43,8 +43,8 @@ words-refused-fluent = não é Fluent bem formado: { $detail }
 words-refused-variables = as suas variáveis não são as do inglês: { $detail }
 words-refused-reference = remete para { $detail }, o que o inglês não faz
 words-refused-plurals = as suas formas de plural não são as da língua: { $detail }
-words-refused-missing = o inglês não tem tal mensagem, ou o texto da mensagem não foi escrito
-words-refused-file = o ficheiro { $detail } deixaria de se ler
+words-refused-missing = o inglês não tem essa mensagem, ou o texto da mensagem não foi escrito
+words-refused-file = depois disso, não seria possível ler o ficheiro { $detail }
 
 # Putting the changed words to use at once, without a new version of
 # Glaukopis (ADR 0035): they are written into the data directory and laid

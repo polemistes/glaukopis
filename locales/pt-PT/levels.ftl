@@ -48,7 +48,7 @@ levels-together-over = Número acima do nome
 levels-together-under = Número abaixo do nome
 levels-together-apart = Em separado
 # Told where a level is set to have its number and its name each by itself and none of its elements is on the pages yet.
-levels-apart-later = O número de { $level } recebe a sua moldura onde começa o primeiro.
+levels-apart-later = O número de { $level } recebe a sua moldura onde este nível aparece pela primeira vez.
 levels-after-on = Continuar
 levels-after-page = Nova página
 # The buttons of Look, each opening everything about it: of an other part also its text; and of each its entry in a contents.

@@ -38,7 +38,7 @@ figures-stands-alone = Sozinha de novo
 figures-stands-where = { $kind ->
        *[other] Posição
     }
-figures-side-format = Como o tipo de documento
+figures-side-format = Como no tipo de documento
 figures-side-left = À esquerda
 figures-side-middle = Ao meio
 figures-side-right = À direita
@@ -62,7 +62,7 @@ figures-text = Texto
 figures-flows-where = { $kind ->
        *[other] Texto à volta
     }
-figures-flow-format = Como o tipo de documento
+figures-flow-format = Como no tipo de documento
 figures-flow-around = Corre à volta dela
 figures-flow-apart = Fica separado
 figures-beside = Pô-la ao lado da anterior
@@ -147,7 +147,7 @@ figures-targets-words = Lugares no texto
 figures-targets-figure-unsaid = Uma imagem sem legenda
 figures-targets-table-unsaid = Uma tabela sem legenda
 figures-targets-no-match = Sem resultados
-figures-targets-none = Ainda não há para que remeter: nenhuma imagem, nenhuma tabela, nenhuma equação numerada, nenhuma parte com nome, nenhumas palavras feitas destino.
+figures-targets-none = Ainda não há nada para onde remeter: nem imagens, nem tabelas, nem equações numeradas, nem partes com nome, nem palavras marcadas como destino.
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
 figures-targets-by-page = Pelo seu número de página
 

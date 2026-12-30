@@ -123,7 +123,7 @@ project-send-no-element = O elemento já não está nesse documento.
 
 project-write-text = Escrever o seu texto
 project-associate = Associar a…
-project-leave-out = Não se imprime
+project-leave-out = Não impresso
 # Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
 project-only-in-boxes = Só em molduras
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
@@ -254,8 +254,8 @@ project-not-on-computer = Não está neste computador
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Sem descrição
 project-no-pictures = Ainda não há imagens
-project-no-pictures-hint = Aqui se enumeram as imagens dos textos do documento. Todas as imagens dos seus ficheiros estão em Todas.
-project-pictures-drag = Arraste uma imagem para dentro de um texto para aí a pôr, ou para cima de um elemento para a pôr no fim do seu texto.
+project-no-pictures-hint = As imagens dos textos do documento aparecem aqui. Todas as imagens dos seus ficheiros estão em «Todas».
+project-pictures-drag = Arraste uma imagem para dentro de um texto, para a pôr aí, ou para cima de um elemento, para a pôr no fim do texto dele.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } neste documento não está neste computador.

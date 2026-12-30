@@ -9,7 +9,7 @@ documents-title-into = Importar para «{ $name }»
 documents-title-element = Importar para este elemento
 documents-title-project = Importar um documento
 documents-reading = A ler { $file }…
-documents-no-pandoc = Os ficheiros deste tipo são lidos pelo Pandoc, que não está instalado ou não foi encontrado. Onde ele está pode dizer-se nas definições.
+documents-no-pandoc = Os ficheiros deste tipo são lidos pelo Pandoc, que não está instalado ou não foi encontrado. Nas definições pode indicar-se onde está.
 documents-unread = Não foi possível ler o ficheiro.
 documents-title = Título
 # What a document made of a file is called when the file has no title.
@@ -61,21 +61,21 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = Obras de entre as suas referências são citadas { $cited ->
+documents-cited-in-library = As obras que estão entre as suas referências são citadas { $cited ->
         [1] uma vez
         [2] duas vezes
        *[other] { $cited } vezes
     }.
-documents-cited-not-in-library = Obras que não estão entre as suas referências são citadas { $missing ->
+documents-cited-not-in-library = As obras que não estão entre as suas referências são citadas { $missing ->
         [1] uma vez
         [2] duas vezes
        *[other] { $missing } vezes
     }.
-documents-cited-both = Obras de entre as suas referências são citadas { $cited ->
+documents-cited-both = As obras que estão entre as suas referências são citadas { $cited ->
         [1] uma vez
         [2] duas vezes
        *[other] { $cited } vezes
-    }, e obras que não estão entre elas { $missing ->
+    }, e as que não estão { $missing ->
         [1] uma vez
         [2] duas vezes
        *[other] { $missing } vezes
@@ -94,9 +94,9 @@ documents-found-made = { $count ->
    *[other] Encontraram-se { $count } citações, todas feitas por um gestor de referências.
 }
 documents-found-some-made = Encontraram-se { $count } citações, { $made } delas feitas por um gestor de referências.
-documents-at-once = Converter as citações do Zotero de obras de entre as suas referências
+documents-at-once = Converter as citações do Zotero das obras que estão entre as suas referências
 documents-go-through-element = Percorrer as citações quando o ficheiro for trazido
-documents-go-through-project = Percorrer as citações quando o documento se fizer
+documents-go-through-project = Percorrer as citações quando o documento for feito
 
 ## Making the elements.
 

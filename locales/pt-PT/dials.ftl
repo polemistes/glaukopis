@@ -68,13 +68,13 @@ dials-special-none = Nenhuma
 dials-special-amount = Quantidade
 # How the colour is printed where it meets what is under it. Three to choose from:
 dials-printed = Sobreimpressão
-dials-printed-usual = Como é costume
+dials-printed-usual = Habitual
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Sobreimpressa
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Vazada
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Sobreimpressa: por cima do que está por baixo, de modo que ambos se veem onde se encontram. Vazada: o que está por baixo não se imprime onde ela fica. Como é costume, o preto é sobreimpresso e tudo o resto é vazado.
+dials-printed-about = Sobreimpressa: por cima do que está por baixo, de modo que ambos se veem onde se encontram. Vazada: o que está por baixo não se imprime onde ela fica. Habitual: o preto é sobreimpresso e tudo o resto é vazado.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Uma cor
 dials-shade-linear = Linear
@@ -103,7 +103,7 @@ dials-shade-place-none = Por igual
 
 # A field in which a part of the name of a font is written.
 dials-font-find = Procurar uma fonte
-dials-font-not-found = Não há tal fonte
+dials-font-not-found = Nenhuma fonte com esse nome
 dials-font-add = Acrescentar uma fonte
 dials-font-add-script = Acrescentar uma fonte para uma escrita
 dials-font-gone = A fonte não está neste computador
@@ -167,16 +167,16 @@ dials-form-nalt = Letras e algarismos inscritos
 ## Which lines there are.
 
 # The sides of a border. The last two are where a line of text begins and where it ends.
-dials-side-top = Topo
-dials-side-bottom = Fundo
+dials-side-top = Superior
+dials-side-bottom = Inferior
 dials-side-start = Esquerda
 dials-side-end = Direita
 # The lines of a table: at its top,
-dials-line-top = Topo
+dials-line-top = Superior
 # under the rows at its head,
 dials-line-head = Cabeçalho
 # at its foot,
-dials-line-foot = Fundo
+dials-line-foot = Inferior
 # between its rows, and between its columns,
 dials-line-rows = Linhas
 dials-line-columns = Colunas

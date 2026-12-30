@@ -124,4 +124,4 @@ about-requirement-note = Nota
 about-section-style = Estilo de citação
 about-style-change = Alterar este estilo de citação…
 # The choice of no style of the document's own: that of its document type, by its name.
-about-style-of-type = Como o tipo de documento: { $name }
+about-style-of-type = Como no tipo de documento: { $name }

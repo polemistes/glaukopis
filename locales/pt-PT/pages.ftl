@@ -48,9 +48,9 @@ pages-trouble = { $count ->
    *[other] { $count } observações
 }
 # The file of a picture is not there; its place on the page is left grey. Pressed, it goes to the page.
-pages-picture-gone = Página { $page }: a imagem «{ $name }» não está lá
+pages-picture-gone = Página { $page }: falta a imagem «{ $name }»
 # The same, of a picture that has no name.
-pages-picture-gone-nameless = Página { $page }: o ficheiro de uma imagem não está lá
+pages-picture-gone-nameless = Página { $page }: falta o ficheiro de uma imagem
 # A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
 pages-too-much = Página { $page }: mais do que cabe em «{ $box }»
 # The same, of a box that has no name.
@@ -58,7 +58,7 @@ pages-too-much-nameless = Página { $page }: mais do que cabe numa moldura
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Página { $page }: o texto não tem moldura daqui em diante, e o resto não se imprime
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
-pages-font-gone = A fonte «{ $font }» não está lá: usa-se { $instead } em seu lugar
+pages-font-gone = Falta a fonte «{ $font }»: usa-se { $instead } em seu lugar
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = «{ $font }» não tem { $letters }: compõem-se em { $others }
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
@@ -103,7 +103,7 @@ pages-tie-press = Clique numa palavra de outro texto
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Não vincular
 # In the panel of a tie: where its two words are to stand.
-pages-tie-holds = Mantém
+pages-tie-holds = Manter
 pages-tie-same = Na mesma página
 pages-tie-facing = Em páginas frente a frente
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
@@ -201,7 +201,7 @@ pages-contains-new-text = Novo texto
 # The same with an image, which is asked for.
 pages-contains-new-image = Nova imagem…
 pages-contains-find = Procurar um elemento
-pages-contains-none-found = Não há tal elemento
+pages-contains-none-found = Nenhum elemento com esse nome
 # Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
@@ -438,8 +438,8 @@ pages-begins-here = Começa aqui
 pages-ends-here = Acaba aqui
     .also = última, parar, até esta página
 # How each is told of among what was adjusted on a page by hand. The box is not on that page and those after it, or not on that page alone.
-pages-told-stops-here = Não daqui em diante
-pages-told-out-here = Não nesta página
+pages-told-stops-here = Daqui em diante, não
+pages-told-out-here = Nesta página, não
 # Of a box that was taken out of a page, in the list of what lies on it: has it there again.
 pages-put-back = Voltar a pôr
 # Where an adjustment of a box holds: in every box that contains the element $name.
@@ -615,7 +615,7 @@ pages-told-leave = Ignorar
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = O título «{ $name }» fica agora sozinho, com o seu texto na página seguinte.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Isto deve ficar com o que se lhe segue, e está agora sozinho, com esse na página seguinte.
+pages-told-with-next = Isto deve ficar junto do que se lhe segue, e está agora sozinho, com o resto na página seguinte.
 pages-told-foot = Ficam poucas linhas deste parágrafo no fundo da página, e o resto na seguinte.
 pages-told-head = Ficam poucas linhas deste parágrafo no alto da página, e o resto na anterior.
 pages-told-divided = Este parágrafo deve ficar inteiro, e está agora dividido por duas páginas.
@@ -624,15 +624,15 @@ pages-told-later = Uma imagem ou uma tabela aqui escrita não coube, e fica numa
 pages-told-end = Ficam poucas linhas sozinhas nesta página, a última antes de uma nova página.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
-    [table] Esta tabela não cabe em nenhuma página, e passa
-    [picture] Esta imagem não cabe em nenhuma página, e passa
-    [formula] Esta equação não cabe em nenhuma página, e passa
-   *[text] Este texto não cabe em nenhuma página, e passa
-} do fundo da página.
+    [table] Esta tabela
+    [picture] Esta imagem
+    [formula] Esta equação
+   *[text] Este texto
+} não cabe em nenhuma página, e ultrapassa o fundo desta.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = O cabeçalho e a primeira linha desta tabela, deitada, são mais altos do que a largura da página, e passam do seu lado.
+pages-told-past-turned = O cabeçalho e a primeira linha desta tabela, deitada, são mais altos do que a largura da página, e saem dela pelo lado.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = Esta equação é mais larga do que a sua moldura, e passa do seu lado.
+pages-told-past-wide = Esta equação é mais larga do que a sua moldura, e sai dela pelo lado.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = A imagem da página { $page } passa a dobra e fica sobre este texto.
 # The ways to mend what no longer fits.

@@ -10,19 +10,19 @@ timeline-dates-hint = Anos, com BC onde for preciso: 431 BC, c. 480 BCE, 1453-05
 timeline-unit = Nome da unidade
 timeline-units-hint = Os tempos são números da unidade: Ano 12, Dia 3, ou só 12. Podem ser negativos.
 timeline-lanes = Faixas
-timeline-lanes-given = Cada filho do elemento à vista é uma faixa, até que escolha. Uma faixa contém o que está colocado no seu ramo; a sua própria colocação, se a tiver, é o período da faixa.
+timeline-lanes-given = Cada subelemento direto do elemento à vista é uma faixa, até que escolha outras. Uma faixa contém o que está colocado no seu ramo; a sua própria colocação, se a tiver, é o período da faixa.
 timeline-lanes-chosen = As faixas que escolheu, pela ordem do texto.
-timeline-lanes-reset = De novo cada filho do elemento à vista
+timeline-lanes-reset = De novo cada subelemento direto do elemento à vista
 timeline-one-lane = Uma faixa
 timeline-each-child = { $count ->
-    [one] O seu filho uma faixa
-    [many] Cada um dos { $count } filhos uma faixa
-   *[other] Cada um dos { $count } filhos uma faixa
+    [one] Uma faixa para o seu subelemento
+    [many] Uma faixa para cada um dos { $count } subelementos
+   *[other] Uma faixa para cada um dos { $count } subelementos
 }
 timeline-no-branches = O elemento à vista ainda não tem nada sob ele.
 timeline-lanes-by-kind = Faixas por etiqueta
-timeline-lanes-by-kind-hint = Cada elemento com a mesma etiqueta uma faixa própria: cada personagem, cada lugar.
-timeline-each-of-kind = Cada um uma faixa
+timeline-lanes-by-kind-hint = Uma faixa própria para cada elemento que tem a mesma etiqueta: cada personagem, cada lugar.
+timeline-each-of-kind = Uma faixa para cada um
 timeline-chronology = Acrescentar uma cronologia ao documento
 timeline-chronology-title = Cronologia
 timeline-chronology-when = Quando

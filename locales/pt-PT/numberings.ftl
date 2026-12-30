@@ -11,7 +11,7 @@ numberings-add-made = Acrescentar
 # Over those in the list that the document type has. Where they come from an element over this one, that is named.
 numberings-of-type = Do tipo de documento
 # Lets go of what the document says otherwise of a numbering of its type.
-numberings-as-type = Como o tipo de documento
+numberings-as-type = Como no tipo de documento
 # What can be done with one of the list.
 numberings-menu = Mais sobre { $name }
 numberings-up = Mover para cima
@@ -66,7 +66,7 @@ numberings-text = Texto
 numberings-refers = Nas remissões
 # Puts the number of another numbering into the text beside it.
 numberings-put = Inserir o número de outra numeração
-numberings-begin = Começar por
+numberings-begin = Começar em
 numberings-step = Intervalo
 numberings-again = Recomeçar
 numberings-again-never = Nunca

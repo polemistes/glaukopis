@@ -25,7 +25,7 @@ editor-direction = Didascália
 ## The name of the kind at the left of paragraphs of one kind standing together (a
 ## run); its menu says what is said of them.
 editor-run-select = Selecionar estes parágrafos
-editor-run-to-text = Torná-lo texto
+editor-run-to-text = Passar a texto
 editor-attribution = Atribuição
 editor-epigraph = Epígrafe
 editor-headword = Entrada
@@ -80,7 +80,7 @@ editor-language-other = Outra língua…
 editor-language-other-title = A língua da passagem
 editor-language-tag = Código da língua
 editor-language-no-tag = Isso não é um código de língua: um código é como «grc», «la» ou «de-CH».
-editor-language-unnamed = Uma língua para que o sistema não tem nome: o código fica como está escrito.
+editor-language-unnamed = Uma língua para a qual o sistema não tem nome: o código fica como está escrito.
 editor-language-suggested = Línguas muito citadas
 editor-own-kind-new = Um tipo próprio
 editor-own-kind-change = Alterar o tipo
@@ -95,7 +95,7 @@ editor-kind-key = Tecla
     .also = atalho, teclado
 editor-kind-printed = Impresso
     .also = nota, rascunho, escondido
-editor-kind-as-written = Fica como escrito
+editor-kind-as-written = Manter tal como escrito
     .also = código, literal, espaços
 editor-kind-menu = Menu dos tipos de parágrafo
 editor-kind-words-menu = Menu dos tipos de palavras
@@ -217,7 +217,7 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Nota { $number }
 editor-note-place = Colocação
-editor-note-place-format = Como o tipo de documento
+editor-note-place-format = Como no tipo de documento
 editor-note-place-foot = No rodapé da página
 editor-note-place-end = No fim do texto
 editor-note-placeholder = O texto da nota
