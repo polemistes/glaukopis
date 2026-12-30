@@ -42,6 +42,7 @@ core-library-merge-itself = Запис не можна обʼєднати із �
 core-library-the-reference = джерело
 core-library-the-stored-file = збережений файл { $path }
 core-library-the-file = файл { $path }
+core-library-file-is-program = «{ $name }» — програма або скрипт. Glaukopis не запускає програм, тому цей файл не відкривається.
 core-library-the-collection = колекція
 core-library-the-collection-to-put-in = колекція, куди його покласти
 core-library-the-collection-to-move-to = колекція, куди його перемістити
@@ -54,7 +55,35 @@ core-library-collection-in-itself = Колекцію не можна вклас�
 
 ## The files of references.
 
-core-library-not-in-library = «{ $path }» — не шлях усередині бібліотеки
+core-library-not-in-library = «{ $path }» — не шлях серед файлів
 core-library-not-a-file = { $path } — не файл
 
 ## The files of the library and their folders.
+
+core-library-the-file-of-library = файл
+core-library-the-folder = тека
+core-library-needs-name = Потрібна назва.
+core-library-name-too-long = Ця назва задовга.
+core-library-folder-in-itself = Теку не можна вкласти в саму себе.
+# Why a file was not given to the reference chosen for it, when files are gone through.
+core-library-assign-file-gone = Один файл не додано до його джерела: серед ваших файлів його вже немає.
+core-library-assign-reference-gone = Файл «{ $name }» не додано до його джерела: цього джерела у вас уже немає.
+core-library-assign-stored-gone = Файл «{ $name }» не додано до його джерела: його вже немає там, де він зберігався, { $path }.
+# The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
+core-library-not-utf8 = { $path } має літери не в UTF-8, як їх записує редактор, що зберігає в іншому кодуванні. Вони читаються як � і так і будуть записані; файл, яким він був, збережено як { $aside } в тій самій теці.
+
+# One place for files (ADR 0070).
+# A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
+core-library-no-small = файл цього типу не показується мініатюрою
+# An image of the old store of pictures whose file was not there when it was taken into the library.
+core-library-picture-missing = «{ $name }» не додано до файлів: його файл відсутній.
+# An image of the old store of pictures whose file does not hold what its name says.
+core-library-picture-not-itself = «{ $name }» не додано до файлів: його файл уже не те зображення, яким був.
+# Bookmarks in a file (sources in tabs, 2026-10-29).
+core-library-too-many-bookmarks = { $most ->
+    [one] Файл зберігає щонайбільше { $most } закладку.
+    [few] Файл зберігає щонайбільше { $most } закладки.
+    [many] Файл зберігає щонайбільше { $most } закладок.
+   *[other] Файл зберігає щонайбільше { $most } закладки.
+}
+core-library-bookmark-no-place = Закладка має бути на сторінці файлу.

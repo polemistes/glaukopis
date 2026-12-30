@@ -4,7 +4,7 @@
 core-history-not-history = { $path } — не історія, яку веде Glaukopis.
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = Історія змінилася, відколи її прочитано. Спробуйте ще раз.
-core-history-none = Проєкт не веде історії.
+core-history-none = Документ не веде історії.
 
 ## What was not found, shown after "not found: ".
 

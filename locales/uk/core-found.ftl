@@ -8,7 +8,7 @@ core-found-same-key = той самий ключ цитування
 core-found-earlier-key = ключ цитування, який воно мало раніше
 core-found-same-doi = той самий DOI
 core-found-same-isbn = той самий ISBN
-core-found-alike-in-all = збігається в усьому, що відрізняє одну працю від іншої
+core-found-alike-in-all = однакові відомості
 core-found-same-doi-other-title = той самий DOI, але інша назва
 core-found-same-isbn-other-title = той самий ISBN, але інша назва
 core-found-same-title-author-year = ті самі назва, автор і рік
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, інший рік
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year }, а { $name } — редактор або перекладач праці, автори якої: { $people }
 core-found-name-like = { $year } і імʼя, схоже на { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = праця, процитована перед цією: { $why }

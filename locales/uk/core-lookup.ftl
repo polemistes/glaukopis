@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Містить записи з бібліотечно�
 core-lookup-crossref-for-book = Crossref, щодо книжки
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } і { $last }
 core-lookup-unreadable = { $service } відповів чимось, чого не вдалося прочитати
 core-lookup-not-preprints = { $service } відповів чимось, що не є списком препринтів
 core-lookup-not-articles = { $service } відповів чимось, що не є списком статей
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Пошук не дає редакторів та 
 core-lookup-book-unreadable = Те, що Crossref має про книжку, не вдалося прочитати: може бракувати її редакторів.
 core-lookup-book-not-fetched = Те, що Crossref має про книжку, не вдалося отримати: може бракувати її редакторів.
 core-lookup-chapter-author = Crossref не називає автора розділу. Автором записано автора книжки.
+core-lookup-chapter-not-found = Розділу не знайдено серед частин книжки в тому, що має Crossref: його сторінок та авторів звідти не взято.
 core-lookup-group-name = «{ $name }» було подано як імʼя особи, «{ $family }, { $given }», і взято як назву організації.
-core-lookup-kind-none = Запис ніяк не називає виду публікації. Його записано як «misc»: виберіть правильний тип.
-core-lookup-kind = Запис називає вид публікації «{ $kind }». Його записано як «misc»: виберіть правильний тип.
+core-lookup-kind-none = Запис не має типу публікації. Його внесено як «misc»: виберіть правильний тип.
+core-lookup-kind = Тип публікації в записі — «{ $kind }». Його внесено як «misc»: виберіть правильний тип.
 core-lookup-publisher-capitals = Видавця було подано великими літерами, «{ $publisher }», і записано як «{ $mended }».
 core-lookup-no-creators = Запис не називає ні автора, ні редактора.
 core-lookup-title-capitals = Назву було подано великими літерами, і її переведено в малі: перевірте, чи імена мають великі літери.
