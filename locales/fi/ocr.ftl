@@ -118,7 +118,7 @@ ocr-text-title = PDF:n teksti
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
 ocr-text-scheme-greek-names = Kreikka on tallennettu fonttien { $fonts } glyyfien niminä, ja sen voi muuttaa kreikkalaisiksi kirjaimiksi.
-ocr-text-scheme-expert-names = Fonttien { $fonts } kapiteelit ja gemenanumerot on tallennettu niminä, ja ne voi muuttaa kirjaimikseen ja numeroikseen.
+ocr-text-scheme-expert-names = Fonttien { $fonts } kapiteelit ja gemenanumerot on tallennettu niminä, ja ne voi muuttaa niitä vastaaviksi kirjaimiksi ja numeroiksi.
 ocr-text-scheme-beta-code = Kreikka on kirjoitettu Beta Codella, ja sen voi muuttaa kreikkalaisiksi kirjaimiksi.
 ocr-text-page = Sivu { $label }
 ocr-text-page-none = Tällä sivulla ei ole tekstiä: se luetaan sivun kuvasta.
@@ -132,7 +132,7 @@ ocr-searchable-readable-done = { $count ->
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Säilytä sivujen muoto
-ocr-shape-hint = Otsikot, riveinä säilytetyt rivit, marginaalin numerot, ja juoksevat otsikot jätetään pois. Pois käytöstä otettuna sivuista tulee tavallisia kappaleita.
+ocr-shape-hint = Otsikot, rivit riveinä ja marginaalin numerot säilytetään, ja juoksevat otsikot jätetään pois. Kun tämä on pois käytöstä, sivuista tulee tavallisia kappaleita.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elementit
 ocr-structure-headings = Otsikoiden mukaan
@@ -265,16 +265,16 @@ ocr-trial-use = Käytä näitä asetuksia
 
 # The line over the strip of pages says what each page gets: the text the PDF has, or what Tesseract reads.
 ocr-pages-said-pdf = { $pages ->
-    [one] Sivu ottaa PDF:n oman tekstin.
-   *[other] Kaikki { $pages } sivua ottavat PDF:n oman tekstin.
+    [one] Sivulta otetaan PDF:n oma teksti.
+   *[other] Kaikilta { $pages } sivulta otetaan PDF:n oma teksti.
 }
 ocr-pages-said-read = { $pages ->
     [one] Sivu luetaan Tesseractilla.
    *[other] Kaikki { $pages } sivua luetaan Tesseractilla.
 }
 ocr-pages-said-both = { $pdf ->
-    [one] Yksi sivu ottaa PDF:n oman tekstin;
-   *[other] { $pdf } sivua ottaa PDF:n oman tekstin;
+    [one] Yhdeltä sivulta otetaan PDF:n oma teksti;
+   *[other] { $pdf } sivulta otetaan PDF:n oma teksti;
 } { $read ->
     [one] yksi luetaan Tesseractilla.
    *[other] { $read } luetaan Tesseractilla.
@@ -285,8 +285,8 @@ ocr-pages-said-unreadable = { $pages ->
    *[other] Yhtäkään { $pages } sivusta ei voi lukea: Tesseractia ei ole asennettu.
 }
 ocr-pages-said-both-unreadable = { $pdf ->
-    [one] Yksi sivu ottaa PDF:n oman tekstin;
-   *[other] { $pdf } sivua ottaa PDF:n oman tekstin;
+    [one] Yhdeltä sivulta otetaan PDF:n oma teksti;
+   *[other] { $pdf } sivulta otetaan PDF:n oma teksti;
 } { $read ->
     [one] yhtä ei voi lukea ilman Tesseractia.
    *[other] { $read } ei voi lukea ilman Tesseractia.
@@ -306,7 +306,7 @@ ocr-pages-selection = { $count ->
 }
 ocr-pages-all = Kaikki sivut
 ocr-pages-pdf = PDF:n teksti
-ocr-pages-pdf-hint = Nämä sivut ottavat PDF:n oman tekstin. Tekstittömät sivut luetaan silti.
+ocr-pages-pdf-hint = Näiltä sivuilta otetaan PDF:n oma teksti. Tekstittömät sivut luetaan silti.
 ocr-pages-read = Lue Tesseractilla
 ocr-pages-read-hint = Nämä sivut luetaan uudelleen niiden kuvista, oli niillä mitä tekstiä tahansa.
 ocr-pages-decide = Päätä tekstin laadun mukaan
@@ -315,7 +315,7 @@ ocr-pages-decide-hint = Sivu sivulta: luettava teksti otetaan; lukukelvottomat j
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Luetaan
-ocr-strip-source-pdf-hint = Ottaa PDF:n oman tekstin.
+ocr-strip-source-pdf-hint = Sivulta otetaan PDF:n oma teksti.
 ocr-strip-source-read-hint = Luetaan Tesseractilla.
 ocr-strip-poor = Lukukelvotonta tekstiä
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
@@ -339,18 +339,18 @@ ocr-summary-no-text = { $pages ->
    *[other] ilman omaa tekstiä
 }
 ocr-summary-text-all = { $pages ->
-    [one] omaa tekstiä on
+    [one] jolla on omaa tekstiä
    *[other] kaikilla on omaa tekstiä
 }
 ocr-summary-text-some = { $with ->
-    [one] yhdellä niistä on omaa tekstiä
-   *[other] { $with } niistä on omaa tekstiä
+    [one] omaa tekstiä yhdellä sivulla
+   *[other] omaa tekstiä { $with } sivulla
 }
 ocr-summary-poor = { $poor ->
-    [one] joista yksi on lukukelvoton
-   *[other] joista { $poor } on lukukelvottomia
+    [one] yhdellä sivulla teksti on lukukelvotonta
+   *[other] { $poor } sivulla teksti on lukukelvotonta
 }
-ocr-summary-poor-all = joka on lukukelvotonta
+ocr-summary-poor-all = mutta se on lukukelvotonta
 # Over the choice of what every page takes.
 ocr-summary-whole = Tekstin lähde
 ocr-summary-mixed = Valittu sivu sivulta. Tässä tehty valinta koskee taas kaikkia sivuja.

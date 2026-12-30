@@ -142,7 +142,7 @@ style-page-ranges-minimal-two = Vähintään kaksi numeroa: 321–28
 style-page-ranges-chicago = Kuten Chicago Manualissa
 style-particles = ”van”, ”de”, ”von” sukunimen edellä
 style-particles-never = Pysyvät sen yhteydessä ja aakkostetaan kohtiin v, d
-style-particles-sort-only = Pysyvät sen yhteydessä, mutta niitä ei aakkosteta
+style-particles-sort-only = Pysyvät sen yhteydessä, mutta ohitetaan aakkostettaessa
 style-particles-display-and-sort = Tulevat etunimen jälkeen: Gogh, Vincent van
 style-hyphen = Yhdysmerkki alkukirjainten välissä
 style-hyphen-hint = J.-P. Sartre, ei J.P. Sartre
@@ -257,7 +257,7 @@ style-part-name-part = { $name ->
 }
 style-part-et-al = ”et al.”
 # The variables are one or more of those below: "the pages".
-style-part-label = Sana, jota seuraa { $variables } (”s.”, ”toim.”)
+style-part-label = Edeltävä sana (”s.”, ”toim.”): { $variables }
 style-part-role = Roolin sana (”toim.”, ”suom.”)
 style-part-substitute = Korvaava
 # The name is day, month or year, as CSL has them, or part.

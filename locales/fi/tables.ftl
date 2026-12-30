@@ -72,8 +72,8 @@ tables-choose = Valitse taulukko
 # What the files that can be chosen there are called.
 tables-files = Taulukot
 tables-unreadable = Tiedostoa { $file } ei voitu lukea taulukkona
-tables-paste-rows = Tekstissä on { $rows } riviä. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole taulukkolaskenta. Mitään ei liitetty.
-tables-paste-columns = Tekstissä on { $columns } saraketta. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole taulukkolaskenta. Mitään ei liitetty.
+tables-paste-rows = Tekstissä on { $rows } riviä. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole laskentataulukko. Mitään ei liitetty.
+tables-paste-columns = Tekstissä on { $columns } saraketta. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole laskentataulukko. Mitään ei liitetty.
 tables-cannot-stand = Taulukko ei voi olla tässä
 tables-drop-on-text = Pudota taulukko tekstiin, johon se kuuluu
 

@@ -44,7 +44,7 @@ numberings-position-above = Yläpuolella
 
 ## The others.
 
-numberings-more = Muut
+numberings-more = Lisäasetukset
 numberings-name = Nimi
 # The element that has it: it holds for that and all that is under it.
 numberings-belongs = Kuuluu elementtiin

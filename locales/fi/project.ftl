@@ -71,8 +71,8 @@ project-unshared-this = Tätä asiakirjaa ei enää jaeta
 project-left-out = Et ole enää osallistujien joukossa
 project-unshared-unfetched = Sitä ei ollut haettu, joten tällä tietokoneella ei ole siitä mitään.
 project-unshared-not-removed = Asiakirjaa ei ollut haettu, eikä sitä voitu poistaa asiakirjojen luettelosta
-project-unshared-kept = Sen jakaja on poistanut sen palvelimelta. Säilytät asiakirjan sellaisena kuin se nyt on, ja voit jatkaa sen parissa omin päin.
-project-left-out-kept = Säilytät asiakirjan sellaisena kuin se nyt on, ja voit jatkaa sen parissa omin päin. Mitä muut kirjoittavat tämän jälkeen, ei tavoita sinua.
+project-unshared-kept = Sen jakaja on poistanut sen palvelimelta. Säilytät asiakirjan sellaisena kuin se nyt on, ja voit jatkaa sen parissa yksin.
+project-left-out-kept = Säilytät asiakirjan sellaisena kuin se nyt on, ja voit jatkaa sen parissa yksin. Mitä muut kirjoittavat tämän jälkeen, ei tavoita sinua.
 project-understood = Selvä
 
 ## Files dropped on the document
@@ -323,7 +323,7 @@ status-progress = Edistyminen
 # The chevron at the start of a path, which opens the menu of all documents.
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Muut polun osat
-project-switch-sides = Vaihda puolta
+project-switch-sides = Vaihda puolten paikat
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 project-bar-document = Asiakirja

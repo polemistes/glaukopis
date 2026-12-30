@@ -113,11 +113,11 @@ library-duplicate-use = Käytä tätä
 
 library-duplicates-title = Kaksoiskappaleet
 library-duplicates-count = { $count ->
-    [one] { $count } lähde näyttää olevan moneen kertaan
-   *[other] { $count } lähdettä näyttää olevan moneen kertaan
+    [one] { $count } lähde näyttää olevan mukana moneen kertaan
+   *[other] { $count } lähdettä näyttää olevan mukana moneen kertaan
 }
 library-duplicates-none = Ei kaksoiskappaleita
-    .text = Mikään lähde ei näytä olevan moneen kertaan.
+    .text = Mikään lähde ei näytä olevan mukana moneen kertaan.
 library-duplicates-no-more = Ei enää kaksoiskappaleita
     .text = Yhdistettyjen lähteiden lähdeviitteet viittaavat nyt säilytettyihin.
 library-duplicates-how = Kun lähteistä tehdään yksi, säilytettävä saa muilta sen, mitä siltä puuttuu, ja pitää omansa siinä, missä ne eroavat. Niiden tiedostot ja kokoelmat kootaan yhteen, ja se, mikä viittaa niihin, viittaa säilytettyyn.
@@ -169,15 +169,15 @@ library-import-merge = Sama teos: täydennä omaani
 library-import-skip = Sama teos: jätä omani ennalleen
 library-import-add = Eri teos: lisää se
 # One answer for every candidate in the same case: “For all 16 that are the same: …”.
-library-import-all-certain = Kaikille { $count }, jotka ovat samoja:
-library-import-all-probable = Kaikille { $count }, jotka ovat todennäköisesti samoja:
+library-import-all-certain = Kaikille { $count } lähteelle, jotka ovat samoja:
+library-import-all-probable = Kaikille { $count } lähteelle, jotka ovat todennäköisesti samoja:
 library-import-all-merge = Täydennä omiani
 library-import-all-skip = Jätä omani ennalleen
 library-import-all-add = Lisää ne silti
 library-import-more = …ja { $count } muuta.
 library-import-unread = { $count ->
-    [one] { $count } tiedoston osaa ei voitu lukea
-   *[other] { $count } tiedoston osaa ei voitu lukea
+    [one] Tiedostosta jäi lukematta { $count } osa
+   *[other] Tiedostosta jäi lukematta { $count } osaa
 }
 library-import-importing = Tuodaan…
 # How many are to be added, completed and left out: “3 to add, 1 to complete, 2 left out”.
@@ -394,7 +394,7 @@ library-text-read-failed = Tekstiä ei voitu lukea
 library-add-pdfs-title = Lisää PDF-tiedostoja
 library-pdfs-working = { $count ->
     [one] Selvitetään, mikä tiedosto on…
-   *[other] Selvitetään, mitä { $count } tiedostoa ovat…
+   *[other] Selvitetään, mitä nämä { $count } tiedostoa ovat…
 }
 # While PDF files are found out about, one after another.
 library-pdfs-progress = { $done } / { $count }: { $name }

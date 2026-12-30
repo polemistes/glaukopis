@@ -64,7 +64,7 @@ keys-tree-new = Uusi elementti tämän jälkeen; tekstissä kappaleesta tai vali
 keys-tree-new-under = Uusi elementti tämän alle, ensimmäiseksi; tekstissä kappaleesta tai valinnasta tehdään elementti; luettelossa uusi kansio
 keys-tree-fold = Kutista tai laajenna elementti; tekstissä, kun kohdistin on nimessä
 keys-tree-fold-all = Laajenna kaikki näkyvissä olevan elementin alielementit, tai kutista ensimmäisen tason alielementit
-keys-tree-shift = Siirrä elementtiä ylös tai alas vierustovereidensa joukossa
+keys-tree-shift = Siirrä elementtiä ylös tai alas rinnakkaiselementtien joukossa
 keys-tree-depth = Siirrä elementtiä syvemmälle tai vähemmän syvälle: kaaviossa nuolen suuntaan, tekstissä oikealle on syvemmälle
 keys-tree-enter = Siirry sisään: valitusta elementistä tulee näkyvissä oleva
 keys-tree-up = Ylös näkyvissä olevan yläpuoliseen elementtiin
@@ -78,7 +78,7 @@ keys-tree-all = Valitse kaikki
 keys-tree-join = Yhdistä valitut elementit
 keys-diagram-copy = Kopioi valitut elementit alielementteineen
 keys-diagram-cut = Leikkaa valitut elementit alielementteineen muualle liitettäväksi
-keys-diagram-paste = Liitä ne valitun elementin alle tai omilleen
+keys-diagram-paste = Liitä ne valitun elementin alle tai irralleen
 keys-diagram-whole = Näytä koko kaavio
 keys-diagram-closer = Lähennä
 keys-diagram-farther = Loitonna
@@ -127,7 +127,7 @@ keys-list-redo-y = Tee uudelleen kansioille ja asiakirjoille tehty
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Sulje välilehti tai näkymä
-keys-switch-sides = Vaihda puolta
+keys-switch-sides = Vaihda puolten paikat
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 keys-writing-marks = Näytä tai piilota muotoilumerkit

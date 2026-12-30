@@ -105,7 +105,7 @@ pages-tie-holds = Voimassa
 pages-tie-same = Samalla sivulla
 pages-tie-facing = Aukeaman sivuilla
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
-pages-tie-unheld = Ei pidä
+pages-tie-unheld = Ei toteudu
 pages-tie-unheld-box = Toisella tekstillä ei ole kehystä näillä sivuilla.
 pages-tie-unheld-ties = Toinen sidos vaatii jotain, mikä ei voi toteutua samaan aikaan.
 # The two pages that a tie's words stand on, in its panel.
@@ -575,8 +575,8 @@ pages-told-whole = Koko asiakirja: { $count ->
 pages-told-this-page = Tämä sivu
 # Beside a box that has more to carry than it has room for. $name is the element it contains.
 pages-told-full-lines = Tämä kehys on täynnä. { $count ->
-    [one] Yksi tekstin ”{ $name }” rivi jää yli eikä tulostu.
-   *[other] { $count } tekstin ”{ $name }” riviä jää yli eikä tulostu.
+    [one] Tekstistä ”{ $name }” jää yli yksi rivi, eikä se tulostu.
+   *[other] Tekstistä ”{ $name }” jää yli { $count } riviä, eivätkä ne tulostu.
 }
 pages-told-full-lines-plain = Tämä kehys on täynnä. { $count ->
     [one] Yksi rivi jää yli eikä tulostu.

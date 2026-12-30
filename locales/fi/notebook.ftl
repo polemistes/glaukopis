@@ -238,8 +238,8 @@ notebook-pages-all = { $count ->
    *[other] Kaikki { $count } sivua
 }
 # Before the first page of a range, and before the last: from 4 to 9.
-notebook-pages-from = Alkaen
-notebook-pages-to = päättyen
+notebook-pages-from = Sivusta
+notebook-pages-to = sivuun
 notebook-pages-resolution = Tarkkuus (dpi)
 # Under the resolution.
 notebook-pages-scans = Skannatut sivut säilyttävät alkuperäisen kuvansa.

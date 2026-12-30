@@ -24,7 +24,7 @@ home-folder-name-placeholder = Kansion nimi
 home-folder-name-missing = Anna kansiolle nimi.
 home-menu-move = Siirrä kansioon
 home-menu-out = Pois kansioista
-home-folder-open-at-start = Laajennettuna alussa
+home-folder-open-at-start = Laajennettuna käynnistettäessä
 home-folder-delete-title = Poistetaanko kansio ”{ $name }”?
 home-folder-delete-message = Siinä olevat kansiot ja asiakirjat säilyvät: ne siirtyvät ylös sinne, missä kansio oli.
 home-folder-delete-confirm = Poista kansio
@@ -48,7 +48,7 @@ home-pane-between = Luettelon ja näkymän välissä
 home-open-now = Se on nyt auki
 # On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = Avaa viereen
-home-enter-beside = Siirry sisään viereen
+home-enter-beside = Siirry sisään viereisessä ruudussa
 home-enter = Siirry sisään
 home-open = Avaa
 home-close = Sulje
@@ -195,7 +195,7 @@ home-file-same-id = Eroaa lähteestäsi
 home-file-merged = Lähteissäsi, yhdistettynä tähän
 home-file-what-to-do = Toimi
 home-file-keep-library = Säilytä omasi
-home-file-take-file = Ota tiedoston
+home-file-take-file = Ota tiedoston versio
 home-file-keep-both = Säilytä molemmat
 home-file-cite-library = Viittaa omaasi
 home-file-add-another = Lisää tiedoston teos toisena teoksena
@@ -297,8 +297,8 @@ home-mindmap-left-out-images = { $count ->
    *[other] { $count } kuvaa
 }
 home-mindmap-left-out-pictures = { $count ->
-    [one] Yksi tekstin kuva; sen kuvateksti säilytettiin
-   *[other] { $count } tekstien kuvaa; niiden kuvatekstit säilytettiin
+    [one] Yksi kuva tekstissä; sen kuvateksti säilytettiin
+   *[other] { $count } kuvaa teksteissä; niiden kuvatekstit säilytettiin
 }
 home-mindmap-left-out-clouds = { $count ->
     [one] Yksi pilvi

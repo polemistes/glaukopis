@@ -188,8 +188,9 @@ Vuoropuhelu, Parenteesi, Siirtymä.
 - **the palette** — komentopaletti (paletti)
 - **the writing tools** — kirjoitustyökalut
 - **fold**, **fold away** — kutistaa; **unfold** — laajentaa
-- **More** (valikon nappi) — Muut toiminnot; ei *Lisää*, joka on *Add* ja
-  *Insert*
+- **More** (valikon nappi) — Muut toiminnot; asetusten taitteessa
+  Lisäasetukset; *more styles, more colours* = muita tyylejä, muita värejä.
+  Ei *Lisää*, joka on *Add* ja *Insert*
 - **remove**, **delete** — poista; **reset** — palauta; **dismiss** — ohita
 - **settings** — asetukset (asetusten)
 - **trash** — roskakori

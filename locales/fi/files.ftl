@@ -169,7 +169,7 @@ files-pdf-pages = { $count ->
     [one] { $count } sivu · { $text }
    *[other] { $count } sivua · { $text }
 }
-files-pdf-has-text = tekstiä on
+files-pdf-has-text = sisältää tekstiä
 files-pdf-no-text = ei tekstiä
 # Shown as the pages of a PDF that could not be looked at; the reason is what the reading said.
 files-pdf-unread = ei voitu lukea: { $reason }
@@ -289,7 +289,7 @@ files-going-subtitle = { $count ->
 }
 files-going-finding = { $count ->
     [one] Selvitetään, mikä tiedosto on…
-   *[other] Selvitetään, mitä { $count } tiedostoa ovat…
+   *[other] Selvitetään, mitä nämä { $count } tiedostoa ovat…
 }
 files-going-progress = { $done } / { $count }: { $name }
 files-going-finding-hint = Jokaisesta tiedostosta luetaan tunniste ja nimeke, sen nimi luetaan, ja sen ensimmäistä sivua verrataan lähteisiisi. Selvitetty säilyy niin kauan kuin sovellus on auki.
@@ -474,8 +474,8 @@ files-remove-used-font = { $count ->
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
-    [one] Se on painokoneen profiili, jolle yksi asiakirja viedään, eikä se onnistu ilman sitä.
-   *[other] Se on painokoneen profiili, jolle { $count } asiakirjaa viedään, eikä se onnistu ilman sitä.
+    [one] Se on sen painokoneen profiili, jolle yksi asiakirja viedään, eikä vienti onnistu ilman sitä.
+   *[other] Se on sen painokoneen profiili, jolle { $count } asiakirjaa viedään, eikä vienti onnistu ilman sitä.
 }
 
 # The same three, said where several files are to be removed.
@@ -488,8 +488,8 @@ files-remove-many-used-font = { $count ->
    *[other] { $count } asiakirjaa on ladottu joukossa olevilla fonteilla, ja ne näyttävät toisenlaisilta, jos fontteja ei ole asennettu.
 }
 files-remove-many-used-profile = { $count ->
-    [one] Joukossa on painokoneen profiili, jolle yksi asiakirja viedään, eikä se onnistu ilman sitä.
-   *[other] Joukossa on painokoneiden profiileja, joille { $count } asiakirjaa viedään, eikä se onnistu ilman niitä.
+    [one] Joukossa on sen painokoneen profiili, jolle yksi asiakirja viedään, eikä vienti onnistu ilman sitä.
+   *[other] Joukossa on niiden painokoneiden profiileja, joille { $count } asiakirjaa viedään, eikä vienti onnistu ilman niitä.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
@@ -726,8 +726,8 @@ files-smaller-many-left = { $count ->
    *[other] { $count } ei pienentynyt eikä saanut uutta tiedostoa
 }
 files-smaller-many-not-made = { $count ->
-    [one] 1 ei voitu pienentää
-   *[other] { $count } ei voitu pienentää
+    [one] 1 tiedostoa ei voitu pienentää
+   *[other] { $count } tiedostoa ei voitu pienentää
 }
 files-smaller-many-nothing = Mitään ei voitu pienentää
 files-smaller-many-failed = Tiedostoja ei voitu pienentää

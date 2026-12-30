@@ -131,7 +131,7 @@ sharing-end-failed = Jakamista ei voitu lopettaa
 ## Joining a shared document
 
 sharing-join-title = Liity jaettuun asiakirjaan
-sharing-join-about = Sinulle lähetetyllä palvelimella ja koodilla
+sharing-join-about = Sinulle lähetetyn palvelimen osoitteen ja koodin avulla
 sharing-code = Koodi
 sharing-your-name-join-hint = Näytetään asiakirjan muille jäsenille.
 sharing-join = Liity

@@ -88,7 +88,7 @@ history-turn-off-message = Säilytetty poistetaan. Itse asiakirja pysyy ennallaa
 history-turn-off-shared = Säilytetty poistetaan täältä ja niiden tietokoneilta, joille asiakirja on jaettu. Itse asiakirja pysyy ennallaan.
 history-turn-off = Poista historia
 history-finely = Vanhempi historia
-history-finely-about = Vanhat muutokset yhdistetään, jotta ne vievät vähemmän tilaa ja ne luetaan nopeammin; niiden välisiä hetkiä ei voi sitten enää erottaa toisistaan. Nimetyt hetket ja ne, joihin tarkistukset vertaavat, säilyvät.
+history-finely-about = Vanhat muutokset yhdistetään, jotta ne vievät vähemmän tilaa ja ne luetaan nopeammin; niiden sisältämiä hetkiä ei voi sitten enää erottaa toisistaan. Nimetyt hetket ja ne, joihin tarkistukset vertaavat, säilyvät.
 history-hourly = Yhdistä kukin tunti yhdeksi, kun on kulunut
 history-weeks = { $count ->
     [one] viikko
@@ -111,9 +111,9 @@ history-cut-kept = { $count ->
     [one] Sitä ennen on yksi nimetty tai tarkistettu hetki, eikä sitä voi enää katsoa täällä.
    *[other] Sitä ennen on { $count } nimettyä tai tarkistettua hetkeä, eikä niitä voi enää katsoa täällä.
 }
-history-cut-not-here = Historiaa ei voi poistaa tätä hetkeä ennen.
+history-cut-not-here = Tätä hetkeä edeltävää historiaa ei voi poistaa.
 history-cut-failed = Historiaa ei voitu poistaa.
-history-archive-until = { $when } asti
+history-archive-until = hetkeen { $when } asti
 history-archived = Historia ennen hetkeä { $when } on arkistoitu.
 history-deleted = Historia ennen hetkeä { $when } on poistettu.
 

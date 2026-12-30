@@ -90,8 +90,8 @@ viewer-print-all = { $count ->
    *[other] Kaikki { $count } sivua
 }
 # "From [3] to [10]": the words around two fields of page numbers.
-viewer-print-from = Alkaen
-viewer-print-to = päättyen
+viewer-print-from = Sivusta
+viewer-print-to = sivuun
 # Told while the pages are drawn for printing, before the system's dialog opens.
 viewer-print-drawing = { $count ->
     [one] Piirretään yhtä sivua tulostettavaksi…
