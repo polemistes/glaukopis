@@ -47,7 +47,7 @@ history-added-by = Додано: { $name }
 history-removed-by = Вилучено: { $name }
 history-changed-by = Змінено: { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
-history-pointer = посилання
+history-pointer = перехресне посилання
 # What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
 history-number-counted = нумерується
 history-number-not-counted = не нумерується
@@ -62,7 +62,7 @@ history-number-position = { $position ->
     [inner] внутрішнє поле
     [outer] зовнішнє поле
     [text] у тексті
-   *[above] угорі
+   *[above] над текстом
 }
 history-name-moment = Назвати цю мить
 history-name-placeholder = Назва

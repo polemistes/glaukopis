@@ -53,7 +53,7 @@ project-redo = Повторити дію
 project-view-this = Вигляд цього документа
 project-diagram = Схема
 project-text = Текст
-project-one-at-a-time = По одній
+project-one-at-a-time = По одному
 project-side-by-side = Поділити вікно
 # The menu of the Split view button: what the second side shows.
 project-beside-this = Цей елемент, як схема й текст
@@ -85,10 +85,10 @@ project-understood = Зрозуміло
 
 project-drop-picture = Киньте зображення на елемент, якому воно належить
 project-cited-in = { $count ->
-    [one] { $count } джерело процитовано в «{ $name }»
-    [few] { $count } джерела процитовано в «{ $name }»
-    [many] { $count } джерел процитовано в «{ $name }»
-   *[other] { $count } джерела процитовано в «{ $name }»
+    [one] { $count } джерело процитовано в елементі «{ $name }»
+    [few] { $count } джерела процитовано в елементі «{ $name }»
+    [many] { $count } джерел процитовано в елементі «{ $name }»
+   *[other] { $count } джерела процитовано в елементі «{ $name }»
 }
 # As above, where the element has no name.
 project-cited-in-element = { $count ->

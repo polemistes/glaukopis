@@ -34,8 +34,8 @@ found-list-label = Непривʼязані цитування
 found-untitled = Без назви
 found-in-a-note = У примітці
 # The element of the document a citation stands in.
-found-in = У «{ $element }»
-found-in-note-of = У примітці до «{ $element }»
+found-in = В елементі «{ $element }»
+found-in-note-of = У примітці до елемента «{ $element }»
 # Set small and high after the words a note stands after.
 found-note-mark = примітка
 found-position = { $index } з { $count }
@@ -90,7 +90,7 @@ found-note-not = Воно не стоїть у примітці.
 # What else the note holds, by the name of what it is in the text.
 found-note-holds = Примітка містить { $what ->
         [math] формулу
-        [crossref] посилання
+        [crossref] перехресне посилання
         [citation] цитування
         [hard_break] другий рядок
        *[other] щось, що не є текстом

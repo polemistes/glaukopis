@@ -101,7 +101,7 @@ settings-new-versions = Повідомляти, коли вийде нова в�
 settings-new-versions-on = Увімкнено
 settings-new-versions-off = Вимкнено
 # $version is the newer version, such as 0.2.12.
-settings-new-version-out = Вийшла Glaukopis { $version }.
+settings-new-version-out = Вийшла версія Glaukopis { $version }.
 # The button that opens the web page of the installers.
 settings-download-page = Сторінка завантаження
 

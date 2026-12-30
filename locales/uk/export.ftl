@@ -3,7 +3,7 @@
 # The name of an exported file, where the element has no name.
 export-file-name = документ
 export-title = Експорт
-export-kind = Вид файлу
+export-kind = Тип файлу
 export-pdf-about = Таким, як друкується
 export-docx-about = Те, чого просить більшість видавців і журналів
 export-odt-about = Для LibreOffice Writer та інших
@@ -14,7 +14,7 @@ export-html-about = Один файл, щоб читати в браузері
 export-epub = Електронна книжка
 export-epub-about = EPUB, для читалок і програм, що їх читають; текст набирає читалка
 export-biblatex = Зберегти цитування як команди BibLaTeX
-export-biblatex-hint = Джерела записуються у файл .bib поруч із документом. Стиль цитування тоді — найближчий у BibLaTeX до вибраного.
+export-biblatex-hint = Джерела записуються у файл .bib поруч зі створеним. Стиль цитування тоді — найближчий у BibLaTeX до вибраного.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -69,8 +69,8 @@ export-set-name = Назва
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Експортувати як { $kind }
 export-run = Експортувати…
-export-working = Створення документа…
-export-failed = Не вдалося створити документ.
+export-working = Створення файлу…
+export-failed = Не вдалося створити файл.
 export-stop = Зупинити
 export-stopped = Створення зупинено. Файл не записано.
 # Under the name of the file that was made: another file made with it.

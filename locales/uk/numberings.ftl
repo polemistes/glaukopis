@@ -40,7 +40,7 @@ numberings-position-inner = Внутрішнє поле
 numberings-position-outer = Зовнішнє поле
 numberings-position-text = У тексті
 # On a line of its own over what it is of.
-numberings-position-above = Угорі
+numberings-position-above = Над текстом
 
 ## The others.
 

@@ -67,7 +67,7 @@ network-method = { $method } — не той спосіб запиту, що т�
 ## When the application is opened a second time.
 
 core-in-use-title = Glaukopis уже відкрито
-core-in-use = Glaukopis уже відкрито, і він працює в { $path }. Працювати там може лише один, щоб не перезаписувати написане іншим. Продовжуйте в тому, що вже відкритий.
+core-in-use = Glaukopis уже відкрито, і програма працює в { $path }. Працювати там водночас може лише одна, щоб не перезаписувати написане іншою. Продовжуйте в тій, що вже відкрита.
 
 ## When the application cannot start: its data cannot be made or read.
 

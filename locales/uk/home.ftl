@@ -29,7 +29,7 @@ home-folder-delete-title = Видалити теку «{ $name }»?
 home-folder-delete-message = Теки й документи в ній зберігаються: вони переходять туди, де була тека.
 home-folder-delete-confirm = Видалити теку
 home-folder-failed = Із текою цього зробити не вдалося
-home-moved-to = «{ $name }» переміщено до { $folder }
+home-moved-to = «{ $name }» переміщено до теки «{ $folder }»
 home-moved-out = «{ $name }» тепер поза теками
 home-move-failed = Не вдалося перемістити документ
 

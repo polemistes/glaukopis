@@ -74,7 +74,7 @@ template-no-limit = без обмеження
 
 template-called-plain = Простий документ
 template-called-paper = Письмова робота
-template-called-article = Стаття в журнал
+template-called-article = Стаття в журналі
 template-called-report = Звіт
 template-called-book = Наукова книжка
 template-called-non-fiction = Нехудожня книжка

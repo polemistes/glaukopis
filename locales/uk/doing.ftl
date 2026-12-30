@@ -89,7 +89,7 @@ doing-go-to-text = Перейти до тексту
     .also = показати, відкрити, редагувати, вигляд тексту
 # Takes away the tie that a word has with a word in another text.
 # Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
-doing-tie = Привʼязка
+doing-tie = Привʼязати
     .also = узгодити, разом, та сама висота, переклад, звʼязати
 doing-untie = Відвʼязати
     .also = привʼязка, звільнити

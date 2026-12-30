@@ -231,7 +231,7 @@ library-selected-of = { $count ->
 }
 library-new-reference = Нове джерело
 library-search = Пошук
-library-search-in = Шукати в { $name }
+library-search-in = Шукати в колекції «{ $name }»
 library-search-clear = Очистити пошук
 library-sort = Сортувати
 library-sort-author = За автором
@@ -569,7 +569,7 @@ library-pane-detach-failed = Не вдалося вилучити файл
 library-pane-unassign = Забрати від цього джерела
 library-pane-unassign-title = Забрати «{ $name }» від цього джерела?
 library-pane-unassign-message = Файл залишається серед ваших файлів, де його можна знайти й додати до іншого джерела. Видалити його можна лише звідти.
-library-pane-leave-collection = Вилучити з { $name }
+library-pane-leave-collection = Вилучити з колекції «{ $name }»
 library-pane-duplicate = Дублювати
 library-pane-edit-source = Редагувати код…
 library-pane-source-subtitle = BibLaTeX

@@ -50,8 +50,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero називає { $name } як { $role }, а BibLaTeX не має для цього поля. Імʼя пропущено.
-core-import-zotero-collaborator = Zotero називає { $name } у ролі { $role }, для якої BibLaTeX не має поля. Імʼя записано серед співавторів, а роль не збережено.
-core-import-zotero-collaborator-unnamed = Zotero називає { $name } у ролі, якій не дає назви, а BibLaTeX не має для неї поля. Імʼя записано серед співавторів.
+core-import-zotero-collaborator = Zotero називає { $name } у ролі { $role }, для якої BibLaTeX не має поля. Імʼя записано з роллю «За участі», а його власну роль не збережено.
+core-import-zotero-collaborator-unnamed = Zotero називає { $name } у ролі, якій не дає назви, а BibLaTeX не має для неї поля. Імʼя записано з роллю «За участі».
 core-import-zotero-left-out = Поле Zotero «{ $field }» не має відповідника в BibLaTeX, і його пропущено: { $value }
 
 ## Zotero's database.

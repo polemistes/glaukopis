@@ -22,7 +22,7 @@ number-position-right = Праве поле
 number-position-inner = Внутрішнє поле
 number-position-outer = Зовнішнє поле
 number-position-text = У тексті
-number-position-above = Угорі
+number-position-above = Над текстом
 # Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = Почати тут заново
 # Takes away what was changed of a number by hand.
