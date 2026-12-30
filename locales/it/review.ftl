@@ -26,7 +26,7 @@ review-working = Calcolo delle modifiche…
 review-failed = Le modifiche non si sono potute calcolare.
 review-nothing = Nulla più da rivedere
 review-nothing-text = Ogni modifica che gli altri hanno fatto da allora è stata accettata.
-review-list = Le modifiche di questa mappa
+review-list = Le modifiche
 
 ## What a change is.
 
@@ -34,14 +34,17 @@ review-kind-changed = Modificato
 review-kind-added = Testo nuovo
 review-kind-removed = Testo eliminato
 review-kind-moved = Spostato
+review-kind-divided = Diviso
+review-kind-joined = Unito
 review-kind-object = { $what ->
-    [figure] Figura
+    [figure] Immagine
     [table] Tabella
     [equation] Equazione
     [citation] Citazione
     [math] Formula
     [footnote] Nota
     [crossref] Rimando
+    [place] Numero
    *[other] Qualcosa che non è testo
 }
 review-kind-put-in = Inserito: { $what }
@@ -53,9 +56,20 @@ review-element-moved = Elemento spostato
 review-element-heading = Stampato come titolo
 review-element-no-heading = Non più stampato come titolo
 review-element-printed-usual = Nome stampato come dice il documento
-review-element-excluded = Lasciato fuori dal documento
-review-element-included = Rimesso nel documento
+review-element-excluded = Non più stampato
+review-element-included = Di nuovo stampato
+review-element-only-in-boxes = D'ora in poi solo nelle cornici
+review-element-not-only-in-boxes = Non più solo nelle cornici
 review-element-other = Elemento modificato
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Numerazione «{ $name }» aggiunta
+review-numbering-removed = Numerazione «{ $name }» eliminata
+review-numbering-changed = Numerazione «{ $name }» modificata
+# For an element and what is under it.
+review-numbering-off = Numerazione «{ $name }» spenta
+review-numbering-on = Numerazione «{ $name }» accesa
+review-numbering-turned = Numerazione «{ $name }» cominciata o fermata nel testo
+review-numbering-ordered = Numerazioni in un altro ordine
 # Where a change is: the name of the element.
 review-in = In «{ $element }»
 review-moved-from = Da «{ $element }»
@@ -73,7 +87,8 @@ review-was-under = Era sotto «{ $element }»
 review-accept = Accetta
 review-reject = Rifiuta
 review-later = Più tardi
-review-previous = La precedente
+review-previous = Modifica precedente
+review-rejected-elsewhere = Un elemento eliminato si riporta indietro dalla cronologia, e una cella con la sua tabella.
 review-versions = La sua cronologia
 review-versions-count = { $count ->
     [one] Una versione
@@ -89,7 +104,7 @@ review-use-version = Usa questa versione
 
 ## Without the history.
 
-review-no-history = La cronologia di questo progetto non è tenuta
-review-no-history-text = Le modifiche si rivedono dalla cronologia del progetto, che dice chi ha cambiato che cosa, e quando. È tenuta dal momento in cui si accende.
+review-no-history = La cronologia di questo documento non è tenuta
+review-no-history-text = Le modifiche si rivedono dalla cronologia del documento, che dice chi ha cambiato che cosa, e quando. È tenuta dal momento in cui si accende.
 review-turn-on = Tieni la cronologia
-review-turn-on-elsewhere = Si accende con la cronologia del progetto.
+review-turn-on-elsewhere = Si accende con la cronologia del documento.

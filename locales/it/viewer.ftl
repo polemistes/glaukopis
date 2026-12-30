@@ -6,19 +6,19 @@ viewer-page-of = Pagina { $page } di { $count }
 # The number the page has in print, where it differs from its count: shown after the count, small.
 viewer-printed = ({ $label })
 viewer-go-to-page = Vai alla pagina
-viewer-fit-width = Alla larghezza della vista
+viewer-fit-width = Adatta alla larghezza
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = Questa pagina non si è potuta disegnare: { $why }
-viewer-not-found = Il file non è più nella biblioteca.
+viewer-not-found = Il file non è più tra i tuoi file.
 viewer-locked = Il file chiede una password, e non si può mostrare.
 viewer-not-shown = Questo tipo di file non si può mostrare qui: aprilo in un altro programma.
 viewer-loading = Apertura del file…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = Tutta l'immagine nella vista
+viewer-fit-image = Adatta alla vista
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, in percentuale
 viewer-zoom-choose = Scegli uno zoom
-viewer-files-menu = File della biblioteca
+viewer-files-menu = File
 viewer-files-search = Trova un file
 viewer-tree-empty = Ancora nulla qui
 
@@ -35,7 +35,7 @@ viewer-edit-saturation = Saturazione
 # How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent }%
 # Puts one slider back at 100 %.
-viewer-edit-as-it-was = Com'era
+viewer-edit-as-it-was = Ripristina
 viewer-edit-start-again = Ricomincia
 viewer-edit-keep = Conserva come nuovo file
 # Where the image edited is the picture of an element, which the edited image takes the place of.
@@ -59,13 +59,13 @@ viewer-tab-menu = Il menu della scheda
 viewer-tab-close = Chiudi la scheda
 viewer-tab-close-others = Chiudi le altre schede
 viewer-tab-again = Riapri in una nuova scheda
-viewer-tab-in-library = Mostra nella biblioteca
-viewer-tab-gone = Non più nella biblioteca
+viewer-tab-in-library = Mostra in File
+viewer-tab-gone = Non più tra i tuoi file
 viewer-tabs-none = Ancora nessun file qui
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Le schede di { $name }
 viewer-places = Segnalibri e indice
-viewer-bookmark-here = Segna questo punto
+viewer-bookmark-here = Aggiungi un segnalibro
 viewer-bookmarks = Segnalibri
 viewer-bookmarks-none = Ancora nessun segnalibro
 # The default name of a bookmark, and the small page said beside one.
@@ -75,7 +75,10 @@ viewer-bookmark-rename = Rinomina
 viewer-bookmark-remove = Togli
 viewer-bookmark-not-kept = I segnalibri non si sono potuti conservare
 viewer-contents = Indice
-viewer-contents-none = Il file non ha un indice suo
+viewer-contents-none = Nessun indice
+
+# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+viewer-back = Indietro
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -98,6 +101,9 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Ferma
 viewer-print-failed = Le pagine non si sono potute disegnare per la stampa
+
+# The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
+viewer-to-notebook = Manda a In arrivo
 # The pages while a part of one is being marked.
 viewer-mark-part = Segna una parte della pagina
 # The menu at the button, where the file belongs to more than one reference.
@@ -105,7 +111,7 @@ viewer-to-notebook-which = Quale riferimento?
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = Dividi
-viewer-edit-split-line = La linea lungo cui si divide l'immagine
+viewer-edit-split-line = Linea di divisione
 viewer-edit-split-order = Ordine delle pagine
 viewer-edit-split-left-first = Prima la pagina sinistra
 viewer-edit-split-right-first = Prima la pagina destra
@@ -114,6 +120,8 @@ viewer-edit-cut-none = Niente
 viewer-edit-cut-little = Poco
 viewer-edit-cut-more = Di più
 viewer-edit-keep-split = Conserva come due file
+# Where the image split is the picture of an element, which the two take the place of, each an element.
+viewer-edit-keep-split-in-place = Conserva come due immagini
 viewer-edit-split-kept = L'immagine è stata divisa in due file
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -121,3 +129,6 @@ viewer-edit-straighten = Raddrizza
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Trova
 viewer-edit-no-lines = Nessuna riga di testo trovata
+
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
+viewer-edit-keep-all = Conserva per tutte

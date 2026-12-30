@@ -7,8 +7,8 @@ search-find = Trova
 search-replace-with = Sostituisci con
 search-replace = Sostituisci
 search-replace-all = Sostituisci tutto
-search-previous = Il precedente
-search-next = Il successivo
+search-previous = Precedente
+search-next = Successivo
 search-close = Chiudi la ricerca
 search-show-replace = Anche sostituisci
 search-hide-replace = Solo trova
@@ -30,24 +30,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Maiuscole come sono scritte
+search-case = Distingui maiuscole e minuscole
 search-whole-words = Solo parole intere
-search-accents = Lettere con e senza accento uguali
+search-accents = Ignora gli accenti
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Un'espressione regolare: \n è un a capo dentro un paragrafo, \p la fine di un paragrafo
 search-selection = Solo nel testo selezionato
 search-selection-none = Seleziona prima del testo, per cercare solo lì
 search-labels = Anche citazioni, formule e rimandi
-search-labels-outside = Anche ciò che sta fuori dai testi
+search-labels-outside = Anche citazioni, formule e rimandi
 
 ## The search through everything
 
-search-everything-field = Cerca nei progetti
-search-last-project = L'ultimo progetto
-search-all-projects = Tutti i progetti
+search-everything-field = Cerca nei documenti
+search-last-project = L'ultimo documento
+search-all-projects = Tutti i documenti
 search-reading = Lettura di { $name }…
-search-no-projects = Non ci sono progetti in cui cercare.
+search-no-projects = Non ci sono documenti in cui cercare.
 search-more = { $count ->
     [one] e un altro
     [many] e altri { $count }
@@ -58,13 +58,13 @@ search-everything-found = { $count ->
     [many] { $count } trovati
    *[other] { $count } trovati
 } { $projects ->
-    [one] in un progetto
-    [many] in { $projects } progetti
-   *[other] in { $projects } progetti
+    [one] in un documento
+    [many] in { $projects } documenti
+   *[other] in { $projects } documenti
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = L'associazione { $ends }
-search-where-note = Che cosa pensi di { $work }
+search-where-note = Nota su { $work }
 # Said before what was found in a note.
 search-in-note = nota
 search-untitled = Senza titolo

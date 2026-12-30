@@ -673,7 +673,7 @@ pages-numbers-of = Numeri di pagina…
 # Over what is said from an element.
 pages-numbers-from-element = Numeri di pagina da «{ $name }»
 pages-numbers-shown = Mostrato
-pages-numbers-counted = Contata
+pages-numbers-counted = Contato
 # The number of the page that is taken.
 pages-numbers-this-page = Questa pagina è
 # Of an element.
@@ -695,7 +695,7 @@ pages-numbers-in-document = In questo documento
 # A place in the list of what is said: a page by its number.
 pages-numbers-page = Pagina { $page }
 pages-numbers-not-shown = non mostrato
-pages-numbers-not-counted = non contata
+pages-numbers-not-counted = non contato
 pages-numbers-from = da { $from }
 # The numbers that a place gives, and from which: “1, 2, 3, from 1”.
 pages-numbers-shows-from = { $shows }, da { $from }

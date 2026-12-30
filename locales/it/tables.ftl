@@ -29,32 +29,32 @@ tables-column-remove = Togli la colonna
 tables-join = Unisci le celle
 tables-split = Dividi la cella
 tables-headings = Intestazioni
-tables-first-row-headings = La prima riga è di intestazioni
-tables-first-column-headings = La prima colonna è di intestazioni
-tables-cell-stands = Il contenuto della cella sta
+tables-first-row-headings = Riga di intestazione
+tables-first-column-headings = Colonna di intestazione
+tables-cell-stands = Allineamento
 tables-left = A sinistra
-tables-middle = In mezzo
+tables-middle = Al centro
 tables-right = A destra
-tables-the-table = La tabella…
+tables-the-table = Proprietà della tabella…
 tables-remove = Togli la tabella
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Larghezza
-tables-width-needed = Quanto le serve
+tables-width-needed = Automatica
 tables-width-half = Metà
 tables-width-three-quarters = Tre quarti
 tables-width-whole = Intera
 
 ## A table asked for by its size.
 
-tables-ask = Una tabella di che dimensione
+tables-ask = Inserisci una tabella
 tables-ask-heading = Una tabella
-tables-ask-grid = Indica la dimensione della tabella
+tables-ask-grid = Dimensione della tabella
 tables-ask-by = { $rows } per { $columns }
 tables-ask-rows = Righe
 tables-ask-columns = Colonne
-tables-ask-put = Inseriscila
+tables-ask-put = Inserisci
 
 ## A table from a file.
 
@@ -62,15 +62,15 @@ tables-from-file = Una tabella da un file
 tables-sheet = Foglio
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Foglio { $number }
-tables-first-rows = Le prime righe, come saranno
-tables-caption = Ciò che si dice della tabella
-tables-caption-placeholder = La sua didascalia, che si può cambiare nel testo
-tables-header-row = La prima riga contiene le intestazioni
-tables-header-column = La prima colonna contiene le intestazioni
+tables-first-rows = Anteprima
+tables-caption = Didascalia
+tables-caption-placeholder = Didascalia
+tables-header-row = Riga di intestazione
+tables-header-column = Colonna di intestazione
 tables-numbers-right = Le colonne che contengono numeri sono allineate a destra.
-tables-put = Mettila nel testo
+tables-put = Inserisci
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Una tabella
+tables-choose = Scegli una tabella
 # What the files that can be chosen there are called.
 tables-files = Tabelle
 tables-unreadable = { $file } non si è potuto leggere come tabella

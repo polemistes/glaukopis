@@ -7,7 +7,7 @@ timeline-axis = Asse
 timeline-axis-dates = Date
 timeline-axis-units = Unità tue
 timeline-dates-hint = Anni, con BC dove serve: 431 BC, c. 480 BCE, 1453-05-29; mesi e secoli per ora in inglese: May 1453, 5th century BC.
-timeline-unit = Come si chiama un'unità
+timeline-unit = Nome dell'unità
 timeline-units-hint = I tempi sono numeri dell'unità: Anno 12, Giorno 3, o solo 12. Possono essere negativi.
 timeline-lanes = Corsie
 timeline-lanes-given = Ogni figlio dell'elemento in vista è una corsia, finché non scegli. Una corsia contiene ciò che è collocato nel suo ramo; la sua collocazione, se ne ha una, è l'estensione della corsia.
@@ -20,15 +20,15 @@ timeline-each-child = { $count ->
    *[other] Ciascuno dei { $count } figli una corsia
 }
 timeline-no-branches = L'elemento in vista non ha ancora nulla sotto.
-timeline-lanes-by-kind = Corsie per tipo
-timeline-lanes-by-kind-hint = Ogni elemento di un tipo una corsia a sé: ogni personaggio, ogni luogo.
+timeline-lanes-by-kind = Corsie per etichetta
+timeline-lanes-by-kind-hint = Tutti gli elementi con la stessa etichetta in una corsia a sé: ogni personaggio, ogni luogo.
 timeline-each-of-kind = Ciascuno una corsia
-timeline-chronology = Aggiungi una tavola cronologica alla mappa
+timeline-chronology = Aggiungi una tavola cronologica al documento
 timeline-chronology-title = Tavola cronologica
 timeline-chronology-when = Quando
 timeline-chronology-what = Che cosa
-timeline-chronology-made = Una tavola cronologica è stata aggiunta alla mappa
-timeline-elsewhere = Altrove nella mappa
+timeline-chronology-made = Una tavola cronologica è stata aggiunta al documento
+timeline-elsewhere = Altrove nel documento
 timeline-elsewhere-chosen = Le corsie sono scelte: ciò che non sta in nessuna di esse sta qui. Premi per scegliere di nuovo le corsie.
 timeline-ordered = In ordine, senza date
 timeline-unplaced = { $count ->
@@ -40,11 +40,11 @@ timeline-contradiction = non può essere dove dice di essere
 # Dragging what is placed, and placing what is not.
 timeline-moving = Sposta trascinando
 timeline-without = Elementi senza un tempo
-timeline-waiting-hint = Non dice ancora nulla del suo tempo: premilo per dire quando è, o trascinalo lungo la corsia per collocarlo
+timeline-waiting-hint = Nessuna datazione
 timeline-unknown = rimanda a ciò che non è collocato, o a un tempo che non si può leggere
 
 ## Saying when an element is
-when-clear = Non dirlo più
+when-clear = Togli la datazione
 when-kind = In un punto, o lungo un periodo
 when-point = In un punto
 when-span = Lungo un periodo
