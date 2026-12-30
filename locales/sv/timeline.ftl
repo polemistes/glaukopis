@@ -7,7 +7,7 @@ timeline-axis = Axel
 timeline-axis-dates = Datum
 timeline-axis-units = Egna enheter
 timeline-dates-hint = År, med f.Kr. där det behövs: 431 f.Kr., ca 480 fvt, 29 mars 1453, 1453-05-29, 29.5.1453.
-timeline-unit = Vad en enhet kallas
+timeline-unit = Enhetens namn
 timeline-units-hint = Tider är antal av enheten: År 12, Dag 3, eller bara 12. De kan vara negativa.
 timeline-lanes = Banor
 timeline-lanes-given = Varje barn till elementet i vyn är en bana, tills du väljer. En bana rymmer det som placeras i dess gren; dess egen placering, om den har någon, är banans spann.
@@ -19,15 +19,15 @@ timeline-each-child = { $count ->
    *[other] Vart och ett av { $count } barn en bana
 }
 timeline-no-branches = Elementet i vyn har inget under sig än.
-timeline-lanes-by-kind = Banor efter slag
-timeline-lanes-by-kind-hint = Varje element av ett slag en egen bana: varje person, varje plats.
+timeline-lanes-by-kind = Banor efter etikett
+timeline-lanes-by-kind-hint = Varje element som har samma etikett får en egen bana: varje person, varje plats.
 timeline-each-of-kind = Var och en en bana
-timeline-chronology = Lägg till en kronologi i kartan
+timeline-chronology = Lägg till en kronologi i dokumentet
 timeline-chronology-title = Kronologi
 timeline-chronology-when = När
 timeline-chronology-what = Vad
-timeline-chronology-made = En kronologi lades till i kartan
-timeline-elsewhere = Annorstädes i kartan
+timeline-chronology-made = En kronologi lades till i dokumentet
+timeline-elsewhere = På annat ställe i dokumentet
 timeline-elsewhere-chosen = Banorna är valda: det som inte står i någon av dem står här. Tryck för att välja banorna på nytt.
 timeline-ordered = I ordning, utan datum
 timeline-unplaced = { $count ->
@@ -38,11 +38,11 @@ timeline-contradiction = kan inte vara där det sägs vara
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flytta genom att dra
 timeline-without = Element utan tid
-timeline-waiting-hint = Säger inget om sin tid än: tryck på det för att ange när det är, eller dra det längs banan för att placera det
+timeline-waiting-hint = Ingen tidsstämpel
 timeline-unknown = hänvisar till något som inte är placerat, eller till en tid som inte kan läsas
 
 ## Saying when an element is
-when-clear = Ange inte längre
+when-clear = Ta bort tidsstämpeln
 when-kind = Vid en punkt, eller över ett spann
 when-point = Vid en punkt
 when-span = Över ett spann

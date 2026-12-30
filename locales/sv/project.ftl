@@ -1,32 +1,50 @@
 # A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
-project-list-unreadable = Projekten kunde inte läsas
+project-list-unreadable = Dokumenten kunde inte läsas
 
 ## The view of a document
 
-project-open-failed = Projektet kunde inte öppnas
+project-open-failed = Dokumentet kunde inte öppnas
 # Shown under the words above when nothing more is known of why.
-project-open-failed-detail = Projektet kunde inte öppnas.
+project-open-failed-detail = Dokumentet kunde inte öppnas.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
-project-later = Det här projektet skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna det.
+project-later = Det här dokumentet skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna det.
+# Said where a document has images or tables with captions as an earlier version wrote them.
+project-earlier = Det här dokumentet är som en tidigare version av Glaukopis skrev det, och har inte konverterats, så det kan inte öppnas. Inget i det ändras.
+# The same on a phone, which converts nothing.
+project-earlier-phone = Det här dokumentet skrevs av en tidigare version av Glaukopis. Öppna det på en dator först.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
-project-shaping-title = Projekt från en tidigare version
+project-shaping-title = Dokument från en tidigare version
 project-shaping-message = { $count ->
-    [one] Ett projekt har gjorts av en tidigare version av Glaukopis. Det konverteras till den här versionen nu, och så som det var sparas det bland sina tidigare versioner.
-   *[other] { $count } projekt har gjorts av en tidigare version av Glaukopis. De konverteras till den här versionen nu, och så som de var sparas de bland sina tidigare versioner.
+    [one] Ett dokument har gjorts av en tidigare version av Glaukopis. Det konverteras till den här versionen nu, och så som det var sparas det bland sina tidigare versioner.
+   *[other] { $count } dokument har gjorts av en tidigare version av Glaukopis. De konverteras till den här versionen nu, och så som de var sparas de bland sina tidigare versioner.
 }
 project-shaping-convert = Konvertera
 project-shaping-quit = Avsluta
 # Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
-project-shaping-looking = Går igenom projekten
+project-shaping-looking = Går igenom dokumenten
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
-project-shaping-converting = Konverterar projekten: { $done } av { $count }
-project-fetching = Hämtar projektet
+project-shaping-converting = Konverterar dokumenten: { $done } av { $count }
+# Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
+project-shaping-waiting = Väntar på dina andra datorer, så att inget som de har skickat blir utelämnat
+# Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
+project-shaping-failed-title = { $count ->
+    [one] Ett dokument kunde inte konverteras
+   *[other] { $count } dokument kunde inte konverteras
+}
+project-shaping-failed-message = { $count ->
+    [one] Det behålls som det var, och försöket görs om när det öppnas.
+   *[other] De behålls som de var, och försöket görs om när vart och ett öppnas.
+}
+project-shaping-go-on = Fortsätt
+project-fetching = Hämtar dokumentet
 project-fetching-on-the-way = Det är på väg från servern.
 project-not-saved = Inte sparat
+# Said where a document that is shown no longer cannot be written to the disk.
+project-kept-open = De senaste ändringarna i ”{ $name }” kunde inte sparas. Det förblir öppet tills de är det.
 project-redo = Gör om
-project-view-this = Den här kartans vy
+project-view-this = Det här dokumentets vy
 project-diagram = Diagram
 project-text = Text
 project-one-at-a-time = En i taget
@@ -34,27 +52,27 @@ project-side-by-side = Delad vy
 # The menu of the Split view button: what the second side shows.
 project-beside-this = Det här elementet, som diagram och text
 project-beside-element = Ett annat element…
-project-beside-project = Ett annat projekt…
+project-beside-project = Ett annat dokument…
 project-beside-element-title = Bredvid: välj ett element
 project-beside-show = Visa bredvid
-project-beside-title = Bredvid: välj ett projekt
+project-beside-title = Bredvid: välj ett dokument
 project-close-side = Stäng vyn
 project-references = Referenser
 project-pictures = Bilder
 project-side-tabs = Vad dokumentpanelen visar
-project-between-maps = Mellan de två kartorna
+project-between-maps = Mellan de två sidorna
 project-between-pictures = Mellan fönstrets sidor och bilderna
 project-between-references = Mellan fönstrets sidor och dokumentpanelen
 
 ## When the sharing ends from the other side
 
-project-unshared = Projektet delas inte längre
-project-unshared-this = Det här projektet delas inte längre
+project-unshared = Dokumentet delas inte längre
+project-unshared-this = Det här dokumentet delas inte längre
 project-left-out = Du är inte längre bland medarbetarna
 project-unshared-unfetched = Det hade inte hämtats, så inget av det finns på den här datorn.
-project-unshared-not-removed = Projektet hade inte hämtats, och kunde inte tas bort från listan över projekt
-project-unshared-kept = Den som delade det har tagit bort det från servern. Du behåller projektet som det är nu, och kan arbeta vidare med det på egen hand.
-project-left-out-kept = Du behåller projektet som det är nu, och kan arbeta vidare med det på egen hand. Det de andra skriver efter detta når inte dig.
+project-unshared-not-removed = Dokumentet hade inte hämtats, och kunde inte tas bort från dokumentlistan
+project-unshared-kept = Den som delade det har tagit bort det från servern. Du behåller dokumentet som det är nu, och kan arbeta vidare med det på egen hand.
+project-left-out-kept = Du behåller dokumentet som det är nu, och kan arbeta vidare med det på egen hand. Det de andra skriver efter detta når inte dig.
 project-understood = Uppfattat
 
 ## Files dropped on the document
@@ -86,32 +104,51 @@ project-badge-joined = { $name }, som du gått med i
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Kopiera till ”{ $name }”
 project-move-to-project = Flytta till ”{ $name }”
-project-document-into = Hämta in ett dokument i det…
+project-document-into = Hämta in en fil i det…
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Varifrån det kom…
 project-from-title = Varifrån ”{ $name }” kom
 project-copied-to = Kopierat till ”{ $name }”
 project-moved-to = Flyttat till ”{ $name }”
-project-other-projects = Andra projekt
+project-other-projects = Andra dokument
 project-send-failed = Det gick inte att skriva i ”{ $project }”. Inget ändrades här.
-project-send-no-element = Elementet finns inte längre i det projektet.
+project-send-no-element = Elementet finns inte längre i det dokumentet.
 
 ## What is done to elements, in the diagram and in the text
 
 project-write-text = Skriv dess text
 project-associate = Associera med…
-project-leave-out = Utelämna ur dokumentet
+project-leave-out = Skrivs inte ut
+# Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
+project-only-in-boxes = Bara i rutor
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Namnet som rubrik
 project-printed-usual = Som dokumentet säger
-project-printed-yes = Skrivs ut
-project-printed-no = Skrivs inte ut
+project-printed-yes = Visas
+project-printed-no = Visas inte
+# What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
+project-set-as = Sätt som
+# Of the top of a project: a part is put in under it.
+project-insert-part = Del
+project-set-as-stands = Som det står
+project-set-as-levels = Nivåer
+project-set-as-others = Andra delar
+project-set-as-more = Mer…
+project-set-as-own = En egen del…
+project-set-as-own-title = En egen del
+project-set-as-own-called = Namn
+project-set-as-own-create = Skapa
+# Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
+project-number = Nummer
+project-number-usual = Som dokumentet har det
+project-number-yes = Med nummer
+project-number-no = Utan nummer
 # Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Kopiera till
 project-cut = Klipp ut
 project-join = Slå ihop
 project-joined = { $count } element slogs ihop
-project-cut-not-removed = Det som klipptes ut klistrades in, men kunde inte tas bort från projektet det kom från
+project-cut-not-removed = Det som klipptes ut klistrades in, men kunde inte tas bort från dokumentet det kom från
 project-copy = Kopiera
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Klistra in under det
@@ -136,8 +173,8 @@ project-pick-none = Inget element heter så
 project-pick-itself = Ett element kan inte läggas i sig självt, eller i det som står under det
 project-tidy-branch = Snygga till den här grenen
 project-place-automatically = Placera automatiskt
-project-itself-stays = Själva projektet blir kvar
-project-itself-stays-detail = Radera projektet från projektlistan.
+project-itself-stays = Själva dokumentet blir kvar
+project-itself-stays-detail = Radera dokumentet från listan.
 # One element was deleted, with the elements that were under it.
 project-deleted = { $under ->
     [0] ”{ $name }” raderades
@@ -167,7 +204,7 @@ project-words = { $count ->
    *[other] { $count } ord
 }
 project-read-on = Dubbelklicka för att läsa vidare
-project-left-out-of-document = Utelämnat ur dokumentet
+project-left-out-of-document = Skrivs inte ut
 
 ## The panels at the side: the references and the pictures
 
@@ -183,17 +220,17 @@ project-edit-reference = Redigera referensen…
 project-add-references = Lägg till referenser
 project-which-references = Vilka referenser
 project-search-references = Sök referenser
-project-library-empty = Ditt bibliotek är tomt
+project-library-empty = Inga referenser än
 project-library-empty-hint = Lägg till en referens, eller importera dem du har.
 project-no-references = Inga referenser än
 project-no-references-hint = Det du hänvisar till medan du skriver listas här. För att hänvisa, välj Hänvisa över texten, eller skriv @.
 project-cited-in-heading = Hänvisad till i
-project-not-cited = Inte hänvisad till i det här projektet.
+project-not-cited = Inte hänvisad till i det här dokumentet.
 project-references-drag = Dra en referens in i en text för att hänvisa till den där, eller till ett element för att hänvisa till den i slutet av dess text.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
-    [one] { $count } i det här projektet finns inte i ditt bibliotek.
-   *[other] { $count } i det här projektet finns inte i ditt bibliotek.
+    [one] { $count } i det här dokumentet finns inte bland dina referenser.
+   *[other] { $count } i det här dokumentet finns inte bland dina referenser.
 }
 project-open-picture = Öppna…
 project-put-into-text = Sätt in den i texten
@@ -203,14 +240,14 @@ project-search-pictures = Sök bilder
 project-a-picture = En bild
 project-not-on-computer = Inte på den här datorn
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
-project-nothing-said = Inget sägs om den än
+project-nothing-said = Ingen beskrivning
 project-no-pictures = Inga bilder än
-project-no-pictures-hint = Bilderna i projektets figurer listas här. Varje bild i biblioteket finns under Alla.
-project-pictures-drag = Dra en bild in i en text för att göra en figur av den där, eller till ett element för att sätta den i slutet av dess text.
+project-no-pictures-hint = Bilderna i dokumentets texter listas här. Varje bild bland dina filer finns under Alla.
+project-pictures-drag = Dra en bild in i en text för att sätta den där, eller till ett element för att sätta den i slutet av dess text.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
-    [one] { $count } i det här projektet finns inte på den här datorn.
-   *[other] { $count } i det här projektet finns inte på den här datorn.
+    [one] { $count } i det här dokumentet finns inte på den här datorn.
+   *[other] { $count } i det här dokumentet finns inte på den här datorn.
 }
 
 ## Shared by the diagram and the text
@@ -222,8 +259,8 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } är här
-project-link-placeholder = Hur de hänger ihop
-project-link-label = Associationens etikett
+project-link-placeholder = Ord
+project-link-label = Associationens ord
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Pil
 project-link-arrow-none = Ingen
@@ -277,7 +314,7 @@ status-words-written = { $count ->
     [one] { $count } ord skrivet
    *[other] { $count } ord skrivna
 }
-status-progress = Hur långt kartan har kommit
+status-progress = Framsteg
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.
@@ -294,6 +331,8 @@ project-badge-refused = servern tar inte emot de senaste ändringarna
 # The buttons in the bar of a side that print and export its document, whether the typesetting pane is open or not.
 project-bar-print = Skriv ut…
 project-bar-export = Exportera…
+# Beside Print… in More: the document printed as a booklet, the pages two to a sheet, folded and stapled.
+project-bar-print-booklet = Skriv ut som ett häfte…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = Bryter om sidorna…
 
@@ -302,6 +341,10 @@ project-print-setting = Bryter om sidorna…
 project-add-child = Lägg till underelement
 project-add-sibling = Lägg till element på samma nivå
 project-delete-promote = Radera och flytta upp underelementen
+# An element deleted, and what is under its name kept: the text at the end of what stands before it,
+# the sub-elements one level up.
+project-delete-keep-text = Radera, behåll texten
+project-delete-keep-all = Radera, behåll texten och underelementen
 project-delete-with = Radera med underelementen
 
 ## A file shown in a side of the window (2026-10-26).
@@ -313,14 +356,17 @@ project-show-file-named = Visa ”{ $name }”
 project-document-of-other = Den andra sidans dokument
 
 # One place for files (ADR 0070): what the list of all the images says where there are none.
-project-library-no-images = Biblioteket har inga bilder
+project-library-no-images = Det finns inga bilder bland dina filer
 project-library-no-images-hint = Lägg till bilder från filer, eller släpp dem på en text.
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-project-beside-tabs = Projektets flikar
+project-beside-tabs = Dokumentets flikar
+project-beside-surface = En yta
 
 # An element that is typeset by itself, with pages of its own.
 # In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
-project-make-document = Gör detta till dokumentet
+project-make-document = Bryt om härifrån
+# In the same menu: what is written in a new box on the pages goes in this element. Checked where it does.
+project-new-texts-here = Nya texter hit
 # The sign of such an element, in the path, the list and the diagram.
-project-the-document = Dokumentet
+project-the-document = Bryt om härifrån

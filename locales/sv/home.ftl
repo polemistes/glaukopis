@@ -1,43 +1,48 @@
 # The documents: the list of them, and what is done with them.
 
-home-join = Gå med i ett delat projekt
-home-from-document = Ett projekt av ett dokument…
-home-new = Nytt projekt
+home-join = Gå med i ett delat dokument
+home-from-document = Importera ett dokument…
+home-new = Nytt dokument
 
 ## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
 # Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = Mer
-home-search = Hitta ett projekt
+home-search = Hitta ett dokument
 # The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
-home-search-what = Vad det söks i
-home-search-last = Sök i det senaste projektet
-home-search-none = Inget projekt heter så.
-home-list-none = Det finns inga projekt.
+home-search-what = Sök i
+home-search-last = Sök i det senaste dokumentet
+home-search-none = Inget dokument heter så.
+home-list-none = Det finns inga dokument.
 
 ## Folders of documents
 
 home-new-folder = Ny mapp
 home-folder-rename-title = Byt namn på mappen
-home-folder-name-placeholder = Vad mappen rymmer
+home-folder-name-placeholder = Mappens namn
 home-folder-name-missing = Ge mappen ett namn.
 home-menu-move = Flytta till mapp
 home-menu-out = Ut ur mapparna
 home-folder-open-at-start = Utfälld vid start
 home-folder-delete-title = Radera mappen ”{ $name }”?
-home-folder-delete-message = Mapparna och projekten i den behålls: de flyttas upp dit mappen var.
+home-folder-delete-message = Mapparna och dokumenten i den behålls: de flyttas upp dit mappen var.
 home-folder-delete-confirm = Radera mappen
 home-folder-failed = Det kunde inte göras med mappen
 home-moved-to = ”{ $name }” flyttades till { $folder }
 home-moved-out = ”{ $name }” ligger inte i någon mapp nu
-home-move-failed = Projektet kunde inte flyttas
+home-move-failed = Dokumentet kunde inte flyttas
 
 ## The pane at the left, which shows one of three lists
-home-pane = Projektlistan
+
+home-lists = Dokument, referenser och filer
+home-list-documents = Dokument
+home-list-references = Referenser
+home-list-files = Filer
+home-pane = Dokumentlistan
 # On the button that shows the pane at the left, or hides it.
-home-pane-toggle = Projektlistan
-home-pane-between = Mellan projektlistan och projektet
+home-pane-toggle = Listan
+home-pane-between = Mellan listan och vyn
 # On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
 # Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = Det är öppet nu
@@ -47,7 +52,7 @@ home-enter-beside = Gå in bredvid
 home-enter = Gå in
 home-open = Öppna
 home-close = Stäng
-home-new-menu = Nytt projekt eller ny mapp, eller gå med i eller öppna ett projekt
+home-new-menu = Nytt dokument eller ny mapp, eller gå med i eller öppna ett dokument
 home-start-recent = Senast öppnade
 home-fold = Fäll ihop
 home-unfold = Fäll ut
@@ -64,33 +69,33 @@ home-tree-empty = Inget i det än
 # The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
 # The corner of the folder at the centre: up to what holds it.
 # The menus of the map and of a folder on it: a new one made here, its name written in place.
-home-owl-new-project = Nytt projekt här
+home-owl-new-project = Nytt dokument här
 home-owl-new-folder = Ny mapp här
 
 # The bar over the map, at a folder: what holds it.
 
 ## A map of the documents
 
-home-map-menu = Ett projekt av alla projekt…
-home-map-title = Ett projekt av alla projekt
-home-map-about = Ett nytt projekt: mapparna som element, och under varje mapp projekten i den.
-home-map-name-default = Projekt
-home-map-what = Vad kartan rymmer
+home-map-menu = Ett dokument av alla dokument…
+home-map-title = Ett dokument av alla dokument
+home-map-about = Ett nytt dokument: mapparna som element, och under varje mapp dokumenten i den.
+home-map-name-default = Dokument
+home-map-what = Vad dokumentet rymmer
 home-map-names = Bara namnen
-home-map-names-hint = Ett element för varje projekt, med dess beskrivning som text.
+home-map-names-hint = Ett element för varje dokument, med dess beskrivning som text.
 home-map-everything = Med allt som finns i dem
-home-map-everything-hint = Under varje projekt alla dess element, med namn och texter.
-home-map-note = Källhänvisningarna behåller sina referenser. En korshänvisning till en figur eller en del pekar på inget i det nya projektet, och kommentarerna följer inte med.
+home-map-everything-hint = Under varje dokument alla dess element, med namn och texter.
+home-map-note = Källhänvisningarna behåller sina referenser. En korshänvisning till en bild, en tabell eller en del pekar på inget i det nya dokumentet, och kommentarerna följer inte med.
 home-map-reading = Läser ”{ $name }”…
-home-map-working = Gör kartan…
-home-map-make = Gör kartan
-home-map-failed = Kartan över projekten kunde inte göras
+home-map-working = Gör dokumentet…
+home-map-make = Gör dokumentet
+home-map-failed = Dokumentet kunde inte göras
 
 ## When there are none yet
 
 home-welcome = Välkommen till Glaukopis
 home-welcome-text = Ett idéorienterat skrivprogram
-home-begin = Börja ett projekt
+home-begin = Börja ett dokument
 
 ## A document in the list
 
@@ -98,8 +103,8 @@ home-begin = Börja ett projekt
 # The button that opens the menu of a document.
 home-more-for = Mer för { $name }
 home-deleted-projects = { $count ->
-    [one] { $count } raderat projekt
-   *[other] { $count } raderade projekt
+    [one] { $count } raderat dokument
+   *[other] { $count } raderade dokument
 }
 
 ## The menu of a document
@@ -112,11 +117,11 @@ home-menu-save-org = Exportera som Org…
 
 ## Naming a document
 
-home-rename-title = Byt namn på projektet
-home-duplicate-title = Kopiera projektet
+home-rename-title = Byt namn på dokumentet
+home-duplicate-title = Duplicera dokumentet
 home-name = Namn
-home-name-placeholder = Arbetstiteln på boken eller artikeln
-home-name-missing = Ge projektet ett namn.
+home-name-placeholder = Namn
+home-name-missing = Ge dokumentet ett namn.
 home-create = Skapa
 home-duplicate = Kopiera
 # The name a copy of a document is given, until it is given another.
@@ -126,30 +131,32 @@ home-failed = Det gick inte.
 ## Deleting a document
 
 home-delete-title = Radera ”{ $name }”?
-home-delete-message = Projektet flyttas till Glaukopis papperskorg, varifrån det kan återställas. Dina referenser rörs inte.
-home-delete-owner = Projektet flyttas till Glaukopis papperskorg, varifrån det kan återställas. Det blir kvar på servern och hos dem du delar det med; för att ta bort det från servern, öppna det och sluta dela det först.
-home-delete-member = Projektet flyttas till Glaukopis papperskorg, varifrån det kan återställas. De andra behåller sitt.
-home-delete-confirm = Radera projektet
+home-delete-message = Dokumentet flyttas till Glaukopis papperskorg, varifrån det kan återställas. Dina referenser rörs inte.
+# On the phone, which keeps no trash of its own: the trash is on the computers.
+home-delete-message-phone = Dokumentet flyttas till Glaukopis papperskorg på dina datorer, varifrån det kan återställas.
+home-delete-owner = Dokumentet flyttas till Glaukopis papperskorg, varifrån det kan återställas. Det blir kvar på servern och hos dem du delar det med; för att ta bort det från servern, öppna det och sluta dela det först.
+home-delete-member = Dokumentet flyttas till Glaukopis papperskorg, varifrån det kan återställas. De andra behåller sitt.
+home-delete-confirm = Radera dokumentet
 home-deleted = ”{ $name }” flyttades till papperskorgen
-home-delete-failed = Projektet kunde inte raderas
+home-delete-failed = Dokumentet kunde inte raderas
 
 ## The trash
 
-home-trash-title = Raderade projekt
+home-trash-title = Raderade dokument
 home-trash-none = Det finns inga.
 home-deleted-ago = Raderat { $ago }
 home-restore = Återställ
-home-restored = ”{ $name }” är tillbaka bland projekten
-home-restore-failed = Projektet kunde inte återställas
+home-restored = ”{ $name }” är tillbaka bland dokumenten
+home-restore-failed = Dokumentet kunde inte återställas
 home-purge = Ta bort för gott
 home-purge-title = Ta bort ”{ $name }” för gott?
-home-purge-message = Det projektet rymmer kan inte återställas efter detta. Dina referenser rörs inte.
-home-purge-failed = Projektet kunde inte tas bort
+home-purge-message = Det dokumentet rymmer kan inte återställas efter detta. Dina referenser rörs inte.
+home-purge-failed = Dokumentet kunde inte tas bort
 
 ## Earlier versions of a document
 
 home-history-title = Tidigare versioner
-home-history-about = Av ”{ $name }”. En version öppnas som ett eget projekt; det här förblir som det är.
+home-history-about = Av ”{ $name }”. En version öppnas som ett eget dokument; det här förblir som det är.
 home-history-none = Ingen har sparats än. En version sparas då och då medan du arbetar: tätt för det som är nytt, glesare för det som är gammalt.
 home-history-open = Öppna en kopia
 # The name of the document an earlier version is opened as; "day" is the day it was kept.
@@ -159,48 +166,48 @@ home-history-open-failed = Den versionen kunde inte öppnas
 
 ## A document as one file
 
-home-file-open = Importera en projektfil…
-home-file-open-title = Importera en projektfil
+home-file-open = Importera en Glaukopis-fil…
+home-file-open-title = Importera en Glaukopis-fil
 # The kind of file, in the dialog that asks for one.
-home-file-filter = Glaukopis-projekt
-home-file-save-title = Exportera projektet som en fil
+home-file-filter = Glaukopis-dokument
+home-file-save-title = Exportera dokumentet som en fil
 home-file-saved = ”{ $name }” exporterades som en fil
 # Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Exportera ”{ $name }”
-home-whence = Ta med varifrån saker kom
+home-whence = Ta med källor och metadata
 home-whence-export = Exportera
-home-file-save-failed = Projektet kunde inte exporteras som en fil
-home-file-open-failed = Projektfilen kunde inte importeras
+home-file-save-failed = Dokumentet kunde inte exporteras som en fil
+home-file-open-failed = Dokumentfilen kunde inte importeras
 home-file-opened = ”{ $name }” gjordes av filen
 home-file-opened-added = ”{ $name }” gjordes av filen. { $count ->
     [one] Ett verk
    *[other] { $count } verk
-} lades till i ditt bibliotek.
+} lades till bland dina referenser.
 home-file-problems = { $count ->
-    [one] Ett verk kunde inte hämtas in i ditt bibliotek. Det hänvisas till som det var i filen.
-   *[other] { $count } verk kunde inte hämtas in i ditt bibliotek. De hänvisas till som de var i filen.
+    [one] Ett verk kunde inte hämtas in bland dina referenser. Det hänvisas till som det var i filen.
+   *[other] { $count } verk kunde inte hämtas in bland dina referenser. De hänvisas till som de var i filen.
 }
 # The dialog that asks what is to be done with the works a document file cites.
-home-file-references-title = Verken som projektet hänvisar till
-home-file-references-about = Innan ”{ $name }” görs: de här verken finns i ditt bibliotek, men inte som de är i filen.
+home-file-references-title = Verk som hänvisas till
+home-file-references-about = Innan ”{ $name }” görs: du har de här verken bland dina referenser, men inte som de är i filen.
 home-file-in-file = I filen
-home-file-same-id = I ditt bibliotek som samma post, men skriven på ett annat sätt
-home-file-merged = I ditt bibliotek, sammanslagen med den här
-home-file-what-to-do = Vad som ska göras med det
-home-file-keep-library = Behåll ditt biblioteks
-home-file-take-file = Ta in filens i ditt bibliotek
+home-file-same-id = Skiljer sig från din referens
+home-file-merged = Bland dina referenser, sammanslagen med den här
+home-file-what-to-do = Åtgärd
+home-file-keep-library = Behåll din
+home-file-take-file = Ta filens
 home-file-keep-both = Behåll båda
-home-file-cite-library = Hänvisa till ditt biblioteks
+home-file-cite-library = Hänvisa till din
 home-file-add-another = Lägg till filens som ett annat verk
 home-file-same = { $count ->
-    [one] Ett verk finns i ditt bibliotek som det är i filen.
-   *[other] { $count } verk finns i ditt bibliotek som de är i filen.
+    [one] Ett verk finns bland dina referenser som det är i filen.
+   *[other] { $count } verk finns bland dina referenser som de är i filen.
 }
 home-file-added = { $count ->
-    [one] Ett verk finns inte i ditt bibliotek, och läggs till i det.
-   *[other] { $count } verk finns inte i ditt bibliotek, och läggs till i det.
+    [one] Ett verk finns inte bland dina referenser, och läggs till bland dem.
+   *[other] { $count } verk finns inte bland dina referenser, och läggs till bland dem.
 }
-home-file-make = Gör projektet
+home-file-make = Gör dokumentet
 
 ## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
@@ -209,9 +216,18 @@ home-org-open-title = Importera en Org-fil
 # The kind of file, in the dialog that asks for one.
 home-org-filter = Org-fil
 home-org-open-failed = Org-filen kunde inte importeras
-home-org-save-title = Välj mappen där projektet ska exporteras som Org
+# Said after an Org file was imported that cites works by keys that none of the references has.
+home-org-loose = { $count ->
+    [one] Det har en lös källhänvisning.
+   *[other] Det har { $count } lösa källhänvisningar.
+}
+home-org-save-title = Välj mappen där dokumentet ska exporteras som Org
+# Asked where the folder has files of the same names; $files: project.org, references.bib.
+home-org-replace-title = Ersätt { $files }?
+home-org-replace-message = Mappen har redan detta, och det går förlorat.
+home-org-replace = Ersätt
 home-org-saved = ”{ $name }” exporterades som Org
-home-org-save-failed = Projektet kunde inte exporteras som Org
+home-org-save-failed = Dokumentet kunde inte exporteras som Org
 
 ## Changes of the home undone and done again
 home-redo = Gör om
@@ -236,20 +252,21 @@ home-deleted-many = { $count ->
     [one] { $count } sak raderades
    *[other] { $count } saker raderades
 }
-home-not-in-trash = Projektet ligger inte längre i papperskorgen.
+home-not-in-trash = Dokumentet ligger inte längre i papperskorgen.
 home-folders-delete-title = { $count ->
     [one] Radera { $count } mapp?
    *[other] Radera { $count } mappar?
 }
-home-folders-delete-message = Mapparna och projekten i dem behålls: de flyttas upp dit mapparna var.
+home-folders-delete-message = Mapparna och dokumenten i dem behålls: de flyttas upp dit mapparna var.
 home-folders-delete-confirm = Radera mapparna
 home-delete-many-title = { $count ->
-    [one] Radera { $count } projekt?
-   *[other] Radera { $count } projekt?
+    [one] Radera { $count } dokument?
+   *[other] Radera { $count } dokument?
 }
-home-delete-many-message = Projekten flyttas till Glaukopis papperskorg, varifrån de kan återställas. Dina referenser rörs inte.
-home-delete-many-shared = Projekten flyttas till Glaukopis papperskorg, varifrån de kan återställas. De du delar blir kvar på servern och hos de andra.
-home-delete-many-confirm = Radera projekten
+home-delete-many-message = Dokumenten flyttas till Glaukopis papperskorg, varifrån de kan återställas. Dina referenser rörs inte.
+home-delete-many-message-phone = Dokumenten flyttas till Glaukopis papperskorg på dina datorer, varifrån de kan återställas.
+home-delete-many-shared = Dokumenten flyttas till Glaukopis papperskorg, varifrån de kan återställas. De du delar blir kvar på servern och hos de andra.
+home-delete-many-confirm = Radera dokumenten
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
 
@@ -264,17 +281,17 @@ home-mindmap-open-title = Importera en tankekarta
 home-mindmap-filter = Tankekarta (Freeplane, FreeMind, XMind)
 home-mindmap-open-failed = Tankekartan kunde inte importeras
 home-menu-save-mindmap = Exportera som en tankekarta…
-home-mindmap-save-title = Exportera projektet som en tankekarta
+home-mindmap-save-title = Exportera dokumentet som en tankekarta
 home-mindmap-filter-freeplane = Freeplane och FreeMind
 home-mindmap-filter-xmind = XMind
 home-mindmap-filter-opml = OPML
 home-mindmap-saved = ”{ $name }” exporterades som en tankekarta
-home-mindmap-save-failed = Projektet kunde inte exporteras som en tankekarta
+home-mindmap-save-failed = Dokumentet kunde inte exporteras som en tankekarta
 home-mindmap-not-a-map = ”{ $name }” är inte en tankekarta från Freeplane, FreeMind eller XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = En del av det tankekartan rymmer har ingen plats i ett projekt, och utelämnades:
+home-mindmap-left-out = En del av det tankekartan rymmer har ingen plats i ett dokument, och utelämnades:
 # Said over the lines below, after a document was saved as a mind map.
-home-mindmap-left-out-saving = En del av det projektet rymmer har ingen plats i en tankekarta, och utelämnades:
+home-mindmap-left-out-saving = En del av det dokumentet rymmer har ingen plats i en tankekarta, och utelämnades:
 home-mindmap-left-out-images = { $count ->
     [one] En bild
    *[other] { $count } bilder
@@ -309,8 +326,8 @@ home-mindmap-left-out-attributes = { $count ->
    *[other] { $count } andra attribut än Kind, Time och Left out
 }
 home-mindmap-left-out-labels = { $count ->
-    [one] En etikett efter den första, som blev slaget
-   *[other] { $count } etiketter efter den första, som blev slaget
+    [one] En etikett efter den första, som blev delen
+   *[other] { $count } etiketter efter den första, som blev delen
 }
 home-mindmap-left-out-times = { $count ->
     [one] En tidsangivelse som inte kunde läsas
@@ -321,8 +338,8 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } associationer till ämnen som inte finns där
 }
 home-mindmap-left-out-references = { $count ->
-    [one] En korshänvisning till en figur eller en del, som inte pekar på något där
-   *[other] { $count } korshänvisningar till figurer eller delar, som inte pekar på något där
+    [one] En korshänvisning till en bild, en tabell eller en del, som inte pekar på något där
+   *[other] { $count } korshänvisningar till bilder, tabeller eller delar, som inte pekar på något där
 }
 
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
@@ -346,4 +363,32 @@ home-open-window = Öppna i nytt fönster
 
 ## A document, or elements of one, dropped on the row of another document or of one of its elements
 
+# Asked before a whole document is moved into another. $name is the document dragged, $into the document it was dropped in.
+home-into-title = Flytta ”{ $name }” in i ”{ $into }”?
+home-into-message = Det blir ett element där, med allt som står under det, och är inte längre ett eget dokument. Dokumentet läggs i papperskorgen, varifrån det kan återställas.
+home-into-confirm = Flytta
+# Said where a shared document was dragged into another: it is not moved.
+home-into-shared-title = ”{ $name }” kan inte flyttas in i ett annat dokument
+home-into-shared-message = Det är delat, och andra skriver i det. Håll ner Ctrl medan du drar för att kopiera det.
+# Said after it was done, with Undo. $name is a document or an element, $into a document.
+home-moved-into = ”{ $name }” flyttades in i ”{ $into }”
+home-copied-into = ”{ $name }” kopierades in i ”{ $into }”
+home-moved-many-into = { $count } element flyttades in i ”{ $into }”
+home-copied-many-into = { $count } element kopierades in i ”{ $into }”
+
 ## The Inbox: the folder that is always there, in which what comes from outside is put as documents
+
+home-inbox = Inkorg
+# In the menu of the Inbox and of each folder in it, ticked on the one that receives what comes from outside.
+home-receive-here = Ta emot här
+# On the row of the folder that receives.
+home-receives = Tar emot
+# Said after elements were dropped on a folder, with Undo: each is a document of its own there.
+home-document-of = ”{ $name }” är nu ett dokument i { $folder }
+home-documents-of = { $count } dokument gjordes i { $folder }
+# In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
+home-add-files = Lägg till filer…
+# The title of the system's dialog in which the files are chosen.
+home-add-files-title = Lägg till filer
+# In the menu of the Inbox: the notes of another program, each made a document.
+home-import-notes = Importera anteckningar…

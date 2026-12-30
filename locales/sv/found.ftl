@@ -54,7 +54,7 @@ found-sure-none = Ingen träff
 
 found-by-zotero = Gjord av Zotero
 found-by-mendeley = Mendeley
-found-by-key = Referensnyckel
+found-by-key = Hänvisningsnyckel
 found-by-form = Ser ut som en källhänvisning
 
 ## The citation that is to be made.

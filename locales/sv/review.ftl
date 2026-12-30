@@ -25,7 +25,7 @@ review-working = Räknar ut ändringarna…
 review-failed = Ändringarna kunde inte räknas ut.
 review-nothing = Inget kvar att granska
 review-nothing-text = Varje ändring de andra har gjort sedan dess har godtagits.
-review-list = Den här kartans ändringar
+review-list = Ändringarna
 
 ## What a change is.
 
@@ -33,14 +33,17 @@ review-kind-changed = Ändrat
 review-kind-added = Ny text
 review-kind-removed = Raderad text
 review-kind-moved = Flyttat
+review-kind-divided = Delat
+review-kind-joined = Sammanslaget
 review-kind-object = { $what ->
-    [figure] Figur
+    [figure] Bild
     [table] Tabell
     [equation] Ekvation
     [citation] Källhänvisning
     [math] Formel
     [footnote] Not
     [crossref] Korshänvisning
+    [place] Nummer
    *[other] Något som inte är text
 }
 review-kind-put-in = { $what } insatt
@@ -52,9 +55,20 @@ review-element-moved = Element flyttat
 review-element-heading = Skrivs ut som rubrik
 review-element-no-heading = Skrivs inte längre ut som rubrik
 review-element-printed-usual = Namnet skrivs ut som dokumentet säger
-review-element-excluded = Utelämnat ur dokumentet
-review-element-included = Återinsatt i dokumentet
+review-element-excluded = Skrivs inte längre ut
+review-element-included = Skrivs ut igen
+review-element-only-in-boxes = Bara i rutor från och med nu
+review-element-not-only-in-boxes = Inte längre bara i rutor
 review-element-other = Element ändrat
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Numreringen ”{ $name }” tillagd
+review-numbering-removed = Numreringen ”{ $name }” raderad
+review-numbering-changed = Numreringen ”{ $name }” ändrad
+# For an element and what is under it.
+review-numbering-off = Numreringen ”{ $name }” avslagen
+review-numbering-on = Numreringen ”{ $name }” påslagen
+review-numbering-turned = Numreringen ”{ $name }” startad eller stoppad i texten
+review-numbering-ordered = Numreringarna i en annan ordning
 # Where a change is: the name of the element.
 review-in = I ”{ $element }”
 review-moved-from = Från ”{ $element }”
@@ -72,7 +86,8 @@ review-was-under = Var under ”{ $element }”
 review-accept = Godta
 review-reject = Avvisa
 review-later = Senare
-review-previous = Den förra
+review-previous = Föregående ändring
+review-rejected-elsewhere = Ett element som raderades återställs från historiken, och en cell med sin tabell.
 review-versions = Dess historik
 review-versions-count = { $count ->
     [one] En version
@@ -87,7 +102,7 @@ review-use-version = Använd den här versionen
 
 ## Without the history.
 
-review-no-history = Historiken för det här projektet förs inte
-review-no-history-text = Ändringar granskas utifrån projektets historik, som säger vem som ändrade vad, och när. Den förs från det ögonblick den slås på.
+review-no-history = Historiken för det här dokumentet förs inte
+review-no-history-text = Ändringar granskas utifrån dokumentets historik, som säger vem som ändrade vad, och när. Den förs från det ögonblick den slås på.
 review-turn-on = För historik
-review-turn-on-elsewhere = Den slås på med projektets historik.
+review-turn-on-elsewhere = Den slås på med dokumentets historik.

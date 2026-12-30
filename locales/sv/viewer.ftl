@@ -9,16 +9,16 @@ viewer-go-to-page = Gå till sida
 viewer-fit-width = Anpassa till bredden
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Den här sidan kunde inte ritas: { $why }
-viewer-not-found = Filen finns inte längre i biblioteket.
+viewer-not-found = Filen finns inte längre bland dina filer.
 viewer-locked = Filen är låst med ett lösenord och kan inte visas.
 viewer-not-shown = Den här typen av fil kan inte visas här: öppna den i ett annat program.
 viewer-loading = Öppnar filen…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = Hela bilden i vyn
+viewer-fit-image = Anpassa till vyn
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, i procent
 viewer-zoom-choose = Välj zoom
-viewer-files-menu = Bibliotekets filer
+viewer-files-menu = Filer
 viewer-files-search = Hitta en fil
 viewer-tree-empty = Inget här än
 
@@ -35,7 +35,7 @@ viewer-edit-saturation = Mättnad
 # How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent } %
 # Puts one slider back at 100 %.
-viewer-edit-as-it-was = Som den var
+viewer-edit-as-it-was = Återställ
 viewer-edit-start-again = Börja om
 viewer-edit-keep = Spara som en ny fil
 # Where the image edited is the picture of an element, which the edited image takes the place of.
@@ -59,13 +59,13 @@ viewer-tab-menu = Flikens meny
 viewer-tab-close = Stäng fliken
 viewer-tab-close-others = Stäng de andra flikarna
 viewer-tab-again = Öppna igen i en ny flik
-viewer-tab-in-library = Visa i biblioteket
-viewer-tab-gone = Inte längre i biblioteket
+viewer-tab-in-library = Visa i Filer
+viewer-tab-gone = Inte längre bland dina filer
 viewer-tabs-none = Inga filer här än
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Flikarna i { $name }
 viewer-places = Bokmärken och innehåll
-viewer-bookmark-here = Sätt ett bokmärke här
+viewer-bookmark-here = Lägg till bokmärke
 viewer-bookmarks = Bokmärken
 viewer-bookmarks-none = Inga bokmärken än
 # The default name of a bookmark, and the small page said beside one.
@@ -75,7 +75,10 @@ viewer-bookmark-rename = Byt namn
 viewer-bookmark-remove = Ta bort
 viewer-bookmark-not-kept = Bokmärkena kunde inte sparas
 viewer-contents = Innehåll
-viewer-contents-none = Filen har ingen egen innehållsförteckning
+viewer-contents-none = Ingen innehållsförteckning
+
+# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+viewer-back = Tillbaka
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -96,6 +99,9 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Stoppa
 viewer-print-failed = Sidorna kunde inte ritas för utskrift
+
+# The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
+viewer-to-notebook = Till Inkorgen
 # The pages while a part of one is being marked.
 viewer-mark-part = Markera en del av sidan
 # The menu at the button, where the file belongs to more than one reference.
@@ -103,7 +109,7 @@ viewer-to-notebook-which = Vilken referens?
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = Dela
-viewer-edit-split-line = Linjen som bilden delas längs
+viewer-edit-split-line = Delningslinje
 viewer-edit-split-order = Sidornas ordning
 viewer-edit-split-left-first = Vänstra sidan först
 viewer-edit-split-right-first = Högra sidan först
@@ -112,6 +118,8 @@ viewer-edit-cut-none = Inget
 viewer-edit-cut-little = Lite
 viewer-edit-cut-more = Mer
 viewer-edit-keep-split = Spara som två filer
+# Where the image split is the picture of an element, which the two take the place of, each an element.
+viewer-edit-keep-split-in-place = Spara som två bilder
 viewer-edit-split-kept = Bilden är delad i två filer
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -119,3 +127,6 @@ viewer-edit-straighten = Räta upp
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Hitta
 viewer-edit-no-lines = Inga textrader hittades
+
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
+viewer-edit-keep-all = Spara för alla

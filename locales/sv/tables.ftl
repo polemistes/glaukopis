@@ -27,32 +27,32 @@ tables-column-remove = Ta bort kolumnen
 tables-join = Slå ihop cellerna
 tables-split = Dela cellen
 tables-headings = Rubriker
-tables-first-row-headings = Första raden är rubriker
-tables-first-column-headings = Första kolumnen är rubriker
-tables-cell-stands = Det cellen innehåller står
-tables-left = Till vänster
-tables-middle = I mitten
-tables-right = Till höger
-tables-the-table = Tabellen…
+tables-first-row-headings = Rubrikrad
+tables-first-column-headings = Rubrikkolumn
+tables-cell-stands = Justering
+tables-left = Vänster
+tables-middle = Centrerat
+tables-right = Höger
+tables-the-table = Tabellegenskaper…
 tables-remove = Ta bort tabellen
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Bredd
-tables-width-needed = Som den behöver
+tables-width-needed = Automatisk
 tables-width-half = Hälften
 tables-width-three-quarters = Tre fjärdedelar
 tables-width-whole = Hela
 
 ## A table asked for by its size.
 
-tables-ask = En tabell av vilken storlek
+tables-ask = Infoga tabell
 tables-ask-heading = En tabell
-tables-ask-grid = Peka på tabellens storlek
+tables-ask-grid = Tabellstorlek
 tables-ask-by = { $rows } gånger { $columns }
 tables-ask-rows = Rader
 tables-ask-columns = Kolumner
-tables-ask-put = Sätt in den
+tables-ask-put = Infoga
 
 ## A table from a file.
 
@@ -60,15 +60,15 @@ tables-from-file = En tabell från en fil
 tables-sheet = Blad
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Blad { $number }
-tables-first-rows = De första raderna, som de kommer att bli
-tables-caption = Vad som sägs om tabellen
-tables-caption-placeholder = Dess tabelltext, som kan ändras i texten
-tables-header-row = Första raden innehåller rubrikerna
-tables-header-column = Första kolumnen innehåller rubrikerna
+tables-first-rows = Förhandsvisning
+tables-caption = Tabelltext
+tables-caption-placeholder = Tabelltext
+tables-header-row = Rubrikrad
+tables-header-column = Rubrikkolumn
 tables-numbers-right = Kolumner som innehåller tal sätts till höger.
-tables-put = Sätt in den i texten
+tables-put = Infoga
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = En tabell
+tables-choose = Välj en tabell
 # What the files that can be chosen there are called.
 tables-files = Tabeller
 tables-unreadable = { $file } kunde inte läsas som en tabell

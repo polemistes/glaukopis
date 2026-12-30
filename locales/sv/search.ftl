@@ -7,7 +7,7 @@ search-find = Sök
 search-replace-with = Ersätt med
 search-replace = Ersätt
 search-replace-all = Ersätt alla
-search-previous = Den förra
+search-previous = Föregående
 search-next = Nästa
 search-close = Stäng sökningen
 search-show-replace = Ersätt också
@@ -28,24 +28,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Stora bokstäver som de är skrivna
+search-case = Matcha versaler/gemener
 search-whole-words = Bara hela ord
-search-accents = Bokstäver med och utan accent lika
+search-accents = Ignorera accenter
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Ett reguljärt uttryck: \n är en radbrytning inom ett stycke, \p en styckebrytning
 search-selection = Bara i den markerade texten
 search-selection-none = Markera text först, för att söka bara i den
 search-labels = Källhänvisningar, formler och korshänvisningar också
-search-labels-outside = Det som står utanför texterna också
+search-labels-outside = Källhänvisningar, formler och korshänvisningar också
 
 ## The search through everything
 
-search-everything-field = Sök i projekten
-search-last-project = Det senaste projektet
-search-all-projects = Alla projekt
+search-everything-field = Sök i dokumenten
+search-last-project = Det senaste dokumentet
+search-all-projects = Alla dokument
 search-reading = Läser { $name }…
-search-no-projects = Det finns inga projekt att söka i.
+search-no-projects = Det finns inga dokument att söka i.
 search-more = { $count ->
     [one] och en till
    *[other] och { $count } till
@@ -54,12 +54,12 @@ search-everything-found = { $count ->
     [one] En träff
    *[other] { $count } träffar
 } { $projects ->
-    [one] i ett projekt
-   *[other] i { $projects } projekt
+    [one] i ett dokument
+   *[other] i { $projects } dokument
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Associationen { $ends }
-search-where-note = Vad du tycker om { $work }
+search-where-note = Anteckning om { $work }
 # Said before what was found in a note.
 search-in-note = not
 search-untitled = Utan titel
