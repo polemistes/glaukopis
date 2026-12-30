@@ -75,4 +75,4 @@ sync-apart-show = Mostrar los cambios
 sync-apart-no-history = Su historial no se guarda, así que no se pueden mostrar los cambios. El documento como estaba antes se encuentra entre sus versiones anteriores.
 sync-apart-earlier = Versiones anteriores
 # The moment the review of such a document goes from, as the review names it: Since “the devices met”.
-sync-apart-moment = que los dispositivos se encontraron
+sync-apart-moment = el encuentro de los dispositivos
