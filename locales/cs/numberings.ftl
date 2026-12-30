@@ -13,7 +13,7 @@ numberings-of-type = Z typu dokumentu
 # Lets go of what the document says otherwise of a numbering of its type.
 numberings-as-type = Podle typu dokumentu
 # What can be done with one of the list.
-numberings-menu = Další pro { $name }
+numberings-menu = Další možnosti: { $name }
 numberings-up = Posunout nahoru
 numberings-down = Posunout dolů
 
@@ -49,7 +49,7 @@ numberings-name = Název
 # The element that has it: it holds for that and all that is under it.
 numberings-belongs = Patří k prvku
 # Which of them are counted.
-numberings-kinds = Druhy odstavce
+numberings-kinds = Druhy odstavců
 # Among the kinds of paragraph: the names of elements.
 numberings-headings = Nadpisy
 # Among the kinds of paragraph: what stands in tables.

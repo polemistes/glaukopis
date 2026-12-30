@@ -50,7 +50,11 @@ files-taken-in = { $count ->
     [few] Přidány { $count } soubory
    *[other] Přidáno { $count } souborů
 }
-files-same = { $count } už tu bylo
+files-same = { $count ->
+    [one] { $count } už tu byl
+    [few] { $count } už tu byly
+   *[other] { $count } už tu bylo
+}
 files-folders-made = { $count ->
     [one] vytvořena jedna složka
     [few] vytvořeny { $count } složky
@@ -261,7 +265,11 @@ files-choose-search = Hledat podle autora, názvu nebo roku
 files-choose-references = Záznamy
 files-choose-none = Žádný záznam tato slova nemá.
 files-choose-empty = Zatím nemáte žádné záznamy.
-files-choose-more = … a { $count } dalších: najdete je hledáním
+files-choose-more = { $count ->
+    [one] … a { $count } další: najdete ho hledáním
+    [few] … a { $count } další: najdete je hledáním
+   *[other] … a { $count } dalších: najdete je hledáním
+}
 files-choose-files = Soubory
 files-choose-files-search = Hledat podle názvu nebo podle díla, k němuž soubor patří
 files-choose-files-none = Žádný soubor neodpovídá
@@ -272,9 +280,9 @@ files-choose-add = { $count ->
    *[other] Přidat { $count } souborů
 }
 files-added-to = { $count ->
-    [one] Jeden soubor přidán k „{ $title }“
-    [few] { $count } soubory přidány k „{ $title }“
-   *[other] { $count } souborů přidáno k „{ $title }“
+    [one] Jeden soubor přidán k záznamu „{ $title }“
+    [few] { $count } soubory přidány k záznamu „{ $title }“
+   *[other] { $count } souborů přidáno k záznamu „{ $title }“
 }
 files-choose-new = Nový záznam…
 files-choose = Vybrat
@@ -320,7 +328,7 @@ files-going-finding = { $count ->
    *[other] Zjišťuje se, co { $count } souborů je…
 }
 files-going-progress = { $done } z { $count }: { $name }
-files-going-finding-hint = V každém souboru se hledá identifikátor a název, přečte se jméno souboru a jeho první stránka se porovná s vašimi záznamy. Co se zjistí, uchová se, dokud je aplikace otevřená.
+files-going-finding-hint = V každém souboru se hledá identifikátor a název díla, přečte se název souboru a jeho první stránka se porovná s vašimi záznamy. Co se zjistí, uchová se, dokud je aplikace otevřená.
 files-going-stop = Zastavit
 files-going-failed = Nelze zjistit, co soubory jsou
 files-going-all-certain = { $count ->
@@ -329,9 +337,9 @@ files-going-all-certain = { $count ->
    *[other] Všech { $count } nalezených s jistotou:
 }
 files-going-all-probable = { $count ->
-    [one] Jeden nalezený jako pravděpodobný:
-    [few] Všechny { $count } nalezené jako pravděpodobné:
-   *[other] Všech { $count } nalezených jako pravděpodobné:
+    [one] Jeden nalezený s velkou pravděpodobností:
+    [few] Všechny { $count } nalezené s velkou pravděpodobností:
+   *[other] Všech { $count } nalezených s velkou pravděpodobností:
 }
 files-going-all-new = { $count ->
     [one] Jeden nový, ze služeb:
@@ -389,7 +397,11 @@ files-going-made = { $count ->
     [few] { $count } nové záznamy
    *[other] { $count } nových záznamů
 }
-files-going-later-count = { $count } zůstalo na později
+files-going-later-count = { $count ->
+    [one] { $count } zůstal na později
+    [few] { $count } zůstaly na později
+   *[other] { $count } zůstalo na později
+}
 files-going-undo = Zpět
 files-going-undone = { $count ->
     [0] Žádný soubor nebyl vzat zpět
@@ -802,7 +814,11 @@ files-smaller-many-sum = { $count ->
 files-smaller-many-go = Zmenšit ({ $count })
 files-smaller-many-unread = Nelze zjistit, jak velké soubory budou
 # In the line at the foot of the window, while they are made.
-files-smaller-many-working = Zmenšuje se { $count } PDF…
+files-smaller-many-working = { $count ->
+    [one] Zmenšuje se { $count } PDF…
+    [few] Zmenšují se { $count } PDF…
+   *[other] Zmenšuje se { $count } PDF…
+}
 files-smaller-many-progress = Zmenšuje se { $done } z { $count }: { $name }
 # The message when they are made: how many, and their sizes together before and after.
 files-smaller-many-made = { $count ->

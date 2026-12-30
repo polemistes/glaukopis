@@ -230,7 +230,7 @@ home-org-loose = { $count ->
 home-org-save-title = Vyberte složku, do níž se má dokument exportovat jako Org
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = Nahradit { $files }?
-home-org-replace-message = Složka to už obsahuje a přijde se o to.
+home-org-replace-message = Ve složce už to je a dosavadní obsah se ztratí.
 home-org-replace = Nahradit
 home-org-saved = „{ $name }“ byl exportován jako Org
 home-org-save-failed = Dokument nelze exportovat jako Org

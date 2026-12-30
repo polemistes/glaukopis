@@ -12,7 +12,7 @@ history-reading = Čte se historie…
 history-off = Historie tohoto dokumentu se nevede.
 history-on-word = Každá změna se uchovává
 history-off-word = Nevede se
-history-off-about = Dokud se vede, uchovává se každá změna s tím, kdo ji udělal a kdy: na dokument se lze podívat, jak byl v kterékoli chvíli, a vrátit ho zpět. Zabírá místo a ve sdíleném dokumentu ukazuje ostatním, kdo co napsal a kdy.
+history-off-about = Dokud se vede, uchovává se každá změna s tím, kdo ji udělal a kdy: na dokument se lze podívat, jak v kterékoli chvíli vypadal, a vrátit ho zpět. Zabírá místo a ve sdíleném dokumentu ukazuje ostatním, kdo co napsal a kdy.
 history-turn-on = Vést historii
 
 ## The moments
@@ -66,7 +66,7 @@ history-name-moment = Pojmenovat tuto chvíli
 history-name-placeholder = Název
 history-named = Chvíle se jmenuje „{ $name }“.
 history-bring-back-element = Vrátit tento prvek, jak byl
-history-bring-back-map = Vrátit vše v zobrazení, jak bylo
+history-bring-back-map = Vrátit vše zobrazené do tehdejší podoby
 history-brought-back = Vráceno, jak bylo. Zpět to vezme zpátky.
 history-bring-back-failed = Nelze to vrátit.
 history-open-copy = Otevřít jako samostatný dokument
@@ -110,7 +110,7 @@ history-archive = Archivovat…
 history-delete = Smazat
 history-archive-title = Archivovat historii před { $when }?
 history-delete-title = Smazat historii před { $when }?
-history-cut-message = Co zůstane, začíná dokumentem, jak byl tehdy.
+history-cut-message = Co zůstane, bude začínat tehdejší podobou dokumentu.
 history-cut-kept = { $count ->
     [one] Před ní je pojmenovaná nebo revidovaná chvíle, na niž se zde už nebude možné podívat.
     [few] Před ní jsou { $count } pojmenované nebo revidované chvíle, na něž se zde už nebude možné podívat.

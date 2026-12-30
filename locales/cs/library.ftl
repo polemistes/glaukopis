@@ -386,7 +386,7 @@ library-map-name = Název
 library-map-name-hint = Název nejvyššího prvku a nového dokumentu, který se pro něj vytvoří.
 library-map-into = Do dokumentu
 library-map-new-project = Nový dokument, pojmenovaný podle něj
-library-map-what-library = Sbírky se stanou prvky, vnořenými, jak jsou, a každý záznam prvkem pod svou sbírkou, jehož textem je jeho citace. Záznamy, které nejsou v žádné sbírce, stojí nejvýš.
+library-map-what-library = Ze sbírek se stanou prvky se stejným vnořením a z každého záznamu prvek pod jeho sbírkou, jehož textem je citace záznamu. Záznamy, které nejsou v žádné sbírce, budou na nejvyšší úrovni.
 library-map-what-collection = Sbírky uvnitř ní se stanou prvky, vnořenými, jak jsou, a každý záznam prvkem pod svou sbírkou, jehož textem je jeho citace.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
@@ -516,9 +516,9 @@ library-pane-attach = Přiložit
 library-pane-attach-title = Přiložit soubory
 library-pane-attach-failed = Soubor nelze přiložit
 library-pane-attach-many-title = { $count ->
-    [one] Připojit { $count } soubor k „{ $title }“?
-    [few] Připojit { $count } soubory k „{ $title }“?
-   *[other] Připojit { $count } souborů k „{ $title }“?
+    [one] Připojit { $count } soubor k záznamu „{ $title }“?
+    [few] Připojit { $count } soubory k záznamu „{ $title }“?
+   *[other] Připojit { $count } souborů k záznamu „{ $title }“?
 }
 library-pane-attach-many-message = Každý se stane souborem tohoto záznamu. Chcete-li mnoha souborům přiřadit každému jeho vlastní záznam, projděte je mezi soubory.
 library-pane-attach-many = { $count ->
@@ -527,16 +527,16 @@ library-pane-attach-many = { $count ->
    *[other] Připojit { $count } souborů
 }
 library-pane-add-files = Přidat ze Souborů…
-library-pane-add-files-title = Přidat soubory k „{ $title }“
+library-pane-add-files-title = Přidat soubory k záznamu „{ $title }“
 library-pane-unassign-all = { $count ->
     [one] Odebrat { $count } z tohoto záznamu
     [few] Odebrat všechny { $count } z tohoto záznamu
    *[other] Odebrat všech { $count } z tohoto záznamu
 }
 library-pane-unassign-all-title = { $count ->
-    [one] Odebrat { $count } soubor z „{ $title }“?
-    [few] Odebrat všechny { $count } soubory z „{ $title }“?
-   *[other] Odebrat všech { $count } souborů z „{ $title }“?
+    [one] Odebrat { $count } soubor ze záznamu „{ $title }“?
+    [few] Odebrat všechny { $count } soubory ze záznamu „{ $title }“?
+   *[other] Odebrat všech { $count } souborů ze záznamu „{ $title }“?
 }
 library-pane-unassign-all-message = Zůstanou mezi vašimi soubory, kde je lze najít a přiřadit jiným záznamům. Mažou se jen odtamtud.
 library-pane-unassign-all-confirm = { $count ->

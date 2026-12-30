@@ -42,7 +42,7 @@ levels-numbered-nameless = Kde název není
 levels-numbered-never = Nikdy
 levels-again-never = Nikdy
 # $level is what a level over it is called: In each Part.
-levels-again-in = V každé úrovni { $level }
+levels-again-in = V každém prvku úrovně { $level }
 levels-together-before = Číslo před názvem
 levels-together-over = Číslo nad názvem
 levels-together-under = Číslo pod názvem

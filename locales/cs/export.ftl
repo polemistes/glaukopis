@@ -35,7 +35,7 @@ export-as-fields = Jako pole
 export-as-words = Jako slova
 export-notes = Poznámky na okraji
 export-as-footnotes = Jako poznámky pod čarou
-export-in-frames = V rámech
+export-in-frames = V rámcích
 # What boxes show on the pages that the text does not hold.
 export-boxes = Rámečky
 # Each in a frame, by the paragraph that it stood nearest to.
@@ -118,7 +118,7 @@ export-press-coated-america = Natíraný papír, Severní Amerika
 export-press-web-america = Kotoučový ofset, Severní Amerika
 export-press-web-america-lower = Kotoučový ofset, nižší třída, Severní Amerika
 # Over the presses that come with Glaukopis, where profiles of presses have been added.
-export-press-included = S Glaukopis
+export-press-included = Dodané s Glaukopis
 # Over the profiles of presses the writer added, which the document carries.
 export-press-added = Přidané
 # A profile is the file in which a printer says how their press prints.
@@ -170,18 +170,18 @@ export-short-past = Stránka { $page }: { $kind ->
     [formula] vzorec
     [picture] obrázek
    *[text] text
-} v prvku „{ $name }“ přesahuje spodek stránky.
+} v prvku „{ $name }“ přesahuje dolní hranu stránky.
 export-short-past-nameless = Stránka { $page }: { $kind ->
     [table] tabulka
     [formula] vzorec
     [picture] obrázek
    *[text] text
-} přesahuje spodek stránky.
-export-short-past-turned = Stránka { $page }: tabulka otočená na bok v prvku „{ $name }“ přesahuje stranu stránky.
-export-short-past-turned-nameless = Stránka { $page }: tabulka otočená na bok přesahuje stranu stránky.
+} přesahuje dolní hranu stránky.
+export-short-past-turned = Stránka { $page }: tabulka otočená na bok v prvku „{ $name }“ přesahuje boční hranu stránky.
+export-short-past-turned-nameless = Stránka { $page }: tabulka otočená na bok přesahuje boční hranu stránky.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Stránka { $page }: rovnice v prvku „{ $name }“ je širší než její rámeček a přesahuje jeho stranu.
-export-short-past-wide-nameless = Stránka { $page }: rovnice je širší než její rámeček a přesahuje jeho stranu.
+export-short-past-wide = Stránka { $page }: rovnice v prvku „{ $name }“ je širší než její rámeček a přesahuje jeho boční hranu.
+export-short-past-wide-nameless = Stránka { $page }: rovnice je širší než její rámeček a přesahuje jeho boční hranu.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Netiskne se vše
 export-short-print = Přesto vytisknout
