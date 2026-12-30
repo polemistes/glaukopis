@@ -16,6 +16,8 @@ editor-list = リスト
 editor-text = 本文
 editor-numbered-list = 番号付きリスト
 editor-todo = ToDo
+editor-caption = キャプション
+editor-table-caption = 表のキャプション
 editor-verse = 韻文
 editor-speaker = 話者
 editor-direction = ト書き
@@ -35,6 +37,7 @@ editor-foreign = 外国語
 editor-title-of-work = 作品名
 editor-term = 用語
 editor-mention = 言及
+editor-caption-number = キャプションの番号
 editor-highlight = ハイライト
 editor-underline = 下線
 editor-code-words = 行内コード
@@ -46,6 +49,11 @@ editor-parenthetical = 演技指示
 editor-transition = 場面転換
 editor-comment = コメント
 editor-parallel = 二つのテキストを並べる
+# It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
+editor-copied-cannot-stand = コピーしたものはここに置けません
+# The same of what was dragged there.
+editor-dragged-cannot-stand = ドラッグしたものはここに置けません
+editor-tab = タブ
 editor-page-break = 改ページ
 editor-column-break = 段区切り
 editor-paragraph-kind = 段落の種類
@@ -54,9 +62,14 @@ editor-paragraph-kind-now = 段落の種類：{ $kind }
 
 ## The menus of the kinds of paragraph and of words: those of the document, and under them those
 ## of the other document types, by type. And a kind of the writer's own, in its dialog.
+
+# A submenu with the document types that have kinds which the document lacks, each with those.
+editor-kinds-of-types = ほかの文書種別
 editor-kinds-mixed = 混在
 editor-kinds-make = 種類を作る…
 editor-kinds-change-own = 独自の種類を変更…
+# A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
+editor-kinds-look = 見た目
 editor-words-make = 語句の種類を作る…
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = 普通の語句
@@ -74,7 +87,18 @@ editor-own-kind-change = 種類を変更
 editor-own-kind-name = 名前
 editor-own-kind-name-taken = その名前の種類はすでにあります。
 editor-own-kind-based-on = 基にする種類
-editor-own-kind-look = 違うところ
+editor-own-kind-look = 見た目
+# Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
+editor-kind-begins = 始まりの語句
+    .also = ラベル, 番号, 接頭辞, 通し番号
+editor-kind-key = キー
+    .also = ショートカット, キーボード
+editor-kind-printed = 印刷する
+    .also = メモ, 下書き, 非表示
+editor-kind-as-written = 書かれたとおりに保つ
+    .also = コード, 逐語, 空白
+editor-kind-menu = 段落の種類のメニュー
+editor-kind-words-menu = 語句の種類のメニュー
 editor-own-kind-create = 作成
 editor-own-kind-delete-title = 種類「{ $name }」を削除しますか？
 editor-own-kind-delete-message = { $count ->
@@ -86,6 +110,7 @@ editor-own-kind-delete-message = { $count ->
 
 editor-note = 注
 editor-insert = 挿入
+editor-insert-part = 部分
 editor-spelling-checked = スペルチェック · 入力しながらチェック
 editor-spelling-unchecked = スペルチェック · チェックしない
 editor-equation = 別行立ての数式
@@ -93,6 +118,31 @@ editor-table = 表…
 editor-table-file = ファイルから表…
 editor-formula = 数式
 editor-pointer = 相互参照…
+editor-target = 相互参照の参照先
+# Puts the next number of a numbering at the cursor: one of the places in the text that a numbering numbers.
+editor-number = 番号
+# Turned on, each press in the text puts the next number there.
+editor-place-numbers = 番号を置く
+# Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
+editor-numbers-like-this = 同じ形のものをすべて番号にする…
+# The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
+editor-like-title = 同じ形のものをすべて番号にする
+editor-like-numbering = 番号付け
+editor-like-new = 新規
+editor-like-belongs = 属する要素
+editor-like-found = { $count ->
+   *[other] { $count }個見つかりました
+}
+# Ticks all that were found, or none of them.
+editor-like-all = すべて
+editor-like-none = なし
+# Beside a number that does not come after those before it, as a year among the numbers of verses.
+editor-like-not-in-order = 順番どおりでない
+editor-like-make = { $count ->
+   *[other] { $count }個を番号にする
+}
+# Seen while Place numbers is on: the name of the numbering, and the number that the next press puts.
+editor-placing = { $name }：{ $number }
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = 画像
 
@@ -102,11 +152,11 @@ editor-picker = 文献を選ぶ
 editor-picker-placeholder = 引用：著者、タイトル、年
 editor-picker-search = 文献を検索
 editor-picker-results = 文献
-editor-picker-in-project = このプロジェクト内
+editor-picker-in-project = この文書内
 editor-picker-recent = 最近追加したもの
-editor-picker-empty = ライブラリは空です。
-editor-picker-no-match = ライブラリにこの語を含むものはありません。
-editor-picker-type = 入力してライブラリを検索します。
+editor-picker-empty = 文献はまだありません。
+editor-picker-no-match = この語を含む文献はありません。
+editor-picker-type = 入力して文献を検索します。
 editor-picker-new = 新しい文献…
 editor-picker-import = インポート…
 
@@ -119,19 +169,19 @@ editor-citation-in-text = 本文中に著者名：Nagy (1979)
 editor-citation-remove = 引用を外す
 # Copying the citation as the reference style of its document writes it.
 editor-citation-copy = 引用をコピー
-editor-citation-split = 語句を引用から切り離す
+editor-citation-split = 引用を分割
 editor-citation-split-hint = 前後の語句は行のテキストになり、各作品はページだけを持つ独立した引用になります
-editor-citation-not-in-library = この文献はライブラリにありません。
+editor-citation-not-in-library = この文献は手元にありません。
 editor-citation-edit-reference = 文献を編集
 editor-citation-before = 前置き
 editor-citation-after = 後置き
-editor-citation-locator-kind = 参照位置の種類
-editor-citation-suppress-author = 著者名は文中に書いてある：年だけを示す
+editor-citation-locator-kind = 参照位置
+editor-citation-suppress-author = 著者名を省く
 editor-citation-remove-work = この作品を外す
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = そこには引用を置けません
 # The document keeps a copy of every reference it cites; this one could not be read from the library.
-editor-reference-not-kept = 文献をプロジェクトに保存できませんでした
+editor-reference-not-kept = 文献を文書に保存できませんでした
 # Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = ［文献が見つかりません］
 # Stands in the text in place of a citation of no work.
@@ -161,6 +211,7 @@ editor-locator-sub-verbo = 項目（s.v.）
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = 注{ $number }
 editor-note-place = 注の位置
+editor-note-place-format = 文書種別のとおり
 editor-note-place-foot = ページの下
 editor-note-place-end = テキストの末尾
 editor-note-placeholder = 注の本文
@@ -178,12 +229,28 @@ editor-enter-key = Enterキー
 editor-enter-paragraph = 段落区切り
 editor-enter-line = 段落内改行
 editor-image = 画像
+# A name or a number that follows what it says: a menu of those there are.
+editor-field = フィールド
 
 ## The words beside a line, in the margin across from the numbers
+
+editor-annotation = 注記
+# In the right-click menu of the text.
+editor-annotation-item = 注記…
+# Its field, named by the margin that it stands in.
+editor-annotation-right = 右の余白
+editor-annotation-left = 左の余白
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.
 editor-line-continues = 前の行の終わりから始める
+
+# In the right-click menu of the text, in a point of a numbered list, with a check where the list is counted from 1 there.
+editor-list-begin-again = ここから振り直す
+
+# Read aloud of what is seen in the margin where a numbering is started and stopped, with the formatting marks. { $name } is the name of the numbering.
+editor-numbering-start = 「{ $name }」の開始
+editor-numbering-stop = 「{ $name }」の終了
 
 ## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
 

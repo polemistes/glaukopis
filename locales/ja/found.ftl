@@ -7,11 +7,11 @@
 found-title = 未照合の引用
 # On the tab of the panel, beside the other tabs: short.
 found-tab = 未照合の引用
-found-between = マップと未照合の引用の境
+found-between = パネルの幅を変更
 found-taken-years = 年を含む括弧
-found-taken-named = ライブラリの作品を挙げている注
+found-taken-named = 文献を挙げている注
 found-taken-notes = すべての注
-found-asking = ライブラリに問い合わせています…
+found-asking = 文献を調べています…
 found-make-certain = { $count ->
    *[other] 確実な{ $count }件を引用にする
 }
@@ -19,12 +19,12 @@ found-made = { $count ->
    *[other] { $count }件を引用にしました
 }
 found-made-undo = Ctrl+Zで、まとめて一度に元に戻せます。
-found-library-failed = ライブラリに問い合わせられませんでした。
+found-library-failed = 文献を調べられませんでした。
 found-nothing = 確認するものはありません
 found-nothing-looked = 表示中のテキストには、未照合の引用は残っていません。引用のように見えるだけのテキストもありません。
 found-nothing-looked-more = 表示中のテキストには、未照合の引用は残っていません。引用のように見えるだけのテキストもありません。引用とみなすものは、上で増やせます。
 found-nothing-not-looked = 表示中のテキストには、プログラムが作った未照合の引用も、タグも残っていません。引用のように見えるだけのテキストは、何を引用とみなすかを上で指定すると探されます：年を含む括弧、または注。
-found-list-label = 確認するもの
+found-list-label = 未照合の引用
 found-untitled = 無題
 found-in-a-note = 注の中
 # The element of the document a citation stands in.
@@ -43,17 +43,17 @@ found-make = 引用にする
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = ライブラリに確実にあります
-found-sure-likely = ライブラリに、これらしい文献があります
-found-sure-possible = ライブラリに、これかもしれない文献があります
-found-sure-none = まだ文献のない作品が含まれています
+found-sure-certain = 確実に一致
+found-sure-likely = おそらく一致
+found-sure-possible = 一致の可能性あり
+found-sure-none = 一致なし
 
 ## By what a citation was found.
 
 found-by-zotero = Zoteroが作成
-found-by-mendeley = Mendeley、または同じ書き方をするプログラムが作成
-found-by-key = 文献を名指すタグ
-found-by-form = 見た目から引用とみなしたもの
+found-by-mendeley = Mendeley
+found-by-key = 引用キー
+found-by-form = 引用のように見えるもの
 
 ## The citation that is to be made.
 
@@ -103,9 +103,9 @@ found-trouble-cannot = ここでは引用にできません。
 found-people-two = { $first }、{ $second }
 found-people-more = { $first }ほか
 found-work-a-work = 作品
-found-work-looking = { $work }をライブラリで探しています…
-found-work-no-tag = { $work }は、ライブラリのどの文献にもないタグです。
-found-work-not-found = { $work }はライブラリに見つかりませんでした。
+found-work-looking = { $work }を文献から探しています…
+found-work-no-tag = { $work }は、どの文献にもないタグです。
+found-work-not-found = { $work }は文献に見つかりませんでした。
 found-work-chosen = 自分で選んだもの
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = 同じ作品で選んだとおり
@@ -114,12 +114,12 @@ found-work-likely = 有力
 found-work-possible = 可能性あり
 # What the text says the work is.
 found-work-for = 本文の表記：「{ $work }」
-found-work-others = これかもしれないほかの文献
+found-work-others = その他の候補
 found-work-or = または
 found-work-may-be = 候補
 found-work-another = 別の文献…
 found-work-find = 探す…
-found-work-add = ライブラリに追加
+found-work-add = 文献に追加
 
 ## Fewer words, stage 2 (agent "chrome")
 

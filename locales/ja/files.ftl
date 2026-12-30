@@ -2,10 +2,10 @@
 # each file belonging to no reference, to one or to several. The view stands
 # in the library's place.
 
-files-title = ライブラリのファイル
+files-title = ファイル
 files-all = すべてのファイル
 files-file = ファイル
-files-unread = ライブラリのファイルを読み込めませんでした
+files-unread = ファイルを読み込めませんでした
 files-count = { $count }個のファイル
 files-shown-of = { $count }個中{ $shown }個のファイル
 files-selected-of = { $count }個中{ $selected }個を選択
@@ -16,15 +16,16 @@ files-selected = { $count }個のファイルを選択中
 files-kind = ファイルの種別
 files-kind-pdf = PDF
 files-kind-picture = 画像
-files-kind-document = 文書
+files-kind-document = テキストファイル
+files-kind-font = フォント
 files-kind-other = その他のファイル
 
 ## Taking in.
 
 files-add = ファイルを追加…
-files-add-title = ライブラリにファイルを追加
+files-add-title = ファイルを追加
 files-add-folder = フォルダーを追加…
-files-add-folder-title = ライブラリにフォルダーを追加
+files-add-folder-title = フォルダーを追加
 files-more = その他の追加方法
 files-taking-in = { $count ->
     [1] ファイルを収めています…
@@ -41,7 +42,7 @@ files-take-in-failed = ファイルを収められませんでした
 ## Empty, searched and filtered.
 
 files-empty = ファイルはまだありません
-files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルもライブラリ独自の保管場所に保管され、フォルダーはその中のフォルダーを保ちます。
+files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルも保管され、フォルダーはその中のフォルダーを保ちます。
 files-folder-empty = このフォルダーには何もありません
 files-folder-empty-text = ここにファイルをドロップするか、別のフォルダーからドラッグしてください。
 files-search = ファイルを検索
@@ -56,7 +57,8 @@ files-filter-kind = 種別
 files-filter-all = すべての種別
 files-filter-pdf = PDF
 files-filter-picture = 画像
-files-filter-document = 文書
+files-filter-document = テキストファイル
+files-filter-font = フォント
 files-filter-other = その他のファイル
 files-filter-unassigned = 未割り当てのみ
 files-filter-search-all = すべてのフォルダーで検索
@@ -86,7 +88,7 @@ files-reveal = ファイルマネージャーで表示
 files-move = 移動…
 files-move-to = 移動先
 files-move-failed = ファイルを移動できませんでした
-files-at-top = 最上位（フォルダーなし）
+files-at-top = 最上位
 
 ## Folders.
 
@@ -151,31 +153,31 @@ files-pdf-some-text = うち{ $count }ページはテキストなし
 files-added = 追加日
 files-origin = 元の場所
 files-searchable = 検索可能にする…
-files-read-into = テキストをマップとしてインポート…
+files-read-into = テキストをインポート…
 files-read-text = テキストを読み取る…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
-files-without-details = 情報を除いたコピー
+files-without-details = メタデータを除いたコピー
 files-without-details-done = { $name }として保存しました
-files-without-details-nothing = ファイルに、取り除く情報がありません
-files-without-details-failed = 情報を除いたコピーを作れませんでした
+files-without-details-nothing = 取り除くメタデータがありません
+files-without-details-failed = メタデータを取り除けませんでした
 files-bring-in = 要素として取り込む…
 files-rename-failed = ファイルの名前を変更できませんでした
 
 ## Removing.
 
 files-remove = 外す
-files-remove-title = 「{ $name }」をライブラリから外しますか？
-files-remove-message = ファイルはライブラリの保管場所から削除されます。
+files-remove-title = 「{ $name }」を外しますか？
+files-remove-message = ファイルは削除されます。
 files-remove-message-assigned = { $count ->
-    [1] このファイルは{ $names }に属していて、その文献からはなくなります。ライブラリの保管場所から削除されます。
-   *[other] このファイルは{ $count }件の文献（{ $names }）に属していて、それらの文献からはなくなります。ライブラリの保管場所から削除されます。
+    [1] このファイルは{ $names }に属していて、その文献からはなくなります。ファイルは削除されます。
+   *[other] このファイルは{ $count }件の文献（{ $names }）に属していて、それらの文献からはなくなります。ファイルは削除されます。
 }
-files-remove-many-title = { $count }個のファイルをライブラリから外しますか？
-files-remove-many-message = ファイルはライブラリの保管場所から削除されます。
+files-remove-many-title = { $count }個のファイルを外しますか？
+files-remove-many-message = ファイルは削除されます。
 files-remove-many-assigned = { $count ->
-    [1] そのうち1個は文献に属していて、その文献からはなくなります。ファイルはライブラリの保管場所から削除されます。
-   *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。ファイルはライブラリの保管場所から削除されます。
+    [1] そのうち1個は文献に属していて、その文献からはなくなります。ファイルは削除されます。
+   *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。ファイルは削除されます。
 }
 files-remove-failed = ファイルを外せませんでした
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
@@ -197,11 +199,11 @@ files-choose-reference = 文献を選ぶ
 files-choose-search = 著者、タイトル、年で検索
 files-choose-references = 文献
 files-choose-none = その語を含む文献はありません。
-files-choose-empty = ライブラリにはまだ文献がありません。
+files-choose-empty = 文献はまだありません。
 files-choose-more = …ほか{ $count }件：検索して見つけてください
-files-choose-files = ライブラリのファイル
+files-choose-files = ファイル
 files-choose-files-search = 名前、またはファイルが属する作品で検索
-files-choose-files-none = それに当たるファイルはありません。
+files-choose-files-none = 該当するファイルはありません
 files-choose-add = { $count ->
     [0] ファイルを追加
    *[other] { $count }個のファイルを追加
@@ -213,13 +215,13 @@ files-choose = 選択
 ## Nothing selected.
 
 files-none-selected = ファイルが選択されていません
-files-none-selected-text = ファイルを選ぶと、そのファイルについてわかっていることと、できることが表示されます。
+files-none-selected-text = ファイルを選ぶと、詳細が表示されます。
 # $name is the folder in view, or “All files”.
 files-tally = { $name }：{ $count }個のファイル、うち{ $unassigned }個は文献なし
 
 ## The going-through: files given to their references.
 
-files-go-through-head = ファイルを順に確認して文献に割り当てる…
+files-go-through-head = ファイルを文献に割り当てる…
 files-go-through-chosen = { $count ->
     [1] 順に確認する…
    *[other] この{ $count }個を順に確認する…
@@ -237,7 +239,7 @@ files-going-finding = { $count ->
    *[other] { $count }個のファイルが何かを調べています…
 }
 files-going-progress = { $count }個中{ $done }個：{ $name }
-files-going-finding-hint = 各ファイルから識別子とタイトルを読み、名前を読み、最初のページをライブラリと照らし合わせます。わかったことは、アプリケーションを開いているあいだ保持されます。
+files-going-finding-hint = 各ファイルから識別子とタイトルを読み、名前を読み、最初のページを手元の文献と照らし合わせます。わかったことは、アプリケーションを開いているあいだ保持されます。
 files-going-stop = 中止
 files-going-failed = ファイルが何かを調べられませんでした
 files-going-all-certain = 確実に見つかったもの（{ $count }個）：
@@ -246,14 +248,14 @@ files-going-all-new = サービスから得た新しいもの（{ $count }個）
 files-going-all-nothing = 何も見つからなかったもの（{ $count }個）：
 files-going-this-new = 新しい文献
 files-going-show-all = { $count }個すべて表示
-files-going-what = { $name }をどうするか
+files-going-what = { $name }の文献
 files-going-this = これ
 files-going-other = 別の文献…
 files-going-new = 新しい文献…
 files-going-later = あとで
 files-going-certain = 確実
 files-going-probable = 推定
-files-going-which = どの作品か
+files-going-which = 提案された文献
 # $origin is where the description comes from: a service, or the file.
 files-going-lookup = 新しい文献 · { $origin }から
 files-going-nothing = 見つかりませんでした
@@ -271,7 +273,7 @@ files-going-done = { $count ->
    *[other] { $count }個のファイルを文献に割り当てる
 }
 files-going-applying = ファイルを文献に割り当てています…
-files-going-source = ライブラリのファイル
+files-going-source = ファイル
 files-going-assigned = { $count ->
     [0] 割り当てたファイルはありません
    *[other] { $count }個のファイルを割り当てました
@@ -291,7 +293,7 @@ files-undo-last = 元に戻す：{ $count }個のファイルの文献への割�
 
 files-export-folder-title = 書き出し先のフォルダーを選ぶ
 files-export-title = { $count }個のファイルを書き出す
-files-export-all-what = 次に選ぶフォルダーに、すべてのファイルを、その文献の名前（著者 年 - タイトル）で、文献のないものは自身の名前で書き出します。ライブラリのフォルダーは、その中のフォルダーになります。
+files-export-all-what = 次に選ぶフォルダーに、すべてのファイルを、その文献の名前（著者 年 - タイトル）で、文献のないものは自身の名前で書き出します。手元のフォルダーは、その中のフォルダーになります。
 files-export-folder-what = このフォルダーのファイルを、次に選ぶフォルダーに、それぞれの文献の名前で、文献のないものは自身の名前で書き出します。この下のフォルダーは、その中のフォルダーになります。
 files-export-files-what = { $count ->
     [1] ファイルを、次に選ぶフォルダーに、その文献の名前で、文献がなければ自身の名前で書き出します。
@@ -321,7 +323,7 @@ files-export-all = すべてのファイルを書き出す…
 
 ## A file shown in a side of the window (2026-10-26).
 
-files-show = プロジェクトのタブに追加…
+files-show = 文書のタブに追加…
 files-open-elsewhere = 別のプログラムで開く
 
 ## The pane of a file in order (record 0161).
@@ -340,14 +342,14 @@ files-open-with-title = 「{ $name }」を開くプログラム
 files-open-with-programs = アプリケーション
 # Where a program was chosen for the type: another, or the one the system has.
 files-open-with-other = 別のプログラム…
-files-open-with-system = システムのプログラム
+files-open-with-system = システムの既定
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = 画像を追加…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [1] 「{ $name }」をライブラリに収めました
-   *[other] 画像{ $count }枚をライブラリに収めました
+    [1] 「{ $name }」をファイルに収めました
+   *[other] 画像{ $count }枚をファイルに収めました
 }
 
 # One place for files, the view (ADR 0070).
@@ -361,8 +363,13 @@ files-include-subfolders = サブフォルダーも含める
 files-sort-kind = 種別順
 # Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = 使用先
-files-used-figure = { $project }の図
-files-used-figures = { $count }件のプロジェクトの図
+files-used-figure = { $project }の画像
+files-used-figures = { $count }件の文書の画像
+files-used-font = { $project }のフォント
+files-used-fonts = { $count }件の文書のフォント
+# The profile of a printing press, a file a printer sent, carried by documents that are exported for that press.
+files-used-profile = { $project }の印刷機プロファイル
+files-used-profiles = { $count }件の文書の印刷機プロファイル
 files-used-nowhere = まだ使われていません
 files-pixels-label = 解像度
 files-pixels = { $width } × { $height }
@@ -372,13 +379,34 @@ files-preview-none = この種別のファイルにはプレビューがあり�
 # Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = 作成元
 # Said when a file that is an image in documents is to be removed.
-files-remove-used = このファイルは{ $count }件のプロジェクトで図になっていて、その場所には何も表示されなくなります。
+files-remove-used = { $count ->
+   *[other] このファイルは{ $count }件の文書で画像として使われていて、その場所には何も表示されなくなります。
+}
+# Said when a font that documents are set in is to be removed.
+files-remove-used-font = { $count ->
+   *[other] { $count }件の文書がこのフォントで組まれていて、フォントがインストールされていないところでは見た目が変わります。
+}
+# Said when the profile of a press is to be removed, which documents are exported for.
+files-remove-used-profile = { $count ->
+   *[other] これは{ $count }件の文書の書き出しに使う印刷機のプロファイルで、これがないと書き出せません。
+}
+
+# The same three, said where several files are to be removed.
+files-remove-many-used = { $count ->
+   *[other] この中には{ $count }件の文書で使われている画像があり、その場所には何も表示されなくなります。
+}
+files-remove-many-used-font = { $count ->
+   *[other] { $count }件の文書がこの中のフォントで組まれていて、フォントがインストールされていないところでは見た目が変わります。
+}
+files-remove-many-used-profile = { $count ->
+   *[other] この中には{ $count }件の文書の書き出しに使う印刷機のプロファイルがあり、これがないと書き出せません。
+}
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = このファイルから作ったコピー
 
 # Files by their references, named on request, and a menu of documents for the tabs.
-files-tabs-no-project = 追加先のプロジェクトがありません
+files-tabs-no-project = 追加先の文書がありません
 files-added-to-tabs = { $project }のタブに追加しました
 files-already-in-tabs = すでに{ $project }のタブにあります
 files-show-tabs = 表示
@@ -413,7 +441,7 @@ files-smaller-title = 「{ $name }」を小さくする
 files-smaller-beside = 新しいファイルをその隣に作ります。
 files-smaller-resolution = 解像度（dpi）
 # Of the resolution and of the colour: the images as they are.
-files-smaller-as-it-is = そのまま
+files-smaller-as-it-is = 変更なし
 # How good the JPEG of each image is made.
 files-smaller-quality = 品質
 files-smaller-high = 高
@@ -480,16 +508,16 @@ files-without-reading = 読み取っています…
 files-without-nothing = 取り除けるものは含まれていません。
 # The kinds of things a PDF holds besides its pages, each with a box.
 files-without-kind-comments = コメントと注釈
-files-without-kind-repeated = ページに繰り返される画像
+files-without-kind-repeated = 繰り返される画像
 files-without-kind-links = リンク
 files-without-kind-bookmarks = ブックマーク
 files-without-kind-attached = 添付ファイル
 files-without-kind-forms = フォーム
 files-without-kind-scripts = スクリプト
 files-without-kind-thumbnails = サムネイル
-files-without-kind-about = ファイル自身の情報
-files-without-kind-programs = プログラムが自分用に残したもの
-files-without-kind-unseen = スキャンの下の語
+files-without-kind-about = メタデータ
+files-without-kind-programs = アプリケーションのデータ
+files-without-kind-unseen = 隠れたテキスト層
 # How many of each kind there are.
 files-without-count-comments = { $count ->
     [1] 1件のコメント
@@ -535,7 +563,7 @@ files-without-on-pages = { $count ->
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = { $width } × { $height }の画像
 files-without-signed = PDFは署名されていますが、コピーは署名されません。
-files-without-filled = 入力した内容は、フォームといっしょになくなります。
+files-without-filled = 入力した内容は、フォームといっしょに取り除かれます。
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = { $before } → 約{ $after }
 files-without-go = コピーを作る
@@ -655,9 +683,9 @@ files-columns = 列
 files-sort-folder = フォルダー順
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
-files-thing-show = 含まれるものを表示
-files-thing-hide = 含まれるものを隠す
-files-thing-show-page = ページ上の位置を表示
+files-thing-show = 項目を表示
+files-thing-hide = 項目を隠す
+files-thing-show-page = ページで表示
 files-thing-page = { $page }ページ
 files-thing-more = { $count ->
     [1] ほか1個
@@ -665,7 +693,7 @@ files-thing-more = { $count ->
 }
 files-thing-none = 読み取れるものはありませんでした。
 files-thing-untitled = 名前なし
-files-thing-empty = 何も書かれていません
+files-thing-empty = 空
 # The kinds of comments and markings.
 files-thing-note = 付箋
 files-thing-highlight = ハイライト
@@ -681,7 +709,7 @@ files-thing-marking = 注釈
 files-thing-to-page = { $page }ページへ
 files-thing-to-named = ファイル内の「{ $name }」へ
 files-thing-to-file = ファイル「{ $name }」へ
-files-thing-to-nowhere = 行き先がわかりません
+files-thing-to-nowhere = 行き先不明
 # Where a script runs.
 files-thing-runs-opening = ファイルを開いたとき
 files-thing-runs-name = 名前「{ $name }」で
