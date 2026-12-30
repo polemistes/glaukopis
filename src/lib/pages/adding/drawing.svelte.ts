@@ -5,7 +5,7 @@
  * then the pointer is as it was; Escape gives it up. What is drawn is one step
  * of undo, and is taken as soon as the pages have been made with it, so that
  * the panel is of it; a box is then written in at once. A picture has a box of its own wherever it is drawn, also over a text or beside one,
- * with an element that has it and nothing else (`picture.ts`). What is drawn point by point is kept by `freeform.svelte.ts` until it is ended.
+ * with an element that has it and nothing else (`picture.ts`). What is drawn point by point is kept by `drawing-freeform.svelte.ts` until it is ended.
  * What each thing says is in `adding.ts`; the overlay that shows it is `Coming.svelte`.
  */
 
@@ -31,7 +31,7 @@ import {
   type Drawn,
 } from './adding';
 import { pictureFileChosen } from './chosen';
-import { Freeform } from './freeform.svelte';
+import { Freeform } from './drawing-freeform.svelte';
 import { elementWith, type PictureOf } from './picture';
 import { ASIDE, usualAt } from './usual';
 

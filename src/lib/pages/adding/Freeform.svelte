@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * What is drawn point by point (`freeform.svelte.ts`), laid over the pages while it is: its points and the line through
+   * What is drawn point by point (`drawing-freeform.svelte.ts`), laid over the pages while it is: its points and the line through
    * them, with the line that would come next. Escape gives it up, and so does a press beside the pages.
    */
   import { onMount } from 'svelte';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Freeform } from './freeform.svelte';
+import { Freeform } from './drawing-freeform.svelte';
 
 describe('a shape drawn point by point', () => {
   let of: Freeform;

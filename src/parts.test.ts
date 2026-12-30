@@ -53,6 +53,18 @@ describe('the parts of the window', () => {
   });
 });
 
+// On Windows and macOS `./through.svelte` finds `Through.svelte` as well as `through.svelte.ts`, and the program cannot be built.
+it('no two files are one where capitals are not told apart', () => {
+  const met = new Map<string, string>();
+  const alike = files.flatMap(([file]) => {
+    const name = file.replace(/\.ts$/, '').toLowerCase();
+    const other = met.get(name);
+    met.set(name, file);
+    return other ? [`${other} and ${file}`] : [];
+  });
+  expect(alike).toEqual([]);
+});
+
 // A thread of its own has no runes: a file with them, reached from one, stops the whole thread as it starts, and no test of
 // the window sees that. The search through everything, the history and the writing of the Org form run so.
 it('what runs in a thread of its own reaches no file that keeps state for the window', () => {

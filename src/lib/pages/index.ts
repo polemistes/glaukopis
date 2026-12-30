@@ -60,6 +60,6 @@ export type { Area } from './ways';
 export { default as KindRows } from './kinds/KindRows.svelte';
 /** The types to choose among, each as a page of a document, and what is chosen among them, for a window that has them by themselves. */
 export { default as ChoosingTypes } from './choosing/Choosing.svelte';
-export { Choosing } from './choosing/choosing.svelte';
+export { Choosing } from './choosing/choosing-types.svelte';
 /** Chooses a document type, after telling the writer what was said on the pages and goes with the type there was. */
 export { chooseTypeTold } from './choosing/chosen';

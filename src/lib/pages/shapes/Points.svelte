@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * The points of a shape that are changed on the page (`points.svelte.ts`), over what is cut to it: the line it goes
+   * The points of a shape that are changed on the page (`editing-points.svelte.ts`), over what is cut to it: the line it goes
    * along, which a point is put on where it is pressed; its points, square where a corner is and round where a curve goes
    * through; and the handles of those that are chosen. Of a straight line that is only taken there are its two ends.
    */
   import { t } from '$lib/i18n';
   import type { ShapeAt } from '$lib/api/pages';
   import { isSmooth, keyOf, nearest, pathOf, type PointOf } from './runs';
-  import type { EditingPoints, Hold } from './points.svelte';
+  import type { EditingPoints, Hold } from './editing-points.svelte';
 
   interface Props {
     editing: EditingPoints;

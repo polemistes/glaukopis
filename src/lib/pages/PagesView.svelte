@@ -96,7 +96,7 @@
   import Folds from './Folds.svelte';
   import Borders from './borders/Borders.svelte';
   import Waiting from './boxes/Waiting.svelte';
-  import { Bordered } from './borders/borders.svelte';
+  import { Bordered } from './borders/bordered.svelte';
   import Marked from './Marked.svelte';
   import Dragged from './moving/Dragged.svelte';
   import Moved from './moving/Moved.svelte';
@@ -147,7 +147,7 @@
   import { holdDesigns } from './designs/designs.svelte';
   import { Drawing } from './adding/drawing.svelte';
   import type { Adds } from './adding/adding';
-  import { EditingPoints } from './shapes/points.svelte';
+  import { EditingPoints } from './shapes/editing-points.svelte';
   import Points from './shapes/Points.svelte';
   import { pickedAt } from './images/picking';
   import { isOpen } from './shapes/runs';
@@ -160,7 +160,7 @@
   import Ties from './ties/Ties.svelte';
   import { Tying } from './ties/tying.svelte';
   import ChoosingTypes from './choosing/Choosing.svelte';
-  import { Choosing } from './choosing/choosing.svelte';
+  import { Choosing } from './choosing/choosing-types.svelte';
   import { choosingAsked, choosingTaken } from './choosing/asked.svelte';
   import { Changing } from './choosing/changing.svelte';
   import OptionChanged from './choosing/OptionChanged.svelte';

@@ -1,6 +1,6 @@
 /**
  * What is added to a page by drawing it: a box, a picture, a line or a
- * shape; and what is drawn point by point (`freeform.svelte.ts`). Plain functions, tested on their own: where what is drawn between
+ * shape; and what is drawn point by point (`drawing-freeform.svelte.ts`). Plain functions, tested on their own: where what is drawn between
  * two points comes to stand, holding on to the edges of what is there
  * (`snapping.ts`), what a box of each kind says (`BoxSaid`), and its size in
  * words.

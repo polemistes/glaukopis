@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * What is shown on the pages of an element or an image dragged onto them, and of the
-   * boxes a text runs through (`through.svelte.ts`): where what is dragged
+   * boxes a text runs through (`all-through.svelte.ts`): where what is dragged
    * would go, marked and named; the other boxes of the text of the box that
    * is taken, outlined and numbered in the order it runs, with a line between
    * them where that is chosen; and while that
@@ -22,7 +22,7 @@
   import type { Pages } from '../pages.svelte';
   import type { Point, Taking } from '../taking.svelte';
   import { stepOf } from '../ways';
-  import { Through } from './through.svelte';
+  import { Through } from './all-through.svelte';
 
   interface Props {
     project: Project;

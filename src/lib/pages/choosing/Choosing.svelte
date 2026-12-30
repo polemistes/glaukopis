@@ -6,7 +6,7 @@
    * the right stand its name, the few choices it names for itself and *Use
    * this*. A double click on a type is the same as *Use this*; Escape, or the
    * cross at the right, goes back to the pages without choosing. What is made
-   * and chosen is `choosing.svelte.ts`.
+   * and chosen is `choosing-types.svelte.ts`.
    */
   import { onMount, tick, untrack } from 'svelte';
   import X from '@lucide/svelte/icons/x';
@@ -20,7 +20,7 @@
   import Select from '$lib/ui/Select.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { drawn } from '../drawn';
-  import type { Choosing } from './choosing.svelte';
+  import type { Choosing } from './choosing-types.svelte';
   import { fitted, type Offered } from './offered';
 
   interface Props {

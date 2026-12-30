@@ -146,7 +146,7 @@ it is turned: `roomOf` in `drawn-boxes.ts` stands between the two, wherever a pl
 folded page** says its place from that, as from a page of its own: the map tells which it is (`MapBox.panel`). **The image of an
 image box** is moved with its box, and has no place of its own to be given.
 
-**The points of a shape** (`EditingPoints` in `shapes/points.svelte.ts`) are changed over what is taken, by *Edit points*: each is
+**The points of a shape** (`EditingPoints` in `shapes/editing-points.svelte.ts`) are changed over what is taken, by *Edit points*: each is
 told where it stands on the page before that is turned, and is said again in parts of the box, which is made as large as the
 shape reaches. Its keys come before all others while it lasts, and a press elsewhere on the pages ends it. The two ends of a straight
 line are there as soon as it is taken, instead of the handles of a box. A line that was drawn is where it is seen, and nowhere else

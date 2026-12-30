@@ -28,7 +28,7 @@ vi.mock('$lib/api/pages', async (original) => ({
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { chooseType } = await import('$lib/document/held-types.svelte');
-const { Choosing } = await import('./choosing.svelte');
+const { Choosing } = await import('./choosing-types.svelte');
 
 /** The names of the elements in each document that pages were asked for of, by its type. */
 const asked = () =>

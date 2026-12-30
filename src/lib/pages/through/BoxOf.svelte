@@ -4,7 +4,7 @@
    * on several pages, which of them it is, *Box 2 of 3*, in the panel beside the pages, with
    * the way to the one before and the one after; and of a text, whether a line is shown from each to the next, on this
    * computer; and *Order*: the boxes are then pressed in the order the text is to run
-   * (`through.svelte.ts`).
+   * (`all-through.svelte.ts`).
    */
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';

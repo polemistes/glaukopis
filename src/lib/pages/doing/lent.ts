@@ -11,7 +11,7 @@ import type { Moving } from '../moving/moving.svelte';
 import type { NumbersOnPages } from '../numberings/on-pages.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
-import type { EditingPoints } from '../shapes/points.svelte';
+import type { EditingPoints } from '../shapes/editing-points.svelte';
 import type { GoingOn } from '../through/going-on.svelte';
 import type { Tying } from '../ties/tying.svelte';
 import type { Writing } from '../writing/writing.svelte';

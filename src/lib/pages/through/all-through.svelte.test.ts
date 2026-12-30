@@ -4,7 +4,7 @@ import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
 import type { Way } from '../ways';
-import { Through } from './through.svelte';
+import { Through } from './all-through.svelte';
 
 describe('the boxes of a text', () => {
   it('are gone through one by one, each taken and its page shown, and never past the last', () => {

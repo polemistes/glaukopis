@@ -7,7 +7,7 @@
  * all pages that are made as its own, said in the document.
  *
  * Which boxes those are the core tells (`pagesBoxes`), with the maps of their
- * pages for where each is kept; `through.svelte.ts` has them while such a box
+ * pages for where each is kept; `all-through.svelte.ts` has them while such a box
  * is taken, and `Adjusting` asks here what is said and says it.
  */
 
@@ -31,7 +31,7 @@ export interface Kept {
   empty?: boolean;
 }
 
-/** The boxes of the text of the box that is taken, as `through.svelte.ts` holds them, which the panel and `Adjusting` read. */
+/** The boxes of the text of the box that is taken, as `all-through.svelte.ts` holds them, which the panel and `Adjusting` read. */
 export interface BoxesOfText {
   /** Of an element, all boxes that contain it, in the order its text runs through them; empty before they are known. */
   readonly boxes: readonly Kept[];

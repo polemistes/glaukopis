@@ -8,7 +8,7 @@
  * goes into what it is let go of over (`adding/into.ts`): a box that waits for one, has nothing in it or shows one, or a text;
  * and beside all of these it gets a box of its own.
  * Plain functions over the map of a page and the project, tested on their own;
- * `through.svelte.ts` holds what goes on while it is dragged.
+ * `all-through.svelte.ts` holds what goes on while it is dragged.
  */
 
 import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
