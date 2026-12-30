@@ -144,7 +144,7 @@ export-lack-not-sharp-nameless = { $pages }: kuvassa on { $dots } pistettä tuum
 export-lack-edge = { $pages }: jokin ulottuu sivun reunaan ({ $sides }), jossa ei ole leikkuuvaraa.
 export-lack-edge-nowhere = { $pages }: jokin ulottuu sivun reunaan ({ $sides }), eikä sivuilla ole leikkuuvaraa.
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
-export-lack-words = { $pages }: sanoja on { $mm } mm:n sisällä sivun leikattavasta reunasta ({ $sides }), ja ne voivat leikkautua pois.
+export-lack-words = { $pages }: sanoja on alle { $mm } mm:n päässä sivun leikattavasta reunasta ({ $sides }), ja ne voivat leikkautua pois.
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
 export-short-element = Sivu { $page }: elementin ”{ $name }” kehyksessä ei näy sen koko teksti.
 export-short-element-things = Sivu { $page }: elementin ”{ $name }” kehyksessä ei näy kaikki, mitä siinä on.

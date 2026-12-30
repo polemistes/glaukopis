@@ -6,7 +6,7 @@ comments-comment-on = Kommentoi…
 comments-comment = Kommentoi
 comments-write = Kirjoita kommentti. Enter lähettää sen; Vaihto+Enter tekee uuden rivin.
 # $name: the element the comment is on.
-comments-on = Kohteesta ”{ $name }”
+comments-on = Elementistä ”{ $name }”
 comments-answer = Vastaa…
 comments-which = Mitkä kommentit näytetään
 comments-open = { $count ->

@@ -90,8 +90,8 @@ core-import-table-too-large = Tiedoston koko on { $size } Mt. Taulukko luetaan e
 core-import-table-kinds = Taulukoita luetaan CSV-tiedostoista ja muista teksteistä, joissa arvot on erotettu pilkuilla, puolipisteillä tai sarkaimilla, sekä LibreOfficen (.ods) ja Excelin (.xlsx, .xls) laskentataulukoista.
 core-import-table-empty = Tiedostossa ei ole mitään.
 # The rows are a number, or where the counting was given up, the message below.
-core-import-table-rows = Taulukossa on { $rows } riviä. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole taulukkolaskenta.
-core-import-table-columns = Taulukossa on { $columns } saraketta. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole taulukkolaskenta.
+core-import-table-rows = Taulukossa on { $rows } riviä. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole laskentataulukko.
+core-import-table-columns = Taulukossa on { $columns } saraketta. Tekstin taulukossa niitä voi olla enintään { $most }: se ei ole laskentataulukko.
 core-import-table-more-than = yli { $count }
 
 ## Files brought in, to become documents.
@@ -100,7 +100,7 @@ core-import-document-stopped = Lukeminen keskeytettiin.
 core-import-pdfs-stopped = Tiedostojen selvittäminen keskeytettiin. Mitään ei lisätty.
 core-import-document-kind = ”{ $file }” on tyyppiä, jota ei voi tuoda. Tuoda voi seuraavat: Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst ja pelkkä teksti.
 core-import-document-too-large = ”{ $file }” on yli 50 Mt, enemmän kuin voi tuoda.
-core-import-document-too-deep = ”{ $file }” on liian syvään sisäkkäinen tuotavaksi: sen osat ovat toistensa sisällä syvemmällä kuin voidaan lukea, satoja tasoja. Verkkosivustolta tallennetun sivun voi tallentaa uudelleen pelkkänä HTML:nä tai kopioida sen tekstin uuteen asiakirjaan.
+core-import-document-too-deep = ”{ $file }” on liian syvään sisäkkäinen tuotavaksi: sen osat ovat toistensa sisällä syvemmällä kuin voidaan lukea, satoja tasoja. Verkkosivustolta tallennetun sivun voi tallentaa uudelleen pelkkänä HTML:nä, tai sen tekstin voi kopioida uuteen asiakirjaan.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = Tiedostoa ”{ $file }” ei voitu lukea (tyyppi: { $kind }). Se voi olla vioittunut tai muuta tyyppiä kuin sen nimi sanoo. Sen lukeva Pandoc sanoi: { $message }
 core-import-document-pandoc-unreadable = sitä, mitä Pandoc teki tiedostosta ”{ $file }”, ei voitu lukea: { $error }
@@ -135,8 +135,8 @@ core-import-document-bibliography-made = Tiedostossa on viitteidenhallintaohjelm
 core-import-document-tracked = Tiedostossa on jäljitettyjä muutoksia. Teksti tuodaan sellaisena kuin se on, kun ne kaikki on hyväksytty.
 core-import-document-comments = Tiedostossa on marginaalikommentteja, jotka jätetään pois.
 core-import-document-heading-notes = { $count ->
-    [one] Yksi otsikon viite on otsikon alla olevan tekstin alussa: otsikossa ei voi olla viitettä.
-   *[other] { $count } otsikon viitettä on otsikon alla olevan tekstin alussa: otsikossa ei voi olla viitettä.
+    [one] Yksi otsikossa ollut viite on otsikon alla olevan tekstin alussa: otsikossa ei voi olla viitettä.
+   *[other] { $count } otsikoissa ollutta viitettä on otsikon alla olevan tekstin alussa: otsikossa ei voi olla viitettä.
 }
 core-import-document-headings = { $count ->
     [one] { $count } lainauksessa, luettelossa tai taulukossa oleva otsikko tuodaan lihavoituna kappaleena.
@@ -151,8 +151,8 @@ core-import-document-raw = { $count ->
    *[other] { $count } raa’an HTML:n tai TeXin pätkää jätetään pois.
 }
 core-import-document-pictures-wanting = { $count ->
-    [one] { $count } tiedoston kuva ei ole luetussa tekstissä, ja se jätetään pois. Se voi olla sivujen ylä- tai alatunnisteessa tai piirroksessa.
-   *[other] { $count } tiedoston kuvaa ei ole luetussa tekstissä, ja ne jätetään pois. Ne voivat olla sivujen ylä- tai alatunnisteessa tai piirroksessa.
+    [one] Tiedostossa on { $count } kuva, joka ei ole luetussa tekstissä, ja se jätetään pois. Se voi olla sivujen ylä- tai alatunnisteessa tai piirroksessa.
+   *[other] Tiedostossa on { $count } kuvaa, jotka eivät ole luetussa tekstissä, ja ne jätetään pois. Ne voivat olla sivujen ylä- tai alatunnisteessa tai piirroksessa.
 }
 
 ## A picture of a file brought in that is left out, and why.

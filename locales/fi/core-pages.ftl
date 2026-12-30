@@ -15,8 +15,8 @@ core-pages-design-unread = Ulkoasua ei voitu lukea, ja käytössä on oletus: { 
 core-pages-change-unread = Yhtä asiakirjan ulkoasun muutosta ei voitu lukea, ja se jätetään pois: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.
 core-pages-nowhere = { $count ->
-    [one] Yksi tekstin sivuviittaus osoittaa kohteeseen, joka ei ole millään sivulla. Sen tilalla on ?.
-   *[other] { $count } tekstin sivuviittausta osoittaa kohteeseen, joka ei ole millään sivulla. Niiden tilalla on ?.
+    [one] Tekstissä on yksi sivuviittaus kohteeseen, joka ei ole millään sivulla. Sen tilalla on ?.
+   *[other] Tekstissä on { $count } sivuviittausta kohteeseen, joka ei ole millään sivulla. Niiden tilalla on ?.
 }
 # Where a PDF was asked for.
 core-pages-none = Asiakirjassa ei ole sivuja.

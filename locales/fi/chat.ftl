@@ -8,7 +8,7 @@ chat-write = Kirjoita viesti
 chat-send = Lähetä
 chat-someone = Joku
 # Under the messages, where the document is not shared now: nothing can be written.
-chat-not-shared = Asiakirjaa ei ole nyt jaettu.
+chat-not-shared = Asiakirja ei ole nyt jaettuna.
 chat-message-menu = Viesti
 chat-deleted = Viesti poistettiin
 chat-delete-all = Poista keskustelu

@@ -16,4 +16,4 @@ core-types-file-too-large = Asiakirjatyypin osa on liian suuri: { $name }
 core-types-file-reading = luettaessa asiakirjatyyppiä
 core-types-file-outside = Asiakirjatyyppi nimeää paikan itsensä ulkopuolelta, eikä sitä tuoda.
 # $name is the name of a font or an image in the file.
-core-types-file-not-as-named = Asiakirjatyypin { $name } ei ole se, mikä se sanoo olevansa, eikä tyyppiä tuoda.
+core-types-file-not-as-named = Asiakirjatyypin tiedosto { $name } ei ole se, mikä se sanoo olevansa, eikä tyyppiä tuoda.

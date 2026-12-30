@@ -12,8 +12,8 @@ core-export-files-not-placed = { $count ->
 core-export-cover-left-out = Kannen kuvaa ei voitu panna sinne, missä kirja tehdään, ja kirja jää ilman kantta: { $error }
 core-export-pages-uncounted = Joitakin sivuja ei lasketa. Tällainen tiedosto laskee joka sivun, joten numerot niiden jälkeen ovat suurempia kuin sivuilla.
 core-export-astray = { $count ->
-    [one] Yksi tekstin ristiviittaus viittaa johonkin, mitä ei ladota, tai sellaisen numeroon, jolla ei ole numeroa. Sen tilalla on [?].
-   *[other] { $count } tekstin ristiviittausta viittaa johonkin, mitä ei ladota, tai sellaisen numeroon, jolla ei ole numeroa. Niiden tilalla on [?].
+    [one] Tekstissä on yksi ristiviittaus, joka viittaa johonkin, mitä ei ladota, tai sellaisen numeroon, jolla ei ole numeroa. Sen tilalla on [?].
+   *[other] Tekstissä on { $count } ristiviittausta, jotka viittaavat johonkin, mitä ei ladota, tai sellaisen numeroon, jolla ei ole numeroa. Niiden tilalla on [?].
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
@@ -38,8 +38,8 @@ core-export-numbers-page-lines = Sivun rivit
 core-export-numbers-places = Tekstin kohdat
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
-    [one] { $count } asiakirjan teksti jäi lähettämättä, eikä sitä ole tallessa.
-   *[other] { $count } asiakirjan tekstiä jäi lähettämättä, eikä niitä ole tallessa.
+    [one] Asiakirjasta jäi lähettämättä { $count } teksti, eikä sitä ole tallessa.
+   *[other] Asiakirjasta jäi lähettämättä { $count } tekstiä, eikä niitä ole tallessa.
 }
 core-export-reading-made = luettaessa tehtyä tiedostoa
 
@@ -72,7 +72,7 @@ core-export-formula-as-written = ”{ $formula }” ladotaan niin kuin se on kir
 core-export-style-bad-id = ”{ $id }” ei voi olla tyylin tunniste
 core-export-not-a-style = Tämä ei ole tyyli: { $error }.
 core-export-not-a-style-begin = Tämä ei ole tyyli: se ei ala merkinnällä <style>.
-core-export-dependent-style = Tämä tyyli vain nimeää toisen tyylin, josta se saa muotonsa. Hae se toinen nimellään.
+core-export-dependent-style = Tämä tyyli vain nimeää toisen tyylin, josta se saa muotonsa. Hae sen sijaan tuo toinen tyyli sen nimellä.
 core-export-style-unreadable = Tyyliä ei voitu lukea takaisin.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
 core-export-style-held-unread = Asiakirjassa säilytettyä viitetyyliä ei voitu lukea, ja sen tilalla käytetään Harvardia. { $error }
@@ -88,5 +88,5 @@ core-export-the-style = tyyli ”{ $id }”
 
 core-export-template-bad-id = ”{ $id }” ei voi olla asiakirjatyypin tunniste
 core-export-the-template = asiakirjatyyppi ”{ $id }”
-core-export-output-not-yet = Asiakirjatyypin tulostetta ”{ $id }” ei voi vielä tehdä: vain asiakirjan voi.
-core-export-output-unknown = Asiakirjatyypillä ei ole tulostetta ”{ $id }”.
+core-export-output-not-yet = Asiakirjatyypin tiedostoa ”{ $id }” ei voi vielä tehdä: vain asiakirjan voi.
+core-export-output-unknown = Asiakirjatyyppi ei tee tiedostoa ”{ $id }”.

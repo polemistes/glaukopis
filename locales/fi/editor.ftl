@@ -137,7 +137,7 @@ editor-like-found = { $count ->
 }
 # Ticks all that were found, or none of them.
 editor-like-all = Kaikki
-editor-like-none = Ei mitään
+editor-like-none = Ei yhtään
 # Beside a number that does not come after those before it, as a year among the numbers of verses.
 editor-like-not-in-order = Ei järjestyksessä
 editor-like-make = { $count ->
@@ -268,7 +268,7 @@ editor-highlight-orange = Oranssi
 editor-highlight-purple = Violetti
 editor-highlight-grey = Harmaa
 # The last entry of that menu: opens the system's own window for choosing any colour.
-editor-highlight-other = Lisää värejä…
+editor-highlight-other = Muita värejä…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Korostusväri
 

@@ -90,12 +90,12 @@ about-contributor-orcid = Tekijän { $number } ORCID
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymisoi
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
-about-names-in-text = Tekijöiden nimiä on tekstissä:
+about-names-in-text = Tekijöiden nimiä on näiden tekstissä:
 
 ## The tab Reference style, and what the document requires, in the tab Checklist.
 
 # The last among the reference styles, which opens the search for more.
-about-style-more = Lisää tyylejä…
+about-style-more = Muita tyylejä…
 about-words = { $count ->
     [one] { $count } sana
    *[other] { $count } sanaa

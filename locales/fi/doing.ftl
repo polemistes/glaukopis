@@ -90,7 +90,7 @@ doing-go-to-text = Siirry tekstiin
 # Takes away the tie that a word has with a word in another text.
 # Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
 doing-tie = Sido
-    .also = askel, yhdessä, sama korkeus, käännös, linkki
+    .also = rinnakkain, yhdessä, sama korkeus, käännös, linkki
 doing-untie = Irrota sidos
     .also = irti, sidos
 

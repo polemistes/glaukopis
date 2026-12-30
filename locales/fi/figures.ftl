@@ -10,7 +10,7 @@ figures-width-half = Puolet
 figures-width-three-quarters = Kolme neljäsosaa
 figures-width-whole = Koko
 figures-shows = Kuvaus
-figures-shows-placeholder = Kuvaile kuva
+figures-shows-placeholder = Kuvaile kuvaa
 figures-another-picture = Toinen kuva…
 figures-remove = Poista kuva
 # The switch that gives an image, a table or an equation a caption, and what an empty caption says.
