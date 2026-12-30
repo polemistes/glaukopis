@@ -220,7 +220,6 @@ them away. These it does not name:
   before it is put in (`holdsOf` in `pages/designs/designs.ts`). The names that come with Glaukopis are right.
 - ***Restart numbering in*** has *Never* among its choices, which is no place (`adjust-notes-again`).
 - ***Add label…* and *Change label*** of a link say *label* where the field says *Words* (`text-add-label`, `text-change-label`).
-- **The app for Android is called *Glaukopis snippets***, though there is no Snippets any more.
 - **Two computers that both changed a caption before either was converted** have it twice afterwards. Nothing is lost, and nothing says so.
 - **What tells which words a later form needs** (`SINCE_MARKS`, `SINCE_NODES` and `saysForm` in `project/model/form.ts`) is asked for nothing,
   since every document says its form from when it is made. It could go.
