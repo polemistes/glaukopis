@@ -58,7 +58,7 @@ about-language = Мова тексту
 
 about-checklist-clear = Зауважень немає.
 about-requirement-words = Кількість слів
-about-requirement-anonymous = Для рецензування: учасників не надруковано.
+about-requirement-anonymous = Для рецензування: учасники не друкуються.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
 
@@ -118,11 +118,11 @@ about-words-of-with-notes = { $limit ->
     [many] { $count } з { $limit } слів, разом із примітками
    *[other] { $count } з { $limit } слова, разом із примітками
 }
-about-limit-words = Обмеження слів
+about-limit-words = Ліміт слів
 # A tick under the word limit: the words of the notes are counted in it.
 about-limit-with-notes = Разом із примітками
-about-limit-abstract-words = Обмеження слів в анотації
-about-limit-keywords = Обмеження ключових слів
+about-limit-abstract-words = Ліміт слів в анотації
+about-limit-keywords = Ліміт ключових слів
 # What the limits count, and anything else that is asked for: a few lines of the writer's own.
 about-requirement-note = Нотатка
 about-section-style = Стиль цитування

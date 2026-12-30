@@ -27,7 +27,7 @@ credits-lookup-about = DOI — на doi.org, у Crossref і DataCite; книжк
 
 credits-what-tauri = Каркас програми: її вікно та звʼязок між інтерфейсом і рештою.
 credits-what-tauri-plugins = Вікна для вибору файлів і тек, відкриття файлів та адрес в інших програмах і нове вікно, коли Glaukopis запускають знову.
-credits-what-webkitgtk = Веброзглядач системи, у якому показується інтерфейс, у Linux. Це частина системи, а не Glaukopis.
+credits-what-webkitgtk = Вебрушій, який показує інтерфейс, у Linux. Це частина системи, а не Glaukopis.
 credits-what-gtk = Що стається з вікном і сторінкою в Linux, для журналу роботи.
 credits-what-zbus = Вікно системи для вибору програми, у якій відкрити файл, і зчитування екрана через портал стільниці, у Linux.
 credits-what-x11-dl = Зчитування екрана, щоб вирізати його частину, у Linux із X11.

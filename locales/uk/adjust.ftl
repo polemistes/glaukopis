@@ -43,7 +43,7 @@ adjust-as-the-rest = Як решта
 adjust-as-the-text = Як текст
 adjust-as-the-document = Як документ
 adjust-as-it-is = Як є
-adjust-any-number = Будь-який номер
+adjust-any-number = Без обмежень
 
 ## The groups.
 
@@ -240,7 +240,7 @@ adjust-based = На основі
     .also = батьківський, успадковує
 adjust-begins = Починається
     .also = розрив сторінки, нова сторінка, розрив колонки, нова колонка, права сторінка
-adjust-begins-text = Підряд
+adjust-begins-text = Без розриву
 adjust-begins-column = З нової колонки
 adjust-begins-page = З нової сторінки
 adjust-begins-right = З правої сторінки
@@ -741,5 +741,5 @@ adjust-design-over = Слова над зображенням
 adjust-design-spot = Зображення й слова
 adjust-design-around = Навколо зображення
 # A page of three columns with a quotation from the text in large letters over them.
-adjust-design-quote = Виноска з тексту
+adjust-design-quote = Врізка з цитатою
 adjust-design-contents = Зміст

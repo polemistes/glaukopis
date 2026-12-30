@@ -112,11 +112,11 @@ core-import-table-more-than = понад { $count }
 
 core-import-document-stopped = Читання зупинено.
 core-import-pdfs-stopped = Зʼясування, що це за файли, зупинено. Нічого не додано.
-core-import-document-kind = «{ $file }» не того виду, який можна внести. Внести можна Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst і простий текст.
+core-import-document-kind = Файл «{ $file }» не того типу, який можна внести. Внести можна Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst і простий текст.
 core-import-document-too-large = «{ $file }» більший за 50 МБ, а це більше, ніж можна внести.
 core-import-document-too-deep = «{ $file }» має завелику вкладеність, щоб його внести: його частини лежать одна в одній глибше, ніж можна прочитати, на кілька сотень рівнів. Сторінку, збережену з вебсайту, можна зберегти знову як простий HTML або скопіювати її текст у новий документ.
 # The kind is the kind of file: Word (DOCX), plain text.
-core-import-document-unreadable = «{ $file }» не вдалося прочитати як { $kind }. Можливо, він пошкоджений або іншого виду, ніж каже його назва. Pandoc, який його читає, сказав: { $message }
+core-import-document-unreadable = «{ $file }» не вдалося прочитати як { $kind }. Можливо, він пошкоджений або іншого типу, ніж каже його назва. Pandoc, який його читає, сказав: { $message }
 core-import-document-pandoc-unreadable = те, що Pandoc зробив із «{ $file }», не вдалося прочитати: { $error }
 # The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Без назви
@@ -160,7 +160,7 @@ core-import-document-bookmarks = { $count ->
 }
 core-import-document-bibliography = У файлі є бібліографія, під заголовком «{ $heading }». Її внесено як текст, як і решту. Glaukopis складає власну бібліографію з того, що цитується.
 core-import-document-bibliography-made = У файлі є бібліографія, складена його менеджером бібліографії. Її внесено як текст, як і решту. Glaukopis складає власну бібліографію з того, що цитується.
-core-import-document-tracked = У файлі є відстежувані зміни. Текст внесено таким, яким він є, коли всі їх прийнято.
+core-import-document-tracked = У файлі є відстежувані зміни. Текст внесено таким, яким він є, коли всі ці зміни прийнято.
 core-import-document-comments = У файлі є коментарі на полях; їх пропущено.
 core-import-document-heading-notes = { $count ->
     [one] { $count } примітка до заголовка стоїть на початку тексту під ним: заголовок не може мати примітки.
@@ -196,8 +196,8 @@ core-import-document-pictures-wanting = { $count ->
 ## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Зображення «{ $name }» пропущено: { $why }.
-core-import-document-picture-kind = воно такого виду, який не читається ({ $kind })
-core-import-document-picture-not-read = це не зображення того виду, що читається
+core-import-document-picture-kind = воно такого типу, який не читається ({ $kind })
+core-import-document-picture-not-read = це не зображення того типу, що читається
 core-import-document-picture-unreadable = його не вдалося прочитати
 core-import-document-picture-network = воно в мережі, а звідти нічого не береться
 core-import-document-picture-not-taken-out = його не вдалося видобути з файлу

@@ -43,7 +43,7 @@ core-pages-archive-shading = { $page ->
    *[other] Не вдалося створити PDF/A: зображення на сторінці { $page } має градієнт, що повторюється або йде по колу, чого в такому файлі бути не може.
 }
 # A special ink is an ink of its own, printed by its name. $name: its name.
-core-pages-archive-ink = Не вдалося створити PDF/A: додаткову фарбу «{ $name }» задано двома способами.
+core-pages-archive-ink = Не вдалося створити PDF/A: плашкову фарбу «{ $name }» задано двома способами.
 core-pages-archive-too-large = Не вдалося створити PDF/A: документ більший, ніж може бути такий файл.
 core-pages-archive-not-made = Із цього документа не вдалося створити PDF/A.
 # A file that was to be the profile of a press is far larger than any such is.

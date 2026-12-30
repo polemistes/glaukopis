@@ -1,7 +1,7 @@
 # What the core says of the store of pictures, in English.
 # See locales/README.md.
 
-core-pictures-not-a-picture = файл — не зображення того виду, який можна вживати: PNG, JPEG, SVG, GIF, WebP, TIFF або BMP
+core-pictures-not-a-picture = файл — не зображення того типу, який можна вживати: PNG, JPEG, SVG, GIF, WebP, TIFF або BMP
 core-pictures-unreadable = не вдалося прочитати зображення: { $error }
 core-pictures-not-as-asked = надійшло не те зображення, про яке просили
 core-pictures-too-large = зображення більше за { $most } МБ, а більшим воно бути не може
@@ -20,7 +20,7 @@ core-pictures-smaller = зменшено
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
 core-pictures-without-details = без метаданих
-core-pictures-not-editable = креслення не має пікселів, які можна редагувати
+core-pictures-not-editable = векторний малюнок не має пікселів, які можна редагувати
 core-pictures-nothing-changed = нічого не змінено
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).

@@ -146,8 +146,8 @@ export-lack-pages = { $count ->
    *[other] Сторінки { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: роздільність зображення { $name } — { $dots } точок на дюйм, а для друкарні потрібно { $asked }.
-export-lack-not-sharp-nameless = { $pages }: роздільність зображення — { $dots } точок на дюйм, а для друкарні потрібно { $asked }.
+export-lack-not-sharp = { $pages }: роздільність зображення { $name } у точках на дюйм — { $dots }, а для друкарні потрібно { $asked }.
+export-lack-not-sharp-nameless = { $pages }: роздільність зображення в точках на дюйм — { $dots }, а для друкарні потрібно { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: щось доходить до краю сторінки ({ $sides }), де немає вильоту.
 export-lack-edge-nowhere = { $pages }: щось доходить до краю сторінки ({ $sides }), а сторінки не мають вильоту.
@@ -254,7 +254,7 @@ export-booklet-empty = { $count ->
    *[other] { $count } порожньої сторінки в кінці.
 }
 # $mm: how far, in millimetres; the pages of the sheets further out are moved less.
-export-booklet-moved = Найглибші сторінки зсунуто на { $mm } мм до згину.
+export-booklet-moved = Сторінки в самій середині зсунуто на { $mm } мм до згину.
 export-booklet-printer = Принтер друкує
 export-booklet-printer-both = З обох боків
 export-booklet-printer-one = З одного боку

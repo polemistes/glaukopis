@@ -61,7 +61,7 @@ dials-ink-black = Чорна
 dials-shows = Непрозорість
 dials-colour-add = Додати колір
 # A special ink: an ink of its own that the printer mixes, such as a Pantone colour or gold, written by its name as the printer has it ("PANTONE 185 C"). Elsewhere it is shown as the colour chosen above it.
-dials-special = Додаткова фарба
+dials-special = Плашкова фарба
 # In the field of the name of a special ink, where the colour is none.
 dials-special-none = Немає
 # How much of the special ink is laid, in per cent: less looks lighter.
@@ -72,9 +72,9 @@ dials-printed-usual = Як звичайно
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Друк поверх
 # or what is under it is left unprinted where it stands.
-dials-printed-out = Вивертання
+dials-printed-out = Виворітка
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Друк поверх: поверх того, що під ним, тож там, де вони сходяться, видно обидва. Вивертання: те, що під ним, на цьому місці не друкується. Звичайно чорне друкується поверх, а все інше вивертається.
+dials-printed-about = Друк поверх: поверх того, що під ним, тож там, де вони сходяться, видно обидва. Виворітка: те, що під ним, на цьому місці не друкується. Звичайно чорне друкується поверх, а для всього іншого діє виворітка.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Один колір
 dials-shade-linear = Лінійний
@@ -105,7 +105,7 @@ dials-shade-place-none = Рівномірно
 dials-font-find = Знайти шрифт
 dials-font-not-found = Такого шрифту немає
 dials-font-add = Додати шрифт
-dials-font-add-script = Додати шрифт для письма
+dials-font-add-script = Додати шрифт для іншого письма
 dials-font-gone = Шрифту немає на цьому компʼютері
 # The same, with the font $font that the pages have in its place.
 dials-font-instead = Шрифту немає на цьому компʼютері: замість нього вжито { $font }

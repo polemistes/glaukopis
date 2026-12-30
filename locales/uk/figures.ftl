@@ -109,7 +109,7 @@ figures-sign-arrow = Стрілка
 figures-sign-infinity = Нескінченність
 figures-sign-words = Текст
 figures-may-break = Тут можна розірвати
-figures-may-break-not-here = Формулу не можна розірвати всередині дробу, фігурних дужок або дужок, що ростуть.
+figures-may-break-not-here = Формулу не можна розірвати всередині дробу, фігурних дужок або дужок, що розтягуються.
 
 ## Cross-references to a figure, a table, an equation, a part or words in a text.
 

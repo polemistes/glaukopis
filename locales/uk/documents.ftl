@@ -9,7 +9,7 @@ documents-title-into = Імпортувати в елемент «{ $name }»
 documents-title-element = Імпортувати в цей елемент
 documents-title-project = Імпортувати документ
 documents-reading = Читання { $file }…
-documents-no-pandoc = Файли цього виду читає Pandoc, який не встановлено або не вдалося знайти. Де він, можна вказати в налаштуваннях.
+documents-no-pandoc = Файли цього типу читає Pandoc, який не встановлено або не вдалося знайти. Де він, можна вказати в налаштуваннях.
 documents-unread = Не вдалося прочитати файл.
 documents-title = Назва
 # What a document made of a file is called when the file has no title.
