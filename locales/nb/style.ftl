@@ -1,7 +1,7 @@
-# Referansestiler: typene av dem, søket etter flere og redigeringen av en
-# stil, med ordene delene av en stil beskrives med.
+# Reference styles: their kinds, the search for more, and the style editor,
+# with the words it tells the parts of a style by.
 
-## Typene av referansestiler, som stilene grupperes etter.
+## The kinds of reference style, as the styles are grouped by them.
 
 style-kind-note = Noter
 style-kind-author-date = Forfatter og år
@@ -10,13 +10,13 @@ style-kind-label = Etiketter
 style-kind-author = Forfatter
 style-kind-other = Andre
 
-## Søket etter referansestiler fra tidsskrifter og forlag.
+## The search for reference styles of journals and publishers.
 
 style-browser = Referansestiler
 style-browser-subtitle = Over ti tusen stiler fra tidsskrifter og forlag, etter navn
 style-browser-placeholder = Navnet på et tidsskrift, et forlag eller en stil
 style-browser-search = Søk etter stiler
-# Ved siden av en stil som allerede er hentet.
+# Beside a style that has been fetched already.
 style-browser-here = Lagt til
 style-browser-fetch = Hent
 style-browser-none-found = Ingen stil har disse ordene i navnet.
@@ -26,21 +26,23 @@ style-browser-import-title = Importer en referansestil
 style-browser-fetch-failed = Stilen kunne ikke hentes.
 style-browser-file-unread = Filen kunne ikke leses.
 
-## En ny stil, og en stil som er lagret i et dokument.
+## A new style, and a style kept in a document.
 
 style-new = Ny stil …
 style-new-title = Ny stil
 style-new-name = Navn
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
 style-new-from = Start fra
 style-new-create = Lag
 style-new-failed = Stilen kunne ikke lages.
+# A reference style kept in the document and not on this computer, in the list of styles.
 style-held = { $name } (lagret i dokumentet)
 
-## Redigeringen av en stil.
+## The style editor.
 
 style-editor = Referansestil
 style-name = Navnet på stilen
-# Navnet en egen stil først får, laget av navnet på stilen den lages av.
+# The name a style of one's own is first given, made from that of the style it is made from.
 style-name-changed = { $name }, endret
 style-depth = Hvor dypt
 style-depth-options = Vanlige endringer
@@ -61,22 +63,22 @@ style-delete-title = Slette stilen «{ $name }»?
 style-delete-message = Dokumenter som bruker den, vil bruke en annen stil i stedet.
 style-delete-confirm = Slett stilen
 
-## Vanlige endringer: navn.
+## Common changes: names.
 
 style-names = Navn
-# En setning med to felt i, der tall skrives: det minste antallet forfattere
-# der «et al.» brukes, og hvor mange som nevnes før det.
+# A sentence with two fields in it, where numbers are written: the least number of
+# authors for which "et al." is used, and how many are named before it.
 style-et-al = Med { $min } forfattere eller flere, nevn de { $first } første og «et al.»
 style-et-al-min = Fra hvor mange forfattere et al. brukes
 style-et-al-first = Hvor mange forfattere som nevnes før et al.
 style-et-al-empty = Står feltet tomt, nevnes alle
-# Som den forrige, for et verk som er vist til før.
+# As the one before, for a work that has been cited before.
 style-et-al-again = Ved senere henvisninger, med { $min } eller flere, nevn de { $first } første
 style-et-al-again-min = Fra hvor mange forfattere et al. brukes i senere henvisninger
 style-et-al-again-first = Hvor mange forfattere som nevnes i senere henvisninger
 style-et-al-again-empty = Står feltet tomt, som første gang
 style-before-last-name = Foran det siste navnet
-# Ordet stilen skriver ut der, på dokumentets språk.
+# The word the style prints there, in the language of the document.
 style-and-word = og
 style-and-nothing = Ingenting
 style-as-the-style-has-it = Slik stilen har det
@@ -98,7 +100,7 @@ style-family-first-all = For alle: Foley, John, og Fowler, Robert
 style-sort-separator = Mellom etternavn og fornavn
 style-sort-separator-hint = Når etternavnet står først
 
-## Vanlige endringer: henvisningen, eller noten, og oppføringene i litteraturlisten.
+## Common changes: the citation, or the note, and the entries of the bibliography.
 
 style-the-citation = Henvisningen
 style-the-note = Noten
@@ -129,7 +131,7 @@ style-second-field-column = I en egen kolonne
 style-second-field-margin = I margen
 style-second-field-hint = For stiler som nummererer oppføringene
 
-## Vanlige endringer: i hele stilen.
+## Common changes: throughout the style.
 
 style-throughout = I hele stilen
 style-page-ranges = Sideintervaller
@@ -145,9 +147,9 @@ style-particles-display-and-sort = Flyttes etter fornavnet: Gogh, Vincent van
 style-hyphen = Bindestrek mellom initialer
 style-hyphen-hint = J.-P. Sartre, ikke J.P. Sartre
 
-## Del for del.
+## Part by part.
 
-# Scope er citation eller bibliography.
+# The scope is citation or bibliography.
 style-parts-of = { $scope ->
     [citation] Delene av henvisningen
    *[bibliography] Delene av litteraturlisten
@@ -164,11 +166,11 @@ style-part-down = Flytt ned
 style-part-add-after = Legg til etter
 style-part-take-away = Ta bort
 style-part-add-within = Legg til inni
-# En del av en makro: en del av stilen som brukes flere steder.
+# A part of a macro: a part of the style that is used in several places.
 style-part-shared = Dette hører til «{ $macro }», som brukes { $count } steder. En endring her vises alle stedene.
 style-add-words = Egne ord
 style-add-words-hint = Som «i», «lest» eller tegnsetting
-# Over feltene i en referanse som en del kan skrive ut.
+# Over the fields of a reference that a part can print.
 style-add-from-reference = Fra referansen
 style-part-words = Ordene
 style-part-before = Foran
@@ -213,7 +215,7 @@ style-date-parts-year = Bare som år
 style-date-parts-year-month = Som år og måned
 style-date-parts-full = Fullt ut
 
-## Kilden til stilen, og prøven den testes på.
+## The source of the style, and the sample it is tried on.
 
 style-source = Kilden til stilen
 style-source-try = Prøv
@@ -232,33 +234,33 @@ style-sample-in-sentence = Med forfatteren i setningen
 style-sample-examples = Vist med eksempler: du har ingen referanser ennå.
 style-sample-library = Vist med verk blant referansene dine.
 
-## Kilden til en stil, der den ikke kan leses som en stil.
+## The source of a style, where it cannot be read as one.
 
 style-source-not-xml = Kilden er ikke velformet XML.
 style-source-not-style = Dette er ikke en stil: den begynner ikke med <style>.
 style-source-dependent = Stilen har ingen <citation>: den bare viser til en annen stil, og kan ikke endres.
 
-## Delene av en stil, slik redigeringen av stilen beskriver dem med ord.
+## The parts of a style, as the style editor tells them in words.
 
 style-part-layout = Det hele
 style-part-text = Tekst
-# En del som skriver ut et ord på stilens språk: termen er navnet ordet har i CSL.
+# A part that prints a word of the style's language: the term is its name in CSL.
 style-part-term = Ordet for «{ $term }»
-# En del som skriver ut ord som står i selve stilen.
+# A part that prints words written into the style.
 style-part-value = Ordene «{ $value }»
 style-part-name = Hvordan navnene skrives
-# Navnet er family eller given, slik CSL har dem.
+# The name is family or given, as CSL has them.
 style-part-name-part = { $name ->
     [family] Etternavnet
     [given] Fornavnet
    *[other] Navnet
 }
 style-part-et-al = «et al.»
-# Variablene er en eller flere av dem nedenfor: «sidene».
+# The variables are one or more of those below: "the pages".
 style-part-label = Ordet foran { $variables } («s.», «red.»)
 style-part-role = Ordet for rollen («red.», «overs.»)
 style-part-substitute = Erstatning
-# Navnet er day, month eller year, slik CSL har dem, eller part.
+# The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] Dagen
     [month] Måneden
@@ -267,34 +269,34 @@ style-part-date-part = { $name ->
 }
 style-part-group = Sammen
 style-part-choose = Ett av disse
-# Betingelsen er satt sammen av dem nedenfor.
+# The condition is made of those below.
 style-part-if = Hvis { $condition }
 style-part-else-if = Ellers, hvis { $condition }
 style-part-else = Ellers
-# Et navn stilen har, på en del av den (en makro) eller på en variabel den ikke kjenner.
+# A name the style has, of a part of it (a macro) or of a variable it does not know.
 style-quoted = «{ $text }»
 
-## Ord som binder andre sammen: «forfatteren, ellers redaktøren», «en bok eller et kapittel».
-## Det første kan være en liste av flere, skilt med komma.
+## Words that join others: "the author, or else the editor", "a book or a chapter".
+## The first may be a list of several, joined by commas.
 
 style-or = { $first } eller { $last }
 style-and = { $first } og { $last }
 style-or-else = { $first }, ellers { $last }
 
-## Når en del av en stil skrives ut: «Hvis verket er en bok».
+## When a part of a style is printed: "If the work is a book".
 
 style-if-type = verket er { $types }
 style-if-has = det har { $variables }
 style-if-lacks = det mangler { $variables }
 style-if-numeric = { $variables } er et tall
 style-if-uncertain = { $variables } er usikker
-# Stedene er sider, kapitler, vers og lignende; se style-locator.
+# The places are pages, chapters, verses and the like; see style-locator.
 style-if-locator = det vises til { $locators }
 style-if-disambiguate = den ellers ville blitt forvekslet med en annen
 style-if-always = alltid
 style-if-none-holds = ikke noe av dette gjelder: { $conditions }
-# Et slags sted en kildehenvisning viser til, slik CSL kaller det: page, chapter, verse,
-# sub-verbo og så videre.
+# A kind of place that a citation points to, as CSL names it: page, chapter, verse,
+# sub-verbo, and so on. English leaves the names as they are.
 style-locator = { $name ->
     [act] en akt
     [appendix] et vedlegg
@@ -327,7 +329,7 @@ style-locator = { $name ->
    *[other] { $name }
 }
 
-## Når en kildehenvisning skrives ut, etter hvor den står blant de andre.
+## When a citation is printed, by where it stands among the others.
 
 style-position-first = verket vises til for første gang
 style-position-subsequent = verket er vist til før
@@ -335,14 +337,14 @@ style-position-ibid = henvisningen er den samme som den forrige
 style-position-ibid-with-locator = henvisningen er den samme som den forrige, men til et annet sted
 style-position-near-note = verket ble vist til i en note like før
 
-## Hvordan en del settes: «kursiv, i anførselstegn, foran «, »».
+## How a part is set: "italic, in quotation marks, before “, ”".
 
 style-form-italic = kursiv
 style-form-bold = fet
 style-form-small-caps = kapitéler
 style-form-underlined = understreket
 style-form-quoted = i anførselstegn
-# Hvordan bokstavene settes, slik CSL kaller det; ordene er det navnet med mellomrom for bindestrekene.
+# How the letters are set, as CSL names it; the words are that name with spaces for its dashes.
 style-form-case = { $case ->
     [lowercase] små bokstaver
     [uppercase] store bokstaver
@@ -354,13 +356,13 @@ style-form-case = { $case ->
 }
 style-form-raised = hevet
 style-form-lowered = senket
-# Delen kommer etter disse ordene.
+# The part comes after these words.
 style-form-after = etter «{ $text }»
-# Delen kommer foran disse ordene.
+# The part comes before these words.
 style-form-before = foran «{ $text }»
 style-form-between = med «{ $text }» mellom
 
-## Slag av verk en referanse kan være, slik CSL kaller dem.
+## The kinds of work a reference is of, as CSL names them.
 
 style-type-book = en bok
 style-type-chapter = et kapittel
@@ -408,8 +410,8 @@ style-type-performance = en forestilling
 style-type-regulation = en forskrift
 style-type-hearing = en høring
 
-## Det en referanse har, slik CSL kaller det: i bestemt form, og i ubestemt
-## form (.bare) slik et felt i en referanse heter.
+## What a reference has, as CSL names it: with its article, and without it
+## (.bare) as a field of a reference is named.
 
 style-variable-title = tittelen
     .bare = tittel

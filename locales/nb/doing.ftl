@@ -1,36 +1,38 @@
-# Hva som kan gjøres på sidene: handlingene i panelet ved siden av dem, i menyen til et høyreklikk og i
-# søket. Et navn er hva det gjør, i ett ord eller tre. Det som står etter ".also", vises aldri: andre ord
-# det finnes ved i søket, med komma imellom.
+# What can be done on the pages: the actions in the panel beside them, in the menu of a right click and
+# in the search. A name is what the thing does, in a word or three. What stands after ".also" is never
+# shown: other words that it is found by in the search, with a comma between.
+# See locales/README.md.
 
-## Panelet.
+## The panel.
 
-# En knapp ytterst i linjen over sidene, som viser panelet ved siden av dem eller lukker det; og feltet øverst i panelet, der begge deler finnes.
+# A button at the end of the bar of the pages, which shows the panel beside them or closes it; and the field over the panel, in which both are found.
 doing-panel = Handlinger og innstillinger
-# Linjen mellom sidene og panelet, for den som ikke ser den.
+# The line between the pages and the panel, told to those who cannot see it: dragged, it makes the panel wider or narrower.
 doing-between = Mellom sidene og panelet
-# Foran stedet der det som sies, gjelder: «Gjelder for [Overalt som dette]».
+# Before the place where what is said holds: "Applies to [Every Text paragraph]".
 doing-applies-to = Gjelder for
-# Nederst i panelet: alt som ligger på siden, det som er foran, først.
+# At the foot of the panel: a list of all that lies on the page, what is in front first.
 doing-layers = Lag
-# Navnet på det som er valgt, der ord er merket.
+# The name of what is taken where words are marked.
 doing-words = Ord
-# I menyen til et høyreklikk, over en liste med alt som ligger der pekeren er.
+# In the menu of a right click, over a list of all that lies where the pointer is, of which one can be chosen.
 doing-select = Velg
-# Hva en handling eller en innstilling hører til, der det er flere ting valgt sammen, eller et element.
+# What an action or a setting is of, where that is several things taken together, or an element of the document.
 doing-several = Flere
-# Navnet på det som er valgt, der det er flere bokser sammen. $count er hvor mange, to eller flere.
+# The name of what is taken where that is several boxes together, over what can be done with them. $count is how many, two or more.
 doing-together = { $count } valgt
 doing-element = Element
 
-## Det som gjøres med sider.
+## What is done with pages.
 
 doing-add = Legg til side
     .also = ny, sett inn, ekstra, etter
+# Where a page is added: right after the one that is taken, or after the last of all the pages that a text goes on on, however long that becomes. $name is what the text is called.
 doing-after-page = Etter denne siden
 doing-after-run = Etter «{ $name }»
 doing-add-before = Legg til side foran
     .also = ny, sett inn, ekstra, før
-# En ny side etter den med de samme boksene, tomme.
+# A new page after it with the same boxes, empty.
 doing-duplicate = Dupliser
     .also = kopier, samme bokser, ny side
 doing-earlier = Flytt fram
@@ -38,7 +40,7 @@ doing-earlier = Flytt fram
 doing-later = Flytt tilbake
     .also = rekkefølge, etter, senere
 
-## Det som gjøres med bokser, bilder og tabeller, og med sider.
+## What is done with boxes, images and tables, and with pages.
 
 doing-cut = Klipp ut
     .also = flytt
@@ -52,40 +54,58 @@ doing-front = Plasser fremst
     .also = over, foran, lag, rekkefølge, skjult, fram
 doing-back = Plasser bakerst
     .also = bak, under, lag, rekkefølge
-# Teksten i boksen fortsetter i en annen boks.
+# The text of the box goes on in another box.
+# The points and the curves that a shape is made of, which are then changed on the page.
+doing-points = Rediger punkter
+    .also = form, kurve, hjørne, node, beskjær
 doing-go-on = Fortsett i en annen boks
     .also = lenke, tråd, neste, full, plass
-# En bryter: gir bildet, tabellen eller ligningen en bildetekst, eller tar den bort.
+# A switch: gives the image, the table or the equation a caption, or takes it away.
 doing-caption = Bildetekst
     .also = etikett, nummer, løpenummer, tekst
-# Gir en bildetekst til hvert bilde, hver tabell og hver formel som ikke har noen.
+# Gives a caption to every image, table and formula that has none.
 doing-captions = Legg til bildetekster
     .also = figur, tabell, etikett, nummer, tell
 
-## Det som gjøres med ord.
+## What is done with words.
 
-# Setter inn noe som programmet fyller ut, som sidetallet.
+# Puts in something that the program fills in, as the number of the page.
 doing-field = Felt
     .also = sidetall, tittel, sett inn, fortsetter
-# Viser i teksten, ved siden av sidene, det som står her.
+# Puts the next number of a numbering where the cursor is: one of the places in the text that a numbering numbers.
+doing-insert-number = Sett inn nummer
+    .also = nummerering, sted, telle
+# A switch: while it is on, each press in a text puts the next number there.
+doing-place-numbers = Plasser numre
+    .also = nummer, nummerering, sett inn, telle
+# Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
+doing-like-this = Gjør alle slike til numre …
+    .also = nummer, nummerering, konverter, finn
+# Words beside the line that the cursor is on, in the margin.
+doing-annotation = Merknad …
+    .also = marg, notat, ord, ved siden av
+# Shows in the text, beside the pages, what stands here.
 doing-go-to-text = Gå til teksten
     .also = vis, åpne, rediger, tekstvisning
-# Tar bort knytningen som et ord har til et ord i en annen tekst.
+# Takes away the tie that a word has with a word in another text.
+# Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
 doing-tie = Knytt
     .also = knytning, sammen, samme høyde, oversettelse, lenke
 doing-untie = Løsne
     .also = løs, knytning, knytt
 
-## Det som legges til ved å tegne det på en side, slik søket har det.
+## What is added by drawing it on a page, as the search has it.
 
 doing-add-box = Legg til tekstboks
-    .also = ny, sett inn, tekstboks, ramme
+    .also = ny, sett inn, tekstboks, ramme, topptekst, bunntekst, kolumnetittel, sidetall, paginering
 doing-add-picture = Legg til bilde
     .also = ny, sett inn, foto, figur
 doing-add-line = Legg til linje
     .also = ny, sett inn, strek
 doing-add-shape = Legg til form
     .also = ny, sett inn, sirkel, firkant, rektangel
+doing-add-freeform = Legg til frihåndsform
+    .also = ny, sett inn, tegn, penn, kurve, mangekant
 doing-add-image-frame = Legg til bildeboks
     .also = ny, sett inn, plassholder, ramme
 doing-add-element-frame = Legg til elementboks

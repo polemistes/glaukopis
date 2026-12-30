@@ -1,6 +1,6 @@
-# Eksporten av et dokument som en fil, og utskriften av det, på bokmål. Se locales/README.md.
+# The export of a document as a file, and its printing, in English. See locales/README.md.
 
-# Navnet på en eksportert fil der kartet ikke har noe.
+# The name of an exported file, where the element has no name.
 export-file-name = dokument
 export-title = Eksporter
 export-kind = Filtype
@@ -15,14 +15,63 @@ export-epub = E-bok
 export-epub-about = EPUB, for lesebrett og appene som leser dem; leseren setter teksten
 export-biblatex = Behold kildehenvisningene som BibLaTeX-kommandoer
 export-biblatex-hint = Referansene skrives til en .bib-fil ved siden av filen. Referansestilen blir da den i BibLaTeX som ligger nærmest den som er valgt.
-# Tittelen på vinduet der filen får navn; typen er PDF, Word og så videre.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
+export-look = Utseende
+export-as-design = Som utformingen
+# Every style by its name, and nothing said of how it looks.
+export-plain = Enkelt
+export-page = Sidestørrelse og marger
+export-as-pages = Som på sidene
+export-not-said = Ikke angitt
+export-edges = Topp- og bunntekst
+export-none = Ingen
+export-breaks = Sideskift
+export-columns = Spalter
+export-columns-one = Én
+export-fields = Felt
+export-as-fields = Som felt
+export-as-words = Som ord
+export-notes = Noter i margen
+export-as-footnotes = Som fotnoter
+export-in-frames = I rammer
+# What boxes show on the pages that the text does not hold.
+export-boxes = Bokser
+# Each in a frame, by the paragraph that it stood nearest to.
+export-boxes-near = Ved teksten
+# Each as paragraphs of the text.
+export-boxes-text = I teksten
+export-annotations = Merknader
+export-left-out = Utelates
+export-in-line = I linjen
+# The lines are counted by the program that opens the file.
+export-counted-word = Linjenumrene i Word
+export-counted-writer = Linjenumrene i Writer
+# Where a number or an annotation stands in its line, and what parts it from the words.
+export-place-in-line = Plassering i linjen
+export-before = Foran
+export-after = Etter
+export-set-off = Atskilt med
+export-tab = Tabulator
+export-spaces = { $count ->
+    [one] 1 mellomrom
+   *[other] { $count } mellomrom
+}
+# The choices saved under a name, one for each who receives files.
+export-set = Lagrede valg
+export-set-none = Lagrede valg
+export-set-save = Lagre som …
+export-set-name = Navn
+
+# The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Eksporter som { $kind }
 export-run = Eksporter …
 export-working = Lager filen …
 export-failed = Filen kunne ikke lages.
 export-stop = Stopp
 export-stopped = Lagingen ble stoppet. Ingen fil ble skrevet.
-# Under navnet på filen som ble laget: en annen fil som ble laget sammen med den.
+# Under the name of the file that was made: another file made with it.
 export-also = med { $file }
 export-missing = { $count ->
     [one] Ett verk det vises til, ble ikke funnet, og er merket i teksten.
@@ -32,73 +81,74 @@ export-show-in-folder = Vis i mappen
 export-open-failed = Filen kunne ikke åpnes
 export-folder-failed = Mappen kunne ikke åpnes
 export-another = Eksporter en til
+# Told while the pages are fetched for printing, before the system's dialog opens.
 export-print-preparing = { $count ->
     [one] Gjør klar én side for utskrift …
    *[other] Gjør klar { $count } sider for utskrift …
 }
 export-print-failed = Sidene kunne ikke skrives ut
 
-# Hva en PDF lages for, spurt om der den eksporteres. Tre å velge mellom:
+# What a PDF is made for, asked where it is exported. Three to choose from:
 export-pdf-for = Laget for
-# til å leses på en skjerm og skrives ut på egen skriver;
+# to be read on a screen and printed on one's own printer;
 export-pdf-screen = En skjerm
-# til å trykkes på et trykkeri, med fargene det trykker med;
+# to be printed on a printing press, in its inks;
 export-pdf-press = Et trykkeri
-# til å bevares i et arkiv, uendret i årevis.
+# to be kept in an archive, unchanged for years.
 export-pdf-archive = Et arkiv
-# Trykkpressen en PDF lages for: hver etter hva den trykker på, med navnet på standarden etter i parentes.
+# The printing press a PDF is made for: each by what it prints on, with the name of its standard after it in brackets.
 export-press = Trykkpresse
-# Offset på bestrøket papir, det vanlige i Europa.
+# Offset on coated paper, the usual in Europe.
 export-press-coated = Bestrøket papir
 export-press-coated-older = Bestrøket papir, eldre standard
 export-press-uncoated = Ubestrøket papir
 export-press-uncoated-older = Ubestrøket papir, eldre standard
 export-press-yellowish = Ubestrøket gulnet papir
-# Rulleoffset, en presse som trykker fra en rull, slik blader trykkes.
+# Web offset, a press that prints from a roll, as magazines are printed.
 export-press-web = Rulleoffset, bestrøket papir
 export-press-lightweight = Rulleoffset, lett bestrøket papir
-# Dyptrykk på superkalandrert papir, slik blader trykkes.
+# Rotogravure on supercalendered paper, as magazines are printed.
 export-press-supercalendered = Dyptrykk, magasinpapir
 export-press-newsprint = Avispapir
 export-press-newsprint-america = Avispapir, Nord-Amerika
 export-press-coated-america = Bestrøket papir, Nord-Amerika
 export-press-web-america = Rulleoffset, Nord-Amerika
 export-press-web-america-lower = Rulleoffset, lavere kvalitet, Nord-Amerika
-# Over trykkpressene som følger med Glaukopis, der profiler for presser er lagt til.
+# Over the presses that come with Glaukopis, where profiles of presses have been added.
 export-press-included = Med Glaukopis
-# Over profilene for presser som skribenten la til, som dokumentet har med seg.
+# Over the profiles of presses the writer added, which the document carries.
 export-press-added = Lagt til
-# En profil er filen der et trykkeri sier hvordan pressen deres trykker.
+# A profile is the file in which a printer says how their press prints.
 export-press-add = Legg til en profil …
 export-press-add-title = Legg til profilen for en trykkpresse
-# Filtypen i vinduet som ber om en.
+# The kind of file in the dialog that asks for one.
 export-press-filter = Fargeprofiler
 export-press-add-failed = Profilen kunne ikke legges til.
 export-marks-cut = Skjæremerker
 export-marks-folds = Falsemerker
 export-black-over = Overtrykk svart
-# $mm: hvor langt, i millimeter, slik utformingen av sidene har det.
+# $mm: how far, in millimetres, as the design of the pages has it.
 export-past = Utfallende: { $mm } mm
 export-past-none = Ikke utfallende
 export-lacks-looking = Ser på sidene …
 export-lacks-failed = Sidene kunne ikke ses på.
-# Det et dokument mangler for et trykkeri, en linje hver, som begynner med sidene det står på; $pages: numrene deres, «4, 7–9».
+# What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
 export-lack-pages = { $count ->
     [one] Side { $pages }
    *[other] Sidene { $pages }
 }
-# $pages: «Side 4»; $name: navnet på bildets fil; $dots: hvor mange punkter per tomme det trykkes med; $asked: hvor mange et trykkeri ber om.
+# $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
 export-lack-not-sharp = { $pages }: et bilde, { $name }, har { $dots } punkter per tomme, og et trykkeri ber om { $asked }.
 export-lack-not-sharp-nameless = { $pages }: et bilde har { $dots } punkter per tomme, og et trykkeri ber om { $asked }.
-# $sides: kantene det når, «foten», «toppen, venstre side».
+# $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: noe når { $sides } av siden, der den ikke er utfallende.
 export-lack-edge-nowhere = { $pages }: noe når { $sides } av siden, og sidene er ikke utfallende.
-# Ord står ut over en kant av siden der den skjæres, eller nærmere den enn $mm millimeter; $sides som over.
+# Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
 export-lack-words = { $pages }: ord står nærmere enn { $mm } mm fra { $sides } av siden, der den skjæres, og kan bli skåret av.
-# En boks på sidene som ikke har plass til alt som er i den, en linje hver, sagt før et dokument skrives ut eller skrives som PDF; $page: sidens nummer slik det trykkes; $name: elementet i boksen, eller det et bilde, en tabell eller en formel er skrevet i.
+# A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
 export-short-element = Side { $page }: boksen med «{ $name }» viser ikke all teksten sin.
 export-short-element-things = Side { $page }: boksen med «{ $name }» viser ikke alt som er i den.
-# $kind: det boksen har: table (tabell), formula (formel) eller picture (bilde).
+# $kind: what the box has: table, formula or picture.
 export-short-figure = Side { $page }: { $kind ->
     [table] en tabell
     [formula] en formel
@@ -110,7 +160,7 @@ export-short-figure-nameless = Side { $page }: { $kind ->
    *[picture] et bilde
 } får ikke plass i boksen sin.
 export-short-box = Side { $page }: en boks viser ikke alt som er i den.
-# Noe av den løpende teksten som ikke har plass på noen side og står nedenfor bunnen av den, eller en tabell snudd på siden som står utenfor siden; $kind: table (tabell), formula (formel), picture (bilde) eller text (tekst); $name: elementet det er skrevet i.
+# Something of the running text that has no room on any page and stands past its foot, or a table turned on its side past the side of the page; $kind: table, formula, picture or text; $name: the element it is written in.
 export-short-past = Side { $page }: { $kind ->
     [table] en tabell
     [formula] en formel
@@ -125,42 +175,42 @@ export-short-past-nameless = Side { $page }: { $kind ->
 } står nedenfor bunnen av siden.
 export-short-past-turned = Side { $page }: en tabell snudd på siden i «{ $name }» står utenfor siden.
 export-short-past-turned-nameless = Side { $page }: en tabell snudd på siden står utenfor siden.
-# Om en ligning som er bredere enn boksen den står i, og ikke skal gjøres mindre.
+# Of an equation that is wider than the box it stands in, and is not to be made smaller.
 export-short-past-wide = Side { $page }: en ligning i «{ $name }» er bredere enn boksen sin, og står utenfor siden av den.
 export-short-past-wide-nameless = Side { $page }: en ligning er bredere enn boksen sin, og står utenfor siden av den.
-# Spurt før et dokument skrives ut der bokser ikke viser alt som er i dem; det som er utelatt, skrives ikke ut.
+# Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Ikke alt skrives ut
 export-short-print = Skriv ut likevel
 export-side-top = toppen
 export-side-foot = bunnen
 export-side-left = venstre side
 export-side-right = høyre side
-# Kanten bort fra ryggen, på en side som står overfor en annen.
+# The edge away from the spine, of a page that faces another.
 export-side-outer = ytre side
 
-# Et hefte: sidene to på hvert ark på begge sider, i den rekkefølgen arkene brettes én gang, det ene inni det andre, og
-# stiftes gjennom brettet. Skrives ut på egen skriver fra Mer i linjen på en side, og lages som PDF.
-# Det fjerde en PDF lages for: et hefte, som skal skrives ut et annet sted.
+# A booklet: the pages two to a sheet on both sides, in the order in which the sheets are folded once, one inside the
+# other, and stapled through the fold. Printed on one's own printer from More of the bar of a side, and made as a PDF.
+# The fourth thing a PDF is made for: a booklet, to be printed elsewhere.
 export-pdf-booklet = Et hefte
-# Under det, der en PDF lages for et hefte.
+# Under it, where a PDF is made for a booklet.
 export-pdf-booklet-sides = Skriv det ut på begge sider, vendt langs kortsiden.
 export-booklet-title = Skriv ut som hefte
 export-booklet-paper = Papir
-# Et papir i skriveren som ikke har noe navn, etter størrelsen; $width og $height i millimeter.
+# A paper of the printer's that has no name, by its size; $width and $height in millimetres.
 export-booklet-paper-size = { $width } × { $height } mm
-# Sidene på de indre arkene flyttes mot brettet, med tykkelsen av arkene rundt dem.
+# The pages of the inner sheets moved towards the fold, by the thickness of the sheets round them.
 export-booklet-move = Flytt de innerste sidene mot brettet
-# Under det: når det trengs. Et hefte som ikke skjæres, trenger ikke noe flyttet.
+# Under it: when that is needed. A booklet that is not cut needs nothing moved.
 export-booklet-move-when = For et hefte som skjæres etter at det er stiftet.
-# Hvordan tykkelsen på papiret oppgis: feltet ved siden av er vekten eller tykkelsen.
+# How the paper's thickness is said: the field beside it is its weight, or its thickness.
 export-booklet-by = Oppgitt som
 export-booklet-weight = Vekt
 export-booklet-thickness = Tykkelse
-# Gram per kvadratmeter, slik en pakke papir oppgir vekten.
+# Grams a square metre, as a pack of paper says its weight.
 export-booklet-grams = g/m²
 export-booklet-setting = Bryter om sidene …
 export-booklet-failed = Sidene kunne ikke brytes om.
-# Hva heftet blir.
+# What the booklet comes to.
 export-booklet-sheets = { $sheets ->
     [one] { $pages ->
         [one] Én side på ett ark
@@ -168,21 +218,21 @@ export-booklet-sheets = { $sheets ->
     }
    *[other] { $pages } sider på { $sheets } ark
 }
-# $percent: hvor store sidene skrives ut, av sin egen størrelse.
+# $percent: how large the pages are printed, of their own size.
 export-booklet-smaller = Sidene gjøres mindre, til { $percent } % av størrelsen, så de får plass på et halvt ark.
 export-booklet-empty = { $count ->
     [one] Én tom side til slutt.
    *[other] { $count } tomme sider til slutt.
 }
-# $mm: hvor langt, i millimeter; sidene på arkene lenger ute flyttes mindre.
+# $mm: how far, in millimetres; the pages of the sheets further out are moved less.
 export-booklet-moved = De innerste sidene flyttes { $mm } mm mot brettet.
 export-booklet-printer = Skriveren skriver ut
 export-booklet-printer-both = På begge sider
 export-booklet-printer-one = På én side
-# Sies før systemets dialog åpnes, der skriveren skriver ut på begge sider.
+# Said before the system's dialog opens, where the printer prints on both sides.
 export-booklet-both-sides = I skriverens dialog: skriv ut på begge sider, vendt langs kortsiden.
 export-booklet-fronts-first = Forsidene av arkene skrives ut først, så baksidene.
 export-booklet-print = Skriv ut …
-# Mellom forsidene og baksidene, på en skriver som skriver ut på én side.
+# Between the fronts and the backs, on a printer that prints on one side.
 export-booklet-turn = Forsidene er skrevet ut. Snu bunken, og legg den i skriveren igjen.
 export-booklet-print-backs = Skriv ut baksidene …

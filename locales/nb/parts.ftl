@@ -1,10 +1,10 @@
-# Typene av elementer som utgjør et dokument, og som følger med programmet
-# (ADR 0038): hva hver heter i typemenyen og på merkelappen til et element.
-# Kjernen har de samme typene, med utseendet deres.
+# The parts that come with the application (ADR 0038): what each is called
+# in the menus of parts and on the label of an element. The core has the
+# same, with their looks.
 
 parts-cover = Omslag
 
-# Forstoff.
+# Front matter.
 parts-abstract = Sammendrag
 parts-dedication = Tilegnelse
 parts-epigraph = Epigraf
@@ -15,7 +15,7 @@ parts-cast = Rolleliste
 parts-setting = Sted og tid
 parts-standfirst = Ingress
 
-# Etterstoff.
+# Back matter.
 parts-acknowledgements = Takk
 parts-appendix = Vedlegg
 parts-afterword = Etterord
@@ -23,7 +23,7 @@ parts-glossary = Ordliste
 parts-about-the-author = Om forfatteren
 parts-signature = Signatur
 
-# Det Glaukopis lager selv, skrevet ut der et element av slaget står.
+# What Glaukopis makes itself, printed where an element that is the part stands.
 parts-title-page = Tittelblokk
 parts-half-title = Smusstittel
 parts-keywords = Nøkkelord
@@ -32,8 +32,7 @@ parts-list-of-figures = Figurliste
 parts-list-of-tables = Tabelliste
 parts-bibliography = Litteraturliste
 
-
-## Where a kind puts an element in the document, where not where it stands.
+## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Skrives bare ut på omslaget
 parts-placed-none = Skrives ikke ut

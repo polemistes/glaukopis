@@ -1,10 +1,11 @@
-# Kommentarer: tråder av merknader til et element, eller til et stykke av teksten, ved siden av dokumentet.
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Kommentarer
-comments-between = Mellom kartet og kommentarene
+comments-between = Mellom dokumentet og kommentarene
 comments-comment-on = Kommenter …
 comments-comment = Kommenter
 comments-write = Skriv en kommentar. Enter sender den; Shift+Enter gir ny linje.
+# $name: the element the comment is on.
 comments-on = Til «{ $name }»
 comments-answer = Svar …
 comments-which = Hvilke kommentarer som vises
@@ -27,6 +28,7 @@ comments-edited = redigert
 comments-someone = Noen
 comments-note-deleted = Merknaden ble slettet
 comments-passage-gone = Dette stykket står ikke lenger i teksten: det ble slettet, eller klippet ut og limt inn et annet sted.
+# On an element in the diagram, and in the margin of the text.
 comments-element-hint = Trykk for å gå til elementet; trykk to ganger for å skrive i det
 comments-mark = { $count ->
     [one] Én åpen kommentar

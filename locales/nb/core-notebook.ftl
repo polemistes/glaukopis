@@ -1,9 +1,9 @@
-# Det kjernen sier om Snutter, på bokmål.
-# Se locales/README.md.
+# What the core says of Snippets, in English.
+# See locales/README.md.
 
 core-notebook-reading = kunne ikke lese Snutter
 core-notebook-picture-too-large = et bilde gitt til Glaukopis er større enn { $most } MB
-# Om en snutt skrevet i et eget vindu (record 0109).
+# Of a snippet written in a window of its own (record 0109).
 core-notebook-note-empty = en tom tekst sendes ikke
 core-notebook-note-too-large = teksten er større enn { $most } MB
 core-notebook-file-too-large = { $name } er større enn { $most } MB

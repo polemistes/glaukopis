@@ -1,4 +1,4 @@
-# Tidslinjer: når elementer er, og et kart sett langs en tidsakse.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Tidslinje
 timeline-view = Tidslinjen
@@ -35,11 +35,13 @@ timeline-unplaced = { $count ->
    *[other] { $count } elementer kunne ikke plasseres:
 }
 timeline-contradiction = kan ikke være der det sier det er
+# Dragging what is placed, and placing what is not.
 timeline-moving = Flytt ved å dra
 timeline-without = Elementer uten tid
 timeline-waiting-hint = Ingen tidsstempel
 timeline-unknown = viser til noe som ikke er plassert, eller til en tid som ikke kan leses
 
+## Saying when an element is
 when-clear = Fjern tidsstempel
 when-kind = På et tidspunkt, eller over et spenn
 when-point = På et tidspunkt
@@ -59,12 +61,16 @@ when-before-what = Før
 when-during-what = Under
 when-choose = Velg et element …
 when-approx = Omtrent
+# A margin either side of a written time, drawn fading away both ways from it.
 when-margin = Pluss eller minus
 when-margin-unread = Dette kan ikke leses som en tidslengde.
 when-hint-dates = År, datoer, måneder, århundrer og tiår leses, med f.Kr. der det trengs. Et år står for hele året.
 when-hint-units = Tider er tall av tidslinjens enhet, satt under banene. «År 12» og «12» er det samme.
 when-bc = f.Kr.
+# $month: 1 to 12; $year: as written.
 when-month-of = { $year }, måned { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
 when-said-after-name = etter { $name }
 when-said-before-name = før { $name }
 when-said-during-name = under { $name }

@@ -1,19 +1,22 @@
-# Dokumentene: listen over dem, og det som gjøres med dem.
+# The documents: the list of them, and what is done with them.
 
 home-join = Bli med i et delt dokument
 home-from-document = Importer et dokument …
 home-new = Nytt dokument
 
-## Sidens tre former: de sist brukte dokumentene som kort, alle som en liste, alle som et kart rundt uglen
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
+# Under the cards, when there are more documents than they show.
+# The button that opens the menu of the page.
 home-page-menu = Mer
 home-search = Finn et dokument
+# The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = Søk i
 home-search-last = Søk i det siste dokumentet
 home-search-none = Ingen dokumenter har det navnet.
 home-list-none = Det er ingen dokumenter.
 
-## Mapper med dokumenter
+## Folders of documents
 
 home-new-folder = Ny mappe
 home-folder-rename-title = Gi mappen nytt navn
@@ -30,16 +33,20 @@ home-moved-to = «{ $name }» ble flyttet til { $folder }
 home-moved-out = «{ $name }» ligger ikke i noen mappe nå
 home-move-failed = Dokumentet kunne ikke flyttes
 
-## Ruten til venstre, som viser én av tre lister
+## The pane at the left, which shows one of three lists
 
 home-lists = Dokumenter, referanser og filer
 home-list-documents = Dokumenter
 home-list-references = Referanser
 home-list-files = Filer
 home-pane = Dokumentlisten
+# On the button that shows the pane at the left, or hides it.
 home-pane-toggle = Listen
 home-pane-between = Mellom listen og visningen
+# On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
+# Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = Det er åpent nå
+# On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = Åpne ved siden av
 home-enter-beside = Gå inn ved siden av
 home-enter = Gå inn
@@ -49,20 +56,25 @@ home-new-menu = Nytt dokument, ny mappe, eller bli med i eller åpne et
 home-start-recent = Sist åpnet
 home-fold = Brett sammen
 home-unfold = Brett ut
+# Under a document that is not open, in the pane, when what it holds could not be read.
 home-tree-unreadable = Det kunne ikke leses
+# Under a document that is not open, in the pane, when it holds no elements yet.
 home-tree-empty = Ingenting i det ennå
 
-## Uglekartet: dokumentene tegnet rundt uglen, mappene som enkle merkelapper
+## The owl map: the documents drawn around the owl, the folders as plain labels
 
-# Selve kartet, som en liste lest høyt.
-# Hjørnet på et kort som åpner dokumentet, og på en mappe som viser den midt i kartet.
-# Hjørnet på mappen i midten: opp til det som rommer den.
-# Menyene i kartet og på en mappe i det: noe nytt laget her, med navnet skrevet på stedet.
+# The button that shows all of the map at once.
+# On a folder of the map: its documents are hidden, or shown.
+# The map itself, as a list read aloud.
+# The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
+# The corner of the folder at the centre: up to what holds it.
+# The menus of the map and of a folder on it: a new one made here, its name written in place.
 home-owl-new-project = Nytt dokument her
 home-owl-new-folder = Ny mappe her
-# Linjen over kartet, ved en mappe: det som rommer den.
 
-## Et kart over dokumentene
+# The bar over the map, at a folder: what holds it.
+
+## A map of the documents
 
 home-map-menu = Et dokument av alle dokumentene …
 home-map-title = Et dokument av alle dokumentene
@@ -79,21 +91,23 @@ home-map-working = Lager kartet …
 home-map-make = Lag kartet
 home-map-failed = Kartet over dokumentene kunne ikke lages
 
-## Når det ikke er noen ennå
+## When there are none yet
 
 home-welcome = Velkommen til Glaukopis
 home-welcome-text = Et idéorientert skriveprogram
 home-begin = Begynn på et dokument
 
-## Et dokument i listen
+## A document in the list
 
+# "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
+# The button that opens the menu of a document.
 home-more-for = Flere valg for { $name }
 home-deleted-projects = { $count ->
     [one] { $count } slettet dokument
    *[other] { $count } slettede dokumenter
 }
 
-## Menyen til et dokument
+## The menu of a document
 
 home-menu-rename = Gi nytt navn …
 home-menu-duplicate = Dupliser …
@@ -101,7 +115,7 @@ home-menu-history = Tidligere versjoner …
 home-menu-save-file = Eksporter som fil …
 home-menu-save-org = Eksporter som Org …
 
-## Å gi et dokument navn
+## Naming a document
 
 home-rename-title = Gi dokumentet nytt navn
 home-duplicate-title = Dupliser dokumentet
@@ -110,10 +124,11 @@ home-name-placeholder = Navn
 home-name-missing = Gi dokumentet et navn.
 home-create = Opprett
 home-duplicate = Dupliser
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, kopi
 home-failed = Det gikk ikke.
 
-## Å slette et dokument
+## Deleting a document
 
 home-delete-title = Slette «{ $name }»?
 home-delete-message = Dokumentet flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. Referansene dine blir ikke rørt.
@@ -125,7 +140,7 @@ home-delete-confirm = Slett dokumentet
 home-deleted = «{ $name }» ble flyttet til papirkurven
 home-delete-failed = Dokumentet kunne ikke slettes
 
-## Papirkurven
+## The trash
 
 home-trash-title = Slettede dokumenter
 home-trash-none = Det er ingen.
@@ -138,24 +153,26 @@ home-purge-title = Fjerne «{ $name }» for godt?
 home-purge-message = Det dokumentet rommer, kan ikke hentes tilbake etter dette. Referansene dine blir ikke rørt.
 home-purge-failed = Dokumentet kunne ikke fjernes
 
-## Tidligere versjoner av et dokument
+## Earlier versions of a document
 
 home-history-title = Tidligere versjoner
 home-history-about = Av «{ $name }». En versjon åpnes som et eget dokument; dette forblir som det er.
 home-history-none = Ingen er tatt vare på ennå. En versjon tas vare på nå og da mens du arbeider: tett for det som er nytt, glissere for det som er eldre.
 home-history-open = Åpne en kopi
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }, per { $day }
 home-history-unread = De tidligere versjonene kunne ikke leses
 home-history-open-failed = Den versjonen kunne ikke åpnes
 
-## Et dokument som én fil
+## A document as one file
 
 home-file-open = Importer en Glaukopis-fil …
 home-file-open-title = Importer en Glaukopis-fil
+# The kind of file, in the dialog that asks for one.
 home-file-filter = Glaukopis-dokument
 home-file-save-title = Eksporter dokumentet som en fil
 home-file-saved = «{ $name }» ble eksportert som en fil
-# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+# Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Eksporter «{ $name }»
 home-whence = Ta med kilder og metadata
 home-whence-export = Eksporter
@@ -170,6 +187,7 @@ home-file-problems = { $count ->
     [one] Ett verk kunne ikke tas inn blant referansene dine. Det blir sitert slik det var i filen.
    *[other] { $count } verk kunne ikke tas inn blant referansene dine. De blir sitert slik de var i filen.
 }
+# The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Siterte verk
 home-file-references-about = Før «{ $name }» lages: disse verkene er blant referansene dine, men ikke slik de er i filen.
 home-file-in-file = I filen
@@ -191,23 +209,24 @@ home-file-added = { $count ->
 }
 home-file-make = Lag dokumentet
 
-## Et dokument som Org: den lesbare kopien i en mappe, og et nytt dokument laget av en Org-fil
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
 home-org-open = Importer en Org-fil …
 home-org-open-title = Importer en Org-fil
+# The kind of file, in the dialog that asks for one.
 home-org-filter = Org-fil
 home-org-open-failed = Org-filen kunne ikke importeres
 home-org-save-title = Velg mappen dokumentet skal eksporteres som Org i
 home-org-saved = «{ $name }» ble eksportert som Org
 home-org-save-failed = Dokumentet kunne ikke eksporteres som Org
 
-## Endringer på hjemmesiden angret og gjort om
+## Changes of the home undone and done again
 home-redo = Gjør om
-# Det som ble angret, slik meldingen om endringen sa det.
+# What was undone, as the message of the change said it.
 home-undone = Angret: { $what }
 home-undo-failed = Det kunne ikke angres
 
-## Det en endring på hjemmesiden sier, med en vei tilbake
+## What a change of the home says, with a way back
 home-renamed = «{ $old }» heter nå «{ $name }»
 home-project-made = «{ $name }» ble laget
 home-folder-made = Mappen «{ $name }» ble laget
@@ -241,12 +260,13 @@ home-delete-many-shared = Dokumentene flyttes til papirkurven i Glaukopis, og ka
 home-delete-many-confirm = Slett dokumentene
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
-# In the menu of all projects, under a folder with nothing in it.
+
+# In the menu of all documents, under a folder with nothing in it.
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 home-share = Del …
 
-## Mind maps of other programs: Freeplane, FreeMind and XMind opened as projects, and projects saved as them and as OPML (agent "mindmaps")
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
 home-mindmap-open = Importer et tankekart …
 home-mindmap-open-title = Importer et tankekart
 home-mindmap-filter = Tankekart (Freeplane, FreeMind, XMind)
@@ -259,9 +279,9 @@ home-mindmap-filter-opml = OPML
 home-mindmap-saved = «{ $name }» ble eksportert som tankekart
 home-mindmap-save-failed = Dokumentet kunne ikke eksporteres som tankekart
 home-mindmap-not-a-map = «{ $name }» er ikke et tankekart fra Freeplane, FreeMind eller XMind.
-# Sies over linjene under, etter at et tankekart ble åpnet.
+# Said over the lines below, after a mind map was opened.
 home-mindmap-left-out = Noe av det tankekartet har, har ingen plass i et dokument, og ble utelatt:
-# Sies over linjene under, etter at et dokument ble lagret som tankekart.
+# Said over the lines below, after a document was saved as a mind map.
 home-mindmap-left-out-saving = Noe av det dokumentet har, har ingen plass i et tankekart, og ble utelatt:
 home-mindmap-left-out-images = { $count ->
     [one] Ett bilde
@@ -291,7 +311,7 @@ home-mindmap-left-out-icons = { $count ->
     [one] Ett ikon eller merke som Glaukopis ikke kjenner
    *[other] { $count } ikoner eller merker som Glaukopis ikke kjenner
 }
-# «Kind», «Time» og «Left out» er navnene på attributtene Glaukopis leser og skriver, på alle språk.
+# "Kind", "Time" and "Left out" are the names of the attributes Glaukopis reads and writes, in every language.
 home-mindmap-left-out-attributes = { $count ->
     [one] Ett attributt utenom Kind, Time og Left out
    *[other] { $count } attributter utenom Kind, Time og Left out
@@ -313,9 +333,10 @@ home-mindmap-left-out-references = { $count ->
    *[other] { $count } henvisninger til bilder, tabeller eller deler, som ikke har noe å vise til der
 }
 
-## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoritter
+# How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Sorter
 home-sort-name = Etter navn
 home-sort-changed = Etter dato endret

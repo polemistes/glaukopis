@@ -1,7 +1,7 @@
-# Flatene som egne ting: radene deres i listen til venstre, det å lage, navngi
-# og slette en, og det som sies der en ikke kan vises.
-# Det som ses og gjøres på en flate, står i surface.ftl.
-# Se locales/README.md.
+# The surfaces as things of their own: their rows in the list at the left,
+# making, naming and deleting one, and what is said where one cannot be shown.
+# What is seen and done on a surface is in surface.ftl.
+# See locales/README.md.
 
 # The row that holds the surfaces, first in the list at the left.
 surfaces-title = Flater

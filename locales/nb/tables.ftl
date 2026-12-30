@@ -1,7 +1,7 @@
-# Tabeller i teksten: å lage dem, verktøyene deres og det som kan sies om dem.
-# Se locales/README.md.
+# Tables in the text: making them, their tools, and what can be said of them.
+# See locales/README.md.
 
-## En tabell og størrelsen, slik panelet og lesingen av en fil viser dem.
+## A table and its size, as its panel and the reading of a file show them.
 
 tables-table = Tabell
 tables-size = { $rows ->
@@ -11,10 +11,10 @@ tables-size = { $rows ->
         [one] { $columns } kolonne
        *[other] { $columns } kolonner
     }
-# Størrelsen, der bare de første radene av det som ble lest, vises.
+# The size, where only the first rows of what was read are shown.
 tables-size-shown = { tables-size }. De første { $shown } vises.
 
-## Linjen over en tabell, og menyen på cellene.
+## The bar over a table, and the menu on its cells.
 
 tables-row = Rad
 tables-row-above = En rad over
@@ -36,7 +36,7 @@ tables-right = Høyre
 tables-the-table = Tabellegenskaper …
 tables-remove = Fjern tabellen
 
-## Panelet med det som kan sies om en tabell som helhet.
+## The panel of what can be said of a table as a whole.
 
 tables-width = Bredde
 tables-width-needed = Automatisk
@@ -44,7 +44,7 @@ tables-width-half = Halv
 tables-width-three-quarters = Tre firedeler
 tables-width-whole = Hel
 
-## En tabell bedt om etter størrelse.
+## A table asked for by its size.
 
 tables-ask = Sett inn tabell
 tables-ask-heading = En tabell
@@ -54,11 +54,11 @@ tables-ask-rows = Rader
 tables-ask-columns = Kolonner
 tables-ask-put = Sett inn
 
-## En tabell fra en fil.
+## A table from a file.
 
 tables-from-file = En tabell fra en fil
 tables-sheet = Ark
-# Et ark i en fil som ikke har eget navn.
+# A sheet of a file that has no name of its own.
 tables-sheet-number = Ark { $number }
 tables-first-rows = Forhåndsvisning
 tables-caption = Tabelltekst
@@ -67,9 +67,9 @@ tables-header-row = Overskriftsrad
 tables-header-column = Overskriftskolonne
 tables-numbers-right = Kolonner med tall settes til høyre.
 tables-put = Sett inn
-# Tittelen på vinduet der en fil velges blant filene på datamaskinen.
+# The title of the window in which a file is chosen among the files of the computer.
 tables-choose = Velg en tabell
-# Hva filene som kan velges der, kalles.
+# What the files that can be chosen there are called.
 tables-files = Tabeller
 tables-unreadable = { $file } kunne ikke leses som en tabell
 tables-paste-rows = Teksten har { $rows } rader. En tabell i en tekst kan ha høyst { $most }: den er ikke et regneark. Ingenting ble limt inn.
@@ -77,5 +77,4 @@ tables-paste-columns = Teksten har { $columns } kolonner. En tabell i en tekst k
 tables-cannot-stand = En tabell kan ikke stå her
 tables-drop-on-text = Slipp tabellen på teksten den hører til
 
-## Vist av stilarket, der siden ikke har noe element for ordene.
-
+## Shown by the stylesheet, where the page has no element for the words.

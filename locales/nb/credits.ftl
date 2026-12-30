@@ -1,17 +1,17 @@
-# Æren for Glaukopis: det programmet bygger på og kommer med, med lisensene,
-# i vinduet som en knapp i Om-delen av innstillingene åpner. Navnene på
-# prosjektene og lisensene deres oversettes ikke: de står i
-# src/lib/settings/credits.ts.
+# The credits of Glaukopis: what it is built on and comes with, with their
+# licences, in the window that a button in the About section of the
+# settings opens. The names of the projects and their licences are not
+# translated: they are in src/lib/settings/credits.ts.
 
 credits-button = Bidrag og lisenser…
 credits-title = Bidrag og lisenser
 credits-own-licence = Glaukopis er fri programvare under GNU General Public License, versjon 3 eller senere (GPL-3.0-or-later). Det er laget med arbeidet til prosjektene nedenfor, under lisensene de gir.
-# Foran opphavspersonene til et prosjekt, der lisensen ber om at de nevnes.
+# Before the authors of a project, where its licence asks for them to be named.
 credits-by = Av { $who }
-# Hva et navn står for når det er en lenke: «Åpner { $url }».
+# What a name stands for, when it is a link: "Opens { $url }".
 credits-open = Åpner { $url }
 
-## Gruppene
+## The groups
 
 credits-group-built-on = Det bygger på
 credits-group-copied = Kode tatt inn i det
@@ -23,7 +23,7 @@ credits-group-owl = Uglen
 credits-group-lookup = Hvor referanser slås opp
 credits-lookup-about = DOI-er hos doi.org, Crossref og DataCite; bøker i katalogene til K10plus, de norske fagbibliotekene, Deutsche Nationalbibliothek og Library of Congress; forhåndstrykk hos arXiv; medisinsk litteratur hos PubMed. Bare det du skriver inn i oppslaget, sendes til dem.
 
-## Hva hvert av dem er for Glaukopis
+## What each is to Glaukopis
 
 credits-what-tauri = Rammen rundt programmet: vinduet, og veien mellom grensesnittet og resten.
 credits-what-tauri-plugins = Vinduene for å velge filer og mapper, å åpne filer og adresser i andre programmer, og et nytt vindu når Glaukopis startes på nytt.
@@ -50,7 +50,7 @@ credits-what-typst = Gir bokstavene i skriftene sine og setter formlene.
 credits-what-krilla = Skriver PDF-filene.
 credits-what-comemo = Husker det Typst har regnet ut, slik at sidene settes raskt på nytt.
 credits-what-moxcms = Gjør fargene i et dokument om til fargene en trykkpresse trykker med.
-# Lisensen ber om ordene om Independent JPEG Group slik de står.
+# The licence asks for the words about the Independent JPEG Group as they stand.
 credits-what-jpeg-encoder = Skriver fotografier i fargene til en trykkpresse. This software is based in part on the work of the Independent JPEG Group.
 credits-what-hayro = Tegner sidene i PDF-filer, for å lese teksten i dem og vise dem, og leser bildene i en PDF som gjøres mindre.
 credits-what-fax = Skriver svart-hvite bilder som faks, for å gjøre PDF-filer mindre.
@@ -103,6 +103,8 @@ credits-what-foxit = Skriftene som står for de fjorten standardskriftene i PDF,
 credits-what-colord-profiles = Profilene til trykkpresser, som sier hvordan hver av dem trykker.
 credits-what-csl-styles = Referansestilene som kommer med Glaukopis, og de som hentes fra samlingen.
 credits-what-csl-locales = Ordene i henvisninger på hvert språk: «side», «kapittel» og lignende.
+credits-what-hyphenation-grc = Hvor ordene i gammelgresk kan deles ved slutten av en linje.
+credits-what-hyphenation-ro = Hvor ordene i rumensk kan deles ved slutten av en linje.
 credits-what-ordboka = Ordene i ordbøkene for norsk bokmål og nynorsk, som kommer med Glaukopis.
 credits-what-ordbank = Bøyningene av ordene i ordbøkene for norsk, og ordene som Bokmålsordboka og Nynorskordboka ikke har med.
 credits-what-spell-norwegian = Reglene i ordbøkene for norsk.

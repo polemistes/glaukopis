@@ -1,5 +1,5 @@
-# Det kjernen sier om en PDF som gjøres mindre ved bildene sine, på bokmål.
-# Se locales/README.md.
+# What the core says of a PDF made smaller by its images, in English.
+# See locales/README.md.
 
 core-pdf-unreadable = PDF-en kunne ikke gjøres mindre: { $message }
 core-pdf-stopped = Å gjøre PDF-en mindre ble stoppet.
@@ -10,7 +10,7 @@ core-pdf-failed = «{ $file }» kunne ikke gjøres mindre: { $message }
 core-pdf-not-started = «{ $file }» kunne ikke gjøres mindre, fordi ingen prosess kunne startes for å gjøre det: { $message }
 core-pdf-not-a-pdf = filen er ikke en PDF
 
-# Sidene i en PDF gjort til bilder (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3).
+# The pages of a PDF made pictures (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3).
 core-pdf-pages-unreadable = Sidene i PDF-en kunne ikke gjøres til bilder: { $message }
 core-pdf-pages-stopped = Å gjøre sidene til bilder ble stoppet.
 core-pdf-pages-locked = PDF-en er låst, og sidene i den kan ikke gjøres til bilder.
@@ -20,7 +20,7 @@ core-pdf-pages-memory = Å gjøre sidene i «{ $file }» til bilder tok mer minn
 core-pdf-pages-failed = Sidene i «{ $file }» kunne ikke gjøres til bilder: { $message }
 core-pdf-pages-not-started = Sidene i «{ $file }» kunne ikke gjøres til bilder, fordi ingen prosess kunne startes for å gjøre det: { $message }
 
-# Det en PDF har i seg, og en kopi av den uten det som velges (vedtak 0157).
+# What a PDF holds, and a copy of it without what is chosen (record 0157).
 core-pdf-copy-word = kopi
 core-pdf-copy-unreadable = PDF-en kunne ikke leses: { $message }
 core-pdf-copy-stopped = Å lage kopien ble stoppet.

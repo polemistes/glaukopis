@@ -1,13 +1,13 @@
-# Alt som kan sies om det som er valgt på sidene, i panelet ved siden av dem, med en innstilling
-# på hver rad, i grupper. Et navn er så kort som det kan bli, to eller
-# tre ord, og ved siden av står hva det er nå. Det som står etter «.also», vises aldri: andre navn
-# en innstilling blir funnet med, først og fremst fagets egne, med komma mellom.
+# Everything that can be said of what is taken on the pages, in the panel beside them, with a setting
+# in each row, in groups. A name is as short as it can be, two or
+# three words, and beside it stands what it is now. What stands after ".also" is never shown:
+# other names that a setting is found by, those of the trade above all, with a comma between.
 
-## Selve panelet.
+## The panel itself.
 
 adjust-find-clear = Tøm
 adjust-find-none = Ingen treff
-# En prikk ved navnet på en gruppe der forfatteren har sagt noe.
+# A dot at the name of a group in which the writer has said something.
 adjust-said-here = Endret her
 adjust-less = Mindre
 adjust-more = Mer
@@ -16,13 +16,13 @@ adjust-off = Av
 adjust-none = Ingen
 adjust-percent = { $percent } %
 adjust-degrees = { $degrees }°
-# Om en innstilling som ikke virker der det den gjelder står, som tekst på samme linje etter en overskrift med
-# bakgrunn; vises når innstillingen er grå.
+# Of a setting that has no effect where the thing it is said of stands, as text on the same line after a heading
+# on a ground; shown as the setting is greyed.
 adjust-idle = Gjør ingenting her
-# Hvor skarpt et bilde er i den størrelsen det står i.
+# How sharp an image is at the size it stands in.
 adjust-dots = { $count } punkter per tomme
-# Om en gruppe, hva den er satt til: hvor langt inn første linje begynner; og hvor mange linjer
-# noe gjelder.
+# Of a group, what it is set to: how far in the first line begins; and of how many lines something
+# is.
 adjust-first-line-told = Første linje { $length }
 adjust-lines-told = { $count ->
     [one] { $count } linje
@@ -31,14 +31,14 @@ adjust-lines-told = { $count ->
 adjust-least = Minst
 adjust-best = Best
 adjust-most = Mest
-# Det noe heter når ingenting er sagt om det, og det følger av noe annet.
+# What something is called that nothing is said of, and that follows from something else.
 adjust-as-the-rest = Som resten
 adjust-as-the-text = Som teksten
 adjust-as-the-document = Som dokumentet
 adjust-as-it-is = Som det blir
 adjust-any-number = Så mange som helst
 
-## Gruppene.
+## The groups.
 
 adjust-group-letters = Bokstaver
 adjust-group-justification = Justering
@@ -49,7 +49,7 @@ adjust-group-keep = Hold sammen
 adjust-group-place = På siden
 adjust-group-initial = Anfang
 adjust-group-ground = Bakgrunn og ramme
-adjust-group-signs = Punkter og nummer
+adjust-group-signs = Tegn og numre
 adjust-group-tabs = Tabulatorer
 adjust-group-language = Språk
 adjust-group-notes = Alle noter
@@ -73,14 +73,16 @@ adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-folds = Falser
 adjust-group-spine = Ryggbredde
-# For hele dokumentet: det bildeteksten til et bilde, en tabell og en ligning begynner med, «Figur 1.».
+# Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Bildetekster
 adjust-group-choices = Valg
+# Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
 adjust-group-kind = Avsnittstype
+# All styles that the document has, each opening what can be said of it.
 adjust-group-styles = Stiler
     .also = utseende, formater
 
-## Bokstaver.
+## Letters.
 
 adjust-font = Skrift
     .also = font, skrifttype, skriftsnitt
@@ -99,13 +101,13 @@ adjust-weight-extrabold = Ekstra fet
 adjust-weight-black = Svart
 adjust-italic = Kursiv
     .also = skråstilt
-# Hvor brede bokstavene er, i en skrift som har dem smalere og bredere.
+# How wide the letters are, of a font that has them narrower and wider.
 adjust-width = Bokstavbredde
     .also = smal, bred
 adjust-colour = Farge
     .also = kulør
-adjust-behind = Bakgrunn
-    .also = uthevet, markør
+adjust-behind = Utheving
+    .also = bakgrunn, markør, uthevet
 adjust-caps = Store bokstaver
     .also = kapiteler, versaler
 adjust-caps-none = Som skrevet
@@ -139,18 +141,20 @@ adjust-strike = Overstrøket
 adjust-language = Språk
     .also = orddeling
 
-## Et avsnitt.
+## A paragraph.
 
 adjust-line-spacing = Linjeavstand
     .also = skytning
 adjust-align = Justering
-    .also = løs høyrekant, midtstilt, blokk
+    .also = løs høyrekant, midtstilt, blokk, ytterst, motstående
 adjust-last-line = Siste linje
     .also = blokk
 adjust-start = Venstre
 adjust-middle = Midtstilt
 adjust-end = Høyre
 adjust-justified = Blokkjustert
+# At the side away from the spine: to the right on right pages, and to the left on left ones.
+adjust-align-outer = Ytterst
 adjust-at-top = Øverst
 adjust-at-foot = Nederst
 adjust-left = Venstre
@@ -159,7 +163,7 @@ adjust-word-spacing = Ordmellomrom
     .also = utslutning
 adjust-letter-spacing = Bokstavmellomrom
     .also = sperring
-# Så kort siste linje i et avsnitt kan være.
+# The shortest that the last line of a paragraph may be.
 adjust-shortest-last = Korteste siste linje
     .also = enke
 adjust-hang = Hengende tegnsetting
@@ -174,7 +178,7 @@ adjust-hyphens-in-row = Delinger etter hverandre
 adjust-hyphen-capitals = Ord med stor bokstav
     .also = egennavn
 adjust-hyphen-last = Siste ord på en side
-# Hvor mye det er verdt å slippe et delt ord: 100 % som vanlig, null like gjerne som ikke.
+# How much it is worth to have no divided word: 100 % as usual, nought as readily as not.
 adjust-hyphen-cost = Unngå orddeling
 adjust-indent-first = Innrykk på første linje
     .also = avsnittsinnrykk
@@ -193,13 +197,13 @@ adjust-before = Luft før
     .also = over
 adjust-after = Luft etter
     .also = under
-# Luften mellom to avsnitt av samme slag.
+# The space between two paragraphs of the same kind.
 adjust-between = Mellom to like
 adjust-widows = Minste antall linjer øverst på en side
     .also = enke, horunge
 adjust-orphans = Minste antall linjer nederst på en side
     .also = horunge, enke, franskbrødunge
-# Færrest linjer som kan stå alene på den siste siden før noe som begynner en ny side, slik det neste kapittelet gjør.
+# The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
 adjust-end-lines = Minste antall linjer på en siste side
     .also = enke, slutt, siste side
 adjust-together = Hold linjene sammen
@@ -208,26 +212,27 @@ adjust-with-next = Hold sammen med neste
     .also = hold sammen med neste
 adjust-with-before = Hold sammen med forrige
     .also = hold sammen med forrige
-# Hvor et avsnitt kan deles mellom sider: etter hvilken som helst av linjene, eller bare der en setning slutter.
+# Where a paragraph may be divided between pages: after any of its lines, or only where a sentence ends.
 adjust-parted-at = Deles
     .also = setning, sideskift
 adjust-parted-at-line = Etter hvilken som helst linje
 adjust-parted-at-sentence = Der en setning slutter
-# Ord programmet setter under delen av et avsnitt før et sideskift i det, slik et filmmanus har (MER).
+# Words that the program puts under the part of a paragraph before a page break within it, as a screenplay has (MORE).
 adjust-break-under = Før et sideskift
     .also = mer, fortsetter, (MER)
-# Ord programmet setter over det som fortsetter etter et slikt skift; {character} står for ordene i avsnittet med den stilen før det.
+# Words that the program puts over what goes on after such a break; {character} stands for the words of the paragraph of that style before it.
 adjust-break-over = Etter et sideskift
     .also = fortsetter, (FORTS.)
-# Stilen de ordene settes i.
+# The style that those words are set in.
 adjust-break-style = Stilen til de ordene
-# Så mange linjer flere enn avsnittet ville fått, eller færre når det er under null: ordene settes litt videre eller tettere for å komme dit, så langt det ikke ser verre ut av det.
+# So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
 adjust-more-lines = Flere eller færre linjer
     .also = én linje mer, én linje mindre, stramme, løse opp, få plass
+# The style that a style is based on: it has all of that where it says nothing of its own.
 adjust-based = Basert på
     .also = forelder, arver
 adjust-begins = Begynner
-    .also = sideskift, ny side, høyreside
+    .also = sideskift, ny side, spalteskift, ny spalte, høyreside
 adjust-begins-text = Kontinuerlig
 adjust-begins-column = I en ny spalte
 adjust-begins-page = På en ny side
@@ -246,39 +251,47 @@ adjust-drop-font = Skrift
     .also = anfang
 adjust-drop-colour = Farge
     .also = anfang
-# Så mange av ordene først i avsnittet ser annerledes ut, som regel i kapiteler.
-adjust-lead-words = Første ord i kapiteler
+# So many of the words at the beginning of the paragraph look otherwise, in small capitals as a
+# rule.
+adjust-lead-words = Første ord
     .also = innledning
 adjust-number = Tegn eller nummer
     .also = kulepunkt, nummerering
-# Det samme om det som har et nummer eller ikke: en overskrift, et element, en formel.
+# The same of what has a number or none: of a heading, an element, a formula.
 adjust-heading-number = Nummer
     .also = nummerering
 adjust-element-number = Nummer
     .also = nummerering
-# Det en bildetekst begynner med, under Bildetekster: for bilder, for tabeller og for ligninger.
+# What a caption begins with, under Captions: of images, of tables and of equations.
 adjust-caption-figure = Bilder
-    .also = figur, etikett, nummer, løpenummer
+    .also = figur, etikett, nummer, løpenummer, oppdater bildetekster
 adjust-caption-table = Tabeller
-    .also = etikett, nummer, løpenummer
+    .also = etikett, nummer, løpenummer, oppdater bildetekster
 adjust-caption-equation = Ligninger
-    .also = formel, nummer, løpenummer
+    .also = formel, nummer, løpenummer, oppdater bildetekster
+# The button under each of the three: every caption of that sort that is in the document already begins as is said there, from now on.
+adjust-update-captions = Oppdater bildetekster
 adjust-sign-room = Luft etter
     .also = kulepunkt
 adjust-sign-apart = Utenfor teksten
     .also = hengende nummer
 adjust-sign-over = På en egen linje
     .also = over
-# Om navnet på et nivå eller en annen del: hvordan nummeret står til det, valgt med ordene i panelet Nivåer (levels-together-…).
+# What stands about the words of a kind of paragraph or of words, as a parenthesis or a quotation mark, and is no part of the text.
+adjust-sign-before = Tegn foran
+    .also = anførselstegn, hermetegn, parentes, klamme, prefiks
+adjust-sign-after = Tegn etter
+    .also = anførselstegn, hermetegn, parentes, klamme, suffiks
+# Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
 adjust-set-together = Satt sammen
     .also = nummer ved siden av navnet, foran, over, på samme linje
-# For en formel med bildeteksten ved siden av seg.
+# Of a formula whose caption stands beside it.
 adjust-sign-first = Bildeteksten til venstre
     .also = formelnummer
 adjust-tabs = Tabulatorer
     .also = utpunktering
 
-## En overskrift, og navnet på et element.
+## A heading, and the name of an element.
 
 adjust-named = Navn vises
     .also = tittel, vis overskrift
@@ -292,17 +305,20 @@ adjust-short = Kolumnetittel
 adjust-run-in = Innfelt overskrift
     .also = innløpende overskrift
 adjust-run-room = Luft før teksten
+# The same of a paragraph, as the name of a speaker, whose speech goes on on the line of it.
 adjust-paragraph-run-in = Neste på samme linje
     .also = innløpende
 adjust-paragraph-run-room = Luft før neste
 
-## En linje i innholdsfortegnelsen: ord med felter i.
+## The entry of a contents: words with fields in them.
 
 adjust-entry = Oppføringstekst
     .also = utpunktering
 adjust-field-number = Nummer
-# Hvor mange det til nå har vært med de samme ordene foran.
+# How many there have been by now with the same words before it.
 adjust-field-count = Løpenummer
+# The same where its number is written otherwise than in figures: Count i. $field is what the field is called, $form the first number as it is written: i, I, a or A.
+adjust-field-written = { $field } { $form }
 adjust-field-name = Navn
 adjust-field-page = Sidetall
 adjust-field-next = Siden til neste boks
@@ -310,14 +326,14 @@ adjust-field-previous = Siden til forrige boks
 adjust-field-title = Tittel
 adjust-field-author = Forfatter
 # Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
-adjust-field-name-of = { $name }: navn
-adjust-field-number-of = { $name }: nummer
+adjust-field-name-of = { $name }, navn
+adjust-field-number-of = { $name }, nummer
 
-## Et ord.
+## A word.
 
 adjust-word-hyphenate = Kan deles
     .also = orddeling
-# Der forfatteren sier at et ord kan deles, skrevet med en strek på hvert sted.
+# Where the writer says that a word may be divided, written with a hyphen at each place.
 adjust-divided = Deles slik
     .also = orddeling, unntak
 adjust-word-together = Ikke skilt
@@ -325,7 +341,7 @@ adjust-word-together = Ikke skilt
 adjust-word-with-next = Ikke skilt fra neste
     .also = hardt mellomrom
 
-## En linje, og mellomrommet mellom to ord.
+## A line, and the space between two words.
 
 adjust-spaces = Mellomrom
     .also = trang, åpen, utslutning
@@ -334,18 +350,37 @@ adjust-over = Luft over
 adjust-space = Mellomrom
     .also = knipning
 
-## Bunnen og rammen, til et avsnitt, en boks, en celle.
+## The ground and the border, of a paragraph, a box, a cell.
 
 adjust-ground = Bakgrunn
     .also = bunn, fyll, overgang, raster
 adjust-border = Ramme
     .also = strek, linje
+# The same of a line that was drawn, which is all there is.
+adjust-drawn-line-border = Farge
 adjust-border-width = Tykkelse
     .also = strek
 adjust-border-sides = Sider
     .also = strek
 adjust-border-dash = Strek
     .also = stiplet, prikket
+# What stands at each end of a line.
+adjust-arrow-start = Start
+    .also = pil, pilspiss, linjeende
+adjust-arrow-end = Slutt
+    .also = pil, pilspiss, linjeende
+adjust-arrow-arrow = Pil
+adjust-arrow-triangle = Trekant
+adjust-arrow-dot = Prikk
+# The line at one side alone: how thick it is, and its colour.
+adjust-border-at-top = Linje øverst
+    .also = ramme, strek, tykkelse, farge
+adjust-border-at-bottom = Linje nederst
+    .also = ramme, strek, tykkelse, farge
+adjust-border-at-start = Linje til venstre
+    .also = ramme, strek, tykkelse, farge
+adjust-border-at-end = Linje til høyre
+    .also = ramme, strek, tykkelse, farge
 adjust-corners = Runde hjørner
     .also = radius
 adjust-inset = Rom innenfor
@@ -359,12 +394,12 @@ adjust-inset-start = Til venstre
 adjust-inset-end = Til høyre
     .also = polstring
 
-## Et bilde og en tabell.
+## An image and a table.
 
 adjust-hung-width = Bredde
 adjust-hung-height = Høyde
     .also = beskjæring
-# Hvor mye av bredden på teksten det tar.
+# How much of the width of the text it takes.
 adjust-wide = Av tekstbredden
     .also = full bredde
 adjust-stands = Justering
@@ -392,7 +427,13 @@ adjust-tone-own = Sine egne farger
 adjust-tone-grey = Grått
 adjust-tone-ink = Én farge
 adjust-ink = Fargen
-    .also = trykkfarge
+# A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
+adjust-transparent = Gjennomsiktig farge
+    .also = bakgrunn, fjern, klipp ut, frilegg, chroma key
+adjust-pick = Velg i bildet
+# How near to it another colour is that goes with it, in per cent.
+adjust-tolerance = Toleranse
+    .also = bakgrunn, fjern, terskel
 adjust-opacity = Dekkevne
     .also = gjennomsiktig, gjennomskinnelig, ton ned
 adjust-caption-at = Bildetekst
@@ -402,7 +443,7 @@ adjust-caption-over = Over
 adjust-caption-beside = Ved siden av
 adjust-caption-on = På det
 adjust-caption-room = Luft til teksten
-# Luften mellom flere som står ved siden av hverandre.
+# The room between several that stand beside each other.
 adjust-apart = Mellom flere
 adjust-put-off = Flytende
     .also = flytende, neste side
@@ -441,9 +482,9 @@ adjust-point = Juster etter
 adjust-point-point = Punktum
 adjust-point-comma = Komma
 
-## En side.
+## A page.
 
-adjust-paper = Størrelse
+adjust-paper = Sidestørrelse
     .also = format, papir, A4, A5
 adjust-paper-own = Egendefinert
 adjust-page-width = Bredde
@@ -451,7 +492,7 @@ adjust-page-width = Bredde
 adjust-page-height = Høyde
     .also = format
 adjust-lying = Liggende
-    .also = stående, retning
+    .also = liggende, stående, retning
 adjust-inner = Indre marg
     .also = rygg, innbinding, venstre
 adjust-outer = Ytre marg
@@ -472,22 +513,27 @@ adjust-first-left = Første side
     .also = venstre, høyre, begynne, starte
 adjust-bound-right = Rygg
     .also = innbinding, venstre, høyre, retning
+# The parts of a page between its edges and where it is folded, each with its width, from the inner edge.
 adjust-panels = Felt
     .also = falser, brosjyre, folder, omslag, rygg
 adjust-fold = Marg ved en fals
     .also = fals, brett
 adjust-as-outer = Som ytre marg
+# Which of the panels of a page a box stands in.
 adjust-panel = Felt
     .also = fals, brosjyre, folder
 adjust-panel-whole = Hele siden
+# The field of the panels: each a row, by its number from the inner edge.
 adjust-panel-width = Bredde på felt { $number }
+# A panel that is the spine of a book, as wide as that comes to.
 adjust-panel-spine = Rygg
 adjust-panel-is-spine = Ryggen
 adjust-panel-remove = Fjern feltet
 adjust-panel-add = Legg til et felt
+# Under the panels: the page is as wide as they are together.
 adjust-panels-page-width = Sidebredde { $length }
 
-## En boks på en side, og spaltene i den.
+## A box on a page, and its columns.
 
 adjust-box-width = Bredde
 adjust-box-height = Høyde
@@ -499,6 +545,9 @@ adjust-from-inner = Fra innsiden
     .also = posisjon, venstre
 adjust-from-outer = Fra utsiden
     .also = posisjon, høyre
+# The same of a box that stands at the same place on both of two pages that face each other.
+adjust-from-left = Fra venstre
+adjust-from-right = Fra høyre
 adjust-from-top = Fra toppen
     .also = posisjon
 adjust-from-foot = Fra bunnen
@@ -529,25 +578,35 @@ adjust-stands-in-box = Loddrett justering
     .also = loddrett justering
 adjust-empty = Behold når tom
 adjust-anew = Tell fra 1
-# Om en boks med et element, på hver side som har boksen: teksten fortsetter der, eller er den samme på hver av dem.
+# Of a box with an element, on every page that has the box: the text goes on there, or is the same on each.
 adjust-same = På neste side
     .also = fortsetter, den samme, topptekst, bunntekst, gjenta
 adjust-same-goes-on = Fortsetter
 adjust-same-same = Den samme
-# Om navnet på elementet som er i en boks, trykkes over det. En bryter.
+# On which of two pages that face each other a box is that is on several pages, and how it stands on them: as each other's
+# mirror image, at the same place, or on the one alone. It stands under "Applies to".
+adjust-on-facing = På motstående sider
+    .also = venstreside, høyreside, speilvendt, samme sted, rygg, oppslag, partall, oddetall
+adjust-facing-mirrored = Speilvendt
+adjust-facing-same = Samme sted
+adjust-facing-left = Bare venstreside
+adjust-facing-right = Bare høyreside
+# Whether the name of the element that is in a box is printed over it. A switch.
 adjust-heading = Overskrift
     .also = navn, tittel
-# En boks er ikke høyere enn teksten i den. En bryter.
+# A box is no higher than the text in it. A switch.
 adjust-as-content = Så høy som teksten
-# Linjen som en boks trykker nederst der teksten i den fortsetter på en annen side, og den øverst der den kommer fra en. Brytere.
+# The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
 adjust-continued-on = Fortsetter på side
+# What that line says, in a field under the switch: words with the number of the page in them.
 adjust-continued-on-says = Ord
     .also = fortsetter på side
 adjust-continued-from = Fortsatt fra side
 adjust-continued-from-says = Ord
     .also = fortsatt fra side
-# En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
+# A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Krymp ved behov, ned til
+# Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
 adjust-fits = Gjør mindre så det får plass
 adjust-box-away = Avstand
     .also = tekstflyt, luft
@@ -563,7 +622,7 @@ adjust-gap-line = Strek mellom
 adjust-even = Balanser spalter
     .also = balanserte spalter
 
-## Alle noter, innholdsfortegnelsen, linjenumrene.
+## All notes, a contents, the numbers of lines.
 
 adjust-notes-at = Posisjon
     .also = fotnoter, sluttnoter, margnoter
@@ -577,10 +636,15 @@ adjust-notes-again = Start nummerering på nytt i
     .also = nummerering
 adjust-again-never = Aldri
 adjust-again-page = Side
-# Et nivå i dokumentet ved plassen det har blant dem, der dokumentet ikke kaller det noe.
+# A level of the document by its place among them, where the document does not call it anything.
 adjust-each-level = Nivå { $level }
 adjust-notes-title = Overskrift over sluttnoter
     .also = overskrift
+# What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
+# called, in one of the numberings of the document, by the name of that.
+adjust-notes-called-by = Vises til med
+    .also = linjenumre, kritisk apparat, lemma
+adjust-notes-called-numbers = Notenumre
 adjust-notes-together = Etter hverandre
     .also = løpende
 adjust-notes-before = Luft over
@@ -593,13 +657,14 @@ adjust-notes-line-colour = Fargen
 adjust-notes-after = Luft under streken
 adjust-notes-most = Maksimal høyde
     .also = fortsetter
+# Of a contents: a switch for each level and other part, named by what it is called; whether the contents has its elements.
 adjust-contents-has = Har
     .also = dybde, nivå, innholdsfortegnelse
 adjust-contents-lists = Viser
     .also = førstelinjer, register, førstelinjeregister
 adjust-contents-names = Navn
 adjust-contents-words = Første ord
-# Navnet på hvert element, og de første ordene der det ikke har noe.
+# The name of each element, and its first words where it has none.
 adjust-contents-both = Navn, ellers første ord
 adjust-contents-order = Rekkefølge
     .also = alfabetisk, sortering
@@ -608,10 +673,17 @@ adjust-contents-alphabet = Alfabetisk
 adjust-contents-of = Bare
     .also = register, dikt, sanger
 adjust-contents-label = Etikett
-# Alle elementene innholdsfortegnelsen har, og ikke bare de på ett nivå eller av én annen del.
+adjust-contents-authors = Forfattere
+    .also = byline, kapittelforfattere
+adjust-contents-authors-before = Foran navnet
+adjust-contents-authors-after = Etter navnet
+# What is printed between the authors and the name, as a comma.
+adjust-contents-between = Mellom forfattere og navn
+    .also = komma, kolon
+# All the elements that the contents has, and not those of one level or other part only.
 adjust-contents-all = Alle
 
-## Dokumentet, og hvilke sider et element har.
+## The document, and which pages an element has.
 
 adjust-colours = Farger
     .also = palett
@@ -619,25 +691,25 @@ adjust-fonts = Skrifter
     .also = font, skrifttyper
 adjust-uses-page = Første side
     .also = utforming, mønsterside, åpning
-# Om hele dokumentet: utformingen av den første siden.
+# Of the whole document: the design of its first page.
 adjust-uses-first = Utforming av første side
 adjust-uses-then = Sidene etter
     .also = utforming, mønsterside
 adjust-uses-begins = Begynner
-    .also = høyreside, ny side
+    .also = sideskift, ny side, spalteskift, ny spalte, høyreside
 adjust-numbers-1 = 1, 2, 3
 adjust-numbers-i = i, ii, iii
 adjust-numbers-roman = I, II, III
 adjust-numbers-a = a, b, c
 adjust-numbers-letters = A, B, C
-# Det utformingene av sider som følger med dokumenttypene, heter.
+# What the designs of pages are called that come with the document types.
 adjust-design-text = Tekst
 adjust-design-opening = Åpning
 adjust-design-quiet = Stille
 adjust-design-copyright = Kolofon
 adjust-design-cover = Omslag
 
-## Ryggen på boka som et omslag er til.
+## The spine of the book that a cover is for.
 
 adjust-spine-pages = Sider i boka
     .also = sidetall, omfang
@@ -645,13 +717,14 @@ adjust-spine-paper = Papirvekt
     .also = gram, gramvekt
 adjust-spine-thickness = Tykkelse på et blad
     .also = papirtykkelse, volum
-adjust-by-the-paper = Etter papirvekten
+adjust-by-the-paper = Etter papiret
 adjust-spine-width = Ryggbredde
     .also = rygg
 adjust-by-the-pages = Etter sidetallet
+# The weight of paper, in grams to a square metre.
 adjust-grams = { $grams } g/m²
 
-## Det designene av sider heter som bildeboken og magasinet har med seg.
+## What the designs of pages are called that the picture book and the magazine bring.
 
 adjust-design-across = Bilde over to sider
 adjust-design-words = Ord nederst
@@ -659,5 +732,6 @@ adjust-design-picture = Bilde
 adjust-design-over = Ord over bildet
 adjust-design-spot = Bilde og ord
 adjust-design-around = Rundt et bilde
+# A page of three columns with a quotation from the text in large letters over them.
 adjust-design-quote = Uttrekkssitat
 adjust-design-contents = Innhold

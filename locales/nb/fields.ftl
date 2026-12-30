@@ -1,7 +1,11 @@
-# Feltene og typene av referanser, slik skjemaet viser dem, på bokmål.
-# Se locales/README.md.
+# The fields and types of references, as the form shows them, in English.
+# The names are those of BibLaTeX: `field-journaltitle` is what the form
+# calls the field `journaltitle`, and `field-type-article` the type
+# `article`. The English is that of resources/biblatex/schema.json, which
+# says what the fields and types are; a test keeps the two alike.
+# See locales/README.md.
 
-## Gruppene av felt, i menyen som legger til et felt.
+## The groups of fields, in the menu that adds a field.
 
 field-group-people = Personer
 field-group-titles = Titler
@@ -13,7 +17,9 @@ field-group-relations = Relasjoner
 field-group-sorting = Sortering
 field-group-other = Annet
 
-## Feltene, med valgene til felt som har valg.
+## The fields. `.hint` says what goes in one, where that is not plain.
+## A field with choices has them after it; `-empty` is the choice of a
+## field that is left empty.
 
 field-author = Forfatter
 field-editor = Redaktør
@@ -188,14 +194,14 @@ field-presort = Sorter før alt annet
 field-options = Valg
     .hint = BibLaTeX-valg for denne referansen
 
-## Gruppene av typer.
+## The groups of types.
 
 field-type-group-books = Bøker
 field-type-group-periodicals = Tidsskrifter
 field-type-group-academic = Akademisk
 field-type-group-other = Annet
 
-## Typene av referanser.
+## The types of references. `.hint` says what a type is for.
 
 field-type-book = Bok
 field-type-collection = Antologi

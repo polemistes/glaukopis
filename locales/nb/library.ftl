@@ -1,17 +1,18 @@
-# Biblioteket: referansene, skjemaet de skrives i, og det som henter dem
-# inn, på bokmål. Feltene og typene i skjemaet står i fields.ftl.
-# Se locales/README.md.
+# The library: the references, the form they are written in, and what
+# brings them in, in English. The fields and types of the form are in
+# fields.ftl. See locales/README.md.
 
-## Skjemaet for en referanse.
+## The form of a reference.
 
 library-form-often-used = Mye brukt
 library-form-add-field = Legg til felt
 library-form-citation-key = Referansenøkkel
+# In the empty field of the citation key: what it is given if nothing is written.
 library-form-key-made = lages av forfatter og år
 library-form-date-problem = Skriv en dato som 1979, 1979-05 eller 1979-05-12, og et tidsrom som 1979/1985.
 library-form-remove-field = Fjern { $field }
 
-## Personene i en referanse, med navnet på feltet sitt: «Forfatter: etternavn».
+## The people of a reference, with the name of their field: “Author: family name”.
 
 library-names-kept-whole = Ett felt
 library-names-prefix-suffix = Forledd og etterledd
@@ -28,21 +29,27 @@ library-names-prefix = Forledd
 library-names-prefix-of = { $role }: forledd
 library-names-suffix = Etterledd
 library-names-suffix-of = { $role }: etterledd
+# The button under a field of names. Its own words, not the field's label
+# put in small letters, which is wrong in a language that writes nouns with
+# a capital.
 library-names-add = Legg til et navn
 library-names-add-of = { $role }: legg til et navn
 
-## Ord om referanser, hvor de enn vises.
+## Words for references, wherever they are shown.
 
 library-untitled = Uten tittel
 library-no-author = Ingen forfatter
 library-no-title = Ingen tittel
 library-in-library = Blant referansene dine
 
-## Hvorfor en referanse tas for en annen: «samme DOI og samme fil».
+## Why a reference is taken for another: “the same DOI and the same file”.
 
 library-reason-doi = samme DOI
 library-reason-isbn = samme ISBN
 library-reason-identical = identiske detaljer
+# How far the title, the author and the year agree: the same, like (titles
+# that differ in a few letters or a subtitle, an author in common, years a
+# year apart), or none (one of them says nothing of it).
 library-reason-alike = { $title ->
     [same] { $author ->
         [same] { $year ->
@@ -85,21 +92,22 @@ library-reason-first-page = første side stemmer
 library-reason-folder = mappens navn stemmer
 library-reason-searched = fra tjenestene, etter tittelen
 library-reason-words = fra ordene det ble søkt etter
+# Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } og { $last }
 
-## Størrelsen på en fil.
+## The size of a file.
 
 library-size-bytes = { $size } B
 library-size-kilobytes = { $size } kB
 library-size-megabytes = { $size } MB
 
-## Det som kanskje alt er i biblioteket, mens en referanse skrives.
+## What may be in the library already, while a reference is written.
 
 library-duplicate-certain = Du har allerede denne referansen.
 library-duplicate-probable = Du har kanskje allerede denne referansen.
 library-duplicate-use = Bruk denne
 
-## Duplikater i biblioteket.
+## Duplicates in the library.
 
 library-duplicates-title = Duplikater
 library-duplicates-count = { $count ->
@@ -121,10 +129,11 @@ library-duplicates-merging = Slår sammen …
 library-duplicates-failed = Det gikk ikke å lete etter duplikater blant referansene
 library-duplicates-merge-failed = De kunne ikke slås sammen
 
-## Import av referanser: det en fil har, mot det biblioteket har.
+## Importing references: what a file holds, against what the library has.
 
 library-import = Importer
 library-import-title = Importer referanser
+# What is imported, and from where: a file, Zotero.
 library-import-subtitle = { $count ->
     [one] { $count } referanse i { $source }
    *[other] { $count } referanser i { $source }
@@ -149,6 +158,7 @@ library-import-repeated = { $count ->
     [one] { $count } referanse som gjentas i importen
    *[other] { $count } referanser som gjentas i importen
 }
+# The fields a reference of the library would be given: “Would gain: Publisher, Place”.
 library-import-would-gain = Vil få: { $fields }
 library-import-gains-file = Fil
 library-import-gains-zotero = Zotero-nøkkel
@@ -156,6 +166,7 @@ library-import-what-to-do = Hva som skal gjøres
 library-import-merge = Samme verk: fullfør det jeg har
 library-import-skip = Samme verk: la mitt være som det er
 library-import-add = Et annet verk: legg det til
+# One answer for every candidate in the same case: “For all 16 that are the same: …”.
 library-import-all-certain = For alle { $count } som er de samme:
 library-import-all-probable = For alle { $count } som trolig er de samme:
 library-import-all-merge = Fullfør dem jeg har
@@ -167,6 +178,7 @@ library-import-unread = { $count ->
    *[other] { $count } deler av filen kunne ikke leses
 }
 library-import-importing = Importerer …
+# How many are to be added, completed and left out: “3 to add, 1 to complete, 2 left out”.
 library-import-counts = { $add } legges til{ $merge ->
         [0] {""}
        *[other] , { $merge } fullføres
@@ -176,7 +188,7 @@ library-import-counts = { $add } legges til{ $merge ->
     }
 library-import-failed = Importen mislyktes.
 
-## Biblioteket: listen over referanser, og det som kan gjøres med dem.
+## The library: the list of references, and what can be done with them.
 
 library-references = Referanser
 library-unread = Referansene kunne ikke leses
@@ -203,12 +215,13 @@ library-sort-year = Etter år
 library-sort-title = Etter tittel
 library-sort-added = Etter dato lagt til
 library-sort-modified = Etter dato endret
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
 library-sort-a-z = A til Å
 library-sort-z-a = Å til A
 library-sort-newest = Nyeste først
 library-sort-oldest = Eldste først
 
-## Filtrene, ved siden av søket: hva slags publikasjon, hvem som ga den ut, og når.
+## The filters, beside the search: what kind of publication, who published it, and when.
 
 library-filters = Filtrer
 library-filters-on = { $count ->
@@ -224,6 +237,7 @@ library-filter-from = Fra
 library-filter-to = Til
 library-filter-clear = Fjern filtrene
 library-filter-nothing-here = Ingenting å filtrere her.
+# When the filters let nothing through.
 library-nothing-passes = Ingen referanse i oversikten slipper gjennom filtrene.
 library-import-export = Importer og eksporter
 library-paste = Lim inn referanser …
@@ -240,6 +254,7 @@ library-export-many = { $count ->
    *[other] Eksporter { $count } referanser …
 }
 library-export-title = Eksporter referanser
+# What a file of exported references is called, before it is given a name.
 library-export-file-references = referanser
 library-export-file-library = referanser
 library-exported = { $count ->
@@ -271,6 +286,7 @@ library-delete-many-title = { $count ->
     [one] Slette { $count } referanse?
    *[other] Slette { $count } referanser?
 }
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = Referansen slettes, og går ut av alle samlinger.{ $projects ->
         [0] {""}
         [one] {" "}Den er sitert i et dokument, som har en kopi av den.
@@ -281,6 +297,7 @@ library-delete-many-message = Referansene slettes, og går ut av alle samlinger.
         [one] {" "}Et dokument som siterer noen av dem, har en kopi av disse.
        *[other] {" "}{ $projects } dokumenter som siterer noen av dem, har en kopi av disse.
     }
+# Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
         [one] Én fil hører til det som slettes. Den blir værende blant filene dine, med mindre du sletter den også.
        *[other] { $files } filer hører til det som slettes. De blir værende blant filene dine, med mindre du sletter dem også.
@@ -289,9 +306,10 @@ library-delete-keep-files = Slett, behold filene
 library-delete-failed = Referansene kunne ikke slettes
 library-not-done = Det lot seg ikke gjøre
 
-## Samlinger.
+## Collections.
 
 library-collections = Samlinger
+# The documents that cite a work, in its pane.
 library-cited-in = Sitert i
 library-not-cited = Ikke sitert i noe dokument.
 library-cited-reading = Leser dokumentene …
@@ -313,6 +331,7 @@ library-collection-added = { $count ->
 library-collection-already = Allerede i «{ $name }»
 library-collection-delete = Slett samlingen
 library-collection-delete-title = Slette samlingen «{ $name }»?
+# The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
     [0] Referansene selv blir værende.
    *[other] Samlingene inni den slettes også. Referansene selv blir værende.
@@ -323,10 +342,11 @@ library-collection-count = { $count ->
    *[other] { $count } samlinger
 }
 
-## Et kart over biblioteket, eller over en samling: et tre av elementer øverst i et dokument, nytt eller valgt.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Et kart over alle referansene
 library-map-title-collection = Et kart over en samling
+# The name a document made of the whole library is given.
 library-map-library-name = Referanser
 library-map-name = Navn
 library-map-name-hint = Navnet på elementet øverst i kartet, og på et nytt dokument som lages for det.
@@ -339,7 +359,7 @@ library-map-make = Lag kartet
 library-map-making = Lager kartet …
 library-map-failed = Kartet kunne ikke lages.
 
-## Å hente inn referanser, fra hvor som helst i programmet.
+## Bringing references in, from anywhere in the application.
 
 library-files = { $count ->
     [one] { $count } fil
@@ -365,8 +385,10 @@ library-pdfs-working = { $count ->
     [one] Finner ut hva filen er …
    *[other] Finner ut hva { $count } filer er …
 }
+# While PDF files are found out about, one after another.
 library-pdfs-progress = { $done } av { $count }: { $name }
 library-stop = Stopp
+# What came of an import, as a list: “3 references added, 1 completed, 2 files stored”.
 library-imported-added = { $count ->
     [one] { $count } referanse lagt til
    *[other] { $count } referanser lagt til
@@ -383,17 +405,20 @@ library-paste-subtitle = BibLaTeX eller BibTeX, så mange oppføringer du vil
 library-paste-continue = Fortsett
 library-source-label = BibLaTeX-kode
 
-## Import fra Zotero.
+## Importing from Zotero.
 
 library-zotero-title = Importer fra Zotero
+# The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = Fant ingen Zotero på denne datamaskinen der den vanligvis har dataene sine. Har den dem et annet sted, så vis hvor: mappen med { $file }.
 library-zotero-lead = Det som importeres, kopieres hit, med filene sine. Zotero blir bare lest, og ingenting der endres; programmet kan gjerne være i gang imens.
 library-zotero-choose = Datamappen til Zotero
 library-zotero-none-there = Det er ingen Zotero der.
 library-zotero-unread = Zotero kunne ikke leses.
+# Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
 library-zotero-find-failed = Stedene der Zotero vanligvis har dataene sine, kunne ikke gås gjennom. Vet du hvor den har dem, så vis hvor.
 library-zotero-collections-unread = Samlingene kunne ikke leses, så alt importeres: { $reason }
 library-zotero-library = Bibliotek
+# A library of Zotero, with the number of its references.
 library-zotero-library-option = { $name } ({ $count })
 library-zotero-my-library = Mitt bibliotek
 library-zotero-what = Hva som skal importeres
@@ -409,17 +434,18 @@ library-zotero-read = { $count ->
    *[other] Les { $count } referanser
 }
 
-## Å skrive en referanse.
+## Writing a reference.
 
 library-dialog-edit = Rediger referanse
 library-dialog-add = Legg til referanse
 library-dialog-back = Tilbake til skjemaet
 library-dialog-open-failed = Referansen kunne ikke åpnes.
 library-dialog-save-failed = Referansen kunne ikke lagres.
+# The entry as BibLaTeX, as against the form.
 library-source = Kildekode
 library-source-unread = Kildekoden kunne ikke leses.
 
-## En referanse, ved siden av listen.
+## A reference, beside the list.
 
 library-pane-label = Referanse
 library-pane-more = Mer
@@ -441,6 +467,7 @@ library-pane-unassign-all = Fjern alle { $count } fra denne referansen
 library-pane-unassign-all-title = Fjerne alle { $count } filer fra «{ $title }»?
 library-pane-unassign-all-message = De blir værende blant filene dine, der de kan finnes og gis til andre referanser. De slettes bare derfra.
 library-pane-unassign-all-confirm = Fjern { $count } filer
+# Of a file that is attached, and not where it should be.
 library-pane-missing = mangler
 library-pane-no-files = Ingen filer. Legg ved en PDF, eller slipp en her.
 library-pane-detach-failed = Filen kunne ikke fjernes
@@ -455,11 +482,12 @@ library-pane-source-failed = Kildekoden kunne ikke vises
 library-pane-added = Lagt til { $date }
 library-pane-added-changed = Lagt til { $added } · endret { $changed }
 
-## Å slå opp en referanse.
+## Looking up a reference.
 
 library-lookup-placeholder = Slå den opp: en DOI, et ISBN eller ord fra tittelen og forfatteren
 library-lookup-label = Slå opp en referanse
 library-lookup-failed = Ingenting kunne slås opp.
+# Where the reference came from: a service such as Crossref.
 library-lookup-filled = Fylt ut fra { $source }.
 library-lookup-filled-empty = Bare feltene som fortsatt var tomme, ble fylt ut fra { $source }, siden du hadde skrevet i de andre i mellomtiden.
 library-lookup-fill-all = Fyll ut alt den har
@@ -472,6 +500,7 @@ library-lookup-any = Alt
 library-lookup-books = Bøker
 library-lookup-articles = Artikler
 library-lookup-none = Ingenting ble funnet. Færre ord kan finne mer: forfatterens etternavn og et ord eller to fra tittelen.
+# What was asked for: a DOI, an ISBN, a number of arXiv or of PubMed.
 library-lookup-unknown = Ingenting er kjent om { $kind ->
         [doi] denne DOI-en
         [isbn] dette ISBN-nummeret
@@ -479,7 +508,7 @@ library-lookup-unknown = Ingenting er kjent om { $kind ->
        *[pmid] dette PubMed-nummeret
     } der det ble spurt. Referansen kan skrives inn for hånd nedenfor.
 
-## Det du skriver om et verk.
+## What the writer writes about a work.
 
 library-notes = Notater
 library-notes-yours = Notatene dine
@@ -497,8 +526,7 @@ library-notes-kept = Lagres med referansen. Det følger med et dokument som vise
 library-notes-unread = Notatene dine kunne ikke leses
 library-notes-unsaved = Notatet ditt kunne ikke lagres
 
-## Bryteren øverst i biblioteket.
-
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
 ## The columns of the library, which can be dragged wider or narrower.
 
@@ -509,4 +537,4 @@ library-resize-detail = Endre størrelse på ruten
 # Importing a file of references: .bib, BibLaTeX or BibTeX.
 library-import-bibtex = Importer Bib(La)TeX …
 
-# Filene til en referanse i ruten (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

@@ -1,9 +1,11 @@
-# Funne kildehenvisninger i en tekst som er skrevet et annet sted, og
-# sidepanelet der de gås gjennom (ADR 0015), på bokmål. Se locales/README.md.
+# Citations that were found in a text written elsewhere, and the panel at
+# the side in which they are gone through (ADR 0015), in English. See
+# locales/README.md.
 
-## Panelet.
+## The panel.
 
 found-title = Løse kildehenvisninger
+# On the tab of the panel, beside the other tabs: short.
 found-tab = Løse henvisninger
 found-between = Endre størrelse på panelet
 found-taken-years = Parenteser med et årstall i
@@ -27,8 +29,10 @@ found-nothing-not-looked = Ingen løs kildehenvisning laget av et program, og in
 found-list-label = Løse kildehenvisninger
 found-untitled = Uten navn
 found-in-a-note = I en note
+# The element of the document a citation stands in.
 found-in = I «{ $element }»
 found-in-note-of = I en note i «{ $element }»
+# Set small and high after the words a note stands after.
 found-note-mark = note
 found-position = { $index } av { $count }
 found-previous = Forrige
@@ -39,21 +43,21 @@ found-later = Senere
 found-leave = La det stå som tekst
 found-make = Gjør det til en kildehenvisning
 
-## Hvor sikkert biblioteket er på det det foreslår.
+## How sure the library is of what it proposes.
 
 found-sure-certain = Sikkert treff
 found-sure-likely = Sannsynlig treff
 found-sure-possible = Mulig treff
 found-sure-none = Ingen treff
 
-## Hvordan en kildehenvisning ble funnet.
+## By what a citation was found.
 
 found-by-zotero = Laget av Zotero
 found-by-mendeley = Mendeley
 found-by-key = Referansenøkkel
 found-by-form = Ser ut som en kildehenvisning
 
-## Kildehenvisningen som skal lages.
+## The citation that is to be made.
 
 found-the-citation = Kildehenvisningen
 found-no-works = Den nevner ikke noe verk. Legg til ett, eller la den stå som teksten den er.
@@ -64,10 +68,11 @@ found-pick-add = Legg til et verk i kildehenvisningen
 found-too-little = Filen sier for lite om dette verket til at det kan lages en referanse av det
 found-reference-failed = Referansen kunne ikke lages
 
-## En kildehenvisning som står i en note.
+## A citation that stands in a note.
 
 found-in-note = Den står i en note
 found-note-becomes = Noten blir en kildehenvisning
+# What the note says besides its works, which becomes the words before them, after them, or both.
 found-note-around = Det noten ellers sier, blir tekst foran og etter verkene{ $has ->
         [before] : «{ $before }» foran
         [after] : «{ $after }» etter
@@ -78,6 +83,7 @@ found-citation-in-note = Kildehenvisningen står i noten
     .hint = Noten forblir en note, med det den ellers sier.
 found-for-all = Slik for alle som følger
 found-note-not = Den står ikke i en note.
+# What else the note holds, by the name of what it is in the text.
 found-note-holds = Noten inneholder { $what ->
         [math] en formel
         [crossref] en kryssreferanse
@@ -87,14 +93,15 @@ found-note-holds = Noten inneholder { $what ->
     }, som teksten foran og etter et verk ikke kan inneholde.
 found-note-another = Noten inneholder en annen løs kildehenvisning, som ville gått tapt i teksten etter denne.
 
-## Hvorfor det som ble bedt om, ikke lot seg gjøre.
+## Why what was asked could not be done.
 
 found-trouble-gone = Den står ikke lenger i teksten.
 found-trouble-changed = Teksten her er endret siden den ble foreslått, og er sett på igjen.
 found-trouble-cannot = Det kan ikke lages en kildehenvisning av den her.
 
-## Ett verk i en kildehenvisning, slik teksten sier det er.
+## One work of a citation, as the text says it is.
 
+# Those who made it: “Nagy and Lord”, “Nagy et al.”
 found-people-two = { $first } og { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Et verk
@@ -102,10 +109,12 @@ found-work-looking = { $work } letes etter blant referansene dine …
 found-work-no-tag = { $work } er en tagg som ingen av referansene dine har.
 found-work-not-found = { $work } ble ikke funnet blant referansene dine.
 found-work-chosen = Valgt av deg
+# The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Som du valgte for samme verk
 found-work-certain = Sikker
 found-work-likely = Trolig
 found-work-possible = Mulig
+# What the text says the work is.
 found-work-for = for «{ $work }»
 found-work-others = Andre treff
 found-work-or = Eller

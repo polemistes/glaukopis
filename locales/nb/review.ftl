@@ -1,12 +1,15 @@
-# Gjennomgang av endringer i ettertid (ADR 0022): panelet med endringer ved
-# siden av teksten, på bokmål. Se locales/README.md.
+# Reviewing changes afterwards (ADR 0022): the panel of changes beside the
+# text, in English. See locales/README.md.
 
 review-title = Endringer
 review-since-last = Siden du sist gikk gjennom
 review-since-beginning = Siden historikken begynte
 review-since-session = Siden { $who } begynte, { $when }
 review-since-named = Siden «{ $name }»
+# When the moment compared with was, under what it is.
 review-since-when = Fra { $when }
+# Mends a review that has gone wrong: what was accepted since the moment
+# reviewed from is forgotten, and those changes are shown again.
 review-forget-accepted = Glem det du har godtatt
 review-own = Dine egne endringer også
 review-show-org = Vis som Org
@@ -24,7 +27,7 @@ review-nothing = Ingenting igjen å gå gjennom
 review-nothing-text = Alle endringene de andre har gjort siden da, er godtatt.
 review-list = Endringene i dette kartet
 
-## Hva en endring er.
+## What a change is.
 
 review-kind-changed = Endret
 review-kind-added = Ny tekst
@@ -52,6 +55,7 @@ review-element-printed-usual = Navnet skrives ut slik dokumentet sier
 review-element-excluded = Skrives ikke lenger ut
 review-element-included = Skrives ut igjen
 review-element-other = Element endret
+# Where a change is: the name of the element.
 review-in = I «{ $element }»
 review-moved-from = Fra «{ $element }»
 review-untitled = Uten navn
@@ -63,7 +67,7 @@ review-someone = Noen
 review-now-under = Nå under «{ $element }»
 review-was-under = Var under «{ $element }»
 
-## Hva som gjøres med en endring.
+## What is done with a change.
 
 review-accept = Godta
 review-reject = Avvis
@@ -81,7 +85,7 @@ review-version-by = { $who }, { $when }
 review-accept-up-to = Godta hit
 review-use-version = Bruk denne versjonen
 
-## Uten historikk.
+## Without the history.
 
 review-no-history = Historikken for dette dokumentet tas ikke vare på
 review-no-history-text = Endringer gås gjennom ut fra dokumentets historikk, som forteller hvem som endret hva, og når. Den tas vare på fra den blir slått på.

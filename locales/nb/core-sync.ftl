@@ -1,39 +1,39 @@
-# Det kjernen sier om synkronisering mellom skriverens enheter, på bokmål.
-# Se locales/README.md.
+# What the core says of synchronization between the writer's devices, in English.
+# See locales/README.md.
 
-## Det som ligger på disken.
+## What is on disk.
 
-# Byte som skulle være en endring i et dokument og ikke lar seg lese som det.
-# Grunnen er bibliotekets, på engelsk.
+# Bytes that should be a change to a document and cannot be read as one. The
+# reason is the library's, in English.
 core-sync-not-a-change = En endring i et dokument lar seg ikke lese: { $why }
 
-## Tjeneren.
+## The server.
 
 core-sync-old-server = Tjeneren på { $host } er eldre enn denne versjonen av Glaukopis og kan ikke synkronisere. Den må oppdateres.
 core-sync-refused = Tjeneren slipper ikke lenger inn denne enheten. Den ble tatt ut av dem som synkroniseres, eller ingenting av dem er lenger lagret på tjeneren.
-# Sies på en enhet der versjonen av Glaukopis er eldre enn formen på noe av det som synkroniseres: synkroniseringen har stoppet der, helt, til Glaukopis er oppdatert. Ordene er eierens.
+# Said on a device whose version of Glaukopis is older than the form of something that is synchronized: the synchronization has stopped on it, as a whole, until Glaukopis is updated there. The words are the owner's.
 core-sync-update-needed = Oppdatering trengs for synkronisering.
 
-## Å slå det på, og enhetene.
+## Turning it on, and the devices.
 
 core-sync-not-on = Denne enheten synkroniseres ikke.
 core-sync-already = Denne enheten synkroniseres allerede.
 core-sync-needs-name = Gi denne enheten et navn.
 core-sync-remove-self = Denne enheten tas ut ved å stoppe synkroniseringen her.
 
-## Det som ikke lot seg synkronisere. Grunnen er en setning for seg.
+## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» lot seg ikke synkronisere. { $why }
 core-sync-problem-notebook = Det som er samlet, lot seg ikke synkronisere. { $why }
 core-sync-problem-library = Referansene og filene lot seg ikke synkronisere. { $why }
-# En fil i biblioteket, med navnet den har der.
+# A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» er større enn tjeneren tar imot (høyst { $most } MB), og finnes ikke på de andre enhetene dine.
-# Tjeneren har ikke plass til flere filer: hvor mange filer på denne enheten som ikke ble sendt av den grunn, de i snuttene for seg (core-sync-server-full-notes). Sies så lenge det er slik.
+# The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
 core-sync-server-full = { $count ->
     [one] Tjeneren er full. Én fil finnes ikke på de andre enhetene dine.
    *[other] Tjeneren er full. { $count } filer finnes ikke på de andre enhetene dine.
 }
-# Det samme om filene som snutter har, framfor alt bilder, sagt før de andre.
+# The same of the files of what was collected, pictures above all, said before the others.
 core-sync-server-full-notes = { $count ->
     [one] Tjeneren er full. Én fil av det du har samlet, finnes ikke på de andre enhetene dine.
    *[other] Tjeneren er full. { $count } filer av det du har samlet, finnes ikke på de andre enhetene dine.
@@ -41,5 +41,5 @@ core-sync-server-full-notes = { $count ->
 core-sync-file-not-sent = «{ $name }» kunne ikke sendes til tjeneren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikke hentes fra tjeneren. { $why }
 core-sync-file-not-as-named = Det tjeneren ga, er ikke filen det ble bedt om: den ble skadet underveis eller der den lagres.
-# Navnet på et dokument som kom fra en annen enhet og ikke sier noe navn selv.
+# The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Uten tittel

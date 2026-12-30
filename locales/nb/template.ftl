@@ -1,7 +1,8 @@
-# Maler: hva et dokument av et slag består av (ADR 0038). Gruppene deres,
-# delene et dokument er laget av, filtypene, og redigeringen av en mal.
+# Templates: what a document of a kind consists of (ADR 0038). Their groups,
+# the parts a document is made of, the kinds of file, and the editor of a
+# template.
 
-## Gruppene av maler, slik velgeren viser dem.
+## The groups of templates, as the chooser lists them.
 
 template-group-own = Dine egne
 template-group-plain = Generelt
@@ -15,7 +16,7 @@ template-group-journal = Tidsskrifter
 template-group-publisher = Forlag
 template-group-style-guide = Stilguider
 
-## Delene av et dokument som programmet lager selv.
+## The parts of a document the application makes itself.
 
 template-generated-half-title = Smusstittel
 template-generated-title-page = Tittelblokk
@@ -27,8 +28,8 @@ template-generated-body = Hovedtekst
 template-generated-notes = Noter
 template-generated-bibliography = Litteraturliste
 
-## En dokumenttype av ens egne: et dokument lagret som en, med et navn, i fanen
-## Dokumenttype i Dokumentegenskaper; omdøpt og slettet fra menyen sin der.
+## A document type of the writer's own: a document saved as one, by a name, in the tab
+## Document type of Document properties; renamed and deleted from its menu there.
 
 template-save-failed = Dokumenttypen kunne ikke lagres.
 template-own-save = Lagre som egen type …
@@ -36,6 +37,8 @@ template-own-save-title = Lagre som egen type
 template-own-save-action = Lagre
 template-own-name = Navn
 template-own-description = Beskrivelse
+# In the dialog that saves a type of your own: the levels the document has, the other parts that come with the type, each
+# with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Nivåer
 template-own-parts = Deler som følger med
 template-own-pages-head = Sider
@@ -44,7 +47,7 @@ template-own-name-taken = En av dine egne dokumenttyper har det navnet.
 template-own-replace-title = Erstatte «{ $name }»?
 template-own-replace-message = En av dine egne dokumenttyper har det navnet. Dokumenter som har den nå, beholder den som den er.
 template-own-replace = Erstatt
-# Knappen som åpner menyen til en av dine egne dokumenttyper.
+# The button that opens the menu of a document type of your own.
 template-own-menu = Mer
 template-own-rename = Gi nytt navn …
 template-own-rename-title = Gi dokumenttypen nytt navn
@@ -54,16 +57,16 @@ template-own-delete-title = Slette dokumenttypen «{ $name }»?
 template-own-delete-message = Dokumenter som har den, beholder den som den er.
 template-own-delete-failed = Dokumenttypen kunne ikke slettes.
 
-## Kravene.
+## The requirements.
 
 template-requirement-words = Ordgrense
 template-requirement-abstract-words = Ordgrense for sammendrag
 template-requirement-keywords = Maks antall nøkkelord
-# Ved siden av tallet 0, der enheten står.
+# Beside a number of 0, in the place of its unit.
 template-no-limit = ingen grense
 
-## Navnene på dokumenttypene som følger med Glaukopis, slik velgeren av hva du skriver og knappen
-## over forhåndsvisningen gir dem; tidsskrifter, forlag og stilguider beholder sine egne.
+## The names of the document types that come with Glaukopis, as the chooser of what you are writing
+## and the button over the preview give them; journals, publishers and style guides keep their own.
 
 template-called-plain = Vanlig dokument
 template-called-paper = Oppgave
@@ -94,8 +97,8 @@ template-called-book-cover = Bokomslag
 
 template-requirement-anonymity = Anonymt
 
-## Det som sies med ord om en dokumenttype som følger med Glaukopis, over det
-## den har med seg: bare der navnet ikke sier hva den er.
+## What is said in words of a document type that comes with Glaukopis, over
+## what it brings: only where its name does not say what it is.
 
 template-described-plain = Generell tekst.
 template-described-non-fiction = En bok som forteller om noe, for enhver leser: historie, biografi, populærvitenskap.

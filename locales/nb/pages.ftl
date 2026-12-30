@@ -1,69 +1,76 @@
-# Visningen Sider: et dokument slik det blir på trykk, lest ved siden av
-# diagrammet og teksten. Linja over den, det er å merke seg ved sidene, og det
-# som sies når de ikke kan lages.
+# The view Pages: a document as it is printed, read beside its diagram and its
+# text. Its bar, what there is to know of its pages, and what is said where they
+# cannot be made.
+# See locales/README.md.
 
-# Den tredje visningen av et dokument, etter Diagram og Tekst: dokumentet delt i sider.
+# The third view of a document, after Diagram and Text: the document divided into pages.
 pages-title = Sider
-# En side, slik den beskrives for dem som ikke kan se den.
+# A page, as it is told to those who cannot see it.
 pages-page = Side { $number }
-# Etter feltet med nummeret på siden som vises: «12 av 340».
+# After the field with the number of the page in view: "12 of 340".
 pages-of = av { $count }
-# Feltet med nummeret på siden som vises, der et annet kan skrives.
+# The field with the number of the page in view, in which another can be written.
 pages-go-to = Gå til en side
 pages-not-made = Sidene kunne ikke lages
 
-## Hvordan sidene vises.
+## How the pages are shown.
 
 pages-zoom = Forstørrelse
-# Størrelsen på sidene mot størrelsen på papir.
+# The size of the pages against their size on paper.
 pages-percent = { $percent } %
 pages-larger = Zoom inn
 pages-smaller = Zoom ut
 pages-fit-width = Tilpass bredden
-# Så stor en side kan være når hele vises.
+# As large as a page can be with all of it seen.
 pages-whole = Hele siden
-# Én side under den andre, mot to ved siden av hverandre som i en åpen bok.
+# One page under another, against two beside each other as in an open book.
 pages-one = Én side
 pages-two = To sider
-# En bryter over sidene: en tynn linje vises rundt hver boks på dem, også rundt en som ikke har noe i seg. Bare på skjermen; ingenting av det skrives ut.
+# A switch over the pages: a thin line is shown round every box on them, also round one with nothing in it. On the screen alone; nothing of it is printed.
 pages-borders = Vis kantene til alle bokser
 
-## Sidene i et eget vindu, på en skjerm nummer to for eksempel. Det hører til
-## vinduet det ble åpnet fra, og viser dokumentet som står der.
+## The pages in a window of their own, on a second screen say. It belongs to the
+## window it was opened from, and shows the document that stands there.
 
-# En knapp over sidene: de vises i et eget vindu, og ikke lenger her.
+# A button over the pages: they are shown in a window of their own, and no longer here.
 pages-window = Åpne i nytt vindu
-# En knapp i det vinduet: det lukkes, og sidene er igjen der de ble tatt ut, i vinduet det hører til.
+# A button in that window: it closes, and the pages are again where they were taken out, in the window it belongs to.
 pages-window-back = Tilbake til hovedvinduet
-# Tittelen på det vinduet, $name navnet på dokumentet.
+# The title of that window, $name the name of the document.
 pages-window-title = Sider · { $name }
 pages-window-failed = Sidene kunne ikke vises i et eget vindu
 
-## Det er å merke seg ved sidene: et tegn i linja, med en liste.
+## What there is to know of the pages: a sign in the bar, with a list.
 
 pages-trouble = { $count ->
     [one] { $count } merknad
    *[other] { $count } merknader
 }
-# Filen til et bilde finnes ikke; plassen på siden er grå. Trykkes det på, går det til siden.
+# The file of a picture is not there; its place on the page is left grey. Pressed, it goes to the page.
 pages-picture-gone = Side { $page }: bildet «{ $name }» finnes ikke
+# The same, of a picture that has no name.
 pages-picture-gone-nameless = Side { $page }: filen til et bilde finnes ikke
-# En boks på en side har mer tekst enn den har plass til. Boksen kalles med det den inneholder, eller ellers med navnet den har i utformingen av siden.
+# A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
 pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
-# Det samme om en boks uten navn.
+# The same, of a box that has no name.
 pages-too-much-nameless = Side { $page }: mer enn det er plass til i en boks
+# Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Side { $page }: teksten har ingen boks herfra, og resten skrives ikke ut
-# En skrift dokumentet er satt i, finnes verken på datamaskinen eller i dokumentet; $instead er skriften sidene har i stedet.
+# A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
 pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
-# En skrift mangler noen av bokstavene i teksten. $letters er bokstavene, med mellomrom mellom, $others skriftene de trykkes i.
+# A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = «{ $font }» har ikke { $letters }: de settes i { $others }
-# Den som har laget skriften, har sagt i den at den ikke skal gis videre. Filen legges i dokumentet, slik den gjør for andre skrifter, bare der den som skriver, sier det: spurt i en melding og på denne linjen.
+# Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
 pages-font-restricted = Den som har laget «{ $font }», har merket den slik at den ikke skal gis videre. Legges den i dokumentet, får alle som får dokumentet, filen; du kan ha lov til det.
+# The same, where the writer said that the document is to keep it all the same.
 pages-font-restricted-kept = Den som har laget «{ $font }», har merket den slik at den ikke skal gis videre: den er lagt i dokumentet, slik du sa
+# The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
 pages-font-left-out = «{ $font }» er ikke lagt i dokumentet: der skriften ikke er installert, brukes en annen
-# $size er i megabyte.
+# The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
 pages-font-large = «{ $font }» er { $size } MB: lagt i dokumentet gjør den dokumentet så mye større
+# The document is shared through a server ($host) that takes no file larger than $most megabytes, and the file of the font is larger: the others the document is shared with do not get it.
 pages-font-server = «{ $font }» er { $size } MB, og { $host } tar ikke imot filer større enn { $most } MB: de andre får den ikke
+# Buttons: the file of the font is to be put in the document, or not.
 pages-font-keep = Behold den
 pages-font-leave-out = Utelat den
 pages-works-gone = { $count ->
@@ -71,36 +78,37 @@ pages-works-gone = { $count ->
    *[other] { $count } verk det vises til, ble ikke funnet, verken blant referansene dine eller i dokumentet.
 }
 
-## Det som er valgt på en side ved å klikke på det. Panelet ved siden av sidene har veien
-## inn til det, «Side 3 > Tekstboks > Avsnitt > Linje», og navnet, og under det hvordan det
-## er: «Størrelse 10,5 pt». Ett ord hver, eller to.
+## What is taken of a page by clicking it. The panel beside the pages has the way in
+## to it, "Page 3 > Text box > Paragraph > Line", and its name, and under that what it
+## is like: "Size 10.5 pt". One word each, or two.
 
-# Margene ved sidene av en side, der ingen sider står mot hverandre; ellers er de den indre og den ytre.
+# The margins at the sides of a page, where no two pages face each other; else they are the inner and the outer.
 pages-margin-left = Venstre marg
 pages-margin-right = Høyre marg
-# Den delen av en side som den løpende teksten står i.
+# The part of a page that the running text stands in.
 pages-box-text = Tekstboks
 pages-box-image = Bildeboks
+# One that waits for an element of the document.
 pages-box-element = Elementboks
-# En annen del av en side med noe i: sidetallet, notene, et bilde.
+# One with nothing in it.
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Knytning
-# Over sidene, etter at Knytning er trykket for et ord: det neste ordet som trykkes i en annen tekst, knyttes til det.
+# Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
 pages-tie-press = Trykk på et ord i en annen tekst
-# Gir opp å knytte ordet, etter at Knytt ble trykket.
+# Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Ikke knytt
-# I panelet for en knytning: hvor de to ordene skal stå.
+# In the panel of a tie: where its two words are to stand.
 pages-tie-holds = Gjelder
 pages-tie-same = På samme side
 pages-tie-facing = På motstående sider
-# Sagt om en knytning der de to ordene ikke står der den sier, i panelet for den og i listen over det som er justert: den andre teksten har ingen boks på sidene der det ene ordet står, eller en annen knytning ber om noe som ikke kan gjelde samtidig.
+# Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
 pages-tie-unheld = Gjelder ikke
 pages-tie-unheld-box = Den andre teksten har ingen boks på disse sidene.
 pages-tie-unheld-ties = En annen knytning ber om noe som ikke kan gjelde samtidig.
-# De to sidene ordene i en knytning står på, i panelet for den.
+# The two pages that a tie's words stand on, in its panel.
 pages-pages-two = Sidene { $first } og { $second }
-# Det som kan gjøres med en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
+# What can be done with a line: the page ends after this line, and the text goes on on the next.
 pages-page-ends = Siden slutter her
     .also = sideskift, ny side, neste side
 pages-thing-paragraph = Avsnitt
@@ -109,25 +117,26 @@ pages-thing-note = Note
 pages-thing-picture = Bilde
 pages-thing-formula = Ligning
 pages-thing-table = Tabell
-# Ett av feltene i en tabell, med det som står i det.
+# One of the fields of a table, with what is in it.
 pages-cell = Celle
-# Hvordan nummeret, navnet og det første avsnittet etter navnet ser ut for alle elementer på et nivå, slik veien kaller dem: $level er det nivået heter, som Kapittel.
+# How the number, the name, and the first paragraph after the name of every element of a level look, as the path calls them: $level is what the level is called, as Chapter.
 pages-level-number = { $level }, nummer
 pages-level-name = { $level }, navn
 pages-level-after = { $level }, første avsnitt
 pages-level-text = { $level }, tekst
+# The style that every name is based on, taken under All names in the panel Levels.
 pages-all-names = Alle navn
 pages-level-entry = { $level }, oppføring i innholdsfortegnelsen
-# Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
+# A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Marginnotat
-# Det programmet lager, slik det heter på veien dit: en linje i innholdsfortegnelsen, med et navn og sidetallet;
+# What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
 pages-made-contents = Oppføring i innholdet
-# en i figurlisten, og i tabellisten;
+# one of the list of figures, and of that of tables;
 pages-made-figure = Figur i listen
 pages-made-table = Tabell i listen
-# en bok eller en artikkel slik den står i litteraturlisten;
+# a book or an article as it stands in the bibliography;
 pages-made-work = Verk i litteraturlisten
-# og linjene på tittelsiden, og det andre som lages av opplysningene om dokumentet.
+# and the lines of the title page, and what else is made of the details of the document.
 pages-made-title = Tittel
 pages-made-subtitle = Undertittel
 pages-made-authors = Forfattere
@@ -136,86 +145,92 @@ pages-made-roles = Redaktører og oversettere
 pages-made-date = Dato
 pages-made-half-title = Smusstittel
 pages-made-keywords = Nøkkelord
-# En linje i et avsnitt.
+# A line of a paragraph.
 pages-line = Linje
 pages-word = Ord
-# Mellomrommet mellom to ord.
+# The space between two words.
 pages-space = Mellomrom
 
-# Skriftfamilien, foran navnet på den: «Skrift Libertinus Serif».
+# The family of the letters, before its name: "Font Libertinus Serif".
 pages-font = Skrift
-# Hvor store bokstavene, en side, en boks eller et bilde er.
+# How large the letters, a page, a box or an image is.
 pages-size = Størrelse
 pages-line-spacing = Linjeavstand
-# Ved størrelsen på en tekst som er gjort mindre for å få plass i boksen sin: «Krympet til 62 %».
+# Beside the size of a text that was made smaller to have room in its box: "Shrunk to 62 %".
 pages-shrunk = Krympet til
-# Hvordan et element er nummerert, ved navnet på det: etter står et eksempel, som «1.1» eller «Kapittel I».
+# How an element is numbered, at its name: after it stands an example, as "1.1" or "Chapter I".
 pages-number = Nummer
-# Det har ikke noe nummer.
+# It has no number.
 pages-number-none = Uten
-# Over nummeret til et navn på sidene, som kan dras løs fra det for å stå i en boks for seg.
+# Over the number of a name on the pages, which can be dragged off it to stand in a box by itself.
 pages-number-off = Dra nummeret løs fra navnet
-# Det som kan gjøres med nummeret til et element som står i en boks for seg: det står sammen med navnet igjen.
+# What can be done with the number of an element that stands in a box by itself: it stands with its name again.
 pages-back-to-name = Tilbake til navnet
     .also = nummer, sammen
-# Om en side, en boks, et bilde, en tabell, og om mellomrommet mellom to ord.
+# Of a page, a box, an image, a table, and of the space between two words.
 pages-width = Bredde
-# Mellomrommene mellom ordene på en linje, mot det som er best: ett av de tre etter.
+# The spaces between the words of a line, against what is best: one of the three after it.
 pages-spaces = Mellomrom
 pages-tight = Trange
 pages-normal = Normale
 pages-open = Åpne
-# Foran det en boks har i seg: «Inneholder Noter». Et element står der med navnet sitt.
+# Before what a box has in it: "Contains Notes". An element stands there by its name.
 pages-carries = Inneholder
 pages-carries-text = Tekst
 pages-carries-notes = Noter
-# Navnet på elementet som sidene er til, som øverst på den første av dem.
+# The name of the element whose pages these are, as at the top of its first page.
 pages-carries-name = Navn
 pages-carries-number = Sidetall
 pages-carries-nothing = Ingenting
 
-## Hva en boks inneholder, valgt i panelet for den: «Inneholder [Nordlyset]»,
-## fra en liste over elementene i dokumentet; om navnet skrives ut som
-## overskrift; stilen på teksten.
+## What a box contains, chosen in its panel: "Contains [The aurora]", from a
+## list of the elements of the document; whether its name is printed as a
+## heading; the style of its text.
 
-# Om en boks, i listen over hva den kan inneholde: teksten som ikke står i en egen boks, og som da fortsetter i denne.
+# Of a box, in the list of what it can contain: the text that is not in a box of its own, which then goes on in this one.
 pages-contains-text = Hovedtekst
-# I den samme listen, øverst: det lages et element for boksen, og en går til det for å skrive.
+# In the same list, first in it: an element is made for the box, and one goes to it to write.
 pages-contains-new-text = Ny tekst
-# Det samme med et bilde, som en blir spurt om.
+# The same with an image, which is asked for.
 pages-contains-new-image = Nytt bilde …
 pages-contains-find = Finn et element
 pages-contains-none-found = Ikke noe slikt element
-# Ved navnet på et element, siden der det har en boks: «s. 4», i listen over dokumenter og i listen til en boks. $page: tallet slik siden har det.
+# Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
 pages-contains-on = s. { $page }
-# Det samme der det fortsetter gjennom bokser på flere sider.
+# The same where it goes on through boxes on several pages.
 pages-contains-from-to = s. { $first }–{ $last }
+# At a box with a text: whether the program adds pages like its own, with all that is on it, for as long as that has more to come: it does not, one after this page, or together with the page that faces it.
 pages-add-pages = Legg til sider
     .also = gjenta, igjen, hver, flere sider, tekstside
 pages-add-pages-off = Av
 pages-add-pages-one = Denne siden
 pages-add-pages-two = Begge sidene
+# Where a page of the writer's own stands, or a box that one page alone has: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
 pages-page-is = Side
     .also = følge, fast, flytte, bli, tekst
 pages-page-follows = Følger teksten
 pages-page-stays = Alltid denne siden
+# A switch, after the name of an element, as a chapter: the pages it stands on are its own, and not those of every element like it.
 pages-own-pages = Egne sider
     .also = åpning, første, kapittel, avsnitt
-# Utformingen av den første av dem, etter navnet på elementet.
+# The design of the first of them, by the name of the element.
 pages-own-first = { $name }, første side
-# Blant det som sies om hele dokumentet: elementet som det som skrives i en ny boks, legges i, valgt fra en liste.
+# Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = Nye tekster i
     .also = sted, elementer, tre, under, bokser
-# Å sette en boks midt på siden sin.
+# To put a box in the middle of its page.
 pages-centre = Midtstill på siden
     .also = midten, sentrer, vannrett, loddrett, juster
 pages-centre-across = Vannrett
 pages-centre-down = Loddrett
+# In a box on the pages that waits for something to be dragged into it, which is not printed.
 pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
 pages-style-of-type = Stiler fra dokumenttypen
+# In the list of all styles of a document: the number or the sign before something ("Note, number", "List, bullet"), a paragraph that
+# stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
 pages-style-sign = { $style }, nummer
 pages-style-bullet = { $style }, punkt
 pages-style-after = { $style } etter { $after }
@@ -225,162 +240,167 @@ pages-style-endnote = Sluttnote
 pages-style-notes-title = Overskrift over notene
 pages-style-notes-name = Overskrift blant notene
 pages-style-running = Topp- og bunntekst
+# The line that a box prints itself where its text goes on on another page, or comes from one: "Continued on page 5".
 pages-style-continued = Fortsettelse
 pages-style-note-call = Notenummer i teksten
 pages-style-todo-done = Gjøremål, ferdig
 
-# $length: et tall slik språket skriver det.
+# $length: a number as the language writes it.
 pages-mm = { $length } mm
 pages-pt = { $length } pt
 pages-mm-both = { $width } × { $height } mm
 
-## Å justere det som er valgt. Etter det som justeres og hvordan det er nå, står
-## to knapper, en minus og en pluss med et ord hver, som ber om litt mindre
-## eller litt mer: «Størrelse 10,5 pt  - Mindre  + Større».
+## Adjusting what is taken. After what is adjusted and how it is now stand two
+## buttons, a minus and a plus with a word each, that ask for a little less or
+## a little more: "Size 10.5 pt  - Smaller  + Larger".
 
-# Om bokstaver, om et bilde, og om mellomrommet mellom to ord.
+# Of letters, of an image, and of the space between two words.
 pages-smaller-it = Mindre
 pages-larger-it = Større
-# Om mellomrommene mellom ordene på en linje, og om hvor langt det er mellom linjene.
+# Of the spaces between the words of a line, and of how far apart the lines are.
 pages-tighter = Trangere
 pages-looser = Løsere
 
-# En knapp med en nål: det som justeres, blir som det er, hva som enn ellers
-# endres rundt det. Trykket sier den at det er slik, og trykkes den igjen, er det ikke det.
+# A button with a pin: what is adjusted is kept as it is, whatever else is
+# changed about it. Pressed, it says that it is so, and pressed again it is not.
 pages-fix = Fest
 pages-fixed = Festet
-# En liten knapp med en pil tilbake: tar bort det som ble sagt her for hånd, så
-# det igjen er slik dokumentet har det.
+# A small button with an arrow back: takes away what was said here by hand, so
+# that it is again as the document has it.
 pages-let-go = Tilbakestill
 
-## En knapp ved ord som leder et sted, som «Figur 2» eller en linje i innholdet.
-## Der de leder til en adresse på nettet, sier knappen den.
+## A button at words that lead somewhere, as "Figure 2" or a line of the
+## contents. Where they lead to an address of the web, the button says that.
 
 pages-go-to-page = Gå til side { $number }
-# Det samme, der det er på siden en er på.
+# The same, where it is on the page one is at.
 pages-go-there = Gå dit
 
-## Det som er tatt av en side, dratt: en boks til et annet sted eller en annen
-## størrelse, et bilde ut av teksten sin til en plass for seg selv, og hvor
-## nær tekst kan komme.
+## What is taken of a page, dragged: a box to another place or size, a picture
+## out of its text to a place of its own, and how near text may come.
 
-# Ved en boks mens den dras til et annet sted: hvor langt dens venstre side er
-# fra venstre marg, og dens topp fra toppmargen. $across og $down er lengder,
-# som «12 mm».
+# Beside a box while it is dragged to another place: how far its left side is
+# from the left margin, and its top from the top margin. $across and $down are
+# lengths, as "12 mm".
 pages-moving-place = { $across } fra venstre, { $down } fra toppen
+# Where an image, a table or an equation of a text stands: in line, where it was written, or on the page at the top of the text, at the bottom, or wherever it was let go.
 pages-position = Posisjon
     .also = flytte, plass, anker, fast, nederst
 pages-position-line = I linjen
 pages-position-top = Øverst
 pages-position-foot = Nederst
 pages-position-free = Fri
+# Of one that is not in line, on which page it is: "On the page of [Text before]", the page that has the text before it, or the first of the text after it.
 pages-page-of = På siden til
 pages-text-before = Teksten før
 pages-text-after = Teksten etter
-# Teksten går rundt det; der det har en egen form, rundt den eller rundt et rektangel.
+# The text goes round it; where it has a shape of its own, round that or round a square.
 pages-text-round = Rundt den
-# Om en boks: teksten i en annen boks trykkes over den, eller den skjuler den teksten.
+# Of a box: the text of another box is printed over it, or it hides that text.
 pages-text-over = Trykkes over den
 pages-text-under = Skjules av den
 
-## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
+## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
 
-# Ved dette avsnittet, denne linjen, dette ordet, mellomrommet, bildet, tabellen eller kolonnen, og ikke noe annet sted.
+# At this paragraph, line, word, space, image, table or column and no other.
 pages-only-here = Bare her
 pages-only-this-page = Denne siden
-# Om en boks: på denne siden og på alle som er som den etter den.
+# Of a box: on this page and on all like it that come after.
 pages-from-here-on = Herfra og videre
-# I et element og alt som står i det, $name: «I Tidevannet».
+# In an element and all that stands in it, $name: In “The tides”.
 pages-in = I «{ $name }»
+# Of an image, a table and a formula: all of them in the document.
 pages-all-images = Alle bilder
 pages-all-tables = Alle tabeller
 pages-all-formulas = Alle ligninger
 pages-all-pages = Alle sider
-# Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.
 pages-every-page = Alle sider som denne
-# Om en celle i en tabell: for raden, eller kolonnen, den står i.
+# Of a cell of a table: for its row, or its column.
 pages-row-of-it = Raden
 pages-column-of-it = Kolonnen
-# Det som sies om dokumentet selv.
+# What is said of the document itself.
 pages-whole-document = Hele dokumentet
-# Knappen til menyen, sagt til dem som ikke kan se den; $place er en av dem over.
+# The button of the menu, told to those who cannot see it; $place is one of those above.
 pages-holds = Gjelder for: { $place }
 
-## En annen dokumenttype velges, og det som er justert for hele dokumentet, går
-## tapt. Forfatteren spørres først, og får vite hva det var.
+## Another document type is chosen, and what was adjusted for the whole
+## document goes. The writer is asked first, and told what it was.
 
 pages-type-title = Velge { $name }?
-# Foran en liste over det som er justert, en linje for hver ting, som i pages-changed.
+# Before a list of what was adjusted, a line for each thing, as in pages-changed.
 pages-type-goes = Det du har justert for hele dokumentet, forsvinner med dokumenttypen du går fra:
-# I den listen, en linje for hvert av skribentens egne valg i dokumentet.
+# In that list, a line for each choice of the writer's own in the document (Page size, with A5 and A4).
 pages-type-goes-choice = Valget { $name }
-# Etter listen. Angre er Ctrl+Z.
+# After the list. Undo is Ctrl+Z.
 pages-type-stays = Det du har justert i ett element eller på ett sted, blir.
-# Foran en liste, en linje for hvert element, over det som ikke gjør noe når en annen type er valgt: det ble justert ved noe som bare den gamle typen har.
+# Before a list, a line for each element, of what does nothing once another type is chosen: it was adjusted of something that only the old type has.
 pages-type-idle = Det du har justert i disse elementene, blir stående, men gjør ingenting i dokumenttypen du velger:
-# Et element og det som ble justert i det: «Tidevannet: Overskrift: Størrelse».
+# An element and what was adjusted in it: "The tides: Heading: Size".
 pages-type-idle-in = { $name }: { $what }
+# What an element is set as, which the other type has not. $part: what it is called, Interlude.
 pages-type-idle-set-as = satt som { $part }
 pages-type-rest-stays = Resten av det du har justert i ett element eller på ett sted, blir stående.
 pages-type-choose = Velg
-# En ting og det som er justert ved den, $what en liste: «Avsnitt: Størrelse, Linjeavstand».
+# A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
 pages-changed = { $of }: { $what }
-# Sist i en slik liste.
+# Last in such a list.
 pages-changed-others = Andre endringer
 
-## Legg til, til slutt i linjen over sidene: en meny med det som kan tegnes på en side.
+## Add, at the end of the bar of the pages: a menu of what can be drawn on a page.
 
 pages-add = Legg til
 pages-add-box = Tekstboks
 pages-add-picture = Bilde
-# En linje tegnet på en side, liggende eller stående.
+# A line drawn on a page, whichever way.
 pages-add-line = Linje
-# En boks med bakgrunn, firkantet til å begynne med, som kan gjøres rund eller få en annen form.
+# A box with a ground, square at first, which can be made round or cut to another shape.
 pages-add-shape = Form
-# En boks som venter på et bilde, eller på et element, som dras inn i den; den skriver ikke ut noe før det.
+# A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
 pages-add-image-frame = Bildeboks
 pages-add-element-frame = Elementboks
+# The last entry of that menu: a page. Where it can be put in more places than one, these stand under it.
 pages-add-page = Side
-# Tittelen på dialogen der bildet som skal tegnes på en side, velges.
+# The title of the dialog in which the picture to be drawn on a page is chosen.
 pages-add-picture-choose = Velg et bilde
-# Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.
 
-## Boksene som en tekst går gjennom.
+# A picture was drawn on a page that has no text of the document on it to put it into.
 
-# Av boksene som teksten til et element går gjennom, den som er valgt: «Boks 2 av 3». Trykket sies rekkefølgen til boksene på nytt.
+## The boxes that a text runs through.
+
+# Of the boxes that the text of an element runs through, the one that is chosen: "Box 2 of 3".
 pages-box-of = Boks { $number } av { $count }
-# På knappen ved siden av: boksene trykkes på i den rekkefølgen teksten skal gå gjennom dem.
+# On the button beside that: the boxes are pressed in the order the text is to run through them.
 pages-order = Rekkefølge
-# Ved siden av «Boks 2 av 3»: velger boksen før den i den rekkefølgen teksten går, eller den etter.
+# Beside "Box 2 of 3": takes the box before it in the order the text runs, or the one after.
 pages-box-previous = Forrige
 pages-box-next = Neste
-# En bryter: en linje vises over sidene fra hver av disse boksene til den neste.
+# A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Linje mellom boksene
-# Over sidene, etter at Fortsett i en annen boks er trykket: boksen ventes på.
+# Over the pages, after Go on in another box is pressed: the box is waited for.
 pages-go-on-press = Trykk på en boks, eller tegn en ny
 
 ## On which of its pages a box is that comes on many.
 
-# Brytere: ingen side før denne har boksen; og ingen side etter den.
+# Switches: no page before this one has the box; and no page after it.
 pages-begins-here = Begynner her
     .also = første, start, fra denne siden
 pages-ends-here = Slutter her
     .also = siste, stopp, til denne siden
-# Hvordan hver av dem står blant det som er justert for hånd på en side. Boksen er ikke på den siden og de etter den, eller ikke på den siden alene.
+# How each is told of among what was adjusted on a page by hand. The box is not on that page and those after it, or not on that page alone.
 pages-told-stops-here = Ikke herfra og videre
 pages-told-out-here = Ikke på denne siden
-# Om en boks som er tatt ut av en side, i listen over det som ligger på den: har den der igjen.
+# Of a box that was taken out of a page, in the list of what lies on it: has it there again.
 pages-put-back = Sett tilbake
-# Hvor en justering av en boks gjelder: i alle bokser som inneholder elementet $name.
+# Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = Alle bokser med «{ $name }»
-# Mens rekkefølgen til boksene sies på nytt: hva en gjør, ved å trykke på dem etter hverandre.
+# While the order of the boxes is said anew: what to do, pressing them one after another.
 pages-order-press = Trykk på boksene i rekkefølge
-# Tar bort rekkefølgen som er sagt for hånd: teksten går gjennom sidene i deres rekkefølge, og på en side gjennom boksene slik de står.
+# Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Sidenes rekkefølge
 
-## Two texts kept in step all through: chosen in the bar of a box of either, by three ways, each of which says first what it found.
+## Two texts kept in step all through: chosen in the panel of a box of either, by three ways, each of which says first what it found.
 
-# The button in the bar of a box, where its text is in step with no other; and over the list of the texts it can be in step with.
+# Before what the text of a box is in step with: "In step with [The speech]", or None; and over the list of the texts it can be in step with.
 pages-in-step = I takt med
 # The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
 pages-in-step-with = I takt med { $name }
@@ -390,13 +410,13 @@ pages-in-step-pair = { $one } og { $other }
 pages-in-step-back = Andre tekster
 # There is no other text in the document that this one can be kept in step with.
 pages-in-step-none = Ingen annen tekst har en boks.
-# The first way: the two texts stand on the same pages where they have the same inline number.
+# The first way: the two texts stand on the same pages where they have the same number at a place in the text.
 pages-in-step-numbers = Der begge har samme tall i linjen
 # The second way: the first paragraph of one with the first of the other, and so on.
 pages-in-step-paragraphs = Avsnitt for avsnitt
 # The third way: between the ties there are, each text comes as great a part of its way as the other.
 pages-in-step-evenly = Jevnt mellom knytningene
-# What the first way found: how many inline numbers both texts have.
+# What the first way found: how many numbers both texts have.
 pages-in-step-found-numbers = { $count ->
     [0] Ingen tall i linjen i begge
     [one] Ett tall i linjen i begge
@@ -413,53 +433,53 @@ pages-in-step-found-by-hand = { $count ->
     [one] Én knytning gjort for hånd
    *[other] { $count } knytninger gjort for hånd
   }
-# The ways in a few words, where it is told how two texts are in step: "same inline numbers, paragraph by paragraph".
+# The ways in a few words, where it is told how two texts are in step: "same numbers, paragraph by paragraph".
 pages-in-step-short-numbers = samme tall i linjen
 pages-in-step-short-paragraphs = avsnitt for avsnitt
 pages-in-step-short-evenly = jevnt mellom knytningene
 # Told of a page among what was adjusted: the text whose box comes first there, and the ways it is in step by.
 pages-in-step-told = { $name }: { $ways }
 
-## Alle sidene i et dokument, små, valgt der zoomen velges: funnet, lagt til, tatt bort og flyttet.
+## All pages of a document, small, chosen where the zoom is chosen: found, added, taken away and moved.
 
-# I menyen til zoomen, og på knappen dens mens de vises.
+# In the menu of the zoom, and on its button while they are shown.
 pages-all = Alle sider
-# Feltet over listen over sidene: det som skrives, er nummeret på en side, eller ord i teksten den står på.
+# The field over the list of the pages: what is written is the number of a page, or words of the text it is on.
 pages-all-find = Side eller tekst
-# Der ord ble funnet, det en har gått til blant dem: «2 av 9».
+# Where words were found, the one gone to among them: "2 of 9".
 pages-all-found = { $at } av { $count }
 pages-all-not-found = Ikke funnet
-# Over sidene i dokumentet som er lagt ut for hånd, én etter én.
+# Over the pages of the document that were laid out by hand, one by one.
 pages-all-laid = Lagt for hånd
-# Over sidene etter dem som er lagt for hånd, der det som ennå ikke har noen boks, står som vanlig tekst.
+# Over the pages after those laid by hand, on which what has no box yet stands as ordinary text.
 pages-all-rest = Ikke plassert ennå
-# Ved siden av «Lagt for hånd»: hvilke sider det er.
+# Beside "Laid by hand": which pages they are.
 pages-all-page = side { $page }
 pages-all-from-to = sidene { $first } til { $last }
-# Over sidene: alle, bare dem der noe er justert for hånd, eller dem med noe å se på, som det som ikke lenger får plass.
+# Over the pages: all of them, only those on which something was adjusted by hand, or those with something to look at, as what no longer fits.
 pages-all-all = Alle
 pages-all-adjusted = Justert for hånd
 pages-all-look = Å sjekke
 pages-all-none-adjusted = Ingen side er justert for hånd.
 pages-all-none-look = Det er ingenting å se på.
-# De tre prikkene ved en side, som åpner menyen dens.
+# The three dots at a page, which open its menu.
 pages-all-menu = Mer
-# Siden vises med det som er sagt om utformingen dens, og andre utforminger for den.
+# The page is shown with what is said of its design, and other designs for it.
 pages-all-design = Utforming …
 
-## Utformingen av en side som er tatt, i linjen ved den: trykket vises utformingene i dokumentet som små sider å velge blant.
+## The design of a page that is taken, in its panel: pressed, the designs of the document are shown as small pages to choose among.
 
-# Det en side er laget etter: boksene, hvor de står og hvordan de ser ut.
+# What a page is made by: its boxes, their places and how they look.
 pages-design = Utforming
-# En side som har en utforming som er bare dens egen, lagt for hånd, og ikke en av dem dokumentet har.
+# A page whose design is its own alone, laid by hand, and not one of those the document has.
 pages-design-own = Egendefinert
-# Den siste av de små sidene: en utforming i dokumentet laget av siden slik den er.
+# The last of the small pages: a design of the document made of the page as it is.
 pages-design-new = Ny utforming
-# De små sidene, sagt til dem som ikke ser dem.
+# The small pages, told to those who cannot see them.
 pages-design-all = Utforminger
-# Hvor utformingen som velges gjelder, sagt til dem som ikke ser det.
+# Where the design chosen holds, told to those who cannot see it.
 pages-design-holds = Gjelder for
-# Hvor utformingen som velges gjelder: for den første siden i hvert element på et nivå eller av en annen del, $division ved det dokumentet kaller det, «kapittel». «hvert» for et intetkjønnsord.
+# Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
 pages-design-first-of-every = Første side i { $division ->
         [kapittel] hvert
         [avsnitt] hvert
@@ -474,46 +494,46 @@ pages-design-first-of-every = Første side i { $division ->
         [bind] hvert
        *[other] hver
     } { $division }
-# Over feltet der den som skriver gir navn til en utforming laget av siden.
+# Over the field in which the writer names a design made of the page.
 pages-design-of-page = Navn på utformingen
 pages-design-make = Lag utformingen
-# I en boks på en side som venter på å få vite hva den skal inneholde; trykket velges det.
+# In a box on a page that waits to be told what it contains; pressed, it is chosen.
 pages-design-choose-element = Velg et element
 
-## Hva som sies om en side: hva som er justert for hånd på den, en boks som er full, og hva som ikke lenger passer.
+## What is told of a page: what was adjusted on it by hand, a box that is full, and what no longer fits.
 
-# Hva en justering ble gjort på, der den ble sagt om en hel side.
+# What an adjustment was made at, where it was said of a whole page.
 pages-told-page = Side
-# En justering i listen over dem på en side: hva den ble gjort på, og ordene som står der. «Linje: «likely that he may fall in love…»»
+# An adjustment in the list of those of a page: what it was made at, and the words that stand there. "Line: “likely that he may fall in love…”"
 pages-told-of = { $what }: «{ $words }»
-# Om en boks i listen: den ble tegnet på denne siden for hånd.
+# Of a box in the list: it was drawn on this page by hand.
 pages-told-drawn = Tegnet på denne siden
-# Om et bilde som er plassert på en side for hånd, i listen over det som er justert på den.
+# Of a picture placed on a page by hand, in the list of what was adjusted on it.
 pages-told-placed = Plassert på denne siden
-# Hva som ble sagt i en justering: en innstilling ble bedt om å være mer, eller mindre, enn designet har den.
+# What was said of an adjustment: a setting was asked to be more, or less, than the design has it.
 pages-told-more = { $setting }: mer
 pages-told-less = { $setting }: mindre
-# Hva som ble sagt om et mellomrom: bredden ble festet. $value er en lengde, «1,9 pt».
+# What was said of a space: its width was fixed. $value is a length, "1.9 pt".
 pages-told-fixed = Festet til { $value }
-# Hva som ble sagt i en justering: en innstilling og hva den ble satt til.
+# What was said of an adjustment: a setting and what it was set to.
 pages-told-set = { $setting }: { $value }
-# Overskriften til listen over det som er justert for hånd på en side, eller i hele dokumentet.
+# The heading of the list of what was adjusted by hand on a page, or in the whole document.
 pages-told-adjusted = Justert for hånd
-# Overskriften til de justeringene av elementene på en side som ikke gjør noe nå, fordi linjen de ble bedt om for har andre ord eller en annen bredde.
+# The heading of those adjustments of the elements on a page that do nothing now, as the line or the paragraph they were asked of has other words, or the line another width.
 pages-told-asleep = Ikke i bruk nå
-# Hvorfor en ikke gjør noe nå.
+# Why one does nothing now.
 pages-told-asleep-words = Ordene er endret siden.
 pages-told-asleep-font = Skriften er endret siden.
 pages-told-asleep-size = Skriftstørrelsen er endret siden.
 pages-told-asleep-width = Linjen har en annen bredde nå.
-# Under listen for en side: hvor mange justeringer for hånd som virker på sidene i hele dokumentet, og på hvor mange sider. Trykket vises alle, side for side.
+# Under the list of a page: how many adjustments by hand act on the pages of the whole document, and on how many pages. Pressed, they are all listed, by page.
 pages-told-whole = Hele dokumentet: { $count } på { $pages ->
     [one] én side
    *[other] { $pages } sider
 }
-# Tilbake fra hele dokumentet til listen for siden som er valgt.
+# Back from the whole document to the list of the page that is taken.
 pages-told-this-page = Denne siden
-# Ved en boks som har mer å bære enn den har plass til. $name er elementet den inneholder.
+# Beside a box that has more to carry than it has room for. $name is the element it contains.
 pages-told-full-lines = Denne boksen er full. { $count ->
     [one] Én linje av «{ $name }» er til overs og skrives ikke ut.
    *[other] { $count } linjer av «{ $name }» er til overs og skrives ikke ut.
@@ -528,8 +548,9 @@ pages-told-full-others = Denne boksen er full: { $count ->
 }
 pages-told-full-wide = Denne boksen er full: et ord i den er bredere enn linjen sin.
 pages-told-full = Denne boksen er full.
+# Beside where the running text would go on, where no page from here has a box for it.
 pages-told-no-box = Teksten har ingen boks herfra. Resten skrives ikke ut.
-# Om boksen som er valgt, hvor mye av teksten i den som ikke har plass og ikke skrives ut.
+# Of the box that is chosen, how much of its text has no room and is not printed.
 pages-left-over = { $count ->
     [one] 1 linje til overs
    *[other] { $count } linjer til overs
@@ -538,83 +559,83 @@ pages-left-over-others = { $count ->
     [one] 1 bilde eller tabell til overs
    *[other] { $count } bilder eller tabeller til overs
 }
-# Måtene å bøte på en boks som er full, der det som er i den, ikke kan fortsette i en annen.
+# The ways to mend a box that is full, where what is in it cannot go on in another.
 pages-told-larger = Gjør boksen større
 pages-told-smaller-text = Gjør teksten mindre
-# Lar det som er sagt være som det er: ordene går, og merket blir.
+# Leaves what is told as it is: the words go, and the mark stays.
 pages-told-leave = Avvis
-# Ved en overskrift som noe justert for hånd har latt stå alene nederst på en side.
+# Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Overskriften «{ $name }» står nå alene, med teksten sin på neste side.
-# Det samme, om et avsnitt som skal stå sammen med det neste og ikke er en overskrift.
+# The same, of a paragraph that is to stand with the next and is no heading.
 pages-told-with-next = Dette skal stå sammen med det som følger, og står nå alene, med det på neste side.
 pages-told-foot = For få linjer av dette avsnittet står nederst på siden, resten på den neste.
 pages-told-head = For få linjer av dette avsnittet står øverst på siden, resten på siden før.
 pages-told-divided = Dette avsnittet skal holdes samlet, og er nå delt mellom to sider.
 pages-told-later = Et bilde eller en tabell som er skrevet her, hadde ikke plass, og står på en senere side.
-# Om en side som slutter før noe som begynner en ny side, med færre linjer enn som kan stå alene der.
+# Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = For få linjer står alene på denne siden, den siste før en ny side.
-# Om noe av den løpende teksten som ikke har plass på noen side og står nedenfor bunnen av den likevel; $what: table (tabell), picture (bilde), formula (formel) eller text (tekst).
+# Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
     [table] Denne tabellen
     [picture] Dette bildet
     [formula] Denne ligningen
    *[text] Denne teksten
 } har ikke plass på noen side, og står nedenfor bunnen av siden.
-# Om en tabell som er snudd på siden, der hodet og den første raden er høyere enn siden er bred.
+# Of a table turned on its side whose head and first row are higher than the page is wide.
 pages-told-past-turned = Hodet og den første raden i denne tabellen, som er snudd på siden, er høyere enn siden er bred, og står utenfor siden.
-# Om en ligning som er bredere enn boksen den står i, og ikke skal gjøres mindre.
+# Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = Denne ligningen er bredere enn boksen sin, og står utenfor siden av den.
-# Måtene å bøte på det som ikke lenger passer.
+# The ways to mend what no longer fits.
 pages-told-heading-too = Flytt overskriften også
 pages-told-line-too = Flytt linjen også
 pages-told-all-next = Flytt alt til neste side
 pages-told-picture-lower = Gjør bildet lavere
 pages-told-picture-smaller = Gjør bildet mindre
 
-## Behold sidene, en bryter ytterst i linja over sidene: der hver side begynner,
-## holdes som det er, og det som endres senere, tas igjen like ved, ved å sette
-## et avsnitt en linje kortere eller lengre der det ikke ser verre ut av det. Der
-## det ikke går, flytter sidene etter seg. Mens sidene beholdes, sier en liste
-## ved siden av dem hva som ble gjort.
+## Keep the pages, a switch at the end of the bar of the pages: where each page
+## begins is kept as it is, and what is changed later is made up for nearby, by
+## setting a paragraph a line shorter or longer where that does not make it look
+## worse. Where it cannot, the pages after it move. While the pages are kept, a
+## list beside them says what was done.
 
 pages-keep = Behold sideskift
-# Tittelen på den lista.
+# The title of that list.
 pages-kept-since = Siden sidene ble beholdt
-# Ordene i et avsnitt på en side ble satt litt tettere, så det har én linje mindre og siden slutter der den gjorde.
+# The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
 pages-kept-closer = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre
-# Det samme, litt lenger fra hverandre, så det har én linje mer.
+# The same, a little further apart, so that it has one line more.
 pages-kept-wider = Side { $page }: et avsnitt satt ørlite løsere, én linje mer
-# De samme to, gjort for at en linje eller to på slutten av et kapittel, eller av noe annet som slutter før en ny side, ikke blir stående alene øverst på neste side.
+# The same two, done so that a line or two at the end of a chapter, or of what else ends before a new page, are not left alone at the top of the next page.
 pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen siste side har for få linjer
 pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så ingen siste side har for få linjer
-# De samme to, gjort for at teksten på to motstående sider skal slutte i samme høyde.
+# The same two, done so that the text of two pages that face each other ends at one height.
 pages-kept-closer-even = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så de motstående sidene slutter i samme høyde
 pages-kept-wider-even = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så de motstående sidene slutter i samme høyde
-# Sidene kunne ikke holdes der de var: nå begynner de et annet sted i teksten.
+# The pages could not be held where they were: they now begin elsewhere in the text.
 pages-kept-moved = Sidene { $first } til { $last } har flyttet seg
 pages-kept-moved-one = Side { $page } har flyttet seg
 pages-kept-still = Ingen side har flyttet seg
 
-## Sidetall, sagt ved nummeret på en side og fra et element (skisse 32 og 32a).
+## The numbers of pages, said at the number of a page and from an element (sketches 32 and 32a).
 pages-numbers = Sidetall
-# I menyen til et element.
+# In the menu of an element.
 pages-numbers-of = Sidetall …
-# Over det som sies fra et element.
+# Over what is said from an element.
 pages-numbers-from-element = Sidetall fra «{ $name }»
 pages-numbers-shown = Vises
 pages-numbers-counted = Telles
-# Nummeret på siden som er valgt.
+# The number of the page that is taken.
 pages-numbers-this-page = Denne siden er
-# Om et element.
+# Of an element.
 pages-numbers-first-page = Første side er
-# Hvordan tallene skrives: 1, 2, 3 eller i, ii, iii, eller et eget eksempel.
+# How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
 pages-numbers-written = Format
 pages-numbers-own = Eget …
 pages-numbers-holds = Gjelder for
 pages-numbers-hold-page = Denne siden
 pages-numbers-hold-on = Herfra og videre
 pages-numbers-hold-in = I «{ $name }»
-# Hvert element på et nivå eller en annen del, ved det skribenten kaller det, slik det skrives der: «Hvert Kapittel». «Hvert» for et intetkjønnsord.
+# Every element of a level or an other part, by what the writer calls it.
 pages-numbers-hold-every = { $part ->
         [kapittel] Hvert
         [Kapittel] Hvert
@@ -643,10 +664,10 @@ pages-numbers-hold-every = { $part ->
 pages-numbers-hold-levels = Fra der nivåene begynner
 pages-numbers-hold-all = Alle sider
 pages-numbers-in-document = I dette dokumentet
-# Et sted i listen over det som er sagt: en side ved nummeret sitt.
+# A place in the list of what is said: a page by its number.
 pages-numbers-page = Side { $page }
 pages-numbers-not-shown = vises ikke
 pages-numbers-not-counted = telles ikke
 pages-numbers-from = fra { $from }
-# Tallene et sted gir, og fra hvilket: «1, 2, 3, fra 1».
+# The numbers that a place gives, and from which: “1, 2, 3, from 1”.
 pages-numbers-shows-from = { $shows }, fra { $from }

@@ -1,9 +1,14 @@
-# Sjekklisten til et dokument (ADR 0038): det malen krever og treet sier,
-# som merknader i dokumentvinduet.
+# The checklist of a document (ADR 0038): what the template requires and
+# the tree says, as remarks in the window of the document.
 
 checklist-words = { $count ->
     [one] { $count } ord; dokumenttypen tillater { $limit }.
    *[other] { $count } ord; dokumenttypen tillater { $limit }.
+}
+# Where the document type counts the notes in its limit.
+checklist-words-with-notes = { $count ->
+    [one] { $count } ord, noter medregnet; dokumenttypen tillater { $limit }.
+   *[other] { $count } ord, noter medregnet; dokumenttypen tillater { $limit }.
 }
 checklist-abstract-words = { $count ->
     [one] Sammendraget har { $count } ord; dokumenttypen tillater { $limit }.
@@ -18,11 +23,13 @@ checklist-unplaced = { $count ->
    *[other] Dokumenttypen lager ikke noe omslag: { $count } elementer som er deler av omslaget, skrives ikke ut.
 }
 
-## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
+## What the type asks of the front page.
 
 checklist-anonymous = Dokumenttypen ber om et anonymt dokument. Slå på Anonymiser i Dokumentegenskaper, under Opplysninger.
 
-## Treets rekkefølge: det som sies om delene, og aldri rettes.
+## The order of the tree: what is said of the parts, and never mended.
 
+# Works are cited in the text, and no element that is the part Bibliography stands under the document.
 checklist-no-bibliography = Det vises til verk, og dokumentet har ingen litteraturliste. Sett inn en med Sett inn.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Dokumenttypen har disse delene i denne rekkefølgen: { $parts }.

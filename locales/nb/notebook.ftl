@@ -1,6 +1,6 @@
-# Snutter, som var notatblokken: det som samles utenfor alle dokumenter, hver ting en snutt (record 0101).
+# Snippets, which was the notebook: what is collected outside all documents, each thing a snippet (record 0101).
 
-## Plassen i raden, og siden
+## What is said of it, and of what arrives
 
 notebook-title = Snutter
 # Said where what waits to be taken in could not be made documents.
@@ -10,6 +10,7 @@ notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater 
 notebook-redo = Gjør om
 notebook-name = Navn
 notebook-write = Skriv, eller lim inn det du har funnet
+# What came from outside has arrived: from the plugin for Firefox, the window a thing is written in by itself, a cut of the screen, a phone.
 notebook-arrived = Lagt i innboksen
 notebook-arrived-from = Lagt i innboksen: { $title }
 notebook-arrived-many = { $count ->
@@ -17,18 +18,21 @@ notebook-arrived-many = { $count ->
    *[other] { $count } ting lagt i innboksen
 }
 
-## En snutt og teksten i den
+## A snippet and its text
 
+# A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = Åpne { $name }
 notebook-file-not-here = Filen er ikke på denne enheten
 
+# Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Noen filer kunne ikke tas inn
 
 # Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
 notebook-from-file-not-added = Kunne ikke legges i innboksen
 
-## Kilder
+## Sources
 
+# Where a photograph was taken, in degrees.
 notebook-source-north = { $degrees }° N
 notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° Ø
@@ -61,7 +65,9 @@ notebook-about-device = Enhet
 notebook-about-writer = Samlet av
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = App
+# Of a part of the screen cut: a window that showed in it, the one in front first, each a line.
 notebook-about-window = Vindu
+# The title of such a window, and the program it is a window of, in brackets.
 notebook-about-window-of = { $title } ({ $program })
 notebook-about-camera = Kamera
 # Of an image: its width and height in pixels.
@@ -83,11 +89,11 @@ notebook-way-screen = Klippet fra skjermen
 notebook-way-read = Lest i en fil
 notebook-way-import = Importert
 
-## Mapper og merkelapper
+## Folders and tags (the folders are the boxes of the code: record 0159)
 
+## The words read in pictures, and what is made of them
 
-## Å finne, og starttekster
-
+# Words read in the images of snippets, kept for finding.
 notebook-read-text = Les teksten
 notebook-reading = { $count ->
     [one] Leser { $name } …
@@ -99,7 +105,9 @@ notebook-read-done = { $count ->
    *[other] Teksten i { $count } bilder er lest
 }
 notebook-read-failed = Teksten i { $name } kunne ikke leses
+# A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
 notebook-make-text = Konverter til tekst
+# The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (tekst)
 notebook-made-text-none = Det ble ikke lest noen ord i disse bildene
 notebook-make-pdf = Lag en PDF
@@ -118,12 +126,15 @@ notebook-pdf-failed-pages = { $count ->
 }
 notebook-pdf-failed = Det kunne ikke lages noen PDF av { $name }
 
+# A copy of the image without what the file says of itself (where and when a
+# photograph was taken, with what, and by whom), which the snippet then shows.
 notebook-without-details = Fjern metadata
 notebook-without-details-nothing = Ingen metadata å fjerne
 notebook-without-details-failed = Metadataene kunne ikke fjernes
 
-## Notater fra andre programmer
+## Notes from other programs
 
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importer notater
 notebook-import-folder = En mappe…
 notebook-import-file = En fil…
@@ -168,7 +179,7 @@ notebook-import-problems = { $count ->
    *[other] { $count } ting kunne ikke leses: { $first }
 }
 
-## Listen i dokumentpanelet, og det som går inn i en tekst
+## The files of what was taken in, put among the library's
 
 notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene
 
@@ -178,8 +189,9 @@ notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene
 notebook-note-window-title = Hurtigdokument
 notebook-note-window-placeholder = Skriv et hurtigdokument
 notebook-note-window-send = Til innboksen
-notebook-note-window-clear = Tøm
 notebook-note-window-add-file = Legg til en fil …
+# A button in the row of the window: takes away everything written in it, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Tøm
 notebook-note-window-not-sent = Det kunne ikke legges i innboksen
 # Said in a window that stays when what was written in it is sent: the field is empty again.
 notebook-note-window-sent = Sendt til innboksen
@@ -196,32 +208,44 @@ notebook-ways-in-not-put = { $name } kunne ikke legges i Filer
 
 ## The plugin
 
+# What a page of the web said of itself, in the list About under a snippet taken from it by the plugin for Firefox: who wrote it.
 notebook-about-author = Forfatter
+# When the page was published, as the page wrote it.
 notebook-about-published = Publisert
+# The name of the website.
 notebook-about-site = Nettsted
 notebook-about-language = Språk
 notebook-about-doi = DOI
+# Of words selected in Firefox: the address that leads back to the very words on the page.
 notebook-about-back = Adressen til ordene
+# Of an image taken from a page in Firefox: the image's own address.
 notebook-about-image = Adressen til bildet
 
-## Sidene i en PDF gjort til en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3)
+## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
+# In the menu of a PDF; a dialog follows.
 notebook-pages-to-inbox = Sider til innboksen …
 notebook-pages-title = Sidene i «{ $name }» til innboksen
+# Under the title of the dialog.
 notebook-pages-beside = Det lages et dokument, med et element for hver side.
 notebook-pages-range = Sider
 notebook-pages-counting = Teller sidene …
+# The choice of every page of the PDF, with how many it has.
 notebook-pages-all = { $count ->
     [one] Alle, én side
    *[other] Alle { $count } sidene
 }
+# Before the first page of a range, and before the last: from 4 to 9.
 notebook-pages-from = Fra
 notebook-pages-to = til
 notebook-pages-resolution = Oppløsning (dpi)
+# Under the resolution.
 notebook-pages-scans = Skannede sider beholder originalbildet.
 notebook-pages-go = Lag dokumentet
+# In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Lager bilder av sidene i «{ $name }» …
 notebook-pages-progress = Lager bilder av sidene i «{ $name }», side { $done } av { $count }
+# What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Side { $number }
 # The message when the document is made.
 notebook-pages-made = { $count ->
@@ -234,20 +258,26 @@ notebook-pages-left-out = { $count ->
 }
 notebook-pages-failed = Sidene i «{ $name }» kunne ikke gjøres til et dokument
 
-## Bildet i en snutt redigert (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3)
+## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
+# In the menu of an image snippet and above its image: opens the image in the editor of images.
 notebook-edit-image = Rediger
+# The message when the edited image has taken the place of the snippet's image, with Undo.
 notebook-image-edited = Bildet er redigert
 
-# En bildesnutt delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
+# An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 notebook-image-split = Bildet er delt i to
 
-# Bildene i en bunke delt sammen (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 5).
+# The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
+# In the menu of a stack and of image snippets selected.
 notebook-split-pages = Del sidene …
 notebook-split-pages-title = Del sidene i «{ $name }»
 notebook-split-pages-title-selected = Del sidene i de valgte bildene
+# What the pages are of, where the images were selected and are in no one stack.
 notebook-split-selected = de valgte bildene
+# How many of the images are to be split: "312 of 320 to be split".
 notebook-split-pages-to-split = { $split } av { $count } deles
+# The button that goes to the next image whose fold was not sure.
 notebook-split-pages-unsure = { $count ->
     [one] Én usikker
    *[other] { $count } usikre
@@ -262,15 +292,18 @@ notebook-split-pages-cut-none = Ingenting
 notebook-split-pages-cut-little = Litt
 notebook-split-pages-cut-more = Mer
 notebook-split-pages-go = Del
+# The mark in the corner of an image: pressed, it is to be split.
 notebook-split-pages-mark = Del dette bildet
 notebook-split-pages-large = Vis stort
 notebook-split-pages-back = Tilbake til alle bildene
 notebook-split-pages-previous = Bildet før
 notebook-split-pages-next = Bildet etter
 notebook-split-pages-images = Bildene
+# The line at the foot of the window while the folds are looked for, and while the images are split.
 notebook-split-looking = Leter etter bretten i «{ $name }», bilde { $done } av { $count }
 notebook-split-working = Deler sidene i «{ $name }», bilde { $done } av { $count }
 notebook-split-failed = Sidene i «{ $name }» kunne ikke deles
+# What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
 notebook-split-pages-stack-named = { $name } (sider)
 notebook-split-pages-stack = Sider
 notebook-split-left-whole = { $count ->
@@ -278,11 +311,11 @@ notebook-split-left-whole = { $count ->
    *[other] { $count } bilder kunne ikke deles, og ligger der helt.
 }
 
-# Å rette opp hver side i en bunke som deles (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
+# Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
 notebook-split-pages-straighten = Rett opp hver side
 
-# Én redigering for alle bildene i en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, senere trinn 8).
-# Linjen nederst i vinduet mens bildene redigeres.
+# One edit to all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+# The line at the foot of the window while the images are edited.
 notebook-edit-all-working = Redigerer bildene i «{ $name }», bilde { $done } av { $count }
 notebook-edit-all-failed = Bildene i «{ $name }» kunne ikke redigeres
 notebook-edit-all-done = { $count ->

@@ -1,5 +1,5 @@
-# Det kjernen sier om flatene, på bokmål.
-# Se locales/README.md.
+# What the core says of the surfaces, in English.
+# See locales/README.md.
 
 core-surfaces-needs-name = En flate må ha et navn.
 # Said after “not found:”.

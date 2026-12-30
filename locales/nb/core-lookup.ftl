@@ -1,7 +1,7 @@
-# Det kjernen sier om å slå opp referanser i andres databaser, på bokmål.
-# Se locales/README.md.
+# What the core says of looking references up in the databases of others,
+# in English. See locales/README.md.
 
-## Det som ble skrevet inn for å slås opp.
+## What was typed to be looked up.
 
 core-lookup-not-a-doi = «{ $doi }» er ikke en DOI.
 core-lookup-not-arxiv = «{ $id }» er ikke en identifikator i arXiv.
@@ -12,15 +12,18 @@ core-lookup-not-isbn = «{ $isbn }» er ikke et ISBN.
 core-lookup-address = En adresse kan slås opp når den inneholder en DOI, en identifikator i arXiv eller et nummer i PubMed. Denne gjør ikke det: søk etter tittelen i stedet.
 core-lookup-nothing = Det er ingenting å søke etter.
 
-## Tjenestene, og det de ber om å få sagt om seg.
+## The services, and what they ask to have said of them.
 
 core-lookup-sikt = Norske fagbibliotek (Sikt)
 core-lookup-thanks-arxiv = Takk til arXiv for at vi kan bruke det åpne grensesnittet deres.
 core-lookup-thanks-sikt = Inneholder poster fra bibliotekkatalogen til Sikt, tilgjengeliggjort under norsk lisens for offentlige data (NLOD).
+# Crossref asked a second time, for the book a chapter is in.
 core-lookup-crossref-for-book = Crossref, for boken
 
-## En tjeneste som ikke svarte som den skulle.
+## A service that did not answer as it should.
 
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } og { $last }
 core-lookup-unreadable = { $service } svarte med noe som ikke kunne leses
 core-lookup-not-preprints = { $service } svarte med noe som ikke er en liste over forhåndstrykk
 core-lookup-not-articles = { $service } svarte med noe som ikke er en liste over artikler
@@ -33,7 +36,7 @@ core-lookup-pubmed-book = { $service } har dette som en bok eller en del av en b
 core-lookup-wrong-form = { $host } gir ikke posten i den formen det ble bedt om
 core-lookup-not-a-record = { $service }: svaret var ikke en post som kunne leses.
 
-## Det den som tar en post, bør vite om den.
+## What one who takes a record should know of it.
 
 core-lookup-arxiv-published-doi = Dette forhåndstrykket er publisert senere. DOI-en som er ført inn, er den publiserte versjonens: slå opp { $doi } for å vise til den i stedet.
 core-lookup-arxiv-published = Dette forhåndstrykket er publisert senere: { $journal }.
@@ -62,7 +65,9 @@ core-lookup-audio-book = En post for en lydbok.
 core-lookup-not-text = Posten gjelder ikke en tekst. Den er ført inn så godt det lot seg gjøre: velg riktig type.
 core-lookup-other-form = ISBN-et det ble spurt etter, hører til en annen form av boken. ISBN-et til det denne posten beskriver, er { $isbn }.
 core-lookup-other-isbn = Posten har ikke ISBN-et det ble spurt etter. ISBN-et til det den beskriver, er { $isbn }.
+# Where the record has no ISBN of its own: "The ISBN of what it describes is none."
 core-lookup-isbn-none = ingen
 core-lookup-another-edition = En annen utgave med samme ISBN ({ $which }).
+# Which edition, in the brackets of the message above.
 core-lookup-edition-year = { $edition }. utgave, { $year }
 core-lookup-without-year = uten år

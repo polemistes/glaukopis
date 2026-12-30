@@ -1,9 +1,9 @@
-# En fil fra biblioteket vist i en side av vinduet: sidene, linjen over dem, og hva som kan gå galt.
+# A file of the library shown in a side of the window: its pages, its bar, and what can go wrong.
 
 viewer-file = Fil
-# Siden som vises, av hvor mange: «Side 3 av 271».
+# The page in view, of how many: "Page 3 of 271".
 viewer-page-of = Side { $page } av { $count }
-# Nummeret siden har på trykk, der det er et annet enn tellingen: vist etter tellingen, lite.
+# The number the page has in print, where it differs from its count: shown after the count, small.
 viewer-printed = ({ $label })
 viewer-go-to-page = Gå til side
 viewer-fit-width = Tilpass bredde
@@ -13,16 +13,16 @@ viewer-not-found = Filen er ikke lenger blant filene dine.
 viewer-locked = Filen ber om et passord og kan ikke vises.
 viewer-not-shown = Denne typen fil kan ikke vises her: åpne den i et annet program.
 viewer-loading = Åpner filen …
-# Zoomen til et bilde, tilpasset: hele bildet sees, hvor lite det enn gjør det.
+# The zoom of an image, fitted: all of it seen, however small that makes it.
 viewer-fit-image = Tilpass til visningen
-# Feltet der en zoom skrives, i prosent.
+# The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, i prosent
 viewer-zoom-choose = Velg en zoom
 viewer-files-menu = Filer
 viewer-files-search = Finn en fil
 viewer-tree-empty = Ingenting her ennå
 
-# En enkel bilderedigering (docs/plans/a-simple-image-editor.md): knappen i linjen, raden under den, og hva den sier.
+# A simple image editor (docs/plans/a-simple-image-editor.md): the button in the bar, the row under it, and what it says.
 viewer-edit = Rediger
 viewer-edit-turn-left = Drei til venstre
 viewer-edit-turn-right = Drei til høyre
@@ -32,14 +32,15 @@ viewer-edit-crop = Beskjær
 viewer-edit-brightness = Lysstyrke
 viewer-edit-contrast = Kontrast
 viewer-edit-saturation = Metning
-# Hvor mye av en farge bildet har, der 100 er som det er.
+# How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent } %
-# Setter én glidebryter tilbake til 100 %.
+# Puts one slider back at 100 %.
 viewer-edit-as-it-was = Tilbakestill
 viewer-edit-start-again = Begynn på nytt
 viewer-edit-keep = Behold som ny fil
+# Where the image edited is the picture of an element, which the edited image takes the place of.
 viewer-edit-keep-in-place = Behold
-# Størrelsen beskjæringen gir, av hele: «Beskåret til 800 × 600 av 1600 × 1200».
+# The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskåret til { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Gå ut uten å beholde?
 viewer-edit-leave = Gå ut
@@ -50,7 +51,7 @@ viewer-edit-too-large-title = For stort til å redigeres
 viewer-edit-too-large-message = Bildet er større enn { $most } MB, som er det meste et bilde kan være. En mindre kopi kan lages og redigeres i stedet.
 viewer-edit-make-smaller = Lag en mindre kopi
 
-# Kilder i faner, bokmerker i en fil (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
+# Sources in tabs, bookmarks in a file (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
 viewer-tabs = Faner
 viewer-tab-add = Legg til en fil …
 viewer-tab-add-title = Legg til filer blant fanene
@@ -61,11 +62,13 @@ viewer-tab-again = Åpne igjen i en ny fane
 viewer-tab-in-library = Vis i Filer
 viewer-tab-gone = Ikke lenger blant filene dine
 viewer-tabs-none = Ingen filer her ennå
+# The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Fanene til { $name }
 viewer-places = Bokmerker og innhold
 viewer-bookmark-here = Legg til bokmerke
 viewer-bookmarks = Bokmerker
 viewer-bookmarks-none = Ingen bokmerker ennå
+# The default name of a bookmark, and the small page said beside one.
 viewer-bookmark-page = Side { $label }
 viewer-bookmark-name = Bokmerkets navn
 viewer-bookmark-rename = Gi nytt navn
@@ -74,18 +77,22 @@ viewer-bookmark-not-kept = Bokmerkene kunne ikke lagres
 viewer-contents = Innhold
 viewer-contents-none = Ingen innholdsfortegnelse
 
-# Fanene åpnet, filer etter referansene sine, en fil lest i biblioteket (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 viewer-back = Tilbake
 
-# Utskrift (docs/plans/printing.md, record 0075).
+# Printing (docs/plans/printing.md, record 0075).
+# The button in the bar of a file, and in the dialog of its pages, that prints.
 viewer-print = Skriv ut …
+# The dialog that asks which pages of a PDF to print, before they are drawn.
 viewer-print-pages = Sider som skal skrives ut
 viewer-print-all = { $count ->
     [one] Den ene siden
    *[other] Alle { $count } sidene
 }
+# "From [3] to [10]": the words around two fields of page numbers.
 viewer-print-from = Fra
 viewer-print-to = til
+# Told while the pages are drawn for printing, before the system's dialog opens.
 viewer-print-drawing = { $count ->
     [one] Tegner én side for utskrift …
    *[other] Tegner { $count } sider for utskrift …
@@ -95,10 +102,12 @@ viewer-print-failed = Sidene kunne ikke tegnes for utskrift
 
 # The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
 viewer-to-notebook = Til innboksen
+# The pages while a part of one is being marked.
 viewer-mark-part = Merk en del av siden
+# The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Hvilken referanse?
 
-# Et bilde delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = Del i to
 viewer-edit-split-line = Delelinje
 viewer-edit-split-order = Rekkefølgen på sidene
@@ -109,14 +118,15 @@ viewer-edit-cut-none = Ingenting
 viewer-edit-cut-little = Litt
 viewer-edit-cut-more = Mer
 viewer-edit-keep-split = Behold som to filer
+# Where the image split is the picture of an element, which the two take the place of, each an element.
 viewer-edit-keep-split-in-place = Behold som to bilder
 viewer-edit-split-kept = Bildet er delt i to filer
 
-# Å rette opp et skeivt skann (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
 viewer-edit-straighten = Rett opp
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Finn
 viewer-edit-no-lines = Fant ingen tekstlinjer
 
-# Én redigering beholdt for alle bildene i en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, senere trinn 8).
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
 viewer-edit-keep-all = Behold for alle

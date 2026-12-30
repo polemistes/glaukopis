@@ -1,27 +1,32 @@
-# Filer som hentes inn, hver for å bli et tre av elementer under
-# elementet du står i (ADR 0012, 0037), på bokmål. Se locales/README.md.
+# Files that are brought in, each to become a tree of elements under
+# the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
 documents-choose = En fil å hente inn
 documents-filter = Tekstfiler
 documents-filter-all = Alle filer
+# Over the window, where a file is brought into an element: by its name, and where it has none.
+documents-title-into = Importer til «{ $name }»
 documents-title-element = Importer til dette elementet
 documents-title-project = Importer et dokument
 documents-reading = Leser { $file } …
 documents-no-pandoc = Filer av dette slaget leses av Pandoc, som ikke er installert eller ikke ble funnet. Hvor det er, kan angis i innstillingene.
 documents-unread = Filen kunne ikke leses.
 documents-title = Tittel
+# What a document made of a file is called when the file has no title.
 documents-untitled = Uten navn
 
-# Typen et dokument av en fil skal ha, over feltet der den velges.
+# The type that a new document, or one made of a file, is to have, over the field where it is chosen; and the type that one has, first in the panel beside its pages.
 documents-type = Dokumenttype
+# Under it, where the type has levels: a row for each depth of headings in the file, 1 the outermost, before what those headings become, Chapter.
+documents-heading-depth = Overskrift { $depth }
 
-## Tallene som er skrevet inn i navnene, «3. Havet», «Kapittel 4: Vår»: en avkrysning, med noen av dem under, slik de er skrevet og slik de blir.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
 
 documents-numbers = Utelat numrene ({ $count })
-# I stedet for navnet som blir igjen, der navnet ikke var annet enn tallet sitt: «Kapittel 4 → uten navn».
+# In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
 documents-numbers-no-name = uten navn
 
-## Det filen har, under antallet av hvert.
+## What the file holds, under the number of each.
 
 documents-parts = { $count ->
     [one] Del
@@ -48,7 +53,7 @@ documents-equations = { $count ->
    *[other] Ligninger
 }
 
-## Hvor ofte filen viser til verk i biblioteket, og til verk biblioteket ikke har.
+## How often the file cites works of the library, and works the library does not have.
 
 documents-cited-in-library = Det vises til verk blant referansene dine { $cited ->
         [1] én gang
@@ -70,7 +75,7 @@ documents-cited-both = Det vises til verk blant referansene dine { $cited ->
        *[other] { $missing } ganger
     }.
 
-## Kildehenvisningene som ble funnet i det (ADR 0015).
+## The citations that were found in it (ADR 0015).
 
 documents-found = { $count ->
     [one] Én kildehenvisning ble funnet.
@@ -85,14 +90,16 @@ documents-at-once = Konverter Zotero-henvisninger der verket er blant referansen
 documents-go-through-element = Gå gjennom kildehenvisningene når filen er hentet inn
 documents-go-through-project = Gå gjennom kildehenvisningene når dokumentet er laget
 
-## Å lage elementene.
+## Making the elements.
 
+# Over what the one who brings the file in should know of it.
 documents-to-know = Merknader
 documents-making = Henter inn filen …
 documents-make-element = Importer
 documents-make-project = Lag dokumentet
 documents-failed = Filen kunne ikke hentes inn.
 
-## Det et element arver som dokument
+## What an element inherits as a document
 
+# Under a setting an element does not make, which it takes from the element named, over it.
 documents-inherited-from = Fra { $name }

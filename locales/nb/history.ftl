@@ -1,13 +1,13 @@
-# Den fulle historikken til et dokument, på bokmål.
-# Se locales/README.md.
+# The full history of a document, in English.
+# See locales/README.md.
 
 history-title = Historikk
-history-between = Mellom kartene og historikken
+history-between = Mellom dokumentet og historikken
 history-settings = Innstillinger for historikken
 history-failed = Historikken kunne ikke leses.
 history-reading = Leser historikken …
 
-## Når den ikke tas vare på
+## When it is not kept
 
 history-off = Historikken til dette dokumentet tas ikke vare på.
 history-on-word = Hver endring tas vare på
@@ -15,11 +15,14 @@ history-off-word = Tas ikke vare på
 history-off-about = Mens den tas vare på, blir hver endring tatt vare på, med hvem som gjorde den og når: dokumentet kan ses slik det var i ethvert øyeblikk, og hentes tilbake. Den tar plass, og i et delt dokument viser den de andre hva hver enkelt skrev, og når.
 history-turn-on = Ta vare på historikken
 
-## Øyeblikkene
+## The moments
 
+# Someone whose name the history does not know.
 history-someone = Noen
 history-began = Historikken begynner
+# The time a session began and ended.
 history-span = { $from } – { $to }
+# Older history that was merged, so that moments within it are gone.
 history-merged = tatt vare på grovere
 history-added = { $count ->
     [one] +1 tegn
@@ -30,7 +33,7 @@ history-removed = { $count ->
    *[other] −{ $count } tegn
 }
 
-## Kartet slik det var
+## The document as it was
 
 history-back = Tilbake til nå
 history-as-it-was = Slik det var { $when }
@@ -39,7 +42,24 @@ history-map-not-there = Dette elementet fantes ikke da.
 history-added-by = Lagt til av { $name }
 history-removed-by = Fjernet av { $name }
 history-changed-by = Endret av { $name }
+# A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = kryssreferanse
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = nummerert
+history-number-not-counted = ikke nummerert
+history-number-shown = vises
+history-number-not-shown = vises ikke
+history-number-again = begynner på nytt
+history-number-not-again = fortsetter
+history-number-joined = del av forrige
+history-number-position = { $position ->
+    [left] venstre marg
+    [right] høyre marg
+    [inner] indre marg
+    [outer] ytre marg
+    [text] i teksten
+   *[above] over
+}
 history-name-moment = Gi øyeblikket et navn
 history-name-placeholder = Navn
 history-named = Øyeblikket heter «{ $name }».
@@ -51,7 +71,7 @@ history-open-copy = Åpne som et eget dokument
 history-copy-name = { $name }, slik det var { $day }
 history-copy-failed = Dokumentet kunne ikke lages.
 
-## Arkiver
+## Archives
 
 history-open-archive = Åpne et arkiv …
 history-archive-kind = Historikk fra Glaukopis
@@ -59,7 +79,7 @@ history-archive-unread = Arkivet kunne ikke leses.
 history-archive-of = Arkiv: { $name }
 history-archive-close = Lukk
 
-## Innstillinger
+## Settings
 
 history-keep = Ta vare på historikken
 history-room = Historikken tar { $size }.
@@ -97,7 +117,7 @@ history-archive-until = til { $when }
 history-archived = Historikken før { $when } er arkivert.
 history-deleted = Historikken før { $when } er slettet.
 
-## Teksten som Org: slik den var og slik den er, som en forskjell mellom to Org-tekster
+## The text as Org: as it was and as it is, as a difference of two Org texts
 
 history-show-org = Vis som Org
 history-org-about = Teksten til elementet du ser på og alt under det, som Org: slik den var da, og slik den er nå. Linjer som er tatt ut er merket −, linjer som er satt inn +, og i en endret linje ordene som ble endret.

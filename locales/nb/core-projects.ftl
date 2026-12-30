@@ -1,5 +1,5 @@
-# Det kjernen sier om dokumenter, på bokmål.
-# Se locales/README.md.
+# What the core says of documents, in English.
+# See locales/README.md.
 
 core-projects-bad-id = «{ $id }» er ikke id-en til et dokument
 core-projects-needs-name = Et dokument må ha et navn.
@@ -13,15 +13,17 @@ core-projects-not-shared = Dokumentet er ikke delt.
 core-projects-not-in-trash = Det er ikke et dokument i papirkurven.
 core-projects-folder-in-itself = En mappe kan ikke legges i seg selv.
 core-projects-inbox-stays = Innboksen kan ikke gis nytt navn, flyttes eller slettes.
+# The page of documents has two forms, "recent" and "list"; something else was asked for.
+# What the interface sent is not written as it should be.
 core-projects-not-base64 = ikke base64: { $error }
 
-## Det som ikke ble funnet, vist etter «ikke funnet: ».
+## What was not found, shown after "not found: ".
 
 core-projects-the-project = dokumentet
 core-projects-the-project-in-trash = dokumentet i papirkurven
 core-projects-the-folder = mappen
 
-## Det som ble gjort da systemet sa nei, vist foran det systemet sa.
+## What was being done when the system said no, shown before what it said.
 
 core-projects-reading = kunne ikke lese dokumentet
 core-projects-emptying-log = kunne ikke tømme loggen

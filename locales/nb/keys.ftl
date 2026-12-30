@@ -1,3 +1,6 @@
+# The keys of the application: the sheet of them (Ctrl+/) and the palette of
+# commands (Ctrl+K). Each key is named by what it does, as a command.
+
 keys-title = Hurtigtaster
 keys-subtitle = Hva hver tast gjør, og hvor. Ctrl+K finner alt sammen ved navnet.
 keys-palette-title = Kommandoer
@@ -5,7 +8,7 @@ keys-palette-placeholder = Skriv en kommando
 keys-palette-none = Ingen samsvarende kommando
 keys-palette-hint = Alt som har en tast, og noe som ikke har det. Alle tastene: { $keys }
 
-## Hvor tastene gjelder
+## Where the keys hold
 
 keys-place-everywhere = Overalt
 keys-place-project = I et dokument
@@ -18,7 +21,7 @@ keys-place-writing = Skriving
 keys-place-library = Blant referansene
 keys-place-files = Blant filene
 
-## Hva de gjør
+## What they do
 
 keys-projects = Listen over dokumenter
 keys-library = Listen over referanser
@@ -29,7 +32,7 @@ keys-search-everything = Søk gjennom alt
 keys-palette = Kommandoer
 keys-sheet = Hurtigtaster
 keys-diagram-or-text = Diagram eller tekst
-# Dokumentet som sider slik det blir på trykk, og derfra teksten.
+# The view of the document as printed pages, and from there its text.
 keys-pages-or-text = Sider eller tekst
 keys-projects-pane = Listen til venstre
 keys-document-settings = Dokumentegenskaper
@@ -127,7 +130,7 @@ keys-writing-hard-space = Hardt mellomrom
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Avsnittstype etter siffer
 
-## En fil vist i en side av vinduet (2026-10-26).
+## A file shown in a side of the window (2026-10-26).
 
 keys-place-viewer = I en fil
 keys-viewer-next = Neste side
@@ -135,15 +138,17 @@ keys-viewer-previous = Forrige side
 keys-viewer-first = Første side
 keys-viewer-last = Siste side
 
-# Kilder i faner (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
+# Sources in tabs (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
 keys-viewer-tab-next = Neste fane
 keys-viewer-tab-previous = Forrige fane
 keys-viewer-bookmark = Legg til bokmerke
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
 keys-viewer-to-notebook = Til innboksen
-# Utskrift (docs/plans/printing.md, record 0075).
+# Printing (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
+# The document printed as a booklet, the pages two to a sheet, folded and stapled.
 keys-print-booklet = Skriv ut som hefte
-# Eksport og utskrift fra linjen på en side (record 0091).
+# Export and print from the bar of a side (record 0091).
 keys-export = Eksporter
 
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
@@ -173,7 +178,7 @@ keys-place-pages = I sidene til et dokument
 keys-pages-zoom-in = Zoom inn
 keys-pages-zoom-in-equal = Zoom inn
 keys-pages-zoom-out = Zoom ut
-# Slik de vises før en annen størrelse er valgt: mindre enn på papir bare der visningen er smal.
+# As they are shown before another size is chosen: smaller than on paper only where the view is narrow.
 keys-pages-zoom-fit = Faktisk størrelse
 keys-pages-first = Første side
 keys-pages-last = Siste side
@@ -184,6 +189,6 @@ keys-pages-paste = Lim inn
 keys-pages-delete = Slett
 keys-pages-delete-back = Slett
 keys-pages-take-all = Velg alt
-# Pilene: de flytter det som er valgt.
+# The arrows: they move what is selected.
 keys-pages-move = Flytt, eller bla
 keys-pages-move-far = Flytt lenger

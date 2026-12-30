@@ -1,6 +1,6 @@
-# Staving, på bokmål. Se locales/README.md.
+# Spelling, in English. See locales/README.md.
 
-## Menyen til et feilstavet ord.
+## The menu of a misspelt word.
 
 spelling-looking = Ser etter forslag …
 spelling-no-suggestions = Ingen forslag
@@ -9,17 +9,18 @@ spelling-ignore = Overse i dette dokumentet
 spelling-add-failed = Ordet kunne ikke legges til
 spelling-suggest-failed = Kunne ikke hente forslag
 
-## Det menyen sier der det ikke er noe feilstavet ord (F7).
+## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Ingenting er feilstavet her.
-# $language er navnet på språket til kartet: latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Det finnes ingen ordbok for { $language }, så stavingen kontrolleres ikke. Ordbøker importeres under Innstillinger › Språk › Staving.
-# $language er navnet på språket til kartet: latin.
+# $language is the name of the language of the document: Latin.
 spelling-failed = Ordboken for { $language } kunne ikke leses, så stavingen kontrolleres ikke.
 spelling-not-ready = Ordboken leses inn. Prøv igjen om et øyeblikk.
 spelling-off = Stavingen kontrolleres ikke. Det slås på i innstillingene.
 
-## Innstillingene.
+## The settings.
 
 spelling-settings = Staving
 spelling-settings-about = Stavekontrollen bruker ordbøker for Hunspell. Ordbøker du importerer her, brukes i stedet for dem du kan ha installert på systemet ditt.
@@ -34,14 +35,14 @@ spelling-source-system = System
 spelling-source-own = Din egen
 spelling-own-words-none = Du har ikke lagt til noen ord.
 spelling-words-language-label = Språk
-# A language among those with words added, and how many: "English (12)".
+# A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Et ord å legge til
 spelling-add-word-here = Legg til
 spelling-remove-word = Ta bort «{ $word }»
 spelling-settings-failed = Ordbøkene kunne ikke listes opp
 spelling-remove-failed = Ordet kunne ikke tas bort
-# $language er navnet på et språk: tysk. $reason er hvorfor, slik loggen har det.
+# $language is the name of a language: German. $reason is why, as the log has it.
 spelling-dictionary-failed = Ordboken for { $language } kunne ikke leses: { $reason }
 
 ## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.

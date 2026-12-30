@@ -1,25 +1,26 @@
-# Et kart som diagram: elementene på et lerret, med grener og assosiasjoner.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Kart
-diagram-idea = Idé
+diagram-map = Diagram
+diagram-idea = Navn
 diagram-new-here = Nytt element her
 diagram-open-as-map = Gå inn
-diagram-show-all = Vis hele kartet
-diagram-tidy = Rydd i hele kartet
+diagram-show-all = Vis hele diagrammet
+diagram-tidy = Rydd i hele diagrammet
+# The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } legger til en idé etter den som er valgt · { $alt }+{ $shift }+{ $enter } en under den · dobbeltklikk for å skrive
 diagram-hint-linking = Klikk på elementet du vil knytte til, eller gå til det med pilene og trykk { $enter } · { $esc } for å avbryte
 diagram-link-handle = Dra til et annet element for å knytte dem sammen
 
-## Visningen
+## The view
 
 diagram-view = Visning
 diagram-zoom-out = Zoom ut
 diagram-zoom-in = Zoom inn
 diagram-actual-size = Faktisk størrelse
-# Med et hardt mellomrom mellom tallet og prosenttegnet.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent }{" "}%
 
-## Kopiering og innliming av elementer.
+## Copying and pasting elements.
 
 diagram-copied = { $count ->
     [one] Ett element kopiert, med alt under det
@@ -39,7 +40,7 @@ diagram-pasted-elsewhere = Det som ble kopiert, er fra et annet dokument og kan 
 diagram-unfold-sub = Brett ut underelementene
 diagram-fold-sub = Brett sammen underelementene
 
-## Diagrammet som bilde (2026-10-26).
+## The diagram as a picture (2026-10-26).
 
 diagram-save-svg = Lagre diagrammet som SVG …
 diagram-save-image = Lagre diagrammet som bilde …
@@ -47,9 +48,9 @@ diagram-save-svg-title = Lagre diagrammet som SVG
 diagram-save-image-title = Lagre diagrammet som bilde
 diagram-file-svg = SVG
 diagram-file-png = PNG-bilde
-# $name er navnet på filen.
+# $name is the name of the file.
 diagram-saved = Diagrammet ble lagret som «{ $name }»
 diagram-saved-size = Diagrammet ble lagret som «{ $name }», { $width } × { $height } piksler
 diagram-saved-no-fonts = Skriftene kunne ikke legges i filen: den vises i skriftene til den som åpner den.
 diagram-save-failed = Diagrammet kunne ikke lagres
-diagram-too-large-for-image = Kartet er for stort til et bilde: lagre det som SVG.
+diagram-too-large-for-image = Diagrammet er for stort til et bilde: lagre det som SVG.

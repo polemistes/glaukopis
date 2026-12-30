@@ -1,6 +1,7 @@
-# Skribentens egne merkelapper for elementer (person, sted, idé …), hver med navn og farge. De endrer ikke noe som skrives ut.
+# The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
 kinds-kind = Merkelapp
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
 kinds-what-it-is = { $name }: { $part }
 kinds-what-it-is-nothing = { $name }: slik det står
 kinds-title = Merkelapper

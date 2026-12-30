@@ -1,5 +1,5 @@
-# Ord som står mange steder i grensesnittet, på bokmål.
-# Se locales/README.md.
+# Words that stand in many places of the interface, in English.
+# See locales/README.md.
 
 common-cancel = Avbryt
 common-close = Lukk
@@ -17,7 +17,7 @@ common-try-again = Prøv igjen
 common-choose = Velg …
 common-link-open-failed = Lenken kunne ikke åpnes
 
-## Hvor lenge siden noe var: «Endret { $ago }».
+## How long ago something was: "Changed { $ago }".
 
 time-just-now = nettopp
 time-minutes-ago = { $count ->

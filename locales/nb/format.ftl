@@ -1,29 +1,25 @@
-# Oppsett: typene av dem, og redigeringen av et oppsett.
+# Layouts, which the files and the code call formats: their kinds, and the rows by which their looks are set in the look of a document.
 
-## Ord som står i flere deler.
+## Words that stand in several parts.
 
 format-bold = Fet
 format-line-spacing = Linjeavstand
 
-## Siden.
+## The page.
 
-## Skrift og avstand, og avsnitt.
+## Type and spacing, and paragraphs.
 
-## Overskrifter.
+## Headings.
 
-# Hva et nivå av overskrifter er, kort, ved siden av nummeret: «14 pt, fet, midtstilt».
+# What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
 
-## Slagene avsnitt og ord: hvordan hvert skiller seg fra slaget det bygger
-## på. Radene er også dem i vinduet for et eget slag; det som ikke sies, er
-## som grunnlaget har det.
+## About the layout: where its requirements are from.
 
-## Om oppsettet: hvor kravene kommer fra.
-
-# Datoen kilden ble lest.
+# The date the source was read on.
 format-source-read = Lest { $date }.
 format-source-high = Verdiene er kildens.
 format-source-medium = Kilden kunne bare leses delvis eller i en tidligere utgave: sjekk det som betyr noe for deg.
 format-source-low = Lite kunne bekreftes: se verdiene som et utgangspunkt.
 
-## Hvor en linje begynner, trinn 4: trinnet i et innrykk.
+## Where a line begins, stage 4: the step of an indent.

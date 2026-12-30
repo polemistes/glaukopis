@@ -1,41 +1,41 @@
-# Siden på telefonen, på bokmål: de få ordene som er dens egne. Resten er
-# Snutters, innstillingenes, synkroniseringens og redigeringens. Se
-# locales/README.md.
+# The page of the phone, in English: the few words that are its own. The
+# rest are those of Snippets, the settings, the synchronization and the
+# editor. See locales/README.md.
 
-# Pilen øverst i en snutt og i innstillingene.
+# The arrow at the head of a snippet and of the settings.
 phone-back = Tilbake
-# Knappen øverst i en snutt som åpner det mer som kan gjøres med det.
+# The button at the head of a snippet that opens what more can be done with it.
 phone-more = Mer
-# I raden nederst i lista, og i raden over tastaturet i en snutt: kameraet, som lager en bildesnutt av hvert bilde som blir tatt.
+# In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Ta bilde
-# Knappen i raden over tastaturet som åpner systemets velger av bilder, og lager en bildesnutt av hvert bilde som ble valgt, ved siden av snutten. Navnet på meldingen er det samme som da den tok filer også.
+# The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
 phone-picture-or-file = Bilde
-# Sagt under overskriften om at noen filer ikke kunne tas inn, om en valgt fil som er større enn en snutt tar; $most er et antall megabyte.
+# Said under the heading that some files could not be taken in, of a file chosen that is larger than a snippet takes; $most is a number of megabytes.
 phone-file-too-large = { $name } er større enn { $most } MB
-# Kameraskjermen: den runde knappen som tar et bilde, lest opp av en skjermleser.
+# The camera screen: the round button that takes a photograph, read out by a screen reader.
 phone-camera-shutter = Ta et bilde
-# Kameraskjermen: hvor mange bilder som er tatt siden den ble åpnet.
+# The camera screen: how many photographs have been taken since it was opened.
 phone-camera-count = { $count ->
     [one] { $count } bilde
    *[other] { $count } bilder
 }
-# Kameraskjermen: det siste bildet som ble tatt, vist lite; trykket på, vises det helt, så det kan slettes. Lest opp av en skjermleser.
+# The camera screen: the last photograph taken, shown small; pressed, it is shown whole, to be deleted. Read out by a screen reader.
 phone-camera-last = Det siste bildet
-# Kameraskjermen, der appens kamera ikke kan brukes: knappen som åpner telefonens egen kameraapp i stedet.
+# The camera screen, where the camera of the app cannot be used: the button that opens the phone's own camera app instead.
 phone-camera-system = Åpne kameraet
-# Sagt der et bilde ikke kunne tas på kameraskjermen; det som gikk galt, følger.
+# Said where a photograph could not be taken on the camera screen; what went wrong follows.
 phone-camera-not-taken = Bildet ble ikke tatt
-# I innstillingene, overskriften for det som gjøres med bilder før de tas vare på: bilder tatt i appen, valgt, eller delt fra en annen app.
+# In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
 phone-photographs = Bilder
-# Valget under den: bildene tas vare på slik kameraet laget dem.
+# The choice under it: photographs are kept as the camera made them.
 phone-photographs-as-they-are = Original
-# Valget under den: bildene tas vare på gjort mindre, som JPEG-filer av størrelsen og kvaliteten som er satt under.
+# The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
 phone-photographs-smaller = Mindre
-# Under Mindre: feltet for hvor mange piksler den lengste siden av et bilde som er gjort mindre, er.
+# Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
 phone-photographs-longest = Lengste side, i piksler
-# Under Mindre: feltet for kvaliteten på JPEG-fila, 1 til 100.
+# Under Smaller: the field for the quality of the JPEG file, 1 to 100.
 phone-photographs-quality = Kvalitet, 1 til 100
-# Under Mindre: at bildet slik det kom, ikke tas vare på ved siden av det mindre.
+# Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Bare det mindre bildet tas vare på, ikke bildet slik det kom.
 
 ## The Inbox on the phone (the plan of the Inbox on the phone).

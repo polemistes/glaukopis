@@ -1,4 +1,4 @@
-# Innstillingene.
+# The settings.
 
 settings-title = Innstillinger
 settings-error-system = Opplysningene om programmet kunne ikke leses
@@ -6,16 +6,18 @@ settings-error-read = Innstillingene kunne ikke leses
 settings-error-save = Innstillingene kunne ikke lagres
 settings-error-fonts = Skriftene på denne datamaskinen kunne ikke listes opp
 settings-error-templates = Dokumenttypene kunne ikke listes opp
+# A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = Innstillingene kunne ikke leses, og er lagt til side som { $path }; standardinnstillingene brukes
 settings-set-aside-person = Innstillingene kunne ikke leses, og er lagt til side som { $path }; standardinnstillingene brukes, og denne enheten er en ny person i historikken til dokumentene
 
-## Utseende
+## Appearance
 
 settings-appearance = Utseende
 settings-theme = Farger
 settings-theme-system = Som systemet
 settings-theme-light = Lyst
 settings-theme-dark = Mørkt
+# A theme of pastel colours, warm and soft.
 settings-theme-mellow = Mildt
 settings-theme-own = Dine egne
 settings-own = Dine egne farger
@@ -24,10 +26,13 @@ settings-own-ink = Blekk
 settings-own-accent = Aksent
 settings-own-gold = Andre aksent
 settings-own-begin = Begynn fra
+# The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Vanskelig å lese: blekket står { $ink } til 1 mot papiret og aksenten { $accent } til 1; 4,5 og 3 eller mer leses godt.
 settings-text-size = Tekststørrelse i redigeringen
 settings-editor-font = Skrift i tekstredigeringen
 settings-editor-font-default = Som grensesnittet (Literata)
+# How the text of a document shows how deep each element stands: on the screen only.
+# How the text editor shows how deep each element stands: on the screen only.
 settings-text-depth = Dokumentstruktur
 settings-text-depth-numbers = Tall
 settings-text-depth-dots = Prikker
@@ -35,22 +40,27 @@ settings-text-depth-indent = Innrykket
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Overskriftsnumre
 settings-heading-numbers-printed = Slik dokumentet skriver dem ut
+# Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Av hvert element
 settings-heading-numbers-hidden = Skjult
 settings-heading-numbers-text = I teksten
 settings-heading-numbers-diagram = I diagrammet
 settings-interface-size = Størrelsen på grensesnittet
+# A line of text in the size chosen, which shows the face of the letters; a
+# line of Homer's Greek follows it.
+# A sentence with every letter of the language's alphabet (a pangram), set in
+# the size and the font chosen; where no good pangram is known, the alphabet.
 settings-sample = Jeg begynte å fortære en sandwich mens jeg kjørte taxi på vei til quiz.
 # The three levels of the sample of the document structure, the sample sentence under the third.
 settings-sample-heading = Overskrift
 settings-sample-subheading = Underoverskrift
 settings-sample-third = Et tredje nivå
 
-## Nye dokumenter
+## New documents
 
 settings-new-documents = Nye dokumenter
 
-## Om deg
+## You
 
 settings-you = Opplysninger om deg
 settings-first-name = Fornavn
@@ -60,25 +70,28 @@ settings-email = E-post
 settings-orcid = ORCID
 settings-orcid-problem = En ORCID iD er fire grupper med fire sifre: 0000-0002-1825-0097.
 settings-contact-problem = Det ser ikke ut som en e-postadresse.
+# Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
 settings-chat-read = Vis de andre hva jeg har lest i samtalen
 settings-chat-read-on = På
 settings-chat-read-off = Av
 
-## Programmer: Pandoc og Typst
+## Programs: Pandoc and Typst
 
 settings-programs = Programmer
 settings-pandoc-need = Trengs for kildehenvisninger og formler, og for all eksport unntatt PDF.
 settings-looking = Leter …
+# "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Ikke funnet. { $need } Installer det med pakkebehandleren på systemet ditt, eller skriv nedenfor hvor det er.
 settings-program-old = Eldre enn Glaukopis trenger: { $least } eller nyere.
-# Programmet som ble funnet, er laget for en nyere macOS enn denne Macen har, og brukes ikke. $least er en versjon av macOS: 14.8.
+# The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = { $program } som ble funnet, krever macOS { $least } eller nyere.
+# The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Plassering av { $program }
 settings-program-found-by-itself = Funnet automatisk
 settings-look-again = Let igjen
 settings-error-programs = Kunne ikke lete etter programmene
 
-## Om programmet
+## About
 
 settings-about = Om programmet
 settings-licence = Fri programvare under GNU General Public License, versjon 3 eller senere. Det gis ingen garanti.
@@ -92,20 +105,22 @@ settings-new-version-out = Glaukopis { $version } er ute.
 # The button that opens the web page of the installers.
 settings-download-page = Nedlastingssiden
 
-## Språk
+## Language
 
 settings-language = Språk
 settings-language-interface = Grensesnittet
 settings-language-system = Som systemet ({ $language })
 settings-language-texts = Språk for nye tekster
+# The words of the language chosen for the interface could not be read; it stays in the one it was in.
 settings-language-error-load = Ordene på { $language } kunne ikke lastes inn
 
 ## The log of the runs.
 
 settings-logs = Loggen
 
-## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
+# Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Standardvisning for nye dokumenter
 settings-default-type = Standard dokumenttype
 

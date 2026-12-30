@@ -1,16 +1,17 @@
-# Synkroniseringen mellom enhetene til den som skriver, datamaskiner og
-# telefoner, på bokmål: delen av innstillingene, og det som sies når et
-# dokument ble skrevet i på to enheter hver for seg. Se locales/README.md.
+# The synchronization between the writer's devices, computers and phones, in
+# English: its section in the settings, and what is told when a document was
+# written in on two devices apart. See locales/README.md.
 
 sync-title = Synkronisering
 sync-about = Dokumenter, referanser, filer og innstillingene dine blir synkronisert mellom enhetene.
 # Under the heading on a device that takes the Inbox only, a phone.
 sync-about-inbox = Innboksen blir den samme her som på datamaskinene dine.
 
-## Før den er slått på.
+## Before it is on.
 
 sync-server = Server
 sync-computer-name = Navn på denne enheten
+# The choice between the two ways of beginning, as a screen reader names it.
 sync-how = Hvordan denne enheten begynner
 sync-how-start = Begynn her
 sync-how-join = Bruk en kode
@@ -22,9 +23,10 @@ sync-join = Bli med
 sync-joining = Blir med …
 sync-unreachable = Serveren kunne ikke nås.
 
-## Mens den er slått på.
+## While it is on.
 
 sync-working = Synkroniserer …
+# $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-last = Sist synkronisert { $when }
 sync-never = Ikke synkronisert ennå
 sync-offline = Serveren kan ikke nås. Det som skrives her, tas vare på og sendes når det går.
@@ -32,14 +34,17 @@ sync-refused = Synkroniseringen har stoppet på denne enheten
 sync-now = Synkroniser nå
 sync-computers = Enheter
 sync-this-computer = { $name } (denne enheten)
+# $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-seen = Sist sett { $when }
 sync-computers-unread = Serveren kunne ikke spørres om hvilke enheter som er med.
 sync-add = Legg til en enhet …
+# $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
 sync-code-hint = Skriv inn koden på den andre enheten, med { $join } under Synkronisering i innstillingene der. Den kan brukes én gang, til klokken { $until }.
 sync-code-failed = Det kunne ikke lages noen kode.
 sync-rename-title = Gi enheten nytt navn
 sync-remove-title = Fjerne «{ $name }»?
 sync-remove-message = Den synkroniseres ikke lenger. Det som er på den, blir der.
+# $why is what went wrong, a sentence of its own.
 sync-remove-failed = «{ $name }» kunne ikke fjernes. { $why }
 sync-stop = Slutt å synkronisere på denne enheten
 sync-stop-title = Slutte å synkronisere på denne enheten?
@@ -50,18 +55,24 @@ sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 
-## Det serveren tar imot, slik den sier det.
+## What the server takes, as it says.
+# A size the server takes, in megabytes (MB) and gigabytes (GB) of 1024 megabytes; $size is a number written in the way of the language.
 sync-size-megabytes = { $size } MB
 sync-size-gigabytes = { $size } GB
+# Under the server's address. $file, $files and $document are sizes such as "50 MB": the most one file may hold, all files together, and one document's text and history.
 sync-limits-devices = Mellom enhetene dine: én fil opptil { $file }, alle filer opptil { $files }, et dokument opptil { $document }.
+# Under the line above, of the same server, for documents shared with others through it.
 sync-limits-shared = Delte dokumenter: én fil opptil { $file }, alle filene i et dokument opptil { $files }, teksten og historikken opptil { $document }.
+# Under the address of another server that documents are shared through.
 sync-limits-documents = Én fil opptil { $file }, alle filene i et dokument opptil { $files }, teksten og historikken opptil { $document }.
+# A heading over the other servers that documents are shared through, each with what it takes.
 sync-shared-servers = Servere for delte dokumenter
 
-## Skrevet hver for seg.
+## Written apart.
 
 sync-apart = «{ $name }» ble skrevet i på to enheter mens de var uten forbindelse med hverandre.
 sync-apart-show = Vis endringene
 sync-apart-no-history = Historikken til dokumentet tas ikke vare på, så endringene kan ikke vises. Dokumentet slik det var før, ligger blant de tidligere versjonene.
 sync-apart-earlier = Tidligere versjoner
+# The moment the review of such a document goes from, as the review names it: Since “the devices met”.
 sync-apart-moment = enhetene møttes

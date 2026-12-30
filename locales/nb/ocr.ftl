@@ -1,8 +1,8 @@
-# Tekst som Tesseract leser fra PDF-er og bilder: i dialogen for filer
-# som tas inn, i filene til en referanse, i bildelageret og i
-# innstillingene. Se locales/README.md.
+# Text read from PDFs and pictures by Tesseract: in the dialog of files
+# brought in, in the files of a reference, in the store of pictures, and in
+# the settings. See locales/README.md.
 
-## Lesing
+## Reading
 
 ocr-filter = PDF-er og bilder
 ocr-no-tesseract = Tesseract, som leser tekst i bilder, er ikke installert eller ble ikke funnet. Installer det med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (på Arch: tesseract og tesseract-data-eng, tesseract-data-nor og så videre), eller si i innstillingene hvor det er.
@@ -32,7 +32,7 @@ ocr-reading = Leser { $file }…
 ocr-reading-pages = { $done } av { $total } sider lest
 ocr-reading-hint = En side tar noen sekunder.
 
-## Hvordan teksten leses: det som kan prøves når en lesing går dårlig
+## How the text is read: what to try when a reading goes badly
 
 ocr-how-dpi = Oppløsning (dpi)
 ocr-how-layout = Sidens oppsett
@@ -43,19 +43,19 @@ ocr-how-layout-sparse = Spredt tekst
 ocr-how-contrast = Svart-hvitt
 ocr-how-hint = Det som kan prøves når en lesing går dårlig: høyere oppløsning for liten skrift, én spalte der spalter blandes sammen, én tekstblokk for ett enkelt avsnitt, og svart-hvitt for trykk som er svakt eller ujevnt.
 
-## Språkene teksten er skrevet på
+## The languages of the text
 
 ocr-languages = Språk i teksten
 ocr-languages-hint = Det mest sannsynlige først. Hvert språk til gjør lesingen langsommere, og ikke alltid bedre.
 ocr-language-add = Legg til et språk…
 ocr-language-remove = Ta bort { $language }
-# En skrift heller enn et språk: «latinsk skrift».
+# A script rather than a language: "Latin script".
 ocr-language-script = { $script }-skrift
 ocr-language-fraktur = { $language }, fraktur
 ocr-language-old = { $language }, eldre
 ocr-language-vertical = { $language }, vertikal
 
-## En PDF i biblioteket gjort søkbar
+## A PDF of the library made searchable
 
 ocr-searchable-button = Gjør søkbar…
 ocr-searchable-title = Gjør PDF-en søkbar
@@ -74,7 +74,7 @@ ocr-searchable-poorly = { $count ->
    *[other] { $count } sider ble lest dårlig: { $pages }.
 } Prøv en side med et annet språk, eller med frakturmodellen for gotisk skrift.
 
-## En PDF i biblioteket lest inn i et dokument, som et tre av elementer
+## A PDF of the library read into a document, as a tree of elements
 
 ocr-map-title = Importer teksten som et kart
 ocr-map-into = Inn i dokumentet
@@ -83,7 +83,7 @@ ocr-map-make = Importer
 ocr-map-making = Importerer…
 ocr-map-failed = Elementene kunne ikke lages.
 
-## Teksten i et bilde i lageret
+## The text of a picture of the store
 
 ocr-picture-title = Teksten i bildet
 ocr-picture-empty = Ingen tekst ble funnet i bildet.
@@ -92,11 +92,11 @@ ocr-picture-copied = Teksten er kopiert
 ocr-picture-copy-failed = Teksten kunne ikke kopieres
 ocr-picture-map = Lag et element av den
 
-## Tesseract i innstillingene
+## Tesseract in the settings
 
 ocr-settings-looking = Leter…
 ocr-settings-missing = Ikke funnet. Trengs for å lese tekst fra skannede sider og bilder. Installer tesseract med pakkebehandleren på systemet ditt, sammen med dataene for språkene du leser (tesseract-data-eng for engelsk på Arch, tesseract-data-nor for norsk, tesseract-data-grc for gammelgresk, …), eller si nedenfor hvor det er.
-# Tesseract-programmet som ble funnet, er laget for en nyere macOS enn denne Macen har, og brukes ikke. $least er en versjon av macOS: 14.8.
+# The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Tesseract-programmet som ble funnet, krever macOS { $least } eller nyere. Det trengs bare for å lese tekst i skanninger og bilder.
 ocr-settings-by-itself = Funnet automatisk
 ocr-settings-where = Plassering av Tesseract
@@ -111,11 +111,11 @@ ocr-source-system = System
 ocr-source-imported = Importert
 ocr-settings-not-found = Tesseract ble ikke funnet. Si hvor det er under Programmer, nedenfor.
 
-## Hva som blir av teksten en PDF har (det samme i hver dialog som leser en).
+## What becomes of the text a PDF has (the same in every dialog that reads one).
 
 ocr-text-title = PDF-tekst
 
-## Hva som er funnet av teksten en PDF har, og hva som kan gjøres med den.
+## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
 ocr-text-scheme-greek-names = Gresken er lagret som tegnnavnene i { $fonts }, og kan gjøres om til greske bokstaver.
 ocr-text-scheme-expert-names = Kapitéler og gammeldagse tall i { $fonts } er lagret ved navn, og kan gjøres om til bokstavene og sifrene sine.
@@ -129,11 +129,11 @@ ocr-searchable-readable-done = { $count ->
    *[other] Teksten i PDF-en er lesbar nå: { $count } skrifter fikk bokstavene sine
 }
 
-## Formen på sidene, og alfabeter med bokstaver som ligner hverandre (ADR 0045).
+## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Behold formen på sidene
 ocr-shape-hint = Overskrifter, linjer som holdes som linjer, numre i margen, og sidehodene tatt bort. Av blir sidene vanlige avsnitt.
-# How a PDF read with its shape kept becomes a map: the document's own tree, or an element for each page.
+# How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elementer
 ocr-structure-headings = Etter overskriftene
 ocr-page-marks = Merk hvor hver side begynner
@@ -150,17 +150,17 @@ ocr-made-pages = { $count ->
    *[other] Etter de { $count } sidene
 }
 ocr-made-failed = Elementene kunne ikke lages på nytt
-# The outline shown before a PDF read by its headings is made into a map.
+# The outline shown before a PDF read by its headings is made into elements.
 ocr-outline-title = Forhåndsvisning
 ocr-outline-all = Vis alle { $count }
 
-# Tekststilene som går igjen ved siden av brødteksten, vist etter lesingen, så den som skriver kan si hva hver er.
+# The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
 ocr-styles-title = Stiler funnet
 ocr-styles-about = { $count ->
     [one] Én tekststil går igjen ved siden av brødteksten. Si hva den er, eller la den være tekst.
    *[other] { $count } tekststiler går igjen ved siden av brødteksten. Si hva hver av dem er, eller la dem være tekst.
 }
-# Hvor ofte en stil forekommer: «12 ganger på 9 sider».
+# How often a style found occurs: "12 times on 9 pages".
 ocr-styles-often = { $count ->
     [one] Én gang
    *[other] { $count } ganger
@@ -170,7 +170,7 @@ ocr-styles-often = { $count ->
 }
 ocr-styles-own = Et eget slag …
 ocr-styles-own-name = Navn på slaget
-# Første gjetning på navnet til et eget slag: utseendet til stilen i ord, satt sammen som «{ $look } tekst», «Mindre kursiv tekst», «Innrykket tekst», eller for linjer som holdes som linjer, «{ $look } linjer», «Linjer». $kept er yes for linjer som holdes, så ordene for utseendet kan bøyes etter det.
+# The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.
 ocr-style-guess = { $kept ->
     [yes] { $look } linjer
    *[other] { $look } tekst
@@ -193,25 +193,25 @@ ocr-style-italic = { $kept ->
     [yes] kursive
    *[other] kursiv
 }
-# En stil som skiller seg fra brødteksten bare ved skriften.
+# A style that differs from the body only by its font.
 ocr-style-family = Tekst i { $family }
 ocr-style-other = Annen tekst
-# Et alfabet blant de valgte språkene, slik det står i advarselen under: «det greske alfabetet leses sammen med det latinske».
+# A script among the languages chosen, as it stands in the warning below: "the Greek script is read together with the Latin".
 ocr-script = { $script ->
     [Greek] greske
     [Cyrillic] kyrilliske
    *[Latin] latinske
 }
-# $alike: bokstavene som ligner hverandre, parvis, det første alfabetets først: «ϲ c, ο o, ν v».
+# $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
 ocr-languages-scripts-alike = Det { $a } alfabetet leses sammen med det { $b }: bokstaver som ligner hverandre i de to ({ $alike }), leses ofte som hverandre, og hele ord blir feil. For bare ett alfabet, ta de andre bort.
 
-## Stripen med sidene i en PDF, tegnet små, til å velge en side fra.
+## The strip of the pages of a PDF, drawn small, to choose a page from.
 
 ocr-strip = Sidene
 ocr-strip-page = Side { $number }
-# En side som ikke kunne tegnes, der ikke mer er sagt om hvorfor.
+# A page that could not be drawn, where nothing more is said of why.
 ocr-strip-page-failed = Ikke tegnet
-# $from og $to: den første og den siste av sidene, talt fra én, som skulle tegnes sammen.
+# $from and $to: the first and the last of the pages, counted from one, that were to be drawn together.
 ocr-strip-failed = Side { $from }–{ $to } kunne ikke tegnes.
 
 # The panes of the workbench: the picture of the page in view, the text the
@@ -261,7 +261,7 @@ ocr-trial-use = Bruk disse innstillingene
 
 # The pages of the workbench
 
-# Linjen over stripen med sider sier hva hver side får: teksten PDF-en har, eller det Tesseract leser.
+# The line over the strip of pages says what each page gets: the text the PDF has, or what Tesseract reads.
 ocr-pages-said-pdf = { $pages ->
     [one] Siden tar teksten PDF-en har.
    *[other] Alle de { $pages } sidene tar teksten PDF-en har.
@@ -277,7 +277,7 @@ ocr-pages-said-both = { $pdf ->
     [one] én leses med Tesseract.
    *[other] { $read } leses med Tesseract.
 }
-# Der Tesseract ikke er installert, og sider skal leses.
+# Where Tesseract is not installed, and pages are to be read.
 ocr-pages-said-unreadable = { $pages ->
     [one] Siden kan ikke leses: Tesseract er ikke installert.
    *[other] Ingen av de { $pages } sidene kan leses: Tesseract er ikke installert.
@@ -291,13 +291,13 @@ ocr-pages-said-both-unreadable = { $pdf ->
 }
 ocr-pages-said-picture = Teksten leses fra bildet.
 ocr-pages-said-picture-unreadable = Teksten i bildet kan ikke leses uten Tesseract.
-# Hva handlingene ved siden av gjelder: hver side, eller dem som er valgt ($pages: «sidene 39–120», slik ocr-pages-selection sier dem).
+# What the actions beside it hold for: every page, or those selected ($pages: "pages 39–120", as ocr-pages-selection says them).
 ocr-pages-scope-all = { $pages ->
     [one] For siden
    *[other] For alle de { $pages } sidene
 }
 ocr-pages-scope = For { $pages }
-# Valgte sider, slik de står i en setning: «side 280», «sidene 3–5, 9».
+# Pages selected, as they stand in a sentence: "page 280", "pages 3–5, 9".
 ocr-pages-selection = { $count ->
     [one] side { $pages }
    *[other] sidene { $pages }
@@ -309,16 +309,17 @@ ocr-pages-read = Les med Tesseract
 ocr-pages-read-hint = Disse sidene leses på nytt fra bilder av dem, uansett hvilken tekst de har.
 ocr-pages-decide = Avgjør etter hvor god teksten er
 ocr-pages-decide-hint = Side for side: tekst som leses som tekst, tas; tekst som ikke gjør det, og sider uten tekst, leses.
-# Merket i hjørnet av en side i stripen, som sier hva den får.
+
+# The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Leses
 ocr-strip-source-pdf-hint = Tar teksten PDF-en har.
 ocr-strip-source-read-hint = Leses med Tesseract.
 ocr-strip-poor = Uleselig tekst
-# Båndet over en bolk av sider som leses likt: språkene, oppløsningen der den ikke er 300, oppsettet der det er gitt, og svart-hvitt.
+# The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
 ocr-strip-band-none = Engelsk (standard)
 ocr-strip-band-dpi = { $dpi } dpi
-# Svart-hvitt, forkortet.
+# Black and white, in short.
 ocr-strip-band-contrast = S/H
 ocr-strip-band-hint = { $count ->
     [one] Side { $from }: { $said }
@@ -359,9 +360,11 @@ ocr-summary-back = Tilbake til oversikten
 
 ## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.
 
-# Tesseracts frakturmodell, blant språkene i teksten: oppkalt etter skriften den leser, så etter språket den ble lært på.
+# Tesseract's Fraktur model, among the languages of the text: named for the type it reads, then for the language it was trained on.
 ocr-language-fraktur-german = Fraktur (gotisk skrift), tysk
-# Glaukopis' egen frakturmodell: Tesseracts, lært æ, ø og å på norske bøker; den leser dansk også.
+# Glaukopis's own Fraktur model: Tesseract's, taught æ, ø and å on Norwegian books; it reads Danish as well.
 ocr-language-fraktur-norwegian = Fraktur (gotisk skrift), norsk og dansk
+# Under the languages of the text, where a model of Gothic type is installed and neither Norwegian nor Danish is chosen.
 ocr-languages-fraktur-hint = Bøker trykt med gotisk skrift, slik norske, danske, svenske og tyske bøker ofte ble før omkring 1900, leses med Fraktur (gotisk skrift), tysk, valgt først eller alene, uansett språk. Den kjenner ikke æ, ø og å; norske og danske bøker leses med Fraktur (gotisk skrift), norsk og dansk, som gjør det.
+# The same, where Norwegian or Danish is chosen.
 ocr-languages-fraktur-hint-dan = Norske og danske bøker trykt med gotisk skrift, slik mange ble før omkring 1900, leses med Fraktur (gotisk skrift), norsk og dansk, valgt først eller alene, uansett hvilke språk som står ved siden av: den kjenner æ, ø og å, som den tyske ikke gjør.
