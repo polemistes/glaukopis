@@ -46,6 +46,10 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
   (`MadeFor::word_processor`). In the others a few kinds are known by their ids, for how
   their paragraphs are grouped and what their styles are called (`crates/core/src/written/kinds.rs`), and nothing else in the
   program asks for a kind so.
+- **What stands about the words of a kind is said by its look** in every kind of file (`Set::sign_before`,
+  `Kind::about_words`), and is put into the text as it is written: about a paragraph before anything else is made of it
+  (`with_signs`), and about a whole stretch of words of one kind. The running text is the ordinary kind of the document
+  (`Form::ordinary_kind`), whose look is that of `Form::text`.
 - **A choice lets go of a part of `Form`** (`Form::chosen`), and what writes the file asks the form alone: *Plain* leaves the
   styles their names, *None* takes the head and the foot out of the page. A new choice is a field of `Choices` with what holds
   at first, a line of `offered`, and a row in the window (`src/lib/print/FileChoices.svelte`).

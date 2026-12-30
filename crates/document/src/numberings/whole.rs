@@ -7,7 +7,7 @@ use super::count::{Counter, Number};
 use super::units::{Lane, Reached, SaidOfLine, Stands, Stood, Unit, Units, counts_kind, rank_of, units_of};
 use super::written::patterned;
 use super::{NOTES, Numbering, NumberingHanded, Numbers, NumbersAgain};
-use crate::kinds::{OwnKind, ordinary_kind};
+use crate::kinds::{OwnKind, ordinary_in};
 use crate::parts::{Place, place_of};
 use crate::steps::Step;
 use crate::{Block, Document, Inline, Placed, Section, plain};
@@ -227,7 +227,7 @@ impl Numbered {
             let stood_before = stood_now(&counting.stands);
             let found = units_of(text.blocks, text.heading, &numberings, &reaching, own, &mut counting.stands);
             let stood = [stood_before, stood_now(&counting.stands)];
-            let counts_made = |n: &Reached| counts_kind(&numberings[*n], ordinary_kind(), own);
+            let counts_made = |n: &Reached| counts_kind(&numberings[*n], ordinary_in(own), own);
             let count_made = of_lines.iter().copied().filter(counts_made).collect();
             let Units { paragraphs, units } = found;
             let mut numbers = Vec::new();

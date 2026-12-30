@@ -27,8 +27,10 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { paragraph } = await import('$lib/project/model/text');
 const { chooseType } = await import('$lib/document/held-types.svelte');
-const { kindBegins, kindKeysAt, kindSaid, kindsInMenu, sayKind } =
+const { kindBegins, kindKeysAt, kindSaid, kindsInMenu, sayKind, sayOrdinary } =
   await import('$lib/document/kinds-said');
+const { kindsAt } = await import('$lib/project/model/document-kinds');
+const { ordinaryIn } = await import('$lib/project/model/families');
 const { makePortable, portableWhole } = await import('$lib/projects/portable');
 const { clear, named, show, stubBrowser } = await import('../fields/testing');
 const { default: KindRows } = await import('./KindRows.svelte');
@@ -54,7 +56,7 @@ describe('what a document says of a kind of paragraph', () => {
     expect(inMenu('paragraph')).toEqual(ofType);
     expect(inMenu('words')).toEqual(['foreign', 'title']);
     expect(kindSaid(p, PROJECT, 'quote')).toMatchObject({ key: '1', menu: true });
-    expect(kindSaid(p, PROJECT, 'line')).toMatchObject({ key: '', menu: undefined });
+    expect(kindSaid(p, PROJECT, 'title')).toMatchObject({ key: '', menu: false, wordsMenu: true });
     // A key that a kind is given is taken from the one that had it, and it has one alone.
     sayKind(p, PROJECT, 'quote', { key: '8', menu: false });
     expect(kindKeysAt(p, PROJECT)).toMatchObject({ '8': 'quote' });
@@ -68,9 +70,52 @@ describe('what a document says of a kind of paragraph', () => {
     expect(new Set(inMenu('words'))).toEqual(new Set(['foreign', 'title', cry]));
     sayKind(p, PROJECT, 'quote', { key: '' });
     expect(Object.values(kindKeysAt(p, PROJECT))).not.toContain('quote');
-    // Nothing of it is said of text, which is always there.
+    // The ordinary kind is as any other in this.
     sayKind(p, PROJECT, 'text', { key: '3', menu: false });
-    expect(kindKeysAt(p, PROJECT)['3']).toBe('item');
+    expect(kindKeysAt(p, PROJECT)['3']).toBe('text');
+    expect(inMenu('paragraph')).not.toContain('text');
+  });
+
+  it('is whether it is printed and kept as written and which menus it stands in, said where it is otherwise than without that', async () => {
+    const p = await aDocument();
+    const of = (kind: string) => {
+      const { printed, asWritten, menu, wordsMenu } = kindSaid(p, PROJECT, kind);
+      return { printed, asWritten, menu, wordsMenu };
+    };
+    const usual = { printed: true, asWritten: false, menu: true, wordsMenu: false };
+    expect(of('quote')).toEqual(usual);
+    expect(of('draft')).toEqual({ ...usual, printed: false });
+    // What a kind is based on says it, until it says otherwise itself.
+    const own = p.createPassageKind({ name: 'Aside', family: 'paragraph', basedOn: 'draft' })!;
+    expect(of(own)).toEqual({ ...usual, printed: false });
+    sayKind(p, PROJECT, own, { printed: true, asWritten: true, wordsMenu: true });
+    expect(of(own)).toEqual({ ...usual, asWritten: true, wordsMenu: true });
+    expect(p.designSaid(PROJECT)).toEqual({
+      [`kinds/${own}/printed`]: true,
+      [`kinds/${own}/asWritten`]: true,
+      [`kinds/${own}/menu`]: true,
+      [`kinds/${own}/wordsMenu`]: true,
+    });
+    // It stands in both, and in one of them alone.
+    const inMenu = (menu: 'paragraph' | 'words') =>
+      kindsInMenu(p, PROJECT, menu, (id) => id).some(({ id }) => id === own);
+    expect([inMenu('paragraph'), inMenu('words')]).toEqual([true, true]);
+    sayKind(p, PROJECT, own, { menu: false });
+    expect([inMenu('paragraph'), inMenu('words')]).toEqual([false, true]);
+    // As it is without a word, nothing is said.
+    sayKind(p, PROJECT, own, { printed: false, asWritten: false, menu: true, wordsMenu: false });
+    expect(p.designSaid(PROJECT)).toEqual({});
+  });
+
+  it('is which kind the ordinary paragraph is of, nothing where the type says the same', async () => {
+    const p = await aDocument();
+    sayOrdinary(p, PROJECT, 'quote');
+    expect(p.designSaid(PROJECT)).toEqual({ ordinary: 'quote' });
+    expect(ordinaryIn(kindsAt(p, PROJECT))).toBe('quote');
+    expect(kindsInMenu(p, PROJECT, 'paragraph', (id) => id)[0].id).toBe('quote');
+    sayOrdinary(p, PROJECT, 'text');
+    expect(p.designSaid(PROJECT)).toEqual({});
+    expect(ordinaryIn(kindsAt(p, PROJECT))).toBe('text');
   });
 
   it('is what a paragraph of it begins with, in the language of the document', async () => {
@@ -118,7 +163,7 @@ describe('what a document says of a kind of paragraph', () => {
 });
 
 describe('the rows of a kind', () => {
-  it('say what one begins with as it is read, its key and whether it stands in the menu', async () => {
+  it('say what one begins with as it is read, its key and a tick for all else', async () => {
     const p = await aDocument();
     const said: unknown[] = [];
     const props = {
@@ -135,26 +180,30 @@ describe('the rows of a kind', () => {
     expect([...key.options].map((one) => one.textContent)).toContain('Ctrl+Alt+8 (Break)');
     key.value = '9';
     key.dispatchEvent(new Event('change', { bubbles: true }));
-    const menu = named('In the menu');
-    expect(menu.checked).toBe(true);
-    menu.click();
+    const ticks = ['Printed', 'Kept as written', 'Paragraph kind menu', 'Words kind menu'];
+    expect(ticks.map((name) => named(name).checked)).toEqual([true, false, true, false]);
+    for (const name of ticks) named(name).click();
     flushSync();
-    expect(said).toEqual([{ key: '9' }, { menu: false }]);
+    expect(said).toEqual([
+      { key: '9' },
+      ...[{ printed: false }, { asWritten: true }, { menu: false }, { wordsMenu: true }],
+    ]);
   });
 
-  it('have its key and the menu alone of a caption, and all of a kind that is based on one', async () => {
+  it('have nothing that a paragraph begins with of a caption, and the menus alone of a kind of words', async () => {
     const p = await aDocument();
     const own = p.createPassageKind({ name: 'Map', family: 'paragraph', basedOn: 'caption' })!;
     const begins = (kind: string) => {
       show(KindRows, { project: p, at: PROJECT, kind, said: kindSaid(p, PROJECT, kind) });
-      const there = ['begins', 'key', 'menu'].filter((row) =>
-        document.querySelector(`[data-kind-${row}]`),
-      );
+      const there = ['begins', 'key'].filter((row) => document.querySelector(`[data-kind-${row}]`));
+      const ticks = [...document.querySelectorAll<HTMLElement>('[data-kind-said]')];
       clear();
-      return there;
+      return [...there, ...ticks.map(({ dataset }) => dataset.kindSaid)];
     };
-    expect(begins('caption')).toEqual(['key', 'menu']);
-    expect(begins('table-caption')).toEqual(['key', 'menu']);
-    expect(begins(own)).toEqual(['begins', 'key', 'menu']);
+    const ticks = ['printed', 'asWritten', 'menu', 'wordsMenu'];
+    expect(begins('caption')).toEqual(['key', ...ticks]);
+    expect(begins('table-caption')).toEqual(['key', ...ticks]);
+    expect(begins(own)).toEqual(['begins', 'key', ...ticks]);
+    expect(begins('title')).toEqual(['menu', 'wordsMenu']);
   });
 });

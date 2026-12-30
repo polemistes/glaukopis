@@ -81,6 +81,8 @@
         "indentStart": 115.2,
         "indentEnd": 136.8,
         "withNext": true,
+        "signBefore": "(",
+        "signAfter": ")",
         "indentHanging": 7.2,
         "before": 0,
         "after": 0,

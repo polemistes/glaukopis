@@ -838,11 +838,9 @@ body.dragging * {
 /* The end of a paragraph of a text: not of a name, a caption or a cell of a
    table. Not where the paragraph ends in the break the editor keeps in an
    empty one, or after a break within it: the sign would stand on a line of
-   its own there, and ::before is the bullet's and the kind's. Nor in a
-   parenthetical, which ends in its parenthesis. */
-:root[data-marks='on']
-  .prose.body
-  p:not(td p, th p, figure p, [data-kind='parenthetical'], [data-blank])::after {
+   its own there, and ::before is the bullet's and the kind's. A kind that has a
+   sign after its words ends in that (editor/base/kinds.ts). */
+:root[data-marks='on'] .prose.body p:not(td p, th p, figure p, [data-blank])::after {
   content: '¶';
   display: inline-block;
   width: 0;
@@ -1767,13 +1765,6 @@ span.math.selected {
 }
 
 /* A screenplay: each paragraph a part of the script, set as scripts are. */
-.prose p[data-kind='parenthetical']::before {
-  content: '(';
-}
-/* Not in an empty one, where it would stand on a line of its own. */
-.prose p[data-kind='parenthetical']:not(:has(> br.ProseMirror-trailingBreak), [data-blank])::after {
-  content: ')';
-}
 .prose p[data-kind='character'] + p[data-kind='dialogue'],
 .prose p[data-kind='parenthetical'] + p[data-kind='dialogue'],
 .prose p[data-kind='dialogue'] + p[data-kind='parenthetical'] {

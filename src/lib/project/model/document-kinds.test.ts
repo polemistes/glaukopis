@@ -117,7 +117,11 @@ describe('the kinds of a document', () => {
       p.passageKinds[0],
     ]);
     expect(p.node(chapter)!.words).toBe(0);
-    expect([ordinaryKindAt(p, chapter), ordinaryKindAt(p, one)]).toEqual(['speech', 'text']);
+    // The ordinary one is a kind that the document has: *speech* it has not.
+    expect(ordinaryKindAt(p, chapter)).toBe('text');
+    p.sayDesign(chapter, { ordinary: 'aside' });
+    expect([ordinaryKindAt(p, chapter), ordinaryKindAt(p, one)]).toEqual(['aside', 'text']);
+    expect(kindsAt(p, chapter)[0]).toMatchObject({ id: 'aside', ordinary: true });
     p.sayDesign(chapter, { ordinary: null, [`kinds/${letter}/name`]: 'Epistle' });
     expect(ordinaryKindAt(p, chapter)).toBe('text');
     // Of one that both have, the design's holds.
@@ -127,6 +131,19 @@ describe('the kinds of a document', () => {
     // What it holds is not read while it says that it is of another type.
     p.setDocument(chapter, { template: 'letter' });
     expect(kindsAt(p, chapter).map(({ id }) => id)).toEqual([letter]);
+  });
+
+  it('are of words alone where they stand in the menu of those and not in that of paragraphs', () => {
+    const { p, one } = project();
+    const cry = p.createPassageKind({ name: 'Cry', family: 'words', basedOn: '' })!;
+    p.sayDesign(PROJECT, { 'kinds/foreign/name': 'Foreign', 'kinds/foreign/wordsMenu': true });
+    const families = () =>
+      ['foreign', cry].map((id) => kindsAt(p, one).find((k) => k.id === id)?.family);
+    expect(families()).toEqual(['words', 'words']);
+    p.sayDesign(PROJECT, { 'kinds/foreign/menu': true, [`kinds/${cry}/menu`]: true });
+    expect(families()).toEqual(['paragraph', 'paragraph']);
+    p.sayDesign(PROJECT, { 'kinds/foreign/menu': false, [`kinds/${cry}/menu`]: undefined });
+    expect(families()).toEqual(['words', 'words']);
   });
 
   it('are those that a type which comes with Glaukopis brings, once the document is given it', () => {

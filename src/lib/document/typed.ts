@@ -117,7 +117,7 @@ export const KINDS_SAID = {
     ]),
   ),
   styles: Object.fromEntries(
-    KINDS.filter(({ hasSign }) => hasSign).map(({ id }) => [id, { sign: '* * *' }]),
+    KINDS.filter(({ sign }) => sign).map(({ id, sign }) => [id, { sign }]),
   ),
 };
 

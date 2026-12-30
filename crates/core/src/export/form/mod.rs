@@ -82,6 +82,10 @@ pub struct Set {
     pub sign: String,
     /// The room between that and the text.
     pub sign_room: f64,
+    /// What stands before the first of the words of a paragraph, and after the last, with the quotation marks of the language
+    /// in it already.
+    pub sign_before: String,
+    pub sign_after: String,
     /// What comes after it begins on its last line, so far from where that ends.
     pub run_in: Option<f64>,
 }
@@ -131,6 +135,8 @@ impl Default for Set {
             orphans: 0,
             sign: String::new(),
             sign_room: 0.0,
+            sign_before: String::new(),
+            sign_after: String::new(),
             run_in: None,
         }
     }
@@ -328,6 +334,8 @@ pub struct Kind {
     pub style_of_words: String,
     pub words_set: Set,
     pub set: Set,
+    /// What stands about each stretch of words of it, before them and after.
+    pub about_words: [String; 2],
     /// Whether its style is called what the document calls the kind, and is not known to these files by its id.
     pub own: bool,
 }
@@ -666,6 +674,8 @@ pub struct Form {
     pub plain_numbers: bool,
     pub title_page: TitlePage,
     pub kinds: HashMap<String, Kind>,
+    /// The id of the ordinary kind of the document.
+    pub ordinary_kind: String,
     /// What elements that are typeset by themselves too have of kinds that the document has not ([`There::kinds`]).
     pub kinds_within: Vec<HashMap<String, Kind>>,
     /// The styles that the text of some elements has, by the name of each in the design.
@@ -776,7 +786,13 @@ impl Form {
 
     /// What the style of the ordinary kind is called in Word and Writer.
     pub fn ordinary(&self) -> &str {
-        self.kinds.get(crate::document::kinds::ordinary_kind()).map_or("Text", |kind| kind.style.as_str())
+        self.kinds.get(&self.ordinary_kind).map_or("Text", |kind| kind.style.as_str())
+    }
+
+    /// Whether a paragraph of a kind is one of the running text in the files that know kinds by their ids: of the ordinary
+    /// kind, where that is none that is put there in a way of its own.
+    pub fn is_running_text(&self, kind: &str) -> bool {
+        kind == self.ordinary_kind && self.kinds.get(kind).is_none_or(|kind| kind.base == "text")
     }
 
     /// The styles of the captions: of what the writer says of an image or an equation, and of a table, and of every kind that

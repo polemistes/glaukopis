@@ -36,11 +36,12 @@ import {
 } from 'prosemirror-state';
 import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
-import { ordinaryKind, pointOf, type BasedKind } from '$lib/project/model/families';
+import { pointOf, type BasedKind } from '$lib/project/model/families';
 import { changedRanges } from './changes';
 import { inParagraph } from './in-paragraph';
 import { numberingsParted } from './numberings-parted';
 import { kindOfNode, linesOfNode, markLine, marksAnything, type LineAt } from './shape';
+import { ordinaryOf } from './ordinary';
 
 /** The paragraph a place is in, with where it begins, its lines, and the line the place is in; nothing outside a paragraph. */
 export function lineAtPos(
@@ -92,13 +93,14 @@ export const enterKey: Command = (state, dispatch) => {
   const { $from, $to } = selection;
   if (!$from.sameParent($to) || $from.parent.type.name !== 'paragraph') return false;
   const paragraph = $from.parent;
-  if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== ordinaryKind()) {
+  const ordinary = ordinaryOf(state);
+  if (selection.empty && emptyParagraph(paragraph) && kindOfNode(paragraph) !== ordinary) {
     if (dispatch)
       dispatch(
         state.tr
           .setNodeMarkup($from.before(), undefined, {
             ...paragraph.attrs,
-            kind: ordinaryKind(),
+            kind: ordinary,
             indent: 0,
             new: null,
             done: null,

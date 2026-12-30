@@ -23,11 +23,13 @@ use crate::read::design::{
     Captions, Contents, Design, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together, step_of,
 };
 use crate::read::reading::{Element, Item, Lane};
-use crate::read::settings::{Begins, Look, Said};
+use crate::read::settings::{Begins, Look, SIGNS_ABOUT, Said};
 use crate::read::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use crate::read::standing::Standing;
 use crate::set::book::Book;
-use glaukopis_document::kinds::ordinary_kind;
+use crate::set::source::Kind;
+use glaukopis_document::Step;
+use glaukopis_document::kinds::{self, ordinary_in};
 
 /// What all that can be said is asked of.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -81,12 +83,12 @@ pub enum OfLevel {
 
 impl OfLevel {
     /// The name of the style that is said of it.
-    pub fn style(self, id: &str, design: &Design) -> String {
+    pub fn style(self, id: &str, design: &Design, own: &[glaukopis_document::kinds::OwnKind]) -> String {
         match self {
             OfLevel::Number => format!("heading-{id}-sign"),
             OfLevel::Name => format!("heading-{id}"),
-            OfLevel::After => format!("{}-after-heading-{id}", ordinary_kind()),
-            OfLevel::Text => design.part([id]).text.unwrap_or_else(|| ordinary_kind().into()),
+            OfLevel::After => format!("{}-after-heading-{id}", ordinary_in(own)),
+            OfLevel::Text => design.part([id]).text.unwrap_or_else(|| ordinary_in(own).into()),
             OfLevel::Entry => format!("contents-{id}"),
         }
     }
@@ -125,6 +127,30 @@ pub fn said_of<T: Serialize>(of: &T) -> Said {
 
 /// What can be said of the thing that is asked about, and what it comes to.
 pub fn everything(book: &Book, asked: &AskedOf) -> Option<LookTold> {
+    let mut told = told_of(book, asked)?;
+    if !has_words_about(book, asked) {
+        SIGNS_ABOUT.iter().for_each(|name| _ = told.look.remove(*name));
+    }
+    Some(told)
+}
+
+/// Whether what stands about words is anything to what is asked about: to a paragraph as a whole, and to a kind; not to
+/// some words where they stand, which have it from their kind.
+fn has_words_about(book: &Book, asked: &AskedOf) -> bool {
+    let (design, own) = (&book.design, &book.flow.read.own);
+    match asked {
+        AskedOf::Thing(Asked { kind, style, spot, letter, cell, .. }) => {
+            let is_made = spot.place.steps.iter().any(|step| matches!(step, Step::Made(_) | Step::Number));
+            let is_text = matches!(kind, Kind::Text | Kind::Note) && design.has_words_about(style, own);
+            !letter && !is_made && (is_text || cell.is_some())
+        }
+        AskedOf::Kind { style } => design.has_words_about(style, own),
+        AskedOf::Level { look, .. } => !matches!(look, OfLevel::Number | OfLevel::Entry),
+        AskedOf::Page { .. } | AskedOf::Box { .. } | AskedOf::Document { .. } => true,
+    }
+}
+
+fn told_of(book: &Book, asked: &AskedOf) -> Option<LookTold> {
     match asked {
         AskedOf::Thing(asked) => look(book, asked),
         AskedOf::Page { page } => of_page(book, *page),
@@ -275,7 +301,13 @@ fn of_all_pages(design: &Design, name: &str) -> BTreeMap<String, Value> {
 /// What is said of it is said of its style, for the whole document.
 fn of_kind(book: &Book, style: &str) -> LookTold {
     let design = &book.design;
-    let said = design.of_kind(style, &book.flow.read.own);
+    let own = &book.flow.read.own;
+    let mut said = design.of_kind(style, own);
+    if kinds::is_of_words(style, own) {
+        // Of the text about them they have nothing that stands about words.
+        let about = SIGNS_ABOUT.into_iter().zip(design.about_words(style, own));
+        said.extend(about.map(|(name, sign)| (name.to_owned(), sign.into())));
+    }
     let mut told = LookTold {
         look: said_of(&design.look(&said)),
         path: Some(format!("styles/{}", step_of(style))),
@@ -318,8 +350,8 @@ fn tell_of_style(
 fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
     let design = &book.design;
     let own = &book.flow.read.own;
-    let name = OfLevel::Name.style(id, design);
-    let style = of.style(id, design);
+    let name = OfLevel::Name.style(id, design, own);
+    let style = of.style(id, design, own);
     let said = match of {
         OfLevel::Name => design.paragraph(&name, 0, own),
         OfLevel::Text => design.paragraph(&style, 0, own),
@@ -334,7 +366,7 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
             said
         }
         OfLevel::After => {
-            let mut said = design.paragraph(ordinary_kind(), 0, own);
+            let mut said = design.paragraph(ordinary_in(own), 0, own);
             design.words(&mut said, &style, own);
             said
         }

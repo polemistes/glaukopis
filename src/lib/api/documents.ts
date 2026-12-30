@@ -64,6 +64,8 @@ export interface OwnKind {
   printed?: boolean;
   /** Whether every space and sign of it stays as it is typed, and nothing typed or pasted in it is made into anything else. */
   asWritten?: boolean;
+  /** It is the ordinary kind of the document: said of one in the list, and of none where that is `text`. */
+  ordinary?: boolean;
 }
 
 export interface ExportSection {

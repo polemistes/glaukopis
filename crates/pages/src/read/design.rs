@@ -32,7 +32,7 @@ use super::colour;
 use super::counting::Sign;
 use super::fonts;
 use super::scripts::{FontSaid, is_font_with_scripts};
-use super::settings::{Look, Said, asked, more, over, scale_of};
+use super::settings::{Look, SIGNS_ABOUT, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use super::standing::FIGURE;
 use glaukopis_document::NotePlace;
@@ -111,7 +111,8 @@ pub struct Design {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub kinds: BTreeMap<String, KindSaid>,
     /// The id of the ordinary kind of the document: what a paragraph is where nothing else is said. Where nothing is said
-    /// here, or a change of the writer's says null, it is `text`. Nothing here asks it.
+    /// here, or a change of the writer's says null, it is `text`. The window reads it, and says it in the list of kinds that
+    /// it hands over (`OwnKind::ordinary`), which is asked here.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ordinary: Option<String>,
     /// The spine of the book that a cover is for, which a panel of its pages can be.
@@ -739,6 +740,40 @@ impl Design {
         for name in self.chain(style, own).iter().rev() {
             self.lay(under, name);
         }
+    }
+
+    /// What stands about the words of a kind, before them and after, as the style of the kind says it or one that it is based
+    /// on: nothing of the text that they stand in.
+    pub fn about_words(&self, style: &str, own: &[OwnKind]) -> [&str; 2] {
+        let chain = self.chain(style, own);
+        let said =
+            |name: &str| chain.iter().find_map(|style| self.styles.get(style)?.get(name)).and_then(Value::as_str);
+        SIGNS_ABOUT.map(|name| said(name).unwrap_or_default())
+    }
+
+    /// Whether what a look says stands about words (`signBefore`) is anything to a style: to every kind, and to every other
+    /// style that a paragraph can be of, but for the lines that the program makes itself, as those of a contents and of a
+    /// title page; and not to a mark, a sign, or a thing that has no words.
+    pub fn has_words_about(&self, style: &str, own: &[OwnKind]) -> bool {
+        const NOT: [&str; 11] = [
+            "contents",
+            "list-of-figures",
+            "list-of-tables",
+            "half-title",
+            BYLINE,
+            "keywords",
+            "reference",
+            "notes-title",
+            "notes-name",
+            "figure",
+            "table",
+        ];
+        let of = style.split_once("-after-").map_or(style, |(of, _)| of);
+        let is_of = |name: &str| of.strip_prefix(name).is_some_and(|rest| rest.is_empty() || rest.starts_with('-'));
+        // *Table caption* is a kind of its own, whatever its id begins with.
+        let is_kind = kinds::is_there(of, own);
+        let is_made = NOT.into_iter().any(is_of) || of == "equation" || is_of("title-page") && of != "title-page";
+        is_kind || !(is_made || of.ends_with("-sign") || OF_WORDS.contains(&of))
     }
 
     /// All that is said of a kind by itself: a kind of paragraph as a paragraph

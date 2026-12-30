@@ -5,8 +5,8 @@
  *
  * What a text is belongs to no document, and every text can have it: a point of a list (`pointOf`), and a caption with what
  * that begins with (`captionSide`, `CAPTION_NUMBER`). A kind can be based on one of these, and is then such a one with a name
- * and a look of its own. One kind of a document is the ordinary one (`ordinaryKind`): what a paragraph is where nothing else is
- * said, and what one is taken as whose kind the document does not have (`kindHere`). It keeps what it was called.
+ * and a look of its own. One kind of a document is the ordinary one, which its list says (`ordinaryIn`): what a paragraph is where
+ * nothing else is said, and what one is taken as whose kind the document does not have (`kindHere`). It keeps what it was called.
  *
  * A document says of a kind whether it is printed and whether it is kept as written. A kind that is based on another has what
  * that one says until it says otherwise, and one that is based on nothing has nothing from any other. Whether a kind is counted
@@ -18,11 +18,7 @@
 
 import type { KindFamily } from '$lib/api/documents';
 
-/**
- * What a paragraph is where nothing else is said: the first of a new text, the one that Enter makes of an empty paragraph
- * of another kind, and one of a kind that the document does not have. Whoever needs one asks which it is, and nothing else is
- * special about it.
- */
+/** The ordinary kind of a document that says none, and of a text that is in none. Whoever knows the document asks `ordinaryIn`. */
 export const ordinaryKind = (): string => 'text';
 
 /** As much of a kind in the list of a document as is asked for here: what it is based on, and what is said of it itself. */
@@ -39,9 +35,19 @@ export interface BasedKind {
    * it is made into anything else. It is not so where nobody says it.
    */
   asWritten?: boolean;
-  /** Whether a paragraph of it that has no words prints a sign, as a break does: its look says so (`document-kinds.ts`). */
-  hasSign?: boolean;
+  /** The sign that a paragraph of it prints where it has no words, as a break does: its look says it (`document-kinds.ts`). */
+  sign?: string;
+  /** It is the ordinary kind of the document. Said of one in a list, and of none where that is the one of `ordinaryKind`. */
+  ordinary?: boolean;
 }
+
+/**
+ * The ordinary kind of a document by its list: what a paragraph is where nothing else is said, as the first of a new text, the
+ * one that Enter makes of an empty paragraph of another kind, and one of a kind that the document does not have. Nothing else
+ * is special about it.
+ */
+export const ordinaryIn = (own: readonly BasedKind[]): string =>
+  own.find(({ ordinary }) => ordinary)?.id ?? ordinaryKind();
 
 // ---- what every text can have ----
 
@@ -77,11 +83,11 @@ const kindIn = (id: string, own: readonly BasedKind[]) => own.find((kind) => kin
 
 /** Whether a document has a kind, `own` being its list: one of that, or what every text can have. */
 export const isThere = (id: string, own: readonly BasedKind[] = []): boolean =>
-  id === ordinaryKind() || OF_ANY_TEXT.includes(id) || !!kindIn(id, own);
+  OF_ANY_TEXT.includes(id) || !!kindIn(id, own) || id === ordinaryIn(own);
 
 /** As which kind a paragraph of a kind is taken: that one, or the ordinary one where the document does not have it. */
 export const kindHere = (id: string, own: readonly BasedKind[] = []): string =>
-  isThere(id, own) ? id : ordinaryKind();
+  isThere(id, own) ? id : ordinaryIn(own);
 
 /** The ids from a kind through what each is based on, the nearest first. One that comes back to itself ends there. */
 export function wayOf(id: string, own: readonly BasedKind[] = []): string[] {
@@ -116,8 +122,14 @@ export const isDraft = (id: string, own: readonly BasedKind[] = []): boolean =>
   said('printed', id, own) === false;
 
 /** Whether a paragraph of a kind prints something where it has no words, and so is not empty. */
+/** What a paragraph of a kind prints where it has no words, by what the kind is based on where nothing is said of it. */
+export const signOf = (id: string, own: readonly BasedKind[]): string | undefined =>
+  wayOf(id, own)
+    .map((one) => kindIn(one, own)?.sign)
+    .find(Boolean);
+
 export const hasSign = (id: string, own: readonly BasedKind[] = []): boolean =>
-  !!kindIn(kindHere(id, own), own)?.hasSign;
+  !!kindIn(kindHere(id, own), own)?.sign;
 
 /** Whether a kind is of words alone, and no paragraph is of it. */
 export const isOfWords = (id: string, own: readonly BasedKind[] = []): boolean =>

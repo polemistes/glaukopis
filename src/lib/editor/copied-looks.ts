@@ -11,14 +11,14 @@
 
 import type { DesignShown } from '$lib/api/design';
 import {
+  kindHere,
   ordinaryKind,
   POINT_KINDS,
   pointOf,
-  wayOf,
   type BasedKind,
 } from '$lib/project/model/families';
 import { formOf } from '$lib/project/model/points';
-import { kindLook, quotesIn } from './base/kinds';
+import { kindLook, signsIn } from './base/kinds';
 
 /** What is asked of a document to show others what is copied of it. */
 export interface Shown {
@@ -48,6 +48,12 @@ function aside(doc: Document, words: string): HTMLElement {
   span.setAttribute('data-for-others', '');
   span.textContent = words;
   return span;
+}
+
+/** Puts about the words of an element what the look of its kind says stands there. */
+function signs(el: Element, [before, after]: readonly [string, string]) {
+  if (before) el.prepend(aside(el.ownerDocument, before));
+  if (after) el.append(aside(el.ownerDocument, after));
 }
 
 /** Has what stands in an element look so, by a style that Glaukopis does not read as marks. */
@@ -183,10 +189,7 @@ export function showToOthers(
   each('span.kind[data-kind]', (el) => {
     const id = el.getAttribute('data-kind')!;
     dress(el, kindLook(id, 'words', own, design?.kinds).words);
-    if (!wayOf(id, own).includes('mention')) return;
-    const [open, close] = quotesIn(language);
-    el.prepend(aside(doc, open));
-    el.append(aside(doc, close));
+    signs(el, signsIn(design?.kinds[id], language));
   });
   each('span.place-number[data-numbering]', (el) => {
     if (!el.firstChild) return;
@@ -216,6 +219,7 @@ export function showToOthers(
       design?.kinds,
       steps * (design?.step || 18),
     );
+    if (el.textContent?.trim()) signs(el, signsIn(design?.kinds[kindHere(id, own)], language));
     dress(el, words);
     if (!isHeld) style(el, block);
     if (pointOf(id, own) === 'tick')

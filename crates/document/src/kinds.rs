@@ -11,7 +11,7 @@
 //! **No kind comes with the program.** A document has the kinds that it is handed over with ([`OwnKind`]), each of which
 //! says whether it is printed and whether it is kept as written, or has that from the kind that it is based on ([`facts`]).
 //! A paragraph of a kind that the document does not have is taken as one of the ordinary kind ([`here`]), which every
-//! document has ([`ordinary_kind`]): what a paragraph is where nothing else is said. Whoever asks something of a kind asks
+//! document has ([`ordinary_in`]): what a paragraph is where nothing else is said. Whoever asks something of a kind asks
 //! it here and not by its name, so that a kind is what is said of it. What files of other kinds ask of a few of them by
 //! their ids lies with those (`crates/core/src/written/kinds.rs`).
 //!
@@ -53,6 +53,9 @@ pub struct OwnKind {
     /// it is made into anything else.
     #[serde(deserialize_with = "sound", skip_serializing_if = "Option::is_none")]
     pub as_written: Option<bool>,
+    /// It is the ordinary kind of the document ([`ordinary_in`]): said of one kind of a list, or of none.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ordinary: bool,
 }
 
 /// The kinds of what is said of something beside it: after an image or an equation, and before a table.
@@ -88,16 +91,28 @@ impl Point {
     }
 }
 
-/// The kind of a paragraph where nothing else is said: of one that says none, and as which one is taken whose kind is not
-/// known.
+/// The ordinary kind of a document that says of no other that it is: the kind of a paragraph that says none.
 pub const fn ordinary_kind() -> &'static str {
     "text"
 }
 
-/// What every text can have, whatever kinds its document has: an ordinary paragraph, a point of a list, a caption and what
-/// that begins with.
-pub fn is_of_any_text(id: &str) -> bool {
-    id == ordinary_kind() || id == CAPTION_NUMBER || is_caption(id) || Point::of(id).is_some()
+/// The ordinary kind of a document: what a paragraph is where nothing else is said, and as which one is taken whose kind the
+/// document does not have.
+pub fn ordinary_in(own: &[OwnKind]) -> &str {
+    own.iter().find(|kind| kind.ordinary).map_or(ordinary_kind(), |kind| &kind.id)
+}
+
+/// The kinds of a document and after them those that an element has besides, whose own document is another: which is its
+/// ordinary one, the document says, and not that element.
+pub fn with_more(own: &[OwnKind], more: &[OwnKind]) -> Vec<OwnKind> {
+    let more = more.iter().map(|kind| OwnKind { ordinary: false, ..kind.clone() });
+    own.iter().cloned().chain(more).collect()
+}
+
+/// What every text can have, whatever kinds its document has besides: its ordinary paragraph, a point of a list, a caption
+/// and what that begins with.
+pub fn is_of_any_text(id: &str, own: &[OwnKind]) -> bool {
+    id == ordinary_in(own) || id == CAPTION_NUMBER || is_caption(id) || Point::of(id).is_some()
 }
 
 fn is_caption(id: &str) -> bool {
@@ -111,13 +126,13 @@ fn said<'a>(id: &str, own: &'a [OwnKind]) -> Option<&'a OwnKind> {
 
 /// The kind that a paragraph is taken as: the one that it says, where the document has it or every text does, else the
 /// ordinary one. What it was called it keeps, so that it is right again where the kind comes.
-pub fn here<'a>(id: &'a str, own: &[OwnKind]) -> &'a str {
-    if is_there(id, own) { id } else { ordinary_kind() }
+pub fn here<'a>(id: &'a str, own: &'a [OwnKind]) -> &'a str {
+    if is_there(id, own) { id } else { ordinary_in(own) }
 }
 
 /// Whether a document has a kind, or every text does.
 pub fn is_there(id: &str, own: &[OwnKind]) -> bool {
-    is_of_any_text(id) || said(id, own).is_some()
+    is_of_any_text(id, own) || said(id, own).is_some()
 }
 
 /// Whether a kind is one of words, by the list of the document.
@@ -159,12 +174,6 @@ pub fn facts(id: &str, own: &[OwnKind]) -> Facts {
     }
 }
 
-/// Whether a kind is one that is asked for by its id, or is based on it. For the quotation marks about words that are
-/// mentioned alone, until the look of a kind says what stands about its words.
-pub fn rests_on(id: &str, own: &[OwnKind], of: &str) -> bool {
-    way_of(id, own).any(|id| id == of)
-}
-
 /// Which sort of point of a list a paragraph of a kind is; nothing where it is none.
 pub fn point_of(kind: &str, own: &[OwnKind]) -> Option<Point> {
     way_of(kind, own).find_map(Point::of)
@@ -188,7 +197,17 @@ struct Quotes {
     marks: (String, String),
 }
 
-/// The quotation marks of a language, for a word that is mentioned: those of the entry that is the nearest to it in
+/// What the look of a kind says for the quotation mark of the language of the text, before its words or after them.
+const QUOTATION_MARK: &str = "@quotation-mark";
+
+/// What a look says that stands before the words of something, or after them, as it is drawn: as it is written, but for the
+/// quotation mark of the language of the text.
+pub fn about_words(said: &str, is_after: bool, language: Option<&str>) -> String {
+    let (open, close) = quotes(language);
+    said.replace(QUOTATION_MARK, if is_after { close } else { open })
+}
+
+/// The quotation marks of a language: those of the entry that is the nearest to it in
 /// `quotes.json`, `pt-BR` before `pt`. The window reads the same file (`src/lib/editor/base/kinds.ts`).
 pub fn quotes(language: Option<&str>) -> (&'static str, &'static str) {
     static ALL: LazyLock<Vec<Quotes>> =
@@ -260,7 +279,6 @@ mod tests {
             assert_eq!(of(id), nothing, "{id}");
         }
         assert!(is_draft("whisper", &own) && !is_draft("shout", &own) && is_as_written("code", &own));
-        assert!(rests_on("listing", &own, "code") && !rests_on("text", &own, "code"));
     }
 
     #[test]
@@ -275,6 +293,18 @@ mod tests {
         assert_eq!(["verse", "list"].map(|id| here(id, &[])), ["text"; 2]);
         assert_eq!(["nothing", "odd", "text"].map(|id| is_draft(id, &own)), [true; 3]);
         assert!(!is_draft("quote", &own), "one that is based on nothing has nothing from any other");
+        // Where the document has another ordinary kind, `text` is a kind as any other, which it may not have.
+        let speech = [OwnKind { ordinary: true, as_written: Some(true), ..k("speech", "") }, k("quote", "gone")];
+        assert_eq!(
+            ["text", "nothing", "quote", "item"].map(|id| here(id, &speech)),
+            ["speech", "speech", "quote", "item"]
+        );
+        assert!(
+            is_as_written("text", &speech) && is_as_written("quote", &speech),
+            "what is based on none that is there"
+        );
+        // What an element has besides, whose own document is another, is no ordinary kind here.
+        assert_eq!(ordinary_in(&with_more(&own, &speech)), "text");
         let words = [OwnKind { family: Family::Words, ..k("term", "") }];
         assert_eq!(
             ["term", CAPTION_NUMBER, "text", "nothing"].map(|id| is_of_words(id, &words)),
@@ -299,6 +329,8 @@ mod tests {
 
     #[test]
     fn the_quotes_of_languages() {
+        let about = [false, true].map(|is_after| about_words("(@quotation-mark @page", is_after, Some("nb")));
+        assert_eq!(about, ["(« @page", "(» @page"], "nothing else that is written there is looked up");
         assert_eq!(quotes(Some("en-GB")), ("“", "”"));
         assert_eq!(quotes(Some("nb")), ("«", "»"));
         assert_eq!(quotes(Some("de-DE")), ("„", "“"));

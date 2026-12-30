@@ -121,7 +121,10 @@ pub fn over(under: &mut Said, said: &Said) {
 /// What is said of a paragraph as a whole by these names is another thing
 /// than what is said of some words by them, or is of no words at all: so a
 /// word has it only where it is said of that.
-pub const OF_A_WHOLE: [&str; 3] = ["together", "withNext", "divided"];
+pub const OF_A_WHOLE: [&str; 5] = ["together", "withNext", "divided", SIGNS_ABOUT[0], SIGNS_ABOUT[1]];
+
+/// The settings for what stands about the words of a paragraph, or of a stretch of words of one kind: before, and after.
+pub const SIGNS_ABOUT: [&str; 2] = ["signBefore", "signAfter"];
 
 /// How letters are capitals.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -375,6 +378,10 @@ pub struct Look {
     /// every page. It is no setting.
     #[serde(skip)]
     pub closer: bool,
+    /// What stands before the first of its words, after any sign or number, and after the last of them: drawn, and no part of
+    /// the text. `@quotation-mark` is that of the language of the text for the side ([`SIGNS_ABOUT`]).
+    pub sign_before: String,
+    pub sign_after: String,
     /// The sign has a number in it, which counts. Where it has none, or is
     /// not to be shown, a heading has no sign.
     pub numbered: bool,
@@ -496,6 +503,8 @@ impl Default for Look {
             sign_apart: false,
             sign_over: false,
             sign_first: false,
+            sign_before: String::new(),
+            sign_after: String::new(),
             closer: false,
             numbered: false,
             fits: false,

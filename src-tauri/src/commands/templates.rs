@@ -3,22 +3,30 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
-use glaukopis_core::templates::{KindsOfType, Template, TemplateSummary};
+use glaukopis_core::templates::{KindsOfType, Template, TemplateSummary, Templates};
 
 use crate::error::CommandResult;
 use crate::state::AppState;
 
+/// The document types: those of the application, or of the window of a note, which has these and nothing else of the application.
+fn types<T>(app: &AppHandle, asked: impl FnOnce(&Templates) -> T) -> T {
+    match app.try_state::<AppState>() {
+        Some(state) => asked(&state.templates),
+        None => asked(&app.state::<Templates>()),
+    }
+}
+
 #[tauri::command(async)]
-pub fn templates_list(state: State<'_, AppState>) -> CommandResult<Vec<TemplateSummary>> {
-    Ok(state.templates.list())
+pub fn templates_list(app: AppHandle) -> CommandResult<Vec<TemplateSummary>> {
+    Ok(types(&app, Templates::list))
 }
 
 /// The kinds of paragraph and of words that each type brings, with how they look.
 #[tauri::command(async)]
-pub fn templates_kinds(state: State<'_, AppState>) -> CommandResult<Vec<KindsOfType>> {
-    Ok(state.templates.kinds())
+pub fn templates_kinds(app: AppHandle) -> CommandResult<Vec<KindsOfType>> {
+    Ok(types(&app, Templates::kinds))
 }
 
 #[tauri::command(async)]

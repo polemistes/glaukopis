@@ -37,6 +37,8 @@ import { sayFontFor } from '$lib/document/fonts-said';
 import { familyKey } from '$lib/fonts/fonts.svelte';
 import { familyOf } from '$lib/fonts/said';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
+import { bringAlong } from '$lib/project/model/changing/kinds-moved';
+import { kindsLacked } from '$lib/project/model/document-kinds';
 import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
@@ -127,7 +129,7 @@ import {
   type BoxesOfText,
   type Kept,
 } from './through/all-boxes';
-import type { About } from './told';
+import { kindTaken, type About } from './told';
 import { optionChanged } from './choosing/changing.svelte';
 import { facedBy } from './sides';
 import { comesAgain, holdOnAll } from './boxes/again';
@@ -1623,7 +1625,9 @@ export class Adjusting {
         for (const name of namesOf(say)) changes[name] = said[name];
         Object.assign(changes, this.#letGoInBoxes(place, say));
       }
-      sayDesignIn(project, this.#at, this.#fromHere(place, changes), this.#keeps(place));
+      const kept = this.#keeps(place);
+      this.#bringKinds(changes, kept ?? this.#at);
+      sayDesignIn(project, this.#at, this.#fromHere(place, changes), kept);
     }
     for (const { dial, saying } of all)
       if (dial.printed)
@@ -1645,6 +1649,26 @@ export class Adjusting {
         this.#writeAt(other, this.#madeAt(other, this.#now?.map), says, names, around);
       }
     }
+  }
+
+  /**
+   * A kind that only the chapter on the page has, which is typeset by itself, comes into the whole with all that it is there
+   * as something is said of how it looks for more than that chapter, in an element (`kept`): what the whole says of a kind
+   * that it lacks holds nowhere.
+   */
+  #bringKinds(changes: Readonly<Record<string, unknown>>, kept: string) {
+    const [project, at] = [this.#project, this.#at];
+    const element = this.#now?.way.thing?.place.element;
+    const lacked = element ? kindsLacked(project, at, element) : [];
+    if (!lacked.length || project.pathTo(kept).includes(project.pagesOf(element!))) return;
+    const kinds = Object.entries(changes).flatMap(([path, value]) => {
+      const [part, style] = path.split('/').map(fromStep);
+      const kind =
+        part === 'styles' && value !== undefined && kindTaken(this.about, style, element);
+      return kind && lacked.some(({ id }) => id === kind) ? [kind] : [];
+    });
+    if (kinds.length)
+      bringAlong(project, at, new Map([[project.pagesOf(element!), new Set(kinds)]]));
   }
 
   /** The other paragraphs that what is marked goes over, than the one that the cursor is in. */

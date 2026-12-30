@@ -143,6 +143,22 @@ describe('a sign', () => {
     expect(one('.face .sign').textContent).toBe('None');
   });
 
+  it('that stands about words has its spaces, and the quotation mark of the language of the text', async () => {
+    const { told } = show(SignField, {
+      value: '@quotation-mark',
+      words: { 'quotation-mark': '«' },
+      offered: ['@quotation-mark', '– '],
+      none: 'None',
+      exact: true,
+    });
+    expect(one('.face .sign').textContent).toBe('«');
+    await open();
+    say(named('Custom'), '« ');
+    say(named('Custom'), '–');
+    press(one('[data-sign="– "]'));
+    expect(told).toEqual(['« ', '–', '– ']);
+  });
+
   it('is never none where there is no word for that', async () => {
     const { told } = show(SignField, { value: '•', offered: ['•', '–'] });
     await open();

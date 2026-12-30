@@ -181,7 +181,8 @@
       "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
       "foreign": {"italic": true},
       "title": {"italic": true},
-      "term": {"italic": true}
+      "term": {"italic": true},
+      "mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

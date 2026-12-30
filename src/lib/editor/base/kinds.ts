@@ -17,8 +17,10 @@ import {
   isThere,
   kindHere,
   OF_ANY_TEXT,
+  ordinaryIn,
   ordinaryKind,
   POINT_KINDS,
+  pointOf,
   TABLE_CAPTION,
   wayOf,
   type BasedKind,
@@ -74,7 +76,7 @@ export function kindKeysOf(
   own: readonly BasedKind[] = [],
 ): Record<string, string> {
   const known = Object.entries(said ?? {}).filter(([, kind]) => isThere(kind, own));
-  return { ...Object.fromEntries(known), '0': ordinaryKind() };
+  return { ...Object.fromEntries(known), '0': ordinaryIn(own) };
 }
 
 /** The digit that gives a kind, among the keys of a type; nothing where none does. */
@@ -99,15 +101,13 @@ interface Cue {
   spaceBefore?: string;
   spaceAfter?: string;
   monospace?: boolean;
-  /** What stands in a paragraph that holds no text of its own: the sign of a break. */
-  text?: string;
 }
 
 /**
  * The cues by which the editor shows some kinds where one
  * writes, by where they stand and their room: these are the editor's own and
  * reach no document. Whether a kind is italic, bold, in capitals or in a
- * colour is not among them: that is the design's, and shown as each
+ * colour, and what stands about its words, is not among them: that is the design's, and shown as each
  * document's design says it (`kindsShownCss`). They go by the ids that these
  * kinds have in the document types that come with the program: a kind of a document has
  * those of its id, over those of the kinds it is based on (`kindsCss`), and one that is neither stands as text. A
@@ -156,7 +156,7 @@ const CUES: Record<string, Cue> = {
     firstLine: '0pt',
   },
   code: { monospace: true, lineSpacing: 1, align: 'left', size: 10.3, indentLeft: '16.5pt' },
-  break: { align: 'center', spaceBefore: '12pt', spaceAfter: '12pt', text: '* * *' },
+  break: { align: 'center', spaceBefore: '12pt', spaceAfter: '12pt' },
 };
 
 /** What some kinds have on screen beyond the measures, which a kind based on them has too. */
@@ -242,43 +242,30 @@ function declarations(look: Cue, family: KindFamily): string[] {
   return out;
 }
 
-/** The rules that set a kind on screen under its selector, from the cues it comes to and the kinds it has them through. */
+/** What stands in a paragraph and is none of its words: what the window draws beside it, and what an editor holds an empty one open by. */
+const NO_WORDS =
+  '.run-label, .numbering-turns, .linemark, .line-margin, .line-number, .place-number, .ProseMirror-separator, .ProseMirror-trailingBreak';
+/** A paragraph without words, in text that is drawn, where `data-blank` says that nothing stands after its last break, and in an editor. */
+const EMPTY = `:is(:empty, :is([data-blank], :has(> .ProseMirror-trailingBreak)):not(:has(> :not(${NO_WORDS}))))`;
+/** One whose last line has something in it: what stood after the words of another would be on a line of its own. */
+const ENDS_FULL = ':not([data-blank]):not(:has(> .ProseMirror-trailingBreak))';
+
+/** The rules that set a kind on screen under its selector, from the cues it comes to and the kinds it has them through; and what a paragraph of it prints where it has no words (`sign`). */
 function kindRules(
   selector: string,
   family: KindFamily,
   look: Cue,
   through: ReadonlySet<string>,
+  sign: string,
 ): string[] {
   const rules: string[] = [];
-  const words = family === 'words';
   const own = declarations(look, family);
   for (const base of through) if (CUES_MORE[base]) own.push(CUES_MORE[base]);
   if (own.length) rules.push(`${selector} { ${own.join(' ')} }`);
-  if (!words && look.text) {
-    // The sign of a break, drawn where the paragraph holds nothing: in text
-    // that is drawn, and in the editor, where an empty paragraph holds a
-    // line break and nothing else.
-    const sign = `content: "${css(look.text)}"; letter-spacing: 0.4em; color: var(--ink-3);`;
-    rules.push(`${selector}:empty::before { ${sign} }`);
-    // Also with the name of the kind beside it, or a numbering that is started there: `data-blank` says that nothing stands after its last break.
+  if (family === 'paragraph' && sign)
     rules.push(
-      `${selector}[data-blank]:not(:has(> :not(.run-label, .numbering-turns)))::before { ${sign} }`,
+      `${selector}${EMPTY}::before { content: "${css(sign)}"; letter-spacing: 0.4em; color: var(--ink-3); }`,
     );
-    rules.push(`${selector}:has(> .ProseMirror-trailingBreak:only-child)::before { ${sign} }`);
-  }
-  if (words && through.has('mention')) {
-    // A mentioned word stands in the quotation marks of the language of the
-    // text, which what holds the text has as `lang`, and not of its own. The
-    // pages have them from the same list, in which a tag comes after a shorter one of the same.
-    const inText = (tag: string) => selector.replace('.prose', `.prose:lang(${tag})`);
-    for (const { languages, marks } of quotes) {
-      const selectors = languages.length ? languages.map(inText) : [selector];
-      const said = marks.map((mark) => `"${css(mark)}"`).join(' ');
-      rules.push(`${selectors.join(', ')} { quotes: ${said}; }`);
-    }
-    rules.push(`${selector}::before { content: open-quote; }`);
-    rules.push(`${selector}::after { content: close-quote; }`);
-  }
   return rules;
 }
 
@@ -324,8 +311,17 @@ export function kindLook(
   return { block: block.join(' '), words: words.filter(Boolean).join(' ') };
 }
 
-/** The quotation marks a mentioned word stands in, in a text of this language. */
-export function quotesIn(language: string | null | undefined): readonly string[] {
+/** What stands about the words of a kind in a text of a language, before them and after, as it is read. */
+export function signsIn(
+  { signBefore = '', signAfter = '' }: ShownKind = {},
+  language: string | null | undefined,
+): [before: string, after: string] {
+  const [open, close] = quotesOf(language);
+  return [signBefore.replaceAll(QUOTATION_MARK, open), signAfter.replaceAll(QUOTATION_MARK, close)];
+}
+
+/** The quotation marks of a language. */
+export function quotesOf(language: string | null | undefined): readonly string[] {
   const tag = (language ?? '').toLowerCase();
   const is = (known: string) =>
     tag === known.toLowerCase() || tag.startsWith(`${known.toLowerCase()}-`);
@@ -341,13 +337,24 @@ const TEXTS = '.prose';
 /** The texts that stand outside the sides of a project, as a note and a card on a surface: each document has the kinds that it says, and these every one that there is. */
 export const TEXTS_ELSEWHERE = `${TEXTS}:where(:not([data-document] *))`;
 
-/** The selectors of a kind in some texts: of its paragraphs, but where it is of words alone, and of the words that are of it. None for an id that cannot stand in one. */
-function selectorsOf(kind: KindShown, texts: string): { of: KindFamily; selector: string }[] {
+/** The selectors of a kind in some texts: of its paragraphs, but where it is of words alone, and of the words that are of it. A paragraph of a kind that is not among `own` is of the ordinary one. None for an id that cannot stand in one. */
+function selectorsOf(
+  kind: KindShown,
+  own: readonly BasedKind[],
+  texts: string,
+): { of: KindFamily; selector: string }[] {
   const id = selectorId(kind.id);
   if (!id) return [];
   const words = { of: 'words' as const, selector: `${texts} .kind[data-kind="${id}"]` };
   if (isOfWords(kind.id, [kind])) return [words];
-  return [{ of: 'paragraph', selector: `${texts} p[data-kind="${id}"]` }, words];
+  const others = [...OF_ANY_TEXT, ...own.map((one) => one.id)].filter(
+    (one) => one !== id && selectorId(one),
+  );
+  const paragraph =
+    id === ordinaryIn(own)
+      ? `p:not(${[...new Set(others)].map((one) => `[data-kind="${one}"]`).join(', ')})`
+      : `p[data-kind="${id}"]`;
+  return [{ of: 'paragraph', selector: `${texts} ${paragraph}` }, words];
 }
 
 /**
@@ -364,8 +371,8 @@ export function kindsCss(
   return kinds
     .flatMap((kind) => {
       const { look, through } = screenLook(kind.id, own);
-      return selectorsOf(kind, texts).flatMap(({ of, selector }) =>
-        kindRules(selector, of, look, through),
+      return selectorsOf(kind, own, texts).flatMap(({ of, selector }) =>
+        kindRules(selector, of, look, through, kind.sign ?? ''),
       );
     })
     .join('\n');
@@ -386,11 +393,51 @@ export function readable(colour: string, ground: string, ink: string): string {
   return ink;
 }
 
+/** What a design says for the quotation mark of the language of the text, before words or after them. */
+export const QUOTATION_MARK = '@quotation-mark';
+
+/** What stands about words as a style sheet says it: the quotation marks are those of the text that they stand in (`quotesCss`). */
+const drawn = (said: string, side: 'before' | 'after'): string[] =>
+  said
+    .split(QUOTATION_MARK)
+    .flatMap((words, n) => [
+      ...(n ? [`var(--quote-${side})`] : []),
+      ...(words ? [`"${css(words)}"`] : []),
+    ]);
+
+/**
+ * What stands about the words of a kind, before the first of them and after the last, where it has any. A point of a list has
+ * its bullet drawn before it, so there the sign stands as the mark of an item in the line. What stands after them is in the
+ * place of the mark for the end of a paragraph, whose look it has nothing of.
+ */
+function signsAbout(
+  selector: string,
+  family: KindFamily,
+  isPoint: boolean,
+  { signBefore = '', signAfter = '' }: ShownKind,
+): string[] {
+  const [before, after] = [drawn(signBefore, 'before'), drawn(signAfter, 'after')];
+  const rules: string[] = [];
+  if (family === 'words') {
+    if (before.length) rules.push(`${selector}::before { content: ${before.join(' ')}; }`);
+    if (after.length) rules.push(`${selector}::after { content: ${after.join(' ')}; }`);
+    return rules;
+  }
+  const full = `${selector}:not(${EMPTY})`;
+  if (!isPoint && before.length) rules.push(`${full}::before { content: ${before.join(' ')}; }`);
+  // The mark of an item is one string.
+  if (isPoint && before.length === 1)
+    rules.push(`${full} { display: list-item; list-style: inside ${before[0]}; }`);
+  if (after.length)
+    rules.push(`${selector}${ENDS_FULL}::after { all: unset; content: ${after.join(' ')}; }`);
+  return rules;
+}
+
 /**
  * The rules by which the text of a document shows how its kinds are set on its
  * pages (`shown`, told by the core of the document's design): italic or not,
  * bold or not, in small capitals or capitals, in a colour; each where that is
- * otherwise than the running text, and nothing else. Under `scope`, the
+ * otherwise than the running text, and nothing else; and what stands about its words. Under `scope`, the
  * selector of what holds the text of that document. A colour is made readable
  * on `ground`.
  */
@@ -412,10 +459,12 @@ export function kindsShownCss(
     else if (kind.caps === 'none')
       declared.push('text-transform: none; font-variant-caps: normal;');
     if (kind.colour) declared.push(`color: ${readable(kind.colour, ground.paper, ground.ink)};`);
-    if (!declared.length) continue;
     const mine = own.find((k) => k.id === id) ?? (OF_ANY_TEXT.includes(id) ? { id } : null);
-    const all = mine ? selectorsOf(mine, `${scope} ${TEXTS}`).map(({ selector }) => selector) : [];
-    if (all.length) rules.push(`${all.join(', ')} { ${declared.join(' ')} }`);
+    const all = mine ? selectorsOf(mine, own, `${scope} ${TEXTS}`) : [];
+    if (all.length && declared.length)
+      rules.push(`${all.map(({ selector }) => selector).join(', ')} { ${declared.join(' ')} }`);
+    for (const { of, selector } of all)
+      rules.push(...signsAbout(selector, of, pointOf(id, own) !== null, kind));
   }
   return rules.join('\n');
 }
@@ -431,6 +480,22 @@ export function showSheet(id: string, css: string, page: Document = document) {
   if (sheet.textContent !== css) sheet.textContent = css;
 }
 
+/**
+ * The quotation marks of the language of each text, which what holds the text has as `lang`, for what stands about its words: not
+ * those of the language of the words. The pages have them from the same list, in which a tag comes after a shorter one of the same.
+ */
+export const quotesCss = (): string =>
+  quotes
+    .map(({ languages, marks: [before, after] }) => {
+      const texts = languages.length ? languages.map((tag) => `${TEXTS}:lang(${tag})`) : [TEXTS];
+      return `${texts.join(', ')} { --quote-before: "${css(before)}"; --quote-after: "${css(after)}"; }`;
+    })
+    .join('\n');
+
 /** Sets on screen what every text can have, a point of a list and a caption, before anything is drawn. */
 export const showKindsOfAnyText = (page: Document = document) =>
-  showSheet('kinds-of-any-text', kindsCss(OF_ANY_TEXT.map((id) => ({ id }))), page);
+  showSheet(
+    'kinds-of-any-text',
+    [quotesCss(), kindsCss(OF_ANY_TEXT.map((id) => ({ id })))].join('\n'),
+    page,
+  );

@@ -153,9 +153,6 @@ them away. These it does not name:
 - **A work that is cited only in a paragraph which the whole does not print**, but a chapter with a type of its own does, is
   not carried with the document, so the citation gets no answer and the work is not listed as missing (`Document::cited`):
   what is carried is found by the kinds of the whole alone. Read in the code, and not tried.
-- **The look of a kind that only a chapter has can be changed on the pages of the whole, and nothing comes of it**: what the
-  whole says of a kind that it lacks does not hold in the chapter, and nothing brings the kind into the whole yet. Read in
-  the code, and not tried. It is to be settled with the menus of the fifth step of `kinds-with-the-document.md`.
 - **A chapter within a chapter that a box shows** is read by the kinds of the outer one alone there, where the outer one seen
   by itself has the inner one's kinds for what it lacks. Read in the code.
 - **A note that waits to be taken in** does not bring its kinds when an older one is converted; and a project of 0.3.3 that is
@@ -165,8 +162,12 @@ them away. These it does not name:
   the type has for it, where the pages take it in the place of that. It can differ only where a new type says something of
   the style of a kind that it lacks. Read in the code.
 - **What a type of the writer's own carries of a kind** has a field for a look that nothing reads (`KindOfOwn.look`).
-- **The test that every type can be made by hand in the window** leaves out what the window cannot say of a kind yet, by a
-  list of its own (`LACKING_OF_KINDS`), which goes when the window can.
+- **The sign after the words of a paragraph that ends in a line break** stands on a line of its own on the pages, and is not
+  drawn where one writes. The same is so there after a citation or a formula that ends the paragraph. Read in the code.
+- **In the files that are made, an element whose text has a style of its own**, as an abstract, has the signs about its
+  paragraphs that the ordinary kind has, and not those of that style. Read in the code.
+- **An element that is typeset by itself and has another ordinary kind** than the whole is set by that of the whole where it is
+  seen in it: a paragraph without a kind there is as the whole has it. Read in the code.
 
 ## Files brought in
 

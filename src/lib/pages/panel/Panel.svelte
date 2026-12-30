@@ -20,7 +20,7 @@
   import X from '@lucide/svelte/icons/x';
   import { onMount, tick } from 'svelte';
   import type { Leads } from '$lib/api/pages';
-  import { kindSaid, sayKind } from '$lib/document/kinds-said';
+  import { isOfWordsAlone, kindSaid, sayKind } from '$lib/document/kinds-said';
   import ParagraphKind from '$lib/editor/ParagraphKind.svelte';
   import { t } from '$lib/i18n';
   import { kindsAt } from '$lib/project/model/document-kinds';
@@ -59,7 +59,7 @@
   import StylesRows from '../styles/StylesRows.svelte';
   import { tellingOf } from '../told/telling.svelte';
   import { leftOver } from '../told/troubles';
-  import { ALWAYS_TOLD, factsOf, kindOfStyle, nameOf } from '../told';
+  import { ALWAYS_TOLD, factsOf, kindTaken, nameOf } from '../told';
   import { pathOf, stepOf, type Way } from '../ways';
   import Actions from './Actions.svelte';
   import FoundList from './Found.svelte';
@@ -154,10 +154,8 @@
     const style = over
       ? over.id
       : stepOf(now.way) === 'thing' && thing?.kind === 'text' && thing.style;
-    const id = style ? kindOfStyle(about, style) : undefined;
-    return id && !isOfWords(id, kindsAt(about.project, about.at))
-      ? { id, said: kindSaid(about.project, about.at, id) }
-      : null;
+    const id = style ? kindTaken(about, style) : undefined;
+    return id ? { id, said: kindSaid(about.project, about.at, id) } : null;
   });
   /** The paragraph that is taken is written in, or several are: they can be given another kind. */
   const paragraphs = $derived(
@@ -217,7 +215,7 @@
             on: (way) => adjusting.on(way),
             with: doing.on,
             can: (id, on) => doing.can(id, on),
-            ofKind: kind?.id,
+            ofKind: kind ? { id: kind.id, ofWords: isOfWordsAlone(kind.said) } : undefined,
             together: adjusting.together[0],
             groups: adjusting.groups,
           },
@@ -560,7 +558,11 @@
           <div class="groups">
             {#if kind}
               {@const { id, said } = kind}
-              {@render head('kind', t('adjust-group-kind'), kindTold || '')}
+              {@render head(
+                'kind',
+                t(isOfWordsAlone(said) ? 'editor-words-kind' : 'adjust-group-kind'),
+                kindTold || '',
+              )}
               {#if panel.opened.has('kind')}
                 <div class="in" data-group="kind">
                   <KindRows

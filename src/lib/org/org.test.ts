@@ -1079,7 +1079,7 @@ describe('the Org form of a text', () => {
     ];
     const blocks = [p([t('One')]), p([], 'k9'), p([t('Two')])];
     // Its look says that it prints a sign, as that of the break does which it is based on.
-    const documentKinds = [...KINDS, ...paragraphKinds.map((kind) => ({ ...kind, hasSign: true }))];
+    const documentKinds = [...KINDS, ...paragraphKinds.map((kind) => ({ ...kind, sign: '* * *' }))];
     const options = { paragraphKinds, documentKinds };
     expect(readBlocks(writeBlocks(blocks, options), options)).toEqual(blocks);
   });

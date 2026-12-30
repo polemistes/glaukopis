@@ -1,16 +1,22 @@
 <script lang="ts">
   /**
-   * *Styles* in the panel beside the pages, of what is typeset: every style of the design, by what it is called
-   * (`styles.ts`). Pressed, one is taken, and the panel has all that can be said of it. *New style…* makes
+   * *Styles* in the panel beside the pages, of what is typeset: which kind the ordinary paragraph is of, and every style
+   * of the design, by what it is called (`styles.ts`). Pressed, one is taken, and the panel has all that can be said of it. *New style…* makes
    * one, which is as the running text until something is said of it.
    */
   import { tick } from 'svelte';
   import type { KindOf } from '$lib/api/pages';
   import { t } from '$lib/i18n';
+  import { sayOrdinary } from '$lib/document/kinds-said';
+  import { kindName } from '$lib/editor/base/kinds';
+  import { kindsAt } from '$lib/project/model/document-kinds';
+  import { isOfWords, ordinaryIn, pointOf } from '$lib/project/model/families';
   import type { Project } from '$lib/project/model/project.svelte';
+  import Select from '$lib/ui/Select.svelte';
   import { newStyle } from '../boxes/contained';
   import Add from '../fields/Add.svelte';
   import Written from '../fields/Written.svelte';
+  import Field from '../panel/Field.svelte';
   import { stylesOf } from './styles';
 
   interface Props {
@@ -24,6 +30,13 @@
   let { project, at, change, onlook }: Props = $props();
 
   const styles = $derived(stylesOf(project, at));
+  const own = $derived(kindsAt(project, at));
+  /** The kinds that the ordinary paragraph can be of: those of paragraphs, but no point of a list. */
+  const ordinary = $derived(
+    [...new Set([ordinaryIn(own), ...own.map(({ id }) => id)])]
+      .filter((id) => !isOfWords(id, own) && !pointOf(id, own))
+      .map((id) => ({ value: id, label: kindName(id, own) })),
+  );
   let naming = $state(false);
   let field = $state<HTMLInputElement>();
 
@@ -43,6 +56,15 @@
   }
 </script>
 
+<Field name={t('pages-ordinary')} row="ordinary">
+  <Select
+    ariaLabel={t('pages-ordinary')}
+    size="sm"
+    value={ordinaryIn(own)}
+    options={ordinary}
+    onchange={(kind) => change(() => sayOrdinary(project, at, kind))}
+  />
+</Field>
 <ul>
   {#each styles as { kind, label } (kind.id)}
     <li>

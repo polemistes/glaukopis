@@ -38,6 +38,7 @@
   import { commentsUi } from '$lib/comments/ui.svelte';
   import EditorHost from '$lib/editor/EditorHost.svelte';
   import { kindsCss, kindsShownCss, showSheet, TEXTS_ELSEWHERE } from '$lib/editor/base/kinds';
+  import { signOf } from '$lib/project/model/families';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/base/ui.svelte';
   import { library } from '$lib/references/library.svelte';
@@ -635,7 +636,12 @@
         ...(told ? [kindsShownCss(told, own, scope, ground)] : []),
       ];
     });
-    const elsewhere = kindsCss(ofOwn, [...ofOwn, ...kindsOfAllTypes()], TEXTS_ELSEWHERE);
+    const every = [...ofOwn, ...kindsOfAllTypes()];
+    const elsewhere = kindsCss(
+      ofOwn.map((kind) => ({ ...kind, sign: signOf(kind.id, every) })),
+      every,
+      TEXTS_ELSEWHERE,
+    );
     showSheet('kinds-of-documents', [elsewhere, ...shown].join('\n'));
   });
 

@@ -1030,9 +1030,9 @@ On the pages, **Kind** is the first row beside them for a paragraph that you wri
 in, or for several that are selected, with the same menu.
 
 **Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as in
-Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other digits
-are what the document type gives them, until you say otherwise (*What a kind
-begins with, its key and its place in the menu*, below). Most types give 1 Quotation, 2 Verse,
+Word and Google Docs: **Ctrl+Alt+0** is always the ordinary paragraph, **Text** where you have not
+said that it is another, and the other digits
+are what the document type gives them, until you say otherwise (*What else is said of a kind*, below). Most types give 1 Quotation, 2 Verse,
 3 List, 4 Numbered list, 5 Code, 6 Epigraph and 7 Attribution, each where the type has that kind: a plain
 document has 3 and 4 alone. A book has 8 Headword and 9 Gloss besides, and fiction 8 Break; a
 play gives 1 Speaker, 2 Stage direction, 3 Verse, 5 List and 6
@@ -1065,7 +1065,7 @@ list within the list.
 **Other document types** has the kinds that the document lacks, by the types that bring them. Choose one, and the document
 has it from then on, with its look, and the paragraph is given it. So a novel can have the **Verse** of *Poems*, and a letter
 the **Quotation** of *Journal article*. Text that you paste from another document, and what you bring in from a file,
-brings its kinds along in the same way. A paragraph of a kind that the document does not have is set as *Text*; it keeps what it was,
+brings its kinds along in the same way. A paragraph of a kind that the document does not have is set as an ordinary one; it keeps what it was,
 and is that again when the document gets the kind.
 
 These come with the document types of Glaukopis:
@@ -1148,7 +1148,7 @@ bold, its indents, the room before and after it, and all the rest. What you do
 not say there is as the kind it is based on has it — one based on a line of
 verse is a stanza of verse, and its lines are indented one by one. Every file
 made of the document sets it so, and the text shows of it whether it is
-italic, bold, in capitals or in a colour, as the pages set it, and of a list
+italic, bold, in capitals or in a colour, and what stands about its words, as the pages set it, and of a list
 what stands before its points at each depth: the sign, or how the number is written, *(a)* or *IV.*. So it is with
 a list of a kind of your own.
 
@@ -1160,10 +1160,10 @@ has a look of its own, as the number of a note, the bullets of a list, the date 
 stands after a speaker, by what it is called; press one, and it opens. **New style…** makes
 one, for the text of a box.
 
-**What a kind begins with, its key and its place in the menu** are said for a document,
-of any kind of paragraph but *Text*: under **Paragraph kind** beside the pages, where
+**What else is said of a kind** is said for a document, of any kind:
+under **Paragraph kind** beside the pages, or **Words kind** for a kind that is for words alone, where
 **Look** opens it or a paragraph of the kind is selected, and for a kind of your own in its
-dialog too.
+dialog too. Of a kind for words alone there are only the two menus.
 
 - **Begins with** is a text that can have fields in it, as what captions begin with (see
   *Captions*), and under it the kind of words that it is of: *Theorem Count.*, say, for a
@@ -1175,14 +1175,28 @@ dialog too.
   caption** begin with is said under *Captions*, and not here.
 - **Key** is **Ctrl+Alt** and a digit. One that another kind has, whose name stands beside it,
   is taken from that.
-- **In the menu** has the kind stand in the menu of the kinds of paragraph, or not.
+- **Printed** is whether it is printed, as all kinds are but the *Draft note*.
+- **Kept as written** has every space and sign stay as it is typed, as in *Code*: nothing that is typed or pasted is made
+  into anything else.
+- **Paragraph kind menu** and **Words kind menu** have the kind stand in the one menu, in the other or in both, so that a
+  kind can be for paragraphs and for words.
+
+What stands about the words of a kind is said with its look, as **Sign before** and **Sign after**: a parenthesis, a dash,
+the quotation mark of the language of the text, or anything you write. They stand about the words of each paragraph of the
+kind, or about each stretch of words that is of it, wherever the text is seen, printed or made into a file, and are no part of the text. So
+*Parenthetical* has its parentheses and *Mention* its quotation marks.
+
+**Ordinary paragraph**, over the list of **Styles**, is the kind that a paragraph has where nothing else is said:
+the first of a new text, the one that **Enter** gives after an empty paragraph of another kind, and one whose kind the document
+does not have.
+
 Paragraphs of a kind of your own standing together have its name in the margin,
 so that paragraphs of a kind *Letter* stand together as a letter. A kind of
 your own is kept with the document, so that those you share it with have it.
 **Change a kind of your own…**, where the document has some, lists them, to
 change one or to delete it.
 
-A draft note is for the screen alone: it is not printed, its words are not counted, and a note in it has no number.
+A draft note, and any other kind that is not printed, is for the screen alone: its words are not counted, and a note in it has no number.
 
 ### Mathematics
 

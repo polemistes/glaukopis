@@ -7,6 +7,7 @@ import {
   isOfWords,
   isThere,
   kindHere,
+  ordinaryIn,
   pointOf,
   wayOf,
   type BasedKind,
@@ -22,7 +23,7 @@ const own: BasedKind[] = [
   { id: 'draft', printed: false },
   { id: 'aside', basedOn: 'draft' },
   { id: 'said', basedOn: 'aside', printed: true },
-  { id: 'break', hasSign: true },
+  { id: 'break', sign: '* * *' },
   { id: 'step', basedOn: 'numbered' },
   { id: 'legend', basedOn: 'table-caption' },
   { id: 'title', family: 'words' },
@@ -66,6 +67,16 @@ describe('what is asked of a kind', () => {
       { id: 'odd', basedOn: 'gone' },
     ];
     expect(['gone', 'odd', 'quote'].map((id) => isDraft(id, list))).toEqual([true, true, false]);
+  });
+
+  it('is as the ordinary kind that the list says, where it is said, and `text` is there only where the list has it', () => {
+    const list: BasedKind[] = [{ id: 'speech', ordinary: true }, { id: 'quote' }];
+    expect([ordinaryIn(list), ordinaryIn(own), ordinaryIn([])]).toEqual(['speech', 'text', 'text']);
+    expect(['gone', 'text', 'quote', 'item'].map((id) => kindHere(id, list))).toEqual([
+      ...['speech', 'speech'],
+      ...['quote', 'item'],
+    ]);
+    expect(kindHere('text', [...list, { id: 'text' }])).toBe('text');
   });
 
   it('is a point of a list or a caption by itself, or by what it is based on', () => {

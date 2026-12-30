@@ -255,6 +255,7 @@ describe('everything about one thing', () => {
       ['On the page', ''],
       ['Drop cap', 'None'],
       ['Background and border', 'None'],
+      ['Signs and numbers', 'None'],
       ['Tabs', 'None'],
       ['Language', 'As the document'],
     ]);
@@ -1177,8 +1178,7 @@ describe('finding a setting', () => {
 describe('the number of a caption', () => {
   it('is a field among its words, so that no sign or number is said of one, nor of every one', () => {
     const own = p.createPassageKind({ name: 'Small', family: 'paragraph', basedOn: 'caption' })!;
-    const signs = (of: Taken) =>
-      groupsOf(of, about).some(({ id }) => id === 'signs') || !!dial(of, 'number');
+    const signs = (of: Taken) => !!dial(of, 'number') || !!dial(of, 'signRoom');
     // Also where a sign was said of them.
     const said = { sign: '1.' };
     for (const id of ['caption', 'table-caption', own]) {
@@ -1189,5 +1189,22 @@ describe('the number of a caption', () => {
     }
     const quote: Partial<Way> = { over: 'kind', kind: { id: 'quote', family: 'paragraph' } };
     expect(signs(taken(quote, told(said, { path: 'styles/quote' })))).toBe(true);
+  });
+});
+
+describe('what stands about the words of a kind', () => {
+  it('is said of every kind, of paragraphs and of words, and of no words besides', () => {
+    p.sayDesign(PROJECT, { 'kinds/title/name': 'Title', 'kinds/title/wordsMenu': true });
+    const say = { signBefore: '(', signAfter: ')' };
+    const of = (id: string, family: 'paragraph' | 'words') =>
+      taken({ over: 'kind', kind: { id, family } }, told(say, { path: `styles/${id}` }));
+    for (const one of [of('quote', 'paragraph'), of('caption', 'paragraph'), of('title', 'words')])
+      expect([dial(one, 'signBefore').value, dial(one, 'signAfter').value]).toEqual(['(', ')']);
+    const signs = groupsOf(of('quote', 'paragraph'), about).find(({ id }) => id === 'signs');
+    expect(signs?.told).toBe('(…)');
+    // Of the look that some words have by a mark there is nothing that stands about them.
+    expect(dial(of('strong', 'words'), 'signBefore')).toBeUndefined();
+    const said = saidAt(of('title', 'words'), 'signAfter', ' –');
+    expect(said).toEqual(['Every Title', { 'styles/title/signAfter': ' –' }]);
   });
 });

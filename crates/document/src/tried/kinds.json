@@ -73,7 +73,15 @@
       "withNext": true
     },
     "dialogue": {"align": "start", "indentFirst": 0, "indentStart": 70, "indentEnd": 70},
-    "parenthetical": {"align": "start", "indentFirst": 0, "indentStart": 115, "indentEnd": 90, "withNext": true},
+    "parenthetical": {
+      "align": "start",
+      "indentFirst": 0,
+      "indentStart": 115,
+      "indentEnd": 90,
+      "withNext": true,
+      "signBefore": "(",
+      "signAfter": ")"
+    },
     "transition": {"align": "end", "indentFirst": 0, "caps": "upper", "before": 14, "after": 14},
     "headword": {"indentFirst": 0, "weight": 600, "before": 7, "withNext": true},
     "gloss": {"indentFirst": 0, "indentStart": 28, "after": 7},
@@ -81,6 +89,7 @@
     "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
     "foreign": {"italic": true},
     "title": {"italic": true},
-    "term": {"italic": true}
+    "term": {"italic": true},
+    "mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}
   }
 }

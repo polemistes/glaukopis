@@ -28,7 +28,7 @@ use crate::set::paging::{Holds, PageBox, Piece};
 use crate::set::running::Running;
 use crate::set::shaped::first_line;
 use crate::set::source::{Spot, source_of, texts_of};
-use glaukopis_document::kinds::ordinary_kind;
+use glaukopis_document::kinds::ordinary_in;
 
 /// A line of a text, with the places in it where the cursor can stand.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -316,8 +316,9 @@ pub fn first_in(book: &Book, page: usize, name: &str) -> Option<LettersLine> {
     let design = book.design_of(there);
     let said = design.page_with(there.design.as_deref()?, book.at_left(there), there.alone.as_deref());
     let said = said.boxes.get(name)?;
-    let style = said.text_style.as_deref().unwrap_or(ordinary_kind());
-    let look = design.look(&design.paragraph(style, 0, &book.flow.read.own));
+    let own = &book.flow.read.own;
+    let style = said.text_style.as_deref().unwrap_or(ordinary_in(own));
+    let look = design.look(&design.paragraph(style, 0, own));
     let (up, down) = reach(&look);
     let room = of.room.less(&said.pad());
     let (x, width) = said.columns_in(room.width).first().copied()?;

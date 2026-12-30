@@ -147,6 +147,25 @@ describe('a text as HTML', () => {
     ]);
   });
 
+  it('draws the words of one kind that stand together as one, whatever else is said of some of them', () => {
+    const [kind, target] = [{ name: 'mention', lang: '' }, { id: 'w' }];
+    const html = blocksHtml([
+      paragraph([
+        t('of ', { kind }),
+        t('the', { kind, em: {} }),
+        t(' sea', { kind, target }),
+        t(' and'),
+        t(' land', { kind: { name: 'term', lang: '' } }),
+      ]),
+    ]);
+    const span = (name: string, words: string) =>
+      `<span class="kind" data-kind="${name}">${words}</span>`;
+    expect(html).toBe(
+      `<p>${span('mention', 'of <em>the</em>')}<span class="crossref-target" data-target="w">` +
+        `${span('mention', ' sea')}</span> and${span('term', ' land')}</p>`,
+    );
+  });
+
   it('cuts a text at a block, a break taking no room', () => {
     const { blocks, cut } = excerpt([pagebreak(), paragraph([t('a'.repeat(50))])], 60);
     expect(blocks).toHaveLength(2);

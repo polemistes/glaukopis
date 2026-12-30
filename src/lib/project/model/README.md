@@ -47,8 +47,8 @@ reads it.
   the text is in**: a kind that is asked about without them is as the ordinary one. Each has what
   the one that it is based on has, but for what is said of itself. How the
   paragraphs of a kind stand together no kind says. The points of lists and the captions are no kinds of a document but belong to what a text is, and are
-  asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too
-  (`ordinaryKind`), and so is whether one without words prints a sign, as a break does (`hasSign`), which the look of its kind says.
+  asked for by what they are (`pointOf`, `captionSide`). Which kind a paragraph is where nothing is said is asked too, of the
+  kinds of its document (`ordinaryIn`), since a design can say another than *Text*; and so is whether one without words prints a sign, as a break does (`hasSign`), which the look of its kind says.
 - **A paragraph of a kind that its document does not have** is taken as the ordinary one (`kindHere`), and keeps what it was called:
   it is that again when the document gets the kind.
 - **The kinds of a text are those of its document**, and are asked by project and element (`kindsAt` in `document-kinds.ts`): the kinds that the design of

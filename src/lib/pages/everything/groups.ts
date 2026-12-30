@@ -16,7 +16,7 @@ import {
 import type { Inline } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import { CAPTION_NUMBER, captionSide, isOfWords } from '$lib/project/model/families';
+import { CAPTION_NUMBER, captionSide, isOfWords, isThere } from '$lib/project/model/families';
 import { kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
@@ -113,7 +113,7 @@ const SETS = {
   ground:
     'ground border borderWidth borderSides borderDash borderAtTop borderAtBottom borderAtStart borderAtEnd corners',
   inside: 'inset insetTop insetBottom insetStart insetEnd',
-  signs: 'number setTogether signRoom signApart signOver',
+  signs: 'number setTogether signRoom signApart signOver signBefore signAfter',
   tabs: 'tabs',
   language: 'language',
   notes:
@@ -177,7 +177,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   note: [group('', `${FIRST} before after`), set('notes'), ...TEXT],
   word: [
-    group('', 'font size weight italic colour'),
+    group('', 'font size weight italic colour signBefore signAfter'),
     set('letters'),
     group('whole', 'hyphenate divided together withNext'),
     set('language'),
@@ -946,8 +946,11 @@ function isCaption({ way }: Taken, about: About): boolean {
   return !!kind && !!captionSide(kind, kindsHere(about, element));
 }
 
+/** What stands about the words of a paragraph, or of a stretch of words, by its kind. */
+const ABOUT_WORDS: readonly string[] = ['signBefore', 'signAfter'];
+
 /** What is said of the sign or the number that stands before a paragraph. */
-const OF_SIGNS = new Set(SETS.signs.split(' '));
+const OF_SIGNS = new Set(SETS.signs.split(' ').filter((id) => !ABOUT_WORDS.includes(id)));
 
 /**
  * Whether a setting is anything to what is taken: only what has a sign can have
@@ -956,6 +959,9 @@ const OF_SIGNS = new Set(SETS.signs.split(' '));
 function applies(id: string, taken: Taken, about: About): boolean {
   const { way, told } = taken;
   if (OF_SIGNS.has(id) && isCaption(taken, about)) return false;
+  // Of words only those of a kind have something about them.
+  if (ABOUT_WORDS.includes(id) && kindOf(taken) === 'word')
+    return !!way.kind && isThere(way.kind.id, kindsAt(about.project, about.at));
   // Whether the number of a level stands over the name is said of the level (`setTogether`), and no more of the style.
   if (id === 'signOver' && told && 'parts/together' in told.look) return false;
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
@@ -1242,9 +1248,15 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
         value('ground') !== null && dial('ground')?.name,
         !!value('border') && dial('border')?.name,
       );
-    case 'signs':
+    case 'signs': {
+      // What stands about its words, with a dash for those; but the quotation marks are told where one chooses them.
+      const has = (of: string) => String(value(of) || '');
+      const [before, after] = ABOUT_WORDS.map(has);
+      const about = before + after && !(before + after).includes('@') ? `${before}…${after}` : '';
+      return list(has('number'), about) || t('adjust-none');
+    }
     case 'entry':
-      return String(value('number') || '') || (id === 'signs' ? t('adjust-none') : '');
+      return String(value('number') || '');
     case 'tabs': {
       const count = (value('tabs') as unknown[] | undefined)?.length ?? 0;
       return count ? String(count) : t('adjust-none');

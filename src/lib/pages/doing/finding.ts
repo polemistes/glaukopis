@@ -94,7 +94,12 @@ export type RowId =
   | 'styles'
   | 'kind'
   | 'kindBegins'
-  | 'kindKey';
+  | 'kindKey'
+  | 'kindPrinted'
+  | 'kindAsWritten'
+  | 'kindMenu'
+  | 'kindWordsMenu'
+  | 'ordinary';
 export const ROWS: Readonly<Record<RowId, RowOf>> = {
   contains: {
     name: 'pages-carries',
@@ -180,6 +185,36 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     group: 'kind',
   },
   kindKey: { name: 'editor-kind-key', of: ['paragraph'], css: '[data-kind-key]', group: 'kind' },
+  kindPrinted: {
+    name: 'editor-kind-printed',
+    of: ['paragraph'],
+    css: '[data-kind-said="printed"]',
+    group: 'kind',
+  },
+  kindAsWritten: {
+    name: 'editor-kind-as-written',
+    of: ['paragraph'],
+    css: '[data-kind-said="asWritten"]',
+    group: 'kind',
+  },
+  kindMenu: {
+    name: 'editor-kind-menu',
+    of: ['paragraph', 'word'],
+    css: '[data-kind-said="menu"]',
+    group: 'kind',
+  },
+  kindWordsMenu: {
+    name: 'editor-kind-words-menu',
+    of: ['paragraph', 'word'],
+    css: '[data-kind-said="wordsMenu"]',
+    group: 'kind',
+  },
+  ordinary: {
+    name: 'pages-ordinary',
+    of: ['document'],
+    css: '[data-row="ordinary"]',
+    group: 'styles',
+  },
 };
 
 /** Something that was found, by what it is. */
@@ -213,8 +248,8 @@ export interface Asked {
   /** What the actions are done with now, and whether one can be done with something. */
   with: On;
   can: (id: ActionId, on: On) => boolean;
-  /** The kind of paragraph that what is taken is of, of which something is said besides how it looks. */
-  ofKind?: string;
+  /** The kind that what is taken is of, of which something is said besides how it looks; and whether that is of words alone. */
+  ofKind?: { id: string; ofWords: boolean };
   /** The first of several boxes that are taken together. */
   together?: Taken;
   /** The settings that what is taken has, by its groups. */
@@ -303,7 +338,11 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
     // An image that was given a place on the page is taken as the box that it then is.
     const isPlaced = (i: number) => id === 'position' && boxOf(i)?.carries === 'figure';
     // What is said of a kind is so where that is taken, or a paragraph of it.
-    const says = !!asked.ofKind && (id !== 'kindBegins' || saysBegins(asked.ofKind));
+    const { ofKind } = asked;
+    const says =
+      !!ofKind &&
+      (id !== 'kindBegins' || saysBegins(ofKind.id)) &&
+      (!ofKind.ofWords || of.includes('word'));
     const at =
       ROWS[id].group === 'kind'
         ? Number(says) - 1

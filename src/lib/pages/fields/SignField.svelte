@@ -16,9 +16,11 @@
     offered?: readonly string[];
     /** The word for no sign. Where it is given, there can be none. */
     none?: string;
+    /** The spaces at its ends are of it. */
+    exact?: boolean;
   }
 
-  let { label, value, onchange, words = {}, offered, none }: Props = $props();
+  let { label, value, onchange, words = {}, offered, none, exact = false }: Props = $props();
 
   let now = $derived(value);
   let open = $state(false);
@@ -35,7 +37,7 @@
     say(next);
   }
   function onsay(written: string): boolean {
-    const said = signSaid(written, now, words);
+    const said = signSaid(written, now, words, exact);
     if (!said && none === undefined) return false;
     say(said);
     return true;
@@ -63,7 +65,14 @@
     </div>
     <div class="row">
       <span>{t('dials-sign-own')}</span>
-      <Written label={t('dials-sign-own')} told={signTold(now, words)} align="start" wide {onsay} />
+      <Written
+        label={t('dials-sign-own')}
+        told={signTold(now, words)}
+        align="start"
+        wide
+        {exact}
+        {onsay}
+      />
     </div>
   </div>
 </Opened>

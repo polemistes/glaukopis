@@ -29,6 +29,9 @@ export interface ShownKind {
   caps?: 'none' | 'small' | 'upper';
   /** `#rrggbb`, as the pages have it. */
   colour?: string;
+  /** What stands before its words and after them, as it is said: `@quotation-mark` is that of the language of the text. */
+  signBefore?: string;
+  signAfter?: string;
   /** Of a kind that makes a list, what stands before its points, by how deep they stand: the last holds for those deeper too. */
   signs?: ShownSign[];
 }

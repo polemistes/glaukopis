@@ -20,13 +20,7 @@ import {
 } from 'prosemirror-state';
 import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
-import {
-  captionSide,
-  isOfWords,
-  ordinaryKind,
-  pointOf,
-  type BasedKind,
-} from '$lib/project/model/families';
+import { captionSide, isOfWords, pointOf, type BasedKind } from '$lib/project/model/families';
 import type { InlineField } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import { notify } from '$lib/ui/toast.svelte';
@@ -43,6 +37,7 @@ import {
 } from './captions';
 import { FIELD, keepsMarks } from './field-marks';
 import { inParagraph } from './in-paragraph';
+import { newParagraph, ordinaryOf } from './ordinary';
 import { kindOfNode } from './shape';
 import { bodySchema, type Pointing } from '$lib/project/model/schema';
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -111,7 +106,7 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
  */
 export function kindOf(state: EditorState): string {
   const at = paragraphAt(state);
-  return at ? kindOfNode(at.node) : ordinaryKind();
+  return at ? kindOfNode(at.node) : ordinaryOf(state);
 }
 
 /** The kinds of the paragraphs the selection touches, each once, in order. */
@@ -227,7 +222,7 @@ export function insertBreak(what: 'page' | 'column'): Command {
       const tr = state.tr.replaceWith(at.from, at.to, type.create({ what }));
       const after = at.from + 1;
       const next = tr.doc.resolve(after).nodeAfter;
-      if (!next || next.type !== paragraph) tr.insert(after, paragraph.create());
+      if (!next || next.type !== paragraph) tr.insert(after, newParagraph(state));
       tr.setSelection(TextSelection.create(tr.doc, after + 1));
       dispatch(tr.scrollIntoView());
     }
@@ -555,7 +550,7 @@ export function textAfter(state: EditorState, tr: Transaction, end: number): Tra
   const $at = tr.doc.resolve(at);
   const { paragraph } = tr.doc.type.schema.nodes;
   if (!$at.nodeAfter?.isTextblock && $at.parent.canReplaceWith($at.index(), $at.index(), paragraph))
-    tr.insert(at, paragraph.create());
+    tr.insert(at, newParagraph(state));
   return tr.setSelection(Selection.near(tr.doc.resolve(Math.min(at + 1, tr.doc.content.size)), 1));
 }
 

@@ -18,6 +18,7 @@ import type { Numbering } from '$lib/api/numberings';
 import { widthFor } from '../picture-width';
 import { newId } from '$lib/util/id';
 import { writeBody } from '../blocks';
+import { ordinaryKindAt } from '../document-kinds';
 import { ordinaryKind } from '../families';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
@@ -97,10 +98,10 @@ export function pictureIn(
   return { picture, at: found };
 }
 
-/** A paragraph of the ordinary kind, as the editor writes one, with words. */
-export function paragraphWith(fragment: Y.XmlFragment, words: string) {
+/** A paragraph of the ordinary kind, as the editor writes one, with words. `kind` is that of the document. */
+export function paragraphWith(fragment: Y.XmlFragment, words: string, kind = ordinaryKind()) {
   const el = new Y.XmlElement('paragraph');
-  el.setAttribute('kind', ordinaryKind());
+  el.setAttribute('kind', kind);
   el.setAttribute('indent', 0 as unknown as string);
   const text = new Y.XmlText();
   el.insert(0, [text]);
@@ -204,7 +205,7 @@ export const thingChanges = {
       writeFacts(n, facts);
       const body = n.get('body') as Y.XmlFragment;
       if (fill) fill(body, id);
-      else paragraphWith(body, '');
+      else paragraphWith(body, '', ordinaryKindAt(this, parent));
     });
     return id;
   },
@@ -216,10 +217,11 @@ export const thingChanges = {
 
   /** Makes an element of words, each line a paragraph, and gives its id. */
   addWords(this: Project, words: string, place: ThingPlace, facts: ThingFacts): string {
+    const kind = ordinaryKindAt(this, 'under' in place ? place.under : place.after);
     return this.addThing(place, facts, (body) => {
       const lines = words.split(/\r?\n/).filter((l) => l.trim());
-      if (!lines.length) paragraphWith(body, '');
-      for (const line of lines) paragraphWith(body, line);
+      if (!lines.length) paragraphWith(body, '', kind);
+      for (const line of lines) paragraphWith(body, line, kind);
     });
   },
 

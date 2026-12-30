@@ -30,7 +30,7 @@ use crate::read::letters::reach;
 use crate::read::made::AUTHORS;
 use crate::read::reading::{Cargo, Item, Lane, Place, Read, Step, Table, What};
 use crate::read::ready::{Came, Ready, THING, To};
-use crate::read::settings::{Align, Look, OF_A_WHOLE, Said};
+use crate::read::settings::{Align, Look, OF_A_WHOLE, SIGNS_ABOUT, Said};
 use crate::read::shapes::{Shape, turned};
 use crate::read::sheet::{BOXES, BoxDesign, By, Carries, LEFT, Rect, Waits};
 use crate::read::syllables::rules_of;
@@ -855,6 +855,10 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
                 _ => None,
             };
             let after = after.and_then(|style| path(&style));
+            if made.is_some() {
+                // What a citation came to has nothing about its words.
+                SIGNS_ABOUT.iter().for_each(|name| _ = told.look.remove(*name));
+            }
             return Some(LookTold { words, printed, leads, after, ..told });
         }
         let at = ready.place(spot.at);

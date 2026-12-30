@@ -14,6 +14,7 @@ import { citationLabel } from './base/references.svelte';
 import { citationWritten } from '$lib/references/written';
 import { bodySchema, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { titlePlugins } from './plugins';
+import type { DesignShown } from '$lib/api/design';
 import { KINDS } from '$lib/document/typed';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */
@@ -135,7 +136,13 @@ describe('what is copied', () => {
         ]),
       ]),
     ]);
-  const seen = (slice: Slice) => seenText(slice, { language: 'en', own: KINDS });
+  const design = {
+    kinds: {
+      parenthetical: { signBefore: '(', signAfter: ')' },
+      mention: { signBefore: '@quotation-mark', signAfter: '@quotation-mark' },
+    },
+  } as unknown as DesignShown;
+  const seen = (slice: Slice) => seenText(slice, { language: 'en', own: KINDS, design });
 
   it('is as it is seen: a break a new line, no signs, a citation as shown, a note in brackets, points with their bullets and numbers set in by their depth, a table in rows', () => {
     expect(seen(new Slice(doc().content, 0, 0))).toBe(
@@ -182,6 +189,20 @@ describe('what is copied', () => {
         '1. Again from one',
       ].join('\n'),
     );
+  });
+
+  it('has what stands about the words of a kind, once about each stretch of them', () => {
+    const mention = bodySchema.marks.kind.create({ name: 'mention' });
+    const text = bodySchema.node('doc', null, [
+      bodySchema.node('paragraph', null, [
+        bodySchema.text('The word '),
+        bodySchema.text('old ', [mention]),
+        bodySchema.text('ship', [mention, bodySchema.marks.em.create()]),
+        bodySchema.text(' is old.'),
+      ]),
+      p({ kind: 'parenthetical' }),
+    ]);
+    expect(seen(new Slice(text.content, 0, 0))).toBe('The word “old ship” is old.\n\n');
   });
 
   it('keeps lines of code and the speeches of a screenplay close, and a parenthetical in its brackets', () => {

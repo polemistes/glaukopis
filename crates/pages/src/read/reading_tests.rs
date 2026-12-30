@@ -1091,7 +1091,8 @@ fn a_kind_of_ones_own_that_is_based_on_mention_stands_in_quotation_marks() {
     };
     doc.kinds = vec![own("k1", "mention"), own("k2", "term")];
     doc.language = Some("da".into());
-    assert_eq!(printed(&read_plain(&doc))[1..], ["Of »ship« and sail"]);
+    let read = read_in(&doc, &crate::set::flow_tests::with(json!({})), "chicago-author-date");
+    assert_eq!(printed(&read)[1..], ["Of »ship« and sail"]);
 }
 
 #[test]
@@ -1115,6 +1116,83 @@ fn what_is_of_a_kind_that_the_document_does_not_have_is_as_the_text_about_it() {
     let mut bare = crate::set::flow_tests::with(json!({}));
     bare.kinds.retain(|id, _| id == "text");
     assert_eq!(items(&bare), ["text false", "item false", "text false"]);
+}
+
+/// Every text of a document that is read, each by its style.
+fn texts_by_style(read: &Read) -> Vec<String> {
+    let one = |item: &Item| match &item.what {
+        What::Text(text) => format!("{}: {}", item.style, text.ready.text),
+        _ => String::new(),
+    };
+    read.items.iter().skip(1).map(one).collect()
+}
+
+#[test]
+fn what_the_look_of_a_kind_says_stands_about_its_words_and_about_none_where_there_are_none() {
+    let of = |words: &str, name: &str, more: &[&str]| {
+        let mut out = marked(words, more);
+        if let Inline::Text { marks, .. } = &mut out {
+            marks.insert("kind".into(), json!({"name": name}));
+        }
+        out
+    };
+    let design = crate::set::flow_tests::with(json!({"styles": {
+        "quote": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"},
+        "item": {"signBefore": "[", "signApart": false},
+        "title": {"signAfter": "*"},
+        "term": {"based": "title", "signAfter": null},
+    }}));
+    let blocks = vec![
+        // About the words and not about the line, one stretch for each kind, and what the paragraph says is not theirs.
+        kind("quote", vec![text("Of "), of("a", "title", &[]), of(" b", "title", &["em"]), of("c", "mention", &[])]),
+        kind("quote", vec![of("term", "term", &[]), text(" "), of("no kind", "gone", &[])]),
+        kind("item", vec![text("One")]),
+        // What a line is set in by stands before it, and a line that the writer ended is no end of the words.
+        lines("quote", vec![(Some(mark().indent(1).done()), "in"), (None, "on")]),
+        kind("quote", vec![text(" ")]),
+        kind("item", vec![]),
+        kind("parenthetical", vec![text("low")]),
+    ];
+    let doc = Document { language: Some("nb".into()), ..self::of(blocks) };
+    assert_eq!(
+        texts_by_style(&read_in(&doc, &design, "chicago-author-date")),
+        [
+            "quote: «Of a b*«c»»",
+            "quote: «term no kind»",
+            "item: •\u{a0}[One",
+            "quote: \u{fffc}«in\non»",
+            "item: •",
+            "parenthetical: (low)",
+        ]
+    );
+}
+
+#[test]
+fn a_document_has_the_ordinary_kind_that_it_says() {
+    let speech = OwnKind { id: "speech".into(), ordinary: true, ..Default::default() };
+    let one = |name: &str| kind(name, vec![text(name)]);
+    let mut doc = of(vec![one("text"), one("nothing"), one("speech"), one("caption")]);
+    doc.sections
+        .push(Section { as_: Some("abstract".into()), ..section("b", 1, "B", vec![one("text"), one("speech")]) });
+    let design = {
+        let mut design = Design::plain();
+        design.styles.insert("speech".into(), serde_json::from_value(json!({"size": 8})).unwrap());
+        design.kinds.insert("speech".into(), serde_json::from_value(json!({"name": "Speech"})).unwrap());
+        design
+    };
+    doc.kinds = vec![speech.clone()];
+    let styles = |doc: &Document| -> Vec<String> {
+        let read = read_in(doc, &design, "chicago-author-date");
+        let is_text = |item: &&Item| matches!(item.what, What::Text(_)) && item.place.steps != [Step::Name];
+        read.items.iter().filter(is_text).map(|item| item.style.clone()).collect()
+    };
+    // In a text that has a style of its own the ordinary kind has that, as before.
+    assert_eq!(styles(&doc), ["speech", "speech", "speech", "caption", "abstract", "abstract"]);
+    // Where the document has `text` too, that is a kind as any other.
+    doc.kinds.push(OwnKind { id: "text".into(), ..Default::default() });
+    assert_eq!(styles(&doc), ["text", "speech", "speech", "caption", "text", "abstract"]);
+    doc.kinds.remove(0);
+    assert_eq!(styles(&doc), ["text", "text", "speech", "caption", "abstract", "speech"], "none is said to be it");
 }
 
 #[test]

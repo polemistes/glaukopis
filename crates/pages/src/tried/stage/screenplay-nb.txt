@@ -14,7 +14,7 @@
 @character MARGRETE
 @dialogue Den står på.
 @character FRU TOLLEFSEN
-@parenthetical (setter seg uten å bli bedt)
+@parenthetical setter seg uten å bli bedt
 @dialogue Hvor er far din?
 @character MARGRETE
 @dialogue Nede ved båtene. Han sa en time. Det er tre timer siden.
@@ -24,7 +24,7 @@
 @character MARGRETE
 @dialogue Han har ikke tent lykta.
 @character FRU TOLLEFSEN
-@parenthetical (stille)
+@parenthetical stille
 @dialogue Nei. Jeg så det. Fra veien.
 @action Margrete tar fyrstikkesken fra hylla og går til foten av jerntrappa.
 @character FRU TOLLEFSEN (FORTS.)
@@ -53,7 +53,7 @@
 # UTV. HUNDENESET - NATT (TILBAKEBLIKK)
 @action En liten åpen båt i grov sjø. JOHAN HALVORSEN (60-årene, hvitt skjegg, oljehyre) i baugen, han haler inn ei line. Daniel ved rorkulten.
 @character JOHAN
-@parenthetical (roper over vinden)
+@parenthetical roper over vinden
 @dialogue Se, Daniel! Se opp! Hun har tent den. Hun lar den ikke stå mørk.
 @action Daniel ser mot odden. Tårnet er mørkt.
 @character DANIEL
@@ -74,11 +74,11 @@
 @character MARGRETE
 @dialogue Jeg skriver til dem selv. Hør her. «Til Fyrdirektøren. Min far, Johan Halvorsen, fyrvokter på Skjærodden i trettien år, ble borte på sjøen natt til den fjortende. Lyset ble tent den natta til rett tid, og det har vært tent hver natt siden. Jeg har passet det.» Er det riktig? Skal det stå passet, eller stelt?
 @character FRU TOLLEFSEN
-@parenthetical (uten å snu seg)
+@parenthetical uten å snu seg
 @dialogue Passet.
 @character MARGRETE
 @dialogue «Jeg har passet det. Jeg kjenner lykta og linsen og urverket, og loggen, og oljen, og tidene. Jeg har kjent dem siden jeg var elleve år. Jeg ber om å få fortsette til dere sender en ny fyrvokter, og jeg ber dere tenke over om dere trenger å sende noen i det hele tatt.»
-@parenthetical (ser opp)
+@parenthetical ser opp
 @dialogue For mye?
 @character DANIEL
 @dialogue Ikke et ord for mye. Ikke ett. De leser det på et kontor i Bergen med regnet på ruta, og en mann legger fra seg pipa og leser det en gang til, og han vet det jeg vet, at det ikke finnes noen i hele etaten som kjenner det lyset slik du gjør. Send det som det er. Send det i dag. Jeg tar det med til posten selv, i båten, og jeg venter på svaret om jeg så må sitte på trappa til postkontoret til våren.
@@ -94,7 +94,7 @@
 @character MARGRETE
 @dialogue Løy han?
 @character DANIEL
-@parenthetical (lang pause)
+@parenthetical lang pause
 @dialogue Om været. Om brystet sitt. Om hvor langt ut han dro, alltid. Aldri om deg.
 @action Hun går videre. Han følger etter.
 @transition TONING UT.

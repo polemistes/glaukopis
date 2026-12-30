@@ -251,9 +251,10 @@
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
   );
-  // What the document is made with, and the types, whose kinds can be brought into any text.
+  // What the document is made with, and the types, whose kinds can be brought into it. A text of no project has no document,
+  // and what holds it asks for the types (`snippetHolder`).
   $effect(() => {
-    void documents.load();
+    if (project) void documents.load();
   });
 
   /** The element whose text an editor holds. */

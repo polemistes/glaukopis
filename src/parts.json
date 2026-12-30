@@ -348,6 +348,7 @@
       "kinds.ts",
       "language-menu.ts",
       "numberings-parted.ts",
+      "ordinary.ts",
       "places.ts",
       "references.svelte.ts",
       "selected.ts",

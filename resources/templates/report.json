@@ -135,7 +135,8 @@
       "contents-1": {"colour": "@accent", "before": 7},
       "foreign": {"italic": true},
       "title": {"italic": true},
-      "term": {"italic": true}
+      "term": {"italic": true},
+      "mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

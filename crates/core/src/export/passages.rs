@@ -32,13 +32,13 @@
 //! them. **Parallel**: an original and its translation side by side: two
 //! minipages in LaTeX, and a table without lines elsewhere.
 
+use std::borrow::Cow;
 use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
 use super::form::Caps;
-use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
-use crate::document::kinds::ordinary_kind;
+use super::pandoc::{Converter, Extras, Flavour, attr, label, looked, tokens, upper};
 use crate::document::{Block, BreakKind, Inline, lines_of};
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
@@ -170,29 +170,66 @@ impl Converter<'_> {
         self.extras.kind(name).is_some_and(|info| info.words)
     }
 
+    /// The content of a paragraph of a kind with what the look of the kind says stands about its words, where it has any.
+    pub(super) fn with_signs<'a>(&self, kind: &str, content: &'a [Inline]) -> Cow<'a, [Inline]> {
+        let Some(set) = self.extras.kind(kind).map(|kind| &kind.set) else { return Cow::Borrowed(content) };
+        let is_word = |inline: &Inline| match inline {
+            Inline::Text { text, .. } => !text.trim().is_empty(),
+            Inline::Break | Inline::LineMark { .. } | Inline::Place { .. } => false,
+            _ => true,
+        };
+        if set.sign_before.is_empty() && set.sign_after.is_empty() || !content.iter().any(is_word) {
+            return Cow::Borrowed(content);
+        }
+        let sign = |sign: &String| Inline::Text { text: sign.clone(), marks: Default::default() };
+        let mut out = content.to_vec();
+        // After what is said of the first line.
+        let first = usize::from(matches!(out.first(), Some(Inline::LineMark { .. })));
+        if !set.sign_before.is_empty() {
+            out.insert(first, sign(&set.sign_before));
+        }
+        if !set.sign_after.is_empty() {
+            out.push(sign(&set.sign_after));
+        }
+        Cow::Owned(out)
+    }
+
     /// Paragraphs that stand together, as the document groups them: cut
     /// into runs by their kinds. `after` says that they follow a figure or
     /// an equation, after which the first paragraph of text begins as the
     /// first under a heading does.
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
-        let para = |block| match block {
-            &Block::Paragraph { ref name, indent, new, done, ref short, ref content, .. } => {
-                // One of a kind that the document does not have is of the ordinary one.
-                let name = if self.extras.kind(name).is_some() { name } else { ordinary_kind() };
-                Some(Para { name, indent, new, done, short: short.as_deref(), content })
+        // One of a kind that the document does not have is of the ordinary one.
+        fn kind_of<'n>(extras: &'n Extras, name: &'n str) -> &'n str {
+            if extras.kind(name).is_some() { name } else { &extras.form.ordinary_kind }
+        }
+        let contents: Vec<Cow<[Inline]>> = list
+            .iter()
+            .map(|block| match block {
+                Block::Paragraph { name, content, .. } => self.with_signs(kind_of(&self.extras, name), content),
+                _ => Cow::Borrowed(&[][..]),
+            })
+            .collect();
+        let mut paras: Vec<Para> = Vec::new();
+        for (block, content) in list.iter().zip(&contents) {
+            let &Block::Paragraph { ref name, indent, new, done, ref short, .. } = block else { continue };
+            let name = kind_of(&self.extras, name);
+            // A note to oneself goes into no document.
+            if !self.extras.kind(name).is_some_and(|kind| kind.unprinted) {
+                paras.push(Para { name, indent, new, done, short: short.as_deref(), content });
             }
-            _ => None,
-        };
-        // A note to oneself goes into no document.
-        let is_printed = |p: &Para| !self.extras.kind(p.name).is_some_and(|kind| kind.unprinted);
-        let paras: Vec<Para> = list.iter().filter_map(para).filter(is_printed).collect();
+        }
         if self.extras.has_styles() {
             return self.in_styles(&paras, after, out);
         }
         let mut first = after;
         for (group, from, to) in self.runs(&paras) {
             let run = &paras[from..to];
-            if std::mem::take(&mut first) && group == "none" && run[0].name == "text" && run[0].indent == 0 {
+            if std::mem::take(&mut first)
+                && group == "none"
+                && self.extras.form.is_running_text(run[0].name)
+                && run[0].indent == 0
+            {
                 let inner = self.lined(run[0].content);
                 if !inner.is_empty() {
                     out.push(self.paragraph_after(inner));
@@ -752,7 +789,7 @@ impl Converter<'_> {
             return;
         };
         let set = &info.set;
-        if matches!(name, "text" | "quote" | "item" | "numbered" | "todo") {
+        if x.form.is_running_text(name) || matches!(name, "quote" | "item" | "numbered" | "todo") {
             let inner = lined(content);
             if !inner.is_empty() {
                 grouped(json!({"t": "Para", "c": inner}), out);
@@ -775,10 +812,6 @@ impl Converter<'_> {
         };
         if inner.is_empty() {
             return;
-        }
-        if info.base == "parenthetical" {
-            inner.insert(0, json!({"t": "Str", "c": "("}));
-            inner.push(json!({"t": "Str", "c": ")"}));
         }
         let class = format!("gk-kind-{}", label(name));
         match x.flavour {

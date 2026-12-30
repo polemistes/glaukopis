@@ -21,7 +21,7 @@ import { designOfType, forType, KINDS, plainDesign, TYPES, typeOf } from '$lib/d
  * there.** Here each type that comes with it is made from a plain document, by the functions that the window
  * calls as one does it: what its design has otherwise than the plain document is gone through path by path, and
  * each is said by that in the window which says such a thing. What nothing says fails, and is to be built or
- * told in `LACKING`, or for the kinds of paragraph and of words in `LACKING_OF_KINDS`.
+ * told in `LACKING`. Only what a kind is called and what it is based on (`MADE_WITH`) is said where it is made.
  *
  * The engine is not here: what it tells of a page, a box and a style is worked out of the design in few lines
  * (`told`, `mapOf`), as it does (`crates/pages/src/tell/everything.rs`), and what it answers where a design of
@@ -271,10 +271,9 @@ const { newForBox } = await import('$lib/document/boxes');
 const { choiceName, optionName, withOption } = await import('$lib/document/choices');
 const { documentAsType, ownTypeOf, partsForType, saveOwnType } =
   await import('$lib/document/own-types');
-const { DIGITS, sayKind } = await import('$lib/document/kinds-said');
+const { DIGITS, sayKind, standsInMenu } = await import('$lib/document/kinds-said');
 const { namedInBoxes } = await import('$lib/project/model/changing/in-boxes');
 const { REQUIRED, suggestedParts } = await import('$lib/project/model/composition');
-const { ordinaryKind } = await import('$lib/project/model/families');
 const { partSpec } = await import('$lib/project/model/parts');
 const { paragraph } = await import('$lib/project/model/text');
 const { addCataloguePart, levelsAt } = await import('$lib/document/levels');
@@ -433,6 +432,9 @@ function asByHand(design: Said): { design: Said; lacks: string[] } {
   return { design: out, lacks };
 }
 
+/** What is said of a kind where it is made (`project/PassageKindDialog.svelte`), and nowhere else. */
+const MADE_WITH = ['name', 'basedOn'];
+
 /** What nobody said, though a design has a place for it. */
 function bare(design: Said): Said {
   const out = structuredClone(design) as Record<string, Said>;
@@ -445,9 +447,13 @@ function bare(design: Said): Said {
   }
   for (const [digit, kind] of Object.entries(out.keys ?? {})) if (!kind) delete out.keys[digit];
   for (const [kind, one] of Object.entries((out.kinds ?? {}) as Record<string, Said>)) {
-    for (const of of LACKING_OF_KINDS) delete one[of];
-    // The ordinary kind stands in the menu whatever a design says.
-    if (kind === ordinaryKind()) delete one.menu;
+    for (const of of MADE_WITH) delete one[of];
+    // As it stands in the two menus, whether that is said of the one or of both.
+    const [menu, wordsMenu] = (['paragraph', 'words'] as const).map((of) =>
+      standsInMenu(one, false, of),
+    );
+    Object.assign(one, { menu, wordsMenu });
+    if (menu && !wordsMenu) for (const of of ['menu', 'wordsMenu']) delete one[of];
     if (!Object.keys(one).length) delete out.kinds[kind];
   }
   for (const [id, one] of Object.entries((out.parts ?? {}) as Record<string, Said>)) {
@@ -547,14 +553,26 @@ async function make(
     const hold = key === 'all' || key === 'levels' ? key : 'every';
     sayAt(project, PROJECT, { hold, ...(hold === 'every' ? { key } : {}) }, said as Said);
   }
+  for (const [kind, said] of Object.entries((target.kinds ?? {}) as Record<string, Said>)) {
+    // As one that is made in its window, but by the id that the type has for it.
+    const made = MADE_WITH.map((of) => [`kinds/${kind}/${of}`, said[of]]);
+    step(() => project.sayDesign(PROJECT, Object.fromEntries(made)));
+    const { printed = true, asWritten = false } = said as {
+      printed?: boolean;
+      asWritten?: boolean;
+    };
+    const [menu, wordsMenu] = [
+      standsInMenu(said, false, 'paragraph'),
+      standsInMenu(said, false, 'words'),
+    ];
+    step(() => sayKind(project, PROJECT, kind, { printed, asWritten, menu, wordsMenu }));
+  }
   for (const digit of DIGITS) {
     const kind = valueAt(target, `keys/${digit}`);
     const had = valueAt(now(), `keys/${digit}`);
     if (kind === had) continue;
     step(() => sayKind(project, PROJECT, String(kind ?? had), { key: kind ? digit : '' }));
   }
-  for (const [kind, said] of Object.entries((target.kinds ?? {}) as Record<string, Said>))
-    step(() => sayKind(project, PROJECT, kind, { menu: said.menu as boolean }));
   await settled();
 
   // ---- the designs of pages, each made of a page by the one that it is based on ----
@@ -728,12 +746,6 @@ const LACKING: Record<string, string[]> = {
   magazine: ['pages/text/left'],
 };
 
-/**
- * What nothing in the window says yet of any kind: what one is, which is to be said with its look
- * (`docs/plans/kinds-with-the-document.md`, *What is said with the look*).
- */
-const LACKING_OF_KINDS = ['name', 'basedOn', 'wordsMenu', 'printed', 'asWritten'];
-
 /** What sort of thing is said at a path of a design, and of what sort: what says it says all such. */
 function sortOf(design: Said, path: string): string {
   const [first, name, rest, of, setting] = path.split('/');
@@ -865,7 +877,7 @@ const BESIDE: Record<string, string> = {
   called: 'the names in the document that is saved',
   contents: 'the parts that are checked as it is saved',
   kinds: 'the same',
-  passageKinds: 'at the kind: In the menu',
+  passageKinds: 'at the kind: Paragraph kind menu',
   kindKeys: 'at the kind: Key',
   requirements: 'the fields of the checklist',
   choices: '*Choices*',

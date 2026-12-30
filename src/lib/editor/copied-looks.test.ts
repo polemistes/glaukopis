@@ -32,6 +32,7 @@ const design = {
   tables: { stand: 'left' },
   kinds: {
     foreign: { italic: true },
+    mention: { signBefore: '@quotation-mark', signAfter: '@quotation-mark' },
     quote: { italic: true },
     attribution: { caps: 'small' },
     numbered: {

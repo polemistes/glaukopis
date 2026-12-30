@@ -32,7 +32,6 @@ import { rows } from '$lib/figures/placing';
 import { tablePlugins } from '$lib/tables/plugins';
 import {
   isAsWritten,
-  ordinaryKind,
   POINT_KINDS,
   pointOf,
   type BasedKind,
@@ -67,6 +66,7 @@ import {
   lineMarks,
 } from './base/keys';
 import { kindName } from './base/kinds';
+import { ordinary, ordinaryOf } from './base/ordinary';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { pastedInName, readsInName } from './clipboard';
@@ -286,7 +286,8 @@ function pointRule(
     const start = match[0].startsWith(LEAF) ? from + 1 : from;
     const $start = state.doc.resolve(start);
     const paragraph = $start.parent;
-    if (paragraph.type.name !== 'paragraph' || paragraph.attrs.kind !== ordinaryKind()) return null;
+    const was = ordinaryOf(state);
+    if (paragraph.type.name !== 'paragraph' || paragraph.attrs.kind !== was) return null;
     // Only at the very start of the paragraph, after the mark of its line if it has one.
     const marks = paragraph.firstChild?.type.name === 'linemark' ? 1 : 0;
     if ($start.parentOffset !== marks) return null;
@@ -302,7 +303,7 @@ function pointRule(
       if (had) tr.setNodeMarkup(at, undefined, { ...had.attrs, number: given });
       else tr.insert(at, linemark.create({ number: given }));
     }
-    beginAs(state, tr, $start.before(), ordinaryKind(), kind);
+    beginAs(state, tr, $start.before(), was, kind);
     return tr;
   });
 }
@@ -422,7 +423,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     (sort: PointSort): Command =>
     (state, dispatch, view) => {
       const is = pointOf(kindOf(state), own()) === sort;
-      return setKind(is ? ordinaryKind() : POINT_KINDS[sort], own())(state, dispatch, view);
+      return setKind(is ? ordinaryOf(state) : POINT_KINDS[sort], own())(state, dispatch, view);
     };
 
   const keys: Record<string, Command> = {
@@ -526,7 +527,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       handleKeyDown(view, event) {
         const digit = kindKeyOf(event);
         if (digit === null) return false;
-        const kind = digit === '0' ? ordinaryKind() : hooks.kindKeys?.()[digit];
+        const kind = digit === '0' ? ordinaryOf(view.state) : hooks.kindKeys?.()[digit];
         if (!kind) return false;
         return setKind(kind, own())(view.state, view.dispatch, view);
       },
@@ -537,6 +538,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   return [
     noControls(),
     keysOfItsOwn(),
+    // The ordinary kind of the document, for what makes a paragraph: see `base/ordinary.ts`.
+    ordinary(own),
     besideSelected(),
     passes(),
     inputRules({ rules: [...dashes(own), ...pointRules(schema, own)] }),

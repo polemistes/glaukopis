@@ -350,7 +350,8 @@ impl<'a> Sheet<'a> {
                     let rules = self.words(&kind.set, false);
                     self.rule(&format!("span.{class}"), &rules);
                 }
-                (_, "text" | "item" | "numbered" | "todo" | "draft" | "headword" | "gloss") => {}
+                (_, id) if f.is_running_text(id) => {}
+                (_, "item" | "numbered" | "todo" | "draft" | "headword" | "gloss") => {}
                 (_, "quote") => self.paragraph("blockquote > p", "blockquote > p + p", &kind.set, false),
                 (_, "code") => {
                     self.paragraph("pre", "pre + pre", &kind.set, false);

@@ -57,6 +57,7 @@ export type DialOf =
   | 'font'
   | 'weight'
   | 'number'
+  | 'about'
   | 'language'
   | 'words'
   | 'fields'

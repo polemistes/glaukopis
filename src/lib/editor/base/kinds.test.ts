@@ -9,6 +9,7 @@ import {
   kindsCss,
   kindsShownCss,
   points,
+  quotesCss,
   readable,
   showKindsOfAnyText,
 } from './kinds';
@@ -76,28 +77,16 @@ describe('the cues on screen of a kind of the writer`s own', () => {
     expect(k2).not.toContain('font-style');
   });
 
-  it('a kind of words is set as words are, with the quotation marks of a mention', () => {
+  it('a kind that prints something without words draws that, a draft note is dimmed, a kind based on verse stands as a line, and a circle ends', () => {
     const css = cssOf([
-      kind('w1', { family: 'words', basedOn: 'foreign' }),
-      kind('w2', { family: 'words', basedOn: 'mention' }),
-    ]);
-    expect(css).not.toContain('data-kind="w1"');
-    expect(css).toContain(
-      '.prose:lang(nb) .kind[data-kind="w2"], .prose:lang(nn) .kind[data-kind="w2"]',
-    );
-    expect(css).toContain('.prose .kind[data-kind="w2"]::before { content: open-quote; }');
-  });
-
-  it('a break of the writer`s own draws its sign, a draft note is dimmed, a kind based on verse stands as a line, and a circle ends', () => {
-    const css = cssOf([
-      kind('b1', { basedOn: 'break' }),
+      kind('b1', { basedOn: 'break', sign: '~' }),
       kind('d1', { basedOn: 'draft' }),
       kind('v1', { basedOn: 'line' }),
       kind('c1', { basedOn: 'c2' }),
       kind('c2', { basedOn: 'c1' }),
       kind('bad id', { basedOn: 'quote' }),
     ]);
-    expect(css).toContain('.prose p[data-kind="b1"]:empty::before { content: "* * *";');
+    expect(css).toMatch(/\.prose p\[data-kind="b1"\]:is\(:empty, .*\)::before \{ content: "~";/);
     expect(css).toContain('.prose p[data-kind="b1"] { text-align: center;');
     expect(css).toContain(
       '.prose p[data-kind="d1"] { color: var(--ink-3); border-left: 2px dashed',
@@ -147,6 +136,44 @@ describe('how the kinds of a document are set on its pages, shown in its text', 
     );
   });
 
+  it('draws what stands about the words of a kind, and nothing where a paragraph has none', () => {
+    const css = kindsShownCss(
+      {
+        mention: { signBefore: '@quotation-mark', signAfter: '(@quotation-mark"' },
+        parenthetical: { signBefore: '(', signAfter: ')' },
+        item: { signBefore: '[' },
+      },
+      own,
+      '#d',
+      ground,
+    );
+    const rule = (start: string) => css.split('\n').find((line) => line.startsWith(start)) ?? '';
+    const words = '#d .prose .kind[data-kind="mention"]';
+    expect(rule(`${words}::before`)).toBe(`${words}::before { content: var(--quote-before); }`);
+    expect(rule(`${words}::after`)).toBe(
+      `${words}::after { content: "(" var(--quote-after) "\\""; }`,
+    );
+    const paragraph = '#d .prose p[data-kind="parenthetical"]';
+    expect(rule(`${paragraph}:not(:is(:empty, `)).toMatch(/\)::before \{ content: "\("; \}$/);
+    // The mark of the end of a paragraph has a look of its own there, of which this has nothing.
+    expect(rule(`${paragraph}:not([data-blank])`)).toMatch(
+      /::after \{ all: unset; content: "\)"; \}$/,
+    );
+    // The bullet of a point stands before it.
+    expect(rule('#d .prose p[data-kind="item"]')).toMatch(/list-style: inside "\["; \}$/);
+  });
+
+  it('has a paragraph of a kind that the document lacks look as the ordinary one', () => {
+    const own = [
+      { id: 'hymn', ordinary: true },
+      { id: 'quote' },
+      { id: 'title', family: 'words' as const },
+    ];
+    const css = kindsShownCss({ hymn: { italic: true } }, own, '#d', ground);
+    expect(css).toMatch(/^#d \.prose p:not\(.*\[data-kind="quote"\].*\), #d \.prose \.kind/);
+    expect(css).not.toContain('p[data-kind="hymn"]');
+  });
+
   it('makes a colour readable on a dark ground, and leaves it as it is where it can be read', () => {
     expect(readable('#aa0000', '#ffffff', '#1f2528')).toBe('#aa0000');
     const dark = readable('#202020', '#171b1d', '#e7e9e6');
@@ -162,9 +189,9 @@ describe('the cues on screen of the kinds that the types bring, and of what ever
     sheet.split('\n').filter((line) => line.startsWith(selector));
 
   it('are those a kind of the writer`s own based on one of them has, given nothing of its own', () => {
-    for (const { id, family } of KINDS) {
+    for (const { id, family, sign } of KINDS) {
       const own = kindsCss(
-        [{ id: 'k', family, basedOn: id }],
+        [{ id: 'k', family, basedOn: id, sign }],
         [...KINDS, { id: 'k', basedOn: id }],
       );
       for (const place of ['.prose .kind', '.prose p']) {
@@ -203,19 +230,18 @@ describe('the cues on screen of the kinds that the types bring, and of what ever
       );
     // Whether foreign words are italic is the design's, shown by `kindsShownCss`.
     expect(css).not.toContain('data-kind="foreign"');
-    expect(css).toContain('.prose p[data-kind="break"]:empty::before { content: "* * *";');
-    expect(css).toContain('.prose .kind[data-kind="mention"]::before { content: open-quote; }');
+    expect(css).toMatch(/\.prose p\[data-kind="break"\]:is\(.*\)::before \{ content: "\* \* \*";/);
   });
 
-  it('have the quotation marks of a mention from the list that the pages have them from', () => {
+  it('come with the quotation marks of each language, from the list that the pages have them from', () => {
+    const css = quotesCss();
     /** The marks that a text in a language has, by the last rule that holds for it, as the style sheet reads them. */
     const marks = (language: string) => {
-      const said = css.split('\n').filter((rule) => /"mention"\].*quotes:/.test(rule));
-      const holds = said.filter((rule) => {
+      const holds = css.split('\n').filter((rule) => {
         const tags = [...rule.matchAll(/:lang\(([^)]+)\)/g)].map(([, tag]) => tag);
         return !tags.length || tags.some((tag) => `${language}-`.startsWith(`${tag}-`));
       });
-      return /quotes: (.*); }/.exec(holds.at(-1)!)![1];
+      return [...holds.at(-1)!.matchAll(/: ("[^"]*")/g)].map(([, mark]) => mark).join(' ');
     };
     expect(marks('da')).toBe('"»" "«"');
     expect(marks('sv-SE')).toBe('"”" "”"');
@@ -232,7 +258,7 @@ describe('the cues on screen of the kinds that the types bring, and of what ever
     const sheets = document.head.querySelectorAll('style#kinds-of-any-text');
     expect(sheets.length).toBe(1);
     expect(sheets[0].textContent).toContain('.prose p[data-kind="caption"]');
-    expect(sheets[0].textContent).not.toContain('quote');
+    expect(sheets[0].textContent).not.toContain('"quote"');
     sheets[0].remove();
   });
 });

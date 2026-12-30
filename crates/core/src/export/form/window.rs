@@ -77,6 +77,11 @@ pub struct ShownKind {
     pub caps: Option<Caps>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub colour: Option<String>,
+    /// What stands before its words and after them, as it is said: `@quotation-mark` is that of the language of the text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sign_before: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sign_after: String,
     /// Of a kind that makes a list, what stands before its points, by how deep they stand: the last holds for those
     /// that stand deeper too.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -120,7 +125,7 @@ const DEEPEST: u32 = 9;
 
 impl ShownKind {
     /// How a kind is set, against how the running text is.
-    fn of(look: &Look, text: &Look, signs: Vec<ShownSign>) -> Option<Self> {
+    fn of(look: &Look, text: &Look, [before, after]: [&str; 2], signs: Vec<ShownSign>) -> Option<Self> {
         let bold = |look: &Look| look.weight >= 600;
         let other = |differs: bool| differs.then_some(());
         let shown = ShownKind {
@@ -128,6 +133,8 @@ impl ShownKind {
             bold: other(bold(look) != bold(text)).map(|()| bold(look)),
             caps: other(look.caps != text.caps).map(|()| look.caps),
             colour: other(!same_colour(&look.colour, &text.colour)).map(|()| look.colour.clone()),
+            sign_before: before.to_owned(),
+            sign_after: after.to_owned(),
             signs,
         };
         (shown != ShownKind::default()).then_some(shown)
@@ -152,8 +159,18 @@ const OF_EVERY_TEXT: [&str; 6] = [
 /// How every kind is set, of those that are otherwise than the running text.
 fn kinds_shown(design: &Design, own: &[OwnKind]) -> BTreeMap<String, ShownKind> {
     let text = design.look(&design.paragraph(TEXT, 0, own));
-    let ids = OF_EVERY_TEXT.into_iter().chain(own.iter().map(|kind| kind.id.as_str())).filter(|id| *id != TEXT);
-    let shown = |id: &str| ShownKind::of(&design.look(&design.of_kind(id, own)), &text, ShownSign::of(design, id, own));
+    let ids = OF_EVERY_TEXT.into_iter().chain([TEXT]).chain(own.iter().map(|kind| kind.id.as_str()));
+    let shown = |id: &str| {
+        let look = design.look(&design.of_kind(id, own));
+        let is_of_words = kinds::is_of_words(id, own);
+        // Words have what is said of their kind, and nothing that is said of the text about them.
+        let about = if is_of_words {
+            design.about_words(id, own)
+        } else {
+            [look.sign_before.as_str(), look.sign_after.as_str()]
+        };
+        ShownKind::of(&look, &text, about, ShownSign::of(design, id, own))
+    };
     ids.filter_map(|id| Some((id.to_owned(), shown(id)?))).collect()
 }
 
@@ -556,7 +573,8 @@ mod tests {
                 {"id": "k3", "name": "Plain", "family": "paragraph", "basedOn": "text"},
             ],
         });
-        let now = shown(serde_json::from_value(said).unwrap());
+        let first = shown(serde_json::from_value(said.clone()).unwrap());
+        let now = &first;
         let (quote, letter) = (&now.kinds["quote"], &now.kinds["k1"]);
         // What it is based on, and its own over that.
         assert_eq!((quote.italic, quote.colour.as_deref()), (Some(true), None));
@@ -564,6 +582,16 @@ mod tests {
         assert_eq!((now.kinds["k2"].bold, now.kinds["k2"].italic), (Some(true), None));
         // As the text is, it is not told at all.
         assert!(!now.kinds.contains_key("k3") && !now.kinds.contains_key("text"));
+        // What stands about its words, as it is said.
+        let about =
+            json!({"styles/k1/signAfter": "@quotation-mark", "styles/k2/based": "k1", "styles/text/signBefore": "("});
+        let said = json!({"changes": [about], "kinds": said["kinds"]});
+        let now = shown(serde_json::from_value(said).unwrap());
+        let told = |id: &str| now.kinds.get(id).map(|kind| [kind.sign_before.as_str(), &kind.sign_after]);
+        assert_eq!(told("k1"), Some(["(", "@quotation-mark"]), "a paragraph has what is said of the text");
+        assert_eq!([told("k2"), told("k3")], [Some(["", "@quotation-mark"]), Some(["(", ""])]);
+        assert_eq!(told("text"), Some(["(", ""]));
+        let now = first;
         // Of what every text has it is told as well, and of a kind that the document does not have nothing.
         assert!(now.kinds.contains_key("caption-number") && !now.kinds.contains_key("epigraph"));
     }

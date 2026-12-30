@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
-   * What is said of a kind of paragraph besides how it looks (`document/kinds-said.ts`): what a paragraph
-   * that is given it begins with, its key, and whether it stands in the menu. In the panel beside the pages it
+   * What is said of a kind besides how it looks (`document/kinds-said.ts`): what a paragraph that is given it
+   * begins with, its key, whether it is printed and kept as written, and in which of the two menus of kinds it
+   * stands; of one that is of words alone, the last. In the panel beside the pages it
    * is said at once, and in the dialog of a kind of the writer's own with the rest of that.
    */
   import type { CaptionSaid } from '$lib/document/captions';
   import {
     DIGITS,
-    isInMenu,
+    isOfWordsAlone,
     kindKeysAt,
     saysBegins,
     type KindSaid,
@@ -40,7 +41,6 @@
   const levels = $derived(
     levelsAt(project, at).levels.map(({ id, called }) => ({ value: id, label: called })),
   );
-  const inMenu = $derived(said.menu ?? (!kind || isInMenu(project, at, kind, 'paragraph')));
   /** Each key, with the kind that has it, where that is another. */
   const keys = $derived.by(() => {
     const [now, own] = [kindKeysAt(project, at), kindsAt(project, at)];
@@ -58,40 +58,49 @@
   });
 </script>
 
-{#if !kind || saysBegins(kind)}
-  <div data-kind-begins>
-    <Field name={t('editor-kind-begins')} under>
-      <BeginsField
-        label={t('editor-kind-begins')}
-        value={begins.value}
-        fields={beginsFields(levels)}
-        kinds={wordKinds({ project, at })}
-        onchange={(now: CaptionSaid) => onsay({ begins: begins.said(now) })}
+{#snippet tick(what: 'printed' | 'asWritten' | 'menu' | 'wordsMenu', name: string)}
+  <div data-kind-said={what}>
+    <Field {name}>
+      <input
+        type="checkbox"
+        aria-label={name}
+        checked={said[what]}
+        onchange={(event) => onsay({ [what]: event.currentTarget.checked })}
       />
     </Field>
   </div>
+{/snippet}
+
+{#if !isOfWordsAlone(said)}
+  {#if !kind || saysBegins(kind)}
+    <div data-kind-begins>
+      <Field name={t('editor-kind-begins')} under>
+        <BeginsField
+          label={t('editor-kind-begins')}
+          value={begins.value}
+          fields={beginsFields(levels)}
+          kinds={wordKinds({ project, at })}
+          onchange={(now: CaptionSaid) => onsay({ begins: begins.said(now) })}
+        />
+      </Field>
+    </div>
+  {/if}
+  <div data-kind-key>
+    <Field name={t('editor-kind-key')}>
+      <Select
+        ariaLabel={t('editor-kind-key')}
+        size="sm"
+        value={said.key}
+        options={keys}
+        onchange={(key) => onsay({ key })}
+      />
+    </Field>
+  </div>
+  {@render tick('printed', t('editor-kind-printed'))}
+  {@render tick('asWritten', t('editor-kind-as-written'))}
 {/if}
-<div data-kind-key>
-  <Field name={t('editor-kind-key')}>
-    <Select
-      ariaLabel={t('editor-kind-key')}
-      size="sm"
-      value={said.key}
-      options={keys}
-      onchange={(key) => onsay({ key })}
-    />
-  </Field>
-</div>
-<div data-kind-menu>
-  <Field name={t('editor-kind-menu')}>
-    <input
-      type="checkbox"
-      aria-label={t('editor-kind-menu')}
-      checked={inMenu}
-      onchange={(event) => onsay({ menu: event.currentTarget.checked })}
-    />
-  </Field>
-</div>
+{@render tick('menu', t('editor-kind-menu'))}
+{@render tick('wordsMenu', t('editor-kind-words-menu'))}
 
 <style>
   input {

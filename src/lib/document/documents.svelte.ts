@@ -181,6 +181,11 @@ class Documents {
       this.#loading = null;
     }
     // The templates apart: a document is made without them where they cannot be read.
+    await this.loadTypes();
+  }
+
+  /** Reads the types alone, with the kinds that they bring: for a text in no document, which asks for nothing else of all this. */
+  async loadTypes() {
     try {
       const [templates, kinds] = await Promise.all([templatesList(), this.#readKinds()]);
       this.kindsOfTypes = kinds;

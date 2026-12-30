@@ -11,7 +11,7 @@
 
 import { InputRule } from 'prosemirror-inputrules';
 import { Plugin } from 'prosemirror-state';
-import { ordinaryKind, POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
+import { ordinaryIn, POINT_KINDS, pointOf, type BasedKind } from '$lib/project/model/families';
 import { beginAs } from './base/begins';
 import { toggleDoneAt } from './base/commands';
 
@@ -31,7 +31,7 @@ export function boxRule(own: () => readonly BasedKind[] = () => []): InputRule {
     const paragraph = $start.parent;
     if (paragraph.type.name !== 'paragraph') return null;
     const was = paragraph.attrs.kind as string;
-    if (was !== ordinaryKind() && pointOf(was, own()) !== 'sign') return null;
+    if (was !== ordinaryIn(own()) && pointOf(was, own()) !== 'sign') return null;
     const marks = paragraph.firstChild?.type.name === 'linemark' ? 1 : 0;
     if ($start.parentOffset !== marks) return null;
     const done = match[1] === 'x' || match[1] === 'X' ? true : null;

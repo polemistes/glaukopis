@@ -595,7 +595,8 @@ fn styles(f: &Form, has: &dyn Fn(&str) -> bool) -> String {
     };
     for (id, kind) in kinds {
         match id.as_str() {
-            "text" | "item" | "numbered" | "todo" | "draft" | "headword" | "gloss" => {}
+            id if f.is_running_text(id) => {}
+            "item" | "numbered" | "todo" | "draft" | "headword" | "gloss" => {}
             "quote" => define("quote".into(), &kind.set, ("", ""), &mut out),
             "code" => {
                 // LaTeX's own, which reads its words as they stand, in the room and the lines of the design.

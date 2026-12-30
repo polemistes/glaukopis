@@ -343,12 +343,22 @@ says that there are notes where none stand.
 printed (`is_draft`), and whether it is kept as written, so that every space in it stands (`is_as_written`); and what every text has, whether it is a point of a list, and of which sort (`point_of`), or a caption
 (`Facts::is_caption`). All of it is as the document says it of the kind, or of what that is based on (`facts`): no kind comes
 with the program. **A paragraph of a kind that the document does not have is of the ordinary one**, and words of such a kind are
-as the text about them, so whoever takes the name of a kind from a text asks first what it is taken as (`kinds::here`). What a
-paragraph is where nothing else is said is asked of `ordinary_kind`. That is another thing than the
-style that every other is at last based on (`design::TEXT`), though the two have one name now. A kind whose look says a sign,
-and which is no point of a list, prints that where it has no words, and what comes after it begins anew, as after a break. The
-signs about words that are mentioned alone go by a name still (`rests_on`), until the look of a kind says them. *Else* a kind
+as the text about them, so whoever takes the name of a kind from a text asks first what it is taken as (`kinds::here`). Which
+kind is the ordinary one the document says of one in its list (`OwnKind::ordinary`), and it is `text` where it says none
+(`ordinary_in`); where a document has another, `text` is a kind as any other, and may not be there. That is another thing than
+the style that every other is at last based on (`design::TEXT`), though the two have one name in most documents: the ordinary
+kind has the style that its element or its box gives the text there, and else its own. A kind whose look says a sign,
+and which is no point of a list, prints that where it has no words, and what comes after it begins anew, as after a break.
+*Else* a kind
 of the writer's own is not as the one that it is like.
+
+**What stands about words is said by their look** (`signBefore`, `signAfter`), as the parentheses of a remark or the
+quotation marks of a word that is mentioned: words of the program's, drawn (`Came::Nothing`) and no part of the text. A
+paragraph of any style has them after its bullet and what sets its first line in, and has none where it has no words. About
+words of a kind they stand once for a whole stretch of that kind, and come from the style of the kind and what that is based on
+(`Design::about_words`), never from the text about them. `@quotation-mark` in them is that of the language of the text. The
+lines that the program makes itself, as those of a contents, a mark, a sign and a thing have none, and the panel is not told of
+them there (`has_words_about`).
 
 **A line that begins where the one before it ended** goes on from the last line with words in it that stands in a paragraph
 of the same kind, in the same text (`Reader::ended`): another kind between the two, as the name of who speaks, or an image
@@ -487,7 +497,7 @@ for a `/` within a name.
 | `numberings` | The numberings of the document type, by their ids, in the order of their `order`. They hold in every text but those that only boxes show, and an element can say that one does not hold in it. A `null` lets one go |
 | `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, with fields in it (`{number-chapter||.}{count}`: after the upright lines the words before a field and after it, printed where it says something), and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
 | `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it of captions, whose kinds say nothing of it, and whether it stands in the `menu`. The window reads both, and nothing here. A kind can say its `name` there too, by which it is there in the document, what it is `basedOn`, whether it is `printed` and kept `asWritten`, and whether it stands in the menu of words (`wordsMenu`). By these the window makes the list of kinds that it hands over with the document, which is what the engine goes by |
-| `ordinary` | The id of the ordinary kind of the document; `text` where nothing is said |
+| `ordinary` | The id of the ordinary kind of the document; `text` where nothing is said. The window says it in the list of kinds that it hands over |
 
 **A style** is based on the one it names (`based`), or else on what follows from its
 name (`Design::base`): `heading-chapter` on `heading`, in the end `text`. Some names

@@ -80,10 +80,13 @@ describe('what a document says otherwise than its design', () => {
   });
 
   it('is told of a kind of paragraph by what is said of it besides how it looks', () => {
-    const said = { 'kinds/quote/begins': {}, 'kinds/quote/menu': false, 'keys/3': 'quote' };
-    expect(changesTold(project, PROJECT, said)).toEqual([
-      'Quotation: Begins with, In the menu',
+    const of = { begins: {}, menu: false, wordsMenu: true, printed: false, asWritten: true };
+    const kind = Object.entries(of).map(([what, now]) => [`kinds/quote/${what}`, now]);
+    const said = { ...Object.fromEntries(kind), 'keys/3': 'quote', ordinary: 'quote' };
+    expect(changesTold(project, PROJECT, { ...said, 'styles/quote/signBefore': '(' })).toEqual([
+      'Quotation: Begins with, Paragraph kind menu, Words kind menu, Printed, Kept as written, Sign before',
       'Paragraph kind: Key',
+      'The whole document: Ordinary paragraph',
     ]);
   });
 

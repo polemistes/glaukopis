@@ -65,6 +65,15 @@ const OF_PART: Readonly<Record<string, string>> = {
   byline: 'adjust-authors',
 };
 
+/** What is said of a kind besides how it looks, by the words that the rows have; it is called and based on what its type says. */
+const OF_KIND: Readonly<Record<string, string>> = {
+  begins: 'editor-kind-begins',
+  printed: 'editor-kind-printed',
+  asWritten: 'editor-kind-as-written',
+  menu: 'editor-kind-menu',
+  wordsMenu: 'editor-kind-words-menu',
+};
+
 /** What is said of the numbers of pages (`PageNumbers`), by the words that their rows have. */
 const OF_NUMBERS: Readonly<Record<string, string>> = {
   shown: 'pages-numbers-shown',
@@ -137,9 +146,9 @@ function told(
     case 'keys':
       return [t('editor-paragraph-kind'), t('editor-kind-key')];
     case 'kinds':
-      return last === 'begins' || last === 'menu'
-        ? [textName(about, name), t(`editor-kind-${last}`)]
-        : null;
+      return last in OF_KIND ? [textName(about, name), t(OF_KIND[last])] : null;
+    case 'ordinary':
+      return [t('pages-whole-document'), t('pages-ordinary')];
     case 'colours':
     case 'fonts':
       return [settingName(part), nameTold(name)];

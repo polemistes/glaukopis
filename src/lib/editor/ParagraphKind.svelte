@@ -7,7 +7,7 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Pilcrow from '@lucide/svelte/icons/pilcrow';
   import { t } from '$lib/i18n';
-  import { ordinaryKind } from '$lib/project/model/families';
+  import { ordinaryIn } from '$lib/project/model/families';
   import type { Project } from '$lib/project/model/project.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -39,7 +39,9 @@
   }: Props = $props();
 
   /** The id of the kind of paragraph the cursor is in, or that the selection begins in. */
-  const kind = $derived(selection ? kindOf(selection.view.state) : ordinaryKind());
+  const kind = $derived(
+    selection ? kindOf(selection.view.state) : ordinaryIn(kindsFor(project, element)),
+  );
   /** Whether the selection runs over paragraphs of more kinds than one. */
   const mixed = $derived(selection ? kindsIn(selection.view.state).length > 1 : false);
   /** What the kind is called in the document of the element; or "Mixed". */

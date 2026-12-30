@@ -27,8 +27,14 @@ that the document has, and what it does not have is set as its ordinary one. Wha
 them (`crates/core/src/written/kinds.rs`), and what a copy tells other programs in `src/lib/project/model/for-others.ts`. The
 looks of the kinds have left the design that lies under all types, and lie with the types that bring them. **The menus of kinds came
 with this step**, since without the list they had nothing else to show: they have the kinds of the document, and under them those
-of the other types, by type. What is still by the name of a kind waits for the fifth step: the signs about a mention and a
-remark in a screenplay, and where a kind stands on screen.
+of the other types, by type.
+
+**The fifth step is done** (2026-12-30): all that is said of a kind is said in the window, where its look is said: *Printed*,
+*Kept as written*, the two menus, and *Sign before* and *Sign after*; and *Ordinary paragraph* is said over the list of styles.
+The signs about a mention and a remark in a screenplay are in the looks that the types bring, and stand alike on the pages, in
+every file, where one writes and in what is copied. Every type that is offered can now be made from nothing in the window, its
+kinds among it, and a test holds to that (`everything/types.svelte.test.ts`). What still goes by the ids of the program's
+kinds is where a kind stands on screen (*Settled while it was built*, last).
 
 **Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
 other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
@@ -244,10 +250,8 @@ Seen while the program was gone through for this, and not mended by themselves:
   whole. Where a box shows such a chapter it is set by its own design, and has its own kinds there whole, with all that is
   under it. All of it holds on the pages and in the count alike, so a numbering counts the same in the window as on the
   pages. The files of other kinds are handed the kinds of the whole alone, for now.
-- **Left for the later steps, and still by a name:** what waits for the look, as the signs about a mention and a remark in a
-  screenplay, what a break prints, and where a kind stands on screen; which kinds stand in the menu of words, with the fact
-  that a kind may also stand on words, which goes when the design says the menus; and the files that are made and brought
-  in, which keep what they ask of the kinds by their ids.
+- **Still by the ids of kinds**: where a kind stands on screen (last here), and the files that are made and brought in, which keep
+  what they ask of the kinds.
 
 - **Built with the fourth step** (2026-12-30), where the plan left it open:
   - *List*, *Numbered list*, *To do*, *Caption* and *Table caption* stand in every menu of paragraphs, under the kinds of the
@@ -265,6 +269,22 @@ Seen while the program was gone through for this, and not mended by themselves:
   - A text in no document, as a note that is written by itself, can be of every kind that a type brings: nothing has to be brought
     into it, and the menu has *Text* and those that it is of.
   - An empty paragraph whose kind the document does not have is kept in the Org copy, since it may be a break.
+
+- **Built with the fifth step** (2026-12-30), where the plan left it open:
+  - The group that has all this is called *Paragraph kind*, and *Words kind* for a kind that stands in the menu of words alone,
+    which has nothing there but the two menus: words have no beginning, no key and no setting of the two.
+  - **The signs stand once about a whole stretch of words of a kind**, whatever else is said of some of the words, and about the
+    words of a paragraph, after its bullet or number, and never where it has none. A sign can be anything that is written, with
+    its spaces. Sorts of text that are no kinds, as a caption and the name of an element, can have them too.
+  - **A setting is said only where it is otherwise than without it**, so that a kind goes on having what the one that it is based
+    on has.
+  - *Ordinary paragraph* can be any kind of paragraph that the document has, but no point of a list. A paragraph that is
+    *Text* already stays so: only what has no kind that the document knows, and what is new, is of the new ordinary one.
+  - **The look of a kind that only a chapter has, said for more than that chapter, brings the kind into the whole** with all that
+    it is there, in the same step of undo.
+  - **How a kind stands where one writes, set in or not, large or small, still goes by the ids that kinds have in the types of the
+    program** (`CUES` in `editor/base/kinds.ts`): they were tuned by hand, and a kind of a type made from nothing stands there as
+    ordinary text does, or as the one that it is based on. No plan says otherwise yet.
 
 ## How it is built
 

@@ -3,6 +3,7 @@
 
 use glaukopis_core::notebook::note_window::{self, NoteWindow};
 use glaukopis_core::paths::{self, DataDir};
+use glaukopis_core::templates::Templates;
 use tauri::{AppHandle, Manager};
 
 use crate::{commands, starting};
@@ -30,11 +31,13 @@ pub fn run() {
     let _ = tracing_subscriber::fmt().with_env_filter(filter).with_writer(std::io::stderr).try_init();
     #[cfg(target_os = "linux")]
     starting::say_compositor(compositor_asked);
+    let mut own_types = None;
     let window = match note_window::data_root(&paths::settings_place()) {
         Ok(root) => {
             tracing::info!(data = %root.display(), "the window of a note");
             let data = DataDir::at(root);
             starting::speak_as_chosen(Some(&data));
+            own_types = Some(data.types());
             Ok(NoteWindow::new(data))
         }
         Err(error) => {
@@ -45,9 +48,15 @@ pub fn run() {
     };
     let built = tauri::Builder::default()
         .manage(commands::notewindow::NoteWindowState(window))
-        .setup(|app| {
+        .setup(move |app| {
             let resources = crate::state::find_resources(app.path().resource_dir().ok());
             glaukopis_core::pages::settle_fonts(&resources, Vec::new());
+            // Its text can be of every kind that a document type brings.
+            let types = Templates::new(&resources);
+            app.manage(match &own_types {
+                Some(own) => types.with_own(own),
+                None => types,
+            });
             // As in `run`, nothing in setup returns an error, lest Tauri panic with it.
             if let Err(error) = make_note_window(app.handle()) {
                 tracing::error!(%error, "the window of a note could not be made");
@@ -72,6 +81,8 @@ pub fn run() {
             // The font of the editor, where it is one that comes with Glaukopis.
             commands::documents::fonts_list,
             commands::pages::fonts_file,
+            commands::templates::templates_list,
+            commands::templates::templates_kinds,
         ])
         .build(starting::context());
     let app = match built {

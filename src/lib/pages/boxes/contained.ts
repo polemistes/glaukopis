@@ -12,13 +12,7 @@ import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { kindName } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { kindsAt } from '$lib/project/model/document-kinds';
-import {
-  hasSign,
-  isDraft,
-  isOfWords,
-  ordinaryKind,
-  POINT_KINDS,
-} from '$lib/project/model/families';
+import { hasSign, isDraft, isOfWords, ordinaryIn, POINT_KINDS } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
@@ -236,7 +230,7 @@ function ownStyles(project: Project, at: string): string[] {
 export function textStylesOf(project: Project, at: string, now?: string | null): StyleRow[] {
   const own = kindsAt(project, at);
   const isStyle = (name: string) =>
-    name !== ordinaryKind() && !isDraft(name, own) && !hasSign(name, own);
+    name !== ordinaryIn(own) && !isDraft(name, own) && !hasSign(name, own);
   const kinds = [...own.map(({ id }) => id), ...Object.values(POINT_KINDS)].filter(
     (id) => isStyle(id) && !isOfWords(id, own),
   );

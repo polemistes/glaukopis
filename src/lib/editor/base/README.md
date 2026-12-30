@@ -27,6 +27,9 @@ All that the editor and those that work on a text need, without the editor itsel
   `captions.ts`), and never by what is selected: an image is dragged without being selected.
 - What a kind is, the document of a text says. Here it is called by its name (`kindName`), and is set where one writes
   (`kindsCss`): the cues for that go by the ids that kinds have in the types that come with the program, and are the last that does.
+  What the design of the document says is laid over that (`kindsShownCss`): italic, bold, capitals, a colour, and what stands about
+  the words of a kind, which are no part of the text. So all words of a kind that stand together must be one element, with every
+  other mark inside it: `kind` comes before those in the schema, and `figures/html.ts` draws them so.
 - `ui.svelte.ts` is state and requests. The windows it asks for are shown by
   `editor/EditorHost.svelte`.
 - Nothing here goes through a whole text at a keystroke.

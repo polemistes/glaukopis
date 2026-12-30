@@ -15,7 +15,6 @@ use serde_json::{Value, json};
 use super::form::Kind;
 use super::pandoc::{Converter, Flavour, label, tokens};
 use super::passages::Para;
-use crate::document::kinds::ordinary_kind;
 use crate::document::{Inline, lines_of};
 
 /// What is said in Word before the first line of a paragraph whose lines are paragraphs there, where one of its kind stands
@@ -42,13 +41,13 @@ impl Converter<'_> {
 
     /// The kind that a paragraph is set as: the ordinary one where the document has not its own.
     fn kind_of(&self, p: &Para) -> Option<&Kind> {
-        self.extras.kind(p.name).or_else(|| self.extras.kind(ordinary_kind()))
+        self.extras.kind(p.name).or_else(|| self.extras.kind(&self.extras.form.ordinary_kind))
     }
 
     fn in_its_style(&self, p: &Para, after: bool, same_before: bool, out: &mut Vec<Value>) {
         let x = &self.extras;
         let Some(kind) = self.kind_of(p) else { return };
-        let is_ordinary = x.kind(ordinary_kind()).is_some_and(|ordinary| std::ptr::eq(ordinary, kind));
+        let is_ordinary = x.kind(&x.form.ordinary_kind).is_some_and(|ordinary| std::ptr::eq(ordinary, kind));
         let lined = |content: &[Inline]| x.keeping(kind.as_written, || self.lined_in(content, p.indent, Some(p.name)));
         let lines = lines_of(p.content);
         if matches!(&lines[..], [line] if line.blank) {
@@ -89,10 +88,6 @@ impl Converter<'_> {
         if words.is_empty() {
             return;
         }
-        if kind.base == "parenthetical" {
-            words.insert(0, json!({"t": "Str", "c": "("}));
-            words.push(json!({"t": "Str", "c": ")"}));
-        }
         if by_lines && same_before {
             out.push(anew(false));
         }
@@ -130,7 +125,7 @@ mod tests {
         let mut doc = Document { kinds, sections: vec![section], ..Document::default() };
         let of_kinds = laid_over(&Design::plain_said(), &kinds_said());
         let design = serde_json::from_value(laid_over(&of_kinds, &said)).unwrap();
-        let made = MadeFor { word_processor: true, ..MadeFor::default() };
+        let made = MadeFor { word_processor: matches!(flavour, Flavour::Docx | Flavour::Odt), ..MadeFor::default() };
         let form = Form::made_for(&mut doc, &design, &Nearer::default(), made);
         let keys = HashMap::new();
         let extras = Extras::new(flavour, form.clone().into(), String::new(), Default::default());
@@ -250,6 +245,66 @@ mod tests {
         assert_eq!(names("b"), ("Kind Heading 1", ""));
         assert_eq!((names("c"), names("d")), (("Voice", "Voice Char"), ("voice 2", "")));
         assert_eq!(names("e"), ("", "Aside"));
+    }
+
+    /// All words within something that is written, whatever they stand in.
+    fn all_words(of: &Value) -> String {
+        match of["t"].as_str() {
+            Some("Str") => of["c"].as_str().unwrap().to_owned(),
+            Some("Space") => " ".into(),
+            Some("LineBreak") => "\n".into(),
+            Some(_) => all_words(&of["c"]),
+            None => of.as_array().into_iter().flatten().map(all_words).collect(),
+        }
+    }
+
+    #[test]
+    fn what_the_look_of_a_kind_says_stands_about_its_words_in_every_file() {
+        let of = |id: &str, words: &str, more: &str| Inline::Text {
+            text: words.into(),
+            marks: [("kind".to_owned(), json!({"name": id})), (more.to_owned(), true.into())].into(),
+        };
+        let ship = OwnKind { id: "k1".into(), name: "Ship".into(), based_on: "mention".into(), ..OwnKind::default() };
+        let kinds: Vec<OwnKind> = all_kinds().into_iter().chain([ship]).collect();
+        let blocks = vec![
+            kind("parenthetical", vec![text("low")]),
+            kind("parenthetical", vec![text(" ")]),
+            kind(
+                "text",
+                vec![text("Of "), of("mention", "one", "em"), of("mention", " two", "strong"), of("k1", "3", "em")],
+            ),
+            lines("quote", vec![(Some(mark().indent(1).done()), "in"), (None, "on")]),
+            kind("item", vec![text("point")]),
+        ];
+        let looks = json!({"styles": {"quote": {"signBefore": "@quotation-mark"}, "item": {"signAfter": ";"}}});
+        for (flavour, inset) in [(Flavour::Docx, "\u{a0}\u{a0}\u{a0}\u{a0}"), (Flavour::Plain, "")] {
+            let (out, _) = made(kinds.clone(), looks.clone(), flavour, blocks.clone());
+            let all = all_words(&out.into());
+            for words in ["(low)", "Of “one two”“3”", &format!("{inset}“in\n"), "point;"] {
+                assert!(all.contains(words), "{words}: {all}");
+            }
+            assert!(!all.contains("()"), "{all}");
+        }
+    }
+
+    #[test]
+    fn the_running_text_of_a_file_is_the_ordinary_kind_of_the_document() {
+        let kinds = |ordinary: &str| {
+            ["text", "speech"].map(|id| OwnKind {
+                id: id.into(),
+                name: id.into(),
+                ordinary: id == ordinary,
+                ..OwnKind::default()
+            })
+        };
+        let blocks = ["text", "speech", "gone"].map(|id| kind(id, vec![text(id)])).to_vec();
+        let looks = json!({"styles": {"speech": {"size": 8}}});
+        let (out, form) = made(kinds("speech").to_vec(), looks.clone(), Flavour::Docx, blocks.clone());
+        assert_eq!(said(&out), ["text: text", "-: speech", "-: gone"]);
+        assert_eq!((form.ordinary(), form.text.set.size), ("speech", 8.0));
+        let (out, form) = made(kinds("").to_vec(), looks, Flavour::Docx, blocks);
+        assert_eq!(said(&out), ["-: text", "speech: speech", "-: gone"]);
+        assert_eq!((form.ordinary(), form.text.set.size), ("text", 10.5));
     }
 
     #[test]

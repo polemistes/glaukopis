@@ -96,6 +96,32 @@ const marks: Record<string, MarkSpec> = {
     ],
     toDOM: (mark) => ['span', { class: 'crossref-target', 'data-target': mark.attrs.id }, 0],
   },
+  /**
+   * A kind of words: foreign words, the title of a work, a term, a mention,
+   * a highlight, or a kind of the writer's own. `name` is the id of the
+   * kind (`editor/base/kinds.ts`); `lang` the language of foreign words, as a
+   * tag, and empty where none is said. A run of words has one kind, and it stands about every other mark but
+   * a target: words of which some are bold are one stretch, with one sign before them and one after, where the look of the
+   * kind has those.
+   */
+  kind: {
+    attrs: { name: { default: '' }, lang: { default: '' } },
+    excludes: 'kind',
+    parseDOM: [
+      {
+        tag: 'span.kind[data-kind]',
+        getAttrs: (node) => ({
+          name: (node as HTMLElement).getAttribute('data-kind') ?? '',
+          lang: (node as HTMLElement).getAttribute('lang') ?? '',
+        }),
+      },
+    ],
+    toDOM: (mark) => [
+      'span',
+      { class: 'kind', 'data-kind': mark.attrs.name, lang: mark.attrs.lang || null },
+      0,
+    ],
+  },
   em: {
     parseDOM: [
       // What a copy has for other programs alone (`editor/copied-looks.ts`): words that are no part of it, which are
@@ -156,30 +182,6 @@ const marks: Record<string, MarkSpec> = {
     code: true,
     parseDOM: [{ tag: 'code' }],
     toDOM: () => ['code', 0],
-  },
-  /**
-   * A kind of words: foreign words, the title of a work, a term, a mention,
-   * a highlight, or a kind of the writer's own. `name` is the id of the
-   * kind (`editor/base/kinds.ts`); `lang` the language of foreign words, as a
-   * tag, and empty where none is said. A run of words has one kind.
-   */
-  kind: {
-    attrs: { name: { default: '' }, lang: { default: '' } },
-    excludes: 'kind',
-    parseDOM: [
-      {
-        tag: 'span.kind[data-kind]',
-        getAttrs: (node) => ({
-          name: (node as HTMLElement).getAttribute('data-kind') ?? '',
-          lang: (node as HTMLElement).getAttribute('lang') ?? '',
-        }),
-      },
-    ],
-    toDOM: (mark) => [
-      'span',
-      { class: 'kind', 'data-kind': mark.attrs.name, lang: mark.attrs.lang || null },
-      0,
-    ],
   },
   /**
    * The language of a passage, from a word to many paragraphs: `tag` is its

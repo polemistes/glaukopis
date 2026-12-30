@@ -71,7 +71,7 @@ KINDS = {
 }
 
 #: How each kind looks, where the type says nothing otherwise: by the names of the styles, that of the kind and those that are
-#: named from it. *Text* looks as the document does, and a draft note and a mention as what they stand in.
+#: named from it. *Text* looks as the document does, and a draft note as what it stands in.
 LOOKS = {
     "quote": {
         "quote": {
@@ -109,7 +109,10 @@ LOOKS = {
     },
     "dialogue": {"dialogue": {"align": "start", "indentFirst": 0, "indentStart": 70, "indentEnd": 70}},
     "parenthetical": {
-        "parenthetical": {"align": "start", "indentFirst": 0, "indentStart": 115, "indentEnd": 90, "withNext": True},
+        "parenthetical": {
+            **{"align": "start", "indentFirst": 0, "indentStart": 115, "indentEnd": 90, "withNext": True},
+            **{"signBefore": "(", "signAfter": ")"},
+        },
     },
     "transition": {"transition": {"align": "end", "indentFirst": 0, "caps": "upper", "before": 14, "after": 14}},
     "headword": {"headword": {"indentFirst": 0, "weight": 600, "before": 7, "withNext": True}},
@@ -125,6 +128,7 @@ LOOKS = {
     "foreign": {"foreign": {"italic": True}},
     "title": {"title": {"italic": True}},
     "term": {"term": {"italic": True}},
+    "mention": {"mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}},
 }
 
 #: What of the style `code` is of words that are marked as code, and of no kind.

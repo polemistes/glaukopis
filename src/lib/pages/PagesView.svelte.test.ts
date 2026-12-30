@@ -1157,9 +1157,10 @@ describe('the panel beside the pages', () => {
     key.value = '4';
     key.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
-    press(target.querySelector<HTMLElement>('[data-kind-menu] input'));
+    press(target.querySelector<HTMLElement>('[data-kind-said="menu"] input'));
+    press(target.querySelector<HTMLElement>('[data-kind-said="printed"] input'));
     expect(project.designSaid(PROJECT)).toMatchObject({
-      ...{ 'keys/4': 'quote', 'kinds/quote/menu': false },
+      ...{ 'keys/4': 'quote', 'kinds/quote/menu': false, 'kinds/quote/printed': false },
     });
   });
 
@@ -1171,6 +1172,16 @@ describe('the panel beside the pages', () => {
     press(head('choices'));
     expect(target.querySelector('[data-group="choices"]')!.textContent).toContain('New choice');
     press(head('styles'));
+    // What an ordinary paragraph is, among the kinds of paragraphs that the document has.
+    const ordinary = target.querySelector<HTMLSelectElement>('[data-row="ordinary"] select')!;
+    const choices = [...ordinary.options].map((one) => one.textContent);
+    expect([ordinary.value, choices]).toEqual(['text', expect.arrayContaining(['Text', 'Verse'])]);
+    expect(choices).not.toContain('Foreign words');
+    expect(choices).not.toContain('List');
+    ordinary.value = 'line';
+    ordinary.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(project.designSaid(PROJECT)).toMatchObject({ ordinary: 'line' });
+    await settled();
     press(target.querySelector<HTMLElement>('[data-style-look="attribution"]'));
     await settled();
     expect(read(target)!.path.at(-1)).toBe('Attribution');

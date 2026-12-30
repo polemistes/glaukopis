@@ -114,6 +114,7 @@ pub fn kinds_of(design: &serde_json::Value) -> Vec<OwnKind> {
             based_on: word("basedOn"),
             printed: said["printed"].as_bool(),
             as_written: said["asWritten"].as_bool(),
+            ordinary: design["ordinary"].as_str().is_some_and(|ordinary| ordinary == id),
         })
     };
     design["kinds"].as_object().into_iter().flatten().filter_map(one).collect()

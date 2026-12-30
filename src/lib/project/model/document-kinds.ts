@@ -18,11 +18,11 @@
  * by that, and would do all of it anew at every keystroke for a list that was made at each asking.
  */
 
-import type { OwnKind } from '$lib/api/documents';
+import type { KindFamily, OwnKind } from '$lib/api/documents';
 import type { DesignChanges } from '$lib/api/pages';
 import { DESIGN } from './changing/designs';
 import { HELD_TYPE, heldTypeOf, type HeldType } from './changing/held-types';
-import { ordinaryKind, pointOf, type BasedKind } from './families';
+import { ordinaryIn, ordinaryKind, pointOf, type BasedKind } from './families';
 import { isRecord, laidPieces, type Said } from './page-designs';
 import type { Project } from './project.svelte';
 import { isLeftOut } from './standing';
@@ -39,7 +39,7 @@ export interface ElementSaid {
 type Elements = (id: string) => ElementSaid | undefined;
 
 /** A kind in the list of a document, with what the look of it tells that is asked where texts are read. */
-export type KindThere = OwnKind & Pick<BasedKind, 'hasSign'>;
+export type KindThere = OwnKind & Pick<BasedKind, 'sign'>;
 
 /** What a document says of its kinds: the type that it holds, and what it says of them otherwise than the design of that. */
 interface SaidOfKinds {
@@ -111,17 +111,22 @@ function settingsSaid(said: unknown): Pick<OwnKind, 'printed' | 'asWritten'> | n
 }
 
 /**
- * A kind as a design says it, by its id; nothing where the design says no name of it, which is what makes it be there. It is
- * a kind of words where it is said of the menu of words alone whether it stands there, and else one of paragraphs.
+ * What a kind is of, by the two menus that a design has it stand in: any kind can be given to a paragraph or to some words, and
+ * one is of words alone where it stands in the menu of those and not in that of paragraphs. Nothing where neither is said.
  */
+function familySaid(said: Said): KindFamily | null {
+  if (typeof said.menu !== 'boolean' && typeof said.wordsMenu !== 'boolean') return null;
+  return said.wordsMenu === true && said.menu !== true ? 'words' : 'paragraph';
+}
+
+/** A kind as a design says it, by its id; nothing where the design says no name of it, which is what makes it be there. */
 function kindOfDesign(id: string, said: unknown): KindThere[] {
   if (!isRecord(said) || !text(said.name)) return [];
-  const isOfWords = typeof said.wordsMenu === 'boolean' && typeof said.menu !== 'boolean';
   return [
     {
       id,
       name: text(said.name),
-      family: isOfWords ? 'words' : 'paragraph',
+      family: familySaid(said) ?? 'paragraph',
       basedOn: text(said.basedOn),
       ...settingsSaid(said),
     },
@@ -129,21 +134,21 @@ function kindOfDesign(id: string, said: unknown): KindThere[] {
 }
 
 /**
- * Whether a paragraph of a kind prints a sign where it has no words: the style of the kind says one, or the nearest that
- * says any of those that it is based on, as the pages have it (`Design::chain`). `basisOf` tells what a kind is based on whose
- * style does not say it.
+ * The sign that a paragraph of a kind prints where it has no words: the style of the kind says one, or the nearest that
+ * says any of those that it is based on, as the pages have it (`Design::chain`); nothing where that is none. `basisOf` tells
+ * what a kind is based on whose style does not say it.
  */
-function signsIn(styles: Said, basisOf: (id: string) => string): (id: string) => boolean {
+function signsIn(styles: Said, basisOf: (id: string) => string): (id: string) => string {
   return (id) => {
     const seen = new Set<string>();
     for (let at = id; at && !seen.has(at);) {
       seen.add(at);
       const style = styles[at];
       const { sign, based } = isRecord(style) ? style : {};
-      if (typeof sign === 'string') return !!sign.trim();
+      if (typeof sign === 'string') return sign.trim();
       at = at === ALL_ARE_BASED_ON ? '' : text(based) || basisOf(at) || ALL_ARE_BASED_ON;
     }
-    return false;
+    return '';
   };
 }
 
@@ -168,25 +173,30 @@ function made<Own extends BasedKind>(
   const ofOwn = own
     .filter(({ id }) => !ids.has(id))
     .map((kind): Own => {
-      const more = settingsSaid(said[kind.id]);
-      isSaid ||= !!more;
-      return more ? { ...kind, ...more } : kind;
+      const its = said[kind.id];
+      const family = isRecord(its) ? familySaid(its) : null;
+      const more = {
+        ...settingsSaid(its),
+        ...(family && family !== kind.family ? { family } : {}),
+      };
+      if (!Object.keys(more).length) return kind;
+      isSaid = true;
+      return { ...kind, ...more };
     });
   const all: readonly (Own | KindThere)[] = ids.size || isSaid ? [...ofDesign, ...ofOwn] : own;
-  const hasSign = signsIn(
-    styles,
-    (id) => all.find((kind) => kind.id === id)?.basedOn?.trim() ?? '',
-  );
-  // A point has its sign whether it has words or not.
-  const signed = new Set(all.filter(({ id }) => !pointOf(id, all) && hasSign(id)));
+  const signOf = signsIn(styles, (id) => all.find((kind) => kind.id === id)?.basedOn?.trim() ?? '');
   // What is said to be nothing is not as the type has it, but said by nobody.
-  const ordinary = 'ordinary' in changes ? changes.ordinary : design.ordinary;
-  return {
-    kinds: signed.size
-      ? all.map((kind) => (signed.has(kind) ? { ...kind, hasSign: true } : kind))
-      : all,
-    ordinary: text(ordinary) || ordinaryKind(),
-  };
+  const ordinary = text('ordinary' in changes ? changes.ordinary : design.ordinary);
+  let isMore = false;
+  const kinds = all.map((kind) => {
+    // A point has its sign whether it has words or not.
+    const sign = pointOf(kind.id, all) ? '' : signOf(kind.id);
+    const isOrdinary = kind.id === ordinary && ordinary !== ordinaryKind();
+    if (!sign && !isOrdinary) return kind;
+    isMore = true;
+    return { ...kind, ...(sign ? { sign } : {}), ...(isOrdinary ? { ordinary: true } : {}) };
+  });
+  return { kinds: isMore ? kinds : all, ordinary: ordinaryIn(kinds) };
 }
 
 /**

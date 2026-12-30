@@ -9,6 +9,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
 import { RECORD, str, type YNode } from '../origins';
+import { kindsAt } from '../document-kinds';
 import type { Project } from '../project.svelte';
 import { fillBody, fillTitle } from '../text';
 import { isAncestor, pathTo, subtree, topmost } from '../tree';
@@ -81,7 +82,7 @@ export function makeNode(
   n.set('body', body);
   p.yNodes.set(id, n);
   fillTitle(title, init.title ?? '');
-  if (init.body) fillBody(body, init.body);
+  if (init.body) fillBody(body, init.body, '', init.parent ? kindsAt(p, init.parent) : []);
   return n;
 }
 

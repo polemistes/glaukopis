@@ -88,12 +88,17 @@ editor-own-kind-name = Name
 editor-own-kind-name-taken = There is a kind of that name already.
 editor-own-kind-based-on = Based on
 editor-own-kind-look = Look
-# Of a kind of paragraph: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; and whether it stands in the menu Paragraph kind.
+# Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
 editor-kind-begins = Begins with
     .also = label, number, prefix, count
 editor-kind-key = Key
     .also = shortcut, keyboard
-editor-kind-menu = In the menu
+editor-kind-printed = Printed
+    .also = note, draft, hidden
+editor-kind-as-written = Kept as written
+    .also = code, verbatim, spaces
+editor-kind-menu = Paragraph kind menu
+editor-kind-words-menu = Words kind menu
 editor-own-kind-create = Create
 editor-own-kind-delete-title = Delete the kind “{ $name }”?
 editor-own-kind-delete-message = { $count ->

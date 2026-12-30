@@ -10,7 +10,7 @@
   import { kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
   import { kindsAt } from './model/document-kinds';
-  import { hasSign, isOfWords, OF_ANY_TEXT, ordinaryKind } from './model/families';
+  import { hasSign, isOfWords, OF_ANY_TEXT, ordinaryIn } from './model/families';
   import { PROJECT } from './model/types';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -53,11 +53,12 @@
    */
   const beginsKinds = $derived.by(() => {
     const own = kindsAt(project, PROJECT);
-    const ids = [ordinaryKind(), ...own.map(({ id }) => id), ...OF_ANY_TEXT, begins].filter(
+    const ordinary = ordinaryIn(own);
+    const ids = [ordinary, ...own.map(({ id }) => id), ...OF_ANY_TEXT, begins].filter(
       (id) => id && !isOfWords(id, own) && !hasSign(id, own),
     );
     return [...new Set(ids)].map((id) => ({
-      value: id === ordinaryKind() ? '' : id,
+      value: id === ordinary ? '' : id,
       label: kindName(id, own),
     }));
   });

@@ -67,12 +67,6 @@ function marked(words: string, marks: InlineText['marks']): string {
   const tag = typeof lang === 'object' && typeof lang.tag === 'string' ? lang.tag.trim() : '';
   if (tag)
     html = `<span class="lang" lang="${escape(tag)}" title="${escape(languageName(tag))}">${html}</span>`;
-  // A kind of words: a foreign word with its language, the title of a work, a term.
-  const kind = marks.kind;
-  if (typeof kind === 'object' && typeof kind.name === 'string' && kind.name) {
-    const lang = typeof kind.lang === 'string' && kind.lang ? ` lang="${escape(kind.lang)}"` : '';
-    html = `<span class="kind" data-kind="${escape(kind.name)}"${lang}>${html}</span>`;
-  }
   if (marks.link) html = `<a>${html}</a>`;
   // A citation that was found, and is not yet tied to a reference.
   const found = foundAttrs(marks.found);
@@ -87,17 +81,29 @@ function targetOf(i: Inline): string | null {
   return said && typeof said === 'object' && typeof said.id === 'string' ? said.id || null : null;
 }
 
+/** What a stretch of words of a kind begins with, a foreign word with its language, the title of a work, a term; nothing for words of none. */
+function kindOf(i: Inline): string {
+  const kind = 'marks' in i ? i.marks?.kind : null;
+  if (!kind || typeof kind !== 'object' || typeof kind.name !== 'string' || !kind.name) return '';
+  const lang = typeof kind.lang === 'string' && kind.lang ? ` lang="${escape(kind.lang)}"` : '';
+  return `<span class="kind" data-kind="${escape(kind.name)}"${lang}>`;
+}
+
 function inlines(list: Inline[], notes: Notes): string {
   let out = '';
-  let target: string | null = null;
+  let [target, kind]: [string | null, string] = [null, ''];
   for (const i of list) {
-    // About all else that is said of the words, as the editor has it: those that stand together are one.
-    const now = targetOf(i);
+    // About all else that is said of the words, as the editor has it: those of one target that stand together are one, and
+    // within it those of one kind.
+    const [now, of] = [targetOf(i), kindOf(i)];
+    if (kind && (now !== target || of !== kind)) out += '</span>';
     if (now !== target) {
       if (target) out += '</span>';
       if (now) out += `<span class="crossref-target" data-target="${escape(now)}">`;
+      kind = '';
       target = now;
     }
+    if (of !== kind) out += kind = of;
     switch (i.kind) {
       case 'text': {
         // A hard space and a tab are marked as the editor marks them, for the marks of whitespace (`editor/spaces.ts`).
@@ -158,7 +164,7 @@ function inlines(list: Inline[], notes: Notes): string {
         break;
     }
   }
-  return target ? `${out}</span>` : out;
+  return `${out}${kind && '</span>'}${target ? '</span>' : ''}`;
 }
 
 function plain(list: Inline[]): string {

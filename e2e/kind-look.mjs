@@ -4,7 +4,9 @@
 // and bold there. The paragraph that the cursor was in is given the kind, and
 // is italic and bold in the text, on the pages and in a Word file. And the look
 // of a quotation is said from the submenu Look of the kinds, in a document that
-// has none, and the paragraph made one has it.
+// has none, and the paragraph made one has it. What stands about the words of a kind is said there too, and is drawn about a
+// paragraph, a point of a list and a stretch of words of which some are bold, in the text and on the pages; the kind of one's
+// own is made the ordinary paragraph; and a kind that is said not to be printed is on no page.
 //
 //     node e2e/kind-look.mjs
 import { execFileSync } from 'node:child_process';
@@ -107,10 +109,11 @@ try {
   await menuItem('Make a kind…');
   await app.waitForText('dialog[open]', 'A kind of your own', 3000);
   check(
-    'the dialog of a kind has its name, what it is based on, what one begins with, its key, whether it is in the menu and Look, and no rows of how it looks',
+    'the dialog of a kind has its name, what it is based on, what one begins with, its key, its four ticks and Look, and no rows of how it looks',
     await app.exec(
       `const d = document.querySelector('dialog[open]');
-       return ['begins', 'key', 'menu'].every((of) => d.querySelector('[data-kind-' + of + ']')) && !!d.querySelector('[data-kind-look]') && !d.querySelector('.settings .row + .row, h4');`,
+       const ticks = Array.from(d.querySelectorAll('[data-kind-said]')).map((one) => one.dataset.kindSaid + ':' + one.querySelector('input').checked).join(' ');
+       return ['begins', 'key'].every((of) => d.querySelector('[data-kind-' + of + ']')) && ticks === 'printed:true asWritten:false menu:true wordsMenu:false' && !!d.querySelector('[data-kind-look]') && !d.querySelector('.settings .row + .row, h4');`,
     ),
   );
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);
@@ -187,6 +190,139 @@ try {
   const quoted = (await shownOnPages(app)).find((thing) => thing.words.startsWith('The harbour'));
   check('and on the pages', quoted?.look.weight === 700, JSON.stringify(quoted?.look));
   await app.screenshot('kind-look-4-quotation.png');
+
+  // ---- what stands about the words of a kind ----
+  /** Chooses a sign for what is taken in the panel, one that is offered. */
+  const sign = async (id, one) => {
+    await app.click(`[data-setting="${id}"] .face`);
+    await app.waitFor('.offered [data-sign]');
+    await app.exec(`document.querySelector('.offered [data-sign="' + arguments[0] + '"]').click()`, one);
+    await sleep(500);
+  };
+  /** Shows the panel of a kind, by its name, from the submenu Look of the menu of paragraphs. */
+  const lookOf = async (name) => {
+    await app.click('.pane-bar [data-paragraph-kind]');
+    await menuItem('Look', name);
+    await until(`the panel of ${name}`, async () => (await panel())?.name === name, 30000);
+    await drawn(app);
+    await sleep(400);
+  };
+  const toText = async () => {
+    await app.press('Escape');
+    await sleep(300);
+    await app.view('text');
+    await app.waitFor('.text-view .section .body .prose[contenteditable="true"]', 8000);
+    await sleep(300);
+  };
+  /** Selects some words of the text, the first that are so within what is named. */
+  const select = async (within, words) => {
+    await app.exec(
+      `const walk = document.createTreeWalker(document.querySelector(arguments[0]), NodeFilter.SHOW_TEXT);
+       let text = walk.nextNode();
+       while (text && !text.data.includes(arguments[1])) text = walk.nextNode();
+       const at = text.data.indexOf(arguments[1]);
+       getSelection().setBaseAndExtent(text, at, text, at + arguments[1].length);`,
+      within,
+      words,
+    );
+    await sleep(200);
+  };
+  /** What the style sheet draws before the words of something and after them; and of a point of a list what stands in the line before them. */
+  const about = (selector) =>
+    app.exec(
+      `return Array.from(document.querySelectorAll('.text-view .body .prose ' + arguments[0])).map((e) => {
+         const s = getComputedStyle(e);
+         const at = (side) => getComputedStyle(e, '::' + side).content;
+         return { words: e.textContent, before: at('before'), after: at('after'), item: s.display === 'list-item' ? s.listStyleType : '' };
+       });`,
+      selector,
+    );
+  await cursorAtEnd('The harbour');
+  await lookOf('Letter');
+  await app.panel.group('signs');
+  await sign('signBefore', '(');
+  await sign('signAfter', ')');
+  await app.panel.fold('signs');
+  check('the panel says what stands about its words', (await app.exec(`return document.querySelector('[data-group-head="signs"]').textContent`)).includes('(…)'));
+  await app.screenshot('kind-look-5-signs.png');
+  await toText();
+  await cursorAtEnd('The harbour');
+  await app.press('Enter');
+  await app.chooseKind('Text');
+  await app.keys('They call the wall the old stones here.');
+  await sleep(300);
+  await select('.text-view .body .prose', 'the old stones');
+  await app.chooseKind('Mention', { type: 'Journal article', words: true });
+  await select('.text-view .body .prose .kind[data-kind="mention"]', 'old');
+  await app.keys(['Control', 'b']);
+  await sleep(500);
+  await cursorAtEnd('They call');
+  await app.press('Enter');
+  await app.chooseKind('List');
+  await app.keys('A point of a list');
+  await sleep(500);
+  const letter = (await about('> p')).find((one) => one.words.includes('Dear reader'));
+  check('a paragraph of the kind stands between its signs in the text', letter?.before === '"("' && letter.after === '")"', JSON.stringify(letter));
+  const mentions = await about('.kind[data-kind="mention"]');
+  check(
+    'words of a kind of which some are bold stand once in the quotation marks of the language',
+    mentions.length === 1 && mentions[0].words === 'the old stones' && mentions[0].before.includes('“') && mentions[0].after.includes('”'),
+    JSON.stringify(mentions),
+  );
+  const signed = (await shownOnPages(app)).map((one) => one.words.trim());
+  check('and so they do on the pages', signed.some((words) => words.includes('“the old stones”')), JSON.stringify(signed));
+  // What is told of a paragraph begins with its first letter, and so without the sign before that.
+  check('as the paragraph does', signed.some((words) => /^Dear reader.*\)$/.test(words)), JSON.stringify(signed));
+  await cursorAtEnd('A point of a list');
+  await lookOf('List');
+  await app.panel.group('signs');
+  await sign('signBefore', '[');
+  await sign('signAfter', ']');
+  await toText();
+  const point = (await about('> p[data-sign]'))[0];
+  check('a point of a list has them after its bullet', point?.item.includes('[') && point.after === '"]"' && point.before.includes('•'), JSON.stringify(point));
+  await app.screenshot('kind-look-6-signs-in-the-text.png');
+
+  // ---- the ordinary paragraph, and a kind that is not printed ----
+  await app.view('pages');
+  await drawn(app);
+  await app.press('Escape');
+  await sleep(300);
+  await app.panel.group('styles');
+  const ordinary = await app.exec(
+    `const s = document.querySelector('[data-row="ordinary"] select');
+     return [s.value, ...Array.from(s.options).map((o) => o.textContent)];`,
+  );
+  check(
+    'the ordinary paragraph is Text, among the kinds of paragraph that the document has',
+    ordinary[0] === 'text' && ['Letter', 'Quotation'].every((name) => ordinary.includes(name)) && !['Mention', 'List'].some((name) => ordinary.includes(name)),
+    ordinary.join(', '),
+  );
+  await app.exec(
+    `const s = document.querySelector('[data-row="ordinary"] select');
+     s.value = Array.from(s.options).find((o) => o.textContent === 'Letter').value;
+     s.dispatchEvent(new Event('change', { bubbles: true }));`,
+  );
+  await sleep(600);
+  await toText();
+  await cursorAtEnd('A point of a list');
+  await app.press('Enter');
+  await app.press('Enter');
+  await app.keys('An ordinary one');
+  await sleep(400);
+  const now = await onScreen('An ordinary one');
+  check('Enter on an empty point makes a paragraph of the kind that is the ordinary one', now?.kind === dear.kind, JSON.stringify(now));
+  await lookOf('Quotation');
+  await app.panel.group('kind');
+  await app.exec(`document.querySelector('[data-group="kind"] [data-kind-said="printed"] input').click()`);
+  await sleep(600);
+  await toText();
+  const printed = (await shownOnPages(app)).map((one) => one.words);
+  check(
+    'a kind that is said not to be printed is on no page',
+    printed.some((words) => words.includes('They call')) && !printed.some((words) => words.includes('The harbour')),
+    JSON.stringify(printed),
+  );
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

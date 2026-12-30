@@ -537,7 +537,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `numberings/` | The numbers along the texts: which is at a point, pressed, dragged, and marked where they were changed; `testing.ts` puts them into the maps of a test |
 | `numbers/` | The numbers of pages: at the box of one, and in *Page numbers…* of an element, in both as the page has them, whoever said so |
 | `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |
-| `kinds/` | What is said of a kind of paragraph besides how it looks: the group *Paragraph kind*, where a kind or a paragraph of it is taken; the dialog of a kind has the same rows |
+| `kinds/` | What is said of a kind besides how it looks: the group *Paragraph kind*, or *Words kind* of one that is for words alone, where a kind or a paragraph of it is taken; the dialog of a kind has the same rows. *Ordinary paragraph* stands over the list of styles (`styles/`) |
 | `told/` | Marks beside what is wrong, with ways to mend it; what was adjusted by hand on a page |
 | `ties/`, `in-step/` | Two words kept on the same or facing pages; two texts kept beside each other all through |
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |

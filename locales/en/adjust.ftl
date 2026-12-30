@@ -49,7 +49,7 @@ adjust-group-keep = Keep together
 adjust-group-place = On the page
 adjust-group-initial = Drop cap
 adjust-group-ground = Background and border
-adjust-group-signs = Bullets and numbers
+adjust-group-signs = Signs and numbers
 adjust-group-tabs = Tabs
 adjust-group-language = Language
 adjust-group-notes = All notes
@@ -277,6 +277,11 @@ adjust-sign-apart = Outside the text
     .also = hanging number
 adjust-sign-over = On a line of its own
     .also = above
+# What stands about the words of a kind of paragraph or of words, as a parenthesis or a quotation mark, and is no part of the text.
+adjust-sign-before = Sign before
+    .also = quotation mark, quotes, parenthesis, bracket, prefix
+adjust-sign-after = Sign after
+    .also = quotation mark, quotes, parenthesis, bracket, suffix
 # Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
 adjust-set-together = Set together
     .also = number beside the name, alongside, above, on the same line

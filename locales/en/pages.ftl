@@ -232,6 +232,9 @@ pages-centre-down = Vertically
 pages-waits-image = Drag an image here
 pages-waits-element = Drag an element here
 pages-style-new = New style…
+# Over the list of all styles: which kind of paragraph a paragraph is of where nothing else is said.
+pages-ordinary = Ordinary paragraph
+    .also = default, normal, body
 pages-style-new-name = Name of the new style
 pages-style-of-type = Document type styles
 # In the list of all styles of a document: the number or the sign before something ("Note, number", "List, bullet"), a paragraph that

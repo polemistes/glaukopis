@@ -12,6 +12,7 @@ import {
   type EditorState,
   type Transaction,
 } from 'prosemirror-state';
+import { newParagraph } from './ordinary';
 
 /** An empty paragraph where the cursor stands beside something, with the cursor in it; nothing where none can stand there. */
 function paragraphMade(state: EditorState): Transaction | null {
@@ -19,7 +20,7 @@ function paragraphMade(state: EditorState): Transaction | null {
   const { paragraph } = state.schema.nodes;
   if (!paragraph || !$from.parent.canReplaceWith($from.index(), $from.index(), paragraph))
     return null;
-  const tr = state.tr.insert($from.pos, paragraph.create());
+  const tr = state.tr.insert($from.pos, newParagraph(state));
   return tr.setSelection(TextSelection.create(tr.doc, $from.pos + 1));
 }
 

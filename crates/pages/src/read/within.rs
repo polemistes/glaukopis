@@ -26,7 +26,7 @@ use super::design::{Design, of_step};
 use super::order::Stretch;
 use super::settings::{Look, Said, is_whole, length_of, over};
 use super::sheet::BoxDesign;
-use glaukopis_document::kinds::{OwnKind, ordinary_kind};
+use glaukopis_document::kinds::{OwnKind, ordinary_in, with_more};
 
 /// Where the changes of pages are in a design, and of which pages are used.
 const OF_PAGES: [&str; 2] = ["pages/", "uses/"];
@@ -110,7 +110,7 @@ impl Holds {
     ) -> Option<(Arc<Holds>, Vec<String>)> {
         let about = serde_json::to_value(about).unwrap_or_default();
         let (design, left_out) = Design::changed(about, &more.said).ok()?;
-        let kinds = [own, &more.kinds].concat();
+        let kinds = with_more(own, &more.kinds);
         Some((Holds::of(design, of_styles.to_vec(), Some(kinds.into())), left_out))
     }
 }
@@ -138,7 +138,7 @@ impl Design {
     pub fn in_box(&self, of: &BoxDesign, kind: &str, own: &[OwnKind], within: Option<&Said>) -> Look {
         let holds = within.and_then(|within| Some(Holds::with(self, &[], None, within)?.0));
         let design = holds.as_ref().map_or(self, |holds| &holds.design);
-        let style = of.text_style.as_deref().filter(|_| kind == ordinary_kind()).unwrap_or(kind);
+        let style = of.text_style.as_deref().filter(|_| kind == ordinary_in(own)).unwrap_or(kind);
         let mut said = design.paragraph(style, 0, own);
         over(&mut said, &of.style);
         if let Some(holds) = &holds {

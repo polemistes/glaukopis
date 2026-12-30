@@ -1,22 +1,22 @@
 <script lang="ts">
   /**
    * A kind of paragraph or of words of the writer's own, made or changed: its
-   * name and what it is based on; and of a kind of paragraph what one begins
-   * with, its key, and whether it stands in the menu, for the document in view.
+   * name and what it is based on; and what else is said of a kind besides its look
+   * (`KindRows`), for the document in view.
    * How it looks is said with Look, in the panel of everything about it on the
    * pages, for the whole document; a kind that is being made is made first.
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily } from '$lib/api/documents';
   import { kindName, nameSaid } from '$lib/editor/base/kinds';
-  import { kindSaid, NOTHING_SAID, sayKind, type KindSaid } from '$lib/document/kinds-said';
+  import { kindBegun, kindSaid, sayKind, type KindSaid } from '$lib/document/kinds-said';
   import { typesetAt } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import { KindRows } from '$lib/pages';
   import { lookOfKind } from '$lib/sides/looks';
   import { sides } from '$lib/sides/sides.svelte';
   import { kindsAt } from './model/document-kinds';
-  import { isOfWords, OF_ANY_TEXT, ordinaryKind, wayOf } from './model/families';
+  import { isOfWords, OF_ANY_TEXT, ordinaryIn, wayOf } from './model/families';
   import { PROJECT } from './model/types';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
@@ -44,7 +44,10 @@
   const family: KindFamily = existing?.family ?? untrack(() => asked);
   let name = $state(existing?.name ?? '');
   /** The id of the base; empty for plain words. */
-  let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? ordinaryKind() : ''));
+  let basedOn = $state(
+    existing?.basedOn ??
+      (family === 'paragraph' ? untrack(() => ordinaryIn(kindsAt(project, PROJECT))) : ''),
+  );
   /** As it was when the window opened. */
   const opened = untrack(() => ({ name, basedOn }));
   let field = $state<HTMLInputElement>();
@@ -55,23 +58,25 @@
     const of = side?.kind === 'map' && openProjects.get(side.project)?.project === project;
     return typesetAt(project, (of && side.at) || PROJECT);
   });
-  let said = $state.raw<KindSaid>(
-    untrack(() => (id ? kindSaid(project, at, id) : { ...NOTHING_SAID })),
-  );
   /** What of that the writer has said here. */
-  let changes: Partial<KindSaid> = {};
+  let changes = $state.raw<Partial<KindSaid>>({});
   let saidHere = $state(false);
 
   const lower = (s: string) => s.trim().toLocaleLowerCase();
   /** The kinds of the document. */
   const own = $derived(kindsAt(project, at));
+  /** What is said of the kind, with what the writer has said here; one that is made is as what it is based on until then. */
+  const said = $derived<KindSaid>({
+    ...(id ? kindSaid(project, at, id) : kindBegun(family, basedOn, own)),
+    ...changes,
+  });
   // One name for one kind, of either family: a kind is a named style in Word and Writer.
   const taken = $derived(
     own.some((k) => k.id !== id && lower(nameSaid(k.name) ?? '') === lower(name)),
   );
   /** What a kind of this family can be based on: the others of the document, and what every text can have; none that is based on this one. */
   const bases = $derived(
-    [...new Set([ordinaryKind(), ...own.map((k) => k.id), ...OF_ANY_TEXT, basedOn])].filter(
+    [...new Set([ordinaryIn(own), ...own.map((k) => k.id), ...OF_ANY_TEXT, basedOn])].filter(
       (one) =>
         one &&
         isOfWords(one, own) === (family === 'words') &&
@@ -90,11 +95,10 @@
     const draft = { name, family, basedOn };
     let kept = id;
     project.checkpoint();
-    project.transact(() => {
-      if (id) project.updatePassageKind(id, draft);
-      else kept = project.createPassageKind(draft);
-      if (kept && Object.keys(changes).length) sayKind(project, at, kept, changes);
-    });
+    if (id) project.updatePassageKind(id, draft);
+    else kept = project.createPassageKind(draft);
+    // Once it is there, since what is said of it goes by what it is; both are one step of undo.
+    if (kept && Object.keys(changes).length) sayKind(project, at, kept, changes);
     project.checkpoint();
     return kept;
   }
@@ -180,21 +184,18 @@
         />
       </label>
     </div>
-    {#if family === 'paragraph'}
-      <div class="said">
-        <KindRows
-          {project}
-          {at}
-          kind={id}
-          {said}
-          onsay={(now) => {
-            changes = { ...changes, ...now };
-            saidHere = true;
-            said = { ...said, ...now };
-          }}
-        />
-      </div>
-    {/if}
+    <div class="said">
+      <KindRows
+        {project}
+        {at}
+        kind={id}
+        {said}
+        onsay={(now) => {
+          changes = { ...changes, ...now };
+          saidHere = true;
+        }}
+      />
+    </div>
     <div class="look">
       <Button disabled={!ready} onclick={look} data-kind-look>{t('editor-own-kind-look')}</Button>
     </div>

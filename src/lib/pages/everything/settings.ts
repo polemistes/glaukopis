@@ -220,6 +220,9 @@ const PARAGRAPH = [
   on('signApart'),
   on('signOver'),
   on('signFirst'),
+  // What stands about its words, which is said of all of a kind.
+  of('about', 'signBefore', { only: 'design' }),
+  of('about', 'signAfter', { only: 'design' }),
   of('tabs', 'tabs'),
 
   on('runIn'),

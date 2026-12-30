@@ -212,6 +212,18 @@ try {
   );
   await sleep(250);
 
+  // The note is in no document, and its paragraphs can be of every kind that a document type brings.
+  await win.click(`${ROW} [data-paragraph-kind]`);
+  await win.waitFor('.menu');
+  await sleep(200);
+  await win.pressKind('Quotation', 'Journal article');
+  const kindNow = () =>
+    win.exec(`return Array.from(document.querySelectorAll('${FIELD} > p')).find((p) => p.textContent.includes('A bold word')).dataset.kind ?? 'text'`);
+  check('a paragraph can be given a kind that a document type brings', (await kindNow()) === 'quote', await kindNow());
+  await win.keys(['Control', 'z']);
+  await sleep(250);
+  check('and has its own again', (await kindNow()) === 'text', await kindNow());
+
   // What Insert in the row offers.
   await win.click(`${ROW} [data-insert]`);
   await win.waitFor('.menu', 3000).catch(() => {});

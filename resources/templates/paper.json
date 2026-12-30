@@ -68,7 +68,8 @@
       "code": {"align": "start", "indentFirst": 0, "lineScale": 0.8571, "before": 7, "after": 7, "between": 0},
       "foreign": {"italic": true},
       "title": {"italic": true},
-      "term": {"italic": true}
+      "term": {"italic": true},
+      "mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

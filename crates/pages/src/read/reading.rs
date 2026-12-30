@@ -29,7 +29,7 @@ use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::cleared::Cleared;
 use super::counting::{Counted, Sign, Written};
 use super::design::{
-    After, AuthorsAt, Design, DownTo, NUMBER_MARGIN, NUMBER_TEXT, Shown as NumberShown, Together,
+    After, AuthorsAt, Design, DownTo, NUMBER_MARGIN, NUMBER_TEXT, Shown as NumberShown, TEXT, Together,
     without_width_of_letters,
 };
 use super::ends::{End, Ending};
@@ -627,7 +627,7 @@ pub(crate) fn read_counted(
         noughts: noughts(row, &within, &doc.kinds, design),
         listed: None,
         element: 0,
-        text: kinds::ordinary_kind().into(),
+        text: TEXT.into(),
         ended: HashMap::new(),
         noted: [0; 2],
         letters: 0,
@@ -800,6 +800,8 @@ pub(super) struct Here<'a> {
     lead: u32,
     /// The words of it of which something is said: from a letter up to another, and what.
     words: Vec<(u32, u32, &'a Said)>,
+    /// What stands before the first of its words, until it is put in.
+    before: String,
     /// The program makes it, and all that is printed counts as its text, letter
     /// by letter. The name of an element that is printed here again is without
     /// its notes, its marks of reference and the ends of its lines.
@@ -823,6 +825,7 @@ impl Here<'_> {
             kind: None,
             lead: 0,
             words: Vec::new(),
+            before: String::new(),
             made: true,
         }
     }
@@ -1638,7 +1641,7 @@ impl<'a> Reader<'a> {
         }
         // The style of its text: what it is as a part, or what the box says that it stands in.
         let boxed = self.given[self.box_].get(TEXT_STYLE).and_then(Value::as_str).map(str::to_owned);
-        self.text = stretch.said(self.design).text.or(boxed).unwrap_or_else(|| kinds::ordinary_kind().into());
+        self.text = stretch.said(self.design).text.or(boxed).unwrap_or_else(|| TEXT.into());
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
@@ -1767,7 +1770,7 @@ impl<'a> Reader<'a> {
                 .design
                 .with_like(&is.id)
                 .any(|id| self.design.styles.contains_key(&format!("{style}-after-heading-{id}")));
-            if style == kinds::ordinary_kind() || said {
+            if style == kinds::ordinary_in(self.own) || said {
                 return own;
             }
         }
@@ -1898,7 +1901,7 @@ impl<'a> Reader<'a> {
     /// The style of a paragraph of a kind, `done` where that is a point to tick which is ticked. The ordinary kind has the
     /// style that text has here.
     fn style_of_kind(&self, name: &str, done: bool) -> String {
-        if name == kinds::ordinary_kind() {
+        if name == kinds::ordinary_in(self.own) && self.text != TEXT {
             return self.text.clone();
         }
         if !done || kinds::point_of(name, self.own) != Some(Point::Tick) {
@@ -1939,7 +1942,7 @@ impl<'a> Reader<'a> {
         let sign = sign.filter(|s| !s.whole.trim().is_empty());
         let text = self.paragraph(&place, stands, content, sign.as_ref(), Some(name))?;
         // A kind whose look has a sign that is none of a list, as a break in the text.
-        let is_text = listed || facts.is_caption || name == kinds::ordinary_kind();
+        let is_text = listed || facts.is_caption || name == kinds::ordinary_in(self.own);
         let opens = !is_text && !look.sign.trim().is_empty();
         let kind = if listed { "list".to_owned() } else { style.clone() };
         let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
@@ -1958,7 +1961,7 @@ impl<'a> Reader<'a> {
             let mut items = Vec::new();
             self.blocks(side, &place.to(Step::Side(n as u32)), &mut items);
             if items.is_empty() {
-                items.push(self.item(place.to(Step::Side(n as u32)), kinds::ordinary_kind().into(), What::Empty));
+                items.push(self.item(place.to(Step::Side(n as u32)), TEXT.into(), What::Empty));
             }
             (self.box_, self.lane) = before;
             out.extend(items.into_iter().map(|item| Item { pair: item.pair.or(Some(pair)), ..item }));
@@ -1999,7 +2002,7 @@ impl<'a> Reader<'a> {
                 if gone && all.is_empty() {
                     return None;
                 }
-                (kinds::ordinary_kind().into(), What::Row(all))
+                (TEXT.into(), What::Row(all))
             }
             Block::Equation { id, tex, align, .. } => {
                 let under = self.under(Stands::of("equation"));
@@ -2232,9 +2235,29 @@ impl<'a> Reader<'a> {
             kind,
             lead: under.look.lead_words,
             words: self.words_at(place),
+            before: String::new(),
             made: false,
         };
+        // What stands about its words is there where it has any, and nothing of it where it has none.
+        let about = [(&under.look.sign_before, false), (&under.look.sign_after, true)];
+        let [before, after] = about.map(|(said, is_after)| kinds::about_words(said, is_after, self.language));
+        let mut has_words = has_words(content);
+        // A field may come to nothing, and then nothing stands about it.
+        let asks = has_words.is_none() && !(before.is_empty() && after.is_empty());
+        let bare = asks.then(|| ready.clone());
+        if has_words != Some(false) {
+            here.before.clone_from(&before);
+        }
         self.inlines(&mut ready, &under, content, &mut here);
+        if let Some(bare) = bare {
+            let words = ready.text[bare.text.len()..].trim_start();
+            if words.strip_prefix(before.trim()).unwrap_or(words).trim().is_empty() {
+                (ready, has_words) = (bare, Some(false));
+            }
+        }
+        if has_words != Some(false) && !after.is_empty() {
+            ready.given(&after, &under.look, here.source);
+        }
         kept_with_words(&mut ready);
         if let Some(sign) = sign.filter(|_| under_it) {
             let look = match name {
@@ -2403,6 +2426,10 @@ impl<'a> Reader<'a> {
         };
         let begins = here.source;
         self.begin_line(ready, under, get(0), here);
+        // At the first line of a paragraph, after what sets that in.
+        if !here.before.is_empty() {
+            ready.given(&std::mem::take(&mut here.before), &under.look, here.source);
+        }
         // How much of the text that comes next has been printed, or is not to be.
         let mut taken = 0;
         for (n, inline) in (0..).map_while(|n| Some((n, get(n)?))) {
@@ -2433,17 +2460,16 @@ impl<'a> Reader<'a> {
                     here.source += utf16(&text[..taken]);
                     let text = &text[taken..];
                     let look = self.words_look(under, marks);
-                    // Words that are mentioned stand in the quotation marks of the language, whatever else is said of some of them.
+                    // What stands about the words of a kind stands about a whole stretch of them, whatever else is said of some.
                     let own = self.own;
-                    let is_mention = |marks: &BTreeMap<String, Value>| {
-                        kind_of(marks, own).is_some_and(|kind| kinds::rests_on(kind, own, "mention"))
+                    let kind = kind_of(marks, own).filter(|_| !text.is_empty());
+                    let about = kind.map_or([""; 2], |kind| self.design.about_words(kind, own));
+                    let is_apart_from = |other: Option<&Inline>| match other {
+                        Some(Inline::Text { marks, .. }) => kind_of(marks, own) != kind,
+                        _ => true,
                     };
-                    let quoted = is_mention(marks) && !text.is_empty();
-                    let (open, close) = kinds::quotes(self.language);
-                    let mention =
-                        |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if is_mention(marks));
-                    if quoted && !mention(n.checked_sub(1).and_then(get)) {
-                        self.given(ready, open, &look, here);
+                    if !about[0].is_empty() && is_apart_from(n.checked_sub(1).and_then(get)) {
+                        self.given(ready, &kinds::about_words(about[0], false, self.language), &look, here);
                     }
                     let begin = ready.text.len();
                     let lead = lead(ready, text, &mut here.lead);
@@ -2461,8 +2487,8 @@ impl<'a> Reader<'a> {
                     if let Some(style) = self.style_of(marks).filter(|_| begin < ready.text.len()) {
                         ready.styles.push((begin..ready.text.len(), style.to_owned()));
                     }
-                    if quoted && !mention(next) {
-                        self.given(ready, close, &look, here);
+                    if !about[1].is_empty() && is_apart_from(next) {
+                        self.given(ready, &kinds::about_words(about[1], true, self.language), &look, here);
                     }
                     continue;
                 }
@@ -3155,6 +3181,7 @@ impl<'a> Reader<'a> {
                     kind: None,
                     lead: 0,
                     words: Vec::new(),
+                    before: String::new(),
                     numbers: Vec::new(),
                     come: Vec::new(),
                     ..*here
@@ -3457,6 +3484,18 @@ pub(super) fn stands_at(ready: &mut Ready, begin: usize, marks: &BTreeMap<String
     if !ready.stands.iter().any(|(of, _)| *of == to) {
         ready.stands.push((to, begin));
     }
+}
+
+/// Whether the content of a paragraph has any words, or things that stand among words; not known where it has nothing but
+/// fields, which may come to nothing.
+fn has_words(content: &[Inline]) -> Option<bool> {
+    let is_word = |inline: &Inline| match inline {
+        Inline::Text { text, .. } => !text.trim().is_empty(),
+        Inline::Field { .. } | Inline::Break | Inline::LineMark { .. } | Inline::Place { .. } => false,
+        _ => true,
+    };
+    let has_field = || content.iter().any(|inline| matches!(inline, Inline::Field { .. }));
+    if content.iter().any(is_word) { Some(true) } else { (!has_field()).then_some(false) }
 }
 
 /// No line ends between a number that stands in the text and the first letter of the word after it, nor within the number.

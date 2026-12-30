@@ -8,7 +8,8 @@ use serde_json::{Value, json};
 use super::adjusting::{AskedIn, Nearer};
 use super::design::Design;
 use super::reading::{Place, Step, What};
-use super::reading_tests::{of, read_whole, section, shows, with_number};
+use super::reading_tests::{of, printed, read_whole, section, shows, with_number};
+use super::settings::SIGNS_ABOUT;
 use crate::page_tests::nothing_is_lost;
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
@@ -794,6 +795,37 @@ fn a_kind_is_told_as_the_design_has_it_whether_anything_is_of_it_or_not() {
     assert_eq!((&ship.look["weight"], &ship.look["italic"]), (&json!(700), &json!(false)));
     // And a kind that comes with Glaukopis, which nothing in the document is of either.
     assert_eq!(kind("quote").look["italic"], json!(true));
+    // What stands about words is told of a paragraph as a whole, and of words as their kind says it, not as the text about
+    // them does; and of nothing that has none.
+    let design = with(json!({"styles": {
+        "text": {"signBefore": "(", "signAfter": ")"},
+        "quote": {"signAfter": null},
+        "k2": {"signAfter": "!"},
+        "mention": {"signBefore": 5},
+    }}));
+    let mut doc = doc.clone();
+    let words = Inline::Text { text: "ship".into(), marks: [("kind".to_owned(), json!({"name": "k2"}))].into() };
+    doc.sections[0].blocks = vec![Block::of_kind("caption", vec![words]), Block::of_kind("k1", vec![text("One")])];
+    let book = made(&doc, &design, &Nearer::default());
+    let about = |told: LookTold| SIGNS_ABOUT.map(|name| told.look.get(name).and_then(Value::as_str).map(str::to_owned));
+    let of = |style: &str| about(everything(&book, &AskedOf::Kind { style: style.into() }).unwrap());
+    let said = |before: &str, after: &str| [Some(before.to_owned()), Some(after.to_owned())];
+    assert_eq!([of("k1"), of("k2"), of("mention")], [said("(", ""), said("", "!"), said("", "@quotation-mark")]);
+    assert_eq!([of("caption"), of("heading-1"), of("note"), of("abstract")], [(); 4].map(|()| said("(", ")")));
+    for none in ["em", "item-sign", "contents-1", "title-page-date", "equation", "table", "reference", "note-call"] {
+        assert_eq!(of(none), [None, None], "{none}");
+    }
+    assert_eq!(printed(&book.flow.read)[1..], ["(ship!)", "(One"]);
+    let place: Place =
+        serde_json::from_value(json!({"element": book.flow.read.elements[0].id, "steps": [{"block": 0}]})).unwrap();
+    let thing = |letter: bool| {
+        let (style, spot) = ("caption".to_owned(), Spot { place: place.clone(), at: 0 });
+        about(
+            everything(&book, &AskedOf::Thing(Asked { kind: Kind::Text, style, spot, letter, to: None, cell: None }))
+                .unwrap(),
+        )
+    };
+    assert_eq!([thing(false), thing(true)], [said("(", ")"), [None, None]]);
     let asked: AskedOf = serde_json::from_value(json!({"style": "k1"})).unwrap();
     assert_eq!(asked, AskedOf::Kind { style: "k1".into() });
 }

@@ -22,7 +22,7 @@ import {
   isDraft,
   isOfWords,
   OF_ANY_TEXT,
-  ordinaryKind,
+  ordinaryIn,
   type BasedKind,
 } from '$lib/project/model/families';
 import {
@@ -180,7 +180,7 @@ export interface KindTick {
 
 /** The kinds of paragraph that a text can have by a list of kinds: the ordinary one, those of the list, and what every text can have. */
 const ofParagraphs = (own: readonly BasedKind[]): string[] =>
-  [...new Set([ordinaryKind(), ...own.map(({ id }) => id), ...OF_ANY_TEXT])].filter(
+  [...new Set([ordinaryIn(own), ...own.map(({ id }) => id), ...OF_ANY_TEXT])].filter(
     (id) => !isOfWords(id, own),
   );
 
@@ -192,7 +192,7 @@ const ofParagraphs = (own: readonly BasedKind[]): string[] =>
 export function kindTicks(project: Project, of: Numbering, own: readonly OwnKind[]): KindTick[] {
   const all = ofParagraphs(own).filter((id) => !isDraft(id, own));
   // An ordinary paragraph is among what a text uses, and is not told of.
-  const used = new Set([ordinaryKind()]);
+  const used = new Set([ordinaryIn(own)]);
   for (const node of project.nodes.values()) for (const id of node.uses) used.add(id);
   return [
     ...[...all.filter((id) => used.has(id)), ...all.filter((id) => !used.has(id))].map((id) => ({

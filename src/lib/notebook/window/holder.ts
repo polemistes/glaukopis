@@ -142,7 +142,7 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text
   });
   const awareness = new Awareness(doc);
   // The text is in no document, and can be of every kind that a document type brings.
-  void documents.load();
+  if (!documents.listed) void documents.loadTypes();
   /** A picture added, as a figure shows it; nothing where it is no picture, which is said. */
   const pictured = (file: Added | null): FigureOf | null => {
     if (!file) return null;

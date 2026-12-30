@@ -624,6 +624,37 @@ describe('holding elsewhere', () => {
   });
 });
 
+describe('a kind that only a chapter on the pages has', () => {
+  it('comes into the whole as it is there once something is said of it for the whole, in one step of undo', async () => {
+    const { project, tides, take, to, paragraph, all, row } = await setUp();
+    const design = {
+      kinds: { verse: { name: 'Verse' } },
+      styles: { verse: { italic: true, size: 9 } },
+    };
+    const type = cleanType({ id: 'poems', name: 'Poems' })!;
+    project.holdType(PROJECT, { type, design: { styles: { text: { size: 10 } } } } as never);
+    project.setDocument(tides, { template: 'poems' });
+    project.holdType(tides, { type, design } as never, true);
+    project.checkpoint();
+    await take({ ...paragraph, thing: { ...paragraph.thing!, style: 'verse' } });
+    // What is said of it in the chapter alone is said there, and the whole has nothing of it.
+    to('In “The tides”');
+    row.fix(8);
+    expect(all()).toEqual({ tides: { 'styles/verse/size': 8 } });
+    project.undo();
+    to('Every Verse');
+    row.fix(12);
+    expect(all()).toEqual({
+      everywhere: {
+        'kinds/verse/name': 'Verse',
+        ...{ 'styles/verse': design.styles.verse, 'styles/verse/size': 12 },
+      },
+    });
+    project.undo();
+    expect(all()).toEqual({});
+  });
+});
+
 describe('a text in a box', () => {
   /** Three headers, two of which say themselves how large their text is, the one that is taken among them. */
   const headers = () => {

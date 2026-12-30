@@ -576,7 +576,12 @@ impl Converter<'_> {
 
     pub fn inlines(&self, list: &[Inline]) -> Vec<Value> {
         let mut out = Vec::new();
-        for inline in list {
+        // The kind that words have, where the document has it: what stands about them stands about a whole stretch of it.
+        let kind_of = |n: Option<usize>| match n.and_then(|n| list.get(n)) {
+            Some(Inline::Text { marks, .. }) => kind_in(marks).filter(|kind| self.extras.kind(kind).is_some()),
+            _ => None,
+        };
+        for (n, inline) in list.iter().enumerate() {
             match inline {
                 Inline::Text { text, marks } => {
                     let mut inner = Vec::new();
@@ -604,7 +609,8 @@ impl Converter<'_> {
                             inner.pop();
                         }
                     }
-                    let wrapped = if inner.is_empty() { Vec::new() } else { self.wrap(inner, marks) };
+                    let ends = [n.checked_sub(1), Some(n + 1)].map(|other| kind_of(other) != kind_of(Some(n)));
+                    let wrapped = if inner.is_empty() { Vec::new() } else { self.wrap_words(inner, marks, ends) };
                     out.extend(wrapped);
                     if !marks.is_empty() && trail {
                         out.push(json!({"t": "Space"}));
@@ -1153,6 +1159,17 @@ impl Converter<'_> {
     /// Inlines within their marks: italics and bold, the language of a
     /// passage, and the kinds of words.
     pub(super) fn wrap(&self, inner: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
+        self.wrap_words(inner, marks, [false; 2])
+    }
+
+    /// The same of words, which the words of their kind begin with or `ends` with: there stands what the look of the kind
+    /// says that stands about them.
+    fn wrap_words(
+        &self,
+        inner: Vec<Value>,
+        marks: &std::collections::BTreeMap<String, Value>,
+        ends: [bool; 2],
+    ) -> Vec<Value> {
         let x = &self.extras;
         if inner.is_empty() {
             return inner;
@@ -1185,7 +1202,7 @@ impl Converter<'_> {
                     json!({"t": "Span", "c": [["", [], [["lang", l]]], current]})
                 }
                 "kind" => {
-                    let kind = value.get("name").and_then(Value::as_str).unwrap_or("").trim();
+                    let kind = kind_in(marks).unwrap_or_default();
                     // The language of the passage holds, where it says one.
                     let lang = value.get("lang").and_then(Value::as_str).map(str::trim).filter(|l| !l.is_empty());
                     let lang = if language.is_some() { None } else { lang };
@@ -1222,12 +1239,18 @@ impl Converter<'_> {
                             }
                         }
                     }
-                    // A word that is mentioned stands in the quotation marks of the language, also by a kind of the
-                    // writer's own that is based on that.
-                    if info.is_some_and(|info| info.base == "mention") {
-                        let (open, close) = kinds::quotes(self.language);
-                        current.insert(0, json!({"t": "Str", "c": open}));
-                        current.push(json!({"t": "Str", "c": close}));
+                    if let Some([before, after]) = info.map(|info| &info.about_words) {
+                        let sign = |sign: &str| {
+                            let mut words = Vec::new();
+                            tokens(sign, &mut words);
+                            words
+                        };
+                        if ends[0] {
+                            current.splice(0..0, sign(before));
+                        }
+                        if ends[1] {
+                            current.extend(sign(after));
+                        }
                     }
                     if attrs.is_empty() && !x.classes {
                         continue;
@@ -1347,6 +1370,11 @@ fn joined(list: Vec<Value>) -> Vec<Value> {
     out
 }
 
+/// The kind that some marks say.
+fn kind_in(marks: &std::collections::BTreeMap<String, Value>) -> Option<&str> {
+    marks.get("kind")?.get("name")?.as_str().map(str::trim).filter(|kind| !kind.is_empty())
+}
+
 /// The marks of what is not words: as code only its letters would be left.
 fn without_code(marks: &std::collections::BTreeMap<String, Value>) -> std::collections::BTreeMap<String, Value> {
     marks.iter().filter(|(name, _)| *name != "code").map(|(name, value)| (name.clone(), value.clone())).collect()
@@ -1463,28 +1491,6 @@ mod tests {
                 {"t":"Str","c":"!"}
             ])
         );
-    }
-
-    #[test]
-    fn a_mention_and_a_kind_of_ones_own_that_is_based_on_it_stand_in_quotation_marks() {
-        let keys = HashMap::new();
-        let mut c = Converter { language: Some("da"), ..converter(&keys) };
-        let own = kinds::OwnKind {
-            id: "k1".into(),
-            name: "Ship".into(),
-            family: kinds::Family::Words,
-            based_on: "mention".into(),
-            ..Default::default()
-        };
-        let kinds = crate::document::fixtures::all_kinds().into_iter().chain([own]).collect();
-        let mut doc = Document { kinds, ..Default::default() };
-        let design = glaukopis_pages::Design::plain();
-        c.extras.form = Arc::new(Form::of(&mut doc, &design, &Default::default()));
-        for kind in ["mention", "k1"] {
-            let marks = [("kind".to_owned(), json!({"name": kind}))].into();
-            let out = Value::Array(c.inlines(&[Inline::Text { text: "Argo".into(), marks }])).to_string();
-            assert!(out.contains("»") && out.contains("«"), "{kind}: {out}");
-        }
     }
 
     #[test]

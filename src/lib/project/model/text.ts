@@ -19,7 +19,7 @@ import * as Y from 'yjs';
 import { figureWidth, flow, pointingOf, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem } from '$lib/api/text';
 import { numberingsTurnedIn, numberSaidIn, numbersSaidIn, saysSame } from './numberings-read';
-import { hasSign, isDraft, isOfWords, ordinaryKind, type BasedKind } from './families';
+import { hasSign, isDraft, isOfWords, ordinaryIn, ordinaryKind, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
 import type {
   InlineField,
@@ -408,23 +408,22 @@ function blocksOf(parent: Y.XmlElement | Y.XmlFragment): Block[] {
 
 /**
  * The text of an element as blocks. Empty paragraphs of the ordinary kind at the end are
- * dropped. `own`, the kinds of paragraph of the writer's own, are not needed
- * to read a text any more, and are taken for the callers that give them.
+ * dropped. `own` are the kinds of the document, which say which kind that is.
  */
 export function readBody(
   fragment: Y.XmlFragment | undefined,
   own: readonly BasedKind[] = [],
 ): Block[] {
   if (!fragment) return [];
-  return trimmed(blocksOf(fragment));
+  return trimmed(blocksOf(fragment), own);
 }
 
 /** The blocks, without the empty paragraphs of the ordinary kind at the end. */
-function trimmed(blocks: Block[]): Block[] {
+function trimmed(blocks: Block[], own: readonly BasedKind[]): Block[] {
+  const ordinary = ordinaryIn(own);
   while (blocks.length) {
     const last = blocks[blocks.length - 1];
-    if (last.kind === 'paragraph' && last.name === ordinaryKind() && !last.content.length)
-      blocks.pop();
+    if (last.kind === 'paragraph' && last.name === ordinary && !last.content.length) blocks.pop();
     else break;
   }
   return blocks;
@@ -443,8 +442,9 @@ export function readingBy(own: readonly BasedKind[]): string {
     const told = (is: typeof isDraft) => own.flatMap(({ id }) => (is(id, own) ? [id] : [])).sort();
     // One of a kind that the document does not have is as the ordinary kind.
     const [drafts, signs] = [told(isDraft), told(hasSign)];
-    const others = drafts.includes(ordinaryKind()) || signs.includes(ordinaryKind());
-    const all = others ? own.map(({ id }) => id).sort() : [];
+    const ordinary = ordinaryIn(own);
+    const others = drafts.includes(ordinary) || signs.includes(ordinary);
+    const all = others ? own.map(({ id }) => id).sort() : [ordinary];
     read.set(own, (by = JSON.stringify([drafts, signs, all])));
   }
   return by;
@@ -497,7 +497,7 @@ export class BodyReading {
       facts.push(part.facts);
     }
     // The empty paragraphs at the end that are dropped say nothing of the facts.
-    return { blocks: trimmed(blocks), facts: joinedFacts(facts) };
+    return { blocks: trimmed(blocks, own), facts: joinedFacts(facts) };
   }
 }
 
@@ -523,7 +523,7 @@ export function readBasedKinds(map: Y.Map<unknown> | undefined): BasedKind[] {
  */
 export function beginsIn(kind: string, own: readonly BasedKind[] = []): string {
   const id = kind.trim();
-  return id && !isOfWords(id, own) ? id : ordinaryKind();
+  return id && !isOfWords(id, own) ? id : ordinaryIn(own);
 }
 
 /** The name of an element as inline content. */
@@ -894,7 +894,7 @@ export function fillBody(
   if (fragment.length) fragment.delete(0, fragment.length);
   const lines = text.split(/\n+/).filter((p) => p.trim());
   const kind = beginsIn(begins, own);
-  if (kind === ordinaryKind()) {
+  if (kind === ordinaryIn(own)) {
     fragment.insert(
       0,
       lines.map((l) => paragraphElement(kind, l)),

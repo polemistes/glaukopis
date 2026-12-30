@@ -1590,7 +1590,7 @@ mod bundled {
                 let based = design.kinds[*kind].based_on.as_ref();
                 assert!(based.is_none_or(|based| brought.contains(&based)), "{name}: “{kind}” is based on {based:?}");
             }
-            let has = |kind: &String| brought.contains(&kind) || crate::document::kinds::is_of_any_text(kind);
+            let has = |kind: &String| brought.contains(&kind) || crate::document::kinds::is_of_any_text(kind, &[]);
             for kind in t.passage_kinds.iter().chain(t.kind_keys.values()).filter(|_| !t.group.is_sent()) {
                 assert!(has(kind), "{name}: “{kind}” is in its menu or has a key, and it has no such kind");
             }

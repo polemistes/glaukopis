@@ -192,7 +192,8 @@
       "gloss": {"indentFirst": 0, "indentStart": 28, "after": 7},
       "foreign": {"italic": true},
       "title": {"italic": true},
-      "term": {"italic": true}
+      "term": {"italic": true},
+      "mention": {"signBefore": "@quotation-mark", "signAfter": "@quotation-mark"}
     },
     "kinds": {
       "text": {"name": "@editor-text"},

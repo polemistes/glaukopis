@@ -21,13 +21,9 @@ import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Inline } from '$lib/api/text';
 import { captionKind, listedOf, withCaptions, type Captioned } from '$lib/project/model/captions';
-import {
-  CAPTION_KINDS,
-  captionSide,
-  ordinaryKind,
-  type BasedKind,
-} from '$lib/project/model/families';
+import { CAPTION_KINDS, captionSide, type BasedKind } from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
+import { newParagraph, ordinaryOf } from './ordinary';
 
 /** What an editor is told of captions: what one begins with, and the kinds of the document; and what a paragraph that is given a kind which is no caption begins with (`begins.ts`). */
 export interface CaptionsSaid {
@@ -290,10 +286,10 @@ export function removeGroup(state: EditorState, pos: number): Transaction | null
     to = $at.after();
     $at = state.doc.resolve(from);
   }
-  const { tr, schema } = state;
+  const { tr } = state;
   const last = state.doc.resolve(to).index();
   if ($at.parent.canReplace($at.index(), last)) tr.delete(from, to);
-  else tr.replaceWith(from, to, schema.nodes.paragraph.create());
+  else tr.replaceWith(from, to, newParagraph(state));
   // Not onto what stands by itself there, which would open it.
   const $there = tr.doc.resolve(Math.min(from, tr.doc.content.size));
   return tr.setSelection(
@@ -387,11 +383,11 @@ export const leaveCaption: Command = (state, dispatch) => {
   for (let n = 0; n < index; n++) at += parent.child(n).nodeSize;
   const next = parent.maybeChild(index);
   const isFree =
-    next?.type === paragraph && !next.content.size && next.attrs.kind === ordinaryKind();
+    next?.type === paragraph && !next.content.size && next.attrs.kind === ordinaryOf(state);
   if (!isFree && !parent.canReplaceWith(index, index, paragraph)) return false;
   if (dispatch) {
     const { tr } = state;
-    if (!isFree) tr.insert(at, paragraph.create());
+    if (!isFree) tr.insert(at, newParagraph(state));
     dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
   }
   return true;

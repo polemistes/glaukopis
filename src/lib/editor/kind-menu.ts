@@ -35,7 +35,7 @@ import {
   isOfWords,
   isThere,
   OF_ANY_TEXT,
-  ordinaryKind,
+  ordinaryIn,
   POINT_KINDS,
   pointOf,
   type BasedKind,
@@ -110,7 +110,7 @@ function standing({ project, at, family, view }: Of): string[] {
   const its = usedIn(view.state.doc, family).filter(
     (id) => isThere(id, own) && !OF_ANY_TEXT.includes(id),
   );
-  return family === 'words' ? its : [...new Set([ordinaryKind(), ...its])];
+  return family === 'words' ? its : [...new Set([ordinaryIn(own), ...its])];
 }
 
 /** The kinds of the other document types, each type a menu of its own: one that is chosen is brought into the document, and given. */
@@ -170,7 +170,7 @@ function lookItems(project: Project, at: string, family: KindFamily): MenuItem[]
   const open = openProjects.all().find((one) => one.project === project)?.id;
   if (!open) return [];
   const own = kindsAt(project, at);
-  const ids = [...new Set([ordinaryKind(), ...own.map(({ id }) => id), ...OF_ANY_TEXT])];
+  const ids = [...new Set([ordinaryIn(own), ...own.map(({ id }) => id), ...OF_ANY_TEXT])];
   const items = ids
     .filter((id) => isOfWords(id, own) === (family === 'words'))
     .map((id) => ({

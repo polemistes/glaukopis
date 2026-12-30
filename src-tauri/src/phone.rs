@@ -181,6 +181,9 @@ pub fn run() {
             commands::notewindow::note_window_add_bytes,
             commands::notewindow::note_window_add_stored,
             commands::notewindow::note_window_file_path,
+            // The kinds of paragraph and of words that such a text can be of, with the types that bring them.
+            commands::templates::templates_list,
+            commands::templates::templates_kinds,
             // The documents and folders of the Inbox, and their changes, as a computer's list makes them.
             commands::projects::project_list,
             commands::projects::project_create,
@@ -341,6 +344,8 @@ mod tests {
             "note_window_add_bytes",
             "note_window_add_stored",
             "note_window_file_path",
+            "templates_list",
+            "templates_kinds",
             "sharing_server",
             "sync_status",
             "sync_device",

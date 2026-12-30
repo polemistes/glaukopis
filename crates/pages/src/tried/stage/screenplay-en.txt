@@ -14,7 +14,7 @@
 @character MARGARET
 @dialogue It’s on.
 @character MRS TULLY
-@parenthetical (sitting, uninvited)
+@parenthetical sitting, uninvited
 @dialogue Where’s himself?
 @character MARGARET
 @dialogue Down at the boats. He said an hour. That was three hours ago.
@@ -25,7 +25,7 @@
 @dialogue He hasn’t lit the lamp.
 @action Mrs Tully’s face changes.
 @character MRS TULLY
-@parenthetical (quietly)
+@parenthetical quietly
 @dialogue No. I saw. From the road.
 @action Margaret takes a box of matches from the shelf. Goes to the foot of the iron stairs.
 @character MRS TULLY (CONT’D)
@@ -40,7 +40,7 @@
 @action Another. Dies.
 @action A third. It catches, gutters, dies.
 @character MARGARET
-@parenthetical (under her breath)
+@parenthetical under her breath
 @dialogue Come on. Come on, you old devil.
 @action The fourth match. She cups it with both hands, shields it with her body, and touches it to the wick.
 @action The flame takes. The lens BLAZES. Light swings out across the sea.
@@ -76,7 +76,7 @@
 @scene EXT. HOUND’S HEAD - NIGHT (FLASHBACK)
 @action A small open boat in heavy swell. JOHN HALE (60s, white beard, oilskins) in the bow, hauling a line. Daniel at the tiller.
 @character JOHN
-@parenthetical (shouting over the wind)
+@parenthetical shouting over the wind
 @dialogue Look, Danny! Look up! She’ll have lit it. She’ll not leave it dark.
 @action Daniel looks up toward the point. The tower is dark.
 @character DANIEL
@@ -96,7 +96,7 @@
 @character MARGARET
 @dialogue Why did he laugh?
 @character DANIEL
-@parenthetical (a long beat)
+@parenthetical a long beat
 @dialogue I think he was pleased. That it wasn’t lit. That you weren’t sitting up there waiting for him like a dog by a door. That you had a life of your own.
 @character MARGARET
 @dialogue You’re wrong.
@@ -104,7 +104,7 @@
 @dialogue I may be.
 @action Silence. Then, very softly, Mrs Tully begins to sing.
 @character MRS TULLY
-@parenthetical (singing)
+@parenthetical singing
 @dialogue The keeper’s gone to the Hound’s Head rock, the keeper’s gone to sea...
 @character MARGARET
 @dialogue Stop it.
@@ -122,11 +122,11 @@
 @character MARGARET
 @dialogue I’m writing to them myself. Listen. “Gentlemen. My father, John Hale, keeper of the light at Skerry Point for thirty-one years, was lost at sea on the night of the fourteenth. The light was lit that night at the proper hour, and it has been lit every night since. I have kept it.” Is that right? Should it say kept, or tended?
 @character MRS TULLY
-@parenthetical (without turning round)
+@parenthetical without turning round
 @dialogue Kept.
 @character MARGARET
 @dialogue “I have kept it. I know the lamp and the lens and the clockwork, and the log, and the oil, and the hours. I have known them since I was eleven years old. I ask to be allowed to go on keeping it until you send another keeper, and I ask you to consider whether you need to send one at all.”
-@parenthetical (she looks up)
+@parenthetical she looks up
 @dialogue Too much?
 @character DANIEL
 @dialogue Not a word too much. Not one. They’ll read it in an office in Edinburgh with the rain on the window, and a man will put down his pipe and read it again, and he’ll know what I know, which is that there is nobody in the whole service who knows that light the way you do. Send it as it is. Send it today. I’ll take it to the post myself, in the boat, and I’ll wait for the answer if I have to sit on the step of the post office till the spring.
@@ -142,7 +142,7 @@
 @character MARGARET
 @dialogue Did he lie?
 @character DANIEL
-@parenthetical (a long pause)
+@parenthetical a long pause
 @dialogue About the weather. About his chest. About how far out he went, always. Never about you.
 @action She walks on. He follows.
 @transition DISSOLVE TO:

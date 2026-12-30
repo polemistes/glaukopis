@@ -92,6 +92,8 @@ impl Reading<'_> {
             orphans: look.orphans,
             sign: Sign::words(&look.sign, self.language),
             sign_room: look.sign_room,
+            sign_before: kinds::about_words(&look.sign_before, false, self.language),
+            sign_after: kinds::about_words(&look.sign_after, true, self.language),
             run_in: look.run_in.then_some(look.run_room),
         }
     }
@@ -153,6 +155,12 @@ impl Reading<'_> {
         let mut said = self.said(TEXT, 0);
         self.design.words(&mut said, style, self.own);
         self.beside(&self.look(TEXT), &said)
+    }
+
+    /// What stands about the words of a kind.
+    fn about_words(&self, kind: &str) -> [String; 2] {
+        let [before, after] = self.design.about_words(kind, self.own);
+        [(before, false), (after, true)].map(|(said, is_after)| kinds::about_words(said, is_after, self.language))
     }
 
     /// The style that words have in Word and Writer, made from its name here: `Heading Appendix`.
@@ -538,7 +546,7 @@ impl Reading<'_> {
     fn kinds(&self) -> HashMap<String, Kind> {
         let mut out = HashMap::new();
         let mut taken: Vec<String> = IN_FILES.iter().map(|known| known.style.to_lowercase()).collect();
-        let of_every_text = IN_FILES.iter().map(|known| known.id).filter(|id| kinds::is_of_any_text(id));
+        let of_every_text = IN_FILES.iter().map(|known| known.id).filter(|id| kinds::is_of_any_text(id, self.own));
         let own = self.own.iter().map(|kind| kind.id.as_str()).filter(|id| !id.trim().is_empty());
         for id in of_every_text.chain(own) {
             if out.contains_key(id) {
@@ -575,6 +583,7 @@ impl Reading<'_> {
                     Family::Paragraph => self.set(id),
                     Family::Words => self.words(id),
                 },
+                about_words: self.about_words(id),
                 own: known.is_none(),
             };
             out.insert(id.to_owned(), kind);
@@ -591,9 +600,10 @@ impl Reading<'_> {
             if out.contains_key(&k.id) {
                 continue;
             }
-            let (set, words_set) = (self.set(&k.id), self.words(&k.id));
+            let (set, words_set, about_words) = (self.set(&k.id), self.words(&k.id), self.about_words(&k.id));
             let is_same = |(id, name, kind): &&(String, String, Kind)| {
-                *id == k.id && *name == k.name && kind.set == set && kind.words_set == words_set
+                let is_as_set = kind.set == set && kind.words_set == words_set && kind.about_words == about_words;
+                *id == k.id && *name == k.name && is_as_set
             };
             if let Some((_, _, kind)) = made.kinds.iter().find(is_same) {
                 out.insert(k.id.clone(), kind.clone());
@@ -623,6 +633,7 @@ impl Reading<'_> {
                 style_of_words,
                 words_set,
                 set,
+                about_words,
                 own: true,
             };
             made.kinds.push((k.id.clone(), k.name.clone(), kind.clone()));
@@ -645,6 +656,7 @@ impl Reading<'_> {
                 style_of_words: of_words.to_owned(),
                 words_set: self.words(id),
                 set: self.set(id),
+                about_words: self.about_words(id),
                 own: false,
             };
             (id.to_owned(), kind)
@@ -820,19 +832,10 @@ fn own_kind<'a>(id: &str, own: &'a [OwnKind]) -> Option<&'a OwnKind> {
 }
 
 /// What a kind of a document is, or rests on by the list of the document, of those few that some rule of these files still
-/// asks for: a point of a list or a caption, which are no kinds, a break, and the two that signs are written about, until the
-/// look of a kind says those (`docs/plans/kinds-with-the-document.md`).
+/// asks for: a point of a list or a caption, which are no kinds, and a break.
 fn rests_on(id: &str, own: &[OwnKind]) -> &'static str {
-    const ASKED: [&str; 8] = [
-        Point::Sign.kind(),
-        Point::Number.kind(),
-        Point::Tick.kind(),
-        kinds::CAPTION,
-        kinds::TABLE_CAPTION,
-        "break",
-        "mention",
-        "parenthetical",
-    ];
+    const ASKED: [&str; 6] =
+        [Point::Sign.kind(), Point::Number.kind(), Point::Tick.kind(), kinds::CAPTION, kinds::TABLE_CAPTION, "break"];
     way_of(id, own).find_map(|id| ASKED.into_iter().find(|asked| *asked == id)).unwrap_or(kinds::ordinary_kind())
 }
 
@@ -975,7 +978,7 @@ impl Form {
             let mut style = of.look.clone();
             let text_style = style.remove("textStyle").and_then(|name| name.as_str().map(str::to_owned));
             let there = BoxDesign { style, text_style, ..BoxDesign::default() };
-            let set = r.set_of(&design.in_box(&there, kinds::ordinary_kind(), r.own, r.within.get(id)));
+            let set = r.set_of(&design.in_box(&there, kinds::ordinary_in(r.own), r.own, r.within.get(id)));
             let found = known.iter().find(|(other, _)| *other == set).map(|(_, key)| key.clone());
             let key = found.unwrap_or_else(|| {
                 let nth = known.len() + 1;
@@ -999,8 +1002,9 @@ impl Form {
         let r = Reading { design, own: &doc.kinds, within: &nearer.within, language, told: &[], images: &images };
         self.kinds = r.kinds_of_document(&doc.kinds, &used, &mut made);
         // The ordinary kind is there whatever the document says of it: a paragraph of a kind that is not known is of it.
-        if !self.kinds.contains_key(kinds::ordinary_kind()) {
-            let ordinary = OwnKind { id: kinds::ordinary_kind().into(), name: "Text".into(), ..OwnKind::default() };
+        if !self.kinds.contains_key(kinds::ordinary_in(&doc.kinds)) {
+            let ordinary =
+                OwnKind { id: kinds::ordinary_in(&doc.kinds).into(), name: "Text".into(), ..OwnKind::default() };
             self.kinds.extend(r.kinds_of_document(&[ordinary], &used, &mut made));
         }
         for (id, kind) in r.of_every_text() {
@@ -1016,7 +1020,7 @@ impl Form {
             let Some(more) = element.and_then(|id| nearer.kinds_within.get(id)) else { return over };
             let said = serde_json::to_value(&designs[over]).unwrap_or_default();
             let Ok((its, _)) = Design::with(said, std::slice::from_ref(&more.said)) else { return over };
-            let own = [doc.kinds.as_slice(), &more.kinds].concat();
+            let own = kinds::with_more(&doc.kinds, &more.kinds);
             let r = Reading { design: &its, own: &own, within: &nearer.within, language, told: &[], images: &images };
             all.push(r.kinds_of_document(&more.kinds, &used, &mut made));
             designs.push(its);
@@ -1098,7 +1102,7 @@ impl Form {
             page.numbers.numbers = Numbers::Arabic;
         }
 
-        let text = r.look(TEXT);
+        let text = r.look(kinds::ordinary_in(r.own));
         let em = r.words("em");
         let names = r.names(told);
         let plain_numbers = {
@@ -1153,6 +1157,7 @@ impl Form {
                 half_title: r.set("half-title"),
             },
             kinds: r.kinds(),
+            ordinary_kind: kinds::ordinary_in(r.own).to_owned(),
             kinds_within: Vec::new(),
             texts: r.texts(from_parts.chain(used).chain(bylines).chain(["keywords"])),
             marks: MARKS.into_iter().map(|mark| (mark.to_owned(), r.words(mark))).collect(),

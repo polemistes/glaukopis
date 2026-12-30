@@ -29,11 +29,12 @@ import {
 } from 'prosemirror-model';
 import {
   isAsWritten,
+  kindHere,
+  ordinaryIn,
   ordinaryKind,
   POINT_KINDS,
   pointOf,
   type BasedKind,
-  wayOf,
   type PointSort,
 } from '$lib/project/model/families';
 import { isQuotation } from '$lib/project/model/for-others';
@@ -41,6 +42,7 @@ import type { DesignShown } from '$lib/api/design';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { pointingOf, titleSchema, type Pointing } from '$lib/project/model/schema';
 import { inBrackets } from './base/commands';
+import { signsIn } from './base/kinds';
 import { citationLabel } from './base/references.svelte';
 import { kindOfNode } from './base/shape';
 import { showToOthers, type NotesHeld, type Shown } from './copied-looks';
@@ -196,6 +198,7 @@ function paragraphNodes(
   paragraphs: readonly PastedParagraph[],
   schema: Schema,
   marks: ReturnType<ResolvedPos['marks']>,
+  own: readonly BasedKind[],
 ): Node[] {
   /** How far each depth is counted, as `project/model/points.ts` counts them. */
   let counts: number[] = [];
@@ -209,7 +212,7 @@ function paragraphNodes(
       if (number !== null && number !== counted)
         words.unshift(schema.nodes.linemark.create({ number: String(number) }));
     }
-    const kind = point ? POINT_KINDS[point] : ordinaryKind();
+    const kind = point ? POINT_KINDS[point] : ordinaryIn(own);
     return schema.nodes.paragraph.create({ kind, indent: Math.min(8, indent) }, words);
   });
 }
@@ -231,7 +234,7 @@ export function pastedTextSlice(
   }
   const inline = $context.depth === 0 && $context.parent.inlineContent;
   if (!inline && schema.nodes.paragraph && hasList(text)) {
-    const nodes = paragraphNodes(pastedParagraphs(text), schema, $context.marks());
+    const nodes = paragraphNodes(pastedParagraphs(text), schema, $context.marks(), own);
     const open = Slice.maxOpen(Fragment.from(nodes));
     // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind.
     return $context.parent.isTextblock && !$context.parent.content.size
@@ -254,12 +257,17 @@ export function pastedTextSlice(
   } else {
     // Between the parts stand the runs of newlines that part them.
     const runs = given.split(/(\n{2,})/);
+    const paragraph = () => {
+      const p = dom.appendChild(document.createElement('p'));
+      p.setAttribute('data-kind', ordinaryIn(own));
+      return p;
+    };
     for (let i = 0; i < runs.length; i++) {
       if (i % 2) {
-        for (let n = 2; n < runs[i].length; n++) dom.appendChild(document.createElement('p'));
+        for (let n = 2; n < runs[i].length; n++) paragraph();
         continue;
       }
-      lines(dom.appendChild(document.createElement('p')), runs[i]);
+      lines(paragraph(), runs[i]);
     }
   }
   return DOMParser.fromSchema(schema).parseSlice(dom, {
@@ -397,11 +405,21 @@ const pointingIn = ({ attrs }: Node): Pointing => pointingOf(attrs.form, attrs.n
  * Words as they are seen: a citation as it is shown, a formula as it was
  * written, what points elsewhere and a field as they read, a note's words in brackets
  * where it stands. A line break is a new line, or a space where all must
- * stand on one line, as in a note or the cell of a table.
+ * stand on one line, as in a note or the cell of a table. What stands about the words
+ * of a kind stands about each stretch of them.
  */
 function wordsSeen(fragment: Fragment, seen: Seen, oneLine = false): string {
   let out = '';
+  let after = '';
+  let kind = '';
   fragment.forEach((child) => {
+    const now = String(child.marks.find(({ type }) => type.name === 'kind')?.attrs.name ?? '');
+    if (now !== kind) {
+      const signs = signsIn(seen.design?.kinds[now], seen.language);
+      out += after + signs[0];
+      after = signs[1];
+      kind = now;
+    }
     if (child.isText) {
       out += child.text ?? '';
       return;
@@ -429,7 +447,15 @@ function wordsSeen(fragment: Fragment, seen: Seen, oneLine = false): string {
         if (child.content.size) out += wordsSeen(child.content, seen, oneLine);
     }
   });
-  return out;
+  return out + after;
+}
+
+/** The words of a paragraph as they are seen, with what stands about them by its kind where it has any. */
+function paragraphSeen(paragraph: Node, seen: Seen, oneLine = false): string {
+  const words = wordsSeen(paragraph.content, seen, oneLine);
+  const kind = kindHere(kindOfNode(paragraph), seen.own);
+  const [before, after] = signsIn(seen.design?.kinds[kind], seen.language);
+  return words.trim() ? before + words + after : words;
 }
 
 /** A row of a table as a line: its cells with a tab between them, the paragraphs of a cell with a space. */
@@ -437,7 +463,7 @@ function rowSeen(row: Node, seen: Seen): string {
   const cells: string[] = [];
   row.forEach((cell) => {
     const paragraphs: string[] = [];
-    cell.forEach((p) => paragraphs.push(wordsSeen(p.content, seen, true)));
+    cell.forEach((p) => paragraphs.push(paragraphSeen(p, seen, true)));
     cells.push(paragraphs.filter(Boolean).join(' '));
   });
   return cells.join('\t');
@@ -472,7 +498,7 @@ function pointsSeen(run: Node[], seen: Seen, out: Piece[]) {
       sign = point === 'tick' ? (p.attrs.done ? '☑' : '☐') : '•';
     }
     const lead = `${STEP.repeat(depth)}${sign} `;
-    const words = wordsSeen(p.content, seen)
+    const words = paragraphSeen(p, seen)
       .split('\n')
       .join(`\n${' '.repeat(lead.length)}`);
     out.push({ text: lead + words, close: i > 0 });
@@ -498,14 +524,12 @@ function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
     }
     if (child.type.name === 'paragraph') {
       const kind = kindOfNode(child);
-      const words = wordsSeen(child.content, seen);
       const was = before?.type.name === 'paragraph' ? kindOfNode(before) : null;
       const close =
         was !== null &&
         ((isAsWritten(kind, own) && isAsWritten(was, own)) ||
           (CLOSE_AFTER[kind]?.includes(was) ?? false));
-      const isRemark = wayOf(kind, own).includes('parenthetical');
-      out.push({ text: isRemark ? `(${words})` : words, close });
+      out.push({ text: paragraphSeen(child, seen), close });
       continue;
     }
     // A name, which is a line of its own kind.

@@ -26,7 +26,7 @@ import {
 } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
-import { ordinaryKind } from '$lib/project/model/families';
+import { ordinaryOf } from './base/ordinary';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
@@ -71,13 +71,14 @@ export function selectRun(pos: number): Command {
 export function runToText(pos: number): Command {
   return (state, dispatch) => {
     const run = runFrom(state, pos);
-    if (!run || run.kind === ordinaryKind()) return false;
+    const ordinary = ordinaryOf(state);
+    if (!run || run.kind === ordinary) return false;
     if (dispatch) {
       const tr = state.tr;
       for (const { node, pos: at } of run.paragraphs) {
         const there = tr.mapping.map(at);
-        tr.setNodeMarkup(there, undefined, { ...node.attrs, kind: ordinaryKind() });
-        beginAs(state, tr, there, run.kind, ordinaryKind());
+        tr.setNodeMarkup(there, undefined, { ...node.attrs, kind: ordinary });
+        beginAs(state, tr, there, run.kind, ordinary);
       }
       dispatch(tr.scrollIntoView());
     }
@@ -174,7 +175,7 @@ export function runMenu(view: EditorView, pos: number, anchor: HTMLElement) {
     {
       label: t('editor-run-to-text'),
       icon: Pilcrow,
-      disabled: run.kind === ordinaryKind(),
+      disabled: run.kind === ordinaryOf(view.state),
       action: () => exec(runToText(pos)),
     },
   ];

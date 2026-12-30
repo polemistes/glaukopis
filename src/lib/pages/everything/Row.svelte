@@ -19,11 +19,12 @@
   import { untrack } from 'svelte';
   import { canUpdateCaptions, updateCaptions, type CaptionSaid } from '$lib/document/captions';
   import { namesIn } from '$lib/document/words';
+  import { QUOTATION_MARK, quotesOf } from '$lib/editor/base/kinds';
   import { goesForMore } from '../fields/again';
   import type { InRow } from '../fields/in-row';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines, type Edge } from '../fields/sides';
-  import { signTold } from '../fields/signs';
+  import { ABOUT, signTold } from '../fields/signs';
   import type { Tab } from '../fields/tabs';
   import ColourField from '../fields/ColourField.svelte';
   import ColoursList from '../fields/ColoursList.svelte';
@@ -169,6 +170,12 @@
       ...namesIn(String(dial.value ?? ''), project.documentOf(at).settings.language),
       ...(one ? { [one.value]: one.label } : {}),
     };
+  });
+  /** The quotation mark of the language of the text, before words or after them. */
+  const mark = $derived.by(() => {
+    const { project, at } = adjusting.about;
+    const marks = quotesOf(project.documentOf(at).settings.language);
+    return marks[dial.id === 'signAfter' ? 1 : 0];
   });
   /** The forms that a number is chosen from, each once as it is read. */
   const offered = $derived.by(() => {
@@ -412,6 +419,16 @@
         {words}
         {offered}
         none={t('pages-number-none')}
+        onchange={fix}
+      />
+    {:else if dial.of === 'about'}
+      <SignField
+        {label}
+        value={String(dial.value ?? '')}
+        words={{ [QUOTATION_MARK.slice(1)]: mark }}
+        offered={ABOUT[dial.id]}
+        none={t('adjust-none')}
+        exact
         onchange={fix}
       />
     {:else if dial.of === 'limits'}

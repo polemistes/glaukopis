@@ -17,6 +17,7 @@ import { notify } from '$lib/ui/toast.svelte';
 import { captionedNode } from './base/captions';
 import { placeForBlock } from './base/commands';
 import { draggedIn } from './base/dragged';
+import { newParagraph } from './base/ordinary';
 
 /** The side of a parallel text the cursor is in. */
 function sideAt(
@@ -44,13 +45,13 @@ export const inParallel = (state: EditorState): boolean => sideAt(state) !== nul
 
 /** Two texts side by side where the cursor is, each a paragraph to begin with: in place of an empty paragraph, as all that stands by itself. */
 export const insertParallel: Command = (state, dispatch) => {
-  const { parallel, parallel_side, paragraph } = state.schema.nodes;
-  if (!parallel || !parallel_side || !paragraph) return false;
+  const { parallel, parallel_side } = state.schema.nodes;
+  if (!parallel || !parallel_side) return false;
   if (sideAt(state)) return false;
   const at = placeForBlock(state, parallel);
   if (!at) return false;
   if (dispatch) {
-    const side = () => parallel_side.create(null, paragraph.create());
+    const side = () => parallel_side.create(null, newParagraph(state));
     const made = parallel.create(null, [side(), side()]);
     const tr = state.tr.replaceWith(at.from, at.to, made);
     tr.setSelection(TextSelection.near(tr.doc.resolve(at.from + 3)));
@@ -66,8 +67,7 @@ export const backOutOfParallel: Command = (state, dispatch) => {
   const empty = (side: Node) => side.childCount === 1 && side.firstChild!.content.size === 0;
   if (!empty(at.parallel.child(0)) || !empty(at.parallel.child(1))) return false;
   if (dispatch) {
-    const { paragraph } = state.schema.nodes;
-    const tr = state.tr.replaceWith(at.pos, at.pos + at.parallel.nodeSize, paragraph.create());
+    const tr = state.tr.replaceWith(at.pos, at.pos + at.parallel.nodeSize, newParagraph(state));
     tr.setSelection(TextSelection.near(tr.doc.resolve(at.pos + 1)));
     dispatch(tr.scrollIntoView());
   }

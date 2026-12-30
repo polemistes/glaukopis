@@ -203,8 +203,9 @@ impl Converter<'_> {
         let mut out = Vec::new();
         for block in list {
             match (self.caption_kind(block), block) {
-                (Some(kind), Block::Paragraph { content, short, .. }) => {
-                    out.extend(self.caption(of, kind, content, short.as_deref(), place));
+                (Some(kind), Block::Paragraph { name, content, short, .. }) => {
+                    let content = self.with_signs(name, content);
+                    out.extend(self.caption(of, kind, &content, short.as_deref(), place));
                 }
                 _ => self.paragraphs(std::slice::from_ref(block), false, &mut out),
             }

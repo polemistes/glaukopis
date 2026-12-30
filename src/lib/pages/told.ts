@@ -16,7 +16,7 @@ import type { OwnKind } from '$lib/api/documents';
 import { kindsAt, kindsOn } from '$lib/project/model/document-kinds';
 import {
   isThere,
-  ordinaryKind,
+  ordinaryIn,
   POINT_KINDS,
   pointOf,
   type BasedKind,
@@ -108,10 +108,19 @@ export function kindOfStyle(
   style: string,
   element?: string | null,
 ): string | undefined {
+  const kind = kindTaken(about, style, element);
+  return kind === ordinaryIn(kindsHere(about, element)) ? undefined : kind;
+}
+
+/** The same, and the ordinary kind too. */
+export function kindTaken(
+  about: Pick<About, 'project' | 'at'>,
+  style: string,
+  element?: string | null,
+): string | undefined {
   const own = kindsHere(about, element);
   const kind = style.replace(/-(\d+|after-.+)$/, '');
-  const known = (id: string) => id !== ordinaryKind() && isThere(id, own);
-  return [style, kind].find(known);
+  return [style, kind].find((id) => isThere(id, own));
 }
 
 /**
