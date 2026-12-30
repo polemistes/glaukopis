@@ -2210,7 +2210,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "core-foundation",
@@ -2237,7 +2237,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-base"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "fluent-bundle",
@@ -2257,7 +2257,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-core"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -2306,7 +2306,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-document"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "glaukopis-base",
  "serde",
@@ -2316,7 +2316,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-pages"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "comemo",
@@ -2357,7 +2357,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-phone"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "glaukopis-core",
@@ -2376,7 +2376,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-server"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "axum",
  "clap",
