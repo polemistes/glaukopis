@@ -19,7 +19,7 @@ core-sync-update-needed = Synchronizacja wymaga aktualizacji.
 core-sync-not-on = To urządzenie nie jest synchronizowane.
 core-sync-already = To urządzenie jest już synchronizowane.
 core-sync-needs-name = Nadaj temu urządzeniu nazwę.
-core-sync-remove-self = To urządzenie wyłącza się, zatrzymując synchronizację tutaj.
+core-sync-remove-self = To urządzenie usuwa się spośród synchronizowanych, zatrzymując synchronizację tutaj.
 
 ## What could not be synchronized. The reason is a sentence of its own.
 

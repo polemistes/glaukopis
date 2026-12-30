@@ -1,19 +1,30 @@
 # Files that are brought in, each to become a tree of elements under
 # the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
-documents-choose = Dokument do wczytania
-documents-filter = Dokumenty
+documents-choose = Plik do wczytania
+documents-filter = Pliki tekstowe
 documents-filter-all = Wszystkie pliki
-documents-title-element = Dokument do elementu w widoku
-documents-title-project = Projekt z dokumentu
+# Over the window, where a file is brought into an element: by its name, and where it has none.
+documents-title-into = Import do elementu „{ $name }”
+documents-title-element = Import do tego elementu
+documents-title-project = Import dokumentu
 documents-reading = Czytanie { $file }…
-documents-no-pandoc = Dokumenty tego rodzaju czyta Pandoc, który nie jest zainstalowany lub nie został znaleziony. Gdzie jest, można podać w ustawieniach.
+documents-no-pandoc = Pliki tego rodzaju czyta Pandoc, który nie jest zainstalowany lub nie został znaleziony. Gdzie jest, można podać w ustawieniach.
 documents-unread = Nie udało się odczytać pliku.
 documents-title = Tytuł
 # What a document made of a file is called when the file has no title.
 documents-untitled = Bez tytułu
 
+# The type that a new document, or one made of a file, is to have, over the field where it is chosen; and the type that one has, first in the panel beside its pages.
+documents-type = Typ dokumentu
+# Under it, where the type has levels: a row for each depth of headings in the file, 1 the outermost, before what those headings become, Chapter.
+documents-heading-depth = Nagłówek { $depth }
+
 ## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+documents-numbers = Pomiń numery ({ $count })
+# In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
+documents-numbers-no-name = bez nazwy
 
 ## What the file holds, under the number of each.
 
@@ -36,10 +47,10 @@ documents-notes = { $count ->
    *[other] Przypisów
 }
 documents-figures = { $count ->
-    [one] Rycina
-    [few] Ryciny
-    [many] Rycin
-   *[other] Rycin
+    [one] Obraz
+    [few] Obrazy
+    [many] Obrazów
+   *[other] Obrazów
 }
 documents-tables = { $count ->
     [one] Tabela
@@ -56,21 +67,21 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = Dzieła z twojej biblioteki są cytowane { $cited ->
+documents-cited-in-library = Dzieła z twoich pozycji są cytowane { $cited ->
         [1] raz
         [2] dwa razy
        *[other] { $cited } razy
     }.
-documents-cited-not-in-library = Dzieła, których nie ma w twojej bibliotece, są cytowane { $missing ->
+documents-cited-not-in-library = Dzieła, których nie ma wśród twoich pozycji, są cytowane { $missing ->
         [1] raz
         [2] dwa razy
        *[other] { $missing } razy
     }.
-documents-cited-both = Dzieła z twojej biblioteki są cytowane { $cited ->
+documents-cited-both = Dzieła z twoich pozycji są cytowane { $cited ->
         [1] raz
         [2] dwa razy
        *[other] { $cited } razy
-    }, dzieła spoza niej { $missing ->
+    }, dzieła spoza nich { $missing ->
         [1] raz
         [2] dwa razy
        *[other] { $missing } razy
@@ -96,18 +107,18 @@ documents-found-some-made = { $count ->
     [many] Znaleziono { $count } cytowań, { $made } z nich zrobił program zarządzający bibliografią.
    *[other] Znaleziono { $count } cytowań, { $made } z nich zrobił program zarządzający bibliografią.
 }
-documents-at-once = Od razu zrób cytowania z tych, które Zotero zrobiło z dzieł, jakie ma twoja biblioteka
-documents-go-through-element = Przejrzyj cytowania po wczytaniu dokumentu
-documents-go-through-project = Przejrzyj cytowania, gdy projekt powstanie
+documents-at-once = Przekonwertuj cytowania Zotero dzieł z twoich pozycji
+documents-go-through-element = Przejrzyj cytowania po wczytaniu pliku
+documents-go-through-project = Przejrzyj cytowania, gdy dokument powstanie
 
 ## Making the elements.
 
 # Over what the one who brings the file in should know of it.
-documents-to-know = Warto wiedzieć
-documents-making = Wczytywanie dokumentu…
-documents-make-element = Wczytaj
-documents-make-project = Utwórz projekt
-documents-failed = Nie udało się wczytać dokumentu.
+documents-to-know = Uwagi
+documents-making = Wczytywanie pliku…
+documents-make-element = Importuj
+documents-make-project = Utwórz dokument
+documents-failed = Nie udało się wczytać pliku.
 
 ## What an element inherits as a document
 

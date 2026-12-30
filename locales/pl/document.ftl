@@ -6,12 +6,20 @@
 document-notes = Przypisy
 document-abstract = Streszczenie
 document-keywords = Słowa kluczowe
+# Before the name of whoever wrote it, on a title page, as a screenplay has it.
+document-written-by = Napisał
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = CIĄG DALSZY NASTĄPI
+document-continued = CIĄG DALSZY
 document-bibliography = Bibliografia
 document-references = Literatura
 document-works-cited = Literatura cytowana
 document-references-and-notes = Literatura i przypisy
 document-contents = Spis treści
 document-figure = Rycina
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = Ciąg dalszy na stronie
+document-continued-from = Ciąg dalszy ze strony
 document-fig = Ryc.
 document-figures = Ryciny
 document-table = Tabela
@@ -47,3 +55,45 @@ document-sample-argues = twierdzi inaczej.
 
 ## The contributors: the lines of the editors, the translators and the illustrators on the title
 ## page; the braces stand for their names.
+
+document-edited-by = Redakcja: {"{}"}
+document-translated-by = Przekład: {"{}"}
+document-edited-and-translated-by = Redakcja i przekład: {"{}"}
+document-illustrated-by = Ilustracje: {"{}"}
+# Between the names of the editors or the translators in the title block,
+# and before the last of them: "A, B and C". A space is written {" "}.
+document-names-between = ,{" "}
+document-names-last = {" "}i{" "}
+# More of what a document is divided into, as above: the poems of a
+# collection and the sections of a poem, and the acts and scenes of a play.
+document-poem = Wiersz
+document-act = Akt
+document-scene = Scena
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = Kiedy
+document-where = Gdzie
+document-details = Szczegóły
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = Przód
+document-back = Tył
+document-flap = Skrzydełko
+# The two pages that face each other in a picture book, and the articles of a magazine.
+document-spread = Rozkładówka
+document-article = Artykuł
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = Sekcja
+document-subsubsection = Podsekcja
+document-slide = Slajd
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Tytuł
+document-subtitle = Podtytuł
+document-author = Autor
+document-affiliation = Afiliacja
+document-email = E-mail
+document-sender = Nadawca
+document-date = Data
+document-heading = Nagłówek
+document-page-number = Numer strony
