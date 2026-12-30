@@ -89,12 +89,12 @@ letter (Alt+Shift+N; in 1.0.1 Alt+Shift+P too). Firefox takes those for the
 letters of its own menus, which differ with its language (Alt+Shift+P opens
 its menu of profiles), so no key of the plugin is of that family any more:
 1.0.2, signed on 2026-11-17, has Ctrl+Alt+N and Ctrl+Alt+P, and is the one
-that is offered. 1.0.3 has the second version of the owl for its icon and
-was never signed. 1.1.0, called *Glaukopis* and no more, adds what a page says of
+that is offered with 0.3.3. 1.0.3 has the second version of the owl for its icon and
+was signed on 2026-11-22, but never offered. 1.1.0, called *Glaukopis* and no more, adds what a page says of
 itself, the address back to words selected, an image's address and
 caption, the same part again (Ctrl+Alt+A; Ctrl+Alt+R, which suggested
 itself, is Firefox's own key for the reader view) and the page whole with
-its images, and asks for `storage`; it is to be signed. Try a new key in Firefox with the plugin loaded unsigned,
+its images, and asks for `storage`; it was signed on 2026-12-30, and is offered from Glaukopis 0.4.0 on. Try a new key in Firefox with the plugin loaded unsigned,
 as above, before a version is signed for it. The
 signed file is kept in `packaging/firefox/`,
 whose README says where it goes at a release and what Mozilla's check said

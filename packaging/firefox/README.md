@@ -21,8 +21,12 @@ Firefox takes Alt+Shift and a letter for the letters of its own menus:
 Ctrl+Alt+N for the selection or the page, and Ctrl+Alt+P for a part of the
 page.
 
-**1.0.3** is the same with the second version of the owl for its icon
-(2026-11-22); it is to be signed, and offered from then on.
+**1.0.3** is the same with the second version of the owl for its icon. It
+was signed on 2026-11-22 and never offered.
+
+**1.1.0** was signed on 2026-12-30, and is offered from the release of
+Glaukopis 0.4.0 on. It is called *Glaukopis*, and what it sends is a document
+in the Inbox; `extension/firefox/README.md` says what else is new in it.
 
 ## At a release
 
