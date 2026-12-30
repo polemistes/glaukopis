@@ -440,7 +440,7 @@ adjust-transparent = Прозорий колір
 adjust-pick = Вибрати в зображенні
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Допуск
-    .also = додаткова фарба, дуплекс
+    .also = тло, прибрати, поріг
 adjust-opacity = Непрозорість
     .also = прозорість, прозоре
 adjust-caption-at = Підпис
