@@ -14,7 +14,7 @@ spelling-suggest-failed = Nie udało się znaleźć propozycji
 spelling-nothing = Nic tu nie jest błędnie napisane.
 # $language is the name of the language of the document: Latin.
 # $language is the name of the language of the document: Latin.
-spelling-no-dictionary = Nie ma słownika dla języka: { $language }. Jego pisownia nie jest sprawdzana. Słowniki importuje się w Ustawienia › Język › Pisownia.
+spelling-no-dictionary = Nie ma słownika dla języka: { $language }. Jego pisownia nie jest sprawdzana. Słowniki importuje się w Ustawieniach › Język › Pisownia.
 # $language is the name of the language of the document: Latin.
 spelling-failed = Nie udało się odczytać słownika dla języka: { $language }. Jego pisownia nie jest więc sprawdzana.
 spelling-not-ready = Słownik jest wczytywany. Spróbuj za chwilę.

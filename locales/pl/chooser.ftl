@@ -24,4 +24,4 @@ chooser-levels = Poziomy i części…
 
 ## One form (the plan of 2026-11-22, stage 2): a new document type, made at the top of the chooser and edited in Look.
 
-chooser-reading-failed = Nie udało się odczytać stylów i formatów
+chooser-reading-failed = Nie udało się odczytać stylów cytowania, wyglądów i typów dokumentu

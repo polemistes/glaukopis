@@ -573,7 +573,7 @@ library-pane-unassign-all-confirm = { $count ->
    *[other] Odbierz { $count } plików
 }
 # Of a file that is attached, and not where it should be.
-library-pane-missing = brak
+library-pane-missing = brakuje
 library-pane-no-files = Brak plików. Załącz PDF albo upuść go tutaj.
 library-pane-detach-failed = Nie udało się usunąć pliku
 library-pane-unassign = Odbierz tej pozycji
@@ -603,9 +603,9 @@ library-lookup-others = { $count ->
    *[other] { $count } innych rekordów
 }
 library-lookup-scope = Typ
-library-lookup-any = Czegokolwiek
-library-lookup-books = Książek
-library-lookup-articles = Artykułów
+library-lookup-any = Dowolny
+library-lookup-books = Książki
+library-lookup-articles = Artykuły
 library-lookup-none = Nic nie znaleziono. Mniej słów może znaleźć więcej: nazwisko autora i słowo lub dwa z tytułu.
 # What was asked for: a DOI, an ISBN, a number of arXiv or of PubMed.
 library-lookup-unknown = Tam, gdzie pytano, nic nie wiadomo o tym { $kind ->

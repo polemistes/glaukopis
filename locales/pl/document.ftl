@@ -47,7 +47,7 @@ document-part = Część
 document-chapter = Rozdział
 document-section = Podrozdział
 # What stands before the letter of an appendix, "Appendix A".
-document-appendix = Załącznik
+document-appendix = Aneks
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = zob.

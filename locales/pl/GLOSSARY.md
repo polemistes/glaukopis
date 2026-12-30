@@ -109,6 +109,10 @@ wszystkich plikach `locales/pl/`.
 | opacity | krycie | |
 | recto, verso | strona prawa, strona lewa | |
 | facing pages, spread | strony sąsiednie, rozkładówka | |
+| fold, panel (of a leaflet) | zagięcie, panel | |
+| weight (of a font) | odmiana: cienka, jasna, zwykła, półgruba, gruba, czarna | |
+| press, output profile | drukarnia, profil wyjściowy | |
+| chapter, section, subsection, subsubsection | rozdział, podrozdział, punkt, podpunkt | |
 
 ## Części dokumentu
 
@@ -164,6 +168,7 @@ wszystkich plikach `locales/pl/`.
 | receive | odbierać | jeden folder w Skrzynce *odbiera* |
 | surface | plansza | rozkłada się na niej kopie jako fiszki; nie „tablica” (myli się z tabelą) |
 | card | fiszka | nie „karta”, to *tab* |
+| Quick document | Szybki dokument | okno, w którym pisze się coś osobno |
 | Snippets, snippet, stack | Skrawki, skrawek, stos | tylko o wcześniejszych wersjach |
 
 ## Słowa i wyróżnienia

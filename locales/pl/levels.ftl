@@ -42,7 +42,7 @@ levels-numbered-nameless = Gdy nie ma nazwy
 levels-numbered-never = Nigdy
 levels-again-never = Nigdy
 # $level is what a level over it is called: In each Part.
-levels-again-in = Na każdym poziomie: { $level }
+levels-again-in = W każdym elemencie: { $level }
 levels-together-before = Numer przed nazwą
 levels-together-over = Numer nad nazwą
 levels-together-under = Numer pod nazwą

@@ -21,7 +21,7 @@ sync-start = Zacznij synchronizować
 sync-starting = Rozpoczynanie…
 sync-join = Dołącz
 sync-joining = Dołączanie…
-sync-unreachable = Serwer był nieosiągalny.
+sync-unreachable = Nie można połączyć się z serwerem.
 
 ## While it is on.
 

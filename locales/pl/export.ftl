@@ -3,7 +3,7 @@
 # The name of an exported file, where the element has no name.
 export-file-name = dokument
 export-title = Eksportuj
-export-kind = Rodzaj pliku
+export-kind = Typ pliku
 export-pdf-about = Tak, jak się drukuje
 export-docx-about = To, o co prosi większość wydawców i czasopism
 export-odt-about = Dla LibreOffice Writer i innych
@@ -14,7 +14,7 @@ export-html-about = Jeden plik, do czytania w przeglądarce
 export-epub = E-book
 export-epub-about = EPUB, dla czytników i aplikacji, które je czytają; tekst składa czytnik
 export-biblatex = Zachowaj cytowania jako polecenia BibLaTeX
-export-biblatex-hint = Pozycje są zapisywane do pliku .bib obok dokumentu. Stylem cytowania jest wtedy ten styl BibLaTeX, który jest najbliższy wybranemu.
+export-biblatex-hint = Pozycje są zapisywane do pliku .bib obok eksportowanego pliku. Stylem cytowania jest wtedy ten styl BibLaTeX, który jest najbliższy wybranemu.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -69,8 +69,8 @@ export-set-name = Nazwa
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Eksportuj jako { $kind }
 export-run = Eksportuj…
-export-working = Tworzenie dokumentu…
-export-failed = Nie udało się utworzyć dokumentu.
+export-working = Tworzenie pliku…
+export-failed = Nie udało się utworzyć pliku.
 export-stop = Zatrzymaj
 export-stopped = Tworzenie zatrzymano. Nie zapisano żadnego pliku.
 # Under the name of the file that was made: another file made with it.

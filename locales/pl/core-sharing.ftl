@@ -78,4 +78,4 @@ core-sharing-font-not-fetched = Nie udało się pobrać czcionki { $name }: { $e
 ## Publishing and joining.
 
 core-sharing-shared-already = Dokument jest już udostępniony.
-core-sharing-own-code = Kod dotyczy „{ $name }”, projektu udostępnianego z tego komputera: już go masz.
+core-sharing-own-code = Kod dotyczy „{ $name }”, dokumentu udostępnianego z tego komputera: już go masz.

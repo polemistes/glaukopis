@@ -71,7 +71,7 @@ settings-orcid = ORCID
 settings-orcid-problem = Identyfikator ORCID to cztery grupy po cztery cyfry: 0000-0002-1825-0097.
 settings-contact-problem = To nie wygląda na adres.
 # Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
-settings-chat-read = Pokazuj innym, co już przeczytano z czatu
+settings-chat-read = Potwierdzenia przeczytania na czacie
 settings-chat-read-on = Wł.
 settings-chat-read-off = Wył.
 

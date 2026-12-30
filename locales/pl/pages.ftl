@@ -622,7 +622,7 @@ pages-left-over-others = { $count ->
 pages-told-larger = Powiększ ramkę
 pages-told-smaller-text = Zmniejsz tekst
 # Leaves what is told as it is: the words go, and the mark stays.
-pages-told-leave = Odrzuć
+pages-told-leave = Zamknij
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Nagłówek „{ $name }” stoi teraz sam, a jego tekst jest na następnej stronie.
 # The same, of a paragraph that is to stand with the next and is no heading.
