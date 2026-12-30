@@ -1,11 +1,11 @@
 # A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Kort
+diagram-map = Diagram
 diagram-idea = Navn
 diagram-new-here = Nyt element her
 diagram-open-as-map = Gå ind
-diagram-show-all = Vis hele kortet
-diagram-tidy = Ryd op i hele kortet
+diagram-show-all = Vis hele diagrammet
+diagram-tidy = Ryd op i hele diagrammet
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } tilføjer et element efter det valgte · { $alt }+{ $shift }+{ $enter } et under det · dobbeltklik for at skrive
 diagram-hint-linking = Klik på det element, der skal knyttes til, eller gå til det med pilene og tryk { $enter } · { $esc } for at lade være
@@ -32,7 +32,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Sæt ind her
 diagram-nothing-copied = Intet er kopieret endnu
-diagram-pasted-elsewhere = Det, der blev kopieret, er fra et andet projekt og kan ikke sættes ind her
+diagram-pasted-elsewhere = Det, der blev kopieret, er fra et andet dokument og kan ikke sættes ind her
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 
@@ -53,4 +53,4 @@ diagram-saved = Diagrammet blev gemt som »{ $name }«
 diagram-saved-size = Diagrammet blev gemt som »{ $name }«, { $width } × { $height } pixel
 diagram-saved-no-fonts = Skrifterne kunne ikke lægges ind i filen: den vises med skrifterne hos den, der åbner den.
 diagram-save-failed = Diagrammet kunne ikke gemmes
-diagram-too-large-for-image = Kortet er for stort til et billede: gem det som SVG.
+diagram-too-large-for-image = Diagrammet er for stort til et billede: gem det som SVG.

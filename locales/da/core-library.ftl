@@ -51,20 +51,20 @@ core-library-collection-in-itself = En samling kan ikke lægges ind i sig selv.
 
 ## The files of references.
 
-core-library-not-in-library = »{ $path }« er ikke en sti i biblioteket
+core-library-not-in-library = »{ $path }« er ikke en sti blandt filerne
 core-library-not-a-file = { $path } er ikke en fil
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = filen i biblioteket
+core-library-the-file-of-library = filen
 core-library-the-folder = mappen
 core-library-needs-name = Der skal gives et navn.
 core-library-name-too-long = Det navn er for langt.
 core-library-folder-in-itself = En mappe kan ikke lægges ind i sig selv.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = En fil blev ikke knyttet til sin reference: den er ikke længere blandt bibliotekets filer.
-core-library-assign-reference-gone = »{ $name }« blev ikke knyttet til sin reference: referencen er ikke længere i biblioteket.
-core-library-assign-stored-gone = »{ $name }« blev ikke knyttet til sin reference: filen er ikke længere der, hvor biblioteket har den, { $path }.
+core-library-assign-file-gone = En fil blev ikke knyttet til sin reference: den er ikke længere blandt dine filer.
+core-library-assign-reference-gone = »{ $name }« blev ikke knyttet til sin reference: du har ikke længere referencen.
+core-library-assign-stored-gone = »{ $name }« blev ikke knyttet til sin reference: filen er ikke længere der, hvor den var gemt, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } har bogstaver, der ikke er i UTF-8, som et redigeringsprogram, der gemmer i en anden tegnkodning, skriver dem. De læses som � og bliver skrevet sådan; filen, som den var, er gemt som { $aside } i samme mappe.
 
@@ -72,9 +72,9 @@ core-library-not-utf8 = { $path } har bogstaver, der ikke er i UTF-8, som et red
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = denne type fil vises ikke som miniature
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = »{ $name }« blev ikke taget ind i biblioteket: dets fil mangler.
+core-library-picture-missing = »{ $name }« blev ikke taget ind blandt filerne: dets fil mangler.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = »{ $name }« blev ikke taget ind i biblioteket: dets fil er ikke det billede, det var.
+core-library-picture-not-itself = »{ $name }« blev ikke taget ind blandt filerne: dets fil er ikke det billede, det var.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = En fil kan højst have { $most } bogmærker.
 core-library-bookmark-no-place = Et bogmærke skal stå på en side i filen.

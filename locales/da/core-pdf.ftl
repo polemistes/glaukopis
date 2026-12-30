@@ -11,9 +11,9 @@ core-pdf-not-started = »{ $file }« kunne ikke gøres mindre, da ingen proces k
 core-pdf-not-a-pdf = filen er ikke en PDF
 
 # The pages of a PDF made pictures (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3).
-core-pdf-pages-unreadable = PDF'ens sider kunne ikke gøres til billeder: { $message }
+core-pdf-pages-unreadable = PDF’ens sider kunne ikke gøres til billeder: { $message }
 core-pdf-pages-stopped = Forsøget på at gøre siderne til billeder blev standset.
-core-pdf-pages-locked = PDF'en er låst, og dens sider kan ikke gøres til billeder.
+core-pdf-pages-locked = PDF’en er låst, og dens sider kan ikke gøres til billeder.
 core-pdf-pages-none = PDF'en har ingen af de sider, der blev bedt om.
 core-pdf-pages-time = At gøre siderne i »{ $file }« til billeder tog længere tid, end det må, og blev standset. Filen kan være beskadiget eller lavet på en måde, der ikke kan læses.
 core-pdf-pages-memory = At gøre siderne i »{ $file }« til billeder brugte mere hukommelse, end det må, og blev standset. Filen kan være beskadiget eller lavet på en måde, der ikke kan læses.

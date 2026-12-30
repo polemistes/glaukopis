@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Indeholder poster fra Sikts bibliotekskatalog, stillet
 core-lookup-crossref-for-book = Crossref, for bogen
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } og { $last }
 core-lookup-unreadable = { $service } svarede med noget, der ikke kunne læses
 core-lookup-not-preprints = { $service } svarede med noget, der ikke er en liste over preprints
 core-lookup-not-articles = { $service } svarede med noget, der ikke er en liste over artikler
@@ -44,8 +47,8 @@ core-lookup-book-not-fetched = Det, Crossref har om bogen, kunne ikke hentes: de
 core-lookup-chapter-author = Crossref nævner ingen forfatter til kapitlet. Bogens forfatter er indført som dets forfatter.
 core-lookup-chapter-not-found = Kapitlet blev ikke fundet blandt bogens dele i det, Crossref har: dets sider og forfattere er ikke hentet derfra.
 core-lookup-group-name = »{ $name }« var angivet som navnet på en person, »{ $family }, { $given }«, og er taget som navnet på en gruppe.
-core-lookup-kind-none = Posten kalder publikationstypen ingenting. Den er indført som »misc«: vælg den rette type.
-core-lookup-kind = Posten kalder publikationstypen »{ $kind }«. Den er indført som »misc«: vælg den rette type.
+core-lookup-kind-none = Posten har ingen publikationstype. Den er indført som »misc«: vælg den rette type.
+core-lookup-kind = Postens publikationstype er »{ $kind }«. Den er indført som »misc«: vælg den rette type.
 core-lookup-publisher-capitals = Forlaget stod med store bogstaver, »{ $publisher }«, og er skrevet »{ $mended }«.
 core-lookup-no-creators = Posten nævner hverken forfatter eller redaktør.
 core-lookup-title-capitals = Titlen stod med store bogstaver og er sat med små: se efter, at navne har deres store begyndelsesbogstaver.

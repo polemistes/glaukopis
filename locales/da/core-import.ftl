@@ -46,8 +46,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev udeladt.
-core-import-zotero-collaborator = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev ført op blandt dem, der har medvirket (en redaktør af typen »collaborator«), og rollen er ikke bevaret.
-core-import-zotero-collaborator-unnamed = Zotero angiver { $name } i en rolle, den ikke giver noget navn, og det har BibLaTeX ikke noget felt for. Navnet blev ført op blandt dem, der har medvirket (en redaktør af typen »collaborator«).
+core-import-zotero-collaborator = Zotero angiver { $name } som { $role }, hvilket BibLaTeX ikke har noget felt for. Navnet blev ført op blandt dem, der har medvirket, og rollen er ikke bevaret.
+core-import-zotero-collaborator-unnamed = Zotero angiver { $name } i en rolle, den ikke giver noget navn, og det har BibLaTeX ikke noget felt for. Navnet blev ført op blandt dem, der har medvirket.
 core-import-zotero-left-out = Zoteros felt »{ $field }« har intet modstykke i BibLaTeX og blev udeladt: { $value }
 
 ## Zotero's database.
@@ -98,8 +98,8 @@ core-import-table-more-than = mere end { $count }
 
 core-import-document-stopped = Læsningen blev standset.
 core-import-pdfs-stopped = Undersøgelsen af, hvad filerne er, blev standset. Intet blev tilføjet.
-core-import-document-kind = »{ $file }« er ikke af en type, der kan hentes ind som dokument. De, der kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og ren tekst.
-core-import-document-too-large = »{ $file }« er større end 50 MB, og det er mere, end der kan hentes ind som dokument.
+core-import-document-kind = »{ $file }« er ikke af en type, der kan hentes ind. De, der kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og ren tekst.
+core-import-document-too-large = »{ $file }« er større end 50 MB, og det er mere, end der kan hentes ind.
 core-import-document-too-deep = »{ $file }« er indlejret for dybt til at blive hentet ind: dens dele ligger inden i hinanden dybere, end der kan læses, nogle hundrede niveauer. En side, der er gemt fra et websted, kan gemmes igen som almindelig HTML, eller dens tekst kan kopieres ind i et nyt dokument.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = »{ $file }« kunne ikke læses som { $kind }. Filen kan være beskadiget eller af en anden type, end navnet siger. Pandoc, som læser den, sagde: { $message }
@@ -113,13 +113,13 @@ core-import-document-notebook = Jupyter-notesbog
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Der blev fundet én kildehenvisning, som endnu ikke er knyttet til en reference i dit bibliotek, lavet af et referenceprogram. Den står som den tekst, den blev skrevet som, og kan gennemgås, når dokumentet er hentet ind, og senere.
-       *[none] Der blev fundet én kildehenvisning, som endnu ikke er knyttet til en reference i dit bibliotek. Den står som den tekst, den blev skrevet som, og kan gennemgås, når dokumentet er hentet ind, og senere.
+        [all] Der blev fundet én kildehenvisning, som endnu ikke er knyttet til en af dine referencer, lavet af et referenceprogram. Den står som den tekst, den blev skrevet som, og kan gennemgås, når filen er hentet ind, og senere.
+       *[none] Der blev fundet én kildehenvisning, som endnu ikke er knyttet til en af dine referencer. Den står som den tekst, den blev skrevet som, og kan gennemgås, når filen er hentet ind, og senere.
     }
    *[other] { $made ->
-        [all] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til referencer i dit bibliotek, alle lavet af et referenceprogram. De står som den tekst, de blev skrevet som, og kan gennemgås, når dokumentet er hentet ind, og senere.
-        [some] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til referencer i dit bibliotek, { $some } af dem lavet af et referenceprogram. De står som den tekst, de blev skrevet som, og kan gennemgås, når dokumentet er hentet ind, og senere.
-       *[none] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til referencer i dit bibliotek. De står som den tekst, de blev skrevet som, og kan gennemgås, når dokumentet er hentet ind, og senere.
+        [all] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til dine referencer, alle lavet af et referenceprogram. De står som den tekst, de blev skrevet som, og kan gennemgås, når filen er hentet ind, og senere.
+        [some] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til dine referencer, { $some } af dem lavet af et referenceprogram. De står som den tekst, de blev skrevet som, og kan gennemgås, når filen er hentet ind, og senere.
+       *[none] Der blev fundet { $count } kildehenvisninger, som endnu ikke er knyttet til dine referencer. De står som den tekst, de blev skrevet som, og kan gennemgås, når filen er hentet ind, og senere.
     }
 }
 core-import-document-endnote = { $count ->
@@ -127,13 +127,13 @@ core-import-document-endnote = { $count ->
    *[other] { $count } kildehenvisninger lavet af EndNote hentes ind som den tekst, de viser, og er ikke blandt de løse kildehenvisninger: det, EndNote siger om værkerne, kunne ikke læses.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Dokumentet har én kildehenvisning i et bogmærke, og det, den henviser til, kunne ikke læses: den står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
-   *[other] Dokumentet har { $count } kildehenvisninger i bogmærker, og det, de henviser til, kunne ikke læses: de står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
+    [one] Filen har én kildehenvisning i et bogmærke, og det, den henviser til, kunne ikke læses: den står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
+   *[other] Filen har { $count } kildehenvisninger i bogmærker, og det, de henviser til, kunne ikke læses: de står som tekst. Zotero gemmer dem anderledes, hvis dets dokumentindstillinger siger det.
 }
-core-import-document-bibliography = Dokumentet har en liste over det, det henviser til, under »{ $heading }«. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
-core-import-document-bibliography-made = Dokumentet har en liste over det, det henviser til, lavet af det program, der holder styr på dets referencer. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
-core-import-document-tracked = Dokumentet har registrerede ændringer. Teksten hentes ind, som den står, når alle er godtaget.
-core-import-document-comments = Dokumentet har kommentarer i margenen, og de udelades.
+core-import-document-bibliography = Filen har en litteraturliste under »{ $heading }«. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
+core-import-document-bibliography-made = Filen har en litteraturliste, lavet af dens referenceprogram. Den hentes ind som tekst, som resten. Glaukopis laver selv en litteraturliste ud fra det, der henvises til.
+core-import-document-tracked = Filen har registrerede ændringer. Teksten hentes ind, som den står, når alle er godtaget.
+core-import-document-comments = Filen har kommentarer i margenen, og de udelades.
 core-import-document-heading-notes = { $count ->
     [one] En note til en overskrift står i begyndelsen af teksten under den: en overskrift kan ikke have en note.
    *[other] { $count } noter til overskrifter står i begyndelsen af teksten under dem: en overskrift kan ikke have en note.
@@ -143,12 +143,12 @@ core-import-document-headings = { $count ->
    *[other] { $count } overskrifter i citater, lister eller tabeller hentes ind som afsnit med fed skrift.
 }
 core-import-document-rules = { $count ->
-    [one] Én streg tværs over siden er udeladt.
-   *[other] { $count } streger tværs over siden er udeladt.
+    [one] Én vandret streg er udeladt.
+   *[other] { $count } vandrette streger er udeladt.
 }
 core-import-document-raw = { $count ->
-    [one] Ét stykke skrevet i HTML eller TeX, som kun gælder den ene slags dokument, er udeladt.
-   *[other] { $count } stykker skrevet i HTML eller TeX, som kun gælder den ene slags dokument, er udeladt.
+    [one] Ét stykke rå HTML eller TeX er udeladt.
+   *[other] { $count } stykker rå HTML eller TeX er udeladt.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] Ét billede, som filen indeholder, er ikke i den tekst, der blev læst, og er udeladt. Det kan stå i sidehovedet eller sidefoden, eller i en tegning.
@@ -164,8 +164,8 @@ core-import-document-picture-unreadable = det kunne ikke læses
 core-import-document-picture-network = det ligger på nettet, og derfra hentes intet
 core-import-document-picture-not-taken-out = det kunne ikke tages ud af filen
 core-import-document-picture-outside = det ligger ikke i filen, men et andet sted på denne computer, og hentes ikke derfra
-core-import-document-picture-outside-folder = det ligger uden for dokumentets mappe, og et dokument, der hentes ind, tager kun filerne i sin egen mappe og under den
-core-import-document-picture-not-found = filen blev ikke fundet, hvor dokumentet siger, den er
+core-import-document-picture-outside-folder = det ligger uden for mappen med den fil, der hentes ind, og den tager kun filerne i sin egen mappe og under den
+core-import-document-picture-not-found = det blev ikke fundet, hvor den fil, der hentes ind, siger, det er
 core-import-document-picture-too-large = det er større end 50 MB
 core-import-document-picture-file-unreadable = filen kunne ikke læses
 
@@ -173,13 +173,13 @@ core-import-document-picture-file-unreadable = filen kunne ikke læses
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Filen »{ $name }«, som dokumentet tager ind, ligger uden for dokumentets mappe og blev udeladt: et dokument, der hentes ind, læser kun filerne i sin egen mappe og under den.
-core-import-document-include-not-found = Filen »{ $name }«, som dokumentet tager ind, blev ikke fundet i dokumentets mappe og blev udeladt.
-core-import-document-include-network = »{ $name }«, som dokumentet tager ind, ligger på nettet, og intet hentes derfra: den blev udeladt.
-core-import-document-include-unreadable = Filen »{ $name }«, som dokumentet tager ind, kunne ikke læses som tekst (UTF-8) og blev udeladt.
+core-import-document-include-outside = Filen »{ $name }«, som tages med ind, ligger uden for mappen med den fil, der hentes ind, og blev udeladt: en fil, der hentes ind, læser kun filerne i sin egen mappe og under den.
+core-import-document-include-not-found = Filen »{ $name }«, som tages med ind, blev ikke fundet i mappen med den fil, der hentes ind, og blev udeladt.
+core-import-document-include-network = »{ $name }«, som tages med ind, ligger på nettet, og intet hentes derfra: den blev udeladt.
+core-import-document-include-unreadable = Filen »{ $name }«, som tages med ind, kunne ikke læses som tekst (UTF-8) og blev udeladt.
 core-import-document-include-circle = Filen »{ $name }« tager sig selv ind gennem de filer, den tager ind; den blev læst én gang.
-core-import-document-include-too-deep = Filen »{ $name }« blev udeladt: de filer, dokumentet tager ind, tager andre ind mere end { $count } led dybt.
-core-import-document-include-too-large = Filen »{ $name }« blev udeladt: med de filer, dokumentet tager ind, ville den blive større end 50 MB.
+core-import-document-include-too-deep = Filen »{ $name }« blev udeladt: de filer, der tages med ind, tager andre med ind mere end { $count } led dybt.
+core-import-document-include-too-large = Filen »{ $name }« blev udeladt: med de filer, der tages med ind, ville den blive større end 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
 core-import-document-include-module = Typst-filen »{ $name }« importeres som helhed under sit eget navn, og det læses ikke her; den blev udeladt. Det, der importeres fra den ved navn, bliver læst.
 

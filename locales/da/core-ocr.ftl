@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = Linjer
+ocr-numbers-of-pages = Sider
 ocr-no-headings = Der blev ikke fundet nogen overskrift: siderne er elementerne.
 ocr-kind-picture = Billede
 
@@ -30,7 +32,7 @@ ocr-child-not-started = »{ $file }« kunne ikke læses, da ingen proces kunne s
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = PDF'en er låst og kan ikke gøres søgbar. Dens tekst kan stadig hentes ind i et projekt som et kort.
+ocr-searchable-locked = PDF’en er låst og kan ikke gøres søgbar. Dens tekst kan stadig hentes ind i et dokument som elementer.
 ocr-searchable-unreadable = PDF'en kunne ikke gøres søgbar: { $message }
 ocr-not-whole = det, der blev lavet, kunne ikke læses helt tilbage og blev ikke gemt.
 
@@ -74,4 +76,4 @@ ocr-remark-fraktur = Bøger trykt med gotisk skrift, som mange norske, danske, s
 ocr-remark-fraktur-dan = Norske og danske bøger trykt med gotisk skrift, som mange blev før omkring 1900, læses med Fraktur (gotisk skrift), norsk og dansk, importeret fra Glaukopis’ server og valgt som første eller eneste sprog, uanset hvilke sprog der står ved siden af: den kender æ, ø og å, hvad den tyske ikke gør.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
-ocr-book-no-pages = Ingen af billederne kunne gøres til en side.
+ocr-book-no-pages = Intet kunne gøres til en side.
