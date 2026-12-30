@@ -208,8 +208,8 @@ export-booklet-weight = Paino
 export-booklet-thickness = Paksuus
 # Grams a square metre, as a pack of paper says its weight.
 export-booklet-grams = g/m²
-export-booklet-setting = Asemoidaan sivuja…
-export-booklet-failed = Sivuja ei voitu asemoida.
+export-booklet-setting = Ladotaan sivuja…
+export-booklet-failed = Sivuja ei voitu latoa.
 # What the booklet comes to.
 export-booklet-sheets = { $sheets ->
     [one] { $pages ->

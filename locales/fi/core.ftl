@@ -10,7 +10,7 @@ error-not-found = ei löytynyt: { $what }
 
 program-missing = ohjelmaa { $program } ei ole asennettu tai sitä ei löytynyt
 # A program that is there, but older than what Glaukopis needs.
-program-too-old = Asennettuna on { $program } { $version }. Glaukopis tarvitsee version { $least } tai uudemman ohjelmasta { $program }.
+program-too-old = Asennettuna on { $program } { $version }. Glaukopis tarvitsee: { $program } { $least } tai uudempi.
 program-failed = { $program } epäonnistui: { $message }
 # What a program that failed without a word is said to have done: the status is "exit status: 1".
 program-ended = se päättyi tilaan { $status }

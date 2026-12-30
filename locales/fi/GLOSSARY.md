@@ -61,8 +61,8 @@ Home, End, Page Up, Page Down, nuolinäppäimet. Monikkomuodot: one, other.
 - **level** — taso; **layer** — kerros
 - **label** — nimilappu (nimilapun, nimilaput): kirjoittajan oma nimi ja
   väri elementeille. *Tunniste* on *identifier* (DOI, ISBN)
-- **association** — yhteys (kahden elementin välillä); *associate* =
-  yhdistää
+- **association** — yhteys (kahden elementin välillä); *associate* = luoda
+  yhteys. *Yhdistää* on *join* ja *merge*
 - **title block** — nimiö; **half title** — esinimiö
 - **title** (asiakirjan) — pääotsikko, **subtitle** — alaotsikko;
   **heading** — otsikko; **name** — nimi. Kirjaston lähteen *title* on
@@ -154,6 +154,8 @@ Vuoropuhelu, Parenteesi, Siirtymä.
 - **caption** — kuvateksti; taulukon *table caption* = taulukkoteksti
 - **cross-reference** — ristiviittaus (”ks. kuva 2”)
 - **table** — taulukko (taulukon); *header row* = otsikkorivi
+- **annotation**, **margin note** — reunamerkintä; lähteen *annotation* on
+  *selitys*
 - **formula** — kaava (kaavan); **equation** — yhtälö
 - **placing**, **position** — sijainti, sijoittelu
 
@@ -186,7 +188,12 @@ Vuoropuhelu, Parenteesi, Siirtymä.
 - **the palette** — komentopaletti (paletti)
 - **the writing tools** — kirjoitustyökalut
 - **fold**, **fold away** — kutistaa; **unfold** — laajentaa
+- **More** (valikon nappi) — Muut toiminnot; ei *Lisää*, joka on *Add* ja
+  *Insert*
+- **remove**, **delete** — poista; **reset** — palauta; **dismiss** — ohita
 - **settings** — asetukset (asetusten)
+- **trash** — roskakori
+- **booklet** — vihko
 - **data directory** — tietokansio
 
 ## Nimet, joita ei suomenneta

@@ -50,7 +50,7 @@ template-own-replace-title = Korvataanko ”{ $name }”?
 template-own-replace-message = Sinulla on jo tämänniminen oma asiakirjatyyppi. Asiakirjat, joilla se nyt on, säilyttävät sen ennallaan.
 template-own-replace = Korvaa
 # The button that opens the menu of a document type of your own.
-template-own-menu = Lisää
+template-own-menu = Muut toiminnot
 template-own-rename = Nimeä uudelleen…
 template-own-rename-title = Nimeä asiakirjatyyppi uudelleen
 template-own-rename-failed = Asiakirjatyyppiä ei voitu nimetä uudelleen.

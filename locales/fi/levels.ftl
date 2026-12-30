@@ -67,7 +67,7 @@ levels-over = Tämän yläpuolelle
 levels-under = Tämän alapuolelle
 # What a level that was added is called until the writer calls it something.
 levels-new = Uusi taso
-levels-menu = Lisää
+levels-menu = Muut toiminnot
 levels-rename = Nimeä uudelleen
 levels-take-away = Poista taso
 levels-as-in-type = Palauta asiakirjatyypin mukaiseksi

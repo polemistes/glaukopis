@@ -13,7 +13,7 @@ numberings-of-type = Asiakirjatyypistä
 # Lets go of what the document says otherwise of a numbering of its type.
 numberings-as-type = Kuten asiakirjatyypissä
 # What can be done with one of the list.
-numberings-menu = Lisää toimintoja: { $name }
+numberings-menu = Muut toiminnot: { $name }
 numberings-up = Siirrä ylös
 numberings-down = Siirrä alas
 
@@ -44,7 +44,7 @@ numberings-position-above = Yläpuolella
 
 ## The others.
 
-numberings-more = Lisää
+numberings-more = Muut
 numberings-name = Nimi
 # The element that has it: it holds for that and all that is under it.
 numberings-belongs = Kuuluu elementtiin

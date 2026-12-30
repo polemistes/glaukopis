@@ -224,7 +224,7 @@ editor-words-kind = Sanojen laji
 editor-words-kind-now = Sanojen laji: { $kind }
 editor-marks = Merkinnät
 # The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
-editor-more = Lisää
+editor-more = Muut toiminnot
 editor-marks-shown = Muotoilumerkit
 editor-breaks = Vaihdot ja välit
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.

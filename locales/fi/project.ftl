@@ -117,7 +117,7 @@ project-send-no-element = Elementti ei ole enää siinä asiakirjassa.
 ## What is done to elements, in the diagram and in the text
 
 project-write-text = Kirjoita sen teksti
-project-associate = Yhdistä elementtiin…
+project-associate = Luo yhteys elementtiin…
 project-leave-out = Ei tulosteta
 # Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
 project-only-in-boxes = Vain kehyksissä
@@ -133,7 +133,7 @@ project-insert-part = Osa
 project-set-as-stands = Sellaisenaan
 project-set-as-levels = Tasot
 project-set-as-others = Muut osat
-project-set-as-more = Lisää…
+project-set-as-more = Muut…
 project-set-as-own = Oma osa…
 project-set-as-own-title = Oma osa
 project-set-as-own-called = Nimi
@@ -322,7 +322,7 @@ status-progress = Edistyminen
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
-project-path-hidden = Lisää polusta
+project-path-hidden = Muut polun osat
 project-switch-sides = Vaihda puolta
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")

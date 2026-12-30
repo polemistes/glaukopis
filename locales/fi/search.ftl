@@ -15,8 +15,8 @@ search-hide-replace = Vain etsi
 # Which of those found is shown: "3 of 17".
 search-count = { $current } / { $count }
 search-found = { $count ->
-    [one] Löytyi yksi
-   *[other] Löytyi { $count }
+    [one] Yksi osuma
+   *[other] { $count } osumaa
 }
 search-nothing = Mitään ei löytynyt
 search-invalid = Ei säännöllinen lauseke
@@ -51,11 +51,11 @@ search-more = { $count ->
    *[other] ja { $count } muuta
 }
 search-everything-found = { $count ->
-    [one] Löytyi yksi
-   *[other] Löytyi { $count }
+    [one] Yksi osuma
+   *[other] { $count } osumaa
 } { $projects ->
-    [one] yhdestä asiakirjasta
-   *[other] { $projects } asiakirjasta
+    [one] yhdessä asiakirjassa
+   *[other] { $projects } asiakirjassa
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Yhteys { $ends }
@@ -65,6 +65,6 @@ search-in-note = viite
 search-untitled = Nimetön
 search-could-not-read = { $name }: ei voitu lukea.
 search-read-in-part = { $name } luettiin vain osittain, ja siitä etsitään ilman { $count ->
-    [one] yhtä muutosta
-   *[other] { $count } muutosta
-}, joita ei voitu lukea.
+    [one] yhtä muutosta, jota ei voitu lukea.
+   *[other] { $count } muutosta, joita ei voitu lukea.
+}

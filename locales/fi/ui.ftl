@@ -3,7 +3,7 @@
 # The button that answers a question that has only one answer.
 ui-ok = OK
 # Said of the wheel that turns while something is being done.
-ui-working = Työskennellään
+ui-working = Käsitellään
 # The button that takes a message away.
 ui-dismiss = Ohita
 ui-no-backend = Glaukopista on käytettävä sovelluksena, ei selaimessa.

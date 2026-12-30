@@ -8,7 +8,7 @@ home-new = Uusi asiakirja
 
 # Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
-home-page-menu = Lisää
+home-page-menu = Muut toiminnot
 home-search = Etsi asiakirja
 # The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = Etsi kohteesta
@@ -101,7 +101,7 @@ home-begin = Aloita asiakirja
 
 # "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
 # The button that opens the menu of a document.
-home-more-for = Lisää toimintoja: { $name }
+home-more-for = Muut toiminnot: { $name }
 home-deleted-projects = { $count ->
     [one] { $count } poistettu asiakirja
    *[other] { $count } poistettua asiakirjaa

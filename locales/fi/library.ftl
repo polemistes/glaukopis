@@ -12,7 +12,7 @@ library-form-key-made = tehdään kirjoittajasta ja vuodesta
 library-form-date-problem = Kirjoita aika muodossa 1979, 1979-05 tai 1979-05-12; aikaväli muodossa 1979/1985.
 library-form-remove-field = Poista { $field }
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Pienaakkosin
+library-form-sentence = Virkkeen tapaan
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -20,7 +20,7 @@ library-names-kept-whole = Yksi kenttä
 library-names-prefix-suffix = Etuliite ja jälkiliite
 library-names-move-up = Siirrä ylös
 library-names-move-down = Siirrä alas
-library-names-more = Lisää
+library-names-more = Muut toiminnot
 library-names-name = Nimi
 library-names-name-of = { $role }: nimi
 library-names-family = Sukunimi
@@ -460,7 +460,7 @@ library-source-unread = Lähdekoodia ei voitu lukea.
 ## A reference, beside the list.
 
 library-pane-label = Lähde
-library-pane-more = Lisää
+library-pane-more = Muut toiminnot
 library-pane-saved = Tallennettu
 library-pane-editing = Muokataan…
 library-pane-not-saved = Ei tallennettu

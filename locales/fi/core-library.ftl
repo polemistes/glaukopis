@@ -24,7 +24,7 @@ core-library-many-entries = Tässä on { $count } merkintää; niitä saa olla y
 ## Changing a reference.
 
 core-library-bad-key = Avainta ”{ $key }” ei voi käyttää viiteavaimena.
-core-library-key-letters = Viiteavaimessa voi olla vain kirjaimia, numeroita ja merkkejä - _ : . . Kokeile avainta ”{ $key }”.
+core-library-key-letters = Viiteavaimessa saa olla vain kirjaimia, numeroita ja merkkejä - _ : sekä piste. Kokeile avainta ”{ $key }”.
 core-library-key-taken = Viiteavain ”{ $key }” on jo käytössä.
 core-library-no-type = Lähteellä ei ole julkaisutyyppiä.
 core-library-not-a-type = ”{ $kind }” ei ole julkaisutyyppi.

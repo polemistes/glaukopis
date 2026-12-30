@@ -513,7 +513,7 @@ pages-all-look = Tarkistettavat
 pages-all-none-adjusted = Yhtään sivua ei ole säädetty käsin.
 pages-all-none-look = Tarkistettavaa ei ole.
 # The three dots at a page, which open its menu.
-pages-all-menu = Lisää
+pages-all-menu = Muut toiminnot
 # The page is shown with what is said of its design, and other designs for it.
 pages-all-design = Sivumalli…
 
@@ -564,7 +564,10 @@ pages-told-asleep-font = Fontti on muuttunut sen jälkeen.
 pages-told-asleep-size = Fonttikoko on muuttunut sen jälkeen.
 pages-told-asleep-width = Rivi on nyt eri levyinen.
 # Under the list of a page: how many adjustments by hand act on the pages of the whole document, and on how many pages. Pressed, they are all listed, by page.
-pages-told-whole = Koko asiakirja: { $count }, { $pages ->
+pages-told-whole = Koko asiakirja: { $count ->
+    [one] { $count } säätö
+   *[other] { $count } säätöä
+} { $pages ->
     [one] yhdellä sivulla
    *[other] { $pages } sivulla
 }

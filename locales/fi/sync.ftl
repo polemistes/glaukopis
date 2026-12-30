@@ -39,7 +39,7 @@ sync-seen = Viimeksi nähty { $when }
 sync-computers-unread = Palvelimelta ei voitu kysyä, mitä laitteita on.
 sync-add = Lisää laite…
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
-sync-code-hint = Anna koodi toisella laitteella kohdassa { $join } sen asetusten kohdassa Synkronointi. Sen voi käyttää kerran, viimeistään { $until }.
+sync-code-hint = Anna koodi toisella laitteella: valitse { $join } sen asetusten kohdassa Synkronointi. Koodin voi käyttää kerran, viimeistään { $until }.
 sync-code-failed = Koodia ei voitu tehdä.
 sync-rename-title = Nimeä laite uudelleen
 sync-remove-title = Poistetaanko ”{ $name }”?

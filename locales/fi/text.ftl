@@ -34,7 +34,7 @@ text-go-to = Siirry elementtiin ”{ $name }”
 text-add-label = Lisää selite…
 text-change-label = Muuta selitettä…
 text-remove-association = Poista yhteys
-text-hint-linking = Napsauta yhdistettävän elementin nimeä · { $esc } jättää sikseen
+text-hint-linking = Napsauta sen elementin nimeä, johon yhteys luodaan · { $esc } jättää sikseen
 
 ## Under the text
 

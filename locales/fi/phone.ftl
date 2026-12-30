@@ -5,7 +5,7 @@
 # The arrow at the head of a snippet and of the settings.
 phone-back = Takaisin
 # The button at the head of a snippet that opens what more can be done with it.
-phone-more = Lisää
+phone-more = Muut toiminnot
 # In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Valokuva
 # The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.

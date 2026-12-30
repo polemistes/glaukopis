@@ -185,7 +185,7 @@ files-read-text = Lue teksti…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
 files-without-details = Kopio ilman metatietoja
-files-without-details-done = Säilytetään nimellä { $name }
+files-without-details-done = Säilytetty nimellä { $name }
 files-without-details-nothing = Ei poistettavia metatietoja
 files-without-details-failed = Metatietoja ei voitu poistaa
 files-bring-in = Tuo elementteinä…

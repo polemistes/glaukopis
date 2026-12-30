@@ -102,7 +102,7 @@ core-import-document-kind = ”{ $file }” on tyyppiä, jota ei voi tuoda. Tuod
 core-import-document-too-large = ”{ $file }” on yli 50 Mt, enemmän kuin voi tuoda.
 core-import-document-too-deep = ”{ $file }” on liian syvään sisäkkäinen tuotavaksi: sen osat ovat toistensa sisällä syvemmällä kuin voidaan lukea, satoja tasoja. Verkkosivustolta tallennetun sivun voi tallentaa uudelleen pelkkänä HTML:nä tai kopioida sen tekstin uuteen asiakirjaan.
 # The kind is the kind of file: Word (DOCX), plain text.
-core-import-document-unreadable = Tiedostoa ”{ $file }” ei voitu lukea, tyyppi { $kind }. Se voi olla vioittunut tai muuta tyyppiä kuin sen nimi sanoo. Sen lukeva Pandoc sanoi: { $message }
+core-import-document-unreadable = Tiedostoa ”{ $file }” ei voitu lukea (tyyppi: { $kind }). Se voi olla vioittunut tai muuta tyyppiä kuin sen nimi sanoo. Sen lukeva Pandoc sanoi: { $message }
 core-import-document-pandoc-unreadable = sitä, mitä Pandoc teki tiedostosta ”{ $file }”, ei voitu lukea: { $error }
 # The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Nimetön

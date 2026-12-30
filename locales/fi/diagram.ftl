@@ -8,8 +8,8 @@ diagram-show-all = Näytä koko kaavio
 diagram-tidy = Siisti koko kaavio
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } lisää elementin valitun jälkeen · { $alt }+{ $shift }+{ $enter } sen alle · kirjoita kaksoisnapsauttamalla
-diagram-hint-linking = Napsauta yhdistettävää elementtiä, tai siirry siihen nuolilla ja paina { $enter } · { $esc } jättää sikseen
-diagram-link-handle = Yhdistä vetämällä toiseen elementtiin
+diagram-hint-linking = Napsauta elementtiä, johon yhteys luodaan, tai siirry siihen nuolilla ja paina { $enter } · { $esc } jättää sikseen
+diagram-link-handle = Luo yhteys vetämällä toiseen elementtiin
 
 ## The view
 
