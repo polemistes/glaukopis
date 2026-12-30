@@ -7,11 +7,11 @@
 found-title = Lösa källhänvisningar
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Lösa hänvisningar
-found-between = Mellan kartan och de lösa källhänvisningarna
+found-between = Ändra panelens storlek
 found-taken-years = Parenteser med ett årtal i
-found-taken-named = Noter som nämner ett verk i biblioteket
+found-taken-named = Noter som nämner en av dina referenser
 found-taken-notes = Varje not
-found-asking = Frågar biblioteket…
+found-asking = Letar bland dina referenser…
 found-make-certain = { $count ->
     [one] Gör en källhänvisning av den som är säker
    *[other] Gör källhänvisningar av de { $count } som är säkra
@@ -21,12 +21,12 @@ found-made = { $count ->
    *[other] { $count } källhänvisningar gjordes
 }
 found-made-undo = Ctrl+Z tar tillbaka dem, som ett steg.
-found-library-failed = Biblioteket kunde inte tillfrågas.
+found-library-failed = Dina referenser kunde inte genomsökas.
 found-nothing = Inget att gå igenom
 found-nothing-looked = Ingen lös källhänvisning finns kvar i texten som visas, inte ens text som bara ser ut som en.
 found-nothing-looked-more = Ingen lös källhänvisning finns kvar i texten som visas, inte ens text som bara ser ut som en. Mer kan tas för källhänvisningar, ovan.
 found-nothing-not-looked = Ingen lös källhänvisning som ett program har gjort, och ingen tagg, finns kvar i texten som visas. Text som bara ser ut som en källhänvisning söks när du ovan säger vad som ska tas för en: parenteser med ett årtal i, eller noter.
-found-list-label = Det som finns att gå igenom
+found-list-label = Lösa källhänvisningar
 found-untitled = Utan titel
 found-in-a-note = I en not
 # The element of the document a citation stands in.
@@ -35,7 +35,7 @@ found-in-note-of = I en not i ”{ $element }”
 # Set small and high after the words a note stands after.
 found-note-mark = not
 found-position = { $index } av { $count }
-found-previous = Den förra
+found-previous = Föregående
 found-next = Nästa
 found-list-show = Visa listan
 found-list-hide = Dölj listan
@@ -45,17 +45,17 @@ found-make = Gör den till källhänvisning
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = Biblioteket har det med säkerhet
-found-sure-likely = Biblioteket har det som troligen är det
-found-sure-possible = Biblioteket har det som kan vara det
-found-sure-none = Ett verk i den har ingen referens än
+found-sure-certain = Säker träff
+found-sure-likely = Trolig träff
+found-sure-possible = Möjlig träff
+found-sure-none = Ingen träff
 
 ## By what a citation was found.
 
 found-by-zotero = Gjord av Zotero
-found-by-mendeley = Gjord av Mendeley, eller ett program som skriver som det
-found-by-key = En tagg som nämner en referens
-found-by-form = Tagen för en källhänvisning efter hur den ser ut
+found-by-mendeley = Mendeley
+found-by-key = Referensnyckel
+found-by-form = Ser ut som en källhänvisning
 
 ## The citation that is to be made.
 
@@ -105,9 +105,9 @@ found-trouble-cannot = En källhänvisning kan inte göras av den här.
 found-people-two = { $first } och { $second }
 found-people-more = { $first } m.fl.
 found-work-a-work = Ett verk
-found-work-looking = { $work } söks i ditt bibliotek…
-found-work-no-tag = { $work } är en tagg som ingen referens i ditt bibliotek har.
-found-work-not-found = { $work } hittades inte i ditt bibliotek.
+found-work-looking = { $work } söks bland dina referenser…
+found-work-no-tag = { $work } är en tagg som ingen av dina referenser har.
+found-work-not-found = { $work } hittades inte bland dina referenser.
 found-work-chosen = Vald av dig
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Som du valde för samma verk
@@ -116,12 +116,12 @@ found-work-likely = Trolig
 found-work-possible = Möjlig
 # What the text says the work is.
 found-work-for = för ”{ $work }”
-found-work-others = Andra referenser det kan vara
+found-work-others = Andra träffar
 found-work-or = Eller
 found-work-may-be = Det kan vara
 found-work-another = En annan…
 found-work-find = Hitta det…
-found-work-add = Lägg till det i biblioteket
+found-work-add = Lägg till det bland dina referenser
 
 ## Fewer words, stage 2 (agent "chrome")
 

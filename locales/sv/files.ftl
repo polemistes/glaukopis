@@ -2,10 +2,10 @@
 # each file belonging to no reference, to one or to several. The view stands
 # in the library's place.
 
-files-title = Bibliotekets filer
+files-title = Filer
 files-all = Alla filer
 files-file = Fil
-files-unread = Bibliotekets filer kunde inte läsas
+files-unread = Filerna kunde inte läsas
 files-count = { $count ->
     [one] { $count } fil
    *[other] { $count } filer
@@ -25,15 +25,16 @@ files-selected = { $count ->
 files-kind = Filtyp
 files-kind-pdf = PDF
 files-kind-picture = Bild
-files-kind-document = Dokument
+files-kind-document = Textfil
+files-kind-font = Typsnitt
 files-kind-other = Annan fil
 
 ## Taking in.
 
 files-add = Lägg till filer…
-files-add-title = Lägg till filer i biblioteket
+files-add-title = Lägg till filer
 files-add-folder = Lägg till en mapp…
-files-add-folder-title = Lägg till en mapp i biblioteket
+files-add-folder-title = Lägg till en mapp
 files-more = Fler sätt att lägga till
 files-taking-in = { $count ->
     [one] Tar in en fil…
@@ -59,7 +60,7 @@ files-take-in-failed = Filerna kunde inte tas in
 ## Empty, searched and filtered.
 
 files-empty = Inga filer än
-files-empty-text = Lägg till filer eller en mapp, eller släpp dem här. Alla typer av filer sparas, i bibliotekets eget förråd, och en mapp behåller mapparna i den.
+files-empty-text = Lägg till filer eller en mapp, eller släpp dem här. Alla typer av filer sparas, och en mapp behåller mapparna i den.
 files-folder-empty = Inget i den här mappen
 files-folder-empty-text = Släpp filer här, eller dra hit dem från en annan mapp.
 files-search = Sök bland filerna
@@ -77,7 +78,8 @@ files-filter-kind = Typ
 files-filter-all = Alla typer
 files-filter-pdf = PDF-filer
 files-filter-picture = Bilder
-files-filter-document = Dokument
+files-filter-document = Textfiler
+files-filter-font = Typsnitt
 files-filter-other = Andra filer
 files-filter-unassigned = Bara de utan referens
 files-filter-search-all = Sök i alla mappar
@@ -107,7 +109,7 @@ files-reveal = Visa i filhanteraren
 files-move = Flytta…
 files-move-to = Flytta till
 files-move-failed = Filen kunde inte flyttas
-files-at-top = Överst, i ingen mapp
+files-at-top = Översta nivån
 
 ## Folders.
 
@@ -178,31 +180,31 @@ files-pdf-some-text = { $count ->
 files-added = Tillagd
 files-origin = Kom från
 files-searchable = Gör sökbar…
-files-read-into = Importera texten som en karta…
+files-read-into = Importera texten…
 files-read-text = Läs texten…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
-files-without-details = Utan uppgifter
+files-without-details = Kopia utan metadata
 files-without-details-done = Sparades som { $name }
-files-without-details-nothing = Filen säger inget om sig själv som kan tas bort
-files-without-details-failed = Kopian utan uppgifter kunde inte göras
+files-without-details-nothing = Inga metadata att ta bort
+files-without-details-failed = Metadata kunde inte tas bort
 files-bring-in = Hämta in som element…
 files-rename-failed = Filen kunde inte få nytt namn
 
 ## Removing.
 
 files-remove = Ta bort
-files-remove-title = Ta bort ”{ $name }” från biblioteket?
-files-remove-message = Filen raderas ur bibliotekets förråd.
+files-remove-title = Ta bort ”{ $name }”?
+files-remove-message = Filen raderas.
 files-remove-message-assigned = { $count ->
-    [one] Filen hör till { $names }, som förlorar den. Den raderas ur bibliotekets förråd.
-   *[other] Filen hör till { $count } referenser, { $names }, som förlorar den. Den raderas ur bibliotekets förråd.
+    [one] Filen hör till { $names }, som förlorar den. Den raderas.
+   *[other] Filen hör till { $count } referenser, { $names }, som förlorar den. Den raderas.
 }
-files-remove-many-title = Ta bort { $count } filer från biblioteket?
-files-remove-many-message = Filerna raderas ur bibliotekets förråd.
+files-remove-many-title = Ta bort { $count } filer?
+files-remove-many-message = Filerna raderas.
 files-remove-many-assigned = { $count ->
-    [one] En av dem hör till en referens, som förlorar den. De raderas ur bibliotekets förråd.
-   *[other] { $count } av dem hör till referenser, som förlorar dem. De raderas ur bibliotekets förråd.
+    [one] En av dem hör till en referens, som förlorar den. De raderas.
+   *[other] { $count } av dem hör till referenser, som förlorar dem. De raderas.
 }
 files-remove-failed = Filen kunde inte tas bort
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
@@ -231,11 +233,11 @@ files-choose-reference = Välj en referens
 files-choose-search = Sök efter författare, titel eller år
 files-choose-references = Referenser
 files-choose-none = Ingen referens har de orden.
-files-choose-empty = Biblioteket har inga referenser än.
+files-choose-empty = Du har inga referenser än.
 files-choose-more = …och { $count } till: sök för att hitta dem
-files-choose-files = Bibliotekets filer
+files-choose-files = Filer
 files-choose-files-search = Sök efter namn, eller efter verket en fil hör till
-files-choose-files-none = Ingen fil stämmer med det.
+files-choose-files-none = Inga filer matchar
 files-choose-add = { $count ->
     [0] Lägg till filer
     [one] Lägg till en fil
@@ -251,7 +253,7 @@ files-choose = Välj
 ## Nothing selected.
 
 files-none-selected = Ingen fil markerad
-files-none-selected-text = Markera en fil för att se vad som är känt om den och vad som kan göras med den.
+files-none-selected-text = Markera en fil för att se dess uppgifter.
 # $name is the folder in view, or “All files”.
 files-tally = { $name }: { $count ->
     [one] en fil
@@ -260,7 +262,7 @@ files-tally = { $name }: { $count ->
 
 ## The going-through: files given to their references.
 
-files-go-through-head = Gå igenom filerna och koppla dem till sina referenser…
+files-go-through-head = Koppla filer till referenser…
 files-go-through-chosen = { $count ->
     [one] Gå igenom den…
    *[other] Gå igenom de här { $count }…
@@ -274,7 +276,7 @@ files-unassigned-here = { $count ->
 }
 files-unassigned-go = Gå igenom dem…
 files-unassigned-hide = Dölj det här
-files-going-title = Koppla filerna till sina referenser
+files-going-title = Koppla filer till referenser
 files-going-subtitle = { $count ->
     [one] En fil
    *[other] { $count } filer
@@ -284,7 +286,7 @@ files-going-finding = { $count ->
    *[other] Tar reda på vad de { $count } filerna är…
 }
 files-going-progress = { $done } av { $count }: { $name }
-files-going-finding-hint = I varje fil letas en identifierare och en titel fram, filens namn läses, och dess första sida jämförs med biblioteket. Det som kommer fram behålls så länge programmet är öppet.
+files-going-finding-hint = I varje fil letas en identifierare och en titel fram, filens namn läses, och dess första sida jämförs med dina referenser. Det som kommer fram behålls så länge programmet är öppet.
 files-going-stop = Stoppa
 files-going-failed = Det gick inte att ta reda på vad filerna är
 files-going-all-certain = { $count ->
@@ -305,14 +307,14 @@ files-going-all-nothing = { $count ->
 }
 files-going-this-new = Ny referens
 files-going-show-all = Visa alla { $count }
-files-going-what = Vad { $name } blir
+files-going-what = Referens för { $name }
 files-going-this = Den här
 files-going-other = En annan…
 files-going-new = Ny referens…
 files-going-later = Senare
 files-going-certain = säkert
 files-going-probable = troligen
-files-going-which = Vilket verk
+files-going-which = Föreslagen referens
 # $origin is where the description comes from: a service, or the file.
 files-going-lookup = En ny referens · från { $origin }
 files-going-nothing = Inget hittat
@@ -331,7 +333,7 @@ files-going-done = { $count ->
    *[other] Koppla { $count } filer till sina referenser
 }
 files-going-applying = Kopplar filerna till sina referenser…
-files-going-source = Bibliotekets filer
+files-going-source = Filerna
 files-going-assigned = { $count ->
     [0] Ingen fil kopplad
     [one] En fil kopplad
@@ -365,7 +367,7 @@ files-export-title = { $count ->
     [one] Exportera en fil
    *[other] Exportera { $count } filer
 }
-files-export-all-what = Varje fil skrivs till mappen du väljer härnäst, under namnet på sin referens, Författare År - Titel, eller under sitt eget där den inte har någon; bibliotekets mappar blir mappar i den.
+files-export-all-what = Varje fil skrivs till mappen du väljer härnäst, under namnet på sin referens, Författare År - Titel, eller under sitt eget där den inte har någon; dina mappar blir mappar i den.
 files-export-folder-what = Mappens filer skrivs till den du väljer härnäst, under namnen på sina referenser, eller under sina egna där de inte har någon; mapparna under den blir mappar i den.
 files-export-files-what = { $count ->
     [one] Filen skrivs till mappen du väljer härnäst, under namnet på sin referens, eller under sitt eget där den inte har någon.
@@ -399,7 +401,7 @@ files-export-all = Exportera alla filer…
 
 ## A file shown in a side of the window (2026-10-26).
 
-files-show = Lägg till i ett projekts flikar…
+files-show = Lägg till i ett dokuments flikar…
 files-open-elsewhere = Öppna i ett annat program
 
 ## The pane of a file in order (record 0161).
@@ -418,14 +420,14 @@ files-open-with-title = Öppna ”{ $name }” med
 files-open-with-programs = Program
 # Where a program was chosen for the type: another, or the one the system has.
 files-open-with-other = Ett annat program…
-files-open-with-system = Systemets eget program
+files-open-with-system = Systemets förval
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Lägg till bilder…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [one] ”{ $name }” finns i biblioteket
-   *[other] { $count } bilder finns i biblioteket
+    [one] ”{ $name }” finns bland filerna
+   *[other] { $count } bilder finns bland filerna
 }
 
 # One place for files, the view (ADR 0070).
@@ -439,8 +441,13 @@ files-include-subfolders = Ta med undermappar
 files-sort-kind = Efter typ
 # Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Används i
-files-used-figure = En figur i { $project }
-files-used-figures = En figur i { $count } projekt
+files-used-figure = En bild i { $project }
+files-used-figures = En bild i { $count } dokument
+files-used-font = Ett typsnitt i { $project }
+files-used-fonts = Ett typsnitt i { $count } dokument
+# The profile of a printing press, a file a printer sent, carried by documents that are exported for that press.
+files-used-profile = En tryckprofil i { $project }
+files-used-profiles = En tryckprofil i { $count } dokument
 files-used-nowhere = Används inte än
 files-pixels-label = Upplösning
 files-pixels = { $width } × { $height }
@@ -451,15 +458,39 @@ files-preview-none = Ingen förhandsvisning för den här typen av fil
 files-made-from = Kopia av
 # Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
-    [one] Den är en figur i ett projekt, som då inte visar något i dess ställe.
-   *[other] Den är en figur i { $count } projekt, som då inte visar något i dess ställe.
+    [one] Den är en bild i ett dokument, som då inte visar något i dess ställe.
+   *[other] Den är en bild i { $count } dokument, som då inte visar något i dess ställe.
+}
+# Said when a font that documents are set in is to be removed.
+files-remove-used-font = { $count ->
+    [one] Ett dokument är satt i det, och ser annorlunda ut där typsnittet inte är installerat.
+   *[other] { $count } dokument är satta i det, och ser annorlunda ut där typsnittet inte är installerat.
+}
+# Said when the profile of a press is to be removed, which documents are exported for.
+files-remove-used-profile = { $count ->
+    [one] Den är profilen för tryckpressen som ett dokument exporteras för, och det går inte utan den.
+   *[other] Den är profilen för tryckpressen som { $count } dokument exporteras för, och det går inte utan den.
+}
+
+# The same three, said where several files are to be removed.
+files-remove-many-used = { $count ->
+    [one] Bland dem finns bilder i ett dokument, som då inte visar något i deras ställe.
+   *[other] Bland dem finns bilder i { $count } dokument, som då inte visar något i deras ställe.
+}
+files-remove-many-used-font = { $count ->
+    [one] Ett dokument är satt i ett typsnitt bland dem, och ser annorlunda ut där typsnittet inte är installerat.
+   *[other] { $count } dokument är satta i typsnitt bland dem, och ser annorlunda ut där typsnitten inte är installerade.
+}
+files-remove-many-used-profile = { $count ->
+    [one] Bland dem finns profilen för tryckpressen som ett dokument exporteras för, och det går inte utan den.
+   *[other] Bland dem finns profiler för tryckpressarna som { $count } dokument exporteras för, och det går inte utan dem.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Kopior av den
 
 # Files by their references, named on request, and a menu of documents for the tabs.
-files-tabs-no-project = Inget projekt att lägga till i
+files-tabs-no-project = Inget dokument att lägga till i
 files-added-to-tabs = Lades till bland flikarna i { $project }
 files-already-in-tabs = Finns redan bland flikarna i { $project }
 files-show-tabs = Visa
@@ -498,9 +529,9 @@ files-make-smaller = Gör mindre…
 files-smaller-title = Gör ”{ $name }” mindre
 # Under the title of the dialog.
 files-smaller-beside = En ny fil görs bredvid den.
-files-smaller-resolution = Upplösning, i punkter per tum
+files-smaller-resolution = Upplösning (dpi)
 # Of the resolution and of the colour: the images as they are.
-files-smaller-as-it-is = Som de är
+files-smaller-as-it-is = Oförändrat
 # How good the JPEG of each image is made.
 files-smaller-quality = Kvalitet
 files-smaller-high = Hög
@@ -567,16 +598,16 @@ files-without-reading = Läser…
 files-without-nothing = Den innehåller inget som kan tas ut.
 # The kinds of things a PDF holds besides its pages, each with a box.
 files-without-kind-comments = Kommentarer och markeringar
-files-without-kind-repeated = Bilder som upprepas på sidorna
+files-without-kind-repeated = Upprepade bilder
 files-without-kind-links = Länkar
 files-without-kind-bookmarks = Bokmärken
 files-without-kind-attached = Bifogade filer
 files-without-kind-forms = Formulär
 files-without-kind-scripts = Skript
 files-without-kind-thumbnails = Miniatyrer
-files-without-kind-about = Det filen säger om sig själv
-files-without-kind-programs = Det som program har lämnat åt sig själva
-files-without-kind-unseen = Orden under en inskanning
+files-without-kind-about = Metadata
+files-without-kind-programs = Programdata
+files-without-kind-unseen = Dolt textlager
 # How many of each kind there are.
 files-without-count-comments = { $count ->
     [one] 1 kommentar
@@ -622,7 +653,7 @@ files-without-on-pages = { $count ->
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = En bild på { $width } × { $height }
 files-without-signed = PDF-filen är signerad; kopian är det inte.
-files-without-filled = Det som fyllts i följer med formuläret.
+files-without-filled = Ifyllda värden tas bort med formulären.
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = Ungefär { $before } → { $after }
 files-without-go = Gör kopian
@@ -742,9 +773,9 @@ files-columns = Kolumner
 files-sort-folder = Efter mapp
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
-files-thing-show = Visa vad den innehåller
-files-thing-hide = Dölj vad den innehåller
-files-thing-show-page = Visa var den ligger på sin sida
+files-thing-show = Visa innehållet
+files-thing-hide = Dölj innehållet
+files-thing-show-page = Visa på sidan
 files-thing-page = Sida { $page }
 files-thing-more = { $count ->
     [one] och 1 till
@@ -752,7 +783,7 @@ files-thing-more = { $count ->
 }
 files-thing-none = Inget av det kunde läsas.
 files-thing-untitled = Inget namn
-files-thing-empty = Inget skrivet i den
+files-thing-empty = Tom
 # The kinds of comments and markings.
 files-thing-note = Anteckning
 files-thing-highlight = Överstrykning
@@ -768,7 +799,7 @@ files-thing-marking = Markering
 files-thing-to-page = Till sida { $page }
 files-thing-to-named = Till ”{ $name }” i filen
 files-thing-to-file = Till filen { $name }
-files-thing-to-nowhere = Leder ingenstans som går att säga
+files-thing-to-nowhere = Okänt mål
 # Where a script runs.
 files-thing-runs-opening = När filen öppnas
 files-thing-runs-name = Under namnet ”{ $name }”
