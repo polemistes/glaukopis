@@ -2,17 +2,17 @@
 # See locales/README.md.
 
 history-title = Historie
-history-between = Mezi mapami a historií
+history-between = Mezi dokumentem a historií
 history-settings = Nastavení historie
 history-failed = Historii nelze přečíst.
 history-reading = Čte se historie…
 
 ## When it is not kept
 
-history-off = Historie tohoto projektu se nevede.
+history-off = Historie tohoto dokumentu se nevede.
 history-on-word = Každá změna se uchovává
 history-off-word = Nevede se
-history-off-about = Dokud se vede, uchovává se každá změna s tím, kdo ji udělal a kdy: na projekt se lze podívat, jak byl v kterékoli chvíli, a vrátit ho zpět. Zabírá místo a ve sdíleném projektu ukazuje ostatním, kdo co napsal a kdy.
+history-off-about = Dokud se vede, uchovává se každá změna s tím, kdo ji udělal a kdy: na dokument se lze podívat, jak byl v kterékoli chvíli, a vrátit ho zpět. Zabírá místo a ve sdíleném dokumentu ukazuje ostatním, kdo co napsal a kdy.
 history-turn-on = Vést historii
 
 ## The moments
@@ -40,22 +40,38 @@ history-removed = { $count ->
 history-back = Zpět do přítomnosti
 history-as-it-was = Jak byla { $when }
 history-marked = Co se od předchozí chvíle změnilo, je označeno barvou toho, kdo to změnil.
-history-map-not-there = Tato mapa tehdy ještě nebyla.
+history-map-not-there = Tento prvek tehdy ještě nebyl.
 history-added-by = Přidal(a) { $name }
 history-removed-by = Odstranil(a) { $name }
 history-changed-by = Změnil(a) { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = křížový odkaz
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = číslováno
+history-number-not-counted = nečíslováno
+history-number-shown = zobrazeno
+history-number-not-shown = nezobrazeno
+history-number-again = začíná znovu
+history-number-not-again = pokračuje
+history-number-joined = součást předchozího
+history-number-position = { $position ->
+    [left] levý okraj
+    [right] pravý okraj
+    [inner] vnitřní okraj
+    [outer] vnější okraj
+    [text] v textu
+   *[above] nad
+}
 history-name-moment = Pojmenovat tuto chvíli
-history-name-placeholder = Jak ji nazvat
+history-name-placeholder = Název
 history-named = Chvíle se jmenuje „{ $name }“.
 history-bring-back-element = Vrátit tento prvek, jak byl
-history-bring-back-map = Vrátit mapu, jak byla
+history-bring-back-map = Vrátit vše v zobrazení, jak bylo
 history-brought-back = Vráceno, jak bylo. Zpět to vezme zpátky.
 history-bring-back-failed = Nelze to vrátit.
-history-open-copy = Otevřít jako samostatný projekt
+history-open-copy = Otevřít jako samostatný dokument
 history-copy-name = { $name }, jak byl { $day }
-history-copy-failed = Projekt nelze vytvořit.
+history-copy-failed = Dokument nelze vytvořit.
 
 ## Archives
 
@@ -70,8 +86,8 @@ history-archive-close = Zavřít
 history-keep = Vést historii
 history-room = Historie zabírá { $size }.
 history-turn-off-title = Přestat vést historii?
-history-turn-off-message = Co bylo uchováno, se smaže. Projekt sám zůstane, jak je.
-history-turn-off-shared = Co bylo uchováno, se smaže, zde i na počítačích těch, s nimiž je projekt sdílen. Projekt sám zůstane, jak je.
+history-turn-off-message = Co bylo uchováno, se smaže. Dokument sám zůstane, jak je.
+history-turn-off-shared = Co bylo uchováno, se smaže, zde i na počítačích těch, s nimiž je dokument sdílen. Dokument sám zůstane, jak je.
 history-turn-off = Smazat historii
 history-finely = Starší historie
 history-finely-about = Starší změny se slučují, aby zabíraly méně místa a četly se rychleji; chvíle uvnitř nich pak už nelze rozlišit. Pojmenované chvíle a ty, s nimiž srovnávají revize, zůstávají.
@@ -87,14 +103,14 @@ history-months = { $count ->
     [few] měsících
    *[other] měsících
 }
-history-before = Co bylo dřív
+history-before = Dřívější historie
 history-before-choose = Zvolte chvíli v historii, abyste archivovali nebo smazali, co bylo před ní.
 history-before-about = Historii před { $when } lze archivovat do souboru, k pozdějšímu nahlédnutí, nebo smazat.
 history-archive = Archivovat…
 history-delete = Smazat
 history-archive-title = Archivovat historii před { $when }?
 history-delete-title = Smazat historii před { $when }?
-history-cut-message = Co zůstane, začíná projektem, jak byl tehdy.
+history-cut-message = Co zůstane, začíná dokumentem, jak byl tehdy.
 history-cut-kept = { $count ->
     [one] Před ní je pojmenovaná nebo revidovaná chvíle, na niž se zde už nebude možné podívat.
     [few] Před ní jsou { $count } pojmenované nebo revidované chvíle, na něž se zde už nebude možné podívat.
@@ -107,3 +123,7 @@ history-archived = Historie před { $when } je archivována.
 history-deleted = Historie před { $when } je smazána.
 
 ## The text as Org: as it was and as it is, as a difference of two Org texts
+
+history-show-org = Zobrazit jako Org
+history-org-about = Text prvku v zobrazení a všeho pod ním, jako Org: jak byl tehdy a jak je teď. Odebrané řádky jsou označeny −, vložené + a ve změněném řádku jsou označena slova, která se změnila.
+history-org-same = Text je teď takový, jaký byl tehdy.

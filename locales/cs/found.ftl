@@ -4,14 +4,14 @@
 
 ## The panel.
 
-found-title = Nalezené citace
+found-title = Nepřiřazené citace
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Nalezené citace
-found-between = Mezi mapou a nalezenými citacemi
+found-tab = Nepřiřazené citace
+found-between = Změnit velikost panelu
 found-taken-years = Závorky s rokem
-found-taken-named = Poznámky, které jmenují dílo z knihovny
+found-taken-named = Poznámky, které jmenují některý z vašich záznamů
 found-taken-notes = Každá poznámka
-found-asking = Dotazuje se knihovna…
+found-asking = Procházejí se vaše záznamy…
 found-make-certain = { $count ->
     [one] Udělat citaci z té jisté
     [few] Udělat citace ze { $count } jistých
@@ -23,12 +23,12 @@ found-made = { $count ->
    *[other] Bylo vytvořeno { $count } citací
 }
 found-made-undo = Ctrl+Z je vezme zpět, jako jeden krok.
-found-library-failed = Knihovny se nepodařilo zeptat.
+found-library-failed = Vaše záznamy nelze projít.
 found-nothing = Není co procházet
-found-nothing-looked = V této mapě nezbývá žádná nalezená citace a nic v ní jako citace nevypadá.
-found-nothing-looked-more = V této mapě nezbývá žádná nalezená citace a nic v ní jako citace nevypadá. Výše lze za citace brát víc.
-found-nothing-not-looked = V této mapě nezbývá žádná nalezená citace. Text, který jen vypadá jako citace, se hledá, když výše řeknete, co se za ni má brát: závorky s rokem, nebo poznámky.
-found-list-label = Co je k projití
+found-nothing-looked = V zobrazeném textu nezbývá žádná nepřiřazená citace, ani text, který jako citace jen vypadá.
+found-nothing-looked-more = V zobrazeném textu nezbývá žádná nepřiřazená citace, ani text, který jako citace jen vypadá. Výše lze za citace brát víc.
+found-nothing-not-looked = V zobrazeném textu nezbývá žádná nepřiřazená citace vytvořená programem ani žádná značka. Text, který jen vypadá jako citace, se hledá, když výše řeknete, co se za ni má brát: závorky s rokem, nebo poznámky.
+found-list-label = Nepřiřazené citace
 found-untitled = Bez názvu
 found-in-a-note = V poznámce
 # The element of the document a citation stands in.
@@ -47,17 +47,17 @@ found-make = Udělat z toho citaci
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = Knihovna to má jistě
-found-sure-likely = Knihovna má, co to pravděpodobně je
-found-sure-possible = Knihovna má, co to může být
-found-sure-none = Některé z děl ještě nemá záznam
+found-sure-certain = Jistá shoda
+found-sure-likely = Pravděpodobná shoda
+found-sure-possible = Možná shoda
+found-sure-none = Žádná shoda
 
 ## By what a citation was found.
 
 found-by-zotero = Vytvořeno Zoterem
-found-by-mendeley = Vytvořeno Mendeleyem nebo programem, který píše jako on
-found-by-key = Značka, která jmenuje záznam
-found-by-form = Vzato za citaci podle toho, jak vypadá
+found-by-mendeley = Mendeley
+found-by-key = Citační klíč
+found-by-form = Vypadá jako citace
 
 ## The citation that is to be made.
 
@@ -93,7 +93,7 @@ found-note-holds = Poznámka obsahuje { $what ->
         [hard_break] druhý řádek
        *[other] něco, co není text
     }, což slova před dílem a za ním nemohou obsahovat.
-found-note-another = Poznámka obsahuje další nalezenou citaci, která by se ve slovech za touto ztratila.
+found-note-another = Poznámka obsahuje další nepřiřazenou citaci, která by se ve slovech za touto ztratila.
 
 ## Why what was asked could not be done.
 
@@ -107,9 +107,9 @@ found-trouble-cannot = Zde z toho citaci udělat nelze.
 found-people-two = { $first } a { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Dílo
-found-work-looking = { $work } se hledá ve vaší knihovně…
-found-work-no-tag = { $work } je značka, kterou nemá žádný záznam vaší knihovny.
-found-work-not-found = { $work } nebylo ve vaší knihovně nalezeno.
+found-work-looking = { $work } se hledá mezi vašimi záznamy…
+found-work-no-tag = { $work } je značka, kterou nemá žádný z vašich záznamů.
+found-work-not-found = { $work } nebylo mezi vašimi záznamy nalezeno.
 found-work-chosen = Zvoleno vámi
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Jak jste zvolili pro totéž dílo
@@ -118,11 +118,14 @@ found-work-likely = Pravděpodobné
 found-work-possible = Možné
 # What the text says the work is.
 found-work-for = pro „{ $work }“
-found-work-others = Jiné záznamy, jimiž může být
+found-work-others = Jiné shody
 found-work-or = Nebo
 found-work-may-be = Může to být
 found-work-another = Jiný…
 found-work-find = Najít…
-found-work-add = Přidat do knihovny
+found-work-add = Přidat k vašim záznamům
 
 ## Fewer words, stage 2 (agent "chrome")
+
+# Over the switches of what is taken for citations in plain text.
+found-plain-text = Citace v prostém textu

@@ -2,28 +2,40 @@
 
 ## Before the document is shared
 
-sharing-share-title = Sdílet tento projekt
-sharing-lead = Ostatní pak mohou na projektu pracovat s vámi, současně, přes server. Zůstane i ve vašem počítači a lze na něm pracovat i bez serveru.
+sharing-share-title = Sdílet tento dokument
+sharing-lead = Ostatní pak mohou na dokumentu pracovat s vámi, současně, přes server. Zůstane i ve vašem počítači a lze na něm pracovat i bez serveru.
 sharing-server = Server
 sharing-unreachable = Server je nedostupný.
 sharing-unencrypted = Co se tomuto serveru posílá, není cestou šifrováno. Používejte ho v síti, které důvěřujete.
 sharing-password = Heslo serveru
-sharing-password-hint = Žádá se od těch, kdo přes něj sdílejí projekty. Ti, které pozvete, žádné nepotřebují.
+sharing-password-hint = Žádá se od těch, kdo přes něj sdílejí dokumenty. Ti, které pozvete, žádné nepotřebují.
 sharing-your-name = Vaše jméno
-sharing-your-name-hint = Zobrazuje se těm, s nimiž projekt sdílíte.
+sharing-your-name-hint = Zobrazuje se těm, s nimiž dokument sdílíte.
 sharing-share = Sdílet
 sharing-sharing = Sdílí se…
-sharing-share-failed = Projekt nelze sdílet.
+sharing-share-failed = Dokument nelze sdílet.
 
 ## While it is shared
 
-sharing-shared-title = Sdílený projekt
+sharing-shared-title = Sdílený dokument
 # Under the title: the server the document is shared through.
 sharing-through = Přes { $server }
 sharing-connected = Připojeno. Co se napíše, mají ostatní hned.
 sharing-connecting = Připojuje se…
 sharing-offline = Server je nedostupný. Co píšete, se uchovává zde a odešle se, až to půjde.
-sharing-too-large = Server nepřijímá poslední změny: s nimi by byl projekt větší, než server uchovává. Jsou uchovány zde. Kdo server spravuje, může povolit větší projekty.
+sharing-too-large = Server nepřijímá poslední změny: s nimi by byl dokument větší, než server uchovává. Jsou uchovány zde. Kdo server spravuje, může povolit větší dokumenty.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+sharing-later = Do tohoto dokumentu psala novější verze Glaukopis. Chcete-li na něm pracovat s ostatními, aktualizujte Glaukopis. Co napíšete, se uchovává zde a potom se připojí.
+# The title of the dialog that says sharing-later.
+sharing-later-title = Psala do něj novější verze
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Včetně zdrojů a metadat
+sharing-whence-on-title = Zahrnout zdroje a metadata?
+sharing-whence-on = Ostatní uvidí, odkud který prvek pochází a co je o něm známo.
+sharing-whence-on-confirm = Zahrnout
+sharing-whence-off-title = Vynechat zdroje a metadata?
+sharing-whence-off = Odeberou se z dokumentu a uchovají v tomto počítači. Co ostatní už dostali, jim zůstane.
+sharing-whence-off-confirm = Vynechat
 
 ## Invitations
 
@@ -82,11 +94,11 @@ sharing-withdraw-failed = Pozvánku nelze odvolat
 
 ## Who has the document
 
-sharing-who = Kdo má projekt
+sharing-who = Členové
 sharing-list-unreachable = Seznam je na serveru, který je nedostupný.
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = Vlastník
-sharing-the-owner = Ten, kdo ho sdílí
+sharing-the-owner = Vlastník
 sharing-you = { $name } (vy)
 sharing-here = Teď zde
 sharing-not-here = Teď nepřítomen
@@ -95,7 +107,7 @@ sharing-last-here = Naposledy zde { $ago }
 sharing-remove-member = Odebrat { $name }
 sharing-none-joined = Zatím se nikdo nepřipojil.
 sharing-remove-title = Odebrat { $name }?
-sharing-remove-message = { $name } si ponechá projekt, jak je teď, a už nebude dostávat, co se napíše potom.
+sharing-remove-message = { $name } si ponechá dokument, jak je teď, a už nebude dostávat, co se napíše potom.
 sharing-remove-failed = { $name } nelze odebrat
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Vlastník
@@ -107,27 +119,27 @@ sharing-is-here = { $name } je zde
 ## Ending the sharing
 
 sharing-stop = Ukončit sdílení
-sharing-stop-title = Ukončit sdílení tohoto projektu?
-sharing-stop-message = Projekt se odebere ze serveru. Vy i všichni, s nimiž jste ho sdíleli, si ho ponecháte, jak je teď, každý sám.
-sharing-stopped = Projekt už není sdílen
+sharing-stop-title = Ukončit sdílení tohoto dokumentu?
+sharing-stop-message = Dokument se odebere ze serveru. Vy i všichni, s nimiž jste ho sdíleli, si ho ponecháte, jak je teď, každý sám.
+sharing-stopped = Dokument už není sdílen
 sharing-leave = Odejít
-sharing-leave-project = Odejít z projektu
-sharing-leave-title = Odejít z tohoto projektu?
-sharing-leave-message = Projekt si ponecháte, jak je teď. Už nebudete dostávat, co píší ostatní, ani oni, co píšete vy.
-sharing-left = Odešli jste z projektu
+sharing-leave-project = Odejít z dokumentu
+sharing-leave-title = Odejít z tohoto dokumentu?
+sharing-leave-message = Dokument si ponecháte, jak je teď. Už nebudete dostávat, co píší ostatní, ani oni, co píšete vy.
+sharing-left = Odešli jste z dokumentu
 sharing-untold-title = Server nelze uvědomit
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error } Sdílení můžete přesto ukončit v tomto počítači; projekt pak zůstane na serveru, dokud ho nepůjde uvědomit.
+sharing-untold-message = Sdílení můžete přesto ukončit v tomto počítači; dokument pak zůstane na serveru, dokud ho nepůjde uvědomit. { $error }
 sharing-end-here = Ukončit zde
 sharing-keep = Dál sdílet
 sharing-end-failed = Sdílení nelze ukončit
 
 ## Joining a shared document
 
-sharing-join-title = Připojit se ke sdílenému projektu
+sharing-join-title = Připojit se ke sdílenému dokumentu
 sharing-join-about = Se serverem a kódem, které jste dostali
 sharing-code = Kód
-sharing-your-name-join-hint = Zobrazuje se ostatním v projektu.
+sharing-your-name-join-hint = Zobrazuje se ostatním v dokumentu.
 sharing-join = Připojit se
 sharing-joining = Připojuje se…
 sharing-failed = To se nepodařilo.
