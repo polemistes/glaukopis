@@ -2,10 +2,10 @@
 
 # Make text of it: the elements made of the words read in pictures.
 pictures-made-text = { $count ->
-    [one] Из распознанных слов создан { $count } элемент
-    [few] Из распознанных слов создано { $count } элемента
-    [many] Из распознанных слов создано { $count } элементов
-   *[other] Из распознанных слов создано { $count } элемента
+    [one] Из прочитанных слов создан { $count } элемент
+    [few] Из прочитанных слов создано { $count } элемента
+    [many] Из прочитанных слов создано { $count } элементов
+   *[other] Из прочитанных слов создано { $count } элемента
 }
 # Split the pages…: the new element, holding the pages.
 pictures-split-made = { $count ->
