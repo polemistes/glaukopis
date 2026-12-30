@@ -7,11 +7,11 @@
 found-title = Citazioni sciolte
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Citazioni sciolte
-found-between = Tra la mappa e le citazioni sciolte
+found-between = Ridimensiona il pannello
 found-taken-years = Parentesi con dentro un anno
-found-taken-named = Note che nominano un'opera della biblioteca
+found-taken-named = Note che nominano uno dei tuoi riferimenti
 found-taken-notes = Ogni nota
-found-asking = Interrogazione della biblioteca…
+found-asking = Ricerca fra i tuoi riferimenti…
 found-make-certain = { $count ->
     [one] Fai una citazione di quella certa
     [many] Fai citazioni delle { $count } certe
@@ -23,12 +23,12 @@ found-made = { $count ->
    *[other] Sono state fatte { $count } citazioni
 }
 found-made-undo = Ctrl+Z le riprende, in un passo solo.
-found-library-failed = Non si è potuta interrogare la biblioteca.
+found-library-failed = Non si è potuto cercare fra i tuoi riferimenti.
 found-nothing = Nulla da passare in rassegna
 found-nothing-looked = Nel testo in vista non resta nessuna citazione sciolta, nemmeno un testo che somigli soltanto a una citazione.
 found-nothing-looked-more = Nel testo in vista non resta nessuna citazione sciolta, nemmeno un testo che somigli soltanto a una citazione. Si può prendere altro per citazione, qui sopra.
 found-nothing-not-looked = Nel testo in vista non resta nessuna citazione sciolta fatta da un programma, e nessuna etichetta. Il testo che somiglia soltanto a una citazione si cerca quando dici qui sopra che cosa prendere per citazione: parentesi con dentro un anno, o note.
-found-list-label = Ciò che c'è da passare in rassegna
+found-list-label = Citazioni sciolte
 found-untitled = Senza titolo
 found-in-a-note = In una nota
 # The element of the document a citation stands in.
@@ -37,8 +37,8 @@ found-in-note-of = In una nota di «{ $element }»
 # Set small and high after the words a note stands after.
 found-note-mark = nota
 found-position = { $index } di { $count }
-found-previous = La precedente
-found-next = La successiva
+found-previous = Precedente
+found-next = Successiva
 found-list-show = Mostra l'elenco
 found-list-hide = Nascondi l'elenco
 found-later = Più tardi
@@ -47,17 +47,17 @@ found-make = Fanne una citazione
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = La biblioteca ce l'ha di certo
-found-sure-likely = La biblioteca ha ciò che probabilmente è
-found-sure-possible = La biblioteca ha ciò che potrebbe essere
-found-sure-none = Un'opera che cita non ha ancora un riferimento
+found-sure-certain = Corrispondenza certa
+found-sure-likely = Corrispondenza probabile
+found-sure-possible = Corrispondenza possibile
+found-sure-none = Nessuna corrispondenza
 
 ## By what a citation was found.
 
 found-by-zotero = Fatta da Zotero
-found-by-mendeley = Fatta da Mendeley, o da un programma che scrive come lui
-found-by-key = Un'etichetta che nomina un riferimento
-found-by-form = Presa per citazione dall'aspetto
+found-by-mendeley = Mendeley
+found-by-key = Chiave di citazione
+found-by-form = Sembra una citazione
 
 ## The citation that is to be made.
 
@@ -107,9 +107,9 @@ found-trouble-cannot = Qui non se ne può fare una citazione.
 found-people-two = { $first } e { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Un'opera
-found-work-looking = { $work } si cerca nella tua biblioteca…
-found-work-no-tag = { $work } è un'etichetta che nessun riferimento della tua biblioteca ha.
-found-work-not-found = { $work } non è stato trovato nella tua biblioteca.
+found-work-looking = { $work } si cerca fra i tuoi riferimenti…
+found-work-no-tag = { $work } è un'etichetta che nessuno dei tuoi riferimenti ha.
+found-work-not-found = { $work } non è stato trovato fra i tuoi riferimenti.
 found-work-chosen = Scelto da te
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Come hai scelto per la stessa opera
@@ -118,12 +118,12 @@ found-work-likely = Probabile
 found-work-possible = Possibile
 # What the text says the work is.
 found-work-for = per «{ $work }»
-found-work-others = Altri riferimenti che potrebbe essere
+found-work-others = Altre corrispondenze
 found-work-or = Oppure
 found-work-may-be = Potrebbe essere
 found-work-another = Un altro…
 found-work-find = Trovalo…
-found-work-add = Aggiungilo alla biblioteca
+found-work-add = Aggiungilo ai tuoi riferimenti
 
 ## Fewer words, stage 2 (agent "chrome")
 

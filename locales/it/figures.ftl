@@ -156,7 +156,7 @@ figures-targets-by-page = Con il suo numero di pagina
 ## field says is known only on the pages.
 
 figures-field-page = Numero di pagina
-figures-field-pages = Numero delle pagine
+figures-field-pages = Totale delle pagine
 figures-field-title = Titolo
 figures-field-subtitle = Sottotitolo
 figures-field-author = Autore

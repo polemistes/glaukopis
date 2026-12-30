@@ -2,10 +2,10 @@
 # each file belonging to no reference, to one or to several. The view stands
 # in the library's place.
 
-files-title = File della biblioteca
+files-title = File
 files-all = Tutti i file
 files-file = File
-files-unread = I file della biblioteca non si sono potuti leggere
+files-unread = I file non si sono potuti leggere
 files-count = { $count ->
     [one] { $count } file
     [many] { $count } file
@@ -32,15 +32,16 @@ files-selected = { $count ->
 files-kind = Tipo di file
 files-kind-pdf = PDF
 files-kind-picture = Immagine
-files-kind-document = Documento
+files-kind-document = File di testo
+files-kind-font = Font
 files-kind-other = Altro file
 
 ## Taking in.
 
 files-add = Aggiungi file…
-files-add-title = Aggiungi file alla biblioteca
+files-add-title = Aggiungi file
 files-add-folder = Aggiungi una cartella…
-files-add-folder-title = Aggiungi una cartella alla biblioteca
+files-add-folder-title = Aggiungi una cartella
 files-more = Altri modi di aggiungere
 files-taking-in = { $count ->
     [one] Aggiunta di un file…
@@ -74,7 +75,7 @@ files-take-in-failed = I file non si sono potuti aggiungere
 ## Empty, searched and filtered.
 
 files-empty = Ancora nessun file
-files-empty-text = Aggiungi dei file o una cartella, o lasciali cadere qui. Si tiene ogni tipo di file, nel deposito della biblioteca, e una cartella conserva le cartelle che contiene.
+files-empty-text = Aggiungi dei file o una cartella, o lasciali cadere qui. Si tiene ogni tipo di file, e una cartella conserva le cartelle che contiene.
 files-folder-empty = Nulla in questa cartella
 files-folder-empty-text = Lascia cadere qui dei file, o trascinali qui da un'altra cartella.
 files-search = Cerca tra i file
@@ -93,7 +94,8 @@ files-filter-kind = Tipo
 files-filter-all = Tutti i tipi
 files-filter-pdf = PDF
 files-filter-picture = Immagini
-files-filter-document = Documenti
+files-filter-document = File di testo
+files-filter-font = Font
 files-filter-other = Altri file
 files-filter-unassigned = Solo i non assegnati
 files-filter-search-all = Cerca in tutte le cartelle
@@ -123,7 +125,7 @@ files-reveal = Mostra nel gestore dei file
 files-move = Sposta…
 files-move-to = Sposta in
 files-move-failed = Il file non si è potuto spostare
-files-at-top = In cima, in nessuna cartella
+files-at-top = Primo livello
 
 ## Folders.
 
@@ -200,33 +202,33 @@ files-pdf-some-text = { $count ->
 files-added = Aggiunto
 files-origin = Provenienza
 files-searchable = Rendi ricercabile…
-files-read-into = Importa il testo come mappa…
+files-read-into = Importa il suo testo…
 files-read-text = Leggi il testo…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
-files-without-details = Senza i suoi dettagli
+files-without-details = Copia senza metadati
 files-without-details-done = Conservata come { $name }
-files-without-details-nothing = Il file non dice nulla di sé che si possa togliere
-files-without-details-failed = La copia senza i suoi dettagli non si è potuta fare
+files-without-details-nothing = Nessun metadato da togliere
+files-without-details-failed = I metadati non si sono potuti togliere
 files-bring-in = Porta dentro come elementi…
 files-rename-failed = Il file non si è potuto rinominare
 
 ## Removing.
 
 files-remove = Togli
-files-remove-title = Togliere «{ $name }» dalla biblioteca?
-files-remove-message = Il file viene eliminato dal deposito della biblioteca.
+files-remove-title = Togliere «{ $name }»?
+files-remove-message = Il file viene eliminato.
 files-remove-message-assigned = { $count ->
-    [one] Il file appartiene a { $names }, che lo perde. Viene eliminato dal deposito della biblioteca.
-    [many] Il file appartiene a { $count } riferimenti, { $names }, che lo perdono. Viene eliminato dal deposito della biblioteca.
-   *[other] Il file appartiene a { $count } riferimenti, { $names }, che lo perdono. Viene eliminato dal deposito della biblioteca.
+    [one] Il file appartiene a { $names }, che lo perde. Viene eliminato.
+    [many] Il file appartiene a { $count } riferimenti, { $names }, che lo perdono. Viene eliminato.
+   *[other] Il file appartiene a { $count } riferimenti, { $names }, che lo perdono. Viene eliminato.
 }
-files-remove-many-title = Togliere { $count } file dalla biblioteca?
-files-remove-many-message = I file vengono eliminati dal deposito della biblioteca.
+files-remove-many-title = Togliere { $count } file?
+files-remove-many-message = I file vengono eliminati.
 files-remove-many-assigned = { $count ->
-    [one] Uno di essi appartiene a un riferimento, che lo perde. Vengono eliminati dal deposito della biblioteca.
-    [many] { $count } di essi appartengono a riferimenti, che li perdono. Vengono eliminati dal deposito della biblioteca.
-   *[other] { $count } di essi appartengono a riferimenti, che li perdono. Vengono eliminati dal deposito della biblioteca.
+    [one] Uno di essi appartiene a un riferimento, che lo perde. Vengono eliminati.
+    [many] { $count } di essi appartengono a riferimenti, che li perdono. Vengono eliminati.
+   *[other] { $count } di essi appartengono a riferimenti, che li perdono. Vengono eliminati.
 }
 files-remove-failed = Il file non si è potuto togliere
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
@@ -258,11 +260,11 @@ files-choose-reference = Scegli un riferimento
 files-choose-search = Cerca per autore, titolo o anno
 files-choose-references = Riferimenti
 files-choose-none = Nessun riferimento ha queste parole.
-files-choose-empty = La biblioteca non ha ancora riferimenti.
+files-choose-empty = Non hai ancora riferimenti.
 files-choose-more = … e altri { $count }: cerca per trovarli
-files-choose-files = File della biblioteca
+files-choose-files = File
 files-choose-files-search = Cerca per nome, o per l'opera a cui un file appartiene
-files-choose-files-none = Nessun file risponde a questa ricerca.
+files-choose-files-none = Nessun file corrisponde
 files-choose-add = { $count ->
     [0] Aggiungi file
     [one] Aggiungi un file
@@ -280,7 +282,7 @@ files-choose = Scegli
 ## Nothing selected.
 
 files-none-selected = Nessun file selezionato
-files-none-selected-text = Seleziona un file per vedere che cosa se ne sa e che cosa se ne può fare.
+files-none-selected-text = Seleziona un file per vederne i dettagli.
 # $name is the folder in view, or “All files”.
 files-tally = { $name }: { $count ->
     [one] un file
@@ -290,7 +292,7 @@ files-tally = { $name }: { $count ->
 
 ## The going-through: files given to their references.
 
-files-go-through-head = Passa in rassegna i file, per darli ai loro riferimenti…
+files-go-through-head = Assegna i file ai riferimenti…
 files-go-through-chosen = { $count ->
     [one] Passalo in rassegna…
     [many] Passa in rassegna questi { $count }…
@@ -306,7 +308,7 @@ files-unassigned-here = { $count ->
 }
 files-unassigned-go = Passali in rassegna…
 files-unassigned-hide = Nascondi
-files-going-title = Dai i file ai loro riferimenti
+files-going-title = Assegna i file ai riferimenti
 files-going-subtitle = { $count ->
     [one] Un file
     [many] { $count } file
@@ -318,7 +320,7 @@ files-going-finding = { $count ->
    *[other] Si cerca di capire che cosa sono i { $count } file…
 }
 files-going-progress = { $done } di { $count }: { $name }
-files-going-finding-hint = Di ogni file si cercano un identificativo e un titolo, se ne legge il nome, e la prima pagina si confronta con la biblioteca. Ciò che si scopre resta finché l'applicazione è aperta.
+files-going-finding-hint = Di ogni file si cercano un identificativo e un titolo, se ne legge il nome, e la prima pagina si confronta con i tuoi riferimenti. Ciò che si scopre resta finché l'applicazione è aperta.
 files-going-stop = Ferma
 files-going-failed = Non si è potuto capire che cosa sono i file
 files-going-all-certain = { $count ->
@@ -343,14 +345,14 @@ files-going-all-nothing = { $count ->
 }
 files-going-this-new = Nuovo riferimento
 files-going-show-all = Mostra tutti i { $count }
-files-going-what = Che cosa diventa { $name }
+files-going-what = Riferimento per { $name }
 files-going-this = Questo
 files-going-other = Un altro…
 files-going-new = Nuovo riferimento…
 files-going-later = Più tardi
 files-going-certain = certo
 files-going-probable = probabile
-files-going-which = Quale opera
+files-going-which = Riferimento proposto
 # $origin is where the description comes from: a service, or the file.
 files-going-lookup = Un nuovo riferimento · da { $origin }
 files-going-nothing = Nulla di trovato
@@ -371,7 +373,7 @@ files-going-done = { $count ->
    *[other] Dai { $count } file ai loro riferimenti
 }
 files-going-applying = Si danno i file ai loro riferimenti…
-files-going-source = I file della biblioteca
+files-going-source = I file
 files-going-assigned = { $count ->
     [0] Nessun file assegnato
     [one] Un file assegnato
@@ -415,7 +417,7 @@ files-export-title = { $count ->
     [many] Esporta { $count } file
    *[other] Esporta { $count } file
 }
-files-export-all-what = Ogni file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, Autore Anno - Titolo, o con il suo dove non ne ha; le cartelle della biblioteca vi diventano cartelle.
+files-export-all-what = Ogni file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, Autore Anno - Titolo, o con il suo dove non ne ha; le tue cartelle vi diventano cartelle.
 files-export-folder-what = I file della cartella vengono scritti in quella che sceglierai dopo, con i nomi dei loro riferimenti, o con il loro dove non ne hanno; le cartelle sotto di essa vi diventano cartelle.
 files-export-files-what = { $count ->
     [one] Il file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, o con il suo dove non ne ha.
@@ -457,7 +459,7 @@ files-export-all = Esporta tutti i file…
 
 ## A file shown in a side of the window (2026-10-26).
 
-files-show = Aggiungi alle schede di un progetto…
+files-show = Aggiungi alle schede di un documento…
 files-open-elsewhere = Apri in un altro programma
 
 ## The pane of a file in order (record 0161).
@@ -476,15 +478,15 @@ files-open-with-title = Apri «{ $name }» con
 files-open-with-programs = Applicazioni
 # Where a program was chosen for the type: another, or the one the system has.
 files-open-with-other = Un altro programma…
-files-open-with-system = Il programma del sistema
+files-open-with-system = Programma predefinito del sistema
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Aggiungi immagini…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [one] «{ $name }» è nella biblioteca
-    [many] { $count } immagini sono nella biblioteca
-   *[other] { $count } immagini sono nella biblioteca
+    [one] «{ $name }» è tra i file
+    [many] { $count } immagini sono tra i file
+   *[other] { $count } immagini sono tra i file
 }
 
 # One place for files, the view (ADR 0070).
@@ -498,8 +500,13 @@ files-include-subfolders = Includi le sottocartelle
 files-sort-kind = Per tipo
 # Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Usato in
-files-used-figure = Una figura in { $project }
-files-used-figures = Una figura in { $count } progetti
+files-used-figure = Un'immagine in { $project }
+files-used-figures = Un'immagine in { $count } documenti
+files-used-font = Un font in { $project }
+files-used-fonts = Un font in { $count } documenti
+# The profile of a printing press, a file a printer sent, carried by documents that are exported for that press.
+files-used-profile = Un profilo di stampa in { $project }
+files-used-profiles = Un profilo di stampa in { $count } documenti
 files-used-nowhere = Non ancora usato
 files-pixels-label = Risoluzione
 files-pixels = { $width } × { $height }
@@ -510,16 +517,45 @@ files-preview-none = Nessuna anteprima per questo tipo di file
 files-made-from = Ricavato da
 # Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
-    [one] È una figura in un progetto, che al suo posto non mostrerà nulla.
-    [many] È una figura in { $count } progetti, che al suo posto non mostreranno nulla.
-   *[other] È una figura in { $count } progetti, che al suo posto non mostreranno nulla.
+    [one] È un'immagine in un documento, che al suo posto non mostrerà nulla.
+    [many] È un'immagine in { $count } documenti, che al suo posto non mostreranno nulla.
+   *[other] È un'immagine in { $count } documenti, che al suo posto non mostreranno nulla.
+}
+# Said when a font that documents are set in is to be removed.
+files-remove-used-font = { $count ->
+    [one] Un documento è composto con questo font, e avrà un altro aspetto dove il font non è installato.
+    [many] { $count } documenti sono composti con questo font, e avranno un altro aspetto dove il font non è installato.
+   *[other] { $count } documenti sono composti con questo font, e avranno un altro aspetto dove il font non è installato.
+}
+# Said when the profile of a press is to be removed, which documents are exported for.
+files-remove-used-profile = { $count ->
+    [one] È il profilo della macchina da stampa per cui un documento è esportato, e senza di esso non si può farlo.
+    [many] È il profilo della macchina da stampa per cui { $count } documenti sono esportati, e senza di esso non si può farlo.
+   *[other] È il profilo della macchina da stampa per cui { $count } documenti sono esportati, e senza di esso non si può farlo.
+}
+
+# The same three, said where several files are to be removed.
+files-remove-many-used = { $count ->
+    [one] Fra essi ci sono immagini di un documento, che al loro posto non mostrerà nulla.
+    [many] Fra essi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
+   *[other] Fra essi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
+}
+files-remove-many-used-font = { $count ->
+    [one] Un documento è composto con un font che è fra essi, e avrà un altro aspetto dove il font non è installato.
+    [many] { $count } documenti sono composti con font che sono fra essi, e avranno un altro aspetto dove i font non sono installati.
+   *[other] { $count } documenti sono composti con font che sono fra essi, e avranno un altro aspetto dove i font non sono installati.
+}
+files-remove-many-used-profile = { $count ->
+    [one] Fra essi c'è il profilo della macchina da stampa per cui un documento è esportato, e senza di esso non si può farlo.
+    [many] Fra essi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati, e senza di essi non si può farlo.
+   *[other] Fra essi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati, e senza di essi non si può farlo.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copie ricavate da questo file
 
 # Files by their references, named on request, and a menu of documents for the tabs.
-files-tabs-no-project = Nessun progetto a cui aggiungerlo
+files-tabs-no-project = Nessun documento a cui aggiungerlo
 files-added-to-tabs = Aggiunto alle schede di { $project }
 files-already-in-tabs = Già nelle schede di { $project }
 files-show-tabs = Mostra
@@ -562,9 +598,9 @@ files-make-smaller = Riduci…
 files-smaller-title = Riduci «{ $name }»
 # Under the title of the dialog.
 files-smaller-beside = Viene creato un nuovo file accanto a questo.
-files-smaller-resolution = Risoluzione, in punti per pollice
+files-smaller-resolution = Risoluzione (dpi)
 # Of the resolution and of the colour: the images as they are.
-files-smaller-as-it-is = Com'è
+files-smaller-as-it-is = Invariata
 # How good the JPEG of each image is made.
 files-smaller-quality = Qualità
 files-smaller-high = Alta
@@ -632,16 +668,16 @@ files-without-reading = Lettura…
 files-without-nothing = Non contiene nulla che si possa togliere.
 # The kinds of things a PDF holds besides its pages, each with a box.
 files-without-kind-comments = Commenti e segni
-files-without-kind-repeated = Immagini ripetute sulle pagine
+files-without-kind-repeated = Immagini ripetute
 files-without-kind-links = Collegamenti
 files-without-kind-bookmarks = Segnalibri
 files-without-kind-attached = File allegati
 files-without-kind-forms = Moduli
 files-without-kind-scripts = Script
 files-without-kind-thumbnails = Miniature
-files-without-kind-about = Ciò che il file dice di sé
-files-without-kind-programs = Ciò che i programmi hanno lasciato per sé
-files-without-kind-unseen = Le parole sotto una scansione
+files-without-kind-about = Metadati
+files-without-kind-programs = Dati dei programmi
+files-without-kind-unseen = Strato di testo nascosto
 # How many of each kind there are.
 files-without-count-comments = { $count ->
     [one] 1 commento
@@ -697,7 +733,7 @@ files-without-on-pages = { $count ->
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = Un'immagine di { $width } × { $height }
 files-without-signed = Il PDF è firmato; la copia no.
-files-without-filled = Ciò che è stato compilato se ne va con il modulo.
+files-without-filled = I valori compilati se ne vanno con i moduli.
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = Circa { $before } → { $after }
 files-without-go = Crea la copia
@@ -831,9 +867,9 @@ files-columns = Colonne
 files-sort-folder = Per cartella
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
-files-thing-show = Mostra che cosa contiene
-files-thing-hide = Nascondi che cosa contiene
-files-thing-show-page = Mostra dove sta nella pagina
+files-thing-show = Mostra gli elementi
+files-thing-hide = Nascondi gli elementi
+files-thing-show-page = Mostra nella pagina
 files-thing-page = Pagina { $page }
 files-thing-more = { $count ->
     [one] e 1 altro
@@ -842,7 +878,7 @@ files-thing-more = { $count ->
 }
 files-thing-none = Non se n'è potuto leggere nulla.
 files-thing-untitled = Senza nome
-files-thing-empty = Niente di scritto dentro
+files-thing-empty = Vuoto
 # The kinds of comments and markings.
 files-thing-note = Nota
 files-thing-highlight = Evidenziazione
@@ -858,7 +894,7 @@ files-thing-marking = Segno
 files-thing-to-page = Alla pagina { $page }
 files-thing-to-named = A «{ $name }» nel file
 files-thing-to-file = Al file { $name }
-files-thing-to-nowhere = Non porta a nulla che si possa dire
+files-thing-to-nowhere = Destinazione sconosciuta
 # Where a script runs.
 files-thing-runs-opening = Quando il file si apre
 files-thing-runs-name = Con il nome «{ $name }»
