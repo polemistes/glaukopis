@@ -15,7 +15,7 @@ packages-size = { $size } MB
 packages-none-offered = サーバーはこの種類の言語を提供していません。
 # $server is the address of the server, or a folder.
 packages-server = { $server }から
-packages-server-label = 言語をインポートするサーバー：アドレスまたはフォルダー
+packages-server-label = サーバーまたはフォルダー
 packages-server-change = 変更
 # $count is how many languages; $names their names, joined.
 packages-imported = { $name }をインポートしました。

@@ -8,7 +8,7 @@ core-found-same-key = 同じ引用キー
 core-found-earlier-key = 以前の引用キー
 core-found-same-doi = 同じDOI
 core-found-same-isbn = 同じISBN
-core-found-alike-in-all = 作品を見分ける点がすべて一致
+core-found-alike-in-all = 詳細がすべて一致
 core-found-same-doi-other-title = DOIが同じで、タイトルが異なる
 core-found-same-isbn-other-title = ISBNが同じで、タイトルが異なる
 core-found-same-title-author-year = タイトル・著者・年が同じ
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }、年が異なる
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year }、{ $name }は{ $people }の作品の編者または訳者
 core-found-name-like = { $year }、名前が{ $people }に似ている
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = 直前に引用された作品：{ $why }

@@ -47,20 +47,20 @@ core-library-collection-in-itself = コレクションをそれ自身の中に�
 
 ## The files of references.
 
-core-library-not-in-library = 「{ $path }」はライブラリ内のパスではありません
+core-library-not-in-library = 「{ $path }」はファイルの中のパスではありません
 core-library-not-a-file = { $path }はファイルではありません
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = ライブラリのファイル
+core-library-the-file-of-library = ファイル
 core-library-the-folder = フォルダー
 core-library-needs-name = 名前が必要です。
 core-library-name-too-long = その名前は長すぎます。
 core-library-folder-in-itself = フォルダーをそれ自身の中に入れることはできません。
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = ファイルを文献に割り当てられませんでした。そのファイルはもうライブラリのファイルの中にありません。
-core-library-assign-reference-gone = 「{ $name }」を文献に割り当てられませんでした。その文献はもうライブラリにありません。
-core-library-assign-stored-gone = 「{ $name }」を文献に割り当てられませんでした。ファイルはもう、ライブラリが保管している場所（{ $path }）にありません。
+core-library-assign-file-gone = ファイルを文献に割り当てられませんでした。そのファイルはもうファイルの中にありません。
+core-library-assign-reference-gone = 「{ $name }」を文献に割り当てられませんでした。その文献はもうありません。
+core-library-assign-stored-gone = 「{ $name }」を文献に割り当てられませんでした。ファイルはもう、保管されていた場所（{ $path }）にありません。
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path }には、UTF-8でない文字が含まれています。別のエンコーディングで保存するエディターが書き込むような文字です。これらは�として読み取られ、そのまま書き込まれます。元のままのファイルは、同じフォルダーに{ $aside }として残してあります。
 
@@ -68,9 +68,9 @@ core-library-not-utf8 = { $path }には、UTF-8でない文字が含まれてい
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = この種別のファイルは小さく表示されません
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = 「{ $name }」をライブラリに収められませんでした。ファイルが見つかりません。
+core-library-picture-missing = 「{ $name }」をファイルに収められませんでした。元のファイルが見つかりません。
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = 「{ $name }」をライブラリに収められませんでした。ファイルの中身が、もとの画像ではありません。
+core-library-picture-not-itself = 「{ $name }」をファイルに収められませんでした。ファイルの中身が、もとの画像ではありません。
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = 一つのファイルに付けられるブックマークは{ $most }個までです。
 core-library-bookmark-no-place = ブックマークはファイルのページに付ける必要があります。

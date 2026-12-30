@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = 行
+ocr-numbers-of-pages = ページ
 ocr-no-headings = 見出しが見つかりませんでした。ページを要素にします。
 ocr-kind-picture = 画像
 
@@ -30,7 +32,7 @@ ocr-child-not-started = 「{ $file }」を読み取れませんでした。読�
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = このPDFは保護されているため、検索可能にできません。テキストをマップとしてプロジェクトに取り込むことはできます。
+ocr-searchable-locked = このPDFは保護されているため、検索可能にできません。テキストを要素として文書に取り込むことはできます。
 ocr-searchable-unreadable = PDFを検索可能にできませんでした：{ $message }
 ocr-not-whole = 作成したものを完全に読み戻せなかったため、保存しませんでした。
 

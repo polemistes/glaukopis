@@ -1,11 +1,11 @@
 # A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = マップ
+diagram-map = ダイアグラム
 diagram-idea = 名前
 diagram-new-here = ここに新しい要素
 diagram-open-as-map = 中に入る
-diagram-show-all = マップ全体を表示
-diagram-tidy = マップ全体を整理
+diagram-show-all = ダイアグラム全体を表示
+diagram-tidy = ダイアグラム全体を整理
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter }で選択中の要素の後に要素を追加 · { $alt }+{ $shift }+{ $enter }でその下に追加 · ダブルクリックで書く
 diagram-hint-linking = 関連付ける要素をクリックするか、矢印キーで移動して{ $enter }を押します · { $esc }でやめる
@@ -30,7 +30,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = ここに貼り付け
 diagram-nothing-copied = まだ何もコピーしていません
-diagram-pasted-elsewhere = コピーしたものは別のプロジェクトのものなので、ここには貼り付けられません
+diagram-pasted-elsewhere = コピーしたものは別の文書のものなので、ここには貼り付けられません
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 
@@ -51,4 +51,4 @@ diagram-saved = ダイアグラムを「{ $name }」として保存しました
 diagram-saved-size = ダイアグラムを「{ $name }」として保存しました（{ $width } × { $height }ピクセル）
 diagram-saved-no-fonts = フォントをファイルに入れられませんでした。開いた人の手元のフォントで表示されます。
 diagram-save-failed = ダイアグラムを保存できませんでした
-diagram-too-large-for-image = マップが大きすぎて画像にできません。SVGとして保存してください。
+diagram-too-large-for-image = ダイアグラムが大きすぎて画像にできません。SVGとして保存してください。

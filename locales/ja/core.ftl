@@ -92,3 +92,6 @@ core-data-move-failed = すべて{ $from }に残ります。{ $to }に移動で�
 # A file of the data folder that is not whole where it was copied to.
 core-data-not-copied = { $path }は完全にはコピーされませんでした。
 core-data-inside = { $to }が{ $from }の中にあるか、{ $from }が{ $to }の中にあります。
+
+# Said in place of the window where the data folder was written by a later version than this one. Glaukopis then ends, with nothing changed.
+core-data-later = データフォルダーは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。

@@ -14,13 +14,13 @@ core-sharing-newer = サーバーがこのバージョンのGlaukopisより新�
 
 ## What the server refuses, by its kind.
 
-core-sharing-no-room = このプロジェクトはもうサーバーにありません。
-core-sharing-not-admitted = サーバーはこのプロジェクトのコピーをもう受け付けません。
-core-sharing-not-owner = これができるのはプロジェクトを共有した人だけです。
+core-sharing-no-room = この文書はもうサーバーにありません。
+core-sharing-not-admitted = サーバーはこの文書のコピーをもう受け付けません。
+core-sharing-not-owner = これができるのは所有者だけです。
 core-sharing-bad-code = コードが無効です。打ち間違い、使用済み、取り消し、期限切れのいずれかです。
-core-sharing-exists = このプロジェクトはすでにサーバーにあります。
-core-sharing-full = サーバーに保存できるプロジェクトの数が上限に達しています。
-core-sharing-password-asked = このサーバーでプロジェクトを共有するにはパスワードが必要です。
+core-sharing-exists = この文書はすでにサーバーにあります。
+core-sharing-full = サーバーに保存できる文書の数が上限に達しています。
+core-sharing-password-asked = このサーバーで文書を共有するにはパスワードが必要です。
 core-sharing-password-wrong = サーバーが求めるパスワードと違います。
 core-sharing-too-many = ここからの試行が多すぎます。10分後にもう一度試してください。
 core-sharing-no-file = サーバーにその画像はありません。
@@ -29,8 +29,8 @@ core-sharing-server-error = { $host }がエラーを返しました。
 ## What the server says in its own words, which are English, where the
 ## application knows them.
 
-core-sharing-no-name = プロジェクトに名前がありません。
-core-sharing-bad-id = プロジェクトのIDがサーバーで使えるものではありません。
+core-sharing-no-name = 文書に名前がありません。
+core-sharing-bad-id = 文書のIDがサーバーで使えるものではありません。
 core-sharing-many-invitations = 未使用の招待がすでに50件あります。いくつか取り消してください。
 core-sharing-no-collaborator = そのような共同作業者はいません。
 core-sharing-not-whole = ファイルが完全には届きませんでした。
@@ -38,7 +38,7 @@ core-sharing-bad-file-name = ファイルの名前は、その中身のSHA-256�
 core-sharing-not-as-named = 送られたものは、その名前が示すものではありません。SHA-256が違います。
 # The most is in the server's words: "25 MB".
 core-sharing-file-too-large = ファイルがこのサーバーで受け付ける大きさを超えています。一つのファイルは{ $most }までです。
-core-sharing-project-full = ファイルを置く余地がありません。このサーバーでは、一つのプロジェクトのファイルは合わせて{ $most }までです。
+core-sharing-project-full = ファイルを置く余地がありません。このサーバーでは、一つの文書のファイルは合わせて{ $most }までです。
 
 ## What the server refuses of the synchronization of a writer's own
 ## devices, which it keeps together as what it calls a home.
@@ -57,6 +57,7 @@ core-sharing-bad-document = 文書のIDがサーバーで使えるものでは�
 core-sharing-many-documents = これらのデバイスの文書は、サーバーが保てる数に達しています。
 core-sharing-not-an-exchange = サーバーは送られたものを読み取れませんでした。
 core-sharing-unreadable-change = 送られた変更を読み取れませんでした。
+core-sharing-document-too-large = 文書、文献、またはファイルが、このサーバーの保存できる大きさを超えます。
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = ファイルを置く余地がありません。このサーバーでは、同期するファイルは合わせて{ $most }までです。
 
@@ -65,12 +66,16 @@ core-sharing-home-files-full = ファイルを置く余地がありません。�
 core-sharing-picture-too-large = { $host }はこれほど大きな画像を受け付けません。
 core-sharing-picture-larger = ある画像が{ $host }で受け付ける大きさ（{ $most }MBまで）を超えているため、ほかの人に届きません。
 core-sharing-picture-not-sent = 画像を送れませんでした：{ $error }。
-core-sharing-picture-says = 作成された場所、時期、機器の情報を含む画像は送られませんでした：{ $name }。
+core-sharing-picture-says = メタデータを含む画像は送られませんでした：{ $name }。
 core-sharing-picture-not-fetched = 画像を取得できませんでした：{ $error }。
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = { $host }から受け取った画像が、一覧にあったものと違います。途中で、または保存されている場所で壊れました。
+core-sharing-picture-not-as-listed = { $host }から受け取ったファイルが、一覧にあったものと違います。途中で、または保存されている場所で壊れました。
+# The fonts that a document has with it. $name: the name of the file.
+core-sharing-font-larger = フォント「{ $name }」は{ $host }が受け付ける大きさ（{ $most } MBまで）を超えているため、ほかの人には届きません。
+core-sharing-font-not-sent = フォント「{ $name }」を送れませんでした：{ $error }。
+core-sharing-font-not-fetched = フォント「{ $name }」を取得できませんでした：{ $error }。
 
 ## Publishing and joining.
 
-core-sharing-shared-already = このプロジェクトはすでに共有されています。
+core-sharing-shared-already = この文書はすでに共有されています。
 core-sharing-own-code = このコードは、このコンピューターから共有している「{ $name }」のものです。すでに手元にあります。

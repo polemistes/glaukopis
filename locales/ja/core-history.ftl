@@ -4,7 +4,7 @@
 core-history-not-history = { $path }はGlaukopisが保存した履歴ではありません。
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = 読み込んだ後に履歴が変わりました。もう一度試してください。
-core-history-none = このプロジェクトは履歴を保存していません。
+core-history-none = この文書は履歴を保存していません。
 
 ## What was not found, shown after "not found: ".
 

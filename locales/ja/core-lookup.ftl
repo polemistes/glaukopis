@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Siktの図書館目録のレコードを含みます�
 core-lookup-crossref-for-book = Crossref（書籍）
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others }、{ $last }
 core-lookup-unreadable = { $service }から読み取れない応答がありました
 core-lookup-not-preprints = { $service }からの応答はプレプリントの一覧ではありませんでした
 core-lookup-not-articles = { $service }からの応答は論文の一覧ではありませんでした
@@ -44,8 +47,8 @@ core-lookup-book-not-fetched = Crossrefにある書籍の情報を取得でき�
 core-lookup-chapter-author = Crossrefには章の著者が示されていません。書籍の著者を章の著者として入力しました。
 core-lookup-chapter-not-found = Crossrefにある書籍の各部分の中に、この章は見つかりませんでした。章のページと著者はそこから取っていません。
 core-lookup-group-name = 「{ $name }」は個人名「{ $family }, { $given }」として示されていましたが、団体名として扱いました。
-core-lookup-kind-none = レコードに出版物の種類が示されていません。「misc」として入力したので、正しい種別を選んでください。
-core-lookup-kind = レコードでは出版物の種類が「{ $kind }」となっています。「misc」として入力したので、正しい種別を選んでください。
+core-lookup-kind-none = レコードに出版物の種別がありません。「misc」として入力したので、正しい種別を選んでください。
+core-lookup-kind = レコードの出版物の種別は「{ $kind }」です。「misc」として入力したので、正しい種別を選んでください。
 core-lookup-publisher-capitals = 出版社名が大文字で「{ $publisher }」となっていたので、「{ $mended }」と書き直しました。
 core-lookup-no-creators = レコードに著者も編者も示されていません。
 core-lookup-title-capitals = タイトルが大文字だったので小文字にしました。固有名詞の頭文字が大文字になっているか確認してください。

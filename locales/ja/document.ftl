@@ -8,12 +8,18 @@ document-abstract = 要旨
 document-keywords = キーワード
 # Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = 脚本
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = つづく
+document-continued = つづき
 document-bibliography = 参考文献
 document-references = 参考文献
 document-works-cited = 引用文献
 document-references-and-notes = 注および参考文献
 document-contents = 目次
 document-figure = 図
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = 続きは p.
+document-continued-from = 承前 p.
 document-fig = 図
 document-figures = 図
 document-table = 表
@@ -53,6 +59,7 @@ document-sample-argues = は異なる見解を示している。
 document-edited-by = {"{}"} 編
 document-translated-by = {"{}"} 訳
 document-edited-and-translated-by = {"{}"} 編訳
+document-illustrated-by = {"{}"} 絵
 # Between the names of the editors or the translators in the title block,
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ・
@@ -62,6 +69,31 @@ document-names-last = ・
 document-poem = 詩
 document-act = 幕
 document-scene = 場
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = 日時
+document-where = 場所
+document-details = 詳細
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = 表紙
+document-back = 裏表紙
+document-flap = 折り込み
 # The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = 見開き
 document-article = 記事
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = 項
+document-subsubsection = 目
+document-slide = スライド
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = タイトル
+document-subtitle = サブタイトル
+document-author = 著者
+document-affiliation = 所属
+document-email = メールアドレス
+document-sender = 差出人
+document-date = 日付
+document-heading = 見出し
+document-page-number = ページ番号
