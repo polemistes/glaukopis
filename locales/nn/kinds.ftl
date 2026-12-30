@@ -1,16 +1,19 @@
 # The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = Type
-kinds-title = Typar av element
-kinds-subtitle = Kva elementa i dette prosjektet kan vere: så mange typar som arbeidet treng, kvar med ein farge.
-kinds-new = Ny type
-kinds-new-ellipsis = Ny type …
-kinds-change = Endre typen
-kinds-manage = Typane i dette prosjektet …
+kinds-kind = Merkelapp
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: slik det står
+kinds-title = Merkelappar
+kinds-subtitle = Eigne merkelappar for elementa i dette dokumentet, kvar med ein farge. Dei endrar ikkje noko som blir skrive ut.
+kinds-new = Ny merkelapp
+kinds-new-ellipsis = Ny merkelapp …
+kinds-change = Endre merkelappen
+kinds-manage = Merkelappane i dette dokumentet …
 kinds-none-of-them = Ingen
-kinds-none = Ingen typar enno. Ein type er eit namn og ein farge: person, stad, hending, kjelde, argument, det arbeidet treng.
+kinds-none = Ingen merkelappar enno. Ein merkelapp er eit eige namn og ein farge for element: ein person, ein stad, ein idé.
 kinds-name = Namn
-kinds-name-taken = Det finst alt ein type med det namnet.
+kinds-name-taken = Det finst alt ein merkelapp med det namnet.
 kinds-colour = Farge
 kinds-colour-teal = Blågrøn
 kinds-colour-amber = Rav
@@ -22,17 +25,17 @@ kinds-colour-rust = Rust
 kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Plomme
-kinds-template = Tekst å byrje med
-kinds-template-hint = Eit element utan tekst som får denne typen, byrjar med desse linjene, eitt avsnitt kvar.
-kinds-begins = Eit element av denne typen blir skrive i
+kinds-template = Starttekst
+kinds-template-hint = Eit element utan tekst som får denne merkelappen, byrjar med desse linjene, eitt avsnitt kvar.
+kinds-begins = Slag avsnitt
 kinds-create = Opprett
 kinds-elements = { $count ->
     [one] { $count } element
    *[other] { $count } element
 }
-kinds-delete-title = Slette typen «{ $name }»?
+kinds-delete-title = Slette merkelappen «{ $name }»?
 kinds-delete-message = { $count ->
-    [0] Ingen element er av den.
-    [one] Det eine elementet som er av den, blir utan type.
-   *[other] Dei { $count } elementa som er av den, blir utan type.
+    [0] Ingen element har denne merkelappen.
+    [one] Det eine elementet med denne merkelappen blir utan.
+   *[other] Dei { $count } elementa med denne merkelappen blir utan.
 }

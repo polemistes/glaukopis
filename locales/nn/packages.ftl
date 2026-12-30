@@ -15,7 +15,7 @@ packages-size = { $size } MB
 packages-none-offered = Tenaren tilbyr ingen språk av dette slaget.
 # $server is the address of the server, or a folder.
 packages-server = Frå { $server }
-packages-server-label = Tenaren språka blir importerte frå: ei adresse eller ei mappe
+packages-server-label = Tenar eller mappe
 packages-server-change = Endre
 # $count is how many languages; $names their names, joined.
 packages-imported = { $name } er importert.
