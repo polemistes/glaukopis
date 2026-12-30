@@ -8,12 +8,18 @@ document-abstract = Abstract
 document-keywords = Parole chiave
 # Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = Scritto da
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = SEGUE
+document-continued = CONT.
 document-bibliography = Bibliografia
 document-references = Riferimenti bibliografici
 document-works-cited = Opere citate
 document-references-and-notes = Riferimenti bibliografici e note
 document-contents = Indice
 document-figure = Figura
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = Continua a pagina
+document-continued-from = Segue da pagina
 document-fig = Fig.
 document-figures = Figure
 document-table = Tabella
@@ -53,6 +59,7 @@ document-sample-argues = sostiene il contrario.
 document-edited-by = A cura di {"{}"}
 document-translated-by = Traduzione di {"{}"}
 document-edited-and-translated-by = Traduzione e cura di {"{}"}
+document-illustrated-by = Illustrazioni di {"{}"}
 # Between the names of the editors or the translators in the title block,
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
@@ -62,6 +69,31 @@ document-names-last = {" "}e{" "}
 document-poem = Poesia
 document-act = Atto
 document-scene = Scena
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = Quando
+document-where = Dove
+document-details = Dettagli
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = Fronte
+document-back = Retro
+document-flap = Risvolto
 # The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = Doppia pagina
 document-article = Articolo
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = Sottosezione
+document-subsubsection = Sotto-sottosezione
+document-slide = Diapositiva
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Titolo
+document-subtitle = Sottotitolo
+document-author = Autore
+document-affiliation = Affiliazione
+document-email = E-mail
+document-sender = Mittente
+document-date = Data
+document-heading = Titoletto
+document-page-number = Numero di pagina
