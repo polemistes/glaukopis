@@ -28,7 +28,7 @@ ocr-searchable-locked = O PDF está protegido, e não pode tornar-se pesquisáve
 ocr-searchable-unreadable = Não foi possível tornar o PDF pesquisável: { $message }
 ocr-not-whole = o que se fez não se leu de volta inteiro, e não foi guardado.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Não foi possível ler a página { $page }: { $message }
 ocr-remark-more-failed = { $count ->
@@ -59,3 +59,5 @@ ocr-remark-counts = { $read ->
 # Stands in the element in the place of a page that could not be read.
 ocr-page-failed-line = [Não foi possível ler esta página: { $message }]
 ocr-why-no-tesseract = O Tesseract, que lê texto em imagens, não está instalado.
+
+## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.

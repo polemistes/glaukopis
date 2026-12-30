@@ -31,7 +31,7 @@ found-nothing-not-looked = Não resta neste mapa nenhuma citação encontrada. O
 found-list-label = O que há por percorrer
 found-untitled = Sem título
 found-in-a-note = Numa nota
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = Em «{ $element }»
 found-in-note-of = Numa nota de «{ $element }»
 # Set small and high after the words a note stands after.
@@ -124,3 +124,5 @@ found-work-may-be = Pode ser
 found-work-another = Outra…
 found-work-find = Procurá-la…
 found-work-add = Acrescentá-la à biblioteca
+
+## Fewer words, stage 2 (agent "chrome")

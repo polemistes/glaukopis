@@ -8,6 +8,8 @@ ui-working = A trabalhar
 ui-dismiss = Fechar
 ui-no-backend = O Glaukopis tem de correr como aplicação, não num navegador.
 
+## Colours, wherever one is chosen.
+
 # Asked where a window in which something is written is closed otherwise than by its own buttons.
 ui-leave-title = Sair sem guardar?
 ui-leave-confirm = Sair

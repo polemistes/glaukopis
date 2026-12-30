@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Largura
 figures-width-third = Um terço
 figures-width-half = Metade
@@ -17,7 +16,7 @@ figures-choose-picture = Uma imagem
 # What the files that can be chosen there are called.
 figures-picture-files = Imagens
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Não foi possível acrescentar a imagem
 figures-picture-not-kept = Não foi possível guardar o que se disse da imagem
@@ -27,7 +26,7 @@ figures-picture-not-kept = Não foi possível guardar o que se disse da imagem
 figures-stands = Fica
 figures-stands-in-row = ao lado de outras, numa fila
 figures-stands-alone = Sozinha de novo
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Onde fica a { $kind ->
         [figure] figura
         [table] tabela
@@ -37,6 +36,7 @@ figures-side-left = À esquerda
 figures-side-middle = Ao meio
 figures-side-right = À direita
 figures-text = Texto
+# The kind as above.
 figures-flows-where = Se o texto corre à volta da { $kind ->
         [figure] figura
         [table] tabela
@@ -84,7 +84,7 @@ figures-sign-arrow = Seta
 figures-sign-infinity = Infinito
 figures-sign-words = Palavras dentro de uma fórmula
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Mostrada como
 figures-form-full = A palavra e o número
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Uma figura de que nada se diz
 figures-targets-table-unsaid = Uma tabela de que nada se diz
 figures-targets-no-match = Nada no documento responde a estas palavras.
 figures-targets-none = Ainda não há para que remeter: nenhuma figura, nenhuma tabela, nenhuma equação numerada, nenhuma parte com nome.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

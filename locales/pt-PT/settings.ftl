@@ -27,6 +27,8 @@ settings-text-size = Tamanho do seu texto
 settings-interface-size = Tamanho da interface
 # A line of text in the size chosen, which shows the face of the letters; a
 # line of Homer's Greek follows it.
+# A sentence with every letter of the language's alphabet (a pangram), set in
+# the size and the font chosen; where no good pangram is known, the alphabet.
 settings-sample = Canta, ó deusa, a cólera de Aquiles, o Pelida
 
 ## New documents
@@ -64,3 +66,9 @@ settings-language = Língua
 settings-language-interface = A interface
 settings-language-system = Como o sistema ({ $language })
 settings-language-texts = Língua dos novos textos
+
+## The log of the runs.
+
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
+
+## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

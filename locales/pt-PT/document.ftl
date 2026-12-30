@@ -31,11 +31,19 @@ document-reference-not-found = [referência não encontrada]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [A imagem não está aqui: {"{}"}]
 document-the-file = o ficheiro
+# What a document is divided into, as it stands before a number, "Chapter 3",
+# and as an element that is one is called. A document type says which of them
+# its documents have: a part, of a book that is in parts, holds chapters, and
+# a chapter sections.
 document-part = Parte
 document-chapter = Capítulo
 document-section = Secção
+# What stands before the letter of an appendix, "Appendix A".
 document-appendix = Apêndice
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = ver
 document-sample-argues = defende o contrário.
+
+## The contributors: the lines of the editors, the translators and the illustrators on the title
+## page; the braces stand for their names.

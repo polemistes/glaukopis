@@ -34,6 +34,10 @@ io-backing-up = ao fazer uma cópia de segurança de { $path }
 io-storing = ao guardar { $path }
 io-no-directory = { $path } não está dentro de uma pasta
 
+## A file of the application's own that could not be read: it is set aside,
+## under its name with the time added, and the application goes on without
+## it. Shown at the foot of the window.
+
 ## The network.
 
 network-timeout = { $host } não respondeu a tempo
@@ -49,3 +53,9 @@ network-method = { $method } não é uma forma de pedir que aqui se use
 
 core-in-use-title = O Glaukopis já está aberto
 core-in-use = O Glaukopis já está aberto, a trabalhar em { $path }. Só um pode trabalhar aí de cada vez, para que nenhum escreva por cima do que o outro escreveu. Continue no que está aberto.
+
+## When the application cannot start: its data cannot be made or read.
+
+## When something goes wrong inside Glaukopis itself.
+
+## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

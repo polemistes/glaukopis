@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Partilhar este projeto
 sharing-lead = Outros podem então trabalhar no projeto consigo, ao mesmo tempo, através de um servidor. Fica também no seu computador, e pode trabalhar-se nele sem o servidor.
@@ -18,7 +18,7 @@ sharing-share-failed = Não foi possível partilhar o projeto.
 ## While it is shared
 
 sharing-shared-title = Projeto partilhado
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Através de { $server }
 sharing-connected = Ligado. O que se escreve fica logo com os outros.
 sharing-connecting = A ligar…
@@ -31,7 +31,7 @@ sharing-invite = Convidar
 sharing-code-label = Código de convite
 sharing-copy = Copiar o convite
 sharing-copied-button = Copiado
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Envie-o a quem convida, que escolhe { $join } e escreve o servidor e o código. É { $expires }.
 sharing-make-code = Criar um código de convite
@@ -66,7 +66,7 @@ sharing-used = { $count ->
    *[other] usado { $count } vezes
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Junte-se a «{ $project }» no Glaukopis: escolha «{ $join }» e escreva
 sharing-invitation-server = Servidor: { $server }
 sharing-invitation-code = Código: { $code }
@@ -76,7 +76,7 @@ sharing-invite-failed = Não foi possível criar o convite
 sharing-copy-failed = Não foi possível copiar o convite
 sharing-withdraw-failed = Não foi possível retirar o convite
 
-## Who has the project
+## Who has the document
 
 sharing-who = Quem tem o projeto
 sharing-list-unreachable = A lista está no servidor, a que não é possível chegar.
@@ -96,7 +96,7 @@ sharing-remove-failed = Não foi possível remover { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = O dono
 sharing-name-member = Um colaborador
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Presentes: { $names }
 sharing-is-here = { $name } está aqui
 
@@ -118,7 +118,7 @@ sharing-end-here = Terminar aqui
 sharing-keep = Continuar a partilhar
 sharing-end-failed = Não foi possível terminar a partilha
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Juntar-se a um projeto partilhado
 sharing-join-about = Com o servidor e o código que lhe enviaram

@@ -287,7 +287,7 @@ library-not-done = Não foi possível fazer isso
 ## Collections.
 
 library-collections = Coleções
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Citada em
 library-not-cited = Não é citada em nenhum projeto.
 library-cited-reading = A ler os projetos…
@@ -322,11 +322,11 @@ library-collection-count = { $count ->
    *[other] { $count } coleções
 }
 
-## A map of the library, or of a collection: a new project.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Um mapa da biblioteca
 library-map-title-collection = Um mapa de uma coleção
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = A biblioteca
 library-map-name = Nome
 library-map-name-hint = O nome do projeto, do seu mapa, e do elemento no centro do mapa.
@@ -498,3 +498,11 @@ library-notes-carried = A referência veio com o projeto, e não está na biblio
 library-notes-kept = Guardada com a referência na biblioteca. Acompanha um projeto que cite a obra.
 library-notes-unread = Não foi possível ler as suas notas
 library-notes-unsaved = Não foi possível guardar a sua nota
+
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
+
+## The columns of the library, which can be dragged wider or narrower.
+
+## Fewer words, stage 2 (agent "chrome")
+
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

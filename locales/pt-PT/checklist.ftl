@@ -21,3 +21,7 @@ checklist-unplaced = { $count ->
     [many] O modelo não faz capa: { $count } elementos de um tipo de capa não se imprimem.
    *[other] O modelo não faz capa: { $count } elementos de um tipo de capa não se imprimem.
 }
+
+## What the type asks of the front page.
+
+## The order of the tree: what is said of the parts, and never mended.

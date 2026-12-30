@@ -1,5 +1,5 @@
-# Documents that are brought in, each to become a map (ADR 0012), in
-# English. See locales/README.md.
+# Files that are brought in, each to become a tree of elements under
+# the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
 documents-choose = Um documento a trazer
 documents-filter = Documentos
@@ -9,10 +9,12 @@ documents-reading = A ler { $file }…
 documents-no-pandoc = Os documentos deste tipo são lidos pelo Pandoc, que não está instalado ou não foi encontrado. Onde ele está pode dizer-se nas definições.
 documents-unread = Não foi possível ler o ficheiro.
 documents-title = Título
-# What a project made of a document is called when the document has no title.
+# What a document made of a file is called when the file has no title.
 documents-untitled = Sem título
 
-## What the document holds, under the number of each.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+## What the file holds, under the number of each.
 
 documents-parts = { $count ->
     [one] Parte
@@ -45,7 +47,7 @@ documents-equations = { $count ->
    *[other] Equações
 }
 
-## How often the document cites works of the library, and works the library does not have.
+## How often the file cites works of the library, and works the library does not have.
 
 documents-cited-in-library = Obras da biblioteca são citadas { $cited ->
         [1] uma vez
@@ -83,9 +85,11 @@ documents-found-some-made = Encontraram-se { $count } citações, { $made } dela
 documents-at-once = Fazer desde já citações das que o Zotero fez de obras que a biblioteca tem
 documents-go-through-project = Percorrer as citações quando o projeto se fizer
 
-## Making the map.
+## Making the elements.
 
-# Over what the one who brings the document in should know of it.
+# Over what the one who brings the file in should know of it.
 documents-to-know = A saber
 documents-making = A fazer o mapa…
 documents-make-project = Fazer o projeto
+
+## What an element inherits as a document

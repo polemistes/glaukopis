@@ -75,3 +75,19 @@ keys-writing-redo = Refazer
 keys-writing-redo-y = Refazer
 keys-library-find = Procurar na biblioteca
 keys-library-new = Uma nova referência
+
+## The sides (stage 4 of the list, the path and the window as it was left)
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## The settings in plain words, stage 4: the keys of the kinds
+
+## A file shown in a side of the window (2026-10-26).
+
+## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
+
+## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
+
+## A file shown in a side: how large it is.
+
+## The pages of a document in a side (the new typesetting, step 8).
