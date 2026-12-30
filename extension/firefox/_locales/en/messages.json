@@ -1,5 +1,5 @@
 {
-  "name": { "message": "Glaukopis Snippets" },
+  "name": { "message": "Glaukopis" },
   "description": {
     "message": "Sends pages, selections and images to Glaukopis, with where they came from."
   },
@@ -26,7 +26,7 @@
   "reasonNoArea": { "message": "No part of this page has been marked yet." },
   "reasonNoImage": { "message": "The image could not be read." },
   "reasonTooLarge": { "message": "It is too large." },
-  "reasonNotAPicture": { "message": "The picture could not be read." },
+  "reasonNotAPicture": { "message": "The image could not be read." },
   "reasonNotUnderstood": { "message": "Glaukopis did not understand what it was given." },
   "reasonNotWritten": { "message": "Glaukopis could not keep it." }
 }

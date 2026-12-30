@@ -1,4 +1,4 @@
-# Glaukopis Snippets, the plugin for Firefox
+# Glaukopis, the plugin for Firefox
 
 The plugin adds what turns up while reading on the web to Snippets in
 Glaukopis, with where it came from: the page's address and title, when, and
@@ -90,7 +90,7 @@ letters of its own menus, which differ with its language (Alt+Shift+P opens
 its menu of profiles), so no key of the plugin is of that family any more:
 1.0.2, signed on 2026-11-17, has Ctrl+Alt+N and Ctrl+Alt+P, and is the one
 that is offered. 1.0.3 has the second version of the owl for its icon and
-was never signed. 1.1.0, *Glaukopis Snippets*, adds what a page says of
+was never signed. 1.1.0, called *Glaukopis* and no more, adds what a page says of
 itself, the address back to words selected, an image's address and
 caption, the same part again (Ctrl+Alt+A; Ctrl+Alt+R, which suggested
 itself, is Firefox's own key for the reader view) and the page whole with
