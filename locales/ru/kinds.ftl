@@ -1,16 +1,19 @@
 # The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = Вид
-kinds-title = Виды элементов
-kinds-subtitle = Чем могут быть элементы этого проекта: столько видов, сколько нужно работе, каждый со своим цветом.
-kinds-new = Новый вид
-kinds-new-ellipsis = Новый вид…
-kinds-change = Изменить вид
-kinds-manage = Виды этого проекта…
+kinds-kind = Метка
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: по месту, где стоит
+kinds-title = Метки
+kinds-subtitle = Ваши собственные метки для элементов этого документа, каждая со своим цветом. На печать они не влияют.
+kinds-new = Новая метка
+kinds-new-ellipsis = Новая метка…
+kinds-change = Изменить метку
+kinds-manage = Метки этого документа…
 kinds-none-of-them = Никакой
-kinds-none = Видов пока нет. Вид — это название и цвет: персонаж, место, событие, источник, аргумент — что нужно работе.
+kinds-none = Меток пока нет. Метка — это название и цвет, которые вы сами даёте элементам: персонаж, место, мысль.
 kinds-name = Название
-kinds-name-taken = Вид с таким названием уже есть.
+kinds-name-taken = Метка с таким названием уже есть.
 kinds-colour = Цвет
 kinds-colour-teal = Бирюзовый
 kinds-colour-amber = Янтарный
@@ -22,9 +25,9 @@ kinds-colour-rust = Ржавый
 kinds-colour-olive = Оливковый
 kinds-colour-slate = Грифельный
 kinds-colour-plum = Сливовый
-kinds-template = Текст для начала
-kinds-template-hint = Элемент без текста, которому дан этот вид, начинается с этих строк, по абзацу на каждую.
-kinds-begins = Элемент этого вида пишется как
+kinds-template = Начальный текст
+kinds-template-hint = Элемент без текста, которому дана эта метка, начинается с этих строк, по абзацу на каждую.
+kinds-begins = Вид абзаца
 kinds-create = Создать
 kinds-elements = { $count ->
     [one] { $count } элемент
@@ -32,11 +35,11 @@ kinds-elements = { $count ->
     [many] { $count } элементов
    *[other] { $count } элемента
 }
-kinds-delete-title = Удалить вид «{ $name }»?
+kinds-delete-title = Удалить метку «{ $name }»?
 kinds-delete-message = { $count ->
-    [0] Элементов этого вида нет.
-    [one] { $count } элемент этого вида останется без вида.
-    [few] { $count } элемента этого вида останутся без вида.
-    [many] { $count } элементов этого вида останутся без вида.
-   *[other] { $count } элемента этого вида останутся без вида.
+    [0] Элементов с этой меткой нет.
+    [one] { $count } элемент с этой меткой останется без метки.
+    [few] { $count } элемента с этой меткой останутся без метки.
+    [many] { $count } элементов с этой меткой останутся без метки.
+   *[other] { $count } элемента с этой меткой останутся без метки.
 }
