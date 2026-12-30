@@ -82,10 +82,10 @@ documents-found = { $count ->
    *[other] { $count } kildehenvisninger ble funnet.
 }
 documents-found-made = { $count ->
-    [one] Én kildehenvisning ble funnet, laget av et referanseverktøy.
-   *[other] { $count } kildehenvisninger ble funnet, alle laget av et referanseverktøy.
+    [one] Én kildehenvisning ble funnet, laget av et referanseprogram.
+   *[other] { $count } kildehenvisninger ble funnet, alle laget av et referanseprogram.
 }
-documents-found-some-made = { $count } kildehenvisninger ble funnet, { $made } av dem laget av et referanseverktøy.
+documents-found-some-made = { $count } kildehenvisninger ble funnet, { $made } av dem laget av et referanseprogram.
 documents-at-once = Konverter Zotero-henvisninger der verket er blant referansene dine
 documents-go-through-element = Gå gjennom kildehenvisningene når filen er hentet inn
 documents-go-through-project = Gå gjennom kildehenvisningene når dokumentet er laget

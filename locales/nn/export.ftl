@@ -14,7 +14,7 @@ export-html-about = Éi fil, til å lesast i ein nettlesar
 export-epub = E-bok
 export-epub-about = EPUB, for lesebrett og appane som les dei; lesaren set teksten
 export-biblatex = Hald på kjeldetilvisingane som BibLaTeX-kommandoar
-export-biblatex-hint = Referansane blir skrivne til ei .bib-fil ved sida av dokumentet. Referansestilen blir då den i BibLaTeX som ligg nærast den som er vald.
+export-biblatex-hint = Referansane blir skrivne til ei .bib-fil ved sida av fila. Referansestilen blir då den i BibLaTeX som ligg nærast den som er vald.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -67,8 +67,8 @@ export-set-name = Namn
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Eksporter som { $kind }
 export-run = Eksporter …
-export-working = Lagar dokumentet …
-export-failed = Dokumentet kunne ikkje lagast.
+export-working = Lagar fila …
+export-failed = Fila kunne ikkje lagast.
 export-stop = Stopp
 export-stopped = Laginga vart stoppa. Inga fil vart skriven.
 # Under the name of the file that was made: another file made with it.

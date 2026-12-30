@@ -1,14 +1,13 @@
 # Orda i Glaukopis på nynorsk
 
 Vala her gjeld i alle filene under `locales/nn/`. Engelsk er kjelda;
-bokmålsomsetjinga (`locales/nb/`) er gjord av forfattaren av programmet, og
+bokmålsomsetjinga (`locales/nb/`) er gjord for forfattaren av programmet, og
 vala hennar er tekne med der dei er god nynorsk. Norma er Språkrådet si
 nynorsknorm frå 2012.
 
-Vala vart gjorde 2026-10-06 og utvida 2026-10-18, då grensesnittet hadde
-fått oppsett, malar, dokumentinnstillingar, delar, panelet Utsjånad,
-sjekklista, filene i biblioteket, språkpakkar og uglekartet, og eit
-prosjekt hadde vorte eitt tre.
+Ordlista er gått gjennom 2026-12-30, for 0.4.0. Det som står her øvst, fram til
+*Eldre val, etter tid*, gjeld føre alt som står lenger nede: der det gamle seier
+noko anna, er det det nye som held.
 
 ## Tiltaleform og språkdrag
 
@@ -16,11 +15,16 @@ prosjekt hadde vorte eitt tre.
   gjer i dag. Programmet sjølv er *vi* der det må seie noko om seg sjølv
   («ber oss vente»). Knappar og menyval står i imperativ: *Lagre*,
   *Slett*, *Gi nytt namn*.
-- **Infinitiv**: e-infinitiv (å skrive, å lagre, å hente), gjennomført.
+- **Infinitiv**: e-infinitiv (å skrive, å lagre, å hente), gjennomført. Eit
+  spørsmål i ein dialog har infinitiv: «Slette «…»?», «Byte ut «…»?».
 - **Pronomen for ting**: *den* og *det* etter kjønn, ikkje *han/ho*, som
   norma tillèt og som er lettast å lese på skjerm.
+- **Passiv**: *blir* + partisipp, som bøyer seg etter det det gjeld: «blir
+  ikkje skriven ut», «er utelaten, utelate, utelatne»; s-passiv berre etter
+  hjelpeverb («kan lesast»).
 - **Fortid av bli**: *vart* (blir – vart – blitt). *Gi – gir – gav – gitt.*
-  *Søkje – søkjer – søkte – søkt.* *Byrje* heller enn *begynne*.
+  *Søkje – søkjer – søkte – søkt.* *Byrje* heller enn *begynne*; *halde fram*
+  heller enn *fortsetje*.
 - **Typografi**: «…» som hermeteikn, ellipse-teiknet … med mellomrom
   framfor, som i bokmålsfilene («Vel …»), tankestrek –.
 - **Fleirtalsformer** i Fluent: `one` og `other`. Hokjønnsord får -er/-ene,
@@ -28,87 +32,233 @@ prosjekt hadde vorte eitt tre.
 
 ## Arbeidet
 
-- **project** — prosjekt (eit prosjekt, prosjektet, prosjekt, prosjekta):
-  eitt tre av element, der det øvste elementet ber namnet på prosjektet
-- **tree** — tre (eit tre, treet, tre, trea)
-- **map** — kart (eit kart, kartet, kart, karta). Kva element som helst
-  kan **opnast som kart** («Opne som kart»), og ein går **opp til**
-  elementet over («Opp til «…»»)
-- **the owl map** — **uglekartet**: alle prosjekta teikna som eit kart
-  rundt ugla (ei ugle, ugla), med mappene som merkelappar; òg «kartet over
-  prosjekta». Som i bokmål («Uglekartet»)
-- **element** — element (eit element, elementet, element, elementa); kva
-  element som helst kan skrivast ut som eit dokument
-- **the centre** — midten (elementet i midten); der engelsk no seier *the
-  element in view*: **elementet du står i**, som i bokmål
-- **the diagram** — diagrammet
-- **the text** — teksten; «tekstvising» for text mode der det trengst
-- **passage** — stykke (eit stykke av teksten, det merkte stykket)
-- **kind** — som i bokmål to ord etter kva det er slag av: **type** for
-  element (ein type, typen, typar, typane: person, stad, hending) og
-  **slag** for avsnitt og ord (eit slag, slaget, slag, slaga: sitat, vers,
-  liste). Begge er tydingar, aldri utsjånad. Bokmål skriv «slag elementer»
-  nokre stader i `template.ftl` og `document-window.ftl`, men «type» i
-  `kinds.ftl` og `parts.ftl`; nynorsk held seg til **type** for element
-  overalt: «typar av element», «typemenyen»
-- **look** — utsjånad (utsjånaden); «korleis eit slag blir sett» der det
-  les betre. Utsjånaden høyrer til oppsettet, ikkje til teksten
-- **the Look panel** — **Utsjånad**: panelet ved sida av
-  førehandsvisinga, der alt som avgjer korleis sidene ser ut, blir stilt
-  inn; «Opne Utsjånad». Same ordet som for *Appearance* i innstillingane,
-  som i bokmål («Utseende»)
-- **layout** — **oppsett** (eit oppsett, oppsettet, oppsett, oppsetta):
-  korleis sida i eit dokument ser ut — margar, skrifter, overskrifter,
-  notar, utsjånaden til slaga. «Manuskript» er eit oppsett. Filene og
-  koden kallar det *format*. Som i bokmål
-- **format** — no berre om filformat (Word, PDF): eit format, formatet,
-  format, formata. Der grensesnittet før sa *format* om korleis sida ser
-  ut, seier det no **oppsett**. Meldingane frå kjernen som framleis seier
-  *format* på engelsk (`core-export.ftl`), har «dokumentformat» som før,
-  som i bokmål
-- **template** — **mal** (ein mal, malen, malar, malane): kva eit
-  dokument av eit slag består av — kva delar det har og i kva rekkjefølgje,
-  kva typar og slag det legg i handa, kva oppsett og referansestil det tek
-  med seg, kva det krev, og kva filer det lagar. Ein mal blir vald i
-  dokumentinnstillingane til eit element, og går i arv nedover treet. Som
-  i bokmål
-- **document settings** — **dokumentinnstillingar**: vindauget med
-  dokumentet til eit element — malen, opplysningane, delane, utsjånaden,
-  språket og sjekklista; i menyen «Dokumentinnstillingar …». Som i bokmål
-- **details** — opplysningar (tittel, forfattarar, dato, nøkkelord,
-  identifikatorar)
-- **part** — **del** (ein del, delen, delar, delane): ein type element som
-  har ein plass i dokumentet — samandrag, tileigning, vedlegg, omslag.
-  Plassane er **forstoff**, **etterstoff** og **omslaget** (eit omslag).
-  Som i bokmål
-- **checklist** — **sjekkliste** (ei sjekkliste, sjekklista): det malen
-  krev, mot teksten og treet; **requirement** — krav
-- **style** — stil, referansestil (berre om tilvisingar og litteraturlista)
-- **document** — dokument
-- **the manuscript** — manuskriptet
-- **the preview** — førehandsvisinga
-- **export** — eksportere, eksport
-- **bring in** — hente inn (hentar inn, henta inn); frå Zotero blir
-  referansar *importerte*, som i bokmål. Der engelsk no sjølv seier
-  *import* (språkpakkar, ordbøker, «Import the text as a map»), står
-  **importere**, som i bokmål
+- **document** (før *project*) — **dokument** (eit dokument, dokumentet,
+  dokument, dokumenta): eitt arbeid, eitt tre av element, der det øvste
+  elementet ber namnet. Seier aldri *prosjekt*. Ei **fil** er aldri eit
+  dokument: det som blir henta inn og det som blir eksportert, er ei *fil*
+- **map** — blir ikkje sagt: visinga er **diagrammet**, og det som blir laga, er
+  eit *dokument* eller *element*. Berre **mind map** — **tankekart** — finst, og
+  er ei fil frå eit anna program
+- **element** — element (eit element, elementet, element, elementa);
+  **sub-element** — **underelement**
+- **the diagram** — diagrammet; **the text** — teksten, «tekstvising» der det
+  trengst; **the pages** — sidene
+- **side** (av vindauget) — **vising** (ei vising, visinga, visingar) i
+  «Lukk visinga», «Mellom dei to visingane», «Delt vising»
+- **typeset from here** — **Bryt om herifrå**; *what is typeset* — det som blir
+  brote om (bryte om – bryt om – braut om – brote om; ei ombrekking)
+- **printed**, **not printed** — **Blir skrive ut**, **Blir ikkje skrive ut**
+  (bøygd etter ordet det gjeld: «ikkje skriven ut», «ikkje skrivne ut»);
+  **Shown**, **Not shown** (om eit namn) — **Blir vist**, **Blir ikkje vist**
+- **Document properties** — **Dokumenteigenskapar**; **Properties** — **Eigenskapar**
+- **details** — opplysningar
+- **document type** — **dokumenttype** (ein dokumenttype, dokumenttypen,
+  dokumenttypar, dokumenttypane); aldri *mal*
+- **look** — **utsjånad**; aldri *oppsett*, som berre er korleis ei side blir
+  lesen (OCR) og å setje opp Firefox
+- **design** (av ei side) — **utforming** (ei utforming, utforminga, utformingar)
+- **choice**, **option** — **val** (eit val, valet, val, vala), **alternativ**
+- **level** — **nivå** (eit nivå, nivået, nivå, nivåa)
+- **part** — **del** (ein del, delen, delar, delane); **title block** —
+  **tittelblokk**
+- **label** (på eit element) — **merkelapp** (ein merkelapp, merkelappen,
+  merkelappar, merkelappane), eit eige namn og ein farge; før heitte det *type*.
+  *Etikett* er berre for det ein bilettekst byrjar med, og for *labels* i tankekart
+- **kind** — **slag** (eit slag, slaget, slag, slaga), berre om avsnitt og ord:
+  **Slag avsnitt**, **Slag ord**, «Alle av slaget Sitat». Bokmål: «Avsnittstype»,
+  «Ordtype»
+- **type** — **type** (ein type, typen, typar, typane), om filer og
+  referansar: **filtype**, **publikasjonstype**
+- **text file** — **tekstfil**
+- **style** — **stil** (ein stil, stilen, stilar, stilane): referansestilen, og på
+  sidene ein utsjånad med namn, **tekststil**
+- **requirement** — krav; **Word limit** — **Ordgrense**; **notes included** —
+  **notar medrekna**; **Keyword limit** — **Høgste tal på nøkkelord**
+- **export**, **import** — eksportere, importere; **bring in** — **hente inn**;
+  **convert** — **konvertere**
+- **reference manager** — **referanseprogram**
+
+## Det som kjem utanfrå, og flatene
+
+- **Inbox** — **Innboks**, mappa (med stor bokstav som namnet på mappa), og
+  **innboksen** i setningar: «Lagt i innboksen»; **Receive here** — **Ta imot her**
+- **Quick document** — **Hurtigdokument** (eit hurtigdokument)
+- **surface** — **flate** (ei flate, flata, flater, flatene); **card** — **kort**
+  (eit kort, kortet, kort, korta); **Expand**, **Collapse** — **Utvid**, **Trekk saman**;
+  **Gather** — **Samle**
+- **Snippets**, **snippet**, **stack** — **Snuttar**, **snutt**, **bunke**: berre der det
+  gamle blir konvertert, og «Ny snutt» på telefonen
+- **device** — **eining** (ei eining, eininga, einingar, einingane)
+- **server** — **tenar** (ein tenar, tenaren, tenarar, tenarane)
+
+## Nummereringa av ein tekst
+
+- **numbering** — **nummerering** (ei nummerering, nummereringa, nummereringar,
+  nummereringane); **saved numberings** — **lagra nummereringar**
+- **number** — **nummer** (eit nummer, nummeret, nummer, numra), aldri *tal*, som
+  er mengd og siffer
+- **Passages**, **Paragraphs**, **Lines**, **Lines on the page**, **Places** —
+  **Stykke**, **Avsnitt**, **Linjer**, **Linjer på sida**, **Stader**
+- **Show every** — **Vis kvar**; **Step** — **Trinn**; **Begin again** — **Byrj på
+  nytt**; **Form** — **Nummerformat**; **Format** — **Formatering**; **Belongs to** —
+  **Høyrer til**; **Above** — **Over**
+- **Part of the one before** — **Del av førre**; **Numbered** — **Nummerert**;
+  **Shown** — **Vist**; **As counted** — **Slik det blir talt**
+- **Place numbers** — **Plasser nummer**; **Make numbers of all like this** — **Gjer
+  alle slike til nummer**
+- **annotation** — **merknad** (ein merknad, merknaden, merknader, merknadene) i margen
+
+## På sidene
+
+- **box** — **boks** (ein boks, boksen, boksar, boksane): **tekstboks**, **biletboks**,
+  **elementboks**; **Contains** — **Inneheld**
+- **Only in boxes** — **Berre i boksar**; **Loose elements** — **Lause element**;
+  **New texts in/here** — **Nye tekstar i/her**
+- **main text**, **running text** — **hovudtekst**
+- **target** — **mål**: «Mål for kryssreferanse»; **cross-reference** — **kryssreferanse**
+- **tie** — **knyting** (ei knyting, knytinga, knytingar, knytingane), å knyte;
+  **In step with** — **I takt med**
+- **fix**, **let go** — **feste**, **tilbakestille**; **adjusted by hand** — **justert for hand**
+- **Applies to** — **Gjeld for**
+- **Freeform** — **Frihandsform**; **shape** — **form** (ei form, forma, former)
+- **facing pages** — **motståande sider**; **left-hand/right-hand page** —
+  **venstreside/høgreside**; **Outer**, **Inner** — **ytre**, **indre**; justering **Ytst**
+- **fold** (i eit ark og mellom to sider) — **fals** (ein fals, falsen, falsar, falsane)
+- **bleed** — **utfallande**; **crop marks** — **skjeremerke**; **fold marks** —
+  **falsemerke**; **overprint** — **overtrykk**; **knockout** — **utsparing**; **spot colour** —
+  **spesialfarge**; **output profile** — **utdataprofil**; **coated/uncoated paper** —
+  **bestroke/ubestroke papir**
+- **booklet** — **hefte** (eit hefte); **press** — **trykkpresse** (ei trykkpresse), og
+  **trykkeri** om dei som trykkjer
+- **header**, **footer** — **topptekst**, **botntekst**; **running head** —
+  **kolumnetittel**; **page number** — **sidetal** (eit sidetal, sidetala)
+- **kerning** — **kniping**; **leading** — **skyting**; **hyphenation** — **orddeling**;
+  **small capitals** — **kapitélar**; **all capitals** — **versalar**; **drop cap** — **anfang**;
+  **background** — **bakgrunn**; **border** — **ramme**; **opacity** — **dekkevne**;
+  **thickness** — **tjukkleik**; **width** — **breidd**; **height** — **høgd**
+- **entry** — **oppføring**; **contents** — **innhaldsliste**
+
+## Bilete, felt og bilettekstar
+
+- **image**, **picture**, **photograph** — **bilete** (eit bilete, biletet, bilete,
+  bileta), også der meldinga heiter `figure`; **figure** — **figur** berre for eit
+  bilete som heiter det i biletteksten, og i «Figurliste»
+- **Description** (av eit bilete, ein dokumenttype) — **skildring**
+- **caption** — **bilettekst**; **table caption** — **tabelltekst**; om alle tre
+  under eitt **bilettekst**; **short caption** — **kort bilettekst**
+- **field** — **felt** (eit felt, feltet, felt, felta); **count** — **løpenummer**
+- **size** — **storleik**; **position** — **plassering**, og **posisjon** om nummer og notar
+
+## Resten
+
+- **citation key** — **referansenøkkel**
+- **Resolve** (ein kommentar) — **Løys**; **Resolved** — **Løyste**; **Reopen** — **Opne på nytt**
+- **Edit** — **Rediger**; **Reset** — **Tilbakestill**; **Dismiss** — **Avvis**;
+  **Replace** — **Byt ut**; **Keep** — **Ta vare på**, **Hald på**
+- **suggestion** — **framlegg**; **ignore** (eit ord) — **oversjå**
+- **Keyboard shortcuts** — **Hurtigtastar**; **Commands** — **Kommandoar**
+- **Members** — **Deltakarar**; **Owner** — **Eigar**
+- **sources and metadata** — **kjelder og metadata**
+- **among your references/files** — **blant referansane/filene dine**: *biblioteket*
+  blir ikkje sagt lenger til den som skriv
+
+## Referansar og tilvisingar
+
+- **the library** — biblioteket
+- **reference** — referanse (ein referanse, referansen, referansar, referansane)
+- **work** — verk
+- **collection** — samling (ei samling, samlinga, samlingar, samlingane)
+- **attachment** — vedlegg
+- **note** (i biblioteket) — notat (eit notat, notatet, notat, notata); ein
+  merknad i ein kommentartråd er **merknad**
+- **citation** — kjeldetilvising (ei kjeldetilvising, kjeldetilvisinga,
+  kjeldetilvisingar, kjeldetilvisingane); å sitere eit verk er «å vise til»
+- **locator** — stad i verket (side, kapittel, vers, linje)
+- **lookup** — oppslag; å slå opp
+- **loose citations** — **lause kjeldetilvisingar** (ei laus
+  kjeldetilvising, dei lause kjeldetilvisingane): kjeldetilvisingar i ein
+  tekst som er henta inn utanfrå, kjende att, men enno ikkje knytte til
+  ein referanse i biblioteket; på fana «Lause tilvisingar». Før 2026-10-18
+  heitte dei *funne kjeldetilvisingar*. Bokmål: «Løse kildehenvisninger»
+- **citation key** — nøkkel
+- **the files of the library** — **filene i biblioteket**: eit eige lager
+  ved sida av bileta, i eigne mapper; ei fil høyrer til ingen, éin eller
+  fleire referansar. **assign** — gi til ein referanse; **unassigned** —
+  utan referanse; **going-through** — gjennomgangen, å gå gjennom filene
+
+## Ord og merke
+
+- **foreign words** — anna språk; ord på eit anna språk
+- **title of a work** — tittel på eit verk
+- **term** — term
+- **mention** — omtala ord
+- **highlight** — utheving
+- **marks** — merke (eit merke, merket, merke, merka): kursiv, feit,
+  kapitélar, understreking, heva, senka, gjennomstreka, kode
+
+## Bilete, figurar, tabellar og formlar
+
+- **pointer** — kryssreferanse; å vise til
+- **table** — tabell (ein tabell, tabellen, tabellar, tabellane)
+- **formula** — formel (ein formel, formelen, formlar, formlane);
+  **equation** — likning
+- **placing** — plassering
+
+## Tid, kommentarar, historikk
+
+- **timeline** — tidslinje (ei tidslinje, tidslinja)
+- **when** — når; tida eit element har
+- **comment** — kommentar (ein kommentar, kommentaren, kommentarar,
+  kommentarane); ein tråd blir **løyst** og **opna på nytt**
+- **history** — historikk (historikken); eit **augneblink** i historikken
+- **changes** / **review** — endringar / gjennomgang; å gå gjennom endringar
+- **sharing**, **working together** — deling, å dele; samarbeid; ein
+  **blir med i** eit delt dokument
+
+## Lesing og kontroll
+
+- **spelling** — staving, stavekontroll; **dictionary** — ordbok (ei
+  ordbok, ordboka, ordbøker, ordbøkene); **own words** — eigne ord
+- **reading text** / **OCR** — å lese teksten (i ein PDF eller eit
+  bilete); ein PDF blir **gjord søkbar**
+- **language package** — **språkpakke** (ein språkpakke, språkpakken,
+  språkpakkar, språkpakkane): ordbøker for staving og språkfiler for OCR,
+  importerte frå ein tenar; «tenaren for språkpakkar»
+- **search** / **replace** / **found** — søk / byt ut / funne
+
+## Grensesnittet
+
+- **the panel at the side** — sidepanelet
+- **the palette** — paletten (kommandopaletten)
+- **the writing tools** — skriveverktøya
+- **fold**, **fold away** — brette saman, brette bort; **unfold** — brette ut
+- **settings** — innstillingar
+- **data directory** — datamappa
+- **folder** — mappe (ei mappe, mappa, mapper, mappene)
+- **file** — fil (ei fil, fila, filer, filene)
+- **window** — vindauge (eit vindauge, vindauget)
+- **server** — tenar
+- **credits** — bidrag og lisensar (som i bokmål)
+
+## Namn som ikkje blir omsette
+
+Som i `locales/GLOSSARY.md`: Glaukopis; Pandoc, Typst, Tesseract, Hunspell,
+LaTeX, LuaLaTeX, BibLaTeX, Zotero, CSL, Markdown; filformat (DOCX, ODT,
+PDF, EPUB, RTF, HTML, SVG, PNG); skrifter; referansestilar (APA, Chicago,
+MLA); DOI, ISBN, ISSN, arXiv, URL; tastane som eit norsk tastatur skriv
+dei (Ctrl, Shift, Alt, Enter, Escape).
+
+# Eldre val, etter tid
+
+Val som vart gjorde undervegs, og som framleis gjeld der orda finst. Der dei seier
+*prosjekt*, *kart*, *biblioteket* eller *mal*, eller noko anna som ordlista over seier
+annleis, gjeld ordlista over.
 
 ## Nytt 2026-10-20: kva du skriv, sidene i førehandsvisinga, lesinga
 
-- **what you are writing** — **kva du skriv**: knappen over
-  førehandsvisinga som seier kva dokumentet er («Kva du skriv: vel …»), og
-  **veljaren** (ein veljar, veljaren) av malane han opnar; «Kva skriv du?».
-  Som i bokmål («Hva du skriver», «velgeren»)
-- **About this document** — **Om dette dokumentet**: vindauget med
-  opplysningane, språket og sjekklista til eit dokument; før heitte det
-  *Dokumentinnstillingar*. Som i bokmål
-- **front page** — **framside** (framsida); **title page** — tittelside
 - **chip** — **brikke** (ei brikke, brikka, brikker, brikkene): den vesle
   merkelappen ved kanten av sida som seier kva ei linje i
   førehandsvisinga er, og opnar Utsjånad ved den. Som i bokmål
-- **running head**, **header** — **topptekst** (toppteksten); **footer**
-  — **botntekst** (botnteksten), som nynorskfilene alt seier; plassane i
-  dei er *venstre*, *midten* og *høgre*
 - **the summary** (av ei lesing) — **oversikta** (ei oversikt): det
   dialogen opnar med; «Tilbake til oversikta»
 - **the pages** (av ei lesing) — **sidene**: stripa med små sider øvst,
@@ -144,9 +294,6 @@ prosjekt hadde vorte eitt tre.
   øvst på kvar side; «Meir av stien». Som i bokmål
 - **Split view** — **Delt vising**: to sider i vindauget. På knappen, kort:
   **Todelt**, ikkje «Del», som er å dele med andre
-- **the typesetting pane** — **ombrekkinga** (ei ombrekking, ombrekkinga),
-  **ombrekkingspanelet**: sidene i dokumentet, brotne om, med Utsjånad ved
-  sida av; «Skjul ombrekkinga». Som i bokmål
 - **the document pane** — **dokumentpanelet**: panelet til sida du er i;
   «Kva dokumentpanelet viser»
 - **pane** — **panel** (eit panel, panelet, panel, panela), som i bokmål
@@ -162,17 +309,7 @@ prosjekt hadde vorte eitt tre.
   «Legg til element på same nivå». Som i bokmål
 - **fold**, **unfold** — som før: **brette saman**, **brette ut**; «Brett
   saman», «Brett ut»
-- **Enter** (eit element) — **Gå inn**; før «Opne som kart»
 - **Time stamp…** — **Tidsstempel …** (eit tidsstempel): når eit element er
-- **image** — **bilete**, som for *picture* før: engelsk har skifta ord,
-  nynorsk har eitt ord for begge; *Among the images* — «Blant bileta»
-- **look chip** — **brikke for utsjånaden** (sjå *chip* ovanfor): «Vis
-  brikker for utsjånaden i førehandsvisinga»
-- **Document properties** — **Dokumenteigenskapar**: vindauget som før
-  heitte *Om dette dokumentet*
-- **document type** — **dokumenttype** (ein dokumenttype, dokumenttypen,
-  dokumenttypar): det engelsk no seier i nye meldingar om det som er ein
-  mal; eldre meldingar som seier *mal*, står som dei er. Som i bokmål
 - **contributor** — **bidragsytar** (ein bidragsytar, bidragsytaren,
   bidragsytarar, bidragsytarane), kvar med ei **rolle** (ei rolle, rolla):
   **Forfattar**, **Redaktør**, **Omsetjar** (ein omsetjar, omsetjarar)
@@ -180,19 +317,9 @@ prosjekt hadde vorte eitt tre.
   på tittelsida, i `document.ftl`: **Redigert av …**, **Omsett av …**,
   **Redigert og omsett av …**; brytaren på framsida i Utsjånad er
   **Redaktørar og omsetjarar**
-- **Line numbering from here** — **Linjenummerering herifrå**: vindauget for
-  korleis linjene frå markøren og vidare blir nummererte
-- **Numbering of this line** — **Nummereringa av denne linja**
-- **Counted** — **Blir talt** (telje – tel – talde – talt); *Count the
-  lines of* — «Tel linjene av»; *Its number is shown* — «Nummeret blir
-  vist»: «Som dei andre», «Alltid», «Aldri»
-- **annotation** — **merknad** (ein merknad, merknaden, merknader,
-  merknadene) i margen: «Merknad i høgremargen»; *Annotations on the* —
-  «Merknadene på»
 - **indentation step** — **innrykkstrinn** (eit trinn): kor langt eitt
   trykk på Tab set eit avsnitt inn; «eitt trinn inn». Som i bokmål
 - **Begins where the line before ended** — **Byrjar der linja før slutta**
-- **inline number** — **tal i linja**; før *referansemerke*. Som i bokmål
 - **paragraph kind**, **words kind** — framleis **slag avsnitt**, **slag
   ord**, ikkje *ordslag*, som er ein term i grammatikken. Bokmål har gått
   over til «Avsnittstype», «Ordtype»; nynorsk held seg til *slag*, som
@@ -249,10 +376,6 @@ prosjekt hadde vorte eitt tre.
 - **the Files view** — **Vising**: **Liste** eller **Miniatyrar** (ein
   miniatyr, miniatyren, miniatyrar, miniatyrane), **Små**, **Middels**,
   **Store**; «Ta med undermappene»; «Etter type». Som i bokmål
-- **Used in** — **Brukt i**: «Ein figur i «…»», «Ein figur i { $count }
-  prosjekt», «Ikkje brukt enno»
-- **What it shows, in words** — **Kva det viser, med ord**, som
-  `figures-shows-placeholder` («Med ord, for dei som ikkje kan sjå det»)
 - **Made from** — **Laga av**, framfor namnet på fila ein kopi er laga av;
   **Copies made from it** — **Kopiar laga av den**. Som i bokmål
 - **Read** (ei fil i biblioteket) — **Les**
@@ -283,13 +406,6 @@ prosjekt hadde vorte eitt tre.
   utskrifta); **Pages to print** — **Sider som skal skrivast ut**; «Den eine
   sida», «Alle { $count } sidene»; «Frå [3] til [10]»; «Førebur { $count }
   sider for utskrift …»
-- **Numbers from the text**, **Annotations from the text** (to lengder i
-  Utsjånad, i centimeter) — **Numra frå teksten**, **Merknadene frå
-  teksten**
-- **the store** (of pictures) — biletlageret er gått inn i biblioteket:
-  bilete er filer i biblioteket som alle andre, og dei frå det gamle lageret
-  ligg i mappa **Bilete** (`core-library-images-folder`). Meldingane som
-  nemner *lageret* frå før, står som dei er
 - **Open in another program** — **Opne i eit anna program**
 
 ## Nytt 2026-11-13: samtalen, pilene og fargane til assosiasjonane, utskrift frå lina
@@ -307,39 +423,12 @@ prosjekt hadde vorte eitt tre.
 - **Setting the pages…** — **Bryt om sidene …**, med ordet for
   ombrekkinga (bryte – bryt – braut – brote)
 
-## Nytt 2026-11-17: notatblokka, samtalen svart, element av eit avsnitt
+## Nytt 2026-11-17: oppdeling, starttekstar, Firefox, emoji
 
-- **notebook** — var **notatblokk** (ei notatblokk, notatblokka) til
-  2026-11-24; heiter no **Snuttar**, sjå *Nytt 2026-11-25* nedanfor. Ikkje
-  «Jupyter-notatbok» (`core-import-document-notebook`)
-- **note** (i notatblokka) — var **notat**; det som var eit notat i
-  notatblokka, er no ein **snutt**. **Notat** står berre for eit notat på ein
-  referanse i biblioteket og for notata i andre program som blir importerte
-  (`notebook-import-*`, `core-notes-*`); **ein note** er framleis ein note
-  nedst på sida (`keys-writing-note`, `text-holds-footnote`)
-- **box** — **boks** (ein boks, boksen, boksar, boksane); den første heiter
-  **Usortert**
-- **tag** — **merkelapp** (ein merkelapp, merkelappen, merkelappar,
-  merkelappane), som i bokmål og som merkelappane på mapper, slag og
-  assosiasjonar. **Etikett** står framleis berre for *labels* i tankekart
-- **surface** — **flate** (ei flate, flata, flater, flatene): ein boks vist
-  som ei flate med snuttane som **kort** (eit kort, kortet, kort, korta) som
-  blir flytte rundt; den andre visinga er **Liste**; **Not yet placed** —
-  **Ikkje plassert enno**
-- **taken in** — **teke inn** (ta – tek – tok – teke; «takast inn»): ord som
-  kom frå ein annan stad, mot dei eigne orda; skilt frå **hente inn** (om
-  dokument og referansar). **passage** står som **stykke** der det trengst.
-  **source** — **kjelde** (ei kjelde, kjelda, kjelder, kjeldene): **Nettside**,
-  **Referanse**, **Fil** eller **Anna**; **No source** — **Inga kjelde**
-- **Not looked at** — **Ikkje sett på**
 - **Join** — **Slå saman**; **Divide** — **Del opp**, ikkje berre «Del», som
   er å dele med andre
 - **Starting texts** — **starttekstar** (ein starttekst, starttekstar,
   starttekstane)
-- **To Snippets** — **Til Snuttar**; **Snippets from outside come here** —
-  **Snuttar utanfrå kjem hit**; **the window of a snippet** — **vindauget til
-  ein snutt** (før 2026-11-25: «Til notatblokka», «Notat utanfrå kjem hit»,
-  «vindauget til eit notat»)
 - **set up** (Firefox) — **setje opp** («Firefox er sett opp», knappen
   **Set opp**); **the plugin for Firefox** står berre i kommentarar
 - **Emoji** — **emoji**, uendra; gruppene har namn som i Unicode:
@@ -393,75 +482,19 @@ prosjekt hadde vorte eitt tre.
 - **Written in on two devices while they were apart** — **skrive i på to
   einingar medan dei var utan kontakt med kvarandre**; **the devices met** —
   **einingane møttest**
-- **Photograph** (knappen som opnar kameraet) — **Ta bilete**; **Picture or
-  file** — **Bilete eller fil**
 - **shared** (om ord og filer ei anna app gir frå seg på ein telefon) —
   **delt**: «ingenting vart delt»
 - **Breaks and whitespace** — **Skift og mellomrom** (knappen som viser
   teikna for linjeskift, avsnittsskift og mellomrom); **Enter key** —
   **Enter-tasten**: **Avsnittsskift** eller **Linjeskift**
-- **Reset** (tek ei endring bort att) — **Tilbakestill**; **Description**
-  (av ein dokumenttype) — **Skildring**; **Look taken from** — **Utsjånad
-  henta frå**. *Ein dokumenttype* seier aldri *mal* eller *oppsett* i dei nye
-  meldingane
-- **template**, **layout** — blir ikkje sagde til den som skriv (2026-11-22):
-  der engelsk seier *document type* står **dokumenttype** (ein dokumenttype,
-  dokumenttypen, dokumenttypar, dokumenttypane), ikkje *mal*; der engelsk seier
-  *Look* står **Utsjånad** (utan artikkel, som namnet på panelet: «Frå
-  Utsjånad», «Utsjånad avgjer kor djupt»), ikkje *oppsettet*. *Oppsett* står
-  berre for noko anna: korleis ei side blir lesen (OCR) og å setje opp Firefox.
-  Heile nynorskfila er gått gjennom for dette 2026-11-23; *Parts* i Utsjånad er
-  **Delar**
-- **Export** / **Import** (eit prosjekt som fil, Org eller tankekart) —
-  **Eksporter** / **Importer**, ikkje *Lagre som* og *Opne*: «Eksporter som
-  fil …», «Importer ei Org-fil …», «vart eksportert som tankekart»
 - **this computer** → **this device** (der engelsk no seier *device*:
   `network-tls`, `figures-picture-absent`, `notebook-file-not-here`,
   `settings-set-aside-person`) — **denne eininga**; elles står *datamaskina*
   som før, òg der engelsk seier *computer*
 
-## Nytt 2026-11-25: Snuttar, snutt, bunke
+## Nytt 2026-11-25: appar, nettvisinga
 
-Notatblokka vart Snuttar (engelsk *Snippets*) 2026-11-24, og eit notat i den
-ein snutt. Bokmål har *Snutter*, *en snutt*, *bunke* og *boks*; nynorsk har
-dei same orda i nynorsk form, valde 2026-11-25.
-
-- **Snippets** (staden i biblioteket, mellom Referansar og Filer) —
-  **Snuttar**, med stor bokstav og utan artikkel, som **Referansar** og
-  **Filer**: «Til Snuttar», «Opne Snuttar», «Lagt i Snuttar», «I Snuttar».
-  Ingen ord for heilskapen blir vist. Der engelsk seier *the snippets* med
-  liten bokstav (ikkje namnet på staden), står **snuttane**: «Snuttane
-  kunne ikkje lesast», «Berre snuttane blir synkroniserte»
-- **snippet** — **snutt** (ein snutt, snutten, snuttar, snuttane): éin ting
-  samla, eit stykke tekst eller eit bilete, med eit namn og så mykje som er
-  kjent om kvar det kom frå. Eit element er det ikkje, og eit sitat er det
-  ikkje før den som skriv gjer det til eitt. Ikkje «notat»: *notat* er eit
-  notat på ein referanse eller i eit anna program. **text snippet** — **tekstsnutt**
-  (ein tekstsnutt, tekstsnuttar); eit **image snippet** blir ikkje sagt med
-  eit samansett ord: «ein snutt med eit bilete», «eit bilete»
-- **stack** — **bunke** (ein bunke, bunken, bunkar, bunkane): snuttar i
-  rekkjefølgje, med bunkar i seg, som blir til element i eit kart. Ikkje
-  **samling** (ei samling i biblioteket, ei mappe med referansar) og ikkje
-  «stabel». **Stack** (kommandoen) — **Lag bunke**; **Take apart** —
-  **Løys opp** (løyse – løyser – løyste – løyst; imperativ *løys*);
-  **Fold**, **Unfold** — **Brett saman**, **Brett ut**, som elles; **Make a
-  stack of what is selected** — **Lag ein bunke av det som er valt**
-- **box** — **boks** (ein boks, boksen, boksar, boksane), som før: der
-  snuttar ligg, ei flate eller ei liste. Ikkje boksen i diagrammet, som er
-  korleis eit element blir teikna
-- **From**, **About** (listene under ein snutt) — **Frå**, **Om**, kvar
-  med eit namn og ein verdi; **Collected** — **Samla**; **Collected by** —
-  **Samla av**; **Came** — **Kom**; verdiane for korleis ein snutt kom er
-  i nøytrum eller utan kjønn: **Skrive her**, **Lima inn**, **Delt**,
-  **Lese i ei fil**, **Importert**
-- **photograph** — **bilete**, som *picture* og *image*: nynorsk har eitt
-  ord for alle tre (sjå *image* ovanfor). Berre i `credits-what-kamadak-exif`
-  står **fotografi**, som før. Knappen **Photograph** — **Ta bilete**
-- **Kind** (av ein snutt: tekst eller bilete) — **Type**
 - **app** — **app** (ein app, appen, appar, appane)
-- **Without its details** — **Utan opplysningane i fila**: ein kopi av eit
-  bilete som viser det same og ikkje seier noko om seg sjølv (Exif og
-  liknande); i filnamn **utan opplysningar**
 - **the web view** — **nettvisinga** (til systemet); *Software Update* i
   macOS står som macOS sjølv skriv det på norsk: **Programvareoppdatering**
 
@@ -495,12 +528,6 @@ Orda for 0.3.1, valde av omsetjaren (nynorsk); bokmålsorda stod ved sida av.
 - **frame** — **ramme** (ei ramme, ramma, rammer, rammene): eit felt på ei side
   som tek ein del av det sida held; «Del på tvers», «Del nedover», «Slå saman»,
   «Meir enn det er plass til». **Gap between frames** — «Avstand mellom rammene»
-- **the pile** (det som ikkje har nokon plass på flata) — har ikkje noko eige
-  ord i grensesnittet: **Ikkje plassert**. Ikkje «haug» eller «stabel»
-- **Spread out** — **Sprei utover** (spreie – spreier – spreidde – spreidd;
-  imperativ *sprei*); **Spread out on the surface** — **Sprei utover flata**;
-  **Remove from surface** — **Fjern frå flata**; **Take out of the stack** —
-  **Ta ut av bunken**. **the surface** er framleis **flata** (ei flate, flata)
 - **a part of the screen** — **ein del av skjermen**: klipt ut som eit bilete og
   gjort til ein snutt (`core-cut.ftl`); **Cut from the screen** — **Klipt ut frå
   skjermen**; **a window** (som synte i det klipte) — **vindauge**
@@ -510,110 +537,7 @@ Orda for 0.3.1, valde av omsetjaren (nynorsk); bokmålsorda stod ved sida av.
   **Del sidene …**, **Del dette biletet**); sidene er **venstre** og **høgre**;
   **Cut away** — **Skjer bort**; **Straighten** — **Rett opp** («Rett opp kvar
   side»)
-- **a stack made of the pages of a PDF** — **ein bunke av sidene** («Sider til
-  Snuttar …», «Lag bunken»); sidene blir **teikna** («kunne ikkje teiknast»)
-- **Glaukopis snippets** (appen som samlar, på ein telefon) — **Glaukopis
-  snuttar**; **Collected** — **Samla**, **Not sent** — **Ikkje sendt**,
-  **Keep what was collected** — **Ta vare på det som er samla**
-  (nynorsk har ikkje *behalde*)
 - **the errors of a child process** (`core-pdf.ftl`, `core-pictures.ftl`, feil frå
   ein eigen prosess): ein prosess som **vart stoppa**, ei fil som **er låst**, som **tok
   lengre tid enn den får**, som **tok meir minne enn den får**; **no process
   could be started** — «ingen prosess kunne startast»
-- **Projects updated** (`project-shaped`) — «vart oppdatert»; kvar ligg mellom
-  **dei tidlegare versjonane** sine, som `sync-apart-earlier` seier
-- **title page** — **tittelside** (tittelsida), ikkje *framside*, i
-  Utsjånad og i førehandsvisinga (*Anonymiser tittelsida*, *Tittelside*)
-
-## Referansar og tilvisingar
-
-- **the library** — biblioteket
-- **reference** — referanse (ein referanse, referansen, referansar, referansane)
-- **work** — verk
-- **collection** — samling (ei samling, samlinga, samlingar, samlingane)
-- **attachment** — vedlegg
-- **note** (i biblioteket) — notat (eit notat, notatet, notat, notata); ein
-  merknad i ein kommentartråd er **merknad**
-- **citation** — kjeldetilvising (ei kjeldetilvising, kjeldetilvisinga,
-  kjeldetilvisingar, kjeldetilvisingane); å sitere eit verk er «å vise til»
-- **locator** — stad i verket (side, kapittel, vers, linje)
-- **lookup** — oppslag; å slå opp
-- **loose citations** — **lause kjeldetilvisingar** (ei laus
-  kjeldetilvising, dei lause kjeldetilvisingane): kjeldetilvisingar i ein
-  tekst som er henta inn utanfrå, kjende att, men enno ikkje knytte til
-  ein referanse i biblioteket; på fana «Lause tilvisingar». Før 2026-10-18
-  heitte dei *funne kjeldetilvisingar*. Bokmål: «Løse kildehenvisninger»
-- **citation key** — nøkkel
-- **the files of the library** — **filene i biblioteket**: eit eige lager
-  ved sida av bileta, i eigne mapper; ei fil høyrer til ingen, éin eller
-  fleire referansar. **assign** — gi til ein referanse; **unassigned** —
-  utan referanse; **going-through** — gjennomgangen, å gå gjennom filene
-
-## Ord og merke
-
-- **foreign words** — anna språk; ord på eit anna språk
-- **title of a work** — tittel på eit verk
-- **term** — term
-- **mention** — omtala ord
-- **highlight** — utheving
-- **marks** — merke (eit merke, merket, merke, merka): kursiv, feit,
-  kapitelar, understreking, heva, senka, gjennomstreka, kode
-
-## Bilete, figurar, tabellar og formlar
-
-- **picture** — bilete (eit bilete, biletet, bilete, bileta)
-- **the store** — biletlageret
-- **figure** — figur (ein figur, figuren, figurar, figurane)
-- **caption** — bilettekst under ein figur; tabelltekst over ein tabell;
-  «teksten under/over» der begge er meinte
-- **pointer** — kryssreferanse; å vise til
-- **table** — tabell (ein tabell, tabellen, tabellar, tabellane)
-- **formula** — formel (ein formel, formelen, formlar, formlane);
-  **equation** — likning
-- **placing** — plassering
-
-## Tid, kommentarar, historikk
-
-- **timeline** — tidslinje (ei tidslinje, tidslinja)
-- **when** — når; tida eit element har
-- **comment** — kommentar (ein kommentar, kommentaren, kommentarar,
-  kommentarane); ein tråd blir **avgjord** (settled) og **opna att**
-- **history** — historikk (historikken); eit **augneblink** i historikken
-- **changes** / **review** — endringar / gjennomgang; å gå gjennom endringar
-- **sharing**, **working together** — deling, å dele; samarbeid; ein
-  **blir med i** eit delt prosjekt
-
-## Lesing og kontroll
-
-- **spelling** — staving, stavekontroll; **dictionary** — ordbok (ei
-  ordbok, ordboka, ordbøker, ordbøkene); **own words** — eigne ord
-- **reading text** / **OCR** — å lese teksten (i ein PDF eller eit
-  bilete); ein PDF blir **gjord søkbar**
-- **language package** — **språkpakke** (ein språkpakke, språkpakken,
-  språkpakkar, språkpakkane): ordbøker for staving og språkfiler for OCR,
-  importerte frå ein tenar; «tenaren for språkpakkar»
-- **search** / **replace** / **found** — søk / byt ut / funne
-
-## Grensesnittet
-
-- **the rail** — skinna til venstre
-- **the panel at the side** — sidepanelet
-- **pane** — rute (ei rute, ruta), når to kart står side om side
-- **the palette** — paletten (kommandopaletten)
-- **the writing tools** — skriveverktøya
-- **fold**, **fold away** — brette saman, brette bort; **unfold** — brette ut
-- **settings** — innstillingar
-- **data directory** — datamappa
-- **folder** — mappe (ei mappe, mappa, mapper, mappene)
-- **file** — fil (ei fil, fila, filer, filene)
-- **window** — vindauge (eit vindauge, vindauget)
-- **server** — tenar
-- **credits** — bidrag og lisensar (som i bokmål)
-
-## Namn som ikkje blir omsette
-
-Som i `locales/GLOSSARY.md`: Glaukopis; Pandoc, Typst, Tesseract, Hunspell,
-LaTeX, LuaLaTeX, BibLaTeX, Zotero, CSL, Markdown; filformat (DOCX, ODT,
-PDF, EPUB, RTF, HTML, SVG, PNG); skrifter; referansestilar (APA, Chicago,
-MLA); DOI, ISBN, ISSN, arXiv, URL; tastane som eit norsk tastatur skriv
-dei (Ctrl, Shift, Alt, Enter, Escape).

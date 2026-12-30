@@ -7,7 +7,7 @@ diagram-open-as-map = Gå inn
 diagram-show-all = Vis hele diagrammet
 diagram-tidy = Rydd i hele diagrammet
 # The keys are shown as keys, where the variables stand.
-diagram-hint-empty = { $alt }+{ $enter } legger til en idé etter den som er valgt · { $alt }+{ $shift }+{ $enter } en under den · dobbeltklikk for å skrive
+diagram-hint-empty = { $alt }+{ $enter } legger til et element etter det som er valgt · { $alt }+{ $shift }+{ $enter } ett under det · dobbeltklikk for å skrive
 diagram-hint-linking = Klikk på elementet du vil knytte til, eller gå til det med pilene og trykk { $enter } · { $esc } for å avbryte
 diagram-link-handle = Dra til et annet element for å knytte dem sammen
 
