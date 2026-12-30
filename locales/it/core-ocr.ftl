@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = Righe
+ocr-numbers-of-pages = Pagine
 ocr-no-headings = Non è stato trovato nessun titolo: le pagine sono gli elementi.
 ocr-kind-picture = Immagine
 
@@ -30,7 +32,7 @@ ocr-child-not-started = «{ $file }» non si è potuto leggere, perché non si �
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = Il PDF è protetto, e non si può rendere ricercabile. Il suo testo si può comunque portare in un progetto come mappa.
+ocr-searchable-locked = Il PDF è protetto, e non si può rendere ricercabile. Il suo testo si può comunque portare in un documento, come elementi.
 ocr-searchable-unreadable = Il PDF non si è potuto rendere ricercabile: { $message }
 ocr-not-whole = ciò che è stato prodotto non si è riletto intero, e non è stato conservato.
 
@@ -79,4 +81,4 @@ ocr-remark-fraktur = I libri in caratteri gotici, come molti libri norvegesi, da
 ocr-remark-fraktur-dan = I libri norvegesi e danesi in caratteri gotici, come molti erano prima del 1900 circa, si leggono con «Fraktur (caratteri gotici), norvegese e danese», importato dal server di Glaukopis e scelto per primo o da solo, quali che siano le lingue accanto: conosce æ, ø e å, che quello tedesco non conosce.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
-ocr-book-no-pages = Nessuna delle immagini si è potuta mettere come pagina.
+ocr-book-no-pages = Nulla si è potuto mettere come pagina.

@@ -2,6 +2,10 @@
 # See locales/README.md.
 
 core-notebook-reading = lettura di Ritagli
+core-notebook-picture-too-large = un'immagine data a Glaukopis è più grande di { $most } MB
+# Of a snippet written in a window of its own (record 0109).
+core-notebook-note-empty = un testo vuoto non si manda
+core-notebook-note-too-large = il testo è più grande di { $most } MB
 core-notebook-file-too-large = { $name } è più grande di { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = non è stato condiviso niente

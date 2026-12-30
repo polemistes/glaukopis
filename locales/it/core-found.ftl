@@ -8,7 +8,7 @@ core-found-same-key = la stessa chiave di citazione
 core-found-earlier-key = una chiave di citazione che aveva prima
 core-found-same-doi = lo stesso DOI
 core-found-same-isbn = lo stesso ISBN
-core-found-alike-in-all = uguale in tutto ciò che distingue un'opera da un'altra
+core-found-alike-in-all = dati identici
 core-found-same-doi-other-title = lo stesso DOI, e un altro titolo
 core-found-same-isbn-other-title = lo stesso ISBN, e un altro titolo
 core-found-same-title-author-year = titolo, autore e anno uguali
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, un altro anno
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year }, e { $name } ha curato o tradotto l'opera di { $people }
 core-found-name-like = { $year }, e un nome simile a { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = l'opera citata prima di questa: { $why }

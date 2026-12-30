@@ -24,7 +24,8 @@ core-sync-remove-self = Questo dispositivo si toglie smettendo di sincronizzare 
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» non si è potuto sincronizzare. { $why }
-core-sync-problem-library = La biblioteca non si è potuta sincronizzare. { $why }
+core-sync-problem-notebook = Ciò che è stato raccolto non si è potuto sincronizzare. { $why }
+core-sync-problem-library = I riferimenti e i file non si sono potuti sincronizzare. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» è più grande di quanto il server accetti (al massimo { $most } MB), e non è sui tuoi altri dispositivi.
 # The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
@@ -33,8 +34,14 @@ core-sync-server-full = { $count ->
     [many] Il server è pieno. { $count } file non sono sui tuoi altri dispositivi.
    *[other] Il server è pieno. { $count } file non sono sui tuoi altri dispositivi.
 }
+# The same of the files of what was collected, pictures above all, said before the others.
+core-sync-server-full-notes = { $count ->
+    [one] Il server è pieno. Un file di ciò che hai raccolto non è sugli altri tuoi dispositivi.
+    [many] Il server è pieno. { $count } file di ciò che hai raccolto non sono sugli altri tuoi dispositivi.
+   *[other] Il server è pieno. { $count } file di ciò che hai raccolto non sono sugli altri tuoi dispositivi.
+}
 core-sync-file-not-sent = «{ $name }» non si è potuto mandare al server. { $why }
 core-sync-file-not-fetched = «{ $name }» non si è potuto scaricare dal server. { $why }
 core-sync-file-not-as-named = Ciò che il server ha dato non è il file che era stato chiesto: si è danneggiato per strada o dove è tenuto.
 # The name of a document that came from another device and says no name of its own.
-core-sync-unnamed = Senza nome
+core-sync-unnamed = Senza titolo

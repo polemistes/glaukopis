@@ -4,7 +4,7 @@
 core-history-not-history = { $path } non è una cronologia tenuta da Glaukopis.
 # What was read has been changed meanwhile, by a save or another window.
 core-history-changed = La cronologia è cambiata da quando è stata letta. Riprova.
-core-history-none = Il progetto non tiene una cronologia.
+core-history-none = Il documento non tiene una cronologia.
 
 ## What was not found, shown after "not found: ".
 

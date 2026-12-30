@@ -19,7 +19,7 @@ core-pictures-edited = modificata
 core-pictures-smaller = ridotta
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
-core-pictures-without-details = senza dettagli
+core-pictures-without-details = senza metadati
 core-pictures-not-editable = un disegno non ha pixel da modificare
 core-pictures-nothing-changed = non è stato cambiato nulla
 

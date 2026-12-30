@@ -14,13 +14,13 @@ core-sharing-newer = Il server è più nuovo di questa versione di Glaukopis, ch
 
 ## What the server refuses, by its kind.
 
-core-sharing-no-room = Il progetto non è più sul server.
-core-sharing-not-admitted = Il server non ammette più questa copia del progetto.
-core-sharing-not-owner = Solo chi condivide il progetto può farlo.
+core-sharing-no-room = Il documento non è più sul server.
+core-sharing-not-admitted = Il server non ammette più questa copia del documento.
+core-sharing-not-owner = Solo il proprietario può farlo.
 core-sharing-bad-code = Il codice non è valido. Può essere stato scritto male, già usato, ritirato, oppure è scaduto.
-core-sharing-exists = Il progetto è già sul server.
-core-sharing-full = Il server contiene già tanti progetti quanti è impostato a contenerne.
-core-sharing-password-asked = Questo server chiede una password a chi condivide progetti attraverso di esso.
+core-sharing-exists = Il documento è già sul server.
+core-sharing-full = Il server contiene già tanti documenti quanti è impostato a contenerne.
+core-sharing-password-asked = Questo server chiede una password a chi condivide documenti attraverso di esso.
 core-sharing-password-wrong = La password non è quella che il server chiede.
 core-sharing-too-many = Da qui sono stati fatti troppi tentativi. Riprova tra dieci minuti.
 core-sharing-no-file = Il server non ha l'immagine.
@@ -29,8 +29,8 @@ core-sharing-server-error = { $host } ha risposto con un errore.
 ## What the server says in its own words, which are English, where the
 ## application knows them.
 
-core-sharing-no-name = Il progetto non ha nome.
-core-sharing-bad-id = L'identificativo del progetto non è uno che il server possa usare.
+core-sharing-no-name = Il documento non ha nome.
+core-sharing-bad-id = L'identificativo del documento non è uno che il server possa usare.
 core-sharing-many-invitations = Ci sono già cinquanta inviti aperti; ritirane qualcuno.
 core-sharing-no-collaborator = Non c'è un collaboratore così.
 core-sharing-not-whole = Il file non è arrivato intero.
@@ -38,7 +38,7 @@ core-sharing-bad-file-name = Un file ha per nome lo SHA-256 di ciò che contiene
 core-sharing-not-as-named = Ciò che è stato mandato non è ciò che il suo nome dice: il suo SHA-256 è un altro.
 # The most is in the server's words: "25 MB".
 core-sharing-file-too-large = Il file è più grande di quanto questo server accetti: un file può pesare al massimo { $most }.
-core-sharing-project-full = Non c'è spazio per il file: su questo server i file di un progetto possono pesare insieme al massimo { $most }.
+core-sharing-project-full = Non c'è spazio per il file: su questo server i file di un documento possono pesare insieme al massimo { $most }.
 
 ## What the server refuses of the synchronization of a writer's own
 ## devices, which it keeps together as what it calls a home.
@@ -57,6 +57,7 @@ core-sharing-bad-document = L'identificativo del documento non è uno che il ser
 core-sharing-many-documents = Il server tiene per questi dispositivi tanti documenti quanti ne può tenere.
 core-sharing-not-an-exchange = Il server non ha potuto leggere ciò che è stato mandato.
 core-sharing-unreadable-change = Una modifica mandata non si è potuta leggere.
+core-sharing-document-too-large = Un documento, i riferimenti o i file sarebbero più grandi di quanto questo server tiene.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Non c'è spazio per il file: su questo server i file sincronizzati possono pesare insieme al massimo { $most }.
 
@@ -65,12 +66,16 @@ core-sharing-home-files-full = Non c'è spazio per il file: su questo server i f
 core-sharing-picture-too-large = { $host } non accetta un'immagine grande così.
 core-sharing-picture-larger = Un'immagine è più grande di quanto { $host } accetti ({ $most } MB al massimo), e non arriva agli altri.
 core-sharing-picture-not-sent = Un'immagine non si è potuta mandare: { $error }.
-core-sharing-picture-says = Un'immagine che dice dove, quando o con che cosa è stata fatta non è stata mandata: { $name }.
+core-sharing-picture-says = Un'immagine con metadati non è stata mandata: { $name }.
 core-sharing-picture-not-fetched = Un'immagine non si è potuta scaricare: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = Un'immagine data da { $host } non è quella che aveva elencato: si è danneggiata per strada o dove è tenuta.
+core-sharing-picture-not-as-listed = Un file dato da { $host } non è quello che aveva elencato: si è danneggiato per strada o dove è tenuto.
+# The fonts that a document has with it. $name: the name of the file.
+core-sharing-font-larger = Il font { $name } è più grande di quanto { $host } accetti ({ $most } MB al massimo), e non arriva agli altri.
+core-sharing-font-not-sent = Il font { $name } non si è potuto mandare: { $error }.
+core-sharing-font-not-fetched = Il font { $name } non si è potuto scaricare: { $error }.
 
 ## Publishing and joining.
 
-core-sharing-shared-already = Il progetto è già condiviso.
+core-sharing-shared-already = Il documento è già condiviso.
 core-sharing-own-code = Il codice è per «{ $name }», che è condiviso da questo computer: ce l'hai già.

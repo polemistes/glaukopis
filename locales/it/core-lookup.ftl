@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Contiene record del catalogo delle biblioteche di Sikt
 core-lookup-crossref-for-book = Crossref, per il libro
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } e { $last }
 core-lookup-unreadable = { $service } ha risposto con qualcosa che non si è potuto leggere
 core-lookup-not-preprints = { $service } ha risposto con qualcosa che non è un elenco di preprint
 core-lookup-not-articles = { $service } ha risposto con qualcosa che non è un elenco di articoli
@@ -44,8 +47,8 @@ core-lookup-book-not-fetched = Ciò che Crossref ha sul libro non si è potuto s
 core-lookup-chapter-author = Crossref non nomina un autore per il capitolo. Come suo autore è stato inserito l'autore del libro.
 core-lookup-chapter-not-found = Il capitolo non è stato trovato fra le parti del libro in ciò che Crossref ha: le sue pagine e i suoi autori non sono stati presi da lì.
 core-lookup-group-name = «{ $name }» era dato come nome di persona, «{ $family }, { $given }», ed è stato preso come nome di un ente.
-core-lookup-kind-none = Il record non dice di che tipo di pubblicazione si tratti. È stato inserito come «misc»: scegli il tipo giusto.
-core-lookup-kind = Il record chiama il tipo di pubblicazione «{ $kind }». È stato inserito come «misc»: scegli il tipo giusto.
+core-lookup-kind-none = Il record non ha un tipo di pubblicazione. È stato inserito come «misc»: scegli il tipo giusto.
+core-lookup-kind = Il tipo di pubblicazione del record è «{ $kind }». È stato inserito come «misc»: scegli il tipo giusto.
 core-lookup-publisher-capitals = L'editore era in maiuscole, «{ $publisher }», ed è stato scritto «{ $mended }».
 core-lookup-no-creators = Il record non nomina né un autore né un curatore.
 core-lookup-title-capitals = Il titolo era in maiuscole ed è stato messo in minuscole: controlla che i nomi abbiano la maiuscola.

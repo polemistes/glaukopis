@@ -44,8 +44,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero indica { $name } come { $role }, per cui BibLaTeX non ha un campo. Il nome è stato lasciato fuori.
-core-import-zotero-collaborator = Zotero indica { $name } come { $role }, per cui BibLaTeX non ha un campo. Il nome è stato messo fra quelli che vi hanno collaborato (un curatore del tipo «collaboratore»), e il ruolo non si conserva.
-core-import-zotero-collaborator-unnamed = Zotero indica { $name } in un ruolo a cui non dà nome, e BibLaTeX non ha un campo per questo. Il nome è stato messo fra quelli che vi hanno collaborato (un curatore del tipo «collaboratore»).
+core-import-zotero-collaborator = Zotero indica { $name } come { $role }, per cui BibLaTeX non ha un campo. Il nome è stato messo fra i collaboratori, e il ruolo non si conserva.
+core-import-zotero-collaborator-unnamed = Zotero indica { $name } in un ruolo a cui non dà nome, e BibLaTeX non ha un campo per questo. Il nome è stato messo fra i collaboratori.
 core-import-zotero-left-out = Il campo «{ $field }» di Zotero non ha un corrispondente in BibLaTeX ed è stato lasciato fuori: { $value }
 
 ## Zotero's database.
@@ -96,8 +96,8 @@ core-import-table-more-than = più di { $count }
 
 core-import-document-stopped = La lettura è stata fermata.
 core-import-pdfs-stopped = Il riconoscimento dei file è stato fermato. Non è stato aggiunto nulla.
-core-import-document-kind = «{ $file }» non è di un tipo che si possa portare dentro come documento. Si possono portare dentro Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst e testo semplice.
-core-import-document-too-large = «{ $file }» è più grande di 50 MB, più di quanto si possa portare dentro come documento.
+core-import-document-kind = «{ $file }» non è di un tipo che si possa portare dentro. Si possono portare dentro Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst e testo semplice.
+core-import-document-too-large = «{ $file }» è più grande di 50 MB, più di quanto si possa portare dentro.
 core-import-document-too-deep = «{ $file }» è annidato troppo a fondo per essere portato dentro: le sue parti stanno l'una dentro l'altra più a fondo di quanto si possa leggere, alcune centinaia di livelli. Una pagina salvata da un sito web si può salvare di nuovo come semplice HTML, oppure se ne può copiare il testo in un nuovo documento.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = «{ $file }» non si è potuto leggere come { $kind }. Può essere danneggiato, o di un altro tipo rispetto a quello che il nome dice. Pandoc, che lo legge, ha detto: { $message }
@@ -111,18 +111,18 @@ core-import-document-notebook = notebook Jupyter
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] È stata trovata { $count } citazione non ancora legata a un riferimento della tua biblioteca, fatta da un programma che tiene i riferimenti. Resta testo, così come è stata scritta, e si può passare in rassegna quando il documento è stato portato dentro, e più tardi.
-       *[none] È stata trovata { $count } citazione non ancora legata a un riferimento della tua biblioteca. Resta testo, così come è stata scritta, e si può passare in rassegna quando il documento è stato portato dentro, e più tardi.
+        [all] È stata trovata { $count } citazione non ancora legata a uno dei tuoi riferimenti, fatta da un gestore di riferimenti. Resta testo, così come è stata scritta, e si può passare in rassegna quando il file è stato portato dentro, e più tardi.
+       *[none] È stata trovata { $count } citazione non ancora legata a uno dei tuoi riferimenti. Resta testo, così come è stata scritta, e si può passare in rassegna quando il file è stato portato dentro, e più tardi.
     }
     [many] { $made ->
-        [all] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca, tutte fatte da un programma che tiene i riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
-        [some] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca, { $some } delle quali fatte da un programma che tiene i riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
-       *[none] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
+        [all] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti, tutte fatte da un gestore di riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
+        [some] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti, { $some } delle quali fatte da un gestore di riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
+       *[none] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
     }
    *[other] { $made ->
-        [all] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca, tutte fatte da un programma che tiene i riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
-        [some] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca, { $some } delle quali fatte da un programma che tiene i riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
-       *[none] Sono state trovate { $count } citazioni non ancora legate a riferimenti della tua biblioteca. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il documento è stato portato dentro, e più tardi.
+        [all] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti, tutte fatte da un gestore di riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
+        [some] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti, { $some } delle quali fatte da un gestore di riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
+       *[none] Sono state trovate { $count } citazioni non ancora legate ai tuoi riferimenti. Restano testo, così come sono state scritte, e si possono passare in rassegna quando il file è stato portato dentro, e più tardi.
     }
 }
 core-import-document-endnote = { $count ->
@@ -131,14 +131,14 @@ core-import-document-endnote = { $count ->
    *[other] { $count } citazioni fatte da EndNote sono portate dentro come il testo che mostrano, e non sono tra le citazioni sciolte: ciò che EndNote dice delle opere non si è potuto leggere.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Il documento tiene { $count } citazione in un segnalibro, e ciò che cita non si è potuto leggere: è testo così com'è. Zotero le tiene così dove le preferenze del documento lo dicono.
-    [many] Il documento tiene { $count } citazioni in segnalibri, e ciò che citano non si è potuto leggere: sono testo così come stanno. Zotero le tiene così dove le preferenze del documento lo dicono.
-   *[other] Il documento tiene { $count } citazioni in segnalibri, e ciò che citano non si è potuto leggere: sono testo così come stanno. Zotero le tiene così dove le preferenze del documento lo dicono.
+    [one] Il file tiene { $count } citazione in un segnalibro, e ciò che cita non si è potuto leggere: è testo così com'è. Zotero le tiene in un altro modo dove le preferenze del suo documento lo dicono.
+    [many] Il file tiene { $count } citazioni in segnalibri, e ciò che citano non si è potuto leggere: sono testo così come stanno. Zotero le tiene in un altro modo dove le preferenze del suo documento lo dicono.
+   *[other] Il file tiene { $count } citazioni in segnalibri, e ciò che citano non si è potuto leggere: sono testo così come stanno. Zotero le tiene in un altro modo dove le preferenze del suo documento lo dicono.
 }
-core-import-document-bibliography = Il documento ha un elenco di ciò che cita, sotto «{ $heading }». È portato dentro come testo, come il resto. Glaukopis fa una bibliografia sua da ciò che è citato.
-core-import-document-bibliography-made = Il documento ha un elenco di ciò che cita, fatto dal programma che tiene i suoi riferimenti. È portato dentro come testo, come il resto. Glaukopis fa una bibliografia sua da ciò che è citato.
-core-import-document-tracked = Il documento ha modifiche tracciate. Il testo è portato dentro così come sta quando sono tutte accettate.
-core-import-document-comments = Il documento ha commenti a margine, che sono lasciati fuori.
+core-import-document-bibliography = Il file ha una bibliografia, sotto «{ $heading }». È portata dentro come testo, come il resto. Glaukopis fa una bibliografia sua da ciò che è citato.
+core-import-document-bibliography-made = Il file ha una bibliografia, fatta dal suo gestore di riferimenti. È portata dentro come testo, come il resto. Glaukopis fa una bibliografia sua da ciò che è citato.
+core-import-document-tracked = Il file ha modifiche tracciate. Il testo è portato dentro così come sta quando sono tutte accettate.
+core-import-document-comments = Il file ha commenti a margine, che sono lasciati fuori.
 core-import-document-heading-notes = { $count ->
     [one] Una nota su un titolo sta all'inizio del testo sotto di esso: un titolo non può avere una nota.
     [many] { $count } note su titoli stanno all'inizio del testo sotto di essi: un titolo non può avere una nota.
@@ -150,14 +150,14 @@ core-import-document-headings = { $count ->
    *[other] { $count } titoli in una citazione, un elenco o una tabella sono portati dentro come paragrafi in grassetto.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } linea attraverso la pagina è lasciata fuori.
-    [many] { $count } linee attraverso la pagina sono lasciate fuori.
-   *[other] { $count } linee attraverso la pagina sono lasciate fuori.
+    [one] { $count } linea orizzontale è lasciata fuori.
+    [many] { $count } linee orizzontali sono lasciate fuori.
+   *[other] { $count } linee orizzontali sono lasciate fuori.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } pezzo scritto in HTML o TeX per un solo tipo di documento è lasciato fuori.
-    [many] { $count } pezzi scritti in HTML o TeX per un solo tipo di documento sono lasciati fuori.
-   *[other] { $count } pezzi scritti in HTML o TeX per un solo tipo di documento sono lasciati fuori.
+    [one] { $count } pezzo di HTML o TeX grezzo è lasciato fuori.
+    [many] { $count } pezzi di HTML o TeX grezzo sono lasciati fuori.
+   *[other] { $count } pezzi di HTML o TeX grezzo sono lasciati fuori.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } immagine che il file contiene non è nel testo letto, ed è lasciata fuori. Può stare nell'intestazione o nel piè di pagina, o in un disegno.
@@ -174,8 +174,8 @@ core-import-document-picture-unreadable = non si è potuta leggere
 core-import-document-picture-network = è in rete, e da lì non si prende nulla
 core-import-document-picture-not-taken-out = non si è potuta estrarre dal file
 core-import-document-picture-outside = non è nel file, ma altrove su questo computer, e da lì non si prende
-core-import-document-picture-outside-folder = è fuori dalla cartella del documento, e un documento portato dentro prende soltanto i file della sua cartella e di quelle sotto
-core-import-document-picture-not-found = il file non è stato trovato dove il documento dice che sia
+core-import-document-picture-outside-folder = è fuori dalla cartella del file portato dentro, che prende soltanto i file della sua cartella e di quelle sotto
+core-import-document-picture-not-found = non è stata trovata dove il file portato dentro dice che sia
 core-import-document-picture-too-large = è più grande di 50 MB
 core-import-document-picture-file-unreadable = il file non si è potuto leggere
 
@@ -183,13 +183,13 @@ core-import-document-picture-file-unreadable = il file non si è potuto leggere
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Il file «{ $name }», che il documento include, è fuori dalla cartella del documento ed è stato lasciato fuori: un documento portato dentro legge soltanto i file della sua cartella e di quelle sotto.
-core-import-document-include-not-found = Il file «{ $name }», che il documento include, non è stato trovato nella cartella del documento ed è stato lasciato fuori.
-core-import-document-include-network = «{ $name }», che il documento include, è in rete, e da lì non si prende nulla: è stato lasciato fuori.
-core-import-document-include-unreadable = Il file «{ $name }», che il documento include, non si è potuto leggere come testo (UTF-8) ed è stato lasciato fuori.
+core-import-document-include-outside = Il file «{ $name }», che viene incluso, è fuori dalla cartella del file portato dentro ed è stato lasciato fuori: un file portato dentro legge soltanto i file della sua cartella e di quelle sotto.
+core-import-document-include-not-found = Il file «{ $name }», che viene incluso, non è stato trovato nella cartella del file portato dentro ed è stato lasciato fuori.
+core-import-document-include-network = «{ $name }», che viene incluso, è in rete, e da lì non si prende nulla: è stato lasciato fuori.
+core-import-document-include-unreadable = Il file «{ $name }», che viene incluso, non si è potuto leggere come testo (UTF-8) ed è stato lasciato fuori.
 core-import-document-include-circle = Il file «{ $name }» include sé stesso, attraverso i file che include; è stato letto una volta.
-core-import-document-include-too-deep = Il file «{ $name }» è stato lasciato fuori: i file che il documento include ne includono altri per più di { $count } livelli.
-core-import-document-include-too-large = Il file «{ $name }» è stato lasciato fuori: con i file che il documento include, supererebbe i 50 MB.
+core-import-document-include-too-deep = Il file «{ $name }» è stato lasciato fuori: i file inclusi ne includono altri per più di { $count } livelli.
+core-import-document-include-too-large = Il file «{ $name }» è stato lasciato fuori: con i file inclusi, supererebbe i 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
 core-import-document-include-module = Il file Typst «{ $name }» è importato per intero, sotto un nome suo, che qui non si legge; è stato lasciato fuori. Ciò che se ne importa per nome si legge.
 

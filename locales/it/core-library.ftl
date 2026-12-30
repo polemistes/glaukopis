@@ -49,20 +49,20 @@ core-library-collection-in-itself = Una raccolta non si può mettere dentro se s
 
 ## The files of references.
 
-core-library-not-in-library = «{ $path }» non è un percorso dentro la biblioteca
+core-library-not-in-library = «{ $path }» non è un percorso tra i file
 core-library-not-a-file = { $path } non è un file
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = il file della biblioteca
+core-library-the-file-of-library = il file
 core-library-the-folder = la cartella
 core-library-needs-name = Serve un nome.
 core-library-name-too-long = Quel nome è troppo lungo.
 core-library-folder-in-itself = Una cartella non si può mettere dentro se stessa.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = Un file non è stato assegnato al suo riferimento: non è più fra i file della biblioteca.
-core-library-assign-reference-gone = «{ $name }» non è stato assegnato al suo riferimento: il riferimento non è più nella biblioteca.
-core-library-assign-stored-gone = «{ $name }» non è stato assegnato al suo riferimento: il file non è più dove la biblioteca lo tiene, { $path }.
+core-library-assign-file-gone = Un file non è stato assegnato al suo riferimento: non è più tra i tuoi file.
+core-library-assign-reference-gone = «{ $name }» non è stato assegnato al suo riferimento: non hai più quel riferimento.
+core-library-assign-stored-gone = «{ $name }» non è stato assegnato al suo riferimento: il file non è più dove era tenuto, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } ha lettere che non sono in UTF-8, come le scrive un editor che salva in un'altra codifica. Sono lette come �, e così saranno scritte; il file com'era è tenuto come { $aside } nella stessa cartella.
 
@@ -70,9 +70,9 @@ core-library-not-utf8 = { $path } ha lettere che non sono in UTF-8, come le scri
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = questo tipo di file non si mostra in piccolo
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = «{ $name }» non è stata portata nella biblioteca: il suo file manca.
+core-library-picture-missing = «{ $name }» non è stata aggiunta ai file: il suo file manca.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = «{ $name }» non è stata portata nella biblioteca: il suo file non è l'immagine che era.
+core-library-picture-not-itself = «{ $name }» non è stata aggiunta ai file: il suo file non è l'immagine che era.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = Un file tiene al massimo { $most } segnalibri.
 core-library-bookmark-no-place = Un segnalibro deve stare a una pagina del file.
