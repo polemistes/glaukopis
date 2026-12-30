@@ -16,6 +16,9 @@ wszystkich plikach `locales/pl/`.
   nie może…*, *Nie udało się odczytać…*; nigdy „ja”.
 - **Cudzysłów** polski „…”; wielokropek `…`; półpauza `–` w zakresach
   (s. 12–14).
+- **Procent** bez spacji: *60%*.
+- **Rzeczy na stronie** *są* lub *znajdują się* gdzieś, a nie „stoją”; gdzie
+  czegoś umieścić nie można, mówi się *Nie można tu umieścić…*.
 - **Klawisze**, jak pisze je polska klawiatura: Ctrl, Shift, Alt, Enter,
   Esc, Tab, Backspace, Delete, spacja, strzałki.
 - **Liczba mnoga**: formy `one`, `few`, `many` i na końcu `*[other]`
@@ -56,7 +59,8 @@ wszystkich plikach `locales/pl/`.
 | Document properties, Properties | Właściwości dokumentu, Właściwości | |
 | details | dane | tytuł, autorzy, data, słowa kluczowe, identyfikatory |
 | contributors | współtwórcy | autorzy, redaktorzy, tłumacze, ilustratorzy |
-| choice, option | wybór, opcja | co typ dokumentu daje do wyboru |
+| choice, option | wybór, opcja | co typ dokumentu daje do wyboru; w liczbie mnogiej *Do wyboru* albo *opcje*, nigdy „wybory” |
+| as it stands (of a part) | według położenia | nie „jak stoi” |
 | checklist | lista kontrolna | |
 | requirements | wymagania | |
 | style | styl | styl cytowania; na stronach także styl tekstu |
@@ -152,6 +156,7 @@ wszystkich plikach `locales/pl/`.
 | collection | kolekcja | |
 | attachment | załącznik | |
 | take in (files) | przyjąć (pliki) | |
+| assign, take from (a reference) | przydzielić do pozycji, odłączyć od pozycji | nie „odebrać”: *odbiera* folder w Skrzynce |
 | note | notatka; przypis | *notatka* o pozycji, *przypis* w dokumencie |
 | endnote, footnote | przypis końcowy, przypis dolny | |
 | citation | cytowanie | pozycja przywołana w tekście, ze stronami |

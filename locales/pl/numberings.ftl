@@ -59,7 +59,7 @@ numberings-kinds-none = Żaden
 numberings-kinds-all = Wszystkie
 numberings-empty = Licz puste wiersze
 # How a number is written: 1, 2, 3 or a, b, c.
-numberings-form = Postać
+numberings-form = Zapis
 # What is printed, with %n where the number stands.
 numberings-text = Tekst
 # The same for a cross-reference to the number.

@@ -62,7 +62,7 @@ notebook-about = Informacje
 # Of a web page: the day it was read.
 notebook-source-read = Odczytano
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Droga
+notebook-about-way = Sposób dodania
 # Of a snippet imported from another program: the program.
 notebook-about-program = Program
 notebook-about-device = Urządzenie
@@ -112,7 +112,7 @@ notebook-read-done = { $count ->
     [many] Odczytano tekst { $count } obrazów
    *[other] Odczytano tekst { $count } obrazów
 }
-notebook-read-failed = Nie udało się odczytać tekstu { $name }
+notebook-read-failed = Nie udało się odczytać tekstu z { $name }
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
 notebook-make-text = Zamień w tekst
 # The name of a text snippet made of the words read in an image, by the image's name.
@@ -339,10 +339,10 @@ notebook-split-failed = Nie udało się podzielić stron „{ $name }”
 notebook-split-pages-stack-named = { $name } (strony)
 notebook-split-pages-stack = Strony
 notebook-split-left-whole = { $count ->
-    [one] Jednego obrazu nie udało się podzielić i leży tam w całości.
-    [few] { $count } obrazów nie udało się podzielić i leżą tam w całości.
-    [many] { $count } obrazów nie udało się podzielić i leżą tam w całości.
-   *[other] { $count } obrazów nie udało się podzielić i leżą tam w całości.
+    [one] Jednego obrazu nie udało się podzielić; jest tam w całości.
+    [few] { $count } obrazów nie udało się podzielić; są tam w całości.
+    [many] { $count } obrazów nie udało się podzielić; są tam w całości.
+   *[other] { $count } obrazów nie udało się podzielić; są tam w całości.
 }
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).

@@ -18,7 +18,7 @@ levels-line-number = Numer
 levels-line-numbered = Pokazuj numer
 levels-line-again = Od nowa od 1
 levels-line-named = Pokazuj nazwę
-levels-line-together = Ustaw razem
+levels-line-together = Numer i nazwa
 levels-line-after = Po nagłówku
 # The room before an element whose name is not printed.
 levels-line-room = Odstęp przed, bez nazwy
@@ -30,8 +30,8 @@ levels-like-none = Bez poziomu
 levels-begins-text = Bez przerwy
 levels-begins-column = Od nowej kolumny
 levels-begins-page = Od nowej strony
-levels-begins-right = Od strony prawej
-levels-begins-left = Od strony lewej
+levels-begins-right = Na prawej stronie
+levels-begins-left = Na lewej stronie
 # The first page has the design of the pages it comes among.
 levels-page-none = Jak reszta
 # A design of pages made for the number and the name of a level to stand each by itself, by the design it was made on.

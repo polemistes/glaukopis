@@ -58,11 +58,11 @@ core-import-zotero-left-out = Pole Zotero „{ $field }” nie ma odpowiednika w
 
 core-import-zotero-no-database = baza danych Zotero ({ $file }) w { $path }
 core-import-zotero-copying = kopiowanie { $path } do folderu tymczasowego
-core-import-zotero-locked = Zotero trzyma { $path } pod blokadą, gdy działa, więc nie udało się tego odczytać. Zamknij Zotero i importuj ponownie
+core-import-zotero-locked = Gdy Zotero działa, blokuje { $path }, więc nie udało się tego odczytać. Zamknij Zotero i importuj ponownie
 core-import-zotero-empty = plik jest pusty
 core-import-zotero-disturbed = Zotero zapisywało swoją bazę danych w czasie, gdy była czytana. Jeśli czegoś brakuje, zamknij Zotero i importuj ponownie.
 core-import-zotero-backup-read = Nie udało się odczytać bazy danych Zotero ({ $error }). Zamiast niej odczytano jej kopię zapasową, { $backup }: brakuje tego, co zmieniono w Zotero po zrobieniu kopii.
-core-import-zotero-backup-read-locked = Zotero trzyma swoją bazę danych pod blokadą, gdy działa, więc nie udało się jej odczytać. Zamiast niej odczytano jej kopię zapasową, { $backup }: brakuje tego, co zmieniono w Zotero od jej utworzenia. Zamknij Zotero i importuj ponownie, by odczytać samą bazę.
+core-import-zotero-backup-read-locked = Gdy Zotero działa, blokuje swoją bazę danych, więc nie udało się jej odczytać. Zamiast niej odczytano jej kopię zapasową, { $backup }: brakuje tego, co zmieniono w Zotero od jej utworzenia. Zamknij Zotero i importuj ponownie, by odczytać samą bazę.
 core-import-zotero-not-a-database = { $path } nie jest bazą danych Zotero.
 core-import-zotero-unreadable = Baza danych Zotero ma postać, której nie da się tu odczytać: { $what }. Jeśli zapisała ją stara wersja Zotero, jednorazowe otwarcie jej w bieżącej wersji ją uaktualni.
 core-import-zotero-unreadable-version = Baza danych Zotero ma postać, której nie da się tu odczytać (wersja { $version } bazy Zotero): { $what }. Jeśli zapisała ją stara wersja Zotero, jednorazowe otwarcie jej w bieżącej wersji ją uaktualni.

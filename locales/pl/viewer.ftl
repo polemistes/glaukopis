@@ -33,7 +33,7 @@ viewer-edit-brightness = Jasność
 viewer-edit-contrast = Kontrast
 viewer-edit-saturation = Nasycenie
 # How much of a colour the image has, 100 being as it is.
-viewer-edit-percent = { $percent } %
+viewer-edit-percent = { $percent }%
 # Puts one slider back at 100 %.
 viewer-edit-as-it-was = Przywróć
 viewer-edit-start-again = Zacznij od nowa

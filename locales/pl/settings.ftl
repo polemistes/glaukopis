@@ -39,7 +39,7 @@ settings-text-depth-dots = Kropki
 settings-text-depth-indent = Wcięcia
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Numery nagłówków
-settings-heading-numbers-printed = Jak drukuje je dokument
+settings-heading-numbers-printed = Jak w druku
 # Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Każdego elementu
 settings-heading-numbers-hidden = Ukryte
@@ -134,7 +134,7 @@ settings-data-not-empty = Folder nie jest pusty.
 settings-data-restart = Glaukopis zamknie się i uruchomi ponownie.
 settings-data-move-button = Przenieś
 settings-data-use-button = Użyj
-settings-data-copying = Kopiowanie… { $done } z { $count } plików
+settings-data-copying = Kopiowanie plików… { $done } z { $count }
 settings-data-failed = Nie udało się zmienić folderu
 
 # The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).

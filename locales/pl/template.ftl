@@ -40,14 +40,14 @@ template-own-description = Opis
 # In the dialog that saves a type of your own: the levels the document has, the other parts that come with the type, each
 # with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Poziomy
-template-own-parts = Części, które z nim idą
+template-own-parts = Dołączone części
 # Over the elements that its boxes show and that are not the type's yet, each with a check.
 template-own-elements = Elementy w ramkach
 template-own-pages-head = Strony
 template-own-pages = { $pages } i makiety stron
 template-own-name-taken = Masz już własny typ dokumentu o tej nazwie.
 template-own-replace-title = Zastąpić „{ $name }”?
-template-own-replace-message = Masz już własny typ dokumentu o tej nazwie. Dokumenty, które go teraz mają, zachowują go, jak jest.
+template-own-replace-message = Masz już własny typ dokumentu o tej nazwie. Dokumenty, które go teraz mają, zachowują go w dotychczasowej postaci.
 template-own-replace = Zastąp
 # The button that opens the menu of a document type of your own.
 template-own-menu = Więcej
@@ -56,7 +56,7 @@ template-own-rename-title = Zmień nazwę typu dokumentu
 template-own-rename-failed = Nie udało się zmienić nazwy typu dokumentu.
 template-own-delete = Usuń
 template-own-delete-title = Usunąć typ dokumentu „{ $name }”?
-template-own-delete-message = Dokumenty, które go mają, zachowują go, jak jest.
+template-own-delete-message = Dokumenty, które go mają, zachowują go w dotychczasowej postaci.
 template-own-delete-failed = Nie udało się usunąć typu dokumentu.
 
 ## The requirements.
@@ -105,4 +105,4 @@ template-requirement-anonymity = Anonimowy
 ## what it brings: only where its name does not say what it is.
 
 template-described-plain = Zwyczajny tekst.
-template-described-non-fiction = Książka, która o czymś opowiada, dla każdego czytelnika: historia, biografia, popularyzacja nauki.
+template-described-non-fiction = Książka, która o czymś opowiada, dla każdego czytelnika: historyczna, biograficzna, popularnonaukowa.

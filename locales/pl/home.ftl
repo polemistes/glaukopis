@@ -29,7 +29,7 @@ home-folder-delete-title = Usunąć folder „{ $name }”?
 home-folder-delete-message = Foldery i dokumenty w nim pozostają: przechodzą wyżej, tam, gdzie był folder.
 home-folder-delete-confirm = Usuń folder
 home-folder-failed = Nie udało się tego zrobić z folderem
-home-moved-to = „{ $name }” przeniesiono do { $folder }
+home-moved-to = „{ $name }” przeniesiono do folderu { $folder }
 home-moved-out = „{ $name }” nie jest już w żadnym folderze
 home-move-failed = Nie udało się przenieść dokumentu
 
@@ -236,7 +236,7 @@ home-org-loose = { $count ->
 home-org-save-title = Wybierz folder, do którego wyeksportować dokument jako Org
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = Zastąpić { $files }?
-home-org-replace-message = Folder już to ma, i to przepadnie.
+home-org-replace-message = To już jest w folderze i zostanie utracone.
 home-org-replace = Zastąp
 home-org-saved = „{ $name }” wyeksportowano jako Org
 home-org-save-failed = Nie udało się wyeksportować dokumentu jako Org
@@ -252,10 +252,10 @@ home-renamed = „{ $old }” nazywa się teraz „{ $name }”
 home-project-made = Utworzono dokument „{ $name }”
 home-folder-made = Utworzono folder „{ $name }”
 home-moved-many-to = { $count ->
-    [one] Przeniesiono { $count } rzecz do { $folder }
-    [few] Przeniesiono { $count } rzeczy do { $folder }
-    [many] Przeniesiono { $count } rzeczy do { $folder }
-   *[other] Przeniesiono { $count } rzeczy do { $folder }
+    [one] Przeniesiono { $count } rzecz do folderu { $folder }
+    [few] Przeniesiono { $count } rzeczy do folderu { $folder }
+    [many] Przeniesiono { $count } rzeczy do folderu { $folder }
+   *[other] Przeniesiono { $count } rzeczy do folderu { $folder }
 }
 home-moved-many-out = { $count ->
     [one] { $count } rzecz nie jest już w żadnym folderze
@@ -411,7 +411,7 @@ home-open-window = Otwórz w nowym oknie
 
 # Asked before a whole document is moved into another. $name is the document dragged, $into the document it was dropped in.
 home-into-title = Przenieść „{ $name }” do dokumentu „{ $into }”?
-home-into-message = Staje się tam elementem, ze wszystkim, co pod nim stoi, i nie jest już osobnym dokumentem. Dokument trafia do kosza, skąd można go przywrócić.
+home-into-message = Staje się tam elementem, ze wszystkim, co jest pod nim, i nie jest już osobnym dokumentem. Dokument trafia do kosza, skąd można go przywrócić.
 home-into-confirm = Przenieś
 # Said where a shared document was dragged into another: it is not moved.
 home-into-shared-title = Dokumentu „{ $name }” nie da się przenieść do innego dokumentu

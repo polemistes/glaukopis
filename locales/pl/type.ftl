@@ -45,7 +45,7 @@ type-choice-font-inter = Inter
 type-choice-begins = Rozdziały zaczynają się
 type-choice-begins-same = Na tej samej stronie
 type-choice-begins-next = Od nowej strony
-type-choice-begins-right = Od strony prawej
+type-choice-begins-right = Na prawej stronie
 
 type-choice-numbers = Numery stron
 type-choice-numbers-foot = U dołu
@@ -69,7 +69,7 @@ type-choice-poems-begin-next = Od nowej strony
 type-choice-poems-begin-same = Na tej samej stronie
 # Where the name of who speaks stands in a play: on the line where the speech
 # begins, or on a line of its own over it.
-type-choice-speakers = Imiona mówiących
+type-choice-speakers = Imiona postaci
 type-choice-speakers-before = Przed wypowiedzią
 type-choice-speakers-over = Nad wypowiedzią
 # How the headings of the scenes of a screenplay are set: INT. KITCHEN - NIGHT.
@@ -173,9 +173,9 @@ type-choice-spread-across = Przez obie strony
 type-choice-spread-facing = Ze słowami naprzeciwko
 type-choice-spread-over = Na osobnej stronie, ze słowami na nim
 # How large the words of a picture book are.
-type-choice-size = Wielkość tekstu
-type-choice-size-large = Duża
-type-choice-size-larger = Większa
+type-choice-size = Rozmiar tekstu
+type-choice-size-large = Duży
+type-choice-size-larger = Większy
 type-choice-page-210x280mm = 210 × 280 mm
 type-choice-page-230x300mm = 230 × 300 mm
 # The colour that a magazine marks things with: the first letter of an

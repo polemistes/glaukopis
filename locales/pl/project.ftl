@@ -38,10 +38,10 @@ project-shaping-failed-title = { $count ->
    *[other] { $count } dokumentów nie udało się przekonwertować
 }
 project-shaping-failed-message = { $count ->
-    [one] Jest zachowany, jaki był, a przy otwarciu próba zostanie powtórzona.
-    [few] Są zachowane, jakie były, a przy otwarciu każdego próba zostanie powtórzona.
-    [many] Są zachowane, jakie były, a przy otwarciu każdego próba zostanie powtórzona.
-   *[other] Są zachowane, jakie były, a przy otwarciu każdego próba zostanie powtórzona.
+    [one] Pozostaje taki, jaki był; przy jego otwarciu próba zostanie powtórzona.
+    [few] Pozostają takie, jakie były; przy otwarciu każdego z nich próba zostanie powtórzona.
+    [many] Pozostają takie, jakie były; przy otwarciu każdego z nich próba zostanie powtórzona.
+   *[other] Pozostają takie, jakie były; przy otwarciu każdego z nich próba zostanie powtórzona.
 }
 project-shaping-go-on = Dalej
 project-fetching = Pobieranie dokumentu
@@ -77,8 +77,8 @@ project-unshared-this = Ten dokument nie jest już udostępniony
 project-left-out = Nie jesteś już wśród współpracowników
 project-unshared-unfetched = Nie został pobrany, więc na tym komputerze nie ma z niego nic.
 project-unshared-not-removed = Dokument nie został pobrany i nie udało się go zdjąć z listy dokumentów
-project-unshared-kept = Ten, kto go udostępniał, zdjął go z serwera. Zachowujesz dokument w obecnym stanie i możesz dalej pracować nad nim na własną rękę.
-project-left-out-kept = Zachowujesz dokument w obecnym stanie i możesz dalej pracować nad nim na własną rękę. To, co inni napiszą od tej chwili, do ciebie nie dociera.
+project-unshared-kept = Ten, kto go udostępniał, zdjął go z serwera. Zachowujesz dokument w obecnym stanie i możesz dalej pracować nad nim samodzielnie.
+project-left-out-kept = Zachowujesz dokument w obecnym stanie i możesz dalej pracować nad nim samodzielnie. To, co inni napiszą od tej chwili, do ciebie nie dociera.
 project-understood = Rozumiem
 
 ## Files dropped on the document
@@ -133,14 +133,14 @@ project-leave-out = Nie drukuje się
 project-only-in-boxes = Tylko w ramkach
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Nazwa jako nagłówek
-project-printed-usual = Jak mówi dokument
+project-printed-usual = Jak w dokumencie
 project-printed-yes = Pokazana
 project-printed-no = Niepokazana
 # What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
 project-set-as = Składaj jako
 # Of the top of a project: a part is put in under it.
 project-insert-part = Część
-project-set-as-stands = Jak stoi
+project-set-as-stands = Według położenia
 project-set-as-levels = Poziomy
 project-set-as-others = Inne części
 project-set-as-more = Więcej…
@@ -150,7 +150,7 @@ project-set-as-own-called = Nazwa
 project-set-as-own-create = Utwórz
 # Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
 project-number = Numer
-project-number-usual = Jak ma dokument
+project-number-usual = Jak w dokumencie
 project-number-yes = Z numerem
 project-number-no = Bez numeru
 # Copying or moving elements to the document itself, to one of its trees, or to another document.
@@ -169,7 +169,7 @@ project-copy = Kopiuj
 project-paste-under = Wklej pod nim
 project-move-to = Przenieś do
 # Opening a dialog with the tree of the document, to choose where the elements go: first in Copy to and Move to.
-project-choose-where = Wybierz gdzie…
+project-choose-where = Wybierz miejsce…
 # The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
     [one] Kopiuj „{ $name }” do
@@ -271,7 +271,7 @@ project-not-on-computer = Nie ma na tym komputerze
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Bez opisu
 project-no-pictures = Nie ma jeszcze obrazów
-project-no-pictures-hint = Tu są wymienione obrazy z tekstów dokumentu. Każdy obraz spośród twoich plików jest pod Wszystkie.
+project-no-pictures-hint = Tu są wymienione obrazy z tekstów dokumentu. Wszystkie obrazy spośród twoich plików znajdziesz pod „Wszystkie”.
 project-pictures-drag = Przeciągnij obraz do tekstu, by go tam wstawić, albo na element, by wstawić go na końcu jego tekstu.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->

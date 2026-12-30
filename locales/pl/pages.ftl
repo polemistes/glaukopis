@@ -17,7 +17,7 @@ pages-not-made = Nie udało się utworzyć stron
 
 pages-zoom = Powiększenie
 # The size of the pages against their size on paper.
-pages-percent = { $percent } %
+pages-percent = { $percent }%
 pages-larger = Powiększ
 pages-smaller = Pomniejsz
 pages-fit-width = Dopasuj do szerokości
@@ -101,7 +101,7 @@ pages-box = Ramka
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Połączenie
 # Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
-pages-tie-press = Naciśnij słowo w innym tekście
+pages-tie-press = Kliknij słowo w innym tekście
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Nie łącz
 # In the panel of a tie: where its two words are to stand.
@@ -137,7 +137,7 @@ pages-level-text = { $level }, tekst
 pages-all-names = Wszystkie nazwy
 pages-level-entry = { $level }, wpis w spisie treści
 # A few words of the writer's that stand in the margin beside a line.
-pages-thing-margin = Nota na marginesie
+pages-thing-margin = Adnotacja na marginesie
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
 pages-made-contents = Wpis w spisie treści
 # one of the list of figures, and of that of tables;
@@ -251,7 +251,7 @@ pages-style-of-type = Style typu dokumentu
 # stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
 pages-style-sign = { $style }, numer
 pages-style-bullet = { $style }, punktor
-pages-style-after = { $style } (poprzedni: { $after })
+pages-style-after = { $style } (po: { $after })
 pages-style-depth = { $style }, poziom { $depth }
 pages-style-lead = Pierwsze słowa
 pages-style-endnote = Przypis końcowy
@@ -428,9 +428,9 @@ pages-box-next = Następna
 # A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Linia między ramkami
 # Over the pages, after Go on in another box is pressed: the box is waited for.
-pages-go-on-press = Naciśnij ramkę albo narysuj nową
+pages-go-on-press = Kliknij ramkę albo narysuj nową
 # Over the pages, while the colour is waited for that is to be transparent in an image.
-pages-pick-press = Naciśnij kolor w obrazie
+pages-pick-press = Kliknij kolor w obrazie
 
 ## On which of its pages a box is that comes on many.
 
@@ -447,7 +447,7 @@ pages-put-back = Przywróć na stronę
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = Wszystkie ramki elementu „{ $name }”
 # While the order of the boxes is said anew: what to do, pressing them one after another.
-pages-order-press = Naciskaj ramki po kolei
+pages-order-press = Klikaj ramki po kolei
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Kolejność stron
 
@@ -627,12 +627,12 @@ pages-told-leave = Zamknij
 pages-told-heading = Nagłówek „{ $name }” stoi teraz sam, a jego tekst jest na następnej stronie.
 # The same, of a paragraph that is to stand with the next and is no heading.
 pages-told-with-next = To ma stać razem z tym, co następuje, a stoi teraz samo, bo tamto jest na następnej stronie.
-pages-told-foot = U dołu strony stoi za mało wierszy tego akapitu, a reszta jest na następnej.
-pages-told-head = U góry strony stoi za mało wierszy tego akapitu, a reszta jest na poprzedniej.
+pages-told-foot = U dołu strony jest za mało wierszy tego akapitu, a reszta jest na następnej.
+pages-told-head = U góry strony jest za mało wierszy tego akapitu, a reszta jest na poprzedniej.
 pages-told-divided = Ten akapit ma pozostać w całości, a jest teraz podzielony między dwie strony.
-pages-told-later = Obraz lub tabela wstawione tutaj się nie zmieściły i stoją na dalszej stronie.
+pages-told-later = Obraz lub tabela wstawione tutaj się nie zmieściły i są na dalszej stronie.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
-pages-told-end = Na tej stronie, ostatniej przed nową, stoi samo za mało wierszy.
+pages-told-end = Na tej końcowej stronie jest za mało wierszy; dalszy tekst zaczyna się od nowej strony.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
     [table] Ta tabela
@@ -661,7 +661,7 @@ pages-told-picture-smaller = Zmniejsz obraz
 
 pages-keep = Utrzymaj podziały stron
 # The title of that list.
-pages-kept-since = Od utrzymania stron
+pages-kept-since = Odkąd podziały są utrzymywane
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
 pages-kept-closer = Strona { $page }: akapit złożony odrobinę ciaśniej, o jeden wiersz mniej
 # The same, a little further apart, so that it has one line more.

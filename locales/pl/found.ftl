@@ -28,7 +28,7 @@ found-made-undo = Ctrl+Z cofa je, jako jeden krok.
 found-library-failed = Nie udało się przejrzeć twoich pozycji.
 found-nothing = Nie ma czego przeglądać
 found-nothing-looked = W oglądanym tekście nie zostało żadne niepowiązane cytowanie ani nawet tekst, który tylko tak wygląda.
-found-nothing-looked-more = W oglądanym tekście nie zostało żadne niepowiązane cytowanie ani nawet tekst, który tylko tak wygląda. Powyżej można brać za cytowania więcej.
+found-nothing-looked-more = W oglądanym tekście nie zostało żadne niepowiązane cytowanie ani nawet tekst, który tylko tak wygląda. Powyżej możesz wskazać, co jeszcze brać za cytowania.
 found-nothing-not-looked = W oglądanym tekście nie zostało żadne niepowiązane cytowanie zrobione przez program ani żaden znacznik. Tekstu, który tylko wygląda jak cytowanie, szuka się, gdy powyżej powiesz, co za nie brać: nawiasy z rokiem w środku albo przypisy.
 found-list-label = Niepowiązane cytowania
 found-untitled = Bez tytułu
@@ -83,10 +83,10 @@ found-note-around = To, co przypis mówi poza swoimi dziełami, trafia przed nie
        *[both] : „{ $before }” przed, „{ $after }” po
     }. Styl cytowania składa je w wierszu albo w przypisie.
 found-note-style = Styl cytowania składa je w wierszu albo w przypisie.
-found-citation-in-note = Cytowanie stoi w przypisie
+found-citation-in-note = Cytowanie jest w przypisie
     .hint = Przypis pozostaje przypisem, z tym, co jeszcze mówi.
 found-for-all = Tak samo dla wszystkich kolejnych
-found-note-not = Nie stoi w przypisie.
+found-note-not = Nie jest w przypisie.
 # What else the note holds, by the name of what it is in the text.
 found-note-holds = Przypis zawiera { $what ->
         [math] wzór

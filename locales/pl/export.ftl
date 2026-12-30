@@ -61,7 +61,7 @@ export-spaces = { $count ->
    *[other] { $count } spacji
 }
 # The choices saved under a name, one for each who receives files.
-export-set = Zestaw wyborów
+export-set = Zestaw opcji
 export-set-none = Zestawy
 export-set-save = Zapisz jako…
 export-set-name = Nazwa
@@ -146,13 +146,13 @@ export-lack-pages = { $count ->
    *[other] Strony { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: obraz { $name } ma { $dots } punktów na cal, a drukarnia wymaga { $asked }.
-export-lack-not-sharp-nameless = { $pages }: obraz ma { $dots } punktów na cal, a drukarnia wymaga { $asked }.
+export-lack-not-sharp = { $pages }: obraz { $name } ma rozdzielczość { $dots } dpi, a drukarnia wymaga { $asked }.
+export-lack-not-sharp-nameless = { $pages }: obraz ma rozdzielczość { $dots } dpi, a drukarnia wymaga { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: coś sięga krawędzi strony ({ $sides }), a nie ma tam spadu.
 export-lack-edge-nowhere = { $pages }: coś sięga krawędzi strony ({ $sides }), a strony nie mają spadu.
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
-export-lack-words = { $pages }: słowa stoją bliżej niż { $mm } mm od krawędzi strony ({ $sides }), wzdłuż której się ją obcina, i mogą zostać obcięte.
+export-lack-words = { $pages }: słowa są bliżej niż { $mm } mm od krawędzi strony ({ $sides }), wzdłuż której się ją obcina, i mogą zostać obcięte.
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
 export-short-element = Strona { $page }: ramka elementu „{ $name }” nie pokazuje całego jego tekstu.
 export-short-element-things = Strona { $page }: ramka elementu „{ $name }” nie pokazuje wszystkiego, co w nim jest.
@@ -174,23 +174,23 @@ export-short-past = Strona { $page }: { $kind ->
     [formula] wzór
     [picture] obraz
    *[text] tekst
-} w elemencie „{ $name }” wychodzi poza dół strony.
+} w elemencie „{ $name }” wychodzi poza dolną krawędź strony.
 export-short-past-nameless = Strona { $page }: { $kind ->
     [table] tabela
     [formula] wzór
     [picture] obraz
    *[text] tekst
-} wychodzi poza dół strony.
-export-short-past-turned = Strona { $page }: obrócona tabela w elemencie „{ $name }” wychodzi poza bok strony.
-export-short-past-turned-nameless = Strona { $page }: obrócona tabela wychodzi poza bok strony.
+} wychodzi poza dolną krawędź strony.
+export-short-past-turned = Strona { $page }: obrócona tabela w elemencie „{ $name }” wychodzi poza boczną krawędź strony.
+export-short-past-turned-nameless = Strona { $page }: obrócona tabela wychodzi poza boczną krawędź strony.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 export-short-past-wide = Strona { $page }: równanie w elemencie „{ $name }” jest szersze niż jego ramka i wychodzi poza jej bok.
 export-short-past-wide-nameless = Strona { $page }: równanie jest szersze niż jego ramka i wychodzi poza jej bok.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Nie wszystko zostanie wydrukowane
 export-short-print = Drukuj mimo to
-export-side-top = góra
-export-side-foot = dół
+export-side-top = górna
+export-side-foot = dolna
 export-side-left = lewa
 export-side-right = prawa
 # The edge away from the spine, of a page that faces another.
@@ -211,7 +211,7 @@ export-booklet-move = Przesuń wewnętrzne strony ku zagięciu
 # Under it: when that is needed. A booklet that is not cut needs nothing moved.
 export-booklet-move-when = Dla broszury, którą obcina się po zszyciu.
 # How the paper's thickness is said: the field beside it is its weight, or its thickness.
-export-booklet-by = Podaj przez
+export-booklet-by = Podaj jako
 export-booklet-weight = Gramatura
 export-booklet-thickness = Grubość
 # Grams a square metre, as a pack of paper says its weight.

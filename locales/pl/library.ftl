@@ -354,7 +354,7 @@ library-delete-files = { $files ->
         [few] Do tego, co usuwasz, należą { $files } pliki. Zostają wśród twoich plików, chyba że usuniesz też je.
         [many] Do tego, co usuwasz, należy { $files } plików. Zostają wśród twoich plików, chyba że usuniesz też je.
        *[other] Do tego, co usuwasz, należy { $files } plików. Zostają wśród twoich plików, chyba że usuniesz też je.
-    } Plik, który ma także inna pozycja, zostaje w każdym razie.
+    } Plik, który ma także inna pozycja, i tak zostaje.
 library-delete-keep-files = Usuń, zachowaj pliki
 library-delete-failed = Nie udało się usunąć pozycji
 library-not-done = Nie udało się tego zrobić
@@ -409,7 +409,7 @@ library-map-name = Nazwa
 library-map-name-hint = Nazwa elementu na samej górze i nowego dokumentu, jeśli dla niego powstaje.
 library-map-into = Do dokumentu
 library-map-new-project = Nowy dokument o tej nazwie
-library-map-what-library = Kolekcje stają się elementami, zagnieżdżonymi tak, jak są, a każda pozycja elementem pod swoją kolekcją, z cytowaniem jej jako tekstem. Pozycje spoza kolekcji stoją na samej górze.
+library-map-what-library = Kolekcje stają się elementami, zagnieżdżonymi tak, jak są, a każda pozycja elementem pod swoją kolekcją, z cytowaniem jej jako tekstem. Pozycje spoza kolekcji trafiają na samą górę.
 library-map-what-collection = Kolekcje w jej obrębie stają się elementami, zagnieżdżonymi tak, jak są, a każda pozycja elementem pod swoją kolekcją, z cytowaniem jej jako tekstem.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
@@ -474,7 +474,7 @@ library-imported-added = { $count ->
    *[other] dodano { $count } pozycji
 }
 library-imported-completed = uzupełniono { $count }
-library-imported-skipped = { $count } było już wcześniej
+library-imported-skipped = już wcześniej obecne: { $count }
 library-imported-files = { $count ->
     [one] zachowano { $count } plik
     [few] zachowano { $count } pliki
@@ -492,7 +492,7 @@ library-source-label = Źródło BibLaTeX
 library-zotero-title = Importuj z Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = Na tym komputerze nie znaleziono Zotero w miejscach, gdzie zwykle trzyma swoje dane. Jeśli trzyma je gdzie indziej, wskaż gdzie: folder, w którym jest { $file }.
-library-zotero-lead = To, co importowane, jest tu kopiowane razem z plikami. Zotero jest tylko czytane i nic w nim nie jest zmieniane; może być w tym czasie uruchomione.
+library-zotero-lead = Importowane pozycje są tu kopiowane razem z plikami. Zotero jest tylko czytane i nic w nim nie jest zmieniane; może być w tym czasie uruchomione.
 library-zotero-look = Poszukaj Zotero na tym komputerze
 library-zotero-choose = Folder danych Zotero
 library-zotero-none-there = Tam nie ma Zotero.
@@ -558,27 +558,27 @@ library-pane-attach-many = { $count ->
 }
 library-pane-add-files = Dodaj z Plików…
 library-pane-add-files-title = Dodaj pliki do pozycji „{ $title }”
-library-pane-unassign-all = Odbierz tej pozycji wszystkie ({ $count })
+library-pane-unassign-all = Odłącz od tej pozycji wszystkie ({ $count })
 library-pane-unassign-all-title = { $count ->
-    [one] Odebrać { $count } plik pozycji „{ $title }”?
-    [few] Odebrać wszystkie { $count } pliki pozycji „{ $title }”?
-    [many] Odebrać wszystkie { $count } plików pozycji „{ $title }”?
-   *[other] Odebrać wszystkie { $count } plików pozycji „{ $title }”?
+    [one] Odłączyć { $count } plik od pozycji „{ $title }”?
+    [few] Odłączyć wszystkie { $count } pliki od pozycji „{ $title }”?
+    [many] Odłączyć wszystkie { $count } plików od pozycji „{ $title }”?
+   *[other] Odłączyć wszystkie { $count } plików od pozycji „{ $title }”?
 }
-library-pane-unassign-all-message = Zostają wśród twoich plików, gdzie można je znaleźć i przydzielić innym pozycjom. Usuwa się je tylko stamtąd.
+library-pane-unassign-all-message = Zostają wśród twoich plików, gdzie można je znaleźć i przydzielić innym pozycjom. Usunąć je można tylko tam.
 library-pane-unassign-all-confirm = { $count ->
-    [one] Odbierz { $count } plik
-    [few] Odbierz { $count } pliki
-    [many] Odbierz { $count } plików
-   *[other] Odbierz { $count } plików
+    [one] Odłącz { $count } plik
+    [few] Odłącz { $count } pliki
+    [many] Odłącz { $count } plików
+   *[other] Odłącz { $count } plików
 }
 # Of a file that is attached, and not where it should be.
 library-pane-missing = brakuje
 library-pane-no-files = Brak plików. Załącz PDF albo upuść go tutaj.
 library-pane-detach-failed = Nie udało się usunąć pliku
-library-pane-unassign = Odbierz tej pozycji
-library-pane-unassign-title = Odebrać „{ $name }” tej pozycji?
-library-pane-unassign-message = Zostaje wśród twoich plików, gdzie można go znaleźć i przydzielić innej pozycji. Usuwa się go tylko stamtąd.
+library-pane-unassign = Odłącz od tej pozycji
+library-pane-unassign-title = Odłączyć „{ $name }” od tej pozycji?
+library-pane-unassign-message = Zostaje wśród twoich plików, gdzie można go znaleźć i przydzielić innej pozycji. Usunąć go można tylko tam.
 library-pane-leave-collection = Usuń z { $name }
 library-pane-duplicate = Powiel
 library-pane-edit-source = Edytuj źródło…

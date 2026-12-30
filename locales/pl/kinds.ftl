@@ -3,7 +3,7 @@
 kinds-kind = Etykieta
 # For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
 kinds-what-it-is = { $name }: { $part }
-kinds-what-it-is-nothing = { $name }: jak stoi
+kinds-what-it-is-nothing = { $name }: według położenia
 kinds-title = Etykiety
 kinds-subtitle = Własne etykiety dla elementów tego dokumentu, każda z kolorem. Nie zmieniają niczego, co się drukuje.
 kinds-new = Nowa etykieta

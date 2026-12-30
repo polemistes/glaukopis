@@ -52,7 +52,7 @@ tables-width-whole = Cała
 
 tables-ask = Wstaw tabelę
 tables-ask-heading = Tabela
-tables-ask-grid = Wielkość tabeli
+tables-ask-grid = Rozmiar tabeli
 tables-ask-by = { $rows } na { $columns }
 tables-ask-rows = Wiersze
 tables-ask-columns = Kolumny

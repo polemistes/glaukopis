@@ -132,7 +132,7 @@ ocr-text-scheme-expert-names = Kapitaliki i cyfry nautyczne czcionek { $fonts } 
 ocr-text-scheme-beta-code = Greka jest zapisana w Beta Code i można z niej zrobić greckie litery.
 ocr-text-page = Strona { $label }
 ocr-text-page-none = Na tej stronie nie ma tekstu: jest czytana z jej obrazu.
-ocr-text-rest-failed = Stron po tych nie udało się odczytać.
+ocr-text-rest-failed = Dalszych stron nie udało się odczytać.
 ocr-searchable-make-readable = Uczyń czytelnym
 ocr-searchable-readable-done = { $count ->
     [one] Tekst PDF jest teraz czytelny: jednej czcionce przywrócono litery
@@ -259,7 +259,7 @@ ocr-picture-double = 200%
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Strona { $label }
 ocr-pane-translated = Odczytaj nazwy glifów
-ocr-pane-sound = Czyta się jak tekst
+ocr-pane-sound = Czytelny tekst
 ocr-pane-poor = Nieczytelny tekst
 ocr-pane-tesseract = Tekst z OCR
 ocr-pane-try-hint = Naciśnij „Wypróbuj stronę { $page }”, by odczytać tę stronę z ustawieniami obok.
@@ -287,10 +287,10 @@ ocr-trial-use = Użyj tych ustawień
 
 # The line over the strip of pages says what each page gets: the text the PDF has, or what Tesseract reads.
 ocr-pages-said-pdf = { $pages ->
-    [one] Strona bierze tekst, który ma PDF.
-    [few] Wszystkie { $pages } strony biorą tekst, który ma PDF.
-    [many] Wszystkie { $pages } stron biorą tekst, który ma PDF.
-   *[other] Wszystkie { $pages } stron biorą tekst, który ma PDF.
+    [one] Strona używa tekstu z pliku PDF.
+    [few] Wszystkie { $pages } strony używają tekstu z pliku PDF.
+    [many] Wszystkie { $pages } stron używa tekstu z pliku PDF.
+   *[other] Wszystkie { $pages } stron używa tekstu z pliku PDF.
 }
 ocr-pages-said-read = { $pages ->
     [one] Stronę czyta Tesseract.
@@ -299,10 +299,10 @@ ocr-pages-said-read = { $pages ->
    *[other] Wszystkie { $pages } stron czyta Tesseract.
 }
 ocr-pages-said-both = { $pdf ->
-    [one] Jedna strona bierze tekst, który ma PDF;
-    [few] { $pdf } strony biorą tekst, który ma PDF;
-    [many] { $pdf } stron bierze tekst, który ma PDF;
-   *[other] { $pdf } stron bierze tekst, który ma PDF;
+    [one] Jedna strona używa tekstu z pliku PDF;
+    [few] { $pdf } strony używają tekstu z pliku PDF;
+    [many] { $pdf } stron używa tekstu z pliku PDF;
+   *[other] { $pdf } stron używa tekstu z pliku PDF;
 } { $read ->
     [one] jedną czyta Tesseract.
     [few] { $read } czyta Tesseract.
@@ -317,10 +317,10 @@ ocr-pages-said-unreadable = { $pages ->
    *[other] Żadnej z { $pages } stron nie da się odczytać: Tesseract nie jest zainstalowany.
 }
 ocr-pages-said-both-unreadable = { $pdf ->
-    [one] Jedna strona bierze tekst, który ma PDF;
-    [few] { $pdf } strony biorą tekst, który ma PDF;
-    [many] { $pdf } stron bierze tekst, który ma PDF;
-   *[other] { $pdf } stron bierze tekst, który ma PDF;
+    [one] Jedna strona używa tekstu z pliku PDF;
+    [few] { $pdf } strony używają tekstu z pliku PDF;
+    [many] { $pdf } stron używa tekstu z pliku PDF;
+   *[other] { $pdf } stron używa tekstu z pliku PDF;
 } { $read ->
     [one] jednej nie da się odczytać bez programu Tesseract.
     [few] { $read } nie da się odczytać bez programu Tesseract.
@@ -346,16 +346,16 @@ ocr-pages-selection = { $count ->
 }
 ocr-pages-all = Wszystkie strony
 ocr-pages-pdf = Tekst z PDF
-ocr-pages-pdf-hint = Te strony biorą tekst, który ma PDF. Strony bez tekstu i tak są czytane.
+ocr-pages-pdf-hint = Te strony używają tekstu z pliku PDF. Strony bez tekstu i tak są czytane.
 ocr-pages-read = Czytaj programem Tesseract
 ocr-pages-read-hint = Te strony są czytane na nowo z ich obrazów, jakikolwiek mają tekst.
 ocr-pages-decide = Zdecyduj według jakości tekstu
-ocr-pages-decide-hint = Strona po stronie: tekst, który czyta się jak tekst, jest brany; strony, których tekst się tak nie czyta albo które go nie mają, są czytane.
+ocr-pages-decide-hint = Strona po stronie: czytelny tekst jest brany z pliku PDF; strony z tekstem nieczytelnym lub bez tekstu są czytane.
 
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Czytana
-ocr-strip-source-pdf-hint = Bierze tekst, który ma PDF.
+ocr-strip-source-pdf-hint = Używa tekstu z pliku PDF.
 ocr-strip-source-read-hint = Czyta ją Tesseract.
 ocr-strip-poor = Nieczytelny tekst
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
@@ -397,12 +397,12 @@ ocr-summary-text-some = { $with ->
    *[other] { $with } z nich z własnym tekstem
 }
 ocr-summary-poor = { $poor ->
-    [one] z czego jedna nie czyta się jak tekst
-    [few] z czego { $poor } nie czytają się jak tekst
-    [many] z czego { $poor } nie czyta się jak tekst
-   *[other] z czego { $poor } nie czyta się jak tekst
+    [one] z czego jedna z tekstem nieczytelnym
+    [few] z czego { $poor } z tekstem nieczytelnym
+    [many] z czego { $poor } z tekstem nieczytelnym
+   *[other] z czego { $poor } z tekstem nieczytelnym
 }
-ocr-summary-poor-all = który nie czyta się jak tekst
+ocr-summary-poor-all = ale nieczytelnym
 # Over the choice of what every page takes.
 ocr-summary-whole = Skąd brać tekst
 ocr-summary-mixed = Wybrano strona po stronie. Wybór tutaj znów dotyczy każdej strony.

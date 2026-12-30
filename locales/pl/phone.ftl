@@ -45,7 +45,7 @@ phone-photographs-not-kept = Zachowywane jest tylko zmniejszone zdjęcie, a nie 
 phone-new-snippet = Nowy skrawek
 # Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Obraz lub plik
-phone-file-not-collected = Pliku nie zebrano
+phone-file-not-collected = Pliku nie dodano
 # Said where a text written could not be made a document; what went wrong follows.
 phone-text-not-made = Z tekstu nie powstał dokument
 # Said where what was collected could not be made a document; what went wrong follows.

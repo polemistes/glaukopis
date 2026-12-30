@@ -10,15 +10,15 @@ timeline-dates-hint = Lata, z BC tam, gdzie trzeba: 431 BC, c. 480 BCE, May 1453
 timeline-unit = Nazwa jednostki
 timeline-units-hint = Czasy to liczby jednostek: Rok 12, Dzień 3 albo po prostu 12. Mogą być ujemne.
 timeline-lanes = Tory
-timeline-lanes-given = Każde dziecko elementu w widoku jest torem, póki nie wybierzesz inaczej. Tor mieści to, co umieszczono w jego gałęzi; jego własne umieszczenie, jeśli je ma, jest rozpiętością toru.
+timeline-lanes-given = Każdy element bezpośrednio pod elementem w widoku jest torem, póki nie wybierzesz inaczej. Tor mieści to, co umieszczono w jego gałęzi; jego własne umieszczenie, jeśli je ma, jest rozpiętością toru.
 timeline-lanes-chosen = Wybrane przez ciebie tory, w kolejności tekstu.
-timeline-lanes-reset = Znów każde dziecko elementu w widoku
+timeline-lanes-reset = Znów elementy bezpośrednio pod elementem w widoku
 timeline-one-lane = Jeden tor
 timeline-each-child = { $count ->
-    [one] Jego dziecko torem
-    [few] Każde z { $count } dzieci torem
-    [many] Każde z { $count } dzieci torem
-   *[other] Każde z { $count } dzieci torem
+    [one] Element pod nim torem
+    [few] Każdy z { $count } elementów pod nim torem
+    [many] Każdy z { $count } elementów pod nim torem
+   *[other] Każdy z { $count } elementów pod nim torem
 }
 timeline-no-branches = Element w widoku nie ma jeszcze nic pod sobą.
 timeline-lanes-by-kind = Tory według etykiety
@@ -30,7 +30,7 @@ timeline-chronology-when = Kiedy
 timeline-chronology-what = Co
 timeline-chronology-made = Do dokumentu dodano chronologię
 timeline-elsewhere = Gdzie indziej w dokumencie
-timeline-elsewhere-chosen = Tory są wybrane: to, co nie stoi w żadnym z nich, stoi tutaj. Naciśnij, by wybrać tory na nowo.
+timeline-elsewhere-chosen = Tory są wybrane: to, czego nie ma w żadnym z nich, jest tutaj. Naciśnij, by wybrać tory na nowo.
 timeline-ordered = Po kolei, bez dat
 timeline-unplaced = { $count ->
     [one] Jednego elementu nie udało się umieścić:

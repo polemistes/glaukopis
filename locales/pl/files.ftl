@@ -55,7 +55,12 @@ files-taken-in = { $count ->
     [many] Przyjęto { $count } plików
    *[other] Przyjęto { $count } plików
 }
-files-same = { $count } już tu było
+files-same = { $count ->
+    [one] { $count } już tu był
+    [few] { $count } już tu były
+    [many] { $count } już tu było
+   *[other] { $count } już tu było
+}
 files-folders-made = { $count ->
     [one] utworzono jeden folder
     [few] utworzono { $count } foldery
@@ -77,7 +82,7 @@ files-empty = Nie ma jeszcze plików
 files-empty-text = Dodaj pliki lub folder albo upuść je tutaj. Przechowywane są pliki każdego typu, a folder zachowuje foldery, które zawiera.
 files-folder-empty = W tym folderze nic nie ma
 files-folder-empty-text = Upuść tu pliki albo przeciągnij je tu z innego folderu.
-files-search = Szukaj w plikach
+files-search = Szukaj plików
 files-search-in = Szukaj w folderze „{ $name }”
 files-search-clear = Wyczyść szukanie
 files-nothing-found = Nic nie znaleziono
@@ -183,8 +188,8 @@ files-unassigned = Nieprzydzielony: plik nie należy do żadnej pozycji.
 files-assign = Przydziel do pozycji…
 files-assign-title = Przydziel „{ $name }” do pozycji
 files-assign-failed = Nie udało się przydzielić pliku
-files-unassign = Odbierz pozycji „{ $name }”
-files-unassign-failed = Nie udało się odebrać pliku pozycji
+files-unassign = Odłącz od pozycji „{ $name }”
+files-unassign-failed = Nie udało się odłączyć pliku od pozycji
 files-about = Szczegóły pliku
 files-size = Rozmiar pliku
 files-pages = Strony
@@ -421,14 +426,14 @@ files-going-made = { $count ->
     [many] { $count } nowych pozycji
    *[other] { $count } nowych pozycji
 }
-files-going-later-count = { $count } zostało na później
+files-going-later-count = na później: { $count }
 files-going-undo = Cofnij
 files-going-undone = { $count ->
-    [0] Nie odebrano żadnego pliku
-    [one] Odebrano jeden plik
-    [few] Odebrano { $count } pliki
-    [many] Odebrano { $count } plików
-   *[other] Odebrano { $count } plików
+    [0] Nie odłączono żadnego pliku
+    [one] Odłączono jeden plik
+    [few] Odłączono { $count } pliki
+    [many] Odłączono { $count } plików
+   *[other] Odłączono { $count } plików
 }
 files-going-undone-made = { $count ->
     [one] usunięto jedną nową pozycję
@@ -613,7 +618,7 @@ files-remove-many-used-profile = { $count ->
 files-copies = Zrobione z niego kopie
 
 # Files by their references, named on request, and a menu of documents for the tabs.
-files-tabs-no-project = Nie ma dokumentu, do którego dałoby się dodać
+files-tabs-no-project = Nie ma dokumentu, do którego można by go dodać
 files-added-to-tabs = Dodano do kart dokumentu „{ $project }”
 files-already-in-tabs = Jest już w kartach dokumentu „{ $project }”
 files-show-tabs = Pokaż
@@ -683,10 +688,10 @@ files-smaller-progress = Zmniejszanie „{ $name }”, obraz { $done } z { $coun
 # The message when it is made: the size before, and the size after.
 files-smaller-made = Zmniejszono: { $before } → { $after }
 files-smaller-left = { $count ->
-    [one] Jeden obraz pozostał, jak był
-    [few] { $count } obrazy pozostały, jak były
-    [many] { $count } obrazów pozostało, jak było
-   *[other] { $count } obrazów pozostało, jak było
+    [one] Jeden obraz pozostał bez zmian
+    [few] { $count } obrazy pozostały bez zmian
+    [many] { $count } obrazów pozostało bez zmian
+   *[other] { $count } obrazów pozostało bez zmian
 }
 files-smaller-nothing = W „{ $name }” niczego nie dało się zmniejszyć
 files-smaller-failed = Nie udało się zmniejszyć „{ $name }”
@@ -866,7 +871,7 @@ files-smaller-many-sum = { $count ->
    *[other] { $count } plików, { $before } → około { $after }
 }
 files-smaller-many-go = Zmniejsz ({ $count })
-files-smaller-many-unread = Nie udało się ustalić, ile wyniosą pliki
+files-smaller-many-unread = Nie udało się ustalić, jak duże będą pliki
 # In the line at the foot of the window, while they are made.
 files-smaller-many-working = { $count ->
     [one] Zmniejszanie { $count } pliku PDF…
