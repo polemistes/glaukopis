@@ -18,6 +18,8 @@ its text). `choices.ts` reads what was chosen of a file for Word or Writer, and 
 - **The pages are made for a file of Word or Writer only where something is chosen that they alone know** (`asksPages`), as
   they are for a PDF, and their key goes with the request: any other file is made without them.
 - What is lacking for a press is told, and nothing is refused.
+- **Web pages, e-books, LaTeX and Markdown are not offered for now**: one switch (`kinds-of-file.svelte.ts`), and nothing removed.
+  A document type that makes those alone is made as what is offered.
 - The words of a kind of file, and what it can hold, come from the core.
 
 ## Tests

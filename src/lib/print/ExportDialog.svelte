@@ -26,6 +26,7 @@
   import { anyFolded, askedOf, madeOf, type Asked } from './made';
   import { AT_FIRST, asksPages, choicesOf } from './choices';
   import FileChoices from './FileChoices.svelte';
+  import { offeredOf } from './kinds-of-file.svelte';
   import PdfFor from './PdfFor.svelte';
 
   /** The document that is exported: what its files are made for is asked of it, and kept with it. */
@@ -104,9 +105,6 @@
       : { made };
   }
 
-  /** The kinds of file the template makes; nothing for every kind. */
-  const allowed = $derived(targets?.length ? new Set<string>(targets) : null);
-
   interface Kind {
     target: Target;
     label: string;
@@ -116,9 +114,7 @@
 
   // The names of kinds of file that are names of programs and standards are
   // the same in every language.
-  const kinds: Kind[] = $derived.by(() =>
-    everyKind.filter((k) => !allowed || allowed.has(k.target)),
-  );
+  const kinds: Kind[] = $derived.by(() => offeredOf(everyKind, targets));
 
   const everyKind: Kind[] = $derived([
     {

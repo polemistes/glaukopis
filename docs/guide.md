@@ -947,8 +947,8 @@ several lines selected, each of them. It does so in a paragraph of any kind: one
 that you did not break is one line, and Tab moves its beginning in. How a whole
 paragraph is set in is said by the look of its kind. The step is 14 points, half a centimetre, unless **For
 each step in** says another on the pages, and the steps stand where you
-write and in every kind of file: in the PDF, in LaTeX, on a page of the web,
-and in Word and Writer as four spaces that do not break for each step. A
+write and in every kind of file: in the PDF, and in Word and Writer as four
+spaces that do not break for each step. A
 **Speaker** or a **Stage direction** is a paragraph of its own kind, before the
 lines or between them; the same two are kinds of words as well, under **Words
 kind**, for a name or a direction within a line, as editions set them.
@@ -962,9 +962,8 @@ is the last one above it that has words in it and stands in a paragraph of
 the same kind, whatever stands between the two, as the name of who speaks;
 the line then begins one em past where that line ends, and the steps
 it is given with Tab are added. Where you write it is measured as it is
-drawn, and follows the line before as you write in it; in the PDF, in
-LaTeX and on a page of the web the words of the line before are measured
-in the type of the document; Word and Writer, which measure nothing, get
+drawn, and follows the line before as you write in it; in the PDF the words
+of the line before are measured in the type of the document; Word and Writer, which measure nothing, get
 two spaces that do not break for each of its characters, as their
 typesetters want it. A line before that runs over more than one line of
 the page is measured as it ends. Where the lines are numbered (see *Numbering a text*), **Part of the
@@ -998,8 +997,7 @@ the line begins at the next tab stop, on the pages and in Word and Writer. By
 the pages, **Tabs** in the panel of a paragraph has its stops: how far in each
 stands, whether what comes there begins, ends or has its middle at it, and what
 fills the room before it, as dots. After the last of them, and where a paragraph
-has none, there is one at every half inch. In LaTeX and on a page of the web a
-tab is a wide space. The key **Tab** alone sets the line in. A name has no
+has none, there is one at every half inch. The key **Tab** alone sets the line in. A name has no
 tabs.
 
 ### Kinds of paragraph and of words
@@ -1134,7 +1132,7 @@ for Old Norse, and offers some that scholars often quote; **The text's own
 language** takes it away. Spelling checks the words by the dictionary of
 their language, and leaves them alone where there is none, and every file
 that is made carries the language, for Word's dictionaries, for the
-hyphenation of the pages and of LaTeX. The pages divide words at the end of a line in some fifty languages, ancient
+hyphenation of the pages. The pages divide words at the end of a line in some fifty languages, ancient
 Greek among them; in one that they have no rules for, **Hyphenation** is off and grey. Where foreign words say one language and
 the words around them another, the latter holds: foreign words are a kind, and
 italic, while words in another language are only that.
@@ -1220,9 +1218,8 @@ can stand between two parts of the formula, not within a fraction, braces or
 brackets that grow; the panel says so when you try. A formula in the line then
 goes on in the next line where it has no room in one, and an equation goes on
 in a line under it, set in a little, each part as it is in the whole. A
-formula with no such place is made smaller where it is too wide. In LaTeX the
-mark is kept for LaTeX to break at; in the other kinds of file the formula
-stands whole.
+formula with no such place is made smaller where it is too wide. In Word and
+Writer the formula stands whole.
 
 ### Where things stand
 
@@ -1294,7 +1291,7 @@ Words like *see*, *page* and *section* you write yourself. Press the cross-refer
 to change how it is shown, to go to what it refers to, or to have it refer
 to something else. It is set in bold or in italics as the words about it are.
 
-In a PDF and on a web page a cross-reference leads to what it refers to when
+In a PDF a cross-reference leads to what it refers to when
 it is pressed. If that is taken away, or is not printed, it is shown as **?**
 in red where you write and as **[?]** on the page, and the export remarks on
 it. So it is too where the number alone is to stand there, and what it refers to has none.
@@ -2118,8 +2115,7 @@ On the pages the same is done by dragging: point at the number of a heading, and
 drag it by **Drag the number off the name** to where it is to stand. It holds as
 **Applies to** says, in every element of the level or in that one alone.
 **Back to the name**, among what can be done with a number that stands by itself, sets it with its
-name again. In Word, Writer, LaTeX and on the web the number stands before or over
-the name.
+name again. In Word and Writer the number stands before or over the name.
 
 ### Page numbers
 
@@ -2152,9 +2148,9 @@ and in **Layers**: click it to show the number again. Nothing is put in for it: 
 A book's document type numbers the pages before the text by themselves, *i, ii, iii*,
 and the text from 1, as said from where the levels begin; change it in the same way.
 
-Word, Writer and LaTeX have how the numbers are written, from which number, and that
-they are not shown, from where an element begins a page. A page that is not counted
-they count all the same, so that the numbers after it are higher than on the pages:
+Word and Writer have how the numbers are written, from which number, and that they
+are not shown, from where an element begins a page. A page that is not counted they
+count all the same, so that the numbers after it are higher than on the pages:
 the export says so.
 
 ### Between the pages and the text
@@ -2386,8 +2382,8 @@ once you have answered; **Cancel** leaves the box as it was. It is not asked aga
 where nothing is selected, chooses another element for them, as **New texts here** in
 the menu of an element does; where the element is deleted, moved out of the document or made **Not printed**, it is asked anew.
 
-Files for Word, Writer and LaTeX have the header and the footer of the pages from what is **Only in boxes**, and
-those for Word and Writer the images there too. What else is so is in those two where you
+Files for Word and Writer have the header and the footer of the pages from what is **Only in boxes**, and
+the images there too. What else is so is in them where you
 choose it as the file is made (see *The other kinds of file*), and in no other but a PDF. An element that
 stands elsewhere is in every kind of file, where it stands in the tree.
 
@@ -3100,8 +3096,7 @@ cover (see *Levels and other parts*). Such an element is written in the tree as
 any other. The part says how it is set, a dedication on a page of its own, an
 appendix with a letter, and not where it goes: **every element is printed where
 it stands in the tree**. Move it, and it moves on the page. Only the **cover**
-is on no page: an element set as **Cover** is what the e-book takes its cover
-from.
+is on no page.
 
 What Glaukopis makes itself is placed the same way, as an element set as that
 part: the **title block**, the **half title**, the **keywords**, the **table
@@ -3114,8 +3109,8 @@ title block prints the title, the subtitle, the contributors and the date
 where its element stands, over what comes next, or on a page of its own where
 the document type says so, as the novel and the textbook do. The title is the name
 of what is typeset, or the title written in *Document
-properties*; it is in the file's own properties all the same, in a PDF, Word,
-Writer, an e-book or a web page, and a header or a footer prints it where the
+properties*; it is in the file's own properties all the same, in a PDF, Word
+or Writer, and a header or a footer prints it where the
 document type has it there. The name of the element is the heading over the
 table of contents, the lists and the bibliography, so *Works cited* is a
 bibliography named so; the title block, the half title and the keywords print
@@ -3188,20 +3183,13 @@ chapter, and one for the book at its end, or two abstracts. Every one of them is
 printed. The checklist of *Document properties* says where works are cited with
 no bibliography over them.
 
-Not every kind of file can do all of it. A PDF, LaTeX, Word, Writer, a web
-page and an e-book make it all; Word fills a table of contents and a list when
-the document is opened, and Writer, a web page, an e-book and Markdown have
-the contents and the lists of an element written out as a list of links,
-without page numbers. Markdown keeps the citations as they were written, for
-the program that sets them, and makes no bibliography for an element. In LaTeX
-for BibLaTeX the citations under a bibliography with no other under it begin
-anew; one with bibliographies under it lists what is cited under it, numbered
-as the whole document. A contents that lists first words, in the
+Word fills a table of contents and a list when the document is opened, and
+Writer has the contents and the lists of an element written out as a list of
+links, without page numbers. A contents that lists first words, in the
 order of the alphabet or one part alone is written out as it stands on the
-pages: in Word and Writer each entry with the number of its page as they count
-their pages, in the form the page has it (*v* before the text, *5* in it), in LaTeX the same, and on a web page, in an e-book and in Markdown
-as a list of links. Where a kind of file cannot do what is asked, the
-export says so.
+pages: each entry with the number of its page as Word and Writer count
+their pages, in the form the page has it (*v* before the text, *5* in it).
+Where a kind of file cannot do what is asked, the export says so.
 
 The text written on an element itself comes before everything under it. An
 abstract under an article therefore comes after text written on the article;
@@ -3432,8 +3420,7 @@ in their groups:
   abstract and acknowledgements, the contents with the lists of figures and
   tables, the chapters, then appendices and bibliography; and a **picture
   book**, each element a spread with its image and its words.
-- **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
-  its front matter and its chapters, set as a novel is in a book; a
+- **Fiction**: a **novel**, as a printed book, with its cover, its front matter and its chapters, set as a novel is in a book; a
   **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
   for an agent or a publisher; a **short story**, for a magazine or a
   competition, the same way; and a **collection of stories**, as a book,
@@ -3444,8 +3431,7 @@ in their groups:
   acts and scenes, the speeches written as verse with their speakers and
   directions; and a **screenplay**, the script on the standard page.
 - **Other**: a **news article**, with a standfirst over the text; a **blog
-  post**, the text alone, as a web page or as Markdown for a site that makes
-  its own pages; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
+  post**, the text alone; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
   is sent to whoever asks for one; a **presentation**, pages for a screen; a
   **magazine**, each element an article; a **poster**; a **leaflet**, a sheet
   printed on both sides and folded; and a **book cover**, the back, the spine
@@ -3567,8 +3553,8 @@ printed. An editor of the book who wrote a chapter is written as its author. Whe
 names stand, under the name, over it or nowhere, is said of the chapters, or of any
 level or other part, in the panel of its name on the pages (**Authors**), and can be said
 otherwise for one document as any setting. Where you put a title block about the chapter
-first under it, the names are printed there alone. Word, Writer, LaTeX and the
-web have them where the pages have them.
+first under it, the names are printed there alone. Word and Writer have
+them where the pages have them.
 
 **The document types can be seen on the pages.** **See them on the pages**, over
 the list of the tab, closes *Document properties* and shows every document type in
@@ -3739,7 +3725,7 @@ element's own. Everything else is written in the tree.
 without the reader knowing who wrote it, as a journal's reviewers do. Nothing
 that is made of the document then names a contributor: no title block, that of
 a chapter neither, no authors under a chapter's name, no header and no footer, and not what a PDF, a file for
-Word or Writer, a web page or an e-book says of itself. Every image, too, goes
+Word or Writer says of itself. Every image, too, goes
 into every file made without what its file says of itself: where and when a
 photograph was taken and with what, who made an image (see **Without its
 details** in *Files*). The contributors stay in the
@@ -3860,17 +3846,8 @@ colours of the pages (see *The other kinds of file*). What stands in them all, a
 
 **Export…** asks what kind of file, and then where to put it. From **Pages** it opens
 at PDF, from elsewhere at Word. The document
-is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
-**e-book** (EPUB), in which the reader sets the text and each chapter is a
-part of its own. The cover of the e-book is the first image in an element
-set as **Cover** under what is typeset (see *What
-is printed*). Where the file gives the text as it is written, in LaTeX or
-Markdown, its images are put in a folder beside it, named after it, and for
-LaTeX a drawing (an SVG) is there as a PDF of one page, which LaTeX shows
-without any other program; LaTeX can
-**keep the citations as commands of BibLaTeX**, the references in a file of
-their own beside it. **Stop**, while a large file is made, ends the making,
-and nothing is then written.
+is made as PDF, Word or OpenDocument, which is Writer's. **Stop**, while a
+large file is made, ends the making, and nothing is then written.
 
 When the file is made, the window says so, with **Open** and **Show in
 folder**, and with what there is to remark about it: an image whose file is
@@ -3885,7 +3862,7 @@ the PDF too.
 
 Every kind of file holds the same, in the same order: the half title, the
 title block, the abstract, the keywords and the contents stand where their
-elements stand in the tree, in Word, Writer, LaTeX and the web page as in the
+elements stand in the tree, in Word and Writer as in the
 PDF, and what has no element is left out of them all. In the title block the
 authors stand under the title, with their affiliations; then a line for the
 editors, *Edited by …*, and one for the translators, *Translated by …*, or one
@@ -3895,12 +3872,10 @@ your words before the names, as they are. Where
 there is no author, these lines stand in the authors' place. The other words are
 those of the language of the document: *Oversatt av …* in a Norwegian one. The
 title and the authors are in the file's own properties all the same, where a
-word processor, a browser or a reader of PDFs shows them: every author, also
+word processor or a reader of PDFs shows them: every author, also
 where the title block shows none, unless the document is anonymized; Word and
 Writer name the others among the file's own properties
-too. The e-book has them all in its package, each
-with a role, and a Markdown file at its head, which has no page to place
-a title block on. In Word and Writer the lines of all but the
+too. In Word and Writer the lines of all but the
 authors are in the paragraph style *Role*, beside *Author*.
 
 #### A PDF for a printing press, an archive or a booklet
@@ -3971,11 +3946,11 @@ window says what, and on which page.
 
 #### The other kinds of file
 
-Word, Writer, LaTeX, a web page and an e-book are made of the same design as
+Files for Word and Writer are made of the same design as
 the pages: what the document type says, and what you changed on the pages for
 the whole document. The fonts, the sizes, the colours, the space from line to
 line and the indents are those of the pages, as are the size of the page and
-its margins in Word, Writer and LaTeX, and every element has the number it has
+its margins, and every element has the number it has
 there, *Chapter 3* or *2.1*, and begins a page where it begins one there.
 
 The text runs in one column, in the order of the tree. What stands in a box of
@@ -4023,12 +3998,6 @@ Writer has notes in one. Lines and shapes that you have drawn, and the grounds o
 What is left out is said when the file is made, with how many there were. What you choose is kept with the document, and is the
 same the next time. **Save as…** keeps it under a name as well, for every document, one for each who asks you for files: choose
 it from the list over the rows. Such a set knows a numbering by its name, and is kept on this computer.
-
-A **web page** stands in a column of a width that is good to read, and an **e-book**
-leaves the font and the size of the text to the reader, and says of everything
-else how large it is beside that. **LaTeX** is plain, with the common packages,
-for whoever goes on with it there. **Markdown** has the text and what is marked in
-it, and nothing of how it looks.
 
 In every file that is made,
 foreign words and a passage in another language carry their language, a

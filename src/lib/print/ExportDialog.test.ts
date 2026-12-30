@@ -53,6 +53,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { asked: askedByScript, kindFor } = await import('./export.svelte');
 const { default: ExportDialog } = await import('./ExportDialog.svelte');
+const { kindsAside } = await import('./kinds-of-file.svelte');
 
 const hash = 'd'.repeat(64);
 const pages: PageOf[] = [
@@ -133,11 +134,12 @@ beforeEach(() => {
   }));
 });
 
-it('opens at a PDF from the pages and at Word from elsewhere, else at the first that is made, and one alone looks chosen', () => {
+it('opens at a PDF from the pages and at Word from elsewhere, else at the first that is made, and offers no kind that is left aside', () => {
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true;
   };
-  const at = (mode: string, targets?: ('pdf' | 'html')[]) => {
+  let kinds: string[] = [];
+  const at = (mode: string, targets?: ('pdf' | 'odt' | 'html')[]) => {
     const target = document.createElement('div');
     document.body.append(target);
     const props = {
@@ -151,13 +153,20 @@ it('opens at a PDF from the pages and at Word from elsewhere, else at the first 
     flushSync();
     const chosen = [...target.querySelectorAll('.kind.chosen .name')].map((k) => k.textContent);
     const focused = (document.activeElement as HTMLInputElement).value;
+    kinds = [...target.querySelectorAll<HTMLInputElement>('.kinds input')].map((k) => k.value);
     void unmount(dialog);
     target.remove();
     return [chosen, focused];
   };
   expect(at('pages')).toEqual([['PDF.pdf'], 'pdf']);
   expect(at('text')).toEqual([['Word.docx'], 'docx']);
+  expect(kinds).toEqual(['pdf', 'docx', 'odt']);
+  expect(at('diagram', ['odt', 'html'])[1]).toBe('odt');
+  // A type that makes nothing else is made as those that are offered.
+  expect(at('diagram', ['html'])[1]).toBe('docx');
+  kindsAside.offered = true;
   expect(at('diagram', ['html'])[1]).toBe('html');
+  kindsAside.offered = false;
 });
 
 describe('a PDF where a document is exported', () => {
