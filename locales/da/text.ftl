@@ -9,14 +9,18 @@ text-drop-after = Efter »{ $name }«
 text-drop-before = Før »{ $name }«
 text-make-paragraph-element = Gør afsnittet til et element
 text-make-selection-element = Gør det markerede til et element
+# In the menu of a paragraph: turns to the page it is printed on, in the view Pages.
+text-show-on-page = Vis på siden
 text-paragraph-holds = Afsnittet indeholder { $things } og blev ikke gjort til et element
 text-selection-holds = Det markerede indeholder { $things } og blev ikke gjort til et element
 # What stands in a paragraph or a selection that a name cannot hold, as the two messages above name it.
 text-holds-citation = en kildehenvisning
 text-holds-footnote = en note
 text-holds-math = en formel
+text-holds-number = et nummer
 text-holds-crossref = en krydshenvisning
-text-holds-linemark = et tal eller ord i margenen
+text-holds-field = et felt
+text-holds-linemark = et nummer sat i hånden eller en bemærkning
 text-holds-other = noget, som et navn ikke kan rumme
 text-join = Slå sammen med elementet over
 text-open-as-map = Gå ind
@@ -40,6 +44,9 @@ text-notes = { $count ->
 }
 # The keys are shown as keys, where the variables stand.
 text-keys = { $alt }+{ $enter } nyt element · { $alt }+{ $shift }+{ $enter } et under det · { $at } henvis
+# The same while the cursor is in a paragraph with words, and while words are selected: these are made the element.
+text-keys-paragraph = { $alt }+{ $enter } gør afsnittet til et element · { $alt }+{ $shift }+{ $enter } et under det · { $at } henvis
+text-keys-selection = { $alt }+{ $enter } gør det markerede til et element · { $alt }+{ $shift }+{ $enter } et under det · { $at } henvis
 
 ## Fewer words, stage 2 (agent "chrome")
 

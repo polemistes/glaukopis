@@ -27,28 +27,28 @@ tables-column-remove = Fjern kolonnen
 tables-join = Flet cellerne
 tables-split = Opdel cellen
 tables-headings = Overskrifter
-tables-first-row-headings = Første række er overskrifter
-tables-first-column-headings = Første kolonne er overskrifter
-tables-cell-stands = Cellens indhold står
-tables-left = Til venstre
-tables-middle = I midten
-tables-right = Til højre
-tables-the-table = Tabellen…
+tables-first-row-headings = Overskriftsrække
+tables-first-column-headings = Overskriftskolonne
+tables-cell-stands = Justering
+tables-left = Venstre
+tables-middle = Centreret
+tables-right = Højre
+tables-the-table = Tabelegenskaber…
 tables-remove = Fjern tabellen
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Bredde
-tables-width-needed = Som den behøver
+tables-width-needed = Auto
 tables-width-half = Halv
 tables-width-three-quarters = Tre fjerdedele
 tables-width-whole = Hel
 
 ## A table asked for by its size.
 
-tables-ask = En tabel af hvilken størrelse
+tables-ask = Indsæt tabel
 tables-ask-heading = En tabel
-tables-ask-grid = Peg på tabellens størrelse
+tables-ask-grid = Tabelstørrelse
 tables-ask-by = { $rows } gange { $columns }
 tables-ask-rows = Rækker
 tables-ask-columns = Kolonner
@@ -60,15 +60,15 @@ tables-from-file = En tabel fra en fil
 tables-sheet = Ark
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Ark { $number }
-tables-first-rows = De første rækker, som de bliver
+tables-first-rows = Forhåndsvisning
 tables-caption = Tabeltekst
-tables-caption-placeholder = Dens tabeltekst, som kan ændres i teksten
-tables-header-row = Første række indeholder overskrifterne
-tables-header-column = Første kolonne indeholder overskrifterne
+tables-caption-placeholder = Tabeltekst
+tables-header-row = Overskriftsrække
+tables-header-column = Overskriftskolonne
 tables-numbers-right = Kolonner med tal sættes til højre.
-tables-put = Sæt den ind i teksten
+tables-put = Indsæt
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = En tabel
+tables-choose = Vælg en tabel
 # What the files that can be chosen there are called.
 tables-files = Tabeller
 tables-unreadable = { $file } kunne ikke læses som en tabel

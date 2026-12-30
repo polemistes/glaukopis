@@ -3,6 +3,9 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synkronisering
+sync-about = Dokumenter, referencer, filer og dine indstillinger synkroniseres mellem dine enheder.
+# Under the heading on a device that takes the Inbox only, a phone.
+sync-about-inbox = Indbakken bliver den samme her som på dine computere.
 
 ## Before it is on.
 
@@ -47,16 +50,29 @@ sync-stop = Hold op med at synkronisere på denne enhed
 sync-stop-title = Hold op med at synkronisere på denne enhed?
 sync-stop-message = Det, der er på denne enhed, bliver her, som det er. Det, der skrives på dine andre enheder, kommer ikke længere hertil, og det, der skrives her, går ikke længere til dem.
 sync-stop-message-alone = Det, der er på denne enhed, bliver her, som det er. Det er den eneste enhed, der synkroniseres, så der bliver intet tilbage på serveren.
+# Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
+sync-stop-message-alone-inbox = Indbakken bliver her, som den er. Dette er den eneste enhed, der synkroniseres, så intet bliver tilbage på serveren. Dine andre dokumenter, dine referencer og dine filer er ikke på denne enhed: det, serveren gemmer af dem, slettes.
 sync-stop-confirm = Hold op med at synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 
 ## What the server takes, as it says.
+# A size the server takes, in megabytes (MB) and gigabytes (GB) of 1024 megabytes; $size is a number written in the way of the language.
+sync-size-megabytes = { $size } MB
+sync-size-gigabytes = { $size } GB
+# Under the server's address. $file, $files and $document are sizes such as "50 MB": the most one file may hold, all files together, and one document's text and history.
+sync-limits-devices = Mellem dine enheder: én fil højst { $file }, alle filer højst { $files }, et dokument højst { $document }.
+# Under the line above, of the same server, for documents shared with others through it.
+sync-limits-shared = Delte dokumenter: én fil højst { $file }, alle et dokuments filer højst { $files }, dets tekst og historik højst { $document }.
+# Under the address of another server that documents are shared through.
+sync-limits-documents = Én fil højst { $file }, alle et dokuments filer højst { $files }, dets tekst og historik højst { $document }.
+# A heading over the other servers that documents are shared through, each with what it takes.
+sync-shared-servers = Servere for delte dokumenter
 
 ## Written apart.
 
 sync-apart = Der blev skrevet i »{ $name }« på to enheder, mens de var uden forbindelse med hinanden.
 sync-apart-show = Vis ændringerne
-sync-apart-no-history = Projektets historik gemmes ikke, så ændringerne kan ikke vises. Projektet, som det var før, ligger blandt de tidligere versioner.
+sync-apart-no-history = Dokumentets historik gemmes ikke, så ændringerne kan ikke vises. Dokumentet, som det var før, ligger blandt de tidligere versioner.
 sync-apart-earlier = Tidligere versioner
 # The moment the review of such a document goes from, as the review names it: Since “the devices met”.
 sync-apart-moment = enhederne mødtes

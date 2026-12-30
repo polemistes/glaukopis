@@ -25,7 +25,7 @@ review-working = Finder ændringerne…
 review-failed = Ændringerne kunne ikke findes.
 review-nothing = Intet tilbage at gennemgå
 review-nothing-text = Alle de ændringer, de andre har lavet siden da, er godtaget.
-review-list = Dette korts ændringer
+review-list = Ændringerne
 
 ## What a change is.
 
@@ -33,14 +33,17 @@ review-kind-changed = Ændret
 review-kind-added = Ny tekst
 review-kind-removed = Slettet tekst
 review-kind-moved = Flyttet
+review-kind-divided = Delt
+review-kind-joined = Slået sammen
 review-kind-object = { $what ->
-    [figure] Figur
+    [figure] Billede
     [table] Tabel
     [equation] Ligning
     [citation] Kildehenvisning
     [math] Formel
     [footnote] Note
     [crossref] Krydshenvisning
+    [place] Nummer
    *[other] Noget, der ikke er tekst
 }
 review-kind-put-in = { $what } sat ind
@@ -52,9 +55,20 @@ review-element-moved = Element flyttet
 review-element-heading = Udskrives som overskrift
 review-element-no-heading = Udskrives ikke længere som overskrift
 review-element-printed-usual = Navnet udskrives, som dokumentet siger
-review-element-excluded = Udeladt af dokumentet
-review-element-included = Taget med i dokumentet igen
+review-element-excluded = Udskrives ikke længere
+review-element-included = Udskrives igen
+review-element-only-in-boxes = Kun i bokse fra nu af
+review-element-not-only-in-boxes = Ikke længere kun i bokse
 review-element-other = Element ændret
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Nummereringen »{ $name }« tilføjet
+review-numbering-removed = Nummereringen »{ $name }« slettet
+review-numbering-changed = Nummereringen »{ $name }« ændret
+# For an element and what is under it.
+review-numbering-off = Nummereringen »{ $name }« slået fra
+review-numbering-on = Nummereringen »{ $name }« slået til
+review-numbering-turned = Nummereringen »{ $name }« startet eller stoppet i teksten
+review-numbering-ordered = Nummereringer i en anden rækkefølge
 # Where a change is: the name of the element.
 review-in = I »{ $element }«
 review-moved-from = Fra »{ $element }«
@@ -72,7 +86,8 @@ review-was-under = Var under »{ $element }«
 review-accept = Godtag
 review-reject = Afvis
 review-later = Senere
-review-previous = Den forrige
+review-previous = Forrige ændring
+review-rejected-elsewhere = Et element, der blev slettet, hentes tilbage fra historikken, og en celle med sin tabel.
 review-versions = Dens historik
 review-versions-count = { $count ->
     [one] Én version
@@ -87,7 +102,7 @@ review-use-version = Brug denne version
 
 ## Without the history.
 
-review-no-history = Historikken for dette projekt gemmes ikke
-review-no-history-text = Ændringer gennemgås ud fra projektets historik, som fortæller, hvem der ændrede hvad, og hvornår. Den gemmes fra det øjeblik, den slås til.
+review-no-history = Historikken for dette dokument gemmes ikke
+review-no-history-text = Ændringer gennemgås ud fra dokumentets historik, som fortæller, hvem der ændrede hvad, og hvornår. Den gemmes fra det øjeblik, den slås til.
 review-turn-on = Gem historikken
-review-turn-on-elsewhere = Den slås til sammen med projektets historik.
+review-turn-on-elsewhere = Den slås til sammen med dokumentets historik.

@@ -7,8 +7,8 @@ search-find = Find
 search-replace-with = Erstat med
 search-replace = Erstat
 search-replace-all = Erstat alle
-search-previous = Den forrige
-search-next = Den næste
+search-previous = Forrige
+search-next = Næste
 search-close = Luk søgningen
 search-show-replace = Erstat også
 search-hide-replace = Kun find
@@ -28,24 +28,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Store og små bogstaver, som de er skrevet
+search-case = Forskel på store og små bogstaver
 search-whole-words = Kun hele ord
-search-accents = Bogstaver med og uden accenter regnes ens
+search-accents = Ignorer accenter
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Et regulært udtryk: \n er et linjeskift i et afsnit, \p et afsnitsskift
 search-selection = Kun i den markerede tekst
 search-selection-none = Markér først tekst for kun at søge i den
 search-labels = Også kildehenvisninger, formler og krydshenvisninger
-search-labels-outside = Også det, der står uden for teksterne
+search-labels-outside = Også kildehenvisninger, formler og krydshenvisninger
 
 ## The search through everything
 
-search-everything-field = Søg i projekterne
-search-last-project = Det seneste projekt
-search-all-projects = Alle projekter
+search-everything-field = Søg i dokumenterne
+search-last-project = Det seneste dokument
+search-all-projects = Alle dokumenter
 search-reading = Læser { $name }…
-search-no-projects = Der er ingen projekter at søge i.
+search-no-projects = Der er ingen dokumenter at søge i.
 search-more = { $count ->
     [one] og ét til
    *[other] og { $count } til
@@ -54,12 +54,12 @@ search-everything-found = { $count ->
     [one] Ét fundet
    *[other] { $count } fundet
 } { $projects ->
-    [one] i ét projekt
-   *[other] i { $projects } projekter
+    [one] i ét dokument
+   *[other] i { $projects } dokumenter
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Associationen { $ends }
-search-where-note = Hvad du mener om { $work }
+search-where-note = Notat om { $work }
 # Said before what was found in a note.
 search-in-note = notat
 search-untitled = Uden titel

@@ -7,7 +7,7 @@ timeline-axis = Akse
 timeline-axis-dates = Datoer
 timeline-axis-units = Egne enheder
 timeline-dates-hint = År, med f.Kr. hvor det behøves: 431 f.Kr., ca. 480 f.Kr., juni 1453, 1453-05-29.
-timeline-unit = Hvad en enhed hedder
+timeline-unit = Enhedens navn
 timeline-units-hint = Tider er tal af enheden: År 12, Dag 3 eller bare 12. De kan være negative.
 timeline-lanes = Baner
 timeline-lanes-given = Hvert barn af det viste element er en bane, indtil du vælger. En bane rummer det, der er placeret i dens gren; dens egen placering, hvis den har en, er banens tidsrum.
@@ -19,15 +19,15 @@ timeline-each-child = { $count ->
    *[other] Hvert af { $count } børn en bane
 }
 timeline-no-branches = Det viste element har endnu intet under sig.
-timeline-lanes-by-kind = Baner efter art
-timeline-lanes-by-kind-hint = Hvert element af en art en bane for sig: hver person, hvert sted.
+timeline-lanes-by-kind = Baner efter etiket
+timeline-lanes-by-kind-hint = Alle elementer med samme etiket i en bane for sig: hver person, hvert sted.
 timeline-each-of-kind = Hver en bane
-timeline-chronology = Føj en kronologi til kortet
+timeline-chronology = Føj en kronologi til dokumentet
 timeline-chronology-title = Kronologi
 timeline-chronology-when = Hvornår
 timeline-chronology-what = Hvad
-timeline-chronology-made = En kronologi blev føjet til kortet
-timeline-elsewhere = Andetsteds i kortet
+timeline-chronology-made = En kronologi blev føjet til dokumentet
+timeline-elsewhere = Andetsteds i dokumentet
 timeline-elsewhere-chosen = Banerne er valgt: det, der ikke står i nogen af dem, står her. Tryk for at vælge banerne på ny.
 timeline-ordered = I rækkefølge, uden datoer
 timeline-unplaced = { $count ->
@@ -38,11 +38,11 @@ timeline-contradiction = kan ikke være, hvor det siger, det er
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flyt ved at trække
 timeline-without = Elementer uden tid
-timeline-waiting-hint = Siger endnu intet om sin tid: tryk på det for at sige, hvornår det er, eller træk det langs banen for at placere det
+timeline-waiting-hint = Intet tidsstempel
 timeline-unknown = henviser til noget, der ikke er placeret, eller til en tid, der ikke kan læses
 
 ## Saying when an element is
-when-clear = Sig det ikke længere
+when-clear = Fjern tidsstemplet
 when-kind = På et tidspunkt eller over et tidsrum
 when-point = På et tidspunkt
 when-span = Over et tidsrum

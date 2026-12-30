@@ -17,7 +17,7 @@ style-browser-subtitle = Over ti tusind stile for tidsskrifter og forlag, efter 
 style-browser-placeholder = Navnet på et tidsskrift, et forlag eller en stil
 style-browser-search = Søg i stilene
 # Beside a style that has been fetched already.
-style-browser-here = Her
+style-browser-here = Tilføjet
 style-browser-fetch = Hent
 style-browser-none-found = Ingen stil har disse ord i sit navn.
 style-browser-about = Stile hentes fra Citation Style Language-projektets samling og gemmes sammen med dine egne. Dem, du har, kan ændres efter et forlags ønsker i stileditoren.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = Stilen kunne ikke hentes.
 style-browser-file-unread = Filen kunne ikke læses.
 
 ## A new style, and a style kept in a document.
+
+style-new = Ny stil…
+style-new-title = Ny stil
+style-new-name = Navn
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Begynd med
+style-new-create = Opret
+style-new-failed = Stilen kunne ikke laves.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (gemt i dokumentet)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = Stilen kunne ikke læses.
 style-save-failed = Stilen kunne ikke gemmes.
 style-delete-failed = Stilen kunne ikke slettes.
 style-delete-title = Slet stilen »{ $name }«?
-style-delete-message = Kort, der bruger den, vil bruge en anden stil i stedet.
+style-delete-message = Dokumenter, der bruger den, vil bruge en anden stil i stedet.
 style-delete-confirm = Slet stilen
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Hver slutter med
 style-author-repeated = For en gentaget forfatter
 style-author-repeated-hint = I stedet for navnet, i posterne efter den første
 style-hanging-indent = Hængende indrykning
-style-second-field = Numre eller mærkater står
+style-hanging-indent-hint = Dokumenttypen afgør, hvor dybt
+style-second-field = Numrenes placering
 style-second-field-line = I linjen
 style-second-field-column = I en spalte for sig
 style-second-field-margin = I margenen
@@ -199,7 +210,7 @@ style-term-form-short = Kort: red., s.
 style-term-form-verb = Som verbum: redigeret af
 style-term-form-verb-short = Som verbum, kort: red. af
 style-term-form-symbol = Som tegn: §
-style-date-parts = Datoen angives
+style-date-parts = Dato
 style-date-parts-year = Kun som år
 style-date-parts-year-month = Som år og måned
 style-date-parts-full = Fuldt ud
@@ -220,8 +231,8 @@ style-sample-another = Et andet, med et ord foran
 style-sample-first-again = Det første igen, på et kapitel
 style-sample-together = To værker sammen
 style-sample-in-sentence = Med forfatteren i sætningen
-style-sample-examples = Vist på eksempler: dit bibliotek er tomt.
-style-sample-library = Vist på værker fra dit bibliotek.
+style-sample-examples = Vist på eksempler: du har ingen referencer endnu.
+style-sample-library = Vist på værker blandt dine referencer.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = »et al.«
 # The variables are one or more of those below: "the pages".
 style-part-label = Ordet foran { $variables } (»s.«, »red.«)
 style-part-role = Ordet for rollen (»red.«, »overs.«)
-style-part-substitute = Når der ikke er et sådant navn, i stedet
+style-part-substitute = Erstatning
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] Dagen
@@ -494,8 +505,8 @@ style-variable-first-reference-note-number = nummeret på den note, hvor det fø
     .bare = nummer på den note, hvor det først blev citeret
 style-variable-DOI = DOI'en
     .bare = DOI
-style-variable-URL = adressen
-    .bare = adresse
+style-variable-URL = URL’en
+    .bare = URL
 style-variable-ISBN = ISBN'et
     .bare = ISBN
 style-variable-ISSN = ISSN'et

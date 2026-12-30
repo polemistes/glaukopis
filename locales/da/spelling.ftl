@@ -2,12 +2,12 @@
 
 ## The menu of a misspelt word.
 
-spelling-looking = Leder efter, hvad det kan være…
-spelling-no-suggestions = Intet lignende i ordbogen
+spelling-looking = Leder efter forslag…
+spelling-no-suggestions = Ingen forslag
 spelling-add-word = Føj til mine ord
-spelling-ignore = Ignorer i dette projekt
+spelling-ignore = Ignorer i dette dokument
 spelling-add-failed = Ordet kunne ikke tilføjes
-spelling-suggest-failed = Hvad det kan være, kunne ikke slås op
+spelling-suggest-failed = Der kunne ikke findes forslag
 
 ## What the menu says where there is no misspelt word (F7).
 
@@ -32,9 +32,16 @@ spelling-dictionaries-none = Ingen endnu: importer en nedenfor, eller installer 
 spelling-source-application = Følger med Glaukopis
 spelling-source-imported = Importeret
 spelling-source-system = System
-spelling-source-own = Lagt der af dig
+spelling-source-own = Din egen
 spelling-own-words-none = Du har ikke tilføjet nogen ord.
+spelling-words-manage = Administrer tilføjede og ignorerede ord
+spelling-words-title = Tilføjede og ignorerede ord
+# Over the names of the documents in which words are ignored, in the list where a language is chosen.
+spelling-ignored-in = Ignoreret i
+spelling-ignored-none = Ingen ord ignoreres i dokumentet.
 spelling-words-language-label = Sprog
+# The same, where the documents in which words are ignored can be chosen too.
+spelling-words-choice-label = Sprog eller dokument
 # A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Et ord at tilføje
