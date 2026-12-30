@@ -36,7 +36,7 @@ sync-computers = Zařízení
 sync-this-computer = { $name } (toto zařízení)
 # $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-seen = Naposledy viděno { $when }
-sync-computers-unread = Serveru se nelze zeptat, která zařízení existují.
+sync-computers-unread = Od serveru nelze zjistit, která zařízení se synchronizují.
 sync-add = Přidat zařízení…
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
 sync-code-hint = Zadejte kód na druhém zařízení, s volbou { $join } v části Synchronizace jeho nastavení. Lze ho použít jednou, do { $until }.
@@ -70,7 +70,7 @@ sync-shared-servers = Servery sdílených dokumentů
 
 ## Written apart.
 
-sync-apart = Do dokumentu „{ $name }“ se psalo na dvou zařízeních, když byla od sebe oddělena.
+sync-apart = Do dokumentu „{ $name }“ se psalo na dvou zařízeních v době, kdy spolu nebyla ve spojení.
 sync-apart-show = Zobrazit změny
 sync-apart-no-history = Jeho historie se neuchovává, takže změny nelze zobrazit. Dokument v dosavadní podobě je mezi svými dřívějšími verzemi.
 sync-apart-earlier = Dřívější verze

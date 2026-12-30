@@ -81,7 +81,7 @@ settings-programs = Programy
 settings-pandoc-need = Je potřeba pro citace a vzorce a pro každý export kromě PDF.
 settings-looking = Hledá se…
 # "need" is what the program is needed for: settings-pandoc-need.
-settings-program-missing = Nenalezen. { $need } Nainstalujte ho správcem balíčků svého systému, nebo níže řekněte, kde je.
+settings-program-missing = Nenalezen. { $need } Nainstalujte ho správcem balíčků svého systému, nebo níže uveďte, kde je.
 settings-program-old = Starší, než Glaukopis potřebuje: { $least } nebo novější.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = Nalezený { $program } potřebuje macOS { $least } nebo novější.
@@ -129,7 +129,7 @@ settings-default-type = Výchozí typ dokumentu
 settings-data-change = Změnit…
 settings-data-move = Přesunout vše do „{ $path }“
 settings-data-use = Použít, co je v „{ $path }“
-settings-data-use-note = Co je teď v „{ $path }“, tam zůstane, nepoužívané.
+settings-data-use-note = Co je teď v „{ $path }“, tam zůstane, ale nebude se používat.
 settings-data-not-empty = Složka není prázdná.
 settings-data-restart = Glaukopis se zavře a znovu spustí.
 settings-data-move-button = Přesunout
@@ -139,7 +139,7 @@ settings-data-failed = Složku nelze změnit
 
 # The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
 settings-inbox = Příchozí
-settings-inbox-prefix = Názvy začínají
+settings-inbox-prefix = Začátek názvů
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-inbox-images = Formát obrázků
 settings-inbox-quality = Kvalita

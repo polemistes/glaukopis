@@ -157,7 +157,7 @@ project-joined = { $count ->
     [few] { $count } prvky sloučeny
    *[other] { $count } prvků sloučeno
 }
-project-cut-not-removed = Vyjmuté bylo vloženo, ale z dokumentu, z něhož pochází, je nelze odebrat
+project-cut-not-removed = Vyjmutý obsah byl vložen, ale z původního dokumentu ho nelze odebrat
 project-copy = Kopírovat
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Vložit pod něj

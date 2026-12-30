@@ -48,7 +48,7 @@ phone-file-not-collected = Soubor nebyl převzat
 # Said where a text written could not be made a document; what went wrong follows.
 phone-text-not-made = Z textu se nestal dokument
 # Said where what was collected could not be made a document; what went wrong follows.
-phone-not-made = Z převzatého se nestal dokument
+phone-not-made = Z převzatého obsahu se nestal dokument
 # Said in a folder of the Inbox that holds nothing.
 phone-inbox-none = Nic tu není
 # In the row at the top while folders and documents are chosen by a long press: how many are chosen.

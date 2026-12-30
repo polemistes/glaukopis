@@ -25,9 +25,9 @@ sharing-connecting = Připojuje se…
 sharing-offline = Server je nedostupný. Co píšete, se uchovává zde a odešle se, až to půjde.
 sharing-too-large = Server nepřijímá poslední změny: s nimi by byl dokument větší, než server uchovává. Jsou uchovány zde. Kdo server spravuje, může povolit větší dokumenty.
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
-sharing-later = Do tohoto dokumentu psala novější verze Glaukopis. Chcete-li na něm pracovat s ostatními, aktualizujte Glaukopis. Co napíšete, se uchovává zde a potom se připojí.
+sharing-later = V tomto dokumentu se psalo v novější verzi Glaukopis. Chcete-li na něm pracovat s ostatními, aktualizujte Glaukopis. Co napíšete, se uchovává zde a potom se připojí.
 # The title of the dialog that says sharing-later.
-sharing-later-title = Psala do něj novější verze
+sharing-later-title = Psáno v novější verzi
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
 sharing-whence = Včetně zdrojů a metadat
 sharing-whence-on-title = Zahrnout zdroje a metadata?
@@ -129,7 +129,7 @@ sharing-leave-message = Dokument si ponecháte, jak je teď. Už nebudete dostá
 sharing-left = Odešli jste z dokumentu
 sharing-untold-title = Server nelze uvědomit
 # "error" is what went wrong, as it was told.
-sharing-untold-message = Sdílení můžete přesto ukončit v tomto počítači; dokument pak zůstane na serveru, dokud ho nepůjde uvědomit. { $error }
+sharing-untold-message = Sdílení můžete přesto ukončit v tomto počítači; dokument pak zůstane na serveru, dokud mu to nepůjde oznámit. { $error }
 sharing-end-here = Ukončit zde
 sharing-keep = Dál sdílet
 sharing-end-failed = Sdílení nelze ukončit

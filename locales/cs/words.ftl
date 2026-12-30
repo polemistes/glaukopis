@@ -11,7 +11,7 @@ words-make-failed = Dokument s řetězci nelze vytvořit
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Řetězce: { $language }
 words-not-a-project = Tento dokument neobsahuje žádné řetězce Glaukopis.
-words-bar = Řetězce Glaukopis, jazyk { $language }. Měňte slova pod angličtinou; co změníte, zapíše se zpět do souborů Fluent.
+words-bar = Řetězce Glaukopis, jazyk { $language }. Upravujte slova pod anglickým zněním; co změníte, zapíše se zpět do souborů Fluent.
 words-write = Zapsat jako soubory Fluent…
 words-writing = Zapisuje se…
 words-write-choose = Složka se soubory Fluent tohoto jazyka
@@ -50,7 +50,7 @@ words-refused-file = soubor { $detail } by potom nešel přečíst
 # Glaukopis (ADR 0035): they are written into the data directory and laid
 # over the words Glaukopis came with.
 words-use = Začít používat
-words-using = Uvádí se do užívání…
+words-using = Řetězce se začínají používat…
 words-use-hint = Co jste změnili, začne se hned používat místo řetězců dodávaných s Glaukopis, bez nové verze. Soubory Fluent se tím nezapisují.
 words-use-failed = Řetězce nelze začít používat
 # $count is how many messages.

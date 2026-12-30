@@ -25,7 +25,7 @@ notebook-arrived-many = { $count ->
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = Otevřít { $name }
-notebook-file-not-here = Soubor není v tomto zařízení
+notebook-file-not-here = Soubor není na tomto zařízení
 
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Některé soubory nelze přidat

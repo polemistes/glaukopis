@@ -195,7 +195,7 @@ figures-field-after = Za
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-figures-picture-absent = Obrázek není v tomto zařízení
+figures-picture-absent = Obrázek není na tomto zařízení
 # A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = Obrázek nelze přečíst: { $reason }
 

@@ -105,6 +105,6 @@ review-use-version = Použít tuto verzi
 ## Without the history.
 
 review-no-history = Historie tohoto dokumentu se nevede
-review-no-history-text = Změny se revidují z historie dokumentu, která říká, kdo co změnil a kdy. Vede se od chvíle, kdy je zapnuta.
+review-no-history-text = Změny se revidují podle historie dokumentu, která říká, kdo co změnil a kdy. Vede se od chvíle, kdy je zapnuta.
 review-turn-on = Vést historii
 review-turn-on-elsewhere = Zapíná se s historií dokumentu.

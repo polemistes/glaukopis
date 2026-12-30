@@ -55,7 +55,7 @@ network-wait = { $host } žádá, aby se s dalším dotazem počkalo
 network-status = { $host } odpověděl chybou ({ $status })
 # $most is in megabytes.
 network-too-large = { $host } poslal v odpovědi víc, než Glaukopis přijímá ({ $most } MB)
-network-tls = zabezpečené spojení s { $host } nelze navázat: jeho certifikát možná není v tomto zařízení důvěryhodný, nebo stojí v cestě něco mezi nimi, například proxy nebo firewall
+network-tls = zabezpečené spojení s { $host } nelze navázat: jeho certifikát možná není na tomto zařízení důvěryhodný, nebo stojí v cestě něco mezi nimi, například proxy nebo firewall
 network-redirects = { $host } příliš mnohokrát předal dotaz z jedné adresy na druhou
 network-stalled = odpověď od { $host } přestala přicházet
 network-not-understood = { $host } odpověděl způsobem, jemuž nelze rozumět

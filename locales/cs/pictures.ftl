@@ -21,4 +21,4 @@ pictures-pdf-left-out = { $count ->
    *[other] Z { $count } prvků nelze vytvořit stránky.
 }
 # In the editor of images, beside Keep: the same edit for every picture under the element the picture stands under.
-pictures-keep-all-under = Uchovat pro všechny pod „{ $name }“
+pictures-keep-all-under = Uchovat pro všechny pod prvkem „{ $name }“
