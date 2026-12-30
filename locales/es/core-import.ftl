@@ -48,8 +48,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero nombra a { $name } como { $role }, para lo que BibLaTeX no tiene campo. El nombre se dejó fuera.
-core-import-zotero-collaborator = Zotero nombra a { $name } como { $role }, para lo que BibLaTeX no tiene campo. El nombre se ha puesto entre los colaboradores, y el papel no se conserva.
-core-import-zotero-collaborator-unnamed = Zotero nombra a { $name } en un papel al que no da nombre, y BibLaTeX no tiene campo para eso. El nombre se ha puesto entre los colaboradores.
+core-import-zotero-collaborator = Zotero nombra a { $name } como { $role }, para lo que BibLaTeX no tiene campo. El nombre se ha puesto entre los colaboradores, y la función no se conserva.
+core-import-zotero-collaborator-unnamed = Zotero nombra a { $name } en una función a la que no da nombre, y BibLaTeX no tiene campo para eso. El nombre se ha puesto entre los colaboradores.
 core-import-zotero-left-out = El campo «{ $field }» de Zotero no tiene equivalente en BibLaTeX y se dejó fuera: { $value }
 
 ## Zotero's database.

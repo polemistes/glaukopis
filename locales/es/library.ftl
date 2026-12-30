@@ -12,7 +12,7 @@ library-form-key-made = se hace de autor y año
 library-form-date-problem = Escriba la fecha como 1979, 1979-05 o 1979-05-12; un intervalo como 1979/1985.
 library-form-remove-field = Quitar { $field }
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Mayúscula solo inicial
+library-form-sentence = Como una frase
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -25,8 +25,8 @@ library-names-name = Nombre
 library-names-name-of = { $role }: nombre
 library-names-family = Apellidos
 library-names-family-of = { $role }: apellidos
-library-names-given = Nombre de pila
-library-names-given-of = { $role }: nombre de pila
+library-names-given = Nombres de pila
+library-names-given-of = { $role }: nombres de pila
 library-names-prefix = Partícula
 library-names-prefix-of = { $role }: partícula
 library-names-suffix = Sufijo
@@ -296,7 +296,7 @@ library-copy-biblatex = Copiar como BibLaTeX
 library-copied = Copiado
 library-copy-failed = No se copió nada
 # Said under "Nothing was copied": the reference style made nothing of what was to be copied.
-library-copy-nothing-written = El estilo de referencias no escribió nada.
+library-copy-nothing-written = El estilo de citas no escribió nada.
 library-delete-one-title = ¿Eliminar «{ $name }»?
 library-delete-many-title = { $count ->
     [one] ¿Eliminar { $count } referencia?
@@ -340,8 +340,8 @@ library-collection-new-under = Nueva colección en «{ $name }»
 library-collection-move-to = Mover a
 library-collection-name = Nombre de la colección
 library-collection-name-failed = No se pudo dar nombre a la colección
-library-collection-expand = Desplegar
-library-collection-collapse = Plegar
+library-collection-expand = Expandir
+library-collection-collapse = Contraer
 library-collection-to-top = Mover al nivel superior
 library-collection-move-failed = No se pudo mover la colección
 library-collection-added = { $count ->

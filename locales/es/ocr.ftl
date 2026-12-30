@@ -83,7 +83,7 @@ ocr-searchable-poorly = { $count ->
 
 ocr-map-title = Importar su texto
 ocr-map-into = En el documento
-ocr-map-new-project = Un documento nuevo, con su nombre
+ocr-map-new-project = Un documento nuevo, con el mismo nombre
 ocr-map-make = Importar
 ocr-map-making = Importando…
 ocr-map-failed = No se pudieron crear los elementos.

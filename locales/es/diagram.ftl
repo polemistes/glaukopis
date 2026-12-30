@@ -14,8 +14,8 @@ diagram-link-handle = Arrastre hasta otro elemento para asociarlos
 ## The view
 
 diagram-view = Vista
-diagram-zoom-out = Alejar
-diagram-zoom-in = Acercar
+diagram-zoom-out = Reducir
+diagram-zoom-in = Ampliar
 diagram-actual-size = Tamaño real
 # How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent } %

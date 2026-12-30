@@ -6,7 +6,7 @@ timeline-settings = La línea de tiempo
 timeline-axis = Eje
 timeline-axis-dates = Fechas
 timeline-axis-units = Unidades propias
-timeline-dates-hint = Años, con a. C. donde haga falta: 431 a. C., c. 480 a. C., mayo de 1453, 1453-05-29, siglo V a. C.
+timeline-dates-hint = Años, con BC donde haga falta: 431 BC, c. 480 BCE, 1453-05-29; por ahora, los meses y los siglos en inglés: May 1453, 5th century BC.
 timeline-unit = Nombre de la unidad
 timeline-units-hint = Los tiempos son números de la unidad: Año 12, Día 3, o solo 12. Pueden ser negativos.
 timeline-lanes = Carriles
@@ -66,7 +66,7 @@ when-approx = Aproximadamente
 # A margin either side of a written time, drawn fading away both ways from it.
 when-margin = Más o menos
 when-margin-unread = Esto no se puede leer como una duración.
-when-hint-dates = Se leen años, fechas, meses, siglos y décadas, con a. C. donde haga falta. Un año vale por el año entero.
+when-hint-dates = Se leen años, fechas, meses, siglos y décadas, con BC o BCE donde haga falta; por ahora, los meses y los siglos en inglés. Un año vale por el año entero.
 when-hint-units = Los tiempos son números de la unidad de la línea de tiempo, fijada bajo sus carriles. «Año 12» y «12» son lo mismo.
 when-bc = a. C.
 # $month: 1 to 12; $year: as written.

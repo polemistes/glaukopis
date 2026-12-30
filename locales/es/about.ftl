@@ -73,7 +73,7 @@ about-layout-source = Fuente: { $name }
 about-contributors = Colaboradores
 # Beside a plus, under the contributors: adds one.
 about-add-contributor = Añadir un colaborador
-about-contributor-role = Papel del colaborador { $number }
+about-contributor-role = Función del colaborador { $number }
 about-role-author = Autor
 about-role-editor = Editor
 about-role-translator = Traductor
@@ -81,9 +81,9 @@ about-role-illustrator = Ilustrador
 # Any other role, which is then written in a field under it.
 about-role-other = Otro
 # Grey in that field: what the contributor did, in the writer's own words.
-about-role = Papel
+about-role = Función
 # The same field, told to those who cannot see it.
-about-contributor-called = Papel del colaborador { $number } con sus propias palabras
+about-contributor-called = Función del colaborador { $number } con sus propias palabras
 about-contributor-name = Nombre del colaborador { $number }
 about-contributor-affiliation = Afiliación del colaborador { $number }
 about-contributor-email = Correo electrónico del colaborador { $number }

@@ -81,7 +81,7 @@ core-export-not-a-style-begin = Esto no es un estilo: no empieza por <style>.
 core-export-dependent-style = Este estilo solo nombra a otro estilo, del que toma su forma. Obtenga ese otro por su nombre.
 core-export-style-unreadable = El estilo no se pudo volver a leer.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
-core-export-style-held-unread = No se pudo leer el estilo de referencias que guarda el documento, y se usa Harvard en su lugar. { $error }
+core-export-style-held-unread = No se pudo leer el estilo de citas que guarda el documento, y se usa Harvard en su lugar. { $error }
 core-export-style-needs-name = Un estilo necesita un nombre.
 core-export-style-own-only = Solo se pueden eliminar los estilos propios.
 # Shown after "not found: ".

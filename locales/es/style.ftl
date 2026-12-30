@@ -32,7 +32,7 @@ style-new = Nuevo estilo…
 style-new-title = Nuevo estilo
 style-new-name = Nombre
 # What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
-style-new-from = Empezar a partir de
+style-new-from = Empezar desde
 style-new-create = Crear
 style-new-failed = No se pudo crear el estilo.
 # A reference style kept in the document and not on this computer, in the list of styles.

@@ -76,7 +76,7 @@ files-search-clear = Borrar la búsqueda
 files-nothing-found = No se encontró nada
 files-nothing-found-text = Ningún archivo tiene esas palabras en su nombre ni en su referencia.
 files-nothing-passes = Ningún archivo de aquí pasa los filtros.
-files-filters = Filtro
+files-filters = Filtrar
 files-filters-on = { $count ->
     [one] Filtro: uno activado
     [many] Filtro: { $count } activados

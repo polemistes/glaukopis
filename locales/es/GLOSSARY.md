@@ -67,8 +67,8 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
   aspecto tienen; *Nuevo diseño*
 - **format** — formato, de archivo (Word, PDF, EPUB…), de un número y en
   *texto sin formato*; la barra de marcas se llama *Formato*, como en inglés
-- **style** — estilo: el estilo de referencias; junto a las páginas, también
-  *estilo de texto*, *Nuevo estilo…*
+- **style** — estilo: el *estilo de citas* (*reference style*); junto a las
+  páginas, también *estilo de texto*, *Nuevo estilo…*
 - **choice**, **option** — *elección* y *opción*: *Tamaño de página* es una
   elección, *A5* una opción
 - **Document properties** — propiedades del documento; de un elemento,
@@ -103,7 +103,8 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
 - **Loose elements** — Elementos sueltos
 - **running text**, **main text** — texto corrido, texto principal
 - **header**, **footer** — cabecera, pie; **running head** — titulillo
-- **tie** — vínculo, vincular; *Holds*, *Does not hold*: Se cumple, No se cumple
+- **tie** — vínculo, vincular; *Holds*, *Does not
+  hold*: Se mantiene, No se mantiene
 - **in step with** — a la par de
 - **facing pages** — páginas enfrentadas
 - **page size** — tamaño de página; **portrait**, **landscape** — vertical,
@@ -183,6 +184,10 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
 
 ## Tiempo, comentarios, historial
 
+- **los tiempos que se escriben**: el programa (`src/lib/project/model/time.ts`)
+  solo lee por ahora las formas inglesas y noruegas (`431 BC`, `May 1453`), no
+  *a. C.*, *mayo* ni *siglo V*; `timeline-dates-hint` y `when-hint-dates` lo
+  dicen, y `when-bc`, que solo se escribe en el eje, es *a. C.*
 - **timeline** — línea de tiempo; **lane** — carril; **span** — intervalo;
   **chronology** — cronología
 - **time stamp** — datación: cuándo es un elemento. No *fecha*, que es la del
@@ -242,7 +247,7 @@ esta lista según avanza la traducción. Puesto al día para la 0.4.0
   **play** — obra de teatro
 - **headword** / **gloss** — lema / glosa; **epigraph** — epígrafe;
   **break** — separación; **draft note** — nota de borrador
-- **contributor** — colaborador; con un papel: *Autor*, *Editor*, *Traductor*,
+- **contributor** — colaborador; con una función (*role*): *Autor*, *Editor*, *Traductor*,
   *Ilustrador*
 - **tag** (clave que nombra una referencia) — etiqueta
 - **preprint** — preprint (la palabra que usan los investigadores);
