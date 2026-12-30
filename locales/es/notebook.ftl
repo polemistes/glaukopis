@@ -16,9 +16,9 @@ notebook-write = Escriba, o pegue lo que ha encontrado
 notebook-arrived = Añadido a la Bandeja de entrada
 notebook-arrived-from = Añadido a la Bandeja de entrada: { $title }
 notebook-arrived-many = { $count ->
-    [one] Una cosa añadida a la Bandeja de entrada
-    [many] { $count } de cosas añadidas a la Bandeja de entrada
-   *[other] { $count } cosas añadidas a la Bandeja de entrada
+    [one] Un documento añadido a la Bandeja de entrada
+    [many] { $count } de documentos añadidos a la Bandeja de entrada
+   *[other] { $count } documentos añadidos a la Bandeja de entrada
 }
 
 ## A snippet and its text
@@ -304,7 +304,7 @@ notebook-split-pages-alike = El mismo lugar para todas
 notebook-split-pages-order = Orden de las páginas
 notebook-split-pages-left-first = Primero la página izquierda
 notebook-split-pages-right-first = Primero la página derecha
-notebook-split-pages-cut-away = Recortar
+notebook-split-pages-cut-away = Quitar del pliegue
 notebook-split-pages-cut-none = Nada
 notebook-split-pages-cut-little = Un poco
 notebook-split-pages-cut-more = Más

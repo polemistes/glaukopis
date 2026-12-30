@@ -138,7 +138,7 @@ ocr-searchable-readable-done = { $count ->
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Conservar la forma de las páginas
-ocr-shape-hint = Los encabezados, las líneas conservadas como líneas y los números del margen, sin las cabeceras. Si se desactiva, las páginas se vuelven párrafos corrientes.
+ocr-shape-hint = Los encabezados, las líneas conservadas como líneas y los números del margen, sin los titulillos. Si se desactiva, las páginas se vuelven párrafos corrientes.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elementos
 ocr-structure-headings = Por sus encabezados
