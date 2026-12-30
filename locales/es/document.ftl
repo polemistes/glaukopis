@@ -6,12 +6,20 @@
 document-notes = Notas
 document-abstract = Resumen
 document-keywords = Palabras clave
+# Before the name of whoever wrote it, on a title page, as a screenplay has it.
+document-written-by = Escrito por
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = MÁS
+document-continued = CONT.
 document-bibliography = Bibliografía
 document-references = Referencias
 document-works-cited = Obras citadas
 document-references-and-notes = Referencias y notas
 document-contents = Índice
 document-figure = Figura
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = Continúa en la página
+document-continued-from = Viene de la página
 document-fig = Fig.
 document-figures = Figuras
 document-table = Tabla
@@ -47,3 +55,45 @@ document-sample-argues = sostiene lo contrario.
 
 ## The contributors: the lines of the editors, the translators and the illustrators on the title
 ## page; the braces stand for their names.
+
+document-edited-by = Edición de {"{}"}
+document-translated-by = Traducción de {"{}"}
+document-edited-and-translated-by = Edición y traducción de {"{}"}
+document-illustrated-by = Ilustraciones de {"{}"}
+# Between the names of the editors or the translators in the title block,
+# and before the last of them: "A, B and C". A space is written {" "}.
+document-names-between = ,{" "}
+document-names-last = {" "}y{" "}
+# More of what a document is divided into, as above: the poems of a
+# collection and the sections of a poem, and the acts and scenes of a play.
+document-poem = Poema
+document-act = Acto
+document-scene = Escena
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = Cuándo
+document-where = Dónde
+document-details = Detalles
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = Portada
+document-back = Contraportada
+document-flap = Solapa
+# The two pages that face each other in a picture book, and the articles of a magazine.
+document-spread = Doble página
+document-article = Artículo
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = Subsección
+document-subsubsection = Subsubsección
+document-slide = Diapositiva
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Título
+document-subtitle = Subtítulo
+document-author = Autor
+document-affiliation = Afiliación
+document-email = Correo electrónico
+document-sender = Remitente
+document-date = Fecha
+document-heading = Encabezado
+document-page-number = Número de página
