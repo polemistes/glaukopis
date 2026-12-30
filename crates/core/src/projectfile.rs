@@ -39,25 +39,16 @@ use crate::onefile::{
     Holds, MANIFEST, MOST_SAID, Manifest, Picture, files_in, packed, part_of, put_files, put_part, read_through,
     take_pictures,
 };
+use crate::projects::FORM;
 use crate::references::{Draft, Entry};
 use crate::tr;
 use crate::written::times::now;
 
-/// The latest form of the file this version reads. A file is written in the
-/// form of the texts it holds, which the interface says (`FORM` in its
-/// `project/model/form.ts`, the same number: a test of the interface holds the two
-/// alike). So a project in which nothing of a later form was used is written
-/// as a file every version opens, and one whose words have colours behind
-/// them, of the second form, as a file that a version which would lose them
-/// refuses, by the guard it has always had. The third form
-/// is the notebook's reshaped into snippets, which no project says: a file
-/// is never written in it, and is read in it as in the second. The fourth is
-/// said by a project with a field in a text, the fifth by one with a table
-/// or with things beside each other, whose captions are paragraphs, the
-/// sixth by one with words that are made a target, the seventh by one with
-/// an image in the cell of a table, with a shorter caption for a list, or with
-/// words that go with a field, and the eighth by one with a numbering of its texts.
-pub const FORMAT: u32 = 8;
+/// The latest version of the file that this version of the application reads: that of the document in it. A file
+/// is written in the one that its document says (`form` of what is written), and one of a later version is not read,
+/// since what this one does not know would be lost of it. Files of versions before 0.4.0 say a lower one, or the
+/// first, and what is in them is converted as it is opened.
+pub const FORMAT: u32 = FORM;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 

@@ -18,7 +18,7 @@
  *   one no longer reads, as a caption within an image, is brought forward in
  *   the document before it is written, as in every document of an earlier
  *   version (`project/model/earlier/`), since the pass over those has been
- *   by then. One that cannot be is made as it stood, and counted among those
+ *   by then. One that cannot be is made as it stood, and named among those
  *   that failed;
  * - **every document is the document of its element's own id**, its
  *   elements keep theirs, and a folder has the id of the folder it was, so
@@ -69,7 +69,9 @@ export type ConvertingNow =
   /** So many things are in Snippets: converted where the answer is yes, and the program left where it is no. */
   | { kind: 'asking'; count: number; answer: (convert: boolean) => void }
   /** They are being converted. */
-  | { kind: 'converting'; done: number; count: number };
+  | { kind: 'converting'; done: number; count: number }
+  /** These could not be: tried again where the answer is yes, and left in Snippets where it is no. */
+  | { kind: 'failed'; names: string[]; answer: (again: boolean) => void };
 
 /** A folder of Snippets as it is to be in the Inbox. */
 export interface FolderToBe {
@@ -189,12 +191,13 @@ export interface Converted {
   made: number;
   /** Those that were there already, as documents or in the trash. */
   there: number;
-  failed: number;
+  /** The ids of those that could not be. */
+  failed: string[];
 }
 
 /**
  * Makes the folders and the documents of a conversion, telling how far it
- * has come. A thing that cannot be made a document is counted and left:
+ * has come. A thing that cannot be made a document is named and left:
  * the tree of Snippets still holds it. So is one whose document could not be
  * brought into the shape of this version, and is there as it stood.
  */
@@ -210,7 +213,7 @@ export async function convert(
   // A document that is there, or was deleted, is not made again.
   const listed = new Map(projects.list.map((p) => [p.id, p]));
   const deleted = new Set((await projectTrash().catch(() => [])).map(({ info }) => info.id));
-  const out: Converted = { made: 0, there: 0, failed: 0 };
+  const out: Converted = { made: 0, there: 0, failed: [] };
   let done = 0;
   for (const thing of conversion.things) {
     const begun = listed.get(thing.id);
@@ -232,7 +235,7 @@ export async function convert(
         out.made++;
       }
     } catch (error) {
-      out.failed++;
+      out.failed.push(thing.id);
       console.error(`the snippet ${thing.id} could not be made a document`, error);
     }
     told(++done);
@@ -289,11 +292,19 @@ export async function convertSnippets(
       }
       show({ kind: 'converting', done: 0, count });
     }
-    const result = await convert(tree, conversion, (done) =>
-      show({ kind: 'converting', done, count }),
-    );
-    // Where anything could not be made, the whole is tried again at the next start: what was made is skipped then.
-    if (!result.failed) settings.set('snippetsConverted', CONVERTED);
+    for (;;) {
+      const { failed } = await convert(tree, conversion, (done) =>
+        show({ kind: 'converting', done, count }),
+      );
+      if (!failed.length) break;
+      // What was made is there, and is skipped where they are tried again. Where the writer goes on, it is not asked at the
+      // next start: a document that was deleted since would be made once more.
+      const names = failed.map(
+        (id) => tree.project.node(id)?.title.trim() || t('project-untitled'),
+      );
+      if (!(await new Promise<boolean>((answer) => show({ kind: 'failed', names, answer })))) break;
+    }
+    settings.set('snippetsConverted', CONVERTED);
     return true;
   } finally {
     if (!leaving) show(null);

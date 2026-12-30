@@ -23,12 +23,6 @@ project-shaping-quit = Esci
 project-shaping-looking = Esame dei progetti
 # Said in the otherwise empty window while the projects are converted: how many are done, of how many.
 project-shaping-converting = Conversione dei progetti: { $done } di { $count }
-# Said after the start where a project made by an earlier version could not be read or converted.
-project-shaped-failed = { $count ->
-    [one] Un progetto fatto da una versione precedente non si è potuto aggiornare. Si riprova al prossimo avvio.
-    [many] { $count } progetti fatti da una versione precedente non si sono potuti aggiornare. Si riprova al prossimo avvio.
-   *[other] { $count } progetti fatti da una versione precedente non si sono potuti aggiornare. Si riprova al prossimo avvio.
-}
 project-fetching = Recupero del progetto
 project-fetching-on-the-way = Sta arrivando dal server.
 project-not-saved = Non salvato

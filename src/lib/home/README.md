@@ -34,7 +34,9 @@ folders and documents, each with its way back, in `projects/changes/`, since oth
   is said (`projects/changes/in-document.ts`).
 - The row that has the focus keeps it as it is moved, and one that goes gives it to the row that came in its place: Ctrl+Z is the list's
   only while the focus is there.
-- Nothing is shown or opened before what an earlier version wrote is brought into shape. A project file of an earlier
+- Nothing is shown or opened before what an earlier version wrote is brought into shape, and what the writer's other computers
+  have sent is fetched before that. What cannot be is named, to be tried again or left as it was. Until it is over no other window is
+  made where the program is started again (`firstConverts`). A project file of an earlier
   version is brought into shape in memory as it is read, and the project is made of that; one that cannot be is refused, before
   its works are looked at. **Nothing of a file is taken into the library before it is known that a project is made of it**:
   its images and its works come in when what is asked about the works is answered.

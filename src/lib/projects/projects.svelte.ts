@@ -31,7 +31,7 @@ import {
   type ProjectInfo,
 } from '$lib/api/projects';
 import { shapingToOpen } from '$lib/project/model/earlier/shaping';
-import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
+import { EarlierForm, FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import { gather, sendCopy } from '$lib/org/folder';
 import { Project, type Persistence, type Summary } from '$lib/project/model/project.svelte';
@@ -302,14 +302,19 @@ export async function openProject(id: string): Promise<OpenProject> {
  * (`home/shaping.ts`), and gives the changes after its state as they are then: for one that has come since, from a
  * computer that still has that version, and for a copy of an earlier version. The document as it stood is kept among its
  * earlier versions before anything is written. Nothing is asked: the first start has asked. One that cannot be brought
- * into shape is refused with nothing written. A phone cannot keep a version, so that nothing is done there: what
- * holds what is no longer read waits for a computer.
+ * into shape is refused with nothing written. A phone cannot keep a version, so that nothing is done there: such a
+ * document is not opened on it, nor marked as converted, and waits for a computer.
  */
 async function broughtIntoShape(
   id: string,
   { info, state, updates }: LoadedProject,
 ): Promise<Uint8Array[]> {
-  if (document.documentElement.dataset.phone !== undefined) return updates;
+  if (document.documentElement.dataset.phone !== undefined) {
+    const isNew = !state && !updates.length;
+    if (!isNew && formOfStored(state, updates) < FORM)
+      throw new EarlierForm(t('project-earlier-phone'));
+    return updates;
+  }
   const shaping = shapingToOpen(info.name, state, updates);
   if (!shaping) return updates;
   await projectKeepVersion(id, shaping.before);
@@ -347,8 +352,7 @@ async function readProject(id: string, heard: Uint8Array[]): Promise<OpenProject
   project.load(loaded.state, updates);
   for (const update of heard) project.applyFromWindow(update);
   heldOpen(id, project);
-  // A new project begins with its own element, named after it, and on a phone one
-  // written before is brought into one tree. One that was joined
+  // A new project begins with its own element, named after it. One that was joined
   // and has not been fetched is left empty: what it holds is on its way.
   if (!(loaded.info.sharing && project.nodes.size === 0)) {
     // A new project is the writer's own, as their details in the settings say.

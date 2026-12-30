@@ -16,6 +16,15 @@ use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
 use crate::tr;
 
+/// The version of the format of the files of a data folder, but for the documents, which say their own
+/// (`projects::FORM`): of the settings, and of the lists of documents, folders, files and collections. It rises when one
+/// of them is written so that an earlier version of the application would not read it as it is. The first is that of
+/// 0.4.0; no folder said any before.
+pub const FORMAT: u32 = 1;
+
+/// The file in which a data folder says it: `{"format":1}`.
+pub const FORMAT_FILE: &str = "format.json";
+
 #[derive(Debug, Clone)]
 pub struct DataDir {
     root: PathBuf,
@@ -78,6 +87,30 @@ impl DataDir {
                 Ok(Some(Claim { _file: file }))
             }
         }
+    }
+
+    /// Has the folder say the version of the format of its files ([`FORMAT`]), and refuses one that a later version of the
+    /// application wrote, whose files this one might read wrongly and write over. A folder that says none is new, or
+    /// of a version before 0.4.0. To be called when the folder is claimed, before anything in it is read.
+    pub fn say_format(&self) -> Result<()> {
+        #[derive(Default, Serialize, Deserialize)]
+        struct Says {
+            format: u32,
+        }
+        let path = self.root.join(FORMAT_FILE);
+        let says: Says = match fs::read(&path) {
+            // What cannot be read says nothing.
+            Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_default(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Says::default(),
+            Err(e) => return Err(e).context(|| tr!("io-reading", path = &path)),
+        };
+        if says.format > FORMAT {
+            return Err(Error::invalid(tr!("core-data-later")));
+        }
+        if says.format < FORMAT {
+            write_atomic(&path, &serde_json::to_vec(&Says { format: FORMAT })?)?;
+        }
+        Ok(())
     }
 
     pub fn library(&self) -> PathBuf {
@@ -755,6 +788,20 @@ mod tests {
         let from = tmp.path().join("data");
         some_data(&from);
         assert!(copy_tree(&from, &from.join("inside"), false, &mut |_, _| {}).is_err());
+    }
+
+    #[test]
+    fn a_folder_says_its_format_and_one_of_a_later_version_is_refused() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = DataDir::open(tmp.path().join("data")).unwrap();
+        let file = dir.root().join(FORMAT_FILE);
+        dir.say_format().unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), format!(r#"{{"format":{FORMAT}}}"#));
+        dir.say_format().unwrap();
+        let later = format!(r#"{{"format":{}}}"#, FORMAT + 1);
+        fs::write(&file, &later).unwrap();
+        assert!(dir.say_format().is_err());
+        assert_eq!(fs::read_to_string(&file).unwrap(), later, "and nothing is written over");
     }
 
     #[test]

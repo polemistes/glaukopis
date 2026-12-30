@@ -343,3 +343,9 @@ notebook-converting-looking = Reading Snippets
 notebook-converting-waiting = Waiting for your other computers, so that nothing is converted twice
 notebook-converting-go-on = Convert without waiting
 notebook-converting-going = Converting Snippets: { $done } of { $count }
+# Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
+notebook-converting-failed-title = { $count ->
+    [one] One thing in Snippets could not be converted
+   *[other] { $count } things in Snippets could not be converted
+}
+notebook-converting-failed-message = Snippets stays on this computer as it was.

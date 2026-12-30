@@ -4,7 +4,6 @@ import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import projectfile from '/crates/core/src/projectfile.rs?raw';
 import type { Inline } from '$lib/api/text';
 import { writeBody } from './blocks';
 import {
@@ -123,10 +122,13 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the eighth in this version, in which a text can have numberings', () => {
-    // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
-    // the snippets of the new shape, which no block or mark needs.
-    expect(FORM).toBe(8);
+  it('is the ninth in this version, and every document says it from when it is begun', () => {
+    // Raised with each change of the file format of a document.
+    expect(FORM).toBe(9);
+    const p = new Project(null);
+    p.begin('Medea');
+    expect(formOf(p.doc)).toBe(FORM);
+    expect(formOfStored(Y.encodeStateAsUpdate(p.doc), [])).toBe(FORM);
   });
 
   it('is said by the document before the first ground of words is put into one of its texts', () => {
@@ -222,11 +224,6 @@ describe('the form of the texts', () => {
     expect(formOfText(marked)).toBe(2);
     expect(formOfMark('ground')).toBe(2);
     expect(formOfMark('strong')).toBe(1);
-  });
-
-  it('is the latest form of a project file that the core reads', () => {
-    // A project file is written in the form of its texts (`projectfile.rs`).
-    expect(Number(/pub const FORMAT: u32 = (\d+);/.exec(projectfile)?.[1])).toBe(FORM);
   });
 });
 

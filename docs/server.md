@@ -264,7 +264,7 @@ shared anew from any copy.
 | Glaukopis says that the server is full | The files of that writer's computers hold as much together as `--max-home-mb` lets them. Raise it and start the server again. |
 | A computer says that the server no longer lets it in | It was removed by another of the writer's computers. It can join again with a code made on one of them. |
 | Glaukopis says that the server does not take the latest changes | The document would be larger than `--max-project-mb` lets it be. |
-| Glaukopis says that a document has been written in by a later version | Someone who shares the document has a later Glaukopis, and has used something in a text that this one does not know. The one who is told updates Glaukopis. See *The versions of Glaukopis* below. |
+| Glaukopis says that a document has been written in by a later version | Someone who shares the document has a later Glaukopis, whose documents this one does not know. The one who is told updates Glaukopis. See *The versions of Glaukopis* below. |
 | One of those who share a document is never "connected", with a version of Glaukopis up to 0.2.13 | The same: such a version is kept out and cannot say why. The log of the server says `one who does not know the form the texts are in now is let go`. |
 | The server does not start | `journalctl -u glaukopis-server` says why. Most often the port is in use, the data directory cannot be written to, or no password is set. |
 
@@ -272,8 +272,8 @@ shared anew from any copy.
 
 A version of Glaukopis takes out of a text what it does not know: something
 a later version put there would be deleted by an earlier one, for everyone
-in the document. So each document says which form its texts are in, each
-Glaukopis tells the server which form it knows, and the server lets no one
+in the document. So each document says the version of its file format, its
+form, each Glaukopis tells the server which form it knows, and the server lets no one
 into a document who does not know its form. When someone raises the form of
 a document, those present who do not know the new form are let go before
 anything of it reaches them. What they write meanwhile is kept on their own
@@ -282,3 +282,8 @@ computers, and brought along when they have updated Glaukopis.
 A server from before this does none of it. **Update the server before
 anyone who uses it updates Glaukopis**: a newer server serves every older
 Glaukopis as before.
+
+**0.4.0 converts what earlier versions wrote**, and no earlier version opens a
+document that it has converted or made. Those who share documents, and the
+computers of one writer, are therefore updated together, once each has sent
+what was written on it.

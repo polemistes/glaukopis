@@ -32,17 +32,10 @@ pub use kept::Takes;
 
 use crate::paths::DataDir;
 
-/// The form of the texts this version of the application writes and reads,
-/// as the interface says it in `src/lib/project/model/form.ts`; a
-/// test holds the two to be the same. The server is told it with every
-/// exchange, and sends nothing of a project in a later form. The third is
-/// the notebook reshaped into snippets: a device of an earlier version stops
-/// when it meets the notebook of a device that has reshaped it. The fourth is
-/// the fields in a text, the fifth the captions that are paragraphs, where
-/// a text has a table or things beside each other, the sixth the words that
-/// are made a target, the seventh an image in the cell of a table, what a list has for
-/// a caption and the words that go with a field, and the eighth the numberings of a text.
-pub const FORM: u32 = 8;
+/// The version of the file format of a document that this version of the application knows. The server is told it
+/// with every exchange, and sends nothing of a document in a later one: a device of an earlier version stops
+/// when it meets one.
+pub use crate::projects::FORM;
 
 /// What the system calls this device: offered as its name among the
 /// writer's devices, which the writer may change before it is sent
@@ -148,13 +141,5 @@ mod tests {
         assert_eq!(unhex("abc"), None);
         assert_eq!(unhex("zz"), None);
         assert_eq!(unhex("").as_deref(), Some(&[][..]));
-    }
-
-    #[test]
-    fn the_form_of_the_texts_is_the_one_the_interface_says() {
-        let said = include_str!("../../../../src/lib/project/model/form.ts");
-        let line = said.lines().find(|l| l.starts_with("export const FORM = ")).expect("the interface says its form");
-        let form: u32 = line.trim_start_matches("export const FORM = ").trim_end_matches(';').trim().parse().unwrap();
-        assert_eq!(FORM, form, "raise `sync::FORM` with `FORM` in src/lib/project/model/form.ts");
     }
 }

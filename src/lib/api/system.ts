@@ -314,6 +314,9 @@ export interface ListPane {
 export const windowNew = (open: string | null, list: ListPane | null) =>
   call<void>('window_new', { open, list });
 
+/** Says that the first window converts what earlier versions wrote, or is done with it: until then it comes to the front where the application is started again, and no other window is made. */
+export const firstConverts = (on: boolean) => call<void>('first_converts', { on });
+
 /** Closes every window, each saving as it does, and starts the application again. */
 export const appRestart = () => call<void>('app_restart');
 

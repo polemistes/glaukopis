@@ -120,6 +120,25 @@ use super::surfaces::{self, SurfacesShown};
 use super::wrote;
 use super::{FORM, hex, unhex};
 
+/// Whether a document that came converted from another computer is to be converted here before that is taken in: where it is
+/// still as an earlier version of the application wrote it, and something was written in it here since it was last
+/// exchanged. What converts a document writes some of its texts anew and takes the old ones away, so that what was written
+/// in those here would go with them. Converted here first, it is written anew too: both stand in the document, and
+/// nothing is lost. Until then it is asked for again in each round. A phone converts nothing, and takes what comes.
+fn converts_first(dir: &Path, got: &Got) -> Result<bool> {
+    let Some(before) = &got.before else { return Ok(false) };
+    if !whole::names_the_form(&got.answer.news) || whole::form(before) >= FORM {
+        return Ok(false);
+    }
+    if whole::form(&whole::merged([before.as_slice(), &got.answer.news])?) < FORM {
+        return Ok(false);
+    }
+    match kept::had(dir).filter(|had| !had.is_empty()) {
+        Some(had) => whole::holds_more(before, &had),
+        None => Ok(true),
+    }
+}
+
 /// How often the server is asked whether anything changed.
 const EVERY: Duration = Duration::from_secs(30);
 
@@ -2384,6 +2403,10 @@ impl Sync {
         }
         let first = kept::cursor(&dir, &joined.home, &name).is_none();
         let got = self.exchange_doc(home, joined, shelf.kind, id, &dir)?;
+        if shelf.kind == PROJECT && shelf.inbox.is_none() && converts_first(&dir, &got)? {
+            tracing::info!(id, "a document was converted elsewhere, and is converted here before that is taken in");
+            return Ok(());
+        }
         let mut appended = 0;
         if !whole::nothing(&got.answer.news) {
             let news = &got.answer.news;

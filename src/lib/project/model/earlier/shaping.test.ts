@@ -4,7 +4,7 @@ import { EarlierForm, FORM } from '../form';
 import { needsMigration } from '../migrate';
 import { Project } from '../project.svelte';
 import { PROJECT } from '../types';
-import { CAPTIONS } from './fixtures';
+import { CAPTIONS, LINES } from './fixtures';
 import { inShape, shapingOf } from './shaping';
 import { oldState, shapedState, stateOf, strangeState } from './testing';
 
@@ -70,5 +70,67 @@ describe('a project of v0.3.3', () => {
     expect(() => inShape('Captions', strange)).toThrow(EarlierForm);
     expect(said).toHaveBeenCalled();
     said.mockRestore();
+  });
+});
+
+describe('a project of v0.3.3 on two computers, of which one converts it before the other has sent what was written there', () => {
+  const docOf = (...updates: Uint8Array[]) => {
+    const doc = new Y.Doc();
+    for (const update of updates) Y.applyUpdate(doc, update);
+    return doc;
+  };
+  /** Every run of letters in the texts of a project. */
+  const textsIn = (within: Y.XmlFragment | Y.XmlElement): Y.XmlText[] =>
+    within
+      .toArray()
+      .flatMap((part) =>
+        part instanceof Y.XmlText ? [part] : part instanceof Y.XmlElement ? textsIn(part) : [],
+      );
+  const textsOf = (doc: Y.Doc) =>
+    [...doc.getMap<Y.Map<unknown>>('nodes').values()].flatMap((n) =>
+      ['title', 'body'].flatMap((name) => {
+        const text = n.get(name);
+        return text instanceof Y.XmlFragment ? textsIn(text) : [];
+      }),
+    );
+  const lettersOf = (doc: Y.Doc) => textsOf(doc).map((text) => text.toString());
+
+  it.each([
+    ['captions', CAPTIONS],
+    ['numbered lines', LINES],
+  ])('keeps every word where each converts its own before the two meet: %s', (_, fixture) => {
+    const state = stateOf(fixture);
+    const count = textsOf(docOf(state)).length;
+    expect(count).toBeGreaterThan(2);
+    const converted = shapingOf('First', state, [])!;
+    // Something is written into each text on the second computer, one at a time.
+    for (let at = 0; at < count; at++) {
+      const second = docOf(state);
+      const [text, word] = [textsOf(second)[at], `late${at}`];
+      text.insert(Math.min(2, text.length), word);
+      const own = shapingOf('First', Y.encodeStateAsUpdate(second), [])!;
+      const met = docOf(own.before, own.change, converted.change);
+      const other = docOf(state, converted.change, own.before, own.change);
+      expect(lettersOf(met).join('|')).toContain(word);
+      expect(lettersOf(other).sort()).toEqual(lettersOf(met).sort());
+      // It opens, and nothing is left to do.
+      const project = new Project();
+      project.load(Y.encodeStateAsUpdate(met), []);
+      expect(shapingOf('First', Y.encodeStateAsUpdate(met), [])).toBeNull();
+      void project.close();
+    }
+  });
+
+  it('would lose what was written in a caption if the converted one were taken in first', () => {
+    const state = stateOf(CAPTIONS);
+    const converted = shapingOf('First', state, [])!;
+    const lost = textsOf(docOf(state)).flatMap((_, at) => {
+      const second = docOf(state);
+      textsOf(second)[at].insert(0, `late${at}`);
+      const met = docOf(Y.encodeStateAsUpdate(second), converted.change);
+      return lettersOf(met).join('|').includes(`late${at}`) ? [] : [at];
+    });
+    // This is why the core lets the second computer convert its own first (`converts_first` in `sync/engine.rs`).
+    expect(lost).not.toEqual([]);
   });
 });

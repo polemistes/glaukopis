@@ -6,14 +6,15 @@
    * where that takes a while; that the writer's other computers are waited
    * for, with the choice of going on without them; how many things there
    * are and what is not kept of them, with the choice of converting or
-   * leaving the program; and the converting as it goes. The question is
-   * closed by its two buttons only.
+   * leaving the program; the converting as it goes; and which could not be
+   * converted. The question is closed by its two buttons only.
    */
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import type { ConvertingNow } from './converting';
+  import NotConverted from './NotConverted.svelte';
 
   let { now }: { now: ConvertingNow } = $props();
 </script>
@@ -39,6 +40,13 @@
         >
       {/snippet}
     </Dialog>
+  {:else if now.kind === 'failed'}
+    <NotConverted
+      title={t('notebook-converting-failed-title', { count: now.names.length })}
+      message={t('notebook-converting-failed-message')}
+      names={now.names}
+      answer={now.answer}
+    />
   {:else}
     <div class="going" role="status">
       <p>

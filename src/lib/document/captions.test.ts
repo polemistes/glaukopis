@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Block, Inline } from '$lib/api/text';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { Project } from '$lib/project/model/project.svelte';
-import { formOf } from '$lib/project/model/form';
 import { inlineText, paragraph, readBody } from '$lib/project/model/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { PROJECT } from '$lib/project/model/types';
@@ -521,9 +520,8 @@ describe('what a list has for a caption', () => {
     p.checkpoint();
     p.setShortCaption(PROJECT, [{ block: 0 }], ' Short ');
     expect(short()).toEqual(['Short', 'Short', '', '', null]);
-    // It is in the text, and the document says that it has what an earlier version does not know.
+    // It is in the text.
     expect(p.blocksOf(PROJECT)[1]).toMatchObject({ kind: 'paragraph', short: 'Short' });
-    expect(formOf(p.doc)).toBe(7);
     p.undo();
     expect(short()).toEqual(['', '', '', '', null]);
     p.setShortCaption(PROJECT, [{ block: 2 }], 'Rows');

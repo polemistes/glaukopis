@@ -64,14 +64,19 @@ const valuesIn = (map: Y.Map<unknown>): [string, Values][] =>
  */
 const isOfThen = (doc: Y.Doc): boolean => doc.getMap('meta').get(LABELS_AS) !== true;
 
-/** Every change that brings the texts of a document forward: each is told as the document is after those before it were written. */
+/**
+ * Every change that brings the texts of a document forward: each is told as the document is after those before it were
+ * written. A document that was just made of texts of then says the form of this version already (`textsOfThen`).
+ */
 function* changesOf(
   doc: Y.Doc,
+  textsOfThen: boolean,
   word?: (language: string | null | undefined, id: string) => string | null,
 ): Generator<Batch> {
   const looks = new Looks(doc, word);
   const own = readBasedKinds(doc.getMap('passageKinds'));
-  const isUntouched = formOf(doc) < FORM_OF_CAPTIONS && (isOfThen(doc) || holdsOldShape(doc));
+  const isUntouched =
+    (formOf(doc) < FORM_OF_CAPTIONS || textsOfThen) && (isOfThen(doc) || holdsOldShape(doc));
   const threads = valuesIn(doc.getMap('comments')).map(([, thread]) => thread);
   for (const [element, n] of valuesIn(doc.getMap('nodes')))
     for (const name of ['title', 'body']) {
@@ -90,18 +95,24 @@ function* changesOf(
  * texts are of a version that was given out, where the document itself does not tell it: one that was just made of them.
  */
 export const isEarlier = (doc: Y.Doc, textsOfThen = isOfThen(doc)): boolean =>
-  !changesOf(doc).next().done || !kindsOfDocuments(doc, textsOfThen).next().done;
+  !changesOf(doc, textsOfThen).next().done || !kindsOfDocuments(doc, textsOfThen).next().done;
+
+/** Has a document say the form of this version, in the same change in every copy of it. */
+function sayForm(doc: Y.Doc) {
+  if (formOf(doc) < FORM) writeUnder(doc, numberOf(`form ${FORM}`), () => raiseForm(doc, FORM));
+}
 
 /** Brings the texts of a document forward, and tells whether anything was written. */
 function textsForward(
   doc: Y.Doc,
+  textsOfThen: boolean,
   word?: (language: string | null | undefined, id: string) => string | null,
 ): boolean {
-  if (changesOf(doc).next().done) return false;
+  if (changesOf(doc, textsOfThen).next().done) return false;
   // Gone through before the form is said, which tells how old it is.
-  const changes = changesOf(doc, word);
+  const changes = changesOf(doc, textsOfThen, word);
   let next = changes.next();
-  writeUnder(doc, numberOf(`form ${FORM}`), () => raiseForm(doc, FORM));
+  sayForm(doc);
   doc.transact(() => {
     for (; !next.done; next = changes.next()) next.value.write();
   });
@@ -128,8 +139,9 @@ export function bringForward(
   doc: Y.Doc,
   word?: (language: string | null | undefined, id: string) => string | null,
 ): boolean {
-  const isBrought = textsForward(doc, word);
-  return kindsForward(doc, isOfThen(doc)) || isBrought;
+  const textsOfThen = isOfThen(doc);
+  const isBrought = textsForward(doc, textsOfThen, word);
+  return kindsForward(doc, textsOfThen) || isBrought;
 }
 
 /** That a document could not be brought forward with all that is in it, and in which element something was otherwise, where that is known. */
@@ -167,7 +179,8 @@ export function bringInto(
   textsOfThen = isOfThen(doc),
 ) {
   const before = wordsOf(doc);
-  const isBrought = textsForward(doc, word);
+  const isBrought = textsForward(doc, textsOfThen, word);
+  sayForm(doc);
   doc.transact(shape);
   // Which documents a project of maps has is known only when it is one tree.
   kindsForward(doc, textsOfThen);

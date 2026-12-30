@@ -164,7 +164,7 @@ describe('Snippets converted', () => {
   it('each snippet is the document of its own id, a stack a document with its things under its top, their ids kept', async () => {
     const { tree, owls, loose, stack, parts, night } = snippets();
     const result = await convert(tree, conversionOf(tree));
-    expect(result).toEqual({ made: 3, there: 0, failed: 0 });
+    expect(result).toEqual({ made: 3, there: 0, failed: [] });
     expect(folders).toEqual([{ name: 'Owls', parent: 'inbox', id: owls }]);
     expect(asked).toEqual([
       { name: 'Letters', folder: 'inbox', id: stack },
@@ -206,15 +206,15 @@ describe('Snippets converted', () => {
     api.projects.list = [{ id: loose, name: 'A page' } as ProjectInfo];
     api.projectTrash.mockResolvedValue([{ entry: 'x', info: { id: night } }]);
     const result = await convert(tree, conversionOf(tree));
-    expect(result).toEqual({ made: 1, there: 2, failed: 0 });
+    expect(result).toEqual({ made: 1, there: 2, failed: [] });
     expect(asked.map((a) => a.id)).toEqual([stack]);
   });
 
-  it('a thing that cannot be made a document is counted, and the rest are made', async () => {
-    const { tree } = snippets();
+  it('a thing that cannot be made a document is named, and the rest are made', async () => {
+    const { tree, stack } = snippets();
     api.filesIntoLibrary.mockResolvedValueOnce(false);
     const result = await convert(tree, conversionOf(tree));
-    expect(result).toEqual({ made: 2, there: 0, failed: 1 });
+    expect(result).toEqual({ made: 2, there: 0, failed: [stack] });
   });
 });
 
@@ -300,7 +300,7 @@ describe('a text as an earlier version wrote it', () => {
     const stood = wordsOf(p.doc);
 
     const read = await readSnippets();
-    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
+    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: [] });
     const page = made.get(loose)!;
     const letters = made.get(stack)!;
     for (const [there, id, from] of [
@@ -320,7 +320,7 @@ describe('a text as an earlier version wrote it', () => {
       expect(holdsOldShape(there.doc) || isEarlier(there.doc)).toBe(false);
     }
     expect(formOf(page.doc)).toBe(FORM);
-    expect(formOf(made.get(conversionOf(read).things[2].id)!.doc)).toBe(1);
+    expect(formOf(made.get(conversionOf(read).things[2].id)!.doc)).toBe(FORM);
   });
 
   it('is the same document where two computers convert apart, and stands once when they meet', async () => {
@@ -360,7 +360,7 @@ describe('a text as an earlier version wrote it', () => {
     tree.transact(() => tree.fragment(loose)!.insert(0, [strange, old(loose)[0]]));
     const stood = kept(tree.fragment(loose)!);
     const said = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await convert(tree, conversionOf(tree))).toEqual({ made: 2, there: 0, failed: 1 });
+    expect(await convert(tree, conversionOf(tree))).toEqual({ made: 2, there: 0, failed: [loose] });
     said.mockRestore();
     expect(kept(made.get(loose)!.fragment(PROJECT, 'body')!)).toEqual(stood);
     expect(api.projects.date).toHaveBeenCalledWith(loose, '2026-03-04T05:06:07Z');
@@ -402,7 +402,7 @@ describe('a text as an earlier version wrote it', () => {
     api.notebookLoad.mockResolvedValue({ state: Y.encodeStateAsUpdate(doc), updates: [] });
 
     const read = await readSnippets();
-    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: 0 });
+    expect(await convert(read, conversionOf(read))).toEqual({ made: 3, there: 0, failed: [] });
     expect(wordsOf(made.get('table and lines')!.doc).get(PROJECT)!.body).toEqual([
       'What owls eat',
       '{tabular t}',
@@ -459,7 +459,7 @@ describe('the conversion at the start', () => {
   });
 
   it.each(['nothing at all', 'no more than it began with'])(
-    'makes a document at the next start that was begun and could not be written, where the disk has %s of it',
+    'names a document that was begun and could not be written, and makes it when it is tried again, where the disk has %s of it',
     async (has) => {
       const { tree, night } = snippets();
       tree.addText(night, 'Nightjars churr.');
@@ -480,21 +480,22 @@ describe('the conversion at the start', () => {
         api.projectLoad.mockImplementation(async (id: string) =>
           id === night && text() === '[]' ? { state: null, updates: [] } : load(id),
         );
-      const start = () =>
-        convertSnippets(
-          (now) => {
-            if (now?.kind === 'asking') now.answer(true);
-          },
-          async () => tree,
-        );
       const said = vi.spyOn(console, 'error').mockImplementation(() => {});
-      await start();
+      const named: string[][] = [];
+      await convertSnippets(
+        (now) => {
+          if (now?.kind === 'asking') now.answer(true);
+          if (now?.kind !== 'failed') return;
+          named.push(now.names);
+          expect(api.projects.list).toHaveLength(3);
+          expect(api.settings.value.snippetsConverted).toBe(0);
+          expect(text()).not.toContain('Nightjars');
+          now.answer(true);
+        },
+        async () => tree,
+      );
       said.mockRestore();
-      expect(api.projects.list).toHaveLength(3);
-      expect(api.settings.value.snippetsConverted).toBe(0);
-      expect(text()).not.toContain('Nightjars');
-
-      await start();
+      expect(named).toEqual([['Night birds']]);
       expect(text()).toContain('Nightjars churr.');
       expect(api.projects.create).toHaveBeenCalledTimes(3);
       expect(api.settings.value.snippetsConverted).toBe(CONVERTED);

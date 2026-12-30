@@ -96,6 +96,9 @@ pub(crate) fn opening(
         Ok(None) => return Opening::InUse(data.root().to_owned()),
         Err(error) => return Opening::Failed(error),
     };
+    if let Err(error) = data.say_format() {
+        return Opening::Failed(error);
+    }
     match state::AppState::open(data, claim, resources) {
         Ok(state) => Opening::Ready(Box::new(state)),
         Err(error) => Opening::Failed(error),

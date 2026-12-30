@@ -15,9 +15,16 @@
  * program, which then ends with nothing written. Converting is shown as it
  * goes, and nothing is said after it.
  *
+ * Where this computer is synchronized with others, what they have sent is
+ * waited for before anything is converted, so that it is converted too; the
+ * writer may go on without it.
+ *
+ * Those that could not be read or converted are named when the rest is
+ * done, and the writer tries them again or goes on: they stay as they were,
+ * and are tried again when they are opened (`projects.svelte.ts`).
+ *
  * Nothing is asked or said where no project is of an earlier version. The
- * pass is marked done in the settings of this computer once every project
- * was read; one that could not be is said, and tried again at the next start.
+ * pass is marked done in the settings of this computer when it is over.
  */
 
 import {
@@ -28,18 +35,17 @@ import {
   type ProjectInfo,
 } from '$lib/api/projects';
 import { shapingOf, type Shaping } from '$lib/project/model/earlier/shaping';
-import { t } from '$lib/i18n';
 import { openProjects } from '$lib/opened/open-projects.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
-import { toasts } from '$lib/ui/toast.svelte';
+import { sync } from '$lib/sync/sync.svelte';
 
 /**
  * The pass of this version: a later one with a pass of its own raises it. The second came with what brings forward the
  * captions and numbers of earlier versions (`project/model/earlier/`): a computer that v0.3.3 marked with the first is gone
- * through once more.
+ * through once more. The third came with the form that every document says (`project/model/form.ts`).
  */
-export const SHAPED = 2;
+export const SHAPED = 3;
 
 /** What the pass shows of itself, in the window that has nothing else in it yet. */
 export type ShapingNow =
@@ -47,8 +53,12 @@ export type ShapingNow =
   | { kind: 'looking' }
   /** So many are of an earlier version: converted where the answer is yes, and the program left where it is no. */
   | { kind: 'asking'; count: number; answer: (convert: boolean) => void }
+  /** What the writer's other computers have sent is waited for; `goOn` converts without it. */
+  | { kind: 'waiting'; goOn: () => void }
   /** They are being converted. */
-  | { kind: 'converting'; done: number; count: number };
+  | { kind: 'converting'; done: number; count: number }
+  /** These could not be: tried again where the answer is yes, and left as they were where it is no. */
+  | { kind: 'failed'; names: string[]; answer: (again: boolean) => void };
 
 /** Lets the window draw and answer between one project and the next. */
 const pause = () => new Promise<void>((done) => setTimeout(done));
@@ -59,6 +69,35 @@ async function shapingOnDisk(info: ProjectInfo): Promise<Shaping | null> {
   await projects.closed(info.id);
   const loaded = await projectLoad(info.id);
   return shapingOf(info.name, loaded.state, loaded.updates);
+}
+
+/** The projects of an earlier version, and those that could not be read. Nothing is written while they are looked through. */
+async function lookedThrough(): Promise<{ old: ProjectInfo[]; failed: ProjectInfo[] }> {
+  const old: ProjectInfo[] = [];
+  const failed: ProjectInfo[] = [];
+  for (const info of await projectList()) {
+    try {
+      if (await shapingOnDisk(info)) old.push(info);
+    } catch (error) {
+      cannot(info, error);
+      failed.push(info);
+    }
+  }
+  return { old, failed };
+}
+
+const cannot = (info: ProjectInfo, error: unknown) =>
+  console.error(`the project ${info.id} could not be brought into shape`, error);
+
+/** Waits for a round of the synchronization, or until the writer goes on without it. Whether there was one to wait for. */
+async function waitedForOthers(show: (now: ShapingNow) => void): Promise<boolean> {
+  await sync.follow().catch(() => {});
+  if (sync.roundReached) return false;
+  await Promise.race([
+    sync.untilRoundReached(),
+    new Promise<void>((goOn) => show({ kind: 'waiting', goOn })),
+  ]);
+  return true;
 }
 
 /**
@@ -73,42 +112,28 @@ export async function bringProjectsIntoShape(
   show: (now: ShapingNow | null) => void,
 ): Promise<boolean> {
   if (settings.value.projectsShaped >= SHAPED) return true;
-  show({ kind: 'looking' });
   // Where the program is left, the question stays until the window is gone.
   let leaving = false;
+  let isAsked = false;
   try {
-    let list;
-    try {
-      list = await projectList();
-    } catch (error) {
-      console.warn('the projects were not brought into shape: they could not be listed', error);
-      return true;
+    show({ kind: 'looking' });
+    let found = await lookedThrough();
+    if (found.old.length && (await waitedForOthers(show))) {
+      show({ kind: 'looking' });
+      found = await lookedThrough();
     }
-    let failed = 0;
-    const cannot = (info: ProjectInfo, error: unknown) => {
-      failed++;
-      console.error(`the project ${info.id} could not be brought into shape`, error);
-    };
-    // Nothing is written while they are looked through.
-    const old: ProjectInfo[] = [];
-    for (const info of list) {
-      try {
-        if (await shapingOnDisk(info)) old.push(info);
-      } catch (error) {
-        cannot(info, error);
-      }
-    }
-    if (old.length) {
+    for (;;) {
+      const { old, failed } = found;
       const count = old.length;
-      const convert = await new Promise<boolean>((answer) =>
-        show({ kind: 'asking', count, answer }),
-      );
-      if (!convert) {
-        leaving = true;
-        return false;
+      if (count && !isAsked) {
+        isAsked = await new Promise<boolean>((answer) => show({ kind: 'asking', count, answer }));
+        if (!isAsked) {
+          leaving = true;
+          return false;
+        }
       }
       let done = 0;
-      show({ kind: 'converting', done, count });
+      if (count) show({ kind: 'converting', done, count });
       for (const info of old) {
         try {
           const shaping = await shapingOnDisk(info);
@@ -118,14 +143,22 @@ export async function bringProjectsIntoShape(
           }
         } catch (error) {
           cannot(info, error);
+          failed.push(info);
         }
         show({ kind: 'converting', done: ++done, count });
         await pause();
       }
+      if (!failed.length) break;
+      const names = failed.map(({ name }) => name);
+      if (!(await new Promise<boolean>((answer) => show({ kind: 'failed', names, answer })))) break;
+      show({ kind: 'looking' });
+      found = await lookedThrough();
     }
-    if (failed)
-      toasts.show({ kind: 'error', message: t('project-shaped-failed', { count: failed }) }, 12000);
-    else settings.set('projectsShaped', SHAPED);
+    settings.set('projectsShaped', SHAPED);
+    return true;
+  } catch (error) {
+    // The list of them could not be read: it is tried again at the next start.
+    console.warn('the projects were not brought into shape: they could not be listed', error);
     return true;
   } finally {
     if (!leaving) show(null);

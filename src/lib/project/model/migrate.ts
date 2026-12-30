@@ -16,6 +16,7 @@
 
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
+import { FORM, formOf, raiseForm } from './form';
 import { str } from './origins';
 import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
@@ -54,13 +55,15 @@ const holdsLook = (n: YNode): boolean => {
 export const LABELS_AS = 'labelsAs';
 
 /**
- * Whether the document is not yet in shape: without its project element,
+ * Whether the document is not yet in shape: of an earlier form than this version's, or one that says none
+ * (`form.ts`), without its project element,
  * with maps, with what its elements were by their kinds not yet made what
  * they are set as, with an abstract or a cover in an element's settings, with
  * authors where contributors are, with a look of its own, or with a
  * sheet of rich text in a text.
  */
 export function needsMigration(doc: Y.Doc): boolean {
+  if (formOf(doc) < FORM) return true;
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
   if (doc.getMap('meta').get(LABELS_AS) !== true) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
@@ -142,6 +145,10 @@ export function migrate(
     // named as levels are not looked for: the project opened is converted with them.
     labelsOut(doc, word);
     yMeta.set(LABELS_AS, true);
+    changed = true;
+  }
+  if (formOf(doc) < FORM) {
+    raiseForm(doc, FORM);
     changed = true;
   }
   return changed;

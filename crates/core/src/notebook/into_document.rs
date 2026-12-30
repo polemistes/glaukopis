@@ -46,7 +46,7 @@ use crate::files::figures::Keep;
 use crate::files::{self, attachments};
 use crate::library::{FileView, Library};
 use crate::paths::DataDir;
-use crate::projects::{INBOX, MapInfo, Projects};
+use crate::projects::{FORM, INBOX, MapInfo, Projects, SAYS_FORM};
 
 /// The id of a document's own element, its top.
 pub const TOP: &str = "project";
@@ -888,8 +888,13 @@ fn write(
     let nodes = doc.get_or_insert_map("nodes");
     let sources_map = doc.get_or_insert_map("sources");
     let files_map = doc.get_or_insert_map("files");
+    let form = doc.get_or_insert_map(SAYS_FORM);
+    let meta = doc.get_or_insert_map("meta");
     {
         let mut txn = doc.transact_mut();
+        // The version of its format, and that nothing in it is of an earlier version (`LABELS_AS` of `migrate.ts`).
+        form.insert(&mut txn, FORM.to_string(), true);
+        meta.insert(&mut txn, "labelsAs", true);
         let ids: Vec<String> = sources.iter().map(|_| new_id()).collect();
         for (source, id) in sources.iter().zip(&ids) {
             let mut kept = source.clone();
@@ -1381,6 +1386,13 @@ mod tests {
                 .unwrap_or_default();
             library.sort_by_key(|v| v.to_string());
             let document = made.as_ref().filter(|m| !m.state.is_empty());
+            if let Some(document) = document {
+                assert_eq!(
+                    crate::projects::whole::form(&document.state),
+                    FORM,
+                    "it says its form, as every document does"
+                );
+            }
             let got = serde_json::json!({
                 "name": document.map(|m| m.name.clone()),
                 "made": document.map(|m| m.made.clone()),

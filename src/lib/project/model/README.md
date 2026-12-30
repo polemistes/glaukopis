@@ -10,7 +10,7 @@ reads it.
 | `types.ts` | The records of a project as they are read |
 | `changing/` | The changes, by what they change. `Project` has them all as its own |
 | `tree.ts` | The tree, read from the flat table of elements |
-| `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
+| `schema.ts`, `form.ts` | What a text may hold, and the version of the file format of a document, its form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what is asked of a kind, the lines of a paragraph, and the parts of a table |
 | `for-others.ts` | What another program is told that a paragraph is, by the ids of a few kinds: for what is copied and for mind maps alone |
 | `document-kinds.ts` | The kinds of paragraph and of words that the document of an element has (`kindsAt`), and which of them is its ordinary one (`ordinaryKindAt`); those by which its text is read on the pages of a document that it is a part of (`kindsOn`); and the same of a shared document alone (`kindsIn`), for the search and the history |
@@ -67,8 +67,9 @@ reads it.
   `passageKinds` itself. It goes by what the shared document holds, and not by the records, which are being made while it is asked,
   and asks nothing of the part `document`, which lies over this one.
 - **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the
-  document for everyone. The number stands in two places of the core as well
-  (`projectfile.rs`, `sync/mod.rs`), and tests hold them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
+  document for everyone. The number stands in the core as well (`FORM` in `projects.rs`), and a test holds the two
+  alike. So does every other change of what a document is stored as. **Every document says its form** (`migrate.ts`): one that says
+  a lower one, or none, is of a version before 0.4.0, and is converted or not opened. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
 - **A document that holds something of an earlier form that this schema has not** is not opened, and nothing is written in it
   (`holdsOldShape`): the editor would take it out for everyone. `earlier/` brings it forward, for the pass over the projects at
   the first start (`home/shaping.ts`) and for one that is opened later (`projects/projects.svelte.ts`), and gives nothing where a

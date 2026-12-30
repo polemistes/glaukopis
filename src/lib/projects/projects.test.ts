@@ -18,7 +18,7 @@ import {
   stateOf,
   strangeState,
 } from '$lib/project/model/earlier/testing';
-import { EarlierForm } from '$lib/project/model/form';
+import { EarlierForm, FORM, formOf } from '$lib/project/model/form';
 import { needsMigration } from '$lib/project/model/migrate';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -213,14 +213,17 @@ describe('a project that an earlier version wrote, opened after the first start'
     expect(written).toEqual([]);
   });
 
-  it('waits for a computer on a phone, which keeps no versions: what is no longer read is refused, and the rest opens', async () => {
+  it('waits for a computer on a phone, which keeps no versions: it is not opened there, nor marked as converted', async () => {
     document.documentElement.dataset.phone = '';
     holds(stateOf(CAPTIONS));
     await expect(openProject('old')).rejects.toThrow(EarlierForm);
+    // Also one that could be shown as it stands.
     holds(oldState());
-    const { project } = await openProject('maps');
-    expect(needsMigration(project.doc)).toBe(false);
-    expect(projectKeepVersion).not.toHaveBeenCalled();
+    await expect(openProject('maps')).rejects.toThrow(EarlierForm);
+    expect(written).toEqual([]);
+    holds(null);
+    const { project } = await openProject('new');
+    expect(formOf(project.doc)).toBe(FORM);
     await project.close();
   });
 

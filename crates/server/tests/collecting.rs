@@ -131,6 +131,8 @@ impl Device {
         let id = self.projects.create(name).unwrap().id;
         let doc = Doc::new();
         doc.get_or_insert_map("meta").insert(&mut doc.transact_mut(), "name", name);
+        // As every document does.
+        doc.get_or_insert_map("form").insert(&mut doc.transact_mut(), sync::FORM.to_string(), true);
         doc.get_or_insert_text("text").insert(&mut doc.transact_mut(), 0, words);
         let change = doc.transact().encode_state_as_update_v1(&yrs::StateVector::default());
         self.projects.append(&id, &change).unwrap();

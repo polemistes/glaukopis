@@ -19,7 +19,7 @@ use yrs::{Any, Doc, Map, Out, Snapshot, StateVector, Transact, Update};
 
 use crate::error::{Error, IoContext, Result};
 use crate::projects::history::read_records;
-use crate::projects::{LOG, STATE};
+use crate::projects::{LOG, SAYS_FORM, STATE};
 use crate::tr;
 
 /// What the two files of a document held when they were looked at: how much
@@ -198,6 +198,26 @@ pub fn name(whole: &[u8]) -> Option<String> {
     }
 }
 
+/// The version of the file format that a whole document says it is of (`projects::FORM`): the first where it says none.
+pub fn form(whole: &[u8]) -> u32 {
+    // Most changes do not name the map, and nothing is made of them.
+    if !names_the_form(whole) {
+        return 1;
+    }
+    let doc = Doc::new();
+    let said = doc.get_or_insert_map(SAYS_FORM);
+    let Ok(Ok(())) = change(whole).map(|whole| doc.transact_mut().apply_update(whole)) else { return 1 };
+    let txn = doc.transact();
+    said.keys(&txn).filter_map(|key| key.parse().ok()).max().unwrap_or(1)
+}
+
+/// Whether the bytes of a change hold the name of the map in which a document says its form: its length, then its letters.
+pub fn names_the_form(update: &[u8]) -> bool {
+    update
+        .windows(SAYS_FORM.len() + 1)
+        .any(|at| usize::from(at[0]) == SAYS_FORM.len() && &at[1..] == SAYS_FORM.as_bytes())
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -240,6 +260,12 @@ pub(crate) mod tests {
 
         pub fn take_in(&self, update: &[u8]) {
             self.doc.transact_mut().apply_update(Update::decode_v1(update).unwrap()).unwrap();
+        }
+
+        /// Says that the document is of a form.
+        pub fn says_form(&self, form: u32) {
+            let said = self.doc.get_or_insert_map(SAYS_FORM);
+            said.insert(&mut self.doc.transact_mut(), form.to_string(), true);
         }
 
         pub fn whole(&self) -> Vec<u8> {
@@ -358,6 +384,19 @@ pub(crate) mod tests {
         a.name("The Iliad");
         assert_eq!(name(&a.whole()).as_deref(), Some("The Iliad"));
         assert_eq!(name(b"\xff\xff not a change"), None);
+    }
+
+    #[test]
+    fn a_document_says_the_form_it_is_of() {
+        let a = Written::new();
+        a.write(0, "a form is spoken of in the text");
+        assert_eq!(form(&a.whole()), 1, "the first where it says none");
+        assert!(!names_the_form(&a.whole()));
+        a.says_form(3);
+        a.says_form(9);
+        assert!(names_the_form(&a.whole()));
+        assert_eq!(form(&a.whole()), 9);
+        assert_eq!(form(b"\x04form and no change"), 1);
     }
 
     #[test]

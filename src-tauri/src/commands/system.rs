@@ -387,6 +387,13 @@ pub async fn window_new(
     .await
 }
 
+/// The first window begins to convert what earlier versions wrote, or is done with it: until then no other window is made
+/// where the application is started again.
+#[tauri::command]
+pub fn first_converts(on: bool) {
+    crate::application::first_converts(on);
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

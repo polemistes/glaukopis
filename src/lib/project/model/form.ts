@@ -1,7 +1,12 @@
 /**
- * The form of the texts: a number that rises each time the
- * texts may hold something an earlier version of the application does not
- * know, a block or a mark that is not in its schema (`project/model/schema.ts`).
+ * The version of the file format of a document, which is called its form here: a number that rises each time a
+ * document may hold something that an earlier version of the application does not know, or that a later one must
+ * know that it lacks. It is no version of Glaukopis, and does not rise with each release.
+ *
+ * **Every document says it, always**: from when it is made, converted or joined (`migrate.ts`). So whoever opens one knows
+ * what it meets: the form of this version; a later one, which it does not open; or an earlier one, or none said, which is
+ * converted (`earlier/`) or, where that cannot be, not opened. The versions before 0.4.0 said a form only of a document
+ * that held something of it, and most said none: a form under the ninth, or none, is a document of theirs.
  *
  * Why it must be known before a text is shown: the binding of the editor to
  * the document (y-prosemirror) takes out of the document whatever its
@@ -40,11 +45,12 @@ import * as Y from 'yjs';
  * with what a list has for a caption, with words that go with a field, and with the marks of what stands
  * among the words and is none: a cross-reference, a citation, a formula. The eighth came with the numberings
  * of a text: numbers at places, and what is said of them at a line and of a paragraph.
+ * The ninth is that of 0.4.0, the first that every document says: a document that says it has been converted, or was
+ * never of an earlier version.
  *
- * The core has the same number in two places, `FORMAT` in `projectfile.rs` and
- * `FORM` in `sync/mod.rs`, and both are raised with it.
+ * The core has the same number, `FORM` in `projects.rs`, which is raised with it: a test there holds the two alike.
  */
-export const FORM = 8;
+export const FORM = 9;
 
 /** That of the captions that are paragraphs. */
 export const FORM_OF_CAPTIONS = 5;

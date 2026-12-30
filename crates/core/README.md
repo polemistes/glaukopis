@@ -40,7 +40,7 @@ alone. Nothing is let through from another part, but the three crates under the 
 | `tasks.rs` | The list of all that is done in a child process, by name. A new kind of such work is entered here |
 | `isolated.rs` | **Runs work in a child process**, with a limit of time and of memory: for whatever a file can lead into work without end. The child is the program itself, started with a flag. It is killed with all it started, and ends when its parent is gone. It knows none of the work. `tasks::serve` is asked before the application begins. The tasks whose names begin with `test-` are for its tests alone |
 | `children.rs` | Children that are kept and asked again and again, one for each work folder: found, ended when nothing is asked of them, begun anew. Only `pages` has such |
-| `projectfile.rs` | A document as one file, to carry elsewhere, and its works compared with the library's before it is taken in. The form of the file goes up only with the form of the texts (`FORMAT`) |
+| `projectfile.rs` | A document as one file, to carry elsewhere, and its works compared with the library's before it is taken in. It is of the form that its document says (`projects::FORM`) |
 | `onefile.rs` | What a document and a document type as one file have in common: a zip, what it says of itself, and the pictures and fonts it carries. No name in a file is ever used as a path |
 | `readable.rs` | A copy of a document that anyone can read: Org, BibLaTeX and its pictures. Written at every save, and never read back but by opening it as a new document |
 | `sharing.rs` | What is asked of a server when a document is shared: published, invited to, joined, and its pictures. The token is used here and never told to the window |

@@ -171,6 +171,7 @@
       "ConvertingFirst.svelte",
       "FirefoxSettings.svelte",
       "ImportNotesDialog.svelte",
+      "NotConverted.svelte",
       "PdfPagesDialog.svelte",
       "about-words.ts",
       "arriving.svelte.ts",

@@ -38,6 +38,12 @@ pub mod history;
 pub mod whole;
 use history::{Record, append_record, now_ms, read_records};
 
+/// The version of the file format of a document that this version of the application writes and reads, as the
+/// interface says it in `src/lib/project/model/form.ts`, where it is told what came with each; a test holds the two
+/// to be the same. Every document says it, in a map of its own named [`SAYS_FORM`], by a key that is the number.
+pub const FORM: u32 = 9;
+pub(crate) const SAYS_FORM: &str = "form";
+
 const INFO: &str = "project.json";
 pub(crate) const STATE: &str = "state.bin";
 pub(crate) const LOG: &str = "updates.log";
@@ -1346,6 +1352,14 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let p = Projects::at(tmp.path().join("projects"));
         (tmp, p)
+    }
+
+    #[test]
+    fn the_form_of_a_document_is_the_one_the_interface_says() {
+        let said = include_str!("../../../src/lib/project/model/form.ts");
+        let line = said.lines().find(|l| l.starts_with("export const FORM = ")).expect("the interface says its form");
+        let form: u32 = line.trim_start_matches("export const FORM = ").trim_end_matches(';').trim().parse().unwrap();
+        assert_eq!(FORM, form, "raise `projects::FORM` with `FORM` in src/lib/project/model/form.ts");
     }
 
     #[test]

@@ -15,15 +15,29 @@ What v0.3.3 and v0.1.0 wrote in a document and this version does not read is mad
   of its own (`KINDS_THEN`) of what the program said of each when it had them for every document. Nothing else reads that table.
   It also writes the two ids that are others now, and makes the highlight that was a kind of words the ground of those words.
 - `src/lib/home/shaping.ts` goes through all documents at the first start, and `ShapingFirst.svelte` asks. `App.svelte` starts it
-  (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…` and `project-shaped-failed`.
+  (`shaping`). The setting `projectsShaped` says that it is done, and the words are `project-shaping-…`.
+  `NotConverted.svelte` in `src/lib/notebook/` names what could not be, for the documents and for Snippets, and `firstConverts` in
+  `src/lib/api/system.ts`, with `FIRST_CONVERTS` in `src-tauri/src/application.rs`, has that window come to the front when the program is
+  started again meanwhile.
 - A project file, and whatever a document that is not open is saved as: `inShape` in `src/lib/home/project-file.ts`.
 - `broughtIntoShape` in `src/lib/projects/projects.svelte.ts` does the same for a document that is opened later, with nothing asked:
   one that came since, or a copy that was made of an earlier version.
 - `#arrived` in `src/lib/sharing/sharing.svelte.ts` does it for a joined document, which is opened before it arrives.
 - What is read of a document and not written there, which may be as it was before: `inShape` in `src/lib/org/past.ts`,
   `src/lib/home/projects-map.ts` and `#partsOf` of `src/lib/search/everything.svelte.ts`, `bringForward` in `src/lib/search/everything.ts`.
+  `converts_first` in `crates/core/src/sync/engine.rs` leaves a document that comes converted from another computer until the one here is
+  converted too, where something was written in it here.
   And what the full history brings back: `bringBack` in `src/lib/history/history.svelte.ts`, with `shaped` in `engine.ts`.
 - `e2e/projects-shaped.mjs` and `e2e/earlier-versions.mjs` try it, on data folders that v0.3.3 wrote (`e2e/fixtures/earlier-versions`).
+
+## What stays when this goes
+
+- **The number that every document says** (`src/lib/project/model/form.ts`). One that says less than 9, or none, was written before 0.4.0
+  and has not been converted: a version without the converter does not open it, changes nothing in it, and says that Glaukopis 0.4.0
+  converts it. So with a document file, an earlier version of a document that was kept, and what comes from another computer. It must be
+  asked before `migrate.ts` is, which gives a document the number.
+- `holdsOldShape`, which is asked besides.
+- The versions that were kept before the conversion can be opened by 0.4.0 alone.
 
 ## Snippets, and the notebook before it
 
@@ -35,7 +49,7 @@ asks whether to make documents in the Inbox of what they hold. Both stay on the 
 an inline number, how lines were numbered, a sheet of rich text. Each document is then brought into the shape of this version
 before it is written, as every older document is (`shapeMade` in `src/lib/projects/changes/document-of.ts`), since the pass over
 those has been by then. `textsOfThen` tells the conversion that the texts are of an earlier version, which a document that was
-just made does not tell itself. One that cannot be is made as it stood, and the conversion counts it among those that failed.
+just made does not tell itself. One that cannot be is made as it stood, and the conversion names it among those that failed.
 
 It was taken out of the program once, in commit `2a434a990`, and is put back as it was: that commit shows all that
 belongs to it, though it took out a way to import dictionaries too, which is not put back.

@@ -4,7 +4,6 @@ import type { Numbering } from '$lib/api/numberings';
 import type { Block, Inline } from '$lib/api/text';
 import { writeBody } from './blocks';
 import { buildDocument } from './document';
-import { formOf } from './form';
 import { holding, numberingsReaching } from './numberings-reach';
 import { Project } from './project.svelte';
 import { linemark, paragraph } from './text';
@@ -59,8 +58,6 @@ describe('the numberings of an element', () => {
       { id: a, numbers: 'lines' },
       { id: b, numbers: 'places' },
     ]);
-    // An earlier version does not open what it would take the numbers out of.
-    expect(formOf(p.doc)).toBe(8);
     p.changeNumbering(one, a, { every: 10, text: '[%n]', position: 'right' });
     expect(p.node(one)?.numberings[0]).toMatchObject({ every: 10, text: '[%n]' });
     p.changeNumbering(one, a, { every: undefined, text: '' });

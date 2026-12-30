@@ -27,7 +27,10 @@ No other part of the core knows of it.
 - What changed here and what changed there is told apart by what both agreed on last
   (`sync/base/`). A store that has never met its map takes what the map says.
 - A document in a later form than this version knows stops the synchronization, and nothing more
-  is sent. `FORM` is raised together with `FORM` in the window; a test holds them alike.
+  is sent. The number is `projects::FORM`.
+- **A document that was written in here and not yet converted is converted here before a converted one is taken in**
+  (`converts_first` in `engine.rs`): what was written in its captions would be lost otherwise. Until then it is asked for
+  again in each round. A phone converts nothing, and takes what comes.
 - A setting is in one of two lists in `settings.rs`, to follow the writer or to stay. A test of
   the window fails for one that is in neither.
 - A phone takes nothing off the server. It does no more than both its role and what it joined as

@@ -12,6 +12,8 @@ project-open-failed-detail = The document could not be opened.
 project-later = This document was written by a later version of Glaukopis. Update Glaukopis to open it.
 # Said where a document has images or tables with captions as an earlier version wrote them.
 project-earlier = This document is as an earlier version of Glaukopis wrote it, and has not been converted, so it cannot be opened. Nothing in it is changed.
+# The same on a phone, which converts nothing.
+project-earlier-phone = This document was written by an earlier version of Glaukopis. Open it on a computer first.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Documents from an earlier version
 project-shaping-message = { $count ->
@@ -24,11 +26,18 @@ project-shaping-quit = Quit
 project-shaping-looking = Looking through the documents
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Converting the documents: { $done } of { $count }
-# Said after the start where a document made by an earlier version could not be read or converted.
-project-shaped-failed = { $count ->
-    [one] A document made by an earlier version could not be updated. It is tried again at the next start.
-   *[other] { $count } documents made by an earlier version could not be updated. They are tried again at the next start.
+# Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
+project-shaping-waiting = Waiting for your other computers, so that nothing they have sent is left out
+# Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
+project-shaping-failed-title = { $count ->
+    [one] A document could not be converted
+   *[other] { $count } documents could not be converted
 }
+project-shaping-failed-message = { $count ->
+    [one] It is kept as it was, and is tried again when it is opened.
+   *[other] They are kept as they were, and each is tried again when it is opened.
+}
+project-shaping-go-on = Go on
 project-fetching = Fetching the document
 project-fetching-on-the-way = It is on its way from the server.
 project-not-saved = Not saved

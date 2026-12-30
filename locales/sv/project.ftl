@@ -22,11 +22,6 @@ project-shaping-quit = Avsluta
 project-shaping-looking = Går igenom projekten
 # Said in the otherwise empty window while the projects are converted: how many are done, of how many.
 project-shaping-converting = Konverterar projekten: { $done } av { $count }
-# Said after the start where a project made by an earlier version could not be read or converted.
-project-shaped-failed = { $count ->
-    [one] Ett projekt som gjordes av en tidigare version kunde inte uppdateras. Det prövas igen vid nästa start.
-   *[other] { $count } projekt som gjordes av en tidigare version kunde inte uppdateras. De prövas igen vid nästa start.
-}
 project-fetching = Hämtar projektet
 project-fetching-on-the-way = Det är på väg från servern.
 project-not-saved = Inte sparat

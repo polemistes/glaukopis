@@ -3,7 +3,7 @@
   import { getCurrentWebview } from '@tauri-apps/api/webview';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
-  import { languageSet, languagesInfo, logPage } from '$lib/api/system';
+  import { firstConverts, languageSet, languagesInfo, logPage } from '$lib/api/system';
   import { listOf, listPane, newWindow, toMarked, toSearch } from '$lib/sides/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
   import { setEditorFont } from '$lib/fonts/letters';
@@ -117,7 +117,6 @@
    * through after a moment. Whether the window goes on.
    */
   async function projectsFirst(): Promise<boolean> {
-    if (madeAfterTheFirst()) return true;
     let late: ReturnType<typeof setTimeout> | undefined;
     const say = (now: ShapingNow | null) => {
       shaping = now;
@@ -141,7 +140,6 @@
    * Whether the window goes on.
    */
   async function snippetsFirst(): Promise<boolean> {
-    if (madeAfterTheFirst()) return true;
     let late: ReturnType<typeof setTimeout> | undefined;
     const say = (now: ConvertingNow | null) => {
       converting = now;
@@ -196,10 +194,20 @@
       () => false,
     );
     if (spoken) languages.current = tag;
-    // Before any project is opened: opening one converts it.
-    if (!(await projectsFirst())) return false;
-    // And what Snippets holds is made documents before the list is shown.
-    if (!(await snippetsFirst())) return false;
+    if (!madeAfterTheFirst()) {
+      // Until it is done, this window comes to the front where the program is started again.
+      const says = (on: boolean) =>
+        firstConverts(on).catch((error) => console.warn('The shell was not told', error));
+      await says(true);
+      try {
+        // Before any project is opened: opening one converts it.
+        if (!(await projectsFirst())) return false;
+        // And what Snippets holds is made documents before the list is shown.
+        if (!(await snippetsFirst())) return false;
+      } finally {
+        await says(false);
+      }
+    }
     await goToPlaceKept().catch((error) => console.warn('The place kept was not gone to', error));
     // The window opens with the list of what it shows.
     listPane.which = listOf(router.route);

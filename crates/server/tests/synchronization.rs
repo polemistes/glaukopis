@@ -100,6 +100,35 @@ impl Computer {
         self.projects.append(id, &doc.transact().encode_state_as_update_v1(&before)).unwrap();
     }
 
+    /// Converts a project, as the application does with one of an earlier version: its text is written anew, and it says
+    /// its form. No writing of the writer's.
+    fn convert(&self, id: &str) {
+        let doc = self.open(id);
+        let before = doc.transact().state_vector();
+        let text = doc.get_or_insert_text("text");
+        let form = doc.get_or_insert_map("form");
+        let anew = doc.get_or_insert_map("anew");
+        {
+            let mut txn = doc.transact_mut();
+            let words = text.get_string(&txn);
+            anew.insert(&mut txn, uuid(), words);
+            let len = text.len(&txn);
+            text.remove_range(&mut txn, 0, len);
+            form.insert(&mut txn, sync::FORM.to_string(), true);
+        }
+        self.projects.append(id, &doc.transact().encode_state_as_update_v1(&before)).unwrap();
+    }
+
+    /// What a converted project holds of what was written anew.
+    fn anew(&self, id: &str) -> Vec<String> {
+        let doc = self.open(id);
+        let anew = doc.get_or_insert_map("anew");
+        let txn = doc.transact();
+        let mut words: Vec<String> = anew.iter(&txn).map(|(_, words)| words.to_string(&txn)).collect();
+        words.sort();
+        words
+    }
+
     /// Takes words out of the text of a project.
     fn take_out(&self, id: &str, at: u32, len: u32) {
         let doc = self.open(id);
@@ -735,6 +764,41 @@ async fn what_the_application_writes_by_itself_is_not_writing_apart() {
         b.round();
         assert!(a.heard.lock().unwrap().apart.is_empty());
         assert_eq!(b.heard.lock().unwrap().apart.len(), 1);
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_document_that_was_written_in_is_converted_here_before_the_converted_one_is_taken_in() {
+    with_server(|address, _| {
+        let (a, b) = two(&address);
+        let iliad = a.project("The Iliad", "Sing, goddess");
+        let odyssey = a.project("The Odyssey", "Tell me, Muse");
+        a.round();
+        b.round();
+        // The first converts both, while something was written in one of them on the second.
+        b.write(&iliad, 13, ", the wrath");
+        a.convert(&iliad);
+        a.convert(&odyssey);
+        a.round();
+        b.round();
+        assert_eq!(b.text(&iliad), "Sing, goddess, the wrath", "it stands as it was written here");
+        assert!(b.anew(&iliad).is_empty());
+        assert_eq!(b.anew(&odyssey), ["Tell me, Muse"], "one that nothing was written in comes converted");
+        // A round more changes nothing, until it is converted here; then the two come together, with all that was written.
+        b.round();
+        assert!(b.anew(&iliad).is_empty());
+        b.convert(&iliad);
+        b.round();
+        a.round();
+        for computer in [&a, &b] {
+            assert_eq!(computer.anew(&iliad), ["Sing, goddess", "Sing, goddess, the wrath"]);
+        }
+        // And from then on they are exchanged as every other.
+        a.write(&iliad, 0, "Of Homer");
+        a.round();
+        b.round();
+        assert_eq!(b.text(&iliad), a.text(&iliad));
     })
     .await;
 }

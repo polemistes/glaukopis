@@ -5,7 +5,7 @@
 //! `App.svelte` (`src/main.ts`).
 
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use glaukopis_core::i18n::tr;
 use glaukopis_core::paths::{self, default_root};
@@ -109,6 +109,7 @@ pub fn run() {
             commands::system::data_folder_use,
             commands::system::app_restart,
             commands::system::window_new,
+            commands::system::first_converts,
             commands::notices::notices_take,
             commands::clipboard::clipboard_read,
             commands::clipboard::clipboard_files,
@@ -685,16 +686,36 @@ fn pages_builder<'a>(
     builder
 }
 
+/// Whether the first window is at what comes before anything is opened: documents of an earlier version looked through,
+/// asked about and converted. The page says when it begins, and when it is done.
+static FIRST_CONVERTS: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn first_converts(on: bool) {
+    FIRST_CONVERTS.store(on, Ordering::SeqCst);
+}
+
 /// Glaukopis was started again while it runs: a new window of this one,
 /// beside the window that has the focus, or the first. Its page brings it to
 /// the front once it is shown. Made on a thread of its own, since the new
-/// window is built on the main thread, where this is called.
+/// window is built on the main thread, where this is called. While the first
+/// window converts what earlier versions wrote it is brought to the front
+/// instead: another window would open documents before that is answered.
 fn started_again(app: &AppHandle) {
-    tracing::info!("Glaukopis was started again: a new window of the one that runs");
     if app.try_state::<state::AppState>().is_none() {
-        tracing::info!("the one that runs has no window yet: nothing is made");
+        tracing::info!("Glaukopis was started again, and the one that runs has no window yet: nothing is made");
         return;
     }
+    if FIRST_CONVERTS.load(Ordering::SeqCst) {
+        tracing::info!("Glaukopis was started again while the first window converts: that comes to the front");
+        if let Some(first) = app.get_webview_window("main")
+            && first.is_visible().unwrap_or(false)
+        {
+            let _ = first.unminimize();
+            let _ = first.set_focus();
+        }
+        return;
+    }
+    tracing::info!("Glaukopis was started again: a new window of the one that runs");
     let app = app.clone();
     std::thread::spawn(move || {
         let windows = app.webview_windows();
