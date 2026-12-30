@@ -35,7 +35,7 @@ sharing-whence-on = De andra kommer att se varifrån varje element kom och vad s
 sharing-whence-on-confirm = Ta med
 sharing-whence-off-title = Utelämna källor och metadata?
 sharing-whence-off = Det tas ut ur dokumentet och sparas på den här datorn. Det som de andra har fått tas inte tillbaka.
-sharing-whence-off-confirm = Lämna utanför
+sharing-whence-off-confirm = Utelämna
 
 ## Invitations
 
@@ -61,8 +61,8 @@ sharing-until-withdrawn = Tills den återkallas
 sharing-withdraw = Återkalla
 # What is said of a code that was made before, in a list with a dot between:
 # "made yesterday · for one person · 6 days left · used once". $when: as `ago` writes it.
-sharing-made = gjord { $when }
-sharing-codes-once = En kod visas en gång, när den görs: servern sparar inte mer av den än den behöver för att känna igen den. För att skicka en igen, gör en ny.
+sharing-made = skapad { $when }
+sharing-codes-once = En kod visas en gång, när den skapas: servern sparar inte mer av den än den behöver för att känna igen den. För att skicka en igen, skapa en ny.
 sharing-for-several = för flera
 sharing-for-one = för en person
 sharing-for-more = för { $count } till
