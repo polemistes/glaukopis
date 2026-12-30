@@ -70,9 +70,9 @@ core-library-not-utf8 = { $path } contient des lettres qui ne sont pas en UTF-8,
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = ce type de fichier ne s’affiche pas en vignette
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = « { $name } » n’a pas été prise parmi les fichiers : son fichier manque.
+core-library-picture-missing = « { $name } » n’a pas été ajoutée aux fichiers : son fichier manque.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = « { $name } » n’a pas été prise parmi les fichiers : son fichier n’est plus l’image qu’il était.
+core-library-picture-not-itself = « { $name } » n’a pas été ajoutée aux fichiers : son fichier n’est plus l’image qu’il était.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = Un fichier garde au plus { $most } signets.
 core-library-bookmark-no-place = Un signet doit se trouver à une page du fichier.

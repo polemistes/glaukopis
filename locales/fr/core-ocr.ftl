@@ -25,8 +25,8 @@ ocr-picture-unreadable = L’image n’a pas pu être lue : { $message }
 ocr-not-made = Tesseract n’a pas produit { $path }.
 ocr-not-made-said = Tesseract n’a pas produit { $path }. Il a dit : { $message }
 ocr-drawing = Un dessin (SVG) ne contient pas d’image où lire du texte.
-ocr-child-time = La lecture de « { $file } » a pris plus de temps qu’elle n’en a le droit, et a été arrêtée. Le fichier est peut-être abîmé, ou fait d’une manière qui ne peut pas être lue.
-ocr-child-memory = La lecture de « { $file } » a pris plus de mémoire qu’elle n’en a le droit, et a été arrêtée. Le fichier est peut-être abîmé, ou fait d’une manière qui ne peut pas être lue.
+ocr-child-time = La lecture de « { $file } » a pris plus de temps que permis, et a été arrêtée. Le fichier est peut-être abîmé, ou fait d’une manière qui ne peut pas être lue.
+ocr-child-memory = La lecture de « { $file } » a pris plus de mémoire que permis, et a été arrêtée. Le fichier est peut-être abîmé, ou fait d’une manière qui ne peut pas être lue.
 ocr-child-failed = « { $file } » n’a pas pu être lu : { $message }
 ocr-child-not-started = « { $file } » n’a pas pu être lu, faute d’avoir pu lancer le processus qui devait le lire : { $message }
 

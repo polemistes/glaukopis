@@ -68,13 +68,13 @@ dials-special-none = Aucun
 dials-special-amount = Quantité
 # How the colour is printed where it meets what is under it. Three to choose from:
 dials-printed = Surimpression
-dials-printed-usual = Comme d’habitude
+dials-printed-usual = Par défaut
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = En surimpression
 # or what is under it is left unprinted where it stands.
 dials-printed-out = Défonce
 # Told when the pointer rests on "Overprint".
-dials-printed-about = En surimpression : par-dessus ce qui se trouve au-dessous, de sorte que les deux se voient là où ils se rencontrent. Défonce : ce qui se trouve au-dessous n’est pas imprimé à cet endroit. Comme d’habitude, le noir est en surimpression et tout le reste en défonce.
+dials-printed-about = En surimpression : par-dessus ce qui se trouve au-dessous, de sorte que les deux se voient là où ils se rencontrent. Défonce : ce qui se trouve au-dessous n’est pas imprimé à cet endroit. Par défaut, le noir est en surimpression et tout le reste en défonce.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Une seule couleur
 dials-shade-linear = Linéaire
@@ -209,7 +209,7 @@ dials-tab-align-end = À droite
 # Before a small field: what fills the way to the tab, as the dots in a table of contents.
 dials-tab-fill = Remplissage
 # A box to tick: the tab takes no heed of the indent at the end of the lines, and may stand past it.
-dials-tab-past = Ignorer le retrait de droite
+dials-tab-past = Ignorer le retrait à droite
 
 ## A sign before a paragraph, or how something is numbered: "•", "1.", "Chapter I".
 
@@ -230,7 +230,7 @@ dials-shape-triangle = Triangle
 dials-shape-slant-start = Incliné à gauche
 dials-shape-slant-end = Incliné à droite
 # It goes through points of its own.
-dials-shape-own = Forme propre
+dials-shape-own = Forme personnalisée
 
 ## Which designs the pages have, one after another.
 

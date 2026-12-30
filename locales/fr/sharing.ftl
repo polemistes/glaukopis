@@ -3,7 +3,7 @@
 ## Before the document is shared
 
 sharing-share-title = Partager ce document
-sharing-lead = D’autres pourront alors travailler au document avec vous, en même temps, par un serveur. Il reste aussi sur votre ordinateur, et peut être travaillé sans le serveur.
+sharing-lead = D’autres pourront alors travailler sur le document avec vous, en même temps, par un serveur. Il reste aussi sur votre ordinateur, et on peut y travailler sans le serveur.
 sharing-server = Serveur
 sharing-unreachable = Le serveur n’a pas pu être joint.
 sharing-unencrypted = Ce qui est envoyé à ce serveur n’est pas chiffré en chemin. Utilisez-le sur un réseau de confiance.

@@ -170,8 +170,8 @@ type-choice-page-portrait = Portrait, 216 × 280 mm
 # words over it.
 type-choice-spread = Chaque image
 type-choice-spread-across = Sur les deux pages
-type-choice-spread-facing = Avec les mots en regard
-type-choice-spread-over = Une page chacune, les mots par-dessus
+type-choice-spread-facing = Avec le texte en regard
+type-choice-spread-over = Une page chacune, le texte par-dessus
 # How large the words of a picture book are.
 type-choice-size = Taille du texte
 type-choice-size-large = Grande

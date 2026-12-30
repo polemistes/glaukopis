@@ -40,7 +40,7 @@ template-own-description = Description
 # In the dialog that saves a type of your own: the levels the document has, the other parts that come with the type, each
 # with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Niveaux
-template-own-parts = Parties qui viennent avec
+template-own-parts = Parties qui l’accompagnent
 # Over the elements that its boxes show and that are not the type's yet, each with a check.
 template-own-elements = Éléments dans des cadres
 template-own-pages-head = Pages
@@ -91,7 +91,7 @@ template-called-letter = Lettre
 template-called-blog-post = Billet de blog
 template-called-news-article = Article de presse
 template-called-presentation = Présentation
-template-called-picture-book = Album
+template-called-picture-book = Album illustré
 template-called-magazine = Magazine
 template-called-poster = Affiche
 template-called-leaflet = Dépliant

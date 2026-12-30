@@ -109,7 +109,7 @@ project-badge-joined = { $name }, rejoint
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copier dans « { $name } »
 project-move-to-project = Déplacer dans « { $name } »
-project-document-into = Importer un fichier dedans…
+project-document-into = Importer un fichier ici…
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = D’où il vient…
 project-from-title = D’où vient « { $name } »
@@ -244,9 +244,9 @@ project-not-cited = Pas citée dans ce document.
 project-references-drag = Glissez une référence dans un texte pour l’y citer, ou sur un élément pour la citer à la fin de son texte.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
-    [one] { $count } de ce document n’est pas parmi vos références.
-    [many] { $count } de ce document ne sont pas parmi vos références.
-   *[other] { $count } de ce document ne sont pas parmi vos références.
+    [one] { $count } référence de ce document n’est pas parmi les vôtres.
+    [many] { $count } références de ce document ne sont pas parmi les vôtres.
+   *[other] { $count } références de ce document ne sont pas parmi les vôtres.
 }
 project-open-picture = Ouvrir…
 project-put-into-text = La mettre dans le texte
@@ -262,9 +262,9 @@ project-no-pictures-hint = Les images des textes du document sont listées ici. 
 project-pictures-drag = Glissez une image dans un texte pour l’y mettre, ou sur un élément pour la mettre à la fin de son texte.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
-    [one] { $count } de ce document n’est pas sur cet ordinateur.
-    [many] { $count } de ce document ne sont pas sur cet ordinateur.
-   *[other] { $count } de ce document ne sont pas sur cet ordinateur.
+    [one] { $count } image de ce document n’est pas sur cet ordinateur.
+    [many] { $count } images de ce document ne sont pas sur cet ordinateur.
+   *[other] { $count } images de ce document ne sont pas sur cet ordinateur.
 }
 
 ## Shared by the diagram and the text

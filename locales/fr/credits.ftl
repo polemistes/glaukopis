@@ -49,7 +49,7 @@ credits-what-sys-locale = Trouve la langue du système.
 credits-what-typst = Donne les lettres dans leurs polices et compose les formules.
 credits-what-krilla = Écrit les fichiers PDF.
 credits-what-comemo = Retient ce que Typst a calculé, pour que les pages soient vite composées de nouveau.
-credits-what-moxcms = Fait des couleurs d’un document les encres d’une presse d’imprimerie.
+credits-what-moxcms = Convertit les couleurs d’un document dans les encres d’une presse d’imprimerie.
 # The licence asks for the words about the Independent JPEG Group as they stand.
 credits-what-jpeg-encoder = Écrit les photographies dans les encres d’une presse d’imprimerie. This software is based in part on the work of the Independent JPEG Group.
 credits-what-hayro = Dessine les pages des fichiers PDF, pour en lire le texte et pour les montrer, et lit les images d’un PDF dont on réduit la taille.
@@ -61,7 +61,7 @@ credits-what-image = Lit et écrit les images.
 credits-what-rusqlite = Lit la base de données de Zotero, pour en importer les références.
 credits-what-sqlite = La base de données où Zotero garde ses références, lue par l’intermédiaire de rusqlite. Compilée dans l’application sous Windows et macOS ; sous Linux, celle du système.
 credits-what-roxmltree = Lit le XML : les styles de référence, les fichiers Word et ce qu’envoient les catalogues.
-credits-what-zip = Lit et écrit les fichiers Word et OpenDocument, les documents comme fichiers et les paquets de langue.
+credits-what-zip = Lit et écrit les fichiers Word et OpenDocument, les fichiers de document et les paquets de langue.
 credits-what-calamine = Lit les feuilles de calcul, pour les tableaux importés.
 credits-what-kamadak-exif = Lit quand et où une photographie a été prise.
 credits-what-img-parts = Retire d’une image ce que son fichier dit de lui-même, pour les documents anonymisés.

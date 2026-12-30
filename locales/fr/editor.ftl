@@ -126,9 +126,9 @@ editor-number = Numéro
 # Turned on, each press in the text puts the next number there.
 editor-place-numbers = Placer des numéros
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-editor-numbers-like-this = Faire des numéros de tous les semblables…
+editor-numbers-like-this = Convertir les semblables en numéros…
 # The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
-editor-like-title = Faire des numéros de tous les semblables
+editor-like-title = Convertir les semblables en numéros
 editor-like-numbering = Numérotation
 editor-like-new = Nouvelle
 editor-like-belongs = Appartient à
@@ -143,9 +143,9 @@ editor-like-none = Aucun
 # Beside a number that does not come after those before it, as a year among the numbers of verses.
 editor-like-not-in-order = Pas dans l’ordre
 editor-like-make = { $count ->
-    [one] Faire un numéro
-    [many] Faire { $count } numéros
-   *[other] Faire { $count } numéros
+    [one] Créer un numéro
+    [many] Créer { $count } numéros
+   *[other] Créer { $count } numéros
 }
 # Seen while Place numbers is on: the name of the numbering, and the number that the next press puts.
 editor-placing = { $name } : { $number }

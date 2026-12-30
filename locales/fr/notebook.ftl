@@ -352,9 +352,9 @@ notebook-edit-all-left = { $count ->
 notebook-converting-title = Les Extraits deviennent la Boîte de réception
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
-    [one] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. De la seule chose qui se trouve dans les Extraits, un document y est fait.
-    [many] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. Des { $count } extraits et piles des Extraits, des documents y sont faits : d’un extrait un document, d’une pile un document dont ses extraits sont les éléments.
-   *[other] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. Des { $count } extraits et piles des Extraits, des documents y sont faits : d’un extrait un document, d’une pile un document dont ses extraits sont les éléments.
+    [one] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. La seule chose qui se trouve dans les Extraits y devient un document.
+    [many] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. Les { $count } extraits et piles des Extraits y deviennent des documents : chaque extrait un document, chaque pile un document dont les éléments sont ses extraits.
+   *[other] Ce qui vient de l’extérieur est maintenant un document, dans le dossier Boîte de réception. Les { $count } extraits et piles des Extraits y deviennent des documents : chaque extrait un document, chaque pile un document dont les éléments sont ses extraits.
 }
 notebook-converting-not-kept = Leurs étiquettes, les textes de départ, les associations entre extraits et leur place sur la surface ne sont pas gardés. Tous les textes, images et sources le sont.
 notebook-converting-looking = Lecture des Extraits

@@ -111,7 +111,8 @@ fichier.
   de droite** ; **spine** → le **dos** ; **fold** → le **pli** ; **panel** (d’un
   dépliant) → le **volet** ; **leaflet** → le **dépliant**
 - **margins** : **intérieure**, **extérieure**, **du haut**, **du bas**, **de
-  gauche**, **de droite** ; **inset** → la **marge intérieure** d’un cadre
+  gauche**, **de droite** ; **inset**, **room inside** → l’**espace
+  intérieur** d’un cadre, la marge intérieure étant celle de la page, près du dos
 - **page size** → le **format de page** ; **orientation** : **portrait**,
   **paysage**
 - **header** / **footer** → l’**en-tête** / le **pied de page** ; **running
@@ -130,6 +131,8 @@ fichier.
 - **drop cap** → la **lettrine** ; **pull quote** → l’**exergue** ; **run-in
   heading** → le **titre dans la ligne** ; **hanging indent** → le **retrait
   suspendu** ; **first-line indent** → le **retrait de la première ligne**
+- **left** / **right indent** → le **retrait à gauche** / **à droite**
+- **set of choices** (pour un fichier exporté) → le **préréglage**
 - **weight** (d’une police) → la **graisse** ; **swashes** → les **lettres
   ornées** ; **lining** / **old-style figures** → les chiffres **alignés** /
   **elzéviriens** ; **tabular figures** → les **chiffres tabulaires**

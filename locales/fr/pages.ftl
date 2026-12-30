@@ -170,7 +170,7 @@ pages-number = Numéro
 # It has no number.
 pages-number-none = Aucun
 # Over the number of a name on the pages, which can be dragged off it to stand in a box by itself.
-pages-number-off = Glisser le numéro hors du nom
+pages-number-off = Glissez le numéro hors du nom
 # What can be done with the number of an element that stands in a box by itself: it stands with its name again.
 pages-back-to-name = Remettre avec le nom
     .also = numéro, ensemble
@@ -218,7 +218,7 @@ pages-page-is = Page
 pages-page-follows = Suit le texte
 pages-page-stays = Toujours cette page
 # A switch, after the name of an element, as a chapter: the pages it stands on are its own, and not those of every element like it.
-pages-own-pages = Pages propres
+pages-own-pages = Ses propres pages
     .also = ouverture, première, chapitre, section
 # The design of the first of them, by the name of the element.
 pages-own-first = { $name }, première page
@@ -255,7 +255,7 @@ pages-style-lead = Premiers mots
 pages-style-endnote = Note de fin
 pages-style-notes-title = Titre au-dessus des notes
 pages-style-notes-name = Titre parmi les notes
-pages-style-running = En-tête et pied de page
+pages-style-running = En-têtes et pieds de page
 # The line that a box prints itself where its text goes on on another page, or comes from one: "Continued on page 5".
 pages-style-continued = Suite
 pages-style-note-call = Appel de note dans le texte
@@ -470,10 +470,10 @@ pages-in-step-paragraphs = Paragraphe par paragraphe
 pages-in-step-evenly = Régulièrement entre les attaches
 # What the first way found: how many numbers both texts have.
 pages-in-step-found-numbers = { $count ->
-    [0] Aucun numéro dans les deux
-    [one] Un numéro dans les deux
-    [many] { $count } numéros dans les deux
-   *[other] { $count } numéros dans les deux
+    [0] Aucun numéro commun
+    [one] Un numéro commun
+    [many] { $count } numéros communs
+   *[other] { $count } numéros communs
   }
 # What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
 pages-in-step-found-paragraphs = { $one ->
@@ -588,9 +588,9 @@ pages-told-full-lines-plain = Ce cadre est plein. { $count ->
    *[other] { $count } lignes sont de trop et ne sont pas imprimées.
 }
 pages-told-full-others = Ce cadre est plein : { $count ->
-    [one] une image ou un tableau qu’il contient n’a pas la place et n’est pas imprimé.
-    [many] { $count } images ou tableaux qu’il contient n’ont pas la place et ne sont pas imprimés.
-   *[other] { $count } images ou tableaux qu’il contient n’ont pas la place et ne sont pas imprimés.
+    [one] une image ou un tableau n’y tient pas et n’est pas imprimé.
+    [many] { $count } images ou tableaux n’y tiennent pas et ne sont pas imprimés.
+   *[other] { $count } images ou tableaux n’y tiennent pas et ne sont pas imprimés.
 }
 pages-told-full-wide = Ce cadre est plein : un mot y est plus large que sa ligne.
 pages-told-full = Ce cadre est plein.
@@ -619,16 +619,16 @@ pages-told-with-next = Ceci doit rester avec ce qui le suit, et se trouve mainte
 pages-told-foot = Trop peu de lignes de ce paragraphe se trouvent au bas de la page, le reste à la suivante.
 pages-told-head = Trop peu de lignes de ce paragraphe se trouvent en haut de la page, le reste à la précédente.
 pages-told-divided = Ce paragraphe doit rester d’un seul tenant, et se trouve maintenant partagé entre deux pages.
-pages-told-later = Une image ou un tableau écrit ici n’avait pas la place, et se trouve sur une page suivante.
+pages-told-later = Une image ou un tableau inséré ici ne tenait pas sur la page, et se trouve sur une page suivante.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = Trop peu de lignes se trouvent seules sur cette page, la dernière avant une nouvelle page.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
-    [table] Ce tableau n’a
-    [picture] Cette image n’a
-    [formula] Cette équation n’a
-   *[text] Ce texte n’a
-} la place sur aucune page, et dépasse le bas de la page.
+    [table] Ce tableau
+    [picture] Cette image
+    [formula] Cette équation
+   *[text] Ce texte
+} ne tient sur aucune page, et dépasse le bas de la page.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
 pages-told-past-turned = L’en-tête et la première ligne de ce tableau, tourné sur le côté, sont plus hauts que la page n’est large, et dépassent son bord.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.

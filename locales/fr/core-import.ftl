@@ -100,7 +100,7 @@ core-import-table-more-than = plus de { $count }
 
 core-import-document-stopped = La lecture a été arrêtée.
 core-import-pdfs-stopped = L’identification des fichiers a été arrêtée. Rien n’a été ajouté.
-core-import-document-kind = « { $file } » n’est pas d’un type qui puisse être importé. Le sont Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst et le texte brut.
+core-import-document-kind = « { $file } » n’est pas d’un type qui puisse être importé. Peuvent l’être Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst et le texte brut.
 core-import-document-too-large = « { $file } » fait plus de 50 Mo, ce qui est plus que ce qui peut être importé.
 core-import-document-too-deep = « { $file } » est trop profondément imbriqué pour être importé : ses parties sont emboîtées les unes dans les autres plus profondément que ce qui peut être lu, sur quelques centaines de niveaux. Une page enregistrée depuis un site web peut être enregistrée de nouveau en HTML simple, ou son texte copié dans un nouveau document.
 # The kind is the kind of file: Word (DOCX), plain text.
@@ -175,7 +175,7 @@ core-import-document-picture-left-out = L’image « { $name } » est laiss�
 core-import-document-picture-kind = elle est d’un type qui n’est pas lu ({ $kind })
 core-import-document-picture-not-read = ce n’est pas une image d’un type qui est lu
 core-import-document-picture-unreadable = elle n’a pas pu être lue
-core-import-document-picture-network = elle est sur le réseau, et rien n’est pris de là
+core-import-document-picture-network = elle est sur le réseau, d’où rien n’est récupéré
 core-import-document-picture-not-taken-out = elle n’a pas pu être extraite du fichier
 core-import-document-picture-outside = elle n’est pas dans le fichier, mais ailleurs sur cet ordinateur, et n’est pas prise de là
 core-import-document-picture-outside-folder = elle est hors du dossier du fichier importé, qui ne prend que les fichiers de son propre dossier et de ceux qu’il contient
@@ -189,7 +189,7 @@ core-import-document-picture-file-unreadable = le fichier n’a pas pu être lu
 
 core-import-document-include-outside = Le fichier « { $name } », qui est inclus, est hors du dossier du fichier importé et a été laissé de côté : un fichier importé ne lit que les fichiers de son propre dossier et de ceux qu’il contient.
 core-import-document-include-not-found = Le fichier « { $name } », qui est inclus, n’a pas été trouvé dans le dossier du fichier importé et a été laissé de côté.
-core-import-document-include-network = « { $name } », qui est inclus, est sur le réseau, et rien n’est pris de là : il a été laissé de côté.
+core-import-document-include-network = « { $name } », qui est inclus, est sur le réseau, d’où rien n’est récupéré : il a été laissé de côté.
 core-import-document-include-unreadable = Le fichier « { $name } », qui est inclus, n’a pas pu être lu comme du texte (UTF-8) et a été laissé de côté.
 core-import-document-include-circle = Le fichier « { $name } » s’inclut lui-même, par les fichiers qu’il inclut ; il a été lu une fois.
 core-import-document-include-too-deep = Le fichier « { $name } » a été laissé de côté : les fichiers inclus en incluent d’autres sur plus de { $count } niveaux.

@@ -24,7 +24,7 @@ number-position-above = Au-dessus
 # Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = Recommencer ici
 # Takes away what was changed of a number by hand.
-number-as-counted = Comme compté
+number-as-counted = Selon le décompte
 number-settings = Réglages…
 
 ## Which numberings are on for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin

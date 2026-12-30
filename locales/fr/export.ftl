@@ -32,7 +32,7 @@ export-columns = Colonnes
 export-columns-one = Une seule
 export-fields = Champs
 export-as-fields = Comme champs
-export-as-words = Comme mots
+export-as-words = Comme texte
 export-notes = Notes dans la marge
 export-as-footnotes = Comme notes de bas de page
 export-in-frames = Dans des cadres
@@ -49,7 +49,7 @@ export-in-line = Dans la ligne
 export-counted-word = Numéros de ligne de Word
 export-counted-writer = Numéros de ligne de Writer
 # Where a number or an annotation stands in its line, and what parts it from the words.
-export-place-in-line = Place dans la ligne
+export-place-in-line = Position dans la ligne
 export-before = Avant
 export-after = Après
 export-set-off = Séparé par
@@ -60,8 +60,8 @@ export-spaces = { $count ->
    *[other] { $count } espaces
 }
 # The choices saved under a name, one for each who receives files.
-export-set = Jeu de choix
-export-set-none = Jeux
+export-set = Préréglage
+export-set-none = Préréglages
 export-set-save = Enregistrer sous…
 export-set-name = Nom
 
@@ -145,7 +145,7 @@ export-lack-pages = { $count ->
 export-lack-not-sharp = { $pages } : une image, { $name }, a { $dots } points par pouce, et une presse en demande { $asked }.
 export-lack-not-sharp-nameless = { $pages } : une image a { $dots } points par pouce, et une presse en demande { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
-export-lack-edge = { $pages } : quelque chose atteint { $sides } de la page, où il n’y a pas de fond perdu.
+export-lack-edge = { $pages } : quelque chose atteint { $sides } de la page, là où il n’y a pas de fond perdu.
 export-lack-edge-nowhere = { $pages } : quelque chose atteint { $sides } de la page, et les pages n’ont pas de fond perdu.
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
 export-lack-words = { $pages } : des mots se trouvent à moins de { $mm } mm du bord de la page ({ $sides }), là où elle est coupée, et risquent d’être coupés.
