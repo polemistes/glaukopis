@@ -10,7 +10,7 @@ core-pages-ended = Не вдалося створити сторінки: { $mes
 # The pages are made by a process of their own, and the system would not start it.
 core-pages-not-started = Не вдалося створити сторінки: не вдалося запустити процес, який їх створює.
 # The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
-core-pages-design-unread = Оформлення не вдалося прочитати, і вжито типове: { $message }
+core-pages-design-unread = Оформлення не вдалося прочитати, і використано типове: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.
 core-pages-change-unread = Одну зі змін оформлення документа не вдалося прочитати, і її пропущено: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.

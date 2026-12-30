@@ -17,7 +17,7 @@ core-sharing-newer = Сервер новіший за цю версію Glaukopi
 core-sharing-no-room = Документа на сервері вже немає.
 core-sharing-not-admitted = Сервер більше не допускає цієї копії документа.
 core-sharing-not-owner = Це може зробити лише власник.
-core-sharing-bad-code = Код нечинний. Можливо, його введено з помилкою, уже вжито, відкликано або його строк минув.
+core-sharing-bad-code = Код нечинний. Можливо, його введено з помилкою, уже використано, відкликано або його строк минув.
 core-sharing-exists = Документ уже є на сервері.
 core-sharing-full = Сервер зберігає вже стільки документів, скільки йому задано.
 core-sharing-password-asked = Цей сервер вимагає пароля від тих, хто ділиться документами через нього.
@@ -30,7 +30,7 @@ core-sharing-server-error = { $host } відповів помилкою.
 ## application knows them.
 
 core-sharing-no-name = Документ не має назви.
-core-sharing-bad-id = Ідентифікатор документа не такий, який може вживати сервер.
+core-sharing-bad-id = Ідентифікатор документа не такий, який може використати сервер.
 core-sharing-many-invitations = Відкритих запрошень уже пʼятдесят; відкличте деякі.
 core-sharing-no-collaborator = Такого співавтора немає.
 core-sharing-not-whole = Файл надійшов не повністю.
@@ -53,7 +53,7 @@ core-sharing-many-codes = Відкритих кодів уже пʼять; ві�
 core-sharing-no-computer = Такого пристрою серед тих, що синхронізуються, немає.
 core-sharing-no-computer-name = Пристрій не має назви.
 core-sharing-bad-kind = Вид документа — це від однієї до шістнадцяти малих літер.
-core-sharing-bad-document = Ідентифікатор документа не такий, який може вживати сервер.
+core-sharing-bad-document = Ідентифікатор документа не такий, який може використати сервер.
 core-sharing-many-documents = Сервер зберігає для цих пристроїв уже стільки документів, скільки може.
 core-sharing-not-an-exchange = Сервер не зміг прочитати надісланого.
 core-sharing-unreadable-change = Одну з надісланих змін не вдалося прочитати.

@@ -87,7 +87,7 @@ core-export-not-a-style-begin = Це не стиль: він не починає
 core-export-dependent-style = Цей стиль лише називає інший стиль, з якого бере свою форму. Натомість отримайте той за його назвою.
 core-export-style-unreadable = Збережений стиль не вдалося прочитати знову.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
-core-export-style-held-unread = Стиль цитування, що зберігається в документі, не вдалося прочитати, і замість нього вжито Harvard. { $error }
+core-export-style-held-unread = Стиль цитування, що зберігається в документі, не вдалося прочитати, і замість нього використано Harvard. { $error }
 core-export-style-needs-name = Стилю потрібна назва.
 core-export-style-own-only = Видаляти можна лише власні стилі.
 # Shown after "not found: ".

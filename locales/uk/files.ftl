@@ -551,7 +551,7 @@ files-size-large = Великі
 files-include-subfolders = Разом із вкладеними теками
 files-sort-kind = За типом
 # Where a file is used, where it belongs to no reference: as an image in a text.
-files-column-used = Де вжито
+files-column-used = Де використано
 files-used-figure = Зображення в документі «{ $project }»
 files-used-figures = { $count ->
     [one] Зображення в { $count } документі
@@ -574,7 +574,7 @@ files-used-profiles = { $count ->
     [many] Профіль друку у { $count } документах
    *[other] Профіль друку у { $count } документа
 }
-files-used-nowhere = Ще ніде не вжито
+files-used-nowhere = Ще ніде не використано
 files-pixels-label = Роздільність
 files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.

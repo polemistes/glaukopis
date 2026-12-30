@@ -58,24 +58,24 @@ words-refused-file = файл { $detail } після цього не прочи�
 # Putting the changed words to use at once, without a new version of
 # Glaukopis (ADR 0035): they are written into the data directory and laid
 # over the words Glaukopis came with.
-words-use = Уживати їх уже зараз
-words-using = Введення в ужиток…
-words-use-hint = Змінене вами одразу вводиться в ужиток замість слів, з якими прийшла програма Glaukopis, без нової версії. Файли Fluent при цьому не записуються.
-words-use-failed = Не вдалося ввести слова в ужиток
+words-use = Застосувати їх уже зараз
+words-using = Застосування…
+words-use-hint = Змінене вами одразу застосовується замість слів, з якими прийшла програма Glaukopis, без нової версії. Файли Fluent від цього не змінюються.
+words-use-failed = Не вдалося застосувати слова
 # $count is how many messages.
 words-used = { $count ->
-    [0] Нічого не змінено й нічого не введено в ужиток.
-    [one] Тепер уживається { $count } повідомлення.
-    [few] Тепер уживаються { $count } повідомлення.
-    [many] Тепер уживаються { $count } повідомлень.
-   *[other] Тепер уживаються { $count } повідомлення.
+    [0] Нічого не змінено й нічого не застосовано.
+    [one] Застосовано { $count } повідомлення.
+    [few] Застосовано { $count } повідомлення.
+    [many] Застосовано { $count } повідомлень.
+   *[other] Застосовано { $count } повідомлення.
 }
-words-used-title = Слова, введені в ужиток
-words-used-refused = Не введено в ужиток: треба виправити в документі
+words-used-title = Застосовані слова
+words-used-refused = Не застосовано: треба виправити в документі
 # $languages are the names of the languages: "English, Norwegian Bokmål".
-words-own-in-use = Замість слів, з якими прийшла програма Glaukopis, уживаються змінені вами. Мови: { $languages }.
+words-own-in-use = Замість слів, з якими прийшла програма Glaukopis, діють змінені вами. Мови: { $languages }.
 words-own-remove = Прибрати їх
 words-own-remove-title = Прибрати змінені вами слова?
-words-own-remove-message = Слова, які ви ввели в ужиток, прибираються, і знову вживаються ті, з якими прийшла програма Glaukopis. Мови: { $languages }. Документи зі словами залишаються.
-words-own-removed = Знову вживаються слова, з якими прийшла програма Glaukopis.
+words-own-remove-message = Застосовані вами слова прибираються, і знову діють ті, з якими прийшла програма Glaukopis. Мови: { $languages }. Документи зі словами залишаються.
+words-own-removed = Знову діють слова, з якими прийшла програма Glaukopis.
 words-own-remove-failed = Не вдалося прибрати змінені вами слова

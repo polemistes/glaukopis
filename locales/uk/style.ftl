@@ -60,7 +60,7 @@ style-read-failed = Не вдалося прочитати стиль.
 style-save-failed = Не вдалося зберегти стиль.
 style-delete-failed = Не вдалося видалити стиль.
 style-delete-title = Видалити стиль «{ $name }»?
-style-delete-message = Документи, що його вживають, натомість уживатимуть інший стиль.
+style-delete-message = Документи, що його використовують, матимуть натомість інший стиль.
 style-delete-confirm = Видалити стиль
 
 ## Common changes: names.
@@ -167,7 +167,7 @@ style-part-add-after = Додати після неї
 style-part-take-away = Прибрати
 style-part-add-within = Додати всередину
 # A part of a macro: a part of the style that is used in several places.
-style-part-shared = Це належить до «{ $macro }», що вживається в кількох місцях ({ $count }). Зміну тут буде видно в усіх.
+style-part-shared = Це належить до «{ $macro }», що використовується в кількох місцях ({ $count }). Зміну тут буде видно в усіх.
 style-add-words = Власні слова
 style-add-words-hint = Наприклад «у», «дата звернення» або розділові знаки
 # Over the fields of a reference that a part can print.
@@ -220,7 +220,7 @@ style-date-parts-full = Повністю
 style-source = Код стилю
 style-source-try = Спробувати
 style-source-unread = Не вдалося прочитати код.
-style-sample-unusable = Стиль не можна вживати таким, як він є
+style-sample-unusable = Стиль не можна використати таким, як він є
 style-sample-failed = Не вдалося випробувати стиль.
 style-sample-in-text = У тексті
 style-sample-in-notes = У примітках

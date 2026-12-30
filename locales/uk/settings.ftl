@@ -7,8 +7,8 @@ settings-error-save = Не вдалося зберегти налаштуван�
 settings-error-fonts = Не вдалося скласти список шрифтів цього компʼютера
 settings-error-templates = Не вдалося скласти список типів документа
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
-settings-set-aside = Налаштування не вдалося прочитати, і їх відкладено як { $path }; вживаються типові
-settings-set-aside-person = Налаштування не вдалося прочитати, і їх відкладено як { $path }; вживаються типові, а цей пристрій тепер — нова особа в історії документів
+settings-set-aside = Налаштування не вдалося прочитати, і їх відкладено як { $path }; використовуються типові
+settings-set-aside-person = Налаштування не вдалося прочитати, і їх відкладено як { $path }; використовуються типові, а цей пристрій тепер — нова особа в історії документів
 
 ## Appearance
 
@@ -128,12 +128,12 @@ settings-default-type = Типовий тип документа
 
 settings-data-change = Змінити…
 settings-data-move = Перемістити все до «{ $path }»
-settings-data-use = Уживати те, що є в «{ $path }»
-settings-data-use-note = Те, що зараз є в «{ $path }», залишається там без ужитку.
+settings-data-use = Використовувати те, що є в «{ $path }»
+settings-data-use-note = Те, що зараз є в «{ $path }», залишається там, але не використовується.
 settings-data-not-empty = Тека не порожня.
 settings-data-restart = Glaukopis закриється і запуститься знову.
 settings-data-move-button = Перемістити
-settings-data-use-button = Уживати
+settings-data-use-button = Використовувати
 settings-data-copying = Копіювання… файлів: { $done } з { $count }
 settings-data-failed = Не вдалося змінити теку
 

@@ -62,7 +62,7 @@ network-not-understood = { $host } відповів так, що зрозумі�
 # What else went wrong; what was said of it is in the log of the run.
 network-failed = не вдалося звернутися до { $host }; чому — сказано в журналі роботи
 # A way of asking, GET or POST, that the application does not use.
-network-method = { $method } — не той спосіб запиту, що тут уживається
+network-method = { $method } — не той спосіб запиту, що тут використовується
 
 ## When the application is opened a second time.
 
@@ -86,7 +86,7 @@ core-worker-panicked = Усередині Glaukopis сталася помилк�
 
 core-data-cannot-open-title = Не вдалося відкрити теку
 core-data-cannot-open = Glaukopis тримає все в { $path }, а цю теку не вдалося відкрити: { $error }
-core-data-usual = Уживати звичайну теку
+core-data-usual = Використовувати звичайну теку
 core-data-quit = Вийти
 core-data-move-failed = Усе залишається в { $from }: не вдалося перемістити до { $to }. { $error }
 # A file of the data folder that is not whole where it was copied to.

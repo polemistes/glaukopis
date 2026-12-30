@@ -108,7 +108,7 @@ dials-font-add = Додати шрифт
 dials-font-add-script = Додати шрифт для іншого письма
 dials-font-gone = Шрифту немає на цьому компʼютері
 # The same, with the font $font that the pages have in its place.
-dials-font-instead = Шрифту немає на цьому компʼютері: замість нього вжито { $font }
+dials-font-instead = Шрифту немає на цьому компʼютері: замість нього використано { $font }
 # The headings of the list of fonts: those that come with the program, those whose files the document carries, and the others.
 dials-fonts-glaukopis = Glaukopis
 dials-fonts-document = Цей документ

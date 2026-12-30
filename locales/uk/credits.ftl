@@ -123,5 +123,5 @@ credits-what-latex = Створює файли PDF із LaTeX, яким зроб
 credits-what-lucide = Значки інтерфейсу.
 credits-what-feather = Деякі значки Lucide намальовано за значками Feather.
 credits-name-owl = Сова Glaukopis
-credits-what-owl = Знак і значок Glaukopis: сова Афіни, яку намалював Robert Emil Berge за світлиною афінської тетрадрахми. Хто вживає малюнок, називає його тим, хто його намалював, а Classical Numismatic Group, Inc. (http://www.cngcoins.com) — джерелом того, за чим його намальовано.
+credits-what-owl = Знак і значок Glaukopis: сова Афіни, яку намалював Robert Emil Berge за світлиною афінської тетрадрахми. Хто використовує малюнок, називає його тим, хто його намалював, а Classical Numismatic Group, Inc. (http://www.cngcoins.com) — джерелом того, за чим його намальовано.
 credits-what-owl-photo = Світлина, за якою намальовано сову: афінська тетрадрахма 454–404 рр. до н. е., Classical Numismatic Group, Inc. (http://www.cngcoins.com).

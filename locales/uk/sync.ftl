@@ -39,7 +39,7 @@ sync-seen = Востаннє на звʼязку { $when }
 sync-computers-unread = Не вдалося запитати в сервера, які є пристрої.
 sync-add = Додати пристрій…
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
-sync-code-hint = Введіть код на іншому пристрої, вибравши { $join } у розділі «Синхронізація» його налаштувань. Код можна вжити один раз, до { $until }.
+sync-code-hint = Введіть код на іншому пристрої, вибравши { $join } у розділі «Синхронізація» його налаштувань. Код можна використати один раз, до { $until }.
 sync-code-failed = Не вдалося створити код.
 sync-rename-title = Перейменувати пристрій
 sync-remove-title = Вилучити «{ $name }»?

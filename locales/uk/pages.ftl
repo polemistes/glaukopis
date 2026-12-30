@@ -59,7 +59,7 @@ pages-too-much-nameless = Сторінка { $page }: в одному з бло�
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Сторінка { $page }: звідси й далі для тексту немає блоку, і решта не друкується
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
-pages-font-gone = Шрифту «{ $font }» немає: замість нього вжито { $instead }
+pages-font-gone = Шрифту «{ $font }» немає: замість нього використано { $instead }
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = Шрифт «{ $font }» не має { $letters }: їх набрано шрифтом { $others }
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
@@ -69,7 +69,7 @@ pages-font-restricted = Автор шрифту «{ $font }» позначив, 
 # The same, where the writer said that the document is to keep it all the same.
 pages-font-restricted-kept = Автор шрифту «{ $font }» позначив, що його не можна передавати іншим: він зберігається в цьому документі, як ви сказали
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
-pages-font-left-out = Шрифт «{ $font }» не зберігається в цьому документі: де його не встановлено, вживається інший
+pages-font-left-out = Шрифт «{ $font }» не зберігається в цьому документі: де його не встановлено, використовується інший
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
 pages-font-large = Шрифт «{ $font }» займає { $size } МБ: збережений у цьому документі, він робить документ настільки ж більшим
 # The document is shared through a server ($host) that takes no file larger than $most megabytes, and the file of the font is larger: the others the document is shared with do not get it.
@@ -101,7 +101,7 @@ pages-box = Блок
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Привʼязка
 # Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
-pages-tie-press = Натисніть слово в іншому тексті
+pages-tie-press = Клацніть слово в іншому тексті
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Не привʼязувати
 # In the panel of a tie: where its two words are to stand.
@@ -428,9 +428,9 @@ pages-box-next = Наступний
 # A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Лінія між блоками
 # Over the pages, after Go on in another box is pressed: the box is waited for.
-pages-go-on-press = Натисніть блок або накресліть новий
+pages-go-on-press = Клацніть блок або накресліть новий
 # Over the pages, while the colour is waited for that is to be transparent in an image.
-pages-pick-press = Натисніть колір у зображенні
+pages-pick-press = Клацніть колір у зображенні
 
 ## On which of its pages a box is that comes on many.
 
@@ -447,7 +447,7 @@ pages-put-back = Повернути на місце
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = Усі блоки елемента «{ $name }»
 # While the order of the boxes is said anew: what to do, pressing them one after another.
-pages-order-press = Натискайте блоки по порядку
+pages-order-press = Клацайте блоки по порядку
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Порядок сторінок
 

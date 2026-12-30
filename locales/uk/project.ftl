@@ -242,7 +242,7 @@ project-left-out-of-document = Не друкується
 # The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = Цитовані
 # The two choices of the images: those the texts of the document show, or every one of the library.
-project-pictures-used = Ужиті
+project-pictures-used = Використані
 # The second choice of both lists.
 project-all = Усі
 project-nothing-found = Нічого не знайдено

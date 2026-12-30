@@ -3,7 +3,7 @@
 # The picker as a whole: what its row of tabs is called.
 emoji-title = Емодзі
 # The group of the emojis chosen last, shown first while there are any.
-emoji-recent = Нещодавно вживані
+emoji-recent = Нещодавно використані
 emoji-smileys = Смайлики
 emoji-people = Люди
 emoji-nature = Тварини й природа

@@ -74,11 +74,11 @@ sharing-days-left = { $count ->
    *[other] залишилося { $count } дня
 }
 sharing-used = { $count ->
-    [1] ужито один раз
-    [one] ужито { $count } раз
-    [few] ужито { $count } рази
-    [many] ужито { $count } разів
-   *[other] ужито { $count } разу
+    [1] використано один раз
+    [one] використано { $count } раз
+    [few] використано { $count } рази
+    [many] використано { $count } разів
+   *[other] використано { $count } разу
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
 # of which this is the first. "join" is the name of the button that joins a shared document.
