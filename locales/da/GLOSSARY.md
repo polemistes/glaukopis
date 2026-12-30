@@ -2,9 +2,10 @@
 
 Dansk oversættelse af ordene i `locales/GLOSSARY.md`. Hvert ord er valgt
 én gang og bruges ens i alle filer. Oversat fra engelsk, med bokmål
-(`locales/nb/`) som vejledning. Ført à jour 2026-10-18 med opsætning,
-skabelon, dokumentindstillinger, dele, uglekortet og løse
-kildehenvisninger.
+(`locales/nb/`) som vejledning. Ført à jour 2026-12-30 med 0.4.0: det, der hed
+*projekt*, hedder dokument, kortet er væk, og ordene for siderne, Indbakken,
+fladerne og nummereringerne står i afsnittet *Nyt i 0.4.0*. Hvor det og et ældre
+afsnit siger noget forskelligt, gælder *Nyt i 0.4.0*.
 
 ## Tiltale og tone
 
@@ -21,86 +22,77 @@ kildehenvisninger.
 
 ## Arbejdet
 
-- **project** — projekt (projektet, projekter): ét træ af elementer, hvis
-  øverste element bærer projektets navn
-- **tree** — træ (træet, træer): et projekts elementer, det ene under det
+- **document** — dokument (dokumentet, dokumenter): ét stykke arbejde, ét træ
+  af elementer, hvis øverste element bærer dokumentets navn. Hed før *projekt*,
+  som ikke siges mere. Aldrig om en fil: det, der hentes ind, og det, der
+  eksporteres, er en *fil*.
+- **tree** — træ (træet, træer): et dokuments elementer, det ene under det
   andet
-- **map** — kort (kortet, kort, kortene): et tankekort. Ethvert element kan
-  åbnes som kort (*open as a map* — åbne som kort), og man går *op* til
-  elementet over det (*up* — op; »Op til »…««)
-- **the owl map** — uglekortet: alle projekterne som et kort omkring uglen,
-  med mapperne som mærkater; også *the map of the projects* — kortet over
-  projekterne. Knappen på forsiden: »Kort«
-- **the list of projects** (ruden til venstre for et projekt) —
-  projektlisten
-- **element** — element (elementet, elementer); ethvert element kan
-  udskrives som et dokument
-- **the centre** — midten (elementet i midten af kortet)
+- **mind map** — tankekort: en fil fra et andet program. Intet i Glaukopis selv
+  hedder *kort*, undtagen kortene på en flade.
+- **the list of documents** (ruden til venstre) — dokumentlisten; kort »listen«
+- **element** — element (elementet, elementer); ethvert element kan ombrydes
+  for sig
+- **the centre** — midten (elementet i midten af diagrammet)
 - **the diagram** — diagrammet
 - **the text** — teksten; *text view* — tekstvisningen
 - **passage** — passage (passagen); »det markerede« hvor engelsk siger
   »the passage selected«
 - **run** — række (rækken): afsnit af samme art, der står sammen; vist med
   en klamme (*bracket* — klamme) til venstre for dem
-- **kind** — art (arten, arter): et elements art, et afsnits art, en art
-  ord. Aldrig »type« eller »slags« om dette ord. En art er en betydning,
-  aldrig et udseende.
+- **kind** — art (arten, arter): hvad et afsnit eller nogle ord *er*; kun om
+  dem. En art er en betydning, aldrig et udseende. *Paragraph kind* — Afsnittets
+  art; *Words kind* — Ordenes art; *kinds of paragraph* — arter af afsnit.
+- **type** — type: hvad en fil er (*filtype*), og hvad en reference er; aldrig
+  »art«. En *dokumenttype* siges fuldt ud.
 - **look** — udseende (udseendet, udseender): hvordan en art sættes i
-  dokumentet. Udseenderne hører til opsætningen, ikke til teksten.
+  dokumentet. Udseenderne hører til dokumenttypen, ikke til teksten.
 - **Look** (panelet ved siden af forhåndsvisningen, hvor alt, der afgør,
   hvordan siderne ser ud, indstilles) — Udseende; *the look of the
   document* — dokumentets udseende; *Open Look* — Åbn Udseende
-- **layout** — opsætning (opsætningen, opsætninger): hvordan dokumentets
-  sider ser ud: margener, skrifter, overskrifter, noter, arternes
-  udseende. »Manuskript« og »En skønlitterær bog« er opsætninger. Det
-  danske ord for det, en opgave- eller forlagsvejledning kalder
-  opsætningen. Filerne og koden kalder det *format*.
 - **format** — format (formatet, formater): **kun** om filformater (Word,
   PDF, LaTeX). Hvor kernens meddelelser stadig siger »format« på engelsk
   (core-export), siger de det også på dansk.
-- **template** — skabelon (skabelonen, skabeloner): hvad et dokument af en
-  art består af: dets dele og deres orden, de arter, det giver ved hånden,
-  opsætningen og referencestilen, det har med, dets krav og de filer, det
-  laver. En skabelon vælges i et elements dokumentindstillinger og arves
-  ned gennem træet. *Your own* — dine egne; *the templates that come with
-  Glaukopis* — de skabeloner, der følger med Glaukopis
+- **document type** — dokumenttype (dokumenttypen, dokumenttyper): hvad et
+  dokument af en slags består af, og hvordan dets sider ser ud. Aldrig
+  »skabelon«. *Your own* — dine egne
 - **style** — referencestil (referencestilen, referencestile); kort »stil«
   hvor sammenhængen er klar. Kun om kildehenvisninger og litteraturliste.
-- **document settings** — dokumentindstillinger (vinduet
-  Dokumentindstillinger; elementets dokumentindstillinger)
-- **details** (i dokumentindstillingerne) — oplysninger: titel,
+- **Document properties** — Dokumentegenskaber; af et element i dokumentet:
+  Egenskaber
+- **details** (i Dokumentegenskaber) — oplysninger: titel,
   forfattere, dato, nøgleord, identifikatorer
-- **part** — del (delen, dele): en art element, der har en plads i
-  dokumentet: resumé, dedikation, bilag, omslag. Pladserne:
-  **front matter** — indledende dele (*printed at the front* — udskrives
-  forrest); **back matter** — afsluttende dele (*printed at the back* —
-  udskrives bagest); **the cover** — omslaget (overskrift: Omslag)
-- **checklist** — tjekliste (tjeklisten): det, skabelonen kræver, holdt op
+- **part** — del (delen, dele): hvad et element er i dokumentet: et kapitel, en
+  scene, resuméet, en dedikation, et bilag, omslaget. Aldrig elementets *art*.
+- **label** — etiket (etiketten, etiketter): et navn og en farve, skribenten
+  selv giver et element; ændrer intet på siderne
+- **title block** — titelblok (titelblokken): den del, der sætter titel,
+  undertitel, bidragydere og dato; aldrig »titelblad«
+- **checklist** — tjekliste (tjeklisten): det, dokumenttypen kræver, holdt op
   mod teksten og træet
 - **requirement** — krav (kravet, krav)
 - **your usual** (fra indstillingerne) — din sædvanlige
-- **document** — dokument (dokumentet, dokumenter)
 - **the manuscript** — manuskriptet
 - **the preview** — forhåndsvisningen
 - **export** — eksportere; eksport
 - **print** (i et dokument) — udskrive; *not printed* — udskrives ikke
-- **bring in** — hente ind (et dokument hentes ind og bliver et kort);
-  *import* — importere (referencer fra Zotero, sprogpakker)
-- **project file** — projektfil: et projekt gemt som én fil
+- **bring in** — hente ind (en fil hentes ind og bliver et dokument eller
+  elementer i et); *import* — importere
+- **document file** — dokumentfil: et dokument eksporteret som én fil
+- **text file** — tekstfil: en fil, hvis tekst Pandoc læser
 - **Org** — Org (navn); *the readable copy* — den læsbare kopi
 
 ## Referencer og kildehenvisninger
 
-- **the library** — biblioteket
+- **the library** — siges ikke mere til skribenten: *your references* — dine
+  referencer; *your files* — dine filer. Kun Zoteros eget er et bibliotek.
 - **reference** — reference (referencen, referencer); et *værk*
 - **collection** — samling (samlingen, samlinger)
 - **attachment** — vedhæftet fil; kort »bilag« bruges ikke (»bilag« er
   dokumentets *appendix*)
-- **the files of the library** — bibliotekets filer: en visning for sig
-  ved siden af referencerne; *file* — fil (filen, filer); *assign* (en fil
-  til en reference) — knytte til; *unassigned* — uden reference; *the
-  going-through* — gennemgangen (gennemgå filerne); *kind of file* — type,
-  som bibliotekets filter siger, ikke »art«
+- **files** — Filer: en liste for sig ved siden af referencerne; *file* — fil
+  (filen, filer); *assign* (en fil til en reference) — knytte til; *unassigned* — uden reference; *the
+  going-through* — gennemgangen (gennemgå filerne)
 - **note** (på en reference) — notat (notatet, notater); en *note* i
   teksten er en fodnote eller slutnote
 - **citation** — kildehenvisning (kildehenvisningen, kildehenvisninger);
@@ -110,7 +102,7 @@ kildehenvisninger.
 - **lookup** — opslag; *look up* — slå op
 - **loose citations** — løse kildehenvisninger; kort »løse henvisninger«:
   kildehenvisninger i en tekst, der er hentet ind andetsteds fra, som
-  endnu ikke er knyttet til en reference i biblioteket; de *gøres til
+  endnu ikke er knyttet til en af dine referencer; de *gøres til
   kildehenvisninger*. Hed før 2026-10-12 »fundne kildehenvisninger«.
 - **bibliography** — litteraturliste
 - **citation key** — nøgle
@@ -127,9 +119,9 @@ kildehenvisninger.
 - **blurb** — bagsidetekst
 - grundarterne: **front section** — indledende afsnit; **back section** —
   afsluttende afsnit; **page of its own** — side for sig
-- **half title** — smudstitel; **title page** — titelblad; **table of
+- **half title** — smudstitel; **table of
   contents** — indholdsfortegnelse; **list of figures** — figurliste;
-  **list of tables** — tabelliste; **the body** — teksten
+  **list of tables** — tabelliste; **main text** — hovedtekst
 
 ## Ord og mærker
 
@@ -151,10 +143,11 @@ kildehenvisninger.
 
 ## Billeder, figurer, tabeller og formler
 
-- **picture** — billede (billedet, billeder)
-- **the store** — billedlageret; kort »lageret«
-- **figure** — figur (figuren, figurer)
-- **caption** — billedtekst (under en figur); tabeltekst (over en tabel)
+- **image** — billede (billedet, billeder), også i en tekst; aldrig »figur«
+- **figure** — figur (figuren, figurer): kun et billede, der kaldes sådan i sin
+  billedtekst, *Figur 1*, som i figurlisten
+- **caption** — billedtekst; ved en tabel tabeltekst; om alle tre (billeder,
+  tabeller, ligninger) sammen billedtekst
 - **pointer** — krydshenvisning (til en figur, en tabel, et element, en
   side)
 - **table** — tabel (tabellen, tabeller)
@@ -171,7 +164,7 @@ kildehenvisninger.
 - **changes** — ændringer; *review* — gennemgang; *accept* — godtage;
   *reject* — afvise
 - **sharing** — deling; *share* — dele; *working together* — samarbejde;
-  *join* — deltage i (et delt projekt)
+  *join* — deltage i (et delt dokument)
 - **server** — server (serveren)
 
 ## Læsning og kontrol
@@ -191,9 +184,6 @@ kildehenvisninger.
 
 ## Grænsefladen
 
-- **the rail** — sidebjælken (med visningerne Projekter, Bibliotek,
-  Billeder, Indstillinger)
-- **the panel at the side** — sidepanelet
 - **pane** — rude (ruden, ruder): den ene side af en delt visning
 - **the palette** — paletten (kommandopaletten)
 - **the writing tools** — skriveværktøjerne
@@ -206,10 +196,8 @@ kildehenvisninger.
 - **press** (en knap) — tryk på; **click** — klik
 - **undo / redo** — fortryd / gentag
 
-## Arter af elementer og afsnit
+## Arter af afsnit
 
-- element: **character** — person; **place** — sted; **event** —
-  begivenhed; **source** — kilde
 - afsnit: **text** — tekst; **quotation** — citat; **verse** — vers;
   **list** — liste; **dialogue** — replik; **heading** — overskrift
 
@@ -262,11 +250,11 @@ Vis, Åbn, Søg, Prøv igen, Vælg…
 
 Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 
-- **the list** (træet til venstre med alle projekter og mapper) — listen;
-  *the list of projects* — projektlisten, som før
-- **the start screen** (det, vinduet viser, når intet projekt er åbent) —
+- **the list** (træet til venstre med alle dokumenter og mapper) — listen;
+  *the list of documents* — dokumentlisten, som før
+- **the start screen** (det, vinduet viser, når intet dokument er åbent) —
   startskærmen; *Last opened* — Senest åbnet
-- **side** (den ene halvdel af vinduet, med sit eget projekt, sin sti og
+- **side** (den ene halvdel af vinduet, med sit eget dokument, sin sti og
   sin bjælke med ikoner) — side (siden, sider), som i »Luk denne side« og
   »Byt side«. Hvor det kan forveksles med dokumentets sider, skrives
   *vinduets sider* (»Mellem vinduets sider og ombrydningen«).
@@ -306,7 +294,7 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   grænsefladen nu kalder den) — dokumenttype (dokumenttypen)
 - **contributor** — bidragyder (bidragyderen, bidragydere); *role* — rolle;
   **Author** — Forfatter; **Editor** — Redaktør; **Translator** — Oversætter
-- på titelbladet, efter forfatterne: **Edited by …** — Redigeret af …;
+- i titelblokken, efter forfatterne: **Edited by …** — Redigeret af …;
   **Translated by …** — Oversat af …; **Edited and translated by …** —
   Redigeret og oversat af …; kontakten i Udseende: *Editors and
   translators* — Redaktører og oversættere
@@ -330,7 +318,7 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   afsnit / Arter af ord, som »Arter af afsnit og ord« i skabelonen. Aldrig
   »ordarter«, som er ordklasser.
 - **Default …** (indstillingerne) — Standard…: Standardvisning for nye
-  projekter, Standarddokumenttype, Standardudseende,
+  dokumenter, Standarddokumenttype, Standardudseende,
   Standardreferencestil; *None, as the document type has it* — Ingen: som
   dokumenttypen har det
 - **Fraktur-modellerne** i sproglisten: »Fraktur (gotisk skrift), tysk« og
@@ -344,10 +332,10 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   PDF eller et billede, i stedet for et kort) — en fil i en visning; *Show
   the file* — Vis filen; **the viewer** (bjælken over siderne og siderne
   selv) — filvisningen; kort »visningen«, som i »Så bred som visningen«
-- **tab** (en fil i en side af vinduet; de filer, et projekt har føjet til
+- **tab** (en fil i en side af vinduet; de filer, et dokument har føjet til
   sig fra biblioteket) — fane (fanen, faner, fanerne), som fanerne i et
-  panel; *the tabs of a project* — projektets faner; *Add to a project's
-  tabs…* — Tilføj til et projekts faner…; *Close the tab* — Luk fanen;
+  panel; *the tabs of a document* — dokumentets faner; *Add to a document's
+  tabs…* — Tilføj til et dokuments faner…; *Close the tab* — Luk fanen;
   *The tabs of {name}* — Fanerne i {name}
 - **bookmark** (et sted, en side, i en fil; gemmes med filen i biblioteket)
   — bogmærke (bogmærket, bogmærker); *Mark this place* — Sæt et bogmærke
@@ -401,7 +389,7 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   opsummeringer; *boundaries* — afgrænsninger; *hyperlinks* — links;
   *icons or markers* — ikoner eller markører (XMinds *markers*);
   *attributes* — attributter; *labels* — etiketter; *associations* —
-  associationer, som i projektets eget ord; *references to figures or
+  associationer, som i dokumentets eget ord; *references to figures or
   parts* — krydshenvisninger til figurer eller dele; *times* — tidspunkter
 - **the diagram as a picture** — *Save the diagram as SVG…* — Gem diagrammet
   som SVG…; *Save the diagram as an image…* — Gem diagrammet som et
@@ -417,19 +405,19 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   teksten / Bemærkningernes afstand fra teksten
 - **The document of the other side** (over dokumentpanelet, mens siden i
   brug viser en fil) — Den anden sides dokument
-- **Library** (det tredje valg blandt et projekts billeder: alle
+- **Library** (det tredje valg blandt et dokuments billeder: alle
   bibliotekets) — Bibliotek
 
 ## Nyt efter 0.2.10 (2026-11-13)
 
-- **the chat** (en fane i dokumentpanelet i et delt projekt, hvor de, der
-  deler projektet, skriver korte beskeder til hinanden) — chat (chatten),
+- **the chat** (en fane i dokumentpanelet i et delt dokument, hvor de, der
+  deler dokumentet, skriver korte beskeder til hinanden) — chat (chatten),
   som dansk software kalder det; låneordet er det almindelige ord på dansk.
-  *Between the map and the chat* — Mellem kortet og chatten
+  *Between the document and the chat* — Mellem dokumentet og chatten
 - **message** (i chatten) — besked (beskeden, beskeder), som danske
   beskedprogrammer siger; ikke »meddelelse«, som er det, programmet selv
   fortæller. *Write a message* — Skriv en besked; *Send* — Send
-- **the conversation** (alle chattens beskeder i et projekt) — samtalen;
+- **the conversation** (alle chattens beskeder i et dokument) — samtalen;
   *Delete the conversation* — Slet samtalen
 - **Someone** (hvor den, der skrev, intet navn har) — Nogen
 - **arrow** (på en association) — pil (pilen, pile); *None* — Ingen (ingen
@@ -446,13 +434,14 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 - **As the document** (vælger en skrift, en størrelse eller en farve væk
   igen) — Som dokumentet; *an empty field* — Tomt felt: som dokumentet har
   det
-- **set by hand** — sat for hånd (dansk idiom; ikke »manuelt«)
+- **set by hand** — sat i hånden (dansk idiom; ikke »for hånd« og ikke
+  »manuelt«); *adjusted by hand* — justeret i hånden
 - **Clear formatting** — Ryd formatering; **Clear the snippet** — Ryd udklippet.
   »Ryd« er ordet for *clear* i de ældre filer (Ryd søgningen, Ryd filtrene).
 - **Highlight** (farven bag ord, som fra en overstregningstusch) —
   fremhævning, som før; farverne: Ingen, Gul, Grøn, Blå, Lyserød, Orange,
   Lilla, Grå, En anden…; knappen: Fremhævningsfarve
-- **a later version** (et projekt eller udklip skrevet af en nyere
+- **a later version** (et dokument eller udklip skrevet af en nyere
   version af Glaukopis, end den, der kører) — en nyere version, som i
   core-projectfile-later; *Written in by a later version* — Skrevet i med en
   nyere version
@@ -478,7 +467,7 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   nu *Parts* — Dele. *Changed in this document* — Ændret i dette dokument.
   *Standard…* — se ovenfor; *From the document type* — Fra dokumenttypen;
   *the default document type* — standarddokumenttypen.
-- **export / import** af et projekt, en Org-fil og et tankekort: et projekt
+- **export / import** af et dokument, en Org-fil og et tankekort: et dokument
   *eksporteres* som fil, som Org eller som tankekort og *importeres* fra
   dem (ikke »gemmes som« og ikke »åbnes«), som glossaryet siger.
 - *this computer* i beskeder om synkronisering og om, hvad der ligger hvor
@@ -519,7 +508,7 @@ Notesbogen er blevet til *Snippets* (stadie 1 til 7 af planen
 noget forskelligt, gælder dette.
 
 - **Snippets** (stedet i biblioteket mellem Referencer og Filer, for alt, der
-  samles uden for alle projekter) — Udklip, med stort, som *Referencer* og
+  samles uden for alle dokumenter) — Udklip, med stort, som *Referencer* og
   *Filer*: »Til Udklip«, »Åbn Udklip«, »i Udklip«. Det hed før *Notesbog*, og
   ingen ord for helheden vises nu.
 - **snippet** (én ting, der er samlet: en tekst eller et billede) — et udklip
@@ -560,7 +549,7 @@ noget forskelligt, gælder dette.
 Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 
 - **folder** (hvor udklip ligger, i listen til venstre; hed *box*) — mappe
-  (mappen, mapper, mapperne), som projekternes og filernes mapper. Afløser
+  (mappen, mapper, mapperne), som dokumenternes og filernes mapper. Afløser
   *boks*, som ikke siges mere: »Ingen udklip i denne mappe«, »Ny mappe«,
   »Mappens navn«. Koden kalder dem stadig bokse.
 - **arrangement** (hvordan en side er delt i rammer; aldrig *layout* eller
@@ -592,9 +581,6 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   falsen (falsene), bogbinderens ord for den; ikke »folden«, som
   forveksles med *fold sammen*. *Split* — Del; *Split the pages…* — Del
   siderne…; *Straighten* — Ret op; *Cut away* — Skær bort.
-- **title page** (det første, et dokument har, med titel og navne; hed
-  *front page*) — titelblad (titelbladet), som parts-title-page siger det;
-  ikke »forside«, som ikke siges mere.
 - **file type** — filtype (filtypen), som *Type* i filtrene; *File details*
   — Filoplysninger; *File size* — Filstørrelse; *Resolution* — Opløsning
   (hvor engelsk sagde *Pixels*); *Description* — Beskrivelse (hvor engelsk
@@ -616,6 +602,87 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   vides om det) — hvor tingene kom fra: »Tag med, hvor tingene kom fra«.
 - **typesetting in a window of its own** — ombrydningspanelet i et vindue
   for sig.
+
+## Nyt i 0.4.0 (2026-12-30)
+
+Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
+
+- **document**, for det, der hed *projekt*: *a shared document* — et delt
+  dokument; *Another document…* — Et andet dokument…
+- **Inbox** — Indbakke, med stort; i sætninger »Indbakken«: »Til Indbakken«,
+  »Lagt i Indbakken«, »mappen Indbakke«. *Receive here* — Modtag her; *Quick
+  document* — Hurtigt dokument
+- **Snippets / snippet / stack** — Udklip / udklip / bunke: siges kun, hvor det
+  gamle konverteres til Indbakken, og i beskeder om det indsamlede
+- **surface** — flade (fladen, flader); **card** — kort (kortet, kort): kun på
+  en flade; *Expand / Collapse* — Fold ud / Fold sammen; *Gather* — Saml
+- **convert** — konvertere; knapperne: Konvertér
+- **device** — enhed, som før
+- **typeset** — ombryde; *Typeset from here* — Ombrydes herfra, både i menuen og
+  som mærke på elementet; *what is typeset* — det, der ombrydes; *not typeset* —
+  ombrydes ikke
+- **printed / not printed** — udskrives / udskrives ikke; **Only in boxes** — Kun
+  i bokse; *Shown / Not shown* (navnet) — Vises / Vises ikke. Hvor det er farven
+  på papiret, der tales om: trykke, trykt
+- **box** — boks (boksen, bokse): *text box* — tekstboks; *image box* —
+  billedboks; *element box* — elementboks; *contains* — indeholder
+- **running text** — løbende tekst; *Main text* — Hovedtekst
+- **Loose elements** — Løse elementer; *New texts in* — Nye tekster i
+- **field** — felt (feltet, felter); **count** — løbenummer; **number** — nummer
+  (nummeret, numre); **page number** — sidetal. *Chapter name* — Kapitel, navn;
+  *Chapter number* — Kapitel, nummer
+- **target** — mål (målet, mål); *Cross-reference target* — Mål for
+  krydshenvisning
+- **numbering** — nummerering (nummereringen, nummereringer); *saved numberings* —
+  gemte nummereringer; *passage* — passage; *turned off / on* — slået fra / til;
+  *begin again* — begynd forfra; *counted* — tælles med; *numbered* — nummereret
+- **annotation** — bemærkning, som før; **margin note** — marginnote; **remark**
+  (det, der er at vide om siderne) — anmærkning
+- **adjust** — justere; *Fix / Fixed* — Fasthold / Fastholdt; *Reset* — Nulstil;
+  *applies to* — gælder for; *only here* — kun her; *from here on* — herfra og
+  frem
+- **style** (af tekst på siderne) — typografi (typografien, typografier), som
+  dansk Word og LibreOffice siger; *Text style* — Teksttypografi. *Stil* er
+  stadig kun referencestilen.
+- **level** — niveau; **choice / option** — valg / mulighed
+- **design** (af sider) — design (designet, designs)
+- **space, room** (på siderne) — luft; mellem to ord: mellemrum; **distance** —
+  afstand; **position, placement** — placering
+- **justification** — udslutning; *justified* — lige margener; *alignment* —
+  justering
+- **hyphenation** — orddeling; **kerning** — knibning; **ligature** — ligatur;
+  **tracking, letterspacing** — spatiering; **drop cap** — uncial;
+  **small capitals / all capitals** — kapitæler / versaler; **lining / old-style
+  figures** — versaltal / minuskeltal; **swashes** — svungne bogstaver
+- **baseline grid** — grundlinjegitter; **bleed** — beskæringstillæg; **crop
+  marks** — skæremærker; **fold / fold marks** — fals / falsemærker; **spine** —
+  ryg; *spine width* — rygbredde; **facing pages** — modstående sider;
+  **booklet** — hæfte; **panel** (af en folder eller et omslag) — panel
+- **header / footer** — sidehoved / sidefod; **running head** — klummetitel;
+  **heading in the line** (*run-in*) — overskrift i linjen; **pull quote** —
+  udhævet citat
+- **spot colour** — staffagefarve; **inks** — trykfarver; **overprint /
+  knockout** — overtryk / udsparing (overtrykkes / udspares); **output profile** —
+  outputprofil; **printing press** — trykpresse; **coated / uncoated paper** —
+  bestrøget / ubestrøget papir; **gradient, shading** — farveforløb; **opacity** —
+  opacitet
+- **columns** — spalter på en side, kolonner i en tabel; *header row* —
+  overskriftsrække; *banded rows* — stribede rækker
+- **tie** (to steder i to tekster, der skal stå på samme side) — binding
+  (bindingen, bindinger); som knap: Bind, og *Untie* — Løsn; *in step with* — i
+  takt med
+- **line** (tegnet på en side) — linje, som *line* er ét ord på engelsk
+- **Custom** — Brugerdefineret; **Dismiss** — Luk; **No matches** — Intet fundet
+- **Members / Owner** (af et delt dokument) — Deltagere / Ejer
+- **reference manager** — referenceprogram; **metadata** — metadata;
+  **affiliation** — tilhørsforhold
+- **document types**: faglitteratur, lærebog, billedbog, magasin, plakat, folder,
+  bogomslag
+- Hvor engelsk sætter *each* eller *every* foran det, skribenten kalder et
+  niveau, vælges *hver* eller *hvert* efter ordet (levels-again-in,
+  pages-numbers-hold-every, pages-design-first-of-every); andre ord af intetkøn
+  kan føjes til der. Et navn med æ, ø, å eller é kan ikke stå som et valg i
+  Fluent.
 
 ## Navne, der ikke oversættes
 

@@ -21,7 +21,7 @@ credits-group-programs = Programmer, Glaukopis arbejder sammen med, hvor de er i
 credits-group-icons = Ikoner
 credits-group-owl = Uglen
 credits-group-lookup = Hvor referencer slås op
-credits-lookup-about = DOI'er hos doi.org, Crossref og DataCite; bøger i K10plus og i katalogerne fra de norske forskningsbiblioteker, Deutsche Nationalbibliothek og Library of Congress; preprints hos arXiv; medicinsk litteratur hos PubMed. Kun det, du skriver i opslaget, sendes til dem.
+credits-lookup-about = DOI’er hos doi.org, Crossref og DataCite; bøger i K10plus og i katalogerne fra de norske forskningsbiblioteker, Deutsche Nationalbibliothek og Library of Congress; preprints hos arXiv; medicinsk litteratur hos PubMed. Kun det, du skriver i opslaget, sendes til dem.
 
 ## What each is to Glaukopis
 

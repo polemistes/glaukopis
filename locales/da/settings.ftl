@@ -28,7 +28,7 @@ settings-own-gold = Anden accent
 settings-own-begin = Begynd fra
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Svært at læse: blækket står { $ink } til 1 mod papiret og accenten { $accent } til 1; 4,5 og 3 eller mere læses godt.
-settings-text-size = Tekststørrelse i redigeringen
+settings-text-size = Tekststørrelse i teksteditoren
 settings-editor-font = Skrift i teksteditoren
 settings-editor-font-default = Som grænsefladen (Literata)
 # How the text of a document shows how deep each element stands: on the screen only.

@@ -19,7 +19,7 @@ ocr-no-pages = »{ $file }« har ingen sider.
 ocr-locked = »{ $file }« er låst med en adgangskode, og dens sider kan ikke tegnes.
 ocr-unreadable = »{ $file }« kunne ikke læses som PDF. Den kan være beskadiget.
 ocr-page-not-drawn = Side { $page } kunne ikke tegnes.
-ocr-no-such-page = PDF'en har ingen side { $page }: den har { $pages }.
+ocr-no-such-page = PDF’en har ingen side { $page }: den har { $pages }.
 ocr-reading-gone = Læsningen er ikke længere gemt: læs filen igen.
 ocr-picture-unreadable = Billedet kunne ikke læses: { $message }
 ocr-not-made = Tesseract lavede ikke { $path }.
@@ -33,7 +33,7 @@ ocr-child-not-started = »{ $file }« kunne ikke læses, da ingen proces kunne s
 ## Making a PDF searchable.
 
 ocr-searchable-locked = PDF’en er låst og kan ikke gøres søgbar. Dens tekst kan stadig hentes ind i et dokument som elementer.
-ocr-searchable-unreadable = PDF'en kunne ikke gøres søgbar: { $message }
+ocr-searchable-unreadable = PDF’en kunne ikke gøres søgbar: { $message }
 ocr-not-whole = det, der blev lavet, kunne ikke læses helt tilbage og blev ikke gemt.
 
 ## What the one who reads a PDF should know, before the elements are made.
@@ -56,9 +56,9 @@ ocr-remark-counts = { $read ->
     [one] Én side læst af Tesseract
    *[other] { $read } sider læst af Tesseract
 }, { $taken ->
-    [0] ingen taget fra PDF'ens egen tekst
-    [one] én taget fra PDF'ens egen tekst
-   *[other] { $taken } taget fra PDF'ens egen tekst
+    [0] ingen taget fra PDF’ens egen tekst
+    [one] én taget fra PDF’ens egen tekst
+   *[other] { $taken } taget fra PDF’ens egen tekst
 } og { $failed ->
     [0] ingen, der ikke kunne læses.
     [one] én, der ikke kunne læses.

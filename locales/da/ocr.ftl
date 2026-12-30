@@ -11,7 +11,7 @@ ocr-looking = Ser på { $file }…
 ocr-about-picture = Teksten læses fra billedet.
 # Where the pages of a PDF are pictures of too few dots to the inch to be read well.
 ocr-low-resolution = Siderne er billeder med { $dpi } punkter pr. tomme: for få til, at deres bogstaver kan læses godt, hvad der end vælges.
-ocr-low-resolution-text = At læse dem igen gør ikke den tekst, PDF'en har, bedre.
+ocr-low-resolution-text = At læse dem igen gør ikke den tekst, PDF’en har, bedre.
 
 ocr-trying = Læser side { $page }…
 ocr-tried-nothing = Der blev ikke læst nogen tekst på side { $label }.
@@ -58,12 +58,12 @@ ocr-language-vertical = { $language }, lodret
 ## A PDF of the library made searchable
 
 ocr-searchable-button = Gør søgbar…
-ocr-searchable-title = Gør PDF'en søgbar
+ocr-searchable-title = Gør PDF’en søgbar
 ocr-searchable-damaged = PDF’en kunne ikke skilles ad for at blive ændret: den kan være beskadiget. Dens tekst kan stadig hentes ind i et dokument som elementer.
 ocr-searchable-make = Gør søgbar
 ocr-searchable-done = { $count ->
-    [one] PDF'en er søgbar: én side blev læst
-   *[other] PDF'en er søgbar: { $count } sider blev læst
+    [one] PDF’en er søgbar: én side blev læst
+   *[other] PDF’en er søgbar: { $count } sider blev læst
 }
 ocr-searchable-failed = { $count ->
     [one] Én side kunne ikke læses.
@@ -125,8 +125,8 @@ ocr-text-page-none = Ingen tekst på denne side: den læses fra et billede af de
 ocr-text-rest-failed = Siderne efter disse kunne ikke læses.
 ocr-searchable-make-readable = Gør læsbar
 ocr-searchable-readable-done = { $count ->
-    [one] PDF'ens tekst er læsbar nu: én skrift fik sine bogstaver
-   *[other] PDF'ens tekst er læsbar nu: { $count } skrifter fik deres bogstaver
+    [one] PDF’ens tekst er læsbar nu: én skrift fik sine bogstaver
+   *[other] PDF’ens tekst er læsbar nu: { $count } skrifter fik deres bogstaver
 }
 
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
@@ -264,16 +264,16 @@ ocr-trial-use = Brug disse indstillinger
 
 # The line over the strip of pages says what each page gets: the text the PDF has, or what Tesseract reads.
 ocr-pages-said-pdf = { $pages ->
-    [one] Siden tager den tekst, PDF'en har.
-   *[other] Alle { $pages } sider tager den tekst, PDF'en har.
+    [one] Siden tager den tekst, PDF’en har.
+   *[other] Alle { $pages } sider tager den tekst, PDF’en har.
 }
 ocr-pages-said-read = { $pages ->
     [one] Siden læses med Tesseract.
    *[other] Alle { $pages } sider læses med Tesseract.
 }
 ocr-pages-said-both = { $pdf ->
-    [one] Én side tager den tekst, PDF'en har;
-   *[other] { $pdf } sider tager den tekst, PDF'en har;
+    [one] Én side tager den tekst, PDF’en har;
+   *[other] { $pdf } sider tager den tekst, PDF’en har;
 } { $read ->
     [one] én læses med Tesseract.
    *[other] { $read } læses med Tesseract.
@@ -284,8 +284,8 @@ ocr-pages-said-unreadable = { $pages ->
    *[other] Ingen af de { $pages } sider kan læses: Tesseract er ikke installeret.
 }
 ocr-pages-said-both-unreadable = { $pdf ->
-    [one] Én side tager den tekst, PDF'en har;
-   *[other] { $pdf } sider tager den tekst, PDF'en har;
+    [one] Én side tager den tekst, PDF’en har;
+   *[other] { $pdf } sider tager den tekst, PDF’en har;
 } { $read ->
     [one] én kan ikke læses uden Tesseract.
    *[other] { $read } kan ikke læses uden Tesseract.
@@ -304,8 +304,8 @@ ocr-pages-selection = { $count ->
    *[other] siderne { $pages }
 }
 ocr-pages-all = Alle sider
-ocr-pages-pdf = PDF'ens tekst
-ocr-pages-pdf-hint = Disse sider tager den tekst, PDF'en har. Sider uden tekst læses alligevel.
+ocr-pages-pdf = PDF’ens tekst
+ocr-pages-pdf-hint = Disse sider tager den tekst, PDF’en har. Sider uden tekst læses alligevel.
 ocr-pages-read = Læs med Tesseract
 ocr-pages-read-hint = Disse sider læses på ny ud fra billeder af dem, hvilken tekst de end har.
 ocr-pages-decide = Afgør efter tekstens kvalitet
@@ -314,7 +314,7 @@ ocr-pages-decide-hint = Side for side: tekst, der læses som tekst, tages; tekst
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Læses
-ocr-strip-source-pdf-hint = Tager den tekst, PDF'en har.
+ocr-strip-source-pdf-hint = Tager den tekst, PDF’en har.
 ocr-strip-source-read-hint = Læses med Tesseract.
 ocr-strip-poor = Ulæselig tekst
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.

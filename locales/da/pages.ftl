@@ -617,7 +617,7 @@ pages-left-over-others = { $count ->
 pages-told-larger = Gør boksen større
 pages-told-smaller-text = Gør teksten mindre
 # Leaves what is told as it is: the words go, and the mark stays.
-pages-told-leave = Afvis
+pages-told-leave = Luk
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Overskriften »{ $name }« står nu alene, med sin tekst på næste side.
 # The same, of a paragraph that is to stand with the next and is no heading.

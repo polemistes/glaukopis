@@ -76,7 +76,7 @@ files-filters-on = { $count ->
 }
 files-filter-kind = Type
 files-filter-all = Alle typer
-files-filter-pdf = PDF'er
+files-filter-pdf = PDF’er
 files-filter-picture = Billeder
 files-filter-document = Tekstfiler
 files-filter-font = Skrifter
@@ -98,7 +98,7 @@ files-sort-newest = Nyeste først
 files-sort-oldest = Ældste først
 files-sort-largest = Største først
 files-sort-smallest = Mindste først
-files-sort-pdfs-first = PDF'er først
+files-sort-pdfs-first = PDF’er først
 files-sort-others-first = Andre filer først
 
 ## The list.
@@ -652,7 +652,7 @@ files-without-on-pages = { $count ->
 }
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = Et billede på { $width } × { $height }
-files-without-signed = PDF'en er signeret; kopien er det ikke.
+files-without-signed = PDF’en er signeret; kopien er det ikke.
 files-without-filled = Udfyldte værdier fjernes sammen med formularerne.
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = Omtrent { $before } → { $after }
@@ -682,7 +682,7 @@ files-many-undone = { $count ->
    *[other] De { $count } filer, der blev lavet, er fjernet
 }
 files-many-undo-failed = De filer, der blev lavet, kunne ikke fjernes
-files-smaller-many-title = Gør { $count } PDF'er mindre
+files-smaller-many-title = Gør { $count } PDF’er mindre
 # While what each comes to is found, one file after another.
 files-smaller-many-trying = Prøver { $done } af { $count }: { $name }
 # What one file comes to: its size now, and about what it will be.
@@ -702,7 +702,7 @@ files-smaller-many-sum = { $count ->
 files-smaller-many-go = Gør mindre ({ $count })
 files-smaller-many-unread = Det, filerne bliver til, kunne ikke findes
 # In the line at the foot of the window, while they are made.
-files-smaller-many-working = Gør { $count } PDF'er mindre…
+files-smaller-many-working = Gør { $count } PDF’er mindre…
 files-smaller-many-progress = Gør mindre, { $done } af { $count }: { $name }
 # The message when they are made: how many, and their sizes together before and after.
 files-smaller-many-made = { $count ->
@@ -719,7 +719,7 @@ files-smaller-many-not-made = { $count ->
 }
 files-smaller-many-nothing = Intet kunne gøres mindre
 files-smaller-many-failed = Filerne kunne ikke gøres mindre
-files-without-many-title = Kopier af { $count } PDF'er uden…
+files-without-many-title = Kopier af { $count } PDF’er uden…
 # While what each file holds is read, one file after another.
 files-without-many-reading = Læser { $done } af { $count }: { $name }
 # After how many of a kind there are, over many files: in how many files.

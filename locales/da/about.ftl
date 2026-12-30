@@ -82,7 +82,7 @@ about-role-other = Andet
 # Grey in that field: what the contributor did, in the writer's own words.
 about-role = Rolle
 # The same field, told to those who cannot see it.
-about-contributor-called = Bidragyder { $number }s rolle med dine egne ord
+about-contributor-called = Rolle for bidragyder { $number } med dine egne ord
 about-contributor-name = Navn på bidragyder { $number }
 about-contributor-affiliation = Tilhørsforhold for bidragyder { $number }
 about-contributor-email = E-mail for bidragyder { $number }

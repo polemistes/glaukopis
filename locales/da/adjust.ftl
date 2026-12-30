@@ -35,7 +35,7 @@ adjust-most = Mest
 adjust-as-the-rest = Som resten
 adjust-as-the-text = Som teksten
 adjust-as-the-document = Som dokumentet
-adjust-as-it-is = Som det falder
+adjust-as-it-is = Som det kommer
 adjust-any-number = Ubegrænset
 
 ## The groups.
