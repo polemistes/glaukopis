@@ -619,7 +619,7 @@ pages-told-past = { $what ->
    *[text] Den här texten
 } får inte plats på någon sida, och står utanför sidans nederkant.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = Huvudet och den första raden i den här tabellen, som är vriden på sidan, är högre än sidan är bred, och står utanför dess sidkant.
+pages-told-past-turned = Rubrikraden och den första raden i den här tabellen, som är vriden på sidan, är högre än sidan är bred, och står utanför dess kant.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = Den här ekvationen är bredare än sin ruta, och står utanför dess sida.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.

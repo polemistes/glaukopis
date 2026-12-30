@@ -7,7 +7,7 @@ förklaras i `locales/GLOSSARY.md`. Samma ord används i varje fil.
 
 Programmet säger **du** till skribenten, som svensk programvara gör, och
 tilltalar bara där det behövs. Kommandon står i imperativ (*Spara*,
-*Ta bort*, *Gå med i projektet*), rubriker och tillstånd i substantiv
+*Ta bort*, *Gå med i dokumentet*), rubriker och tillstånd i substantiv
 eller particip (*Sparat*, *Ändrad { $ago }*). Programmet själv säger inte
 ”jag”.
 
@@ -19,92 +19,73 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Arbetet
 
-- **project** — projekt (projektet, projekten); ett projekt är ett enda
-  träd av element, och det översta elementet bär projektets namn
-- **tree** — träd (trädet): ett projekts element, det ena under det andra
-- **map** — karta (kartan); kartan är också dokumentet som växer fram.
-  Varje element kan *öppnas som karta* (*Öppna som karta*), och man *går
-  upp* till elementet ovanför (*Upp till ”…”*).
-- **the owl map**, **the map of the projects** — ugglekartan; kartan över
-  projekten (startsidan med alla projekt ritade runt ugglan, mapparna som
-  etiketter). Knappen heter *Karta*. Ugglekartan är borttagen; *A project
-  of all the projects* = Ett projekt av alla projekt.
-- **element** — element (elementet, elementen); varje element kan skrivas
-  ut som ett dokument
-- **the centre** — mitten (kartans mitt)
+- **document** — dokument (dokumentet, dokumenten): ett arbete, en bok, en
+  artikel, en avhandling; ett enda träd av element, och det översta elementet
+  bär dokumentets namn. Till 0.3.3 hette det *projekt* (engelskans
+  *project*), och det sägs inte längre. En fil är aldrig ett dokument: det som
+  hämtas in och det som exporteras är *en fil*. **document file** —
+  dokumentfil; **Glaukopis file** — Glaukopis-fil.
+- **tree** — träd (trädet): ett dokuments element, det ena under det andra
+- **map** — sägs inte längre: vyn heter *diagrammet*, och det som görs är ett
+  *dokument* eller ett *element*. Bara **mind map**, en fil från ett annat
+  program, heter något med karta: *tankekarta*.
+- **element** — element (elementet, elementen). Man *går upp* till elementet
+  ovanför (*Upp till ”…”*).
+- **typeset** — bryta om, brytas om (som *Ombrytning* förut); **Typeset from
+  here** — *Bryt om härifrån*, i menyn och som tecken vid elementet; **what is
+  typeset** — det som bryts om. *Setting the pages…* = Bryter om sidorna….
+  Om typsnitt och enskilda ord sägs *sätta* (*satt i*, *sätts i*).
+- **printed**, **not printed** — skrivs ut, skrivs inte ut (aldrig *utelämnas
+  ur dokumentet*)
+- **the centre** — mitten (diagrammets mitt)
 - **the diagram** — diagrammet
-- **the text** — texten; *text mode* = textläget
+- **the text** — texten; *text mode*, *the text view* = textläget
 - **passage** — passage (passagen); oftast ”det markerade”
-- **kind** — slag (slaget, slagen): ett slag av element, ett slags
-  stycke, ett slag av ord. Aldrig ”typ”, aldrig ”stil”.
+- **kind** — slag (slaget, slagen): bara ett slags stycke och ett slag av ord
+  (*Slag av stycke*, *Slag av ord*). Ett element är en *del* och kan ha en
+  *etikett*; en fil och en referens har en *typ*. Aldrig ”stil”.
+- **type** — typ: *Filtyp*, en referens *Typ*; **document type** —
+  dokumenttyp. Aldrig *mall*.
+- **label** (av ett element: ett eget namn och en färg) — etikett (etiketten,
+  etiketter); till 0.3.3 *slag av element*
+- **text file** — textfil (textfilen, textfiler), aldrig *dokument*
 - **look** — utseende (utseendet): hur ett dokuments sidor ser ut, med
-  marginaler, typsnitt, rubriker, noter och slagens utseenden; också
-  panelen *Utseende*. Engelskan säger *Look* som ett namn utan artikel
-  (*From Look*, *Look decides how deep*), och det gör svenskan också:
-  *Från Utseende*, *Utseende avgör hur djupt*, *under Delar i Utseende*.
-- **layout** — sägs inte längre i gränssnittet (sedan 0.3.0): det som hette
-  layout heter *utseende*, och det som en layout bestod av hör till
-  *dokumenttypen*. Kvar finns bara textigenkänningens *sidans layout*
-  (*Layout of the page*, hur Tesseract delar upp en sida) och kärnans
-  *layout* i core-export-format-… (engelskans *format*), som väntar på ett
-  beslut.
+  marginaler, typsnitt, rubriker, noter och slagens utseenden
+- **layout** — sägs inte i gränssnittet; bara textigenkänningens *sidans
+  layout* (hur Tesseract delar upp en sida)
 - **format** — format, bara om filformat (Word, PDF, LaTeX): *filformat*.
-  Till 2026-10-18 stod ”format” här också för layouten; det är rättat
-  där engelskan har ändrats.
-- **template** — sägs inte längre (sedan 0.3.0): det som hette mall heter
-  *dokumenttyp* (se nedan): vad ett dokument av ett slag består av, vilka
-  delar det har och i vilken ordning, vilka slag det har till hands, vilket
-  utseende och vilken referensstil det har med sig, vad det kräver och
-  vilka filer det blir. ”Tidskriftsartikel” är en dokumenttyp. En
-  dokumenttyp väljs i ett elements dokumentegenskaper och ärvs nedåt i
-  trädet. *To put in hand* = ha till hands, ta fram.
-- **document settings** — dokumentinställningar (fönstret
-  *Dokumentinställningar*; i elementets meny *Dokumentinställningar…*):
-  dokumenttypen, uppgifterna, delarna, utseendet, språket och checklistan
-- **details** — uppgifter (dokumentets uppgifter: titel, författare,
-  datum, nyckelord, identifierare)
-- **part** — del (delen, delar, delarna): ett slag av element som har en
-  plats i dokumentet, som sammanfattningen, en dedikation, ett appendix,
-  omslaget. Platserna: **front matter** — inledande delar; **back
-  matter** — avslutande delar; **the cover** — omslaget. *Appendix*
-  heter appendix, inte bilaga (som är det som bifogas en referens);
-  *glossary* heter ordförklaringar, inte ordlista (som är stavningens).
-  *Preface* (författarens eget) heter förord, *foreword* (av någon annan)
-  företal, så att de två slagen hålls isär.
-- **the Look panel** — Utseende: panelen bredvid förhandsvisningen där
-  dokumentets utseende ställs in (*Öppna Utseende*). Den följer sidan
-  uppifrån och ner.
-- **what you are writing** — vad du skriver (*Vad skriver du?*): knappen
-  över förhandsvisningen som säger vad dokumentet är (ett vanligt
-  dokument, en tidskriftsartikel, en avhandling…), alltså elementets dokumenttyp;
-  **the chooser** — väljaren (väljaren av vad du skriver)
-- **About this document** — Om det här dokumentet: fönstret med ett
-  elements dokumentinställningar (uppgifterna, språket, checklistan);
-  sedan 2026-10-24 *Dokumentegenskaper* (se nedan)
-- **chip** — etikett (etiketten): den lilla lappen vid sidans kant som
-  säger vad en rad i förhandsvisningen är och öppnar Utseende vid den.
-  *Name the lines of the page* = visa vad sidans rader är.
-- **running head** — kolumntitel (kolumntiteln), som i svensk typografi;
-  **header** / **footer** — sidhuvud / sidfot, med platserna vänster,
-  mitten och höger, på första sidan och på de övriga
+  *Format* om hur ett nummer ser ut = Formatering, om hur det skrivs (1, i, a)
+  = Talformat.
+- **Document properties** — Dokumentegenskaper; för ett element i dokumentet
+  **Properties** — Egenskaper
+- **details** — uppgifter (titel, författare, datum, nyckelord, identifierare)
+- **part** — del (delen, delar, delarna): vad ett element är i dokumentet, som
+  sammanfattningen, en dedikation, ett appendix, omslaget. Platserna: **front
+  matter** — inledande delar; **back matter** — avslutande delar; **the
+  cover** — omslaget. *Appendix* heter appendix (tryckt i ett dokument:
+  *Bilaga*); *glossary* heter ordförklaringar, inte ordlista (som är
+  stavningens). *Preface* (författarens eget) heter förord, *foreword* (av
+  någon annan) företal, så att de två hålls isär.
+- **title block** — titelblock (titelblocket), inte *titelsida*
+- **running head** — kolumntitel (kolumntiteln); **header** / **footer** —
+  sidhuvud / sidfot
 - **checklist** — checklista (checklistan): vad dokumenttypen kräver, mot det
-  texten och trädet har
-- **style** — stil, bara om referensstilen (referensstil). De stilar som
-  hittas i en PDF:s text (ocr.ftl) heter *textstilar*, för att inte blandas
-  ihop med referensstilen.
-- **document** — dokument (dokumentet)
+  texten och trädet har; **word limit** — ordgräns
+- **style** — om källhänvisningar *referensstil*; på sidorna *stil* (*Ny
+  stil…*, *Stilar*), och *textstil* för **text style**. De stilar som hittas i
+  en PDF:s text (ocr.ftl) heter också *textstilar*.
 - **the manuscript** — manuskriptet
-- **the preview** — förhandsvisningen
-- **export** — exportera, export: också ett projekt *exporteras*, som en
+- **export** — exportera, export: också ett dokument *exporteras*, som en
   fil, som Org eller som en tankekarta (*Exportera som en fil…*, ”…”
   *exporterades som Org*); aldrig *spara som*, som säger att det är
-  projektet.
-- **import** — importera: en projektfil, en Org-fil eller en tankekarta
-  *importeras* och blir ett nytt projekt (*Importera en projektfil…*,
-  *Projektfilen kunde inte importeras*); aldrig *öppna*, som säger att
-  man arbetar i filen.
-- **bring in** — hämta in (ett dokument hämtas in och blir en karta);
-  referenser *importeras* från Zotero
+  dokumentet.
+- **import** — importera: en Glaukopis-fil, en Org-fil eller en tankekarta
+  *importeras* och blir ett nytt dokument (*Importera en Glaukopis-fil…*);
+  aldrig *öppna*, som säger att man arbetar i filen. Referenser *importeras*
+  från Zotero.
+- **bring in** — hämta in (en fil hämtas in och blir ett dokument, eller
+  element i ett)
+- **convert** — konvertera
 
 ## Referenser och källhänvisningar
 
@@ -131,7 +112,7 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Ord och märkning
 
-- **foreign words** — främmande ord (ord på ett annat språk än kartans)
+- **foreign words** — främmande ord (ord på ett annat språk än dokumentets)
 - **title of a work** — verktitel
 - **term** — term
 - **mention** — omnämnande (ett ord talat om som ord, inom
@@ -142,25 +123,24 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Bilder, figurer, tabeller och formler
 
-- **picture** — bild (bilden)
-- **the store** — bildförrådet (förrådet); vyn i listen heter *Bilder*
-- **figure** — figur (figuren): en bild som står i en text, med bildtext
-  och nummer
-- **caption** — bildtext (till en figur), tabelltext (till en tabell)
+- **image** — bild (bilden), också där den står i en text
+- **figure** — figur (figuren): bara där en bildtext eller en förteckning
+  säger så (*Figur 1*, *Figurförteckning*)
+- **caption** — bildtext, tabelltext (till en tabell)
 - **pointer** — korshänvisning (”se figur 2”)
 - **table** — tabell (tabellen)
 - **formula** — formel (formeln); *equation* = ekvation
-- **placing** — placering (var en figur eller tabell står på sidan)
+- **placing** — placering (var en bild eller tabell står på sidan)
 
 ## Tid, kommentarer, historik
 
 - **timeline** — tidslinje (tidslinjen)
 - **when** — när (när ett element är; dess tid)
-- **comment** — kommentar (kommentaren); en tråd *avgörs* (settled)
+- **comment** — kommentar (kommentaren); en tråd *markeras som löst* (resolved)
 - **history** — historik (historiken)
 - **changes** / **review** — ändringar / granska, granskning
 - **sharing**, **working together** — delning, dela; samarbete; man
-  *går med i* ett delat projekt
+  *går med i* ett delat dokument
 
 ## Läsning och kontroll
 
@@ -194,14 +174,9 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Gränssnittet
 
-- **the rail** — listen (listen till vänster, med vyerna Projekt,
-  Bibliotek, Bilder, Inställningar)
-- **the panel at the side** — sidopanelen; sedan 2026-10-24 heter den
-  *dokumentpanelen* (se nedan)
-- **pane** — till 2026-10-24: rutan (den ena halvan när två kartor står
-  sida vid sida); den halvan heter nu en *sida* av fönstret, och *pane*
-  är en panel (se nedan)
-- **the palette** — paletten (kommandopaletten, Ctrl+K)
+- **side** — sida av fönstret; **pane** — panel; **the document pane** —
+  dokumentpanelen (se nedan)
+- **the palette** — paletten, som heter *Kommandon* (Ctrl+K)
 - **the writing tools** — skrivverktygen
 - **fold**, **fold away** — fälla ihop; **unfold** — fälla ut
 - **settings** — inställningar (inställningarna)
@@ -209,27 +184,25 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Fönstret och det nya i 0.2.5 (2026-10-24)
 
-- **the list** — projektlistan (*listan* där det är tydligt): trädet till
-  vänster över alla projekt och mappar. Inte ”listen”, som är listen med
-  vyerna; *the list at the left* = projektlistan till vänster.
-- **the start screen** — startskärmen: det som visas bredvid projektlistan
-  när inget projekt är öppet; *Last opened* = Senast öppnade
+- **the list** — dokumentlistan (*listan* där det är tydligt): trädet till
+  vänster över alla dokument och mappar; också *referenslistan* och *fillistan*,
+  som visas på samma plats; *the list at the left* = listan till vänster.
+- **the start screen** — startskärmen: det som visas bredvid dokumentlistan
+  när inget dokument är öppet; *Last opened* = Senast öppnade
 - **side** — sida (sidan, sidorna): fönstrets ena sida, med ett eget
-  projekt, sin sökväg överst och sin rad med ikoner (*Stäng den här
+  dokument, sin sökväg överst och sin rad med ikoner (*Stäng den här
   sidan*, *Byt plats på sidorna*). Där ordet kan läsas som dokumentets
   sidor, säg *fönstrets sidor*.
 - **the path** — sökvägen: raden överst på en sida, med mapparna,
-  projektet och elementen ner till det som visas (*Mer av sökvägen*)
+  dokumentet och elementen ner till det som visas (*Mer av sökvägen*)
 - **Split view** — Delad vy; knappen själv: *Dela upp*; *One at a time* =
   En i taget; *beside* = bredvid (*Öppna bredvid*, *Gå in bredvid*)
 - **enter** (ett element) — gå in (*Gå in*, *Gå in bredvid*), motsatsen
   till *gå upp*
-- **pane** — panel (panelen): **the typesetting pane** —
-  ombrytningspanelen; den och dess knapp heter *Ombrytning* (som
-  typografins ombrytning: texten satt i sidor); **the document pane** —
+- **pane** — panel (panelen): **the document pane** —
   dokumentpanelen, knappen *Dokument*
 - **zoom** — zoom (*Anpassa till bredden*, *{ $percent } %*); *larger
-  pages* = större sidor
+  pages* = Zooma in
 - **Document properties** — Dokumentegenskaper (fönstret, och
   *Dokumentegenskaper…* i elementets meny); ersätter *Om det här
   dokumentet*
@@ -289,7 +262,7 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 - **a file in a view**, **the viewer** — en fil i en vy; filvisningen:
   fönstrets ena sida visar en fil ur biblioteket, en PDF eller en bild, i
-  stället för en karta (*Visa filen*, *Visa ”…”*). Raden över filen säger
+  stället för ett dokument (*Visa filen*, *Visa ”…”*). Raden över filen säger
   *Sida 3 av 271*, med sidans tryckta nummer efter i parentes där det
   skiljer sig, *Gå till sida*, zoomen och knapparna. Messages talar om
   *filen*, aldrig om ”visaren”.
@@ -300,13 +273,13 @@ Page Down, piltangenterna. Pluralformer: one, other.
 - **zoom** — zoom, som förut: *Anpassa till bredden* (= *As wide as the
   view*, samma ord som i ombrytningspanelen), *Hela bilden i vyn*,
   *{ $percent } %* med mellanrum, *Zoom, i procent*, *Välj zoom*
-- **tab**, **the tabs of a project** — flik (fliken, flikar, flikarna);
-  projektets flikar: filer ur biblioteket som ett projekt har uppslagna,
+- **tab**, **the tabs of a document** — flik (fliken, flikar, flikarna);
+  dokumentets flikar: filer ur biblioteket som ett dokument har uppslagna,
   var och en på sitt ställe (*Flikar*, *Flikarna i { $name }*, *Flikens
   meny*, *Stäng fliken*, *Stäng de andra flikarna*, *Öppna igen i en ny
-  flik*, *Inte längre i biblioteket*). *Add to a project's tabs…* = Lägg
-  till i ett projekts flikar…; *The project's tabs* (Delad vy) =
-  Projektets flikar; *Added to the tabs of X* = Lades till bland flikarna
+  flik*, *Inte längre i biblioteket*). *Add to a document's tabs…* = Lägg
+  till i ett dokuments flikar…; *The document's tabs* (Delad vy) =
+  Dokumentets flikar; *Added to the tabs of X* = Lades till bland flikarna
   i X. Samma ord som fliken *Lösa hänvisningar*.
 - **bookmark** — bokmärke (bokmärket, bokmärken): ett ställe i en fil, en
   sida, som sparas med filen i biblioteket. *Mark this place* = Sätt ett
@@ -338,8 +311,8 @@ Page Down, piltangenterna. Pluralformer: one, other.
   *Medelstora*, *Stora*); *this kind of file is not shown small* = det här
   slaget av fil visas inte i miniatyr; *Include subfolders* = Ta med
   undermappar; *By kind* = Efter slag
-- **Used in** — Används i (*En figur i { $project }*, *En figur i { $count }
-  projekt*, *Används inte än*)
+- **Used in** — Används i (*En bild i { $project }*, *En bild i { $count }
+  dokument*, *Används inte än*)
 - **Made from** — Kopia av: står före namnet på filen en kopia gjordes av
   (redigerad, förminskad eller gjord för att bli figur). Inte ”Gjord av”,
   som i found.ftl betyder *gjord av Zotero*, upphovet. **Copies made from
@@ -352,16 +325,15 @@ Page Down, piltangenterna. Pluralformer: one, other.
   = Namnge efter referensen, *Name by their references* = Namnge efter
   referenserna
 - **the folder Images** — mappen *Bilder* (dit det gamla bildförrådets
-  bilder lades); det tredje valet bland bilderna vid ett projekt heter
+  bilder lades); det tredje valet bland bilderna vid ett dokument heter
   *Bibliotek*
 - **mind map** — tankekarta (tankekartan, tankekartor): en fil från
-  **Freeplane**, **FreeMind** eller **XMind**, som öppnas som ett projekt
-  (*Öppna en tankekarta…*) eller som ett projekt sparas som (*Spara som
+  **Freeplane**, **FreeMind** eller **XMind**, som importeras som ett dokument
+  (*Importera en tankekarta…*) eller som ett dokument exporteras som (*Exportera som
   en tankekarta…*; Freeplane och FreeMind, XMind eller **OPML**).
-  Programmens namn översätts inte. Programmets egna kartor heter *karta*
-  som förut.
+  Programmens namn översätts inte.
 - **left out** — utelämnad; *was left out* = utelämnades (*En del av det
-  tankekartan rymmer har ingen plats i ett projekt, och utelämnades:*).
+  tankekartan rymmer har ingen plats i ett dokument, och utelämnades:*).
   Det som utelämnas: **images** — bilder (bildfiler); **pictures in
   texts** — bilder i texter (bildtexten behölls); **clouds** — moln;
   **summaries** — sammanfattningar (Freeplanes och XMinds egna; inte
@@ -389,12 +361,12 @@ Page Down, piltangenterna. Pluralformer: one, other.
 ## Chatten, associationernas pilar och utskrift från raden (2026-11-13)
 
 - **chat** — chatt (chatten): en flik i dokumentpanelen, bredvid
-  Kommentarer, där de som delar ett projekt skriver korta meddelanden till
+  Kommentarer, där de som delar ett dokument skriver korta meddelanden till
   varandra. *Chatt* är det vanliga svenska ordet (SAOL stavar det så) och
   det som svensk programvara använder; *samtal* låter som ett telefonsamtal.
 - **message** — meddelande (meddelandet, meddelanden); *Skriv ett
   meddelande*, *Skicka*; den som skrev utan namn är *Någon*
-- **the conversation** — konversationen: alla meddelanden i ett projekts
+- **the conversation** — konversationen: alla meddelanden i ett dokuments
   chatt (*Radera konversationen*), som i svenska chattprogram
 - **arrow** (av en association) — pil (pilen): *Pil* med *Ingen*,
   *Till ”…”* och *Åt båda hållen*; **colour** — färg (*Färg*, *Ingen*).
@@ -406,14 +378,14 @@ Page Down, piltangenterna. Pluralformer: one, other.
 
 ## Sökning, listorna i dokumentpanelen och nya versioner (2026-11-14)
 
-- **view** (för en sida av ett projektfönster) — vy (vyn): *Stäng vyn*
+- **view** (för en sida av ett dokumentfönster) — vy (vyn): *Stäng vyn*
   (×:et på en sida, tidigare *Stäng den här sidan*), som *Delad vy*.
 - **Cited** / **Used** / **All** (omkopplaren i listorna över referenser
   och bilder i dokumentpanelen) — *Hänvisade till* / *Använda* / *Alla*;
   *Alla* passar bredvid både referenser och bilder.
 - **What is searched** — *Vad det söks i* (menyn bakom förstoringsglaset i
-  projektlistans fält); *Search the last project* = *Sök i det senaste
-  projektet*.
+  dokumentlistans fält); *Search the last document* = *Sök i det senaste
+  dokumentet*.
 - **Download page** — *Nedladdningssidan* (webbsidan installationsfilerna
   hämtas från); *Tell me when a new version is out* = *Säg till när en ny
   version finns*; *is out* = *är ute*.
@@ -444,11 +416,11 @@ program som hämtas in (*Importera anteckningar…*).
   biblioteket (*Dina anteckningar*), och en not vid sidans fot heter *not*
   som förut; de blandas inte ihop med en snutt.
 - **box** — sägs inte längre (sedan 0.3.1): engelskan säger *folder*, och
-  svenskan *mapp* (mappen, mappar): snuttarna ligger i mappar, som projekten i
+  svenskan *mapp* (mappen, mappar): snuttarna ligger i mappar, som dokumenten i
   listan. Förut *låda*. Aldrig *ruta*, som är hur ett element ritas i
   diagrammet. **Unsorted** — Osorterat (den första mappen).
 - **stack** — **bunt** (bunten, buntar, buntarna): snuttar i ordning, med
-  buntar i sig, som går in i en karta som element. *Bunta ihop* gör en
+  buntar i sig, som går in i ett dokument som element. *Bunta ihop* gör en
   (*Stack*, kommandot), *Ta isär* löser upp den (*Take apart*), *Fäll
   ihop* och *Fäll ut* visar den tät eller öppen. Aldrig *samling*, som är
   bibliotekets *collection*, och aldrig *hög* (som också är *Hög
@@ -472,7 +444,7 @@ program som hämtas in (*Importera anteckningar…*).
 - **source** — källa (källan, källor): en webbsida, en referens, en fil
   eller *Annat*. **Not looked at** — Inte tittad på.
 - **Join** — Slå ihop; **Divide** — Dela (som *Dela cellen* i tabeller;
-  *Dela* betyder också att dela ett projekt med andra, men saxen i
+  *Dela* betyder också att dela ett dokument med andra, men saxen i
   snuttens rad gör det tydligt). *Dela upp* är Delad vy.
 - **Starting texts** — Starttexter. **To Snippets** — Till
   Snuttar. **Snippets from outside come here** — Snuttar utifrån kommer
@@ -501,7 +473,7 @@ program som hämtas in (*Importera anteckningar…*).
   Färgerna i formaterad text: Svart, Grå, Röd, Orange, Grön, Blå, Lila, Brun.
 - **Clear the snippet** — Töm snutten (knappen i snuttens eget
   fönster).
-- **Later** (en version av Glaukopis som skrev i ett projekt eller i
+- **Later** (en version av Glaukopis som skrev i ett dokument eller i
   Snuttar, som den som kör inte kan öppna) — *senare version*
   (*skrevs av en senare version av Glaukopis*, *Uppdatera Glaukopis för att
   öppna det*), som core-projectfile-later.
@@ -524,11 +496,11 @@ program som hämtas in (*Importera anteckningar…*).
   synkroniserar* eller *synkroniseringen*, och gränssnittet säger det aldrig.
 - **code** (för att gå med) — kod (koden); *Join with a code* = *Gå med via
   en kod* (för att inte säga *med* två gånger); knappen *Join* = *Gå med*,
-  som i delade projekt. Koden *återkallas* (*withdrawn*), som en inbjudan.
+  som i delade dokument. Koden *återkallas* (*withdrawn*), som en inbjudan.
 - **Update is needed for synchronization** — Uppdatering behövs för
   synkronisering.
 - **written in on two devices while they were apart** — skrevs i på två
-  enheter medan de inte var i kontakt med varandra (*skriva i* ett projekt,
+  enheter medan de inte var i kontakt med varandra (*skriva i* ett dokument,
   som i *skrevs av en senare version*); *the devices met* = enheterna
   möttes (stället i granskningen: *Sedan ”enheterna möttes”*).
 - **the phone's page** (phone.ftl) — *Photograph* = Ta foto (som kamerans
@@ -598,9 +570,78 @@ program som hämtas in (*Importera anteckningar…*).
   *Sätt tillbaka i fönstret*; fönstrets titel *Ombrytning · …*.
 - **where things came from** — varifrån saker kom (*Ta med varifrån saker
   kom*), vad en källa och det som är känt om den säger; **Copied** (att ett
-  element kopierats från ett annat projekt) — Kopierad.
-- **earlier versions** (av ett projekt som en nyare version uppdaterat vid
+  element kopierats från ett annat dokument) — Kopierad.
+- **earlier versions** (av ett dokument som en nyare version uppdaterat vid
   första starten) — tidigare versioner, som i historiken.
+
+## Inkorgen, ytorna och sidorna (0.4.0, 2026-12-30)
+
+Där det som står ovan säger något annat gäller det som står här.
+
+- **Inbox** — **Inkorg**, med stor bokstav, som i e-postprogrammen: mappen
+  heter *Inkorg*, och i en mening *Inkorgen* (*Lades till i Inkorgen*, *Till
+  Inkorgen*). **Receive here** — Ta emot här; **Receives** — Tar emot.
+- **Quick document** — Snabbdokument (som Snabbanteckningar)
+- **surface** — yta (ytan, ytor); **card** — kort; **Expand** / **Collapse** —
+  Fäll ut / Fäll ihop; **Gather** — Samla
+- **Snippets**, **snippet**, **stack** — Snuttar, snutt, bunt: bara om det som
+  tidigare versioner höll, när det konverteras
+- **among your references** / **your files** — bland dina referenser / filer;
+  gränssnittet säger knappt *biblioteket* längre. **reference manager** —
+  referenshanterare; **citation key** — hänvisningsnyckel; **metadata** —
+  metadata; **sources and metadata** — källor och metadata
+- **Keyboard shortcuts** — Kortkommandon; **Commands** — Kommandon; **Zoom
+  in** / **Zoom out** — Zooma in / Zooma ut; **Fit width** — Anpassa till
+  bredden; **Duplicate** — Duplicera; **Merge** — Slå ihop; **location** (av
+  ett program) — Sökväg till …
+- **Resolve** (en kommentar) — Markera som löst; **Resolved** — Lösta;
+  **Reopen** — Öppna igen
+- **the pages** — sidorna, vyn *Sidor*; **page number** — sidnummer
+- **box** — ruta (rutan, rutor): *Textruta*, *Bildruta*, *Elementruta*; **Only
+  in boxes** — Bara i rutor. *Textruta* är Words ord. *Ram* sägs bara om
+  ramarna i en fil för Word eller Writer (**frame**), *kantlinje* är
+  **border**. **contains** — innehåller
+- **running text** — löptext; **main text** — huvudtext; **Loose elements** —
+  Lösa element
+- **numbering** — numrering (numreringen, numreringar); **saved numberings** —
+  sparade numreringar; **Place numbers** — Sätt ut nummer; **Begin again** —
+  Börja om; **counted** — räknas; **shown** — visas; **numbered** — numreras
+- **target** — mål (*Mål för korshänvisning*)
+- **field** — fält; **count** — löpnummer
+- **caption** — bildtext, också där bilder, tabeller och ekvationer nämns
+  tillsammans; **table caption** — tabelltext
+- **annotation** — anmärkning, som förut; **margin note** —
+  marginalanteckning; **remark** (om sidorna) — påpekande
+- **adjust** — justera, *Justerat för hand*; **Fix**, **Fixed** — Fixera,
+  Fixerad; **Reset** — Återställ; **Applies to** — Gäller för; **Only here** —
+  Bara här; **From here on** — Härifrån och framåt
+- **alignment** — justering (som i Word); **justified** — marginaljusterat;
+  **justification** (hur raden fylls) — utslutning
+- **design** (av en sida) — utformning (utformningen, utformningar)
+- **choice** — val; **option** — alternativ
+- **tie** — koppling; verbet *Koppla*, **Untie** — Koppla loss; **In step
+  with** — I takt med
+- **level** — nivå; **other parts** — andra delar; **Set as** — Sätt som;
+  **Set together** (numret och namnet) — Sätts tillsammans
+- **every …** — *Varje { $style }*; för en nivå *{ $level }, alla rubriker*
+- **half title** — smutstitel; **drop cap** — anfang; **run-in heading** —
+  rubrik i raden; **pull quote** — utlyft citat; **text wrap** —
+  figursättning; **float** — flytande; **baseline grid** — baslinjeraster;
+  **hyphenation** — avstavning; **kerning** — kerning; **lining**,
+  **old-style**, **tabular figures** — versalsiffror, gemena siffror,
+  tabellsiffror; **tab** — tabb
+- **room**, **space** (före, efter, mellan) — avstånd; mellan ord — mellanrum
+- **spine** — rygg; **fold** — fals (i en bild av två sidor *veck*, som
+  förut); **panel** (av en folder) — fält; **leaflet** — folder; **booklet** —
+  häfte; **sheet** — ark
+- **bleed** — utfall; **crop marks**, **fold marks** — skärmärken, falsmärken;
+  **ink** — tryckfärg; **spot colour** — dekorfärg; **overprint**,
+  **knockout** — övertryck, utsparning; **gradient**, **shading** — toning;
+  **press** — tryckpress; **output profile**, **press profile** —
+  tryckprofil; **coated**, **uncoated** — bestruket, obestruket; **web
+  offset** — rulloffset; **gravure** — djuptryck
+- **slide** (en nivå) — presentationsbild, eftersom *bild* är en bild
+- **starting text** — starttext
 
 ## Namn som inte översätts
 

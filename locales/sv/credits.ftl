@@ -49,9 +49,9 @@ credits-what-sys-locale = Tar reda på systemets språk.
 credits-what-typst = Ger bokstäverna i deras typsnitt och sätter formlerna.
 credits-what-krilla = Skriver PDF-filerna.
 credits-what-comemo = Minns vad Typst har räknat ut, så att sidor sätts om snabbt.
-credits-what-moxcms = Gör ett dokuments färger till en tryckpress tryckfärger.
+credits-what-moxcms = Gör om ett dokuments färger till tryckfärgerna i en tryckpress.
 # The licence asks for the words about the Independent JPEG Group as they stand.
-credits-what-jpeg-encoder = Skriver fotografier i en tryckpress tryckfärger. This software is based in part on the work of the Independent JPEG Group.
+credits-what-jpeg-encoder = Skriver fotografier med tryckfärgerna i en tryckpress. This software is based in part on the work of the Independent JPEG Group.
 credits-what-hayro = Ritar upp sidorna i PDF-filer, för att läsa deras text och för att visa dem, och läser bilderna i en PDF som görs mindre.
 credits-what-fax = Skriver svartvita bilder som fax, för att göra PDF-filer mindre.
 credits-what-lopdf = Läser och skriver PDF-filer, för den text en PDF har och för texten som läggs över en inskanning.

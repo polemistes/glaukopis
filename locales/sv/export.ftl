@@ -14,7 +14,7 @@ export-html-about = En fil, att läsas i en webbläsare
 export-epub = E-bok
 export-epub-about = EPUB, för läsplattor och apparna som läser dem; läsaren sätter texten
 export-biblatex = Behåll källhänvisningarna som BibLaTeX-kommandon
-export-biblatex-hint = Referenserna skrivs till en .bib-fil bredvid dokumentet. Referensstilen blir då den i BibLaTeX som ligger närmast den valda.
+export-biblatex-hint = Referenserna skrivs till en .bib-fil bredvid filen. Referensstilen blir då den i BibLaTeX som ligger närmast den valda.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -120,7 +120,7 @@ export-press-included = Med Glaukopis
 export-press-added = Tillagda
 # A profile is the file in which a printer says how their press prints.
 export-press-add = Lägg till en profil…
-export-press-add-title = Lägg till en tryckpress profil
+export-press-add-title = Lägg till en tryckprofil
 # The kind of file in the dialog that asks for one.
 export-press-filter = Färgprofiler
 export-press-add-failed = Profilen kunde inte läggas till.

@@ -144,7 +144,7 @@ adjust-language = Språk
 ## A paragraph.
 
 adjust-line-spacing = Radavstånd
-    .also = kägel, radmellanrum
+    .also = kägelavstånd, radmellanrum
 adjust-align = Justering
     .also = ojämn högerkant, centrerad, marginaljusterad, yttre, motstående
 adjust-last-line = Sista raden
