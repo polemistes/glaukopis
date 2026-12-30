@@ -488,6 +488,7 @@ try {
 
     // ---- a kind of paragraph that begins with something ----
     await hook('design(arguments[0])', {
+      'kinds/quote/name': 'Quotation',
       'kinds/quote/begins': { text: 'Quoted:', kind: '' },
       'keys/7': 'quote',
     });

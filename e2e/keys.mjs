@@ -159,7 +159,7 @@ try {
   await app.press('ArrowDown');
   await app.press('Enter');
   await sleep(400);
-  check('where the tools act on the text, which has the cursor again', (await kindNow()) === 'quote' && (await on('.text-view .ProseMirror')), await kindNow());
+  check('where the tools act on the text, which has the cursor again', (await kindNow()) === 'item' && (await on('.text-view .ProseMirror')), await kindNow());
   await app.press('Escape');
   await sleep(200);
   check('Escape leaves the writing, and the keys are the text’s still', await on('.text-view .scroller') && !(await on('.ProseMirror')));

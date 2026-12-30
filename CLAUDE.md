@@ -38,9 +38,9 @@ written. A clone stays an empty element with its name, and a heading set by hand
 the need is over, all of it goes out of the program in one move. It is tried on data folders that the program of 0.3.3
 itself wrote (`e2e/earlier-versions.mjs`).
 
-**The kinds of paragraph and of words are to live with the document**, and a document type is to bring them
-(`docs/plans/kinds-with-the-document.md`, written 2026-12-28 and 29): the owner gave the word (2026-12-29), and it is being
-built in the order of its last section. What is done of it is said at its head.
+**The kinds of paragraph and of words live with the document**, and a document type brings them
+(`docs/plans/kinds-with-the-document.md`): built (2026-12-30), and waits for the owner to try it. What is otherwise than one may
+think is said at the head of the plan and in its section *Settled while it was built*.
 
 **The element *Boxes* is to go** (`docs/plans/only-in-boxes.md`, settled with the owner 2026-12-29): any element can be *Only in
 boxes*, a document type has its elements under one that is called as the type, and the writer says where what is new in a box

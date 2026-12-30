@@ -1,7 +1,7 @@
 # Kinds with the document
 
-A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **It is being built**, on
-their word of 2026-12-29, in the order of *How it is built*. **Its first step is done**, but for what is named last in
+A plan, written 2026-12-28 and 29 from what the owner said, who has answered all that it asked. **It is built** (2026-12-30), on
+their word of 2026-12-29, in the order of *How it is built*, and waits for them to try it. **Its first step is done**, but for what is named last in
 *Settled while it was built*: nothing in the window, the page engine or the Org form asks for a kind by its name where a fact
 of the kind, or what a text is, answers it. A kind says nothing of whether it is counted (*What is counted is said by the
 numbering*); no kind stands among others, and the ordinary kind has its name in the margin as every other (*Passages*, *In
@@ -35,6 +35,8 @@ The signs about a mention and a remark in a screenplay are in the looks that the
 every file, where one writes and in what is copied. Every type that is offered can now be made from nothing in the window, its
 kinds among it, and a test holds to that (`everything/types.svelte.test.ts`). What still goes by the ids of the program's
 kinds is where a kind stands on screen (*Settled while it was built*, last).
+
+**The sixth step is done** (2026-12-30): the scripts of `e2e/` that name a kind have been run and set right.
 
 **Done too**, by the owner's answers of 2026-12-29: nothing asks how the paragraphs of a kind stand together but the files of
 other kinds and what is copied for other programs, so Tab, a contents of first lines and the Org form go by one rule for
