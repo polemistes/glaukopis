@@ -86,7 +86,7 @@ ocr-map-into = Nel documento
 ocr-map-new-project = Un nuovo documento, con il suo nome
 ocr-map-make = Importa
 ocr-map-making = Importazione…
-ocr-map-failed = Gli elementi non si sono potuti fare.
+ocr-map-failed = Gli elementi non si sono potuti creare.
 
 ## The text of a picture of the store
 

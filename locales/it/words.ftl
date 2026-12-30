@@ -6,7 +6,7 @@ words-title = Fai un documento di traduzione delle parole di Glaukopis
 words-hint = Per chi traduce l'interfaccia di Glaukopis. Serve anche a chi vuole cambiare le parole dell'interfaccia nella lingua che preferisce, nella propria installazione di Glaukopis.
 words-language = Lingua
 words-make = Crea il documento
-words-making = Creazione del progetto…
+words-making = Creazione del documento…
 words-make-failed = Il documento di parole non si è potuto creare
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Parole: { $language }

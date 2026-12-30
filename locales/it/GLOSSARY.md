@@ -7,7 +7,7 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 
 - **Il tu**, come fa oggi il software in italiano (Apple, Microsoft, GNOME):
   «Seleziona del testo e premi Ctrl+Alt+C». Dove si può, la frase è
-  impersonale («Il progetto non si è potuto aprire»), e si dà del tu solo
+  impersonale («Il documento non si è potuto aprire»), e si dà del tu solo
   dove serve. Mai il lei, mai il voi.
 - **I comandi** (pulsanti, voci di menu, voci della tavolozza) sono
   all'imperativo di seconda persona, come in tutto il software italiano:
@@ -105,6 +105,14 @@ frontespizio come *title page* raccontano com'era.
 | remark | osservazione | ciò che le pagine hanno da dire |
 | reference manager | gestore di riferimenti | Zotero, Mendeley |
 | metadata | metadati | ciò che un file dice di sé |
+| half title | occhietto | |
+| Formatting marks | Segni di formattazione | ¶ ↵ e il cerchietto dello spazio unificatore; prima «Segni degli spazi e dei paragrafi» |
+| zoom in, zoom out | Ingrandisci, Riduci | |
+| Keyboard shortcuts, Commands | Scorciatoie da tastiera, Comandi | |
+| weight (of a font): thin … black | Sottile, Extra chiaro, Chiaro, Normale, Medio, Semigrassetto, Grassetto, Extra grassetto, Nerissimo | |
+| picture book; textbook; non-fiction | albo illustrato; libro di testo; saggistica | tipi di documento |
+| continued on page, from page | Continua a pagina, Segue da pagina | stampato in fondo e in cima a una cornice |
+| to make (a button) | creare, Crea | «Crea il documento», «Crea gli elementi»; «Fai» resta dove si trasforma qualcosa: «Fai numeri di tutti quelli così» |
 
 ## Il lavoro
 
@@ -121,27 +129,22 @@ frontespizio come *title page* raccontano com'era.
 | the text | il testo | la vista a testo corrente |
 | passage | passo | «il passo selezionato», come si dice di un testo |
 | kind | tipo | di paragrafo, di parole: un significato, mai un aspetto; mai di un elemento, che è una *parte* |
-| look | aspetto | come un tipo è reso nel documento; gli aspetti stanno nell'impaginazione |
+| look | aspetto | come un tipo è reso nel documento; gli aspetti dei tipi stanno nel tipo di documento, e nel documento |
 | format | formato | solo i formati di file: Word, PDF, LaTeX… («formato di file»). Mai più nel senso di impaginazione, anche dove l'inglese del core dice ancora *format* per un'impaginazione (`core-export.ftl`). «Formato» come nome del gruppo dei segni (`editor-format`) resta: è la formattazione delle lettere |
-| pattern document | documento campione | il documento da cui Word e OpenDocument prendono gli stili; non «documento modello», che ora si confonderebbe con il modello |
-| document settings | impostazioni del documento | la finestra del documento di un elemento |
 | details | dettagli | titolo, autori, data, parole chiave, identificativi |
 | front matter | parti iniziali | ciò che sta prima del testo |
 | back matter | parti finali | ciò che sta dopo il testo |
 | the cover | la copertina | |
 | foreword, preface, afterword | prefazione, premessa, postfazione | parti (`parts.ftl`) |
 | standfirst, blurb | sommario, quarta di copertina | parti (`parts.ftl`) |
-| half title, title page | occhietto, frontespizio | parti fatte dall'applicazione (`template.ftl`) |
 | requirement, requires | requisito, chiede | ciò che un modello chiede: parole, parole chiave, anonimato |
 | checklist | lista di controllo | ciò che il modello chiede, contro ciò che l'albero contiene |
 | in hand, puts in hand | a portata di mano | i tipi che un modello offre per primi |
-| the Look panel | il pannello Aspetto | accanto all'anteprima; il suo titolo è «Aspetto». «Apri Aspetto» |
 | Type (a part of the look) | Caratteri | la parte dell'aspetto e dell'impaginazione con font e dimensione; «Font» resta il nome del campo |
 | changes (of a document over its layout) | modifiche | «Manoscritto · 2 modifiche» |
 | style | stile | solo lo stile delle citazioni e della bibliografia; «stile di citazione» per *reference style*, come in `settings.ftl` e `style.ftl` |
 | document | documento | |
 | the manuscript | il manoscritto | come lo chiamano gli editori |
-| the preview | l'anteprima | |
 | export | esportare, esportazione | |
 | bring in | portare dentro | un file si porta dentro e diventa un documento o i suoi elementi; i riferimenti da Zotero si *importano* |
 | bring back | riportare, riportare indietro | dal cestino, dalla cronologia |
@@ -157,7 +160,6 @@ frontespizio come *title page* raccontano com'era.
 | collection | raccolta | |
 | attachment | allegato | |
 | the files of the library | i file della biblioteca | una vista a sé, accanto ai riferimenti; «file» è invariabile |
-| the library's store | il deposito della biblioteca | dove stanno i file, come il deposito delle immagini |
 | assign, unassigned | assegnare, non assegnato | un file a un riferimento |
 | take in (files) | aggiungere, aggiunta | «Aggiunta di 3 file…», «Un file aggiunto» |
 | going-through, go through | rassegna, passare in rassegna | dei file, delle citazioni sciolte |
@@ -192,7 +194,6 @@ frontespizio come *title page* raccontano com'era.
 | inglese | italiano | note |
 | --- | --- | --- |
 | picture | immagine | il file |
-| the store | il deposito | dove stanno tutte le immagini; «archivio» resta per gli archivi veri |
 | caption | didascalia | |
 | pointer | rimando | «vedi figura 2» |
 | table | tabella | |
@@ -212,13 +213,13 @@ frontespizio come *title page* raccontano com'era.
 | comment | commento | |
 | thread | discussione | |
 | settle, settled | chiudere, chiuso | una discussione |
-| history | cronologia | gli stati passati di un progetto |
+| history | cronologia | gli stati passati di un documento |
 | changes | modifiche | |
 | review | revisione | |
 | accept, reject | accetta, rifiuta | |
 | sharing | condivisione | |
 | working together | lavorare insieme | |
-| join | entrare in | un progetto condiviso |
+| join | entrare in | un documento condiviso |
 | member | membro | |
 | owner | proprietario | |
 | server | server | |
@@ -243,12 +244,11 @@ frontespizio come *title page* raccontano com'era.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| the rail | la barra | a sinistra: Progetti, Biblioteca, Immagini, Impostazioni |
 | the panel at the side | il pannello laterale | |
 | pane | riquadro | |
 | the palette | la tavolozza dei comandi | |
 | the writing tools | gli strumenti di scrittura | |
-| fold, fold away | ripiegare | e «aprire» per il contrario; dal 2026-10-24, dove «Apri» starebbe accanto ad «Apri» (aprire un progetto), «dispiegare»: «Ripiega», «Dispiega» |
+| fold, fold away | ripiegare | e «aprire» per il contrario; dal 2026-10-24, dove «Apri» starebbe accanto ad «Apri» (aprire un documento), «dispiegare»: «Ripiega», «Dispiega» |
 | settings | impostazioni | |
 | data directory | la cartella dei dati | |
 | trash | cestino | |
@@ -264,8 +264,8 @@ frontespizio come *title page* raccontano com'era.
 | credits | riconoscimenti | «Riconoscimenti e licenze» |
 | thing (folders and projects together) | cosa | «3 cose sono state spostate» |
 | the log, a run | il registro, una sessione | ciò che Glaukopis dice di sé a ogni sessione |
-| the home page | la pagina dei progetti | |
-| the words of Glaukopis (words.ftl) | le parole di Glaukopis | un progetto di parole, per tradurle e correggerle; «file Fluent» |
+| the home page | la pagina dei documenti | |
+| the words of Glaukopis (words.ftl) | le parole di Glaukopis | un documento di parole, per tradurle e correggerle; «file Fluent» |
 
 ## Nuovo nella 0.2.3 (2026-10-20)
 
@@ -273,12 +273,8 @@ frontespizio come *title page* raccontano com'era.
 | --- | --- | --- |
 | what you are writing | che cosa stai scrivendo | il pulsante sopra l'anteprima e il titolo della scelta: «Che cosa stai scrivendo?»; ciò che il documento è, cioè il suo modello |
 | the chooser (of what you are writing) | la scelta di che cosa scrivi | la finestra dei modelli; «selettore» no, è parola da informatici |
-| About this document | Informazioni sul documento | la finestra delle impostazioni del documento di un elemento (dettagli, lingua, lista di controllo); fino al 2026-10-20 «Impostazioni del documento» |
-| chip | cartellino | la piccola etichetta al bordo della pagina dell'anteprima che dice che cos'è una riga; non «etichetta», che è già delle citazioni e delle associazioni |
-| name the lines | dare un nome alle righe | l'interruttore dei cartellini |
 | running head | testatina | come già in `format.ftl` e `ocr.ftl` |
 | header, footer (as places) | intestazione, piè di pagina | a sinistra, al centro, a destra; sulla prima pagina e sulle altre |
-| the summary (of a reading) | il riepilogo | la finestra di una lettura come si apre: «Torna al riepilogo» |
 | the pages (of a reading), the workbench | le pagine | «Guarda le pagine e provale…»; la striscia in alto e i tre riquadri |
 | the strip | la striscia | delle pagine in piccolo |
 | try a page, a page tried | provare una pagina, pagina provata | letta una volta con le impostazioni che valgono per essa: «Prova la pagina 40» |
@@ -290,19 +286,16 @@ frontespizio come *title page* raccontano com'era.
 | band | fascia | sopra la striscia |
 | Gothic type | caratteri gotici | la stampa dei libri tedeschi e scandinavi di un tempo; *Fraktur* resta il nome del carattere |
 | the Fraktur model | il modello Fraktur | il modello di Tesseract per i caratteri gotici; «modello» qui solo insieme con *Fraktur*, mai da solo, per non confonderlo con il modello di un documento |
-| What the pages take | Che cosa prendono le pagine | il testo del PDF, una lettura di Tesseract, o la qualità del testo decide pagina per pagina |
-| What is made of it | Che cosa se ne fa | scelto dopo la lettura |
 
 ## Nuovo dopo la 0.2.4 (2026-10-24)
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| the list (at the left) | l'elenco, l'elenco dei progetti | l'unico albero di tutti i progetti e le cartelle; come già `home-pane` |
-| the start screen | la schermata iniziale | quando nessun progetto è aperto |
-| side (of the window) | lato | ciascun lato tiene un progetto suo: «Chiudi questo lato», «Scambia i lati»; non «metà», non «pannello» |
+| the list (at the left) | l'elenco, l'elenco dei documenti | l'unico albero di tutti i documenti e le cartelle; come già `home-pane` |
+| the start screen | la schermata iniziale | quando nessun documento è aperto |
+| side (of the window) | lato | ciascun lato tiene un documento suo: «Chiudi questo lato», «Scambia i lati»; non «metà», non «pannello» |
 | the path | il percorso | in cima a ciascun lato: dove sei nell'albero; «Altro del percorso» |
 | Split view, Split | Vista divisa, Dividi | il pulsante che mostra due lati; fino al 2026-10-24 «Due affiancate» |
-| the typesetting pane, Typesetting | il riquadro della composizione, Composizione | le pagine come Typst le compone, con la colonna Aspetto accanto; «composizione» come la composizione tipografica. Non «impaginazione», che è il layout, né «impaginato», che le starebbe troppo vicino |
 | the document pane, Document | il riquadro del documento, Documento | riferimenti, immagini, commenti… del lato in uso |
 | zoom, Fit the width | zoom, Adatta alla larghezza | «Zoom» resta il nome del pulsante; «Pagine più grandi», «Pagine più piccole» |
 | marks of whitespace | segni degli spazi e dei paragrafi | ¶ ↵ e il cerchietto dello spazio unificatore; «segni» da soli restano corsivo, grassetto… (il menu `editor-marks`) |
@@ -317,22 +310,13 @@ frontespizio come *title page* raccontano com'era.
 | fold, unfold | ripiegare, dispiegare | «Ripiega questo elemento», «Dispiega tutti i sottoelementi» |
 | Time stamp | Datazione | quando un elemento è, un punto o un periodo: «Datazione…»; come la datazione di un fatto o di un'opera |
 | image | immagine | ciò che l'inglese prima diceva *picture*; in italiano era già «immagine» |
-| look chip | cartellino dell'aspetto | il cartellino (vedi sopra) che nomina una riga dell'anteprima e apre Aspetto su di essa |
-| inline number | numero nel testo | un numero o un'etichetta in un punto della prosa (Stephanus, Bekker); fino al 2026-10-24 «segno di riferimento». Non «nel rigo», perché l'impaginazione può metterlo a margine |
-| contributor | contributore | le persone di un documento, ciascuna con un ruolo; come nei sistemi editoriali delle riviste. Non «collaboratore», che è già di chi condivide un progetto (`sharing.ftl`, `project-left-out`) |
+| contributor | contributore | le persone di un documento, ciascuna con un ruolo; come nei sistemi editoriali delle riviste. Non «collaboratore», che è già di chi condivide un documento (`sharing.ftl`, `project-left-out`) |
 | role: Author, Editor, Translator | ruolo: Autore, Curatore, Traduttore | «curatore» come in «a cura di», non «editore», che è chi pubblica |
 | Edited by, Translated by, Edited and translated by | A cura di, Traduzione di, A cura e traduzione di | parole che il documento stampa sul frontespizio (`document.ftl`) |
 | Editors and translators | Curatori e traduttori | l'interruttore della prima pagina in Aspetto |
-| Line numbering from here | Numerazione delle righe da qui | la finestra e la voce del menu del testo |
-| Numbering of this line | Numerazione di questa riga | |
-| Count the lines of, Every kind | Conta le righe di, Tutti i tipi | |
-| Counted | Contata | della riga |
-| Its number is shown: As the others are, Always, Never | Il suo numero è mostrato: Come per le altre, Sempre, Mai | |
 | annotation | annotazione | ciò che sta nel margine accanto a una riga: un metro, il numero di un'altra edizione; «Annotazione nel margine destro» |
 | Indentation step | Passo di rientro | la lunghezza di un passo di Tab |
 | Begins where the line before ended | Comincia dove finisce la riga precedente | la seconda metà di un verso diviso fra due personaggi |
-| Anonymize the front page | Rendi anonima la prima pagina | |
-| A project of all the projects | Un progetto di tutti i progetti | al posto di «Una mappa dei progetti» |
 
 ## Nuovo dopo la 0.2.5 (2026-10-31)
 
@@ -340,7 +324,7 @@ frontespizio come *title page* raccontano com'era.
 | --- | --- | --- |
 | a file in a view, the viewer | un file in una vista, la vista di un file | un lato della finestra mostra un file della biblioteca, un PDF o un'immagine, al posto di una mappa: «Mostra il file». L'interfaccia non nomina mai il visualizzatore: dice «il file», «la vista»; dove nelle note serve un nome, «la vista del file» |
 | the view (of the window, as a place) | la vista | «Alla larghezza della vista», «Tutta l'immagine nella vista»; `files-view = Vista` è invece il menu che sceglie elenco o miniature, come `diagram-view` |
-| tab, the tabs of a project | scheda, le schede del progetto | i file aperti accanto a un progetto, ciascuno al suo punto, come le schede di un browser: «Schede», «Le schede di { $name }», «Chiudi la scheda», «Chiudi le altre schede», «Riapri in una nuova scheda»; «Aggiungi alle schede di un progetto…»; «Le schede del progetto» nella Vista divisa |
+| tab, the tabs of a project | scheda, le schede del documento | i file aperti accanto a un documento, ciascuno al suo punto, come le schede di un browser: «Schede», «Le schede di { $name }», «Chiudi la scheda», «Chiudi le altre schede», «Riapri in una nuova scheda»; «Aggiungi alle schede di un documento…»; «Le schede del documento» nella Vista divisa |
 | bookmark, Mark this place | segnalibro, Segna questo punto | un punto, una pagina, in un file, conservato con il file nella biblioteca: «Segnalibri», «Il nome del segnalibro», «Rinomina», «Togli» |
 | contents (of a file) | indice | l'indice che il PDF porta con sé: «Segnalibri e indice», «Il file non ha un indice suo»; non «sommario», che è già una parte (`parts.ftl`) |
 | drawn (pages) | disegnate | le pagine di un PDF si disegnano, come già in `core-ocr.ftl`: «Questa pagina non si è potuta disegnare» |
@@ -372,10 +356,9 @@ frontespizio come *title page* raccontano com'era.
 | People, Year, Title, Publisher | Persone, Anno, Titolo, Editore | le colonne dei file mostrati dal loro riferimento; «Per anno», «Per titolo», «Per editore» |
 | tr. { $names } | trad. { $names } | i traduttori dopo gli autori, in breve: «Lord; trad. Smith», come «trad.» già in `style.ftl` |
 | Name by the reference, Name by their references | Rinomina secondo il riferimento, Rinomina secondo i loro riferimenti | i file sul disco prendono il nome dei loro riferimenti, come li chiamerebbe un'esportazione |
-| Add to a project's tabs…, Show | Aggiungi alle schede di un progetto…, Mostra | il menu dei progetti chiede quale; «Aggiunto alle schede di { $project }», «Già nelle schede di { $project }» |
+| Add to a project's tabs…, Show | Aggiungi alle schede di un documento…, Mostra | il menu dei documenti chiede quale; «Aggiunto alle schede di { $project }», «Già nelle schede di { $project }» |
 | Open in another program | Apri in un altro programma | un tipo di file che qui non si può mostrare |
 | The document of the other side | Il documento dell'altro lato | sopra il riquadro del documento mentre il lato in uso mostra un file |
-| Images (the folder) | Immagini | la cartella della biblioteca in cui sono andate le immagini del vecchio deposito |
 | mind map | mappa mentale | un file di Freeplane, FreeMind o XMind: «Apri una mappa mentale…», «Salva come mappa mentale…»; OPML solo in uscita |
 | left out | lasciato fuori | ciò che non ha posto dall'altra parte, come già `core-import.ftl`: «…ed è stata lasciata fuori:» |
 | images; pictures in texts | immagini; immagini dentro un testo | i file d'immagine; le immagini messe nel testo di un elemento, di cui si conserva la didascalia |
@@ -391,7 +374,6 @@ frontespizio come *title page* raccontano com'era.
 | Print…, Print | Stampa…, Stampa | nella testa del riquadro della composizione e nella barra di un file; il tasto Ctrl+P |
 | Pages to print; The one page; All n pages; From … to … | Pagine da stampare; L'unica pagina; Tutte le n pagine; Da … a … | la domanda prima di stampare un PDF; due campi fra «Da» e «a» |
 | Preparing n pages for printing…; Drawing n pages for printing… | Preparazione di n pagine per la stampa…; Disegno di n pagine per la stampa… | come «Esportazione di n file…» |
-| Numbers from the text, Annotations from the text | Distanza dei numeri dal testo, Distanza delle annotazioni dal testo | le due lunghezze sotto *Numera le righe* in Aspetto, in centimetri; «dal testo» da solo in italiano direbbe da dove vengono |
 | too large (a file read) | più grande di n MB, il massimo che si legge | `io-too-large` |
 | not a zip archive | non è un archivio zip | `io-not-an-archive`; «archivio» per gli archivi veri, come dice la voce *the store* |
 
@@ -399,9 +381,9 @@ frontespizio come *title page* raccontano com'era.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| chat, Chat | chat, Chat | la scheda del riquadro del documento in cui chi condivide un progetto si scrive; «chat» è la parola comune del software italiano (femminile, invariabile: «la chat del progetto») |
+| chat, Chat | chat, Chat | la scheda del riquadro del documento in cui chi condivide un documento si scrive; «chat» è la parola comune del software italiano (femminile, invariabile: «la chat del documento») |
 | message | messaggio | uno di quelli scritti nella chat; «Scrivi un messaggio», «Il messaggio è stato eliminato» |
-| the conversation | la conversazione | tutti i messaggi della chat di un progetto: «Elimina la conversazione» |
+| the conversation | la conversazione | tutti i messaggi della chat di un documento: «Elimina la conversazione» |
 | arrow (of an association), None, To “…”, Both ways | freccia, Nessuna, Verso «…», Nei due sensi | la punta alla fine della linea tratteggiata; «Nessuna» al femminile, accordato con *freccia* |
 | colour (of an association), None | colore, Nessuno | i colori dei tipi; «Nessuno» al maschile, accordato con *colore* |
 | Print…, Export… (on the bar of a side) | Stampa…, Esporta… | come `preview-print` e `preview-export-run`; il tasto Ctrl+E è «Esporta» |
@@ -411,9 +393,8 @@ frontespizio come *title page* raccontano com'era.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| Close view | Chiudi la vista | la × di un lato della finestra di un progetto, e i pulsanti che chiudono un lato che non si è potuto aprire; fino al 2026-11-14 «Chiudi questo lato». «Lato» resta nelle altre voci (`project-switch-sides`, `project-document-of-other`) |
-| Cited, Used, All | Citati, Usate, Tutto | le due scelte dell'elenco dei riferimenti («Citati» come i riferimenti che il progetto cita) e dell'elenco delle immagini («Usate» come le immagini che le figure mostrano); «Tutto» serve a entrambi, al neutro, perché «Tutti» e «Tutte» non stanno bene accanto a due nomi di genere diverso |
-| What is searched | Dove si cerca | il menu della lente nel campo dell'elenco dei progetti; «Che cosa si cerca» direbbe invece ciò che si va cercando |
+| Close view | Chiudi la vista | la × di un lato della finestra di un documento, e i pulsanti che chiudono un lato che non si è potuto aprire; fino al 2026-11-14 «Chiudi questo lato». «Lato» resta nelle altre voci (`project-switch-sides`, `project-document-of-other`) |
+| Cited, Used, All | Citati, Usate, Tutto | le due scelte dell'elenco dei riferimenti («Citati» come i riferimenti che il documento cita) e dell'elenco delle immagini («Usate» come le immagini che le figure mostrano); «Tutto» serve a entrambi, al neutro, perché «Tutti» e «Tutte» non stanno bene accanto a due nomi di genere diverso |
 | Download page | Pagina di download | il pulsante che apre la pagina da cui si scaricano gli installatori; «download» è la parola comune del software italiano |
 | Tell me when a new version is out | Avvisami quando esce una nuova versione | l'impostazione sotto Informazioni; Acceso, Spento come `settings-page-chips-on/off` |
 
@@ -421,9 +402,8 @@ frontespizio come *title page* raccontano com'era.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| Snippets, the place | Ritagli | il luogo nella biblioteca, fra Riferimenti e File, dove si raccoglie ciò che capita fuori da tutti i progetti; si chiama con ciò che contiene, come «Riferimenti» e «File», con la maiuscola. «Aggiunto a Ritagli», «In Ritagli», «A Ritagli», «per Ritagli»: come nome, senza articolo, come l'italiano dice «Salva in File», «Aggiungi a Foto». Fino al 2026-11-24 era «il taccuino» (Taccuino); nessuna parola per il tutto. Non «Appunti» (la zona di copia), non «Frammenti» (in filologia sono i frammenti di un'opera perduta) |
+| Snippets, the place | Ritagli | il luogo nella biblioteca, fra Riferimenti e File, dove si raccoglie ciò che capita fuori da tutti i documenti; si chiama con ciò che contiene, come «Riferimenti» e «File», con la maiuscola. «Aggiunto a Ritagli», «In Ritagli», «A Ritagli», «per Ritagli»: come nome, senza articolo, come l'italiano dice «Salva in File», «Aggiungi a Foto». Fino al 2026-11-24 era «il taccuino» (Taccuino); nessuna parola per il tutto. Non «Appunti» (la zona di copia), non «Frammenti» (in filologia sono i frammenti di un'opera perduta) |
 | snippet | ritaglio | una cosa raccolta: un pezzo di testo o un'immagine, con un nome e ciò che si sa di dove viene. Con la minuscola e con l'articolo: «i tuoi ritagli», «Nuovo ritaglio»; maschile, «un ritaglio, i ritagli». Come un ritaglio di giornale, che porta con sé da dove è stato preso. «Nota» è la nota a piè di pagina e la nota di un riferimento (`editor-note`, `library-notes`), mai un ritaglio; solo le note di altri programmi, che si importano, restano «note» (`notebook-import-…`, `core-notes.ftl`). Ritaglia (il taglio di un'immagine, «Ritagliata a w × h») è un'altra parola della stessa famiglia; il contesto le tiene distinte, e «le immagini ritagliate» (`settings-snippets-images`) le avvicina a ragione |
-| box → folder (of Snippets) | cartella | dal 2026-12-03 (0.3.1) l'inglese dice *folder* dove diceva *box*, e l'italiano «cartella» dove diceva «scatola»: «Nuova cartella», «Nome della cartella», «Nessun ritaglio in questa cartella», «Nessuna pila in questa cartella». Le cartelle di Ritagli stanno nell'elenco a sinistra, come quelle dei progetti e dei file. Non più «scatola» |
 | Unsorted | Da ordinare | il nome della prima cartella |
 | tag | tag | invariabile; non «etichetta», che è già delle citazioni, delle associazioni e di XMind |
 | surface | tavolo | un piano su cui stanno dei cartellini che si spostano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
@@ -452,7 +432,7 @@ frontespizio come *title page* raccontano com'era.
 | Clear formatting | Cancella la formattazione | come nei programmi di videoscrittura italiani |
 | Clear the snippet | Svuota il ritaglio | il pulsante della finestra di un ritaglio che lo lascia vuoto; «Azzera» resta di ricerche e filtri |
 | highlight: None; Highlight colour | Nessun colore; Colore di evidenziazione | il menu dei colori dell'evidenziazione; il nome dello strumento resta «Evidenziato» |
-| Later (version) | più recente | «una versione più recente di Glaukopis», come in `core-projectfile-later`: un progetto o i ritagli scritti da una versione più nuova di quella in uso, che perciò non lo apre |
+| Later (version) | più recente | «una versione più recente di Glaukopis», come in `core-projectfile-later`: un documento o i ritagli scritti da una versione più nuova di quella in uso, che perciò non lo apre |
 
 ## Nuovo nella 0.2.15 (2026-11-23)
 
@@ -468,7 +448,7 @@ frontespizio come *title page* raccontano com'era.
 | Photograph, Picture or file | Scatta una foto, Immagine o file | i due pulsanti della riga sopra la tastiera sul telefono fino al 2026-11-24; vedi sotto «Photograph, Picture» |
 | Breaks and whitespace, Enter key | Interruzioni e spazi, Tasto Invio | il pulsante dei segni di interruzione di riga e di paragrafo e degli spazi; la scelta di ciò che Invio fa: Interruzione di paragrafo, Interruzione di riga |
 | what another app shared (`core-notebook-shared-…`) | non è stato condiviso niente; { $name } non si è potuto leggere | parole e file passati a Glaukopis da un'altra app sul telefono; cominciano con la minuscola perché stanno dopo altre parole |
-| export, import (a project as a file, as Org, as a mind map) | esportare, importare | un progetto si *esporta* come file, come Org o come mappa mentale («Esporta come file…», ««{ $name }» è stato esportato come Org»): ciò che si scrive esce dal programma e non è più il progetto; un file di progetto, un file Org o una mappa mentale si *importano* («Importa un file Org…») e ne nasce un nuovo progetto. Mai «salva come» né «apri», che direbbero che nel file si lavora (parola del proprietario, 2026-11-21) |
+| export, import (a project as a file, as Org, as a mind map) | esportare, importare | un documento si *esporta* come file, come Org o come mappa mentale («Esporta come file…», ««{ $name }» è stato esportato come Org»): ciò che si scrive esce dal programma e non è più il documento; un file di documento, un file Org o una mappa mentale si *importano* («Importa un file Org…») e ne nasce un nuovo documento. Mai «salva come» né «apri», che direbbero che nel file si lavora (parola del proprietario, 2026-11-21) |
 | this device (where a file or the settings are not) | questo dispositivo | `figures-picture-absent`, `notebook-file-not-here`, `settings-set-aside-person`, `network-tls`: dove l'inglese ora dice *this device*; «computer» resta dove dice ancora *this computer* (`settings-error-fonts`, `chooser-of-project`) |
 | Look (as a place, in a sentence) | Aspetto | «Come in Aspetto», «Aspetto mette le figure a sinistra», «come lo chiama Aspetto», «Quanto profondo lo decide Aspetto»; mai «impaginazione» né «modello»; `format-kind-text-note`: «stabilito sotto Caratteri e Paragrafi» |
 | Reset (a change in Look) | Ripristina | toglie una modifica e riporta ciò che il tipo di documento dà; «Azzera» resta di ricerche e filtri |
@@ -494,11 +474,6 @@ Da `docs/plans/snippets-and-stacks.md`: il taccuino diventa **Ritagli**, una not
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| arrangement (of a page) | suddivisione della pagina | come una pagina è divisa in cornici: «Suddivisione della pagina», «Due colonne», «Titolo sopra due». Mai «impaginazione» né «modello» (parola del proprietario, 2026-11-22). Il norvegese dice *Sideinndeling* |
-| frame (of an arrangement) | cornice | la parte di una pagina che prende una parte di ciò che la pagina contiene: «Distanza tra le cornici», «Più di quanto sta in una cornice»; «cornice di testo» come nei programmi di impaginazione. Non «riquadro», che è il *pane* (riquadro della composizione) |
-| Split across, Split down (a frame) | Dividi in orizzontale, Dividi in verticale | la linea del taglio è orizzontale (le due cornici una sopra l'altra) o verticale (una accanto all'altra) |
-| pile (what has no place on the surface) | Non collocati | non c'è una parola a sé: l'interfaccia dice solo «Non collocati», come già l'inglese *Not placed*. «Pila» è soltanto lo *stack* |
-| Spread out (the pile on the surface) | Disponi | mette ciò che non ha posto sul tavolo: «Disponi», «Disponi sul tavolo» (`home-spread-out`) |
 | Remove from surface | Togli dal tavolo | toglie ciò che sta sul tavolo senza eliminarlo; «Sul tavolo» il segno di ciò che vi sta (`surface-lies-on`) |
 | card (on the surface) | cartellino | come in `keys-notebook-go`: «Trascina su un altro cartellino per associarli» |
 | Take out of the stack | Togli dalla pila | dall'app per telefono e dal tavolo |
@@ -516,7 +491,6 @@ Da `docs/plans/snippets-and-stacks.md`: il taccuino diventa **Ritagli**, una not
 | a part of the screen cut | una parte dello schermo ritagliata | «Ritagliato dallo schermo» (`notebook-way-screen`): «ritagliare» è la parola italiana per ritagliare una parte dello schermo e fa un *ritaglio* |
 | the app that collects | l'app che raccoglie | *Glaukopis snippets* sul telefono; il nome non compare nei file di `locales`. «Raccolti» ciò che ha raccolto, «Non mandato» ciò che non è ancora partito |
 | Include where things came from | Includi la provenienza delle cose | `home-whence`, `sharing-whence`: da dove viene ogni elemento e che cosa se ne sa; «Tralascia» il contrario. Il titolo di un elemento «Da dove viene…» |
-| Title page | Frontespizio | come già `parts-title-page`: dalla 0.3.1 anche dove l'inglese diceva *front page* (`format-title-anonymize`, `preview-what-front`, `checklist-anonymous`) |
 | As the document says | Come dice il documento | il nome stampato come titolo, la suddivisione, il numero di una figura o di una tabella («Come dice il documento: numerata»); «numerata» al femminile, figure e tabelle |
 
 ## Nomi che non si traducono
