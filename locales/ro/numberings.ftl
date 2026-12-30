@@ -32,7 +32,7 @@ numberings-of-places = Locuri
 ## The settings that are seen at once.
 
 # Every fifth, say: a number stands beside it.
-numberings-every = Arată din
+numberings-every = Arată la fiecare
 numberings-position = Poziție
 numberings-position-left = Marginea din stânga
 numberings-position-right = Marginea din dreapta

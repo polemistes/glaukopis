@@ -254,7 +254,7 @@ fișier. Înțelesul fiecărui cuvânt este în `locales/GLOSSARY.md`.
 | the document pane | panoul documentului | referințe, imagini, comentarii, modificări, istoric |
 | the palette | paleta | cutia de comenzi, deschisă cu o tastă |
 | the writing tools | uneltele de scris | rândul de unelte de deasupra textului |
-| outline | structura | |
+| outline | schița | |
 | fold, fold away | a strânge | a ascunde ce e sub un element |
 | unfold | a desface | |
 | settings | setări | |
