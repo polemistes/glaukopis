@@ -1,33 +1,53 @@
 # A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
-project-list-unreadable = Les projets n’ont pas pu être lus
+project-list-unreadable = Les documents n’ont pas pu être lus
 
 ## The view of a document
 
-project-open-failed = Le projet n’a pas pu être ouvert
+project-open-failed = Le document n’a pas pu être ouvert
 # Shown under the words above when nothing more is known of why.
-project-open-failed-detail = Le projet n’a pas pu être ouvert.
+project-open-failed-detail = Le document n’a pas pu être ouvert.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
-project-later = Ce projet a été écrit par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour l’ouvrir.
+project-later = Ce document a été écrit par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour l’ouvrir.
+# Said where a document has images or tables with captions as an earlier version wrote them.
+project-earlier = Ce document est tel qu’une version antérieure de Glaukopis l’a écrit, et n’a pas été converti : il ne peut donc pas être ouvert. Rien n’y est changé.
+# The same on a phone, which converts nothing.
+project-earlier-phone = Ce document a été écrit par une version antérieure de Glaukopis. Ouvrez-le d’abord sur un ordinateur.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
-project-shaping-title = Projets d’une version antérieure
+project-shaping-title = Documents d’une version antérieure
 project-shaping-message = { $count ->
-    [one] Un projet a été créé par une version antérieure de Glaukopis. Il va être converti pour cette version, et il est conservé tel qu’il était parmi ses versions antérieures.
-    [many] { $count } projets ont été créés par une version antérieure de Glaukopis. Ils vont être convertis pour cette version, et chacun est conservé tel qu’il était parmi ses versions antérieures.
-   *[other] { $count } projets ont été créés par une version antérieure de Glaukopis. Ils vont être convertis pour cette version, et chacun est conservé tel qu’il était parmi ses versions antérieures.
+    [one] Un document a été créé par une version antérieure de Glaukopis. Il va être converti pour cette version, et il est conservé tel qu’il était parmi ses versions antérieures.
+    [many] { $count } documents ont été créés par une version antérieure de Glaukopis. Ils vont être convertis pour cette version, et chacun est conservé tel qu’il était parmi ses versions antérieures.
+   *[other] { $count } documents ont été créés par une version antérieure de Glaukopis. Ils vont être convertis pour cette version, et chacun est conservé tel qu’il était parmi ses versions antérieures.
 }
 project-shaping-convert = Convertir
 project-shaping-quit = Quitter
 # Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
-project-shaping-looking = Examen des projets
+project-shaping-looking = Examen des documents
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
-project-shaping-converting = Conversion des projets : { $done } sur { $count }
-project-fetching = Récupération du projet
+project-shaping-converting = Conversion des documents : { $done } sur { $count }
+# Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
+project-shaping-waiting = Attente de vos autres ordinateurs, pour que rien de ce qu’ils ont envoyé ne soit laissé de côté
+# Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
+project-shaping-failed-title = { $count ->
+    [one] Un document n’a pas pu être converti
+    [many] { $count } documents n’ont pas pu être convertis
+   *[other] { $count } documents n’ont pas pu être convertis
+}
+project-shaping-failed-message = { $count ->
+    [one] Il est gardé tel qu’il était, et un nouvel essai est fait quand il est ouvert.
+    [many] Ils sont gardés tels qu’ils étaient, et un nouvel essai est fait pour chacun quand il est ouvert.
+   *[other] Ils sont gardés tels qu’ils étaient, et un nouvel essai est fait pour chacun quand il est ouvert.
+}
+project-shaping-go-on = Continuer
+project-fetching = Récupération du document
 project-fetching-on-the-way = Il arrive du serveur.
 project-not-saved = Non enregistré
+# Said where a document that is shown no longer cannot be written to the disk.
+project-kept-open = Les dernières modifications de « { $name } » n’ont pas pu être enregistrées. Le document reste ouvert jusqu’à ce qu’elles le soient.
 project-redo = Rétablir
-project-view-this = Vue de cette carte
+project-view-this = Vue de ce document
 project-diagram = Diagramme
 project-text = Texte
 project-one-at-a-time = Une à la fois
@@ -35,27 +55,27 @@ project-side-by-side = Vue scindée
 # The menu of the Split view button: what the second side shows.
 project-beside-this = Cet élément, en diagramme et en texte
 project-beside-element = Un autre élément…
-project-beside-project = Un autre projet…
+project-beside-project = Un autre document…
 project-beside-element-title = À côté : choisir un élément
 project-beside-show = Afficher à côté
-project-beside-title = À côté : choisir un projet
+project-beside-title = À côté : choisir un document
 project-close-side = Fermer la vue
 project-references = Références
 project-pictures = Images
 project-side-tabs = Ce que montre le volet du document
-project-between-maps = Entre les deux cartes
+project-between-maps = Entre les deux côtés
 project-between-pictures = Entre les côtés et les images
 project-between-references = Entre les côtés et le volet du document
 
 ## When the sharing ends from the other side
 
-project-unshared = Le projet n’est plus partagé
-project-unshared-this = Ce projet n’est plus partagé
+project-unshared = Le document n’est plus partagé
+project-unshared-this = Ce document n’est plus partagé
 project-left-out = Vous n’êtes plus parmi les collaborateurs
 project-unshared-unfetched = Il n’avait pas été récupéré, il n’y en a donc rien sur cet ordinateur.
-project-unshared-not-removed = Le projet n’avait pas été récupéré, et n’a pas pu être retiré de la liste des projets
-project-unshared-kept = La personne qui le partageait l’a retiré du serveur. Vous gardez le projet tel qu’il est maintenant, et pouvez continuer à y travailler de votre côté.
-project-left-out-kept = Vous gardez le projet tel qu’il est maintenant, et pouvez continuer à y travailler de votre côté. Ce que les autres écrivent après cela ne vous parvient pas.
+project-unshared-not-removed = Le document n’avait pas été récupéré, et n’a pas pu être retiré de la liste des documents
+project-unshared-kept = La personne qui le partageait l’a retiré du serveur. Vous gardez le document tel qu’il est maintenant, et pouvez continuer à y travailler de votre côté.
+project-left-out-kept = Vous gardez le document tel qu’il est maintenant, et pouvez continuer à y travailler de votre côté. Ce que les autres écrivent après cela ne vous parvient pas.
 project-understood = Compris
 
 ## Files dropped on the document
@@ -89,26 +109,45 @@ project-badge-joined = { $name }, rejoint
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copier dans « { $name } »
 project-move-to-project = Déplacer dans « { $name } »
-project-document-into = Importer un document dedans…
+project-document-into = Importer un fichier dedans…
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = D’où il vient…
 project-from-title = D’où vient « { $name } »
 project-copied-to = Copié dans « { $name } »
 project-moved-to = Déplacé dans « { $name } »
-project-other-projects = Autres projets
+project-other-projects = Autres documents
 project-send-failed = Impossible d’écrire dans « { $project } ». Rien n’a été changé ici.
-project-send-no-element = L’élément n’est plus dans ce projet-là.
+project-send-no-element = L’élément n’est plus dans ce document-là.
 
 ## What is done to elements, in the diagram and in the text
 
 project-write-text = Écrire son texte
 project-associate = Associer à…
-project-leave-out = Laisser hors du document
+project-leave-out = Non imprimé
+# Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
+project-only-in-boxes = Seulement dans des cadres
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Nom comme titre
 project-printed-usual = Selon le document
-project-printed-yes = Imprimé
-project-printed-no = Non imprimé
+project-printed-yes = Affiché
+project-printed-no = Non affiché
+# What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
+project-set-as = Définir comme
+# Of the top of a project: a part is put in under it.
+project-insert-part = Partie
+project-set-as-stands = Tel quel
+project-set-as-levels = Niveaux
+project-set-as-others = Autres parties
+project-set-as-more = Plus…
+project-set-as-own = Une partie à vous…
+project-set-as-own-title = Une partie à vous
+project-set-as-own-called = Nom
+project-set-as-own-create = Créer
+# Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
+project-number = Numéro
+project-number-usual = Comme dans le document
+project-number-yes = Avec un numéro
+project-number-no = Sans numéro
 # Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Copier dans
 project-cut = Couper
@@ -118,7 +157,7 @@ project-joined = { $count ->
     [many] { $count } éléments fusionnés
    *[other] { $count } éléments fusionnés
 }
-project-cut-not-removed = Ce qui a été coupé a été collé, mais n’a pas pu être retiré du projet d’où il venait
+project-cut-not-removed = Ce qui a été coupé a été collé, mais n’a pas pu être retiré du document d’où il venait
 project-copy = Copier
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Coller dessous
@@ -145,8 +184,8 @@ project-pick-none = Aucun élément ne porte ce nom
 project-pick-itself = Un élément ne peut pas aller en lui-même, ni dans ce qui est dessous
 project-tidy-branch = Ranger cette branche
 project-place-automatically = Placer automatiquement
-project-itself-stays = Le projet lui-même reste
-project-itself-stays-detail = Supprimez le projet depuis la liste.
+project-itself-stays = Le document lui-même reste
+project-itself-stays-detail = Supprimez le document depuis la liste.
 # One element was deleted, with the elements that were under it.
 project-deleted = { $under ->
     [0] « { $name } » a été supprimé
@@ -180,7 +219,7 @@ project-words = { $count ->
    *[other] { $count } mots
 }
 project-read-on = Double-cliquez pour lire la suite
-project-left-out-of-document = Laissé hors du document
+project-left-out-of-document = Non imprimé
 
 ## The panels at the side: the references and the pictures
 
@@ -196,18 +235,18 @@ project-edit-reference = Modifier la référence…
 project-add-references = Ajouter des références
 project-which-references = Quelles références
 project-search-references = Rechercher des références
-project-library-empty = Votre bibliothèque est vide
+project-library-empty = Pas encore de références
 project-library-empty-hint = Ajoutez une référence, ou importez celles que vous avez.
 project-no-references = Pas encore de références
 project-no-references-hint = Ce que vous citez en écrivant est listé ici. Pour citer, choisissez Citer au-dessus du texte, ou tapez @.
 project-cited-in-heading = Citée dans
-project-not-cited = Pas citée dans ce projet.
+project-not-cited = Pas citée dans ce document.
 project-references-drag = Glissez une référence dans un texte pour l’y citer, ou sur un élément pour la citer à la fin de son texte.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
-    [one] { $count } de ce projet n’est pas dans votre bibliothèque.
-    [many] { $count } de ce projet ne sont pas dans votre bibliothèque.
-   *[other] { $count } de ce projet ne sont pas dans votre bibliothèque.
+    [one] { $count } de ce document n’est pas parmi vos références.
+    [many] { $count } de ce document ne sont pas parmi vos références.
+   *[other] { $count } de ce document ne sont pas parmi vos références.
 }
 project-open-picture = Ouvrir…
 project-put-into-text = La mettre dans le texte
@@ -217,15 +256,15 @@ project-search-pictures = Rechercher des images
 project-a-picture = Une image
 project-not-on-computer = Pas sur cet ordinateur
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
-project-nothing-said = Rien n’en est encore dit
+project-nothing-said = Pas de description
 project-no-pictures = Pas encore d’images
-project-no-pictures-hint = Les images des figures du projet sont listées ici. Chaque image de la bibliothèque se trouve sous Toutes.
-project-pictures-drag =Glissez une image dans un texte pour en faire une figure à cet endroit, ou sur un élément pour la mettre à la fin de son texte.
+project-no-pictures-hint = Les images des textes du document sont listées ici. Chaque image parmi vos fichiers se trouve sous Toutes.
+project-pictures-drag = Glissez une image dans un texte pour l’y mettre, ou sur un élément pour la mettre à la fin de son texte.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
-    [one] { $count } de ce projet n’est pas sur cet ordinateur.
-    [many] { $count } de ce projet ne sont pas sur cet ordinateur.
-   *[other] { $count } de ce projet ne sont pas sur cet ordinateur.
+    [one] { $count } de ce document n’est pas sur cet ordinateur.
+    [many] { $count } de ce document ne sont pas sur cet ordinateur.
+   *[other] { $count } de ce document ne sont pas sur cet ordinateur.
 }
 
 ## Shared by the diagram and the text
@@ -238,8 +277,8 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } est ici
-project-link-placeholder = En quoi ils sont liés
-project-link-label = Étiquette de l’association
+project-link-placeholder = Mots
+project-link-label = Mots de l’association
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Flèche
 project-link-arrow-none = Aucune
@@ -301,7 +340,7 @@ status-words-written = { $count ->
     [many] { $count } mots écrits
    *[other] { $count } mots écrits
 }
-status-progress = Où en est la carte
+status-progress = Avancement
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.
@@ -318,6 +357,8 @@ project-badge-refused = le serveur n’accepte pas les dernières modifications
 # The buttons in the bar of a side that print and export its document, whether the typesetting pane is open or not.
 project-bar-print = Imprimer…
 project-bar-export = Exporter…
+# Beside Print… in More: the document printed as a booklet, the pages two to a sheet, folded and stapled.
+project-bar-print-booklet = Imprimer en livret…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = Composition des pages…
 
@@ -326,6 +367,10 @@ project-print-setting = Composition des pages…
 project-add-child = Ajouter un sous-élément
 project-add-sibling = Ajouter un élément de même niveau
 project-delete-promote = Supprimer et remonter les sous-éléments
+# An element deleted, and what is under its name kept: the text at the end of what stands before it,
+# the sub-elements one level up.
+project-delete-keep-text = Supprimer, garder le texte
+project-delete-keep-all = Supprimer, garder le texte et les sous-éléments
 project-delete-with = Supprimer avec les sous-éléments
 
 ## A file shown in a side of the window (2026-10-26).
@@ -337,14 +382,17 @@ project-show-file-named = Afficher « { $name } »
 project-document-of-other = Le document de l’autre côté
 
 # One place for files (ADR 0070): what the list of all the images says where there are none.
-project-library-no-images = La bibliothèque n’a pas d’images
+project-library-no-images = Il n’y a pas d’images parmi vos fichiers
 project-library-no-images-hint = Ajoutez des images depuis des fichiers, ou déposez-les sur un texte.
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-project-beside-tabs = Les onglets du projet
+project-beside-tabs = Les onglets du document
+project-beside-surface = Une surface
 
 # An element that is typeset by itself, with pages of its own.
 # In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
-project-make-document = En faire le document
+project-make-document = Composer à partir d’ici
+# In the same menu: what is written in a new box on the pages goes in this element. Checked where it does.
+project-new-texts-here = Nouveaux textes ici
 # The sign of such an element, in the path, the list and the diagram.
-project-the-document = Le document
+project-the-document = Composé à partir d’ici

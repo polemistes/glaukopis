@@ -29,32 +29,32 @@ tables-column-remove = Retirer la colonne
 tables-join = Fusionner les cellules
 tables-split = Scinder la cellule
 tables-headings = En-têtes
-tables-first-row-headings = La première ligne est un en-tête
-tables-first-column-headings = La première colonne est un en-tête
-tables-cell-stands = Le contenu de la cellule se place
+tables-first-row-headings = Ligne d’en-tête
+tables-first-column-headings = Colonne d’en-tête
+tables-cell-stands = Alignement
 tables-left = À gauche
-tables-middle = Au milieu
+tables-middle = Au centre
 tables-right = À droite
-tables-the-table = Le tableau…
+tables-the-table = Propriétés du tableau…
 tables-remove = Retirer le tableau
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Largeur
-tables-width-needed = Selon le besoin
+tables-width-needed = Automatique
 tables-width-half = La moitié
 tables-width-three-quarters = Trois quarts
 tables-width-whole = Entière
 
 ## A table asked for by its size.
 
-tables-ask = Un tableau de quelle taille
+tables-ask = Insérer un tableau
 tables-ask-heading = Un tableau
-tables-ask-grid = Pointez la taille du tableau
+tables-ask-grid = Taille du tableau
 tables-ask-by = { $rows } sur { $columns }
 tables-ask-rows = Lignes
 tables-ask-columns = Colonnes
-tables-ask-put = L’insérer
+tables-ask-put = Insérer
 
 ## A table from a file.
 
@@ -62,15 +62,15 @@ tables-from-file = Un tableau depuis un fichier
 tables-sheet = Feuille
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Feuille { $number }
-tables-first-rows = Les premières lignes, telles qu’elles seront
-tables-caption = Ce qui est dit du tableau
-tables-caption-placeholder = Sa légende, qui peut être changée dans le texte
-tables-header-row = La première ligne contient les en-têtes
-tables-header-column = La première colonne contient les en-têtes
+tables-first-rows = Aperçu
+tables-caption = Légende
+tables-caption-placeholder = Légende
+tables-header-row = Ligne d’en-tête
+tables-header-column = Colonne d’en-tête
 tables-numbers-right = Les colonnes de nombres sont alignées à droite.
-tables-put = L’insérer dans le texte
+tables-put = Insérer
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Un tableau
+tables-choose = Choisir un tableau
 # What the files that can be chosen there are called.
 tables-files = Tableaux
 tables-unreadable = { $file } n’a pas pu être lu comme tableau
