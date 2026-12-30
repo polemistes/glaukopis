@@ -4,7 +4,7 @@
 // while it is drawn, takes hold of an edge near it (the margin, a column, the
 // room between two columns), stands where it was drawn on that page alone, and
 // is taken, the panel being of it; Escape gives a drawing up, and nothing is
-// drawn of it. A picture has a box of its own with an element in Boxes. Each is
+// drawn of it. A picture has a box of its own with an element of its own. Each is
 // undone, one step for each. And in a new project, where nothing is written
 // yet, a page is put before the one there is.
 // Screenshots in e2e/output/adding-<what>.png.
@@ -15,7 +15,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo as takenLetGo, maps, pointer, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo as takenLetGo, maps, pointer, remade, says, scroller, thingsOn, until, placeSaid } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -137,6 +137,7 @@ async function draw(item, n, from, to, shot) {
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The Sea', join(desk, 'novel.md'));
+  await placeSaid(app);
   await remade(app, () => app.chooseWhat('Novel'), 30000).catch(() => {});
   await drawn(app);
   const count = (await app.exec(`return window.__glaukopisPages.stamps().length`)) ?? 0;
@@ -266,6 +267,7 @@ try {
   await app.view('pages');
   await sleep(500);
   await drawn(app);
+  await placeSaid(app);
   const onPages = async () => (await maps(app)).map((map) => map.boxes.map((box) => box.name));
   b = await draw('Shape', 1, { x: 150, y: 300 }, { x: 300, y: 400 });
   const shape = b.made.box;

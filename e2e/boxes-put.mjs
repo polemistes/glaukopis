@@ -13,7 +13,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, root, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, letGo, maps, pointer, remade, takenNow, until, wordAt, writeAt } from './on-pages.mjs';
+import { broughtIn, click, drawn, letGo, maps, pointer, remade, takenNow, until, wordAt, writeAt, placeSaid } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -40,7 +40,7 @@ const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const drawnNow = () => app.exec(`return window.__glaukopisPages.drawn()`);
 const mapOf = async (n) => (await maps(app, [n]))[0];
 const boxOf = async (n, name) => (await mapOf(n)).boxes.find((box) => box.name === name);
-/** What the boxes contain: the elements in *Boxes*. */
+/** What the boxes contain: the elements that were made for them. */
 const inBoxes = () => app.exec(`return window.__glaukopisPages.inBoxes().map((one) => one.name)`);
 const figures = () => app.exec(`return window.__glaukopisPages.figures()`);
 
@@ -124,6 +124,7 @@ const paste = () => remade(app, () => app.keys(['Control', 'v']));
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
+  await placeSaid(app);
 
   // ==== an image that is drawn ====
 
@@ -137,7 +138,7 @@ try {
   });
   let [one] = await drawnNow();
   check(
-    'an image that is drawn over a text has a box of its own, with its element in Boxes, called as its file',
+    'an image that is drawn over a text has a box of its own, with an element of its own, called as its file',
     one?.said.carries?.element && (await inBoxes()).join() === 'Harbour',
     JSON.stringify([one, await inBoxes()]),
   );

@@ -92,7 +92,7 @@ try {
   await broughtIn(app, 'The North', join(desk, 'north.md'));
   const things = await thingsOn(app);
   const bear = things.find((thing) => thing.words.startsWith('The bear'))?.place.element;
-  await remade(app, () => pages('notPrinted(arguments[0])', [bear]));
+  await remade(app, () => pages('onlyInBoxes(arguments[0])', [bear]));
   const letters = { style: { size: 9, lineSpacing: 12 } };
 
   // ==== every page like one that does not repeat ====

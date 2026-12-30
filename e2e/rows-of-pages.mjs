@@ -148,7 +148,7 @@ try {
   check('whether a page repeats is not said at the page', !(await app.exists(app.panel.within('[data-add-pages]'))));
   const hook = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
   const letters_ = (await thingsOn(app)).find((thing) => thing.words.startsWith('Letters')).place.element;
-  await remade(app, () => hook('notPrinted([arguments[0]])', letters_));
+  await remade(app, () => hook('onlyInBoxes([arguments[0]])', letters_));
   let run;
   await remade(app, async () => (run = await hook('draw(3, arguments[0])', { carries: { element: letters_ }, inner: 0, top: 0, width: 220, height: 260 })));
   const once = await names(app);

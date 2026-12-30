@@ -3,7 +3,9 @@
 // and on its box in the diagram, whose outline is of dashes. What stands under it and is on no page is pale. A box that is
 // drawn has one of them on the page. Then what is written in a box with nothing in it: the first time it is asked where new
 // texts go; given up, nothing is made; answered, all that was typed is in the box, and the text stands under a new element
-// that is only in boxes; the next time it is not asked. Screenshots in e2e/output/only-in-boxes-<what>.png.
+// that is only in boxes; the next time it is not asked. Then a document type: what it brings stands under one element that is
+// called as it is; another type chosen, the window asks what of the writer's in it is to be kept; and a type saved of the
+// document lists what its boxes show, and has what is ticked in its element. Screenshots in e2e/output/only-in-boxes-<what>.png.
 //
 //     node e2e/only-in-boxes.mjs
 
@@ -202,6 +204,82 @@ try {
   await app.press('Escape');
   await app.press('Escape');
   await sleep(400);
+
+  // ==== the element of a document type ====
+  const typed = async (name) => (await rows()).split(' | ').includes(`(${name})`);
+  const idOf = (name) =>
+    app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] .row[data-element]')).find((row) => row.querySelector('.name').textContent.trim() === arguments[0])?.dataset.element ?? null`, name);
+  /** Presses a type in the chooser, and leaves the question open that comes. */
+  const press = async (name) => {
+    await app.openChooser();
+    await app.click(await app.exec(`return ${app.chooserEntry(name)}.querySelector('.choose')`));
+    await app.waitUntil(`return Array.from(document.querySelectorAll('dialog[open] h2')).some((h) => h.textContent.startsWith('Choose '))`, 8000, 'the question');
+    await sleep(300);
+  };
+  /** Answers it with Choose, and closes the chooser. */
+  const answer = async () => {
+    await app.exec(`Array.from(Array.from(document.querySelectorAll('dialog[open]')).find((d) => d.querySelector('h2')?.textContent.startsWith('Choose ')).querySelectorAll('footer button')).at(-1).click()`);
+    await sleep(1200);
+    await app.closeChooser();
+    await drawn(app);
+  };
+  await press('Novel');
+  check('nothing is asked to be kept where nothing of the writer’s is there', !(await app.exists('[data-kept-of-type]')));
+  await answer();
+  await until('the element of the type', () => typed('Novel'), 10000).catch(() => {});
+  check('its type has its elements under one that is called as the type, last, only in boxes and folded', (await rows()).endsWith('| (Novel)'), await rows());
+  await app.screenshot('only-in-boxes-type.png');
+  // Something of the writer's is put there.
+  await inMenu(await idOf('Novel'), async () => {
+    await app.clickText('.menu [role^="menuitem"]', 'Add child element');
+    await sleep(500);
+    await app.keys('An owl');
+    await app.press('Enter');
+    await sleep(500);
+    await app.press('Escape');
+  });
+  await unfold();
+  check('the writer puts something there', (await rows()).endsWith('| An owl'), await rows());
+
+  // ==== another type chosen ====
+  await press('Journal article');
+  await app.screenshot('only-in-boxes-keep.png');
+  const kept = await app.exec(
+    `const d = document.querySelector('[data-kept-of-type]').closest('dialog');
+     return { title: d.querySelector('h2')?.textContent.trim(), kept: Array.from(d.querySelectorAll('[data-kept]')).map((l) => l.textContent.trim() + ' ' + l.querySelector('input').checked), asks: !!d.querySelector('[data-kept-place]') };`,
+  );
+  check('the window has what the writer put there, with a tick, and asks no place where one is said', kept.kept.join() === 'An owl true' && !kept.asks, JSON.stringify(kept));
+  await answer();
+  await unfold();
+  const after = await rows();
+  check('what was ticked is where new texts go, and the element of the old type is gone with the rest', !after.includes('(Novel)') && /\(Loose elements\) \|.*An owl/.test(after), after);
+  // The keys are with the pages: in the list they undo what was done to documents.
+  await app.exec(`document.querySelector('.pages-view .scroller').focus()`);
+  await app.keys(['Control', 'z']);
+  await sleep(800);
+  await unfold();
+  check('all of it is one step of undo', (await typed('Novel')) && !(await typed('Journal article')), await rows());
+
+  // ==== a type of one's own ====
+  await hook('design(arguments[0])', { 'pages/text/boxes/mine': { carries: { element: ids.bear }, same: true, outer: 0, top: 0, width: 80, height: 40 } });
+  await sleep(800);
+  await app.openChooser();
+  await app.click('dialog[open] [data-save-type]');
+  await app.waitFor('[data-type-naming] input');
+  await app.exec(`document.querySelector('[data-type-naming] input').select()`);
+  await app.keys('Northern');
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('[data-type-element]')).map((l) => l.textContent.trim() + ' ' + l.querySelector('input').checked).join(' | ')`);
+  check('the elements that its boxes show are listed, a chapter not ticked', offered === 'The bear false', offered);
+  await app.screenshot('only-in-boxes-saving.png');
+  await app.click('[data-type-element] input');
+  await app.click('[data-type-save]');
+  await app.waitGone('[data-type-naming]', 15000);
+  await sleep(800);
+  await app.closeChooser();
+  await drawn(app);
+  await unfold();
+  check('ticked it stands in the element of the type, which is called as the new type is', /\(Northern\) \|.*The bear/.test(await rows()), await rows());
+  await app.screenshot('only-in-boxes-saved.png');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

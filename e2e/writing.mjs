@@ -22,8 +22,7 @@ import {
   scroller,
   takenNow,
   until,
-  wordAt,
-} from './on-pages.mjs';
+  wordAt, placeSaid } from './on-pages.mjs';
 
 const only = process.argv[2];
 // The engine tells how long each part of its work took where it is asked to.
@@ -235,6 +234,7 @@ try {
   app = await App.launch({ width: 1440, height: 900, panel: true });
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
+  await placeSaid(app);
   await remade(app, () => app.chooseWhat('Novel')).catch(() => {});
   await drawn(app);
   // The images are to show the cursor, which is there half of the time.
@@ -599,7 +599,7 @@ try {
     // Beside what the document type has there.
     const inBoxes = (await hook('inBoxes()')).filter((one) => !one.given);
     check(
-      'and stands in Boxes, with what was written in the other',
+      'and stands where new texts go, with what was written in the other',
       inBoxes.length === 2,
       JSON.stringify(inBoxes),
     );

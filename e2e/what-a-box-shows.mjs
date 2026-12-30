@@ -1,7 +1,8 @@
 // What a box shows is printed text like any other. Any element of the running text can be chosen under Contains: it is
 // taken out of the main text by that alone, looks so in the outline and in the text, is counted as before, and can be
 // referred to. What was drawn beside it stays on its page. Its box deleted, it is not printed, and one undo brings back
-// both. Not printed in its menu takes it off the pages, and it is there again when that is turned off. A word written in
+// both: until then it is only in boxes, and in none. Not printed in its menu takes it off the pages, and it is there again
+// when that is turned off. A word written in
 // a new box that is put on all pages is the same on each, and so is one that is written in an empty box of all pages.
 // Screenshots in e2e/output/shows-<what>.png.
 
@@ -9,7 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, letGo, maps, pointer, remade, takenNow, thingsOn, until } from './on-pages.mjs';
+import { broughtIn, click, drawn, letGo, maps, placeSaid, pointer, remade, takenNow, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -80,7 +81,7 @@ const rows = (app) =>
 /** The outline of the text: each name, and whether it is struck out. */
 const outline = (app) =>
   app.exec(
-    `return [...document.querySelectorAll('[data-outline]')].map((e) => [e.querySelector('.name')?.textContent.trim(), e.classList.contains('excluded')])`,
+    `return [...document.querySelectorAll('[data-outline]')].map((e) => [e.querySelector('.name')?.textContent.trim(), e.classList.contains('pale')])`,
   );
 const wordsCounted = (app) =>
   app.exec(`return [...document.querySelectorAll('.text-view footer span')].map((s) => s.textContent.trim()).find((s) => /words/.test(s)) ?? null`);
@@ -142,7 +143,7 @@ try {
   await app.view('text');
   await sleep(900);
   listed = await outline(app);
-  check('and is not printed', listed.some(([name, out]) => name === 'The harbour' && out), JSON.stringify(listed));
+  check('and is only in boxes from then on, and in none', listed.some(([name, out]) => name === 'The harbour' && out) && (await app.exists(`[data-outline="${ids.harbour}"] [data-only-in-boxes]`)), JSON.stringify(listed));
   check('nor counted', (await wordsCounted(app)) !== before, String(await wordsCounted(app)));
   await app.screenshot('shows-deleted.png');
   await app.view('pages');
@@ -169,6 +170,7 @@ try {
   await undo(app);
 
   // ---- a word that is put on all pages ----
+  await placeSaid(app);
   await letGo(app);
   const pages = await app.exec('return window.__glaukopisPages.stamps().length');
   await app.click('[data-pages-add]');

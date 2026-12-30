@@ -76,7 +76,7 @@ writeFileSync(
     element('intro', 'Introduction', [], chapter('Introwords')),
     element('one', 'The first night', [':AUTHORS: Ann Owl / Oslo'], chapter('Firstwords')),
     element('two', 'The second night', [':AUTHORS: Bo Wren'], chapter('Secondwords')),
-    '** Boxes :noexport:\n:PROPERTIES:\n:ID: boxes\n:BOXES: t\n:END:\n',
+    '** Loose elements\n:PROPERTIES:\n:ID: boxes\n:ONLY_IN_BOXES: t\n:END:\n',
     '***\n:PROPERTIES:\n:ID: authorhead\n:END:\n\n{{{author}}}\n',
     '***\n:PROPERTIES:\n:ID: chapterhead\n:END:\n\n{{{name(1)}}}\n',
   ].join('\n'),

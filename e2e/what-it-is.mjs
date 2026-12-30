@@ -43,13 +43,13 @@ writeFileSync(join(desk, 'sea.md'), book);
 
 const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 
-/** What the headers of the type show stands in Boxes, after all of the text, and is nothing of the book. */
-const OF_BOXES = ['Boxes', 'Section', 'Chapter', 'Page number'];
+/** What the headers of the type show stands under one element that is only in boxes, after all of the text, and is nothing of the book. */
+const OF_BOXES = ['Section', 'Chapter', 'Page number'];
 /** Each row with what it says it is, fainter where it is so by its place: `Tides: (section)`; its number before it, where it has one. */
 const told = (rows, name) =>
   app.exec(
     `const [, name, ofBoxes] = arguments; const nameOf = (row) => row.querySelector(name)?.textContent.trim() ?? '';
-     return [...document.querySelectorAll(arguments[0])].filter((row) => !ofBoxes.includes(nameOf(row))).map((row) => {
+     return [...document.querySelectorAll(arguments[0])].filter((row) => !ofBoxes.includes(nameOf(row)) && !row.querySelector('[data-only-in-boxes]')).map((row) => {
        const is = row.querySelector('[data-what-it-is]');
        const number = row.querySelector('.number')?.textContent.trim();
        const says = !is ? '' : !is.dataset.whatItIs ? ': –' : is.classList.contains('said') ? ': ' + is.dataset.whatItIs : ': (' + is.dataset.whatItIs + ')';
@@ -77,13 +77,13 @@ const menu = () =>
   app.exec(
     `return [...document.querySelectorAll('.menu')].at(-1) ? [...[...document.querySelectorAll('.menu')].at(-1).querySelectorAll('[role^="menuitem"]')].map((i) => (i.querySelector('.check svg') ? '✓ ' : '') + i.querySelector('.label')?.textContent.trim()) : []`,
   );
-/** Chooses in the menu that is open, by the whole of what an entry says; the next menu where it has one. */
+/** Chooses in the menu that is open, by the whole of what an entry says; the next menu where it has one. One that the mouse opened by where it lies is passed over. */
 const choose = async (...path) => {
   for (const [n, label] of path.entries()) {
     const item = await until(`“${label}” in the menu`, () =>
       app.exec(
         `const all = [...document.querySelectorAll('.menu')]; if (all.length <= arguments[1]) return null;
-         return [...all.at(-1).querySelectorAll('[role^="menuitem"]')].find((i) => i.querySelector('.label')?.textContent.trim() === arguments[0]) ?? null`,
+         return all.slice(arguments[1]).reverse().flatMap((menu) => [...menu.querySelectorAll('[role^="menuitem"]')]).find((i) => i.querySelector('.label')?.textContent.trim() === arguments[0]) ?? null`,
         label,
         n,
       ),

@@ -5,7 +5,7 @@
 // chosen: it stands in the box, and the list of documents says on which page.
 // The switch Heading prints the name of that element over its text; the box is
 // given a style for its text, and a new style made by its name. Given the
-// number of the page, an element with that is made in Boxes; given a new text,
+// number of the page, it is asked where new texts go, and an element with that is made there; given a new text,
 // the cursor is in it, and what one writes is on the page. New texts can be
 // said to go elsewhere. Deleted, the box is gone, and its element is on no page
 // and still in the document. Each is undone, one step at a time. Screenshots in
@@ -147,6 +147,9 @@ try {
   check('undone, it is printed no more', !(await named()));
 
   // ---- the style of its text ----
+  // The document has a kind of paragraph besides the ordinary one.
+  await hook(app, 'design(arguments[0])', { 'kinds/quote/name': 'Quotation', 'styles/quote/italic': true });
+  await sleep(1200);
   await take(app, 1, name);
   await app.click(`${await app.panel.to('textStyle')} .field button`);
   await app.waitFor('[data-style-choice="quote"]');
@@ -179,10 +182,13 @@ try {
     await app.click(`[data-contains-besides="${what}"]`);
   };
   await take(app, 1, name);
-  await remade(app, () => choose('page'));
+  await choose('page');
+  await app.waitFor('[data-new-texts-asked]', 5000);
+  check('the first time it is asked where new texts go', (await kept(app)).length === 0);
+  await remade(app, () => app.press('Enter'));
   let made = await kept(app);
   box = await boxNow(app, 1, name);
-  check('given the number of the page, an element with that is made in Boxes', made.length === 1 && made[0].name === 'Page number' && box?.said === made[0].id, JSON.stringify(made));
+  check('given the number of the page, an element with that is made there', made.length === 1 && made[0].name === 'Page number' && box?.said === made[0].id, JSON.stringify(made));
   check('and the panel has the numbers of the pages', await app.exists(app.panel.within('[data-page-numbers]')));
   await app.screenshot('contains-page-number.png');
   await undo(app);
@@ -191,10 +197,13 @@ try {
   // ---- a new text, which one writes in at once ----
   await take(app, 1, name);
   await choose('new-text');
+  // Undone, the place is said no more.
+  await app.waitFor('[data-new-texts-asked]', 5000);
+  await app.press('Enter');
   await until('the new text to be written in', () => app.exec(`return !!document.activeElement?.closest?.('[data-pen]') && !!document.querySelector('[data-cursor]')`), 15000);
   await app.keys('Snow fell on the deck');
   made = await kept(app);
-  check('a new text is an element in Boxes, and one writes in it at once', made.length === 1, JSON.stringify(made));
+  check('a new text is an element there, and one writes in it at once', made.length === 1, JSON.stringify(made));
   await until('what was written in the box', async () => (await thingsOn(app)).some((thing) => thing.box === name && thing.words.startsWith('Snow fell')), 20000).catch(() => null);
   const written = (await thingsOn(app)).filter((thing) => thing.words.startsWith('Snow fell'));
   check('what is written is in the box, and nowhere else', written.length === 1 && written[0].box === name, JSON.stringify(written.map((thing) => [thing.page, thing.box])));
@@ -203,15 +212,15 @@ try {
   // ---- where new texts go ----
   await letGo(app);
   const goes = () => app.exec(`return document.querySelector('${app.panel.within('[data-new-texts-in] [data-contains-now]')}')?.textContent.trim() ?? null`);
-  check('new texts go in Boxes', (await goes()) === 'Boxes', String(await goes()));
+  check('new texts go where it was answered', (await goes()) === 'Loose elements', String(await goes()));
   await app.click(app.panel.within('[data-new-texts-in] button'));
   await app.waitFor('[data-contains-find]');
   await app.click(`[data-contains-element="${ids.table}"]`);
   await until('it to be said', async () => (await goes()) === 'At table').catch(() => null);
   check('or where the writer says', (await goes()) === 'At table', String(await goes()));
   await app.keys(['Control', 'z']);
-  await until('it to be undone', async () => (await goes()) === 'Boxes').catch(() => null);
-  check('undone, they go in Boxes', (await goes()) === 'Boxes', String(await goes()));
+  await until('it to be undone', async () => (await goes()) === 'Loose elements').catch(() => null);
+  check('undone, they go where they did', (await goes()) === 'Loose elements', String(await goes()));
 
   // ---- deleted ----
   await take(app, 1, name);

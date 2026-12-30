@@ -12,7 +12,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, pointer, says, stamps, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, pointer, says, stamps, until, placeSaid } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -111,6 +111,7 @@ try {
   await app.typesetHere();
   await app.view('pages');
   await drawn(app);
+  await placeSaid(app);
   check('a document is made a poster', await app.chooseWhat('Poster'));
   await drawn(app);
   const waiting = await until('the frames that wait', async () => ((await frames()).length ? frames() : null), 15000).catch(() => []);
@@ -123,7 +124,7 @@ try {
   await follows(() => dropImage(middle));
   const filled = await boxNamed(forImage.name);
   const kept = await app.exec(`return window.__glaukopisPages.inBoxes()`);
-  check('an element is made of it in Boxes, called as its file', filled?.carries === 'element' && kept.some((one) => one.id === filled.said), JSON.stringify(kept));
+  check('an element is made of it, called as its file', filled?.carries === 'element' && kept.some((one) => one.id === filled.said), JSON.stringify(kept));
   check('the image fills the frame', filled && !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(filled && { carries: filled.carries, said: filled.said, things: filled.things?.length }));
   await app.screenshot('poster-boxes-1-image');
 
@@ -193,7 +194,7 @@ try {
   check('the picture is taken again', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image box'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
   check('deleted, the box is gone with its frame', !(await boxNamed(forImage.name)) && !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(await frames()));
-  check('and its image stays in Boxes', (await app.exec(`return window.__glaukopisPages.inBoxes()`)).some((one) => one.id === filled.said));
+  check('and its image stays in the document', (await app.exec(`return window.__glaukopisPages.inBoxes()`)).some((one) => one.id === filled.said));
   await follows(() => app.keys(['Control', 'z']));
   const back = await boxNamed(forImage.name);
   check('one undo has it there again, where it was moved to', back?.said === filled.said && Math.abs(back.x - moved.x) < 1, JSON.stringify(back && { x: back.x, y: back.y }));

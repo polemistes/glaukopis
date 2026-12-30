@@ -257,7 +257,7 @@ try {
   await app.screenshot('designs-25a-waiting.png');
 
   // What is in the text of the document stands in one place only: those that boxes are to have are not printed in it.
-  await remade(app, () => hook(app, 'notPrinted(arguments[0])', [ids.night, ids.snow]));
+  await remade(app, () => hook(app, 'onlyInBoxes(arguments[0])', [ids.night, ids.snow]));
   await toPage(app, other);
   await app.click(`[data-waits-page="${other}"][data-waits="first"] [data-choose-element]`);
   await until('the list of what it can contain', () => app.exec(`return !!document.querySelector('[role=dialog] [data-contains-find]')`), 10000);

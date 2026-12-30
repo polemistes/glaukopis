@@ -111,7 +111,7 @@
   import Numbers from './numberings/Numbers.svelte';
   import { NumbersOnPages } from './numberings/on-pages.svelte';
   import { Taking, type Point } from './taking.svelte';
-  import { newForBox, newTextsIn } from '$lib/document/boxes';
+  import { newForBox, newTextsIn, placeForNew } from '$lib/document/boxes';
   import { elementWith, type PictureOf } from './adding/picture';
   import { drawBox, drawnIn, type Rect } from './drawn-boxes';
   import { layPage } from './laying';
@@ -1317,10 +1317,21 @@
           at,
           typeof has === 'string' ? { name, blocks: written(has) } : elementWith(has),
         ),
-      // Has elements not be printed, as *Not printed* in their menu does.
+      // Has elements not be printed, or be only in boxes, as the two in their menu do.
       notPrinted: (ids: string[]) => {
         project.checkpoint();
         project.transact(() => ids.forEach((id) => project.setExcluded(id, true)));
+        project.checkpoint();
+      },
+      onlyInBoxes: (ids: string[]) => {
+        project.checkpoint();
+        project.transact(() => ids.forEach((id) => project.setOnlyInBoxes(id, true)));
+        project.checkpoint();
+      },
+      // Has it said where new texts go, as the question about it does where what is chosen from the start is taken.
+      place: () => {
+        project.checkpoint();
+        placeForNew(project, at);
         project.checkpoint();
       },
       inBoxes: () =>

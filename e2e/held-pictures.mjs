@@ -1,5 +1,5 @@
 // Images that are on every page: a letter whose pages have a mark at their head
-// and something pale behind all that is on them, each an element in Boxes that a
+// and something pale behind all that is on them, each an element of its own that a
 // box shows. They are taken by a click and adjusted, as a box and as an image; the
 // images of the document, which say where they are used; and with those the
 // document is shared with, who had neither image and have the same pages, page by

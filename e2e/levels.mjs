@@ -22,7 +22,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, boxWords, broughtIn, click, clickInto, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt, placeSaid } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -706,6 +706,7 @@ try {
   await asDocument('Waves');
   check('a document is made a poster', await app.chooseWhat('Poster'));
   await drawn(app);
+  await placeSaid(app);
   await unfoldAll();
   const frames = () => app.exec(`return [...document.querySelectorAll('.pages-view [data-waiting]')].map((e) => ({ name: e.dataset.waiting, waits: e.dataset.waits }))`);
   let waiting = await until('the frames that wait', async () => ((await frames()).length ? frames() : null), 15000).catch(() => []);
@@ -736,7 +737,7 @@ try {
   if (frame) {
     const sunday = await idOf('Sunday 21 June');
     // A box takes an element that is in no other text on the pages.
-    await follows(() => app.exec('window.__glaukopisPages.notPrinted(arguments[0])', [sunday]));
+    await follows(() => app.exec('window.__glaukopisPages.onlyInBoxes(arguments[0])', [sunday]));
     const middleOf = (element) =>
       app.exec(`arguments[0].scrollIntoView({ block: 'nearest' }); const r = arguments[0].getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`, element);
     const from = await middleOf(await rowOf('Sunday 21 June'));

@@ -12,12 +12,12 @@ function check(name, ok, detail = '') {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** What a document type brings for the boxes on its pages, which is no part of the text. */
-const OF_BOXES = ['Boxes', 'Title', 'Page number'];
+const OF_BOXES = ['Title', 'Page number'];
 const withoutBoxes = (names) => names.filter((name) => !OF_BOXES.includes(name));
 /** The name of every box of the map, with the number before it: "I Part one", "Alpha". */
 const mapNumbers = async () =>
   withoutBoxes(await app.exec(
-    `return Array.from(document.querySelectorAll('.diagram .node')).map((n) => ((n.querySelector('.caption .number')?.textContent.trim() ?? '') + ' ' + (n.querySelector('.caption .name')?.textContent.trim() ?? '')).trim()).sort()`,
+    `return Array.from(document.querySelectorAll('.diagram .node')).filter((n) => !n.querySelector('[data-only-in-boxes]')).map((n) => ((n.querySelector('.caption .number')?.textContent.trim() ?? '') + ' ' + (n.querySelector('.caption .name')?.textContent.trim() ?? '')).trim()).sort()`,
   ));
 const app = await App.launch({ width: 1440, height: 900 });
 try {
@@ -75,7 +75,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   const inText = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ((s.querySelector('.heading .number')?.textContent.trim() ?? '') + ' ' + (s.querySelector('.heading .prose')?.textContent.trim() ?? '')).trim())`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).filter((s) => !s.querySelector('[data-only-in-boxes]')).map((s) => ((s.querySelector('.heading .number')?.textContent.trim() ?? '') + ' ' + (s.querySelector('.heading .prose')?.textContent.trim() ?? '')).trim())`,
   );
   // The document in view has no heading over its text: the path names it, with no number.
   const crumb = await app.exec(`return ${app.path}?.querySelector('[data-crumb-last]')?.textContent.trim() ?? null`);
@@ -104,7 +104,7 @@ try {
   );
   check(
     'the outline lists each element with its number',
-    // What boxes show stands in Boxes, after all of the text.
+    // What the type brings for its boxes stands after all of the text.
     same(outlined.slice(0, 7), ['A book in parts', '1 Part one', '1.1 Alpha', '1.2 Beta', '2 Part two', '2.1 Gamma', '2.2 Delta']),
     outlined.join(' | '),
   );

@@ -1,7 +1,7 @@
 # Only in boxes
 
-A plan, settled with the owner 2026-12-29. **It is being built**, on their word of 2026-12-30, in the order of *How it is
-built*. How it is now is said by the `README.md` of each part and by the guide.
+A plan, settled with the owner 2026-12-29. **It is built** (2026-12-30), on their word of that day, in the order of *How it is
+built*, and waits for them to try it. How it is now is said by the `README.md` of each part and by the guide.
 
 **Its first step is done** (2026-12-30): *Only in boxes* is a fact of an element, which has taken the place of the mark of
 *Boxes* in all that asks what is printed and where; nothing under something that is *Not printed* is printed, in a box
@@ -105,6 +105,22 @@ hidden: there is no switch that shows or hides these elements.
 - **Nothing is converted.** A document that has *Boxes* has it as an element that is *Not printed*, so that its header and
   the number of its pages are on no page until its type is chosen again; the old element can then be deleted. The owner is
   told when this is built.
+
+## Settled while it was built
+
+- **What is pale in the text** is what is on no page: also an element that is *Only in boxes* itself, but not one that has no
+  words of its own, as the one of a type and *Loose elements*.
+- **New texts cannot go in something that is *Not printed***, or under such, since a box would show nothing of them: it is grey
+  in the window *New texts in*, and where the place is made *Not printed* it is asked anew.
+- **What is typed while the window *New texts in* is open** comes after what was typed before it, and is in the box once it is
+  answered.
+- **Something written in the element of a type itself** counts as the writer's: it is listed when another type is chosen, and
+  kept it is an ordinary element.
+- **A numbering of the document does not reach what is *Only in boxes***, as it did not reach what stood in *Boxes*. Where such an
+  element has words, or a box shows it, it is one text with what is under it; where it only holds others, each of them is.
+- **A mind map that is made of a document** has one word for what is not in the running text: what is *Only in boxes* is *Left
+  out* there, as *Boxes* was.
+- **In the readable copy** it is said by `ONLY_IN_BOXES` and `OF_TYPE` among the properties of an element.
 
 ## How it is built
 

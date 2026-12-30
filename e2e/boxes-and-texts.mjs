@@ -147,7 +147,7 @@ try {
     Object.values(ids).every((id) => id),
     JSON.stringify(ids),
   );
-  await remade(app, () => pages('notPrinted(arguments[0])', [ids.bear, ids.dogs]));
+  await remade(app, () => pages('onlyInBoxes(arguments[0])', [ids.bear, ids.dogs]));
   const letters = { style: { size: 9, lineSpacing: 12 }, away: 8 };
 
   // ==== a text goes on in another box ====
@@ -486,6 +486,8 @@ try {
   await until('the box drawn again', async () =>
     (await pages('drawn()')).some((one) => one.box === three[2].name),
   );
+  // The panel says it a moment after the pages have it.
+  await until('the box taken, and following the text', async () => (await stands()) === 'text').catch(() => {});
   check(
     'Follows the text: it is as it was drawn again',
     (await stands()) === 'text' && !!(await boxOf(on, three[2].name)),

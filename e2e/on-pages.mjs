@@ -172,7 +172,7 @@ export const letGo = async (app) => {
 export const stamps = (app) => app.exec(`return window.__glaukopisPages?.stamps().join() ?? ''`);
 
 /**
- * What a box says that has some words the same on every page, as a header has: an element with them is made in *Boxes*,
+ * What a box says that has some words the same on every page, as a header has: an element with them is made where new texts go,
  * with fields among them as `{page}` and `{name:chapter}`. What else the box says is put beside it.
  */
 export const boxWords = async (app, said, name = said) => ({
@@ -180,6 +180,11 @@ export const boxWords = async (app, said, name = said) => ({
   same: true,
   textStyle: 'running',
 });
+/** Has it said where new texts go, in a new element called *Loose elements*, so that it is not asked as something is made for a box. */
+export const placeSaid = async (app) => {
+  await app.exec('return window.__glaukopisPages.place()');
+  await sleep(200);
+};
 /** The same of an image of the library, by its hash, its ending and its name. */
 export const boxImage = async (app, { hash, extension, name, alt = '' }) => ({
   carries: { element: await app.exec('return window.__glaukopisPages.forBox(arguments[0], arguments[1])', name, { hash, extension, name, alt }) },

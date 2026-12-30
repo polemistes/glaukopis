@@ -97,6 +97,9 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   the same list as plain text becomes a list. It was so before 2026-12-27. Read in the code.
 - **Elements that are cut and pasted into another document say that they were copied from the first**, from an element that
   is no longer there. Dragged across, they say nothing of the kind. Read in the code.
+- **The menu of an element is nearly as high as a window of 900 points**, and is moved up over the pointer to have room there.
+  What then lies under the pointer is taken as pointed at, so that the menu *Name as a heading* opened by itself beside it.
+  Seen in the running program 2026-12-30.
 
 ## Numbering
 
@@ -242,6 +245,10 @@ them away. These it does not name:
 - **A numbering of the type that is unticked in *Save as type*** is gone from the document, with its numbers: one of an
   element's own that is unticked stays the element's, and one of the type is left out of the new type and made nobody's
   (`saveOwnType`). A test holds this for one that was turned off, and none for one that was on. Read in the code.
+
+- **The window *Choose …?* says of every box that was drawn on one page that it does nothing in the new type**, where it stays on
+  its page as it was (`idleUnder` in `src/lib/document/idle.ts` asks whether a design has the box, and no design has one that was
+  drawn). Seen in the running program 2026-12-30.
 
 ## The scripts, and comments
 
