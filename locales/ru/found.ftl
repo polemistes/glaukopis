@@ -4,14 +4,14 @@
 
 ## The panel.
 
-found-title = Найденные ссылки
+found-title = Непривязанные ссылки
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Найденные
-found-between = Между картой и найденными ссылками
+found-tab = Непривязанные ссылки
+found-between = Изменить ширину панели
 found-taken-years = Скобки с годом внутри
-found-taken-named = Сноски, называющие работу из библиотеки
+found-taken-named = Сноски, называющие один из ваших источников
 found-taken-notes = Все сноски
-found-asking = Запрос к библиотеке…
+found-asking = Просмотр ваших источников…
 found-make-certain = { $count ->
     [one] Сделать ссылкой { $count } несомненную
     [few] Сделать ссылками { $count } несомненные
@@ -25,12 +25,12 @@ found-made = { $count ->
    *[other] Сделаны { $count } ссылки
 }
 found-made-undo = Ctrl+Z отменяет их одним шагом.
-found-library-failed = Не удалось обратиться к библиотеке.
+found-library-failed = Не удалось просмотреть ваши источники.
 found-nothing = Разбирать нечего
-found-nothing-looked = В этой карте не осталось найденных ссылок, и ничего в ней на ссылку не похоже.
-found-nothing-looked-more = В этой карте не осталось найденных ссылок, и ничего в ней на ссылку не похоже. Выше можно считать ссылками больше.
-found-nothing-not-looked = В этой карте не осталось найденных ссылок. Текст, лишь похожий на ссылку, ищется, когда вы укажете выше, что считать ссылкой: скобки с годом внутри или сноски.
-found-list-label = Что осталось разобрать
+found-nothing-looked = В показанном тексте не осталось непривязанных ссылок, даже текста, который лишь похож на ссылку.
+found-nothing-looked-more = В показанном тексте не осталось непривязанных ссылок, даже текста, который лишь похож на ссылку. Выше можно считать ссылками больше.
+found-nothing-not-looked = В показанном тексте не осталось ни непривязанных ссылок, сделанных программой, ни ключей. Текст, лишь похожий на ссылку, ищется, когда вы укажете выше, что считать ссылкой: скобки с годом внутри или сноски.
+found-list-label = Непривязанные ссылки
 found-untitled = Без названия
 found-in-a-note = В сноске
 # The element of the document a citation stands in.
@@ -49,17 +49,17 @@ found-make = Сделать ссылкой
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = В библиотеке она есть несомненно
-found-sure-likely = В библиотеке есть то, что, вероятно, она
-found-sure-possible = В библиотеке есть то, что может быть ею
-found-sure-none = У одной из её работ ещё нет источника
+found-sure-certain = Несомненное совпадение
+found-sure-likely = Вероятное совпадение
+found-sure-possible = Возможное совпадение
+found-sure-none = Совпадений нет
 
 ## By what a citation was found.
 
 found-by-zotero = Сделана Zotero
-found-by-mendeley = Сделана Mendeley или программой, которая пишет так же
-found-by-key = Метка, называющая источник
-found-by-form = Принята за ссылку по тому, как выглядит
+found-by-mendeley = Mendeley
+found-by-key = Ключ цитирования
+found-by-form = Похожа на ссылку
 
 ## The citation that is to be made.
 
@@ -95,7 +95,7 @@ found-note-holds = В сноске есть { $what ->
         [hard_break] вторая строка
        *[other] что-то, что не является текстом
     }, чего слова до и после работы вместить не могут.
-found-note-another = В сноске есть ещё одна найденная ссылка, которая потерялась бы в словах после этой.
+found-note-another = В сноске есть ещё одна непривязанная ссылка, которая потерялась бы в словах после этой.
 
 ## Why what was asked could not be done.
 
@@ -109,9 +109,9 @@ found-trouble-cannot = Здесь из неё нельзя сделать ссы
 found-people-two = { $first } и { $second }
 found-people-more = { $first } и др.
 found-work-a-work = Работа
-found-work-looking = { $work } ищется в вашей библиотеке…
-found-work-no-tag = { $work } — метка, которой нет ни у одного источника в вашей библиотеке.
-found-work-not-found = { $work } не найдено в вашей библиотеке.
+found-work-looking = { $work }: поиск среди ваших источников…
+found-work-no-tag = { $work }: такого ключа нет ни у одного из ваших источников.
+found-work-not-found = { $work }: среди ваших источников не найдено.
 found-work-chosen = Выбрано вами
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Как вы выбрали для той же работы
@@ -120,11 +120,14 @@ found-work-likely = Вероятно
 found-work-possible = Возможно
 # What the text says the work is.
 found-work-for = для «{ $work }»
-found-work-others = Другие источники, которыми она может быть
+found-work-others = Другие совпадения
 found-work-or = Или
 found-work-may-be = Может быть
 found-work-another = Другой…
 found-work-find = Найти…
-found-work-add = Добавить в библиотеку
+found-work-add = Добавить к вашим источникам
 
 ## Fewer words, stage 2 (agent "chrome")
+
+# Over the switches of what is taken for citations in plain text.
+found-plain-text = Ссылки простым текстом
