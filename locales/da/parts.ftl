@@ -24,7 +24,7 @@ parts-about-the-author = Om forfatteren
 parts-signature = Underskrift
 
 # What Glaukopis makes itself, printed where an element that is the part stands.
-parts-title-page = Titelblad
+parts-title-page = Titelblok
 parts-half-title = Smudstitel
 parts-keywords = Nøgleord
 parts-contents = Indholdsfortegnelse
@@ -35,6 +35,6 @@ parts-bibliography = Litteraturliste
 ## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Udskrives kun på omslaget
-parts-placed-none = Udskrives ikke i dokumentet
+parts-placed-none = Udskrives ikke
 parts-placed-cover-short = kun på omslaget
 parts-placed-none-short = udskrives ikke

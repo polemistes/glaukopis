@@ -1,16 +1,19 @@
 # The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = Art
-kinds-title = Arter af elementer
-kinds-subtitle = Hvad elementerne i dette projekt kan være: så mange arter, som arbejdet behøver, hver med en farve.
-kinds-new = Ny art
-kinds-new-ellipsis = Ny art…
-kinds-change = Ændr arten
-kinds-manage = Dette projekts arter…
+kinds-kind = Etiket
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: som det står
+kinds-title = Etiketter
+kinds-subtitle = Dine egne etiketter til elementerne i dette dokument, hver med en farve. De ændrer intet af det, der udskrives.
+kinds-new = Ny etiket
+kinds-new-ellipsis = Ny etiket…
+kinds-change = Ændr etiketten
+kinds-manage = Dette dokuments etiketter…
 kinds-none-of-them = Ingen
-kinds-none = Ingen arter endnu. En art er et navn og en farve: person, sted, begivenhed, kilde, argument, hvad arbejdet behøver.
+kinds-none = Ingen etiketter endnu. En etiket er et navn og en farve, du selv giver elementer: en person, et sted, en idé.
 kinds-name = Navn
-kinds-name-taken = Der er allerede en art med det navn.
+kinds-name-taken = Der er allerede en etiket med det navn.
 kinds-colour = Farve
 kinds-colour-teal = Blågrøn
 kinds-colour-amber = Rav
@@ -23,16 +26,16 @@ kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Blomme
 kinds-template = Tekst at begynde med
-kinds-template-hint = Et element uden tekst, der får denne art, begynder med disse linjer, et afsnit hver.
-kinds-begins = Et element af denne art skriver i
+kinds-template-hint = Et element uden tekst, der får denne etiket, begynder med disse linjer, et afsnit hver.
+kinds-begins = Afsnittets art
 kinds-create = Opret
 kinds-elements = { $count ->
     [one] { $count } element
    *[other] { $count } elementer
 }
-kinds-delete-title = Slet arten »{ $name }«?
+kinds-delete-title = Slet etiketten »{ $name }«?
 kinds-delete-message = { $count ->
-    [0] Intet element er af den.
-    [one] Det ene element, der er af den, bliver uden art.
-   *[other] De { $count } elementer, der er af den, bliver uden art.
+    [0] Intet element har denne etiket.
+    [one] Det ene element med denne etiket får ingen.
+   *[other] De { $count } elementer med denne etiket får ingen.
 }
