@@ -321,7 +321,7 @@ behind. The new document opens in the view new documents open in.
 | Delete | **Delete** |
 | Undo, redo | **Ctrl+Z**, **Ctrl+Shift+Z** |
 | Enter an element: it comes to the centre, with what is under it, and the rest is out of the way | The small round button at its corner, which shows when the pointer is on it or it is selected; **Alt+Shift+Down**; or **Enter** in its menu |
-| Go up, to the element over the one in view | **Alt+Shift+Up**; the small round button at the corner of the element in view; or its name, small, at the left of the bar |
+| Go up, to the element over the one in view | The arrow before the path at the top; **Alt+Shift+Up**; the small round button at the corner of the element in view; **Up to “…”** in its menu; or the name of that element in the path |
 | Move about the diagram | Drag the background, or turn the wheel; **Ctrl** with the wheel zooms, a small step for each notch |
 | Everything else | Right-click an element, or **Shift+F10** |
 
@@ -532,7 +532,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Join an element to the one above, its name a paragraph | Right-click: **Join to the element above** |
 | Delete an element and keep its text | Right-click: **Delete, keep the text**; or empty its name and press **Backspace** |
 | Enter an element, to see it alone with what is under it | **Alt+Shift+Down**; the small round button before its heading, which shows when the pointer is on the heading; or **Enter**, from the grip beside it |
-| Go up, to the element over the one in view | **Alt+Shift+Up**, with the cursor anywhere in the text; or its name in the path at the top |
+| Go up, to the element over the one in view | The arrow before the path at the top; **Alt+Shift+Up**, with the cursor anywhere in the text; **Up to “…”**, right-clicking the text of the element in view or its name in the path; or the name of that element in the path |
 | Move an element to another place | Drag it by the grip beside its heading: the line shows where it goes, and how far to the right the pointer is says how deep, under the element above, after it, or as far out as before the element below |
 
 **A paragraph made an element.** **Alt+Enter** makes the paragraph the
@@ -5850,10 +5850,12 @@ small round button that appears at its corner in the diagram, when the
 pointer is on it or it is selected, and before its heading in the text, when
 the pointer is on the heading; with **Alt+Shift+Down**; or with
 **Enter** in its menu, in the diagram and from the grip beside its
-heading in the text. Go up with **Alt+Shift+Up**, with the cursor anywhere
-in the text too; with the button of the same kind on the element in view,
-at its corner in the diagram; or by pressing the name of the element over
-it in the path at the top. The document itself has no such button:
+heading in the text. Go up with the arrow before the path at the top, or
+with **Alt+Shift+Up**, with the cursor anywhere in the text too: you come to
+the element over the one in view, at the one you left. **Up to “…”**, in the
+menu of the element in view, does the same, and so does the button at its
+corner in the diagram. Or press the name of any element over it in the path.
+The document itself has neither arrow nor button:
 **Alt+Shift+Up** at its top comes to its row in the list of documents.
 
 Entering narrows the view, and does not change what is typeset. That is the

@@ -482,6 +482,7 @@
               filesOver={lit('text')}
               onkeep={keep}
               onenter={(id) => show(id)}
+              onleave={project.tree().parent.get(at) ? up : undefined}
               onrename={() => pathRenaming.ask(key)}
               onpage={(spot) => showOnPage(key, spot)}
               onelsewhere={(id) => goTo(id, { mode: 'text' })}

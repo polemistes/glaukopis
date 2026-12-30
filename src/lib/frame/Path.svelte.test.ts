@@ -41,6 +41,28 @@ const settled = async () => {
 };
 const field = () => document.querySelector<HTMLInputElement>('[data-crumb-rename]');
 
+describe('the arrow before the path', () => {
+  it('goes up to the element over the one in view, by its name, and is not there at the top', () => {
+    const project = new Project(null);
+    project.begin('Homer');
+    const under = project.addChild(PROJECT)!;
+    const onup = vi.fn();
+    const at = (element: string) => {
+      if (shown) void unmount(shown);
+      const info = { id: 'homer', name: 'Homer', folder: null };
+      const props = { project, info, at: element, onup };
+      shown = mount(Path, { target: document.body, props: props as never });
+      flushSync();
+      return document.querySelector<HTMLElement>('[data-path-up]');
+    };
+    expect(at(PROJECT)).toBeNull();
+    const arrow = at(under)!;
+    expect(arrow.getAttribute('aria-label')).toBe(t('project-leave-map', { name: 'Homer' }));
+    arrow.click();
+    expect(onup).toHaveBeenCalledOnce();
+  });
+});
+
 describe('the name of a document, written in the path over it', () => {
   it('gives the focus back as it is left by a key: to the text that asked for it, else to the name', async () => {
     const project = new Project(null);

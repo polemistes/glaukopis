@@ -6,7 +6,8 @@
    * the elements from the top of the project down to the element in view,
    * the last in the strongest type. A folder opens the menu of all projects
    * at that folder, the project shows the project at its top, an element
-   * enters it. What can be done with an element is in its menu, in the
+   * enters it. Before the crumbs, an arrow goes up to the element over the one
+   * in view, where there is one. What can be done with an element is in its menu, in the
    * diagram and the text. The last crumb is where one is, whose
    * name is drawn nowhere over the text: a press makes it
    * editable in place, and a right-click opens the menu of the element in
@@ -18,6 +19,7 @@
    * room changes, or the crumbs or their names do; never on a keystroke in
    * the text, which changes neither.
    */
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import FolderIcon from '@lucide/svelte/icons/folder';
@@ -32,6 +34,7 @@
   import { isTypeset } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/projects/projects.svelte';
+  import { keysFor } from '$lib/shell/keys.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -54,6 +57,8 @@
     fault?: string;
     /** Enters an element of this project, or its top (`PROJECT`). */
     onselect: (id: string) => void;
+    /** Goes up to the element over the one in view, and to the one that was left there. */
+    onup: () => void;
     /** Shows another project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
     /** Shows a surface in this side. */
@@ -76,6 +81,7 @@
     status = 'saved',
     fault,
     onselect,
+    onup,
     onproject,
     onsurface,
     onlist,
@@ -383,6 +389,20 @@
     <ChevronDown size={14} />
   </button>
   <FilesMenu {onfile} />
+  {#if parent}
+    <!-- The crumb before the last is that of the element over the one in view. -->
+    {@const label = t('project-leave-map', { name: labelOf(crumbs[crumbs.length - 2]) })}
+    <button
+      type="button"
+      class="all"
+      data-path-up
+      aria-label={label}
+      use:tooltip={{ text: label, shortcut: keysFor('tree-up'), side: 'bottom' }}
+      onclick={onup}
+    >
+      <ArrowUp size={14} />
+    </button>
+  {/if}
   <div class="room" bind:this={room}>
     {#each fitted.shown as i, k (crumbs[i].kind + crumbs[i].id)}
       {@const before = k > 0 ? fitted.shown[k - 1] : i - 1}

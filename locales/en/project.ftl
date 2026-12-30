@@ -86,7 +86,7 @@ project-untitled = Untitled
 project-where = Where you are
 # The tooltip of the crumb of the parent of the element in view, in the path over a side.
 project-up-hint = Up to “{ $name }” · Alt+Shift+Up
-# The small round button by the element in view, in the diagram and the text: up to the element over it.
+# Up to the element over the one in view: the arrow before the path over a side, the item in the menu of the element in view, and the small round button by it in the diagram.
 project-leave-map = Up to “{ $name }”
 # The owl before the name of the document itself, in the first pane: up to all the documents.
 # The sign of a document, read aloud, where it is shared.

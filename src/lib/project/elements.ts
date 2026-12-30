@@ -1,5 +1,6 @@
 /** What can be done to elements, wherever they are shown: the menu, and what is dragged. */
 
+import ArrowUp from '@lucide/svelte/icons/arrow-up';
 import BookOpenText from '@lucide/svelte/icons/book-open-text';
 import Combine from '@lucide/svelte/icons/combine';
 import Copy from '@lucide/svelte/icons/copy';
@@ -504,6 +505,21 @@ function newTextsHere(project: Project, one: NodeRecord): MenuItem {
       project.checkpoint();
     },
   };
+}
+
+/** *Up to “…”* for the menu of the element in view, where the others have *Enter*: nothing where there is none over it to go up to. */
+export function upItem(project: Project, at: string, up: (() => void) | undefined): MenuItem[] {
+  const over = project.tree().parent.get(at);
+  if (!up || !over) return [];
+  const name = project.node(over)?.title || t('project-untitled');
+  return [
+    {
+      label: t('project-leave-map', { name }),
+      icon: ArrowUp,
+      shortcut: keysFor('tree-up'),
+      action: up,
+    },
+  ];
 }
 
 export function elementMenu(

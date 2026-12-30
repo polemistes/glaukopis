@@ -34,7 +34,13 @@
     pastesUnderItself,
   } from '$lib/project/clipboard.svelte';
   import { holdElements } from '$lib/project/copied-out';
-  import { asOneStep, elementMenu, setAsItems, type ElementActions } from '$lib/project/elements';
+  import {
+    asOneStep,
+    elementMenu,
+    setAsItems,
+    upItem,
+    type ElementActions,
+  } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { carryAcross } from '$lib/projects/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
@@ -889,12 +895,16 @@
 
   /**
    * The menu of elements: what can be done to any element, and before it,
-   * for one that is not in view, opening it as a map.
+   * for one that is not in view, opening it as a map, and for the one in view, going up.
    */
   function menuFor(ids: string[], anchor: HTMLElement, does = actions): MenuItem[] {
     const items = elementMenu(project, ids, does, anchor);
     const one = ids.length === 1 ? ids[0] : null;
-    if (!one || one === tree.root) return items;
+    if (!one) return items;
+    if (one === tree.root) {
+      const up = upItem(project, one, onleave);
+      return up.length ? [...up, { kind: 'separator' }, ...items] : items;
+    }
     return [
       {
         label: t('diagram-open-as-map'),

@@ -70,6 +70,7 @@
     outdent as outdentElement,
     putDragged,
     shift as shiftElement,
+    upItem,
     type ElementActions,
   } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
@@ -129,6 +130,8 @@
     onkeep: (id: string) => void;
     /** Enters an element: it becomes the one in view. */
     onenter: (id: string) => void;
+    /** Goes up, to the element over the one in view, where there is one to go up to. */
+    onleave?: () => void;
     /** Makes the name of the element in view editable where it stands, in the path over the side. */
     onrename?: () => void;
     /** Shows a place of the text on its page. */
@@ -169,6 +172,7 @@
     documentAt,
     onkeep,
     onenter,
+    onleave,
     onrename,
     onpage,
     onelsewhere,
@@ -1474,7 +1478,7 @@
         shortcut: keysFor('tree-enter'),
         action: () => onenter(id),
       });
-    }
+    } else extra.push(...upItem(project, id, onleave));
     if (extra.length) extra.push({ kind: 'separator' });
     const folds: MenuItem[] = [];
     if (folding.can(tree, id)) {

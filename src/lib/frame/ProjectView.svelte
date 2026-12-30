@@ -1245,6 +1245,7 @@
               status={of.status === 'error' ? 'error' : 'saved'}
               fault={of.saveError ?? undefined}
               onselect={(id) => sideApis.get(spec.key)?.show(id)}
+              onup={() => sideApis.get(spec.key)?.up()}
               onproject={(id, element) => projectIn(spec, id, element)}
               onsurface={(id) => sides.surfaceIn(spec.key, id)}
               onlist={(place) => sides.listIn(spec.key, place)}

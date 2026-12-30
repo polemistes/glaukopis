@@ -1,7 +1,8 @@
 // The top row over the sides: a cell over each side with
 // its path, the places of the window at both ends. The path: the folders the document
 // lies in, the document, the elements down to the one in view, the last in the
-// strongest type; a crumb entered goes there; the chevron opens the tree of
+// strongest type; a crumb entered goes there; the arrow before them goes up, as the
+// menu of the element in view does in the text and the diagram; the chevron opens the tree of
 // all documents, unfolded down to the element in view, which is marked, and
 // an element or a document chosen in it opens in that side, the other side
 // staying as it was; in a narrow window the crumbs in the middle hide behind
@@ -160,6 +161,28 @@ try {
   await app.click('.top [data-crumb="project"]');
   await sleep(300);
   check('the document crumb shows the document at its top', (await app.inView()) === PROJECT, await app.inView());
+  check('there is no arrow up at the top of the document', !(await app.exists('.top [data-path-up]')));
+  await app.go(deepest);
+  await until(async () => (await app.inView()) === NAMES[4]);
+
+  // The arrow before the path goes up, in the text too, and so does the menu of the element in view, where the others have Enter.
+  await app.view('text');
+  await app.click('.top [data-path-up]');
+  await until(async () => (await app.inView()) === NAMES[3]);
+  check('the arrow before the path goes up, to the text of the element over the one in view', (await app.inView()) === NAMES[3] && (await app.viewShown()) === 'text', await app.inView());
+  await app.screenshot('path-1-arrow-up');
+  for (const [view, on] of [['text', '.text-view .section .body'], ['diagram', '.diagram .node.root']]) {
+    await app.view(view);
+    await app.waitFor(on, 5000);
+    await sleep(400);
+    const over = NAMES[NAMES.indexOf(await app.inView()) - 1];
+    await app.rightClick(on);
+    await app.waitFor('.menu', 3000);
+    await sleep(200);
+    await app.chooseInMenu(`Up to “${over}”`);
+    await until(async () => (await app.inView()) === over);
+    check(`and so does the menu of the element in view in the ${view}`, (await app.inView()) === over, await app.inView());
+  }
   await app.go(deepest);
   await until(async () => (await app.inView()) === NAMES[4]);
 

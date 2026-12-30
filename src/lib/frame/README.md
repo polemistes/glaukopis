@@ -10,7 +10,7 @@ every view and knows them all. **No view knows it.** What a view asks of the win
 | `ProjectView.svelte` | The whole: which sides there are, the keys, the title, what follows the active side |
 | `SideView.svelte` | One side: opens its project, shows the element in view as diagram, text, pages or timeline, and answers for the side (`SideApi` in `opened/side-api.svelte.ts`) |
 | `SideBar.svelte`, `bar-fit.ts` | The bar of a side, on one line: what has no room goes into *More*, until the views and what stands at the end are left |
-| `Path.svelte`, `path.ts`, `path-rename.svelte.ts` | The path over a side. Its last crumb names the element in view, and is where that is renamed |
+| `Path.svelte`, `path.ts`, `path-rename.svelte.ts` | The path over a side. Its last crumb names the element in view, and is where that is renamed; an arrow before the crumbs goes up |
 | `FilePath.svelte`, `FilesMenu.svelte` | The same over a side with files in tabs |
 | `ListSide.svelte`, `ListPath.svelte` | A side with the references or the files, and the path over it |
 | `SurfacePath.svelte` | The path over a side with a surface, which is `surfaces/SurfaceShown.svelte` |
