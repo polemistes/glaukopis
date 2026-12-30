@@ -2,17 +2,17 @@
 # See locales/README.md.
 
 history-title = Historikk
-history-between = Mellom karta og historikken
+history-between = Mellom dokumentet og historikken
 history-settings = Innstillingar for historikken
 history-failed = Historikken kunne ikkje lesast.
 history-reading = Les historikken …
 
 ## When it is not kept
 
-history-off = Historikken til dette prosjektet blir ikkje teken vare på.
+history-off = Historikken til dette dokumentet blir ikkje teken vare på.
 history-on-word = Kvar endring blir teken vare på
 history-off-word = Blir ikkje teken vare på
-history-off-about = Medan den blir teken vare på, blir kvar endring teken vare på, med kven som gjorde den og når: prosjektet kan sjåast slik det var i kvar augneblink, og hentast tilbake. Den tek plass, og i eit delt prosjekt viser den dei andre kva kvar einskild skreiv, og når.
+history-off-about = Medan den blir teken vare på, blir kvar endring teken vare på, med kven som gjorde den og når: dokumentet kan sjåast slik det var i kvar augneblink, og hentast tilbake. Den tek plass, og i eit delt dokument viser den dei andre kva kvar einskild skreiv, og når.
 history-turn-on = Ta vare på historikken
 
 ## The moments
@@ -44,16 +44,32 @@ history-removed-by = Fjerna av { $name }
 history-changed-by = Endra av { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = kryssreferanse
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = nummerert
+history-number-not-counted = ikkje nummerert
+history-number-shown = blir vist
+history-number-not-shown = blir ikkje vist
+history-number-again = byrjar på nytt
+history-number-not-again = held fram
+history-number-joined = del av førre
+history-number-position = { $position ->
+    [left] venstre marg
+    [right] høgre marg
+    [inner] indre marg
+    [outer] ytre marg
+    [text] i teksten
+   *[above] over
+}
 history-name-moment = Gi augneblinken eit namn
-history-name-placeholder = Kva den skal heite
+history-name-placeholder = Namn
 history-named = Augneblinken heiter «{ $name }».
 history-bring-back-element = Hent tilbake elementet slik det var
 history-bring-back-map = Hent tilbake alt som blir vist, slik det var
 history-brought-back = Henta tilbake slik det var. Angre tek det tilbake.
 history-bring-back-failed = Det kunne ikkje hentast tilbake.
-history-open-copy = Opne som eit eige prosjekt
+history-open-copy = Opne som eit eige dokument
 history-copy-name = { $name }, slik det var { $day }
-history-copy-failed = Prosjektet kunne ikkje lagast.
+history-copy-failed = Dokumentet kunne ikkje lagast.
 
 ## Archives
 
@@ -68,8 +84,8 @@ history-archive-close = Lukk
 history-keep = Ta vare på historikken
 history-room = Historikken tek { $size }.
 history-turn-off-title = Slutte å ta vare på historikken?
-history-turn-off-message = Det som er teke vare på, blir sletta. Sjølve prosjektet blir som det er.
-history-turn-off-shared = Det som er teke vare på, blir sletta, her og på datamaskinene til dei prosjektet er delt med. Sjølve prosjektet blir som det er.
+history-turn-off-message = Det som er teke vare på, blir sletta. Sjølve dokumentet blir som det er.
+history-turn-off-shared = Det som er teke vare på, blir sletta, her og på datamaskinene til dei dokumentet er delt med. Sjølve dokumentet blir som det er.
 history-turn-off = Slett historikken
 history-finely = Eldre historikk
 history-finely-about = Eldre endringar blir slegne saman, så dei tek mindre plass og blir lesne raskare; augneblinkar innanfor dei kan då ikkje lenger skiljast frå kvarandre. Augneblinkar med namn, og dei som gjennomgangar samanliknar med, blir tekne vare på.
@@ -83,14 +99,14 @@ history-months = { $count ->
     [one] månad
    *[other] månader
 }
-history-before = Det som kom før
+history-before = Eldre historikk
 history-before-choose = Vel ein augneblink i historikken for å arkivere eller slette det som kom før den.
 history-before-about = Historikken før { $when } kan arkiverast i ei fil, for å sjåast på seinare, eller slettast.
 history-archive = Arkiver …
 history-delete = Slett
 history-archive-title = Arkivere historikken før { $when }?
 history-delete-title = Slette historikken før { $when }?
-history-cut-message = Det som blir att, byrjar med prosjektet slik det var då.
+history-cut-message = Det som blir att, byrjar med dokumentet slik det var då.
 history-cut-kept = { $count ->
     [one] Ein augneblink med namn eller frå ein gjennomgang ligg før, og kan ikkje lenger sjåast her.
    *[other] { $count } augneblinkar med namn eller frå gjennomgangar ligg før, og kan ikkje lenger sjåast her.

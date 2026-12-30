@@ -1,11 +1,11 @@
 # A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Kart
+diagram-map = Diagram
 diagram-idea = Namn
 diagram-new-here = Nytt element her
 diagram-open-as-map = Gå inn
-diagram-show-all = Vis heile kartet
-diagram-tidy = Rydd i heile kartet
+diagram-show-all = Vis heile diagrammet
+diagram-tidy = Rydd i heile diagrammet
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } legg til eit element etter det som er valt · { $alt }+{ $shift }+{ $enter } eitt under det · dobbeltklikk for å skrive
 diagram-hint-linking = Klikk på elementet du vil knyte til, eller gå til det med pilene og trykk { $enter } · { $esc } for å avbryte
@@ -32,7 +32,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Lim inn her
 diagram-nothing-copied = Ingenting er kopiert enno
-diagram-pasted-elsewhere = Det som vart kopiert, er frå eit anna prosjekt og kan ikkje limast inn her
+diagram-pasted-elsewhere = Det som vart kopiert, er frå eit anna dokument og kan ikkje limast inn her
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 
@@ -53,4 +53,4 @@ diagram-saved = Diagrammet vart lagra som «{ $name }»
 diagram-saved-size = Diagrammet vart lagra som «{ $name }», { $width } × { $height } pikslar
 diagram-saved-no-fonts = Skriftene kunne ikkje leggjast i fila: den blir vist i skriftene til den som opnar den.
 diagram-save-failed = Diagrammet kunne ikkje lagrast
-diagram-too-large-for-image = Kartet er for stort til eit bilete: lagre det som SVG.
+diagram-too-large-for-image = Diagrammet er for stort til eit bilete: lagre det som SVG.

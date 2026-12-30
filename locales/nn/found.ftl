@@ -7,11 +7,11 @@
 found-title = Lause kjeldetilvisingar
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Lause tilvisingar
-found-between = Mellom kartet og dei lause kjeldetilvisingane
+found-between = Endre storleik på panelet
 found-taken-years = Parentesar med eit årstal i
-found-taken-named = Notar som nemner eit verk i biblioteket
+found-taken-named = Notar som nemner ein av referansane dine
 found-taken-notes = Alle notar
-found-asking = Spør biblioteket …
+found-asking = Ser gjennom referansane dine …
 found-make-certain = { $count ->
     [one] Lag ei kjeldetilvising av den som er sikker
    *[other] Lag kjeldetilvisingar av dei { $count } som er sikre
@@ -21,12 +21,12 @@ found-made = { $count ->
    *[other] { $count } kjeldetilvisingar vart laga
 }
 found-made-undo = Ctrl+Z angrar dei, i eitt steg.
-found-library-failed = Det gjekk ikkje å spørje biblioteket.
+found-library-failed = Det gjekk ikkje å sjå gjennom referansane dine.
 found-nothing = Ingenting å gå gjennom
 found-nothing-looked = Inga laus kjeldetilvising er att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei.
 found-nothing-looked-more = Inga laus kjeldetilvising er att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei. Meir kan takast for kjeldetilvisingar ovanfor.
 found-nothing-not-looked = Inga laus kjeldetilvising laga av eit program, og ingen tagg, er att i teksten som blir vist. Tekst som berre ser ut som ei kjeldetilvising, blir leita etter når du seier ovanfor kva som skal takast for ei: parentesar med eit årstal i, eller notar.
-found-list-label = Det som skal gåast gjennom
+found-list-label = Lause kjeldetilvisingar
 found-untitled = Utan namn
 found-in-a-note = I ein note
 # The element of the document a citation stands in.
@@ -35,8 +35,8 @@ found-in-note-of = I ein note i «{ $element }»
 # Set small and high after the words a note stands after.
 found-note-mark = note
 found-position = { $index } av { $count }
-found-previous = Den før
-found-next = Den neste
+found-previous = Førre
+found-next = Neste
 found-list-show = Vis lista
 found-list-hide = Gøym lista
 found-later = Seinare
@@ -45,17 +45,17 @@ found-make = Gjer det til ei kjeldetilvising
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = Biblioteket har det heilt sikkert
-found-sure-likely = Biblioteket har det som truleg er det
-found-sure-possible = Biblioteket har det som kan vere det
-found-sure-none = Eit av verka i den har ingen referanse enno
+found-sure-certain = Sikkert treff
+found-sure-likely = Sannsynleg treff
+found-sure-possible = Mogleg treff
+found-sure-none = Ingen treff
 
 ## By what a citation was found.
 
 found-by-zotero = Laga av Zotero
-found-by-mendeley = Laga av Mendeley eller eit program som skriv på same måte
-found-by-key = Ein tagg som nemner ein referanse
-found-by-form = Teken for ei kjeldetilvising ut frå korleis den ser ut
+found-by-mendeley = Mendeley
+found-by-key = Referansenøkkel
+found-by-form = Ser ut som ei kjeldetilvising
 
 ## The citation that is to be made.
 
@@ -105,9 +105,9 @@ found-trouble-cannot = Det kan ikkje lagast ei kjeldetilvising av den her.
 found-people-two = { $first } og { $second }
 found-people-more = { $first } mfl.
 found-work-a-work = Eit verk
-found-work-looking = { $work } blir leita etter i biblioteket ditt …
-found-work-no-tag = { $work } er ein tagg som ingen referanse i biblioteket ditt har.
-found-work-not-found = { $work } vart ikkje funne i biblioteket ditt.
+found-work-looking = { $work } blir leita etter blant referansane dine …
+found-work-no-tag = { $work } er ein tagg som ingen av referansane dine har.
+found-work-not-found = { $work } vart ikkje funne blant referansane dine.
 found-work-chosen = Valt av deg
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Som du valde for same verk
@@ -116,12 +116,12 @@ found-work-likely = Truleg
 found-work-possible = Mogleg
 # What the text says the work is.
 found-work-for = for «{ $work }»
-found-work-others = Andre referansar det kan vere
+found-work-others = Andre treff
 found-work-or = Eller
 found-work-may-be = Det kan vere
 found-work-another = Ein annan …
 found-work-find = Finn det …
-found-work-add = Legg det til i biblioteket
+found-work-add = Legg det til blant referansane dine
 
 ## Fewer words, stage 2 (agent "chrome")
 
