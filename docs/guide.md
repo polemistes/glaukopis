@@ -2367,17 +2367,21 @@ of the levels and in the other kinds of file, on whichever page its box is. Its 
 is what is counted, as *Figure 1*, until you turn **Count from 1** off at the box. Then it is counted with the rest, on the pages
 in the order of these, and where you write, which has no pages, in that of the tree.
 
-**Boxes.** What belongs to no place in the text, as a header, stands in *Boxes*, an element that is last in the document. What is
-there is printed where a box shows it, and nowhere else. It is made when something needs it: a document type puts the header,
-the page number and what else its boxes show there, and so does what you write in a new
-box. Call it something else, or move it, as you like. **New texts in**, in the panel
-where nothing is selected, chooses another element for new texts to go in, as **New texts here** in
-the menu of an element does. When you choose
-another document type, what the old one put in *Boxes* goes with it, but not what you have
-written in.
+**What a document type brings.** What the boxes of a document type show, as a header or the number of the page, stands under an
+element of its own, which is made with the type: last in the document, called as the type is, **Only in boxes** and folded.
+Call it something else, or move it, as you like. What stands in it is the type's: another option of a choice makes there
+what it needs and takes away what it needs no more, but nothing that you have changed. Delete it, and the boxes of the type show
+nothing; choose the type again, and it is made anew. When you choose
+another document type, it goes with all in it that is as the type made it. What you have changed or put there goes in *Boxes*, and
+is your own from then on.
 
-Files for Word, Writer and LaTeX have the header and the footer of the pages from *Boxes*, and
-those for Word and Writer the images there too. What else stands in *Boxes* is in those two where you
+**Boxes.** What you write in a new box stands in *Boxes*, an element that is last in the document and **Only in boxes**. It is made
+when something needs it. Call it something else, or move it, as you like. **New texts in**, in the panel
+where nothing is selected, chooses another element for new texts to go in, as **New texts here** in
+the menu of an element does.
+
+Files for Word, Writer and LaTeX have the header and the footer of the pages from what is **Only in boxes**, and
+those for Word and Writer the images there too. What else is so is in those two where you
 choose it as the file is made (see *The other kinds of file*), and in no other but a PDF. An element that
 stands elsewhere is in every kind of file, where it stands in the tree.
 

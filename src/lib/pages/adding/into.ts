@@ -196,7 +196,7 @@ function firstIn(project: Project, at: string, box: MapBox): Into | null {
   if (!holder || box.things.length || !project.node(element)?.empty) return null;
   // The text of a document is that of all that stands under it, but for what is there for boxes.
   const under = element === at ? (project.tree().children.get(at) ?? []) : [];
-  if (under.some((id) => id !== project.boxesOf(at))) return null;
+  if (under.some((id) => !project.node(id)?.onlyInBoxes)) return null;
   return { element, holder, index: 0, line: { x: box.x, y: box.y, width: box.width, height: 0 } };
 }
 

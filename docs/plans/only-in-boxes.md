@@ -11,6 +11,9 @@ step.
 **Its second step is done** (2026-12-30): *Only in boxes* is in the menu of an element beside *Not printed*, and is seen in the
 list, the outline, the text and the diagram; what is changed in it is told in the history and can be taken back in a review.
 
+**Its third step is done** (2026-12-30): what a type brings stands under one element that is made with it. Where another type
+is chosen, all that the writer has changed or put there stays, and goes in *Boxes*, until the fifth step asks what of it is to be kept.
+
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,
 *Only in boxes*; an element that a document type has its own elements under; and a place for what is new in a box, which

@@ -274,11 +274,15 @@ function* carryingIn(design: Design): Generator<{ path: string; box: Record<stri
 function elementsForType(project: Project, at: string, type: Template, whole: Design) {
   const design = structuredClone(whole);
   const given = project.givenIn(at);
-  const boxes = project.boxesOf(at);
+  const holders = [project.ofTypeIn(at), project.boxesOf(at)];
   const kept: DesignChanges = {};
   const elements = new Map<string, ElementOfType>();
   const ofType = (name: string) => type.elements?.find((one) => one.id === name);
-  const isInBoxes = (id: string) => !!boxes && id !== boxes && project.pathTo(id).includes(boxes);
+  const isInBoxes = (id: string) =>
+    project
+      .pathTo(id)
+      .slice(0, -1)
+      .some((one) => holders.includes(one));
   for (const { path, box } of carryingIn(design)) {
     const { element, figure } = box.carries as { element?: unknown; figure?: unknown };
     if (typeof figure === 'string' && figure) {

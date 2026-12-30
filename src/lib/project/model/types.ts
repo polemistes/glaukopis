@@ -208,6 +208,8 @@ export interface NodeRecord {
    * the writer does not say otherwise (`document/boxes.ts`).
    */
   boxes: boolean;
+  /** It holds what a document type brought for what is typeset over it, whatever it is called (`document/boxes.ts`). */
+  ofType: boolean;
   /**
    * What the document type that it came with calls it, by which the boxes of the design name it; nothing where the writer
    * made it.

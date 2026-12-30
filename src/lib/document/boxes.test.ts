@@ -82,18 +82,19 @@ const under = (p: Project, id = PROJECT): unknown[] =>
 const boxed = (p: Project, name: string, at = PROJECT) => p.givenIn(at).get(name)!;
 
 describe('what a document type brings', () => {
-  it('is made in Boxes, last and only in boxes, in the language of the document, and one undo takes it back', () => {
+  it('is made under one element that is called as the type, last, only in boxes and folded, in the language of the document, and one undo takes it back', () => {
     const { p } = book('nb');
     choose(p, held('novel', [TITLE, NUMBER]));
-    expect(under(p)).toEqual(['One', ['Bokser', ['Tittel', 'Sidetall']]]);
-    const boxes = p.boxesOf(PROJECT)!;
-    expect(p.node(boxes)).toMatchObject({ onlyInBoxes: true, boxes: true, given: null });
+    expect(under(p)).toEqual(['One', ['novel', ['Tittel', 'Sidetall']]]);
+    const holds = p.ofTypeIn(PROJECT)!;
+    expect(p.node(holds)).toMatchObject({ onlyInBoxes: true, ofType: true, collapsed: true });
+    expect([p.node(holds)!.given, p.boxesOf(PROJECT)]).toEqual([null, null]);
     expect(p.blocksOf(boxed(p, 'title'))).toMatchObject([{ content: [{ says: 'title' }] }]);
     // What is added after it, or moved there, stands before it.
     p.addChild(PROJECT, { title: 'Two' });
     p.copy([p.tree().children.get(PROJECT)![0]], PROJECT);
     p.move([p.tree().children.get(PROJECT)![0]], PROJECT);
-    expect(under(p)).toEqual(['Two', 'One', 'One', ['Bokser', ['Tittel', 'Sidetall']]]);
+    expect(under(p)).toEqual(['Two', 'One', 'One', ['novel', ['Tittel', 'Sidetall']]]);
     p.undo();
     p.undo();
     expect(under(p)).toEqual(['One']);
@@ -102,28 +103,70 @@ describe('what a document type brings', () => {
   it('is only what the design names, with the options that were taken', () => {
     const { p } = book();
     choose(p, held('novel', [TITLE, NUMBER], ['page-number']));
-    expect(under(p)).toEqual(['One', ['Boxes', ['Page number']]]);
+    expect(under(p)).toEqual(['One', ['novel', ['Page number']]]);
     // Another option, and then the first again.
     choose(p, held('novel', [TITLE, NUMBER], ['title']));
-    expect(under(p)).toEqual(['One', ['Boxes', ['Title']]]);
+    expect(under(p)).toEqual(['One', ['novel', ['Title']]]);
+    // With nothing left in it, it goes; and a type that brings nothing makes none.
+    choose(p, held('novel', [TITLE, NUMBER], []));
+    expect(under(p)).toEqual(['One']);
     choose(p, held('plain', []));
     expect(under(p)).toEqual(['One']);
   });
 
-  it('goes when another type is chosen, but for what the writer has written in, which is the writer’s own', () => {
+  it('goes with that element when another type is chosen, but for what the writer has written in, which is the writer’s own', () => {
     const { p } = book();
     choose(p, held('novel', [TITLE, NUMBER]));
-    const number = boxed(p, 'page-number');
-    const title = boxed(p, 'title');
+    const [title, number] = [boxed(p, 'title'), boxed(p, 'page-number')];
+    const holds = p.ofTypeIn(PROJECT)!;
+    p.setTitle(holds, 'Heads and feet');
     p.transact(() => fillBody(p.fragment(title, 'body')!, 'My sea'));
+    const made = p.addChild(holds, { title: 'An owl', body: 'Hoot.' })!;
     choose(p, held('article', [TITLE, NUMBER]));
-    // The number is as it was; the title is another than the writer's, which stays.
-    expect(boxed(p, 'page-number')).toBe(number);
+    // What the new one brings is made anew, under an element of its own.
+    expect(under(p)).toEqual([
+      'One',
+      ['Boxes', ['Title', 'An owl']],
+      ['article', ['Title', 'Page number']],
+    ]);
+    expect([holds, number].map((id) => p.node(id))).toEqual([undefined, undefined]);
     expect(boxed(p, 'title')).not.toBe(title);
     expect(p.node(title)).toMatchObject({ title: 'Title', given: null });
+    p.undo();
+    expect(under(p)).toEqual(['One', ['Heads and feet', ['Title', 'Page number', 'An owl']]]);
+    p.redo();
     choose(p, held('plain', []));
-    expect(under(p)).toEqual(['One', ['Boxes', ['Title']]]);
-    expect(p.node(title)).toBeDefined();
+    expect(under(p)).toEqual(['One', ['Boxes', ['Title', 'An owl']]]);
+    expect(p.node(made)).toBeDefined();
+  });
+
+  it('stays with that element where something is written in it, which is an ordinary one from then on', () => {
+    const { p } = book();
+    choose(p, held('novel', [TITLE]));
+    const holds = p.ofTypeIn(PROJECT)!;
+    p.transact(() => fillBody(p.fragment(holds, 'body')!, 'What stands at the head.'));
+    choose(p, held('article', [NUMBER]));
+    expect(under(p)).toEqual(['One', ['Boxes', ['novel']], ['article', ['Page number']]]);
+    expect(p.node(holds)).toMatchObject({ ofType: false, onlyInBoxes: true });
+  });
+
+  it('is made anew where it was deleted, or an element was taken out of it, once the type is chosen again', () => {
+    const { p } = book();
+    const type = held('novel', [TITLE, NUMBER]);
+    choose(p, type);
+    p.remove([p.ofTypeIn(PROJECT)!]);
+    // The type and its pages stay, and its boxes show nothing.
+    expect([buildDocument(p, PROJECT).boxed, p.node(PROJECT)!.heldType!.type.id]).toEqual([
+      undefined,
+      'novel',
+    ]);
+    choose(p, type);
+    expect(under(p)).toEqual(['One', ['novel', ['Title', 'Page number']]]);
+    const title = boxed(p, 'title');
+    p.move([title], PROJECT, 0);
+    expect(p.givenIn(PROJECT).has('title')).toBe(false);
+    choose(p, type);
+    expect(under(p)).toEqual(['Title', 'One', ['novel', ['Page number', 'Title']]]);
   });
 
   it('stays where the writer has put something under it, or a box drawn by hand shows it', () => {
@@ -157,9 +200,9 @@ describe('what a document type brings', () => {
     p.holdType(PROJECT, type);
     takeBrought(p, PROJECT, type, null, 'type-held');
     takeBrought(p, PROJECT, type, null, 'type-held');
-    expect(under(p)).toEqual(['One', ['Boxes', ['Title']]]);
+    expect(under(p)).toEqual(['One', ['novel', ['Title']]]);
     p.undo();
-    expect(under(p)).toContainEqual(['Boxes', ['Title']]);
+    expect(under(p)).toContainEqual(['novel', ['Title']]);
   });
 });
 

@@ -353,6 +353,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ],
     ['AS', e.as ?? undefined],
     ['ONLY_IN_BOXES', e.onlyInBoxes ? 't' : undefined],
+    ['OF_TYPE', e.ofType ? 't' : undefined],
     ['GIVEN', e.given ? propertyText(e.given) : undefined],
     ['NEW_TEXTS_IN', e.newTextsIn ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
@@ -421,6 +422,7 @@ export interface ReadProperties {
   printed: boolean | null;
   as: string | null;
   onlyInBoxes: boolean;
+  ofType: boolean;
   given: string | null;
   newTextsIn: string | null;
   origin: string | null;
@@ -446,6 +448,7 @@ export function readProperties(lines: string[]): ReadProperties {
     printed: null,
     as: null,
     onlyInBoxes: false,
+    ofType: false,
     given: null,
     newTextsIn: null,
     origin: null,
@@ -497,6 +500,9 @@ export function readProperties(lines: string[]): ReadProperties {
         break;
       case 'ONLY_IN_BOXES':
         out.onlyInBoxes = bool(v) === true;
+        break;
+      case 'OF_TYPE':
+        out.ofType = bool(v) === true;
         break;
       case 'GIVEN':
         out.given = v || null;

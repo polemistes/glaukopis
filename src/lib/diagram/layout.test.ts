@@ -72,6 +72,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       excluded: false,
       onlyInBoxes: false,
       boxes: false,
+      ofType: false,
       given: null,
       newTextsIn: null,
       origin: null,

@@ -1317,11 +1317,13 @@
         project.checkpoint();
       },
       inBoxes: () =>
-        (project.tree().children.get(project.boxesOf(at) ?? '') ?? []).map((id) => ({
-          id,
-          name: project.node(id)?.title,
-          given: project.node(id)?.given,
-        })),
+        [project.ofTypeIn(at), project.boxesOf(at)]
+          .flatMap((of) => project.tree().children.get(of ?? '') ?? [])
+          .map((id) => ({
+            id,
+            name: project.node(id)?.title,
+            given: project.node(id)?.given,
+          })),
       // Something done to a page by hand, as its menu does it (`laying.ts`); and what each page is among its pages.
       lay: (n: number, what: Laying) => layPage(project, at, key, n, what, pages.pages),
       laid: () => pages.pages.map((page) => page.laid ?? null),

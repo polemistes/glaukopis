@@ -49,7 +49,9 @@ const choose = (p: P, id: string, option: string) =>
     );
   });
 const inBoxes = (p: P) =>
-  (p.tree(PROJECT).children.get(p.boxesOf(PROJECT) ?? '') ?? []).map((id) => p.node(id)!.title);
+  [p.ofTypeIn(PROJECT), p.boxesOf(PROJECT)]
+    .flatMap((of) => p.tree(PROJECT).children.get(of ?? '') ?? [])
+    .map((id) => p.node(id)!.title);
 
 describe('the choices of a document', () => {
   it('are those of its type, of which another option is chosen after it, with what its boxes show', async () => {

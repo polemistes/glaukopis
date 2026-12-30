@@ -245,14 +245,22 @@ export const inBoxesChanges = {
   },
 
   /**
-   * The elements that a document type gave the document of `at`, by what the type calls each: of several, the first in
-   * the tree. One in an element that is typeset by itself, or was, is of that.
+   * The element that holds what a document type brought for the document of `at`, whatever it is called: of several, the
+   * first in the tree; nothing where there is none, as where the type brings nothing, or it was deleted. One in an element
+   * that is typeset by itself, or was, is of that.
    */
+  ofTypeIn(this: Project, at: string): string | null {
+    const is = (id: string) => id !== at && !!this.nodes.get(id)?.ofType && ofWhom(this, id) === at;
+    return this.tree(at).sequence.find(is) ?? null;
+  },
+
+  /** The elements that a document type gave the document of `at`, by what the type calls each: those in the one that holds them, and of several the first. */
   givenIn(this: Project, at: string): Map<string, string> {
     const out = new Map<string, string>();
-    for (const id of this.tree(at).sequence) {
+    const holds = this.ofTypeIn(at);
+    for (const id of holds ? this.tree(holds).sequence : []) {
       const given = this.nodes.get(id)?.given;
-      if (given && id !== at && !out.has(given) && ofWhom(this, id) === at) out.set(given, id);
+      if (given && id !== holds && !out.has(given)) out.set(given, id);
     }
     return out;
   },

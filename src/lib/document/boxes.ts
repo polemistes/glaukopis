@@ -5,12 +5,12 @@
  * last. It is an ordinary element, which can be called something else and be moved: it is known by a
  * mark (`NodeRecord.boxes`).
  *
- * - **What a document type brings** (`ElementOfType`) is made there when the type is chosen: the
+ * - **What a document type brings** (`ElementOfType`) stands under one element, made with it when the type is chosen: the
+ *   last under what is typeset, called as the type is, *Only in boxes* and folded. It is an ordinary element, known by a
+ *   fact that is kept with it (`NodeRecord.ofType`), and what stands in it is the type's. The type brings the
  *   elements that its design names, after the options that were taken. What the type calls each is kept
- *   with it (`given`), and the boxes name it so, so that the type is held as it is. Where another type
- *   is chosen those that the old one made go again, but for one whose text the writer has changed, or
- *   has put something under: it stays, and is the writer's own from then on.
- * - **A new text** goes there too, or in the element that the writer says (*New texts in*).
+ *   with it (`given`), and the boxes name it so, so that the type is held as it is.
+ * - **A new text** goes in *Boxes*, or in the element that the writer says (*New texts in*).
  *
  * What is here writes in the project and makes no step of undo: whoever calls it does.
  */
@@ -22,13 +22,20 @@ import type { Design } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
 import { term } from '$lib/i18n';
 import { writeBody } from '$lib/project/model/blocks';
-import { atEnd, deleteNodes, keyAt, makeNode } from '$lib/project/model/changing/elements';
+import {
+  atEnd,
+  deleteNodes,
+  keyAt,
+  makeNode,
+  OF_THE_TYPESET,
+} from '$lib/project/model/changing/elements';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { LOCAL, str } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { paragraph, readBody } from '$lib/project/model/text';
 import { newId } from '$lib/util/id';
+import { calledName, documents } from './documents.svelte';
 
 /** What an element is called that a type brings: `@` and one of the words of documents, in the language of the document. */
 function calledIn(language: string | undefined, name: string): string {
@@ -258,15 +265,70 @@ const shownByHand = (project: Project, at: string, isAnother: boolean): Set<stri
       ),
   );
 
+/** What the element that holds what a type brings is called: as the type is, where types are chosen. */
+const calledAs = ({ type }: HeldType): string => {
+  const listed = documents.templateSummary(type.id);
+  return listed ? calledName(listed) : type.name || type.id;
+};
+
+/** The element that holds what a document type brings for what is typeset, made where there is none: the last under it, *Only in boxes* and folded. */
+function ofTypeMade(project: Project, at: string, held: HeldType): string {
+  const there = project.ofTypeIn(at);
+  if (there && project.yNodes.get(there)?.get('ofType')) return there;
+  const siblings = childrenOf(project, at);
+  const id = make(project, at, keyAt(project, siblings, siblings.length), {
+    name: calledAs(held),
+  });
+  const node = project.yNodes.get(id)!;
+  for (const fact of ['ofType', 'onlyInBoxes', 'collapsed']) node.set(fact, true);
+  return id;
+}
+
+/**
+ * What stands in the element that holds what the type `was` brought, and is to stay as another type is chosen: each right
+ * under it that the writer has made or has changed, with all under it, and what is shown by a box that stays; and that
+ * element itself, where something is written in it.
+ */
+function staysOfType(project: Project, at: string, was: HeldType): string[] {
+  const holds = project.ofTypeIn(at);
+  if (!holds) return [];
+  const { children, sequence } = project.tree(holds);
+  const shown = shownByHand(project, at, true);
+  const isShown = (id: string): boolean =>
+    shown.has(id) || (children.get(id) ?? []).some((child) => isShown(child));
+  const stays = (id: string) => {
+    const name = project.node(id)?.given ?? id;
+    const made = was.type.elements?.find((one) => one.id === name);
+    return !made || isShown(id) || !asMade(project, id, made);
+  };
+  const isWritten = sequence.length > 0 && !project.node(holds)?.empty;
+  return [...(isWritten ? [holds] : []), ...(children.get(holds) ?? []).filter(stays)];
+}
+
+/** Has elements stand under another, after those that are there, as part of a change. What a type gave is the writer's own from then on. */
+function putUnder(project: Project, ids: readonly string[], under: string) {
+  const siblings = childrenOf(project, under).filter((id) => !ids.includes(id));
+  for (const id of ids) {
+    const node = project.yNodes.get(id)!;
+    const order = keyAt(project, siblings, siblings.length);
+    siblings.push(id);
+    node.set('parent', under);
+    node.set('order', order);
+    for (const fact of OF_THE_TYPESET) node.delete(fact);
+  }
+}
+
 /**
  * Has a typeset element have what the type that it is given brings, as part of
- * the change that has it hold the type: `was` is what it held before. What the
- * design names and is not there is made. What the old one made goes where the
- * new design does not name it, or has something else by the same name, unless
- * the writer has written in it: then it stays, and is the writer's own where the
- * type is another.
+ * the change that has it hold the type: `was` is what it held before. All of it stands under one element
+ * (`Project.ofTypeIn`), which is made with it.
  *
- * Without `was` nothing goes: a document that lacked its type is given it.
+ * - Where the type is another, that element goes with all in it that is as the old type made it, and that of the new one is
+ *   made. What else is in it stays (`staysOfType`), and is put where new texts go.
+ * - Where it is the same, with another option of a choice or taken anew, what the design names and is not there is made,
+ *   and what it names no more, or has something else for, goes, but for what the writer has written in, which stays where
+ *   it is.
+ * - Without `was` nothing goes: a document that lacked its type is given it.
  */
 export function takeBrought(
   project: Project,
@@ -276,42 +338,50 @@ export function takeBrought(
   origin: string = LOCAL,
 ) {
   const brought = new Map(broughtBy(held.type, held.design).map((one) => [one.id, one]));
+  const isAnother = !!was && was.type.id !== held.type.id;
+  const holds = project.ofTypeIn(at);
   const there = project.givenIn(at);
+  const stays = isAnother ? staysOfType(project, at, was) : [];
   const go = new Set<string>();
-  const own = new Set<string>();
-  if (was) {
-    const isAnother = was.type.id !== held.type.id;
-    const kept = shownByHand(project, at, isAnother);
+  if (isAnother) {
+    if (holds) go.add(holds);
+  } else if (was) {
+    const kept = shownByHand(project, at, false);
     for (const [name, id] of there) {
       const made = was.type.elements?.find((one) => one.id === name);
       const now = brought.get(name);
-      if (made && !kept.has(id) && asMade(project, id, made)) {
-        if (!now || !alike(made, now)) go.add(id);
-      } else if (isAnother) own.add(id);
+      const isLeft = !now || (made && !alike(made, now));
+      if (made && isLeft && !kept.has(id) && asMade(project, id, made)) go.add(id);
     }
   }
   const { depth, children } = project.tree(at);
   const lacking = [...brought.values()].filter(({ id }) => {
     // One of a type that was saved of this document is called by its id.
-    const is = there.get(id) ?? (depth.has(id) ? id : undefined);
-    return !is || go.has(is) || own.has(is);
+    const is = (isAnother ? undefined : there.get(id)) ?? (depth.has(id) ? id : undefined);
+    const goes = !!is && project.pathTo(is).some((one) => go.has(one)) && !stays.includes(is);
+    return !is || goes;
   });
-  if (!go.size && !own.size && !lacking.length) return;
-  const boxes = project.boxesOf(at);
-  const isEmpty =
-    !!boxes &&
-    !!project.node(boxes)?.empty &&
-    (children.get(boxes) ?? []).every((id) => go.has(id));
+  if (!go.size && !lacking.length) return;
+  const isEmptied =
+    !isAnother &&
+    !lacking.length &&
+    !!holds &&
+    !!project.node(holds)?.empty &&
+    (children.get(holds) ?? []).every((id) => go.has(id));
   project.transact(() => {
-    for (const id of own) project.yNodes.get(id)?.delete('given');
-    if (go.size) {
-      const all = [...go].flatMap((id) => project.tree(id).sequence);
-      // Where nothing is left in it, and nothing is to come, there is no need of it.
-      deleteNodes(project, new Set(isEmpty && !lacking.length ? [...all, boxes] : all));
+    if (stays.length) {
+      const said = newTextsIn(project, at);
+      const isGoing = !!said && project.pathTo(said).includes(holds!);
+      putUnder(project, stays, said && !isGoing ? said : boxesMade(project, at));
     }
+    // What went elsewhere with all under it is no more under what goes.
+    const isKept = (id: string) =>
+      project.pathTo(id).some((one) => stays.includes(one) && one !== holds);
+    const all = [...go, ...(isEmptied ? [holds!] : [])].flatMap((id) => project.tree(id).sequence);
+    deleteNodes(project, new Set(all.filter((id) => !isKept(id) && !stays.includes(id))));
     if (!lacking.length) return;
     const { language } = project.documentOf(at).settings;
-    const under = boxesMade(project, at);
+    const under = ofTypeMade(project, at, held);
     const siblings = childrenOf(project, under);
     const toMake = (one: ElementOfType): ToMake => ({
       name: calledIn(language, one.name),

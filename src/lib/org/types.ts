@@ -43,6 +43,8 @@ export interface OrgElement {
   excluded: boolean;
   /** Whether it is *Only in boxes*. */
   onlyInBoxes: boolean;
+  /** Whether it holds what a document type brought. */
+  ofType: boolean;
   /** What the document type that it came with calls it; null where the writer made it. */
   given: string | null;
   /** The element that new texts of its boxes go in, by its id; null where that is *Boxes*. */

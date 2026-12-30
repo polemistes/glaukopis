@@ -257,6 +257,7 @@ function readWhole(
           element.printed = got.printed;
           element.as = got.as;
           element.onlyInBoxes = got.onlyInBoxes;
+          element.ofType = got.ofType;
           element.given = got.given;
           element.newTextsIn = got.newTextsIn;
           element.origin = got.origin;
@@ -391,6 +392,7 @@ function blankElement(id: string, depth: number): OrgElement {
     as: null,
     excluded: false,
     onlyInBoxes: false,
+    ofType: false,
     given: null,
     newTextsIn: null,
     origin: null,

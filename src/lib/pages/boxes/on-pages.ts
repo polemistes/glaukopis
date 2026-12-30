@@ -127,7 +127,7 @@ export const canGoWithText = (project: Project, at: string, map: PageMap, box: M
 const isOfText = (project: Project, at: string, map: PageMap, box: MapBox) => (name: string) => {
   const text = textOf(box);
   const said = text && boxSaidIn(project, at, map.design ?? 'text', name);
-  return !!said && asBox(project, name, said).said === text;
+  return !!said && asBox(project, at, name, said).said === text;
 };
 
 /** What is said of a box where another of its text, or one that comes in its place, begins or ends. */
@@ -449,7 +449,7 @@ export function takenOut(
   const add = (name: string, back: () => void, from = design) => {
     const said = boxSaidIn(project, at, from, name, map.left);
     if (said && !out.some((one) => one.name === name))
-      out.push({ name, box: asBox(project, name, said), back });
+      out.push({ name, box: asBox(project, at, name, said), back });
   };
   const ids = new Set(page?.adjusted);
   for (const one of project.elementsOfPages().flatMap((id) => [...project.adjustedIn(id)])) {
@@ -478,7 +478,7 @@ export function takenOut(
 }
 
 /** What a design says of a box, as a map tells of one, as far as it is named by that. */
-function asBox(project: Project, name: string, said: Record<string, unknown>): MapBox {
+function asBox(project: Project, at: string, name: string, said: Record<string, unknown>): MapBox {
   const carries = said.carries as { element?: string; figure?: string } | string | undefined;
   const of = typeof carries === 'object' ? (carries.element ?? carries.figure) : undefined;
   const kind =
@@ -488,7 +488,7 @@ function asBox(project: Project, name: string, said: Record<string, unknown>): M
         : 'element'
       : (carries ?? 'nothing');
   // A design names what its type brought by the id that has there.
-  const element = [...project.nodes].find(([id, node]) => id === of || node.given === of)?.[0];
+  const element = of && project.givenIn(at).get(of);
   return {
     name,
     carries: kind as MapBox['carries'],

@@ -86,8 +86,8 @@ export function makeNode(
   return n;
 }
 
-/** What is said of an element that stands in the boxes of what is typeset, or is there for them: it is of that, and not of another it comes to stand in. */
-export const OF_THE_TYPESET = ['boxes', 'given'] as const;
+/** What is said of an element that a document type brought, or that holds what one brought: it is of what has the type, and not of another that it comes to stand in. */
+export const OF_THE_TYPESET = ['boxes', 'ofType', 'given'] as const;
 
 /**
  * Whether what is kept of an element under a key is not copied as it stands: its content, what documents of before said of
