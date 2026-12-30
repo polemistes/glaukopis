@@ -153,9 +153,7 @@ them away. These it does not name:
   what is carried is found by the kinds of the whole alone. Read in the code, and not tried.
 - **A chapter within a chapter that a box shows** is read by the kinds of the outer one alone there, where the outer one seen
   by itself has the inner one's kinds for what it lacks. Read in the code.
-- **A note that waits to be taken in** does not bring its kinds when an older one is converted; and a project of 0.3.3 that is
-  first opened on a phone is marked as converted without its documents having said their kinds, so a computer then finds
-  nothing to do. Read in the code.
+- **A note that waits to be taken in** does not bring its kinds when an older one is converted. Read in the code.
 - **Where one sees what a design says** (`designReader`), a value that a document says for a whole style is laid over what
   the type has for it, where the pages take it in the place of that. It can differ only where a new type says something of
   the style of a kind that it lacks. Read in the code.
@@ -176,7 +174,8 @@ them away. These it does not name:
 
 ## Files that are made
 
-- **A file of references beside the file that is made is written over without a question.** Markdown with citations, and LaTeX
+- **A file of references beside the file that is made is written over without a question** (Markdown and LaTeX, which are not offered for
+  now)**.** Markdown with citations, and LaTeX
   with the citations kept as commands of BibLaTeX, write the references to a file of the same name ending in `.bib`, where the
   dialog asked about the `.md` or `.tex` alone, and before Pandoc is started, so also where the making fails or is stopped
   (`beside_bib` in `crates/core/src/export/mod.rs`). It was so before 2026-12-27. Read in the code.
@@ -207,7 +206,6 @@ them away. These it does not name:
 
 ## What older versions wrote
 
-- **A computer with the older version that writes into a shared document while it is open here** is not guarded against.
 - **In the history of a document that was converted**, taking back a single change from before the conversion may not bring a
   table or an image back as it was.
 - **A readable folder** loses no word, but its lines are not numbered, and numbers in the text stand as ordinary text.
@@ -215,20 +213,17 @@ them away. These it does not name:
   that named no type is taken as plain, so its captions get no number.
 - **Looks are not brought over**, beyond the reference style, and document types of the writer's own are read as plain. This
   is as the owner chose: text and structure first.
-- **Two computers that are synchronized, one converted before the other.** The conversion moves a caption and a sheet of rich
-  text by writing a copy and deleting the part that they stood in. What the second computer, still with the older version,
-  wrote in that part after the first was converted goes with the part when the change of the first arrives, and the words are
-  then held against the document as it is after that, so nothing is seen to be missing. Where the second converts by itself
-  first, the text may stand twice. Which of the two happens is a matter of time, and it was not followed to the end a second
-  time. Read in the code.
-- **The program started a second time while the first window asks** opens a window that does not ask, and a document that is
-  opened there is converted before the writer has answered. *Quit* in the first window then closes that window alone. Read in
-  the code.
-- **One thing in Snippets that can never be made a document**, as one with an image that the library has no more, has the
-  program ask at every start, with *Quit* as the only other answer, and make anew every document made of Snippets that was
-  deleted for good since. Read in the code.
-- **One document that cannot be converted** has every later start read every document before the window shows anything, and
-  the message says how many and not which. Read in the code.
+
+## The words
+
+- **In the German interface a name that the writer gave a level stands in lower case** in *The first page of every …*, since it is made so
+  before it is put in (`holdsOf` in `pages/designs/designs.ts`). The names that come with Glaukopis are right.
+- ***Restart numbering in*** has *Never* among its choices, which is no place (`adjust-notes-again`).
+- ***Add label…* and *Change label*** of a link say *label* where the field says *Words* (`text-add-label`, `text-change-label`).
+- **The app for Android is called *Glaukopis snippets***, though there is no Snippets any more.
+- **Two computers that both changed a caption before either was converted** have it twice afterwards. Nothing is lost, and nothing says so.
+- **What tells which words a later form needs** (`SINCE_MARKS`, `SINCE_NODES` and `saysForm` in `project/model/form.ts`) is asked for nothing,
+  since every document says its form from when it is made. It could go.
 
 ## Document types
 

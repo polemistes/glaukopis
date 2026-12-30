@@ -4,34 +4,37 @@
 
 A desktop application for writing: a book, an article, a thesis, a novel, a
 play, a report, a letter, whatever is to be written. The work is done in one
-place: developing ideas in mind maps, collecting what has been read, writing,
-and producing the finished text in the form it is to be published in.
+place: collecting, developing ideas, writing, and making the finished pages.
 
-It is made for a way of working that begins with ideas, and that lets the
-text grow out of them. Scholarly writing, with its references and citations,
-is one of the kinds of writing it is made for, and was the first.
+**Glaukopis is not finished.** Until version 1.0.0, much may not work as
+expected, and may break things. Keep what matters elsewhere as well.
 
-- **A map that is the document.** A document is one tree of ideas, each an
-  element with text, citations, notes, figures, tables and mathematics. Any
-  element, with all under it, is read as a diagram, as text, and as the
-  manuscript.
+**If you have used a version before 0.4.0**, install 0.4.0 before any later
+one, and choose *Convert* when it starts, on each of your computers. It
+converts what earlier versions wrote, and later versions will not.
+
+- **One tree of elements.** A document is one tree, seen as a diagram, as
+  text and as finished pages. Any element, with all under it, can be entered
+  and typeset by itself.
+- **The pages** are set by Glaukopis itself, and are worked on as they are
+  seen: write in them, change how a paragraph, a heading or a page looks, draw
+  boxes and shapes, and say where what you change is to hold.
+- **Files** are made as PDF, for a screen, a printing press, an archive or a
+  booklet, and for Word and Writer.
+- **Document types and reference styles** come with it, and can be changed, or
+  made from nothing and saved as your own.
 - **What you have written already** is brought in as a tree of elements, from
-  Word, OpenDocument, Markdown, LaTeX, HTML and other kinds of file; tables
-  from CSV files and from spreadsheets.
-- **Text in scans and pictures** is read by Tesseract: a scanned PDF or a
-  picture becomes elements, a page to each, and a PDF of the library is
-  made searchable, looking as it did.
-- **One store of pictures** for all documents, with what you have said of
-  each: its caption, what it shows, your notes.
-- **One library** for all documents, kept as a BibLaTeX file that other tools
-  can read. References are looked up by DOI, ISBN or title, made from PDF
-  files, and imported from `.bib` files and from Zotero.
-- **The manuscript as the publisher wants it.** Document types and reference
-  styles can be chosen, and styles changed; export to PDF, and to Word,
-  OpenDocument, LaTeX, Markdown and HTML.
-- **Working together**, through a small server of one's own.
-- **In your language.** The interface speaks some forty languages, from
-  Norwegian to Japanese, and a document prints its own words in each.
+  Word, OpenDocument, Markdown, LaTeX, HTML and other kinds of file.
+- **References** are one library for all documents, kept as a BibLaTeX file
+  that other tools can read. They are looked up by DOI, ISBN or title, made from
+  PDF files, and imported from `.bib` files and from Zotero.
+- **Your files** are one store for all documents. Text in scans and images is
+  read by Tesseract.
+- **The Inbox** takes what comes from outside: from Firefox, from a phone, or
+  cut from the screen. **Surfaces** are for laying things out.
+- **Working together**, and the same on all your computers, through a small
+  server of your own.
+- **In your language.** The interface is complete in eighteen languages.
 
 How to use it is told in [docs/guide.md](docs/guide.md); how to run a server
 in [docs/server.md](docs/server.md).

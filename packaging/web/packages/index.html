@@ -6,7 +6,7 @@
     <title>Glaukopis – an Ideas Oriented Writing Program</title>
     <meta
       name="description"
-      content="Glaukopis, an ideas oriented writing program. Version 0.3.3: installers for Windows and macOS, packages for Linux, and the languages of spelling and of reading text."
+      content="Glaukopis, an ideas oriented writing program. Version 0.3.3: installers for Windows and macOS, packages for Linux, an app for Android, and the languages of spelling and of reading text."
     />
     <style>
       :root {
@@ -124,6 +124,13 @@
         border-left: 3px solid var(--warn);
         background: var(--warn-soft);
       }
+      .note ol {
+        margin: 0.5rem 0 0.2rem;
+        padding-left: 1.3rem;
+      }
+      .note li {
+        margin: 0.3rem 0;
+      }
       .note strong {
         color: var(--warn);
         font-weight: 600;
@@ -215,11 +222,40 @@
           AI code can be good. AI text cannot. The first non-beta release of Glaukopis 
           will not have AI generated texts, except for standard short text for features 
           in the user interface.</em></p>
-      <p class="lede">
-        Version 0.3.3, built 9 December 2026. Everything here is for testing: it will have faults,
-        and your project files may not open in a later version. Keep what matters elsewhere as
-        well.
+      <p>
+        Glaukopis is a writing program for texts of every kind: a book, an essay, a thesis, a
+        report, a novel, a play. A document is one tree of elements, which you see as a diagram, as
+        text and as finished pages. Beside your documents stand your references and your files, an
+        Inbox for what you collect, and surfaces to lay things out on. The finished text is a PDF,
+        or a file for Word or Writer.
       </p>
+      <p class="lede">
+        Version 0.3.3, built 9 December 2026. Glaukopis is not finished: much may not work as
+        expected, and may break things. Keep what matters elsewhere as well.
+      </p>
+
+      <div class="note">
+        <p>
+          <strong>If you have used an earlier version.</strong> Glaukopis 0.4.0 converts what
+          earlier versions wrote. Later versions will not. Install 0.4.0 before any later version,
+          and keep the installer.
+        </p>
+        <ol>
+          <li>
+            If you have more than one computer or phone, let them all synchronize, and then update
+            them together, the server first. Do the same with those you share documents with: no
+            earlier version opens a document that 0.4.0 has converted or made.
+          </li>
+          <li>
+            Start Glaukopis on each computer, and choose <kbd>Convert</kbd>. Installing is not
+            enough. Each document is kept as it was among its earlier versions.
+          </li>
+          <li>
+            Open document files that lie elsewhere (<code>.glaukopis</code>), such as backups, in
+            0.4.0, and save them anew.
+          </li>
+        </ol>
+      </div>
 
       <h2>New in 0.3.3</h2>
       <ul class="new">
@@ -251,7 +287,7 @@
 
       <p class="aside">
         <strong>Spelling and other languages.</strong> No dictionaries of spelling come with
-        Glaukopis, and Tesseract, which reads text in scans and pictures, comes with English only.
+        Glaukopis, and Tesseract, which reads text in scans and images, comes with English only.
         The languages you need are imported in Glaukopis itself, under <em>Settings</em> ›
         <em>Language</em>: choose <kbd>Import spelling dictionaries</kbd> or
         <kbd>Import OCR language files</kbd>, and <kbd>Import</kbd> beside a language. They are
@@ -291,7 +327,7 @@
           <div class="what">
             <p>
               The collaboration server, for the one computer that is to pass changes between people
-              writing in the same project at the same time; nobody else needs it.
+              writing in the same document at the same time; nobody else needs it.
               The program in a folder, with a README of how to start it by hand.
             </p>
           </div>
@@ -331,7 +367,7 @@
           <div class="what">
             <p>
               For Apple silicon. The collaboration server, for the one computer that is to pass changes between people
-              writing in the same project at the same time; nobody else needs it.
+              writing in the same document at the same time; nobody else needs it.
               The program in a folder, with a README of how to start it by hand.
             </p>
           </div>
@@ -363,7 +399,7 @@
           <span class="size">33 MB</span>
           <div class="what">
             <p>
-              The application. Depends on <code>pandoc-cli</code>, which pacman fetches. For reading scans and pictures, install
+              The application. Depends on <code>pandoc-cli</code>, which pacman fetches. For reading scans and images, install
               <code>tesseract</code> and <code>tesseract-data-eng</code>. The system's dictionaries
               and Tesseract's data (<code>hunspell-en_us</code>, <code>tesseract-data-nor</code>
               and the like) are found as well as those imported.
@@ -378,7 +414,7 @@
           <div class="what">
             <p>
               The collaboration server, for the one computer that is to pass changes between people
-              writing in the same project at the same time. Nobody else needs it: Glaukopis works on
+              writing in the same document at the same time. Nobody else needs it: Glaukopis works on
               its own. How to run it is in <code>/usr/share/doc/glaukopis-server/server.md</code>
               once installed.
             </p>
@@ -399,7 +435,7 @@
       <h2>Debian, Ubuntu and Fedora</h2>
       <p>
         One package each for <code>apt</code> and <code>dnf</code>, x86_64. Pandoc and the fonts of
-        Typst come with them. Tesseract, for reading scans and pictures, and the dictionaries of
+        Typst come with them. Tesseract, for reading scans and images, and the dictionaries of
         English are recommended from the system's own packages, so <code>apt</code> and
         <code>dnf</code> install them along unless told not to. Other distributions, and older
         releases of these, are not covered yet.
@@ -432,7 +468,7 @@
           <div class="what">
             <p>
               The collaboration server, for the one computer that is to pass changes between people
-              writing in the same project at the same time; nobody else needs it.
+              writing in the same document at the same time; nobody else needs it.
               With its service and settings, as the Arch package has them:
               <code>sudo apt install ./glaukopis-server_0.3.3_amd64.deb</code>; how to run it is in
               <code>/usr/share/doc/glaukopis-server/server.md</code> once installed.
@@ -445,7 +481,7 @@
           <div class="what">
             <p>
               The collaboration server, for the one computer that is to pass changes between people
-              writing in the same project at the same time; nobody else needs it.
+              writing in the same document at the same time; nobody else needs it.
               The same for Fedora: <code>sudo dnf install ./glaukopis-server-0.3.3-1.x86_64.rpm</code>.
             </p>
           </div>
@@ -454,20 +490,19 @@
 
       <h2>Android</h2>
       <p>
-        <em>Glaukopis snippets</em>, Android 8.0 or newer: texts, photographs and files collected
-        away from the desk, by Share, the camera or by hand, and sent to Snippets on your computers.
-        It is not in Google Play.
+        <em>Glaukopis snippets</em>, Android 8.0 or newer: your Inbox on the phone, with its folders
+        and its documents, and what you collect away from the desk, by Share, the camera or by hand.
+        It is the same on your computers. It is not in Google Play.
       </p>
       <ul class="files">
         <li>
-          <a class="name" href="glaukopis-snippets-0.3.3.apk">glaukopis-snippets-0.3.3.apk</a>
+          <a class="name" href="glaukopis-0.3.3.apk">glaukopis-0.3.3.apk</a>
           <span class="size">67 MB</span>
           <div class="what">
             <p>
               Open it on the phone, and allow the browser or the app of files to install apps where
-              Android asks. A newer file installs over the older one. It takes the place of the app
-              called <em>Glaukopis</em>: let that one synchronize what it holds before your
-              computers are updated, and then remove it.
+              Android asks. It installs over the one before it: let that synchronize what it holds
+              first, and update your computers too.
             </p>
           </div>
         </li>
@@ -475,20 +510,21 @@
 
       <h2>The plugin for Firefox</h2>
       <p>
-        For Snippets: it puts a page, a selection, an image or a marked part of a page into
-        Snippets of Glaukopis, with the page's address and title. It needs Glaukopis 0.2.13 or newer
-        on the same computer, and hands what you choose to it there: nothing leaves the computer. On
-        Linux the packages tell Firefox where Glaukopis is; on Windows and macOS,
-        <em>Settings</em> › <em>Firefox</em> › <kbd>Set up</kbd> in Glaukopis does.
+        It sends a page, a selection, an image or a marked part of a page to the Inbox of Glaukopis,
+        with the address and the title of the page. Glaukopis must be on the same computer, and what
+        you choose is handed to it there: nothing leaves the computer. On Linux the packages tell
+        Firefox where Glaukopis is; on Windows and macOS, <em>Settings</em> › <em>Firefox</em> ›
+        <kbd>Set up</kbd> in Glaukopis does.
       </p>
       <ul class="files">
         <li>
-          <a class="name" href="glaukopis-notebook-1.0.2.xpi">glaukopis-notebook-1.0.2.xpi</a>
-          <span class="size">67 kB</span>
+          <a class="name" href="glaukopis-notebook-1.1.0.xpi">glaukopis-notebook-1.1.0.xpi</a>
+          <span class="size">80 kB</span>
           <div class="what">
             <p>
               Signed by Mozilla. Press it in Firefox, which offers to add it; or fetch it and choose
-              <kbd>Install Add-on From File…</kbd> under the gear of <code>about:addons</code>.
+              <kbd>Install Add-on From File…</kbd> under the gear of <code>about:addons</code>. It
+              takes the place of an earlier one.
             </p>
           </div>
         </li>
@@ -577,7 +613,7 @@
           </tr>
         </tbody>
       </table>
-      <h3>Languages for reading scans and pictures</h3>
+      <h3>Languages for reading scans and images</h3>
       <p>
         The best data there is for Tesseract, <code>tessdata_best</code> 4.1.0, under the Apache
         License 2.0, but the Norwegian. Tesseract has one Norwegian, for Bokmål and Nynorsk both;
