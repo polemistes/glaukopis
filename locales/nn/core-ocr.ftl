@@ -34,7 +34,7 @@ ocr-searchable-locked = PDF-en er låst, og kan ikkje gjerast søkbar. Teksten k
 ocr-searchable-unreadable = PDF-en kunne ikkje gjerast søkbar: { $message }
 ocr-not-whole = det som vart laga, kunne ikkje lesast heilt inn att, og vart ikkje teke vare på.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Side { $page } kunne ikkje lesast: { $message }
 ocr-remark-more-failed = { $count ->
@@ -73,5 +73,5 @@ ocr-remark-fraktur = Bøker i gotisk skrift, slik mange norske, danske, svenske 
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = Norske og danske bøker i gotisk skrift, slik mange var før kring 1900, blir lesne med Fraktur (gotisk skrift), norsk og dansk, importert frå tenaren til Glaukopis og vald først eller åleine, same kva språk som står ved sida av: den kjenner æ, ø og å, som den tyske ikkje gjer.
 
-# Making a PDF of images: none of them could be laid in as a page.
+# Making a PDF of a stack: none of its images or texts could be made a page.
 ocr-book-no-pages = Ingen av bileta kunne gjerast til ei side.

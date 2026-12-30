@@ -1,6 +1,6 @@
-# The files of the library: a store of their own beside the pictures, in
-# folders of their own, each file belonging to no reference, to one or to
-# several. The view stands in the library's place.
+# The files of the library, images among them: in folders of their own,
+# each file belonging to no reference, to one or to several. The view stands
+# in the library's place.
 
 files-title = Filene i biblioteket
 files-all = Alle filer
@@ -20,7 +20,7 @@ files-selected = { $count ->
    *[other] { $count } filer valde
 }
 
-## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
+## The types of files (a type, never a kind: kind is a paragraph's and a run of words').
 
 files-kind = Filtype
 files-kind-pdf = PDF
@@ -180,6 +180,12 @@ files-origin = Kom frå
 files-searchable = Gjer søkbar …
 files-read-into = Importer teksten som eit kart …
 files-read-text = Les teksten …
+# A copy of an image without what the file says of itself: where and when a
+# photograph was taken, with what, and by whom.
+files-without-details = Utan opplysningane i fila
+files-without-details-done = Teke vare på som { $name }
+files-without-details-nothing = Fila seier ikkje noko om seg sjølv som kan takast ut
+files-without-details-failed = Kopien utan opplysningane i fila kunne ikkje lagast
 files-bring-in = Hent inn som element …
 files-rename-failed = Fila kunne ikkje få nytt namn
 
@@ -416,7 +422,7 @@ files-open-with-system = Systemet sitt eige program
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Legg til bilete …
-# After images were taken in to be figures; $name is the first of them.
+# After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
     [one] «{ $name }» er i biblioteket
    *[other] { $count } bilete er i biblioteket
@@ -431,7 +437,7 @@ files-size-medium = Middels
 files-size-large = Store
 files-include-subfolders = Ta med undermappene
 files-sort-kind = Etter type
-# Where a file is used, where it belongs to no reference: as a figure.
+# Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Brukt i
 files-used-figure = Ein figur i { $project }
 files-used-figures = Ein figur i { $count } prosjekt
@@ -441,9 +447,9 @@ files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.
 files-alt = Skildring
 files-preview-none = Inga førehandsvising for denne typen fil
-# Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
+# Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = Laga av
-# Said when a file that is a figure in projects is to be removed.
+# Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
     [one] Den er ein figur i eit prosjekt, som då vil vise ingenting der den stod.
    *[other] Den er ein figur i { $count } prosjekt, som då vil vise ingenting der den stod.
@@ -452,7 +458,7 @@ files-remove-used = { $count ->
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Kopiar laga av den
 
-# Files by their references, named on request, and a menu of projects for the tabs.
+# Files by their references, named on request, and a menu of documents for the tabs.
 files-tabs-no-project = Ingen prosjekt å leggje til i
 files-added-to-tabs = Lagd til i fanene til { $project }
 files-already-in-tabs = Allereie i fanene til { $project }
@@ -468,13 +474,6 @@ files-named-kept = { $count ->
    *[other] { $count } filer utan referanse heldt på namna sine
 }
 files-named-none = Namna var allereie etter referansane
-
-# A copy of an image without what the file says of itself: where and when a
-# photograph was taken, with what, and by whom.
-files-without-details = Utan opplysningane i fila
-files-without-details-done = Teke vare på som { $name }
-files-without-details-nothing = Fila seier ikkje noko om seg sjølv som kan takast ut
-files-without-details-failed = Kopien utan opplysningane i fila kunne ikkje lagast
 
 ## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
 
@@ -554,6 +553,7 @@ files-proposed-words = Ein ny referanse · frå { $source }, etter orda det vart
 files-proposed-sent = Søkt etter: { $words }
 files-going-search-titles = Søk etter tittel der ikkje noko nummer blir funne
 files-going-searching = Søkjer etter tittel …
+
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
 # In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.

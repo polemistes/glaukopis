@@ -1,19 +1,19 @@
-# The chat of a shared project (record 0092): a tab of the document pane.
+# The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Samtale
-chat-between = Mellom kartet og samtalen
+chat-between = Mellom dokumentet og samtalen
 chat-none = Ingen meldingar enno
-chat-none-detail = Det som blir skrive her, ser alle som deler prosjektet, og det blir teke vare på med prosjektet. Det er aldri ein del av teksten.
+chat-none-detail = Det som blir skrive her, ser alle som deler dokumentet, og det følgjer med dokumentet. Det er aldri ein del av teksten.
 chat-write = Skriv ei melding
 chat-send = Send
 chat-someone = Nokon
-# Under the messages, where the project is not shared now: nothing can be written.
-chat-not-shared = Prosjektet er ikkje delt no.
+# Under the messages, where the document is not shared now: nothing can be written.
+chat-not-shared = Dokumentet er ikkje delt no.
 chat-message-menu = Melding
 chat-deleted = Meldinga vart sletta
 chat-delete-all = Slett samtalen
 chat-delete-all-title = Slette samtalen?
-chat-delete-all-message = Alle meldingane i samtalen i dette prosjektet blir sletta. Det kan ikkje angrast.
+chat-delete-all-message = Alle meldingane i samtalen i dette dokumentet blir sletta. Det kan ikkje angrast.
 # A message of another that arrived: their name and its first words.
 chat-said = { $name }: { $words }
 chat-arrived = { $count ->
@@ -27,14 +27,14 @@ chat-answer = Svar
 chat-react = Reager
 # In the right-click menu of a message: opens the choosing of an emoji.
 chat-react-choose = Reager …
-chat-edit = Endre
+chat-edit = Rediger
 # After the words of a message its writer changed.
-chat-edited = endra
+chat-edited = redigert
 # Over the field, while an answer is written: $name wrote the message answered.
-chat-answering = Svar til { $name }
-chat-editing = Endrar ei melding
+chat-answering = Svarar { $name }
+chat-editing = Redigerer melding
 # In the place of a message that was deleted, over its answers.
-chat-gone = Ei melding som vart sletta
+chat-gone = Sletta melding
 # $names: those who have read a message, as a list.
 chat-read-by = Lesen av { $names }
 # The button over the foot of the list that leads to new messages not yet seen.

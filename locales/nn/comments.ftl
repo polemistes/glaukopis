@@ -1,7 +1,7 @@
-# Comments: threads of notes on an element, or on a passage of its text, at the side of a project.
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Kommentarar
-comments-between = Mellom kartet og kommentarane
+comments-between = Mellom dokumentet og kommentarane
 comments-comment-on = Kommenter …
 comments-comment = Kommenter
 comments-write = Skriv ein kommentar. Enter sender han; Shift+Enter gir ny linje.
@@ -14,17 +14,17 @@ comments-open = { $count ->
    *[other] Opne ({ $count })
 }
 comments-settled = { $count ->
-    [0] Avgjorde
-   *[other] Avgjorde ({ $count })
+    [0] Løyste
+   *[other] Løyste ({ $count })
 }
 comments-all = Alle
 comments-none = Ingen kommentarar enno
 comments-none-detail = Merk noko tekst og trykk Ctrl+Alt+C, eller vel Kommenter … i menyen til eit element. Ein kommentar er aldri ein del av teksten.
 comments-none-of-these = Ingen av desse.
-comments-settle = Avgjer tråden
-comments-reopen = Opne tråden att
-comments-edit = Endre
-comments-edited = endra
+comments-settle = Løys
+comments-reopen = Opne på nytt
+comments-edit = Rediger
+comments-edited = redigert
 comments-someone = Nokon
 comments-note-deleted = Merknaden vart sletta
 comments-passage-gone = Dette stykket står ikkje lenger i teksten: det vart sletta, eller klipt ut og lima inn ein annan stad.
@@ -36,6 +36,6 @@ comments-mark = { $count ->
 }
 comments-show-cards = Vis kvar kommentar under elementet sitt
 comments-mark-hint = { $count ->
-    [one] Éin open kommentar: trykk for å vise han under elementet, eller gøyme han
-   *[other] { $count } opne kommentarar: trykk for å vise dei under elementet, eller gøyme dei
+    [one] Éin open kommentar
+   *[other] { $count } opne kommentarar
 }

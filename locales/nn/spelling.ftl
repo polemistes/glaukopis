@@ -12,10 +12,10 @@ spelling-suggest-failed = Det gjekk ikkje å slå opp kva det kan vere
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Ingenting er feilstava her.
-# $language is the name of the language of the map: Latin.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Det finst inga ordbok for { $language }, så stavinga blir ikkje kontrollert. Ordbøker blir importerte under Innstillingar › Språk › Staving.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-failed = Ordboka for { $language } kunne ikkje lesast, så stavinga blir ikkje kontrollert.
 spelling-not-ready = Ordboka blir lesen inn. Prøv igjen om ein augneblink.
 spelling-off = Stavinga blir ikkje kontrollert. Det blir slått på i innstillingane.
@@ -35,7 +35,7 @@ spelling-source-system = System
 spelling-source-own = Lagd der av deg
 spelling-own-words-none = Du har ikkje lagt til nokon ord.
 spelling-words-language-label = Språk
-# A language among those with words added, and how many: "English (12)".
+# A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Eit ord å leggje til
 spelling-add-word-here = Legg til
@@ -44,6 +44,9 @@ spelling-settings-failed = Ordbøkene kunne ikkje listast opp
 spelling-remove-failed = Ordet kunne ikkje takast bort
 # $language is the name of a language: German. $reason is why, as the log has it.
 spelling-dictionary-failed = Ordboka for { $language } kunne ikkje lesast: { $reason }
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.
+
 spelling-menu = Staving
 spelling-menu-check = Kontroller stavinga
 spelling-case = Skil mellom store og små bokstavar

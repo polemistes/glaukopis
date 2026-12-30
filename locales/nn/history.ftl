@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = Historikk
@@ -33,7 +33,7 @@ history-removed = { $count ->
    *[other] −{ $count } teikn
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Tilbake til no
 history-as-it-was = Slik det var { $when }

@@ -1,6 +1,6 @@
-# Snippets, which was the notebook: what is collected outside all projects, each thing a snippet (record 0101).
+# Snippets, which was the notebook: what is collected outside all documents, each thing a snippet (record 0101).
 
-## The place in the row, and the page
+## What is said of it, and of what arrives
 
 notebook-title = Snuttar
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
@@ -78,8 +78,7 @@ notebook-way-import = Importert
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-
-## Finding, and starting texts
+## The words read in pictures, and what is made of them
 
 # Words read in the images of snippets, kept for finding.
 notebook-read-text = Les teksten
@@ -161,12 +160,11 @@ notebook-import-problems = { $count ->
    *[other] { $count } ting kunne ikkje lesast: { $first }
 }
 
-## The list in the document pane, and what goes into a text
+## The files of what was taken in, put among the library's
 
 notebook-pane-picture-not-moved = { $name } kunne ikkje leggjast blant filene i biblioteket
 
-## The window of a snippet of its own (record 0109)
-
+## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 notebook-note-window-add-file = Legg til ei fil …
 
 ## Ways in
@@ -195,7 +193,6 @@ notebook-about-back = Adressa til orda
 notebook-about-image = Adressa til biletet
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
-
 notebook-pages-range = Sider
 notebook-pages-counting = Tel sidene …
 # The choice of every page of the PDF, with how many it has.
@@ -287,3 +284,5 @@ notebook-edit-all-left = { $count ->
     [one] Eitt bilete kunne ikkje redigerast, og er som det var.
    *[other] { $count } bilete kunne ikkje redigerast, og er som dei var.
 }
+
+## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)

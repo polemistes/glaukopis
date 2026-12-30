@@ -1,4 +1,4 @@
-# Searching: in the text of a map, in the edit box of an element, and
+# Searching: in the text of a document, in the edit box of an element, and
 # through everything. See locales/README.md and docs/adr/0017.
 
 ## The bar over a text

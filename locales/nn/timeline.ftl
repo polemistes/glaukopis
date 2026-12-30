@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Tidslinje
 timeline-view = Tidslinja
@@ -69,7 +69,8 @@ when-hint-units = Tider er tal av eininga til tidslinja, sett under banene. «Å
 when-bc = f.Kr.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, månad { $month }
-# How a placement is said beside the element: "after the quarrel, before the embassy".
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
 when-said-after-name = etter { $name }
 when-said-before-name = før { $name }
 when-said-during-name = under { $name }

@@ -38,7 +38,7 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Som det var
 viewer-edit-start-again = Byrj på nytt
 viewer-edit-keep = Ta vare på som ny fil
-# Where the image edited is the image of a snippet, which the edited image takes the place of.
+# Where the image edited is the picture of an element, which the edited image takes the place of.
 viewer-edit-keep-in-place = Ta vare på
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Skore til { $width } × { $height } av { $fullWidth } × { $fullHeight }
@@ -62,7 +62,7 @@ viewer-tab-again = Opne att i ei ny fane
 viewer-tab-in-library = Vis i biblioteket
 viewer-tab-gone = Ikkje lenger i biblioteket
 viewer-tabs-none = Ingen filer her enno
-# The tooltip of the project's name in the cell of a file side.
+# The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Fanene til { $name }
 viewer-places = Bokmerke og innhald
 viewer-bookmark-here = Merk denne staden
@@ -76,8 +76,6 @@ viewer-bookmark-remove = Fjern
 viewer-bookmark-not-kept = Bokmerka kunne ikkje lagrast
 viewer-contents = Innhald
 viewer-contents-none = Fila har inga eiga innhaldsliste
-
-# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -98,7 +96,6 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Stopp
 viewer-print-failed = Sidene kunne ikkje teiknast for utskrift
-
 # The pages while a part of one is being marked.
 viewer-mark-part = Merk ein del av sida
 # The menu at the button, where the file belongs to more than one reference.
@@ -116,6 +113,7 @@ viewer-edit-cut-little = Litt
 viewer-edit-cut-more = Meir
 viewer-edit-keep-split = Ta vare på som to filer
 viewer-edit-split-kept = Biletet er delt i to filer
+
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
 viewer-edit-straighten = Rett opp
 viewer-edit-angle = { $degrees }°

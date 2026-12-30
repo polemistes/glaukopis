@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Del dette prosjektet
 sharing-lead = Andre kan då arbeide med prosjektet saman med deg, samtidig, gjennom ein tenar. Det blir liggjande på datamaskina di òg, og kan arbeidast med utan tenaren.
@@ -18,13 +18,13 @@ sharing-share-failed = Prosjektet kunne ikkje delast.
 ## While it is shared
 
 sharing-shared-title = Delt prosjekt
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Gjennom { $server }
 sharing-connected = Tilkopla. Det som blir skrive, kjem til dei andre med ein gong.
 sharing-connecting = Koplar til …
 sharing-offline = Tenaren kan ikkje nåast. Det du skriv, blir teke vare på her og sendt med når det lèt seg gjere.
 sharing-too-large = Tenaren tek ikkje imot dei siste endringane: med dei ville prosjektet bli større enn den tek vare på. Dei blir tekne vare på her. Den som driv tenaren, kan la prosjekt bli større.
-# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared project with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = Det er skrive i dette prosjektet med ein nyare versjon av Glaukopis. Oppdater Glaukopis for å arbeide i det saman med dei andre. Det du skriv, blir teke vare på her og sendt med då.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrive i med ein nyare versjon
@@ -43,7 +43,7 @@ sharing-invite = Inviter
 sharing-code-label = Invitasjonskode
 sharing-copy = Kopier invitasjonen
 sharing-copied-button = Kopiert
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Send den til den du inviterer, som vel { $join } og skriv inn tenaren og koden. Den gjeld { $expires }.
 sharing-make-code = Lag ein invitasjonskode
@@ -76,7 +76,7 @@ sharing-used = { $count ->
    *[other] brukt { $count } gonger
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Bli med i «{ $project }» i Glaukopis: vel «{ $join }», og skriv inn
 sharing-invitation-server = Tenar: { $server }
 sharing-invitation-code = Kode: { $code }
@@ -86,7 +86,7 @@ sharing-invite-failed = Invitasjonen kunne ikkje lagast
 sharing-copy-failed = Invitasjonen kunne ikkje kopierast
 sharing-withdraw-failed = Invitasjonen kunne ikkje trekkjast tilbake
 
-## Who has the project
+## Who has the document
 
 sharing-who = Kven som har prosjektet
 sharing-list-unreachable = Lista er på tenaren, som ikkje kan nåast.
@@ -106,7 +106,7 @@ sharing-remove-failed = { $name } kunne ikkje fjernast
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Eigaren
 sharing-name-member = Ein medarbeidar
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Her no: { $names }
 sharing-is-here = { $name } er her
 
@@ -128,7 +128,7 @@ sharing-end-here = Avslutt her
 sharing-keep = Hald fram med å dele
 sharing-end-failed = Delinga kunne ikkje avsluttast
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Bli med i eit delt prosjekt
 sharing-join-about = Med tenaren og koden du har fått

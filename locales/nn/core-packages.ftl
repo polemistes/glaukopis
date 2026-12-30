@@ -10,7 +10,7 @@ core-packages-nothing = Det er inga ordbok for staving (ei .aff- og ei .dic-fil)
 # $name is the name a package would give its files.
 core-packages-bad-name = «{ $name }» kan ikkje vere namnet på eit språk: eit namn består av bokstavar, siffer, _ og -, og byrjar med eit språk, til dømes nb_NO eller nor.
 core-packages-empty = «{ $file }» er tom.
-# $url is the address; $message what went wrong.
+# $url is the address; $status the number the server answered with.
 core-packages-fetch-status = { $url } kunne ikkje hentast: tenaren svarte { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Det { $server } tilbyr, kan ikkje lesast: { $message }

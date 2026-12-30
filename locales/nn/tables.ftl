@@ -78,4 +78,3 @@ tables-cannot-stand = Ein tabell kan ikkje stå her
 tables-drop-on-text = Slepp tabellen på teksten den høyrer til
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

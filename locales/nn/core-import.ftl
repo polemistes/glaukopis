@@ -94,7 +94,7 @@ core-import-table-rows = Tabellen har { $rows } rader. Ein tabell i ein tekst ka
 core-import-table-columns = Tabellen har { $columns } kolonnar. Ein tabell i ein tekst kan ha høgst { $most }: den er ikkje eit rekneark.
 core-import-table-more-than = meir enn { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = Lesinga vart stoppa.
 core-import-pdfs-stopped = Å finne ut kva filene er, vart stoppa. Ingenting vart lagt til.
@@ -104,12 +104,12 @@ core-import-document-too-deep = «{ $file }» er nøsta for djupt til å hentast
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = «{ $file }» kunne ikkje lesast som { $kind }. Fila kan vere skadd, eller av ein annan type enn namnet seier. Pandoc, som les den, sa: { $message }
 core-import-document-pandoc-unreadable = det Pandoc gjorde av «{ $file }», kunne ikkje lesast: { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Utan namn
 core-import-document-plain-text = rein tekst
 core-import-document-notebook = Jupyter-notatbok
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
@@ -155,7 +155,7 @@ core-import-document-pictures-wanting = { $count ->
    *[other] { $count } bilete som fila inneheld, er ikkje med i teksten som vart lesen, og er utelatne. Dei kan stå i toppteksten eller botnteksten på sidene, eller i ei teikning.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Biletet «{ $name }» er utelate: { $why }.
 core-import-document-picture-kind = det er av ein type som ikkje blir lesen ({ $kind })
@@ -169,9 +169,9 @@ core-import-document-picture-not-found = fila vart ikkje funnen der dokumentet s
 core-import-document-picture-too-large = det er større enn 50 MB
 core-import-document-picture-file-unreadable = fila kunne ikkje lesast
 
-## What a document takes in from other files (LaTeX's \input, the includes
+## What a file brought in takes in from other files (LaTeX's \input, the includes
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
-## $name is the file as the document names it.
+## $name is the file as the file brought in names it.
 
 core-import-document-include-outside = Fila «{ $name }», som dokumentet tek inn, ligg utanfor mappa til dokumentet og vart utelaten: eit dokument som blir henta inn, les berre filer i si eiga mappe og under den.
 core-import-document-include-not-found = Fila «{ $name }», som dokumentet tek inn, vart ikkje funnen i mappa til dokumentet og vart utelaten.

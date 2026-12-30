@@ -286,7 +286,7 @@ library-delete-many-title = { $count ->
     [one] Slette { $count } referanse?
    *[other] Slette { $count } referansar?
 }
-# $projects is the number of projects that cite what is deleted, which keep copies of their own.
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = Referansen blir fjerna frå biblioteket ditt og frå alle samlingar.{ $projects ->
         [0] {""}
         [one] {" "}Eit prosjekt viser til den, og har sin eigen kopi av den.
@@ -309,7 +309,7 @@ library-not-done = Det lét seg ikkje gjere
 ## Collections.
 
 library-collections = Samlingar
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Sitert i
 library-not-cited = Ikkje sitert i noko prosjekt.
 library-cited-reading = Les prosjekta …
@@ -342,11 +342,11 @@ library-collection-count = { $count ->
    *[other] { $count } samlingar
 }
 
-## A map of the library, or of a collection: a tree of elements at the top of a project, new or chosen.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Eit kart over biblioteket
 library-map-title-collection = Eit kart over ei samling
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = Biblioteket
 library-map-name = Namn
 library-map-name-hint = Namnet på elementet øvst i kartet, og på eit nytt prosjekt som blir laga for det.
@@ -527,7 +527,6 @@ library-notes-unread = Notata dine kunne ikkje lesast
 library-notes-unsaved = Notatet ditt kunne ikkje lagrast
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
-
 
 ## The columns of the library, which can be dragged wider or narrower.
 

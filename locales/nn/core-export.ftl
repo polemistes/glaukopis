@@ -3,7 +3,6 @@
 
 ## Making a document.
 
-core-export-element-unnamed = eit element utan namn
 core-export-picture-missing = Biletet «{ $name }» finst ikkje på denne datamaskina, og er utelate frå dokumentet.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
@@ -21,6 +20,8 @@ core-export-lacking = { $count ->
    *[other] { $count } tekstar i dokumentet vart ikkje sende, og er ikkje tekne vare på.
 }
 core-export-reading-made = kunne ikkje lese dokumentet som vart laga
+# What stands for that name, where the element has none.
+core-export-element-unnamed = eit element utan namn
 
 ## The pattern document, from which Word and OpenDocument take their styles.
 

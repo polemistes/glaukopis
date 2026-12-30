@@ -17,11 +17,11 @@ core-pictures-unnamed = bilete
 core-pictures-edited = redigert
 # Likewise: "plate (smaller).jpg".
 core-pictures-smaller = mindre
-core-pictures-not-editable = ei teikning har ingen pikslar å redigere
-core-pictures-nothing-changed = ingenting vart endra
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
 core-pictures-without-details = utan opplysningar
+core-pictures-not-editable = ei teikning har ingen pikslar å redigere
+core-pictures-nothing-changed = ingenting vart endra
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 # Put before the ending of a half's name: "plate (left).jpg", "plate (right).jpg".

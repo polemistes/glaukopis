@@ -28,7 +28,8 @@ template-generated-body = Teksten
 template-generated-notes = Notar
 template-generated-bibliography = Litteraturliste
 
-## The template editor.
+## A document type of the writer's own: a document saved as one, by a name, in the tab
+## Document type of Document properties; renamed and deleted from its menu there.
 
 template-save-failed = Dokumenttypen kunne ikkje lagrast.
 
@@ -40,7 +41,7 @@ template-requirement-keywords = Nøkkelord
 # Beside a number of 0, in the place of its unit.
 template-no-limit = inga grense
 
-## The names of the kinds of text that come with Glaukopis, as the chooser of what you are writing
+## The names of the document types that come with Glaukopis, as the chooser of what you are writing
 ## and the button over the preview give them; journals, publishers and style guides keep their own.
 
 template-called-plain = Vanleg dokument
@@ -65,6 +66,7 @@ template-called-presentation = Presentasjon
 
 template-requirement-anonymity = Anonymt
 
-## Stage 4 of the settings, the zoom and the keys of the kinds: the kinds Ctrl+Alt and a digit gives.
+## What is said in words of a document type that comes with Glaukopis, over
+## what it brings: only where its name does not say what it is.
 
 template-described-plain = Generell tekst.

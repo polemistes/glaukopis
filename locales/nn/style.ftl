@@ -26,6 +26,8 @@ style-browser-import-title = Importer ein referansestil
 style-browser-fetch-failed = Stilen kunne ikkje hentast.
 style-browser-file-unread = Fila kunne ikkje lesast.
 
+## A new style, and a style kept in a document.
+
 ## The style editor.
 
 style-editor = Referansestil

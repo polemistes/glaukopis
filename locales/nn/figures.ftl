@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Breidd
 figures-width-third = Ein tredel
 figures-width-half = Halv
@@ -17,7 +16,7 @@ figures-choose-picture = Eit bilete
 # What the files that can be chosen there are called.
 figures-picture-files = Bilete
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Biletet kunne ikkje leggjast til
 figures-picture-not-kept = Det som vart sagt om biletet, kunne ikkje lagrast
@@ -27,7 +26,7 @@ figures-picture-not-kept = Det som vart sagt om biletet, kunne ikkje lagrast
 figures-stands = Står
 figures-stands-in-row = ved sida av andre, i ei rad
 figures-stands-alone = For seg sjølv igjen
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Kvar { $kind ->
         [figure] figuren
         [table] tabellen
@@ -37,6 +36,7 @@ figures-side-left = Venstre
 figures-side-middle = Midten
 figures-side-right = Høgre
 figures-text = Tekst
+# The kind as above.
 figures-flows-where = Om teksten flyt rundt { $kind ->
         [figure] figuren
         [table] tabellen
@@ -86,7 +86,7 @@ figures-sign-arrow = Pil
 figures-sign-infinity = Uendeleg
 figures-sign-words = Ord i ein formel
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Vist som
 figures-form-full = Ordet og talet
@@ -113,6 +113,10 @@ figures-targets-table-unsaid = Ein tabell utan tabelltekst
 figures-targets-no-match = Ingenting i dokumentet svarer til desse orda.
 figures-targets-none = Det er ingenting å vise til enno: ingen figur, ingen tabell, inga nummerert likning, ingen del med namn.
 
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
+
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Biletet finst ikkje på denne eininga
@@ -123,4 +127,3 @@ figures-picture-unread = Biletet kunne ikkje lesast: { $reason }
 figures-versions = Versjonar
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
-
