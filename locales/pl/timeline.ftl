@@ -7,12 +7,12 @@ timeline-axis = Oś
 timeline-axis-dates = Daty
 timeline-axis-units = Własne jednostki
 timeline-dates-hint = Lata, z BC tam, gdzie trzeba: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC.
-timeline-unit = Jak nazywa się jednostka
+timeline-unit = Nazwa jednostki
 timeline-units-hint = Czasy to liczby jednostek: Rok 12, Dzień 3 albo po prostu 12. Mogą być ujemne.
 timeline-lanes = Tory
-timeline-lanes-given = Każde dziecko środka jest torem, póki nie wybierzesz inaczej. Tor mieści to, co umieszczono w jego gałęzi; jego własne umieszczenie, jeśli je ma, jest rozpiętością toru.
+timeline-lanes-given = Każde dziecko elementu w widoku jest torem, póki nie wybierzesz inaczej. Tor mieści to, co umieszczono w jego gałęzi; jego własne umieszczenie, jeśli je ma, jest rozpiętością toru.
 timeline-lanes-chosen = Wybrane przez ciebie tory, w kolejności tekstu.
-timeline-lanes-reset = Znów każde dziecko środka
+timeline-lanes-reset = Znów każde dziecko elementu w widoku
 timeline-one-lane = Jeden tor
 timeline-each-child = { $count ->
     [one] Jego dziecko torem
@@ -20,16 +20,16 @@ timeline-each-child = { $count ->
     [many] Każde z { $count } dzieci torem
    *[other] Każde z { $count } dzieci torem
 }
-timeline-no-branches = Mapa nie ma jeszcze nic pod swoim środkiem.
-timeline-lanes-by-kind = Tory według rodzaju
-timeline-lanes-by-kind-hint = Każdy element danego rodzaju osobnym torem: każda postać, każde miejsce.
+timeline-no-branches = Element w widoku nie ma jeszcze nic pod sobą.
+timeline-lanes-by-kind = Tory według etykiety
+timeline-lanes-by-kind-hint = Każdy element z tą samą etykietą osobnym torem: każda postać, każde miejsce.
 timeline-each-of-kind = Każdy torem
-timeline-chronology = Dodaj do mapy chronologię
+timeline-chronology = Dodaj do dokumentu chronologię
 timeline-chronology-title = Chronologia
 timeline-chronology-when = Kiedy
 timeline-chronology-what = Co
-timeline-chronology-made = Do mapy dodano chronologię
-timeline-elsewhere = Gdzie indziej w mapie
+timeline-chronology-made = Do dokumentu dodano chronologię
+timeline-elsewhere = Gdzie indziej w dokumencie
 timeline-elsewhere-chosen = Tory są wybrane: to, co nie stoi w żadnym z nich, stoi tutaj. Naciśnij, by wybrać tory na nowo.
 timeline-ordered = Po kolei, bez dat
 timeline-unplaced = { $count ->
@@ -42,11 +42,11 @@ timeline-contradiction = nie może być tam, gdzie mówi, że jest
 # Dragging what is placed, and placing what is not.
 timeline-moving = Przesuwaj przeciąganiem
 timeline-without = Elementy bez czasu
-timeline-waiting-hint = Nic jeszcze nie mówi o swoim czasie: naciśnij go, by powiedzieć, kiedy jest, albo przeciągnij wzdłuż toru, by go umieścić
+timeline-waiting-hint = Bez znacznika czasu
 timeline-unknown = odnosi się do tego, co nie jest umieszczone, albo do czasu, którego nie da się odczytać
 
 ## Saying when an element is
-when-clear = Już nie mów
+when-clear = Usuń znacznik czasu
 when-kind = W punkcie czy w okresie
 when-point = W punkcie
 when-span = W okresie
@@ -73,7 +73,17 @@ when-hint-units = Czasy to liczby jednostek osi czasu, ustawianej pod jej torami
 when-bc = p.n.e.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, miesiąc { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
+when-said-after-name = po: { $name }
+when-said-before-name = przed: { $name }
+when-said-during-name = w czasie: { $name }
 when-said-to = do
 when-said-approx = ok.
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+when-stamp = Znacznik czasu…
+# The title of the dialog that says when an element is.
+when-stamp-title = Znacznik czasu
+timeline-empty-stamp = Nic nie ma jeszcze znacznika czasu. Wybierz „Znacznik czasu…” w menu elementu.

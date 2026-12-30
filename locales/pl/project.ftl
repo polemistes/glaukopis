@@ -17,10 +17,10 @@ project-earlier-phone = Ten dokument zapisała wcześniejsza wersja Glaukopis. N
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokumenty z wcześniejszej wersji
 project-shaping-message = { $count ->
-    [one] Jeden dokument powstał w wcześniejszej wersji Glaukopis. Zostanie teraz przekonwertowany do tej wersji, a taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
-    [few] { $count } dokumenty powstały w wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
-    [many] { $count } dokumentów powstało w wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
-   *[other] { $count } dokumentów powstało w wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
+    [one] Jeden dokument powstał we wcześniejszej wersji Glaukopis. Zostanie teraz przekonwertowany do tej wersji, a taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
+    [few] { $count } dokumenty powstały we wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
+    [many] { $count } dokumentów powstało we wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
+   *[other] { $count } dokumentów powstało we wcześniejszej wersji Glaukopis. Zostaną teraz przekonwertowane do tej wersji, a każdy taki, jaki był, pozostanie wśród swoich wcześniejszych wersji.
 }
 project-shaping-convert = Konwertuj
 project-shaping-quit = Zakończ

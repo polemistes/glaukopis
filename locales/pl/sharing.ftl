@@ -2,28 +2,40 @@
 
 ## Before the document is shared
 
-sharing-share-title = Udostępnij ten projekt
-sharing-lead = Inni mogą wtedy pracować nad projektem razem z tobą, w tym samym czasie, przez serwer. Projekt pozostaje też na twoim komputerze i można nad nim pracować bez serwera.
+sharing-share-title = Udostępnij ten dokument
+sharing-lead = Inni mogą wtedy pracować nad dokumentem razem z tobą, w tym samym czasie, przez serwer. Dokument pozostaje też na twoim komputerze i można nad nim pracować bez serwera.
 sharing-server = Serwer
 sharing-unreachable = Nie można połączyć się z serwerem.
 sharing-unencrypted = To, co wysyłane do tego serwera, nie jest po drodze szyfrowane. Używaj go w sieci, której ufasz.
 sharing-password = Hasło serwera
-sharing-password-hint = Wymagane od tych, którzy przez niego udostępniają projekty. Zaproszeni go nie potrzebują.
+sharing-password-hint = Wymagane od tych, którzy przez niego udostępniają dokumenty. Zaproszeni go nie potrzebują.
 sharing-your-name = Twoje imię i nazwisko
-sharing-your-name-hint = Pokazywane tym, którym udostępniasz projekt.
+sharing-your-name-hint = Pokazywane tym, którym udostępniasz dokument.
 sharing-share = Udostępnij
 sharing-sharing = Udostępnianie…
-sharing-share-failed = Nie udało się udostępnić projektu.
+sharing-share-failed = Nie udało się udostępnić dokumentu.
 
 ## While it is shared
 
-sharing-shared-title = Udostępniony projekt
+sharing-shared-title = Udostępniony dokument
 # Under the title: the server the document is shared through.
 sharing-through = Przez { $server }
 sharing-connected = Połączono. To, co napisane, jest od razu u innych.
 sharing-connecting = Łączenie…
 sharing-offline = Nie można połączyć się z serwerem. To, co piszesz, jest zachowywane tutaj i zostanie przesłane, gdy będzie można.
-sharing-too-large = Serwer nie przyjmuje ostatnich zmian: z nimi projekt byłby większy, niż serwer przechowuje. Są zachowane tutaj. Kto prowadzi serwer, może pozwolić na większe projekty.
+sharing-too-large = Serwer nie przyjmuje ostatnich zmian: z nimi dokument byłby większy, niż serwer przechowuje. Są zachowane tutaj. Kto prowadzi serwer, może pozwolić na większe dokumenty.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+sharing-later = W tym dokumencie pisano w nowszej wersji Glaukopis. Zaktualizuj Glaukopis, by pracować nad nim z innymi. To, co piszesz, jest zachowywane tutaj i wtedy do nich trafi.
+# The title of the dialog that says sharing-later.
+sharing-later-title = Pisano w nowszej wersji
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Dołącz źródła i metadane
+sharing-whence-on-title = Dołączyć źródła i metadane?
+sharing-whence-on = Inni zobaczą, skąd pochodzi każdy element i co o nim wiadomo.
+sharing-whence-on-confirm = Dołącz
+sharing-whence-off-title = Pominąć źródła i metadane?
+sharing-whence-off = Zostaną wyjęte z dokumentu i zachowane na tym komputerze. Tego, co inni już dostali, nie da się im odebrać.
+sharing-whence-off-confirm = Pomiń
 
 ## Invitations
 
@@ -85,11 +97,11 @@ sharing-withdraw-failed = Nie udało się wycofać zaproszenia
 
 ## Who has the document
 
-sharing-who = Kto ma projekt
+sharing-who = Uczestnicy
 sharing-list-unreachable = Lista jest na serwerze, z którym nie można się połączyć.
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = Właściciel
-sharing-the-owner = Ten, kto go udostępnia
+sharing-the-owner = Właściciel
 sharing-you = { $name } (ty)
 sharing-here = Teraz tutaj
 sharing-not-here = Teraz nie ma
@@ -98,7 +110,7 @@ sharing-last-here = Ostatnio tutaj { $ago }
 sharing-remove-member = Usuń { $name }
 sharing-none-joined = Nikt jeszcze nie dołączył.
 sharing-remove-title = Usunąć { $name }?
-sharing-remove-message = { $name } zachowuje projekt w obecnym stanie i nie dostaje już tego, co zostanie napisane potem.
+sharing-remove-message = { $name } zachowuje dokument w obecnym stanie i nie dostaje już tego, co zostanie napisane potem.
 sharing-remove-failed = Nie udało się usunąć: { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Właściciel
@@ -110,27 +122,27 @@ sharing-is-here = { $name } jest tutaj
 ## Ending the sharing
 
 sharing-stop = Przestań udostępniać
-sharing-stop-title = Przestać udostępniać ten projekt?
-sharing-stop-message = Projekt jest zdejmowany z serwera. Ty i wszyscy, którym go udostępniono, zachowujecie go w obecnym stanie, każdy u siebie.
-sharing-stopped = Projekt nie jest już udostępniony
+sharing-stop-title = Przestać udostępniać ten dokument?
+sharing-stop-message = Dokument jest zdejmowany z serwera. Ty i wszyscy, którym go udostępniono, zachowujecie go w obecnym stanie, każdy u siebie.
+sharing-stopped = Dokument nie jest już udostępniony
 sharing-leave = Opuść
-sharing-leave-project = Opuść projekt
-sharing-leave-title = Opuścić ten projekt?
-sharing-leave-message = Zachowujesz projekt w obecnym stanie. Nie dostajesz już tego, co piszą inni, ani oni tego, co piszesz ty.
-sharing-left = Opuszczono projekt
+sharing-leave-project = Opuść dokument
+sharing-leave-title = Opuścić ten dokument?
+sharing-leave-message = Zachowujesz dokument w obecnym stanie. Nie dostajesz już tego, co piszą inni, ani oni tego, co piszesz ty.
+sharing-left = Opuszczono dokument
 sharing-untold-title = Nie udało się powiadomić serwera
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error } Mimo to można zakończyć udostępnianie na tym komputerze; projekt pozostaje wtedy na serwerze, aż da się go powiadomić.
+sharing-untold-message = Mimo to można zakończyć udostępnianie na tym komputerze; dokument pozostaje wtedy na serwerze, aż da się go powiadomić. { $error }
 sharing-end-here = Zakończ tutaj
 sharing-keep = Udostępniaj dalej
 sharing-end-failed = Nie udało się zakończyć udostępniania
 
 ## Joining a shared document
 
-sharing-join-title = Dołącz do udostępnionego projektu
+sharing-join-title = Dołącz do udostępnionego dokumentu
 sharing-join-about = Z serwerem i kodem, które ci przysłano
 sharing-code = Kod
-sharing-your-name-join-hint = Pokazywane innym w projekcie.
+sharing-your-name-join-hint = Pokazywane innym w dokumencie.
 sharing-join = Dołącz
 sharing-joining = Dołączanie…
 sharing-failed = To się nie udało.
