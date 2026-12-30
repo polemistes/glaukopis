@@ -1,17 +1,17 @@
-# Glaukopisのクレジット：その土台となり、一緒に配布されるものと、その
-# ライセンス。設定の「Glaukopisについて」のボタンが開くウィンドウに出る。
-# プロジェクトの名前とライセンスは訳さない。それらは
-# src/lib/settings/credits.ts にある。
+# The credits of Glaukopis: what it is built on and comes with, with their
+# licences, in the window that a button in the About section of the
+# settings opens. The names of the projects and their licences are not
+# translated: they are in src/lib/settings/credits.ts.
 
 credits-button = クレジットとライセンス…
 credits-title = クレジットとライセンス
 credits-own-licence = GlaukopisはGNU General Public Licenseバージョン3またはそれ以降（GPL-3.0-or-later）のもとで配布されるフリーソフトウェアです。以下のプロジェクトの成果を、それぞれのライセンスに従って使って作られています。
-# プロジェクトの作者の前に来る。そのライセンスが作者の名を挙げるよう求めるとき。
+# Before the authors of a project, where its licence asks for them to be named.
 credits-by = 作者：{ $who }
-# 名前がリンクのとき、それが何を表すか：「{ $url }を開きます」。
+# What a name stands for, when it is a link: "Opens { $url }".
 credits-open = { $url }を開きます
 
-## グループ
+## The groups
 
 credits-group-built-on = 土台となるもの
 credits-group-copied = 取り入れたコード
@@ -23,7 +23,7 @@ credits-group-owl = フクロウ
 credits-group-lookup = 文献の照会先
 credits-lookup-about = DOIはdoi.org、Crossref、DataCiteで、書籍はK10plus、ノルウェーの大学図書館、ドイツ国立図書館（Deutsche Nationalbibliothek）、米国議会図書館（Library of Congress）の目録で、プレプリントはarXivで、医学文献はPubMedで照会します。送られるのは、照会に入力したものだけです。
 
-## それぞれがGlaukopisにとって何であるか
+## What each is to Glaukopis
 
 credits-what-tauri = アプリケーションの枠組み。ウィンドウと、インターフェースとそれ以外の部分をつなぐ仕組み。
 credits-what-tauri-plugins = ファイルやフォルダーを選ぶウィンドウ、ファイルやアドレスをほかのプログラムで開く機能、そして Glaukopis をもう一度起動したときの新しいウィンドウ。

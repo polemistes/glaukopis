@@ -1,4 +1,4 @@
-# 画像によって小さくしたPDFについて、中核が言うこと。
+# What the core says of a PDF made smaller by its images, in English.
 # See locales/README.md.
 
 core-pdf-unreadable = PDFを小さくできませんでした：{ $message }

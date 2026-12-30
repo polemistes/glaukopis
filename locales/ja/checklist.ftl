@@ -1,5 +1,5 @@
-# 文書のチェックリスト（ADR 0038）：テンプレートが求めることと、ツリーが
-# 示すことを、文書の窓に指摘として示す。
+# The checklist of a document (ADR 0038): what the template requires and
+# the tree says, as remarks in the window of the document.
 
 checklist-words = { $count ->
    *[other] { $count }語。文書種別の上限は{ $limit }語です。
@@ -14,7 +14,8 @@ checklist-unplaced = { $count ->
    *[other] 文書種別は表紙を作りません。表紙の種類の要素{ $count }個は印刷されません。
 }
 
-## The order of the tree: what is said of the parts, and never mended.
+## What the type asks of the front page.
 
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+## The order of the tree: what is said of the parts, and never mended.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = この文書種別の部分は、次の順です：{ $parts }。

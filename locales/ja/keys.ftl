@@ -1,5 +1,5 @@
-# アプリケーションのキー：キーの一覧（Ctrl+/）とコマンドパレット（Ctrl+K）。
-# 各キーは、することをコマンドとして名付ける。
+# The keys of the application: the sheet of them (Ctrl+/) and the palette of
+# commands (Ctrl+K). Each key is named by what it does, as a command.
 
 keys-title = キー
 keys-subtitle = 各キーが何をするか、どこで効くか。Ctrl+Kで、どれでも名前から探せます。
@@ -8,7 +8,7 @@ keys-palette-placeholder = したいことを入力してください
 keys-palette-none = その名前のものはありません
 keys-palette-hint = キーのあるものすべてと、キーのないもののいくつか。すべてのキー：{ $keys }
 
-## キーの効く所
+## Where the keys hold
 
 keys-place-everywhere = どこでも
 keys-place-project = プロジェクトの中
@@ -21,7 +21,7 @@ keys-place-writing = 執筆中
 keys-place-library = ライブラリの中
 keys-place-files = ライブラリのファイルの中
 
-## キーがすること
+## What they do
 
 keys-projects = プロジェクト
 keys-library = ライブラリ
@@ -116,18 +116,18 @@ keys-files-find = ファイルを検索
 keys-list-undo = フォルダーとプロジェクトへの操作を元に戻す
 keys-list-redo = フォルダーとプロジェクトへの操作をやり直す
 
-## 側（一覧、パス、閉じたときのままのウィンドウの第4段階）
+## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = タブ、または表示を閉じる
 keys-switch-sides = 左右を入れ替える
 
-## 側・ペイン・バーの第3段階（エージェント「bars」）
+## Stage 3 of the sides, the panes and the bars (agent "bars")
 keys-writing-marks = 編集記号の表示・非表示
 keys-writing-hard-space = 改行しない空白（行はそこで折り返さない）
 
-## 設定を平易な言葉で、第4段階：種類のキー
+## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = 文書種別がその数字に割り当てた段落の種類
 
-## 側に表示したファイル（2026-10-26）。
+## A file shown in a side of the window (2026-10-26).
 
 keys-place-viewer = ファイルの中
 keys-viewer-next = 次のページ
@@ -135,11 +135,11 @@ keys-viewer-previous = 前のページ
 keys-viewer-first = 最初のページ
 keys-viewer-last = 最後のページ
 
-# タブの中のファイル、ファイルのブックマーク（docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md）。
+# Sources in tabs (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
 keys-viewer-tab-next = 次のタブ
 keys-viewer-tab-previous = 前のタブ
 keys-viewer-bookmark = この場所をブックマーク
-# 印刷（docs/plans/printing.md、記録 0075）。
+# Printing (docs/plans/printing.md, record 0075).
 keys-print = 印刷
 # Export and print from the bar of a side (record 0091).
 keys-export = 書き出し
@@ -148,9 +148,13 @@ keys-export = 書き出し
 
 keys-new-window = 新しいウィンドウ
 
+## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
+
 ## A file shown in a side: how large it is.
 
 keys-viewer-zoom-in = ページを大きく
 keys-viewer-zoom-in-equal = ページを大きく
 keys-viewer-zoom-out = ページを小さく
 keys-viewer-zoom-fit = ページをペインの幅に合わせる
+
+## The pages of a document in a side (the new typesetting, step 8).

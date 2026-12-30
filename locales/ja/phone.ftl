@@ -37,9 +37,9 @@ phone-photographs-quality = 品質（1～100）
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = 縮小した写真だけが保存されます。撮影したままの写真は残りません。
 
-## The app that collects (stage 6 of the plan of a general writing program).
+## The Inbox on the phone (the plan of the Inbox on the phone).
 
 phone-new-snippet = 新しいスニペット
-# Pictures or other files chosen in the system's picker, collected as one thing.
+# Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = 画像またはファイル
 phone-file-not-collected = ファイルは集められませんでした

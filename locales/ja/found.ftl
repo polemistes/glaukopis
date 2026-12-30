@@ -1,10 +1,11 @@
-# よそで書かれたテキストに見つかった引用と、それを一件ずつ確認する横の
-# パネル（ADR 0015）。locales/README.md を見よ。
+# Citations that were found in a text written elsewhere, and the panel at
+# the side in which they are gone through (ADR 0015), in English. See
+# locales/README.md.
 
-## パネル。
+## The panel.
 
 found-title = 未照合の引用
-# パネルのタブ。ほかのタブと並ぶので短く。
+# On the tab of the panel, beside the other tabs: short.
 found-tab = 未照合の引用
 found-between = マップと未照合の引用の境
 found-taken-years = 年を含む括弧
@@ -26,10 +27,10 @@ found-nothing-not-looked = 表示中のテキストには、プログラムが�
 found-list-label = 確認するもの
 found-untitled = 無題
 found-in-a-note = 注の中
-# 引用があるマップの要素。
+# The element of the document a citation stands in.
 found-in = 「{ $element }」の中
 found-in-note-of = 「{ $element }」の注の中
-# 注が付く語の後に、小さく上付きで置く。
+# Set small and high after the words a note stands after.
 found-note-mark = 注
 found-position = { $count }件中{ $index }件目
 found-previous = 前へ
@@ -40,21 +41,21 @@ found-later = あとで
 found-leave = テキストのままにする
 found-make = 引用にする
 
-## ライブラリが提案するものの確かさ。
+## How sure the library is of what it proposes.
 
 found-sure-certain = ライブラリに確実にあります
 found-sure-likely = ライブラリに、これらしい文献があります
 found-sure-possible = ライブラリに、これかもしれない文献があります
 found-sure-none = まだ文献のない作品が含まれています
 
-## 引用が何によって見つかったか。
+## By what a citation was found.
 
 found-by-zotero = Zoteroが作成
 found-by-mendeley = Mendeley、または同じ書き方をするプログラムが作成
 found-by-key = 文献を名指すタグ
 found-by-form = 見た目から引用とみなしたもの
 
-## これから作る引用。
+## The citation that is to be made.
 
 found-the-citation = 引用
 found-no-works = 作品が一つも挙げられていません。作品を追加するか、テキストのままにしてください。
@@ -65,11 +66,11 @@ found-pick-add = 引用に作品を追加
 found-too-little = ファイルにある情報が少なすぎて、この作品の文献を作れません
 found-reference-failed = 文献を作れませんでした
 
-## 注の中にある引用。
+## A citation that stands in a note.
 
 found-in-note = 注の中にあります
 found-note-becomes = 注が引用になる
-# 注が作品のほかに言っていること。作品の前の言葉、後の言葉、またはその両方になる。
+# What the note says besides its works, which becomes the words before them, after them, or both.
 found-note-around = 注のほかの言葉は、作品の前と後に置かれます{ $has ->
         [before] ：前に「{ $before }」
         [after] ：後に「{ $after }」
@@ -80,7 +81,7 @@ found-citation-in-note = 引用が注の中に残る
     .hint = 注は注のままで、ほかの言葉もそのまま残ります。
 found-for-all = 以降もすべて同じにする
 found-note-not = 注の中にはありません。
-# 注がほかに含むもの。テキストでの名前で。
+# What else the note holds, by the name of what it is in the text.
 found-note-holds = 注には{ $what ->
         [math] 数式
         [crossref] 相互参照
@@ -90,15 +91,15 @@ found-note-holds = 注には{ $what ->
     }が含まれていて、作品の前後の言葉には入れられません。
 found-note-another = 注にはほかの未照合の引用もあり、この引用の後の言葉に入れると失われてしまいます。
 
-## 求められたことができなかった理由。
+## Why what was asked could not be done.
 
 found-trouble-gone = もうテキストにありません。
 found-trouble-changed = 提案したあとでここのテキストが変わったため、もう一度調べました。
 found-trouble-cannot = ここでは引用にできません。
 
-## テキストが言うとおりの、引用の作品の一つ。
+## One work of a citation, as the text says it is.
 
-# 作品を作った人：「Nagy、Lord」「Nagyほか」
+# Those who made it: “Nagy and Lord”, “Nagy et al.”
 found-people-two = { $first }、{ $second }
 found-people-more = { $first }ほか
 found-work-a-work = 作品
@@ -106,12 +107,12 @@ found-work-looking = { $work }をライブラリで探しています…
 found-work-no-tag = { $work }は、ライブラリのどの文献にもないタグです。
 found-work-not-found = { $work }はライブラリに見つかりませんでした。
 found-work-chosen = 自分で選んだもの
-# 書き手が同じ作品の別の引用にこの文献を選び、この引用もそれに従った。
+# The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = 同じ作品で選んだとおり
 found-work-certain = 確実
 found-work-likely = 有力
 found-work-possible = 可能性あり
-# テキストが言う作品。
+# What the text says the work is.
 found-work-for = 本文の表記：「{ $work }」
 found-work-others = これかもしれないほかの文献
 found-work-or = または
@@ -120,7 +121,7 @@ found-work-another = 別の文献…
 found-work-find = 探す…
 found-work-add = ライブラリに追加
 
-## 言葉を減らす、第2段階（エージェント「chrome」）
+## Fewer words, stage 2 (agent "chrome")
 
-# テキストのうち何を引用とみなすかを決めるスイッチの上に。
+# Over the switches of what is taken for citations in plain text.
 found-plain-text = テキストで書かれた引用

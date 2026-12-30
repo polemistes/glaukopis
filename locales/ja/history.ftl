@@ -1,5 +1,5 @@
-# プロジェクトの完全な履歴、日本語で。
-# locales/README.md を見よ。
+# The full history of a document, in English.
+# See locales/README.md.
 
 history-title = 履歴
 history-between = マップと履歴の境
@@ -7,7 +7,7 @@ history-settings = 履歴の設定
 history-failed = 履歴を読み込めませんでした。
 history-reading = 履歴を読み込んでいます…
 
-## 保存していないとき
+## When it is not kept
 
 history-off = このプロジェクトの履歴は保存されていません。
 history-on-word = すべての変更を保存
@@ -15,19 +15,19 @@ history-off-word = 保存しない
 history-off-about = 履歴を保存しているあいだは、すべての変更が、誰がいつ行ったかとともに保存されます。プロジェクトを任意の時点の状態で見ることも、その状態に戻すこともできます。履歴は容量を使い、共有プロジェクトでは、誰が何をいつ書いたかがほかの人にわかります。
 history-turn-on = 履歴を保存する
 
-## 時点
+## The moments
 
-# 履歴が名前を知らない人。
+# Someone whose name the history does not know.
 history-someone = 誰か
 history-began = 履歴の始まり
-# 作業の区切りが始まった時刻と終わった時刻。
+# The time a session began and ended.
 history-span = { $from }～{ $to }
-# まとめられた古い履歴。その中の時点はもうない。
+# Older history that was merged, so that moments within it are gone.
 history-merged = まとめて保存
 history-added = +{ $count }文字
 history-removed = −{ $count }文字
 
-## 当時のマップ
+## The document as it was
 
 history-back = 現在に戻る
 history-as-it-was = { $when }時点
@@ -36,7 +36,7 @@ history-map-not-there = この要素はその時点ではありませんでし�
 history-added-by = { $name }が追加
 history-removed-by = { $name }が削除
 history-changed-by = { $name }が変更
-# 図、表、部分への相互参照。何と書かれていたかがわからないとき。
+# A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = 相互参照
 history-name-moment = この時点に名前を付ける
 history-name-placeholder = 呼び名
@@ -49,7 +49,7 @@ history-open-copy = 独立したプロジェクトとして開く
 history-copy-name = { $name }（{ $day }時点）
 history-copy-failed = プロジェクトを作れませんでした。
 
-## アーカイブ
+## Archives
 
 history-open-archive = アーカイブを開く…
 history-archive-kind = Glaukopisの履歴
@@ -57,7 +57,7 @@ history-archive-unread = アーカイブを読み込めませんでした。
 history-archive-of = アーカイブ：{ $name }
 history-archive-close = 閉じる
 
-## 設定
+## Settings
 
 history-keep = 履歴を保存する
 history-room = 履歴の容量は{ $size }です。
@@ -67,7 +67,6 @@ history-turn-off-shared = 保存されていたものは、ここでも、プロ
 history-turn-off = 履歴を削除
 history-finely = 古い履歴
 history-finely-about = 古い変更はまとめられ、容量が減り、早く読み込めるようになります。その代わり、その中の時点はもう区別できなくなります。名前を付けた時点と、変更の確認が比べる時点は残ります。
-# この後に数の欄と、その単位（history-weeks）が続く：「…まで [2] 週間」。
 history-hourly = 1時間分ずつ一つにまとめるまで
 history-weeks = { $count ->
    *[other] 週間
@@ -91,7 +90,7 @@ history-archive-until = { $when }まで
 history-archived = { $when }より前の履歴をアーカイブしました。
 history-deleted = { $when }より前の履歴を削除しました。
 
-## Orgとしてのテキスト：当時のものと今のもの。二つのOrgテキストの差分として
+## The text as Org: as it was and as it is, as a difference of two Org texts
 
 history-show-org = Orgで表示
 history-org-about = 表示中の要素とその下のすべてのテキストを、Orgで示します。当時のものと今のものです。取り除かれた行には−、加えられた行には+が付き、変わった行の中では変わった語が示されます。

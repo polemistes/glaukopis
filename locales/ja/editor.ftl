@@ -1,7 +1,8 @@
-# テキストのエディター：執筆、引用、注のための道具。
-# locales/README.md を参照。
+# The editor of texts: the tools for writing, citations and notes.
+# See locales/README.md.
 
-## 文字飾りと段落の種類。選択範囲の上のバーと、テキストの上の道具にある。
+## The marks and the kinds of paragraph, in the bar over a selection and in
+## the tools over the text.
 
 editor-writing = 執筆
 editor-italic = 斜体
@@ -19,9 +20,8 @@ editor-verse = 韻文
 editor-speaker = 話者
 editor-direction = ト書き
 
-## 同じ種類の段落が並んだもの（まとまり）の左にある括弧線。種類の名前が付き、
-## そのメニューで、これらの段落について決めることを決める。
-# まとまりの行に番号が振られているとき、種類の名前の後に付く：「韻文 · 番号付き」。
+## The name of the kind at the left of paragraphs of one kind standing together (a
+## run); its menu says what is said of them.
 editor-run-select = これらの段落を選択
 editor-run-to-text = 本文にする
 editor-attribution = 出典表示
@@ -49,20 +49,18 @@ editor-parallel = 二つのテキストを並べる
 editor-page-break = 改ページ
 editor-column-break = 段区切り
 editor-paragraph-kind = 段落の種類
-# カーソルのある段落の種類を示すボタンについて言う。
+# Said of the button that shows the kind of paragraph the cursor is in.
 editor-paragraph-kind-now = 段落の種類：{ $kind }
 
-## 種類のメニュー：カーソルのある所の種類と一緒に書かれる種類、手元の種類、
-## 「その他…」の下のすべての種類、そして末尾にそれらを組むレイアウト。
-## 語句のメニューと語句の種類。そして独自の種類の、そのダイアログ。
-
+## The menus of the kinds of paragraph and of words: those of the document, and under them those
+## of the other document types, by type. And a kind of the writer's own, in its dialog.
 editor-kinds-mixed = 混在
 editor-kinds-make = 種類を作る…
 editor-kinds-change-own = 独自の種類を変更…
 editor-words-make = 語句の種類を作る…
-# 語句の種類が、特定の種類を基にしないときに基にするもの。
+# What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = 普通の語句
-# 一語から多くの段落までの、ある箇所の言語。それ自体の見た目はもたない。
+# The language of a passage, from a word to many paragraphs: it has no look of its own.
 editor-language = 言語
 editor-language-of-text = テキスト自体の言語
 editor-language-other = その他の言語…
@@ -84,7 +82,7 @@ editor-own-kind-delete-message = { $count ->
    *[other] { $count }個の要素にあるこの種類の部分はそのまま残り、文書では本文として組まれます。
 }
 
-## 引用、注、そしてテキストに挿入するもの。
+## Citing, notes, and what is put into the text.
 
 editor-note = 注
 editor-insert = 挿入
@@ -95,10 +93,10 @@ editor-table = 表…
 editor-table-file = ファイルから表…
 editor-formula = 数式
 editor-pointer = 相互参照…
-# 名前なしで貼り付けた画像が、画像庫で何と呼ばれるか。
+# What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = 画像
 
-## 引用する作品を選ぶ。
+## Choosing a work to cite.
 
 editor-picker = 文献を選ぶ
 editor-picker-placeholder = 引用：著者、タイトル、年
@@ -112,14 +110,14 @@ editor-picker-type = 入力してライブラリを検索します。
 editor-picker-new = 新しい文献…
 editor-picker-import = インポート…
 
-## 引用と、その中の各作品。
+## A citation, and each work in it.
 
 editor-citation = 引用
 editor-citation-add = 作品を追加
 editor-citation-add-purpose = 引用に作品を追加
 editor-citation-in-text = 本文中に著者名：Nagy (1979)
 editor-citation-remove = 引用を外す
-# 引用を、その文書の引用スタイルが書くとおりにコピーする。
+# Copying the citation as the reference style of its document writes it.
 editor-citation-copy = 引用をコピー
 editor-citation-split = 語句を引用から切り離す
 editor-citation-split-hint = 前後の語句は行のテキストになり、各作品はページだけを持つ独立した引用になります
@@ -130,16 +128,17 @@ editor-citation-after = 後置き
 editor-citation-locator-kind = 参照位置の種類
 editor-citation-suppress-author = 著者名は文中に書いてある：年だけを示す
 editor-citation-remove-work = この作品を外す
-# 引用を置けない所に文献がドロップされ、カーソルもそういう所にないとき。
+# A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = そこには引用を置けません
-# プロジェクトは引用するすべての文献のコピーを保つ。この文献はライブラリから読めなかった。
+# The document keeps a copy of every reference it cites; this one could not be read from the library.
 editor-reference-not-kept = 文献をプロジェクトに保存できませんでした
-# ライブラリにもプロジェクトにもない作品の引用の代わりに、テキストに出る。
+# Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = ［文献が見つかりません］
-# 作品のない引用の代わりに、テキストに出る。
+# Stands in the text in place of a citation of no work.
 editor-citation-empty = （引用）
 
-## 引用が指せる、作品の中の場所の種類。引用のメニューでの名前。
+## The kinds of place in a work a citation can point to, as the menu of a
+## citation names them.
 
 editor-locator-page = ページ
 editor-locator-chapter = 章
@@ -157,16 +156,16 @@ editor-locator-note = 注
 editor-locator-number = 番号
 editor-locator-sub-verbo = 項目（s.v.）
 
-## 注を書くパネルの中の注。
+## A note, in the panel it is written in.
 
-# 番号は注の番号。独自の場所に置かれる注では文字になる。
+# The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = 注{ $number }
 editor-note-place = 注の位置
 editor-note-place-foot = ページの下
 editor-note-place-end = テキストの末尾
 editor-note-placeholder = 注の本文
 
-## 側・ペイン・バーの第3段階（エージェント「bars」）
+## Stage 3 of the sides, the panes and the bars (agent "bars")
 editor-words-kind = 語句の種類
 editor-words-kind-now = 語句の種類：{ $kind }
 editor-marks = 文字飾り
@@ -180,10 +179,10 @@ editor-enter-paragraph = 段落区切り
 editor-enter-line = 段落内改行
 editor-image = 画像
 
-## 二つの窓での行番号と、注記の側（著者等と行の第2段階）
+## The words beside a line, in the margin across from the numbers
 
-## 行の始まる位置と、字下げの段（著者等と行の第4段階）
-# テキストの右クリックメニューにあり、カーソルのある行がそうなっている間はチェックが付く。
+## Where a line begins, and the step (stage 4 of the contributors and the lines)
+# In the right-click menu of the text, with a check while the line the cursor is in does so.
 editor-line-continues = 前の行の終わりから始める
 
 ## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
@@ -204,6 +203,4 @@ editor-highlight-other = その他の色…
 editor-highlight-colour = ハイライトの色
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
-
 editor-language-document-title = 文書の言語
-

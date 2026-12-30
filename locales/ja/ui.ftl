@@ -1,13 +1,17 @@
-# インターフェースに共通のもの：ダイアログ、問い、メッセージ。
+# What is common to the interface: dialogs, questions, messages.
 
-# 答えが一つしかない問いに答えるボタン。
+# The button that answers a question that has only one answer.
 ui-ok = OK
-# 何かをしているあいだ回っている輪について言う。
+# Said of the wheel that turns while something is being done.
 ui-working = 処理中
-# メッセージを消すボタン。
+# The button that takes a message away.
 ui-dismiss = 閉じる
 ui-no-backend = Glaukopisはブラウザーではなく、アプリケーションとして実行する必要があります。
 
+# How the interface puts together pieces of what it says: between the parts
+# of a list ("3 images, 2 files"), between the words of one phrase
+# ("indented smaller"), and at the end of a sentence made of parts. A space
+# is written {" "}, nothing {""}: Japanese has 、, nothing and 。.
 ui-list-between = 、
 ui-words-between = {""}
 ui-sentence-end = 。

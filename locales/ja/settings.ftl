@@ -1,4 +1,4 @@
-# 設定。
+# The settings.
 
 settings-title = 設定
 settings-error-system = アプリケーションについての情報の一部を読み込めませんでした
@@ -6,18 +6,18 @@ settings-error-read = 設定を読み込めませんでした
 settings-error-save = 設定を保存できませんでした
 settings-error-fonts = このコンピューターのフォントを一覧にできませんでした
 settings-error-templates = 文書種別を一覧にできませんでした
-# 壊れた設定ファイルは名前を変えて、もとの場所の隣に残した。$path は今それがある場所。
+# A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = 設定を読み込めなかったため、{ $path }に退避しました。既定の設定を使います
 settings-set-aside-person = 設定を読み込めなかったため、{ $path }に退避しました。既定の設定を使います。プロジェクトの履歴では、このデバイスは新しい人として扱われます
 
-## 外観
+## Appearance
 
 settings-appearance = 外観
 settings-theme = 配色
 settings-theme-system = システムに合わせる
 settings-theme-light = ライト
 settings-theme-dark = ダーク
-# パステルカラーの配色。温かくやわらかい。
+# A theme of pastel colours, warm and soft.
 settings-theme-mellow = やわらか
 settings-theme-own = 独自
 settings-own = 独自の配色
@@ -26,42 +26,41 @@ settings-own-ink = インク
 settings-own-accent = アクセント
 settings-own-gold = 第二の色
 settings-own-begin = もとにする配色
-# 紙に対するインクとアクセントのコントラスト比。WCAG の数え方で。4.5 と 3 が読みやすい値。
+# The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = 読みにくい配色です。紙に対するコントラスト比は、インクが{ $ink }対1、アクセントが{ $accent }対1です。それぞれ4.5以上、3以上なら読みやすくなります。
 settings-text-size = テキストエディターの文字の大きさ
 settings-editor-font = エディターのフォント
 settings-editor-font-default = インターフェースと同じ（Literata）
-# マップのテキストが、各要素の深さをどう示すか。画面上だけのこと。
-# テキストエディターが、各要素の深さをどう示すか。画面上だけのこと。
+# How the text of a document shows how deep each element stands: on the screen only.
+# How the text editor shows how deep each element stands: on the screen only.
 settings-text-depth = 文書の構造
 settings-text-depth-numbers = 番号
 settings-text-depth-dots = 点
 settings-text-depth-indent = 字下げと線
-# 見出しが印字する番号を、テキストビューとダイアグラムで名前の前に表示するかどうか。アウトラインには常に表示される。
+# Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = 見出しの番号
 settings-heading-numbers-printed = 文書に印字されるとおり
-# Every box of the map numbered from the element in view, whatever the look prints (record 0083).
+# Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = すべての要素に
 settings-heading-numbers-hidden = 非表示
 settings-heading-numbers-text = テキストで
 settings-heading-numbers-diagram = ダイアグラムで
 settings-interface-size = インターフェースの大きさ
-# 選んだ大きさのテキストの一行。字の形を見せる。そのあとにホメロスの
-# ギリシア語の一行が続く。
-# その言語のアルファベットの文字をすべて含む文（パングラム）。選んだ大きさと
-# フォントで組む。よいパングラムが知られていないときは、アルファベット。
-# 日本語では、かなをすべて一度ずつ使ういろは歌。
+# A line of text in the size chosen, which shows the face of the letters; a
+# line of Homer's Greek follows it.
+# A sentence with every letter of the language's alphabet (a pangram), set in
+# the size and the font chosen; where no good pangram is known, the alphabet.
 settings-sample = いろはにほへと　ちりぬるを　わかよたれそ　つねならむ　うゐのおくやま　けふこえて　あさきゆめみし　ゑひもせす
-# 文書の構造の見本の三つのレベル。見本の文は三つ目の下に来る。
+# The three levels of the sample of the document structure, the sample sentence under the third.
 settings-sample-heading = 見出し
 settings-sample-subheading = 小見出し
 settings-sample-third = 3番目のレベル
 
-## 新しい文書
+## New documents
 
 settings-new-documents = 新しい文書
 
-## ユーザー
+## You
 
 settings-you = ユーザー情報
 settings-first-name = 名
@@ -71,28 +70,28 @@ settings-email = メールアドレス
 settings-orcid = ORCID
 settings-orcid-problem = ORCID iDは4桁の数字を4組並べたものです：0000-0002-1825-0097。
 settings-contact-problem = アドレスとして正しくないようです。
-# Whether one's mark of how far one has read in the chat of a shared project is shown to the others.
+# Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
 settings-chat-read = チャットで読んだところまでをほかの人に表示する
 settings-chat-read-on = オン
 settings-chat-read-off = オフ
 
-## プログラム：PandocとTypst
+## Programs: Pandoc and Typst
 
 settings-programs = プログラム
 settings-pandoc-need = 引用と数式、およびPDF以外のすべての書き出しに必要です。
 settings-looking = 探しています…
-# need はそのプログラムが何に必要か：settings-pandoc-need。
+# "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = 見つかりません。{ $need }システムのパッケージマネージャーでインストールするか、下で場所を指定してください。
 settings-program-old = Glaukopisに必要なものより古いバージョンです。{ $least }以降が必要です。
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = 見つかった{ $program }にはmacOS { $least }以降が必要です。
-# プログラムの場所を入れる欄と、それを選ぶダイアログの題。
+# The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = { $program }の場所
 settings-program-found-by-itself = 自動で検出
 settings-look-again = もう一度探す
 settings-error-programs = プログラムを探せませんでした
 
-## このアプリについて
+## About
 
 settings-about = Glaukopisについて
 settings-licence = GNU General Public Licenseバージョン3またはそれ以降のもとで配布されるフリーソフトウェアです。無保証です。
@@ -106,22 +105,22 @@ settings-new-version-out = Glaukopis { $version }が公開されました。
 # The button that opens the web page of the installers.
 settings-download-page = ダウンロードページ
 
-## 言語
+## Language
 
 settings-language = 言語
 settings-language-interface = インターフェース
 settings-language-system = システムに合わせる（{ $language }）
 settings-language-texts = 新しいテキストの言語
-# インターフェースに選んだ言語の文言を読み込めなかった。インターフェースはそれまでの言語のまま。
+# The words of the language chosen for the interface could not be read; it stays in the one it was in.
 settings-language-error-load = { $language }の文言を読み込めませんでした
 
-## 実行のログ。
+## The log of the runs.
 
 settings-logs = ログ
 
-## わかりやすい言葉での設定、第1段階：新しいプロジェクトと文書の既定、見た目ラベル。
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
-# 新しいプロジェクトをダイアグラムで開くかテキストで開くか。選択肢は二つの表示の名前。
+# Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = 新しいプロジェクトの既定の表示
 settings-default-type = 既定の文書種別
 
@@ -137,7 +136,6 @@ settings-data-move-button = 移動
 settings-data-use-button = 使う
 settings-data-copying = ファイルをコピーしています… { $done }/{ $count }
 settings-data-failed = フォルダーを変更できませんでした
-
 settings-inbox-prefix = 名前の先頭
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-inbox-images = 切り取った画像の保存形式

@@ -1,29 +1,25 @@
-# レイアウト（ファイルとコードでは format と呼ぶ）：その種類と、文書の見た目で各種類の見た目を決める行。
+# Layouts, which the files and the code call formats: their kinds, and the rows by which their looks are set in the look of a document.
 
-## いくつかの部分に出る語。
+## Words that stand in several parts.
 
 format-bold = 太字
 format-line-spacing = 行間
 
-## ページ。
+## The page.
 
-## 文字と行間、段落。
+## Type and spacing, and paragraphs.
 
-## 見出し。
+## Headings.
 
-# 見出しのレベルの概要。番号の横に出る：「14pt、太字、中央」。
+# What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size }pt
 
-## 段落の種類と語句の種類：それぞれが基準にする種類とどこが違うか。
-## 独自の種類を作るダイアログの行も同じ。言われていないところは
-## 基準のとおり。
+## About the layout: where its requirements are from.
 
-## レイアウトについて：その要件の出典。
-
-# 出典を参照した日付。
+# The date the source was read on.
 format-source-read = { $date }に参照。
 format-source-high = 値は出典どおりです。
 format-source-medium = 出典は一部しか、または以前の版しか参照できませんでした。大事なところは確認してください。
 format-source-low = ほとんど確認できませんでした。値は出発点として扱ってください。
 
-## 行の始まる位置、第4段階：字下げ1段の幅。
+## Where a line begins, stage 4: the step of an indent.

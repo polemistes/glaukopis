@@ -1,8 +1,7 @@
-# スニペットについて、中核が言うこと。
-# locales/README.md を参照。
+# What the core says of Snippets, in English.
+# See locales/README.md.
 
 core-notebook-reading = スニペットの読み込み
-# Of a snippet written in a window of its own (record 0109).
 core-notebook-file-too-large = { $name }が{ $most } MBを超えています
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = 何も共有されませんでした

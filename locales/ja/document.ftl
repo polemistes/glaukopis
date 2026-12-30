@@ -1,11 +1,12 @@
-# 文書が印刷する語の日本語（ADR 0020）。レイアウトはこれらの語を英語で
-# もつ。レイアウトにそのうちの一つがあるとき、文書はそれを文書の言語で
-# 印刷する。このファイルがある言語は文書の語をもち、新しいテキストの言語と
-# して選べる。
+# The words a document prints, in English (ADR 0020). The formats have
+# these words in English; where a format has one of them, a document prints
+# it in the language of the document. A language that has this file has
+# words for documents, and is offered for new texts.
 
 document-notes = 注
 document-abstract = 要旨
 document-keywords = キーワード
+# Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = 脚本
 document-bibliography = 参考文献
 document-references = 参考文献
@@ -18,41 +19,49 @@ document-figures = 図
 document-table = 表
 document-tab = 表
 document-tables = 表
-# 末尾にまとめた図や表が、テキストの中で本来あるべきところ。
-# 波括弧はそのラベルと番号の代わり。
+# Where a figure or table that is gathered at the end belongs in the text;
+# the braces stand for its label and number.
 document-about-here = ［{"{}"}をこのあたりに挿入］
-# 年のない著作。引用で年の立つところに。
+# A work that has no year, where the year of a citation stands.
 document-no-date = 刊年不明
-# 末尾にまとめた図や表にラベルがないとき：「［図をこのあたりに挿入］」。
+# Where a figure or table that is gathered at the end has no label: "[The figure about here]".
 document-the-figure = 図
 document-the-table = 表
-# 文書がもたない著作を引用が挙げているところ。
+# Where a citation names a work that the document does not have.
 document-reference-not-found = ［文献が見つかりません］
-# 文書を作成するコンピューターに画像がないところ。波括弧はその名前、
-# 名前がないときは下の語の代わり。
+# Where a picture is not on the computer the document is made on; the braces
+# stand for its name, or for the words below where it has none.
 document-picture-not-here = ［画像がありません：{"{}"}］
 document-the-file = ファイル
+# What a document is divided into, as it stands before a number, "Chapter 3",
+# and as an element that is one is called. A document type says which of them
+# its documents have: a part, of a book that is in parts, holds chapters, and
+# a chapter sections.
 document-part = 部
 document-chapter = 章
 document-section = 節
+# What stands before the letter of an appendix, "Appendix A".
 document-appendix = 付録
-# 引用スタイルが何をするかを示す小さな文書：「（Nagy 1979, 12–14 参照）」と
-# 「Nagy (1979) は異なる見解を示している。」
+# The little document that shows what a reference style does: "(see Nagy
+# 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = 参照
 document-sample-argues = は異なる見解を示している。
 
-## 著者等：タイトルページの編者と訳者の行。波括弧はその名前の代わり。
-## 日本の本の扉のとおり、名前の後に「編」「訳」「編訳」を置く。
+## The contributors: the lines of the editors, the translators and the illustrators on the title
+## page; the braces stand for their names.
 
 document-edited-by = {"{}"} 編
 document-translated-by = {"{}"} 訳
 document-edited-and-translated-by = {"{}"} 編訳
-# タイトルページで、編者や訳者の名前のあいだと、最後の名前の前に置くもの：
-# 「山田・鈴木・佐藤 訳」。スペースは入れない（スペースは {" "} と書く）。
+# Between the names of the editors or the translators in the title block,
+# and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ・
 document-names-last = ・
+# More of what a document is divided into, as above: the poems of a
+# collection and the sections of a poem, and the acts and scenes of a play.
 document-poem = 詩
 document-act = 幕
 document-scene = 場
+# The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = 見開き
 document-article = 記事

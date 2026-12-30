@@ -1,4 +1,4 @@
-# タイムライン：要素の時期と、時間の軸に沿って見たマップ。
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = タイムライン
 timeline-view = タイムライン
@@ -32,13 +32,13 @@ timeline-elsewhere-chosen = レーンは選ばれています。どのレーン�
 timeline-ordered = 順序のみ、日付なし
 timeline-unplaced = 要素{ $count }個を配置できませんでした：
 timeline-contradiction = 記された位置に置くことができません
-# 配置されたものをドラッグすること、そして配置されていないものを配置すること。
+# Dragging what is placed, and placing what is not.
 timeline-moving = ドラッグで移動
 timeline-without = 時期のない要素
 timeline-waiting-hint = まだ時期が記されていません。押して時期を記すか、レーンに沿ってドラッグして配置します
 timeline-unknown = 配置されていないもの、または読み取れない時期を参照しています
 
-## 要素の時期を記す
+## Saying when an element is
 when-clear = 時期を消す
 when-kind = 時点か期間か
 when-point = 時点
@@ -58,24 +58,25 @@ when-before-what = どの要素の前
 when-during-what = どの要素の期間中
 when-choose = 要素を選択…
 when-approx = おおよそ
-# 書いた時期の前後の幅。そこから両側へ薄れていくように描かれる。
+# A margin either side of a written time, drawn fading away both ways from it.
 when-margin = 前後の幅
 when-margin-unread = これは時間の長さとして読み取れません。
 when-hint-dates = 年、日付、月、世紀、年代を読み取ります。必要ならBCかBCEを付け、書き方は英語のとおりです（May 1453、5th century BC、the 1920s、c. 480）。1年は、その年全体を表します。
 when-hint-units = 時期はタイムラインの単位の数です。単位はレーンの下で設定します。「12 年」と「12」は同じです。
 when-bc = BC
-# $month：1から12；$year：書いたとおり。
+# $month: 1 to 12; $year: as written.
 when-month-of = { $year }、{ $month }月
-# 要素の脇で、配置をどう言うか：「以後 口論、以前 使節」。語は名前の前に置かれる。
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
 when-said-after-name = { $name }以後
 when-said-before-name = { $name }以前
 when-said-during-name = { $name }の期間中
 when-said-to = ～
 when-said-approx = 約
 
-## 言葉を減らす、第2段階（エージェント「chrome」）：メニューの言葉。
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 
 when-stamp = 時期を記す…
-# 要素の時期を記すダイアログの題。
+# The title of the dialog that says when an element is.
 when-stamp-title = 時期
 timeline-empty-stamp = 時期が記されたものはまだありません。要素のメニューで「時期を記す…」を選んでください。

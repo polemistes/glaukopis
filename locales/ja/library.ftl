@@ -1,17 +1,18 @@
-# ライブラリ：文献、文献を書くフォーム、文献を取り込むもの。フォームの
-# フィールドと種別は fields.ftl にある。locales/README.md を見よ。
+# The library: the references, the form they are written in, and what
+# brings them in, in English. The fields and types of the form are in
+# fields.ftl. See locales/README.md.
 
-## 文献のフォーム。
+## The form of a reference.
 
 library-form-often-used = よく使うもの
 library-form-add-field = フィールドを追加
 library-form-citation-key = 引用キー
-# 引用キーの空のフィールドに：何も書かないときに付けられるもの。
+# In the empty field of the citation key: what it is given if nothing is written.
 library-form-key-made = 著者と年から作られます
 library-form-date-problem = 日付は1979、1979-05、1979-05-12のように、期間は1979/1985のように書いてください。
 library-form-remove-field = { $field }を削除
 
-## 文献の人物。フィールドの名を添えて：「著者：姓」。
+## The people of a reference, with the name of their field: “Author: family name”.
 
 library-names-kept-whole = 機関名など、分けずに扱う名前
 library-names-prefix-suffix = 接頭辞と接尾辞
@@ -28,26 +29,27 @@ library-names-prefix = 接頭辞
 library-names-prefix-of = { $role }：接頭辞
 library-names-suffix = 接尾辞
 library-names-suffix-of = { $role }：接尾辞
-# 人名のフィールドの下のボタン。フィールドのラベルを小文字にしたものではなく、
-# それ自身の言葉（名詞を大文字で書く言語ではそれでは誤りになる）。
+# The button under a field of names. Its own words, not the field's label
+# put in small letters, which is wrong in a language that writes nouns with
+# a capital.
 library-names-add = 名前を追加
 library-names-add-of = { $role }：名前を追加
 
-## 文献について、どこに表示されても使う言葉。
+## Words for references, wherever they are shown.
 
 library-untitled = 無題
 library-no-author = 著者なし
 library-no-title = タイトルなし
 library-in-library = ライブラリにあり
 
-## 文献が別の文献と同じとみなされる理由：「同じDOI、同じファイル」。
+## Why a reference is taken for another: “the same DOI and the same file”.
 
 library-reason-doi = 同じDOI
 library-reason-isbn = 同じISBN
 library-reason-identical = 作品を見分ける点がすべて一致
-# タイトル、著者、年がどこまで一致するか：同じ（same）、似ている（like：
-# 数文字やサブタイトルだけ違うタイトル、共通の著者、1年違いの年）、または
-# なし（none：一方にしかない）。
+# How far the title, the author and the year agree: the same, like (titles
+# that differ in a few letters or a subtitle, an author in common, years a
+# year apart), or none (one of them says nothing of it).
 library-reason-alike = { $title ->
     [same] { $author ->
         [same] { $year ->
@@ -90,22 +92,22 @@ library-reason-first-page = 1ページ目が一致
 library-reason-folder = 似た名前のフォルダーにある
 library-reason-searched = サービスからタイトルで
 library-reason-words = 検索した語から
-# 理由がいくつかあるとき：最後より前のもの（コンマで区切られる）と、最後のもの。
+# Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others }、{ $last }
 
-## ファイルのサイズ。
+## The size of a file.
 
 library-size-bytes = { $size } B
 library-size-kilobytes = { $size } kB
 library-size-megabytes = { $size } MB
 
-## 文献を書いているあいだに、すでにライブラリにあるかもしれないもの。
+## What may be in the library already, while a reference is written.
 
 library-duplicate-certain = これはすでにライブラリにあります。
 library-duplicate-probable = これはすでにライブラリにあるかもしれません。
 library-duplicate-use = これを使う
 
-## ライブラリの中の重複。
+## Duplicates in the library.
 
 library-duplicates-title = 重複
 library-duplicates-count = { $count ->
@@ -126,11 +128,11 @@ library-duplicates-merging = 一つにまとめています…
 library-duplicates-failed = ライブラリの重複を検索できませんでした
 library-duplicates-merge-failed = 一つにまとめることができませんでした
 
-## 文献のインポート：ファイルにあるものを、ライブラリにあるものと比べる。
+## Importing references: what a file holds, against what the library has.
 
 library-import = インポート
 library-import-title = 文献をインポート
-# 何を、どこからインポートするか：ファイル、Zotero。
+# What is imported, and from where: a file, Zotero.
 library-import-subtitle = { $count ->
    *[other] { $source }の文献{ $count }件
 }
@@ -149,7 +151,7 @@ library-import-known = { $count ->
 library-import-repeated = { $count ->
    *[other] インポートの中で重複している文献{ $count }件
 }
-# ライブラリの文献に加わるフィールド：「加わるもの：出版社、出版地」。
+# The fields a reference of the library would be given: “Would gain: Publisher, Place”.
 library-import-would-gain = 加わるもの：{ $fields }
 library-import-gains-file = ファイル
 library-import-gains-zotero = Zoteroでのキー
@@ -157,7 +159,7 @@ library-import-what-to-do = どうするか
 library-import-merge = 同じ作品：手元の文献を補う
 library-import-skip = 同じ作品：手元の文献はそのままにする
 library-import-add = 別の作品：追加する
-# 同じ場合にあるすべての候補への一つの答え：「同じである16件すべて：…」。
+# One answer for every candidate in the same case: “For all 16 that are the same: …”.
 library-import-all-certain = 同じである{ $count }件すべて：
 library-import-all-probable = おそらく同じである{ $count }件すべて：
 library-import-all-merge = 手元の文献を補う
@@ -168,7 +170,7 @@ library-import-unread = { $count ->
    *[other] ファイルの{ $count }か所を読み取れませんでした
 }
 library-import-importing = インポートしています…
-# 追加するもの、補うもの、除外するものの数：「追加3件、補完1件、除外2件」。
+# How many are to be added, completed and left out: “3 to add, 1 to complete, 2 left out”.
 library-import-counts = 追加{ $add }件{ $merge ->
         [0] {""}
        *[other] 、補完{ $merge }件
@@ -178,7 +180,7 @@ library-import-counts = 追加{ $add }件{ $merge ->
     }
 library-import-failed = インポートに失敗しました。
 
-## ライブラリ：文献の一覧と、文献についてできること。
+## The library: the list of references, and what can be done with them.
 
 library-references = 文献
 library-unread = ライブラリを読み取れませんでした
@@ -208,7 +210,7 @@ library-sort-z-a = 降順
 library-sort-newest = 新しい順
 library-sort-oldest = 古い順
 
-## 検索の隣の絞り込み：出版物の種類、出版社、出版年。
+## The filters, beside the search: what kind of publication, who published it, and when.
 
 library-filters = 絞り込み
 library-filters-on = { $count ->
@@ -223,7 +225,7 @@ library-filter-from = 開始
 library-filter-to = 終了
 library-filter-clear = 絞り込みを解除
 library-filter-nothing-here = ここには絞り込むものがありません。
-# 絞り込みの条件に合うものが一つもないとき。
+# When the filters let nothing through.
 library-nothing-passes = 表示中の文献に、絞り込みの条件に合うものはありません。
 library-import-export = インポートと書き出し
 library-paste = 文献を貼り付け…
@@ -239,7 +241,7 @@ library-export-many = { $count ->
    *[other] { $count }件の文献を書き出す…
 }
 library-export-title = 文献を書き出す
-# 書き出した文献のファイルの、名前を付ける前の名前。
+# What a file of exported references is called, before it is given a name.
 library-export-file-references = 文献
 library-export-file-library = ライブラリ
 library-exported = { $count ->
@@ -256,20 +258,20 @@ library-open-file = ファイルを開く
 library-file-open-failed = ファイルを開けませんでした
 library-add-to-collection = コレクションに追加
 library-remove-from = 「{ $name }」から外す
-# 文献を、いつもの引用スタイルが文献一覧に書くとおりにコピーする。
+# Copying references as the usual reference style writes them in a bibliography.
 library-copy = コピー
 library-copy-key = 引用キーをコピー
 library-copied-key = 「{ $key }」をコピーしました
 library-copy-biblatex = BibLaTeXとしてコピー
 library-copied = コピーしました
 library-copy-failed = 何もコピーされませんでした
-# 「何もコピーされませんでした」の下に示す：コピーするはずのものから、引用スタイルが何も作らなかった。
+# Said under "Nothing was copied": the reference style made nothing of what was to be copied.
 library-copy-nothing-written = 引用スタイルは何も書き出しませんでした。
 library-delete-one-title = 「{ $name }」を削除しますか？
 library-delete-many-title = { $count ->
    *[other] { $count }件の文献を削除しますか？
 }
-# $projects は、削除するものを引用しているプロジェクトの数。それらのプロジェクトは自分のコピーを保つ。
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = この文献をライブラリとすべてのコレクションから削除します。{ $projects ->
         [0] {""}
        *[other] この文献は{ $projects }件のプロジェクトで引用されていて、各プロジェクトにはそのコピーが残ります。
@@ -278,7 +280,7 @@ library-delete-many-message = これらをライブラリとすべてのコレ�
         [0] {""}
        *[other] これらの一部を引用している{ $projects }件のプロジェクトには、それらのコピーが残ります。
     }
-# 上のメッセージの後に、削除するものにファイルがあるときに表示される。
+# Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
        *[other] 削除するものには{ $files }個のファイルが属しています。ファイルもあわせて削除しないかぎり、ライブラリのファイルの中に残ります。
     }ほかの文献にも属するファイルは、いずれにしても残ります。
@@ -286,10 +288,10 @@ library-delete-keep-files = 削除してファイルは残す
 library-delete-failed = 文献を削除できませんでした
 library-not-done = 実行できませんでした
 
-## コレクション。
+## Collections.
 
 library-collections = コレクション
-# 作品のペインに表示される、その作品を引用しているプロジェクト。
+# The documents that cite a work, in its pane.
 library-cited-in = 引用しているプロジェクト
 library-not-cited = どのプロジェクトでも引用されていません。
 library-cited-reading = プロジェクトを読み取っています…
@@ -310,7 +312,7 @@ library-collection-added = { $count ->
 library-collection-already = すでに「{ $name }」にあります
 library-collection-delete = コレクションを削除
 library-collection-delete-title = コレクション「{ $name }」を削除しますか？
-# この数は、削除するコレクションの中にあるコレクションの数。
+# The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
     [0] 文献はライブラリに残ります。
    *[other] 中にあるコレクションも削除されます。文献はライブラリに残ります。
@@ -320,11 +322,11 @@ library-collection-count = { $count ->
    *[other] { $count }個のコレクション
 }
 
-## ライブラリまたはコレクションのマップ：プロジェクトの最上位の要素のツリー。プロジェクトは新しく作るか、選ぶ。
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = ライブラリのマップ
 library-map-title-collection = コレクションのマップ
-# ライブラリ全体から作ったプロジェクトに付く名前。
+# The name a document made of the whole library is given.
 library-map-library-name = ライブラリ
 library-map-name = 名前
 library-map-name-hint = マップの最上位の要素の名前です。そのために新しいプロジェクトを作るときは、その名前にもなります。
@@ -337,7 +339,7 @@ library-map-make = マップを作る
 library-map-making = マップを作っています…
 library-map-failed = マップを作れませんでした。
 
-## アプリケーションのどこからでも文献を取り込む。
+## Bringing references in, from anywhere in the application.
 
 library-files = { $count ->
    *[other] { $count }個のファイル
@@ -359,10 +361,10 @@ library-add-pdfs-title = PDFファイルを追加
 library-pdfs-working = { $count ->
    *[other] { $count }個のファイルが何かを調べています…
 }
-# PDFファイルを一つずつ調べているあいだ。
+# While PDF files are found out about, one after another.
 library-pdfs-progress = { $done }/{ $count }：{ $name }
 library-stop = 中止
-# インポートの結果の一覧：「3件の文献を追加、1件を補完、2個のファイルを保存」。
+# What came of an import, as a list: “3 references added, 1 completed, 2 files stored”.
 library-imported-added = { $count ->
    *[other] { $count }件の文献を追加
 }
@@ -377,20 +379,20 @@ library-paste-subtitle = BibLaTeXまたはBibTeX。項目はいくつでもか�
 library-paste-continue = 続ける
 library-source-label = BibLaTeXのソース
 
-## Zoteroからのインポート。
+## Importing from Zotero.
 
 library-zotero-title = Zoteroからインポート
-# このファイルはZoteroのデータベース zotero.sqlite で、コードとして表示される。
+# The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = このコンピューターの、Zoteroが通常データを置く場所にZoteroは見つかりませんでした。別の場所に置いている場合は、その場所を指定してください：{ $file }のあるフォルダーです。
 library-zotero-lead = インポートするものは、ファイルとともにライブラリにコピーされます。Zoteroは読み取るだけで、何も変更しません。そのあいだZoteroを起動していてもかまいません。
 library-zotero-choose = Zoteroのデータフォルダー
 library-zotero-none-there = そこにZoteroはありません。
 library-zotero-unread = Zoteroを読み取れませんでした。
-# Zoteroが通常データを置く場所を調べられなかった。理由はその下に表示される。
+# Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
 library-zotero-find-failed = Zoteroが通常データを置く場所を調べられませんでした。データの場所がわかっていれば、指定してください。
 library-zotero-collections-unread = コレクションを読み取れなかったため、すべてをインポートします：{ $reason }
 library-zotero-library = ライブラリ
-# Zoteroのライブラリと、その文献の数。
+# A library of Zotero, with the number of its references.
 library-zotero-library-option = { $name }（{ $count }）
 library-zotero-my-library = マイライブラリ
 library-zotero-what = インポートするもの
@@ -405,18 +407,18 @@ library-zotero-read = { $count ->
    *[other] { $count }件の文献を読み取る
 }
 
-## 文献を書く。
+## Writing a reference.
 
 library-dialog-edit = 文献を編集
 library-dialog-add = 文献を追加
 library-dialog-back = フォームに戻る
 library-dialog-open-failed = 文献を開けませんでした。
 library-dialog-save-failed = 文献を保存できませんでした。
-# BibLaTeXでの項目。フォームに対して。
+# The entry as BibLaTeX, as against the form.
 library-source = ソース
 library-source-unread = ソースを読み取れませんでした。
 
-## 一覧の横の、一件の文献。
+## A reference, beside the list.
 
 library-pane-label = 文献
 library-pane-more = その他
@@ -438,7 +440,7 @@ library-pane-unassign-all = この文献から{ $count }個すべてを外す
 library-pane-unassign-all-title = 「{ $title }」から{ $count }個のファイルをすべて外しますか？
 library-pane-unassign-all-message = ファイルはライブラリのファイルの中に残り、そこで探して、ほかの文献に割り当てることができます。削除はそこでしかできません。
 library-pane-unassign-all-confirm = { $count }個のファイルを外す
-# 添付されているのに、あるべき場所にないファイルについて。
+# Of a file that is attached, and not where it should be.
 library-pane-missing = 見つかりません
 library-pane-no-files = ファイルはありません。PDFを添付するか、ここにドロップしてください。
 library-pane-detach-failed = ファイルを外せませんでした
@@ -453,12 +455,12 @@ library-pane-source-failed = ソースを表示できませんでした
 library-pane-added = { $date }に追加
 library-pane-added-changed = { $added }に追加 · { $changed }に変更
 
-## 文献の照会。
+## Looking up a reference.
 
 library-lookup-placeholder = 照会：DOI、ISBN、またはタイトルと著者の語
 library-lookup-label = 文献を照会
 library-lookup-failed = 何も照会できませんでした。
-# 文献がどこから来たか：Crossref などのサービス。
+# Where the reference came from: a service such as Crossref.
 library-lookup-filled = { $source }から入力しました。
 library-lookup-filled-empty = そのあいだにほかのフィールドに書き込まれていたため、{ $source }からは、まだ空だったフィールドだけを入力しました。
 library-lookup-fill-all = 得られたものをすべて入力
@@ -470,7 +472,7 @@ library-lookup-any = すべて
 library-lookup-books = 書籍
 library-lookup-articles = 論文
 library-lookup-none = 何も見つかりませんでした。語を減らすと多く見つかることがあります：著者の姓と、タイトルの一、二語。
-# 求めたもの：DOI、ISBN、arXivやPubMedの番号。
+# What was asked for: a DOI, an ISBN, a number of arXiv or of PubMed.
 library-lookup-unknown = 照会先には、この{ $kind ->
         [doi] DOI
         [isbn] ISBN
@@ -478,7 +480,7 @@ library-lookup-unknown = 照会先には、この{ $kind ->
        *[pmid] PubMed番号
     }についての情報がありませんでした。下で文献を手で入力できます。
 
-## 書き手が作品について書くもの。
+## What the writer writes about a work.
 
 library-notes = メモ
 library-notes-yours = 自分のメモ
@@ -498,14 +500,13 @@ library-notes-unsaved = メモを保存できませんでした
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-
-## ライブラリの列。ドラッグして広くも狭くもできる。
+## The columns of the library, which can be dragged wider or narrower.
 
 library-resize-detail = ドラッグして右のペインの幅を変える
 
-## 言葉を減らす、第2段階（エージェント「chrome」）
+## Fewer words, stage 2 (agent "chrome")
 
-# 文献のファイルをインポートする：.bib、BibLaTeXまたはBibTeX。
+# Importing a file of references: .bib, BibLaTeX or BibTeX.
 library-import-bibtex = Bib(La)TeXをインポート…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

@@ -1,5 +1,5 @@
-# インターフェースの多くの場所に出る語（日本語）。
-# locales/README.md を見よ。
+# Words that stand in many places of the interface, in English.
+# See locales/README.md.
 
 common-cancel = キャンセル
 common-close = 閉じる
@@ -17,7 +17,7 @@ common-try-again = もう一度試す
 common-choose = 選択…
 common-link-open-failed = リンクを開けませんでした
 
-## どれだけ前のことか：「{ $ago }に変更」。
+## How long ago something was: "Changed { $ago }".
 
 time-just-now = たった今
 time-minutes-ago = { $count ->

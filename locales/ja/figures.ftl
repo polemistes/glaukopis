@@ -1,8 +1,7 @@
-# テキストの中の図、数式、別行立ての数式と、それらへの相互参照。
-# locales/README.md を参照。
+# Figures, formulas and equations in the text, and the cross-references to
+# them. See locales/README.md.
 
-## 図と、それについて決めるパネル。
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = 幅
 figures-width-third = 3分の1
 figures-width-half = 半分
@@ -12,22 +11,22 @@ figures-shows = 内容
 figures-shows-placeholder = 見ることのできない人のための説明
 figures-another-picture = 別の画像…
 figures-remove = 図を外す
-# コンピューターのファイルの中から画像を選ぶ窓の題。
+# The title of the window in which a picture is chosen among the files of the computer.
 figures-choose-picture = 画像
-# そこで選べるファイルの呼び名。
+# What the files that can be chosen there are called.
 figures-picture-files = 画像
 
-## テキストから読む画像庫。
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = 画像を追加できませんでした
 figures-picture-not-kept = 画像の説明を保存できませんでした
 
-## 図、表、別行立ての数式の配置。
+## Where a figure, a table or an equation stands.
 
 figures-stands = 配置
 figures-stands-in-row = 他と横に並べる
 figures-stands-alone = 単独に戻す
-# 配置の選択肢について言う。kind は図、表、数式のいずれか。
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = { $kind ->
         [figure] 図
         [table] 表
@@ -37,6 +36,7 @@ figures-side-left = 左
 figures-side-middle = 中央
 figures-side-right = 右
 figures-text = テキスト
+# The kind as above.
 figures-flows-where = { $kind ->
         [figure] 図
         [table] 表
@@ -46,7 +46,7 @@ figures-flow-around = 回り込ませる
 figures-flow-apart = 離して置く
 figures-beside = 前のものと横に並べる
 
-## 行内の数式と、独立した行の別行立ての数式。
+## A formula in the line, and an equation on a line of its own.
 
 figures-formula = 数式
 figures-equation = 別行立ての数式
@@ -55,13 +55,13 @@ figures-formula-empty = 書いたものが、組まれる姿でここに表示�
 figures-formula-hint = TeXのように書きます。Enterで確定、Escで元のまま。
 figures-equation-hint = TeXのように書きます。Enterで確定、Shift+Enterで改行、Escで元のまま。
 figures-formula-unread = 数式を読み取れませんでした。
-# Pandoc がないときなど、数式を作れなかったとき。reason はプログラムが言ったこと。
+# Where no formula could be made, as when Pandoc is not there: the reason is what the program said.
 figures-formula-failed = 数式を表示できません：{ $reason }
-# まだ何も書かれていない数式の所に、テキストの中で出る。
+# Shown in the text where a formula has nothing written in it yet.
 figures-formula-blank = 数式
 figures-equation-blank = 別行立ての数式
 
-## 押して数式に入れられるもの。
+## What can be put into a formula by pressing.
 
 figures-sign-raised = 上付き
 figures-sign-lowered = 下付き
@@ -86,7 +86,7 @@ figures-sign-arrow = 矢印
 figures-sign-infinity = 無限大
 figures-sign-words = 数式内の語句
 
-## 図、表、別行立ての数式、部分への相互参照。
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = 表示
 figures-form-full = 語と番号
@@ -98,7 +98,7 @@ figures-go-to = 参照先へ移動
 figures-pointed-gone = この参照先はもう文書にありません
 figures-point-elsewhere = 別のものを参照…
 
-## 相互参照の参照先を選ぶ。
+## Choosing what a cross-reference refers to.
 
 figures-targets = 参照先を選ぶ
 figures-targets-placeholder = 図、表、数式、部分を参照
@@ -113,14 +113,17 @@ figures-targets-table-unsaid = 説明のない表
 figures-targets-no-match = 文書にこの語に当てはまるものはありません。
 figures-targets-none = 参照できるものがまだありません。図も表も、番号付きの数式も、名前のある部分もありません。
 
-## ページにその語のための要素がないとき、スタイルシートが出す。
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
+
+## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = 画像がこのデバイスにありません
-# このコンピューターにあるが読めなかった画像。reason は読み込みが言ったこと。
+# A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = 画像を読み込めませんでした：{ $reason }
 
-# 簡単な画像の編集（docs/plans/a-simple-image-editor.md）：図の画像のバージョン。
+# A simple image editor (docs/plans/a-simple-image-editor.md): the versions of a figure's image.
 figures-versions = バージョン
-# バージョンの大きさ。メニューでその名前の後に。
+# The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
-

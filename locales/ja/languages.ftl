@@ -1,10 +1,10 @@
-# 要素の言語：文書の設定のうち、それをもつ部分と、そこで設定を開く
-# メニュー項目（ADR 0020、0038）。
+# The language of an element: the part of the document settings that holds
+# it, and the menu item that opens the settings there (ADR 0020, 0038).
 
-# 言語を指定していないマップは英語で印刷される。
+# A document that was given no language is printed in English.
 languages-map-none = 指定なし
-# システムが名前をもたないかもしれない言語の名前。タグごとに。
+# Names of languages the system may have no name for, by their tags.
 language-name-hbo = 聖書ヘブライ語
 language-name-xcl = 古典アルメニア語
-# プロジェクトが何も選ばないときは、設定の「新しいテキストの言語」が適用される。その名前を出す。
+# Where the document chooses none, the settings' language of new texts holds; it is named.
 languages-project-settings = 設定のとおり（{ $language }）

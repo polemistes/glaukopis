@@ -1,16 +1,19 @@
-# 要素の種類：書き手が要素を何と呼ぶか（人物、場所、出典…）。それぞれに色がある。
+# The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = 種類
-kinds-title = 要素の種類
-kinds-subtitle = このプロジェクトの要素がとりうる種類です。作品に必要なだけ作れ、それぞれに色があります。
-kinds-new = 新しい種類
-kinds-new-ellipsis = 新しい種類…
-kinds-change = 種類を変更
-kinds-manage = このプロジェクトの種類…
+kinds-kind = ラベル
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }：{ $part }
+kinds-what-it-is-nothing = { $name }：そのまま
+kinds-title = ラベル
+kinds-subtitle = この文書の要素に付ける独自のラベルです。それぞれに色があります。印刷されるものは何も変わりません。
+kinds-new = 新しいラベル
+kinds-new-ellipsis = 新しいラベル…
+kinds-change = ラベルを変更
+kinds-manage = この文書のラベル…
 kinds-none-of-them = なし
-kinds-none = まだ種類はありません。種類とは名前と色のことです：人物、場所、出来事、出典、論点など、作品に必要なものなら何でも。
+kinds-none = まだラベルはありません。ラベルとは、要素に付ける独自の名前と色です：人物、場所、アイデアなど。
 kinds-name = 名前
-kinds-name-taken = その名前の種類はすでにあります。
+kinds-name-taken = その名前のラベルはすでにあります。
 kinds-colour = 色
 kinds-colour-teal = 青緑
 kinds-colour-amber = 琥珀色
@@ -23,12 +26,12 @@ kinds-colour-olive = オリーブ色
 kinds-colour-slate = 青灰色
 kinds-colour-plum = 赤紫
 kinds-template = 最初に入るテキスト
-kinds-template-hint = テキストのない要素にこの種類を付けると、これらの行から始まります。一行が一つの段落になります。
-kinds-begins = この種類の要素の最初の段落
+kinds-template-hint = テキストのない要素にこのラベルを付けると、これらの行から始まります。一行が一つの段落になります。
+kinds-begins = 段落の種類
 kinds-create = 作成
 kinds-elements = { $count }個の要素
-kinds-delete-title = 種類「{ $name }」を削除しますか？
+kinds-delete-title = ラベル「{ $name }」を削除しますか？
 kinds-delete-message = { $count ->
-    [0] この種類の要素はありません。
-   *[other] この種類の{ $count }個の要素は、種類なしになります。
+    [0] このラベルの付いた要素はありません。
+   *[other] このラベルの付いた{ $count }個の要素は、ラベルなしになります。
 }

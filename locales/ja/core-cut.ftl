@@ -1,4 +1,4 @@
-# 切り取った画面の一部について、中核が言うこと（glaukopis --cut、record 0164）。
+# What the core says of a part of the screen cut (glaukopis --cut, record 0164), in English.
 # See locales/README.md.
 
 # The screen was read, and what came could not be read as a picture.

@@ -1,6 +1,6 @@
-# ライブラリのファイル：画像と並ぶ独自の保管場所に、独自のフォルダーに分けて
-# 置く。どのファイルも、どの文献にも属さないか、一つまたは複数の文献に属する。
-# この表示はライブラリの場所に出る。
+# The files of the library, images among them: in folders of their own,
+# each file belonging to no reference, to one or to several. The view stands
+# in the library's place.
 
 files-title = ライブラリのファイル
 files-all = すべてのファイル
@@ -11,7 +11,7 @@ files-shown-of = { $count }個中{ $shown }個のファイル
 files-selected-of = { $count }個中{ $selected }個を選択
 files-selected = { $count }個のファイルを選択中
 
-## ファイルの種別（種別であって種類ではない：種類は要素、段落、語句のもの）。
+## The types of files (a type, never a kind: kind is a paragraph's and a run of words').
 
 files-kind = ファイルの種別
 files-kind-pdf = PDF
@@ -19,7 +19,7 @@ files-kind-picture = 画像
 files-kind-document = 文書
 files-kind-other = その他のファイル
 
-## 収める。
+## Taking in.
 
 files-add = ファイルを追加…
 files-add-title = ライブラリにファイルを追加
@@ -38,7 +38,7 @@ files-problems = { $count }個は読み込めませんでした
 files-taken-none = 何も収めませんでした
 files-take-in-failed = ファイルを収められませんでした
 
-## 空のとき、検索、フィルター。
+## Empty, searched and filtered.
 
 files-empty = ファイルはまだありません
 files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルもライブラリ独自の保管場所に保管され、フォルダーはその中のフォルダーを保ちます。
@@ -78,7 +78,7 @@ files-sort-smallest = 小さい順
 files-sort-pdfs-first = PDFが先
 files-sort-others-first = その他のファイルが先
 
-## ファイルの一覧。
+## The list.
 
 files-no-reference = 文献なし
 files-missing = 見つかりません
@@ -88,7 +88,7 @@ files-move-to = 移動先
 files-move-failed = ファイルを移動できませんでした
 files-at-top = 最上位（フォルダーなし）
 
-## フォルダー。
+## Folders.
 
 files-folders = フォルダー
 files-folders-hint = フォルダーはファイルを整理します。どのファイルも置き場所は一つです。追加したフォルダーは、その中のフォルダーを保ちます。
@@ -119,7 +119,7 @@ files-folder-delete-files-under = { $count ->
     [1] このフォルダーとその下のフォルダーにはファイルが1個あります。どうしますか？
    *[other] このフォルダーとその下のフォルダーにはファイルが{ $count }個あります。どうしますか？
 }
-# 上の問いの後に言う。削除するファイルが文献に属しているところ。
+# Said after the question above, where files to be deleted belong to references.
 files-folder-delete-files-assigned = { $count ->
     [1] そのうち1個は文献に属していて、その文献からはなくなります。
    *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。
@@ -128,7 +128,7 @@ files-folder-files-to-parent = 親フォルダーに移す
 files-folder-files-delete = 削除
 files-folder-delete-failed = フォルダーを削除できませんでした
 
-## ファイルのペイン。
+## The pane of a file.
 
 files-name = 名前
 files-references = 文献
@@ -141,11 +141,11 @@ files-unassign-failed = ファイルを文献から外せませんでした
 files-about = ファイルの詳細
 files-size = ファイルサイズ
 files-pages = ページ
-# $text は下の三つのうちの一つ。
+# $text is one of the three below.
 files-pdf-pages = { $count }ページ · { $text }
 files-pdf-has-text = テキストあり
 files-pdf-no-text = テキストなし
-# 調べられなかったPDFのページとして示す。理由は読み込みが言ったこと。
+# Shown as the pages of a PDF that could not be looked at; the reason is what the reading said.
 files-pdf-unread = 読み込めませんでした：{ $reason }
 files-pdf-some-text = うち{ $count }ページはテキストなし
 files-added = 追加日
@@ -162,7 +162,7 @@ files-without-details-failed = 情報を除いたコピーを作れませんで�
 files-bring-in = 要素として取り込む…
 files-rename-failed = ファイルの名前を変更できませんでした
 
-## 外す。
+## Removing.
 
 files-remove = 外す
 files-remove-title = 「{ $name }」をライブラリから外しますか？
@@ -178,7 +178,7 @@ files-remove-many-assigned = { $count ->
    *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。ファイルはライブラリの保管場所から削除されます。
 }
 files-remove-failed = ファイルを外せませんでした
-# ファイルを外すとフォルダーが空になるところで、問いの中で言う。前から空だったフォルダーは数えない。
+# Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = これにより、{ $count }個のフォルダーが空になります。
 files-remove-with-folders = 外して、空のフォルダーも削除
 files-remove-keep-folders = 外して、フォルダーは残す
@@ -188,10 +188,10 @@ files-removed = { $count ->
    *[other] { $count }個のファイルを外しました
 }
 files-removed-folders = 空のフォルダー{ $count }個も削除しました
-# 文献を削除するとき：そのファイルもなくなる。ほかの文献がもっていなければ。
+# When references are deleted: their files go too, unless another reference has them.
 files-remove-with-files = ファイルごと削除
 
-## 文献を選ぶ。
+## Choosing a reference.
 
 files-choose-reference = 文献を選ぶ
 files-choose-search = 著者、タイトル、年で検索
@@ -210,14 +210,14 @@ files-added-to = 「{ $title }」に{ $count }個のファイルを追加しま�
 files-choose-new = 新しい文献…
 files-choose = 選択
 
-## 何も選んでいないとき。
+## Nothing selected.
 
 files-none-selected = ファイルが選択されていません
 files-none-selected-text = ファイルを選ぶと、そのファイルについてわかっていることと、できることが表示されます。
-# $name は表示中のフォルダー、または「すべてのファイル」。
+# $name is the folder in view, or “All files”.
 files-tally = { $name }：{ $count }個のファイル、うち{ $unassigned }個は文献なし
 
-## 順の確認：ファイルを文献に割り当てる。
+## The going-through: files given to their references.
 
 files-go-through-head = ファイルを順に確認して文献に割り当てる…
 files-go-through-chosen = { $count ->
@@ -226,7 +226,7 @@ files-go-through-chosen = { $count ->
 }
 files-go-through-nothing = ここのファイルはすべて文献に属しています
 files-folder-go-through = 未割り当てのファイルを順に確認…
-# 表示中のフォルダーのファイルがどの文献にも属していないあいだ、ファイルの上端に出るバー。
+# The bar at the head of the files, while files of the folder in view belong to no reference.
 files-unassigned-here = ここにはどの文献にも属さないファイルが{ $count }個あります。
 files-unassigned-go = 順に確認する…
 files-unassigned-hide = 隠す
@@ -254,13 +254,13 @@ files-going-later = あとで
 files-going-certain = 確実
 files-going-probable = 推定
 files-going-which = どの作品か
-# $origin は書誌情報の出どころ：サービスか、ファイル。
+# $origin is where the description comes from: a service, or the file.
 files-going-lookup = 新しい文献 · { $origin }から
 files-going-nothing = 見つかりませんでした
 files-going-chosen = 選択済み
 files-going-made-here = ここで作成
 files-going-none = どのファイルも順に確認できませんでした。
-# 順の確認が届かなかったファイル（中止したときなど）：文献はないままで、バーがまたそれを示す。
+# The files the going-through did not reach, as when it was stopped: they keep no reference, and the bar offers them again.
 files-going-not-reached = { $count ->
     [1] 1個のファイルは確認していません。そのままにして、次の機会に残します。
    *[other] { $count }個のファイルは確認していません。そのままにして、次の機会に残します。
@@ -284,10 +284,10 @@ files-going-undone = { $count ->
    *[other] { $count }個のファイルの割り当てを取り消しました
 }
 files-going-undone-made = 新しい文献{ $count }件を削除しました
-# ファイルの上端のメニューで、最後の順の確認を元に戻せるあいだ。
+# In the menu of the head of the files, while the last going-through can be undone.
 files-undo-last = 元に戻す：{ $count }個のファイルの文献への割り当て
 
-## 書き出し。
+## Exporting.
 
 files-export-folder-title = 書き出し先のフォルダーを選ぶ
 files-export-title = { $count }個のファイルを書き出す
@@ -319,7 +319,7 @@ files-export = 書き出す…
 files-export-chosen = この{ $count }個を書き出す…
 files-export-all = すべてのファイルを書き出す…
 
-## 側に表示したファイル（2026-10-26）。
+## A file shown in a side of the window (2026-10-26).
 
 files-show = プロジェクトのタブに追加…
 files-open-elsewhere = 別のプログラムで開く
@@ -342,15 +342,15 @@ files-open-with-programs = アプリケーション
 files-open-with-other = 別のプログラム…
 files-open-with-system = システムのプログラム
 
-# 一か所にまとめたファイル：画像はライブラリのファイル（ADR 0070）。
+# One place for files: images are files of the library (ADR 0070).
 files-add-images = 画像を追加…
-# 図にするために画像を収めた後。$name はその最初のもの。
+# After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
     [1] 「{ $name }」をライブラリに収めました
    *[other] 画像{ $count }枚をライブラリに収めました
 }
 
-# 一か所にまとめたファイル、その表示（ADR 0070）。
+# One place for files, the view (ADR 0070).
 files-view = 表示
 files-as-list = 一覧
 files-as-grid = サムネイル
@@ -359,24 +359,25 @@ files-size-medium = 中
 files-size-large = 大
 files-include-subfolders = サブフォルダーも含める
 files-sort-kind = 種別順
-# 文献に属さないファイルがどこで使われているか：図として。
+# Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = 使用先
 files-used-figure = { $project }の図
 files-used-figures = { $count }件のプロジェクトの図
 files-used-nowhere = まだ使われていません
 files-pixels-label = 解像度
 files-pixels = { $width } × { $height }
+# Of an image, for those who cannot see it.
 files-alt = 説明
 files-preview-none = この種別のファイルにはプレビューがありません
-# コピーの元になったファイルの名前の前に。図にするため、編集して、または縮小して作ったコピー。名前はリンク。
+# Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = 作成元
-# プロジェクトで図になっているファイルを外そうとするときに言う。
+# Said when a file that is an image in documents is to be removed.
 files-remove-used = このファイルは{ $count }件のプロジェクトで図になっていて、その場所には何も表示されなくなります。
 
-# 簡単な画像の編集（docs/plans/a-simple-image-editor.md）：ファイルから作ったコピー。リンクとして。
+# A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = このファイルから作ったコピー
 
-# 文献によるファイルに、求めに応じて名前を付ける。タブのためのプロジェクトのメニュー。
+# Files by their references, named on request, and a menu of documents for the tabs.
 files-tabs-no-project = 追加先のプロジェクトがありません
 files-added-to-tabs = { $project }のタブに追加しました
 files-already-in-tabs = すでに{ $project }のタブにあります
@@ -465,6 +466,7 @@ files-proposed-words = 新しい文献 · { $source }から、検索した語で
 files-proposed-sent = 検索した語：{ $words }
 files-going-search-titles = 番号が見つからないものはタイトルで検索
 files-going-searching = タイトルで検索しています…
+
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
 # In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.

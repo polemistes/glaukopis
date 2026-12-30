@@ -1,7 +1,8 @@
-# 文書種別：ある種類の文書が何から成るか（ADR 0038）。そのグループ、
-# 文書を作る部分、ファイルの種類、独自の文書種別の保存と削除。
+# Templates: what a document of a kind consists of (ADR 0038). Their groups,
+# the parts a document is made of, the kinds of file, and the editor of a
+# template.
 
-## 文書種別のグループ。選択画面に並ぶとおり。
+## The groups of templates, as the chooser lists them.
 
 template-group-own = 独自の文書種別
 template-group-plain = 基本
@@ -15,7 +16,7 @@ template-group-journal = 学術誌
 template-group-publisher = 出版社
 template-group-style-guide = スタイルガイド
 
-## アプリケーションが自動で作る文書の部分。
+## The parts of a document the application makes itself.
 
 template-generated-half-title = 前扉
 template-generated-title-page = タイトルページ
@@ -27,20 +28,21 @@ template-generated-body = 本文
 template-generated-notes = 注
 template-generated-bibliography = 参考文献
 
-## 独自の文書種別の保存と削除。
+## A document type of the writer's own: a document saved as one, by a name, in the tab
+## Document type of Document properties; renamed and deleted from its menu there.
 
 template-save-failed = 文書種別を保存できませんでした。
 
-## 要件。
+## The requirements.
 
 template-requirement-words = 本文の語数
 template-requirement-abstract-words = 要旨の語数
 template-requirement-keywords = キーワードの数
-# 数が 0 のとき、単位の位置に出る。
+# Beside a number of 0, in the place of its unit.
 template-no-limit = 上限なし
 
-## Glaukopisに付属のテキストの種類の名前。何を書くかの選択画面とプレビューの上の
-## ボタンに出る。学術誌、出版社、スタイルガイドは自分の名前のまま。
+## The names of the document types that come with Glaukopis, as the chooser of what you are writing
+## and the button over the preview give them; journals, publishers and style guides keep their own.
 
 template-called-plain = シンプルな文書
 template-called-paper = 小論文
@@ -60,10 +62,11 @@ template-called-blog-post = ブログ記事
 template-called-news-article = ニュース記事
 template-called-presentation = プレゼンテーション
 
-## 言葉を減らす、第3段階：匿名の要件。見た目と文書種別のエディターで。
+## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 
 template-requirement-anonymity = 匿名
 
-## 設定、ズーム、種類のキー、第4段階：Ctrl+Alt と数字で選べる種類。
+## What is said in words of a document type that comes with Glaukopis, over
+## what it brings: only where its name does not say what it is.
 
 template-described-plain = 汎用のテキスト。

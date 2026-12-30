@@ -1,7 +1,7 @@
-# 他のプログラムからスニペットに取り込むノートについて、中核が言うこと。
-# locales/README.md を参照。
+# What the core says of notes brought into Snippets from other programs, in English.
+# See locales/README.md.
 
-## 読み込むものを調べる。
+## Looking at what is to be read.
 
 # $name is the folder or the file chosen.
 core-notes-nothing-found = 「{ $name }」には、Glaukopisが読み込めるノートがありません。Markdownやテキストのファイル（.md、.markdown、.txt）、Evernoteの書き出し（.enex）、Google Keepのノート（.json）、OneNoteのセクション（.one）のいずれもありません。
@@ -13,7 +13,7 @@ core-notes-onenote-ink = { $count ->
    *[other] 手書きまたは描画を含むページが{ $count }ページあり、読み込まれません。
 }
 
-## 読み込み。
+## Reading.
 
 core-notes-stopped = ノートの読み込みを中止しました。
 # $name is the note's name, or its file; $message says what went wrong.

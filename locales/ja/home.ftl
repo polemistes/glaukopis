@@ -1,22 +1,22 @@
-# プロジェクト：その一覧と、プロジェクトに対して行うこと。
+# The documents: the list of them, and what is done with them.
 
 home-join = 共有プロジェクトに参加
 home-from-document = 文書からプロジェクトを作る…
 home-new = 新しいプロジェクト
 
-## ページの三つの形：最近使ったプロジェクトをカードで、すべてを一覧で、すべてをフクロウのまわりのマップで
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
-# カードの下。カードに表示しきれないほどプロジェクトがあるとき。
-# ページのメニューを開くボタン。
+# Under the cards, when there are more documents than they show.
+# The button that opens the menu of the page.
 home-page-menu = その他
 home-search = プロジェクトを探す
-# The field of the list searches what is written, in all projects or the last; its glass has a menu of what is searched.
+# The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = 検索の対象
 home-search-last = 最後に開いたプロジェクトを検索
 home-search-none = その名前のプロジェクトはありません。
 home-list-none = プロジェクトはありません。
 
-## プロジェクトのフォルダー
+## Folders of documents
 
 home-new-folder = 新しいフォルダー
 home-folder-rename-title = フォルダーの名前を変更
@@ -33,15 +33,15 @@ home-moved-to = 「{ $name }」を「{ $folder }」に移動しました
 home-moved-out = 「{ $name }」はどのフォルダーにも入っていません
 home-move-failed = プロジェクトを移動できませんでした
 
-## プロジェクトの左にある、プロジェクトのペイン
-
+## The pane at the left, which shows one of three lists
 home-pane = プロジェクト一覧
+# On the button that shows the pane at the left, or hides it.
 home-pane-toggle = プロジェクト一覧
 home-pane-between = プロジェクト一覧とプロジェクトの境
-# ペインで、開いているプロジェクトの要素の前にある山形の印：その下にあるものを表示する、または隠す。
-# 開いているプロジェクトを、そのメニューから名前を変えたり削除したりできない理由。
+# On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
+# Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = 現在開いています
-# ペインで、プロジェクトまたはその要素のメニュー：開いているプロジェクトの隣の、二つ目のペインに表示する。
+# On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = 隣に開く
 home-enter-beside = 隣で中に入る
 home-enter = 中に入る
@@ -51,24 +51,25 @@ home-new-menu = 新しいプロジェクトやフォルダーを作る、参加�
 home-start-recent = 最近開いたもの
 home-fold = 折りたたむ
 home-unfold = 展開する
-# ペインで、開いていないプロジェクトの下。中身を読み込めなかったとき。
+# Under a document that is not open, in the pane, when what it holds could not be read.
 home-tree-unreadable = 読み込めませんでした
-# ペインで、開いていないプロジェクトの下。まだ要素が一つもないとき。
+# Under a document that is not open, in the pane, when it holds no elements yet.
 home-tree-empty = まだ何もありません
 
-## フクロウのマップ：フクロウのまわりに描いたプロジェクト。フォルダーはただのラベル
+## The owl map: the documents drawn around the owl, the folders as plain labels
 
-# マップ全体を一度に表示するボタン。
-# マップのフォルダーで：そのプロジェクトを隠す、または表示する。
-# 読み上げるときの、一覧としてのマップ。
-# プロジェクトを開くカードの角、そしてフォルダーをマップの中心に表示するフォルダーの角。
-# 中心にあるフォルダーの角：それを入れているものへ上がる。
-# マップとその上のフォルダーのメニュー：ここに新しく作り、その場で名前を書く。
+# The button that shows all of the map at once.
+# On a folder of the map: its documents are hidden, or shown.
+# The map itself, as a list read aloud.
+# The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
+# The corner of the folder at the centre: up to what holds it.
+# The menus of the map and of a folder on it: a new one made here, its name written in place.
 home-owl-new-project = ここに新しいプロジェクト
 home-owl-new-folder = ここに新しいフォルダー
-# フォルダーにいるときの、マップの上のバー：それを入れているもの。
 
-## プロジェクトのマップ
+# The bar over the map, at a folder: what holds it.
+
+## A map of the documents
 
 home-map-menu = すべてのプロジェクトからプロジェクトを作る…
 home-map-title = すべてのプロジェクトからなるプロジェクト
@@ -85,20 +86,20 @@ home-map-working = マップを作っています…
 home-map-make = マップを作る
 home-map-failed = プロジェクトのマップを作れませんでした
 
-## まだプロジェクトがないとき
+## When there are none yet
 
 home-welcome = Glaukopisへようこそ
 home-welcome-text = アイデアを軸に書くためのプログラム
 home-begin = プロジェクトを始める
 
-## 一覧の中のプロジェクト
+## A document in the list
 
-# 「ago」はどれだけ前か：「3時間前」「昨日」「3月12日」。
-# プロジェクトのメニューを開くボタン。
+# "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
+# The button that opens the menu of a document.
 home-more-for = { $name }のその他の操作
 home-deleted-projects = 削除したプロジェクト{ $count }件
 
-## プロジェクトのメニュー
+## The menu of a document
 
 home-menu-rename = 名前を変更…
 home-menu-duplicate = 複製…
@@ -106,7 +107,7 @@ home-menu-history = 以前のバージョン…
 home-menu-save-file = ファイルとして書き出す…
 home-menu-save-org = Orgとして書き出す…
 
-## プロジェクトに名前を付ける
+## Naming a document
 
 home-rename-title = プロジェクトの名前を変更
 home-duplicate-title = プロジェクトを複製
@@ -115,11 +116,11 @@ home-name-placeholder = 本や論文の仮題
 home-name-missing = プロジェクトに名前を付けてください。
 home-create = 作成
 home-duplicate = 複製
-# プロジェクトのコピーに、別の名前が付けられるまで付く名前。
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }のコピー
 home-failed = うまくいきませんでした。
 
-## プロジェクトを削除する
+## Deleting a document
 
 home-delete-title = 「{ $name }」を削除しますか？
 home-delete-message = プロジェクトはGlaukopisのごみ箱に移され、そこから復元できます。ライブラリの文献には影響しません。
@@ -129,7 +130,7 @@ home-delete-confirm = プロジェクトを削除
 home-deleted = 「{ $name }」をごみ箱に移しました
 home-delete-failed = プロジェクトを削除できませんでした
 
-## ごみ箱
+## The trash
 
 home-trash-title = 削除したプロジェクト
 home-trash-none = ありません。
@@ -142,26 +143,26 @@ home-purge-title = 「{ $name }」を完全に削除しますか？
 home-purge-message = これ以降、プロジェクトの中身は元に戻せません。ライブラリの文献には影響しません。
 home-purge-failed = プロジェクトを削除できませんでした
 
-## プロジェクトの以前のバージョン
+## Earlier versions of a document
 
 home-history-title = 以前のバージョン
 home-history-about = 「{ $name }」の以前のバージョンです。バージョンは独立したプロジェクトとして開き、このプロジェクトはそのまま残ります。
 home-history-none = まだ保存されたバージョンはありません。作業中にときどきバージョンが保存されます。最近のものは細かく、古いものはまばらに残ります。
 home-history-open = コピーを開く
-# 以前のバージョンを開いたときのプロジェクトの名前。「day」はそれが保存された日。
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }（{ $day }時点）
 home-history-unread = 以前のバージョンを読み込めませんでした
 home-history-open-failed = そのバージョンを開けませんでした
 
-## 一つのファイルとしてのプロジェクト
+## A document as one file
 
 home-file-open = プロジェクトファイルをインポート…
 home-file-open-title = プロジェクトファイルをインポート
-# ファイルを求めるダイアログでの、ファイルの種類。
+# The kind of file, in the dialog that asks for one.
 home-file-filter = Glaukopisプロジェクト
 home-file-save-title = プロジェクトをファイルとして書き出す
 home-file-saved = 「{ $name }」をファイルとして書き出しました
-# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+# Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = 「{ $name }」を書き出す
 home-whence = 出どころを含める
 home-whence-export = 書き出す
@@ -174,7 +175,7 @@ home-file-opened-added = ファイルから「{ $name }」を作りました。{
 home-file-problems = { $count ->
    *[other] 文献{ $count }件をライブラリに取り込めませんでした。ファイルにあったとおりに引用されています。
 }
-# プロジェクトファイルが引用している文献をどうするかを尋ねるダイアログ。
+# The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = プロジェクトが引用している文献
 home-file-references-about = 「{ $name }」を作る前に：これらの文献はライブラリにありますが、ファイルにあるとおりではありません。
 home-file-in-file = ファイルでは
@@ -194,24 +195,24 @@ home-file-added = { $count ->
 }
 home-file-make = プロジェクトを作る
 
-## Orgとしてのプロジェクト：フォルダーの中の読めるコピーと、Orgファイルから作る新しいプロジェクト
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
 home-org-open = Orgファイルをインポート…
 home-org-open-title = Orgファイルをインポート
-# ファイルを求めるダイアログでの、ファイルの種類。
+# The kind of file, in the dialog that asks for one.
 home-org-filter = Orgファイル
 home-org-open-failed = Orgファイルをインポートできませんでした
 home-org-save-title = プロジェクトをOrgとして書き出すフォルダーを選択
 home-org-saved = 「{ $name }」をOrgとして書き出しました
 home-org-save-failed = プロジェクトをOrgとして書き出せませんでした
 
-## ホームの変更を元に戻す、やり直す
+## Changes of the home undone and done again
 home-redo = やり直す
-# 元に戻したもの。変更のメッセージが言ったとおりに。
+# What was undone, as the message of the change said it.
 home-undone = 元に戻しました：{ $what }
 home-undo-failed = 元に戻せませんでした
 
-## ホームの変更が言うこと。元に戻す手段とともに
+## What a change of the home says, with a way back
 home-renamed = 「{ $old }」は「{ $name }」という名前になりました
 home-project-made = 「{ $name }」を作りました
 home-folder-made = フォルダー「{ $name }」を作りました
@@ -228,13 +229,14 @@ home-delete-many-message = プロジェクトはGlaukopisのごみ箱に移さ�
 home-delete-many-shared = プロジェクトはGlaukopisのごみ箱に移され、そこから復元できます。共有しているものは、サーバーとほかの人のもとに残ります。
 home-delete-many-confirm = プロジェクトを削除
 
-## 側の上のパス（一覧、パス、閉じたときのままのウィンドウの第4段階）
-# すべてのプロジェクトのメニューで、何も入っていないフォルダーの下。
+## The path over a side (stage 4 of the list, the path and the window as it was left)
 
-## 側、ペイン、バーの第3段階（エージェント「bars」）
+# In the menu of all documents, under a folder with nothing in it.
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
 home-share = 共有…
 
-## ほかのプログラムのマインドマップ：Freeplane、FreeMind、XMind をプロジェクトとして開き、プロジェクトをそれらと OPML として保存する（エージェント「mindmaps」）
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
 home-mindmap-open = マインドマップをインポート…
 home-mindmap-open-title = マインドマップをインポート
 home-mindmap-filter = マインドマップ（Freeplane、FreeMind、XMind）
@@ -247,9 +249,9 @@ home-mindmap-filter-opml = OPML
 home-mindmap-saved = 「{ $name }」をマインドマップとして書き出しました
 home-mindmap-save-failed = プロジェクトをマインドマップとして書き出せませんでした
 home-mindmap-not-a-map = 「{ $name }」はFreeplane、FreeMind、XMindのマインドマップではありません。
-# マインドマップを開いた後、下の行の上に言う。
+# Said over the lines below, after a mind map was opened.
 home-mindmap-left-out = マインドマップの中身のうち、プロジェクトに置き場所のないものは除外しました：
-# プロジェクトをマインドマップとして保存した後、下の行の上に言う。
+# Said over the lines below, after a document was saved as a mind map.
 home-mindmap-left-out-saving = プロジェクトの中身のうち、マインドマップに置き場所のないものは除外しました：
 home-mindmap-left-out-images = 画像{ $count }枚
 home-mindmap-left-out-pictures = テキスト内の画像{ $count }枚（キャプションは残しました）
@@ -258,17 +260,17 @@ home-mindmap-left-out-summaries = サマリー{ $count }個
 home-mindmap-left-out-boundaries = 囲み{ $count }個
 home-mindmap-left-out-hyperlinks = ウェブページやファイルへのリンク{ $count }個
 home-mindmap-left-out-icons = Glaukopisの知らないアイコンやマーカー{ $count }個
-# 「Kind」「Time」「Left out」は、Glaukopis が読み書きする属性の名前。どの言語でも同じ。
+# "Kind", "Time" and "Left out" are the names of the attributes Glaukopis reads and writes, in every language.
 home-mindmap-left-out-attributes = Kind、Time、Left out以外の属性{ $count }個
 home-mindmap-left-out-labels = 2つ目以降のラベル{ $count }個（最初のラベルは種類になりました）
 home-mindmap-left-out-times = 読み取れなかった時期{ $count }件
 home-mindmap-left-out-associations = そこにないトピックへの関連付け{ $count }件
 home-mindmap-left-out-references = 図や部分への相互参照{ $count }件（そこには指すものがありません）
 
-## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = お気に入り
-# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+# How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = 並べ替え
 home-sort-name = 名前順
 home-sort-changed = 変更日順
@@ -283,3 +285,7 @@ home-favourite-remove = お気に入りから外す
 
 home-new-window = 新しいウィンドウ
 home-open-window = 新しいウィンドウで開く
+
+## A document, or elements of one, dropped on the row of another document or of one of its elements
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents

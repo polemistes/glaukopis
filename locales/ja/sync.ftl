@@ -1,9 +1,8 @@
 # The synchronization between the writer's devices, computers and phones, in
-# English: its section in the settings, and what is told when a project was
+# English: its section in the settings, and what is told when a document was
 # written in on two devices apart. See locales/README.md.
 
 sync-title = 同期
-# Under the heading on a device that takes the snippets only, a phone.
 
 ## Before it is on.
 
@@ -48,10 +47,10 @@ sync-stop = このデバイスでの同期をやめる
 sync-stop-title = このデバイスでの同期をやめますか？
 sync-stop-message = このデバイスにあるものは、そのままここに残ります。ほかのデバイスで書いたものはここに届かなくなり、ここで書いたものもほかのデバイスに送られなくなります。
 sync-stop-message-alone = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。
-# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
 sync-stop-confirm = 同期をやめる
 sync-stop-failed = 同期をやめられませんでした
+
+## What the server takes, as it says.
 
 ## Written apart.
 
@@ -59,5 +58,5 @@ sync-apart = 「{ $name }」は、2台のデバイスが互いにつながって
 sync-apart-show = 変更を表示
 sync-apart-no-history = このプロジェクトの履歴は保存されていないため、変更を表示できません。以前の状態のプロジェクトは、以前のバージョンの中にあります。
 sync-apart-earlier = 以前のバージョン
-# The moment the review of such a project goes from, as the review names it: Since “the devices met”.
+# The moment the review of such a document goes from, as the review names it: Since “the devices met”.
 sync-apart-moment = デバイスがつながった時点

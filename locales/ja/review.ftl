@@ -1,15 +1,15 @@
-# あとから変更を確認する（ADR 0022）：テキストの隣の変更のパネル、
-# 日本語で。locales/README.md を見よ。
+# Reviewing changes afterwards (ADR 0022): the panel of changes beside the
+# text, in English. See locales/README.md.
 
 review-title = 変更
 review-since-last = 前回の確認から
 review-since-beginning = 履歴の始まりから
 review-since-session = { $who }が作業を始めた{ $when }から
 review-since-named = 「{ $name }」から
-# 比べる時点がいつだったか。その時点の名の下に。
+# When the moment compared with was, under what it is.
 review-since-when = { $when }から
-# うまくいかなくなった確認を直す：確認の起点の時点から承諾したものを忘れ、
-# それらの変更をもう一度表示する。
+# Mends a review that has gone wrong: what was accepted since the moment
+# reviewed from is forgotten, and those changes are shown again.
 review-forget-accepted = 承諾したものを忘れる
 review-own = 自分の変更も
 review-show-org = Orgで表示
@@ -24,7 +24,7 @@ review-nothing = 確認するものはもうありません
 review-nothing-text = その時点以降にほかの人が行った変更は、すべて承諾済みです。
 review-list = このマップの変更
 
-## 変更の種類。
+## What a change is.
 
 review-kind-changed = 変更
 review-kind-added = 新しいテキスト
@@ -52,7 +52,7 @@ review-element-printed-usual = 名前を文書のとおりに印刷するよう�
 review-element-excluded = 文書から除外
 review-element-included = 文書に戻した
 review-element-other = 要素の変更
-# 変更がどこにあるか：要素の名前。
+# Where a change is: the name of the element.
 review-in = 「{ $element }」内
 review-moved-from = 「{ $element }」から
 review-untitled = 無題
@@ -64,7 +64,7 @@ review-someone = 誰か
 review-now-under = 現在は「{ $element }」の下
 review-was-under = 以前は「{ $element }」の下
 
-## 変更に対して行うこと。
+## What is done with a change.
 
 review-accept = 承諾
 review-reject = 却下
@@ -79,7 +79,7 @@ review-version-by = { $who }、{ $when }
 review-accept-up-to = ここまで承諾
 review-use-version = このバージョンを使う
 
-## 履歴がないとき。
+## Without the history.
 
 review-no-history = このプロジェクトの履歴は保存されていません
 review-no-history-text = 変更は、誰がいつ何を変えたかを記録しているプロジェクトの履歴から確認します。履歴は、保存を始めた時点から保存されます。

@@ -1,11 +1,11 @@
-# コメント：要素や、そのテキストのある箇所に付けるメモのスレッド。プロジェクトの横に出る。
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = コメント
 comments-between = マップとコメントの境
 comments-comment-on = コメント…
 comments-comment = コメント
 comments-write = コメントを書いてください。Enterで送信、Shift+Enterで改行します。
-# $name：コメントが付いている要素。
+# $name: the element the comment is on.
 comments-on = 「{ $name }」へのコメント
 comments-answer = 返信…
 comments-which = 表示するコメント
@@ -28,7 +28,7 @@ comments-edited = 編集済み
 comments-someone = 誰か
 comments-note-deleted = このメモは削除されました
 comments-passage-gone = この箇所はもうテキストにありません。削除されたか、切り取られて別の所に貼り付けられました。
-# ダイアグラムの要素の上と、テキストの余白に出る。
+# On an element in the diagram, and in the margin of the text.
 comments-element-hint = 押すと要素に移動し、二度押すと要素に書き込めます
 comments-mark = { $count ->
    *[other] 未解決のコメント{ $count }件

@@ -1,7 +1,7 @@
-# 引用スタイル：その種類、さらにスタイルを探す画面、スタイルエディター、
-# そしてエディターがスタイルの部分を言い表す語。
+# Reference styles: their kinds, the search for more, and the style editor,
+# with the words it tells the parts of a style by.
 
-## 引用スタイルの種類。スタイルはこれでまとめられる。
+## The kinds of reference style, as the styles are grouped by them.
 
 style-kind-note = 注方式
 style-kind-author-date = 著者年方式
@@ -10,13 +10,13 @@ style-kind-label = ラベル方式
 style-kind-author = 著者方式
 style-kind-other = その他
 
-## 学術誌や出版社の引用スタイルを探す画面。
+## The search for reference styles of journals and publishers.
 
 style-browser = 引用スタイル
 style-browser-subtitle = 学術誌や出版社のスタイル一万種以上を、名前で探せます
 style-browser-placeholder = 学術誌、出版社、またはスタイルの名前
 style-browser-search = スタイルを検索
-# すでに取得したスタイルの横に出る。
+# Beside a style that has been fetched already.
 style-browser-here = 取得済み
 style-browser-fetch = 取得
 style-browser-none-found = 名前にこの語を含むスタイルはありません。
@@ -26,11 +26,13 @@ style-browser-import-title = 引用スタイルをインポート
 style-browser-fetch-failed = スタイルを取得できませんでした。
 style-browser-file-unread = ファイルを読み込めませんでした。
 
-## スタイルエディター。
+## A new style, and a style kept in a document.
+
+## The style editor.
 
 style-editor = 引用スタイル
 style-name = スタイルの名前
-# 独自のスタイルに最初に付く名前。もとにしたスタイルの名前から作る。
+# The name a style of one's own is first given, made from that of the style it is made from.
 style-name-changed = { $name }（変更版）
 style-depth = どこまで変えるか
 style-depth-options = よくある変更
@@ -51,22 +53,22 @@ style-delete-title = スタイル「{ $name }」を削除しますか？
 style-delete-message = このスタイルを使っているマップは、代わりに別のスタイルを使います。
 style-delete-confirm = スタイルを削除
 
-## よくある変更：名前。
+## Common changes: names.
 
 style-names = 名前
-# 数を書き込む欄が二つある文：「et al.」を使い始める著者の数と、
-# その前に何人を挙げるか。
+# A sentence with two fields in it, where numbers are written: the least number of
+# authors for which "et al." is used, and how many are named before it.
 style-et-al = 著者が{ $min }人以上なら、最初の{ $first }人と「et al.」を記す
 style-et-al-min = et al.を使い始める著者の数
 style-et-al-first = et al.の前に挙げる著者の数
 style-et-al-empty = 空欄なら全員を挙げます
-# 前のものと同じ。以前に引用した文献について。
+# As the one before, for a work that has been cited before.
 style-et-al-again = 再び引用するときは、{ $min }人以上なら最初の{ $first }人を記す
 style-et-al-again-min = 後の引用でet al.を使い始める著者の数
 style-et-al-again-first = 後の引用で挙げる著者の数
 style-et-al-again-empty = 空欄なら初回と同じ
 style-before-last-name = 最後の名前の前
-# スタイルがそこに印刷する語。文書の言語で。
+# The word the style prints there, in the language of the document.
 style-and-word = 語（and、と など）
 style-and-nothing = なし
 style-as-the-style-has-it = スタイルのとおり
@@ -88,7 +90,7 @@ style-family-first-all = 全員：Foley, John, and Fowler, Robert
 style-sort-separator = 姓と名の間
 style-sort-separator-hint = 姓が先に来るとき
 
-## よくある変更：引用または注、そして参考文献の項目。
+## Common changes: the citation, or the note, and the entries of the bibliography.
 
 style-the-citation = 引用
 style-the-note = 注
@@ -118,7 +120,7 @@ style-second-field-column = 独立した列
 style-second-field-margin = 余白
 style-second-field-hint = 項目に番号を振るスタイル用
 
-## よくある変更：スタイル全体。
+## Common changes: throughout the style.
 
 style-throughout = スタイル全体
 style-page-ranges = ページの範囲
@@ -134,9 +136,9 @@ style-particles-display-and-sort = 名の後に置く：Gogh, Vincent van
 style-hyphen = イニシャルの間のハイフン
 style-hyphen-hint = J.P. SartreではなくJ.-P. Sartre
 
-## 部分ごと。
+## Part by part.
 
-# scope は citation（引用）か bibliography（参考文献）。
+# The scope is citation or bibliography.
 style-parts-of = { $scope ->
     [citation] 引用の部分
    *[bibliography] 参考文献の部分
@@ -153,11 +155,11 @@ style-part-down = 下へ移動
 style-part-add-after = 後に追加
 style-part-take-away = 取り除く
 style-part-add-within = 中に追加
-# マクロの一部：スタイルの中で、いくつかの場所で使われる部分。
+# A part of a macro: a part of the style that is used in several places.
 style-part-shared = これは「{ $macro }」の一部で、{ $count }か所で使われています。ここでの変更は、そのすべてに表れます。
 style-add-words = 独自の語句
 style-add-words-hint = 「in」「accessed」、句読点など
-# 部分が印刷できる、文献のフィールドの上に出る。
+# Over the fields of a reference that a part can print.
 style-add-from-reference = 文献から
 style-part-words = 語句
 style-part-before = 前に置くもの
@@ -202,7 +204,7 @@ style-date-parts-year = 年だけ
 style-date-parts-year-month = 年と月
 style-date-parts-full = 省略しない
 
-## スタイルのソースと、試しに使う見本。
+## The source of the style, and the sample it is tried on.
 
 style-source = スタイルのソース
 style-source-try = 試す
@@ -221,33 +223,33 @@ style-sample-in-sentence = 著者名を文中に出して
 style-sample-examples = 例で示しています。ライブラリが空です。
 style-sample-library = ライブラリの文献で示しています。
 
-## スタイルのソースが、スタイルとして読めないとき。
+## The source of a style, where it cannot be read as one.
 
 style-source-not-xml = ソースが正しい形のXMLではありません。
 style-source-not-style = これはスタイルではありません。<style>で始まっていません。
 style-source-dependent = このスタイルには<citation>がありません。別のスタイルの名を挙げているだけなので、変えられません。
 
-## スタイルの部分。スタイルエディターが言葉で言い表すとおり。
+## The parts of a style, as the style editor tells them in words.
 
 style-part-layout = 全体
 style-part-text = テキスト
-# スタイルの言語の語を印刷する部分。term は CSL でのその語の名前。
+# A part that prints a word of the style's language: the term is its name in CSL.
 style-part-term = 「{ $term }」を表す語
-# スタイルに書き込まれた語句を印刷する部分。
+# A part that prints words written into the style.
 style-part-value = 語句「{ $value }」
 style-part-name = 名前の書き方
-# name は CSL のとおり family（姓）か given（名）。
+# The name is family or given, as CSL has them.
 style-part-name-part = { $name ->
     [family] 姓
     [given] 名
    *[other] 名前の{ $name }
 }
 style-part-et-al = 「et al.」
-# variables は下の語の一つ以上：「ページ」。
+# The variables are one or more of those below: "the pages".
 style-part-label = { $variables }の前の語（「p.」「版」）
 style-part-role = 役割を表す語（「編」「訳」）
 style-part-substitute = その名前がないとき、代わりに
-# name は CSL のとおり day、month、year、または part。
+# The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] 日
     [month] 月
@@ -256,36 +258,34 @@ style-part-date-part = { $name ->
 }
 style-part-group = ひとまとめ
 style-part-choose = 次のいずれか
-# condition は下の語からできている。
+# The condition is made of those below.
 style-part-if = { $condition }場合
 style-part-else-if = そうでなく、{ $condition }場合
 style-part-else = それ以外の場合
-# スタイルがもつ名前。スタイルの部分（マクロ）の名前か、知らない変数の名前。
+# A name the style has, of a part of it (a macro) or of a variable it does not know.
 style-quoted = 「{ $text }」
 
-## ほかの語をつなぐ語：「著者、なければ編者」「書籍または章」。
-## 一つ目は、コンマでつないだいくつかの語のこともある。日本語では、名詞にも
-## 条件の文にもつながる「または」「かつ」を使う。
+## Words that join others: "the author, or else the editor", "a book or a chapter".
+## The first may be a list of several, joined by commas.
 
 style-or = { $first }または{ $last }
 style-and = { $first }かつ{ $last }
 style-or-else = { $first }、なければ{ $last }
 
-## スタイルの部分が印刷される条件：「文献が書籍である場合」。
-## どれも style-part-if の「場合」の前に来るので、文の終わりの形にする。
+## When a part of a style is printed: "If the work is a book".
 
 style-if-type = 文献が{ $types }である
 style-if-has = { $variables }がある
 style-if-lacks = { $variables }がない
 style-if-numeric = { $variables }が数値である
 style-if-uncertain = { $variables }が不確かである
-# 場所とは、ページ、章、詩行などのこと。style-locator を見よ。
+# The places are pages, chapters, verses and the like; see style-locator.
 style-if-locator = 参照位置が{ $locators }である
 style-if-disambiguate = そうしないと別の文献と取り違えられる
 style-if-always = 常に当てはまる
 style-if-none-holds = 「{ $conditions }」のいずれにも当たらない
-# 引用が指す場所の種類。CSL の名前で：page、chapter、verse、sub-verbo など。
-# 英語は名前をそのまま残すが、日本語では訳す。
+# A kind of place that a citation points to, as CSL names it: page, chapter, verse,
+# sub-verbo, and so on. English leaves the names as they are.
 style-locator = { $name ->
     [act] 幕
     [appendix] 付録
@@ -318,7 +318,7 @@ style-locator = { $name ->
    *[other] { $name }
 }
 
-## 引用が印刷される条件。ほかの引用の中のどこにあるかによる。
+## When a citation is printed, by where it stands among the others.
 
 style-position-first = 初めて引用される
 style-position-subsequent = 以前に引用されている
@@ -326,14 +326,14 @@ style-position-ibid = 直前の引用と同じである
 style-position-ibid-with-locator = 直前の引用と同じで、参照位置が異なる
 style-position-near-note = 近くの注で引用されている
 
-## 部分の組み方：「斜体, 引用符で囲む, 「, 」の前」。
+## How a part is set: "italic, in quotation marks, before “, ”".
 
 style-form-italic = 斜体
 style-form-bold = 太字
 style-form-small-caps = スモールキャピタル
 style-form-underlined = 下線
 style-form-quoted = 引用符で囲む
-# 文字の大小。CSL の名前で。words はその名前のダッシュを空白にしたもの。
+# How the letters are set, as CSL names it; the words are that name with spaces for its dashes.
 style-form-case = { $case ->
     [lowercase] すべて小文字
     [uppercase] すべて大文字
@@ -345,13 +345,13 @@ style-form-case = { $case ->
 }
 style-form-raised = 上付き
 style-form-lowered = 下付き
-# 部分はこの語句の後に来る。
+# The part comes after these words.
 style-form-after = 「{ $text }」の後
-# 部分はこの語句の前に来る。
+# The part comes before these words.
 style-form-before = 「{ $text }」の前
 style-form-between = 間に「{ $text }」
 
-## 文献が属する作品の種類。CSL の名前で。
+## The kinds of work a reference is of, as CSL names them.
 
 style-type-book = 書籍
 style-type-chapter = 書籍の章
@@ -399,8 +399,8 @@ style-type-performance = 上演
 style-type-regulation = 規則
 style-type-hearing = 公聴会
 
-## 文献がもつもの。CSL の名前で。冠詞付きの形と、冠詞なしの形（.bare）。
-## .bare は文献のフィールドとして名指すときの形。日本語では二つは同じ。
+## What a reference has, as CSL names it: with its article, and without it
+## (.bare) as a field of a reference is named.
 
 style-variable-title = タイトル
     .bare = タイトル

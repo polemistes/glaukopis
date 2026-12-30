@@ -1,5 +1,5 @@
-# 中核がプロジェクトについて言うこと、日本語で。
-# locales/README.md を見よ。
+# What the core says of documents, in English.
+# See locales/README.md.
 
 core-projects-bad-id = 「{ $id }」はプロジェクトのIDではありません
 core-projects-needs-name = プロジェクトには名前が必要です。
@@ -12,17 +12,17 @@ core-projects-no-token = サーバーからトークンが返されませんで�
 core-projects-not-shared = このプロジェクトは共有されていません。
 core-projects-not-in-trash = それはごみ箱にあるプロジェクトではありません。
 core-projects-folder-in-itself = フォルダーをそれ自身の中に入れることはできません。
-# プロジェクトのページには「recent」と「list」の二つの形がある。別のものが求められた。
-# インターフェースが送ってきたものが、あるべき書き方になっていない。
+# The page of documents has two forms, "recent" and "list"; something else was asked for.
+# What the interface sent is not written as it should be.
 core-projects-not-base64 = base64ではありません：{ $error }
 
-## 見つからなかったもの。「見つかりません：」の後に表示される。
+## What was not found, shown after "not found: ".
 
 core-projects-the-project = プロジェクト
 core-projects-the-project-in-trash = ごみ箱のプロジェクト
 core-projects-the-folder = フォルダー
 
-## システムが拒んだときに行っていたこと。システムが言ったことの前に表示される。
+## What was being done when the system said no, shown before what it said.
 
 core-projects-reading = プロジェクトの読み込み
 core-projects-emptying-log = ログを空にする処理

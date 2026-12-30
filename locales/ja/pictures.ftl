@@ -1,4 +1,4 @@
-## The tools of pictures on the elements of a project (record 0147). Snippets says the same of its snippets in notebook.ftl.
+## The tools of pictures on the elements of a document (record 0147). Snippets says the same of its snippets in notebook.ftl.
 
 # Make text of it: the elements made of the words read in pictures.
 pictures-made-text = { $count ->
@@ -10,7 +10,7 @@ pictures-split-made = { $count ->
     [1] 新しい要素の下に1ページ作りました
    *[other] 新しい要素の下に{ $count }ページ作りました
 }
-# Without its details: the copy now shown.
+# Remove metadata: the copy now shown.
 pictures-without-details-done = 要素は{ $name }を表示しています
 # Make a PDF: elements that made no page.
 pictures-pdf-left-out = { $count ->

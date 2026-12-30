@@ -1,23 +1,23 @@
-# 中核がアプリケーションを使う人に言うこと（日本語）。
-# locales/README.md を見よ。
+# What the core says to the one who uses the application, in English.
+# See locales/README.md.
 
-## エラー。していたことの後に示される。
+## Errors, as they are shown after what was being done.
 
 error-parse = { $path }を読み取れませんでした：{ $message }
 error-not-found = 見つかりません：{ $what }
 
-## アプリケーションが連携するプログラム：Pandoc、Typst、Tesseract。
+## The programs the application works with: Pandoc, Typst, Tesseract.
 
 program-missing = { $program }がインストールされていないか、見つかりません
-# プログラムはあるが、Glaukopisに必要なものより古い。
+# A program that is there, but older than what Glaukopis needs.
 program-too-old = インストールされているのは{ $program } { $version }です。Glaukopisには{ $program } { $least }以降が必要です。
 program-failed = { $program }が失敗しました：{ $message }
-# 何も言わずに失敗したプログラムが何をしたと言われるか：status は「exit status: 1」。
+# What a program that failed without a word is said to have done: the status is "exit status: 1".
 program-ended = { $status }で終了しました
 program-stopped = { $program }を停止しました。
 
-## システムが拒んだときにしていたこと。システムが言ったことの前に示される：
-## 「/home/…/library.bibの読み込み: Permission denied」。
+## What was being done when the system said no, shown before what it said:
+## "reading /home/…/library.bib: Permission denied".
 
 io-reading = { $path }の読み込み
 io-writing = { $path }の書き込み
@@ -34,18 +34,18 @@ io-backing-up = { $path }のバックアップ
 io-setting-aside = { $path }の退避
 io-storing = { $path }の保存
 io-no-directory = { $path }には親フォルダーがありません
-# $most はメガバイト。
+# $most is in megabytes.
 io-too-large = { $path }は{ $most } MBを超えています。読み込めるのは{ $most } MBまでです
 io-not-an-archive = { $path }はzipアーカイブではありません：{ $error }
 
-## アプリケーション自身のファイルで、読み込めなかったもの：名前に時刻を
-## 加えて退避し、アプリケーションはそれなしで続ける。ウィンドウの下端に
-## 示される。
+## A file of the application's own that could not be read: it is set aside,
+## under its name with the time added, and the application goes on without
+## it. Shown at the foot of the window.
 
-# $path はファイルがあった場所。$aside は同じフォルダーでの今の名前。$cause はそのどこが悪かったか。
+# $path is where the file was; $aside the name it has now, in the same folder; $cause what was wrong with it.
 core-set-aside = { $path }を読み込めなかったため、同じフォルダーの{ $aside }に退避しました。Glaukopisはその内容なしで続けます。原因：{ $cause }
 
-## ネットワーク。「ネットワーク：」の後に示される。
+## The network.
 
 network-timeout = { $host }から時間内に応答がありませんでした
 network-host-not-found = { $host }が見つかりません。ネットワークに接続していますか？
@@ -53,33 +53,33 @@ network-unreachable = { $host }に接続できませんでした
 network-nothing-there = { $host }のそのアドレスには何もありません
 network-wait = { $host }から、しばらく待ってから再度問い合わせるよう求められました
 network-status = { $host }がエラーを返しました（{ $status }）
-# $most はメガバイト数。
+# $most is in megabytes.
 network-too-large = { $host }の応答が、Glaukopisが受け取れる量（{ $most } MB）を超えました
 network-tls = { $host }と安全な接続を確立できませんでした。その証明書がこのデバイスで信頼されていないか、プロキシやファイアウォールなど、間にあるものが妨げている可能性があります
 network-redirects = { $host }が、問い合わせをアドレスからアドレスへ転送した回数が多すぎます
 network-stalled = { $host }からの応答が途中で止まりました
 network-not-understood = { $host }の応答を理解できませんでした
-# それ以外の問題。それについて言われたことは実行ログにある。
+# What else went wrong; what was said of it is in the log of the run.
 network-failed = { $host }に問い合わせできませんでした。理由は実行ログにあります
-# 問い合わせの方式（GET や POST）で、アプリケーションが使わないもの。
+# A way of asking, GET or POST, that the application does not use.
 network-method = { $method }はここでは使わない要求方式です
 
-## アプリケーションを二度目に開いたとき。
+## When the application is opened a second time.
 
 core-in-use-title = Glaukopisはすでに開いています
 core-in-use = Glaukopisはすでに開いていて、{ $path }で作業しています。互いの書いたものを上書きしないよう、そこで作業できるのは一度に一つだけです。開いている方で続けてください。
 
-## アプリケーションが起動できないとき：そのデータを作ることも読むこともできない。
+## When the application cannot start: its data cannot be made or read.
 
 core-start-failed-title = Glaukopisを起動できませんでした
-# 何が問題だったかはコロンの後に示される：「/home/…/libraryの作成: Permission denied」。
+# What went wrong is given after the colon, as "creating /home/…/library: Permission denied".
 core-start-failed = Glaukopisを起動できませんでした。原因：{ $error }
-# core-start-failed の後に言う。実行ログを書き込めた場所。
+# Said after core-start-failed, where the log of the run could be written.
 core-start-failed-log = 起きたことの詳細は、実行ログ（{ $log }）にあります
 
-## Glaukopis自身の内部で問題が起きたとき。
+## When something goes wrong inside Glaukopis itself.
 
-# プログラムが自分について言ったことは、コロンの後に英語で示される。
+# What the program said of itself is given after the colon, in English.
 core-worker-panicked = Glaukopisの内部で問題が起き、行っていた処理は中止されました：{ $message }。詳しくは実行ログにあります。
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

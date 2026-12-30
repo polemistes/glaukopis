@@ -1,15 +1,15 @@
-# 中核がプロジェクトの完全な履歴について言うこと、日本語で。
-# locales/README.md を見よ。
+# What the core says of the full history of a document, in English.
+# See locales/README.md.
 
 core-history-not-history = { $path }はGlaukopisが保存した履歴ではありません。
-# 読み込んだものが、そのあいだに、保存や別のウィンドウによって変えられた。
+# What was read has been changed meanwhile, by a save or another window.
 core-history-changed = 読み込んだ後に履歴が変わりました。もう一度試してください。
 core-history-none = このプロジェクトは履歴を保存していません。
 
-## 見つからなかったもの。「見つかりません：」の後に表示される。
+## What was not found, shown after "not found: ".
 
 core-history-the-archive = アーカイブ
 
-## システムが拒んだときに行っていたこと。システムが言ったことの前に表示される。
+## What was being done when the system said no, shown before what it said.
 
 core-history-deleting = 履歴の削除

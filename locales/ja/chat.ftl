@@ -1,4 +1,4 @@
-# The chat of a shared project (record 0092): a tab of the document pane.
+# The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = チャット
 chat-between = マップとチャットの境
@@ -7,7 +7,7 @@ chat-none-detail = ここに書いたものは、プロジェクトを共有し�
 chat-write = メッセージを入力
 chat-send = 送信
 chat-someone = 誰か
-# Under the messages, where the project is not shared now: nothing can be written.
+# Under the messages, where the document is not shared now: nothing can be written.
 chat-not-shared = このプロジェクトは今は共有されていません。
 chat-message-menu = メッセージ
 chat-deleted = メッセージは削除されました

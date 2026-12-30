@@ -1,14 +1,14 @@
-# テキストの中の表：作り方、その道具、それについて決めること。
-# locales/README.md を参照。
+# Tables in the text: making them, their tools, and what can be said of them.
+# See locales/README.md.
 
-## 表とその大きさ。表のパネルと、ファイルの読み込みに出る。
+## A table and its size, as its panel and the reading of a file show them.
 
 tables-table = 表
 tables-size = { $rows }行、{ $columns }列
-# 読み込んだものの最初の数行だけを表示するときの大きさ。
+# The size, where only the first rows of what was read are shown.
 tables-size-shown = { tables-size }。最初の{ $shown }行を表示しています。
 
-## 表の上のバーと、そのセルのメニュー。
+## The bar over a table, and the menu on its cells.
 
 tables-row = 行
 tables-row-above = 上に行を追加
@@ -30,7 +30,7 @@ tables-right = 右
 tables-the-table = 表…
 tables-remove = 表を削除
 
-## 表全体について決めるパネル。
+## The panel of what can be said of a table as a whole.
 
 tables-width = 幅
 tables-width-needed = 必要に応じて
@@ -38,7 +38,7 @@ tables-width-half = 半分
 tables-width-three-quarters = 4分の3
 tables-width-whole = 全幅
 
-## 大きさを指定して作る表。
+## A table asked for by its size.
 
 tables-ask = 表の大きさ
 tables-ask-heading = 表
@@ -48,11 +48,11 @@ tables-ask-rows = 行
 tables-ask-columns = 列
 tables-ask-put = 挿入
 
-## ファイルからの表。
+## A table from a file.
 
 tables-from-file = ファイルからの表
 tables-sheet = シート
-# 名前のないファイルのシート。
+# A sheet of a file that has no name of its own.
 tables-sheet-number = シート{ $number }
 tables-first-rows = 最初の数行（このようになります）
 tables-caption = 表の説明
@@ -61,9 +61,9 @@ tables-header-row = 最初の行は見出し
 tables-header-column = 最初の列は見出し
 tables-numbers-right = 数値の列は右寄せにします。
 tables-put = テキストに挿入
-# コンピューターのファイルの中からファイルを選ぶ窓の題。
+# The title of the window in which a file is chosen among the files of the computer.
 tables-choose = 表
-# そこで選べるファイルの呼び名。
+# What the files that can be chosen there are called.
 tables-files = 表
 tables-unreadable = { $file }を表として読み込めませんでした
 tables-paste-rows = テキストには{ $rows }行あります。テキストの中の表は最大{ $most }行です。スプレッドシートではありません。何も貼り付けませんでした。
@@ -71,5 +71,4 @@ tables-paste-columns = テキストには{ $columns }列あります。テキス
 tables-cannot-stand = ここには表を置けません
 tables-drop-on-text = 表は、それが属するテキストの上にドロップしてください
 
-## ページにその語のための要素がないとき、スタイルシートが出す。
-
+## Shown by the stylesheet, where the page has no element for the words.

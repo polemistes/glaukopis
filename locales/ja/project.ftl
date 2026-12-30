@@ -1,16 +1,16 @@
-# プロジェクト：その表示、マップの上のバー、要素に対して行うこと、
-# そして文献と画像を表示する側のパネル。
+# A document: its view, the bar over it, what is done to elements, and
+# the panels at the side with the references and the pictures.
 
 project-list-unreadable = プロジェクトを読み込めませんでした
 
-## プロジェクトの表示
+## The view of a document
 
 project-open-failed = プロジェクトを開けませんでした
-# 理由がそれ以上わからないとき、上の文の下に表示する。
+# Shown under the words above when nothing more is known of why.
 project-open-failed-detail = プロジェクトを開けませんでした。
-# Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
+# Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = このプロジェクトは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
-# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+# Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = 以前のバージョンのプロジェクト
 project-shaping-message = { $count ->
     [1] 以前のバージョンのGlaukopisで作られたプロジェクトが1件あります。これからこのバージョン用に変換します。変換前のものは、そのプロジェクトの「以前のバージョン」に残ります。
@@ -18,15 +18,10 @@ project-shaping-message = { $count ->
 }
 project-shaping-convert = 変換
 project-shaping-quit = 終了
-# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+# Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
 project-shaping-looking = プロジェクトを確認しています
-# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+# Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = プロジェクトを変換しています：{ $done } / { $count }
-# Said after the start where a project made by an earlier version could not be read or converted.
-project-shaped-failed = { $count ->
-    [1] 以前のバージョンのGlaukopisで作られたプロジェクト1件を更新できませんでした。次回の起動時にもう一度試します。
-   *[other] 以前のバージョンのGlaukopisで作られたプロジェクト{ $count }件を更新できませんでした。次回の起動時にもう一度試します。
-}
 project-fetching = プロジェクトを取得しています
 project-fetching-on-the-way = サーバーから取得しています。
 project-not-saved = 未保存
@@ -36,7 +31,7 @@ project-diagram = ダイアグラム
 project-text = テキスト
 project-one-at-a-time = 一つだけ表示
 project-side-by-side = 分割表示
-# 「分割表示」ボタンのメニュー：もう一方の側に何を表示するか。
+# The menu of the Split view button: what the second side shows.
 project-beside-this = この要素を、ダイアグラムとテキストで
 project-beside-element = 別の要素…
 project-beside-project = 別のプロジェクト…
@@ -51,7 +46,7 @@ project-between-maps = 二つのマップの境
 project-between-pictures = 側と画像の境
 project-between-references = 側と文書ペインの境
 
-## 相手の側から共有が終わったとき
+## When the sharing ends from the other side
 
 project-unshared = プロジェクトはもう共有されていません
 project-unshared-this = このプロジェクトはもう共有されていません
@@ -62,33 +57,33 @@ project-unshared-kept = 共有した人がサーバーから削除しました�
 project-left-out-kept = プロジェクトは今のまま手元に残り、一人で作業を続けられます。これ以降にほかの人が書いたものは届きません。
 project-understood = 了解
 
-## プロジェクトにドロップしたファイル
+## Files dropped on the document
 
 project-drop-picture = 画像は、それが属する要素の上にドロップしてください
 project-cited-in = { $count ->
     [1] 文献を「{ $name }」で引用しました
    *[other] 文献{ $count }件を「{ $name }」で引用しました
 }
-# 上と同じ。要素に名前がないとき。
+# As above, where the element has no name.
 project-cited-in-element = { $count ->
     [1] 文献を「要素」で引用しました
    *[other] 文献{ $count }件を「要素」で引用しました
 }
 
-## マップの上のバー：現在の位置と、表示中の要素に対して行うこと
+## The bar over a document: where one is, and what is done with the element in view
 
-# 名前のない要素の名前。
+# The name of an element that has none.
 project-untitled = 無題
 project-where = 現在の位置
-# 側の上のパスで、表示中の要素の親を示す項目のツールチップ。
+# The tooltip of the crumb of the parent of the element in view, in the path over a side.
 project-up-hint = 「{ $name }」へ上がる · Alt+Shift+↑
-# ダイアグラムとテキストで、表示中の要素の脇にある小さな丸いボタン：その上の要素へ上がる。
+# Up to the element over the one in view: the arrow before the path over a side, the item in the menu of the element in view, and the small round button by it in the diagram.
 project-leave-map = 「{ $name }」へ上がる
-# 最初のペインで、プロジェクト自体の名前の前にあるフクロウ：すべてのプロジェクトへ上がる。
-# プロジェクトの印を読み上げるときの言葉。共有されているとき。
+# The owl before the name of the document itself, in the first pane: up to all the documents.
+# The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }、自分が共有
 project-badge-joined = { $name }、参加中
-# あるプロジェクトの要素をドラッグしてもう一方のペインの上に来たとき、そのペインの上に表示する。
+# Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = 「{ $name }」にコピー
 project-move-to-project = 「{ $name }」に移動
 project-document-into = ここに文書を取り込む…
@@ -101,7 +96,7 @@ project-other-projects = ほかのプロジェクト
 project-send-failed = 「{ $project }」に書き込めませんでした。こちらでは何も変更していません。
 project-send-no-element = その要素はもうそのプロジェクトにありません。
 
-## ダイアグラムとテキストで要素に対して行うこと
+## What is done to elements, in the diagram and in the text
 
 project-write-text = テキストを書く
 project-associate = 関連付ける…
@@ -111,19 +106,19 @@ project-printed = 見出しとしての名前
 project-printed-usual = 文書のとおり
 project-printed-yes = 印刷する
 project-printed-no = 印刷しない
-# 要素を、プロジェクト自体へ、そのツリーの一つへ、または別のプロジェクトへコピーまたは移動する。
+# Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = コピー先
 project-cut = 切り取り
 project-join = 結合
 project-joined = { $count }個の要素を結合しました
 project-cut-not-removed = 切り取ったものを貼り付けましたが、元のプロジェクトから取り除けませんでした
 project-copy = コピー
-# コピーしたものを、メニューの要素の下に貼り付ける。
+# Pasting what was copied under the element the menu is of.
 project-paste-under = この下に貼り付け
 project-move-to = 移動先
-# プロジェクトのツリーを表示するダイアログを開き、要素の行き先を選ぶ：「コピー先」と「移動先」の最初の項目。
+# Opening a dialog with the tree of the document, to choose where the elements go: first in Copy to and Move to.
 project-choose-where = 場所を選択…
-# 要素のコピー先を選ぶダイアログの題：コピーするものの名前、またはその数。
+# The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
     [1] 「{ $name }」のコピー先
    *[other] 要素{ $count }個のコピー先
@@ -132,18 +127,18 @@ project-pick-move-title = { $count ->
     [1] 「{ $name }」の移動先
    *[other] 要素{ $count }個の移動先
 }
-# ダイアログのボタン。選んだ要素に対して何をするかを言う。
+# The buttons of the dialog, saying what will be done with the element chosen.
 project-pick-copy = ここにコピー
 project-pick-move = ここに移動
 project-pick-find = 名前で要素を探す
 project-pick-none = その名前の要素はありません
-# ポインターを重ねたとき、その要素を選べない理由。
+# Why an element cannot be chosen, when it is hovered.
 project-pick-itself = 要素を、それ自身やその下にあるものの中には入れられません
 project-tidy-branch = この枝を整理
 project-place-automatically = 自動で配置
 project-itself-stays = プロジェクト自体は残ります
 project-itself-stays-detail = プロジェクトはプロジェクト一覧から削除します。
-# 一つの要素を、その下にあった要素とともに削除した。
+# One element was deleted, with the elements that were under it.
 project-deleted = { $under ->
     [0] 「{ $name }」を削除しました
    *[other] 「{ $name }」を、その下の要素{ $under }個とともに削除しました
@@ -151,14 +146,14 @@ project-deleted = { $under ->
 project-deleted-many = 要素{ $count }個を削除しました
 
 project-delete-busy-title = ここで書いている人がいます
-# $names：削除されるところにいる人たち。列挙したもの。
+# $names: those who are at what would be deleted, as a list.
 project-delete-busy-message = { $count ->
     [1] { $names }が
    *[other] { $names }の{ $count }人が
 }、削除されるところで作業しています。今そこで書かれているものは一緒に失われ、元に戻せません。
 project-delete-busy-confirm = それでも削除
 
-## 書くために開いた要素と、ポインターを重ねたときの表示
+## An element, open for writing, and as it is shown when the pointer rests on it
 
 project-element = 要素
 project-name-placeholder = 名前
@@ -167,11 +162,11 @@ project-words = { $count }語
 project-read-on = ダブルクリックで続きを読む
 project-left-out-of-document = 文書から除外
 
-## 側のパネル：文献と画像
+## The panels at the side: the references and the pictures
 
-# The two choices of the references: those the project cites anywhere in it, or every one of the library.
+# The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = 引用済み
-# The two choices of the images: those the figures of the project show, or every one of the library.
+# The two choices of the images: those the texts of the document show, or every one of the library.
 project-pictures-used = 使用中
 # The second choice of both lists.
 project-all = すべて
@@ -188,7 +183,7 @@ project-no-references-hint = 書きながら引用した文献がここに一覧
 project-cited-in-heading = 引用箇所
 project-not-cited = このプロジェクトでは引用されていません。
 project-references-drag = 文献をテキストの中にドラッグするとそこで引用し、要素の上にドラッグするとそのテキストの末尾で引用します。
-# 数は、プロジェクトが引用している文献のうち、ライブラリにないもの。
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = このプロジェクトの{ $count }件はライブラリにありません。
 project-open-picture = 開く…
 project-put-into-text = テキストに入れる
@@ -197,17 +192,19 @@ project-which-pictures = 表示する画像
 project-search-pictures = 画像を検索
 project-a-picture = 画像
 project-not-on-computer = このコンピューターにはありません
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = まだ何も書かれていません
 project-no-pictures = まだ画像はありません
 project-no-pictures-hint = プロジェクトの図に使われている画像がここに一覧されます。ライブラリのどの画像も「すべて」で見られます。
 project-pictures-drag = 画像をテキストの中にドラッグするとそこで図になり、要素の上にドラッグするとそのテキストの末尾に入ります。
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = このプロジェクトの{ $count }枚はこのコンピューターにありません。
 
-## ダイアグラムとテキストに共通
+## Shared by the diagram and the text
 
-# 単独で示す要素の数。ドラッグしているものを表すラベル。
+# A count of elements that stands alone, as a label of what is dragged.
 project-elements = 要素{ $count }個
-# 共有プロジェクトで作業するほかの人の一人が、ある要素にいる。
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name }がここにいます
 project-link-placeholder = どう関係しているか
 project-link-label = 関連付けのラベル
@@ -220,7 +217,7 @@ project-link-arrow-both = 両方向
 project-link-colour = 色
 project-link-colour-none = 色なし
 
-## コピーとその原本。
+## A copy and its original.
 copy-title = コピーとその原本
 copy-from = 「{ $name }」からコピー
 copy-original-changed = コピーしてから、または前回確認してから、原本が変わっています。
@@ -239,28 +236,28 @@ copy-compare = 原本と比較…
 copy-copied-from = 「{ $name }」からコピー
 copy-copied-from-changed = 「{ $name }」からコピー（その後に変更あり）
 
-## 要素の執筆がどこまで進んだか。書き手が言うとおりに。
+## How far the writing of an element has come, as its writer says.
 status = 状態
 status-idea = アイデア
 status-draft = 下書き
 status-done = 完了
 status-none = 状態なし
-# 要素の状態を表示するところで：「下書き · 340語」。
+# Of an element, where its status is shown: "Draft · 340 words".
 status-of = { $status } · { $count }語
 status-count-idea = アイデア{ $count }個
 status-count-draft = 下書き{ $count }個
 status-count-done = 完了{ $count }個
-# マップの中の、下書きと完了したものの語数。
+# The words of the drafts and of what is done, in a document.
 status-words-written = 執筆済み{ $count }語
 status-progress = マップの進み具合
 
-## 各側の上のパスと、側（一覧、パス、閉じたときのままのウィンドウの第4段階）
-# パスの先頭の山形の印。すべてのプロジェクトのメニューを開く。
-# 欄に収まらない長いパスの中の「…」の項目。そのメニューに、隠れた項目がある。
+## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
+# The chevron at the start of a path, which opens the menu of all documents.
+# The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = パスの続き
 project-switch-sides = 左右を入れ替える
 
-## 側、ペイン、バーの第3段階（エージェント「bars」）
+## Stage 3 of the sides, the panes and the bars (agent "bars")
 project-bar-document = 文書
 project-badge-offline = サーバーに接続できません
 project-badge-refused = サーバーが最新の変更を受け付けません
@@ -272,29 +269,30 @@ project-bar-export = 書き出す…
 # Told at once when a document is printed with the typesetting pane closed, while the pages are set.
 project-print-setting = ページを組版しています…
 
-## 言葉を減らす、第2段階（エージェント「chrome」）
+## Fewer words, stage 2 (agent "chrome")
 
 project-add-child = 子要素を追加
 project-add-sibling = 同じ階層に要素を追加
 project-delete-promote = 削除して下位要素を一段上げる
 project-delete-with = 下位要素ごと削除
 
-## 側に表示したファイル（2026-10-26）。
+## A file shown in a side of the window (2026-10-26).
 
 project-show-file = ファイルを表示
-# 作品に複数のファイルがあるところ：それぞれに一項目、名前で。
+# Where a work has several files: one item for each, by its name.
 project-show-file-named = 「{ $name }」を表示
-# フォーカスのある側がファイルを表示しているあいだ、文書ペインの上に：文書はもう一方の側のもの。
+# Over the document pane while the side that has the focus shows a file: the document is that of the other side.
 project-document-of-other = もう一方の側の文書
 
+# One place for files (ADR 0070): what the list of all the images says where there are none.
 project-library-no-images = ライブラリに画像はありません
 project-library-no-images-hint = ファイルから画像を追加するか、テキストにドロップしてください。
 
-# タブを開く（docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md）。
+# The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = プロジェクトのタブ
 
-# The element marked as the document (docs/plans/the-document-marked-in-the-tree.md).
-# In the menu of an element; checked on the element that is the document, where choosing it takes the mark off.
+# An element that is typeset by itself, with pages of its own.
+# In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
 project-make-document = これを文書にする
-# The sign of the element marked as the document, in the path, the list and the head of the typesetting pane.
+# The sign of such an element, in the path, the list and the diagram.
 project-the-document = 文書
