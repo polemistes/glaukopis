@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Contient des notices du catalogue de bibliothèque de 
 core-lookup-crossref-for-book = Crossref, pour le livre
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } et { $last }
 core-lookup-unreadable = { $service } a répondu quelque chose qui n’a pas pu être lu
 core-lookup-not-preprints = { $service } a répondu quelque chose qui n’est pas une liste de prépublications
 core-lookup-not-articles = { $service } a répondu quelque chose qui n’est pas une liste d’articles
@@ -44,8 +47,8 @@ core-lookup-book-not-fetched = Ce que Crossref a sur le livre n’a pas pu être
 core-lookup-chapter-author = Crossref ne nomme pas d’auteur pour le chapitre. L’auteur du livre a été entré comme son auteur.
 core-lookup-chapter-not-found = Le chapitre n’a pas été trouvé parmi les parties du livre dans ce que Crossref en a : ses pages et ses auteurs n’en ont pas été pris.
 core-lookup-group-name = « { $name } » était donné comme le nom d’une personne, « { $family }, { $given } », et a été pris comme le nom d’un groupe.
-core-lookup-kind-none = La notice ne dit pas de quel type de publication il s’agit. Elle a été entrée comme « misc » : choisissez le bon type.
-core-lookup-kind = La notice appelle le type de publication « { $kind } ». Elle a été entrée comme « misc » : choisissez le bon type.
+core-lookup-kind-none = La notice n’a pas de type de publication. Elle a été entrée comme « misc » : choisissez le bon type.
+core-lookup-kind = Le type de publication de la notice est « { $kind } ». Elle a été entrée comme « misc » : choisissez le bon type.
 core-lookup-publisher-capitals = L’éditeur était en capitales, « { $publisher } », et a été écrit « { $mended } ».
 core-lookup-no-creators = La notice ne nomme ni auteur ni directeur de publication.
 core-lookup-title-capitals = Le titre était en capitales et a été mis en minuscules : vérifiez que les noms ont leur majuscule.

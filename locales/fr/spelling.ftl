@@ -2,12 +2,12 @@
 
 ## The menu of a misspelt word.
 
-spelling-looking = Recherche de ce que ce pourrait être…
-spelling-no-suggestions = Rien de semblable dans le dictionnaire
+spelling-looking = Recherche de suggestions…
+spelling-no-suggestions = Aucune suggestion
 spelling-add-word = Ajouter à mes mots
-spelling-ignore = Ignorer dans ce projet
+spelling-ignore = Ignorer dans ce document
 spelling-add-failed = Le mot n’a pas pu être ajouté
-spelling-suggest-failed = Ce qu’il pourrait être n’a pas pu être cherché
+spelling-suggest-failed = Les suggestions n’ont pas pu être trouvées
 
 ## What the menu says where there is no misspelt word (F7).
 
@@ -32,9 +32,16 @@ spelling-dictionaries-none = Aucun pour l’instant : importez-en un ci-dessou
 spelling-source-application = Fourni avec Glaukopis
 spelling-source-imported = Importé
 spelling-source-system = Système
-spelling-source-own = Mis là par vous
+spelling-source-own = Le vôtre
 spelling-own-words-none = Vous n’avez ajouté aucun mot.
+spelling-words-manage = Gérer les mots ajoutés et ignorés
+spelling-words-title = Mots ajoutés et ignorés
+# Over the names of the documents in which words are ignored, in the list where a language is chosen.
+spelling-ignored-in = Ignorés dans
+spelling-ignored-none = Aucun mot n’est ignoré dans le document.
 spelling-words-language-label = Langue
+# The same, where the documents in which words are ignored can be chosen too.
+spelling-words-choice-label = Langue ou document
 # A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Un mot à ajouter

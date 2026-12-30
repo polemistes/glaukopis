@@ -1,19 +1,19 @@
 # The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Discussion
-chat-between = Entre la carte et la discussion
+chat-between = Entre le document et la discussion
 chat-none = Pas encore de messages
-chat-none-detail = Ce qui est écrit ici est vu par tous ceux qui partagent le projet, et gardé avec lui. Cela ne fait jamais partie du texte.
+chat-none-detail = Ce qui est écrit ici est vu par tous ceux qui partagent le document, et gardé avec lui. Cela ne fait jamais partie du texte.
 chat-write = Écrivez un message
 chat-send = Envoyer
 chat-someone = Quelqu’un
 # Under the messages, where the document is not shared now: nothing can be written.
-chat-not-shared = Le projet n’est pas partagé en ce moment.
+chat-not-shared = Le document n’est pas partagé en ce moment.
 chat-message-menu = Message
 chat-deleted = Le message a été supprimé
 chat-delete-all = Supprimer la conversation
 chat-delete-all-title = Supprimer la conversation ?
-chat-delete-all-message = Tous les messages de la discussion de ce projet sont supprimés. Cela ne peut pas être annulé.
+chat-delete-all-message = Tous les messages de la discussion de ce document sont supprimés. Cela ne peut pas être annulé.
 # A message of another that arrived: their name and its first words.
 chat-said = { $name } : { $words }
 chat-arrived = { $count ->
@@ -33,9 +33,9 @@ chat-edit = Modifier
 chat-edited = modifié
 # Over the field, while an answer is written: $name wrote the message answered.
 chat-answering = Réponse à { $name }
-chat-editing = Modification d’un message
+chat-editing = Modification du message
 # In the place of a message that was deleted, over its answers.
-chat-gone = Un message qui a été supprimé
+chat-gone = Message supprimé
 # $names: those who have read a message, as a list.
 chat-read-by = Lu par { $names }
 # The button over the foot of the list that leads to new messages not yet seen.

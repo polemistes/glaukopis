@@ -7,7 +7,7 @@ timeline-axis = Axe
 timeline-axis-dates = Dates
 timeline-axis-units = Unités à vous
 timeline-dates-hint = Des années, avec BC ou BCE au besoin (la forme « av. J.-C. » n’est pas encore lue) : 431 BC, c. 480 BCE, 1453-05, 1453-05-29, 5th century BC.
-timeline-unit = Comment l’unité s’appelle
+timeline-unit = Nom de l’unité
 timeline-units-hint = Les temps sont des nombres de l’unité : Année 12, Jour 3, ou simplement 12. Ils peuvent être négatifs.
 timeline-lanes = Couloirs
 timeline-lanes-given = Chaque enfant de l’élément affiché est un couloir, jusqu’à ce que vous choisissiez. Un couloir contient ce qui est placé dans sa branche ; son propre placement, s’il en a un, est l’étendue du couloir.
@@ -20,15 +20,15 @@ timeline-each-child = { $count ->
    *[other] Chacun des { $count } enfants, un couloir
 }
 timeline-no-branches = L’élément affiché n’a encore rien dessous.
-timeline-lanes-by-kind = Couloirs par type
-timeline-lanes-by-kind-hint = Chaque élément d’un type a son couloir : chaque personnage, chaque lieu.
+timeline-lanes-by-kind = Couloirs par étiquette
+timeline-lanes-by-kind-hint = Les éléments qui ont la même étiquette ont leur propre couloir : chaque personnage, chaque lieu.
 timeline-each-of-kind = Chacun un couloir
-timeline-chronology = Ajouter une chronologie à la carte
+timeline-chronology = Ajouter une chronologie au document
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Quand
 timeline-chronology-what = Quoi
-timeline-chronology-made = Une chronologie a été ajoutée à la carte
-timeline-elsewhere = Ailleurs dans la carte
+timeline-chronology-made = Une chronologie a été ajoutée au document
+timeline-elsewhere = Ailleurs dans le document
 timeline-elsewhere-chosen = Les couloirs sont choisis : ce qui n’est dans aucun d’eux se place ici. Appuyez pour choisir les couloirs de nouveau.
 timeline-ordered = Dans l’ordre, sans dates
 timeline-unplaced = { $count ->
@@ -40,11 +40,11 @@ timeline-contradiction = ne peut pas être là où il dit être
 # Dragging what is placed, and placing what is not.
 timeline-moving = Déplacer en glissant
 timeline-without = Éléments sans temps
-timeline-waiting-hint = Ne dit encore rien de son temps : appuyez dessus pour dire quand c’est, ou glissez-le le long du couloir pour le placer
+timeline-waiting-hint = Pas de datation
 timeline-unknown = renvoie à ce qui n’est pas placé, ou à un temps qui ne peut pas être lu
 
 ## Saying when an element is
-when-clear = Ne plus le dire
+when-clear = Retirer la datation
 when-kind = À un moment, ou sur une période
 when-point = À un moment
 when-span = Sur une période

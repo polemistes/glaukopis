@@ -2,39 +2,39 @@
 
 ## Before the document is shared
 
-sharing-share-title = Partager ce projet
-sharing-lead = D’autres pourront alors travailler au projet avec vous, en même temps, par un serveur. Il reste aussi sur votre ordinateur, et peut être travaillé sans le serveur.
+sharing-share-title = Partager ce document
+sharing-lead = D’autres pourront alors travailler au document avec vous, en même temps, par un serveur. Il reste aussi sur votre ordinateur, et peut être travaillé sans le serveur.
 sharing-server = Serveur
 sharing-unreachable = Le serveur n’a pas pu être joint.
 sharing-unencrypted = Ce qui est envoyé à ce serveur n’est pas chiffré en chemin. Utilisez-le sur un réseau de confiance.
 sharing-password = Mot de passe du serveur
-sharing-password-hint = Demandé à ceux qui partagent des projets par lui. Ceux que vous invitez n’en ont pas besoin.
+sharing-password-hint = Demandé à ceux qui partagent des documents par lui. Ceux que vous invitez n’en ont pas besoin.
 sharing-your-name = Votre nom
-sharing-your-name-hint = Montré à ceux avec qui vous partagez le projet.
+sharing-your-name-hint = Montré à ceux avec qui vous partagez le document.
 sharing-share = Partager
 sharing-sharing = Partage…
-sharing-share-failed = Le projet n’a pas pu être partagé.
+sharing-share-failed = Le document n’a pas pu être partagé.
 
 ## While it is shared
 
-sharing-shared-title = Projet partagé
+sharing-shared-title = Document partagé
 # Under the title: the server the document is shared through.
 sharing-through = Par { $server }
 sharing-connected = Connecté. Ce qui est écrit est aussitôt chez les autres.
 sharing-connecting = Connexion…
 sharing-offline = Le serveur ne peut pas être joint. Ce que vous écrivez est gardé ici, et transmis dès que possible.
-sharing-too-large = Le serveur n’accepte pas les dernières modifications : avec elles, le projet serait plus gros que ce qu’il garde. Elles sont gardées ici. La personne qui tient le serveur peut permettre des projets plus gros.
+sharing-too-large = Le serveur n’accepte pas les dernières modifications : avec elles, le document serait plus gros que ce qu’il garde. Elles sont gardées ici. La personne qui tient le serveur peut permettre des documents plus gros.
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
-sharing-later = Quelqu’un a écrit dans ce projet avec une version plus récente de Glaukopis. Mettez Glaukopis à jour pour y travailler avec les autres. Ce que vous écrivez est gardé ici, et transmis une fois la mise à jour faite.
+sharing-later = Quelqu’un a écrit dans ce document avec une version plus récente de Glaukopis. Mettez Glaukopis à jour pour y travailler avec les autres. Ce que vous écrivez est gardé ici, et transmis une fois la mise à jour faite.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Écrit avec une version plus récente
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
-sharing-whence = Inclure la provenance des choses
-sharing-whence-on-title = Inclure la provenance des choses ?
+sharing-whence = Inclure les sources et les métadonnées
+sharing-whence-on-title = Inclure les sources et les métadonnées ?
 sharing-whence-on = Les autres verront d’où chaque élément vient et ce qu’on en sait.
 sharing-whence-on-confirm = Inclure
-sharing-whence-off-title = Laisser de côté la provenance des choses ?
-sharing-whence-off = Elle est retirée du projet et gardée sur cet ordinateur. Ce que les autres ont déjà reçu n’est pas repris.
+sharing-whence-off-title = Laisser de côté les sources et les métadonnées ?
+sharing-whence-off = Elles sont retirées du document et gardées sur cet ordinateur. Ce que les autres ont déjà reçu n’est pas repris.
 sharing-whence-off-confirm = Laisser de côté
 
 ## Invitations
@@ -90,11 +90,11 @@ sharing-withdraw-failed = L’invitation n’a pas pu être retirée
 
 ## Who has the document
 
-sharing-who = Qui a le projet
+sharing-who = Membres
 sharing-list-unreachable = La liste est chez le serveur, qui ne peut pas être joint.
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = Propriétaire
-sharing-the-owner = La personne qui le partage
+sharing-the-owner = Propriétaire
 sharing-you = { $name } (vous)
 sharing-here = Ici en ce moment
 sharing-not-here = Pas ici en ce moment
@@ -103,7 +103,7 @@ sharing-last-here = Dernière présence : { $ago }
 sharing-remove-member = Retirer { $name }
 sharing-none-joined = Personne n’a encore rejoint le projet.
 sharing-remove-title = Retirer { $name } ?
-sharing-remove-message = { $name } garde le projet tel qu’il est maintenant, et ne reçoit plus ce qui est écrit après cela.
+sharing-remove-message = { $name } garde le document tel qu’il est maintenant, et ne reçoit plus ce qui est écrit après cela.
 sharing-remove-failed = { $name } n’a pas pu être retiré
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Le propriétaire
@@ -115,27 +115,27 @@ sharing-is-here = { $name } est là
 ## Ending the sharing
 
 sharing-stop = Cesser de partager
-sharing-stop-title = Cesser de partager ce projet ?
-sharing-stop-message = Le projet est retiré du serveur. Vous et tous ceux avec qui vous l’avez partagé le gardez tel qu’il est maintenant, chacun de son côté.
-sharing-stopped = Le projet n’est plus partagé
+sharing-stop-title = Cesser de partager ce document ?
+sharing-stop-message = Le document est retiré du serveur. Vous et tous ceux avec qui vous l’avez partagé le gardez tel qu’il est maintenant, chacun de son côté.
+sharing-stopped = Le document n’est plus partagé
 sharing-leave = Quitter
-sharing-leave-project = Quitter le projet
-sharing-leave-title = Quitter ce projet ?
-sharing-leave-message = Vous gardez le projet tel qu’il est maintenant. Vous ne recevez plus ce que les autres écrivent, ni eux ce que vous écrivez.
-sharing-left = Vous avez quitté le projet
+sharing-leave-project = Quitter le document
+sharing-leave-title = Quitter ce document ?
+sharing-leave-message = Vous gardez le document tel qu’il est maintenant. Vous ne recevez plus ce que les autres écrivent, ni eux ce que vous écrivez.
+sharing-left = Vous avez quitté le document
 sharing-untold-title = Le serveur n’a pas pu être prévenu
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error } Vous pouvez tout de même mettre fin au partage sur cet ordinateur ; le projet reste alors sur le serveur jusqu’à ce qu’il puisse être prévenu.
+sharing-untold-message = Vous pouvez tout de même mettre fin au partage sur cet ordinateur ; le document reste alors sur le serveur jusqu’à ce qu’il puisse être prévenu. { $error }
 sharing-end-here = Y mettre fin ici
 sharing-keep = Continuer à partager
 sharing-end-failed = Le partage n’a pas pu prendre fin
 
 ## Joining a shared document
 
-sharing-join-title = Rejoindre un projet partagé
+sharing-join-title = Rejoindre un document partagé
 sharing-join-about = Avec le serveur et le code que vous avez reçus
 sharing-code = Code
-sharing-your-name-join-hint = Montré aux autres dans le projet.
+sharing-your-name-join-hint = Montré aux autres dans le document.
 sharing-join = Rejoindre
 sharing-joining = Connexion…
 sharing-failed = Cela n’a pas marché.

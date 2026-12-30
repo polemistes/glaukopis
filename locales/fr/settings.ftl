@@ -8,7 +8,7 @@ settings-error-fonts = Les polices de cet ordinateur n’ont pas pu être énum�
 settings-error-templates = Les types de document n’ont pas pu être énumérés
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = Les réglages n’ont pas pu être lus, et sont mis de côté sous le nom { $path } ; les réglages par défaut sont utilisés
-settings-set-aside-person = Les réglages n’ont pas pu être lus, et sont mis de côté sous le nom { $path } ; les réglages par défaut sont utilisés, et cet appareil est une nouvelle personne dans l’historique des projets
+settings-set-aside-person = Les réglages n’ont pas pu être lus, et sont mis de côté sous le nom { $path } ; les réglages par défaut sont utilisés, et cet appareil est une nouvelle personne dans l’historique des documents
 
 ## Appearance
 
@@ -24,11 +24,11 @@ settings-own = Vos propres couleurs
 settings-own-paper = Papier
 settings-own-ink = Encre
 settings-own-accent = Accent
-settings-own-gold = Seconde voix
+settings-own-gold = Second accent
 settings-own-begin = Partir de
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Difficile à lire : l’encre est à { $ink } pour 1 sur le papier et l’accent à { $accent } pour 1 ; 4,5 et 3 ou plus se lisent bien.
-settings-text-size = Taille de votre texte dans l’éditeur
+settings-text-size = Taille du texte de l’éditeur
 settings-editor-font = Police de l’éditeur
 settings-editor-font-default = Comme l’interface (Literata)
 # How the text of a document shows how deep each element stands: on the screen only.
@@ -36,7 +36,7 @@ settings-editor-font-default = Comme l’interface (Literata)
 settings-text-depth = Structure du document
 settings-text-depth-numbers = Numéros
 settings-text-depth-dots = Points
-settings-text-depth-indent = En retrait, avec des lignes
+settings-text-depth-indent = En retrait
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Numéros des titres
 settings-heading-numbers-printed = Tels que le document les imprime
@@ -86,8 +86,8 @@ settings-program-old = Plus ancien que ce dont Glaukopis a besoin : { $least }
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = Le { $program } trouvé a besoin de macOS { $least } ou plus récent.
 # The field for the path to a program, and the title of the dialog that chooses it.
-settings-program-where = Où est { $program }
-settings-program-found-by-itself = Trouvé de lui-même
+settings-program-where = Emplacement de { $program }
+settings-program-found-by-itself = Trouvé automatiquement
 settings-look-again = Chercher de nouveau
 settings-error-programs = Les programmes n’ont pas pu être cherchés
 
@@ -95,7 +95,7 @@ settings-error-programs = Les programmes n’ont pas pu être cherchés
 
 settings-about = À propos
 settings-licence = Logiciel libre sous la GNU General Public License, version 3 ou ultérieure. Il est fourni sans garantie.
-settings-data = Où tout est gardé
+settings-data = Dossier des données
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = Me prévenir quand une nouvelle version est sortie
 settings-new-versions-on = Activé
@@ -121,7 +121,7 @@ settings-logs = Le journal
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = Vue par défaut des nouveaux projets
+settings-default-view = Vue par défaut des nouveaux documents
 settings-default-type = Type de document par défaut
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
@@ -136,9 +136,12 @@ settings-data-move-button = Déplacer
 settings-data-use-button = Utiliser
 settings-data-copying = Copie… { $done } sur { $count } fichiers
 settings-data-failed = Le dossier n’a pas pu être changé
+
+# The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
+settings-inbox = Boîte de réception
 settings-inbox-prefix = Les noms commencent par
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = Les images découpées sont gardées en
+settings-inbox-images = Format d’image
 settings-inbox-quality = Qualité
 
 settings-firefox-set-up = Firefox est configuré

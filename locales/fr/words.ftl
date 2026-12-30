@@ -2,15 +2,15 @@
 # mended in Glaukopis, and written back as Fluent files (ADR 0034). In the
 # settings of languages, and over such a document. See locales/README.md.
 
-words-title = Créer un projet de traduction des chaînes de Glaukopis
+words-title = Créer un document de traduction des chaînes de Glaukopis
 words-hint = Pour les traducteurs de l’interface de Glaukopis. Chacun peut aussi s’en servir pour changer les chaînes de l’interface dans la langue de son choix, dans sa propre installation de Glaukopis.
 words-language = Langue
-words-make = Créer le projet
+words-make = Créer le document
 words-making = Création…
-words-make-failed = Le projet de mots n’a pas pu être créé
+words-make-failed = Le document de mots n’a pas pu être créé
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Mots : { $language }
-words-not-a-project = Ce projet ne contient aucun mot de Glaukopis.
+words-not-a-project = Ce document ne contient aucun mot de Glaukopis.
 words-bar = Les mots de Glaukopis pour « { $language } ». Changez les mots sous l’anglais ; ce que vous changez est réécrit en fichiers Fluent.
 words-write = Écrire en fichiers Fluent…
 words-writing = Écriture…
@@ -36,8 +36,8 @@ words-written = { $count ->
     }.
 }
 words-result-title = Les mots écrits
-words-conflicts = Changés dans les fichiers depuis la création du projet, et laissés tels que les fichiers les ont
-words-refused = Non écrits, à corriger dans le projet
+words-conflicts = Changés dans les fichiers depuis la création du document, et laissés tels que les fichiers les ont
+words-refused = Non écrits, à corriger dans le document
 # $detail says more: the variables it has and must have, the plural forms it lacks.
 words-refused-fluent = ce n’est pas du Fluent correct : { $detail }
 words-refused-variables = ses variables ne sont pas celles de l’anglais : { $detail }
@@ -61,11 +61,11 @@ words-used = { $count ->
    *[other] { $count } messages sont désormais en usage.
 }
 words-used-title = Les mots mis en usage
-words-used-refused = Non mis en usage, à corriger dans le projet
+words-used-refused = Non mis en usage, à corriger dans le document
 # $languages are the names of the languages: "English, Norwegian Bokmål".
 words-own-in-use = Des mots que vous avez changés sont en usage, à la place de ceux fournis avec Glaukopis, pour { $languages }.
 words-own-remove = Les retirer
 words-own-remove-title = Retirer les mots que vous avez changés ?
-words-own-remove-message = Les mots que vous avez mis en usage pour { $languages } sont retirés, et ceux fournis avec Glaukopis sont de nouveau utilisés. Les projets de mots sont gardés.
+words-own-remove-message = Les mots que vous avez mis en usage pour { $languages } sont retirés, et ceux fournis avec Glaukopis sont de nouveau utilisés. Les documents de mots sont gardés.
 words-own-removed = Les mots fournis avec Glaukopis sont de nouveau utilisés.
 words-own-remove-failed = Les mots que vous avez changés n’ont pas pu être retirés

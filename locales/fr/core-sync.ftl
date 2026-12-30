@@ -24,7 +24,8 @@ core-sync-remove-self = Pour retirer cet appareil, arrêtez ici la synchronisati
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = « { $name } » n’a pas pu être synchronisé. { $why }
-core-sync-problem-library = La bibliothèque n’a pas pu être synchronisée. { $why }
+core-sync-problem-notebook = Ce qui a été recueilli n’a pas pu être synchronisé. { $why }
+core-sync-problem-library = Les références et les fichiers n’ont pas pu être synchronisés. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = « { $name } » est plus gros que ce que le serveur accepte ({ $most } Mo au plus), et n’est pas sur vos autres appareils.
 # The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
@@ -33,8 +34,14 @@ core-sync-server-full = { $count ->
     [many] Le serveur est plein. { $count } fichiers ne sont pas sur vos autres appareils.
    *[other] Le serveur est plein. { $count } fichiers ne sont pas sur vos autres appareils.
 }
+# The same of the files of what was collected, pictures above all, said before the others.
+core-sync-server-full-notes = { $count ->
+    [one] Le serveur est plein. Un fichier de ce que vous avez recueilli n’est pas sur vos autres appareils.
+    [many] Le serveur est plein. { $count } fichiers de ce que vous avez recueilli ne sont pas sur vos autres appareils.
+   *[other] Le serveur est plein. { $count } fichiers de ce que vous avez recueilli ne sont pas sur vos autres appareils.
+}
 core-sync-file-not-sent = « { $name } » n’a pas pu être envoyé au serveur. { $why }
 core-sync-file-not-fetched = « { $name } » n’a pas pu être récupéré auprès du serveur. { $why }
 core-sync-file-not-as-named = Ce que le serveur a donné n’est pas le fichier demandé : il a été abîmé en chemin, ou là où il est gardé.
 # The name of a document that came from another device and says no name of its own.
-core-sync-unnamed = Sans nom
+core-sync-unnamed = Sans titre
