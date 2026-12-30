@@ -708,7 +708,12 @@ Die Seiten:
 - **border** — die Umrandung (nicht „Rahmen“, das ist *box*, und nicht „Rand“,
   das ist *margin*)
 - **margin** — der Rand; **room**, **space**, **distance** — der Abstand;
-  **spaces** (zwischen Wörtern) — die Wortzwischenräume
+  **spaces** (zwischen Wörtern) — die Wortzwischenräume. **edge** (wo die Seite
+  beschnitten wird) — die Kante, die Ober- und die Unterkante, nie „Rand“
+- **facing pages** — die Doppelseite, in Beschriftungen kurz „Auf Doppelseiten“;
+  im Satz auch „gegenüberliegende Seiten“
+- **order** — die Reihenfolge (*Folge* ist *run*); **words** (in einem Bilderbuch,
+  einer Verbindung) — der Text; (einer Zeile, die gedruckt wird) — der Wortlaut
 - **Loose elements** — „Lose Elemente“
 - **adjust** — anpassen; **adjusted by hand** — von Hand angepasst; **Fix**,
   **Fixed** — „Fixieren“, „Fixiert“; **Reset** — „Zurücksetzen“; **Applies
@@ -716,6 +721,8 @@ Die Seiten:
 - **style** (auf den Seiten) — der Stil, die Stile; **Text style** — der
   Textstil; in der Zitation bleibt es der Zitierstil
 - **design** (einer Seite) — das Design, die Designs
+- **Set together** (Nummer und Name eines Elements) — „Nummer und Name“; **Save
+  as…** — „Speichern unter…“
 - **choice** — die Wahl, in der Mehrzahl die Wahlmöglichkeiten; **option** —
   die Option
 - **tie** — die Kopplung, koppeln; **In step with** — „Im Gleichlauf mit“
@@ -733,7 +740,7 @@ Die Seiten:
   **hyphenation** — die Silbentrennung; **kerning** — das Kerning; **lining**,
   **old-style**, **tabular figures** — Versalziffern, Mediävalziffern,
   Tabellenziffern
-- **spine** — der Rücken; **fold** — der Falz, zwischen zwei Seiten eines
+- **spine** — der Rücken, **Spine reads** — „Rückentitel“; **fold** — der Falz, zwischen zwei Seiten eines
   Buches der Bund; **panel** (eines Faltblatts) — das Feld
 - **bleed** — der Beschnitt; **crop marks**, **fold marks** — Schnittmarken,
   Falzmarken; **spot colour** — die Sonderfarbe; **overprint**, **knockout** —

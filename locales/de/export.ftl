@@ -14,7 +14,7 @@ export-html-about = Eine Datei, im Browser zu lesen
 export-epub = E-Book
 export-epub-about = EPUB, für E-Reader und die Apps, die sie lesen; der Reader setzt den Text
 export-biblatex = Die Zitationen als Befehle von BibLaTeX behalten
-export-biblatex-hint = Die Quellen werden in eine .bib-Datei neben der Datei geschrieben. Der Zitierstil ist dann der von BibLaTeX, der dem gewählten am nächsten kommt.
+export-biblatex-hint = Die Quellen werden neben der Datei in eine .bib-Datei geschrieben. Der Zitierstil ist dann der von BibLaTeX, der dem gewählten am nächsten kommt.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
