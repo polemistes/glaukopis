@@ -42,4 +42,4 @@ core-found-another-year = { $people }, ett annat år
 core-found-behind = { $year }, och { $name } redigerade eller översatte verket av { $people }
 core-found-name-like = { $year }, och ett namn som liknar { $people }
 # A citation that says it is of the work cited before it: ibid.
-core-found-cited-before = verket som hänvisades till närmast före: { $why }
+core-found-cited-before = verket som det hänvisades till närmast före: { $why }

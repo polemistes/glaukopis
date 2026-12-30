@@ -171,7 +171,7 @@ type-choice-page-portrait = Stående, 216 × 280 mm
 type-choice-spread = Varje bild
 type-choice-spread-across = Över båda sidorna
 type-choice-spread-facing = Med orden mitt emot
-type-choice-spread-over = En sida var, med orden över den
+type-choice-spread-over = En sida var, med orden ovanpå
 # How large the words of a picture book are.
 type-choice-size = Textstorlek
 type-choice-size-large = Stor

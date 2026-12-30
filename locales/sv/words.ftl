@@ -2,12 +2,12 @@
 # mended in Glaukopis, and written back as Fluent files (ADR 0034). In the
 # settings of languages, and over such a document. See locales/README.md.
 
-words-title = Gör ett översättningsdokument av Glaukopis gränssnittstexter
+words-title = Skapa ett översättningsdokument av Glaukopis gränssnittstexter
 words-hint = För översättare av Glaukopis gränssnitt. Den som använder Glaukopis kan också ändra gränssnittstexterna på det språk man väljer, i sin egen installation av Glaukopis.
 words-language = Språk
-words-make = Gör dokumentet
-words-making = Gör det…
-words-make-failed = Dokumentet med orden kunde inte göras
+words-make = Skapa dokumentet
+words-making = Skapar det…
+words-make-failed = Dokumentet med orden kunde inte skapas
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Ord: { $language }
 words-not-a-project = Det här dokumentet innehåller inga av Glaukopis ord.
@@ -29,7 +29,7 @@ words-written = { $count ->
     }.
 }
 words-result-title = Orden som skrevs
-words-conflicts = Ändrade i filerna sedan dokumentet gjordes, och lämnade som filerna har dem
+words-conflicts = Ändrade i filerna sedan dokumentet skapades, och lämnade som filerna har dem
 words-refused = Inte skrivna, att rättas i dokumentet
 # $detail says more: the variables it has and must have, the plural forms it lacks.
 words-refused-fluent = det är inte giltig Fluent: { $detail }

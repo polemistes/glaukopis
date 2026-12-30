@@ -141,8 +141,8 @@ editor-like-none = Inga
 # Beside a number that does not come after those before it, as a year among the numbers of verses.
 editor-like-not-in-order = Inte i ordning
 editor-like-make = { $count ->
-    [one] Gör ett nummer
-   *[other] Gör { $count } nummer
+    [one] Skapa ett nummer
+   *[other] Skapa { $count } nummer
 }
 # Seen while Place numbers is on: the name of the numbering, and the number that the next press puts.
 editor-placing = { $name }: { $number }

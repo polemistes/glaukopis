@@ -312,8 +312,8 @@ library-not-done = Det kunde inte göras
 
 library-collections = Samlingar
 # The documents that cite a work, in its pane.
-library-cited-in = Hänvisad till i
-library-not-cited = Inte hänvisad till i något dokument.
+library-cited-in = Hänvisningar i
+library-not-cited = Inget dokument hänvisar till den.
 library-cited-reading = Läser dokumenten…
 library-collections-hint = Samlingar samlar referenser för ett ämne eller ett arbete. En referens kan ligga i hur många som helst.
 library-collection-new = Ny samling
@@ -351,7 +351,7 @@ library-map-title-collection = En samling som element
 # The name a document made of the whole library is given.
 library-map-library-name = Referenser
 library-map-name = Namn
-library-map-name-hint = Namnet på elementet överst, och på ett nytt dokument som görs för det.
+library-map-name-hint = Namnet på elementet överst, och på ett nytt dokument som skapas för det.
 library-map-into = In i dokumentet
 library-map-new-project = Ett nytt dokument, uppkallat efter den
 library-map-what-library = Samlingarna blir element, nästlade som de är, och varje referens ett element under sin samling, med en källhänvisning till den som text. Referenser utan samling står överst.
@@ -366,9 +366,9 @@ library-map-references = { $count ->
    *[other] Referenser
 }
 library-map-nothing = Det finns inga referenser att göra element av.
-library-map-make = Gör elementen
-library-map-making = Gör elementen…
-library-map-failed = Elementen kunde inte göras.
+library-map-make = Skapa elementen
+library-map-making = Skapar elementen…
+library-map-failed = Elementen kunde inte skapas.
 
 ## Bringing references in, from anywhere in the application.
 
@@ -383,7 +383,7 @@ library-known = { $count ->
 }
 library-nothing-to-import = Inget att importera
 library-none-found = Inga referenser hittades.
-library-import-kinds = Referenser läses från .bib-filer, och görs av PDF-filer.
+library-import-kinds = Referenser läses från .bib-filer, och skapas från PDF-filer.
 library-filter-bib = BibLaTeX och BibTeX
 library-filter-all = Alla filer
 library-files-read-failed = { $count ->

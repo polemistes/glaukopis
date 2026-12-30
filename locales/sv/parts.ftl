@@ -17,7 +17,7 @@ parts-standfirst = Ingress
 
 # Back matter.
 parts-acknowledgements = Tack
-parts-appendix = Appendix
+parts-appendix = Bilaga
 parts-afterword = Efterord
 parts-glossary = Ordförklaringar
 parts-about-the-author = Om författaren

@@ -9,7 +9,7 @@ documents-title-into = Importera till ”{ $name }”
 documents-title-element = Importera till det här elementet
 documents-title-project = Importera ett dokument
 documents-reading = Läser { $file }…
-documents-no-pandoc = Filer av det här slaget läses av Pandoc, som inte är installerat eller inte kunde hittas. Var det finns kan anges i inställningarna.
+documents-no-pandoc = Filer av den här typen läses av Pandoc, som inte är installerat eller inte kunde hittas. Var det finns kan anges i inställningarna.
 documents-unread = Filen kunde inte läsas.
 documents-title = Titel
 # What a document made of a file is called when the file has no title.
@@ -55,25 +55,25 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = Verk bland dina referenser hänvisas till { $cited ->
+documents-cited-in-library = Filen hänvisar { $cited ->
         [1] en gång
         [2] två gånger
        *[other] { $cited } gånger
-    }.
-documents-cited-not-in-library = Verk som inte finns bland dina referenser hänvisas till { $missing ->
+    } till verk bland dina referenser.
+documents-cited-not-in-library = Filen hänvisar { $missing ->
         [1] en gång
         [2] två gånger
        *[other] { $missing } gånger
-    }.
-documents-cited-both = Verk bland dina referenser hänvisas till { $cited ->
+    } till verk som inte finns bland dina referenser.
+documents-cited-both = Filen hänvisar { $cited ->
         [1] en gång
         [2] två gånger
        *[other] { $cited } gånger
-    }, verk som inte finns bland dem { $missing ->
+    } till verk bland dina referenser och { $missing ->
         [1] en gång
         [2] två gånger
        *[other] { $missing } gånger
-    }.
+    } till verk som inte finns bland dem.
 
 ## The citations that were found in it (ADR 0015).
 
@@ -88,15 +88,15 @@ documents-found-made = { $count ->
 documents-found-some-made = { $count } källhänvisningar hittades, { $made } av dem gjorda av en referenshanterare.
 documents-at-once = Konvertera de källhänvisningar från Zotero som gäller verk bland dina referenser
 documents-go-through-element = Gå igenom källhänvisningarna när filen hämtas in
-documents-go-through-project = Gå igenom källhänvisningarna när dokumentet görs
+documents-go-through-project = Gå igenom källhänvisningarna när dokumentet skapas
 
 ## Making the elements.
 
 # Over what the one who brings the file in should know of it.
-documents-to-know = Anmärkningar
+documents-to-know = Att notera
 documents-making = Hämtar in filen…
 documents-make-element = Importera
-documents-make-project = Gör dokumentet
+documents-make-project = Skapa dokumentet
 documents-failed = Filen kunde inte hämtas in.
 
 ## What an element inherits as a document

@@ -11,7 +11,7 @@ pages-page = Sida { $number }
 pages-of = av { $count }
 # The field with the number of the page in view, in which another can be written.
 pages-go-to = Gå till en sida
-pages-not-made = Sidorna kunde inte göras
+pages-not-made = Sidorna kunde inte skapas
 
 ## How the pages are shown.
 
@@ -63,9 +63,9 @@ pages-font-letters = ”{ $font }” har inte { $letters }: de sätts i { $other
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = Typsnitt för { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
-pages-font-restricted = Den som har gjort ”{ $font }” har märkt det så att det inte får lämnas vidare. Sparas det i det här dokumentet följer filen med till alla som får dokumentet; du kan ha tillstånd till det.
+pages-font-restricted = Den som har gjort ”{ $font }” har angett att det inte får lämnas vidare. Sparas det i det här dokumentet följer filen med till alla som får dokumentet; du kanske har tillstånd till det.
 # The same, where the writer said that the document is to keep it all the same.
-pages-font-restricted-kept = Den som har gjort ”{ $font }” har märkt det så att det inte får lämnas vidare: det sparas i det här dokumentet, som du sa
+pages-font-restricted-kept = Den som har gjort ”{ $font }” har angett att det inte får lämnas vidare: det sparas i det här dokumentet, som du har valt
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
 pages-font-left-out = ”{ $font }” sparas inte i det här dokumentet: där det inte är installerat används ett annat
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
@@ -76,8 +76,8 @@ pages-font-server = ”{ $font }” är { $size } MB, och { $host } tar inte emo
 pages-font-keep = Behåll det
 pages-font-leave-out = Utelämna det
 pages-works-gone = { $count ->
-    [one] { $count } verk som hänvisas till hittades inte, varken bland dina referenser eller i dokumentet.
-   *[other] { $count } verk som hänvisas till hittades inte, varken bland dina referenser eller i dokumentet.
+    [one] { $count } verk som det hänvisas till hittades inte, varken bland dina referenser eller i dokumentet.
+   *[other] { $count } verk som det hänvisas till hittades inte, varken bland dina referenser eller i dokumentet.
 }
 
 ## What is taken of a page by clicking it. The panel beside the pages has the way in
@@ -97,7 +97,7 @@ pages-box = Ruta
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Koppling
 # Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
-pages-tie-press = Tryck på ett ord i en annan text
+pages-tie-press = Klicka på ett ord i en annan text
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Koppla inte
 # In the panel of a tie: where its two words are to stand.
@@ -105,9 +105,9 @@ pages-tie-holds = Gäller
 pages-tie-same = På samma sida
 pages-tie-facing = På motstående sidor
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
-pages-tie-unheld = Gäller inte
+pages-tie-unheld = Uppfylls inte
 pages-tie-unheld-box = Den andra texten har ingen ruta på de här sidorna.
-pages-tie-unheld-ties = En annan koppling begär något som inte kan gälla samtidigt.
+pages-tie-unheld-ties = En annan koppling kräver något som inte kan gälla samtidigt.
 # The two pages that a tie's words stand on, in its panel.
 pages-pages-two = Sidorna { $first } och { $second }
 # What can be done with a line: the page ends after this line, and the text goes on on the next.
@@ -145,7 +145,7 @@ pages-made-work = Verk i litteraturförteckningen
 pages-made-title = Titel
 pages-made-subtitle = Undertitel
 pages-made-authors = Författare
-pages-made-affiliation = Tillhörighet
+pages-made-affiliation = Affiliering
 pages-made-roles = Redaktörer och översättare
 pages-made-date = Datum
 pages-made-half-title = Smutstitel
@@ -424,9 +424,9 @@ pages-box-next = Nästa
 # A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Linje mellan rutorna
 # Over the pages, after Go on in another box is pressed: the box is waited for.
-pages-go-on-press = Tryck på en ruta, eller rita en ny
+pages-go-on-press = Klicka på en ruta, eller rita en ny
 # Over the pages, while the colour is waited for that is to be transparent in an image.
-pages-pick-press = Tryck på en färg i bilden
+pages-pick-press = Klicka på en färg i bilden
 
 ## On which of its pages a box is that comes on many.
 
@@ -443,7 +443,7 @@ pages-put-back = Sätt tillbaka
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = Alla rutor med ”{ $name }”
 # While the order of the boxes is said anew: what to do, pressing them one after another.
-pages-order-press = Tryck på rutorna i ordning
+pages-order-press = Klicka på rutorna i ordning
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Sidornas ordning
 
@@ -468,9 +468,9 @@ pages-in-step-paragraphs = Stycke för stycke
 pages-in-step-evenly = Jämnt mellan kopplingarna
 # What the first way found: how many numbers both texts have.
 pages-in-step-found-numbers = { $count ->
-    [0] Inga nummer i båda
-    [one] Ett nummer i båda
-   *[other] { $count } nummer i båda
+    [0] Inga gemensamma nummer
+    [one] Ett gemensamt nummer
+   *[other] { $count } gemensamma nummer
   }
 # What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
 pages-in-step-found-paragraphs = { $one ->
@@ -617,11 +617,11 @@ pages-told-past = { $what ->
     [picture] Den här bilden
     [formula] Den här ekvationen
    *[text] Den här texten
-} får inte plats på någon sida, och står utanför sidans nederkant.
+} får inte plats på någon sida, och sticker ut nedanför sidans nederkant.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = Rubrikraden och den första raden i den här tabellen, som är vriden på sidan, är högre än sidan är bred, och står utanför dess kant.
+pages-told-past-turned = Rubrikraden och den första raden i den här tabellen, som är roterad 90°, är tillsammans högre än sidan är bred, och går utanför dess kant.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = Den här ekvationen är bredare än sin ruta, och står utanför dess sida.
+pages-told-past-wide = Den här ekvationen är bredare än sin ruta, och går utanför dess kant.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = Bilden på sida { $page } når över falsen in på den här texten.
 # The ways to mend what no longer fits.
@@ -639,7 +639,7 @@ pages-told-picture-smaller = Gör bilden mindre
 
 pages-keep = Behåll sidbrytningarna
 # The title of that list.
-pages-kept-since = Sedan sidorna behölls
+pages-kept-since = Sedan ”Behåll sidbrytningarna” slogs på
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
 pages-kept-closer = Sida { $page }: ett stycke satt en aning tätare, en rad mindre
 # The same, a little further apart, so that it has one line more.
@@ -678,7 +678,7 @@ pages-numbers-hold-on = Härifrån och framåt
 pages-numbers-hold-in = I ”{ $name }”
 # Every element of a level or an other part, by what the writer calls it.
 pages-numbers-hold-every = Varje { $part }
-pages-numbers-hold-levels = Från där nivåerna börjar
+pages-numbers-hold-levels = Från nivåernas början
 pages-numbers-hold-all = Alla sidor
 pages-numbers-in-document = I det här dokumentet
 # A place in the list of what is said: a page by its number.

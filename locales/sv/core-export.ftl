@@ -6,11 +6,11 @@
 core-export-picture-missing = Bilden ”{ $name }” finns inte på den här datorn och utelämnas.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
-    [one] Filen till en bild kunde inte läggas där dokumentet görs, och bilden utelämnas ur det: { $error }
-   *[other] Filerna till { $count } bilder kunde inte läggas där dokumentet görs, och bilderna utelämnas ur det: { $error }
+    [one] Filen till en bild kunde inte läggas där dokumentet skapas, och bilden utelämnas ur det: { $error }
+   *[other] Filerna till { $count } bilder kunde inte läggas där dokumentet skapas, och bilderna utelämnas ur det: { $error }
 }
-core-export-cover-left-out = Omslagsbilden kunde inte läggas där boken görs, och boken får inget omslag: { $error }
-core-export-pages-uncounted = Några sidor räknas inte. Det här slaget av fil räknar varje sida, så numren efter dem är högre än på sidorna.
+core-export-cover-left-out = Omslagsbilden kunde inte läggas där boken skapas, och boken får inget omslag: { $error }
+core-export-pages-uncounted = Några sidor räknas inte. Den här typen av fil räknar varje sida, så numren efter dem är högre än på sidorna.
 core-export-astray = { $count ->
     [one] En korshänvisning i texten pekar på något som inte bryts om, eller på numret till något som inte har något. Den sätts som [?].
    *[other] { $count } korshänvisningar i texten pekar på sådant som inte bryts om, eller på numret till sådant som inte har något. De sätts som [?].
@@ -41,11 +41,11 @@ core-export-lacking = { $count ->
     [one] { $count } text i dokumentet skickades inte, och finns inte kvar.
    *[other] { $count } texter i dokumentet skickades inte, och finns inte kvar.
 }
-core-export-reading-made = läsningen av filen som gjordes
+core-export-reading-made = läsningen av filen som skapades
 
 # What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
 core-export-made-kept-citations = Källhänvisningarna behålls som de skrevs, och litteraturförteckningen för { $name } överlåts åt programmet som sätter dem.
-core-export-made-biblatex-within = BibLaTeX kan inte börja om med källhänvisningarna under { $name }, som har litteraturförteckningar under sig: dess litteraturförteckning listar det som hänvisas till under det, numrerat som i hela dokumentet.
+core-export-made-biblatex-within = BibLaTeX kan inte börja om med källhänvisningarna under { $name }, som har litteraturförteckningar under sig: dess litteraturförteckning listar det som det hänvisas till under elementet, numrerat som i hela dokumentet.
 # What stands for that name, where the element has none.
 core-export-element-unnamed = ett element utan namn
 
@@ -88,5 +88,5 @@ core-export-the-style = stilen ”{ $id }”
 
 core-export-template-bad-id = ”{ $id }” kan inte vara id för en dokumenttyp
 core-export-the-template = dokumenttypen ”{ $id }”
-core-export-output-not-yet = Filen ”{ $id }” i dokumenttypen kan inte göras än: bara dokumentet kan göras.
+core-export-output-not-yet = Filen ”{ $id }” i dokumenttypen kan inte skapas än: bara dokumentet kan skapas.
 core-export-output-unknown = Dokumenttypen har ingen fil ”{ $id }”.

@@ -17,8 +17,8 @@ project-earlier-phone = Det här dokumentet skrevs av en tidigare version av Gla
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokument från en tidigare version
 project-shaping-message = { $count ->
-    [one] Ett dokument har gjorts av en tidigare version av Glaukopis. Det konverteras till den här versionen nu, och så som det var sparas det bland sina tidigare versioner.
-   *[other] { $count } dokument har gjorts av en tidigare version av Glaukopis. De konverteras till den här versionen nu, och så som de var sparas de bland sina tidigare versioner.
+    [one] Ett dokument skapades av en tidigare version av Glaukopis. Det konverteras nu till den här versionen, och sparas så som det var bland sina tidigare versioner.
+   *[other] { $count } dokument skapades av en tidigare version av Glaukopis. De konverteras nu till den här versionen, och vart och ett sparas så som det var bland sina tidigare versioner.
 }
 project-shaping-convert = Konvertera
 project-shaping-quit = Avsluta
@@ -42,7 +42,7 @@ project-fetching = Hämtar dokumentet
 project-fetching-on-the-way = Det är på väg från servern.
 project-not-saved = Inte sparat
 # Said where a document that is shown no longer cannot be written to the disk.
-project-kept-open = De senaste ändringarna i ”{ $name }” kunde inte sparas. Det förblir öppet tills de är det.
+project-kept-open = De senaste ändringarna i ”{ $name }” kunde inte sparas. Det förblir öppet tills de har sparats.
 project-redo = Gör om
 project-view-this = Det här dokumentets vy
 project-diagram = Diagram
@@ -79,13 +79,13 @@ project-understood = Uppfattat
 
 project-drop-picture = Släpp en bild på det element den hör till
 project-cited-in = { $count ->
-    [one] Referensen hänvisas till i ”{ $name }”
-   *[other] { $count } referenser hänvisas till i ”{ $name }”
+    [one] ”{ $name }” hänvisar nu till referensen
+   *[other] ”{ $name }” hänvisar nu till { $count } referenser
 }
 # As above, where the element has no name.
 project-cited-in-element = { $count ->
-    [one] Referensen hänvisas till i ”elementet”
-   *[other] { $count } referenser hänvisas till i ”elementet”
+    [one] Elementet hänvisar nu till referensen
+   *[other] Elementet hänvisar nu till { $count } referenser
 }
 
 ## The bar over a document: where one is, and what is done with the element in view
@@ -224,8 +224,8 @@ project-library-empty = Inga referenser än
 project-library-empty-hint = Lägg till en referens, eller importera dem du har.
 project-no-references = Inga referenser än
 project-no-references-hint = Det du hänvisar till medan du skriver listas här. För att hänvisa, välj Hänvisa över texten, eller skriv @.
-project-cited-in-heading = Hänvisad till i
-project-not-cited = Inte hänvisad till i det här dokumentet.
+project-cited-in-heading = Hänvisningar i
+project-not-cited = Det här dokumentet hänvisar inte till den.
 project-references-drag = Dra en referens in i en text för att hänvisa till den där, eller till ett element för att hänvisa till den i slutet av dess text.
 # The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->

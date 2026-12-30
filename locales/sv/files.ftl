@@ -47,8 +47,8 @@ files-taken-in = { $count ->
 }
 files-same = { $count } fanns redan
 files-folders-made = { $count ->
-    [one] en mapp gjordes
-   *[other] { $count } mappar gjordes
+    [one] en mapp skapades
+   *[other] { $count } mappar skapades
 }
 files-problems = { $count ->
     [one] en kunde inte läsas
@@ -528,7 +528,7 @@ files-copy-failed = Filen kunde inte kopieras
 files-make-smaller = Gör mindre…
 files-smaller-title = Gör ”{ $name }” mindre
 # Under the title of the dialog.
-files-smaller-beside = En ny fil görs bredvid den.
+files-smaller-beside = En ny fil skapas bredvid den.
 files-smaller-resolution = Upplösning (dpi)
 # Of the resolution and of the colour: the images as they are.
 files-smaller-as-it-is = Oförändrat
@@ -593,7 +593,7 @@ files-unclutter = Rensa upp filen…
 files-unclutter-many = Rensa upp filerna…
 files-without-title = En kopia av ”{ $name }” utan…
 # Under the title of the window.
-files-without-beside = En ny fil görs bredvid den.
+files-without-beside = En ny fil skapas bredvid den.
 files-without-reading = Läser…
 files-without-nothing = Den innehåller inget som kan tas ut.
 # The kinds of things a PDF holds besides its pages, each with a box.
@@ -667,7 +667,7 @@ files-without-failed = Ingen kopia av ”{ $name }” kunde göras
 ## Many PDFs made smaller or copied together (record 0158; stage 4 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
 # Under the title of both windows for many.
-files-many-beside = Varje ny fil görs bredvid sin PDF. Ingen tas bort.
+files-many-beside = Varje ny fil skapas bredvid sin PDF. Ingen tas bort.
 files-many-stop = Stoppa
 # Said where the estimates or the reading were stopped before the end.
 files-many-stopped = Stoppades efter { $done } av { $count }

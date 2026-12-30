@@ -135,9 +135,9 @@ figures-point-elsewhere = Hänvisa till något annat…
 
 ## Choosing what a cross-reference refers to.
 
-figures-targets = Välj vad som ska hänvisas till
+figures-targets = Välj vad du vill hänvisa till
 figures-targets-placeholder = Bild, tabell, ekvation, del eller ställe i texten
-figures-targets-search = Sök bland det som kan hänvisas till
+figures-targets-search = Sök bland det du kan hänvisa till
 figures-targets-results = Träffar
 figures-targets-figures = Bilder
 figures-targets-tables = Tabeller
@@ -162,7 +162,7 @@ figures-field-subtitle = Undertitel
 figures-field-author = Författare
 figures-field-date = Datum
 figures-field-place = Ort
-figures-field-affiliation = Tillhörighet
+figures-field-affiliation = Affiliering
 figures-field-email = E-post
 figures-field-publisher = Förlag
 figures-field-edition = Upplaga

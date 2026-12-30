@@ -118,7 +118,7 @@ ocr-text-title = PDF:ens text
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
 ocr-text-scheme-greek-names = Grekiskan är lagrad som glyfnamnen i { $fonts }, och kan göras om till grekiska bokstäver.
-ocr-text-scheme-expert-names = Kapitäler och mediavalsiffror i { $fonts } är lagrade efter namn, och kan göras om till sina bokstäver och siffror.
+ocr-text-scheme-expert-names = Kapitäler och gemena siffror i { $fonts } är lagrade efter namn, och kan göras om till sina bokstäver och siffror.
 ocr-text-scheme-beta-code = Grekiskan är skriven i Beta Code, och kan göras om till grekiska bokstäver.
 ocr-text-page = Sida { $label }
 ocr-text-page-none = Ingen text på den här sidan: den läses från en bild av den.
@@ -149,7 +149,7 @@ ocr-made-pages = { $count ->
     [one] Efter dess enda sida
    *[other] Efter dess { $count } sidor
 }
-ocr-made-failed = Elementen kunde inte göras på nytt
+ocr-made-failed = Elementen kunde inte skapas på nytt
 # The outline shown before a PDF read by its headings is made into elements.
 ocr-outline-title = Förhandsvisning
 ocr-outline-all = Visa alla { $count }

@@ -9,8 +9,8 @@ surfaces-new = Ny yta
 # The field in which a surface is named, in its row.
 surfaces-name = Ytans namn
 surfaces-list-unreadable = Ytorna kunde inte läsas
-surfaces-make-failed = Ytan kunde inte göras
-surfaces-rename-failed = Ytan kunde inte byta namn
+surfaces-make-failed = Ytan kunde inte skapas
+surfaces-rename-failed = Det gick inte att byta namn på ytan
 
 ## Deleting a surface, and bringing it back
 

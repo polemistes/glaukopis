@@ -12,11 +12,11 @@ core-pdf-not-a-pdf = filen är ingen PDF
 
 # The pages of a PDF made pictures (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3).
 core-pdf-pages-unreadable = Sidorna i PDF-filen kunde inte göras till bilder: { $message }
-core-pdf-pages-stopped = Att göra bilder av sidorna avbröts.
+core-pdf-pages-stopped = Skapandet av bilder av sidorna avbröts.
 core-pdf-pages-locked = PDF-filen är låst och dess sidor kan inte göras till bilder.
 core-pdf-pages-none = PDF-filen har ingen av de sidor som begärdes.
-core-pdf-pages-time = Att göra bilder av sidorna i ”{ $file }” tog längre tid än det får, och stoppades. Filen kan vara skadad, eller gjord på ett sätt som inte kan läsas.
-core-pdf-pages-memory = Att göra bilder av sidorna i ”{ $file }” tog mer minne än det får, och stoppades. Filen kan vara skadad, eller gjord på ett sätt som inte kan läsas.
+core-pdf-pages-time = Att skapa bilder av sidorna i ”{ $file }” tog längre tid än vad som är tillåtet, och avbröts. Filen kan vara skadad, eller gjord på ett sätt som inte kan läsas.
+core-pdf-pages-memory = Att skapa bilder av sidorna i ”{ $file }” tog mer minne än vad som är tillåtet, och avbröts. Filen kan vara skadad, eller gjord på ett sätt som inte kan läsas.
 core-pdf-pages-failed = Sidorna i ”{ $file }” kunde inte göras till bilder: { $message }
 core-pdf-pages-not-started = Sidorna i ”{ $file }” kunde inte göras till bilder, eftersom ingen process kunde startas för att göra det: { $message }
 

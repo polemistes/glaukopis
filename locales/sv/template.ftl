@@ -53,7 +53,7 @@ template-own-replace = Ersätt
 template-own-menu = Mer
 template-own-rename = Byt namn…
 template-own-rename-title = Byt namn på dokumenttypen
-template-own-rename-failed = Dokumenttypen kunde inte byta namn.
+template-own-rename-failed = Det gick inte att byta namn på dokumenttypen.
 template-own-delete = Radera
 template-own-delete-title = Radera dokumenttypen ”{ $name }”?
 template-own-delete-message = Dokument som har den behåller den som den är.
@@ -105,4 +105,4 @@ template-requirement-anonymity = Anonymt
 ## what it brings: only where its name does not say what it is.
 
 template-described-plain = Allmän text.
-template-described-non-fiction = En bok som berättar om något, för vilken läsare som helst: en historik, en biografi, populärvetenskap.
+template-described-non-fiction = En bok som berättar om något, för vilken läsare som helst: ett historiskt verk, en biografi, populärvetenskap.

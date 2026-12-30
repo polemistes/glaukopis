@@ -34,7 +34,7 @@ style-new-name = Namn
 # What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
 style-new-from = Utgå från
 style-new-create = Skapa
-style-new-failed = Stilen kunde inte göras.
+style-new-failed = Stilen kunde inte skapas.
 # A reference style kept in the document and not on this computer, in the list of styles.
 style-held = { $name } (sparad i dokumentet)
 
@@ -73,7 +73,7 @@ style-et-al-min = Antal författare från vilket m.fl. används
 style-et-al-first = Antal författare som anges före m.fl.
 style-et-al-empty = Lämnas tomt anges alla
 # As the one before, for a work that has been cited before.
-style-et-al-again = När verket hänvisas till igen, vid { $min } eller fler ange de första { $first }
+style-et-al-again = När det hänvisas till verket igen, vid { $min } eller fler ange de första { $first }
 style-et-al-again-min = Antal författare från vilket m.fl. används i senare hänvisningar
 style-et-al-again-first = Antal författare som anges i senare hänvisningar
 style-et-al-again-empty = Lämnas tomt, som första gången
@@ -106,14 +106,14 @@ style-the-citation = Källhänvisningen
 style-the-note = Noten
 style-begins-with = Börjar med
 style-ends-with = Slutar med
-style-between-works = Mellan verk som hänvisas till tillsammans
-style-collapse = Verk av en författare som hänvisas till tillsammans
+style-between-works = Mellan verk i samma hänvisning
+style-collapse = Verk av samma författare i en hänvisning
 style-collapse-none = Vart och ett fullt ut
 style-collapse-year = Namnet en gång: Nagy 1979, 1996
 style-collapse-year-suffix = Och året en gång: Nagy 1979a, b
 style-collapse-year-suffix-ranged = Med intervall: Nagy 1979a–c
 style-collapse-citation-number = Nummer som intervall: [1–3]
-style-disambiguate = När två verk skulle hänvisas till lika
+style-disambiguate = När hänvisningarna till två verk skulle bli lika
 style-disambiguate-year-suffix = Lägg en bokstav till året
 style-disambiguate-names = Nämn fler författare
 style-disambiguate-given-names = Lägg till förnamn eller initialer
@@ -291,7 +291,7 @@ style-if-lacks = det saknar { $variables }
 style-if-numeric = { $variables } är ett tal
 style-if-uncertain = { $variables } är osäker
 # The places are pages, chapters, verses and the like; see style-locator.
-style-if-locator = stället som hänvisas till är av slaget { $locators }
+style-if-locator = stället som det hänvisas till är av slaget { $locators }
 style-if-disambiguate = det annars skulle förväxlas med ett annat
 style-if-always = alltid
 style-if-none-holds = inget av detta gäller: { $conditions }
@@ -301,11 +301,11 @@ style-locator = { $name }
 
 ## When a citation is printed, by where it stands among the others.
 
-style-position-first = det hänvisas till för första gången
-style-position-subsequent = det har hänvisats till förut
+style-position-first = det hänvisas till verket för första gången
+style-position-subsequent = det har hänvisats till verket förut
 style-position-ibid = det är detsamma som hänvisningen före
 style-position-ibid-with-locator = det är detsamma som hänvisningen före, på ett annat ställe
-style-position-near-note = det hänvisades till i en not i närheten
+style-position-near-note = det hänvisades till verket i en not i närheten
 
 ## How a part is set: "italic, in quotation marks, before “, ”".
 
@@ -463,16 +463,16 @@ style-variable-original-publisher = det ursprungliga förlaget
     .bare = ursprungligt förlag
 style-variable-original-publisher-place = den ursprungliga utgivningsorten
     .bare = ursprunglig utgivningsort
-style-variable-locator = stället som hänvisas till
-    .bare = ställe som hänvisas till
+style-variable-locator = stället som det hänvisas till
+    .bare = ställe som det hänvisas till
 style-variable-citation-number = hänvisningens nummer
     .bare = hänvisningens nummer
 style-variable-citation-label = hänvisningens etikett
     .bare = hänvisningens etikett
 style-variable-year-suffix = bokstaven efter året
     .bare = bokstav efter året
-style-variable-first-reference-note-number = numret på noten där det först hänvisades till
-    .bare = nummer på noten där det först hänvisades till
+style-variable-first-reference-note-number = numret på noten där det först hänvisades till verket
+    .bare = nummer på noten där det först hänvisades till verket
 style-variable-DOI = DOI
     .bare = DOI
 style-variable-URL = URL:en

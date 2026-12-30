@@ -2,13 +2,13 @@
 
 # Make text of it: the elements made of the words read in pictures.
 pictures-made-text = { $count ->
-    [one] Ett element av de lästa orden har gjorts
-   *[other] { $count } element av de lästa orden har gjorts
+    [one] Ett element av de lästa orden har skapats
+   *[other] { $count } element av de lästa orden har skapats
 }
 # Split the pages…: the new element, holding the pages.
 pictures-split-made = { $count ->
-    [one] En sida har gjorts, under ett nytt element
-   *[other] { $count } sidor har gjorts, under ett nytt element
+    [one] En sida har skapats, under ett nytt element
+   *[other] { $count } sidor har skapats, under ett nytt element
 }
 # Remove metadata: the copy now shown.
 pictures-without-details-done = Elementet visar { $name }

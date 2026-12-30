@@ -98,7 +98,7 @@ core-import-table-more-than = fler än { $count }
 
 core-import-document-stopped = Läsningen avbröts.
 core-import-pdfs-stopped = Utrönandet av vad filerna är avbröts. Inget lades till.
-core-import-document-kind = ”{ $file }” är inte av ett slag som kan hämtas in. De som kan är Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst och ren text.
+core-import-document-kind = ”{ $file }” är inte av en typ som kan hämtas in. De som kan är Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst och ren text.
 core-import-document-too-large = ”{ $file }” är större än 50 MB, vilket är mer än vad som kan hämtas in.
 core-import-document-too-deep = ”{ $file }” är för djupt kapslad för att hämtas in: dess delar ligger inuti varandra djupare än vad som kan läsas, några hundra nivåer. En sida som sparats från en webbplats kan sparas igen som enkel HTML, eller dess text kopieras till ett nytt dokument.
 # The kind is the kind of file: Word (DOCX), plain text.
@@ -113,13 +113,13 @@ core-import-document-notebook = Jupyter-anteckningsbok
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] { $count } källhänvisning hittades som ännu inte är knuten till någon av dina referenser, gjord av en referenshanterare. Den står som den text den skrevs som, och kan gås igenom när filen har hämtats in, och senare.
-       *[none] { $count } källhänvisning hittades som ännu inte är knuten till någon av dina referenser. Den står som den text den skrevs som, och kan gås igenom när filen har hämtats in, och senare.
+        [all] { $count } källhänvisning hittades som ännu inte är knuten till någon av dina referenser, gjord av en referenshanterare. Den står kvar som vanlig text, så som den skrevs, och kan gås igenom när filen har hämtats in, och senare.
+       *[none] { $count } källhänvisning hittades som ännu inte är knuten till någon av dina referenser. Den står kvar som vanlig text, så som den skrevs, och kan gås igenom när filen har hämtats in, och senare.
     }
    *[other] { $made ->
-        [all] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser, alla gjorda av en referenshanterare. De står som den text de skrevs som, och kan gås igenom när filen har hämtats in, och senare.
-        [some] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser, { $some } av dem gjorda av en referenshanterare. De står som den text de skrevs som, och kan gås igenom när filen har hämtats in, och senare.
-       *[none] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser. De står som den text de skrevs som, och kan gås igenom när filen har hämtats in, och senare.
+        [all] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser, alla gjorda av en referenshanterare. De står kvar som vanlig text, så som de skrevs, och kan gås igenom när filen har hämtats in, och senare.
+        [some] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser, { $some } av dem gjorda av en referenshanterare. De står kvar som vanlig text, så som de skrevs, och kan gås igenom när filen har hämtats in, och senare.
+       *[none] { $count } källhänvisningar hittades som ännu inte är knutna till dina referenser. De står kvar som vanlig text, så som de skrevs, och kan gås igenom när filen har hämtats in, och senare.
     }
 }
 core-import-document-endnote = { $count ->
@@ -127,11 +127,11 @@ core-import-document-endnote = { $count ->
    *[other] { $count } källhänvisningar gjorda av EndNote hämtas in som den text de visar, och är inte bland de lösa källhänvisningarna: det EndNote säger om verken kunde inte läsas.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Filen håller { $count } källhänvisning i ett bokmärke, och vad den hänvisar till kunde inte läsas: den är text som den står. Zotero håller dem på annat sätt där dess dokumentinställningar säger så.
-   *[other] Filen håller { $count } källhänvisningar i bokmärken, och vad de hänvisar till kunde inte läsas: de är text som de står. Zotero håller dem på annat sätt där dess dokumentinställningar säger så.
+    [one] Filen har { $count } källhänvisning i ett bokmärke, och vad den hänvisar till kunde inte läsas: den blir kvar som vanlig text. Zotero sparar dem på annat sätt om dess dokumentinställningar säger det.
+   *[other] Filen har { $count } källhänvisningar i bokmärken, och vad de hänvisar till kunde inte läsas: de blir kvar som vanlig text. Zotero sparar dem på annat sätt om dess dokumentinställningar säger det.
 }
-core-import-document-bibliography = Filen har en litteraturförteckning, under ”{ $heading }”. Den hämtas in som text, liksom resten. Glaukopis gör en egen litteraturförteckning av det som hänvisas till.
-core-import-document-bibliography-made = Filen har en litteraturförteckning, gjord av sin referenshanterare. Den hämtas in som text, liksom resten. Glaukopis gör en egen litteraturförteckning av det som hänvisas till.
+core-import-document-bibliography = Filen har en litteraturförteckning, under ”{ $heading }”. Den hämtas in som text, liksom resten. Glaukopis gör en egen litteraturförteckning av det som det hänvisas till.
+core-import-document-bibliography-made = Filen har en litteraturförteckning, gjord av en referenshanterare. Den hämtas in som text, liksom resten. Glaukopis gör en egen litteraturförteckning av det som det hänvisas till.
 core-import-document-tracked = Filen har spårade ändringar. Texten hämtas in som den står när alla ändringarna är godtagna.
 core-import-document-comments = Filen har kommentarer i marginalen, som utelämnas.
 core-import-document-heading-notes = { $count ->
@@ -158,8 +158,8 @@ core-import-document-pictures-wanting = { $count ->
 ## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Bilden ”{ $name }” utelämnas: { $why }.
-core-import-document-picture-kind = den är av ett slag som inte läses ({ $kind })
-core-import-document-picture-not-read = den är inte en bild av ett slag som läses
+core-import-document-picture-kind = den är av en typ som inte läses ({ $kind })
+core-import-document-picture-not-read = den är inte en bild av en typ som läses
 core-import-document-picture-unreadable = den kunde inte läsas
 core-import-document-picture-network = den ligger på nätet, och därifrån hämtas inget
 core-import-document-picture-not-taken-out = den kunde inte tas ut ur filen

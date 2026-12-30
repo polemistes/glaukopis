@@ -25,7 +25,7 @@ about-title = Titel
 about-title-placeholder = Elementets namn
 about-subtitle = Undertitel
 about-name = Namn
-about-affiliation = Tillhörighet
+about-affiliation = Affiliering
 about-email = E-post
 about-orcid = ORCID
 about-date = Datum
@@ -84,7 +84,7 @@ about-role = Roll
 # The same field, told to those who cannot see it.
 about-contributor-called = Roll för medverkande { $number } med egna ord
 about-contributor-name = Namn på medverkande { $number }
-about-contributor-affiliation = Tillhörighet för medverkande { $number }
+about-contributor-affiliation = Affiliering för medverkande { $number }
 about-contributor-email = E-post till medverkande { $number }
 about-contributor-orcid = ORCID för medverkande { $number }
 # Under the contributors, a box: nothing made of the document names them.

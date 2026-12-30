@@ -67,15 +67,15 @@ export-set-name = Namn
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportera som { $kind }
 export-run = Exportera…
-export-working = Gör dokumentet…
-export-failed = Dokumentet kunde inte göras.
+export-working = Skapar filen…
+export-failed = Filen kunde inte skapas.
 export-stop = Stoppa
 export-stopped = Arbetet avbröts. Ingen fil skrevs.
 # Under the name of the file that was made: another file made with it.
 export-also = med { $file }
 export-missing = { $count ->
-    [one] Ett verk som hänvisas till hittades inte, och är märkt i texten.
-   *[other] { $count } verk som hänvisas till hittades inte, och är märkta i texten.
+    [one] Ett verk som det hänvisas till hittades inte, och är märkt i texten.
+   *[other] { $count } verk som det hänvisas till hittades inte, och är märkta i texten.
 }
 export-show-in-folder = Visa i mappen
 export-open-failed = Filen kunde inte öppnas
@@ -138,8 +138,8 @@ export-lack-pages = { $count ->
    *[other] Sidorna { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: en bild, { $name }, har { $dots } punkter per tum, och en tryckpress begär { $asked }.
-export-lack-not-sharp-nameless = { $pages }: en bild har { $dots } punkter per tum, och en tryckpress begär { $asked }.
+export-lack-not-sharp = { $pages }: en bild, { $name }, har { $dots } punkter per tum, och en tryckpress kräver { $asked }.
+export-lack-not-sharp-nameless = { $pages }: en bild har { $dots } punkter per tum, och en tryckpress kräver { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: något når ut till { $sides } på sidan, där det inte finns något utfall.
 export-lack-edge-nowhere = { $pages }: något når ut till { $sides } på sidan, och sidorna har inget utfall.
@@ -166,18 +166,18 @@ export-short-past = Sida { $page }: { $kind ->
     [formula] en formel
     [picture] en bild
    *[text] text
-} i ”{ $name }” står utanför sidans nederkant.
+} i ”{ $name }” sticker ut nedanför sidans nederkant.
 export-short-past-nameless = Sida { $page }: { $kind ->
     [table] en tabell
     [formula] en formel
     [picture] en bild
    *[text] text
-} står utanför sidans nederkant.
-export-short-past-turned = Sida { $page }: en tabell vriden på sidan i ”{ $name }” står utanför sidans kant.
-export-short-past-turned-nameless = Sida { $page }: en tabell vriden på sidan står utanför sidans kant.
+} sticker ut nedanför sidans nederkant.
+export-short-past-turned = Sida { $page }: en tabell i ”{ $name }” som är roterad 90° går utanför sidans kant.
+export-short-past-turned-nameless = Sida { $page }: en tabell som är roterad 90° går utanför sidans kant.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Sida { $page }: en ekvation i ”{ $name }” är bredare än sin ruta, och står utanför dess sida.
-export-short-past-wide-nameless = Sida { $page }: en ekvation är bredare än sin ruta, och står utanför dess sida.
+export-short-past-wide = Sida { $page }: en ekvation i ”{ $name }” är bredare än sin ruta, och går utanför dess kant.
+export-short-past-wide-nameless = Sida { $page }: en ekvation är bredare än sin ruta, och går utanför dess kant.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Allt skrivs inte ut
 export-short-print = Skriv ut ändå
@@ -230,7 +230,7 @@ export-booklet-printer = Skrivaren skriver ut
 export-booklet-printer-both = På båda sidor
 export-booklet-printer-one = På en sida
 # Said before the system's dialog opens, where the printer prints on both sides.
-export-booklet-both-sides = I skrivarens dialogruta, skriv ut på båda sidor, vänt längs kortsidan.
+export-booklet-both-sides = Välj utskrift på båda sidor, vänt längs kortsidan, i skrivarens dialogruta.
 export-booklet-fronts-first = Arkens framsidor skrivs ut först, sedan deras baksidor.
 export-booklet-print = Skriv ut…
 # Between the fronts and the backs, on a printer that prints on one side.

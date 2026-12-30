@@ -69,7 +69,7 @@ history-brought-back = Återställt som det var. Ångra tar det tillbaka.
 history-bring-back-failed = Det kunde inte återställas.
 history-open-copy = Öppna som ett eget dokument
 history-copy-name = { $name }, som det var { $day }
-history-copy-failed = Dokumentet kunde inte göras.
+history-copy-failed = Dokumentet kunde inte skapas.
 
 ## Archives
 

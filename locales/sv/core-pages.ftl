@@ -2,13 +2,13 @@
 
 # What could not be found, in error-not-found: "not found: the pages of the document".
 core-pages-the-pages = dokumentets sidor
-core-pages-stopped = Sidorna görs inte längre.
-core-pages-time = Sidorna tog längre tid att göra än de får, och stoppades.
-core-pages-memory = Sidorna tog mer minne än de får, och stoppades.
+core-pages-stopped = Sidorna skapas inte längre.
+core-pages-time = Sidorna tog längre tid att skapa än vad som är tillåtet, och arbetet avbröts.
+core-pages-memory = Sidorna tog mer minne än vad som är tillåtet, och arbetet avbröts.
 # $message: why, as the system or the program said it, in English.
-core-pages-ended = Sidorna kunde inte göras: { $message }
+core-pages-ended = Sidorna kunde inte skapas: { $message }
 # The pages are made by a process of their own, and the system would not start it.
-core-pages-not-started = Sidorna kunde inte göras: processen som gör dem kunde inte startas.
+core-pages-not-started = Sidorna kunde inte skapas: processen som skapar dem kunde inte startas.
 # The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
 core-pages-design-unread = Utformningen kunde inte läsas, och den förvalda används: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.

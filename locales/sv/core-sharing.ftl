@@ -69,7 +69,7 @@ core-sharing-picture-not-sent = En bild kunde inte skickas: { $error }.
 core-sharing-picture-says = En bild med metadata skickades inte: { $name }.
 core-sharing-picture-not-fetched = En bild kunde inte hämtas: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
-core-sharing-picture-not-as-listed = En fil som { $host } gav är inte den som den listade: den skadades på vägen eller där den förvaras.
+core-sharing-picture-not-as-listed = En fil som { $host } gav är inte den som servern hade uppgett: den skadades på vägen eller där den förvaras.
 # The fonts that a document has with it. $name: the name of the file.
 core-sharing-font-larger = Typsnittet { $name } är större än vad { $host } tar emot (högst { $most } MB), och når inte de andra.
 core-sharing-font-not-sent = Typsnittet { $name } kunde inte skickas: { $error }.

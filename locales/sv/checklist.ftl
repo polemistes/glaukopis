@@ -25,11 +25,11 @@ checklist-unplaced = { $count ->
 
 ## What the type asks of the front page.
 
-checklist-anonymous = Dokumenttypen begär ett anonymt dokument. Slå på Anonymisera i Dokumentegenskaper, under Uppgifter.
+checklist-anonymous = Dokumenttypen kräver ett anonymt dokument. Slå på Anonymisera i Dokumentegenskaper, under Uppgifter.
 
 ## The order of the tree: what is said of the parts, and never mended.
 
 # Works are cited in the text, and no element that is the part Bibliography stands under the document.
-checklist-no-bibliography = Verk hänvisas till, och dokumentet har ingen litteraturförteckning. Sätt in en med Infoga.
+checklist-no-bibliography = Dokumentet hänvisar till verk men har ingen litteraturförteckning. Lägg till en med Infoga.
 # The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Dokumenttypen har de här delarna i den här ordningen: { $parts }.

@@ -17,8 +17,8 @@ found-make-certain = { $count ->
    *[other] Gör källhänvisningar av de { $count } som är säkra
 }
 found-made = { $count ->
-    [one] En källhänvisning gjordes
-   *[other] { $count } källhänvisningar gjordes
+    [one] En källhänvisning skapades
+   *[other] { $count } källhänvisningar skapades
 }
 found-made-undo = Ctrl+Z tar tillbaka dem, som ett steg.
 found-library-failed = Dina referenser kunde inte genomsökas.
@@ -63,10 +63,10 @@ found-the-citation = Källhänvisningen
 found-no-works = Den nämner inget verk. Lägg till ett, eller låt den stå som den text den är.
 found-add-work = Lägg till ett verk
 found-author-in-text = Författaren i texten: Nagy (1979)
-found-pick-work = Verket som hänvisas till: författare, titel, år
+found-pick-work = Verket som det hänvisas till: författare, titel, år
 found-pick-add = Lägg till ett verk i källhänvisningen
-found-too-little = Filen säger för lite om det här verket för att en referens ska kunna göras av det
-found-reference-failed = Referensen kunde inte göras
+found-too-little = Filen säger för lite om det här verket för att en referens ska kunna skapas utifrån det
+found-reference-failed = Referensen kunde inte skapas
 
 ## A citation that stands in a note.
 

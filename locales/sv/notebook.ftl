@@ -164,16 +164,16 @@ notebook-import-files = { $count ->
    *[other] { $count } bilder och filer
 }
 notebook-import-none = Inga anteckningar hittades här.
-notebook-import-to-know = Anmärkningar
+notebook-import-to-know = Att notera
 notebook-import-unread = Det här kunde inte läsas som anteckningar.
 notebook-import-do = Importera
 notebook-import-reading = Läser { $done } av { $count }: { $name }
 # While a document is made of each note that was read.
-notebook-import-making = Gör dokumenten…
+notebook-import-making = Skapar dokumenten…
 notebook-import-stop = Stoppa
 notebook-import-done = { $count ->
-    [one] Ett dokument importerades till { $folder }
-   *[other] { $count } dokument importerades till { $folder }
+    [one] Ett dokument importerades till mappen { $folder }
+   *[other] { $count } dokument importerades till mappen { $folder }
 }
 notebook-import-nothing = Inget hittades att importera
 notebook-import-problems = { $count ->
@@ -229,7 +229,7 @@ notebook-about-image = Adress till bilden
 notebook-pages-to-inbox = Sidor till Inkorgen…
 notebook-pages-title = Sidor ur ”{ $name }” till Inkorgen
 # Under the title of the dialog.
-notebook-pages-beside = Ett dokument görs, med ett element för varje sida.
+notebook-pages-beside = Ett dokument skapas, med ett element för varje sida.
 notebook-pages-range = Sidor
 notebook-pages-counting = Räknar sidorna…
 # The choice of every page of the PDF, with how many it has.
@@ -243,16 +243,16 @@ notebook-pages-to = till
 notebook-pages-resolution = Upplösning (dpi)
 # Under the resolution.
 notebook-pages-scans = Inskannade sidor behåller sin ursprungliga bild.
-notebook-pages-go = Gör dokumentet
+notebook-pages-go = Skapa dokumentet
 # In the line at the foot of the window, while the pictures are made.
-notebook-pages-working = Gör bilder av sidorna i ”{ $name }”…
-notebook-pages-progress = Gör bilder av sidorna i ”{ $name }”, sida { $done } av { $count }
+notebook-pages-working = Skapar bilder av sidorna i ”{ $name }”…
+notebook-pages-progress = Skapar bilder av sidorna i ”{ $name }”, sida { $done } av { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Sida { $number }
 # The message when the document is made.
 notebook-pages-made = { $count ->
-    [one] Ett dokument med en sida har gjorts
-   *[other] Ett dokument med { $count } sidor har gjorts
+    [one] Ett dokument med en sida har skapats
+   *[other] Ett dokument med { $count } sidor har skapats
 }
 notebook-pages-left-out = { $count ->
     [one] En sida kunde inte ritas.

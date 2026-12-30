@@ -85,17 +85,17 @@ home-map-names = Bara namnen
 home-map-names-hint = Ett element för varje dokument, med dess beskrivning som text.
 home-map-everything = Med allt som finns i dem
 home-map-everything-hint = Under varje dokument alla dess element, med namn och texter.
-home-map-note = Källhänvisningarna behåller sina referenser. En korshänvisning till en bild, en tabell eller en del pekar på inget i det nya dokumentet, och kommentarerna följer inte med.
+home-map-note = Källhänvisningarna behåller sina referenser. En korshänvisning till en bild, en tabell eller en del pekar inte på något i det nya dokumentet, och kommentarerna följer inte med.
 home-map-reading = Läser ”{ $name }”…
-home-map-working = Gör dokumentet…
-home-map-make = Gör dokumentet
-home-map-failed = Dokumentet kunde inte göras
+home-map-working = Skapar dokumentet…
+home-map-make = Skapa dokumentet
+home-map-failed = Dokumentet kunde inte skapas
 
 ## When there are none yet
 
 home-welcome = Välkommen till Glaukopis
 home-welcome-text = Ett idéorienterat skrivprogram
-home-begin = Börja ett dokument
+home-begin = Påbörja ett dokument
 
 ## A document in the list
 
@@ -178,18 +178,18 @@ home-whence = Ta med källor och metadata
 home-whence-export = Exportera
 home-file-save-failed = Dokumentet kunde inte exporteras som en fil
 home-file-open-failed = Dokumentfilen kunde inte importeras
-home-file-opened = ”{ $name }” gjordes av filen
-home-file-opened-added = ”{ $name }” gjordes av filen. { $count ->
+home-file-opened = ”{ $name }” skapades från filen
+home-file-opened-added = ”{ $name }” skapades från filen. { $count ->
     [one] Ett verk
    *[other] { $count } verk
 } lades till bland dina referenser.
 home-file-problems = { $count ->
-    [one] Ett verk kunde inte hämtas in bland dina referenser. Det hänvisas till som det var i filen.
-   *[other] { $count } verk kunde inte hämtas in bland dina referenser. De hänvisas till som de var i filen.
+    [one] Ett verk kunde inte hämtas in bland dina referenser. Hänvisningarna till det visar det så som det var i filen.
+   *[other] { $count } verk kunde inte hämtas in bland dina referenser. Hänvisningarna till dem visar dem så som de var i filen.
 }
 # The dialog that asks what is to be done with the works a document file cites.
-home-file-references-title = Verk som hänvisas till
-home-file-references-about = Innan ”{ $name }” görs: du har de här verken bland dina referenser, men inte som de är i filen.
+home-file-references-title = Verk som det hänvisas till
+home-file-references-about = Innan ”{ $name }” skapas: du har de här verken bland dina referenser, men inte som de är i filen.
 home-file-in-file = I filen
 home-file-same-id = Skiljer sig från din referens
 home-file-merged = Bland dina referenser, sammanslagen med den här
@@ -207,7 +207,7 @@ home-file-added = { $count ->
     [one] Ett verk finns inte bland dina referenser, och läggs till bland dem.
    *[other] { $count } verk finns inte bland dina referenser, och läggs till bland dem.
 }
-home-file-make = Gör dokumentet
+home-file-make = Skapa dokumentet
 
 ## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
@@ -384,8 +384,8 @@ home-receive-here = Ta emot här
 # On the row of the folder that receives.
 home-receives = Tar emot
 # Said after elements were dropped on a folder, with Undo: each is a document of its own there.
-home-document-of = ”{ $name }” är nu ett dokument i { $folder }
-home-documents-of = { $count } dokument gjordes i { $folder }
+home-document-of = ”{ $name }” är nu ett dokument i mappen { $folder }
+home-documents-of = { $count } dokument skapades i mappen { $folder }
 # In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
 home-add-files = Lägg till filer…
 # The title of the system's dialog in which the files are chosen.

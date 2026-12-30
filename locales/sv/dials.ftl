@@ -34,8 +34,8 @@ dials-name-white = Vit
 # The colour of the whole of a cover.
 dials-name-ground = Bakgrund
 # Colours that are seen through, over an image and behind words: a dark one, and a light.
-dials-name-shade = Mörk slöja
-dials-name-veil = Ljus slöja
+dials-name-shade = Mörkt överlägg
+dials-name-veil = Ljust överlägg
 # The font without serifs, and that of a title.
 dials-name-sans = Sanserif
 dials-name-title = Titel
@@ -141,7 +141,7 @@ dials-form-titl = Titelversaler
 # As the long s.
 dials-form-hist = Historiska bokstäver
 # So that nought is not taken for the letter O.
-dials-form-zero = Struken nolla
+dials-form-zero = Nolla med snedstreck
 dials-form-frac = Bråk
 # With the line between the numbers level, and not slanted.
 dials-form-afrc = Bråk med vågrätt streck
@@ -150,7 +150,7 @@ dials-form-ordn = Ordningstal
 dials-form-sups = Upphöjt
 dials-form-subs = Nedsänkt
 # The lowered figures of H2O.
-dials-form-sinf = Vetenskapligt nedsänkt
+dials-form-sinf = Vetenskapliga index
 # Hyphens, brackets and the like that are as high as capitals.
 dials-form-case = Tecken anpassade till versaler
 dials-form-cpsp = Större avstånd mellan versaler
