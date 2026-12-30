@@ -33,12 +33,19 @@ const app = await App.launch({ width: 1440, height: 900, panel: true });
 const pages = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const undo = () => remade(app, () => app.exec(`${scroller}.focus()`).then(() => app.keys(['Control', 'z'])));
 const toPage = async (n) => {
-  for (let i = 0; i < 2; i++) {
-    await app.exec(
+  // Only the pages near what is in view are there: one further on is come to a window at a time.
+  for (let i = 0, there = 0; i < 30 && there < 2; i++) {
+    const found = await app.exec(
       `const s = ${scroller}; const p = s.querySelector('[data-page="' + arguments[0] + '"]');
-       if (p) s.scrollTop += p.getBoundingClientRect().top - s.getBoundingClientRect().top - 16;`,
+       if (p) s.scrollTop += p.getBoundingClientRect().top - s.getBoundingClientRect().top - 16;
+       else {
+         const [first] = [...s.querySelectorAll('[data-page]')].map((one) => Number(one.dataset.page));
+         s.scrollTop += (arguments[0] > (first ?? 0) ? 1 : -1) * s.clientHeight * 0.8;
+       }
+       return !!p;`,
       n,
     );
+    if (found) there++;
     await sleep(300);
   }
   await drawn(app);
