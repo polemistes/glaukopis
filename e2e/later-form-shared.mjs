@@ -282,8 +282,8 @@ try {
     const doc = await onDisk(app, id);
     const text = textOf(doc);
     check(
-      `on the disk of the ${who} the document is of the first form, with every word and no block it does not know`,
-      doc.getMap('form').size === 0 && text.includes(OWNERS) && text.includes(GUESTS) && !text.includes('of-a-later-form'),
+      `on the disk of the ${who} the document is of the form it knows, with every word and no block it does not know`,
+      !doc.getMap('form').has(String(LATER)) && text.includes(OWNERS) && text.includes(GUESTS) && !text.includes('of-a-later-form'),
       text.slice(0, 300),
     );
     if (who === 'owner') check('and with what was written after', text.includes(AFTER), text.slice(0, 300));

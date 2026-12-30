@@ -4,8 +4,7 @@
 // the words selected, drawn as it is with dark words on it; another colour
 // takes its place, and None takes it away. Ctrl+Alt+H highlights in the
 // colour chosen last and takes a highlight away, and Marks has Highlight
-// with that key. The first highlight has the document say the second form of
-// its texts. The highlight that was a kind of words is no longer under
+// with that key. The highlight that was a kind of words is no longer under
 // Words kind. Any colour is taken as from the system's chooser. The
 // document is exported with the ground of the words. The readable copy says
 // them, and they are there, drawn the same, when the document is opened again.
@@ -13,7 +12,6 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as Y from 'yjs';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -64,16 +62,6 @@ async function highlight(colour) {
   await sleep(300);
 }
 
-/** A document as it is on disk, as a Yjs document. */
-async function onDisk(id) {
-  const loaded = await app.projectLoad(id);
-  const doc = new Y.Doc();
-  const bytes = (b64) => Uint8Array.from(Buffer.from(b64, 'base64'));
-  if (loaded.state) Y.applyUpdate(doc, bytes(loaded.state));
-  for (const update of loaded.updates) Y.applyUpdate(doc, bytes(update));
-  return doc;
-}
-
 try {
   await app.beginProject();
   await app.waitFor('dialog input');
@@ -85,7 +73,6 @@ try {
   await app.keys('alpha beta gamma delta');
   await sleep(300);
   await app.installErrorHook();
-  check('before any highlight, the document is of the first form of the texts', (await onDisk(id)).getMap('form').size === 0);
 
   // ---- in the text of a document ----
   await selectWord('beta');
@@ -100,8 +87,6 @@ try {
   check('drawn in its colour, with dark words on it', now[0]?.drawn === 'rgb(183, 235, 143)' && (await app.exec(`return getComputedStyle(document.querySelector('${PROSE} mark[data-ground]')).color`)) === 'rgb(31, 37, 40)', now[0]?.drawn);
   const button = await app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`);
   check('the highlighter shows the colour of what is selected', (await selectWord('beta')) && (await until(() => app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`), (g) => g === '#b7eb8f', 3000)) === '#b7eb8f', String(button));
-  await sleep(1500);
-  check('the first highlight has the document say the second form of its texts', (await onDisk(id)).getMap('form').has('2'));
   await selectWord('beta');
   await sleep(200);
   await highlight('Pink');

@@ -532,8 +532,7 @@ try {
   await until('the guest to be given what the owner wrote', async () => (await titles(guest)).includes('Milton'), 45000);
   check('when the server is back, each is given what the other wrote meanwhile', true);
 
-  // ---- a highlight in a shared document: both know the second form of the texts, and go on ----
-  // They tell the server so: neither is let go when the document comes to be of it.
+  // ---- a highlight in a shared document ----
   await owner.view('text');
   await owner.click('.text-view .section .body');
   await owner.keys(['Control', 'End']);
