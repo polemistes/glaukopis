@@ -203,13 +203,13 @@ Linux on ARM begins with the release after 0.3.3 (the owner, 2026-12-09):
    build. `pandoc-bin` goes with them while Arch Linux ARM has no
    Pandoc, and is built only where it has a new version or is not in the
    repository yet; the clean system there keeps what was built before.
-3. **They reach the first through a release in `polemistes/filoktetes`** that
-   is there only for that, `from-mac-glaukopis`: that repository is private,
-   so nothing is published by it. The README there has the commands. Nothing is
-   carried by hand.
-4. **The first fetches them**, compares them with the checksums that the
-   second showed, and adds them with `./add.sh`, which signs them. Then the
-   release that carried them is deleted. They go from `repo/aarch64/` into the
+3. **They reach the first by `./send.sh pandoc-bin glaukopis`** there, which
+   puts them, with their checksums, into releases in `polemistes/filoktetes`
+   that are there only for that: that repository is private, so nothing is
+   published by it. Nothing is carried by hand.
+4. **The first fetches them**, compares them with the checksums that came with
+   them, and adds them with `./add.sh`, which signs them. Then the
+   releases that carried them are deleted. They go from `repo/aarch64/` into the
    folder of the release and to the release on GitHub; `SHA256SUMS` is made
    anew in its three places (the folder, the release on GitHub,
    `packaging/web/packages/` in git), and the page gets its lines for aarch64
