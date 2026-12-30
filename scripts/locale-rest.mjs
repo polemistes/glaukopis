@@ -13,7 +13,7 @@
 // begin with #~: what the English was, and what the translation is.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from '@fluent/syntax';
@@ -26,8 +26,12 @@ const MOST = 160;
 const git = (args, input) =>
   execFileSync('git', args, { cwd: top, input, maxBuffer: 1 << 30, encoding: 'utf8' });
 
-const filesOf = (tag) =>
-  existsSync(join(root, tag)) ? readdirSync(join(root, tag)).filter((f) => f.endsWith('.ftl')).sort() : [];
+/** The files of a language; none of what is no folder, as the glossary for all. */
+const filesOf = (tag) => {
+  const dir = join(root, tag);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return [];
+  return readdirSync(dir).filter((f) => f.endsWith('.ftl')).sort();
+};
 
 /** The messages of a file as they are written, by name, without their comments. Read by its lines, since the history has thousands of files. */
 function written(text) {
