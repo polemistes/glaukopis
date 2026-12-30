@@ -301,9 +301,9 @@ try {
       value,
     );
   // The languages are in the window of the document, which the menu of the element opens: of an element in it the
-  // window is called Properties, which has no Norwegian words before all translations are made.
-  const openLanguages = async (of = 'Properties') => {
-    await app.thisElement(of === 'Properties' ? 'Properties…' : `${of} …`);
+  // window is called Egenskaper.
+  const openLanguages = async (of = 'Egenskaper') => {
+    await app.thisElement(`${of} …`);
     await app.waitForText('dialog[open] h2', of, 5000);
     await settingsSection('Språk');
     await app.waitFor('dialog select');
