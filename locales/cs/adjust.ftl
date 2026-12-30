@@ -432,6 +432,7 @@ adjust-tone-own = Vlastními barvami
 adjust-tone-grey = Šedě
 adjust-tone-ink = Jednou barvou
 adjust-ink = Barva
+    .also = přímá barva, duplex
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Průhledná barva
     .also = pozadí, odstranit, vyříznout, klíčování

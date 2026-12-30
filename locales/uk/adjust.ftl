@@ -434,6 +434,7 @@ adjust-tone-own = Власними кольорами
 adjust-tone-grey = Відтінками сірого
 adjust-tone-ink = Одним кольором
 adjust-ink = Колір
+    .also = плашковий, дуплекс
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Прозорий колір
     .also = тло, прибрати, вирізати, хромакей

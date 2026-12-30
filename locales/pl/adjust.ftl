@@ -434,6 +434,7 @@ adjust-tone-own = We własnych kolorach
 adjust-tone-grey = W szarościach
 adjust-tone-ink = W jednym kolorze
 adjust-ink = Kolor
+    .also = kolor dodatkowy, dupleks
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Przezroczysty kolor
     .also = tło, usuń, wytnij, szparowanie

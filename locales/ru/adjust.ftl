@@ -434,13 +434,14 @@ adjust-tone-own = В своих цветах
 adjust-tone-grey = В сером
 adjust-tone-ink = В одном цвете
 adjust-ink = Этот цвет
+    .also = плашечный, дуплекс
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Прозрачный цвет
     .also = фон, убрать, вырезать, хромакей
 adjust-pick = Взять из изображения
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Допуск
-    .also = фон, убрать, порог, плашечный, дуплекс
+    .also = фон, убрать, порог
 adjust-opacity = Непрозрачность
     .also = прозрачность, просвечивает, бледнее
 adjust-caption-at = Подпись

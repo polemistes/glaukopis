@@ -427,6 +427,7 @@ adjust-tone-own = Eigene Farben
 adjust-tone-grey = Grau
 adjust-tone-ink = Eine Farbe
 adjust-ink = Die Farbe
+    .also = Sonderfarbe, Duplex
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Transparente Farbe
     .also = Hintergrund, entfernen, freistellen
@@ -434,7 +435,6 @@ adjust-pick = Im Bild wählen
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Toleranz
     .also = Hintergrund, entfernen, Schwelle
-    .also = Sonderfarbe, Duplex
 adjust-opacity = Deckkraft
     .also = Transparenz, durchsichtig, verblassen
 adjust-caption-at = Beschriftung

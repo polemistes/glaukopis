@@ -427,6 +427,7 @@ adjust-tone-own = Omat värit
 adjust-tone-grey = Harmaa
 adjust-tone-ink = Yksi väri
 adjust-ink = Väri
+    .also = spottiväri, kaksisävy
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Läpinäkyvä väri
     .also = tausta, poista, irrota, leikkaa irti
@@ -434,7 +435,6 @@ adjust-pick = Poimi kuvasta
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Toleranssi
     .also = tausta, poista, kynnys
-    .also = spottiväri, kaksisävy
 adjust-opacity = Peittävyys
     .also = läpinäkyvyys, läpikuultavuus, häivytys
 adjust-caption-at = Kuvateksti

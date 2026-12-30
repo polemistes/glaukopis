@@ -426,13 +426,14 @@ adjust-tone-own = もとの色
 adjust-tone-grey = グレースケール
 adjust-tone-ink = 1色
 adjust-ink = 色の指定
+    .also = 特色, ダブルトーン
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = 透明にする色
     .also = 背景, 除去, 切り抜き, クロマキー
 adjust-pick = 画像から選ぶ
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = 許容値
-    .also = 背景, 除去, しきい値, 特色, ダブルトーン
+    .also = 背景, 除去, しきい値
 adjust-opacity = 不透明度
     .also = 透明度, 透過, フェード
 adjust-caption-at = キャプション

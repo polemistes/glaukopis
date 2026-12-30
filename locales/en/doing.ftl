@@ -54,10 +54,10 @@ doing-front = Bring to front
     .also = over, above, layer, order, hidden, forward
 doing-back = Send to back
     .also = behind, under, below, layer, order, backward
-# The text of the box goes on in another box.
 # The points and the curves that a shape is made of, which are then changed on the page.
 doing-points = Edit points
     .also = shape, curve, corner, node, crop
+# The text of the box goes on in another box.
 doing-go-on = Go on in another box
     .also = continue, link, thread, next, full, room
 # A switch: gives the image, the table or the equation a caption, or takes it away.
@@ -87,10 +87,10 @@ doing-annotation = Annotation…
 # Shows in the text, beside the pages, what stands here.
 doing-go-to-text = Go to the text
     .also = show, open, edit, text view
-# Takes away the tie that a word has with a word in another text.
 # Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
 doing-tie = Tie
     .also = step, together, same height, translation, link
+# Takes away the tie that a word has with a word in another text.
 doing-untie = Untie
     .also = loose, tie
 

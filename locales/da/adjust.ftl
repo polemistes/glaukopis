@@ -427,13 +427,14 @@ adjust-tone-own = Sine egne farver
 adjust-tone-grey = Grå
 adjust-tone-ink = Én farve
 adjust-ink = Farven
+    .also = staffagefarve, duotone
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Gennemsigtig farve
     .also = baggrund, fjern, fritlæg, chroma key
 adjust-pick = Vælg i billedet
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Tolerance
-    .also = baggrund, fjern, tærskel, staffagefarve, duotone
+    .also = baggrund, fjern, tærskel
 adjust-opacity = Opacitet
     .also = gennemsigtighed, gennemskinnelig, ton ned
 adjust-caption-at = Billedtekst

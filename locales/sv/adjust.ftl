@@ -427,6 +427,7 @@ adjust-tone-own = Sina egna färger
 adjust-tone-grey = Grått
 adjust-tone-ink = En färg
 adjust-ink = Färgen
+    .also = dekorfärg, duplex
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Genomskinlig färg
     .also = bakgrund, ta bort, frilägg, chroma key

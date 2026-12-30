@@ -428,6 +428,7 @@ adjust-tone-own = I suoi colori
 adjust-tone-grey = Grigio
 adjust-tone-ink = Un solo colore
 adjust-ink = Il colore
+    .also = tinta piatta, bicromia
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Colore trasparente
     .also = sfondo, togli, scontorna, chroma key

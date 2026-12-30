@@ -428,13 +428,14 @@ adjust-tone-own = As suas cores
 adjust-tone-grey = Cinzento
 adjust-tone-ink = Uma cor
 adjust-ink = A cor
+    .also = cor direta, duotone
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Cor transparente
     .also = fundo, remover, recortar, chroma key
 adjust-pick = Escolher na imagem
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Tolerância
-    .also = fundo, remover, limiar, cor direta, duotone
+    .also = fundo, remover, limiar
 adjust-opacity = Opacidade
     .also = transparência, translúcido, esbater
 adjust-caption-at = Legenda

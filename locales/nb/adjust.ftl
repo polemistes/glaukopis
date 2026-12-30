@@ -64,7 +64,7 @@ adjust-group-caption = Bilde- og tabelltekst
 adjust-group-ruled = Linjer
 adjust-group-cells = Celler
 adjust-group-point = Tall på linje
-adjust-group-inside = Rom innenfor
+adjust-group-inside = Luft innenfor
 adjust-group-columns = Spalter
 adjust-group-places = Plassering
 adjust-group-shapes = Form
@@ -109,9 +109,9 @@ adjust-colour = Farge
 adjust-behind = Utheving
     .also = bakgrunn, markør, uthevet
 adjust-caps = Store bokstaver
-    .also = kapiteler, versaler
+    .also = kapitéler, kapiteler, versaler
 adjust-caps-none = Som skrevet
-adjust-caps-small = Kapiteler
+adjust-caps-small = Kapitéler
 adjust-caps-upper = Versaler
 adjust-figures = Tall
     .also = minuskeltall, versaltall, sifre
@@ -136,8 +136,8 @@ adjust-raise = Hevet
     .also = senket, grunnlinje
 adjust-underline = Understreket
     .also = understrek
-adjust-strike = Overstrøket
-    .also = gjennomstreking
+adjust-strike = Gjennomstreket
+    .also = gjennomstreking, overstrøket
 adjust-language = Språk
     .also = orddeling
 
@@ -383,7 +383,7 @@ adjust-border-at-end = Linje til høyre
     .also = ramme, strek, tykkelse, farge
 adjust-corners = Runde hjørner
     .also = radius
-adjust-inset = Rom innenfor
+adjust-inset = Luft innenfor
     .also = polstring
 adjust-inset-top = Øverst
     .also = polstring
@@ -427,6 +427,7 @@ adjust-tone-own = Sine egne farger
 adjust-tone-grey = Grått
 adjust-tone-ink = Én farge
 adjust-ink = Fargen
+    .also = spottfarge, dupleks
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Gjennomsiktig farge
     .also = bakgrunn, fjern, klipp ut, frilegg, chroma key
@@ -711,7 +712,7 @@ adjust-design-cover = Omslag
 
 ## The spine of the book that a cover is for.
 
-adjust-spine-pages = Sider i boka
+adjust-spine-pages = Sider i boken
     .also = sidetall, omfang
 adjust-spine-paper = Papirvekt
     .also = gram, gramvekt

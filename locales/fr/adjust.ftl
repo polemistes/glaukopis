@@ -428,13 +428,14 @@ adjust-tone-own = Ses propres couleurs
 adjust-tone-grey = Gris
 adjust-tone-ink = Une seule couleur
 adjust-ink = La couleur
+    .also = ton direct, bichromie
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Couleur transparente
     .also = fond, retirer, détourer, détourage, incrustation
 adjust-pick = Prélever dans l’image
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Tolérance
-    .also = fond, retirer, seuil, ton direct, bichromie
+    .also = fond, retirer, seuil
 adjust-opacity = Opacité
     .also = transparence, translucide, estomper
 adjust-caption-at = Légende

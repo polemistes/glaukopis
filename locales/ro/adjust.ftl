@@ -432,13 +432,14 @@ adjust-tone-own = Culorile ei
 adjust-tone-grey = Gri
 adjust-tone-ink = O singură culoare
 adjust-ink = Culoarea
+    .also = culoare spot, duotone
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Culoare transparentă
     .also = fundal, scoate, decupează, chroma key
 adjust-pick = Alege din imagine
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Toleranță
-    .also = fundal, scoate, prag, culoare spot, duotone
+    .also = fundal, scoate, prag
 adjust-opacity = Opacitate
     .also = transparență, transparent, estompare
 adjust-caption-at = Legendă

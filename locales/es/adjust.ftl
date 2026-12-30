@@ -428,6 +428,7 @@ adjust-tone-own = Sus propios colores
 adjust-tone-grey = Gris
 adjust-tone-ink = Un color
 adjust-ink = El color
+    .also = tinta plana, bitono
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Color transparente
     .also = fondo, quitar, recortar, silueta, croma

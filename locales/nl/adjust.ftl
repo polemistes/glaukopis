@@ -427,6 +427,7 @@ adjust-tone-own = De eigen kleuren
 adjust-tone-grey = Grijs
 adjust-tone-ink = Eén kleur
 adjust-ink = De kleur
+    .also = steunkleur, duotoon
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Transparante kleur
     .also = achtergrond, verwijderen, uitknippen, vrijstaand
@@ -434,7 +435,6 @@ adjust-pick = In de afbeelding kiezen
 # How near to it another colour is that goes with it, in per cent.
 adjust-tolerance = Tolerantie
     .also = achtergrond, verwijderen, drempel
-    .also = steunkleur, duotoon
 adjust-opacity = Dekking
     .also = transparantie, doorzichtig, vervagen
 adjust-caption-at = Bijschrift
