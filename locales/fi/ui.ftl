@@ -1,0 +1,37 @@
+# What is common to the interface: dialogs, questions, messages.
+
+# The button that answers a question that has only one answer.
+ui-ok = OK
+# Said of the wheel that turns while something is being done.
+ui-working = Työskennellään
+# The button that takes a message away.
+ui-dismiss = Ohita
+ui-no-backend = Glaukopista on käytettävä sovelluksena, ei selaimessa.
+
+# How the interface puts together pieces of what it says: between the parts
+# of a list ("3 images, 2 files"), between the words of one phrase
+# ("indented smaller"), and at the end of a sentence made of parts. A space
+# is written {" "}, nothing {""}: Japanese has 、, nothing and 。.
+ui-list-between = ,{" "}
+ui-words-between = {" "}
+ui-sentence-end = .
+
+## Colours, wherever one is chosen.
+
+# The plain colours, by their names.
+ui-colour-black = Musta
+ui-colour-grey = Harmaa
+ui-colour-red = Punainen
+ui-colour-orange = Oranssi
+ui-colour-green = Vihreä
+ui-colour-blue = Sininen
+ui-colour-purple = Violetti
+ui-colour-brown = Ruskea
+# The last entry of a list of colours: opens the system's own window for choosing any colour.
+ui-colour-other = Lisää värejä…
+
+# Asked where a window in which something is written is closed otherwise than by its own buttons.
+ui-leave-title = Poistutaanko tallentamatta?
+ui-leave-message = Muutokset menetetään.
+ui-leave-confirm = Poistu
+ui-leave-cancel = Jatka muokkausta
