@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Tidslinje
 timeline-view = Tidslinjen

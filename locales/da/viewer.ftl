@@ -38,7 +38,7 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Som det var
 viewer-edit-start-again = Begynd forfra
 viewer-edit-keep = Gem som en ny fil
-# Where the image edited is the image of a snippet, which the edited image takes the place of.
+# Where the image edited is the picture of an element, which the edited image takes the place of.
 viewer-edit-keep-in-place = Gem
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskæres til { $width } × { $height } ud af { $fullWidth } × { $fullHeight }
@@ -62,7 +62,7 @@ viewer-tab-again = Åbn igen i en ny fane
 viewer-tab-in-library = Vis i biblioteket
 viewer-tab-gone = Ikke længere i biblioteket
 viewer-tabs-none = Ingen filer her endnu
-# The tooltip of the project's name in the cell of a file side.
+# The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Fanerne i { $name }
 viewer-places = Bogmærker og indhold
 viewer-bookmark-here = Sæt et bogmærke her
@@ -76,8 +76,6 @@ viewer-bookmark-remove = Fjern
 viewer-bookmark-not-kept = Bogmærkerne kunne ikke gemmes
 viewer-contents = Indhold
 viewer-contents-none = Filen har ingen egen indholdsfortegnelse
-
-# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -98,7 +96,6 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Stop
 viewer-print-failed = Siderne kunne ikke tegnes til udskrivning
-
 # The pages while a part of one is being marked.
 viewer-mark-part = Markér en del af siden
 # The menu at the button, where the file belongs to more than one reference.

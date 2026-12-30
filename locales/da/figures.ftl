@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Bredde
 figures-width-third = En tredjedel
 figures-width-half = Halv
@@ -27,7 +26,7 @@ figures-picture-not-kept = Det, der blev sagt om billedet, kunne ikke gemmes
 figures-stands = Står
 figures-stands-in-row = ved siden af andre, i en række
 figures-stands-alone = For sig selv igen
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Hvor { $kind ->
         [figure] figuren
         [table] tabellen
@@ -37,6 +36,7 @@ figures-side-left = Venstre
 figures-side-middle = Midten
 figures-side-right = Højre
 figures-text = Tekst
+# The kind as above.
 figures-flows-where = Om teksten løber omkring { $kind ->
         [figure] figuren
         [table] tabellen
@@ -86,7 +86,7 @@ figures-sign-arrow = Pil
 figures-sign-infinity = Uendelig
 figures-sign-words = Ord i en formel
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Vises som
 figures-form-full = Ordet og tallet
@@ -113,6 +113,10 @@ figures-targets-table-unsaid = En tabel, der intet er sagt om
 figures-targets-no-match = Intet i dokumentet svarer til disse ord.
 figures-targets-none = Der er intet at henvise til endnu: ingen figur, ingen tabel, ingen nummereret ligning, ingen del med et navn.
 
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
+
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Billedet er ikke på denne enhed
@@ -123,4 +127,3 @@ figures-picture-unread = Billedet kunne ikke læses: { $reason }
 figures-versions = Versioner
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
-

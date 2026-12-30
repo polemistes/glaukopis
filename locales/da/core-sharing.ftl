@@ -1,4 +1,4 @@
-# What the core says of sharing projects through a server, in English.
+# What the core says of sharing documents through a server, in English.
 # See locales/README.md.
 
 ## The address of a server, as it was typed.
@@ -44,7 +44,7 @@ core-sharing-project-full = Der er ikke plads til filen: ét projekts filer må 
 ## devices, which it keeps together as what it calls a home.
 
 core-sharing-no-home = Serveren opbevarer ikke længere det, disse enheder synkroniserer.
-# The texts of a project, the snippets or the library use something this version does not know.
+# The texts of a document, the snippets or the library use something this version does not know.
 core-sharing-later = Noget blev skrevet på en anden enhed med en nyere version af Glaukopis. Opdater denne for at synkronisere det.
 core-sharing-home-not-admitted = Serveren lukker ikke længere denne enhed ind: den kan være fjernet fra dem, der synkroniseres.
 core-sharing-home-full = Serveren synkroniserer enhederne for så mange personer, som den er sat op til.

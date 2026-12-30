@@ -1,6 +1,6 @@
-# The kinds of elements that make a document, which come with the
-# application (ADR 0038): what each is called in the kind menu and on the
-# label of an element. The core has the same kinds, with their looks.
+# The parts that come with the application (ADR 0038): what each is called
+# in the menus of parts and on the label of an element. The core has the
+# same, with their looks.
 
 parts-cover = Omslag
 
@@ -23,7 +23,7 @@ parts-glossary = Ordliste
 parts-about-the-author = Om forfatteren
 parts-signature = Underskrift
 
-# What Glaukopis makes itself, printed where an element of the kind stands.
+# What Glaukopis makes itself, printed where an element that is the part stands.
 parts-title-page = Titelblad
 parts-half-title = Smudstitel
 parts-keywords = Nøgleord
@@ -32,8 +32,7 @@ parts-list-of-figures = Figurliste
 parts-list-of-tables = Tabelliste
 parts-bibliography = Litteraturliste
 
-
-## Where a kind puts an element in the document, where not where it stands.
+## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Udskrives kun på omslaget
 parts-placed-none = Udskrives ikke i dokumentet

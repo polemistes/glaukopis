@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Del dette projekt
 sharing-lead = Andre kan så arbejde på projektet sammen med dig, på samme tid, gennem en server. Det bliver også på din computer og kan arbejdes på uden serveren.
@@ -18,13 +18,13 @@ sharing-share-failed = Projektet kunne ikke deles.
 ## While it is shared
 
 sharing-shared-title = Delt projekt
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Gennem { $server }
 sharing-connected = Forbundet. Det, der skrives, er straks hos de andre.
 sharing-connecting = Forbinder…
 sharing-offline = Serveren kan ikke nås. Det, du skriver, gemmes her og sendes med, når det kan lade sig gøre.
 sharing-too-large = Serveren tager ikke imod de seneste ændringer: med dem ville projektet blive større, end den gemmer. De gemmes her. Den, der driver serveren, kan tillade større projekter.
-# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared project with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = Der er skrevet i dette projekt med en nyere version af Glaukopis. Opdater Glaukopis for at arbejde på projektet sammen med de andre. Det, du skriver, gemmes her og sendes med, når Glaukopis er opdateret.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrevet i med en nyere version
@@ -43,7 +43,7 @@ sharing-invite = Inviter
 sharing-code-label = Invitationskode
 sharing-copy = Kopiér invitationen
 sharing-copied-button = Kopieret
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Send den til den, du inviterer, som vælger { $join } og indtaster serveren og koden. Den gælder { $expires }.
 sharing-make-code = Lav en invitationskode
@@ -76,7 +76,7 @@ sharing-used = { $count ->
    *[other] brugt { $count } gange
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Deltag i »{ $project }« i Glaukopis: vælg »{ $join }«, og indtast
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Kode: { $code }
@@ -86,7 +86,7 @@ sharing-invite-failed = Invitationen kunne ikke laves
 sharing-copy-failed = Invitationen kunne ikke kopieres
 sharing-withdraw-failed = Invitationen kunne ikke trækkes tilbage
 
-## Who has the project
+## Who has the document
 
 sharing-who = Hvem der har projektet
 sharing-list-unreachable = Listen er på serveren, som ikke kan nås.
@@ -106,7 +106,7 @@ sharing-remove-failed = { $name } kunne ikke fjernes
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Ejeren
 sharing-name-member = En deltager
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Her nu: { $names }
 sharing-is-here = { $name } er her
 
@@ -128,7 +128,7 @@ sharing-end-here = Afslut her
 sharing-keep = Bliv ved med at dele
 sharing-end-failed = Delingen kunne ikke afsluttes
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Deltag i et delt projekt
 sharing-join-about = Med den server og den kode, du har fået

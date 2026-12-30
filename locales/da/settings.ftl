@@ -31,7 +31,7 @@ settings-own-weak = Svært at læse: blækket står { $ink } til 1 mod papiret o
 settings-text-size = Størrelsen på din tekst i teksteditoren
 settings-editor-font = Skrift i teksteditoren
 settings-editor-font-default = Som grænsefladen (Literata)
-# How the text of a map shows how deep each element stands: on the screen only.
+# How the text of a document shows how deep each element stands: on the screen only.
 # How the text editor shows how deep each element stands: on the screen only.
 settings-text-depth = Dokumentstruktur
 settings-text-depth-numbers = Numre
@@ -40,7 +40,7 @@ settings-text-depth-indent = Rykket ind, med streger
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Overskrifternes numre
 settings-heading-numbers-printed = Som dokumentet skriver dem ud
-# Every box of the map numbered from the element in view, whatever the look prints (record 0083).
+# Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = For hvert element
 settings-heading-numbers-hidden = Skjult
 settings-heading-numbers-text = I teksten
@@ -70,7 +70,7 @@ settings-email = E-mail
 settings-orcid = ORCID
 settings-orcid-problem = Et ORCID iD er fire grupper med fire cifre: 0000-0002-1825-0097.
 settings-contact-problem = Det ligner ikke en adresse.
-# Whether one's mark of how far one has read in the chat of a shared project is shown to the others.
+# Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
 settings-chat-read = Vis de andre, hvad jeg har læst i chatten
 settings-chat-read-on = Til
 settings-chat-read-off = Fra
@@ -118,9 +118,9 @@ settings-language-error-load = Ordene på { $language } kunne ikke indlæses
 
 settings-logs = Loggen
 
-## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
-# Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
+# Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Standardvisning for nye projekter
 settings-default-type = Standarddokumenttype
 
@@ -136,7 +136,6 @@ settings-data-move-button = Flyt
 settings-data-use-button = Brug
 settings-data-copying = Kopierer… { $done } af { $count } filer
 settings-data-failed = Mappen kunne ikke ændres
-
 settings-inbox-prefix = Navne begynder med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-inbox-images = Billeder, der klippes ud, gemmes som

@@ -29,7 +29,7 @@ found-nothing-not-looked = Der er ingen løs kildehenvisning lavet af et program
 found-list-label = Det, der er at gennemgå
 found-untitled = Uden titel
 found-in-a-note = I en note
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = I »{ $element }«
 found-in-note-of = I en note i »{ $element }«
 # Set small and high after the words a note stands after.

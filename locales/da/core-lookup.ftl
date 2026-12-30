@@ -21,7 +21,6 @@ core-lookup-thanks-sikt = Indeholder poster fra Sikts bibliotekskatalog, stillet
 core-lookup-crossref-for-book = Crossref, for bogen
 
 ## A service that did not answer as it should.
-
 core-lookup-unreadable = { $service } svarede med noget, der ikke kunne læses
 core-lookup-not-preprints = { $service } svarede med noget, der ikke er en liste over preprints
 core-lookup-not-articles = { $service } svarede med noget, der ikke er en liste over artikler
