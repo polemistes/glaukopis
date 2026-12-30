@@ -12,10 +12,10 @@ spelling-suggest-failed = Was es sein könnte, ließ sich nicht nachschlagen
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Hier ist nichts falsch geschrieben.
-# $language is the name of the language of the map: Latin.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Für { $language } gibt es kein Wörterbuch: die Rechtschreibung wird nicht geprüft. Wörterbücher werden unter Einstellungen › Sprache › Rechtschreibung importiert.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-failed = Das Wörterbuch für { $language } konnte nicht gelesen werden, daher wird die Rechtschreibung nicht geprüft.
 spelling-not-ready = Das Wörterbuch wird gelesen. Versuchen Sie es gleich noch einmal.
 spelling-off = Die Rechtschreibung wird nicht geprüft. Sie wird in den Einstellungen eingeschaltet.
@@ -35,7 +35,7 @@ spelling-source-system = System
 spelling-source-own = Von Ihnen dort abgelegt
 spelling-own-words-none = Sie haben keine Wörter hinzugefügt.
 spelling-words-language-label = Sprache
-# A language among those with words added, and how many: "English (12)".
+# A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Ein Wort zum Hinzufügen
 spelling-add-word-here = Hinzufügen

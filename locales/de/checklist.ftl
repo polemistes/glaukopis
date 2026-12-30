@@ -18,7 +18,8 @@ checklist-unplaced = { $count ->
    *[other] Der Dokumenttyp erzeugt keinen Umschlag: { $count } Elemente, deren Art auf den Umschlag gehört, werden nicht gedruckt.
 }
 
-## The order of the tree: what is said of the parts, and never mended.
+## What the type asks of the front page.
 
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+## The order of the tree: what is said of the parts, and never mended.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Der Dokumenttyp hat diese Teile in dieser Reihenfolge: { $parts }.

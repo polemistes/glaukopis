@@ -31,7 +31,7 @@ settings-own-weak = Schwer zu lesen: die Tinte steht auf dem Papier bei { $ink }
 settings-text-size = Größe Ihres Textes im Editor
 settings-editor-font = Schrift des Editors
 settings-editor-font-default = Wie die Oberfläche (Literata)
-# How the text of a map shows how deep each element stands: on the screen only.
+# How the text of a document shows how deep each element stands: on the screen only.
 # How the text editor shows how deep each element stands: on the screen only.
 settings-text-depth = Aufbau des Dokuments
 settings-text-depth-numbers = Nummern
@@ -40,7 +40,7 @@ settings-text-depth-indent = Eingezogen, mit Linien
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
 settings-heading-numbers = Nummern der Überschriften
 settings-heading-numbers-printed = Wie das Dokument sie druckt
-# Every box of the map numbered from the element in view, whatever the look prints (record 0083).
+# Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Für jedes Element
 settings-heading-numbers-hidden = Verborgen
 settings-heading-numbers-text = Im Text
@@ -70,7 +70,7 @@ settings-email = E-Mail
 settings-orcid = ORCID
 settings-orcid-problem = Eine ORCID iD besteht aus vier Gruppen von je vier Ziffern: 0000-0002-1825-0097.
 settings-contact-problem = Das sieht nicht wie eine Adresse aus.
-# Whether one's mark of how far one has read in the chat of a shared project is shown to the others.
+# Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
 settings-chat-read = Den anderen zeigen, was ich im Chat gelesen habe
 settings-chat-read-on = Ein
 settings-chat-read-off = Aus
@@ -118,9 +118,9 @@ settings-language-error-load = Die Texte der Oberfläche für { $language } konn
 
 settings-logs = Das Protokoll
 
-## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
-# Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
+# Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Standardansicht für neue Projekte
 settings-default-type = Standard-Dokumenttyp
 
@@ -136,7 +136,6 @@ settings-data-move-button = Verschieben
 settings-data-use-button = Verwenden
 settings-data-copying = Wird kopiert… { $done } von { $count } Dateien
 settings-data-failed = Der Ordner konnte nicht geändert werden
-
 settings-inbox-prefix = Namen beginnen mit
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-inbox-images = Ausgeschnittene Bilder werden aufbewahrt als

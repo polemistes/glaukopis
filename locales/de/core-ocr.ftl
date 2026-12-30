@@ -34,7 +34,7 @@ ocr-searchable-locked = Das PDF ist gesperrt und kann nicht durchsuchbar gemacht
 ocr-searchable-unreadable = Das PDF konnte nicht durchsuchbar gemacht werden: { $message }
 ocr-not-whole = was erzeugt wurde, ließ sich nicht vollständig zurücklesen und wurde nicht behalten.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Seite { $page } konnte nicht gelesen werden: { $message }
 ocr-remark-more-failed = { $count ->
@@ -73,5 +73,5 @@ ocr-remark-fraktur = Bücher in Fraktur, wie viele norwegische, dänische, schwe
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = Norwegische und dänische Bücher in Fraktur, wie viele vor etwa 1900, werden mit dem Modell „Fraktur (gebrochene Schrift), Norwegisch und Dänisch“ gelesen, vom Server von Glaukopis importiert und zuerst oder allein gewählt, welche Sprachen auch daneben stehen: es kennt æ, ø und å, die das deutsche Modell nicht kennt.
 
-# Making a PDF of images: none of them could be laid in as a page.
+# Making a PDF of a stack: none of its images or texts could be made a page.
 ocr-book-no-pages = Keines der Bilder konnte zu einer Seite gemacht werden.

@@ -21,7 +21,6 @@ core-lookup-thanks-sikt = Enthält Datensätze aus dem Bibliothekskatalog von Si
 core-lookup-crossref-for-book = Crossref, für das Buch
 
 ## A service that did not answer as it should.
-
 core-lookup-unreadable = { $service } hat mit etwas geantwortet, das nicht gelesen werden konnte
 core-lookup-not-preprints = { $service } hat mit etwas geantwortet, das keine Liste von Preprints ist
 core-lookup-not-articles = { $service } hat mit etwas geantwortet, das keine Liste von Artikeln ist

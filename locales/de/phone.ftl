@@ -38,9 +38,9 @@ phone-photographs-quality = Qualität, 1 bis 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Nur das verkleinerte Foto wird aufbewahrt, nicht das Foto, wie es ankam.
 
-## The app that collects (stage 6 of the plan of a general writing program).
+## The Inbox on the phone (the plan of the Inbox on the phone).
 
 phone-new-snippet = Neuer Schnipsel
-# Pictures or other files chosen in the system's picker, collected as one thing.
+# Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Bild oder Datei
 phone-file-not-collected = Die Datei wurde nicht gesammelt

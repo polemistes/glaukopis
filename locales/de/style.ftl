@@ -26,6 +26,8 @@ style-browser-import-title = Zitierstil importieren
 style-browser-fetch-failed = Der Stil konnte nicht geholt werden.
 style-browser-file-unread = Die Datei konnte nicht gelesen werden.
 
+## A new style, and a style kept in a document.
+
 ## The style editor.
 
 style-editor = Zitierstil

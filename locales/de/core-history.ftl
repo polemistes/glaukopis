@@ -1,4 +1,4 @@
-# What the core says of the full history of a project, in English.
+# What the core says of the full history of a document, in English.
 # See locales/README.md.
 
 core-history-not-history = { $path } ist kein Verlauf, den Glaukopis angelegt hat.

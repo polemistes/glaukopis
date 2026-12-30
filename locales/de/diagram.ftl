@@ -1,4 +1,4 @@
-# A map as a diagram: the elements on a canvas, their branches and associations.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
 diagram-map = Karte
 diagram-idea = Name
@@ -17,7 +17,7 @@ diagram-view = Ansicht
 diagram-zoom-out = Verkleinern
 diagram-zoom-in = Vergrößern
 diagram-actual-size = Tatsächliche Größe
-# How large the map is shown, in hundredths of its size.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent } %
 
 ## Copying and pasting elements.

@@ -1,16 +1,19 @@
-# Kinds of elements: what the writer calls them (character, place, source…), each with a colour.
+# The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = Art
-kinds-title = Arten von Elementen
-kinds-subtitle = Was die Elemente dieses Projekts sein können: so viele Arten, wie die Arbeit braucht, jede mit einer Farbe.
-kinds-new = Neue Art
-kinds-new-ellipsis = Neue Art…
-kinds-change = Art ändern
-kinds-manage = Arten dieses Projekts…
+kinds-kind = Etikett
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: wie es steht
+kinds-title = Etiketten
+kinds-subtitle = Eigene Etiketten für die Elemente dieses Dokuments, jedes mit einer Farbe. Sie ändern nichts am Gedruckten.
+kinds-new = Neues Etikett
+kinds-new-ellipsis = Neues Etikett…
+kinds-change = Etikett ändern
+kinds-manage = Etiketten dieses Dokuments…
 kinds-none-of-them = Keine
-kinds-none = Noch keine Arten. Eine Art ist ein Name und eine Farbe: Figur, Ort, Ereignis, Quelle, Argument, was immer die Arbeit braucht.
+kinds-none = Noch keine Etiketten. Ein Etikett ist ein Name und eine Farbe von Ihnen für Elemente: eine Figur, ein Ort, ein Gedanke.
 kinds-name = Name
-kinds-name-taken = Eine Art dieses Namens gibt es schon.
+kinds-name-taken = Ein Etikett dieses Namens gibt es schon.
 kinds-colour = Farbe
 kinds-colour-teal = Blaugrün
 kinds-colour-amber = Bernstein
@@ -22,17 +25,17 @@ kinds-colour-rust = Rost
 kinds-colour-olive = Oliv
 kinds-colour-slate = Schiefer
 kinds-colour-plum = Pflaume
-kinds-template = Text zum Anfang
-kinds-template-hint = Ein Element ohne Text, das diese Art bekommt, beginnt mit diesen Zeilen, je eine als Absatz.
-kinds-begins = Ein Element dieser Art schreibt in
+kinds-template = Anfangstext
+kinds-template-hint = Ein Element ohne Text, das dieses Etikett bekommt, beginnt mit diesen Zeilen, je eine als Absatz.
+kinds-begins = Absatzart
 kinds-create = Anlegen
 kinds-elements = { $count ->
     [one] { $count } Element
    *[other] { $count } Elemente
 }
-kinds-delete-title = Die Art „{ $name }“ löschen?
+kinds-delete-title = Das Etikett „{ $name }“ löschen?
 kinds-delete-message = { $count ->
-    [0] Kein Element hat sie.
-    [one] Das eine Element, das sie hat, wird keine Art mehr haben.
-   *[other] Die { $count } Elemente, die sie haben, werden keine Art mehr haben.
+    [0] Kein Element hat dieses Etikett.
+    [one] Das eine Element mit diesem Etikett wird keines mehr haben.
+   *[other] Die { $count } Elemente mit diesem Etikett werden keines mehr haben.
 }

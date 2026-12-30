@@ -1,10 +1,9 @@
 # Document properties: what an element's document says of itself, its
-# details, its type (what you are writing, its template), its language and
-# the checklist of what its template requires. How it looks and what it
-# contains are set in Look.
+# details, its type (what you are writing, its template), its reference
+# style, its language and the checklist of what is required of it.
 
 about-window = Dokumenteigenschaften
-# In the menu of an element, and at the foot of Look.
+# In the menu of a document.
 about-menu = Dokumenteigenschaften…
 about-sections = Bereiche des Fensters
 
@@ -58,7 +57,7 @@ about-requirement-anonymous = Zur Begutachtung: die Mitwirkenden bleiben aus dem
 # The tab of what the document is: what you are writing, its template.
 about-section-type = Dokumenttyp
 
-## Fewer words, stage 3: the source of a layout's requirements, under the layout the type brings.
+## Under the type in use: where its requirements were found, by the name of the page, which opens it.
 
 about-layout-source = Quelle: { $name }
 
@@ -75,6 +74,8 @@ about-contributor-name = Name von Person { $number }
 about-contributor-affiliation = Institution von Person { $number }
 about-contributor-email = E-Mail von Person { $number }
 about-contributor-orcid = ORCID von Person { $number }
+
+## The tab Reference style, and what the document requires, in the tab Checklist.
 
 # The last among the reference styles, which opens the search for more.
 about-style-more = Mehr Stile…
