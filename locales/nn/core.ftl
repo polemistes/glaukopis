@@ -29,7 +29,7 @@ io-opening = kunne ikkje opne { $path }
 io-removing = kunne ikkje fjerne { $path }
 io-copying = kunne ikkje kopiere { $path }
 io-flushing = kunne ikkje skrive { $path } ferdig til disken
-io-replacing = kunne ikkje erstatte { $path }
+io-replacing = kunne ikkje byte ut { $path }
 io-backing-up = kunne ikkje ta tryggingskopi av { $path }
 io-setting-aside = kunne ikkje leggje { $path } til side
 io-storing = kunne ikkje lagre { $path }
@@ -43,7 +43,7 @@ io-not-an-archive = { $path } er ikkje eit zip-arkiv: { $error }
 ## it. Shown at the foot of the window.
 
 # $path is where the file was; $aside the name it has now, in the same folder; $cause what was wrong with it.
-core-set-aside = { $path } kunne ikkje lesast, og er lagd til side som { $aside } i same mappe; Glaukopis held fram utan det fila heldt. Feilen: { $cause }
+core-set-aside = { $path } kunne ikkje lesast, og er lagd til side som { $aside } i same mappe; Glaukopis held fram utan det fila inneheldt. Feilen: { $cause }
 
 ## The network.
 
@@ -60,7 +60,7 @@ network-redirects = { $host } sende spørsmålet vidare frå éi adresse til ei 
 network-stalled = svaret frå { $host } stoppa opp
 network-not-understood = { $host } svarte på ein måte som ikkje kunne forståast
 # What else went wrong; what was said of it is in the log of the run.
-network-failed = { $host } kunne ikkje spørjast; loggen for køyringa seier kvifor
+network-failed = fekk ikkje spurt { $host }; loggen for køyringa seier kvifor
 # A way of asking, GET or POST, that the application does not use.
 network-method = { $method } er ikkje ein måte å spørje på som blir brukt her
 

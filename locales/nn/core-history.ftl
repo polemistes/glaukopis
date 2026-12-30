@@ -3,7 +3,7 @@
 
 core-history-not-history = { $path } er ikkje ein historikk som Glaukopis har teke vare på.
 # What was read has been changed meanwhile, by a save or another window.
-core-history-changed = Historikken er endra sidan han vart lesen. Prøv igjen.
+core-history-changed = Historikken er endra sidan den vart lesen. Prøv igjen.
 core-history-none = Dokumentet har ingen historikk.
 
 ## What was not found, shown after "not found: ".

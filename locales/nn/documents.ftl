@@ -9,7 +9,7 @@ documents-title-into = Importer til «{ $name }»
 documents-title-element = Importer til dette elementet
 documents-title-project = Importer eit dokument
 documents-reading = Les { $file } …
-documents-no-pandoc = Filer av denne typen blir lesne av Pandoc, som ikkje er installert eller ikkje vart funne. Kvar det er, kan seiast i innstillingane.
+documents-no-pandoc = Filer av denne typen blir lesne av Pandoc, som ikkje er installert eller ikkje vart funne. Kvar programmet er, kan du oppgi i innstillingane.
 documents-unread = Fila kunne ikkje lesast.
 documents-title = Tittel
 # What a document made of a file is called when the file has no title.
@@ -86,7 +86,7 @@ documents-found-made = { $count ->
    *[other] { $count } kjeldetilvisingar vart funne, alle laga av eit referanseprogram.
 }
 documents-found-some-made = { $count } kjeldetilvisingar vart funne, { $made } av dei laga av eit referanseprogram.
-documents-at-once = Konverter Zotero-tilvisingar der verket er blant referansane dine
+documents-at-once = Konverter kjeldetilvisingar frå Zotero der verket er blant referansane dine
 documents-go-through-element = Gå gjennom kjeldetilvisingane når fila er henta inn
 documents-go-through-project = Gå gjennom kjeldetilvisingane når dokumentet er laga
 

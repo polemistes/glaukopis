@@ -12,8 +12,8 @@ core-export-files-not-placed = { $count ->
 core-export-cover-left-out = Biletet på omslaget kunne ikkje leggjast der boka blir laga, og boka har ikkje noko omslag: { $error }
 core-export-pages-uncounted = Nokre sider blir ikkje talde. Denne filtypen tel alle sider, så sidetala etter dei blir høgare enn på sidene.
 core-export-astray = { $count ->
-    [one] Ein kryssreferanse i teksten viser til noko som ikkje blir brote om, eller til nummeret på noko som ikkje har noko. Den er sett som [?].
-   *[other] Kryssreferansar i teksten viser, på { $count } stader, til noko som ikkje blir brote om, eller til nummeret på noko som ikkje har noko. Dei er sette som [?].
+    [one] Ein kryssreferanse i teksten viser til noko som ikkje blir brote om, eller til nummeret på noko som er utan nummer. Den er sett som [?].
+   *[other] Kryssreferansar i teksten viser, på { $count } stader, til noko som ikkje blir brote om, eller til nummeret på noko som er utan nummer. Dei er sette som [?].
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
@@ -58,21 +58,21 @@ core-export-pattern-writing = kunne ikkje skrive mønsterdokumentet
 
 ## Formulas, as they are shown where they are written.
 
-core-export-formula-incomplete = Formelen sluttar før han er ferdig.
+core-export-formula-incomplete = Formelen sluttar før den er ferdig.
 # The command is as it was written: \frac.
 core-export-formula-unknown = { $command } er ukjend.
 core-export-formula-unexpected = { $what } var ikkje venta der det står.
 core-export-formula-unreadable = Formelen kunne ikkje lesast.
 core-export-formula-too-long = Formelen er for lang.
 # In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
-core-export-formula-as-written = «{ $formula }» er sett slik han vart skriven. { $problem }
+core-export-formula-as-written = «{ $formula }» er sett slik den vart skriven. { $problem }
 
 ## Reference styles.
 
 core-export-style-bad-id = «{ $id }» kan ikkje vere id-en til ein stil
 core-export-not-a-style = Dette er ikkje ein stil: { $error }.
-core-export-not-a-style-begin = Dette er ikkje ein stil: han byrjar ikkje med <style>.
-core-export-dependent-style = Denne stilen viser berre til ein annan stil, som han tek forma si frå. Hent heller den ved namnet.
+core-export-not-a-style-begin = Dette er ikkje ein stil: den byrjar ikkje med <style>.
+core-export-dependent-style = Denne stilen viser berre til ein annan stil, som den tek forma si frå. Hent heller den andre ved namnet.
 core-export-style-unreadable = Stilen kunne ikkje lesast inn att.
 # The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
 core-export-style-held-unread = Referansestilen som er lagra i dokumentet, kunne ikkje lesast, og Harvard blir brukt i staden. { $error }

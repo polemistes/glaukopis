@@ -20,6 +20,6 @@ format-level-size = { $size } pt
 format-source-read = Lesen { $date }.
 format-source-high = Verdiane er kjelda sine.
 format-source-medium = Kjelda kunne berre lesast delvis eller i ei tidlegare utgåve: sjekk det som tyder noko for deg.
-format-source-low = Lite kunne stadfestast: sjå verdiane som eit utgangspunkt.
+format-source-low = Lite kunne stadfestast: sjå på verdiane som eit utgangspunkt.
 
 ## Where a line begins, stage 4: the step of an indent.

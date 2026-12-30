@@ -12,7 +12,7 @@ history-reading = Les historikken …
 history-off = Historikken til dette dokumentet blir ikkje teken vare på.
 history-on-word = Kvar endring blir teken vare på
 history-off-word = Blir ikkje teken vare på
-history-off-about = Medan den blir teken vare på, blir kvar endring teken vare på, med kven som gjorde den og når: dokumentet kan sjåast slik det var i kvar augneblink, og hentast tilbake. Den tek plass, og i eit delt dokument viser den dei andre kva kvar einskild skreiv, og når.
+history-off-about = Når den blir teken vare på, blir kvar endring lagra, med kven som gjorde den, og når: du kan sjå dokumentet slik det var på kva tidspunkt som helst, og hente det tilbake. Historikken tek plass, og i eit delt dokument viser den dei andre kva kvar einskild skreiv, og når.
 history-turn-on = Ta vare på historikken
 
 ## The moments
@@ -120,5 +120,5 @@ history-deleted = Historikken før { $when } er sletta.
 ## The text as Org: as it was and as it is, as a difference of two Org texts
 
 history-show-org = Vis som Org
-history-org-about = Teksten til elementet du står i og alt under det, som Org: slik den var då, og slik den er no. Linjer som er tekne ut, er merkte med −, linjer som er sette inn, med +, og i ei linje som er endra, orda som vart endra.
+history-org-about = Teksten til elementet du står i og alt under det, som Org: slik den var då, og slik den er no. Linjer som er tekne ut, er merkte med −, linjer som er sette inn, med +, og i linjer som er endra, er orda som vart endra, merkte.
 history-org-same = Teksten er no slik den var då.

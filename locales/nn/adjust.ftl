@@ -64,7 +64,7 @@ adjust-group-caption = Bilet- og tabelltekst
 adjust-group-ruled = Linjer
 adjust-group-cells = Celler
 adjust-group-point = Tal på linje
-adjust-group-inside = Rom innanfor
+adjust-group-inside = Luft innanfor
 adjust-group-columns = Spalter
 adjust-group-places = Plassering
 adjust-group-shapes = Form
@@ -222,7 +222,7 @@ adjust-break-under = Før eit sideskift
     .also = meir, held fram, (MEIR)
 # Words that the program puts over what goes on after such a break; {character} stands for the words of the paragraph of that style before it.
 adjust-break-over = Etter eit sideskift
-    .also = held fram, framhald, (FRAMH.)
+    .also = held fram, framhald, (FORTS.)
 # The style that those words are set in.
 adjust-break-style = Stilen til dei orda
 # So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
@@ -383,7 +383,7 @@ adjust-border-at-end = Linje til høgre
     .also = ramme, strek, tjukkleik, farge
 adjust-corners = Runde hjørne
     .also = radius
-adjust-inset = Rom innanfor
+adjust-inset = Luft innanfor
     .also = polstring
 adjust-inset-top = Øvst
     .also = polstring
@@ -427,7 +427,7 @@ adjust-tone-own = Eigne fargar
 adjust-tone-grey = Grått
 adjust-tone-ink = Éin farge
 adjust-ink = Fargen
-    .also = spotfarge, dupleks
+    .also = spesialfarge, trykkfarge, dupleks
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Gjennomsiktig farge
     .also = bakgrunn, fjern, klipp ut, frilegg, chroma key

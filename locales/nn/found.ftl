@@ -6,7 +6,7 @@
 
 found-title = Lause kjeldetilvisingar
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Lause tilvisingar
+found-tab = Lause kjeldetilvisingar
 found-between = Endre storleik på panelet
 found-taken-years = Parentesar med eit årstal i
 found-taken-named = Notar som nemner ein av referansane dine
@@ -23,9 +23,9 @@ found-made = { $count ->
 found-made-undo = Ctrl+Z angrar dei, i eitt steg.
 found-library-failed = Det gjekk ikkje å sjå gjennom referansane dine.
 found-nothing = Ingenting å gå gjennom
-found-nothing-looked = Inga laus kjeldetilvising er att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei.
-found-nothing-looked-more = Inga laus kjeldetilvising er att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei. Meir kan takast for kjeldetilvisingar ovanfor.
-found-nothing-not-looked = Inga laus kjeldetilvising laga av eit program, og ingen tagg, er att i teksten som blir vist. Tekst som berre ser ut som ei kjeldetilvising, blir leita etter når du seier ovanfor kva som skal takast for ei: parentesar med eit årstal i, eller notar.
+found-nothing-looked = Det er ingen lause kjeldetilvisingar att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei.
+found-nothing-looked-more = Det er ingen lause kjeldetilvisingar att i teksten som blir vist, heller ikkje tekst som berre ser ut som ei. Ovanfor kan du velje at meir skal reknast som kjeldetilvisingar.
+found-nothing-not-looked = Det er ingen lause kjeldetilvisingar laga av eit program, og ingen taggar, att i teksten som blir vist. Tekst som berre ser ut som ei kjeldetilvising, blir det leita etter når du ovanfor vel kva som skal reknast som ei: parentesar med eit årstal i, eller notar.
 found-list-label = Lause kjeldetilvisingar
 found-untitled = Utan namn
 found-in-a-note = I ein note
@@ -105,7 +105,7 @@ found-trouble-cannot = Det kan ikkje lagast ei kjeldetilvising av den her.
 found-people-two = { $first } og { $second }
 found-people-more = { $first } mfl.
 found-work-a-work = Eit verk
-found-work-looking = { $work } blir leita etter blant referansane dine …
+found-work-looking = Leitar etter { $work } blant referansane dine …
 found-work-no-tag = { $work } er ein tagg som ingen av referansane dine har.
 found-work-not-found = { $work } vart ikkje funne blant referansane dine.
 found-work-chosen = Valt av deg

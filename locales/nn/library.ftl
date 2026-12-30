@@ -48,7 +48,7 @@ library-in-library = Blant referansane dine
 
 library-reason-doi = same DOI
 library-reason-isbn = same ISBN
-library-reason-identical = identiske detaljar
+library-reason-identical = identiske opplysningar
 # How far the title, the author and the year agree: the same, like (titles
 # that differ in a few letters or a subtitle, an author in common, years a
 # year apart), or none (one of them says nothing of it).
@@ -119,8 +119,8 @@ library-duplicates-count = { $count ->
 library-duplicates-none = Ingen duplikat
     .text = Ingen referanse ser ut til å finnast meir enn éin gong.
 library-duplicates-no-more = Ingen fleire duplikat
-    .text = Tilvisingar til referansane som vart slegne saman med andre, viser no til dei som vart verande.
-library-duplicates-how = Når referansar blir slegne saman, får den du vel å ha, det den manglar frå dei andre, og held på sitt eige der dei er ulike. Filene og samlingane deira blir førte saman, og det som viser til dei, viser til den som blir verande.
+    .text = Kjeldetilvisingar til referansane som vart slegne saman med andre, viser no til dei som vart verande.
+library-duplicates-how = Når referansar blir slegne saman, får den du vel å ha, det den manglar, frå dei andre, og held på sitt eige der dei er ulike. Filene og samlingane blir òg slegne saman, og det som viser til dei andre, viser til den som blir verande.
 library-duplicates-same = Same verk
 library-duplicates-probably-same = Truleg same verk
 library-duplicates-keep-which = Den som skal bli verande
@@ -200,12 +200,12 @@ library-count = { $count ->
    *[other] { $count } referansar
 }
 library-selected = { $count ->
-    [one] { $count } referanse valt
-   *[other] { $count } referansar valt
+    [one] { $count } referanse vald
+   *[other] { $count } referansar valde
 }
 library-selected-of = { $count ->
-    [one] { $selected } av { $count } referanse valt
-   *[other] { $selected } av { $count } referansar valt
+    [one] { $selected } av { $count } referanse vald
+   *[other] { $selected } av { $count } referansar valde
 }
 library-new-reference = Ny referanse
 library-search = Søk
@@ -354,8 +354,8 @@ library-map-name = Namn
 library-map-name-hint = Namnet på det øvste elementet, og på eit nytt dokument som blir laga for det.
 library-map-into = Inn i dokumentet
 library-map-new-project = Eit nytt dokument, kalla opp etter det
-library-map-what-library = Samlingane blir element, ordna slik dei er, og kvar referanse eit element under samlinga si, med ei tilvising til den som tekst. Referansar som ikkje er i noka samling, står øvst.
-library-map-what-collection = Samlingane i den blir element, ordna slik dei er, og kvar referanse eit element under samlinga si, med ei tilvising til den som tekst.
+library-map-what-library = Samlingane blir element, ordna slik dei er, og kvar referanse eit element under samlinga si, med ei kjeldetilvising til den som tekst. Referansar som ikkje er i noka samling, står øvst.
+library-map-what-collection = Samlingane i den blir element, ordna slik dei er, og kvar referanse eit element under samlinga si, med ei kjeldetilvising til den som tekst.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Samling
@@ -420,11 +420,11 @@ library-source-label = BibLaTeX-kode
 
 library-zotero-title = Importer frå Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
-library-zotero-not-found = Fann ingen Zotero på denne datamaskina der programmet vanlegvis har dataa sine. Har det dei ein annan stad, så vis kvar: mappa med { $file }.
+library-zotero-not-found = Fann ikkje Zotero på denne datamaskina der programmet vanlegvis har dataa sine. Ligg dei ein annan stad, så vis kvar: mappa med { $file }.
 library-zotero-lead = Det som blir importert, blir kopiert hit, med filene sine. Zotero blir berre lese, og ingenting der blir endra; programmet kan gjerne vere i gang imens.
 library-zotero-look = Leit etter Zotero på denne datamaskina
 library-zotero-choose = Datamappa til Zotero
-library-zotero-none-there = Det er ingen Zotero der.
+library-zotero-none-there = Fann ikkje Zotero der.
 library-zotero-unread = Zotero kunne ikkje lesast.
 # Looking in the places where Zotero usually keeps its data failed; the reason is shown under it.
 library-zotero-find-failed = Det gjekk ikkje å gå gjennom stadene der Zotero vanlegvis har dataa sine. Veit du kvar dei er, så vis kvar.
@@ -477,7 +477,7 @@ library-pane-add-files = Legg til frå Filer …
 library-pane-add-files-title = Legg til filer til «{ $title }»
 library-pane-unassign-all = Fjern alle { $count } frå denne referansen
 library-pane-unassign-all-title = Fjerne alle { $count } filene frå «{ $title }»?
-library-pane-unassign-all-message = Dei blir verande blant filene dine, der dei kan finnast og bli gitt til andre referansar. Dei blir berre sletta derifrå.
+library-pane-unassign-all-message = Dei blir verande blant filene dine, der du kan finne dei og gi dei til andre referansar. Dei blir berre sletta derifrå.
 library-pane-unassign-all-confirm = Fjern { $count } filer
 # Of a file that is attached, and not where it should be.
 library-pane-missing = manglar
@@ -485,7 +485,7 @@ library-pane-no-files = Ingen filer. Legg ved ein PDF, eller slepp ein her.
 library-pane-detach-failed = Fila kunne ikkje fjernast
 library-pane-unassign = Fjern frå denne referansen
 library-pane-unassign-title = Fjerne «{ $name }» frå denne referansen?
-library-pane-unassign-message = Den blir verande blant filene dine, der den kan finnast og bli gitt til ein annan referanse. Den blir berre sletta derifrå.
+library-pane-unassign-message = Den blir verande blant filene dine, der du kan finne den og gi den til ein annan referanse. Den blir berre sletta derifrå.
 library-pane-leave-collection = Fjern frå { $name }
 library-pane-duplicate = Dupliser
 library-pane-edit-source = Rediger kjeldekoden …

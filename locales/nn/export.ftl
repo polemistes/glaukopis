@@ -7,10 +7,10 @@ export-kind = Filtype
 export-pdf-about = Slik det blir skrive ut
 export-docx-about = Det dei fleste forlag og tidsskrift ber om
 export-odt-about = For LibreOffice Writer og andre
-export-latex-about = Til å setjast med LuaLaTeX eller XeLaTeX
+export-latex-about = For LuaLaTeX eller XeLaTeX
 export-markdown-about = Rein tekst, med kjeldetilvisingane som nøklar
 export-html = Nettside
-export-html-about = Éi fil, til å lesast i ein nettlesar
+export-html-about = Éi fil som blir lesen i ein nettlesar
 export-epub = E-bok
 export-epub-about = EPUB, for lesebrett og appane som les dei; lesaren set teksten
 export-biblatex = Hald på kjeldetilvisingane som BibLaTeX-kommandoar
@@ -52,7 +52,7 @@ export-counted-writer = Linjenumra i Writer
 export-place-in-line = Plassering i linja
 export-before = Framfor
 export-after = Etter
-export-set-off = Skilt ut med
+export-set-off = Skilt med
 export-tab = Tabulator
 export-spaces = { $count ->
     [one] 1 mellomrom
@@ -70,7 +70,7 @@ export-run = Eksporter …
 export-working = Lagar fila …
 export-failed = Fila kunne ikkje lagast.
 export-stop = Stopp
-export-stopped = Laginga vart stoppa. Inga fil vart skriven.
+export-stopped = Eksporten vart stoppa. Inga fil vart skriven.
 # Under the name of the file that was made: another file made with it.
 export-also = med { $file }
 export-missing = { $count ->
@@ -130,8 +130,8 @@ export-black-over = Overtrykk svart
 # $mm: how far, in millimetres, as the design of the pages has it.
 export-past = Utfallande: { $mm } mm
 export-past-none = Ikkje utfallande
-export-lacks-looking = Ser på sidene …
-export-lacks-failed = Det gjekk ikkje å sjå på sidene.
+export-lacks-looking = Ser gjennom sidene …
+export-lacks-failed = Det gjekk ikkje å sjå gjennom sidene.
 # What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
 export-lack-pages = { $count ->
     [one] Side { $pages }
@@ -173,11 +173,11 @@ export-short-past-nameless = Side { $page }: { $kind ->
     [picture] eit bilete
    *[text] tekst
 } står nedanfor botnen av sida.
-export-short-past-turned = Side { $page }: ein tabell snudd på sida i «{ $name }» står utanfor sida.
-export-short-past-turned-nameless = Side { $page }: ein tabell snudd på sida står utanfor sida.
+export-short-past-turned = Side { $page }: ein tabell som er lagd på tvers i «{ $name }», går ut over kanten av sida.
+export-short-past-turned-nameless = Side { $page }: ein tabell som er lagd på tvers, går ut over kanten av sida.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Side { $page }: ei likning i «{ $name }» er breiare enn boksen sin, og står utanfor kanten av den.
-export-short-past-wide-nameless = Side { $page }: ei likning er breiare enn boksen sin, og står utanfor kanten av den.
+export-short-past-wide = Side { $page }: ei likning i «{ $name }» er breiare enn boksen sin, og går ut over kanten av den.
+export-short-past-wide-nameless = Side { $page }: ei likning er breiare enn boksen sin, og går ut over kanten av den.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Ikkje alt blir skrive ut
 export-short-print = Skriv ut likevel

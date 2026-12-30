@@ -135,7 +135,7 @@ pages-level-entry = { $level }, oppføring i innholdsfortegnelsen
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Margnotat
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
-pages-made-contents = Oppføring i innholdet
+pages-made-contents = Oppføring i innholdsfortegnelsen
 # one of the list of figures, and of that of tables;
 pages-made-figure = Figur i listen
 pages-made-table = Tabell i listen

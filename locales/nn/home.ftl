@@ -28,7 +28,7 @@ home-folder-open-at-start = Bretta ut ved start
 home-folder-delete-title = Slette mappa «{ $name }»?
 home-folder-delete-message = Mappene og dokumenta i den blir tekne vare på: dei blir flytta opp dit mappa var.
 home-folder-delete-confirm = Slett mappa
-home-folder-failed = Det kunne ikkje gjerast med mappa
+home-folder-failed = Det gjekk ikkje å gjere dette med mappa
 home-moved-to = «{ $name }» vart flytta til { $folder }
 home-moved-out = «{ $name }» ligg ikkje i noka mappe no
 home-move-failed = Dokumentet kunne ikkje flyttast
@@ -85,7 +85,7 @@ home-map-names = Berre namna
 home-map-names-hint = Eitt element for kvart dokument, med skildringa som tekst.
 home-map-everything = Med alt dei rommar
 home-map-everything-hint = Under kvart dokument alle elementa i det, med namn og tekstar.
-home-map-note = Kjeldetilvisingane held på referansane sine. Ein kryssreferanse til eit bilete, ein tabell eller ein del peikar på ingenting i det nye dokumentet, og kommentarane blir att.
+home-map-note = Kjeldetilvisingane held på referansane sine. Ein kryssreferanse til eit bilete, ein tabell eller ein del viser ikkje til noko i det nye dokumentet, og kommentarane følgjer ikkje med.
 home-map-reading = Les «{ $name }» …
 home-map-working = Lagar dokumentet …
 home-map-make = Lag dokumentet
@@ -184,8 +184,8 @@ home-file-opened-added = «{ $name }» vart laga av fila. { $count ->
    *[other] { $count } verk vart lagde
 } til blant referansane dine.
 home-file-problems = { $count ->
-    [one] Eitt verk kunne ikkje takast inn blant referansane dine. Det blir sitert slik det var i fila.
-   *[other] { $count } verk kunne ikkje takast inn blant referansane dine. Dei blir siterte slik dei var i fila.
+    [one] Eitt verk kunne ikkje takast inn blant referansane dine. Kjeldetilvisingane til det er slik dei var i fila.
+   *[other] { $count } verk kunne ikkje takast inn blant referansane dine. Kjeldetilvisingane til dei er slik dei var i fila.
 }
 # The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Siterte verk
@@ -195,10 +195,10 @@ home-file-same-id = Skil seg frå referansen din
 home-file-merged = Blant referansane dine, slått saman med denne
 home-file-what-to-do = Handling
 home-file-keep-library = Hald på din
-home-file-take-file = Ta den i fila
+home-file-take-file = Ta den frå fila
 home-file-keep-both = Hald på begge
-home-file-cite-library = Siter din
-home-file-add-another = Legg til den i fila som eit anna verk
+home-file-cite-library = Vis til din
+home-file-add-another = Legg til den frå fila som eit anna verk
 home-file-same = { $count ->
     [one] Eitt verk er blant referansane dine slik det er i fila.
    *[other] { $count } verk er blant referansane dine slik dei er i fila.
@@ -289,9 +289,9 @@ home-mindmap-saved = «{ $name }» vart eksportert som tankekart
 home-mindmap-save-failed = Dokumentet kunne ikkje eksporterast som tankekart
 home-mindmap-not-a-map = «{ $name }» er ikkje eit tankekart frå Freeplane, FreeMind eller XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = Noko av det tankekartet rommar, har ingen plass i eit dokument, og vart utelate:
+home-mindmap-left-out = Noko av det tankekartet inneheld, har ingen plass i eit dokument, og vart utelate:
 # Said over the lines below, after a document was saved as a mind map.
-home-mindmap-left-out-saving = Noko av det dokumentet rommar, har ingen plass i eit tankekart, og vart utelate:
+home-mindmap-left-out-saving = Noko av det dokumentet inneheld, har ingen plass i eit tankekart, og vart utelate:
 home-mindmap-left-out-images = { $count ->
     [one] Eitt bilete
    *[other] { $count } bilete

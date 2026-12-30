@@ -4,7 +4,7 @@ comments-title = Kommentarar
 comments-between = Mellom dokumentet og kommentarane
 comments-comment-on = Kommenter …
 comments-comment = Kommenter
-comments-write = Skriv ein kommentar. Enter sender han; Shift+Enter gir ny linje.
+comments-write = Skriv ein kommentar. Enter sender den; Shift+Enter gir ny linje.
 # $name: the element the comment is on.
 comments-on = Til «{ $name }»
 comments-answer = Svar …

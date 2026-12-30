@@ -6,7 +6,7 @@
 
 found-title = Løse kildehenvisninger
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Løse henvisninger
+found-tab = Løse kildehenvisninger
 found-between = Endre størrelse på panelet
 found-taken-years = Parenteser med et årstall i
 found-taken-named = Noter som nevner en av referansene dine

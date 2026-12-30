@@ -2,10 +2,10 @@
 # commands (Ctrl+K). Each key is named by what it does, as a command.
 
 keys-title = Hurtigtastar
-keys-subtitle = Kva kvar tast gjer, og kvar. Ctrl+K finn alt saman ved namnet.
+keys-subtitle = Kva kvar tast gjer, og kvar. Med Ctrl+K finn du alt saman ved namn.
 keys-palette-title = Kommandoar
 keys-palette-placeholder = Skriv ein kommando
-keys-palette-none = Ingen kommando som svarer til det
+keys-palette-none = Ingen samsvarande kommando
 keys-palette-hint = Alt som har ein tast, og noko som ikkje har det. Alle tastane: { $keys }
 
 ## Where the keys hold
@@ -130,7 +130,7 @@ keys-close-side = Lukk fana, eller visinga
 keys-switch-sides = Byt om sidene
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-keys-writing-marks = Vis eller skjul teikn for mellomrom og avsnitt
+keys-writing-marks = Vis eller gøym teikn for mellomrom og avsnitt
 keys-writing-hard-space = Hardt mellomrom
 keys-writing-tab = Tabulator
 

@@ -114,9 +114,9 @@ figures-may-break-not-here = Ein formel kan ikkje brytast inne i ein brøk, klam
 ## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Vist som
-figures-form-full = Ordet og talet
-figures-form-number = Berre talet
-figures-form-equation = Talet slik det står ved likninga
+figures-form-full = Ordet og nummeret
+figures-form-number = Berre nummeret
+figures-form-equation = Nummeret slik det står ved likninga
 figures-form-its-number = Nummeret
 figures-form-its-name = Namnet
 # Of a figure, a table, an equation and a part: the number of the page that it stands on.
@@ -183,7 +183,7 @@ figures-field-deep = Nivå { $level }
 figures-field-name = Namn
 figures-field-number = Nummer
 # Over how a count can be written: 1, i, a.
-figures-field-written = Skrive som
+figures-field-written = Blir skrive som
 # Which field it is, in the menu of a field in the text.
 figures-field-shows = Viser
 # In the menu of a field: the words before it and after it, which are printed only where the field says something.

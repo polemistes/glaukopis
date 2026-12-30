@@ -163,7 +163,7 @@ notebook-import-files = { $count ->
     [one] eitt bilete eller éi fil
    *[other] { $count } bilete og filer
 }
-notebook-import-none = Ingen notat vart funne her.
+notebook-import-none = Fann ingen notat her.
 notebook-import-to-know = Merknader
 notebook-import-unread = Dette kunne ikkje lesast som notat.
 notebook-import-do = Importer
@@ -175,9 +175,9 @@ notebook-import-done = { $count ->
     [one] Eitt dokument importert til { $folder }
    *[other] { $count } dokument importerte til { $folder }
 }
-notebook-import-nothing = Ingenting å importere vart funne
+notebook-import-nothing = Fann ingenting å importere
 notebook-import-problems = { $count ->
-    [one] Éi ting kunne ikkje lesast: { $first }
+    [one] Éin ting kunne ikkje lesast: { $first }
    *[other] { $count } ting kunne ikkje lesast: { $first }
 }
 
@@ -302,15 +302,15 @@ notebook-split-pages-previous = Biletet før
 notebook-split-pages-next = Biletet etter
 notebook-split-pages-images = Bileta
 # The line at the foot of the window while the folds are looked for, and while the images are split.
-notebook-split-looking = Leitar etter falsane i «{ $name }», bilete { $done } av { $count }
+notebook-split-looking = Leitar etter falsen i «{ $name }», bilete { $done } av { $count }
 notebook-split-working = Delar sidene i «{ $name }», bilete { $done } av { $count }
 notebook-split-failed = Sidene i «{ $name }» kunne ikkje delast
 # What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
 notebook-split-pages-stack-named = { $name } (sider)
 notebook-split-pages-stack = Sider
 notebook-split-left-whole = { $count ->
-    [one] Eitt bilete kunne ikkje delast, og ligg heilt i den.
-   *[other] { $count } bilete kunne ikkje delast, og ligg heile i den.
+    [one] Eitt bilete kunne ikkje delast, og er teke med udelt.
+   *[other] { $count } bilete kunne ikkje delast, og er tekne med udelte.
 }
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).

@@ -14,7 +14,7 @@ files-shown-of = { $shown } av { $count ->
     [one] { $count } fil
    *[other] { $count } filer
 }
-files-selected-of = { $selected } av { $count } valt
+files-selected-of = { $selected } av { $count } valde
 files-selected = { $count ->
     [one] { $count } fil vald
    *[other] { $count } filer valde
@@ -237,7 +237,7 @@ files-choose-empty = Du har ingen referansar enno.
 files-choose-more = … og { $count } til: søk for å finne dei
 files-choose-files = Filer
 files-choose-files-search = Søk etter namn, eller etter verket ei fil høyrer til
-files-choose-files-none = Inga fil som svarer til det
+files-choose-files-none = Ingen samsvarande filer
 files-choose-add = { $count ->
     [0] Legg til filer
     [one] Legg til éi fil
@@ -253,7 +253,7 @@ files-choose = Vel
 ## Nothing selected.
 
 files-none-selected = Inga fil vald
-files-none-selected-text = Vel ei fil for å sjå detaljane.
+files-none-selected-text = Vel ei fil for å sjå opplysningane om den.
 # $name is the folder in view, or “All files”.
 files-tally = { $name }: { $count ->
     [one] éi fil
@@ -286,16 +286,16 @@ files-going-finding = { $count ->
    *[other] Finn ut kva dei { $count } filene er …
 }
 files-going-progress = { $done } av { $count }: { $name }
-files-going-finding-hint = Kvar fil blir lesen etter ein identifikator og ein tittel, namnet blir lese, og første side blir samanlikna med referansane dine. Det som blir funne ut, blir hugsa så lenge programmet er ope.
+files-going-finding-hint = Kvar fil blir lesen etter ein identifikator og ein tittel, namnet blir lese, og første side blir samanlikna med referansane dine. Resultatet blir hugsa så lenge programmet er ope.
 files-going-stop = Stopp
-files-going-failed = Det lét seg ikkje finne ut kva filene er
+files-going-failed = Det gjekk ikkje å finne ut kva filene er
 files-going-all-certain = { $count ->
-    [one] Den eine som sikkert er funnen:
-   *[other] Alle { $count } som sikkert er funne:
+    [one] Den eine som er sikker:
+   *[other] Alle { $count } som er sikre:
 }
 files-going-all-probable = { $count ->
-    [one] Den eine som truleg er funnen:
-   *[other] Alle { $count } som truleg er funne:
+    [one] Den eine som er sannsynleg:
+   *[other] Alle { $count } som er sannsynlege:
 }
 files-going-all-new = { $count ->
     [one] Den eine som er ny, frå tenestene:
@@ -326,7 +326,7 @@ files-going-not-reached = { $count ->
     [one] Éi fil vart ikkje sett på. Den blir ståande som den er, til ein annan gong.
    *[other] { $count } filer vart ikkje sette på. Dei blir ståande som dei er, til ein annan gong.
 }
-files-going-counts = { $assign } å gi til referansar, { $later } til seinare
+files-going-counts = { $assign } til referansar, { $later } til seinare
 files-going-done = { $count ->
     [0] Ingenting å gi
     [one] Gi éi fil til referansen sin
@@ -337,7 +337,7 @@ files-going-source = Filene
 files-going-assigned = { $count ->
     [0] Inga fil gitt til ein referanse
     [one] Éi fil gitt til ein referanse
-   *[other] { $count } filer gitt til referansar
+   *[other] { $count } filer gitte til referansar
 }
 files-going-made = { $count ->
     [one] éin ny referanse
@@ -357,7 +357,7 @@ files-going-undone-made = { $count ->
 # In the menu of the head of the files, while the last going-through can be undone.
 files-undo-last = { $count ->
     [one] Angre: éi fil gitt til referansen sin
-   *[other] Angre: { $count } filer gitt til referansane sine
+   *[other] Angre: { $count } filer gitte til referansane sine
 }
 
 ## Exporting.
@@ -374,7 +374,7 @@ files-export-files-what = { $count ->
    *[other] Filene blir skrivne til mappa du vel etterpå, under namna på referansane sine, eller under sine eigne der dei ikkje har nokon.
 }
 files-export-bib = Med ei references.bib
-files-export-bib-hint = Verka som filene høyrer til, der kvart nemner filene sine der dei blir skrivne, slik at Zotero eller JabRef les heile mappa.
+files-export-bib-hint = Verka filene høyrer til, kvart med stien til filene sine, slik at Zotero eller JabRef kan lese heile mappa.
 files-export-go = Vel mappa …
 files-exporting = { $count ->
     [one] Eksporterer ei fil …
@@ -577,7 +577,7 @@ files-find-this = Denne
 files-find-other = Ein annan referanse …
 files-find-new = Ny referanse
 files-find-given = Gitt til { $reference }
-files-find-failed = Referansen kunne ikkje finnast
+files-find-failed = Det gjekk ikkje å finne referansen
 files-find-give-failed = Det gjekk ikkje å gi fila til referansen
 files-proposed-searched = Ein ny referanse · frå { $source }, etter tittelen
 files-proposed-words = Ein ny referanse · frå { $source }, etter orda det vart søkt etter
@@ -700,7 +700,7 @@ files-smaller-many-sum = { $count ->
    *[other] { $count } filer, { $before } → omtrent { $after }
 }
 files-smaller-many-go = Gjer mindre ({ $count })
-files-smaller-many-unread = Kva filene blir til, kunne ikkje finnast
+files-smaller-many-unread = Det gjekk ikkje å finne ut kor store filene blir
 # In the line at the foot of the window, while they are made.
 files-smaller-many-working = Gjer { $count } PDF-ar mindre …
 files-smaller-many-progress = Gjer mindre, { $done } av { $count }: { $name }
@@ -746,7 +746,7 @@ files-without-many-comes-to = { $count ->
    *[other] { $count } filer, { $before } → omtrent { $after }
 }
 files-without-many-go = Lag kopiane ({ $count })
-files-without-many-unread = Kva filene inneheld, kunne ikkje lesast
+files-without-many-unread = Innhaldet i filene kunne ikkje lesast
 # In the line at the foot of the window, while they are made.
 files-without-many-working = Lagar { $count } kopiar …
 files-without-many-progress = Lagar ein kopi, { $done } av { $count }: { $name }

@@ -19,4 +19,4 @@ core-cut-failed = Skjermen kunne ikkje lesast: { $reason }
 # Of macOS: screencapture gave nothing, as where Screen Recording is not allowed for Glaukopis.
 core-cut-not-allowed = Skjermen kunne ikkje lesast. På macOS må Glaukopis få lov til skjermopptak, under Personvern og sikkerhet i Systeminnstillinger.
 # What the portal answered when it ended the asking otherwise than with a picture.
-core-cut-portal-ended = skrivebordet avslutta spørsmålet utan eit bilete
+core-cut-portal-ended = skrivebordet avslutta førespurnaden utan å gi noko bilete

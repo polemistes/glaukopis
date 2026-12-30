@@ -10,7 +10,7 @@ core-sharing-scheme = Ein tenar blir nådd med http eller https, ikkje med «{ $
 core-sharing-not-an-address = Det ser ikkje ut som adressa til ein tenar.
 core-sharing-no-server = Det er ingen Glaukopis-tenar på { $host }. Sjekk adressa med den som gav deg den.
 core-sharing-no-answer-behind = { $host } er der, men tenaren bak svarer ikkje
-core-sharing-newer = Tenaren er nyare enn denne versjonen av Glaukopis, som må oppdaterast for å kunne bruke han.
+core-sharing-newer = Tenaren er nyare enn denne versjonen av Glaukopis, som må oppdaterast for å kunne bruke den.
 
 ## What the server refuses, by its kind.
 
@@ -33,7 +33,7 @@ core-sharing-no-name = Dokumentet har ikkje noko namn.
 core-sharing-bad-id = Tenaren kan ikkje bruke id-en til dokumentet.
 core-sharing-many-invitations = Det er allereie femti opne invitasjonar; trekk tilbake nokre.
 core-sharing-no-collaborator = Det finst ingen slik medarbeidar.
-core-sharing-not-whole = Fila kom ikkje heilt fram.
+core-sharing-not-whole = Heile fila kom ikkje fram.
 core-sharing-bad-file-name = Ei fil har namn etter SHA-256 av det den inneheld: 64 teikn, kvart av dei 0 til 9 eller a til f.
 core-sharing-not-as-named = Det som vart sendt, er ikkje det namnet seier at det er: SHA-256 av det er ein annan.
 # The most is in the server's words: "25 MB".
@@ -46,7 +46,7 @@ core-sharing-project-full = Det er ikkje plass til fila: filene i eitt dokument 
 core-sharing-no-home = Tenaren tek ikkje lenger vare på det desse einingane synkroniserer.
 # The texts of a document, the snippets or the library use something this version does not know.
 core-sharing-later = Noko vart skrive på ei anna eining med ein nyare versjon av Glaukopis. Oppdater Glaukopis på denne eininga for å synkronisere det.
-core-sharing-home-not-admitted = Tenaren slepp ikkje lenger inn denne eininga: den kan ha vorte fjerna frå dei som blir synkroniserte.
+core-sharing-home-not-admitted = Tenaren slepp ikkje lenger inn denne eininga: den kan ha blitt fjerna frå dei som blir synkroniserte.
 core-sharing-home-full = Tenaren synkroniserer einingane til så mange skribentar som den er sett opp til.
 core-sharing-many-computers = Det er allereie seksten einingar som blir synkroniserte, og fleire kan det ikkje vere; fjern éi først.
 core-sharing-many-codes = Det er allereie fem opne kodar; trekk tilbake éin.

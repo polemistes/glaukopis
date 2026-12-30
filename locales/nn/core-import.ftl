@@ -29,7 +29,7 @@ core-import-not-a-pdf = { $name } er ikkje ein PDF.
 # The service is a name: Crossref, DataCite.
 core-import-details-from = Opplysningane er henta frå { $service }.
 core-import-number-unknown = Eit nummer vart funne i fila, men databasane veit ingenting om det; opplysningane er henta frå sjølve fila og bør kontrollerast.
-core-import-databases-failed = Databasane kunne ikkje spørjast ({ $error }); opplysningane er henta frå sjølve fila og bør kontrollerast.
+core-import-databases-failed = Det gjekk ikkje å slå opp i databasane ({ $error }); opplysningane er henta frå sjølve fila og bør kontrollerast.
 
 ## Zotero.
 
@@ -77,7 +77,7 @@ core-import-zotero-no-group-names = namna på gruppebiblioteka er ikkje kjende
 
 core-import-pdf-empty = Fila «{ $name }» er tom.
 core-import-pdf-not-a-pdf = Fila «{ $name }» er ikkje ein PDF.
-core-import-pdf-not-started = «{ $name }» kunne ikkje lesast, fordi ingen prosess kunne startast for å lese den inn: { $message }
+core-import-pdf-not-started = «{ $name }» kunne ikkje lesast, fordi ingen prosess kunne startast for å lese den: { $message }
 core-import-pdf-unreadable = Fila kunne ikkje lesast: den er skadd, verna med passord eller for stor.
 core-import-pdf-scan = Fila har ikkje noko tekstlag: den er skanna.
 core-import-pdf-from-file = Opplysningane er henta frå sjølve fila, ikkje frå ein katalog, og bør kontrollerast.
@@ -97,7 +97,7 @@ core-import-table-more-than = meir enn { $count }
 ## Files brought in, to become documents.
 
 core-import-document-stopped = Lesinga vart stoppa.
-core-import-pdfs-stopped = Å finne ut kva filene er, vart stoppa. Ingenting vart lagt til.
+core-import-pdfs-stopped = Arbeidet med å finne ut kva filene er, vart stoppa. Ingenting vart lagt til.
 core-import-document-kind = «{ $file }» er ikkje av ein type som kan hentast inn. Dei som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og rein tekst.
 core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er meir enn det som kan hentast inn.
 core-import-document-too-deep = «{ $file }» er nøsta for djupt til å hentast inn: delane ligg inne i kvarandre djupare enn det som kan lesast, i fleire hundre nivå. Ei side som er lagra frå ein nettstad, kan lagrast på nytt som rein HTML, eller teksten kan kopierast inn i eit nytt dokument.

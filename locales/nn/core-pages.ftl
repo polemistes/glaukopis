@@ -3,8 +3,8 @@
 # What could not be found, in error-not-found: "not found: the pages of the document".
 core-pages-the-pages = sidene til dokumentet
 core-pages-stopped = Sidene blir ikkje laga lenger.
-core-pages-time = Sidene tok lengre tid å lage enn dei får, og vart stoppa.
-core-pages-memory = Sidene tok meir minne enn dei får, og vart stoppa.
+core-pages-time = Det tok for lang tid å lage sidene, og arbeidet vart stoppa.
+core-pages-memory = Det kravde for mykje minne å lage sidene, og arbeidet vart stoppa.
 # $message: why, as the system or the program said it, in English.
 core-pages-ended = Sidene kunne ikkje lagast: { $message }
 # The pages are made by a process of their own, and the system would not start it.

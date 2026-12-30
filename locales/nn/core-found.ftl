@@ -5,7 +5,7 @@
 
 core-found-same-zotero-item = same element i Zotero
 core-found-same-key = same nøkkel
-core-found-earlier-key = ein nøkkel han hadde før
+core-found-earlier-key = ein nøkkel den hadde før
 core-found-same-doi = same DOI
 core-found-same-isbn = same ISBN
 core-found-alike-in-all = identiske opplysningar
