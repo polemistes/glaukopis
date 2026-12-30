@@ -3,7 +3,7 @@
 ## Words that stand in several parts.
 
 format-bold = Negrito
-format-line-spacing = Espaçamento entre linhas
+format-line-spacing = Entrelinha
 
 ## The page.
 

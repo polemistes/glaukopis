@@ -93,7 +93,7 @@ sharing-withdraw-failed = Não foi possível retirar o convite
 sharing-who = Membros
 sharing-list-unreachable = A lista está no servidor, a que não é possível chegar.
 # The owner, when it is not you; only the first letter is shown, in a circle.
-sharing-owner = Dono
+sharing-owner = Proprietário
 sharing-the-owner = Proprietário
 sharing-you = { $name } (eu)
 sharing-here = Presente
@@ -106,7 +106,7 @@ sharing-remove-title = Remover { $name }?
 sharing-remove-message = { $name } fica com o documento como está agora, e deixa de receber o que se escrever depois disto.
 sharing-remove-failed = Não foi possível remover { $name }
 # What the others see you called, when you have not given a name.
-sharing-name-owner = O dono
+sharing-name-owner = O proprietário
 sharing-name-member = Um colaborador
 # The others who have the document open, shown by their initials.
 sharing-present = Presentes: { $names }

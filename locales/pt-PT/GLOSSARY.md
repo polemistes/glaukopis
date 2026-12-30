@@ -151,7 +151,7 @@ melhor «nenhum» do que «0».
 | in step with | a par de |
 | page size, portrait, landscape | tamanho da página, ao alto, ao baixo |
 | bleed, crop marks, fold marks | sangria, marcas de corte, marcas de dobra |
-| overprint, knockout | sobreimpressão, vazado |
+| overprint, knockout | sobreimpressão, vazado (uma cor é *sobreimpressa* ou *vazada*) |
 | spot colour | cor direta |
 | printing press, output profile | gráfica, perfil de impressão |
 | coated paper | papel couché |

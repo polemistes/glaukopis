@@ -611,7 +611,7 @@ pages-left-over-others = { $count ->
 pages-told-larger = Aumentar a moldura
 pages-told-smaller-text = Diminuir o texto
 # Leaves what is told as it is: the words go, and the mark stays.
-pages-told-leave = Dispensar
+pages-told-leave = Ignorar
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = O título «{ $name }» fica agora sozinho, com o seu texto na página seguinte.
 # The same, of a paragraph that is to stand with the next and is no heading.

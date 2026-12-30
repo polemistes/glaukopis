@@ -12,7 +12,7 @@ library-form-key-made = feita do autor e do ano
 library-form-date-problem = Escreva uma data como 1979, 1979-05 ou 1979-05-12; um intervalo como 1979/1985.
 library-form-remove-field = Remover { $field }
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Como numa frase
+library-form-sentence = Como uma frase
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -341,7 +341,7 @@ library-collection-move-to = Mover para
 library-collection-name = Nome da coleção
 library-collection-name-failed = Não foi possível dar nome à coleção
 library-collection-expand = Expandir
-library-collection-collapse = Recolher
+library-collection-collapse = Contrair
 library-collection-to-top = Mover para o nível de cima
 library-collection-move-failed = Não foi possível mover a coleção
 library-collection-added = { $count ->
@@ -481,7 +481,7 @@ library-zotero-read = { $count ->
 
 ## Writing a reference.
 
-library-dialog-edit = Alterar a referência
+library-dialog-edit = Editar a referência
 library-dialog-add = Acrescentar uma referência
 library-dialog-back = Voltar ao formulário
 library-dialog-open-failed = Não foi possível abrir a referência.
@@ -495,7 +495,7 @@ library-source-unread = Não foi possível ler o código.
 library-pane-label = Referência
 library-pane-more = Mais
 library-pane-saved = Guardada
-library-pane-editing = A alterar…
+library-pane-editing = A editar…
 library-pane-not-saved = Não guardada
 library-pane-unread = Não foi possível ler a referência.
 library-pane-save-failed = Não foi possível guardar as alterações.
@@ -521,7 +521,7 @@ library-pane-unassign-title = Remover «{ $name }» desta referência?
 library-pane-unassign-message = Fica entre os seus ficheiros, onde pode ser encontrado e dado a outra referência. Só daí é eliminado.
 library-pane-leave-collection = Remover de { $name }
 library-pane-duplicate = Duplicar
-library-pane-edit-source = Alterar o código…
+library-pane-edit-source = Editar o código…
 library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = Não foi possível mostrar o código
 library-pane-added = Acrescentada a { $date }

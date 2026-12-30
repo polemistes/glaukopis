@@ -14,7 +14,7 @@ export-html-about = Um só ficheiro, para ler num navegador
 export-epub = Livro eletrónico
 export-epub-about = EPUB, para leitores de livros eletrónicos e as aplicações que os leem; é o leitor que compõe o texto
 export-biblatex = Manter as citações como comandos do BibLaTeX
-export-biblatex-hint = As referências escrevem-se num ficheiro .bib ao lado do documento. O estilo de citação é então o do BibLaTeX mais próximo do escolhido.
+export-biblatex-hint = As referências escrevem-se num ficheiro .bib ao lado do ficheiro. O estilo de citação é então o do BibLaTeX mais próximo do escolhido.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -68,8 +68,8 @@ export-set-name = Nome
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportar como { $kind }
 export-run = Exportar…
-export-working = A fazer o documento…
-export-failed = Não foi possível fazer o documento.
+export-working = A fazer o ficheiro…
+export-failed = Não foi possível fazer o ficheiro.
 export-stop = Parar
 export-stopped = A exportação foi interrompida. Nenhum ficheiro foi escrito.
 # Under the name of the file that was made: another file made with it.

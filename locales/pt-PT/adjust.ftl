@@ -64,7 +64,7 @@ adjust-group-tones = Cores
 adjust-group-caption = Legenda
 adjust-group-ruled = Linhas
 adjust-group-cells = Células
-adjust-group-point = Algarismos alinhados
+adjust-group-point = Números alinhados
 adjust-group-inside = Espaço interior
 adjust-group-columns = Colunas
 adjust-group-places = Lugar
@@ -627,7 +627,7 @@ adjust-even = Igualar as colunas
 
 adjust-notes-at = Posição
     .also = notas de rodapé, notas finais, notas à margem
-adjust-notes-foot = No fundo da página
+adjust-notes-foot = No rodapé da página
 adjust-notes-margin = Na margem
 adjust-notes-end = No fim
 adjust-notes-ends = No fim de
@@ -706,7 +706,7 @@ adjust-numbers-letters = A, B, C
 # What the designs of pages are called that come with the document types.
 adjust-design-text = Texto
 adjust-design-opening = Abertura
-adjust-design-quiet = Discreta
+adjust-design-quiet = Discreto
 adjust-design-copyright = Ficha técnica
 adjust-design-cover = Capa
 

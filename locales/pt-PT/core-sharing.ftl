@@ -45,14 +45,14 @@ core-sharing-project-full = Não há espaço para o ficheiro: neste servidor, os
 
 core-sharing-no-home = O servidor já não guarda o que estes dispositivos sincronizam.
 # The texts of a document, the snippets or the library use something this version does not know.
-core-sharing-later = Algo foi escrito noutro dispositivo por uma versão posterior do Glaukopis. Atualize esta para o sincronizar.
+core-sharing-later = Algo foi escrito noutro dispositivo por uma versão posterior do Glaukopis. Atualize-o também neste para sincronizar.
 core-sharing-home-not-admitted = O servidor já não deixa entrar este dispositivo: pode ter sido retirado dos que são sincronizados.
 core-sharing-home-full = O servidor sincroniza os dispositivos de tantos escritores quantos está definido para ter.
 core-sharing-many-computers = Já há dezasseis dispositivos sincronizados, o máximo; retire um primeiro.
 core-sharing-many-codes = Já há cinco códigos abertos; anule um.
 core-sharing-no-computer = Não há tal dispositivo entre os que são sincronizados.
 core-sharing-no-computer-name = O dispositivo não tem nome.
-core-sharing-bad-kind = O género de um documento são uma a dezasseis letras minúsculas.
+core-sharing-bad-kind = O tipo de um documento são uma a dezasseis letras minúsculas.
 core-sharing-bad-document = O identificador do documento não é um que o servidor possa usar.
 core-sharing-many-documents = O servidor guarda tantos documentos destes dispositivos quantos pode.
 core-sharing-not-an-exchange = O servidor não conseguiu ler o que foi enviado.

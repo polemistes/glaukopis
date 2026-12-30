@@ -226,7 +226,7 @@ project-pictures-used = Usadas
 # The second choice of both lists.
 project-all = Todas
 project-nothing-found = Nada encontrado
-project-edit-reference = Alterar a referência…
+project-edit-reference = Editar a referência…
 # The label of the plus that opens the menu of adding references: a new one, or from files and text.
 project-add-references = Acrescentar referências
 project-which-references = Que referências

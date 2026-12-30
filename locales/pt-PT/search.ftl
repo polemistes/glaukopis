@@ -39,7 +39,7 @@ search-regex = Uma expressão regular: \n é uma quebra de linha dentro de um pa
 search-selection = Só no texto selecionado
 search-selection-none = Selecione texto primeiro, para procurar só nele
 search-labels = Também nas citações, fórmulas e remissões
-search-labels-outside = Também citações, fórmulas e remissões
+search-labels-outside = Também nas citações, fórmulas e remissões
 
 ## The search through everything
 

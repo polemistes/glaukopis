@@ -72,9 +72,9 @@ dials-printed-usual = Como é costume
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Sobreimpressa
 # or what is under it is left unprinted where it stands.
-dials-printed-out = Vazado
+dials-printed-out = Vazada
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Sobreimpressa: por cima do que está por baixo, de modo que ambos se veem onde se encontram. Vazado: o que está por baixo não se imprime onde ela fica. Como é costume, o preto é sobreimpresso e tudo o resto é vazado.
+dials-printed-about = Sobreimpressa: por cima do que está por baixo, de modo que ambos se veem onde se encontram. Vazada: o que está por baixo não se imprime onde ela fica. Como é costume, o preto é sobreimpresso e tudo o resto é vazado.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Uma cor
 dials-shade-linear = Linear
@@ -97,7 +97,7 @@ dials-shade-angle = Direção
 # Where in a shading one of its colours stands, in per cent of the way.
 dials-shade-place = Posição
 # The colours of a shading are as far from each other as each other.
-dials-shade-place-none = Igual
+dials-shade-place-none = Por igual
 
 ## A font.
 

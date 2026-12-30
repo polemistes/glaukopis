@@ -47,9 +47,9 @@ review-kind-object = { $what ->
     [place] Número
    *[other] Uma coisa que não é texto
 }
-review-kind-put-in = { $what } inserida
-review-kind-taken-out = { $what } retirada
-review-kind-altered = { $what } alterada
+review-kind-put-in = Inserção: { $what }
+review-kind-taken-out = Remoção: { $what }
+review-kind-altered = Alteração: { $what }
 review-element-added = Elemento acrescentado
 review-element-removed = Elemento eliminado
 review-element-moved = Elemento movido
