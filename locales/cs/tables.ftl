@@ -29,28 +29,28 @@ tables-column-remove = Odstranit sloupec
 tables-join = Sloučit buňky
 tables-split = Rozdělit buňku
 tables-headings = Záhlaví
-tables-first-row-headings = První řádek je záhlaví
-tables-first-column-headings = První sloupec je záhlaví
-tables-cell-stands = Obsah buňky stojí
+tables-first-row-headings = Řádek záhlaví
+tables-first-column-headings = Sloupec záhlaví
+tables-cell-stands = Zarovnání
 tables-left = Vlevo
-tables-middle = Uprostřed
+tables-middle = Na střed
 tables-right = Vpravo
-tables-the-table = Tabulka…
+tables-the-table = Vlastnosti tabulky…
 tables-remove = Odstranit tabulku
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Šířka
-tables-width-needed = Jak potřebuje
+tables-width-needed = Automaticky
 tables-width-half = Polovina
 tables-width-three-quarters = Tři čtvrtiny
 tables-width-whole = Celá
 
 ## A table asked for by its size.
 
-tables-ask = Tabulka jaké velikosti
+tables-ask = Vložit tabulku
 tables-ask-heading = Tabulka
-tables-ask-grid = Ukažte na velikost tabulky
+tables-ask-grid = Velikost tabulky
 tables-ask-by = { $rows } × { $columns }
 tables-ask-rows = Řádky
 tables-ask-columns = Sloupce
@@ -62,18 +62,28 @@ tables-from-file = Tabulka ze souboru
 tables-sheet = List
 # A sheet of a file that has no name of its own.
 tables-sheet-number = List { $number }
-tables-first-rows = První řádky, jak budou vypadat
-tables-caption = Co se o tabulce říká
-tables-caption-placeholder = Její popisek, který lze změnit v textu
-tables-header-row = První řádek obsahuje záhlaví
-tables-header-column = První sloupec obsahuje záhlaví
+tables-first-rows = Náhled
+tables-caption = Popisek
+tables-caption-placeholder = Popisek
+tables-header-row = Řádek záhlaví
+tables-header-column = Sloupec záhlaví
 tables-numbers-right = Sloupce s čísly se zarovnají vpravo.
-tables-put = Vložit do textu
+tables-put = Vložit
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Tabulka
+tables-choose = Vyberte tabulku
 # What the files that can be chosen there are called.
 tables-files = Tabulky
 tables-unreadable = { $file } nelze přečíst jako tabulku
+tables-paste-rows = { $rows ->
+    [one] Text má { $rows } řádek.
+    [few] Text má { $rows } řádky.
+   *[other] Text má { $rows } řádků.
+} Tabulka v textu jich může mít nejvýše { $most }: není to tabulkový procesor. Nic nebylo vloženo.
+tables-paste-columns = { $columns ->
+    [one] Text má { $columns } sloupec.
+    [few] Text má { $columns } sloupce.
+   *[other] Text má { $columns } sloupců.
+} Tabulka v textu jich může mít nejvýše { $most }: není to tabulkový procesor. Nic nebylo vloženo.
 tables-cannot-stand = Tabulka zde stát nemůže
 tables-drop-on-text = Přetáhněte tabulku na text, k němuž patří
 

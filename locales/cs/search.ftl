@@ -30,24 +30,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Velká písmena, jak jsou psána
+search-case = Rozlišovat velká a malá písmena
 search-whole-words = Jen celá slova
-search-accents = Písmena s diakritikou i bez ní stejně
+search-accents = Nehledět na diakritiku
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
-search-regex = Regulární výraz
+search-regex = Regulární výraz: \n je konec řádku uvnitř odstavce, \p konec odstavce
 search-selection = Jen ve vybraném textu
 search-selection-none = Nejprve vyberte text, chcete-li hledat jen v něm
 search-labels = I citace, vzorce a křížové odkazy
-search-labels-outside = I to, co stojí mimo texty
+search-labels-outside = I citace, vzorce a křížové odkazy
 
 ## The search through everything
 
-search-everything-field = Hledat v projektech
-search-last-project = Poslední projekt
-search-all-projects = Všechny projekty
+search-everything-field = Hledat v dokumentech
+search-last-project = Poslední dokument
+search-all-projects = Všechny dokumenty
 search-reading = Čte se { $name }…
-search-no-projects = Nejsou žádné projekty, v nichž by se dalo hledat.
+search-no-projects = Nejsou žádné dokumenty, v nichž by se dalo hledat.
 search-more = { $count ->
     [one] a jeden další
     [few] a { $count } další
@@ -58,14 +58,19 @@ search-everything-found = { $count ->
     [few] Nalezeny { $count }
    *[other] Nalezeno { $count }
 } { $projects ->
-    [one] v jednom projektu
-    [few] ve { $projects } projektech
-   *[other] v { $projects } projektech
+    [one] v jednom dokumentu
+    [few] ve { $projects } dokumentech
+   *[other] v { $projects } dokumentech
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Spojení { $ends }
-search-where-note = Co si myslíte o { $work }
+search-where-note = Poznámka k { $work }
 # Said before what was found in a note.
 search-in-note = poznámka
 search-untitled = Bez názvu
 search-could-not-read = { $name } nelze přečíst.
+search-read-in-part = { $name } se podařilo přečíst jen zčásti a hledá se bez { $count ->
+    [one] jedné změny, kterou
+    [few] { $count } změn, které
+   *[other] { $count } změn, které
+} nelze přečíst.

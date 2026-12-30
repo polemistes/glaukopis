@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Obsahuje záznamy z knihovního katalogu Sikt, zpřís
 core-lookup-crossref-for-book = Crossref, pro knihu
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } a { $last }
 core-lookup-unreadable = služba { $service } odpověděla něčím, co nelze přečíst
 core-lookup-not-preprints = služba { $service } odpověděla něčím, co není seznam preprintů
 core-lookup-not-articles = služba { $service } odpověděla něčím, co není seznam článků
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Hledání nedá editory a ISBN knihy. Dohledání
 core-lookup-book-unreadable = Co má Crossref o knize, nelze přečíst: její editoři mohou chybět.
 core-lookup-book-not-fetched = Co má Crossref o knize, se nepodařilo stáhnout: její editoři mohou chybět.
 core-lookup-chapter-author = Crossref u kapitoly neuvádí autora. Jako její autor byl zapsán autor knihy.
+core-lookup-chapter-not-found = Kapitola nebyla mezi částmi knihy v tom, co má Crossref, nalezena: její strany a autoři odtamtud nebyli převzati.
 core-lookup-group-name = „{ $name }“ bylo uvedeno jako jméno osoby, „{ $family }, { $given }“, a bylo vzato jako název skupiny.
-core-lookup-kind-none = Záznam druh publikace nijak nenazývá. Byl zapsán jako „misc“: zvolte správný typ.
-core-lookup-kind = Záznam nazývá druh publikace „{ $kind }“. Byl zapsán jako „misc“: zvolte správný typ.
+core-lookup-kind-none = Záznam nemá typ publikace. Byl zapsán jako „misc“: zvolte správný typ.
+core-lookup-kind = Typ publikace v záznamu je „{ $kind }“. Byl zapsán jako „misc“: zvolte správný typ.
 core-lookup-publisher-capitals = Nakladatel byl velkými písmeny, „{ $publisher }“, a byl zapsán jako „{ $mended }“.
 core-lookup-no-creators = Záznam neuvádí žádného autora ani editora.
 core-lookup-title-capitals = Název byl velkými písmeny a byl převeden na malá: dohlédněte, aby jména měla velká písmena.

@@ -8,7 +8,7 @@ core-found-same-key = stejný citační klíč
 core-found-earlier-key = citační klíč, který měl dříve
 core-found-same-doi = stejné DOI
 core-found-same-isbn = stejné ISBN
-core-found-alike-in-all = shoda ve všem, co odlišuje jedno dílo od druhého
+core-found-alike-in-all = totožné údaje
 core-found-same-doi-other-title = stejné DOI a jiný název
 core-found-same-isbn-other-title = stejné ISBN a jiný název
 core-found-same-title-author-year = stejný název, autor i rok
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, jiný rok
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year } a { $name } je editorem nebo překladatelem díla, jehož autorem je { $people }
 core-found-name-like = { $year }, a jméno podobné jako { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = dílo citované před tímto: { $why }

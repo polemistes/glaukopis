@@ -193,9 +193,9 @@ files-pdf-some-text = { $count ->
 }
 files-added = Přidáno
 files-origin = Původ
-files-searchable = Udělat prohledávatelným…
+files-searchable = Učinit prohledávatelným…
 files-read-into = Importovat jeho text…
-files-read-text = Rozpoznat text…
+files-read-text = Číst text…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
 files-without-details = Kopie bez metadat
@@ -913,7 +913,7 @@ files-thing-marking = Anotace
 # Where a link leads.
 files-thing-to-page = Na stránku { $page }
 files-thing-to-named = Na místo „{ $name }“ v souboru
-files-thing-to-file = Na soubor { $name }
+files-thing-to-file = Do souboru { $name }
 files-thing-to-nowhere = Neznámý cíl
 # Where a script runs.
 files-thing-runs-opening = Při otevření souboru

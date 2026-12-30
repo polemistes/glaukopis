@@ -7,28 +7,28 @@ timeline-axis = Osa
 timeline-axis-dates = Data
 timeline-axis-units = Vlastní jednotky
 timeline-dates-hint = Roky, kde je třeba s př. n. l.: 431 př. n. l., asi 480 př. n. l., květen 1453, 1453-05-29, 5. století př. n. l.
-timeline-unit = Jak se jednotka jmenuje
+timeline-unit = Název jednotky
 timeline-units-hint = Časy jsou počty jednotek: Rok 12, Den 3, nebo jen 12. Mohou být záporné.
 timeline-lanes = Pruhy
-timeline-lanes-given = Každý potomek středu je pruh, dokud nezvolíte jinak. Pruh obsahuje, co je umístěno v jeho větvi; jeho vlastní umístění, má-li nějaké, je rozpětí pruhu.
+timeline-lanes-given = Každý podprvek prvku v zobrazení je pruh, dokud nezvolíte jinak. Pruh obsahuje, co je umístěno v jeho větvi; jeho vlastní umístění, má-li nějaké, je rozpětí pruhu.
 timeline-lanes-chosen = Pruhy, které jste zvolili, v pořadí textu.
-timeline-lanes-reset = Opět každý potomek středu
+timeline-lanes-reset = Opět každý podprvek prvku v zobrazení
 timeline-one-lane = Jeden pruh
 timeline-each-child = { $count ->
     [one] Jeho potomek jako pruh
     [few] Každý z { $count } potomků jako pruh
    *[other] Každý z { $count } potomků jako pruh
 }
-timeline-no-branches = Mapa pod středem zatím nic nemá.
-timeline-lanes-by-kind = Pruhy podle druhu
-timeline-lanes-by-kind-hint = Každý prvek určitého druhu jako samostatný pruh: každá postava, každé místo.
+timeline-no-branches = Prvek v zobrazení pod sebou zatím nic nemá.
+timeline-lanes-by-kind = Pruhy podle štítku
+timeline-lanes-by-kind-hint = Každý prvek s týmž štítkem jako samostatný pruh: každá postava, každé místo.
 timeline-each-of-kind = Každý jako pruh
-timeline-chronology = Přidat do mapy chronologii
+timeline-chronology = Přidat do dokumentu chronologii
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Kdy
 timeline-chronology-what = Co
-timeline-chronology-made = Do mapy byla přidána chronologie
-timeline-elsewhere = Jinde v mapě
+timeline-chronology-made = Do dokumentu byla přidána chronologie
+timeline-elsewhere = Jinde v dokumentu
 timeline-elsewhere-chosen = Pruhy jsou zvoleny: co nestojí v žádném z nich, stojí zde. Stisknutím zvolíte pruhy znovu.
 timeline-ordered = V pořadí, bez dat
 timeline-unplaced = { $count ->
@@ -40,11 +40,11 @@ timeline-contradiction = nemůže být tam, kde říká, že je
 # Dragging what is placed, and placing what is not.
 timeline-moving = Přesouvat tažením
 timeline-without = Prvky bez času
-timeline-waiting-hint = Zatím nic neříká o svém čase: stiskněte ho a určete, kdy je, nebo ho táhněte po pruhu a umístěte
+timeline-waiting-hint = Bez časového údaje
 timeline-unknown = odkazuje na něco neumístěného, nebo na čas, který nelze přečíst
 
 ## Saying when an element is
-when-clear = Už neurčovat
+when-clear = Odebrat časový údaj
 when-kind = V bodě, nebo v rozpětí
 when-point = V bodě
 when-span = V rozpětí
@@ -71,7 +71,17 @@ when-hint-units = Časy jsou počty jednotek časové osy, nastavené u jejích 
 when-bc = př. n. l.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, měsíc { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
+when-said-after-name = po „{ $name }“
+when-said-before-name = před „{ $name }“
+when-said-during-name = během „{ $name }“
 when-said-to = až
 when-said-approx = asi
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+when-stamp = Časový údaj…
+# The title of the dialog that says when an element is.
+when-stamp-title = Časový údaj
+timeline-empty-stamp = Nic zatím nemá časový údaj. Zvolte „Časový údaj…“ v nabídce prvku.
