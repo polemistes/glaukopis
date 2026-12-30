@@ -21,6 +21,7 @@
   import { compareCopy } from '$lib/project/copies.svelte';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel } from '$lib/project/model/parts';
+  import OnlyInBoxes from '$lib/project/OnlyInBoxes.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import { number, statusWords } from '$lib/project/status';
   import type { Other, Project } from '$lib/project/model/project.svelte';
@@ -136,6 +137,7 @@
   class:lifted
   class:renaming
   class:excluded
+  class:only-in-boxes={node.onlyInBoxes}
   class:plain={node.printed === false}
   class:pinned={placed.pinned}
   data-node={node.id}
@@ -240,8 +242,16 @@
     </div>
   {/if}
 
-  {#if says && !renaming}
-    <PartWord {project} id={node.id} is={says.is} at="box" menu={partMenu} />
+  {#if !renaming && (says || (node.onlyInBoxes && !still))}
+    <div class="over">
+      {#if says}<PartWord
+          {project}
+          id={node.id}
+          is={says.is}
+          at="box"
+          menu={partMenu}
+        />{/if}{#if node.onlyInBoxes}<OnlyInBoxes at="box" />{/if}
+    </div>
   {/if}
 
   {#if others.length}
@@ -401,6 +411,18 @@
   }
   .node.excluded {
     opacity: 0.5;
+  }
+  .node.only-in-boxes {
+    border-style: dashed;
+  }
+  /* What it is, on the upper edge, whose size it leaves as it is. */
+  .over {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    display: flex;
+    gap: 4px;
+    max-width: calc(100% - 24px);
   }
   .node:not(.still):hover {
     border-color: var(--ink-4);

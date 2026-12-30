@@ -110,6 +110,8 @@ project-send-no-element = The element is no longer in that document.
 project-write-text = Write its text
 project-associate = Associate with…
 project-leave-out = Not printed
+# Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
+project-only-in-boxes = Only in boxes
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Name as a heading
 project-printed-usual = As the document says

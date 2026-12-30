@@ -51,6 +51,11 @@ import type { Choice, Source } from './source';
 
 /** How long after the project has changed the changes are worked out again. */
 const CHANGED = 600;
+/** What is changed of an element that can be taken back here. One that was deleted is brought back from the history. */
+const CAN_REJECT: ReadonlySet<string> = new Set([
+  ...['added', 'moved', 'printed'],
+  ...['excluded', 'included', 'onlyInBoxes', 'notOnlyInBoxes'],
+]);
 
 /**
  * A value written as JSON with the keys of every object in order, so that
@@ -509,11 +514,9 @@ export class Review {
   /** Whether a change can be taken back from here. */
   canReject(change: Change | null): boolean {
     if (!change || !this.history) return false;
-    // An element deleted is brought back from the history, not from here.
     if (change.change)
       return (
-        ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind) ||
-        !!(change.change.numbering || change.change.order)
+        CAN_REJECT.has(change.change.kind) || !!(change.change.numbering || change.change.order)
       );
     if (change.object) return true;
     // A cell of a row that stands is no more put in alone than taken out: its table is taken back.
@@ -582,6 +585,12 @@ export class Review {
         break;
       case 'included':
         project.setExcluded(e.element, true);
+        break;
+      case 'onlyInBoxes':
+        project.setOnlyInBoxes(e.element, false);
+        break;
+      case 'notOnlyInBoxes':
+        project.setOnlyInBoxes(e.element, true);
         break;
       default:
         if (e.order) project.orderNumberings(e.element, e.order);

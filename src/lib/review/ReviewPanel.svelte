@@ -148,6 +148,10 @@
           return t('review-element-excluded');
         case 'included':
           return t('review-element-included');
+        case 'onlyInBoxes':
+          return t('review-element-only-in-boxes');
+        case 'notOnlyInBoxes':
+          return t('review-element-not-only-in-boxes');
         default:
           return numberingKind(c.change) ?? t('review-element-other');
       }

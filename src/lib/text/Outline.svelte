@@ -50,6 +50,7 @@
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel } from '$lib/project/model/parts';
+  import OnlyInBoxes from '$lib/project/OnlyInBoxes.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { subtree, topmost } from '$lib/project/model/tree';
@@ -547,6 +548,7 @@
               document={said.document}
               at="row"
             />{/if}
+          {#if node?.onlyInBoxes}<OnlyInBoxes at="row" />{/if}
         </button>
       </li>
     {/each}

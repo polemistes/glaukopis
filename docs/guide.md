@@ -3062,7 +3062,9 @@ the menu of an element, and an element is one of them or neither:
   typesetting starts, in a box neither. A thought not yet decided on is kept so; or the book is one tree under the top
   of the document, with the thoughts as trees beside it, and the book is typeset by itself.
 - **Only in boxes.** Neither the element nor anything under it is in the running text. Each of them is printed where a box
-  on the pages shows it, and nowhere else (see *What a box contains*).
+  on the pages shows it, and nowhere else (see *What a box contains*). The words stand at the end of its row in the list
+  and in the outline, over its name in the text and on its box in the diagram, whose outline is of dashes. In the text what
+  is on no page is pale.
 
 An element's name is printed as its heading, unless the element says
 otherwise: **Name as a heading** in its menu, *As the document says*,

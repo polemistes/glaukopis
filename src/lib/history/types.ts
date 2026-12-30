@@ -173,6 +173,8 @@ export interface ElementChange {
     | 'printed'
     | 'excluded'
     | 'included'
+    | 'onlyInBoxes'
+    | 'notOnlyInBoxes'
     /** One of its numberings was added, changed or taken away. */
     | 'numbering'
     /** Its numberings were put in another order. */

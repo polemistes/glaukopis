@@ -112,6 +112,7 @@
       "ElementTooltip.svelte",
       "KindDialog.svelte",
       "KindsDialog.svelte",
+      "OnlyInBoxes.svelte",
       "OwnPartDialog.svelte",
       "PartWord.svelte",
       "PassageKindDialog.svelte",

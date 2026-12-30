@@ -23,6 +23,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
 import Plus from '@lucide/svelte/icons/plus';
 import Scissors from '@lucide/svelte/icons/scissors';
 import Shapes from '@lucide/svelte/icons/shapes';
+import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import SquarePen from '@lucide/svelte/icons/square-pen';
 import Tag from '@lucide/svelte/icons/tag';
 import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -812,19 +813,29 @@ export function elementMenu(
       });
   }
   if (!isProject) {
-    // *Boxes* is no text that could be printed or not: that is said of what is in it.
-    const texts = nodes.filter((n) => !n.boxes);
-    const allOut = texts.length > 0 && texts.every(isLeftOut);
-    items.push({
-      label: t('project-leave-out'),
-      icon: EyeOff,
-      checked: allOut,
-      disabled: !texts.length,
-      action: () =>
-        asOneStep(project, () =>
-          project.transact(() => texts.forEach((n) => project.setExcluded(n.id, !allOut))),
-        ),
-    });
+    // An element is one of the two or neither.
+    const allOut = nodes.every(isLeftOut);
+    const allInBoxes = nodes.every((n) => n.onlyInBoxes);
+    items.push(
+      {
+        label: t('project-leave-out'),
+        icon: EyeOff,
+        checked: allOut,
+        action: () =>
+          asOneStep(project, () =>
+            project.transact(() => nodes.forEach((n) => project.setExcluded(n.id, !allOut))),
+          ),
+      },
+      {
+        label: t('project-only-in-boxes'),
+        icon: SquareDashed,
+        checked: allInBoxes,
+        action: () =>
+          asOneStep(project, () =>
+            project.transact(() => nodes.forEach((n) => project.setOnlyInBoxes(n.id, !allInBoxes))),
+          ),
+      },
+    );
     items.push({ kind: 'separator' });
   }
 

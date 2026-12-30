@@ -741,6 +741,13 @@ export function readBranch(
           kind: excluded.now ? 'excluded' : 'included',
           by: by('excluded'),
         });
+      const inBoxes = flag('onlyInBoxes', false);
+      if (inBoxes.now !== inBoxes.then)
+        reading.elements.push({
+          element: id,
+          kind: inBoxes.now ? 'onlyInBoxes' : 'notOnlyInBoxes',
+          by: by('onlyInBoxes'),
+        });
     }
 
     // ---- its name and text ----

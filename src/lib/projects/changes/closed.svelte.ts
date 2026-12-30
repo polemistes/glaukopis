@@ -23,6 +23,8 @@ export interface ElementLook {
   heading: boolean;
   /** Whether it is left out of the document: drawn faint. */
   excluded: boolean;
+  /** Whether it is *Only in boxes*, which is said of it. */
+  onlyInBoxes: boolean;
 }
 
 /** The tree of a project that is not open, and the name of each element. */
@@ -67,6 +69,7 @@ export function readTree(
       collapsed: n.get('collapsed') === true,
       heading: n.get('heading') !== false,
       excluded: n.get('excluded') === true,
+      onlyInBoxes: n.get('onlyInBoxes') === true,
     });
   }
   doc.destroy();

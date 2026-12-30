@@ -45,9 +45,16 @@
         )
       : '',
   );
-  const leftOut = $derived(isLeftOut(node));
+  /** What is said of where it is printed, if it is. */
+  const printed = $derived(
+    isLeftOut(node)
+      ? t('project-left-out-of-document')
+      : node?.onlyInBoxes
+        ? t('project-only-in-boxes')
+        : '',
+  );
   const worth = $derived(
-    !!node && (!node.empty || leftOut || !!copied?.original || !!kind || !!when),
+    !!node && (!node.empty || !!printed || !!copied?.original || !!kind || !!when),
   );
 
   $effect(() => {
@@ -69,7 +76,7 @@
       </div>
       {#if content.cut}<div class="more">{t('project-read-on')}</div>{/if}
     {/if}
-    {#if leftOut || copied?.original || kind || when}
+    {#if printed || copied?.original || kind || when}
       <div class="facts" class:alone={!content.html}>
         {#if when}<div>{when}</div>{/if}
         {#if kind}
@@ -83,7 +90,7 @@
             {copied.changed ? t('copy-copied-from-changed', said) : t('copy-copied-from', said)}
           </div>
         {/if}
-        {#if leftOut}<div>{t('project-left-out-of-document')}</div>{/if}
+        {#if printed}<div>{printed}</div>{/if}
       </div>
     {/if}
   </div>

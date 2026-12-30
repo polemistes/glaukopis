@@ -114,8 +114,8 @@
   :global(.outline button:hover) > .nothing,
   :global(.outline button:focus-visible) > .nothing,
   :global(.heading:hover) > .nothing,
-  :global(.node:hover) > .nothing,
-  :global(.node.selected) > .nothing {
+  :global(.node:hover) .nothing,
+  :global(.node.selected) .nothing {
     opacity: 1;
   }
 
@@ -139,12 +139,10 @@
   .at-name:hover {
     background: var(--paper-hover);
   }
-  /* On the upper edge of a box of the diagram, whose size it leaves as it is. */
+  /* On the upper edge of a box of the diagram (`DiagramNode.svelte`). */
   .at-box {
-    position: absolute;
-    top: -8px;
-    left: 12px;
-    max-width: calc(100% - 24px);
+    flex: 0 1 auto;
+    max-width: 100%;
     padding: 0 4px;
     background: var(--paper-raised);
     font-size: 9px;

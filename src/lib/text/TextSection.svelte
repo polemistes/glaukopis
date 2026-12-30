@@ -64,6 +64,7 @@
   import { kindsAt } from '$lib/project/model/document-kinds';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel, placeOf, placeWords } from '$lib/project/model/parts';
+  import OnlyInBoxes from '$lib/project/OnlyInBoxes.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
   import { besidePart } from './beside';
@@ -434,6 +435,7 @@
         {#if says}
           <PartWord {project} id={node.id} is={says.is} document={says.document} at="name" />
         {/if}
+        {#if node.onlyInBoxes}<OnlyInBoxes at="name" />{/if}
         {#if placed}<span class="tag placed">{placed}</span>{/if}
         {#if kind}
           <span class="tag label" style:--kind={kindColour(kind.colour).ink}

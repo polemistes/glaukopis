@@ -10,7 +10,7 @@ of references and images.
 | `clipboard.svelte.ts`, `drops.ts` | Elements copied and pasted, and what is dropped from the desktop, or a document from the list of files: the element that lights up under it (`elementUnder`) is the one that takes it |
 | `copied-out.ts` | What elements that are copied give to other programs: their names and their texts. Made after the key has been answered, a little at a time |
 | `ElementPicker.svelte`, `picker.svelte.ts` | Another element chosen |
-| `ElementBox.svelte`, `ElementTooltip.svelte`, `PartWord.svelte` | A text in a box over the diagram, the tooltip, and what the element is |
+| `ElementBox.svelte`, `ElementTooltip.svelte`, `PartWord.svelte`, `OnlyInBoxes.svelte` | A text in a box over the diagram, the tooltip, what the element is, and that it is *Only in boxes* |
 | `KindDialog.svelte`, `PassageKindDialog.svelte`, `OwnPartDialog.svelte` | Labels, kinds of paragraph, and parts of the writer's own |
 | `ReferencePanel.svelte`, `PicturePanel.svelte`, `pane-adding.svelte.ts` | The lists of the pane |
 | `compare.ts`, `copies.svelte.ts`, `CopyDialog.svelte` | A copy beside its original |

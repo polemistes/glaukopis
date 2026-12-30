@@ -29,6 +29,7 @@
   import { t } from '$lib/i18n';
   import { isTypeset } from '$lib/document/documents.svelte';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
+  import OnlyInBoxes from '$lib/project/OnlyInBoxes.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';
@@ -51,7 +52,7 @@
   import { FAVOURITES, listPane, listUi } from '$lib/sides/list.svelte';
   import { surfaceKey } from './surfaces-rows';
   import { moveThings, thingsOf, wouldMove } from '$lib/projects/changes/changes';
-  import { closedTrees } from '$lib/projects/changes/closed.svelte';
+  import { closedTrees, type ClosedTree } from '$lib/projects/changes/closed.svelte';
   import { INBOX, receiving } from '$lib/projects/changes/inbox';
   import { filesInto } from './taking-in';
   import { documentInto, elementsInto } from './into-document';
@@ -446,6 +447,8 @@
     project: string;
     tree: Tree;
     name: (id: string) => string;
+    /** Whether an element is *Only in boxes*. */
+    onlyInBoxes: (id: string) => boolean;
     /** The way down to the place the list was opened at, where it is in this project: unfolded, unless folded by hand. */
     way: Set<string>;
     /** The element in view, marked; none in a project that is not shown. */
@@ -470,6 +473,7 @@
         project: side.id,
         tree: pr.tree(),
         name: (id) => pr.node(id)?.title || '',
+        onlyInBoxes: (id) => !!pr.node(id)?.onlyInBoxes,
         way: opened ? new Set(pr.pathTo(opened)) : nowhere,
         at,
         enter: (id) => (choose ? choose(side.id, id) : onenter?.(side.id, id)),
@@ -514,13 +518,14 @@
   }
 
   /** The tree of a project that is not open, as it was read from disk: folded but for its top-level trees. */
-  function closedShown(p: ProjectInfo, read: Tree, names: Map<string, string>): Shown {
+  function closedShown(p: ProjectInfo, { tree, names, places }: ClosedTree): Shown {
     const at = revealed?.project === p.id ? revealed.element : null;
     return {
       project: p.id,
-      tree: read,
+      tree,
       name: (id) => names.get(id) || '',
-      way: at ? wayIn(read, at) : nowhere,
+      onlyInBoxes: (id) => !!places.get(id)?.onlyInBoxes,
+      way: at ? wayIn(tree, at) : nowhere,
       at,
       enter: (id) =>
         choose ? choose(p.id, id) : router.go({ view: 'project', project: p.id, at: id }),
@@ -593,7 +598,7 @@
     const p = projects.list.find((x) => x.id === id);
     const reading = closedTrees.get(id);
     if (!p || reading?.state !== 'read') return null;
-    const src = closedShown(p, reading.tree.tree, reading.tree.names);
+    const src = closedShown(p, reading.tree);
     return { tree: src.tree, live: false, unfolded: (el) => isUnfolded(src, el) };
   }
 
@@ -710,7 +715,7 @@
     const p = projects.list.find((x) => x.id === owner);
     const reading = closedTrees.get(owner);
     if (!p || reading?.state !== 'read') return null;
-    return { src: closedShown(p, reading.tree.tree, reading.tree.names), id };
+    return { src: closedShown(p, reading.tree), id };
   }
   /** The folder before a row among those beside it, as the keys put a thing into it. */
   function folderBeforeRow(key: string): string | null {
@@ -1216,12 +1221,7 @@
             {#if reading?.state === 'read'}
               {@const top = reading.tree.tree.children.get(PROJECT) ?? []}
               {#if top.length}
-                {@render branch(
-                  closedShown(p, reading.tree.tree, reading.tree.names),
-                  top,
-                  0,
-                  indent,
-                )}
+                {@render branch(closedShown(p, reading.tree), top, 0, indent)}
               {:else}
                 <p class="say" style:padding-left="{indent + 18}px">{t('home-tree-empty')}</p>
               {/if}
@@ -1323,6 +1323,7 @@
           at="row"
           menu={() => partMenu(src, id) ?? []}
         />{/if}
+      {#if src.onlyInBoxes(id)}<OnlyInBoxes at="row" />{/if}
       {#if boxedOn}<span class="boxed-on" data-boxed-on={boxedOn}>{boxedOn}</span>{/if}
     </div>
     {#if open}

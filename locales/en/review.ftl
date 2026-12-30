@@ -57,6 +57,8 @@ review-element-no-heading = No longer printed as a heading
 review-element-printed-usual = Name printed as the document says
 review-element-excluded = No longer printed
 review-element-included = Printed again
+review-element-only-in-boxes = Only in boxes from now on
+review-element-not-only-in-boxes = No longer only in boxes
 review-element-other = Element changed
 # One of the numberings of an element, by its name: Numbering “Verse” added.
 review-numbering-added = Numbering “{ $name }” added

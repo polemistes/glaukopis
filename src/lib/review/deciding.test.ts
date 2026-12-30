@@ -635,6 +635,14 @@ describe('a change that is taken back', () => {
     await set.flush();
     await review.refresh();
     expect(kinds()).toContain('excluded');
+    // Of one that is only in boxes it is so too.
+    b.setOnlyInBoxes(part, true);
+    await set.flush();
+    await review.refresh();
+    expect(kinds()).toContain('onlyInBoxes');
+    await review.reject(review.changes.find((c) => c.change?.kind === 'onlyInBoxes')!);
+    await review.refresh();
+    expect(kinds()).not.toContain('onlyInBoxes');
     set.close();
   });
 

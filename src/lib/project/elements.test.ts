@@ -414,32 +414,35 @@ describe('an element typeset from', () => {
     expect([p.node(PROJECT)!.newTextsIn, p.node(a)!.newTextsIn]).toEqual([null, under]);
   });
 
-  it('is said to be not printed, and is printed again, but for Boxes, of which nothing is said', () => {
+  it('is not printed, or only in boxes, or neither, as is said of it, several at once', () => {
     const { p, a, b } = project();
-    const item = (...ids: string[]) =>
-      elementMenu(p, ids, {}).find((i) => 'label' in i && i.label === 'Not printed') as {
+    const item = (label: string, ...ids: string[]) =>
+      elementMenu(p, ids, {}).find((i) => 'label' in i && i.label === label) as {
         checked: boolean;
-        disabled: boolean;
         action: () => void;
       };
-    const boxes = p.addChild(PROJECT, { title: 'Boxes' })!;
-    p.transact(() => {
-      p.yNodes.get(boxes)!.set('boxes', true);
-      p.setExcluded(boxes, true);
-    });
-    expect([item(boxes).checked, item(boxes).disabled, item(a).disabled]).toEqual([
-      false,
+    const [out, only] = ['Not printed', 'Only in boxes'];
+    const is = (id: string) => [p.node(id)!.excluded, p.node(id)!.onlyInBoxes];
+    // One that stands in a box is printed, until something is said of it.
+    p.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said: { carries: { element: a } } });
+    expect([item(out, a).checked, item(only, a).checked]).toEqual([false, false]);
+    item(only, a).action();
+    expect([is(a), item(only, a).checked, item(only, a, b).checked]).toEqual([
+      [false, true],
       true,
       false,
     ]);
-    // One that stands in a box is printed, until that is said of it.
-    p.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said: { carries: { element: a } } });
-    expect(item(a).checked).toBe(false);
-    item(a, b, boxes).action();
-    expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([true, true, true]);
-    expect(item(a, b, boxes).checked).toBe(true);
-    item(a, b, boxes).action();
-    expect([a, b, boxes].map((id) => p.node(id)!.excluded)).toEqual([false, false, true]);
+    item(out, a, b).action();
+    expect([is(a), is(b), item(only, a).checked]).toEqual([[true, false], [true, false], false]);
+    item(only, a, b).action();
+    expect([is(a), is(b), item(out, a, b).checked]).toEqual([[false, true], [false, true], false]);
+    item(only, a, b).action();
+    expect([is(a), is(b)]).toEqual([
+      [false, false],
+      [false, false],
+    ]);
+    // Of the document itself neither is said.
+    expect([item(out, PROJECT), item(only, PROJECT)]).toEqual([undefined, undefined]);
   });
 
   it('has its status, its heading and whether it is printed each as a step of undo of its own', () => {
