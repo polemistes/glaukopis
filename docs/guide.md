@@ -594,7 +594,8 @@ the paragraph, an empty line between paragraphs, and each further empty line
 as an empty paragraph. Every sign in it stays as it is written. Lines that
 begin with a hyphen or with a number come in as a list, with the numbers that
 they had and set in as they were; a single line that begins with a number, as
-*17. mai 1814*, is no list. In code it all stays as it was written, line for line, the
+*17. mai 1814*, is no list, and neither is a single line with a hyphen that is pasted
+among words. A list pasted among words begins on a line of its own. In code it all stays as it was written, line for line, the
 empty lines too, also where it comes from an editor of code with its colours. In a name,
 which is one line, there is a space where a line ended.
 

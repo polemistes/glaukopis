@@ -338,9 +338,12 @@ describe('what is copied', () => {
 
 describe('a list in text pasted as text', () => {
   /** What is pasted, as kinds, depths and words of paragraphs, with a number that is given by hand before its words. */
-  function kinds(text: string): string[] {
-    const state = EditorState.create({ schema: bodySchema });
-    const tr = state.tr.replaceSelection(pastedTextSlice(text, state.doc.resolve(1), bodySchema));
+  function kinds(text: string, words = '', at = 0): string[] {
+    const paragraph = bodySchema.nodes.paragraph.create(null, words ? bodySchema.text(words) : []);
+    const doc = bodySchema.node('doc', null, [paragraph]);
+    const selection = TextSelection.create(doc, 1 + at);
+    const state = EditorState.create({ doc, selection });
+    const tr = state.tr.replaceSelection(pastedTextSlice(text, selection.$from, bodySchema));
     return tr.doc.children.map((block) => {
       const line = block.children.map((n) => {
         if (n.type.name === 'linemark') return `[${n.attrs.number}]`;
@@ -400,6 +403,22 @@ describe('a list in text pasted as text', () => {
     expect(kinds('1. They met\n   17. mai 1814.\n2. They signed.')).toEqual([
       'numbered: They met⏎17. mai 1814.',
       'numbered: They signed.',
+    ]);
+  });
+
+  it('keeps its hyphens and numbers among the words of a paragraph: a line alone as it is written, a list as a list', () => {
+    expect(kinds('- sa han.', 'And then ', 9)).toEqual(['text: And then - sa han.']);
+    expect(kinds('- sa han.', 'And then ', 0)).toEqual(['text: - sa han.And then ']);
+    expect(kinds('- sa han.\n\nSo.', 'And then ', 9)).toEqual([
+      'text: And then - sa han.',
+      'text: So.',
+    ]);
+    expect(kinds('- One\n- Two', 'As follows:', 11)).toEqual([
+      ...['text: As follows:', 'item: One', 'item: Two'],
+    ]);
+    expect(kinds('- One\n- Two', 'and on', 0)).toEqual(['item: One', 'item: Twoand on']);
+    expect(kinds('So:\n3. Third\n4. Fourth', 'He said. ', 9)).toEqual([
+      ...['text: He said. So:', 'numbered: [3]Third', 'numbered: Fourth'],
     ]);
   });
 

@@ -1236,10 +1236,13 @@ export class Adjusting {
     const others = await takenOut(this.#project, this.#at, this.#pages, element, name);
     // Another thing may be taken since it was asked for.
     if (!now || !name || !this.#now || !same(this.#now.way, now.way)) return;
+    // The second time too it is given to this box, whatever is taken while the pages are made.
+    const [one, place] = [this.#one, this.place];
     const give = (more: BoxSaid) =>
       this.change(() => {
         others();
-        this.sayOfBox({ carries: { element }, ...more });
+        if (one && fromWay(one.now.way) === 'box')
+          this.#sayOfBox({ carries: { element }, ...more }, one, place);
       });
     const begins = this.#sameOnMany();
     give(begins);

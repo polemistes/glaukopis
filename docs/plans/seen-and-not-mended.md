@@ -57,10 +57,6 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   in the code.
 - **− does nothing where one of the boxes cannot go lower**, so − at *Distance* does nothing if one box has 0. It is so at
   *Width* too, and was left so; the owner may see it otherwise.
-- **A text given to a box that has no room for it goes into whatever box is selected a moment later.** *Contains* with
-  *Applies to* all pages waits for the pages, and where the text has no room it is given again, to the box that is selected
-  then: a click on another box while the pages are made is enough (`Adjusting.contain`, whose second wait is not guarded as
-  its first is). Read in the code.
 - **An image, a table or an equation pasted into a text on the pages leaves an empty element *Boxes*** in a document that had
   none: the place for new elements is made before it is known that none is needed (`pasteInto` in `pages/doing/copying.ts`).
   Read in the code.
@@ -83,10 +79,6 @@ What is not done or not certain about the pages as a whole is in `docs/plans/pag
   but speakers and stage directions, and in the window for every kind. Read in the code.
 - **The menu of scripts**, where a font for a script is added, has some 160 lines and fills the height of the window. It has
   no field to search in.
-- **A single line of plain text that begins with a hyphen and a space loses them where it is pasted among words:** it is read
-  as a lone point of a list, since the lines over and under it, which are not there, count as blank, and only its words go
-  into the paragraph. *And then* with `- sa han.` pasted at its end is *And thensa han.* The first of several such lines
-  loses its hyphen likewise (`listEnd` and `pastedTextSlice` in `editor/clipboard.ts`). Read in the code.
 - **With several cells of a table selected, a kind of paragraph, a kind of words or a language is given to one cell alone**,
   the one where the selection ended, and the button shows the kind of that cell. Bold and italic reach them all
   (`paragraphsIn` in `editor/base/commands.ts` goes by the beginning and the end of the selection). Read in the code.

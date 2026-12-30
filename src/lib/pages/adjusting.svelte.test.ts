@@ -1634,6 +1634,29 @@ describe('a text in a box of several pages', () => {
     await again;
     expect(said()).toMatchObject({ carries: { element: tides }, same: true });
   });
+
+  it('that has no room goes on in the box that it was given to, also where another is taken while the pages are made', async () => {
+    const { adjusting, project, taking, tides, settled, said } = await ofAll();
+    const other = 'pages/text/boxes/b2';
+    sayDesignIn(project, PROJECT, { [other]: { carries: 'nothing', width: 40, empty: true } });
+    core.more = [...core.more, { ...core.more[0], name: 'b2', path: other, y: 40 }];
+    await settled();
+    core.full = () => {
+      if (!said().same) return [];
+      taking.take({ page: 1, box: { name: 'b2', nth: 0 } });
+      return ['b1'];
+    };
+    const done = adjusting.contain(tides);
+    await settled();
+    await done;
+    expect(adjusting.now?.way.box?.name).toBe('b2');
+    expect(said().carries).toEqual({ element: tides });
+    expect(said().same).toBeUndefined();
+    const ofOther = Object.entries(project.designSaid(PROJECT)).filter(([name]) =>
+      name.startsWith(other),
+    );
+    expect(ofOther).toEqual([[other, { carries: 'nothing', width: 40, empty: true }]]);
+  });
 });
 
 describe('the pages of an element', () => {

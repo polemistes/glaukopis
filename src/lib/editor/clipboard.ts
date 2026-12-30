@@ -61,15 +61,24 @@ function pointAt(line: string): { at: number; number: number | null; words: stri
   return point && { at: setIn(line), number: point[2] ? Number(point[2]) : null, words: point[3] };
 }
 
+/** Whether what is pasted has words right before and right after it, in the paragraph that it is pasted into. */
+interface Among {
+  before: boolean;
+  after: boolean;
+}
+
+const BY_ITSELF: Among = { before: false, after: false };
+
 /**
  * Where the list ends that begins at a line of plain text; that line where
  * none does. A line of plain text can begin with a number and a full stop or
  * with a hyphen and be no point, *17. mai 1814*, as where a PDF has broken its
  * lines: so the points of a list are two at the least, one after the other,
  * and their numbers count on. A lone point with a hyphen is one where nothing
- * stands right over or under it, and where it stands `within` another point.
+ * stands right over or under it, the words that it is pasted among neither,
+ * and where it stands `within` another point.
  */
-function listEnd(lines: readonly string[], from: number, within = false): number {
+function listEnd(lines: readonly string[], from: number, among: Among, within = false): number {
   const first = pointAt(lines[from]);
   if (!first) return from;
   let { number } = first;
@@ -92,7 +101,10 @@ function listEnd(lines: readonly string[], from: number, within = false): number
     } else if (setIn(line) <= first.at) break;
     end = at + 1;
   }
-  const alone = number === null && (within || (isBlank(lines[from - 1]) && isBlank(lines[end])));
+  const isFree =
+    (from ? isBlank(lines[from - 1]) : !among.before) &&
+    (end < lines.length ? isBlank(lines[end]) : !among.after);
+  const alone = number === null && (within || isFree);
   return points > 1 || alone ? end : from;
 }
 
@@ -127,7 +139,7 @@ function addPoints(
   };
   for (let i = from; i < to;) {
     const point = pointAt(lines[i]);
-    const inner = point && point.at > at ? listEnd(lines, i, true) : i;
+    const inner = point && point.at > at ? listEnd(lines, i, BY_ITSELF, true) : i;
     if (inner > i) {
       addPoints(lines, i, inner, depth + 1, out);
       goesOn = null;
@@ -148,13 +160,13 @@ function addPoints(
 }
 
 /** Pasted text as its paragraphs: those that blank lines part, each further blank line an empty one, and the points of lists. */
-function pastedParagraphs(text: string): PastedParagraph[] {
+function pastedParagraphs(text: string, among: Among): PastedParagraph[] {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
   const out: PastedParagraph[] = [];
   let goesOn: PastedParagraph | null = null;
   let blanks = 0;
   for (let i = 0; i < lines.length;) {
-    const end = listEnd(lines, i);
+    const end = listEnd(lines, i, among);
     if (end > i) {
       addPoints(lines, i, end, 0, out);
       goesOn = null;
@@ -174,9 +186,9 @@ function pastedParagraphs(text: string): PastedParagraph[] {
   return out;
 }
 
-/** Whether pasted text has a list in it. */
+/** Whether pasted text has a list in it, where it is pasted into a paragraph with nothing in it. */
 export function hasList(text: string): boolean {
-  return pastedParagraphs(text).some((p) => p.point !== null);
+  return pastedParagraphs(text, BY_ITSELF).some((p) => p.point !== null);
 }
 
 /** Lines of text as a paragraph holds them, with a break between them. */
@@ -233,13 +245,18 @@ export function pastedTextSlice(
     return new Slice(Fragment.from(brokenLines(written, schema, $context.marks())), 0, 0);
   }
   const inline = $context.depth === 0 && $context.parent.inlineContent;
-  if (!inline && schema.nodes.paragraph && hasList(text)) {
-    const nodes = paragraphNodes(pastedParagraphs(text), schema, $context.marks(), own);
+  const { parent, parentOffset } = $context;
+  const among = parent.isTextblock
+    ? { before: parentOffset > 0, after: parentOffset < parent.content.size }
+    : BY_ITSELF;
+  const paragraphs = !inline && schema.nodes.paragraph ? pastedParagraphs(text, among) : [];
+  if (paragraphs.some(({ point }) => point)) {
+    const nodes = paragraphNodes(paragraphs, schema, $context.marks(), own);
     const open = Slice.maxOpen(Fragment.from(nodes));
-    // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind.
-    return $context.parent.isTextblock && !$context.parent.content.size
-      ? new Slice(open.content, 0, open.openEnd)
-      : open;
+    // Into an empty paragraph, the first paragraph pasted comes whole, of its own kind. So does a point among
+    // words: as a part of their paragraph it would lose its hyphen or its number.
+    const isWhole = parent.isTextblock && (!parent.content.size || !!paragraphs[0].point);
+    return isWhole ? new Slice(open.content, 0, open.openEnd) : open;
   }
   const marks = $context.marks();
   const serializer = DOMSerializer.fromSchema(schema);
