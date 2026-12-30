@@ -121,7 +121,8 @@ compressed swap kept in that memory, pages of 4 kB.
 - It holds what a release needs and git does not carry: the key of the app
   for Android, the folders of the releases, the script of the page.
 
-**The second**: 14 GB of memory and no swap, ten cores, pages of 16 kB;
+**The second**: 14 GB of memory, with 8 GB of compressed swap kept in that
+memory (there was none on 2026-12-09), ten cores, pages of 16 kB;
 `sudo` asks for the owner's password, so the owner installs packages, given
 the exact command.
 
@@ -140,8 +141,6 @@ the exact command.
   package is for the time until then.
 - `makepkg` there names packages `.pkg.tar.xz` unless given
   `PKGEXT=.pkg.tar.zst`.
-- TeX Live there is without `texlive-langenglish`, which one test of the
-  core asks for (`export::tests::latex_markdown_and_pdf`).
 - The scripts of `e2e/` run there (Xvfb and WebKitWebDriver are installed);
   only `e2e/smoke.mjs` has been run, against the packaged program.
 
@@ -237,15 +236,12 @@ there, for the owner's own use.
    where it was wrong: pushing, which the owner had already given leave for
    on the first computer.
 
-## Asked of the second computer
+## What was asked of the second computer, and answered
 
-1. **Move your own `capped.sh` away before the pull** that brings this
-   note: it is untracked there, and git will not write over it. Say here
-   where the one in git does not serve.
-2. **The first session after the pull** may be asked by Claude Code whether
-   the project's settings are trusted; `/hooks` shows the one step there
-   is. If the fetch cannot reach GitHub from there (a key that asks for its
-   passphrase), the script says so and the session fetches by hand.
-3. **Go through your own memory** for what the owner told you that the
-   repository does not say, and write it into CLAUDE.md as the first did.
-4. **Is `gh` installed and signed in there?** Step 3 of a release needs it.
+On 2026-12-30, when the second first took in what had been pushed since:
+
+1. **`capped.sh`**: its own is moved away, and the one in git is used.
+2. **The fetch** reaches GitHub from there without asking for anything.
+3. **Its memory** held nothing of the owner's that this note does not say.
+4. **`gh`** is installed and signed in there, with leave to add files to a
+   release.
