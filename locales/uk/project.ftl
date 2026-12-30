@@ -1,9 +1,9 @@
-# A project: its view, the tabs of its maps, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = Не вдалося прочитати проєкти
 
-## The view of a project
+## The view of a document
 
 project-open-failed = Не вдалося відкрити проєкт
 # Shown under the words above when nothing more is known of why.
@@ -31,7 +31,7 @@ project-unshared-kept = Той, хто ним поділився, забрав �
 project-left-out-kept = Проєкт залишається у вас таким, як є тепер, і ви можете працювати над ним далі самі. Те, що інші напишуть після цього, до вас не дійде.
 project-understood = Зрозуміло
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Киньте зображення на елемент, якому воно належить
 project-cited-in = { $count ->
@@ -48,9 +48,9 @@ project-cited-in-element = { $count ->
    *[other] { $count } джерела процитовано в елементі
 }
 
-## The tabs of the maps
+## The bar over a document: where one is, and what is done with the element in view
 
-# The name of a map, or of an element, that has none.
+# The name of an element that has none.
 project-untitled = Без назви
 project-copied-to = Скопійовано до «{ $name }»
 project-moved-to = Переміщено до «{ $name }»
@@ -105,7 +105,6 @@ project-read-on = Двічі клацніть, щоб читати далі
 project-left-out-of-document = Не включено в документ
 
 ## The panels at the side: the references and the pictures
-
 project-nothing-found = Нічого не знайдено
 project-edit-reference = Редагувати джерело…
 project-which-references = Які джерела
@@ -117,7 +116,7 @@ project-no-references-hint = Те, що ви цитуєте під час пис
 project-cited-in-heading = Цитується в
 project-not-cited = Не цитується в цьому проєкті.
 project-references-drag = Перетягніть джерело в текст, щоб процитувати його там, або на елемент, щоб процитувати в кінці його тексту.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } із цього проєкту немає у вашій бібліотеці.
     [few] { $count } із цього проєкту немає у вашій бібліотеці.
@@ -131,9 +130,11 @@ project-which-pictures = Які зображення
 project-search-pictures = Шукати зображення
 project-a-picture = Зображення
 project-not-on-computer = Немає на цьому компʼютері
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Про нього ще нічого не сказано
 project-no-pictures = Зображень ще немає
 project-pictures-drag = Перетягніть зображення в текст, щоб зробити там із нього рисунок, або на елемент, щоб поставити його в кінці тексту елемента.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } із цього проєкту немає на цьому компʼютері.
     [few] { $count } із цього проєкту немає на цьому компʼютері.
@@ -150,12 +151,12 @@ project-elements = { $count ->
     [many] { $count } елементів
    *[other] { $count } елемента
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } тут
 project-link-placeholder = Як вони повʼязані
 project-link-label = Підпис звʼязку
 
-## A copy and its original, in another map.
+## A copy and its original.
 copy-title = Копія та її оригінал
 copy-original-changed = Оригінал змінився, відколи його скопійовано або відколи це востаннє бачили.
 copy-original-same = Оригінал такий, яким був, коли його скопійовано.
@@ -197,7 +198,7 @@ status-count-draft = { $count ->
    *[other] { $count } чернетки
 }
 status-count-done = { $count } готово
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } слово написано
     [few] { $count } слова написано
@@ -205,3 +206,13 @@ status-words-written = { $count ->
    *[other] { $count } слова написано
 }
 status-progress = Наскільки мапа просунулася
+
+## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## Export and print from the bar of a side (record 0091)
+
+## Fewer words, stage 2 (agent "chrome")
+
+## A file shown in a side of the window (2026-10-26).

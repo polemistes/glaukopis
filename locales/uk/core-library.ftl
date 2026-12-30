@@ -56,3 +56,5 @@ core-library-collection-in-itself = Колекцію не можна вклас�
 
 core-library-not-in-library = «{ $path }» — не шлях усередині бібліотеки
 core-library-not-a-file = { $path } — не файл
+
+## The files of the library and their folders.

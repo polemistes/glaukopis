@@ -1,16 +1,19 @@
-# Kinds of elements: what the writer calls them (character, place, source…), each with a colour.
+# The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
-kinds-kind = Вид
-kinds-title = Види елементів
-kinds-subtitle = Чим можуть бути елементи цього проєкту: стільки видів, скільки потребує робота, кожен зі своїм кольором.
-kinds-new = Новий вид
-kinds-new-ellipsis = Новий вид…
-kinds-change = Змінити вид
-kinds-manage = Види цього проєкту…
+kinds-kind = Мітка
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: за своїм місцем
+kinds-title = Мітки
+kinds-subtitle = Власні мітки для елементів цього документа, кожна зі своїм кольором. У тому, що друкується, вони нічого не змінюють.
+kinds-new = Нова мітка
+kinds-new-ellipsis = Нова мітка…
+kinds-change = Змінити мітку
+kinds-manage = Мітки цього документа…
 kinds-none-of-them = Жодного
-kinds-none = Видів ще немає. Вид — це назва й колір: персонаж, місце, подія, джерело, аргумент — що лише потребує робота.
+kinds-none = Міток ще немає. Мітка — це ваші назва й колір для елементів: персонаж, місце, ідея.
 kinds-name = Назва
-kinds-name-taken = Вид із такою назвою вже є.
+kinds-name-taken = Мітка з такою назвою вже є.
 kinds-colour = Колір
 kinds-colour-teal = Бірюзовий
 kinds-colour-amber = Бурштиновий
@@ -22,9 +25,9 @@ kinds-colour-rust = Іржавий
 kinds-colour-olive = Оливковий
 kinds-colour-slate = Сизий
 kinds-colour-plum = Сливовий
-kinds-template = Текст для початку
-kinds-template-hint = Елемент без тексту, якому дано цей вид, починається з цих рядків, кожен окремим абзацом.
-kinds-begins = Елемент цього виду пише в
+kinds-template = Початковий текст
+kinds-template-hint = Елемент без тексту, якому дано цю мітку, починається з цих рядків, кожен окремим абзацом.
+kinds-begins = Вид абзацу
 kinds-create = Створити
 kinds-elements = { $count ->
     [one] { $count } елемент
@@ -32,11 +35,11 @@ kinds-elements = { $count ->
     [many] { $count } елементів
    *[other] { $count } елемента
 }
-kinds-delete-title = Видалити вид «{ $name }»?
+kinds-delete-title = Видалити мітку «{ $name }»?
 kinds-delete-message = { $count ->
-    [0] Жодного елемента цього виду немає.
-    [one] { $count } елемент цього виду буде без виду.
-    [few] { $count } елементи цього виду будуть без виду.
-    [many] { $count } елементів цього виду будуть без виду.
-   *[other] { $count } елемента цього виду будуть без виду.
+    [0] Жоден елемент не має цієї мітки.
+    [one] { $count } елемент із цією міткою залишиться без мітки.
+    [few] { $count } елементи із цією міткою залишаться без мітки.
+    [many] { $count } елементів із цією міткою залишаться без мітки.
+   *[other] { $count } елемента із цією міткою залишаться без мітки.
 }

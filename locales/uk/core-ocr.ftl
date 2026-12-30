@@ -25,7 +25,7 @@ ocr-searchable-locked = PDF захищено паролем, і його не м
 ocr-searchable-unreadable = PDF не вдалося зробити придатним для пошуку: { $message }
 ocr-not-whole = створене не прочиталося назад цілим, і його не збережено.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Сторінку { $page } не вдалося прочитати: { $message }
 ocr-remark-more-failed = { $count ->
@@ -35,3 +35,7 @@ ocr-remark-more-failed = { $count ->
    *[other] Ще { $count } сторінки не вдалося прочитати.
 }
 ocr-remark-empty = Тексту не знайдено.
+
+## What a reading of a PDF came to (ADR 0044).
+
+## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.

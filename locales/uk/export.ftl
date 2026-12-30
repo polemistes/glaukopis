@@ -1,6 +1,6 @@
-# The export of a document as a file, and its printing, in uk. See locales/README.md.
+# The export of a document as a file, and its printing, in English. See locales/README.md.
 
-# The name of an exported file, where the map has none.
+# The name of an exported file, where the element has no name.
 export-file-name = документ
 export-title = Експорт
 export-kind = Вид файлу
@@ -14,6 +14,9 @@ export-epub = Електронна книжка
 export-epub-about = EPUB, для читалок і програм, що їх читають; текст набирає читалка
 export-biblatex = Зберегти цитування як команди BibLaTeX
 export-biblatex-hint = Джерела записуються у файл .bib поруч із документом. Стиль цитування тоді — найближчий у BibLaTeX до вибраного.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Експортувати як { $kind }
 export-run = Експортувати…

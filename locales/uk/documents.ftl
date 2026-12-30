@@ -1,5 +1,5 @@
-# Documents that are brought in, each to become a map (ADR 0012), in
-# English. See locales/README.md.
+# Files that are brought in, each to become a tree of elements under
+# the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
 documents-choose = Документ, який внести
 documents-filter = Документи
@@ -9,10 +9,12 @@ documents-reading = Читання { $file }…
 documents-no-pandoc = Документи цього виду читає Pandoc, який не встановлено або не вдалося знайти. Де він, можна вказати в налаштуваннях.
 documents-unread = Не вдалося прочитати файл.
 documents-title = Назва
-# What a project made of a document is called when the document has no title.
+# What a document made of a file is called when the file has no title.
 documents-untitled = Без назви
 
-## What the document holds, under the number of each.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+## What the file holds, under the number of each.
 
 documents-parts = { $count ->
     [one] Частина
@@ -51,7 +53,7 @@ documents-equations = { $count ->
    *[other] Рівняння
 }
 
-## How often the document cites works of the library, and works the library does not have.
+## How often the file cites works of the library, and works the library does not have.
 
 documents-cited-in-library = Праці з вашої бібліотеки цитуються { $cited ->
         [1] один раз
@@ -108,9 +110,11 @@ documents-found-some-made = { $count ->
 documents-at-once = Одразу зробити цитуваннями ті, що Zotero зробив із праць, які є у вашій бібліотеці
 documents-go-through-project = Переглянути цитування, коли проєкт буде створено
 
-## Making the map.
+## Making the elements.
 
-# Over what the one who brings the document in should know of it.
+# Over what the one who brings the file in should know of it.
 documents-to-know = Варто знати
 documents-making = Створення мапи…
 documents-make-project = Створити проєкт
+
+## What an element inherits as a document

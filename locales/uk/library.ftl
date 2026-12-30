@@ -302,7 +302,7 @@ library-not-done = Цього не вдалося зробити
 ## Collections.
 
 library-collections = Колекції
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Цитується в
 library-not-cited = Не цитується в жодному проєкті.
 library-cited-reading = Читання проєктів…
@@ -339,11 +339,11 @@ library-collection-count = { $count ->
    *[other] { $count } колекції
 }
 
-## A map of the library, or of a collection: a new project.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Мапа бібліотеки
 library-map-title-collection = Мапа колекції
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = Бібліотека
 library-map-name = Назва
 library-map-name-hint = Назва проєкту, його мапи та елемента в центрі мапи.
@@ -519,3 +519,11 @@ library-notes-carried = Джерело прийшло з проєктом, і й
 library-notes-kept = Зберігається з джерелом у вашій бібліотеці. Іде разом із проєктом, що цитує працю.
 library-notes-unread = Не вдалося прочитати ваші нотатки
 library-notes-unsaved = Не вдалося зберегти вашу нотатку
+
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
+
+## The columns of the library, which can be dragged wider or narrower.
+
+## Fewer words, stage 2 (agent "chrome")
+
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Ширина
 figures-width-third = Третина
 figures-width-half = Половина
@@ -17,7 +16,7 @@ figures-choose-picture = Зображення
 # What the files that can be chosen there are called.
 figures-picture-files = Зображення
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Не вдалося додати зображення
 figures-picture-not-kept = Не вдалося зберегти сказане про зображення
@@ -27,7 +26,7 @@ figures-picture-not-kept = Не вдалося зберегти сказане �
 figures-stands = Стоїть
 figures-stands-in-row = поруч з іншими, в ряду
 figures-stands-alone = Знову окремо
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Де стоїть { $kind ->
         [figure] рисунок
         [table] таблиця
@@ -37,6 +36,7 @@ figures-side-left = Ліворуч
 figures-side-middle = Посередині
 figures-side-right = Праворуч
 figures-text = Текст
+# The kind as above.
 figures-flows-where = Чи обтікає текст { $kind ->
         [figure] рисунок
         [table] таблицю
@@ -84,7 +84,7 @@ figures-sign-arrow = Стрілка
 figures-sign-infinity = Нескінченність
 figures-sign-words = Слова всередині формули
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Показано як
 figures-form-full = Слово й номер
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Рисунок, про який нічого н�
 figures-targets-table-unsaid = Таблиця, про яку нічого не сказано
 figures-targets-no-match = Ніщо в документі не відповідає цим словам.
 figures-targets-none = Поки що немає на що посилатися: ні рисунка, ні таблиці, ні нумерованого рівняння, ні частини з назвою.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

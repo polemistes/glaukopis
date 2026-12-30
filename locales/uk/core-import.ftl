@@ -103,7 +103,7 @@ core-import-table-columns = { $columns ->
 }
 core-import-table-more-than = понад { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = Читання зупинено.
 core-import-pdfs-stopped = Зʼясування, що це за файли, зупинено. Нічого не додано.
@@ -112,12 +112,12 @@ core-import-document-too-large = «{ $file }» більший за 50 МБ, а �
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = «{ $file }» не вдалося прочитати як { $kind }. Можливо, він пошкоджений або іншого виду, ніж каже його назва. Pandoc, який його читає, сказав: { $message }
 core-import-document-pandoc-unreadable = те, що Pandoc зробив із «{ $file }», не вдалося прочитати: { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Без назви
 core-import-document-plain-text = простий текст
 core-import-document-notebook = блокнот Jupyter
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
@@ -187,7 +187,7 @@ core-import-document-pictures-wanting = { $count ->
    *[other] { $count } зображення, які є у файлі, немає в прочитаному тексті, і їх пропущено. Вони можуть стояти в колонтитулах сторінок або всередині малюнка.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Зображення «{ $name }» пропущено: { $why }.
 core-import-document-picture-kind = воно такого виду, який не читається ({ $kind })
@@ -199,3 +199,9 @@ core-import-document-picture-outside = воно не у файлі, а деін�
 core-import-document-picture-not-found = файлу не знайдено там, де каже документ
 core-import-document-picture-too-large = воно більше за 50 МБ
 core-import-document-picture-file-unreadable = файл не вдалося прочитати
+
+## What a file brought in takes in from other files (LaTeX's \input, the includes
+## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
+## $name is the file as the file brought in names it.
+
+## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.
