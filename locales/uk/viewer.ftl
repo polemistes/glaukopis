@@ -63,7 +63,7 @@ viewer-tab-in-library = Показати у «Файлах»
 viewer-tab-gone = Уже немає серед ваших файлів
 viewer-tabs-none = Файлів тут іще немає
 # The tooltip of the document's name in the cell of a file side.
-viewer-sources-of = Вкладки «{ $name }»
+viewer-sources-of = Вкладки документа «{ $name }»
 viewer-places = Закладки та зміст
 viewer-bookmark-here = Додати закладку
 viewer-bookmarks = Закладки

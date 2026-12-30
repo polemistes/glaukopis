@@ -17,10 +17,11 @@ project-earlier-phone = Цей документ записала давніша 
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Документи з давнішої версії
 project-shaping-message = { $count ->
-    [one] { $count } документ створено в давнішій версії Glaukopis. Зараз його буде перетворено для цієї версії, а яким він був, збережеться серед його давніших версій.
-    [few] { $count } документи створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а якими вони були, збережеться серед їхніх давніших версій.
-    [many] { $count } документів створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а якими вони були, збережеться серед їхніх давніших версій.
-   *[other] { $count } документа створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а якими вони були, збережеться серед їхніх давніших версій.
+    [1] { $count } документ створено в давнішій версії Glaukopis. Зараз його буде перетворено для цієї версії, а таким, як був, він збережеться серед своїх давніших версій.
+    [one] { $count } документ створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а таким, як був, кожен збережеться серед своїх давніших версій.
+    [few] { $count } документи створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а таким, як був, кожен збережеться серед своїх давніших версій.
+    [many] { $count } документів створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а таким, як був, кожен збережеться серед своїх давніших версій.
+   *[other] { $count } документа створено в давнішій версії Glaukopis. Зараз їх буде перетворено для цієї версії, а таким, як був, кожен збережеться серед своїх давніших версій.
 }
 project-shaping-convert = Перетворити
 project-shaping-quit = Вийти
@@ -38,7 +39,8 @@ project-shaping-failed-title = { $count ->
    *[other] { $count } документа не вдалося перетворити
 }
 project-shaping-failed-message = { $count ->
-    [one] Він зберігається таким, як був; нова спроба буде, коли його відкриють.
+    [1] Він зберігається таким, як був; нова спроба буде, коли його відкриють.
+    [one] Вони зберігаються такими, як були; нова спроба буде, коли їх відкриють.
     [few] Вони зберігаються такими, як були; нова спроба буде, коли їх відкриють.
     [many] Вони зберігаються такими, як були; нова спроба буде, коли їх відкриють.
    *[other] Вони зберігаються такими, як були; нова спроба буде, коли їх відкриють.
@@ -172,13 +174,15 @@ project-move-to = Перемістити до
 project-choose-where = Вибрати куди…
 # The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
-    [one] Копіювати «{ $name }» до
+    [1] Копіювати «{ $name }» до
+    [one] Копіювати { $count } елемент до
     [few] Копіювати { $count } елементи до
     [many] Копіювати { $count } елементів до
    *[other] Копіювати { $count } елемента до
 }
 project-pick-move-title = { $count ->
-    [one] Перемістити «{ $name }» до
+    [1] Перемістити «{ $name }» до
+    [one] Перемістити { $count } елемент до
     [few] Перемістити { $count } елементи до
     [many] Перемістити { $count } елементів до
    *[other] Перемістити { $count } елемента до
@@ -355,7 +359,7 @@ status-words-written = { $count ->
     [many] { $count } слів написано
    *[other] { $count } слова написано
 }
-status-progress = Просування
+status-progress = Стан роботи
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.

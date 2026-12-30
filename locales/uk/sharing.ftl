@@ -65,7 +65,7 @@ sharing-made = створено { $when }
 sharing-codes-once = Код показується один раз, коли його створено: сервер зберігає з нього лише те, що потрібно, щоб упізнати його. Щоб надіслати знову, створіть новий.
 sharing-for-several = для кількох
 sharing-for-one = для однієї особи
-sharing-for-more = для ще { $count }
+sharing-for-more = ще для { $count }
 sharing-hours-left = залишилося { $count } год
 sharing-days-left = { $count ->
     [one] залишився { $count } день

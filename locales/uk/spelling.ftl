@@ -5,7 +5,7 @@
 spelling-looking = Пошук варіантів…
 spelling-no-suggestions = Варіантів немає
 spelling-add-word = Додати до моїх слів
-spelling-ignore = Не зважати в цьому документі
+spelling-ignore = Ігнорувати в цьому документі
 spelling-add-failed = Не вдалося додати слово
 spelling-suggest-failed = Не вдалося знайти варіанти
 
@@ -34,11 +34,11 @@ spelling-source-imported = Імпортовано
 spelling-source-system = Система
 spelling-source-own = Ваш власний
 spelling-own-words-none = Ви не додали жодного слова.
-spelling-words-manage = Додані слова й ті, на які не зважати
-spelling-words-title = Додані слова й ті, на які не зважати
+spelling-words-manage = Керувати доданими й ігнорованими словами
+spelling-words-title = Додані й ігноровані слова
 # Over the names of the documents in which words are ignored, in the list where a language is chosen.
-spelling-ignored-in = Не зважати в
-spelling-ignored-none = У документі немає слів, на які не зважати.
+spelling-ignored-in = Ігноруються в документах
+spelling-ignored-none = У документі немає ігнорованих слів.
 spelling-words-language-label = Мова
 # The same, where the documents in which words are ignored can be chosen too.
 spelling-words-choice-label = Мова або документ

@@ -540,7 +540,7 @@ pages-design-all = Макети
 # Where the design chosen holds, told to those who cannot see it.
 pages-design-holds = Де діє
 # Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
-pages-design-first-of-every = Кожна перша сторінка: { $division }
+pages-design-first-of-every = Перша сторінка кожного елемента: { $division }
 # Over the field in which the writer names a design made of the page.
 pages-design-of-page = Назва макета
 pages-design-make = Створити макет
@@ -659,7 +659,7 @@ pages-told-picture-smaller = Зменшити зображення
 ## worse. Where it cannot, the pages after it move. While the pages are kept, a
 ## list beside them says what was done.
 
-pages-keep = Зберегти поділ на сторінки
+pages-keep = Зберігати поділ на сторінки
 # The title of that list.
 pages-kept-since = Відколи збережено поділ
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.

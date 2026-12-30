@@ -145,7 +145,8 @@ files-folder-delete = Видалити теку
 files-folder-delete-title = Видалити теку «{ $name }»?
 files-folder-delete-empty = Тека порожня.
 files-folder-delete-subfolders = { $count ->
-    [one] У теці є { $count } вкладена тека. Що з нею зробити?
+    [1] У теці є { $count } вкладена тека. Що з нею зробити?
+    [one] У теці є { $count } вкладена тека. Що з ними зробити?
     [few] У теці є { $count } вкладені теки. Що з ними зробити?
     [many] У теці є { $count } вкладених тек. Що з ними зробити?
    *[other] У теці є { $count } вкладеної теки. Що з ними зробити?
@@ -153,20 +154,23 @@ files-folder-delete-subfolders = { $count ->
 files-folder-move-up = Перемістити на рівень вище
 files-folder-delete-all-under = Видалити всі теки в цій
 files-folder-delete-files = { $count ->
-    [one] У теці є { $count } файл. Що з ним зробити?
+    [1] У теці є { $count } файл. Що з ним зробити?
+    [one] У теці є { $count } файл. Що з ними зробити?
     [few] У теці є { $count } файли. Що з ними зробити?
     [many] У теці є { $count } файлів. Що з ними зробити?
    *[other] У теці є { $count } файлу. Що з ними зробити?
 }
 files-folder-delete-files-under = { $count ->
-    [one] У теці та в теках під нею є { $count } файл. Що з ним зробити?
+    [1] У теці та в теках під нею є { $count } файл. Що з ним зробити?
+    [one] У теці та в теках під нею є { $count } файл. Що з ними зробити?
     [few] У теці та в теках під нею є { $count } файли. Що з ними зробити?
     [many] У теці та в теках під нею є { $count } файлів. Що з ними зробити?
    *[other] У теці та в теках під нею є { $count } файлу. Що з ними зробити?
 }
 # Said after the question above, where files to be deleted belong to references.
 files-folder-delete-files-assigned = { $count ->
-    [one] { $count } з них належить джерелу, яке його втратить.
+    [1] { $count } з них належить джерелу, яке його втратить.
+    [one] { $count } з них належить джерелам, які їх утратять.
     [few] { $count } з них належать джерелам, які їх утратять.
     [many] { $count } з них належать джерелам, які їх утратять.
    *[other] { $count } з них належать джерелам, які їх утратять.
@@ -225,7 +229,8 @@ files-remove = Вилучити
 files-remove-title = Вилучити «{ $name }»?
 files-remove-message = Файл буде видалено.
 files-remove-message-assigned = { $count ->
-    [one] Файл належить джерелу { $names }, яке його втратить. Файл буде видалено.
+    [1] Файл належить джерелу { $names }, яке його втратить. Файл буде видалено.
+    [one] Файл належить { $count } джерелу, які його втратять: { $names }. Файл буде видалено.
     [few] Файл належить { $count } джерелам, які його втратять: { $names }. Файл буде видалено.
     [many] Файл належить { $count } джерелам, які його втратять: { $names }. Файл буде видалено.
    *[other] Файл належить { $count } джерелам, які його втратять: { $names }. Файл буде видалено.
@@ -238,7 +243,8 @@ files-remove-many-title = { $count ->
 }
 files-remove-many-message = Файли буде видалено.
 files-remove-many-assigned = { $count ->
-    [one] { $count } з них належить джерелу, яке його втратить. Файли буде видалено.
+    [1] { $count } з них належить джерелу, яке його втратить. Файли буде видалено.
+    [one] { $count } з них належить джерелам, які їх утратять. Файли буде видалено.
     [few] { $count } з них належать джерелам, які їх утратять. Файли буде видалено.
     [many] { $count } з них належать джерелам, які їх утратять. Файли буде видалено.
    *[other] { $count } з них належать джерелам, які їх утратять. Файли буде видалено.
@@ -401,7 +407,8 @@ files-going-not-reached = { $count ->
 files-going-counts = додати до джерел: { $assign }, пізніше: { $later }
 files-going-done = { $count ->
     [0] Нема чого додавати
-    [one] Додати { $count } файл до його джерела
+    [1] Додати { $count } файл до його джерела
+    [one] Додати { $count } файл до їхніх джерел
     [few] Додати { $count } файли до їхніх джерел
     [many] Додати { $count } файлів до їхніх джерел
    *[other] Додати { $count } файлу до їхніх джерел
@@ -410,7 +417,8 @@ files-going-applying = Додавання файлів до їхніх джер�
 files-going-source = Файли
 files-going-assigned = { $count ->
     [0] Жодного файлу не додано до джерела
-    [one] { $count } файл додано до джерела
+    [1] { $count } файл додано до джерела
+    [one] { $count } файл додано до джерел
     [few] { $count } файли додано до джерел
     [many] { $count } файлів додано до джерел
    *[other] { $count } файлу додано до джерел
@@ -438,7 +446,8 @@ files-going-undone-made = { $count ->
 }
 # In the menu of the head of the files, while the last going-through can be undone.
 files-undo-last = { $count ->
-    [one] Скасувати дію: { $count } файл додано до джерела
+    [1] Скасувати дію: { $count } файл додано до джерела
+    [one] Скасувати дію: { $count } файл додано до джерел
     [few] Скасувати дію: { $count } файли додано до джерел
     [many] Скасувати дію: { $count } файлів додано до джерел
    *[other] Скасувати дію: { $count } файлу додано до джерел
@@ -525,7 +534,8 @@ files-open-with-system = Типова в системі
 files-add-images = Додати зображення…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [one] «{ $name }» тепер серед файлів
+    [1] «{ $name }» тепер серед файлів
+    [one] { $count } зображення тепер серед файлів
     [few] { $count } зображення тепер серед файлів
     [many] { $count } зображень тепер серед файлів
    *[other] { $count } зображення тепер серед файлів

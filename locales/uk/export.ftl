@@ -140,7 +140,8 @@ export-lacks-looking = Перегляд сторінок…
 export-lacks-failed = Не вдалося переглянути сторінки.
 # What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
 export-lack-pages = { $count ->
-    [one] Сторінка { $pages }
+    [1] Сторінка { $pages }
+    [one] Сторінки { $pages }
     [few] Сторінки { $pages }
     [many] Сторінки { $pages }
    *[other] Сторінки { $pages }

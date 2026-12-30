@@ -424,7 +424,8 @@ library-files = { $count ->
 }
 library-open-failed = Не вдалося відкрити джерело
 library-known = { $count ->
-    [one] Воно у вас уже є
+    [1] Воно у вас уже є
+    [one] Вони у вас уже є
     [few] Вони у вас уже є
     [many] Вони у вас уже є
    *[other] Вони у вас уже є
@@ -435,7 +436,8 @@ library-import-kinds = Джерела читаються з файлів .bib і
 library-filter-bib = BibLaTeX і BibTeX
 library-filter-all = Усі файли
 library-files-read-failed = { $count ->
-    [one] Не вдалося прочитати файл
+    [1] Не вдалося прочитати файл
+    [one] Не вдалося прочитати файли
     [few] Не вдалося прочитати файли
     [many] Не вдалося прочитати файли
    *[other] Не вдалося прочитати файли

@@ -111,8 +111,8 @@ style-collapse = Праці одного автора, цитовані разо
 style-collapse-none = Кожна повністю
 style-collapse-year = Імʼя один раз: Nagy 1979, 1996
 style-collapse-year-suffix = І рік один раз: Nagy 1979a, b
-style-collapse-year-suffix-ranged = З проміжками: Nagy 1979a–c
-style-collapse-citation-number = Номери як проміжки: [1–3]
+style-collapse-year-suffix-ranged = З діапазонами: Nagy 1979a–c
+style-collapse-citation-number = Номери як діапазони: [1–3]
 style-disambiguate = Коли дві праці цитувалися б однаково
 style-disambiguate-year-suffix = Додати літеру до року
 style-disambiguate-names = Назвати більше авторів
@@ -134,7 +134,7 @@ style-second-field-hint = Для стилів, що нумерують свої 
 ## Common changes: throughout the style.
 
 style-throughout = У всьому стилі
-style-page-ranges = Проміжки сторінок
+style-page-ranges = Діапазони сторінок
 style-page-ranges-as-entered = Як уведено
 style-page-ranges-expanded = Повністю: 321–328
 style-page-ranges-minimal = Найкоротше: 321–8

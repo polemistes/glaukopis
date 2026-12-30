@@ -6,7 +6,7 @@
 
 template-group-own = Ваші власні
 template-group-plain = Загальні
-template-group-article = Статті й роботи
+template-group-article = Статті й письмові роботи
 template-group-book = Книжки й дисертації
 template-group-fiction = Художня проза
 template-group-stage = Сцена й екран
@@ -61,13 +61,13 @@ template-own-delete-failed = Не вдалося видалити тип док�
 
 ## The requirements.
 
-template-requirement-words = Обмеження слів
+template-requirement-words = Ліміт слів
 # After the limit of words, where a journal counts the notes in it: “Word limit 12,000, notes included”.
 template-requirement-with-notes = разом із примітками
-template-requirement-abstract-words = Обмеження слів в анотації
-template-requirement-keywords = Обмеження ключових слів
+template-requirement-abstract-words = Ліміт слів в анотації
+template-requirement-keywords = Ліміт ключових слів
 # Beside a number of 0, in the place of its unit.
-template-no-limit = без обмеження
+template-no-limit = без ліміту
 
 ## The names of the document types that come with Glaukopis, as the chooser of what you are writing
 ## and the button over the preview give them; journals, publishers and style guides keep their own.
