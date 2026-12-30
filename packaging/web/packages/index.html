@@ -508,11 +508,14 @@ Server = https://manteion.no/filoktetes/$arch</pre>
 
       <h2>Debian, Ubuntu and Fedora</h2>
       <p>
-        One package each for <code>apt</code> and <code>dnf</code>, x86_64. Pandoc and the fonts
-        come with them. Tesseract, for reading scans and images, and the dictionaries of
+        Packages for <code>apt</code> and <code>dnf</code>, for x86_64 and for ARM (arm64, aarch64).
+        Pandoc and the fonts come with them. Tesseract, for reading scans and images, and the dictionaries of
         English are recommended from the system's own packages, so <code>apt</code> and
         <code>dnf</code> install them along unless told not to. Other distributions, and older
         releases of these, are not covered yet.
+      </p>
+      <p class="note">
+        <strong>Not tested.</strong> Nobody has tried the packages for ARM yet.
       </p>
       <ul class="files">
         <li>
@@ -520,7 +523,7 @@ Server = https://manteion.no/filoktetes/$arch</pre>
           <span class="size">96 MB</span>
           <div class="what">
             <p>
-              For Ubuntu 24.04 or newer and Debian 13 or newer. Install with
+              For x86_64, Ubuntu 24.04 or newer and Debian 13 or newer. Install with
               <code>sudo apt install ./Glaukopis_0.4.0_amd64.deb</code>, from the folder it is in.
             </p>
           </div>
@@ -530,7 +533,7 @@ Server = https://manteion.no/filoktetes/$arch</pre>
           <span class="size">96 MB</span>
           <div class="what">
             <p>
-              For Fedora 40 or newer. Install with
+              For x86_64, Fedora 40 or newer. Install with
               <code>sudo dnf install ./Glaukopis-0.4.0-1.x86_64.rpm</code>, from the folder it is
               in.
             </p>
@@ -557,6 +560,44 @@ Server = https://manteion.no/filoktetes/$arch</pre>
               The collaboration server, for the one computer that is to pass changes between people
               writing in the same document at the same time; nobody else needs it.
               The same for Fedora: <code>sudo dnf install ./glaukopis-server-0.4.0-1.x86_64.rpm</code>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="Glaukopis_0.4.0_arm64.deb">Glaukopis_0.4.0_arm64.deb</a>
+          <span class="size">100 MB</span>
+          <div class="what">
+            <p>
+              The application for ARM, for the same Ubuntu and Debian:
+              <code>sudo apt install ./Glaukopis_0.4.0_arm64.deb</code>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="Glaukopis-0.4.0-1.aarch64.rpm">Glaukopis-0.4.0-1.aarch64.rpm</a>
+          <span class="size">100 MB</span>
+          <div class="what">
+            <p>
+              The application for ARM, for the same Fedora:
+              <code>sudo dnf install ./Glaukopis-0.4.0-1.aarch64.rpm</code>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="glaukopis-server_0.4.0_arm64.deb">glaukopis-server_0.4.0_arm64.deb</a>
+          <span class="size">2.2 MB</span>
+          <div class="what">
+            <p>
+              The collaboration server for ARM, for Ubuntu and Debian.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="glaukopis-server-0.4.0-1.aarch64.rpm">glaukopis-server-0.4.0-1.aarch64.rpm</a>
+          <span class="size">2.3 MB</span>
+          <div class="what">
+            <p>
+              The collaboration server for ARM, for Fedora.
             </p>
           </div>
         </li>

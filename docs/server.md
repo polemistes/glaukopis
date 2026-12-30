@@ -78,8 +78,10 @@ on Ubuntu 24.04 or newer and Debian 13 or newer, or with
 sudo dnf install ./glaukopis-server-<version>-1.x86_64.rpm
 ```
 
-on Fedora 40 or newer. It holds what the Arch package holds, and the server is
-set up the same way, by the four steps above: the password in
+on Fedora 40 or newer. For ARM the names end in `_arm64.deb` and
+`.aarch64.rpm`; nobody has tried those yet. The package holds what the Arch
+package holds, and the server is set up the same way, by the four steps above:
+the password in
 `/etc/glaukopis-server.conf`, `systemctl enable --now glaukopis-server`, Caddy
 in front of it (`sudo apt install caddy` or `sudo dnf install caddy`), and
 `curl` to see that it answers. Installing the package does not start the
