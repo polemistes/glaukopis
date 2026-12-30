@@ -22,7 +22,8 @@ checklist-unplaced = { $count ->
    *[other] Le type de document ne fait pas de couverture : { $count } éléments d’un type de couverture ne sont pas imprimés.
 }
 
-## The order of the tree: what is said of the parts, and never mended.
+## What the type asks of the front page.
 
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+## The order of the tree: what is said of the parts, and never mended.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Le type de document comporte ces parties dans cet ordre : { $parts }.

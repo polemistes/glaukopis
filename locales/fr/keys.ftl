@@ -148,9 +148,13 @@ keys-export = Exporter
 
 keys-new-window = Nouvelle fenêtre
 
+## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
+
 ## A file shown in a side: how large it is.
 
 keys-viewer-zoom-in = Pages plus grandes
 keys-viewer-zoom-in-equal = Pages plus grandes
 keys-viewer-zoom-out = Pages plus petites
 keys-viewer-zoom-fit = Pages aussi larges que le volet
+
+## The pages of a document in a side (the new typesetting, step 8).

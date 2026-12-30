@@ -36,5 +36,5 @@ core-sync-server-full = { $count ->
 core-sync-file-not-sent = « { $name } » n’a pas pu être envoyé au serveur. { $why }
 core-sync-file-not-fetched = « { $name } » n’a pas pu être récupéré auprès du serveur. { $why }
 core-sync-file-not-as-named = Ce que le serveur a donné n’est pas le fichier demandé : il a été abîmé en chemin, ou là où il est gardé.
-# The name of a project that came from another device and says no name of its own.
+# The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Sans nom

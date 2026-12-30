@@ -1,16 +1,16 @@
-# A project: its view, the bar over the map, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = Les projets n’ont pas pu être lus
 
-## The view of a project
+## The view of a document
 
 project-open-failed = Le projet n’a pas pu être ouvert
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Le projet n’a pas pu être ouvert.
-# Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
+# Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Ce projet a été écrit par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour l’ouvrir.
-# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+# Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Projets d’une version antérieure
 project-shaping-message = { $count ->
     [one] Un projet a été créé par une version antérieure de Glaukopis. Il va être converti pour cette version, et il est conservé tel qu’il était parmi ses versions antérieures.
@@ -19,16 +19,10 @@ project-shaping-message = { $count ->
 }
 project-shaping-convert = Convertir
 project-shaping-quit = Quitter
-# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+# Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
 project-shaping-looking = Examen des projets
-# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+# Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Conversion des projets : { $done } sur { $count }
-# Said after the start where a project made by an earlier version could not be read or converted.
-project-shaped-failed = { $count ->
-    [one] Un projet créé par une version antérieure n’a pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
-    [many] { $count } projets créés par une version antérieure n’ont pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
-   *[other] { $count } projets créés par une version antérieure n’ont pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
-}
 project-fetching = Récupération du projet
 project-fetching-on-the-way = Il arrive du serveur.
 project-not-saved = Non enregistré
@@ -64,7 +58,7 @@ project-unshared-kept = La personne qui le partageait l’a retiré du serveur. 
 project-left-out-kept = Vous gardez le projet tel qu’il est maintenant, et pouvez continuer à y travailler de votre côté. Ce que les autres écrivent après cela ne vous parvient pas.
 project-understood = Compris
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Déposez une image sur l’élément auquel elle appartient
 project-cited-in = { $count ->
@@ -79,20 +73,20 @@ project-cited-in-element = { $count ->
    *[other] { $count } références sont citées dans « l’élément »
 }
 
-## The bar over the map: where one is, and what is done with the element in view
+## The bar over a document: where one is, and what is done with the element in view
 
 # The name of an element that has none.
 project-untitled = Sans titre
 project-where = Où vous êtes
 # The tooltip of the crumb of the parent of the element in view, in the path over a side.
 project-up-hint = Remonter à « { $name } » · Alt+Maj+↑
-# The small round button by the element in view, in the diagram and the text: up to the element over it.
+# Up to the element over the one in view: the arrow before the path over a side, the item in the menu of the element in view, and the small round button by it in the diagram.
 project-leave-map = Remonter à « { $name } »
-# The owl before the name of the project itself, in the first pane: up to all the projects.
-# The sign of a project, read aloud, where it is shared.
+# The owl before the name of the document itself, in the first pane: up to all the documents.
+# The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, partagé par vous
 project-badge-joined = { $name }, rejoint
-# Said over the other pane while elements of one project are dragged over it.
+# Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copier dans « { $name } »
 project-move-to-project = Déplacer dans « { $name } »
 project-document-into = Importer un document dedans…
@@ -115,7 +109,7 @@ project-printed = Nom comme titre
 project-printed-usual = Selon le document
 project-printed-yes = Imprimé
 project-printed-no = Non imprimé
-# Copying or moving elements to the project itself, to one of its trees, or to another project.
+# Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Copier dans
 project-cut = Couper
 project-join = Fusionner
@@ -129,7 +123,7 @@ project-copy = Copier
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Coller dessous
 project-move-to = Déplacer dans
-# Opening a dialog with the tree of the project, to choose where the elements go: first in Copy to and Move to.
+# Opening a dialog with the tree of the document, to choose where the elements go: first in Copy to and Move to.
 project-choose-where = Choisir où…
 # The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
@@ -190,9 +184,9 @@ project-left-out-of-document = Laissé hors du document
 
 ## The panels at the side: the references and the pictures
 
-# The two choices of the references: those the project cites anywhere in it, or every one of the library.
+# The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = Citées
-# The two choices of the images: those the figures of the project show, or every one of the library.
+# The two choices of the images: those the texts of the document show, or every one of the library.
 project-pictures-used = Utilisées
 # The second choice of both lists.
 project-all = Toutes
@@ -209,7 +203,7 @@ project-no-references-hint = Ce que vous citez en écrivant est listé ici. Pour
 project-cited-in-heading = Citée dans
 project-not-cited = Pas citée dans ce projet.
 project-references-drag = Glissez une référence dans un texte pour l’y citer, ou sur un élément pour la citer à la fin de son texte.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } de ce projet n’est pas dans votre bibliothèque.
     [many] { $count } de ce projet ne sont pas dans votre bibliothèque.
@@ -222,6 +216,7 @@ project-which-pictures = Quelles images
 project-search-pictures = Rechercher des images
 project-a-picture = Une image
 project-not-on-computer = Pas sur cet ordinateur
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Rien n’en est encore dit
 project-no-pictures = Pas encore d’images
 project-no-pictures-hint = Les images des figures du projet sont listées ici. Chaque image de la bibliothèque se trouve sous Toutes.
@@ -241,7 +236,7 @@ project-elements = { $count ->
     [many] { $count } éléments
    *[other] { $count } éléments
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } est ici
 project-link-placeholder = En quoi ils sont liés
 project-link-label = Étiquette de l’association
@@ -300,7 +295,7 @@ status-count-done = { $count ->
     [many] { $count } terminés
    *[other] { $count } terminés
 }
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } mot écrit
     [many] { $count } mots écrits
@@ -309,7 +304,7 @@ status-words-written = { $count ->
 status-progress = Où en est la carte
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
-# The chevron at the start of a path, which opens the menu of all projects.
+# The chevron at the start of a path, which opens the menu of all documents.
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Le reste du chemin
 project-switch-sides = Intervertir les côtés
@@ -348,8 +343,8 @@ project-library-no-images-hint = Ajoutez des images depuis des fichiers, ou dép
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = Les onglets du projet
 
-# The element marked as the document (docs/plans/the-document-marked-in-the-tree.md).
-# In the menu of an element; checked on the element that is the document, where choosing it takes the mark off.
+# An element that is typeset by itself, with pages of its own.
+# In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
 project-make-document = En faire le document
-# The sign of the element marked as the document, in the path, the list and the head of the typesetting pane.
+# The sign of such an element, in the path, the list and the diagram.
 project-the-document = Le document

@@ -1,4 +1,4 @@
-# The export of a document as a file, and its printing, in fr. See locales/README.md.
+# The export of a document as a file, and its printing, in English. See locales/README.md.
 
 # The name of an exported file, where the element has no name.
 export-file-name = document
@@ -14,6 +14,9 @@ export-epub = Livre numérique
 export-epub-about = EPUB, pour les liseuses et les applications qui les lisent ; c’est le lecteur qui compose le texte
 export-biblatex = Garder les citations comme commandes BibLaTeX
 export-biblatex-hint = Les références sont écrites dans un fichier .bib à côté du document. Le style de référence est alors celui de BibLaTeX le plus proche de celui choisi.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exporter en { $kind }
 export-run = Exporter…

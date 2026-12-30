@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = Historique
@@ -35,7 +35,7 @@ history-removed = { $count ->
    *[other] −{ $count } caractères
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Retour au présent
 history-as-it-was = Tel qu’il était le { $when }

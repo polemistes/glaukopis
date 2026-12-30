@@ -6,6 +6,7 @@
 document-notes = Notes
 document-abstract = Résumé
 document-keywords = Mots-clés
+# Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = Écrit par
 document-bibliography = Bibliographie
 document-references = Références
@@ -32,27 +33,35 @@ document-reference-not-found = [référence introuvable]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [L’image n’est pas ici : {"{}"}]
 document-the-file = le fichier
+# What a document is divided into, as it stands before a number, "Chapter 3",
+# and as an element that is one is called. A document type says which of them
+# its documents have: a part, of a book that is in parts, holds chapters, and
+# a chapter sections.
 document-part = Partie
 document-chapter = Chapitre
 document-section = Section
+# What stands before the letter of an appendix, "Appendix A".
 document-appendix = Annexe
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = voir
 document-sample-argues = soutient le contraire.
 
-## The contributors: the lines of the editors and the translators on the title
+## The contributors: the lines of the editors, the translators and the illustrators on the title
 ## page; the braces stand for their names.
 
 document-edited-by = Édité par {"{}"}
 document-translated-by = Traduit par {"{}"}
 document-edited-and-translated-by = Édité et traduit par {"{}"}
-# Between the names of the editors or the translators on the title page,
+# Between the names of the editors or the translators in the title block,
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
 document-names-last = {" "}et{" "}
+# More of what a document is divided into, as above: the poems of a
+# collection and the sections of a poem, and the acts and scenes of a play.
 document-poem = Poème
 document-act = Acte
 document-scene = Scène
+# The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = Double page
 document-article = Article

@@ -1,4 +1,4 @@
-# Documents that are brought in, each to become a tree of elements under
+# Files that are brought in, each to become a tree of elements under
 # the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
 documents-choose = Un document à importer
@@ -10,10 +10,12 @@ documents-reading = Lecture de { $file }…
 documents-no-pandoc = Les documents de ce type sont lus par Pandoc, qui n’est pas installé ou n’a pas pu être trouvé. Où il se trouve peut être indiqué dans les réglages.
 documents-unread = Le fichier n’a pas pu être lu.
 documents-title = Titre
-# What a project made of a document is called when the document has no title.
+# What a document made of a file is called when the file has no title.
 documents-untitled = Sans titre
 
-## What the document holds, under the number of each.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+## What the file holds, under the number of each.
 
 documents-parts = { $count ->
     [one] Partie
@@ -46,7 +48,7 @@ documents-equations = { $count ->
    *[other] Équations
 }
 
-## How often the document cites works of the library, and works the library does not have.
+## How often the file cites works of the library, and works the library does not have.
 
 documents-cited-in-library = Les œuvres de votre bibliothèque sont citées { $cited ->
         [1] une fois
@@ -87,7 +89,7 @@ documents-go-through-project = Passer les citations en revue quand le projet est
 
 ## Making the elements.
 
-# Over what the one who brings the document in should know of it.
+# Over what the one who brings the file in should know of it.
 documents-to-know = À savoir
 documents-making = Importation du document…
 documents-make-element = L’importer

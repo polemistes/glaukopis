@@ -1,4 +1,4 @@
-# Text read from PDFs and pictures by Tesseract: in the dialog of documents
+# Text read from PDFs and pictures by Tesseract: in the dialog of files
 # brought in, in the files of a reference, in the store of pictures, and in
 # the settings. See locales/README.md.
 
@@ -79,7 +79,7 @@ ocr-searchable-poorly = { $count ->
    *[other] { $count } pages ont été mal lues : { $pages }.
 } Essayez une page avec une autre langue, ou avec le modèle Fraktur pour les caractères gothiques.
 
-## A PDF of the library read into a project, as a tree of elements
+## A PDF of the library read into a document, as a tree of elements
 
 ocr-map-title = Importer le texte comme carte
 ocr-map-into = Dans le projet
@@ -139,7 +139,7 @@ ocr-searchable-readable-done = { $count ->
 
 ocr-shape = Garder la forme des pages
 ocr-shape-hint = Les titres, les lignes gardées telles quelles, les numéros en marge, et les titres courants laissés de côté. Sinon, les pages deviennent de simples paragraphes.
-# How a PDF read with its shape kept becomes a map: the document's own tree, or an element for each page.
+# How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Éléments
 ocr-structure-headings = D’après ses titres
 ocr-page-marks = Marquer où commence chaque page
@@ -158,7 +158,7 @@ ocr-made-pages = { $count ->
    *[other] D’après ses { $count } pages
 }
 ocr-made-failed = Les éléments n’ont pas pu être créés de nouveau
-# The outline shown before a PDF read by its headings is made into a map.
+# The outline shown before a PDF read by its headings is made into elements.
 ocr-outline-title = Ce qui sera créé
 ocr-outline-all = Afficher les { $count }
 

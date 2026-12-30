@@ -80,4 +80,3 @@ tables-cannot-stand = Un tableau ne peut pas se placer ici
 tables-drop-on-text = Déposez un tableau sur le texte auquel il appartient
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

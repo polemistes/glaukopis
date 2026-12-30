@@ -1,4 +1,4 @@
-# The chat of a shared project (record 0092): a tab of the document pane.
+# The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Discussion
 chat-between = Entre la carte et la discussion
@@ -7,7 +7,7 @@ chat-none-detail = Ce qui est écrit ici est vu par tous ceux qui partagent le p
 chat-write = Écrivez un message
 chat-send = Envoyer
 chat-someone = Quelqu’un
-# Under the messages, where the project is not shared now: nothing can be written.
+# Under the messages, where the document is not shared now: nothing can be written.
 chat-not-shared = Le projet n’est pas partagé en ce moment.
 chat-message-menu = Message
 chat-deleted = Le message a été supprimé

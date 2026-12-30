@@ -1,4 +1,4 @@
-# Kinds of elements: what the writer calls them (character, place, source…), each with a colour.
+# The writer's own labels of elements (a character, a place, an idea…), each with a name and a colour. They change nothing that is printed: what an element is in the document is said by Set as. The messages are named kinds, as the code names them.
 
 kinds-kind = Type
 kinds-title = Types d’éléments

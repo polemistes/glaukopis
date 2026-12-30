@@ -301,7 +301,7 @@ library-delete-many-title = { $count ->
     [many] Supprimer { $count } références ?
    *[other] Supprimer { $count } références ?
 }
-# $projects is the number of projects that cite what is deleted, which keep copies of their own.
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = Cela retire la référence de votre bibliothèque et de toutes les collections.{ $projects ->
         [0] {""}
         [one] {" "}Elle est citée dans un projet, qui en garde une copie.
@@ -327,7 +327,7 @@ library-not-done = Cela n’a pas pu être fait
 ## Collections.
 
 library-collections = Collections
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Citée dans
 library-not-cited = Citée dans aucun projet.
 library-cited-reading = Lecture des projets…
@@ -362,11 +362,11 @@ library-collection-count = { $count ->
    *[other] { $count } collections
 }
 
-## A map of the library, or of a collection: a tree of elements at the top of a project, new or chosen.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Une carte de la bibliothèque
 library-map-title-collection = Une carte d’une collection
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = La bibliothèque
 library-map-name = Nom
 library-map-name-hint = Le nom de l’élément du haut de la carte, et d’un nouveau projet créé pour elle.
@@ -559,7 +559,6 @@ library-notes-unread = Vos notes n’ont pas pu être lues
 library-notes-unsaved = Votre note n’a pas pu être gardée
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
-
 
 ## The columns of the library, which can be dragged wider or narrower.
 

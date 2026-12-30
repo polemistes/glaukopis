@@ -96,7 +96,7 @@ core-import-table-rows = Le tableau a { $rows } lignes. Un tableau dans un texte
 core-import-table-columns = Le tableau a { $columns } colonnes. Un tableau dans un texte peut en avoir { $most } au plus : ce n’est pas une feuille de calcul.
 core-import-table-more-than = plus de { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = La lecture a été arrêtée.
 core-import-pdfs-stopped = L’identification des fichiers a été arrêtée. Rien n’a été ajouté.
@@ -106,12 +106,12 @@ core-import-document-too-deep = « { $file } » est trop profondément imbri
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = « { $file } » n’a pas pu être lu comme { $kind }. Il est peut-être abîmé, ou d’un autre type que son nom ne le dit. Pandoc, qui le lit, a dit : { $message }
 core-import-document-pandoc-unreadable = ce que Pandoc a fait de « { $file } » n’a pas pu être lu : { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Sans titre
 core-import-document-plain-text = texte brut
 core-import-document-notebook = carnet Jupyter
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
@@ -169,7 +169,7 @@ core-import-document-pictures-wanting = { $count ->
    *[other] { $count } images que le fichier contient ne sont pas dans le texte qui a été lu, et sont laissées de côté. Elles se trouvent peut-être dans l’en-tête ou le pied des pages, ou dans un dessin.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = L’image « { $name } » est laissée de côté : { $why }.
 core-import-document-picture-kind = elle est d’un type qui n’est pas lu ({ $kind })
@@ -183,9 +183,9 @@ core-import-document-picture-not-found = le fichier n’a pas été trouvé là 
 core-import-document-picture-too-large = elle fait plus de 50 Mo
 core-import-document-picture-file-unreadable = le fichier n’a pas pu être lu
 
-## What a document takes in from other files (LaTeX's \input, the includes
+## What a file brought in takes in from other files (LaTeX's \input, the includes
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
-## $name is the file as the document names it.
+## $name is the file as the file brought in names it.
 
 core-import-document-include-outside = Le fichier « { $name } », que le document inclut, est hors du dossier du document et a été laissé de côté : un document importé ne lit que les fichiers de son propre dossier et de ceux qu’il contient.
 core-import-document-include-not-found = Le fichier « { $name } », que le document inclut, n’a pas été trouvé dans le dossier du document et a été laissé de côté.

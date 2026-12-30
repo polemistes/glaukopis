@@ -1,10 +1,9 @@
 # Document properties: what an element's document says of itself, its
-# details, its type (what you are writing, its template), its language and
-# the checklist of what its template requires. How it looks and what it
-# contains are set in Look.
+# details, its type (what you are writing, its template), its reference
+# style, its language and the checklist of what is required of it.
 
 about-window = Propriétés du document
-# In the menu of an element, and at the foot of Look.
+# In the menu of a document.
 about-menu = Propriétés du document…
 about-sections = Rubriques de la fenêtre
 
@@ -76,6 +75,8 @@ about-contributor-name = Nom du contributeur { $number }
 about-contributor-affiliation = Affiliation du contributeur { $number }
 about-contributor-email = Courriel du contributeur { $number }
 about-contributor-orcid = ORCID du contributeur { $number }
+
+## The tab Reference style, and what the document requires, in the tab Checklist.
 
 # The last among the reference styles, which opens the search for more.
 about-style-more = Plus de styles…

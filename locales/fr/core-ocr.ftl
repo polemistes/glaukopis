@@ -34,7 +34,7 @@ ocr-searchable-locked = Le PDF est verrouillé et ne peut pas être rendu interr
 ocr-searchable-unreadable = Le PDF n’a pas pu être rendu interrogeable : { $message }
 ocr-not-whole = ce qui a été produit n’a pas pu être relu en entier, et n’a pas été gardé.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = La page { $page } n’a pas pu être lue : { $message }
 ocr-remark-more-failed = { $count ->

@@ -20,8 +20,8 @@ editor-verse = Vers
 editor-speaker = Locuteur
 editor-direction = Didascalie
 
-## The bracket at the left of paragraphs of one kind standing together (a
-## run), named by the kind; its menu says what is said of them.
+## The name of the kind at the left of paragraphs of one kind standing together (a
+## run); its menu says what is said of them.
 editor-run-select = Sélectionner ces paragraphes
 editor-run-to-text = En faire du texte
 editor-attribution = Attribution
@@ -52,10 +52,8 @@ editor-paragraph-kind = Type de paragraphe
 # Said of the button that shows the kind of paragraph the cursor is in.
 editor-paragraph-kind-now = Type de paragraphe : { $kind }
 
-## The kind menu: the kinds written with those where the cursor is, the kinds at hand,
-## the whole catalogue under "More…", and the layout that sets them at its foot.
-## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
-
+## The menus of the kinds of paragraph and of words: those of the document, and under them those
+## of the other document types, by type. And a kind of the writer's own, in its dialog.
 editor-kinds-mixed = Plusieurs
 editor-kinds-make = Créer un type…
 editor-kinds-change-own = Modifier un type à vous…
@@ -134,9 +132,9 @@ editor-citation-suppress-author = L’auteur est nommé dans ma phrase : donne
 editor-citation-remove-work = Retirer cette œuvre
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = Une citation ne peut pas se placer là
-# The project keeps a copy of every reference it cites; this one could not be read from the library.
+# The document keeps a copy of every reference it cites; this one could not be read from the library.
 editor-reference-not-kept = La référence n’a pas pu être gardée avec le projet
-# Stands in the text in place of a citation of a work that is in neither the library nor the project.
+# Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = [référence introuvable]
 # Stands in the text in place of a citation of no work.
 editor-citation-empty = (citation)
@@ -183,7 +181,7 @@ editor-enter-paragraph = Saut de paragraphe
 editor-enter-line = Saut de ligne
 editor-image = Image
 
-## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
+## The words beside a line, in the margin across from the numbers
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.
@@ -208,4 +206,3 @@ editor-highlight-colour = Couleur de surlignage
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = La langue du document
-

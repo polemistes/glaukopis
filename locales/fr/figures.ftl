@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Largeur
 figures-width-third = Un tiers
 figures-width-half = La moitié
@@ -27,7 +26,7 @@ figures-picture-not-kept = Ce qui a été dit de l’image n’a pas pu être ga
 figures-stands = Position
 figures-stands-in-row = à côté d’autres, en rangée
 figures-stands-alone = De nouveau à part
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Où { $kind ->
         [figure] la figure
         [table] le tableau
@@ -37,6 +36,7 @@ figures-side-left = À gauche
 figures-side-middle = Au milieu
 figures-side-right = À droite
 figures-text = Texte
+# The kind as above.
 figures-flows-where = Si le texte coule autour { $kind ->
         [figure] de la figure
         [table] du tableau
@@ -86,7 +86,7 @@ figures-sign-arrow = Flèche
 figures-sign-infinity = Infini
 figures-sign-words = Des mots dans une formule
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Affiché comme
 figures-form-full = Le mot et le numéro
@@ -113,6 +113,10 @@ figures-targets-table-unsaid = Un tableau dont rien n’est dit
 figures-targets-no-match = Rien dans le document ne répond à ces mots.
 figures-targets-none = Il n’y a encore rien à quoi renvoyer : ni figure, ni tableau, ni équation numérotée, ni partie qui ait un nom.
 
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
+
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = L’image n’est pas sur cet appareil
@@ -123,4 +127,3 @@ figures-picture-unread = L’image n’a pas pu être lue : { $reason }
 figures-versions = Versions
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
-

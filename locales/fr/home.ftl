@@ -1,22 +1,22 @@
-# The projects: the list of them, and what is done with them.
+# The documents: the list of them, and what is done with them.
 
 home-join = Rejoindre un projet partagé
 home-from-document = Un projet à partir d’un document…
 home-new = Nouveau projet
 
-## The three forms of the page: the last used projects as cards, all of them as a list, all of them as a map around the owl
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
-# Under the cards, when there are more projects than they show.
+# Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = Plus
 home-search = Trouver un projet
-# The field of the list searches what is written, in all projects or the last; its glass has a menu of what is searched.
+# The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = Ce qui est recherché
 home-search-last = Rechercher dans le dernier projet
 home-search-none = Aucun projet ne porte ce nom.
 home-list-none = Il n’y a pas de projets.
 
-## Folders of projects
+## Folders of documents
 
 home-new-folder = Nouveau dossier
 home-folder-rename-title = Renommer le dossier
@@ -33,15 +33,15 @@ home-moved-to = « { $name } » a été déplacé dans { $folder }
 home-moved-out = « { $name } » n’est plus dans aucun dossier
 home-move-failed = Le projet n’a pas pu être déplacé
 
-## The pane of projects, at the left of a project
-
+## The pane at the left, which shows one of three lists
 home-pane = La liste des projets
+# On the button that shows the pane at the left, or hides it.
 home-pane-toggle = La liste des projets
 home-pane-between = Entre la liste des projets et le projet
-# On the chevron before an element of the open project, in the pane: what is under it is shown, or hidden.
-# Why the project that is open cannot be renamed or deleted from its menu.
+# On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
+# Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = Il est ouvert en ce moment
-# On the menu of a project, or of an element of one, in the pane: shows it in a second pane, beside the project that is open.
+# On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = Ouvrir à côté
 home-enter-beside = Entrer à côté
 home-enter = Entrer
@@ -51,24 +51,25 @@ home-new-menu = Nouveau projet, nouveau dossier, rejoindre ou ouvrir un projet
 home-start-recent = Ouverts récemment
 home-fold = Replier
 home-unfold = Déplier
-# Under a project that is not open, in the pane, when what it holds could not be read.
+# Under a document that is not open, in the pane, when what it holds could not be read.
 home-tree-unreadable = Il n’a pas pu être lu
-# Under a project that is not open, in the pane, when it holds no elements yet.
+# Under a document that is not open, in the pane, when it holds no elements yet.
 home-tree-empty = Rien dedans pour l’instant
 
-## The owl map: the projects drawn around the owl, the folders as plain labels
+## The owl map: the documents drawn around the owl, the folders as plain labels
 
 # The button that shows all of the map at once.
-# On a folder of the map: its projects are hidden, or shown.
+# On a folder of the map: its documents are hidden, or shown.
 # The map itself, as a list read aloud.
-# The corner of a card that opens the project, and of a folder that shows it at the centre of the map.
+# The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
 # The corner of the folder at the centre: up to what holds it.
 # The menus of the map and of a folder on it: a new one made here, its name written in place.
 home-owl-new-project = Nouveau projet ici
 home-owl-new-folder = Nouveau dossier ici
+
 # The bar over the map, at a folder: what holds it.
 
-## A map of the projects
+## A map of the documents
 
 home-map-menu = Un projet de tous les projets…
 home-map-title = Un projet de tous les projets
@@ -91,10 +92,10 @@ home-welcome = Bienvenue dans Glaukopis
 home-welcome-text = Un logiciel d’écriture centré sur les idées
 home-begin = Commencer un projet
 
-## A project in the list
+## A document in the list
 
 # "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
-# The button that opens the menu of a project.
+# The button that opens the menu of a document.
 home-more-for = Plus pour { $name }
 home-deleted-projects = { $count ->
     [one] { $count } projet supprimé
@@ -102,7 +103,7 @@ home-deleted-projects = { $count ->
    *[other] { $count } projets supprimés
 }
 
-## The menu of a project
+## The menu of a document
 
 home-menu-rename = Renommer…
 home-menu-duplicate = Dupliquer…
@@ -110,7 +111,7 @@ home-menu-history = Versions antérieures…
 home-menu-save-file = Exporter comme fichier…
 home-menu-save-org = Exporter en Org…
 
-## Naming a project
+## Naming a document
 
 home-rename-title = Renommer le projet
 home-duplicate-title = Dupliquer le projet
@@ -119,11 +120,11 @@ home-name-placeholder = Le titre de travail du livre ou de l’article
 home-name-missing = Donnez un nom au projet.
 home-create = Créer
 home-duplicate = Dupliquer
-# The name a copy of a project is given, until it is given another.
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, copie
 home-failed = Cela n’a pas marché.
 
-## Deleting a project
+## Deleting a document
 
 home-delete-title = Supprimer « { $name } » ?
 home-delete-message = Le projet est mis à la corbeille de Glaukopis, d’où il peut être ramené. Vos références ne sont pas touchées.
@@ -146,18 +147,18 @@ home-purge-title = Supprimer « { $name } » définitivement ?
 home-purge-message = Ce que le projet contient ne pourra plus être ramené après cela. Vos références ne sont pas touchées.
 home-purge-failed = Le projet n’a pas pu être supprimé
 
-## Earlier versions of a project
+## Earlier versions of a document
 
 home-history-title = Versions antérieures
 home-history-about = De « { $name } ». Une version s’ouvre comme un projet à part ; celui-ci reste tel quel.
 home-history-none = Aucune n’a encore été gardée. Une version est gardée de temps en temps pendant que vous travaillez : souvent pour le récent, plus rarement pour l’ancien.
 home-history-open = Ouvrir une copie
-# The name of the project an earlier version is opened as; "day" is the day it was kept.
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }, au { $day }
 home-history-unread = Les versions antérieures n’ont pas pu être lues
 home-history-open-failed = Cette version n’a pas pu être ouverte
 
-## A project as one file
+## A document as one file
 
 home-file-open = Importer un fichier de projet…
 home-file-open-title = Importer un fichier de projet
@@ -165,7 +166,7 @@ home-file-open-title = Importer un fichier de projet
 home-file-filter = Projet Glaukopis
 home-file-save-title = Exporter le projet comme fichier
 home-file-saved = « { $name } » a été exporté comme fichier
-# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+# Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Exporter « { $name } »
 home-whence = Inclure la provenance des choses
 home-whence-export = Exporter
@@ -182,7 +183,7 @@ home-file-problems = { $count ->
     [many] { $count } œuvres n’ont pas pu être importées dans votre bibliothèque. Elles sont citées telles qu’elles étaient dans le fichier.
    *[other] { $count } œuvres n’ont pas pu être importées dans votre bibliothèque. Elles sont citées telles qu’elles étaient dans le fichier.
 }
-# The dialog that asks what is to be done with the works a project file cites.
+# The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Les œuvres que le projet cite
 home-file-references-about = Avant que « { $name } » soit fait : ces œuvres sont dans votre bibliothèque, mais pas telles qu’elles sont dans le fichier.
 home-file-in-file = Dans le fichier
@@ -206,7 +207,7 @@ home-file-added = { $count ->
 }
 home-file-make = Créer le projet
 
-## A project as Org: its readable copy in a folder, and a new project made of an Org file
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
 home-org-open = Importer un fichier Org…
 home-org-open-title = Importer un fichier Org
@@ -261,12 +262,13 @@ home-delete-many-shared = Les projets sont mis à la corbeille de Glaukopis, d�
 home-delete-many-confirm = Supprimer les projets
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
-# In the menu of all projects, under a folder with nothing in it.
+
+# In the menu of all documents, under a folder with nothing in it.
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 home-share = Partager…
 
-## Mind maps of other programs: Freeplane, FreeMind and XMind opened as projects, and projects saved as them and as OPML (agent "mindmaps")
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
 home-mindmap-open = Importer une carte mentale…
 home-mindmap-open-title = Importer une carte mentale
 home-mindmap-filter = Carte mentale (Freeplane, FreeMind, XMind)
@@ -281,7 +283,7 @@ home-mindmap-save-failed = Le projet n’a pas pu être exporté comme carte men
 home-mindmap-not-a-map = « { $name } » n’est pas une carte mentale de Freeplane, FreeMind ou XMind.
 # Said over the lines below, after a mind map was opened.
 home-mindmap-left-out = Une partie de ce que contient la carte mentale n’a pas sa place dans un projet, et a été laissée de côté :
-# Said over the lines below, after a project was saved as a mind map.
+# Said over the lines below, after a document was saved as a mind map.
 home-mindmap-left-out-saving = Une partie de ce que contient le projet n’a pas sa place dans une carte mentale, et a été laissée de côté :
 home-mindmap-left-out-images = { $count ->
     [one] Une image
@@ -345,10 +347,10 @@ home-mindmap-left-out-references = { $count ->
    *[other] { $count } renvois à des figures ou à des parties, qui n’y désignent rien
 }
 
-## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoris
-# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+# How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Trier
 home-sort-name = Par nom
 home-sort-changed = Par date de modification
@@ -363,3 +365,7 @@ home-favourite-remove = Retirer des favoris
 
 home-new-window = Nouvelle fenêtre
 home-open-window = Ouvrir dans une nouvelle fenêtre
+
+## A document, or elements of one, dropped on the row of another document or of one of its elements
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents

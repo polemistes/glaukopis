@@ -38,7 +38,7 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Comme à l’origine
 viewer-edit-start-again = Recommencer
 viewer-edit-keep = Garder comme nouveau fichier
-# Where the image edited is the image of a snippet, which the edited image takes the place of.
+# Where the image edited is the picture of an element, which the edited image takes the place of.
 viewer-edit-keep-in-place = Garder
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Recadré à { $width } × { $height } sur { $fullWidth } × { $fullHeight }
@@ -62,7 +62,7 @@ viewer-tab-again = Rouvrir dans un nouvel onglet
 viewer-tab-in-library = Afficher dans la bibliothèque
 viewer-tab-gone = N’est plus dans la bibliothèque
 viewer-tabs-none = Pas encore de fichiers ici
-# The tooltip of the project's name in the cell of a file side.
+# The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Les onglets de { $name }
 viewer-places = Signets et table des matières
 viewer-bookmark-here = Marquer cet endroit
@@ -76,8 +76,6 @@ viewer-bookmark-remove = Supprimer
 viewer-bookmark-not-kept = Les signets n’ont pas pu être gardés
 viewer-contents = Table des matières
 viewer-contents-none = Le fichier n’a pas de table des matières à lui
-
-# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -100,7 +98,6 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Arrêter
 viewer-print-failed = Les pages n’ont pas pu être dessinées pour l’impression
-
 # The pages while a part of one is being marked.
 viewer-mark-part = Marquer une partie de la page
 # The menu at the button, where the file belongs to more than one reference.
