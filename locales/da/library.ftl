@@ -11,14 +11,16 @@ library-form-citation-key = Nøgle
 library-form-key-made = laves af forfatter og år
 library-form-date-problem = Skriv en dato som 1979, 1979-05 eller 1979-05-12; et tidsrum som 1979/1985.
 library-form-remove-field = Fjern { $field }
+# A button at a title: it is written in small letters but for its first word.
+library-form-sentence = Som i en sætning
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
-library-names-kept-whole = Institution eller andet navn, der holdes samlet
+library-names-kept-whole = Ét felt
 library-names-prefix-suffix = Præfiks og suffiks
 library-names-move-up = Flyt op
 library-names-move-down = Flyt ned
-library-names-more = Mere for dette navn
+library-names-more = Mere
 library-names-name = Navn
 library-names-name-of = { $role }: navn
 library-names-family = Efternavn
@@ -40,13 +42,13 @@ library-names-add-of = { $role }: tilføj et navn
 library-untitled = Uden titel
 library-no-author = Ingen forfatter
 library-no-title = Ingen titel
-library-in-library = I dit bibliotek
+library-in-library = Blandt dine referencer
 
 ## Why a reference is taken for another: “the same DOI and the same file”.
 
 library-reason-doi = samme DOI
 library-reason-isbn = samme ISBN
-library-reason-identical = ens i alt, hvad der skiller det ene værk fra det andet
+library-reason-identical = identiske oplysninger
 # How far the title, the author and the year agree: the same, like (titles
 # that differ in a few letters or a subtitle, an author in common, years a
 # year apart), or none (one of them says nothing of it).
@@ -103,19 +105,19 @@ library-size-megabytes = { $size } MB
 
 ## What may be in the library already, while a reference is written.
 
-library-duplicate-certain = Denne er allerede i dit bibliotek.
-library-duplicate-probable = Denne er måske allerede i dit bibliotek.
+library-duplicate-certain = Du har allerede denne reference.
+library-duplicate-probable = Du har måske allerede denne reference.
 library-duplicate-use = Brug denne
 
 ## Duplicates in the library.
 
 library-duplicates-title = Dubletter
 library-duplicates-count = { $count ->
-    [one] { $count } reference ser ud til at være i biblioteket mere end én gang
-   *[other] { $count } referencer ser ud til at være i biblioteket mere end én gang
+    [one] { $count } reference ser ud til at være der mere end én gang
+   *[other] { $count } referencer ser ud til at være der mere end én gang
 }
 library-duplicates-none = Ingen dubletter
-    .text = Ingen reference ser ud til at være i biblioteket mere end én gang.
+    .text = Ingen reference ser ud til at være der mere end én gang.
 library-duplicates-no-more = Ikke flere dubletter
     .text = Kildehenvisninger til de referencer, der blev slået sammen, henviser nu til dem, der blev beholdt.
 library-duplicates-how = Når referencer gøres til én, får den, du beholder, det, den mangler, fra de andre, og beholder sit eget, hvor de er forskellige. Deres filer og samlinger føres sammen, og det, der henviser til dem, henviser til den beholdte.
@@ -123,11 +125,11 @@ library-duplicates-same = De samme
 library-duplicates-probably-same = Sandsynligvis de samme
 library-duplicates-keep-which = Den, der skal beholdes
 library-duplicates-kept = Beholdt
-library-duplicates-different = De er forskellige
-library-duplicates-merge = Gør dem til én
-library-duplicates-merging = Gør dem til én…
-library-duplicates-failed = Biblioteket kunne ikke gennemsøges for dubletter
-library-duplicates-merge-failed = De kunne ikke gøres til én
+library-duplicates-different = Ikke dubletter
+library-duplicates-merge = Slå sammen
+library-duplicates-merging = Slår sammen…
+library-duplicates-failed = Referencerne kunne ikke gennemsøges for dubletter
+library-duplicates-merge-failed = De kunne ikke slås sammen
 
 ## Importing references: what a file holds, against what the library has.
 
@@ -139,20 +141,20 @@ library-import-subtitle = { $count ->
    *[other] { $count } referencer i { $source }
 }
 library-import-review = { $count ->
-    [one] { $count } reference er måske allerede i dit bibliotek
-   *[other] { $count } referencer er måske allerede i dit bibliotek
+    [one] { $count } reference, som du måske allerede har
+   *[other] { $count } referencer, som du måske allerede har
 }
 library-import-new = { $count ->
     [one] { $count } ny reference
    *[other] { $count } nye referencer
 }
 library-import-complete = { $count ->
-    [one] { $count } reference, der allerede er i dit bibliotek, får flere oplysninger
-   *[other] { $count } referencer, der allerede er i dit bibliotek, får flere oplysninger
+    [one] { $count } reference, som du allerede har, får flere oplysninger
+   *[other] { $count } referencer, som du allerede har, får flere oplysninger
 }
 library-import-known = { $count ->
-    [one] { $count } reference allerede i dit bibliotek
-   *[other] { $count } referencer allerede i dit bibliotek
+    [one] { $count } reference, som du allerede har
+   *[other] { $count } referencer, som du allerede har
 }
 library-import-repeated = { $count ->
     [one] { $count } reference gentaget inden for importen
@@ -161,7 +163,7 @@ library-import-repeated = { $count ->
 # The fields a reference of the library would be given: “Would gain: Publisher, Place”.
 library-import-would-gain = Ville få: { $fields }
 library-import-gains-file = Fil
-library-import-gains-zotero = Dens nøgle i Zotero
+library-import-gains-zotero = Zotero-nøgle
 library-import-what-to-do = Hvad der skal gøres
 library-import-merge = Samme værk: suppler den, jeg har
 library-import-skip = Samme værk: lad min være, som den er
@@ -191,7 +193,7 @@ library-import-failed = Importen mislykkedes.
 ## The library: the list of references, and what can be done with them.
 
 library-references = Referencer
-library-unread = Biblioteket kunne ikke læses
+library-unread = Referencerne kunne ikke læses
 library-all-references = Alle referencer
 library-count = { $count ->
     [one] { $count } reference
@@ -206,7 +208,7 @@ library-selected-of = { $count ->
    *[other] { $selected } af { $count } referencer valgt
 }
 library-new-reference = Ny reference
-library-search = Søg i biblioteket
+library-search = Søg
 library-search-in = Søg i { $name }
 library-search-clear = Ryd søgningen
 library-sort = Sortér
@@ -244,9 +246,9 @@ library-paste = Indsæt referencer…
 library-add-pdfs = Tilføj PDF-filer…
 library-import-zotero = Importer fra Zotero…
 library-find-duplicates = Find dubletter…
-library-map-library = Et kort over biblioteket…
-library-map-collection = Et kort over »{ $name }«…
-library-export-library = Eksporter biblioteket…
+library-map-library = Alle referencer som elementer…
+library-map-collection = »{ $name }« som elementer…
+library-export-library = Eksporter alle referencer…
 library-export-collection = Eksporter »{ $name }«…
 library-export-one = Eksporter…
 library-export-many = { $count ->
@@ -256,16 +258,16 @@ library-export-many = { $count ->
 library-export-title = Eksporter referencer
 # What a file of exported references is called, before it is given a name.
 library-export-file-references = referencer
-library-export-file-library = bibliotek
+library-export-file-library = referencer
 library-exported = { $count ->
     [one] { $count } reference eksporteret
    *[other] { $count } referencer eksporteret
 }
 library-export-failed = Eksporten mislykkedes
-library-empty = Dit bibliotek er tomt
-    .text = Referencer, du tilføjer her, kan bruges i alle dine projekter. Begynd med én, eller hent dem ind, du allerede har.
+library-empty = Ingen referencer endnu
+    .text = Referencer, du tilføjer her, kan bruges i alle dine dokumenter. Begynd med én, eller hent dem ind, du allerede har.
 library-collection-empty = Intet i denne samling endnu
-    .text = Træk referencer hertil fra biblioteket, eller tilføj en ny.
+    .text = Træk referencer hertil, eller tilføj en ny.
 library-nothing-found = Intet fundet
     .text = Ingen reference indeholder alle disse ord.
 library-open-file = Åbn filen
@@ -287,20 +289,20 @@ library-delete-many-title = { $count ->
    *[other] Slet { $count } referencer?
 }
 # $projects is the number of documents that cite what is deleted, which keep copies of their own.
-library-delete-one-message = Dette fjerner referencen fra dit bibliotek og fra alle samlinger.{ $projects ->
+library-delete-one-message = Referencen slettes og forsvinder fra alle samlinger.{ $projects ->
         [0] {""}
-        [one] {" "}Den citeres i et projekt, som beholder en kopi af den.
-       *[other] {" "}Den citeres i { $projects } projekter, som beholder en kopi af den.
+        [one] {" "}Den citeres i et dokument, som beholder en kopi af den.
+       *[other] {" "}Den citeres i { $projects } dokumenter, som beholder en kopi af den.
     }
-library-delete-many-message = Dette fjerner dem fra dit bibliotek og fra alle samlinger.{ $projects ->
+library-delete-many-message = De slettes og forsvinder fra alle samlinger.{ $projects ->
         [0] {""}
-        [one] {" "}Et projekt, der citerer nogle af dem, beholder en kopi af disse.
-       *[other] {" "}{ $projects } projekter, der citerer nogle af dem, beholder en kopi af disse.
+        [one] {" "}Et dokument, der citerer nogle af dem, beholder en kopi af disse.
+       *[other] {" "}{ $projects } dokumenter, der citerer nogle af dem, beholder en kopi af disse.
     }
 # Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
-        [one] Én fil hører til det, der slettes. Den bliver blandt bibliotekets filer, medmindre du også sletter den.
-       *[other] { $files } filer hører til det, der slettes. De bliver blandt bibliotekets filer, medmindre du også sletter dem.
+        [one] Én fil hører til det, der slettes. Den bliver blandt dine filer, medmindre du også sletter den.
+       *[other] { $files } filer hører til det, der slettes. De bliver blandt dine filer, medmindre du også sletter dem.
     } En fil, som en anden reference har, bliver under alle omstændigheder.
 library-delete-keep-files = Slet, behold filerne
 library-delete-failed = Referencerne kunne ikke slettes
@@ -311,8 +313,8 @@ library-not-done = Det kunne ikke gøres
 library-collections = Samlinger
 # The documents that cite a work, in its pane.
 library-cited-in = Citeret i
-library-not-cited = Ikke citeret i noget projekt.
-library-cited-reading = Læser projekterne…
+library-not-cited = Ikke citeret i noget dokument.
+library-cited-reading = Læser dokumenterne…
 library-collections-hint = Samlinger samler referencer til et emne eller et stykke arbejde. En reference kan være i så mange af dem, det skal være.
 library-collection-new = Ny samling
 library-collection-new-inside = Ny samling heri
@@ -333,8 +335,8 @@ library-collection-delete = Slet samlingen
 library-collection-delete-title = Slet samlingen »{ $name }«?
 # The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
-    [0] Referencerne bliver i dit bibliotek.
-   *[other] Samlingerne i den slettes også. Referencerne bliver i dit bibliotek.
+    [0] Selve referencerne bliver.
+   *[other] Samlingerne i den slettes også. Selve referencerne bliver.
 }
 library-collection-delete-failed = Samlingen kunne ikke slettes
 library-collection-count = { $count ->
@@ -344,20 +346,29 @@ library-collection-count = { $count ->
 
 ## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = Et kort over biblioteket
-library-map-title-collection = Et kort over en samling
+library-map-title-library = Alle referencer som elementer
+library-map-title-collection = En samling som elementer
 # The name a document made of the whole library is given.
-library-map-library-name = Biblioteket
+library-map-library-name = Referencer
 library-map-name = Navn
-library-map-name-hint = Navnet på elementet øverst i kortet og på et nyt projekt, der laves til det.
-library-map-into = Ind i projektet
-library-map-new-project = Et nyt projekt, opkaldt efter det
+library-map-name-hint = Navnet på det øverste element og på et nyt dokument, der laves til det.
+library-map-into = Ind i dokumentet
+library-map-new-project = Et nyt dokument, opkaldt efter det
 library-map-what-library = Samlingerne bliver elementer, indlejret som de er, og hver reference et element under sin samling, med en kildehenvisning til den som tekst. Referencer uden samling står øverst.
 library-map-what-collection = Samlingerne i den bliver elementer, indlejret som de er, og hver reference et element under sin samling, med en kildehenvisning til den som tekst.
-library-map-nothing = Der er ingen referencer at sætte på kortet.
-library-map-make = Lav kortet
-library-map-making = Laver kortet…
-library-map-failed = Kortet kunne ikke laves.
+# What they are made of, under the number of them.
+library-map-collections = { $count ->
+    [one] Samling
+   *[other] Samlinger
+}
+library-map-references = { $count ->
+    [one] Reference
+   *[other] Referencer
+}
+library-map-nothing = Der er ingen referencer at lave elementer af.
+library-map-make = Lav elementerne
+library-map-making = Laver elementerne…
+library-map-failed = Elementerne kunne ikke laves.
 
 ## Bringing references in, from anywhere in the application.
 
@@ -367,8 +378,8 @@ library-files = { $count ->
 }
 library-open-failed = Referencen kunne ikke åbnes
 library-known = { $count ->
-    [one] Den er allerede i dit bibliotek
-   *[other] De er allerede i dit bibliotek
+    [one] Du har den allerede
+   *[other] Du har dem allerede
 }
 library-nothing-to-import = Intet at importere
 library-none-found = Der blev ikke fundet nogen referencer.
@@ -394,7 +405,7 @@ library-imported-added = { $count ->
    *[other] { $count } referencer tilføjet
 }
 library-imported-completed = { $count } suppleret
-library-imported-skipped = { $count } allerede i biblioteket
+library-imported-skipped = { $count } havde du allerede
 library-imported-files = { $count ->
     [one] { $count } fil gemt
    *[other] { $count } filer gemt
@@ -410,7 +421,8 @@ library-source-label = BibLaTeX-kilde
 library-zotero-title = Importer fra Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = Der blev ikke fundet nogen Zotero på denne computer de steder, hvor den plejer at have sine data. Har den dem et andet sted, så vis hvor: den mappe, der indeholder { $file }.
-library-zotero-lead = Det, der importeres, kopieres ind i dit bibliotek, med dets filer. Zotero bliver kun læst, og intet i den ændres; den kan godt køre imens.
+library-zotero-lead = Det, der importeres, kopieres hertil, med dets filer. Zotero bliver kun læst, og intet i den ændres; den kan godt køre imens.
+library-zotero-look = Led efter Zotero på denne computer
 library-zotero-choose = Zoteros datamappe
 library-zotero-none-there = Der er ingen Zotero der.
 library-zotero-unread = Zotero kunne ikke læses.
@@ -459,13 +471,13 @@ library-pane-attach = Vedhæft
 library-pane-attach-title = Vedhæft filer
 library-pane-attach-failed = Filen kunne ikke vedhæftes
 library-pane-attach-many-title = Vedhæft { $count } filer til »{ $title }«?
-library-pane-attach-many-message = Hver af dem bliver en fil til denne reference. For at knytte mange filer hver til sin egen reference skal du gennemgå dem blandt bibliotekets filer.
+library-pane-attach-many-message = Hver af dem bliver en fil til denne reference. For at knytte mange filer hver til sin egen reference skal du gennemgå dem blandt filerne.
 library-pane-attach-many = Vedhæft { $count } filer
-library-pane-add-files = Tilføj filer fra biblioteket…
-library-pane-add-files-title = Tilføj filer fra biblioteket til »{ $title }«
+library-pane-add-files = Tilføj fra Filer…
+library-pane-add-files-title = Tilføj filer til »{ $title }«
 library-pane-unassign-all = Fjern alle { $count } fra denne reference
 library-pane-unassign-all-title = Fjern alle { $count } filer fra »{ $title }«?
-library-pane-unassign-all-message = Filerne bliver blandt bibliotekets filer, hvor de kan findes og knyttes til andre referencer. De slettes kun derfra.
+library-pane-unassign-all-message = De bliver blandt dine filer, hvor de kan findes og knyttes til andre referencer. De slettes kun derfra.
 library-pane-unassign-all-confirm = Fjern { $count } filer
 # Of a file that is attached, and not where it should be.
 library-pane-missing = mangler
@@ -473,11 +485,11 @@ library-pane-no-files = Ingen filer. Vedhæft en PDF, eller slip en her.
 library-pane-detach-failed = Filen kunne ikke fjernes
 library-pane-unassign = Fjern fra denne reference
 library-pane-unassign-title = Fjern »{ $name }« fra denne reference?
-library-pane-unassign-message = Filen bliver blandt bibliotekets filer, hvor den kan findes og knyttes til en anden reference. Den slettes kun derfra.
+library-pane-unassign-message = Den bliver blandt dine filer, hvor den kan findes og knyttes til en anden reference. Den slettes kun derfra.
 library-pane-leave-collection = Fjern fra { $name }
 library-pane-duplicate = Dupliker
 library-pane-edit-source = Rediger kilden…
-library-pane-source-subtitle = Posten som BibLaTeX. Det meste er lettere i formularen.
+library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = Kilden kunne ikke vises
 library-pane-added = Tilføjet { $date }
 library-pane-added-changed = Tilføjet { $added } · ændret { $changed }
@@ -495,7 +507,7 @@ library-lookup-others = { $count ->
     [one] { $count } anden post
    *[other] { $count } andre poster
 }
-library-lookup-scope = Hvad der skal søges efter
+library-lookup-scope = Type
 library-lookup-any = Hvad som helst
 library-lookup-books = Bøger
 library-lookup-articles = Artikler
@@ -516,13 +528,13 @@ library-notes-on-work = Dine notater om dette værk
 library-notes-read = Læs dine notater
 library-notes-write = Skriv et notat
 library-notes-write-on-work = Skriv et notat om dette værk
-library-notes-not-in-library = En reference, der ikke er i dit bibliotek
-library-notes-this-project = I dette projekt
-library-notes-all-projects = I alle projekter
-library-notes-keep-for-all = Gem det for alle projekter
-library-notes-write-for-all = Skriv for alle projekter
-library-notes-carried = Referencen kom med projektet og er ikke i dit bibliotek. Det, der skrives her, er hos alle, der har projektet.
-library-notes-kept = Gemt med referencen i dit bibliotek. Det følger med et projekt, der citerer værket.
+library-notes-not-in-library = En reference, som du ikke har
+library-notes-this-project = I dette dokument
+library-notes-all-projects = I alle dokumenter
+library-notes-keep-for-all = Gem det for alle dokumenter
+library-notes-write-for-all = Skriv for alle dokumenter
+library-notes-carried = Referencen kom med dokumentet og er ikke blandt dine. Det, der skrives her, er hos alle, der har dokumentet.
+library-notes-kept = Gemt med referencen. Det følger med et dokument, der citerer værket.
 library-notes-unread = Dine notater kunne ikke læses
 library-notes-unsaved = Dit notat kunne ikke gemmes
 
@@ -530,7 +542,7 @@ library-notes-unsaved = Dit notat kunne ikke gemmes
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-detail = Træk for at gøre ruden til højre bredere eller smallere
+library-resize-detail = Ændr rudens størrelse
 
 ## Fewer words, stage 2 (agent "chrome")
 

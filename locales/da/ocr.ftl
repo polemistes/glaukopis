@@ -4,7 +4,7 @@
 
 ## Reading
 
-ocr-filter = PDF'er og billeder
+ocr-filter = PDF’er og billeder
 ocr-no-tesseract = Tesseract, som læser tekst i billeder, er ikke installeret eller blev ikke fundet. Installer det med dit systems pakkehåndtering, sammen med dataene for de sprog, du læser (på Arch: tesseract og tesseract-data-eng, tesseract-data-dan og så videre), eller sig i indstillingerne, hvor det er.
 ocr-failed = Teksten kunne ikke læses.
 ocr-looking = Ser på { $file }…
@@ -30,13 +30,13 @@ ocr-read-text-pages = Tag de sider, der har tekst
 ocr-take-text = Tag teksten
 ocr-reading = Læser { $file }…
 ocr-reading-pages = { $done } af { $total } sider læst
-ocr-reading-hint = En side tager nogle sekunder. Annuller standser læsningen.
+ocr-reading-hint = En side tager nogle sekunder.
 
 ## How the text is read: what to try when a reading goes badly
 
-ocr-how-dpi = Opløsning, i punkter pr. tomme
+ocr-how-dpi = Opløsning (dpi)
 ocr-how-layout = Sidens opsætning
-ocr-how-layout-auto = Som Tesseract bedømmer det
+ocr-how-layout-auto = Automatisk
 ocr-how-layout-column = Én spalte
 ocr-how-layout-block = Én tekstblok
 ocr-how-layout-sparse = Spredt tekst
@@ -53,13 +53,13 @@ ocr-language-remove = Fjern { $language }
 ocr-language-script = { $script }-skrift
 ocr-language-fraktur = { $language }, fraktur
 ocr-language-old = { $language }, ældre
-ocr-language-vertical = { $language }, skrevet lodret
+ocr-language-vertical = { $language }, lodret
 
 ## A PDF of the library made searchable
 
 ocr-searchable-button = Gør søgbar…
 ocr-searchable-title = Gør PDF'en søgbar
-ocr-searchable-damaged = PDF'en kunne ikke skilles ad for at blive ændret: den kan være beskadiget. Dens tekst kan stadig hentes ind i et projekt som et kort.
+ocr-searchable-damaged = PDF’en kunne ikke skilles ad for at blive ændret: den kan være beskadiget. Dens tekst kan stadig hentes ind i et dokument som elementer.
 ocr-searchable-make = Gør søgbar
 ocr-searchable-done = { $count ->
     [one] PDF'en er søgbar: én side blev læst
@@ -76,9 +76,9 @@ ocr-searchable-poorly = { $count ->
 
 ## A PDF of the library read into a document, as a tree of elements
 
-ocr-map-title = Importer teksten som et kort
-ocr-map-into = Ind i projektet
-ocr-map-new-project = Et nyt projekt, opkaldt efter den
+ocr-map-title = Importer dens tekst
+ocr-map-into = Ind i dokumentet
+ocr-map-new-project = Et nyt dokument, opkaldt efter den
 ocr-map-make = Importer
 ocr-map-making = Importerer…
 ocr-map-failed = Elementerne kunne ikke laves.
@@ -98,8 +98,8 @@ ocr-settings-looking = Leder…
 ocr-settings-missing = Ikke fundet. Behøves for at læse tekst fra skanninger og billeder. Installer tesseract med dit systems pakkehåndtering, sammen med dataene for de sprog, du læser (tesseract-data-eng for engelsk på Arch, tesseract-data-dan for dansk, tesseract-data-grc for oldgræsk, …), eller sig nedenfor, hvor det er.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Tesseract, som blev fundet, kræver macOS { $least } eller nyere. Det behøves kun for at læse tekst i skanninger og billeder.
-ocr-settings-by-itself = Fundet af sig selv
-ocr-settings-where = Hvor Tesseract er
+ocr-settings-by-itself = Fundet automatisk
+ocr-settings-where = Tesseracts placering
 ocr-settings-look-failed = Der kunne ikke ledes efter Tesseract
 ocr-settings-title = Tekstgenkendelse (OCR)
 ocr-settings-has-none = Det har ingen sprogs data: importer et nedenfor, eller installer et med dit systems pakkehåndtering, såsom tesseract-data-eng.
@@ -113,7 +113,7 @@ ocr-settings-not-found = Tesseract blev ikke fundet. Angiv, hvor det er, under P
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
-ocr-text-title = PDF'ens tekst
+ocr-text-title = PDF’ens tekst
 
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
@@ -137,9 +137,9 @@ ocr-shape-hint = Overskrifter, linjer bevaret som linjer, numre i margenen, og s
 ocr-structure = Elementer
 ocr-structure-headings = Efter overskrifterne
 ocr-page-marks = Angiv, hvor hver side begynder
-ocr-page-marks-hint = Et stedmærke med sidens nummer, der hvor den begyndte.
+ocr-page-marks-hint = Sidens nummer, der hvor den begyndte.
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
-ocr-made-title = Hvad der laves af den
+ocr-made-title = Struktur
 ocr-made-headings = { $count ->
     [0] Ingen overskrifter fundet
     [one] Efter dens ene overskrift
@@ -151,7 +151,7 @@ ocr-made-pages = { $count ->
 }
 ocr-made-failed = Elementerne kunne ikke laves igen
 # The outline shown before a PDF read by its headings is made into elements.
-ocr-outline-title = Det, der bliver lavet
+ocr-outline-title = Forhåndsvisning
 ocr-outline-all = Vis alle { $count }
 
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
@@ -220,11 +220,11 @@ ocr-strip-failed = Siderne { $from }–{ $to } kunne ikke tegnes.
 # lines on a page without text are ocr-text-page, ocr-text-title and
 # ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
 
-ocr-settings-heading = Sådan læser Tesseract
+ocr-settings-heading = OCR-indstillinger
 # The button under the reading settings: the page in view is read with them.
 ocr-settings-try = Prøv side { $page }
 # A trial's settings said in a line, where no language was chosen: Tesseract then reads English.
-ocr-settings-said-no-language = Engelsk, da intet er valgt
+ocr-settings-said-no-language = Engelsk (standard)
 # A trial's settings said in a line, where the page was made black and white before it was read.
 ocr-settings-said-contrast = s/h
 # How large the picture of the page is shown: the whole page in the pane, or its own size, or twice that.
@@ -234,10 +234,10 @@ ocr-picture-actual = 100 %
 ocr-picture-double = 200 %
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Side { $label }
-ocr-pane-translated = Oversat efter det, skrifterne siger
+ocr-pane-translated = Afkod glyfnavne
 ocr-pane-sound = Læses som tekst
-ocr-pane-poor = Læses ikke som tekst: bogstaver i en skrift, der ikke siger, hvilke de er, eller en dårlig læsning
-ocr-pane-tesseract = Det, Tesseract læste
+ocr-pane-poor = Ulæselig tekst
+ocr-pane-tesseract = OCR-tekst
 ocr-pane-try-hint = Tryk på »Prøv side { $page }« for at læse denne side med indstillingerne ved siden af.
 # How sure Tesseract was of a page tried, in one line: "Page 40: Low confidence (73%) · 89 of 251 words unsure". Low is under 80, good up to 89, high from 90.
 ocr-tried-page = Side { $label }:
@@ -316,10 +316,10 @@ ocr-strip-source-pdf = PDF
 ocr-strip-source-read = Læses
 ocr-strip-source-pdf-hint = Tager den tekst, PDF'en har.
 ocr-strip-source-read-hint = Læses med Tesseract.
-ocr-strip-poor = Den tekst, den har, læses ikke som tekst.
+ocr-strip-poor = Ulæselig tekst
 # The band over a stretch of pages read alike: its languages, the resolution where it is not 300, the layout where it is told, and black and white.
-ocr-strip-band-none = Engelsk, hvor intet er valgt
-ocr-strip-band-dpi = { $dpi } punkter pr. tomme
+ocr-strip-band-none = Engelsk (standard)
+ocr-strip-band-dpi = { $dpi } dpi
 # Black and white, in short.
 ocr-strip-band-contrast = s/h
 ocr-strip-band-hint = { $count ->
@@ -332,7 +332,7 @@ ocr-summary-pages = { $pages ->
     [one] Én side
    *[other] { $pages } sider
 }
-ocr-summary-scanned = skannet med { $dpi } punkter pr. tomme
+ocr-summary-scanned = skannet med { $dpi } dpi
 ocr-summary-no-text = { $pages ->
     [one] uden egen tekst
    *[other] uden egen tekst
@@ -351,10 +351,10 @@ ocr-summary-poor = { $poor ->
 }
 ocr-summary-poor-all = som ikke læses som tekst
 # Over the choice of what every page takes.
-ocr-summary-whole = Hvad siderne tager
+ocr-summary-whole = Tekstens kilde
 ocr-summary-mixed = Valgt side for side. Et valg her gælder alle sider igen.
 # Under the reading settings, where no page is to be read with Tesseract.
-ocr-summary-idle = De gælder de sider, der læses med Tesseract; det gør ingen nu.
+ocr-summary-idle = Ingen side læses med Tesseract.
 ocr-summary-pages-open = Se på siderne, og prøv dem…
 ocr-summary-picture-open = Prøv det…
 ocr-summary-back = Tilbage til oversigten

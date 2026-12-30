@@ -3,11 +3,22 @@
 ## What is said of it, and of what arrives
 
 notebook-title = Udklip
+# Said where what waits to be taken in could not be made documents.
+notebook-unreadable = Det, der kom ind, kunne ikke læses
+# Said under notebook-unreadable of a text written in the window Quick document, by an earlier version or a later one: no document is made of it, and it is tried again at the next start.
+notebook-note-unreadable = Et hurtigt dokument indeholder noget, som denne version af Glaukopis ikke kan læse. Det beholdes, og intet i det ændres.
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Udklippene er skrevet af en nyere version af Glaukopis. Opdater Glaukopis for at åbne dem.
 notebook-redo = Gentag
 notebook-name = Navn
 notebook-write = Skriv, eller sæt ind, hvad du har fundet
+# What came from outside has arrived: from the plugin for Firefox, the window a thing is written in by itself, a cut of the screen, a phone.
+notebook-arrived = Lagt i Indbakken
+notebook-arrived-from = Lagt i Indbakken: { $title }
+notebook-arrived-many = { $count ->
+    [one] Én ting lagt i Indbakken
+   *[other] { $count } ting lagt i Indbakken
+}
 
 ## A snippet and its text
 
@@ -17,6 +28,9 @@ notebook-file-not-here = Filen er ikke på denne enhed
 
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Nogle filer kunne ikke hentes ind
+
+# Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
+notebook-from-file-not-added = Kunne ikke lægges i Indbakken
 
 ## Sources
 
@@ -30,13 +44,13 @@ notebook-source-reference = Reference
 notebook-source-url = Adresse
 notebook-source-page-title = Titel
 notebook-source-place = Sted
-notebook-source-words = Hvor det kom fra
+notebook-source-words = Kilde
 notebook-source-file-name = Navn
 notebook-source-file-changed = Sidst ændret
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Taget
 notebook-source-file-where = Hvor
-notebook-source-element-project = Projekt
+notebook-source-element-project = Dokument
 notebook-source-element = Element
 notebook-source-copied = Kopieret
 
@@ -46,7 +60,7 @@ notebook-about = Om
 # Of a web page: the day it was read.
 notebook-source-read = Læst
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Hvordan
+notebook-about-way = Via
 # Of a snippet imported from another program: the program.
 notebook-about-program = Program
 notebook-about-device = Enhed
@@ -70,6 +84,7 @@ notebook-way-selection = Markering i Firefox
 notebook-way-area = Del af en side i Firefox
 notebook-way-image = Billede i Firefox
 notebook-way-page = Side i Firefox
+notebook-way-window = Hurtigt dokument
 notebook-way-shared = Delt på en telefon
 notebook-way-camera = Kamera på en telefon
 notebook-way-screen = Klippet fra skærmen
@@ -93,7 +108,7 @@ notebook-read-done = { $count ->
 }
 notebook-read-failed = Teksten i { $name } kunne ikke læses
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
-notebook-make-text = Lav tekst af det
+notebook-make-text = Konvertér til tekst
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (tekst)
 notebook-made-text-none = Der blev ikke læst nogen ord i disse billeder
@@ -115,9 +130,9 @@ notebook-pdf-failed = Der kunne ikke laves nogen PDF af { $name }
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
-notebook-without-details = Uden sine oplysninger
-notebook-without-details-nothing = Filen siger intet om sig selv, som kan tages ud
-notebook-without-details-failed = Kopien uden oplysningerne kunne ikke laves
+notebook-without-details = Fjern metadata
+notebook-without-details-nothing = Ingen metadata at fjerne
+notebook-without-details-failed = Metadataene kunne ikke fjernes
 
 ## Notes from other programs
 
@@ -149,11 +164,17 @@ notebook-import-files = { $count ->
    *[other] { $count } billeder og filer
 }
 notebook-import-none = Der blev ikke fundet nogen notater her.
-notebook-import-to-know = Godt at vide
+notebook-import-to-know = Værd at vide
 notebook-import-unread = Det kunne ikke læses som notater.
 notebook-import-do = Importer
 notebook-import-reading = Læser { $done } af { $count }: { $name }
+# While a document is made of each note that was read.
+notebook-import-making = Laver dokumenterne…
 notebook-import-stop = Stop
+notebook-import-done = { $count ->
+    [one] Ét dokument importeret til { $folder }
+   *[other] { $count } dokumenter importeret til { $folder }
+}
 notebook-import-nothing = Der blev ikke fundet noget at importere
 notebook-import-problems = { $count ->
     [one] Én ting kunne ikke læses: { $first }
@@ -162,10 +183,20 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-picture-not-moved = { $name } kunne ikke lægges blandt bibliotekets filer
+notebook-pane-picture-not-moved = { $name } kunne ikke lægges blandt filerne
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
+
+# The title of the window.
+notebook-note-window-title = Hurtigt dokument
+notebook-note-window-placeholder = Skriv et hurtigt dokument
+notebook-note-window-send = Til Indbakken
 notebook-note-window-add-file = Tilføj en fil…
+# A button in the row of the window: takes away everything written in it, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Ryd
+notebook-note-window-not-sent = Det kunne ikke lægges i Indbakken
+# Said in a window that stays when what was written in it is sent: the field is empty again.
+notebook-note-window-sent = Sendt til Indbakken
 
 ## Ways in
 
@@ -193,6 +224,12 @@ notebook-about-back = Adressen på ordene
 notebook-about-image = Adressen på billedet
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-inbox = Sider til Indbakken…
+notebook-pages-title = Sider af »{ $name }« til Indbakken
+# Under the title of the dialog.
+notebook-pages-beside = Der laves et dokument med et element for hver side.
 notebook-pages-range = Sider
 notebook-pages-counting = Tæller siderne…
 # The choice of every page of the PDF, with how many it has.
@@ -203,18 +240,25 @@ notebook-pages-all = { $count ->
 # Before the first page of a range, and before the last: from 4 to 9.
 notebook-pages-from = Fra
 notebook-pages-to = til
-notebook-pages-resolution = Opløsning, i punkter pr. tomme
+notebook-pages-resolution = Opløsning (dpi)
 # Under the resolution.
-notebook-pages-scans = En side, der er en skanning, beholder det billede, den er.
+notebook-pages-scans = Skannede sider beholder deres oprindelige billede.
+notebook-pages-go = Lav dokumentet
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Laver billeder af siderne i »{ $name }«…
 notebook-pages-progress = Laver billeder af siderne i »{ $name }«, side { $done } af { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Side { $number }
+# The message when the document is made.
+notebook-pages-made = { $count ->
+    [one] Et dokument på én side er lavet
+   *[other] Et dokument på { $count } sider er lavet
+}
 notebook-pages-left-out = { $count ->
     [one] Én side kunne ikke tegnes.
    *[other] { $count } sider kunne ikke tegnes.
 }
+notebook-pages-failed = Siderne i »{ $name }« kunne ikke gøres til et dokument
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
@@ -286,3 +330,21 @@ notebook-edit-all-left = { $count ->
 }
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = Udklip bliver til Indbakken
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [one] Det, der kommer udefra, er nu et dokument i mappen Indbakke. Den ene ting i Udklip gøres til et dokument der.
+   *[other] Det, der kommer udefra, er nu et dokument i mappen Indbakke. De { $count } udklip og bunker i Udklip gøres til dokumenter der: et udklip til et dokument, en bunke til et dokument med sine udklip som elementer.
+}
+notebook-converting-not-kept = Deres tags, begyndelsesteksterne, associationerne mellem udklip, og hvor de lå på fladen, beholdes ikke. Det gør enhver tekst, ethvert billede og enhver kilde.
+notebook-converting-looking = Læser Udklip
+notebook-converting-waiting = Venter på dine andre computere, så intet konverteres to gange
+notebook-converting-go-on = Konvertér uden at vente
+notebook-converting-going = Konverterer Udklip: { $done } af { $count }
+# Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
+notebook-converting-failed-title = { $count ->
+    [one] Én ting i Udklip kunne ikke konverteres
+   *[other] { $count } ting i Udklip kunne ikke konverteres
+}
+notebook-converting-failed-message = Udklip bliver på denne computer, som det var.

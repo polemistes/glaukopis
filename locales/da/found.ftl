@@ -7,11 +7,11 @@
 found-title = Løse kildehenvisninger
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Løse henvisninger
-found-between = Mellem kortet og de løse kildehenvisninger
+found-between = Ændr panelets størrelse
 found-taken-years = Parenteser med et årstal i
-found-taken-named = Noter, der nævner et værk i biblioteket
+found-taken-named = Noter, der nævner en af dine referencer
 found-taken-notes = Alle noter
-found-asking = Spørger biblioteket…
+found-asking = Ser dine referencer igennem…
 found-make-certain = { $count ->
     [one] Lav en kildehenvisning af den, der er sikker
    *[other] Lav kildehenvisninger af de { $count }, der er sikre
@@ -21,12 +21,12 @@ found-made = { $count ->
    *[other] { $count } kildehenvisninger blev lavet
 }
 found-made-undo = Ctrl+Z fortryder dem, i ét trin.
-found-library-failed = Biblioteket kunne ikke spørges.
+found-library-failed = Dine referencer kunne ikke ses igennem.
 found-nothing = Intet at gennemgå
 found-nothing-looked = Der er ingen løs kildehenvisning tilbage i den viste tekst, heller ikke tekst, der blot ligner en.
 found-nothing-looked-more = Der er ingen løs kildehenvisning tilbage i den viste tekst, heller ikke tekst, der blot ligner en. Mere kan tages for kildehenvisninger, ovenfor.
 found-nothing-not-looked = Der er ingen løs kildehenvisning lavet af et program, og intet tag, tilbage i den viste tekst. Tekst, der kun ligner en kildehenvisning, ledes der efter, når du ovenfor siger, hvad der skal tages for en: parenteser med et årstal i, eller noter.
-found-list-label = Det, der er at gennemgå
+found-list-label = Løse kildehenvisninger
 found-untitled = Uden titel
 found-in-a-note = I en note
 # The element of the document a citation stands in.
@@ -35,8 +35,8 @@ found-in-note-of = I en note i »{ $element }«
 # Set small and high after the words a note stands after.
 found-note-mark = note
 found-position = { $index } af { $count }
-found-previous = Den forrige
-found-next = Den næste
+found-previous = Forrige
+found-next = Næste
 found-list-show = Vis listen
 found-list-hide = Skjul listen
 found-later = Senere
@@ -45,17 +45,17 @@ found-make = Gør den til en kildehenvisning
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = Biblioteket har den med sikkerhed
-found-sure-likely = Biblioteket har det, der sandsynligvis er den
-found-sure-possible = Biblioteket har det, der kan være den
-found-sure-none = Et af dens værker har ingen reference endnu
+found-sure-certain = Sikkert fund
+found-sure-likely = Sandsynligt fund
+found-sure-possible = Muligt fund
+found-sure-none = Intet fund
 
 ## By what a citation was found.
 
 found-by-zotero = Lavet af Zotero
-found-by-mendeley = Lavet af Mendeley eller et program, der skriver som det
-found-by-key = Et tag, der nævner en reference
-found-by-form = Taget for en kildehenvisning efter sit udseende
+found-by-mendeley = Mendeley
+found-by-key = Nøgle
+found-by-form = Ligner en kildehenvisning
 
 ## The citation that is to be made.
 
@@ -105,9 +105,9 @@ found-trouble-cannot = Der kan ikke laves en kildehenvisning af den her.
 found-people-two = { $first } og { $second }
 found-people-more = { $first } m.fl.
 found-work-a-work = Et værk
-found-work-looking = Der ledes efter { $work } i dit bibliotek…
-found-work-no-tag = { $work } er et tag, som ingen reference i dit bibliotek har.
-found-work-not-found = { $work } blev ikke fundet i dit bibliotek.
+found-work-looking = Der ledes efter { $work } blandt dine referencer…
+found-work-no-tag = { $work } er et tag, som ingen af dine referencer har.
+found-work-not-found = { $work } blev ikke fundet blandt dine referencer.
 found-work-chosen = Valgt af dig
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Som du valgte for samme værk
@@ -116,12 +116,12 @@ found-work-likely = Sandsynlig
 found-work-possible = Mulig
 # What the text says the work is.
 found-work-for = for »{ $work }«
-found-work-others = Andre referencer, det kan være
+found-work-others = Andre fund
 found-work-or = Eller
 found-work-may-be = Det kan være
 found-work-another = En anden…
 found-work-find = Find den…
-found-work-add = Føj den til biblioteket
+found-work-add = Føj den til dine referencer
 
 ## Fewer words, stage 2 (agent "chrome")
 
