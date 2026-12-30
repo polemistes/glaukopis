@@ -8,7 +8,7 @@ settings-error-fonts = Skriftene på denne datamaskina kunne ikkje listast opp
 settings-error-templates = Dokumenttypane kunne ikkje listast opp
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = Innstillingane kunne ikkje lesast, og er lagde til side som { $path }; standardinnstillingane blir brukte
-settings-set-aside-person = Innstillingane kunne ikkje lesast, og er lagde til side som { $path }; standardinnstillingane blir brukte, og denne eininga er ein ny person i historikken til prosjekta
+settings-set-aside-person = Innstillingane kunne ikkje lesast, og er lagde til side som { $path }; standardinnstillingane blir brukte, og denne eininga er ein ny person i historikken til dokumenta
 
 ## Appearance
 
@@ -24,11 +24,11 @@ settings-own = Dine eigne fargar
 settings-own-paper = Papir
 settings-own-ink = Blekk
 settings-own-accent = Aksent
-settings-own-gold = Andre stemme
+settings-own-gold = Andre aksent
 settings-own-begin = Byrj frå
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Vanskeleg å lese: blekket står { $ink } til 1 mot papiret og aksenten { $accent } til 1; 4,5 og 3 eller meir les godt.
-settings-text-size = Storleiken på teksten din i tekstredigeringa
+settings-text-size = Tekststorleik i redigeringa
 settings-editor-font = Skrift i tekstredigeringa
 settings-editor-font-default = Som grensesnittet (Literata)
 # How the text of a document shows how deep each element stands: on the screen only.
@@ -36,9 +36,9 @@ settings-editor-font-default = Som grensesnittet (Literata)
 settings-text-depth = Dokumentstruktur
 settings-text-depth-numbers = Tal
 settings-text-depth-dots = Prikkar
-settings-text-depth-indent = Rykt inn, med strekar
+settings-text-depth-indent = Rykt inn
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
-settings-heading-numbers = Nummera på overskriftene
+settings-heading-numbers = Overskriftsnummer
 settings-heading-numbers-printed = Slik dokumentet skriv dei ut
 # Every box of the diagram numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Av kvart element
@@ -86,8 +86,8 @@ settings-program-old = Eldre enn Glaukopis treng: { $least } eller nyare.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = { $program } som vart funne, treng macOS { $least } eller nyare.
 # The field for the path to a program, and the title of the dialog that chooses it.
-settings-program-where = Kvar { $program } er
-settings-program-found-by-itself = Blir funne av seg sjølv
+settings-program-where = Plassering av { $program }
+settings-program-found-by-itself = Funne automatisk
 settings-look-again = Leit igjen
 settings-error-programs = Kunne ikkje leite etter programma
 
@@ -95,7 +95,7 @@ settings-error-programs = Kunne ikkje leite etter programma
 
 settings-about = Om programmet
 settings-licence = Fri programvare under GNU General Public License, versjon 3 eller seinare. Det blir ikkje gitt nokon garanti.
-settings-data = Kvar alt er lagra
+settings-data = Datamappe
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = Sei frå når ein ny versjon er ute
 settings-new-versions-on = På
@@ -121,7 +121,7 @@ settings-logs = Loggen
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = Standard vising for nye prosjekt
+settings-default-view = Standardvising for nye dokument
 settings-default-type = Standard dokumenttype
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
@@ -136,9 +136,12 @@ settings-data-move-button = Flytt
 settings-data-use-button = Bruk
 settings-data-copying = Kopierer … { $done } av { $count } filer
 settings-data-failed = Mappa kunne ikkje endrast
+
+# The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
+settings-inbox = Innboks
 settings-inbox-prefix = Namn byrjar med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = Utklipte bilete blir lagra som
+settings-inbox-images = Biletformat
 settings-inbox-quality = Kvalitet
 
 settings-firefox-set-up = Firefox er sett opp

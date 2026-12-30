@@ -28,7 +28,7 @@ phone-camera-not-taken = Biletet vart ikkje teke
 # In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
 phone-photographs = Bilete
 # The choice under it: photographs are kept as the camera made them.
-phone-photographs-as-they-are = Slik dei er
+phone-photographs-as-they-are = Original
 # The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
 phone-photographs-smaller = Mindre
 # Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
@@ -44,3 +44,22 @@ phone-new-snippet = Ny snutt
 # Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Bilete eller fil
 phone-file-not-collected = Fila vart ikkje samla
+# Said where a text written could not be made a document; what went wrong follows.
+phone-text-not-made = Teksten vart ikkje gjord til eit dokument
+# Said where what was collected could not be made a document; what went wrong follows.
+phone-not-made = Det som vart samla, vart ikkje gjort til eit dokument
+# Said in a folder of the Inbox that holds nothing.
+phone-inbox-none = Ingenting her
+# In the row at the top while folders and documents are chosen by a long press: how many are chosen.
+phone-chosen = { $count } valde
+# In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
+phone-move = Flytt til …
+phone-move-title = Flytt til
+# The button of the question of a new folder's name that makes it.
+phone-make = Lag
+# Said where a document of the Inbox could not be opened; what went wrong follows.
+phone-document-not-opened = Dokumentet kunne ikkje opnast
+# In a document of pictures: the system's picker of pictures, to add pictures at its end.
+phone-picture-from-phone = Bilete frå telefonen
+# Said where pictures could not be added to a document; what went wrong follows.
+phone-pictures-not-added = Bileta vart ikkje lagde til

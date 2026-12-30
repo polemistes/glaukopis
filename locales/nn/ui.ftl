@@ -28,7 +28,7 @@ ui-colour-blue = Blå
 ui-colour-purple = Lilla
 ui-colour-brown = Brun
 # The last entry of a list of colours: opens the system's own window for choosing any colour.
-ui-colour-other = Ein annan …
+ui-colour-other = Fleire fargar …
 
 # Asked where a window in which something is written is closed otherwise than by its own buttons.
 ui-leave-title = Gå ut utan å lagre?

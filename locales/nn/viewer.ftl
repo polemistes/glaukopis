@@ -6,19 +6,19 @@ viewer-page-of = Side { $page } av { $count }
 # The number the page has in print, where it differs from its count: shown after the count, small.
 viewer-printed = ({ $label })
 viewer-go-to-page = Gå til side
-viewer-fit-width = Så brei som visinga
+viewer-fit-width = Tilpass breidd
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Denne sida kunne ikkje teiknast: { $why }
-viewer-not-found = Fila er ikkje lenger i biblioteket.
+viewer-not-found = Fila er ikkje lenger blant filene dine.
 viewer-locked = Fila ber om eit passord, og kan ikkje visast.
 viewer-not-shown = Denne typen fil kan ikkje visast her: opne den i eit anna program.
 viewer-loading = Opnar fila …
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = Heile biletet i visinga
+viewer-fit-image = Tilpass til visinga
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Forstørring, i prosent
 viewer-zoom-choose = Vel ei forstørring
-viewer-files-menu = Filene i biblioteket
+viewer-files-menu = Filer
 viewer-files-search = Finn ei fil
 viewer-tree-empty = Ingenting her enno
 
@@ -35,7 +35,7 @@ viewer-edit-saturation = Metting
 # How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent } %
 # Puts one slider back at 100 %.
-viewer-edit-as-it-was = Som det var
+viewer-edit-as-it-was = Tilbakestill
 viewer-edit-start-again = Byrj på nytt
 viewer-edit-keep = Ta vare på som ny fil
 # Where the image edited is the picture of an element, which the edited image takes the place of.
@@ -59,13 +59,13 @@ viewer-tab-menu = Menyen til fana
 viewer-tab-close = Lukk fana
 viewer-tab-close-others = Lukk dei andre fanene
 viewer-tab-again = Opne att i ei ny fane
-viewer-tab-in-library = Vis i biblioteket
-viewer-tab-gone = Ikkje lenger i biblioteket
+viewer-tab-in-library = Vis i Filer
+viewer-tab-gone = Ikkje lenger blant filene dine
 viewer-tabs-none = Ingen filer her enno
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = Fanene til { $name }
 viewer-places = Bokmerke og innhald
-viewer-bookmark-here = Merk denne staden
+viewer-bookmark-here = Legg til bokmerke
 viewer-bookmarks = Bokmerke
 viewer-bookmarks-none = Ingen bokmerke enno
 # The default name of a bookmark, and the small page said beside one.
@@ -75,7 +75,10 @@ viewer-bookmark-rename = Gi nytt namn
 viewer-bookmark-remove = Fjern
 viewer-bookmark-not-kept = Bokmerka kunne ikkje lagrast
 viewer-contents = Innhald
-viewer-contents-none = Fila har inga eiga innhaldsliste
+viewer-contents-none = Inga innhaldsliste
+
+# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
+viewer-back = Tilbake
 
 # Printing (docs/plans/printing.md, record 0075).
 # The button in the bar of a file, and in the dialog of its pages, that prints.
@@ -96,6 +99,9 @@ viewer-print-drawing = { $count ->
 }
 viewer-print-stop = Stopp
 viewer-print-failed = Sidene kunne ikkje teiknast for utskrift
+
+# The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
+viewer-to-notebook = Til innboksen
 # The pages while a part of one is being marked.
 viewer-mark-part = Merk ein del av sida
 # The menu at the button, where the file belongs to more than one reference.
@@ -103,7 +109,7 @@ viewer-to-notebook-which = Kva for ein referanse?
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = Del i to
-viewer-edit-split-line = Linja biletet blir delt langs
+viewer-edit-split-line = Delelinje
 viewer-edit-split-order = Rekkjefølgja på sidene
 viewer-edit-split-left-first = Venstre side først
 viewer-edit-split-right-first = Høgre side først
@@ -112,6 +118,8 @@ viewer-edit-cut-none = Ingenting
 viewer-edit-cut-little = Litt
 viewer-edit-cut-more = Meir
 viewer-edit-keep-split = Ta vare på som to filer
+# Where the image split is the picture of an element, which the two take the place of, each an element.
+viewer-edit-keep-split-in-place = Ta vare på som to bilete
 viewer-edit-split-kept = Biletet er delt i to filer
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -119,3 +127,6 @@ viewer-edit-straighten = Rett opp
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Finn
 viewer-edit-no-lines = Fann ingen tekstlinjer
+
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
+viewer-edit-keep-all = Ta vare på for alle

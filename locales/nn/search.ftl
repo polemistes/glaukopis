@@ -28,24 +28,24 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Store og små bokstavar slik dei er skrivne
+search-case = Skil mellom store og små bokstavar
 search-whole-words = Berre heile ord
-search-accents = Bokstavar med og utan aksentar blir rekna like
+search-accents = Ignorer aksentar
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Eit regulært uttrykk: \n er linjeskift i eit avsnitt, \p er avsnittsskift
 search-selection = Berre i den merkte teksten
 search-selection-none = Merk tekst først for å søkje berre i den
 search-labels = Òg kjeldetilvisingar, formlar og kryssreferansar
-search-labels-outside = Òg det som står utanfor tekstane
+search-labels-outside = Òg kjeldetilvisingar, formlar og kryssreferansar
 
 ## The search through everything
 
-search-everything-field = Søk i prosjekta
-search-last-project = Det siste prosjektet
-search-all-projects = Alle prosjekt
+search-everything-field = Søk i dokumenta
+search-last-project = Det siste dokumentet
+search-all-projects = Alle dokument
 search-reading = Les { $name } …
-search-no-projects = Det er ingen prosjekt å søkje i.
+search-no-projects = Det er ingen dokument å søkje i.
 search-more = { $count ->
     [one] og eitt til
    *[other] og { $count } til
@@ -54,12 +54,12 @@ search-everything-found = { $count ->
     [one] Eitt treff
    *[other] { $count } treff
 } { $projects ->
-    [one] i eitt prosjekt
-   *[other] i { $projects } prosjekt
+    [one] i eitt dokument
+   *[other] i { $projects } dokument
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Assosiasjonen { $ends }
-search-where-note = Det du tenkjer om { $work }
+search-where-note = Notat om { $work }
 # Said before what was found in a note.
 search-in-note = note
 search-untitled = Utan namn
