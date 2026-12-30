@@ -102,7 +102,7 @@ core-import-table-more-than = ponad { $count }
 
 core-import-document-stopped = Wczytywanie zostało przerwane.
 core-import-pdfs-stopped = Ustalanie, czym są pliki, zostało przerwane. Niczego nie dodano.
-core-import-document-kind = „{ $file }” nie jest plikiem, który można wczytać. Wczytać można Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst i zwykły tekst.
+core-import-document-kind = „{ $file }” nie jest plikiem, który można wczytać. Wczytać można: Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst i zwykły tekst.
 core-import-document-too-large = „{ $file }” ma więcej niż 50 MB, a tyle nie da się wczytać.
 core-import-document-too-deep = „{ $file }” jest zagnieżdżony zbyt głęboko, by go wczytać: jego części leżą jedna w drugiej głębiej, niż da się odczytać, na kilkuset poziomach. Stronę zapisaną z witryny można zapisać ponownie jako zwykły HTML albo skopiować jej tekst do nowego dokumentu.
 # The kind is the kind of file: Word (DOCX), plain text.
@@ -117,23 +117,23 @@ core-import-document-notebook = notatnik Jupyter
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji; zrobił je program zarządzający bibliografią. Stoi jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-       *[none] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji. Stoi jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [all] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji; zrobił je program zarządzający bibliografią. Pozostaje tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji. Pozostaje tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
     [few] { $made ->
-        [all] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-        [some] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-       *[none] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [all] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
     [many] { $made ->
-        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
    *[other] { $made ->
-        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
-       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Pozostają tekstem, tak jak je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
 }
 core-import-document-endnote = { $count ->
@@ -143,10 +143,10 @@ core-import-document-endnote = { $count ->
    *[other] { $count } cytowań zrobionych przez EndNote wczytano jako tekst, który pokazują, i nie ma ich wśród niepowiązanych cytowań: nie udało się odczytać tego, co EndNote mówi o dziełach.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Plik trzyma { $count } cytowanie w zakładce, a tego, co cytuje, nie udało się odczytać: jest tekstem, jak stoi. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
-    [few] Plik trzyma { $count } cytowania w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
-    [many] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
-   *[other] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+    [one] Plik trzyma { $count } cytowanie w zakładce, a tego, co cytuje, nie udało się odczytać: pozostaje zwykłym tekstem. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+    [few] Plik trzyma { $count } cytowania w zakładkach, a tego, co cytują, nie udało się odczytać: pozostają zwykłym tekstem. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+    [many] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: pozostają zwykłym tekstem. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+   *[other] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: pozostają zwykłym tekstem. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
 }
 core-import-document-bibliography = Plik ma bibliografię pod nagłówkiem „{ $heading }”. Wczytano ją jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
 core-import-document-bibliography-made = Plik ma bibliografię, którą zrobił program zarządzający bibliografią. Wczytano ją jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
@@ -177,17 +177,17 @@ core-import-document-raw = { $count ->
    *[other] Pominięto { $count } kawałków surowego HTML lub TeX-a.
 }
 core-import-document-pictures-wanting = { $count ->
-    [one] { $count } obraz z pliku nie stoi w odczytanym tekście i został pominięty. Może stać w nagłówku lub stopce stron albo w rysunku.
-    [few] { $count } obrazy z pliku nie stoją w odczytanym tekście i zostały pominięte. Mogą stać w nagłówku lub stopce stron albo w rysunku.
-    [many] { $count } obrazów z pliku nie stoi w odczytanym tekście i zostało pominiętych. Mogą stać w nagłówku lub stopce stron albo w rysunku.
-   *[other] { $count } obrazów z pliku nie stoi w odczytanym tekście i zostało pominiętych. Mogą stać w nagłówku lub stopce stron albo w rysunku.
+    [one] { $count } obrazu z pliku nie ma w odczytanym tekście, więc został pominięty. Może znajdować się w nagłówku lub stopce stron albo w rysunku.
+    [few] { $count } obrazów z pliku nie ma w odczytanym tekście, więc zostały pominięte. Mogą znajdować się w nagłówku lub stopce stron albo w rysunku.
+    [many] { $count } obrazów z pliku nie ma w odczytanym tekście, więc zostały pominięte. Mogą znajdować się w nagłówku lub stopce stron albo w rysunku.
+   *[other] { $count } obrazów z pliku nie ma w odczytanym tekście, więc zostały pominięte. Mogą znajdować się w nagłówku lub stopce stron albo w rysunku.
 }
 
 ## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Obraz „{ $name }” pominięto: { $why }.
-core-import-document-picture-kind = jest rodzaju, którego się nie czyta ({ $kind })
-core-import-document-picture-not-read = nie jest obrazem rodzaju, który się czyta
+core-import-document-picture-kind = jest typu, którego się nie czyta ({ $kind })
+core-import-document-picture-not-read = obrazów tego typu się nie czyta
 core-import-document-picture-unreadable = nie udało się go odczytać
 core-import-document-picture-network = jest w sieci, a stamtąd niczego się nie pobiera
 core-import-document-picture-not-taken-out = nie udało się go wydobyć z pliku

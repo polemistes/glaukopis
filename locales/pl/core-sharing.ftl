@@ -45,7 +45,7 @@ core-sharing-project-full = Nie ma miejsca na plik: pliki jednego dokumentu mog�
 
 core-sharing-no-home = Serwer nie przechowuje już tego, co te urządzenia synchronizują.
 # The texts of a document, the snippets or the library use something this version does not know.
-core-sharing-later = Na innym urządzeniu nowsza wersja Glaukopis coś zapisała. Zaktualizuj tę, by to zsynchronizować.
+core-sharing-later = Na innym urządzeniu coś zapisała nowsza wersja Glaukopis. Zaktualizuj Glaukopis tutaj, by to zsynchronizować.
 core-sharing-home-not-admitted = Serwer nie wpuszcza już tego urządzenia: mogło zostać usunięte spośród synchronizowanych.
 core-sharing-home-full = Serwer synchronizuje urządzenia tylu piszących, ilu mu ustawiono.
 core-sharing-many-computers = Synchronizowanych jest już szesnaście urządzeń, a więcej być nie może; najpierw usuń jedno.

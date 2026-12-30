@@ -50,9 +50,9 @@ editor-transition = Przejście
 editor-comment = Komentarz
 editor-parallel = Dwa teksty obok siebie
 # It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
-editor-copied-cannot-stand = To, co skopiowano, nie może tu stać
+editor-copied-cannot-stand = Nie można tu umieścić tego, co skopiowano
 # The same of what was dragged there.
-editor-dragged-cannot-stand = To, co przeciągnięto, nie może tu stać
+editor-dragged-cannot-stand = Nie można tu umieścić tego, co przeciągnięto
 editor-tab = Tabulator
 editor-page-break = Podział strony
 editor-column-break = Podział kolumny
@@ -95,7 +95,7 @@ editor-kind-key = Klawisz
     .also = skrót, klawiatura
 editor-kind-printed = Drukowany
     .also = notatka, szkic, ukryty
-editor-kind-as-written = Zachowany, jak napisano
+editor-kind-as-written = Zachowany tak, jak napisano
     .also = kod, dosłownie, spacje
 editor-kind-menu = Menu Rodzaj akapitu
 editor-kind-words-menu = Menu Rodzaj słów
@@ -125,11 +125,11 @@ editor-target = Cel odsyłacza
 # Puts the next number of a numbering at the cursor: one of the places in the text that a numbering numbers.
 editor-number = Numer
 # Turned on, each press in the text puts the next number there.
-editor-place-numbers = Stawiaj numery
+editor-place-numbers = Wstawiaj numery
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-editor-numbers-like-this = Zrób numery ze wszystkich takich…
+editor-numbers-like-this = Zamień wszystkie takie w numery…
 # The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
-editor-like-title = Zrób numery ze wszystkich takich
+editor-like-title = Zamień wszystkie takie w numery
 editor-like-numbering = Numeracja
 editor-like-new = Nowa
 editor-like-belongs = Należy do
@@ -145,10 +145,10 @@ editor-like-none = Żaden
 # Beside a number that does not come after those before it, as a year among the numbers of verses.
 editor-like-not-in-order = Nie po kolei
 editor-like-make = { $count ->
-    [one] Zrób jeden numer
-    [few] Zrób { $count } numery
-    [many] Zrób { $count } numerów
-   *[other] Zrób { $count } numerów
+    [one] Utwórz jeden numer
+    [few] Utwórz { $count } numery
+    [many] Utwórz { $count } numerów
+   *[other] Utwórz { $count } numerów
 }
 # Seen while Place numbers is on: the name of the numbering, and the number that the next press puts.
 editor-placing = { $name }: { $number }
@@ -188,7 +188,7 @@ editor-citation-locator-kind = Miejsce
 editor-citation-suppress-author = Pomiń autora
 editor-citation-remove-work = Usuń to dzieło
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
-editor-citation-no-place = Cytowanie nie może tam stać
+editor-citation-no-place = Nie można tam umieścić cytowania
 # The document keeps a copy of every reference it cites; this one could not be read from the library.
 editor-reference-not-kept = Nie udało się zachować pozycji razem z dokumentem
 # Stands in the text in place of a citation of a work that is in neither the library nor the document.

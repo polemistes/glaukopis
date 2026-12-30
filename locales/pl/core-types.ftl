@@ -8,7 +8,7 @@ core-types-no-name = Typ musi mieć nazwę.
 
 core-types-file-not-own = Jako plik można zapisać tylko własny typ.
 core-types-file-not-one = To nie jest typ dokumentu Glaukopis.
-core-types-file-later = Ten typ dokumentu zapisała nowsza wersja Glaukopis (postać { $format }). Zaktualizuj Glaukopis, aby go przyjąć.
+core-types-file-later = Ten typ dokumentu zapisała nowsza wersja Glaukopis (format { $format }). Zaktualizuj Glaukopis, aby go przyjąć.
 core-types-file-unreadable = Nie da się odczytać typu dokumentu: { $error }
 core-types-file-unwritable = Nie udało się zapisać typu dokumentu: { $error }
 core-types-file-too-large = Część typu dokumentu jest za duża: { $name }

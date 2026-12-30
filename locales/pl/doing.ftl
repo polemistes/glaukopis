@@ -76,10 +76,10 @@ doing-field = Pole
 doing-insert-number = Wstaw numer
     .also = numeracja, miejsce, licznik
 # A switch: while it is on, each press in a text puts the next number there.
-doing-place-numbers = Stawiaj numery
+doing-place-numbers = Wstawiaj numery
     .also = numer, numeracja, wstaw, licznik
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-doing-like-this = Zrób numery ze wszystkich takich…
+doing-like-this = Zamień wszystkie takie w numery…
     .also = numer, numeracja, konwertuj, znajdź
 # Words beside the line that the cursor is on, in the margin.
 doing-annotation = Adnotacja…

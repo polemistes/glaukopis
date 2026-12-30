@@ -26,7 +26,7 @@ figures-picture-files = Obrazy
 
 figures-picture-not-taken = Nie udało się dodać obrazu
 # It was put where none can be, as in one of two texts side by side.
-figures-cannot-stand = Obraz nie może tu stać
+figures-cannot-stand = Nie można tu umieścić obrazu
 figures-picture-not-kept = Nie udało się zachować podpisu
 
 ## Where a figure, a table or an equation stands.
@@ -72,7 +72,7 @@ figures-beside = Postaw obok poprzedniego
 figures-formula = Wzór
 figures-equation = Równanie
 # As of an image, figures-cannot-stand.
-figures-equation-cannot-stand = Równanie nie może tu stać
+figures-equation-cannot-stand = Nie można tu umieścić równania
 figures-formula-field = Wzór (TeX)
 figures-formula-empty = To, co napiszesz, pokaże się tu tak, jak będzie stało.
 figures-formula-hint = Pisany jak w TeX-u. Enter, gdy gotowe; Esc zostawia, jak było.

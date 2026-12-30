@@ -14,7 +14,7 @@ adjust-more = Więcej
 adjust-on = Wł.
 adjust-off = Wył.
 adjust-none = Brak
-adjust-percent = { $percent } %
+adjust-percent = { $percent }%
 adjust-degrees = { $degrees }°
 # Of a setting that has no effect where the thing it is said of stands, as text on the same line after a heading
 # on a ground; shown as the setting is greyed.
@@ -82,7 +82,7 @@ adjust-group-folds = Zagięcia
 adjust-group-spine = Szerokość grzbietu
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Podpisy
-adjust-group-choices = Wybory
+adjust-group-choices = Do wyboru
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
 adjust-group-kind = Rodzaj akapitu
 # All styles that the document has, each opening what can be said of it.
@@ -243,8 +243,8 @@ adjust-begins = Zaczyna się
 adjust-begins-text = Bez przerwy
 adjust-begins-column = Od nowej kolumny
 adjust-begins-page = Od nowej strony
-adjust-begins-right = Od strony prawej
-adjust-begins-left = Od strony lewej
+adjust-begins-right = Na prawej stronie
+adjust-begins-left = Na lewej stronie
 adjust-across = Przez wszystkie kolumny
     .also = na całą szerokość
 adjust-grid = Wyrównaj do siatki linii bazowych
@@ -290,7 +290,7 @@ adjust-sign-before = Znak przed
 adjust-sign-after = Znak po
     .also = cudzysłów, nawias, przyrostek
 # Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
-adjust-set-together = Ustaw razem
+adjust-set-together = Numer i nazwa
     .also = numer obok nazwy, powyżej, w tym samym wierszu
 # Of a formula whose caption stands beside it.
 adjust-sign-first = Podpis z lewej
@@ -446,16 +446,16 @@ adjust-opacity = Krycie
     .also = przezroczystość, przezierność, rozjaśnienie
 adjust-caption-at = Podpis
     .also = legenda
-adjust-caption-under = Pod nim
-adjust-caption-over = Nad nim
-adjust-caption-beside = Obok niego
-adjust-caption-on = Na nim
+adjust-caption-under = Poniżej
+adjust-caption-over = Powyżej
+adjust-caption-beside = Obok
+adjust-caption-on = Na obrazie
 adjust-caption-room = Odstęp do podpisu
 # The room between several that stand beside each other.
 adjust-apart = Między kilkoma
-adjust-put-off = Pływający
+adjust-put-off = Obiekt pływający
     .also = pływa, następna strona
-adjust-sideways = Obrócone o 90°
+adjust-sideways = Obrót o 90°
     .also = poziomo, obróć
 adjust-stretch = Cała szerokość
     .also = na całą szerokość
@@ -545,8 +545,8 @@ adjust-panels-page-width = Szerokość strony { $length }
 
 adjust-box-width = Szerokość
 adjust-box-height = Wysokość
-adjust-from = Mierzone od
-    .also = położenie, punkt odniesienia
+adjust-from = Punkt odniesienia
+    .also = położenie, mierzone od
 adjust-from-margins = Marginesy
 adjust-from-page = Krawędzie strony
 adjust-from-inner = Od strony wewnętrznej
@@ -613,9 +613,9 @@ adjust-continued-from = Ciąg dalszy ze strony
 adjust-continued-from-says = Słowa
     .also = ciąg dalszy ze strony
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
-adjust-shrink = Zmniejsz do ramki, najwyżej do
+adjust-shrink = Zmniejsz do ramki, nie poniżej
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
-adjust-fits = Zmniejsz, by się mieściło
+adjust-fits = Zmniejsz do wolnego miejsca
 adjust-box-away = Odległość
     .also = oblewanie tekstem, odsunięcie
 adjust-away-none = Na tekście

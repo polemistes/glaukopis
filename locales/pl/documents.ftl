@@ -9,7 +9,7 @@ documents-title-into = Import do elementu „{ $name }”
 documents-title-element = Import do tego elementu
 documents-title-project = Import dokumentu
 documents-reading = Czytanie { $file }…
-documents-no-pandoc = Pliki tego rodzaju czyta Pandoc, który nie jest zainstalowany lub nie został znaleziony. Gdzie jest, można podać w ustawieniach.
+documents-no-pandoc = Pliki tego typu czyta Pandoc, który nie jest zainstalowany lub nie został znaleziony. Gdzie jest, można podać w ustawieniach.
 documents-unread = Nie udało się odczytać pliku.
 documents-title = Tytuł
 # What a document made of a file is called when the file has no title.
@@ -67,7 +67,7 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = Dzieła z twoich pozycji są cytowane { $cited ->
+documents-cited-in-library = Dzieła, które masz wśród swoich pozycji, są cytowane { $cited ->
         [1] raz
         [2] dwa razy
        *[other] { $cited } razy
@@ -77,11 +77,11 @@ documents-cited-not-in-library = Dzieła, których nie ma wśród twoich pozycji
         [2] dwa razy
        *[other] { $missing } razy
     }.
-documents-cited-both = Dzieła z twoich pozycji są cytowane { $cited ->
+documents-cited-both = Dzieła, które masz wśród swoich pozycji, są cytowane { $cited ->
         [1] raz
         [2] dwa razy
        *[other] { $cited } razy
-    }, dzieła spoza nich { $missing ->
+    }, a te, których wśród nich nie ma, { $missing ->
         [1] raz
         [2] dwa razy
        *[other] { $missing } razy
@@ -107,7 +107,7 @@ documents-found-some-made = { $count ->
     [many] Znaleziono { $count } cytowań, { $made } z nich zrobił program zarządzający bibliografią.
    *[other] Znaleziono { $count } cytowań, { $made } z nich zrobił program zarządzający bibliografią.
 }
-documents-at-once = Przekonwertuj cytowania Zotero dzieł z twoich pozycji
+documents-at-once = Przekonwertuj cytowania z Zotero, które dotyczą twoich pozycji
 documents-go-through-element = Przejrzyj cytowania po wczytaniu pliku
 documents-go-through-project = Przejrzyj cytowania, gdy dokument powstanie
 

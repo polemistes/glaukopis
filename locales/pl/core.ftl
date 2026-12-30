@@ -35,7 +35,7 @@ io-setting-aside = odkładanie na bok { $path }
 io-storing = zachowywanie { $path }
 io-no-directory = { $path } nie ma folderu nadrzędnego
 # $most is in megabytes.
-io-too-large = { $path } ma więcej niż { $most } MB, a tyle najwyżej się czyta
+io-too-large = { $path } ma więcej niż { $most } MB, a większych plików się nie czyta
 io-not-an-archive = { $path } nie jest archiwum zip: { $error }
 
 ## A file of the application's own that could not be read: it is set aside,

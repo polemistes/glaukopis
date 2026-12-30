@@ -8,7 +8,7 @@
 # The buttons, told to those who cannot see them; $of is what is made less: "Size, less".
 dials-less = { $of }, mniej
 dials-more = { $of }, więcej
-dials-percent = { $percent } %
+dials-percent = { $percent }%
 # The direction of a shading.
 dials-degrees = { $degrees }°
 
@@ -159,7 +159,7 @@ dials-form-c2sc = Wersaliki jako kapitaliki
 dials-form-pcap = Małe kapitaliki
 dials-form-c2pc = Wersaliki jako małe kapitaliki
 # Letters of one height, capitals and small letters mixed.
-dials-form-unic = Pismo jednowysokościowe
+dials-form-unic = Litery jednej wysokości
 dials-form-ornm = Ornamenty
 # Letters and figures in circles and the like.
 dials-form-nalt = Litery i cyfry w obwódkach

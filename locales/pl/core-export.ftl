@@ -21,10 +21,10 @@ core-export-astray = { $count ->
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
-    [one] Pominięto jeden numer: { $name }.
-    [few] Pominięto { $count } numery: { $name }.
-    [many] Pominięto { $count } numerów: { $name }.
-   *[other] Pominięto { $count } numerów: { $name }.
+    [one] Pominięto jeden numer z numeracji „{ $name }”.
+    [few] Pominięto { $count } numery z numeracji „{ $name }”.
+    [many] Pominięto { $count } numerów z numeracji „{ $name }”.
+   *[other] Pominięto { $count } numerów z numeracji „{ $name }”.
 }
 core-export-left-annotations = { $count ->
     [one] Pominięto jedną adnotację.
@@ -39,7 +39,7 @@ core-export-left-boxes = { $count ->
    *[other] Pominięto to, co na stronach pokazuje { $count } ramek.
 }
 # Of a numbering of the lines as they fall on the pages; $name: what it is called.
-core-export-left-lines = Pominięto numery: { $name }.
+core-export-left-lines = Pominięto numery z numeracji „{ $name }”.
 # A numbering without a name, by what it numbers.
 core-export-numbers-passages = Fragmenty
 core-export-numbers-paragraphs = Akapity
@@ -77,7 +77,7 @@ core-export-formula-unexpected = W tym miejscu nie oczekiwano { $what }.
 core-export-formula-unreadable = Nie udało się odczytać wzoru.
 core-export-formula-too-long = Wzór jest za długi.
 # In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
-core-export-formula-as-written = „{ $formula }” jest składane tak, jak je napisano. { $problem }
+core-export-formula-as-written = Wzór „{ $formula }” jest składany tak, jak go napisano. { $problem }
 
 ## Reference styles.
 

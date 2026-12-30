@@ -92,7 +92,7 @@ about-contributor-orcid = ORCID współtwórcy { $number }
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonimizuj
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
-about-names-in-text = Nazwiska współtwórców stoją w tekście:
+about-names-in-text = Nazwiska współtwórców pojawiają się tutaj:
 
 ## The tab Reference style, and what the document requires, in the tab Checklist.
 

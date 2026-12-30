@@ -78,7 +78,7 @@ tables-files = Tabele
 tables-unreadable = Nie udało się odczytać { $file } jako tabeli
 tables-paste-rows = Liczba wierszy w tym tekście: { $rows }. Tabela w tekście może ich mieć najwyżej { $most }: to nie arkusz kalkulacyjny. Niczego nie wklejono.
 tables-paste-columns = Liczba kolumn w tym tekście: { $columns }. Tabela w tekście może ich mieć najwyżej { $most }: to nie arkusz kalkulacyjny. Niczego nie wklejono.
-tables-cannot-stand = Tabela nie może tu stać
+tables-cannot-stand = Nie można tu umieścić tabeli
 tables-drop-on-text = Upuść tabelę na tekst, do którego należy
 
 ## Shown by the stylesheet, where the page has no element for the words.

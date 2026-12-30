@@ -15,10 +15,10 @@ core-pages-design-unread = Nie udało się odczytać wyglądu dokumentu; użyto 
 core-pages-change-unread = Nie udało się odczytać zmiany w wyglądzie dokumentu; pominięto ją: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.
 core-pages-nowhere = { $count ->
-    [one] Jeden odsyłacz do strony wskazuje w tekście coś, co nie stoi na żadnej stronie. Jest składany jako ?.
-    [few] { $count } odsyłacze do stron wskazują w tekście coś, co nie stoi na żadnej stronie. Są składane jako ?.
-    [many] { $count } odsyłaczy do stron wskazuje w tekście coś, co nie stoi na żadnej stronie. Są składane jako ?.
-   *[other] { $count } odsyłaczy do stron wskazuje w tekście coś, co nie stoi na żadnej stronie. Są składane jako ?.
+    [one] Jeden odsyłacz do strony w tekście wskazuje coś, czego nie ma na żadnej stronie. Jest składany jako ?.
+    [few] { $count } odsyłacze do stron w tekście wskazują coś, czego nie ma na żadnej stronie. Są składane jako ?.
+    [many] { $count } odsyłaczy do stron w tekście wskazuje coś, czego nie ma na żadnej stronie. Są składane jako ?.
+   *[other] { $count } odsyłaczy do stron w tekście wskazuje coś, czego nie ma na żadnej stronie. Są składane jako ?.
 }
 # Where a PDF was asked for.
 core-pages-none = Dokument nie ma stron.
