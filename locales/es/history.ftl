@@ -2,17 +2,17 @@
 # See locales/README.md.
 
 history-title = Historial
-history-between = Entre los mapas y el historial
+history-between = Entre el documento y el historial
 history-settings = Ajustes del historial
 history-failed = No se pudo leer el historial.
 history-reading = Leyendo el historial…
 
 ## When it is not kept
 
-history-off = El historial de este proyecto no se guarda.
+history-off = El historial de este documento no se guarda.
 history-on-word = Se guarda cada cambio
 history-off-word = No se guarda
-history-off-about = Mientras se guarda, se guarda cada cambio, con quién lo hizo y cuándo: el proyecto se puede ver como estaba en cualquier momento, y recuperarlo. Ocupa espacio, y en un proyecto compartido muestra a los demás qué escribió cada uno, y cuándo.
+history-off-about = Mientras se guarda, se guarda cada cambio, con quién lo hizo y cuándo: el documento se puede ver como estaba en cualquier momento, y recuperarlo. Ocupa espacio, y en un documento compartido muestra a los demás qué escribió cada uno, y cuándo.
 history-turn-on = Guardar el historial
 
 ## The moments
@@ -40,22 +40,38 @@ history-removed = { $count ->
 history-back = Volver al presente
 history-as-it-was = Como estaba { $when }
 history-marked = Lo que cambió desde el momento anterior se marca con el color de quien lo cambió.
-history-map-not-there = Este mapa no existía entonces.
+history-map-not-there = Este elemento no existía entonces.
 history-added-by = Añadido por { $name }
 history-removed-by = Quitado por { $name }
 history-changed-by = Cambiado por { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = remisión
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = numerado
+history-number-not-counted = no numerado
+history-number-shown = se muestra
+history-number-not-shown = no se muestra
+history-number-again = empieza de nuevo
+history-number-not-again = continúa
+history-number-joined = parte del anterior
+history-number-position = { $position ->
+    [left] margen izquierdo
+    [right] margen derecho
+    [inner] margen interior
+    [outer] margen exterior
+    [text] en el texto
+   *[above] encima
+}
 history-name-moment = Dar nombre a este momento
-history-name-placeholder = Cómo llamarlo
+history-name-placeholder = Nombre
 history-named = El momento se llama «{ $name }».
 history-bring-back-element = Recuperar este elemento como estaba
-history-bring-back-map = Recuperar el mapa como estaba
+history-bring-back-map = Recuperar todo lo que está a la vista como estaba
 history-brought-back = Recuperado como estaba. Deshacer lo revierte.
 history-bring-back-failed = No se pudo recuperar.
-history-open-copy = Abrir como proyecto propio
+history-open-copy = Abrir como documento propio
 history-copy-name = { $name }, como estaba el { $day }
-history-copy-failed = No se pudo hacer el proyecto.
+history-copy-failed = No se pudo crear el documento.
 
 ## Archives
 
@@ -70,8 +86,8 @@ history-archive-close = Cerrar
 history-keep = Guardar el historial
 history-room = El historial ocupa { $size }.
 history-turn-off-title = ¿Dejar de guardar el historial?
-history-turn-off-message = Lo guardado se elimina. El proyecto en sí se queda como está.
-history-turn-off-shared = Lo guardado se elimina, aquí y en los equipos de aquellos con quienes se comparte el proyecto. El proyecto en sí se queda como está.
+history-turn-off-message = Lo guardado se elimina. El documento en sí se queda como está.
+history-turn-off-shared = Lo guardado se elimina, aquí y en los equipos de aquellos con quienes se comparte el documento. El documento en sí se queda como está.
 history-turn-off = Eliminar el historial
 history-finely = Historial antiguo
 history-finely-about = Los cambios antiguos se funden, para que ocupen menos y se lean antes; los momentos dentro de ellos ya no pueden distinguirse. Los momentos con nombre, y aquellos con los que comparan las revisiones, se conservan.
@@ -87,14 +103,14 @@ history-months = { $count ->
     [many] de meses
    *[other] meses
 }
-history-before = Lo anterior
+history-before = Historial anterior
 history-before-choose = Elija un momento del historial para archivar o eliminar lo anterior a él.
 history-before-about = El historial anterior a { $when } se puede archivar en un archivo, para verlo más tarde, o eliminar.
 history-archive = Archivar…
 history-delete = Eliminar
 history-archive-title = ¿Archivar el historial anterior a { $when }?
 history-delete-title = ¿Eliminar el historial anterior a { $when }?
-history-cut-message = Lo que queda empieza con el proyecto como estaba entonces.
+history-cut-message = Lo que queda empieza con el documento como estaba entonces.
 history-cut-kept = { $count ->
     [one] Hay antes un momento con nombre o revisado, que ya no podrá verse aquí.
     [many] Hay antes { $count } de momentos con nombre o revisados, que ya no podrán verse aquí.
@@ -107,3 +123,7 @@ history-archived = El historial anterior a { $when } está archivado.
 history-deleted = El historial anterior a { $when } se ha eliminado.
 
 ## The text as Org: as it was and as it is, as a difference of two Org texts
+
+history-show-org = Mostrar como Org
+history-org-about = El texto del elemento a la vista y de todo lo que tiene debajo, como Org: como estaba entonces y como está ahora. Las líneas quitadas se marcan con −, las añadidas con +, y dentro de una línea cambiada, las palabras que cambiaron.
+history-org-same = El texto está ahora como estaba entonces.
