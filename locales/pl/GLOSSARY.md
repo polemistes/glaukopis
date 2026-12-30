@@ -162,8 +162,8 @@ wszystkich plikach `locales/pl/`.
 |---|---|---|
 | Inbox | Skrzynka | z dużej litery: *w Skrzynce*, *do Skrzynki* |
 | receive | odbierać | jeden folder w Skrzynce *odbiera* |
-| surface | plansza | rozkłada się na niej kopie jako karty; nie „tablica” (myli się z tabelą) |
-| card | karta | |
+| surface | plansza | rozkłada się na niej kopie jako fiszki; nie „tablica” (myli się z tabelą) |
+| card | fiszka | nie „karta”, to *tab* |
 | Snippets, snippet, stack | Skrawki, skrawek, stos | tylko o wcześniejszych wersjach |
 
 ## Słowa i wyróżnienia
@@ -229,6 +229,8 @@ wszystkich plikach `locales/pl/`.
 | the panel at the side, the document pane | panel boczny, panel dokumentu | |
 | pane, side (of a split) | okienko | nie „strona”, to *page* |
 | split view | widok podzielony | |
+| tab | karta | karty dokumentu, karty okna |
+| bookmark | zakładka | w pliku |
 | the palette | paleta poleceń | |
 | the writing tools | narzędzia pisania | |
 | fold / unfold | zwiń / rozwiń | |
