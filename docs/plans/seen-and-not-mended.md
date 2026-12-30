@@ -218,6 +218,8 @@ them away. These it does not name:
 
 ## The words
 
+- **Dates are read with the names of months and centuries in English and Norwegian alone** (`project/model/time.ts`), and the hints in the
+  other languages say so.
 - ***Restart numbering in*** has *Never* among its choices, which is no place (`adjust-notes-again`).
 - ***Add label…* and *Change label*** of a link say *label* where the field says *Words* (`text-add-label`, `text-change-label`).
 - **Two computers that both changed a caption before either was converted** have it twice afterwards. Nothing is lost, and nothing says so.
