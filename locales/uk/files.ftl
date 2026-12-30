@@ -670,7 +670,7 @@ files-make-smaller = Зменшити…
 files-smaller-title = Зменшити «{ $name }»
 # Under the title of the dialog.
 files-smaller-beside = Поруч створюється новий файл.
-files-smaller-resolution = Роздільність (точок на дюйм)
+files-smaller-resolution = Роздільність (dpi)
 # Of the resolution and of the colour: the images as they are.
 files-smaller-as-it-is = Без змін
 # How good the JPEG of each image is made.

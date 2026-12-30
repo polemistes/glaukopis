@@ -4,14 +4,14 @@
 
 ## The panel.
 
-found-title = Знайдені цитування
+found-title = Непривʼязані цитування
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Знайдені
-found-between = Між мапою та знайденими цитуваннями
+found-tab = Непривʼязані цитування
+found-between = Змінити ширину панелі
 found-taken-years = Дужки з роком усередині
-found-taken-named = Примітки, що називають працю з бібліотеки
+found-taken-named = Примітки, що називають одне з ваших джерел
 found-taken-notes = Кожну примітку
-found-asking = Запит до бібліотеки…
+found-asking = Перегляд ваших джерел…
 found-make-certain = { $count ->
     [one] Зробити цитуванням { $count } безсумнівне
     [few] Зробити цитуваннями { $count } безсумнівні
@@ -25,12 +25,12 @@ found-made = { $count ->
    *[other] Зроблено { $count } цитування
 }
 found-made-undo = Ctrl+Z повертає їх назад, одним кроком.
-found-library-failed = Не вдалося звернутися до бібліотеки.
+found-library-failed = Не вдалося переглянути ваші джерела.
 found-nothing = Нема чого переглядати
-found-nothing-looked = У цій мапі не лишилося жодного знайденого цитування, і ніщо в ній не схоже на цитування.
-found-nothing-looked-more = У цій мапі не лишилося жодного знайденого цитування, і ніщо в ній не схоже на цитування. Вище можна вказати, що ще вважати цитуваннями.
-found-nothing-not-looked = У цій мапі не лишилося жодного знайденого цитування. Текст, що лише схожий на цитування, шукається, коли ви вкажете вище, що вважати цитуванням: дужки з роком усередині або примітки.
-found-list-label = Що є переглянути
+found-nothing-looked = У тексті, що зараз видно, не лишилося жодного непривʼязаного цитування, навіть такого, що лише схоже на цитування.
+found-nothing-looked-more = У тексті, що зараз видно, не лишилося жодного непривʼязаного цитування, навіть такого, що лише схоже на цитування. Вище можна вказати, що ще вважати цитуваннями.
+found-nothing-not-looked = У тексті, що зараз видно, не лишилося ні цитувань, зроблених програмою, ні тегів. Текст, що лише схожий на цитування, шукається, коли ви вкажете вище, що вважати цитуванням: дужки з роком усередині або примітки.
+found-list-label = Непривʼязані цитування
 found-untitled = Без назви
 found-in-a-note = У примітці
 # The element of the document a citation stands in.
@@ -49,17 +49,17 @@ found-make = Зробити цитуванням
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = У бібліотеці воно є напевно
-found-sure-likely = У бібліотеці є те, що, ймовірно, є ним
-found-sure-possible = У бібліотеці є те, що може бути ним
-found-sure-none = Якась його праця ще не має джерела
+found-sure-certain = Певний збіг
+found-sure-likely = Імовірний збіг
+found-sure-possible = Можливий збіг
+found-sure-none = Збігу немає
 
 ## By what a citation was found.
 
 found-by-zotero = Зроблено Zotero
-found-by-mendeley = Зроблено Mendeley або програмою, що пише так само
-found-by-key = Тег, що називає джерело
-found-by-form = Узято за цитування з вигляду
+found-by-mendeley = Mendeley
+found-by-key = Ключ цитування
+found-by-form = Схоже на цитування
 
 ## The citation that is to be made.
 
@@ -95,7 +95,7 @@ found-note-holds = Примітка містить { $what ->
         [hard_break] другий рядок
        *[other] щось, що не є текстом
     }, чого слова перед працею й після неї вмістити не можуть.
-found-note-another = Примітка містить ще одне знайдене цитування, яке загубилося б у словах після цього.
+found-note-another = Примітка містить ще одне непривʼязане цитування, яке загубилося б у словах після цього.
 
 ## Why what was asked could not be done.
 
@@ -109,9 +109,9 @@ found-trouble-cannot = Зробити з нього цитування тут н
 found-people-two = { $first } і { $second }
 found-people-more = { $first } та ін.
 found-work-a-work = Праця
-found-work-looking = { $work } шукається у вашій бібліотеці…
-found-work-no-tag = { $work } — тег, якого не має жодне джерело вашої бібліотеки.
-found-work-not-found = { $work } не знайдено у вашій бібліотеці.
+found-work-looking = { $work } шукається серед ваших джерел…
+found-work-no-tag = { $work } — тег, якого не має жодне з ваших джерел.
+found-work-not-found = { $work } не знайдено серед ваших джерел.
 found-work-chosen = Вибрано вами
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Як ви вибрали для тієї самої праці
@@ -120,11 +120,14 @@ found-work-likely = Імовірно
 found-work-possible = Можливо
 # What the text says the work is.
 found-work-for = для «{ $work }»
-found-work-others = Інші джерела, якими вона може бути
+found-work-others = Інші збіги
 found-work-or = Або
 found-work-may-be = Це може бути
 found-work-another = Інше…
 found-work-find = Знайти…
-found-work-add = Додати до бібліотеки
+found-work-add = Додати до ваших джерел
 
 ## Fewer words, stage 2 (agent "chrome")
+
+# Over the switches of what is taken for citations in plain text.
+found-plain-text = Цитування в простому тексті
