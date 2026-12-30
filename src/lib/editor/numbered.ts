@@ -19,6 +19,7 @@ import type { NumberAt } from '$lib/project/model/numberings';
 import { sameWay } from '$lib/project/model/spots';
 import { withinLines } from './base/changes';
 import { paragraphsIn } from './base/commands';
+import { isOfSign } from './base/dragged';
 import { lineAtPos } from './base/keys';
 import { farInto, paragraphsHere, placesIn, spotAt, type ParagraphHere } from './base/places';
 import { linesOfNode, marksAnything } from './base/shape';
@@ -78,7 +79,7 @@ function drawnOf(doc: Node, along: NumbersAlong | undefined): Drawn {
             side: ORDER[stands],
             key: `number:${lookOf(number, stands)}`,
             ignoreSelection: true,
-            stopEvent: () => true,
+            stopEvent: isOfSign,
           },
         ),
       );

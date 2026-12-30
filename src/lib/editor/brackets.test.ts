@@ -2,6 +2,7 @@ import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { languageOverRun, runFrom, runLanguage, runToText, selectRun } from './brackets';
 import { menuState } from '$lib/ui/menu.svelte';
+import { isOfSign } from './base/dragged';
 import { runsIn } from './base/shape';
 import { editorOf, shapeOf, text } from './testing';
 import { KINDS } from '$lib/document/typed';
@@ -133,6 +134,20 @@ describe('the name of a run', () => {
     expect(labels).toEqual(['Language', 'Select these paragraphs', 'Make it text']);
     expect(v.state.selection.from).toBe(from);
     menuState.close();
+  });
+
+  it('takes no drop to itself: what is dragged over it is the text’s, and a press on it is its own', () => {
+    const v = at(['text: a']);
+    const name = v.dom.querySelector('.run-label')!;
+    const taken = (type: string) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      name.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    // The editor says so that something can be dropped there.
+    expect(taken('dragenter')).toBe(true);
+    expect(isOfSign(new Event('drop'))).toBe(false);
+    expect(isOfSign(new Event('click'))).toBe(true);
   });
 
   it('has a menu at text as at the others, in which it cannot be made text', () => {

@@ -63,6 +63,12 @@ let begunIn: EditorView | null = null;
 export const isCopied = (event: DragEvent) =>
   /Mac/.test(navigator.platform) ? event.altKey : event.ctrlKey;
 
+/**
+ * Whether what happens on a sign that is drawn in a text, as the name of a kind or a number, is the sign's own and no
+ * business of the editor's: all but what is dragged over it and dropped on it, which is for the text that it stands in.
+ */
+export const isOfSign = (event: Event) => !/^(drag|drop)/.test(event.type);
+
 /** What stands in a piece of a text: its words, and what else there is by its name. */
 function contentOf({ content }: Slice): string {
   let words = '';

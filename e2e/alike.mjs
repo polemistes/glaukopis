@@ -18,6 +18,7 @@ import {
   drawn,
   letGo,
   maps,
+  placeSaid,
   remade,
   scroller,
   takenNow,
@@ -745,6 +746,7 @@ try {
   await take(words);
   await quietly(Key.Control, 'c');
   await broughtIn(app, 'The Land', join(desk, 'land.md'));
+  await placeSaid(app);
   await click(app, await at(1, 5, 5));
   await keys(Key.Control, 'v');
   check(

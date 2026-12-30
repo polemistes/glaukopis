@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, sleep } from './harness.mjs';
-import { broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, click, clickInto, drawn, letGo, maps, placeSaid, pointer, remade, says, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -95,6 +95,7 @@ const count = () => app.exec(`return window.__glaukopisPages.stamps().length`);
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
+  await placeSaid(app);
 
   // ==== what it reaches is named, and a narrower choice takes nothing away ====
   await clickInto(app, await wordAt(app, 'Bear3'));

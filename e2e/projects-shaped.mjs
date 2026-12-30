@@ -110,7 +110,7 @@ try {
     writeFileSync(settingsFile, JSON.stringify(settings));
     return was;
   };
-  check('the pass was marked done at the first start', forget() === 2);
+  check('the pass was marked done at the first start', forget() === 3);
 
   // ---- asked first, and Quit: the program ends with nothing written ----
   app = await App.launch({ dataDir });

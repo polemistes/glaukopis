@@ -31,6 +31,7 @@ import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
 import { withinLines } from './base/changes';
+import { isOfSign } from './base/dragged';
 import { spotAt } from './base/places';
 import { eachHolder, runsIn, type Run } from './base/shape';
 import { hooksOf } from './base/ui.svelte';
@@ -226,7 +227,7 @@ function names(state: EditorState, name: (kind: string) => string): DecorationSe
               if (pos === undefined || !view.editable) return;
               runMenu(view, view.state.doc.resolve(pos).before(), el);
             }),
-          { side: -3, key: `run-name:${words}`, ignoreSelection: true, stopEvent: () => true },
+          { side: -3, key: `run-name:${words}`, ignoreSelection: true, stopEvent: isOfSign },
         ),
       );
     }
