@@ -3465,7 +3465,8 @@ chosen for the document yourself stays (see *The reference style*).
 
 Choose another document type, and what you have adjusted for the whole document
 goes, since it was changed in the design of the type you leave. You are told what
-it is first, and can let it be. A kind of paragraph or of words that the new type
+it is first, and can let it be; and what you have changed or put among what that type brought is listed there, to be kept or not
+(see *What a box contains*). A kind of paragraph or of words that the new type
 does not have stays in the document as it was, a kind of your own too; one that both
 have is as the new type has it. What you have adjusted in one element or at one
 place stays. Where some of that is of something the new type does not have, such as
@@ -3634,14 +3635,16 @@ have: the levels of the document, and under **Parts that come with it** its othe
 parts, each with a check, in the order they stand; those that the document's type
 has and the document has not are there unchecked. Who chooses the type has the
 checked parts under *Other parts* in **Levels**, with **Add**. Under **Numbering** are the numberings of the document, each with a
-check: those that are checked are the type's from then on. It saves besides
+check: those that are checked are the type's from then on. Under **Elements in boxes** are the elements that its boxes show on
+all pages and that are not the type's yet, each with a check, which is on from the start where the element is **Only in
+boxes**. Those that are checked are moved into the element of the type, which is made where there is none, and are the type's from
+then on; the box of another waits for an element in the type, and shows what it did in this document. It saves besides
 what the document requires, its reference style, its pages as they are with all
 you have changed on them for the whole document, those you have laid one by one too, its
 choices, what each level does, what its captions begin with, what its bibliography and its
 notes are called, your own kinds of paragraph and of words, what is said of the keys and the
 menu of the kinds, and the fonts it carries that its
-pages are set in. The elements that its boxes show and that are there for them, under the element of its type or where new texts
-go, go with it, with the images in them; a box that shows an element which stands elsewhere waits for one in the type. What
+pages are set in. The elements of the type go with it, with the images in them. What
 follows the text, as a box drawn beside it, and what you have adjusted at one place or
 within one element stay the document's own, and go into no type. The document then has the new type, and its pages are as they were. A name that one
 of your own types has asks whether that one is replaced; documents that have it

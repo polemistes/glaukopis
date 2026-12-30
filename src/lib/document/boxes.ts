@@ -215,13 +215,15 @@ export function elementOf(
   id: string,
   name: string,
   was?: ElementOfType,
+  /** Elements that the type brings by themselves, and that are not taken with what they stand under. */
+  apart: ReadonlySet<string> = new Set(),
 ): ElementOfType {
   const { language } = project.documentOf(at).settings;
   const title = project.node(id)?.title ?? '';
   const blocks = structuredClone(project.blocksOf(id));
-  const under = (project.tree().children.get(id) ?? []).map((child) =>
-    elementOf(project, at, child, ''),
-  );
+  const under = (project.tree().children.get(id) ?? [])
+    .filter((child) => !apart.has(child))
+    .map((child) => elementOf(project, at, child, '', undefined, apart));
   return {
     id: name,
     name: was && calledIn(language, was.name) === title ? was.name : title,
@@ -333,7 +335,7 @@ export function ownInType(
   return [...(isWritten ? [holds] : []), ...(children.get(holds) ?? []).filter(stays)];
 }
 
-/** Has elements stand under another, after those that are there, as part of a change. What a type gave is the writer's own from then on. */
+/** Has elements stand under another, after those that are there, as part of a change. */
 function putUnder(project: Project, ids: readonly string[], under: string) {
   const siblings = childrenOf(project, under).filter((id) => !ids.includes(id));
   for (const id of ids) {
@@ -342,8 +344,25 @@ function putUnder(project: Project, ids: readonly string[], under: string) {
     siblings.push(id);
     node.set('parent', under);
     node.set('order', order);
-    for (const fact of OF_THE_TYPESET) node.delete(fact);
   }
+}
+
+/**
+ * Has elements be the type's from then on, as part of the change that has a document hold a type that was saved of it: they are
+ * put into the element of the type, which is made where there is none. That is called as the type is, where it was called as
+ * the one that the document had.
+ */
+export function putIntoType(
+  project: Project,
+  at: string,
+  held: HeldType,
+  ids: readonly string[],
+  was?: HeldType | null,
+) {
+  const there = project.ofTypeIn(at);
+  if (there && was && project.node(there)?.title === calledAs(was))
+    project.setTitle(there, calledAs(held));
+  if (ids.length) putUnder(project, ids, ofTypeMade(project, at, held));
 }
 
 /**
@@ -404,6 +423,9 @@ export function takeBrought(
       if (said && project.pathTo(said).includes(holds!))
         project.yNodes.get(at)?.delete('newTextsIn');
       putUnder(project, stays, placeForNew(project, at, keep?.place));
+      // What a type gave is the writer's own from then on.
+      for (const id of stays)
+        for (const fact of OF_THE_TYPESET) project.yNodes.get(id)?.delete(fact);
     }
     // What went elsewhere with all under it is no more under what goes.
     const isKept = (id: string) =>

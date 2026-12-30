@@ -115,6 +115,7 @@ const { changedOption } = await import('./choices');
 const { choicesOf, designNow, newChoice, newOption, sayChoice } = await import('./held-choices');
 const {
   documentAsType,
+  elementsOffered,
   ownTypeOf,
   partsForType,
   renameOwnType,
@@ -304,7 +305,22 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
       'pages/text/boxes/image': { carries: { figure: 'in-the-text' } },
     });
     const before = designOf(p, PROJECT);
+    // What is offered are those that the type has not: a chapter that a box shows is not there for boxes.
+    expect(elementsOffered(p, PROJECT)).toEqual([
+      { id: chapter, isForBoxes: false },
+      { id: owl, isForBoxes: true },
+    ]);
     const id = await saveOwnType(p, PROJECT, 'Owls');
+    // They are the type's from then on, in its element, which is called as the type is.
+    const holds = p.ofTypeIn(PROJECT)!;
+    expect(p.node(holds)!.title).toBe('Owls');
+    expect(
+      p
+        .tree()
+        .children.get(holds)!
+        .map((of) => p.node(of)!.title),
+    ).toEqual(['Page number', 'Owl']);
+    expect(elementsOffered(p, PROJECT)).toEqual([{ id: chapter, isForBoxes: false }]);
 
     const { elements, design } = core.types[id];
     // What an option of it shows comes along too.
@@ -371,6 +387,34 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     expect(boxes([...choicesOf(p, PROJECT)])).toMatchObject({
       pages: { text: { boxes: { b: { carries: { element: chapter } } } } },
     });
+  });
+
+  it('takes those of its elements that the writer ticks, of a document whose type brings none', async () => {
+    const { p } = await aManuscript();
+    const [owl, wings] = ['Owl', 'Its wings'].map((name) => newForBox(p, PROJECT, { name }));
+    p.move([wings], owl);
+    const chapter = p.addChild(PROJECT, { title: 'One' })!;
+    for (const [name, element] of Object.entries({ owl, wings, chapter }))
+      p.sayDesign(PROJECT, { [`pages/text/boxes/${name}`]: { carries: { element } } });
+    expect(p.ofTypeIn(PROJECT)).toBeNull();
+    const ticked = [wings, chapter];
+    const id = await saveOwnType(p, PROJECT, 'Owls', undefined, undefined, '', [], ticked);
+    expect(core.types[id].elements).toMatchObject([{ name: 'Its wings' }, { name: 'One' }]);
+    const boxes = (core.types[id].design!.pages as Record<string, { boxes: object }>).text.boxes;
+    expect(boxes).toMatchObject({
+      ...{ owl: { carries: { element: '' } }, wings: { carries: { element: wings } } },
+      chapter: { carries: { element: chapter } },
+    });
+    // The element of the type is made for them, and the box of the other shows what it did in this document.
+    const holds = p.ofTypeIn(PROJECT)!;
+    expect(p.node(holds)).toMatchObject({ title: 'Owls', onlyInBoxes: true, collapsed: true });
+    expect(p.tree().children.get(holds)).toEqual([wings, chapter]);
+    expect(designNow(p, PROJECT)).toMatchObject({
+      pages: { text: { boxes: { owl: { carries: { element: owl } } } } },
+    });
+    // Another type takes them away again where the writer has not changed them, and undo brings all back.
+    p.undo();
+    expect([p.ofTypeIn(PROJECT), p.tree().parent.get(chapter)]).toEqual([null, PROJECT]);
   });
 
   it('has the fonts for single scripts, and brings them with their files', async () => {

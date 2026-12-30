@@ -299,6 +299,7 @@
     parts: PartsOfType,
     description: string,
     numberings: readonly string[],
+    elements: readonly string[],
   ): Promise<string | null> {
     const other = ownTypeNamed(name);
     if (other) {
@@ -311,7 +312,8 @@
     }
     let id: string;
     try {
-      id = await saveOwnType(project, holder, name, other?.id, parts, description, numberings);
+      const with_ = [parts, description, numberings, elements] as const;
+      id = await saveOwnType(project, holder, name, other?.id, ...with_);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
       return '';

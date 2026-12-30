@@ -14,8 +14,8 @@
  * their keys, with all that the document says otherwise laid in by the core and
  * with its row of pages, those laid by hand among them, without what is said
  * within one element or follows the text; the numberings of its topmost element
- * that the writer ticks, which its design has from then on; the elements that are there for its boxes and that these
- * boxes show, with the images in them; the writer's own kinds of paragraph and
+ * that the writer ticks, which its design has from then on; the elements in the element of its type (`boxes.ts`) that its
+ * boxes show, and those of the others that the writer ticks, which are the type's from then on, with the images in them; the writer's own kinds of paragraph and
  * of words; and the fonts it carries that the design, an option of its choices or those kinds name, by
  * their hashes.
  */
@@ -38,8 +38,9 @@ import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
 import { documentWord } from '$lib/i18n';
 import { partOf } from '$lib/project/model/parts';
 import { subtree } from '$lib/project/model/tree';
-import { elementOf, newTextsIn } from './boxes';
+import { elementOf, putIntoType } from './boxes';
 import { optionDesigns, savedChoices } from './choices';
+import { choicesOf, designNow } from './held-choices';
 import { asStep } from '$lib/project/model/design-paths';
 import { levelsAt } from './levels';
 import { designOf } from './designs';
@@ -55,7 +56,7 @@ export interface OfDocument {
   style: string;
   /** Its design whole, as a type holds it. */
   design: Design;
-  /** The elements that are there for its boxes and that these show, and those of the options of its choices. */
+  /** The elements of its type that its boxes show, and those of the options of its choices; and what of the others is to be the type's. */
   elements: ElementOfType[];
   /** Its choices, whose boxes show those too. */
   choices: Choice[];
@@ -266,23 +267,28 @@ function* carryingIn(design: Design): Generator<{ path: string; box: Record<stri
 
 /**
  * The elements that the boxes of a design show, for a type to bring: those in
- * the element of its type, and those that are where new texts go, each by the name that the design has for it. A box
+ * the element of its type, and those `taken` besides, each by the name that the design has for it. A box
  * that shows an element which stands elsewhere, or an image in the text, is
  * for the writer of the next document to fill: it waits for one in the type,
  * and what it showed is said by this document alone (`kept`).
  */
-function elementsForType(project: Project, at: string, type: Template, whole: Design) {
+function elementsForType(
+  project: Project,
+  at: string,
+  type: Template,
+  whole: Design,
+  taken: ReadonlySet<string>,
+) {
   const design = structuredClone(whole);
   const given = project.givenIn(at);
-  const holders = [project.ofTypeIn(at), newTextsIn(project, at)];
+  const holds = project.ofTypeIn(at);
   const kept: DesignChanges = {};
   const elements = new Map<string, ElementOfType>();
   const ofType = (name: string) => type.elements?.find((one) => one.id === name);
-  const isInBoxes = (id: string) =>
-    project
-      .pathTo(id)
-      .slice(0, -1)
-      .some((one) => holders.includes(one));
+  const isTaken = (id: string) =>
+    taken.has(id) || (!!holds && id !== holds && project.pathTo(id).includes(holds));
+  const elementNow = (id: string, name: string) =>
+    elementOf(project, at, id, name, ofType(name), taken);
   for (const { path, box } of carryingIn(design)) {
     const { element, figure } = box.carries as { element?: unknown; figure?: unknown };
     if (typeof figure === 'string' && figure) {
@@ -291,7 +297,7 @@ function elementsForType(project: Project, at: string, type: Template, whole: De
     }
     if (typeof element !== 'string' || !element || elements.has(element)) continue;
     const id = given.get(element) ?? element;
-    if (isInBoxes(id)) elements.set(element, elementOf(project, at, id, element, ofType(element)));
+    if (isTaken(id)) elements.set(element, elementNow(id, element));
     else {
       kept[path] = box.carries;
       box.carries = { element: '' };
@@ -301,8 +307,8 @@ function elementsForType(project: Project, at: string, type: Template, whole: De
   const choices = savedChoices(structuredClone(type.choices ?? []));
   for (const name of namedInBoxes(type.choices))
     if (!elements.has(name)) {
-      const id = given.get(name) ?? (isInBoxes(name) ? name : undefined);
-      const one = id ? elementOf(project, at, id, name, ofType(name)) : ofType(name);
+      const id = given.get(name) ?? (isTaken(name) ? name : undefined);
+      const one = id ? elementNow(id, name) : ofType(name);
       if (one) elements.set(name, one);
     }
   for (const option of choices.flatMap((choice) => choice.options)) {
@@ -340,8 +346,39 @@ function bibliographyOf(project: Project, at: string, type: Template): string | 
 }
 const BIBLIOGRAPHY = 'Bibliography';
 
-/** What is saved of the document of an element as a type, as it is now. */
-export async function documentAsType(project: Project, at: string): Promise<OfDocument> {
+/** An element that a type of one's own may be saved with: what a box for the whole document shows, and is not the type's yet. */
+export interface ElementOffered {
+  id: string;
+  /** Whether it is there for boxes alone, being *Only in boxes* or under such: a chapter that a box shows is not. */
+  isForBoxes: boolean;
+}
+
+/** The elements that the boxes for the whole document show, and those of the options of its choices, but for those that its type has already, in the order of the tree. */
+export function elementsOffered(project: Project, at: string): ElementOffered[] {
+  const named = new Set(namedInBoxes(choicesOf(project, at)));
+  for (const { box } of carryingIn(designNow(project, at) as Design)) {
+    const { element } = box.carries as { element?: unknown };
+    if (typeof element === 'string') named.add(element);
+  }
+  const holds = project.ofTypeIn(at);
+  return project.tree(at).sequence.flatMap((id) => {
+    const way = project.pathTo(id);
+    if (id === at || !named.has(id) || (!!holds && way.includes(holds))) return [];
+    const over = way.slice(way.indexOf(at) + 1);
+    return [{ id, isForBoxes: over.some((one) => !!project.node(one)?.onlyInBoxes) }];
+  });
+}
+
+/** Those of them that a type is saved with where nothing else is said. */
+const elementsUsual = (project: Project, at: string): string[] =>
+  elementsOffered(project, at).flatMap(({ id, isForBoxes }) => (isForBoxes ? [id] : []));
+
+/** What is saved of the document of an element as a type, as it is now: with those of its elements that are to be the type's from then on. */
+export async function documentAsType(
+  project: Project,
+  at: string,
+  taken: readonly string[] = elementsUsual(project, at),
+): Promise<OfDocument> {
   const type = await templateUsed(project, at);
   const { style } = await documents.choiceRead(project, at);
   const { design, changes } = designOf(project, at);
@@ -351,7 +388,7 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   const named = new Set<string>();
   textsIn([made.design, optionDesigns(type.choices), numberings], named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
-  const of = elementsForType(project, at, type, made.design);
+  const of = elementsForType(project, at, type, made.design, new Set(taken));
   const bibliography = bibliographyOf(project, at, type);
   return {
     type,
@@ -381,7 +418,7 @@ export function ownTypeNamed(name: string) {
  * otherwise than its design is said twice: the design it held, with all that
  * was said otherwise laid in, is the type's now, and the element says nothing
  * otherwise but what is of its own pages alone (`kept`). So its numberings that the
- * type has are the type's, and no more its own. What was said by the
+ * type has are the type's, and no more its own, and so are the elements that it is saved with. What was said by the
  * elements over it stays with them, for the rest of their document. Gives the
  * id of the type.
  */
@@ -393,8 +430,10 @@ export async function saveOwnType(
   parts?: PartsOfType,
   description?: string,
   numberings?: readonly string[],
+  elements: readonly string[] = elementsUsual(project, at),
 ): Promise<string> {
-  const of = await documentAsType(project, at);
+  const was = project.node(at)?.heldType;
+  const of = await documentAsType(project, at, elements);
   const made = ownTypeOf(of, name, replacing, parts, description, numberings);
   const saved = await templatesSaveOwn(made);
   await documents.reload();
@@ -415,7 +454,9 @@ export async function saveOwnType(
     // Its options go on showing what they show, also what stands elsewhere in the document.
     const choices = savedChoices(of.type.choices ?? []);
     const held = { ...type, ...(choices.length ? { choices } : {}) };
-    project.holdType(at, { type: held, design: made.design ?? of.design }, true);
+    const now = { type: held, design: made.design ?? of.design };
+    project.holdType(at, now, true);
+    putIntoType(project, at, now, elements, was);
   });
   project.checkpoint();
   return saved.id;

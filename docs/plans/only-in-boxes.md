@@ -19,6 +19,10 @@ for a box it is asked where new texts go, with *Loose elements* chosen from the 
 **Its fifth step is done** (2026-12-30): the window *Choose …?* lists what the writer has among what the type brought, under
 *Keep*, each with a tick, and asks there where it goes, where that is not said.
 
+**Its sixth step is done** (2026-12-30): a type that is saved of a document takes what is in the element of its type, and those of
+the other elements in boxes that are ticked, which are moved there. Those that are *Only in boxes*, or stand under such, are ticked
+from the start, and a chapter that a box shows is not.
+
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,
 *Only in boxes*; an element that a document type has its own elements under; and a place for what is new in a box, which

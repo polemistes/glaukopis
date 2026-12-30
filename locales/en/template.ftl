@@ -41,6 +41,8 @@ template-own-description = Description
 # with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Levels
 template-own-parts = Parts that come with it
+# Over the elements that its boxes show and that are not the type's yet, each with a check.
+template-own-elements = Elements in boxes
 template-own-pages-head = Pages
 template-own-pages = { $pages }, and the designs of its pages
 template-own-name-taken = A document type of your own has that name.

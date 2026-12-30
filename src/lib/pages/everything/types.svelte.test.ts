@@ -1038,7 +1038,8 @@ describe('a type saved of a document that was changed', () => {
       expect(now).toEqual(waits);
       const names = (p: typeof project) =>
         (p.tree(PROJECT).children.get(p.ofTypeIn(PROJECT)!) ?? []).map((of) => p.node(of)!.title);
-      expect(names(other)).toEqual([...names(project), 'Printed by']);
+      expect(names(other)).toEqual(names(project));
+      expect(names(other)).toContain('Printed by');
     },
   );
 });

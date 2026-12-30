@@ -3,7 +3,8 @@
   it, which stand where types are chosen, the levels it has, the other parts
   that come with it, each with a check, those the document has checked and in
   the order they stand, those its type has and it has not unchecked, the
-  numberings of its text, those that hold checked, and what its pages are.
+  numberings of its text, those that hold checked, the elements that its boxes show and that are not
+  the type's yet, those that are there for boxes checked, and what its pages are.
   Whoever chooses the type has these parts under Other parts with Add. Nothing
   is asked of requirements.
 -->
@@ -18,7 +19,7 @@
   import TextField from '$lib/ui/TextField.svelte';
   import { pagesBrought } from '../brings';
   import { documents } from '../documents.svelte';
-  import { numberingsForType, partsForType, type PartsOfType } from '../own-types';
+  import { elementsOffered, numberingsForType, partsForType, type PartsOfType } from '../own-types';
 
   interface Props {
     project: Project;
@@ -34,6 +35,7 @@
       parts: PartsOfType,
       description: string,
       numberings: readonly string[],
+      elements: readonly string[],
     ) => Promise<string | null>;
     onclose: () => void;
   }
@@ -60,6 +62,11 @@
   let taken = $state<Record<string, boolean>>(
     Object.fromEntries(numberings.map(({ of, holds }) => [of.id, holds])),
   );
+  // svelte-ignore state_referenced_locally
+  const elements = elementsOffered(project, at);
+  let boxed = $state<Record<string, boolean>>(
+    Object.fromEntries(elements.map(({ id, isForBoxes }) => [id, isForBoxes])),
+  );
   const pages = $derived(pagesBrought(documents.shownAt(project, at)?.pages));
 
   async function done() {
@@ -68,7 +75,8 @@
     try {
       const parts = offered.order.filter((id) => id === 'body' || checked[id]);
       const numbered = numberings.flatMap(({ of }) => (taken[of.id] ? [of.id] : []));
-      error = await ondone(value, parts, about, numbered);
+      const kept = elements.flatMap(({ id }) => (boxed[id] ? [id] : []));
+      error = await ondone(value, parts, about, numbered, kept);
       if (error === null) onclose();
     } finally {
       busy = false;
@@ -121,6 +129,19 @@
             <label data-type-numbering={of.id}>
               <input type="checkbox" bind:checked={taken[of.id]} />
               {called.get(of.id)}
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
+    {#if elements.length}
+      <section>
+        <h3>{t('template-own-elements')}</h3>
+        <div class="parts">
+          {#each elements as { id } (id)}
+            <label data-type-element={id}>
+              <input type="checkbox" bind:checked={boxed[id]} />
+              <span class="truncate">{project.node(id)?.title || t('project-untitled')}</span>
             </label>
           {/each}
         </div>
