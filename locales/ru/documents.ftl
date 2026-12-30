@@ -1,18 +1,30 @@
 # Files that are brought in, each to become a tree of elements under
 # the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
-documents-choose = Документ для загрузки
-documents-filter = Документы
+documents-choose = Файл для загрузки
+documents-filter = Текстовые файлы
 documents-filter-all = Все файлы
-documents-title-project = Проект из документа
+# Over the window, where a file is brought into an element: by its name, and where it has none.
+documents-title-into = Импорт в элемент «{ $name }»
+documents-title-element = Импорт в этот элемент
+documents-title-project = Импорт документа
 documents-reading = Чтение { $file }…
-documents-no-pandoc = Документы этого вида читает Pandoc, а он не установлен или не найден. Где он, можно указать в настройках.
+documents-no-pandoc = Файлы этого рода читает Pandoc, а он не установлен или не найден. Где он, можно указать в настройках.
 documents-unread = Не удалось прочитать файл.
 documents-title = Название
 # What a document made of a file is called when the file has no title.
 documents-untitled = Без названия
 
+# The type that a new document, or one made of a file, is to have, over the field where it is chosen; and the type that one has, first in the panel beside its pages.
+documents-type = Тип документа
+# Under it, where the type has levels: a row for each depth of headings in the file, 1 the outermost, before what those headings become, Chapter.
+documents-heading-depth = Заголовок { $depth }
+
 ## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+documents-numbers = Убрать номера ({ $count })
+# In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
+documents-numbers-no-name = без названия
 
 ## What the file holds, under the number of each.
 
@@ -35,10 +47,10 @@ documents-notes = { $count ->
    *[other] Сноски
 }
 documents-figures = { $count ->
-    [one] Рисунок
-    [few] Рисунка
-    [many] Рисунков
-   *[other] Рисунка
+    [one] Изображение
+    [few] Изображения
+    [many] Изображений
+   *[other] Изображения
 }
 documents-tables = { $count ->
     [one] Таблица
@@ -55,7 +67,7 @@ documents-equations = { $count ->
 
 ## How often the file cites works of the library, and works the library does not have.
 
-documents-cited-in-library = На работы из вашей библиотеки ссылаются { $cited ->
+documents-cited-in-library = На работы из ваших источников ссылаются { $cited ->
         [1] один раз
         [2] дважды
         [one] { $cited } раз
@@ -63,7 +75,7 @@ documents-cited-in-library = На работы из вашей библиоте�
         [many] { $cited } раз
        *[other] { $cited } раза
     }.
-documents-cited-not-in-library = На работы, которых нет в вашей библиотеке, ссылаются { $missing ->
+documents-cited-not-in-library = На работы, которых нет среди ваших источников, ссылаются { $missing ->
         [1] один раз
         [2] дважды
         [one] { $missing } раз
@@ -71,14 +83,14 @@ documents-cited-not-in-library = На работы, которых нет в в�
         [many] { $missing } раз
        *[other] { $missing } раза
     }.
-documents-cited-both = На работы из вашей библиотеки ссылаются { $cited ->
+documents-cited-both = На работы из ваших источников ссылаются { $cited ->
         [1] один раз
         [2] дважды
         [one] { $cited } раз
         [few] { $cited } раза
         [many] { $cited } раз
        *[other] { $cited } раза
-    }, на работы, которых в ней нет, — { $missing ->
+    }, на работы, которых среди них нет, — { $missing ->
         [1] один раз
         [2] дважды
         [one] { $missing } раз
@@ -96,25 +108,31 @@ documents-found = { $count ->
    *[other] Найдены { $count } ссылки.
 }
 documents-found-made = { $count ->
-    [one] Найдена { $count } ссылка, сделанная программой, которая ведёт источники.
-    [few] Найдены { $count } ссылки, все сделаны программой, которая ведёт источники.
-    [many] Найдено { $count } ссылок, все сделаны программой, которая ведёт источники.
-   *[other] Найдены { $count } ссылки, все сделаны программой, которая ведёт источники.
+    [one] Найдена { $count } ссылка, сделанная библиографическим менеджером.
+    [few] Найдены { $count } ссылки, все сделаны библиографическим менеджером.
+    [many] Найдено { $count } ссылок, все сделаны библиографическим менеджером.
+   *[other] Найдены { $count } ссылки, все сделаны библиографическим менеджером.
 }
 documents-found-some-made = { $count ->
-    [one] Найдена { $count } ссылка, { $made } из них — от программы, которая ведёт источники.
-    [few] Найдены { $count } ссылки, { $made } из них — от программы, которая ведёт источники.
-    [many] Найдено { $count } ссылок, { $made } из них — от программы, которая ведёт источники.
-   *[other] Найдены { $count } ссылки, { $made } из них — от программы, которая ведёт источники.
+    [one] Найдена { $count } ссылка, { $made } из них — от библиографического менеджера.
+    [few] Найдены { $count } ссылки, { $made } из них — от библиографического менеджера.
+    [many] Найдено { $count } ссылок, { $made } из них — от библиографического менеджера.
+   *[other] Найдены { $count } ссылки, { $made } из них — от библиографического менеджера.
 }
-documents-at-once = Сразу сделать ссылками те, что сделаны Zotero на работы из вашей библиотеки
-documents-go-through-project = Разобрать ссылки, когда проект будет создан
+documents-at-once = Преобразовать ссылки Zotero на работы из ваших источников
+documents-go-through-element = Разобрать ссылки, когда файл будет загружен
+documents-go-through-project = Разобрать ссылки, когда документ будет создан
 
 ## Making the elements.
 
 # Over what the one who brings the file in should know of it.
-documents-to-know = Стоит знать
-documents-making = Создание карты…
-documents-make-project = Создать проект
+documents-to-know = Замечания
+documents-making = Загрузка файла…
+documents-make-element = Импортировать
+documents-make-project = Создать документ
+documents-failed = Не удалось загрузить файл.
 
 ## What an element inherits as a document
+
+# Under a setting an element does not make, which it takes from the element named, over it.
+documents-inherited-from = Из элемента «{ $name }»

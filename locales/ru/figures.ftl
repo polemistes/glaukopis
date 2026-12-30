@@ -120,7 +120,7 @@ figures-form-equation = Номер, как он стоит у уравнения
 figures-form-its-number = Его номер
 figures-form-its-name = Его название
 # Of a figure, a table, an equation and a part: the number of the page that it stands on.
-figures-form-page = Номер её страницы
+figures-form-page = Номер страницы
 # Seen in the text where that number is to be printed, since the text has no pages. $what: "Figure 2", or the name of a part.
 figures-page-of = страница: { $what }
 # The same of words in a text that are made a target.
