@@ -432,18 +432,20 @@ library-import-kinds = Источники читаются из файлов .bi
 library-filter-bib = BibLaTeX и BibTeX
 library-filter-all = Все файлы
 library-files-read-failed = { $count ->
-    [one] Не удалось прочитать файл
-    [few] Не удалось прочитать файлы
-    [many] Не удалось прочитать файлы
-   *[other] Не удалось прочитать файлы
+    [1] Не удалось прочитать файл
+    [one] Не удалось прочитать файлы ({ $count })
+    [few] Не удалось прочитать файлы ({ $count })
+    [many] Не удалось прочитать файлы ({ $count })
+   *[other] Не удалось прочитать файлы ({ $count })
 }
 library-text-read-failed = Не удалось прочитать текст
 library-add-pdfs-title = Добавить файлы PDF
 library-pdfs-working = { $count ->
-    [one] Выясняется, что это за файл…
-    [few] Выясняется, что это за { $count } файла…
-    [many] Выясняется, что это за { $count } файлов…
-   *[other] Выясняется, что это за { $count } файла…
+    [1] Выясняется, что это за файл…
+    [one] Выясняется, что это за файлы ({ $count })…
+    [few] Выясняется, что это за файлы ({ $count })…
+    [many] Выясняется, что это за файлы ({ $count })…
+   *[other] Выясняется, что это за файлы ({ $count })…
 }
 # While PDF files are found out about, one after another.
 library-pdfs-progress = { $done } из { $count }: { $name }
@@ -526,19 +528,19 @@ library-pane-attach = Вложить
 library-pane-attach-title = Вложить файлы
 library-pane-attach-failed = Не удалось вложить файл
 library-pane-attach-many-title = { $count ->
-    [one] Приложить { $count } файл к источнику «{ $title }»?
-    [few] Приложить { $count } файла к источнику «{ $title }»?
-    [many] Приложить { $count } файлов к источнику «{ $title }»?
-   *[other] Приложить { $count } файла к источнику «{ $title }»?
+    [one] Вложить { $count } файл в источник «{ $title }»?
+    [few] Вложить { $count } файла в источник «{ $title }»?
+    [many] Вложить { $count } файлов в источник «{ $title }»?
+   *[other] Вложить { $count } файла в источник «{ $title }»?
 }
 library-pane-attach-many-message = Каждый становится файлом этого источника. Чтобы отнести много файлов каждый к своему источнику, разберите их среди файлов.
 library-pane-attach-many = { $count ->
-    [one] Приложить { $count } файл
-    [few] Приложить { $count } файла
-    [many] Приложить { $count } файлов
-   *[other] Приложить { $count } файла
+    [one] Вложить { $count } файл
+    [few] Вложить { $count } файла
+    [many] Вложить { $count } файлов
+   *[other] Вложить { $count } файла
 }
-library-pane-add-files = Добавить из файлов…
+library-pane-add-files = Добавить из «Файлов»…
 library-pane-add-files-title = Добавить файлы к источнику «{ $title }»
 library-pane-unassign-all = Убрать все { $count } из этого источника
 library-pane-unassign-all-title = { $count ->

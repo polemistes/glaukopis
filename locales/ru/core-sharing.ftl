@@ -78,4 +78,4 @@ core-sharing-font-not-fetched = Не удалось получить шрифт 
 ## Publishing and joining.
 
 core-sharing-shared-already = Документ уже открыт другим.
-core-sharing-own-code = Код — для проекта «{ $name }», который открыт с этого компьютера: он у вас уже есть.
+core-sharing-own-code = Код — для документа «{ $name }», который открыт с этого компьютера: он у вас уже есть.

@@ -4,8 +4,8 @@
 review-title = Изменения
 review-since-last = С вашей последней проверки
 review-since-beginning = С начала истории
-review-since-session = С тех пор, как { $who } начал(а), { $when }
-review-since-named = С «{ $name }»
+review-since-session = С начала сеанса: { $who }, { $when }
+review-since-named = С момента «{ $name }»
 # When the moment compared with was, under what it is.
 review-since-when = С { $when }
 # Mends a review that has gone wrong: what was accepted since the moment

@@ -3,9 +3,9 @@
 # The name of an exported file, where the element has no name.
 export-file-name = документ
 export-title = Экспорт
-export-kind = Вид файла
+export-kind = Тип файла
 export-pdf-about = Так, как печатается
-export-docx-about = То, что просят большинство издательств и журналов
+export-docx-about = То, о чём просит большинство издательств и журналов
 export-odt-about = Для LibreOffice Writer и других
 export-latex-about = Для набора в LuaLaTeX или XeLaTeX
 export-markdown-about = Простой текст, ссылки — ключами
@@ -14,7 +14,7 @@ export-html-about = Один файл, для чтения в браузере
 export-epub = Электронная книга
 export-epub-about = EPUB, для читалок и приложений для чтения; текст набирает читалка
 export-biblatex = Оставить ссылки командами BibLaTeX
-export-biblatex-hint = Источники записываются в файл .bib рядом с документом. Стилем цитирования тогда служит ближайший к выбранному стиль BibLaTeX.
+export-biblatex-hint = Источники записываются в файл .bib рядом с этим файлом. Стилем цитирования тогда служит ближайший к выбранному стиль BibLaTeX.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -69,8 +69,8 @@ export-set-name = Название
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Экспортировать как { $kind }
 export-run = Экспортировать…
-export-working = Создание документа…
-export-failed = Не удалось создать документ.
+export-working = Создание файла…
+export-failed = Не удалось создать файл.
 export-stop = Остановить
 export-stopped = Создание остановлено. Файл не записан.
 # Under the name of the file that was made: another file made with it.
@@ -140,10 +140,8 @@ export-lacks-looking = Просмотр страниц…
 export-lacks-failed = Не удалось просмотреть страницы.
 # What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
 export-lack-pages = { $count ->
-    [one] { $count ->
-        [1] Страница { $pages }
-       *[other] Страницы { $pages }
-    }
+    [1] Страница { $pages }
+    [one] Страницы { $pages }
     [few] Страницы { $pages }
     [many] Страницы { $pages }
    *[other] Страницы { $pages }

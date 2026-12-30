@@ -636,11 +636,11 @@ pages-told-later = Изображению или таблице, стоящим 
 pages-told-end = На этой странице, последней перед новой, осталось слишком мало строк.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
-    [table] Этой таблице
-    [picture] Этому изображению
-    [formula] Этому уравнению
-   *[text] Этому тексту
-} нет места ни на одной странице: нижний край выходит за низ страницы.
+    [table] Этой таблице нет места ни на одной странице, и она
+    [picture] Этому изображению нет места ни на одной странице, и оно
+    [formula] Этому уравнению нет места ни на одной странице, и оно
+   *[text] Этому тексту нет места ни на одной странице, и он
+} выходит за нижний край страницы.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
 pages-told-past-turned = Заголовок и первая строка этой таблицы, повёрнутой набок, выше, чем ширина страницы, и выходят за её боковой край.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.

@@ -49,7 +49,7 @@ core-import-zotero-alone = { $count ->
    *[other] { $count } файла и заметки в Zotero не относятся ни к какому источнику и пропущены.
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
-core-import-zotero-not-a-field = Zotero называет { $name } как { $role }, а для этого в BibLaTeX нет поля. Имя пропущено.
+core-import-zotero-not-a-field = В Zotero у { $name } роль «{ $role }», а для неё в BibLaTeX нет поля. Имя пропущено.
 core-import-zotero-collaborator = В Zotero у { $name } роль «{ $role }», а для неё в BibLaTeX нет поля. Имя помещено среди участников, а роль не сохранена.
 core-import-zotero-collaborator-unnamed = В Zotero у { $name } роль без названия, а для такой в BibLaTeX нет поля. Имя помещено среди участников.
 core-import-zotero-left-out = У поля Zotero «{ $field }» нет соответствия в BibLaTeX, и оно пропущено: { $value }
@@ -118,6 +118,7 @@ core-import-document-notebook = блокнот Jupyter
 core-import-document-found = { $count ->
     [one] { $made ->
         [all] Найдена { $count } ссылка, ещё не связанная ни с одним из ваших источников; её сделал библиографический менеджер. Она стоит как текст, которым была записана; её можно разобрать, когда файл будет загружен, и позже.
+        [some] Найдена { $count } ссылка, ещё не связанная с вашими источниками; { $some } из них сделал библиографический менеджер. Они стоят как текст, которым были записаны; их можно разобрать, когда файл будет загружен, и позже.
        *[none] Найдена { $count } ссылка, ещё не связанная ни с одним из ваших источников. Она стоит как текст, которым была записана; её можно разобрать, когда файл будет загружен, и позже.
     }
     [few] { $made ->

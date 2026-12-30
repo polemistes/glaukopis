@@ -18,7 +18,7 @@ diagram-zoom-out = Уменьшить
 diagram-zoom-in = Увеличить
 diagram-actual-size = Настоящий размер
 # How large the diagram is shown, in hundredths of its size.
-diagram-zoom = { $percent }%
+diagram-zoom = { $percent } %
 
 ## Copying and pasting elements.
 

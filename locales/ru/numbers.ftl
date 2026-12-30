@@ -4,10 +4,8 @@
 number-number = Номер
 # In the right-click menu of the text: what can be done with the numbers of the lines there.
 number-this = { $count ->
-    [one] { $count ->
-        [1] Этот номер
-       *[other] Эти номера
-    }
+    [1] Этот номер
+    [one] Эти номера
     [few] Эти номера
     [many] Эти номера
    *[other] Эти номера

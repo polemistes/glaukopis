@@ -81,7 +81,7 @@ sharing-used = { $count ->
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
 # of which this is the first. "join" is the name of the button that joins a shared document.
-sharing-invitation = Присоединяйтесь к «{ $project }» в Glaukopis: выберите «{ $join }» и введите
+sharing-invitation = Присоединяйтесь к документу «{ $project }» в Glaukopis: выберите «{ $join }» и введите
 sharing-invitation-server = Сервер: { $server }
 sharing-invitation-code = Код: { $code }
 sharing-copied = Приглашение скопировано
@@ -102,11 +102,11 @@ sharing-here = Сейчас здесь
 sharing-not-here = Сейчас не здесь
 # "ago" is how long ago it was: "3 hours ago", "yesterday".
 sharing-last-here = В последний раз здесь { $ago }
-sharing-remove-member = Убрать { $name }
+sharing-remove-member = Убрать участника { $name }
 sharing-none-joined = Пока никто не присоединился.
-sharing-remove-title = Убрать { $name }?
+sharing-remove-title = Убрать участника { $name }?
 sharing-remove-message = У { $name } документ остаётся таким, какой он сейчас, а то, что пишется после этого, туда больше не приходит.
-sharing-remove-failed = Не удалось убрать { $name }
+sharing-remove-failed = Не удалось убрать участника { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Владелец
 sharing-name-member = Участник

@@ -252,16 +252,16 @@ home-renamed = «{ $old }» теперь называется «{ $name }»
 home-project-made = Создан документ «{ $name }»
 home-folder-made = Создана папка «{ $name }»
 home-moved-many-to = { $count ->
-    [one] В папку «{ $folder }» перемещён { $count } документ или папка
-    [few] В папку «{ $folder }» перемещено { $count } документа и папки
-    [many] В папку «{ $folder }» перемещено { $count } документов и папок
-   *[other] В папку «{ $folder }» перемещено { $count } документа и папки
+    [one] Перемещено в папку «{ $folder }»: { $count }
+    [few] Перемещено в папку «{ $folder }»: { $count }
+    [many] Перемещено в папку «{ $folder }»: { $count }
+   *[other] Перемещено в папку «{ $folder }»: { $count }
 }
 home-moved-many-out = { $count ->
-    [one] Вне папок теперь { $count } документ или папка
-    [few] Вне папок теперь { $count } документа и папки
-    [many] Вне папок теперь { $count } документов и папок
-   *[other] Вне папок теперь { $count } документа и папки
+    [one] Теперь вне папок: { $count }
+    [few] Теперь вне папок: { $count }
+    [many] Теперь вне папок: { $count }
+   *[other] Теперь вне папок: { $count }
 }
 home-folder-deleted = Папка «{ $name }» удалена; то, что в ней было, поднялось выше
 home-deleted-many = { $count ->

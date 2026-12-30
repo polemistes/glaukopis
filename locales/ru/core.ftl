@@ -32,7 +32,7 @@ io-flushing = запись { $path } на диск
 io-replacing = замена { $path }
 io-backing-up = резервная копия { $path }
 io-setting-aside = откладывание { $path }
-io-storing = сохранение { $path } в хранилище
+io-storing = сохранение { $path }
 io-no-directory = у { $path } нет папки
 # $most is in megabytes.
 io-too-large = { $path } больше { $most } МБ, а это предел того, что читается

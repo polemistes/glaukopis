@@ -47,7 +47,7 @@ style-name-changed = { $name }, изменённый
 style-depth = Насколько глубоко
 style-depth-options = Частые изменения
 style-depth-parts = По частям
-style-depth-source = Исходный код
+style-depth-source = Исходный текст
 style-scope = Что изменить
 style-scope-citations = Ссылки
 style-scope-notes = Сноски
@@ -222,9 +222,9 @@ style-date-parts-full = Полностью
 
 ## The source of the style, and the sample it is tried on.
 
-style-source = Исходный код стиля
+style-source = Исходный текст стиля
 style-source-try = Испробовать
-style-source-unread = Не удалось прочитать исходный код.
+style-source-unread = Не удалось прочитать исходный текст.
 style-sample-unusable = В таком виде стиль использовать нельзя
 style-sample-failed = Не удалось испробовать стиль.
 style-sample-in-text = В тексте
@@ -241,7 +241,7 @@ style-sample-library = Показано на работах из ваших ис
 
 ## The source of a style, where it cannot be read as one.
 
-style-source-not-xml = Исходный код — неправильный XML.
+style-source-not-xml = Исходный текст — неправильный XML.
 style-source-not-style = Это не стиль: он не начинается с <style>.
 style-source-dependent = В стиле нет <citation>: он только называет другой стиль, и изменить его нельзя.
 
