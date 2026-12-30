@@ -60,8 +60,8 @@ core-import-zotero-disturbed = Zotero schreef naar zijn databank terwijl die wer
 core-import-zotero-backup-read = De databank van Zotero kon niet worden gelezen ({ $error }). In plaats daarvan is de reservekopie { $backup } gelezen: wat in Zotero is veranderd sinds die kopie werd gemaakt, ontbreekt.
 core-import-zotero-backup-read-locked = Zotero houdt zijn databank vergrendeld zolang het draait, dus de databank kon niet worden gelezen. In plaats daarvan is de reservekopie ervan, { $backup }, gelezen: wat in Zotero is gewijzigd sinds die is gemaakt, ontbreekt. Sluit Zotero en importeer opnieuw om de databank zelf te lezen.
 core-import-zotero-not-a-database = { $path } is geen databank van Zotero.
-core-import-zotero-unreadable = De databank van Zotero heeft een vorm die hier niet kan worden gelezen: { $what }. Als ze door een oude versie van Zotero is geschreven, open haar dan eenmaal in een huidige versie: dan wordt ze bijgewerkt.
-core-import-zotero-unreadable-version = De databank van Zotero heeft een vorm die hier niet kan worden gelezen (versie { $version } van de databank van Zotero): { $what }. Als ze door een oude versie van Zotero is geschreven, open haar dan eenmaal in een huidige versie: dan wordt ze bijgewerkt.
+core-import-zotero-unreadable = De databank van Zotero heeft een vorm die hier niet kan worden gelezen: { $what }. Als ze door een oude versie van Zotero is geschreven, open de databank dan eenmaal in een huidige versie: daarmee wordt ze bijgewerkt.
+core-import-zotero-unreadable-version = De databank van Zotero heeft een vorm die hier niet kan worden gelezen (versie { $version } van de databank van Zotero): { $what }. Als ze door een oude versie van Zotero is geschreven, open de databank dan eenmaal in een huidige versie: daarmee wordt ze bijgewerkt.
 core-import-zotero-no-table = de tabel ‘{ $table }’ ontbreekt
 core-import-zotero-no-column = de tabel ‘{ $table }’ heeft geen kolom ‘{ $column }’
 # What is lacking where a table is not there: one of the six below.

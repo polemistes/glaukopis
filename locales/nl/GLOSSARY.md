@@ -22,6 +22,8 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 - **Meervoudsvormen**: `one` en `other`.
 - **Samenstellingen met een naam of afkorting** krijgen een koppelteken:
   *Word-bestand*, *PDF-bestand*, *Zotero-bibliotheek*, *DOI-nummer*.
+- **Terugverwijzen naar een ding** met *die*, *ervan* of het lidwoord:
+  *het kader*, *de tekst ervan*; niet met *haar*, *het hare* of *het hunne*.
 - **Namen die het programma invult** hebben geen bekend lidwoord: schrijf er
   *per { $level }*, *het onderdeel ‘{ $part }’* of een dubbelepunt omheen,
   nooit *elke { $level }* of *deze { $name }*.
@@ -101,6 +103,7 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | loose citations | **losse verwijzingen**: in een binnengehaalde tekst herkend, maar nog niet aan een referentie gekoppeld; ze worden *tot verwijzingen gemaakt* |
 | where it came from | **herkomst** (de) van een element; de **bronnen** ervan |
 | reference manager | **referentieprogramma** (het) |
+| database | **databank** (de) |
 
 ## Wat van buiten komt
 
@@ -185,6 +188,7 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | --- | --- |
 | timeline | **tijdlijn** (de) |
 | when | **wanneer** als label; in zinnen *de tijd* van een element |
+| span (of time) | **periode** (de) |
 | comment | **opmerking** (de); een *draad* van opmerkingen wordt *afgehandeld* |
 | history, earlier versions | **geschiedenis** (de), **eerdere versies** |
 | changes / review | **wijzigingen** / **nakijken** |
