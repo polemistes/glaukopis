@@ -103,15 +103,19 @@ describe('a project of v0.3.3 on two computers, of which one converts it before 
     const count = textsOf(docOf(state)).length;
     expect(count).toBeGreaterThan(2);
     const converted = shapingOf('First', state, [])!;
-    // Something is written into each text on the second computer, one at a time.
-    for (let at = 0; at < count; at++) {
+    // Something is written into the texts on the second computer: into all of them, and into every other.
+    for (const into of [() => true, (at: number) => at % 2 === 0, (at: number) => at % 2 === 1]) {
       const second = docOf(state);
-      const [text, word] = [textsOf(second)[at], `late${at}`];
-      text.insert(Math.min(2, text.length), word);
+      const late = textsOf(second).flatMap((text, at) => {
+        if (!into(at)) return [];
+        text.insert(Math.min(2, text.length), `late${at}.`);
+        return [`late${at}.`];
+      });
       const own = shapingOf('First', Y.encodeStateAsUpdate(second), [])!;
       const met = docOf(own.before, own.change, converted.change);
       const other = docOf(state, converted.change, own.before, own.change);
-      expect(lettersOf(met).join('|')).toContain(word);
+      const letters = lettersOf(met).join('|');
+      expect(late.filter((word) => !letters.includes(word))).toEqual([]);
       expect(lettersOf(other).sort()).toEqual(lettersOf(met).sort());
       // It opens, and nothing is left to do.
       const project = new Project();
