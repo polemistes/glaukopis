@@ -25,7 +25,7 @@ core-library-many-entries = Il y a { $count } entrées ici ; une seule est att
 ## Changing a reference.
 
 core-library-bad-key = « { $key } » ne peut pas servir de clé de citation.
-core-library-key-letters = Une clé de citation ne peut contenir que des lettres, des chiffres et - _ : . Essayez « { $key } ».
+core-library-key-letters = Une clé de citation ne peut contenir que des lettres, des chiffres et - _ : . Essayez « { $key } ».
 core-library-key-taken = La clé de citation « { $key } » est déjà utilisée.
 core-library-no-type = La référence n’a pas de type de publication.
 core-library-not-a-type = « { $kind } » n’est pas un type de publication.

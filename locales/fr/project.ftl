@@ -22,7 +22,7 @@ project-shaping-quit = Quitter
 # Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
 project-shaping-looking = Examen des projets
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
-project-shaping-converting = Conversion des projets : { $done } sur { $count }
+project-shaping-converting = Conversion des projets : { $done } sur { $count }
 project-fetching = Récupération du projet
 project-fetching-on-the-way = Il arrive du serveur.
 project-not-saved = Non enregistré

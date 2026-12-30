@@ -9,14 +9,18 @@ text-drop-after = Après « { $name } »
 text-drop-before = Avant « { $name } »
 text-make-paragraph-element = Faire du paragraphe un élément
 text-make-selection-element = Faire de la sélection un élément
+# In the menu of a paragraph: turns to the page it is printed on, in the view Pages.
+text-show-on-page = Afficher sur la page
 text-paragraph-holds = Le paragraphe contient { $things } et n’est pas devenu un élément
 text-selection-holds = Ce qui est sélectionné contient { $things } et n’est pas devenu un élément
 # What stands in a paragraph or a selection that a name cannot hold, as the two messages above name it.
 text-holds-citation = une citation
 text-holds-footnote = une note
 text-holds-math = une formule
+text-holds-number = un numéro
 text-holds-crossref = un renvoi
-text-holds-linemark = un numéro ou des mots dans la marge
+text-holds-field = un champ
+text-holds-linemark = un numéro réglé à la main ou une annotation
 text-holds-other = quelque chose qu’un nom ne peut pas contenir
 text-join = Joindre à l’élément au-dessus
 text-open-as-map = Entrer
@@ -41,6 +45,9 @@ text-notes = { $count ->
 }
 # The keys are shown as keys, where the variables stand.
 text-keys = { $alt }+{ $enter } nouvel élément · { $alt }+{ $shift }+{ $enter } un sous-élément · { $at } citer
+# The same while the cursor is in a paragraph with words, and while words are selected: these are made the element.
+text-keys-paragraph = { $alt }+{ $enter } faire du paragraphe un élément · { $alt }+{ $shift }+{ $enter } un sous-élément · { $at } citer
+text-keys-selection = { $alt }+{ $enter } faire de la sélection un élément · { $alt }+{ $shift }+{ $enter } un sous-élément · { $at } citer
 
 ## Fewer words, stage 2 (agent "chrome")
 
