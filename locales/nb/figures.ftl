@@ -114,9 +114,9 @@ figures-may-break-not-here = En formel kan ikke brytes inne i en brøk, klammer 
 ## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Vises som
-figures-form-full = Ordet og tallet
-figures-form-number = Bare tallet
-figures-form-equation = Tallet slik det står ved ligningen
+figures-form-full = Ordet og nummeret
+figures-form-number = Bare nummeret
+figures-form-equation = Nummeret slik det står ved ligningen
 figures-form-its-number = Nummeret
 figures-form-its-name = Navnet
 # Of a figure, a table, an equation and a part: the number of the page that it stands on.

@@ -33,7 +33,7 @@ core-sharing-no-name = Dokumentet har ikke noe navn.
 core-sharing-bad-id = Serveren kan ikke bruke id-en til dokumentet.
 core-sharing-many-invitations = Det er allerede femti åpne invitasjoner; trekk tilbake noen.
 core-sharing-no-collaborator = Det finnes ingen slik medarbeider.
-core-sharing-not-whole = Filen kom ikke helt fram.
+core-sharing-not-whole = Hele filen kom ikke fram.
 core-sharing-bad-file-name = En fil har navn etter SHA-256 av det den inneholder: 64 tegn, hvert av dem 0 til 9 eller a til f.
 core-sharing-not-as-named = Det som ble sendt, er ikke det navnet sier at det er: SHA-256 av det er en annen.
 # The most is in the server's words: "25 MB".
@@ -48,7 +48,7 @@ core-sharing-no-home = Serveren har ikke lenger det disse enhetene synkroniserer
 core-sharing-later = Noe ble skrevet på en annen enhet med en nyere versjon av Glaukopis. Oppdater denne for å synkronisere det.
 core-sharing-home-not-admitted = Serveren slipper ikke lenger inn denne enheten: den kan være fjernet fra dem som synkroniseres.
 core-sharing-home-full = Serveren synkroniserer enhetene til så mange skribenter som den er satt opp til.
-core-sharing-many-computers = Seksten enheter synkroniseres allerede, og det er det meste; fjern én først.
+core-sharing-many-computers = Seksten enheter synkroniseres allerede, og flere kan det ikke være; fjern én først.
 core-sharing-many-codes = Det er allerede fem åpne koder; trekk tilbake én.
 core-sharing-no-computer = Det finnes ingen slik enhet blant dem som synkroniseres.
 core-sharing-no-computer-name = Enheten har ikke noe navn.

@@ -81,7 +81,7 @@ dials-shade-linear = Lineær
 # and one that goes from the middle outwards.
 dials-shade-round = Radiell
 # A ground may be an image too, which is asked for as this is chosen.
-dials-image = Bilde…
+dials-image = Bilde …
 # One whose file has no name.
 dials-image-unnamed = Bilde
 # How it fits what it is behind: it fills that and is cut, or all of it is seen.
@@ -154,10 +154,10 @@ dials-form-sinf = Vitenskapelig senket skrift
 # Hyphens, brackets and the like that are as high as capitals.
 dials-form-case = Tegn tilpasset versaler
 dials-form-cpsp = Mer luft mellom versaler
-dials-form-c2sc = Versaler som kapiteler
+dials-form-c2sc = Versaler som kapitéler
 # Smaller than small capitals.
-dials-form-pcap = Små kapiteler
-dials-form-c2pc = Versaler som små kapiteler
+dials-form-pcap = Små kapitéler
+dials-form-c2pc = Versaler som små kapitéler
 # Letters of one height, capitals and small letters mixed.
 dials-form-unic = Store og små bokstaver i én høyde
 dials-form-ornm = Ornamenter

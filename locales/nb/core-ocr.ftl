@@ -23,10 +23,10 @@ ocr-no-such-page = PDF-en har ingen side { $page }: den har { $pages }.
 ocr-reading-gone = Lesingen er ikke lenger tatt vare på: les filen på nytt.
 ocr-picture-unreadable = Bildet kunne ikke leses: { $message }
 ocr-not-made = Tesseract laget ikke { $path }.
-ocr-not-made-said = Tesseract laget ikke { $path }. Den sa: { $message }
+ocr-not-made-said = Tesseract laget ikke { $path }. Meldingen var: { $message }
 ocr-drawing = En tegning (SVG) har ikke noe bilde å lese tekst fra.
-ocr-child-time = Lesingen av «{ $file }» tok lengre tid enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
-ocr-child-memory = Lesingen av «{ $file }» tok mer minne enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+ocr-child-time = Det tok for lang tid å lese «{ $file }», og lesingen ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+ocr-child-memory = Det krevde for mye minne å lese «{ $file }», og lesingen ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
 ocr-child-failed = «{ $file }» kunne ikke leses: { $message }
 ocr-child-not-started = «{ $file }» kunne ikke leses, fordi ingen prosess kunne startes for å lese den: { $message }
 
@@ -73,7 +73,7 @@ ocr-why-no-tesseract = Tesseract, som leser tekst i bilder, er ikke installert.
 # Under pages read poorly, where the language read was once set in Gothic type, and neither Norwegian nor Danish was read.
 ocr-remark-fraktur = Bøker med gotisk skrift, slik mange norske, danske, svenske og tyske bøker hadde før omkring 1900, leses med Fraktur (gotisk skrift), tysk, valgt først eller alene, uansett språk. Den kjenner ikke æ, ø og å, og leser dem som e, o og a.
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
-ocr-remark-fraktur-dan = Norske og danske bøker med gotisk skrift, slik mange hadde før omkring 1900, leses med Fraktur (gotisk skrift), norsk og dansk, hentet fra Glaukopis' tjener og valgt først eller alene, uansett hvilke språk som står ved siden av: den kjenner æ, ø og å, som den tyske ikke gjør.
+ocr-remark-fraktur-dan = Norske og danske bøker med gotisk skrift, slik mange hadde før omkring 1900, leses med Fraktur (gotisk skrift), norsk og dansk, hentet fra serveren til Glaukopis og valgt først eller alene, uansett hvilke språk som står ved siden av: den kjenner æ, ø og å, og det gjør ikke den tyske.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
 ocr-book-no-pages = Ingenting kunne gjøres til en side.

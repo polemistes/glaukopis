@@ -20,6 +20,6 @@ format-level-size = { $size } pt
 format-source-read = Lest { $date }.
 format-source-high = Verdiene er kildens.
 format-source-medium = Kilden kunne bare leses delvis eller i en tidligere utgave: sjekk det som betyr noe for deg.
-format-source-low = Lite kunne bekreftes: se verdiene som et utgangspunkt.
+format-source-low = Lite kunne bekreftes: se på verdiene som et utgangspunkt.
 
 ## Where a line begins, stage 4: the step of an indent.

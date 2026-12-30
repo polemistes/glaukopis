@@ -38,7 +38,7 @@ core-library-merge-itself = En oppføring kan ikke slås sammen med seg selv.
 core-library-the-reference = referansen
 core-library-the-stored-file = den lagrede filen { $path }
 core-library-the-file = filen { $path }
-core-library-file-is-program = «{ $name }» er et program eller et skript. Glaukopis starter ingen programmer, og den åpnes ikke.
+core-library-file-is-program = «{ $name }» er et program eller et skript. Glaukopis starter ingen programmer, og det åpnes ikke.
 core-library-the-collection = samlingen
 core-library-the-collection-to-put-in = samlingen den skulle legges i
 core-library-the-collection-to-move-to = samlingen den skulle flyttes til
@@ -58,7 +58,7 @@ core-library-not-a-file = { $path } er ikke en fil
 
 core-library-the-file-of-library = filen
 core-library-the-folder = mappen
-core-library-needs-name = Et navn trengs.
+core-library-needs-name = Det trengs et navn.
 core-library-name-too-long = Det navnet er for langt.
 core-library-folder-in-itself = En mappe kan ikke legges i seg selv.
 # Why a file was not given to the reference chosen for it, when files are gone through.

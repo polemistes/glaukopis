@@ -29,11 +29,11 @@ core-notes-evernote-unreadable = «{ $file }» kunne ikke leses som en eksport f
 # $file is a file of OneNote, or a page of one; $message says what went wrong.
 core-notes-onenote-unreadable = «{ $file }» kunne ikke leses som en fil fra OneNote: { $message }
 core-notes-onenote-broke = «{ $file }» kunne ikke leses som en fil fra OneNote: lesingen av den brøt av.
-core-notes-onenote-not-started = Filene fra OneNote kunne ikke leses, fordi ingen prosess kunne startes for å lese dem i: { $message }
+core-notes-onenote-not-started = Filene fra OneNote kunne ikke leses, fordi ingen prosess kunne startes for å lese dem: { $message }
 # $why is one of the two reasons below, or another.
 core-notes-onenote-given-up = Lesingen av filene fra OneNote ble gitt opp: { $why }
 core-notes-onenote-time = det tok for lang tid
-core-notes-onenote-memory = det tok mer minne enn det får
+core-notes-onenote-memory = det krevde for mye minne
 core-notes-onenote-not-stored = OneNote hadde ikke lagret den i filen
 core-notes-encrypted = { $count ->
     [one] { $count } notat inneholder tekst som Evernote holder kryptert. Den teksten ble utelatt.

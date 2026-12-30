@@ -11,9 +11,9 @@ core-packages-nothing = Det er ingen ordbok for stavekontroll (en .aff- og en .d
 core-packages-bad-name = «{ $name }» kan ikke være navnet på et språk: et navn består av bokstaver, sifre, _ og -, og begynner med et språk, som nb_NO eller nor.
 core-packages-empty = «{ $file }» er tom.
 # $url is the address; $status the number the server answered with.
-core-packages-fetch-status = { $url } kunne ikke hentes: tjeneren svarte { $status }.
+core-packages-fetch-status = { $url } kunne ikke hentes: serveren svarte { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Det { $server } tilbyr, kan ikke leses: { $message }
-core-packages-checksum = «{ $file }» er ikke det tjeneren sa den skulle være. Ingenting ble importert; prøv igjen senere.
+core-packages-checksum = «{ $file }» er ikke det serveren sa den skulle være. Ingenting ble importert; prøv igjen senere.
 # What the site says is the newest version of Glaukopis (record 0099). $server is its address.
 core-packages-version = Det { $server } sier om den nyeste versjonen, kan ikke leses: { $message }

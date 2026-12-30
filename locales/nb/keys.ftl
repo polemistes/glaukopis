@@ -2,7 +2,7 @@
 # commands (Ctrl+K). Each key is named by what it does, as a command.
 
 keys-title = Hurtigtaster
-keys-subtitle = Hva hver tast gjør, og hvor. Ctrl+K finner alt sammen ved navnet.
+keys-subtitle = Hva hver tast gjør, og hvor. Med Ctrl+K finner du alt sammen ved navn.
 keys-palette-title = Kommandoer
 keys-palette-placeholder = Skriv en kommando
 keys-palette-none = Ingen samsvarende kommando
@@ -13,9 +13,9 @@ keys-palette-hint = Alt som har en tast, og noe som ikke har det. Alle tastene: 
 keys-place-everywhere = Overalt
 keys-place-project = I et dokument
 keys-place-review = Mens endringer gjennomgås
-keys-place-tree = I treet: diagrammet, teksten, lista til venstre
+keys-place-tree = I treet: diagrammet, teksten, listen til venstre
 keys-place-diagram = I diagrammet
-keys-place-list = I lista over dokumenter til venstre
+keys-place-list = I listen over dokumenter til venstre
 keys-place-text = I tekstvisningen
 keys-place-writing = Skriving
 keys-place-library = Blant referansene
@@ -49,7 +49,7 @@ keys-comment = Kommenter det merkede, eller elementet
 keys-side-history = Historikk
 keys-side-changes = Gjennomgå endringer
 keys-side-found = Løse kildehenvisninger
-keys-side-panel = Åpne eller lukke dokumentpanelet
+keys-side-panel = Åpne eller lukk dokumentpanelet
 keys-side-by-side = Delt visning …
 keys-find = Søk i teksten
 keys-replace = Søk og erstatt
@@ -60,15 +60,15 @@ keys-review-next = Neste endring
 keys-review-previous = Forrige endring
 keys-review-accept = Godta endringen
 keys-review-reject = Avvis endringen
-keys-tree-new = Et nytt element etter dette; i en tekst, avsnittet eller det merkede gjort til et element; i lista, et nytt dokument
-keys-tree-new-under = Et nytt element under dette, det første; i en tekst, avsnittet eller det merkede gjort til et element; i lista, en ny mappe
+keys-tree-new = Et nytt element etter dette; i en tekst, avsnittet eller det merkede gjort til et element; i listen, et nytt dokument
+keys-tree-new-under = Et nytt element under dette, det første; i en tekst, avsnittet eller det merkede gjort til et element; i listen, en ny mappe
 keys-tree-fold = Brett sammen eller brett ut elementet; i en tekst, med markøren i et navn
 keys-tree-fold-all = Brett ut alle underelementer av elementet som vises, eller brett sammen alle underelementer på første nivå
 keys-tree-shift = Flytt elementet opp eller ned, blant dem ved siden av
 keys-tree-depth = Flytt elementet dypere, eller mindre dypt: i diagrammet dit pilen peker, i teksten er høyre dypere
 keys-tree-enter = Gå inn: det valgte elementet blir det som vises
 keys-tree-up = Opp til elementet over det som vises
-keys-tree-open = Åpne: teksten til elementet; i lista, dokumentet
+keys-tree-open = Åpne: teksten til elementet; i listen, dokumentet
 keys-tree-rename = Gi nytt navn; i en tekst, gå til navnet, eller til stien i teksten til elementet du ser
 keys-tree-delete = Slett
 keys-tree-go = Flytt markeringen
@@ -127,10 +127,10 @@ keys-list-redo-y = Gjør om det som ble gjort med mapper og dokumenter
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Lukk fanen, eller visningen
-keys-switch-sides = Bytt side
+keys-switch-sides = Bytt om sidene
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-keys-writing-marks = Vise eller skjule tegn for mellomrom og avsnitt
+keys-writing-marks = Vis eller skjul tegn for mellomrom og avsnitt
 keys-writing-hard-space = Hardt mellomrom
 keys-writing-tab = Tabulator
 

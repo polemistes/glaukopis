@@ -60,7 +60,7 @@ network-redirects = { $host } sendte spørsmålet videre fra én adresse til en 
 network-stalled = svaret fra { $host } stoppet opp
 network-not-understood = { $host } svarte på en måte som ikke kunne forstås
 # What else went wrong; what was said of it is in the log of the run.
-network-failed = { $host } kunne ikke spørres; loggen for kjøringen sier hvorfor
+network-failed = fikk ikke spurt { $host }; loggen for kjøringen sier hvorfor
 # A way of asking, GET or POST, that the application does not use.
 network-method = { $method } er ikke en måte å spørre på som brukes her
 

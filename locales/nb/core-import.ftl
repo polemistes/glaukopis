@@ -29,7 +29,7 @@ core-import-not-a-pdf = { $name } er ikke en PDF.
 # The service is a name: Crossref, DataCite.
 core-import-details-from = Opplysningene er hentet fra { $service }.
 core-import-number-unknown = Et nummer ble funnet i filen, men databasene vet ingenting om det; opplysningene er hentet fra selve filen og bør kontrolleres.
-core-import-databases-failed = Databasene kunne ikke spørres ({ $error }); opplysningene er hentet fra selve filen og bør kontrolleres.
+core-import-databases-failed = Det gikk ikke å slå opp i databasene ({ $error }); opplysningene er hentet fra selve filen og bør kontrolleres.
 
 ## Zotero.
 
@@ -77,7 +77,7 @@ core-import-zotero-no-group-names = navnene på gruppebibliotekene er ikke kjent
 
 core-import-pdf-empty = Filen «{ $name }» er tom.
 core-import-pdf-not-a-pdf = Filen «{ $name }» er ikke en PDF.
-core-import-pdf-not-started = «{ $name }» kunne ikke leses, fordi ingen prosess kunne startes for å lese den i: { $message }
+core-import-pdf-not-started = «{ $name }» kunne ikke leses, fordi ingen prosess kunne startes for å lese den: { $message }
 core-import-pdf-unreadable = Filen kunne ikke leses: den er skadet, beskyttet med passord eller for stor.
 core-import-pdf-scan = Filen har ikke noe tekstlag: den er skannet.
 core-import-pdf-from-file = Opplysningene er hentet fra selve filen, ikke fra en katalog, og bør kontrolleres.
@@ -97,7 +97,7 @@ core-import-table-more-than = mer enn { $count }
 ## Files brought in, to become documents.
 
 core-import-document-stopped = Lesingen ble stoppet.
-core-import-pdfs-stopped = Å finne ut hva filene er, ble stoppet. Ingenting ble lagt til.
+core-import-pdfs-stopped = Arbeidet med å finne ut hva filene er, ble stoppet. Ingenting ble lagt til.
 core-import-document-kind = «{ $file }» er ikke av en type som kan hentes inn. De som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og ren tekst.
 core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er mer enn det som kan hentes inn.
 core-import-document-too-deep = «{ $file }» er nøstet for dypt til å hentes inn: delene ligger inne i hverandre dypere enn det som kan leses, i flere hundre nivåer. En side som er lagret fra et nettsted, kan lagres på nytt som ren HTML, eller teksten kan kopieres inn i et nytt dokument.

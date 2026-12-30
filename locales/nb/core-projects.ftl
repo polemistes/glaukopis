@@ -33,4 +33,4 @@ core-projects-forgetting-token = kunne ikke glemme tilgangsnøkkelen
 core-projects-reading-token = kunne ikke lese tilgangsnøkkelen
 core-projects-to-trash = kunne ikke flytte dokumentet til papirkurven
 core-projects-bringing-back = kunne ikke hente dokumentet tilbake
-core-readable-empty = Org-fila har ingenting å lage et dokument av.
+core-readable-empty = Org-filen har ingenting å lage et dokument av.

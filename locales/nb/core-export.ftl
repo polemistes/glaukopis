@@ -12,8 +12,8 @@ core-export-files-not-placed = { $count ->
 core-export-cover-left-out = Bildet på omslaget kunne ikke legges der boken lages, og boken har ikke noe omslag: { $error }
 core-export-pages-uncounted = Noen sider telles ikke. Denne filtypen teller alle sider, så sidetallene etter dem blir høyere enn på sidene.
 core-export-astray = { $count ->
-    [one] En kryssreferanse i teksten viser til noe som ikke brekkes om, eller til nummeret på noe som ikke har noe. Den er satt som [?].
-   *[other] Kryssreferanser i teksten viser, på { $count } steder, til noe som ikke brekkes om, eller til nummeret på noe som ikke har noe. De er satt som [?].
+    [one] En kryssreferanse i teksten viser til noe som ikke brekkes om, eller til nummeret på noe som er uten nummer. Den er satt som [?].
+   *[other] Kryssreferanser i teksten viser, på { $count } steder, til noe som ikke brekkes om, eller til nummeret på noe som er uten nummer. De er satt som [?].
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
@@ -88,5 +88,5 @@ core-export-the-style = stilen «{ $id }»
 
 core-export-template-bad-id = «{ $id }» kan ikke være id-en til en dokumenttype
 core-export-the-template = dokumenttypen «{ $id }»
-core-export-output-not-yet = Utdataen «{ $id }» i dokumenttypen kan ikke lages ennå: bare dokumentet kan.
-core-export-output-unknown = Dokumenttypen har ingen utdata «{ $id }».
+core-export-output-not-yet = Dokumenttypen kan ikke lage filen «{ $id }» ennå: bare dokumentet.
+core-export-output-unknown = Dokumenttypen har ingen fil «{ $id }».

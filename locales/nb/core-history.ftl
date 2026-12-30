@@ -12,4 +12,4 @@ core-history-the-archive = arkivet
 
 ## What was being done when the system said no, shown before what it said.
 
-core-history-deleting = sletter historikken
+core-history-deleting = kunne ikke slette historikken

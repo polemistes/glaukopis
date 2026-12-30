@@ -7,10 +7,10 @@ export-kind = Filtype
 export-pdf-about = Slik det skrives ut
 export-docx-about = Det de fleste forlag og tidsskrifter ber om
 export-odt-about = For LibreOffice Writer og andre
-export-latex-about = Til å settes med LuaLaTeX eller XeLaTeX
+export-latex-about = For LuaLaTeX eller XeLaTeX
 export-markdown-about = Ren tekst, med kildehenvisningene som nøkler
 export-html = Nettside
-export-html-about = Én fil, til å leses i en nettleser
+export-html-about = Én fil som leses i en nettleser
 export-epub = E-bok
 export-epub-about = EPUB, for lesebrett og appene som leser dem; leseren setter teksten
 export-biblatex = Behold kildehenvisningene som BibLaTeX-kommandoer
@@ -70,7 +70,7 @@ export-run = Eksporter …
 export-working = Lager filen …
 export-failed = Filen kunne ikke lages.
 export-stop = Stopp
-export-stopped = Lagingen ble stoppet. Ingen fil ble skrevet.
+export-stopped = Eksporten ble stoppet. Ingen fil ble skrevet.
 # Under the name of the file that was made: another file made with it.
 export-also = med { $file }
 export-missing = { $count ->
@@ -130,8 +130,8 @@ export-black-over = Overtrykk svart
 # $mm: how far, in millimetres, as the design of the pages has it.
 export-past = Utfallende: { $mm } mm
 export-past-none = Ikke utfallende
-export-lacks-looking = Ser på sidene …
-export-lacks-failed = Sidene kunne ikke ses på.
+export-lacks-looking = Ser gjennom sidene …
+export-lacks-failed = Det gikk ikke å se gjennom sidene.
 # What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
 export-lack-pages = { $count ->
     [one] Side { $pages }
@@ -173,11 +173,11 @@ export-short-past-nameless = Side { $page }: { $kind ->
     [picture] et bilde
    *[text] tekst
 } står nedenfor bunnen av siden.
-export-short-past-turned = Side { $page }: en tabell snudd på siden i «{ $name }» står utenfor siden.
-export-short-past-turned-nameless = Side { $page }: en tabell snudd på siden står utenfor siden.
+export-short-past-turned = Side { $page }: en tabell som er lagt på tvers i «{ $name }», går ut over kanten av siden.
+export-short-past-turned-nameless = Side { $page }: en tabell som er lagt på tvers, går ut over kanten av siden.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = Side { $page }: en ligning i «{ $name }» er bredere enn boksen sin, og står utenfor siden av den.
-export-short-past-wide-nameless = Side { $page }: en ligning er bredere enn boksen sin, og står utenfor siden av den.
+export-short-past-wide = Side { $page }: en ligning i «{ $name }» er bredere enn boksen sin, og går ut over kanten av den.
+export-short-past-wide-nameless = Side { $page }: en ligning er bredere enn boksen sin, og går ut over kanten av den.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Ikke alt skrives ut
 export-short-print = Skriv ut likevel
@@ -199,7 +199,7 @@ export-booklet-paper = Papir
 # A paper of the printer's that has no name, by its size; $width and $height in millimetres.
 export-booklet-paper-size = { $width } × { $height } mm
 # The pages of the inner sheets moved towards the fold, by the thickness of the sheets round them.
-export-booklet-move = Flytt de innerste sidene mot brettet
+export-booklet-move = Flytt de innerste sidene mot falsen
 # Under it: when that is needed. A booklet that is not cut needs nothing moved.
 export-booklet-move-when = For et hefte som skjæres etter at det er stiftet.
 # How the paper's thickness is said: the field beside it is its weight, or its thickness.
@@ -225,7 +225,7 @@ export-booklet-empty = { $count ->
    *[other] { $count } tomme sider til slutt.
 }
 # $mm: how far, in millimetres; the pages of the sheets further out are moved less.
-export-booklet-moved = De innerste sidene flyttes { $mm } mm mot brettet.
+export-booklet-moved = De innerste sidene flyttes { $mm } mm mot falsen.
 export-booklet-printer = Skriveren skriver ut
 export-booklet-printer-both = På begge sider
 export-booklet-printer-one = På én side

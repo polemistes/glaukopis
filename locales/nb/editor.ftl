@@ -66,11 +66,11 @@ editor-paragraph-kind-now = Avsnittstype: { $kind }
 # A submenu with the document types that have kinds which the document lacks, each with those.
 editor-kinds-of-types = Andre dokumenttyper
 editor-kinds-mixed = Blandet
-editor-kinds-make = Lag et slag …
-editor-kinds-change-own = Endre et av dine egne …
+editor-kinds-make = Lag en avsnittstype …
+editor-kinds-change-own = Endre en av dine egne …
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Utseende
-editor-words-make = Lag et slag ord …
+editor-words-make = Lag en ordtype …
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Vanlige ord
 # The language of a passage, from a word to many paragraphs: it has no look of its own.
@@ -79,14 +79,14 @@ editor-language-of-text = Tekstens eget språk
 editor-language-other = Annet språk …
 editor-language-other-title = Språket i dette stykket
 editor-language-tag = Språkkode
-editor-language-no-tag = Det er ingen språkkode: en kode er som «grc», «la» eller «de-CH».
+editor-language-no-tag = Det er ikke en språkkode: en kode er for eksempel «grc», «la» eller «de-CH».
 editor-language-unnamed = Et språk systemet ikke har navn på: koden beholdes slik den er skrevet.
 editor-language-suggested = Språk som ofte siteres
-editor-own-kind-new = Et eget slag
-editor-own-kind-change = Endre slaget
+editor-own-kind-new = En egen type
+editor-own-kind-change = Endre typen
 editor-own-kind-name = Navn
-editor-own-kind-name-taken = Det finnes alt et slag med det navnet.
-editor-own-kind-based-on = Bygger på
+editor-own-kind-name-taken = Det finnes alt en type med det navnet.
+editor-own-kind-based-on = Basert på
 editor-own-kind-look = Utseende
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
 editor-kind-begins = Begynner med
@@ -100,11 +100,11 @@ editor-kind-as-written = Beholdes som skrevet
 editor-kind-menu = Menyen Avsnittstype
 editor-kind-words-menu = Menyen Ordtype
 editor-own-kind-create = Opprett
-editor-own-kind-delete-title = Slette slaget «{ $name }»?
+editor-own-kind-delete-title = Slette typen «{ $name }»?
 editor-own-kind-delete-message = { $count ->
-    [0] Ingen tekst er av det.
-    [one] Det som er av det i ett element, blir stående som det er, og settes som tekst i dokumenter.
-   *[other] Det som er av det i { $count } elementer, blir stående som det er, og settes som tekst i dokumenter.
+    [0] Ingen tekst er av denne typen.
+    [one] Det som er av denne typen i ett element, blir stående som det er, og settes som tekst i dokumenter.
+   *[other] Det som er av denne typen i { $count } elementer, blir stående som det er, og settes som tekst i dokumenter.
 }
 
 ## Citing, notes, and what is put into the text.
@@ -169,11 +169,11 @@ editor-citation = Kildehenvisning
 editor-citation-add = Legg til verk
 editor-citation-add-purpose = Legg til et verk i kildehenvisningen
 editor-citation-in-text = Forfatter i teksten: Nagy (1979)
-editor-citation-remove = Fjern henvisningen
+editor-citation-remove = Fjern kildehenvisningen
 # Copying the citation as the reference style of its document writes it.
-editor-citation-copy = Kopier henvisningen
-editor-citation-split = Del henvisningen
-editor-citation-split-hint = Ordene før og etter blir tekst i linjen, og hvert verk en henvisning for seg, med siden sin og ikke annet
+editor-citation-copy = Kopier kildehenvisningen
+editor-citation-split = Del kildehenvisningen
+editor-citation-split-hint = Ordene før og etter blir tekst i linjen, og hvert verk blir en kildehenvisning for seg, med sidetallet sitt og ikke noe annet
 editor-citation-not-in-library = Du har ikke denne referansen.
 editor-citation-edit-reference = Rediger referansen
 editor-citation-before = Tekst foran

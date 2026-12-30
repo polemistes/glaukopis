@@ -28,7 +28,7 @@ home-folder-open-at-start = Brettet ut ved start
 home-folder-delete-title = Slette mappen «{ $name }»?
 home-folder-delete-message = Mappene og dokumentene i den beholdes: de flyttes opp dit mappen var.
 home-folder-delete-confirm = Slett mappen
-home-folder-failed = Det kunne ikke gjøres med mappen
+home-folder-failed = Det gikk ikke å gjøre dette med mappen
 home-moved-to = «{ $name }» ble flyttet til { $folder }
 home-moved-out = «{ $name }» ligger ikke i noen mappe nå
 home-move-failed = Dokumentet kunne ikke flyttes
@@ -85,7 +85,7 @@ home-map-names = Bare navnene
 home-map-names-hint = Ett element for hvert dokument, med beskrivelsen som tekst.
 home-map-everything = Med alt de rommer
 home-map-everything-hint = Under hvert dokument alle elementene i det, med navn og tekster.
-home-map-note = Siteringene beholder referansene sine. En kryssreferanse til et bilde, en tabell eller en del peker på ingenting i det nye dokumentet, og kommentarene blir igjen.
+home-map-note = Kildehenvisningene beholder referansene sine. En kryssreferanse til et bilde, en tabell eller en del viser ikke til noe i det nye dokumentet, og kommentarene følger ikke med.
 home-map-reading = Leser «{ $name }» …
 home-map-working = Lager dokumentet …
 home-map-make = Lag dokumentet
@@ -184,8 +184,8 @@ home-file-opened-added = «{ $name }» ble laget av filen. { $count ->
    *[other] { $count } verk ble
 } lagt til blant referansene dine.
 home-file-problems = { $count ->
-    [one] Ett verk kunne ikke tas inn blant referansene dine. Det blir sitert slik det var i filen.
-   *[other] { $count } verk kunne ikke tas inn blant referansene dine. De blir sitert slik de var i filen.
+    [one] Ett verk kunne ikke tas inn blant referansene dine. Kildehenvisningene til det er slik de var i filen.
+   *[other] { $count } verk kunne ikke tas inn blant referansene dine. Kildehenvisningene til dem er slik de var i filen.
 }
 # The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Siterte verk
@@ -195,10 +195,10 @@ home-file-same-id = Avviker fra referansen din
 home-file-merged = Blant referansene dine, slått sammen med denne
 home-file-what-to-do = Handling
 home-file-keep-library = Behold din
-home-file-take-file = Ta filens
+home-file-take-file = Ta den fra filen
 home-file-keep-both = Behold begge
-home-file-cite-library = Siter din
-home-file-add-another = Legg til filens som et annet verk
+home-file-cite-library = Henvis til din
+home-file-add-another = Legg til den fra filen som et annet verk
 home-file-same = { $count ->
     [one] Ett verk er blant referansene dine slik det er i filen.
    *[other] { $count } verk er blant referansene dine slik de er i filen.
@@ -289,9 +289,9 @@ home-mindmap-saved = «{ $name }» ble eksportert som tankekart
 home-mindmap-save-failed = Dokumentet kunne ikke eksporteres som tankekart
 home-mindmap-not-a-map = «{ $name }» er ikke et tankekart fra Freeplane, FreeMind eller XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = Noe av det tankekartet har, har ingen plass i et dokument, og ble utelatt:
+home-mindmap-left-out = Noe av det tankekartet inneholder, har ingen plass i et dokument, og ble utelatt:
 # Said over the lines below, after a document was saved as a mind map.
-home-mindmap-left-out-saving = Noe av det dokumentet har, har ingen plass i et tankekart, og ble utelatt:
+home-mindmap-left-out-saving = Noe av det dokumentet inneholder, har ingen plass i et tankekart, og ble utelatt:
 home-mindmap-left-out-images = { $count ->
     [one] Ett bilde
    *[other] { $count } bilder
@@ -338,8 +338,8 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } assosiasjoner til emner som ikke er der
 }
 home-mindmap-left-out-references = { $count ->
-    [one] Én henvisning til et bilde, en tabell eller en del, som ikke har noe å vise til der
-   *[other] { $count } henvisninger til bilder, tabeller eller deler, som ikke har noe å vise til der
+    [one] Én kryssreferanse til et bilde, en tabell eller en del, som ikke har noe å vise til der
+   *[other] { $count } kryssreferanser til bilder, tabeller eller deler, som ikke har noe å vise til der
 }
 
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
