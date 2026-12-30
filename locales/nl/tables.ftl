@@ -27,28 +27,28 @@ tables-column-remove = De kolom verwijderen
 tables-join = De cellen samenvoegen
 tables-split = De cel splitsen
 tables-headings = Koppen
-tables-first-row-headings = De eerste rij bevat koppen
-tables-first-column-headings = De eerste kolom bevat koppen
-tables-cell-stands = Wat de cel bevat, staat
+tables-first-row-headings = Koprij
+tables-first-column-headings = Kopkolom
+tables-cell-stands = Uitlijning
 tables-left = Links
-tables-middle = In het midden
+tables-middle = Midden
 tables-right = Rechts
-tables-the-table = De tabel…
+tables-the-table = Tabeleigenschappen…
 tables-remove = De tabel verwijderen
 
 ## The panel of what can be said of a table as a whole.
 
 tables-width = Breedte
-tables-width-needed = Zoveel als nodig
+tables-width-needed = Automatisch
 tables-width-half = De helft
 tables-width-three-quarters = Driekwart
 tables-width-whole = Volledig
 
 ## A table asked for by its size.
 
-tables-ask = Een tabel van welke grootte
+tables-ask = Tabel invoegen
 tables-ask-heading = Een tabel
-tables-ask-grid = Wijs de grootte van de tabel aan
+tables-ask-grid = Grootte van de tabel
 tables-ask-by = { $rows } bij { $columns }
 tables-ask-rows = Rijen
 tables-ask-columns = Kolommen
@@ -60,18 +60,20 @@ tables-from-file = Een tabel uit een bestand
 tables-sheet = Werkblad
 # A sheet of a file that has no name of its own.
 tables-sheet-number = Werkblad { $number }
-tables-first-rows = De eerste rijen, zoals ze worden
-tables-caption = Wat over de tabel wordt gezegd
-tables-caption-placeholder = Het bijschrift, dat in de tekst kan worden gewijzigd
-tables-header-row = De eerste rij bevat de koppen
-tables-header-column = De eerste kolom bevat de koppen
+tables-first-rows = Voorbeeld
+tables-caption = Bijschrift
+tables-caption-placeholder = Bijschrift
+tables-header-row = Koprij
+tables-header-column = Kopkolom
 tables-numbers-right = Kolommen met getallen worden rechts uitgelijnd.
-tables-put = In de tekst zetten
+tables-put = Invoegen
 # The title of the window in which a file is chosen among the files of the computer.
-tables-choose = Een tabel
+tables-choose = Een tabel kiezen
 # What the files that can be chosen there are called.
 tables-files = Tabellen
 tables-unreadable = { $file } kon niet als tabel worden gelezen
+tables-paste-rows = De tekst heeft { $rows } rijen. Een tabel in een tekst kan er hoogstens { $most } hebben: het is geen rekenblad. Er is niets geplakt.
+tables-paste-columns = De tekst heeft { $columns } kolommen. Een tabel in een tekst kan er hoogstens { $most } hebben: het is geen rekenblad. Er is niets geplakt.
 tables-cannot-stand = Hier kan geen tabel staan
 tables-drop-on-text = Laat een tabel vallen op de tekst waar ze bij hoort
 
