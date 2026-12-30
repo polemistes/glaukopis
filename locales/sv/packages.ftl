@@ -15,7 +15,7 @@ packages-size = { $size } MB
 packages-none-offered = Servern erbjuder inga språk av det här slaget.
 # $server is the address of the server, or a folder.
 packages-server = Från { $server }
-packages-server-label = Servern som språken importeras från: en adress eller en mapp
+packages-server-label = Server eller mapp
 packages-server-change = Ändra
 # $count is how many languages; $names their names, joined.
 packages-imported = { $name } är importerad.

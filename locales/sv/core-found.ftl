@@ -8,7 +8,7 @@ core-found-same-key = samma hänvisningsnyckel
 core-found-earlier-key = en hänvisningsnyckel den hade förut
 core-found-same-doi = samma DOI
 core-found-same-isbn = samma ISBN
-core-found-alike-in-all = lika i allt som skiljer ett verk från ett annat
+core-found-alike-in-all = identiska uppgifter
 core-found-same-doi-other-title = samma DOI, och en annan titel
 core-found-same-isbn-other-title = samma ISBN, och en annan titel
 core-found-same-title-author-year = samma titel, författare och år
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, ett annat år
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year }, och { $name } redigerade eller översatte verket av { $people }
 core-found-name-like = { $year }, och ett namn som liknar { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = verket som hänvisades till närmast före: { $why }

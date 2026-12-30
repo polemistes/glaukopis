@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Dela det här projektet
 sharing-lead = Andra kan då arbeta med projektet tillsammans med dig, samtidigt, genom en server. Det finns kvar på din dator också, och kan arbetas med utan servern.
@@ -18,13 +18,13 @@ sharing-share-failed = Projektet kunde inte delas.
 ## While it is shared
 
 sharing-shared-title = Delat projekt
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Genom { $server }
 sharing-connected = Ansluten. Det som skrivs finns hos de andra genast.
 sharing-connecting = Ansluter…
 sharing-offline = Servern kan inte nås. Det du skriver sparas här, och tas med när det går.
 sharing-too-large = Servern tar inte emot de senaste ändringarna: med dem skulle projektet bli större än vad den rymmer. De sparas här. Den som driver servern kan låta projekten vara större.
-# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared project with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = Någon har skrivit i det här projektet med en senare version av Glaukopis. Uppdatera Glaukopis för att arbeta i det tillsammans med de andra. Det du skriver sparas här och tas med när du har uppdaterat.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrivet i med en senare version
@@ -43,7 +43,7 @@ sharing-invite = Bjud in
 sharing-code-label = Inbjudningskod
 sharing-copy = Kopiera inbjudan
 sharing-copied-button = Kopierad
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Skicka den till den du bjuder in, som väljer { $join } och skriver in servern och koden. Den är { $expires }.
 sharing-make-code = Gör en inbjudningskod
@@ -76,7 +76,7 @@ sharing-used = { $count ->
    *[other] använd { $count } gånger
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Gå med i ”{ $project }” i Glaukopis: välj ”{ $join }” och skriv in
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Kod: { $code }
@@ -86,7 +86,7 @@ sharing-invite-failed = Inbjudan kunde inte göras
 sharing-copy-failed = Inbjudan kunde inte kopieras
 sharing-withdraw-failed = Inbjudan kunde inte återkallas
 
-## Who has the project
+## Who has the document
 
 sharing-who = Vem som har projektet
 sharing-list-unreachable = Listan finns hos servern, som inte kan nås.
@@ -106,7 +106,7 @@ sharing-remove-failed = { $name } kunde inte tas bort
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Ägaren
 sharing-name-member = En medarbetare
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Här nu: { $names }
 sharing-is-here = { $name } är här
 
@@ -128,7 +128,7 @@ sharing-end-here = Avsluta här
 sharing-keep = Fortsätt dela
 sharing-end-failed = Delningen kunde inte avslutas
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Gå med i ett delat projekt
 sharing-join-about = Med servern och koden du fick

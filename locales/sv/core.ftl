@@ -92,3 +92,6 @@ core-data-move-failed = Allt blir kvar i { $from }: det kunde inte flyttas till 
 # A file of the data folder that is not whole where it was copied to.
 core-data-not-copied = { $path } kopierades inte helt.
 core-data-inside = { $to } ligger i { $from }, eller { $from } i den.
+
+# Said in place of the window where the data folder was written by a later version than this one. Glaukopis then ends, with nothing changed.
+core-data-later = Datamappen skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna den.

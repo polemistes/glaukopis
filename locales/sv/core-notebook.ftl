@@ -2,7 +2,10 @@
 # See locales/README.md.
 
 core-notebook-reading = läsningen av Snuttar
+core-notebook-picture-too-large = en bild som lämnades till Glaukopis är större än { $most } MB
 # Of a snippet written in a window of its own (record 0109).
+core-notebook-note-empty = en tom text skickas inte
+core-notebook-note-too-large = texten är större än { $most } MB
 core-notebook-file-too-large = { $name } är större än { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = ingenting delades

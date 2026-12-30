@@ -1,5 +1,5 @@
 # The synchronization between the writer's devices, computers and phones, in
-# English: its section in the settings, and what is told when a project was
+# English: its section in the settings, and what is told when a document was
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synkronisering
@@ -47,9 +47,10 @@ sync-stop = Sluta synkronisera på den här enheten
 sync-stop-title = Sluta synkronisera på den här enheten?
 sync-stop-message = Det som finns på den här enheten blir kvar här som det är. Det som skrivs på dina andra enheter kommer inte längre hit, och det som skrivs här går inte längre till dem.
 sync-stop-message-alone = Det som finns på den här enheten blir kvar här som det är. Det är den enda enheten som synkroniseras, så inget blir kvar på servern.
-# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
 sync-stop-confirm = Sluta synkronisera
 sync-stop-failed = Synkroniseringen kunde inte stoppas
+
+## What the server takes, as it says.
 
 ## Written apart.
 
@@ -57,5 +58,5 @@ sync-apart = ”{ $name }” skrevs i på två enheter medan de inte var i konta
 sync-apart-show = Visa ändringarna
 sync-apart-no-history = Dess historik sparas inte, så ändringarna kan inte visas. Projektet som det var förut finns bland dess tidigare versioner.
 sync-apart-earlier = Tidigare versioner
-# The moment the review of such a project goes from, as the review names it: Since “the devices met”.
+# The moment the review of such a document goes from, as the review names it: Since “the devices met”.
 sync-apart-moment = enheterna möttes

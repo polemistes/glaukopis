@@ -1,16 +1,16 @@
-# A project: its view, the bar over the map, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = Projekten kunde inte läsas
 
-## The view of a project
+## The view of a document
 
 project-open-failed = Projektet kunde inte öppnas
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Projektet kunde inte öppnas.
-# Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
+# Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Det här projektet skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna det.
-# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+# Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Projekt från en tidigare version
 project-shaping-message = { $count ->
     [one] Ett projekt har gjorts av en tidigare version av Glaukopis. Det konverteras till den här versionen nu, och så som det var sparas det bland sina tidigare versioner.
@@ -18,9 +18,9 @@ project-shaping-message = { $count ->
 }
 project-shaping-convert = Konvertera
 project-shaping-quit = Avsluta
-# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+# Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
 project-shaping-looking = Går igenom projekten
-# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+# Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Konverterar projekten: { $done } av { $count }
 project-fetching = Hämtar projektet
 project-fetching-on-the-way = Det är på väg från servern.
@@ -57,7 +57,7 @@ project-unshared-kept = Den som delade det har tagit bort det från servern. Du 
 project-left-out-kept = Du behåller projektet som det är nu, och kan arbeta vidare med det på egen hand. Det de andra skriver efter detta når inte dig.
 project-understood = Uppfattat
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Släpp en bild på det element den hör till
 project-cited-in = { $count ->
@@ -70,20 +70,20 @@ project-cited-in-element = { $count ->
    *[other] { $count } referenser hänvisas till i ”elementet”
 }
 
-## The bar over the map: where one is, and what is done with the element in view
+## The bar over a document: where one is, and what is done with the element in view
 
 # The name of an element that has none.
 project-untitled = Utan titel
 project-where = Var du är
 # The tooltip of the crumb of the parent of the element in view, in the path over a side.
 project-up-hint = Upp till ”{ $name }” · Alt+Skift+↑
-# The small round button by the element in view, in the diagram and the text: up to the element over it.
+# Up to the element over the one in view: the arrow before the path over a side, the item in the menu of the element in view, and the small round button by it in the diagram.
 project-leave-map = Upp till ”{ $name }”
-# The owl before the name of the project itself, in the first pane: up to all the projects.
-# The sign of a project, read aloud, where it is shared.
+# The owl before the name of the document itself, in the first pane: up to all the documents.
+# The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, delat av dig
 project-badge-joined = { $name }, som du gått med i
-# Said over the other pane while elements of one project are dragged over it.
+# Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Kopiera till ”{ $name }”
 project-move-to-project = Flytta till ”{ $name }”
 project-document-into = Hämta in ett dokument i det…
@@ -106,7 +106,7 @@ project-printed = Namnet som rubrik
 project-printed-usual = Som dokumentet säger
 project-printed-yes = Skrivs ut
 project-printed-no = Skrivs inte ut
-# Copying or moving elements to the project itself, to one of its trees, or to another project.
+# Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Kopiera till
 project-cut = Klipp ut
 project-join = Slå ihop
@@ -116,7 +116,7 @@ project-copy = Kopiera
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Klistra in under det
 project-move-to = Flytta till
-# Opening a dialog with the tree of the project, to choose where the elements go: first in Copy to and Move to.
+# Opening a dialog with the tree of the document, to choose where the elements go: first in Copy to and Move to.
 project-choose-where = Välj var…
 # The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
@@ -171,9 +171,9 @@ project-left-out-of-document = Utelämnat ur dokumentet
 
 ## The panels at the side: the references and the pictures
 
-# The two choices of the references: those the project cites anywhere in it, or every one of the library.
+# The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = Hänvisade till
-# The two choices of the images: those the figures of the project show, or every one of the library.
+# The two choices of the images: those the texts of the document show, or every one of the library.
 project-pictures-used = Använda
 # The second choice of both lists.
 project-all = Alla
@@ -190,7 +190,7 @@ project-no-references-hint = Det du hänvisar till medan du skriver listas här.
 project-cited-in-heading = Hänvisad till i
 project-not-cited = Inte hänvisad till i det här projektet.
 project-references-drag = Dra en referens in i en text för att hänvisa till den där, eller till ett element för att hänvisa till den i slutet av dess text.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } i det här projektet finns inte i ditt bibliotek.
    *[other] { $count } i det här projektet finns inte i ditt bibliotek.
@@ -202,6 +202,7 @@ project-which-pictures = Vilka bilder
 project-search-pictures = Sök bilder
 project-a-picture = En bild
 project-not-on-computer = Inte på den här datorn
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Inget sägs om den än
 project-no-pictures = Inga bilder än
 project-no-pictures-hint = Bilderna i projektets figurer listas här. Varje bild i biblioteket finns under Alla.
@@ -219,7 +220,7 @@ project-elements = { $count ->
     [one] { $count } element
    *[other] { $count } element
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } är här
 project-link-placeholder = Hur de hänger ihop
 project-link-label = Associationens etikett
@@ -271,7 +272,7 @@ status-count-draft = { $count ->
    *[other] { $count } utkast
 }
 status-count-done = { $count } klara
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } ord skrivet
    *[other] { $count } ord skrivna
@@ -279,7 +280,7 @@ status-words-written = { $count ->
 status-progress = Hur långt kartan har kommit
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
-# The chevron at the start of a path, which opens the menu of all projects.
+# The chevron at the start of a path, which opens the menu of all documents.
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Mer av sökvägen
 project-switch-sides = Byt plats på sidorna
@@ -318,8 +319,8 @@ project-library-no-images-hint = Lägg till bilder från filer, eller släpp dem
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = Projektets flikar
 
-# The element marked as the document (docs/plans/the-document-marked-in-the-tree.md).
-# In the menu of an element; checked on the element that is the document, where choosing it takes the mark off.
+# An element that is typeset by itself, with pages of its own.
+# In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
 project-make-document = Gör detta till dokumentet
-# The sign of the element marked as the document, in the path, the list and the head of the typesetting pane.
+# The sign of such an element, in the path, the list and the diagram.
 project-the-document = Dokumentet

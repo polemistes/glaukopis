@@ -5,6 +5,11 @@ checklist-words = { $count ->
     [one] { $count } ord; dokumenttypen tillåter { $limit }.
    *[other] { $count } ord; dokumenttypen tillåter { $limit }.
 }
+# Where the document type counts the notes in its limit.
+checklist-words-with-notes = { $count ->
+    [one] { $count } ord, noterna inräknade; dokumenttypen tillåter { $limit }.
+   *[other] { $count } ord, noterna inräknade; dokumenttypen tillåter { $limit }.
+}
 checklist-abstract-words = { $count ->
     [one] Sammanfattningen har { $count } ord; dokumenttypen tillåter { $limit }.
    *[other] Sammanfattningen har { $count } ord; dokumenttypen tillåter { $limit }.
@@ -14,11 +19,17 @@ checklist-keywords = { $count ->
    *[other] { $count } nyckelord; dokumenttypen tillåter { $limit }.
 }
 checklist-unplaced = { $count ->
-    [one] Dokumenttypen gör inget omslag: ett element av ett slag för omslaget skrivs inte ut.
-   *[other] Dokumenttypen gör inget omslag: { $count } element av ett slag för omslaget skrivs inte ut.
+    [one] Dokumenttypen gör inget omslag: ett element som är en del av omslaget skrivs inte ut.
+   *[other] Dokumenttypen gör inget omslag: { $count } element som är delar av omslaget skrivs inte ut.
 }
+
+## What the type asks of the front page.
+
+checklist-anonymous = Dokumenttypen begär ett anonymt dokument. Slå på Anonymisera i Dokumentegenskaper, under Uppgifter.
 
 ## The order of the tree: what is said of the parts, and never mended.
 
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+# Works are cited in the text, and no element that is the part Bibliography stands under the document.
+checklist-no-bibliography = Verk hänvisas till, och dokumentet har ingen litteraturförteckning. Sätt in en med Infoga.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Dokumenttypen har de här delarna i den här ordningen: { $parts }.

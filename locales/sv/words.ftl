@@ -1,6 +1,6 @@
-# The words of a language made into a project, to be read through and
+# The words of a language made into a document, to be read through and
 # mended in Glaukopis, and written back as Fluent files (ADR 0034). In the
-# settings of languages, and over such a project. See locales/README.md.
+# settings of languages, and over such a document. See locales/README.md.
 
 words-title = Gör ett översättningsprojekt av Glaukopis gränssnittstexter
 words-hint = För översättare av Glaukopis gränssnitt. Den som använder Glaukopis kan också ändra gränssnittstexterna på det språk man väljer, i sin egen installation av Glaukopis.

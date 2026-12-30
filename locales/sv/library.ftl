@@ -286,7 +286,7 @@ library-delete-many-title = { $count ->
     [one] Radera { $count } referens?
    *[other] Radera { $count } referenser?
 }
-# $projects is the number of projects that cite what is deleted, which keep copies of their own.
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = Detta tar bort referensen från ditt bibliotek och från alla samlingar.{ $projects ->
         [0] {""}
         [one] {" "}Ett projekt hänvisar till den, och behåller en kopia av den.
@@ -309,7 +309,7 @@ library-not-done = Det kunde inte göras
 ## Collections.
 
 library-collections = Samlingar
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Hänvisad till i
 library-not-cited = Inte hänvisad till i något projekt.
 library-cited-reading = Läser projekten…
@@ -342,11 +342,11 @@ library-collection-count = { $count ->
    *[other] { $count } samlingar
 }
 
-## A map of the library, or of a collection: a tree of elements at the top of a project, new or chosen.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = En karta över biblioteket
 library-map-title-collection = En karta över en samling
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = Biblioteket
 library-map-name = Namn
 library-map-name-hint = Namnet på elementet överst i kartan, och på ett nytt projekt som görs för den.
@@ -527,7 +527,6 @@ library-notes-unread = Dina anteckningar kunde inte läsas
 library-notes-unsaved = Din anteckning kunde inte sparas
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
-
 
 ## The columns of the library, which can be dragged wider or narrower.
 

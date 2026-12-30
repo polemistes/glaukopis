@@ -20,7 +20,7 @@ files-selected = { $count ->
    *[other] { $count } filer markerade
 }
 
-## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
+## The types of files (a type, never a kind: kind is a paragraph's and a run of words').
 
 files-kind = Filtyp
 files-kind-pdf = PDF
@@ -422,7 +422,7 @@ files-open-with-system = Systemets eget program
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Lägg till bilder…
-# After images were taken in to be figures; $name is the first of them.
+# After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
     [one] ”{ $name }” finns i biblioteket
    *[other] { $count } bilder finns i biblioteket
@@ -437,7 +437,7 @@ files-size-medium = Medelstora
 files-size-large = Stora
 files-include-subfolders = Ta med undermappar
 files-sort-kind = Efter typ
-# Where a file is used, where it belongs to no reference: as a figure.
+# Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Används i
 files-used-figure = En figur i { $project }
 files-used-figures = En figur i { $count } projekt
@@ -447,9 +447,9 @@ files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.
 files-alt = Beskrivning
 files-preview-none = Ingen förhandsvisning för den här typen av fil
-# Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
+# Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = Kopia av
-# Said when a file that is a figure in projects is to be removed.
+# Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
     [one] Den är en figur i ett projekt, som då inte visar något i dess ställe.
    *[other] Den är en figur i { $count } projekt, som då inte visar något i dess ställe.
@@ -458,7 +458,7 @@ files-remove-used = { $count ->
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Kopior av den
 
-# Files by their references, named on request, and a menu of projects for the tabs.
+# Files by their references, named on request, and a menu of documents for the tabs.
 files-tabs-no-project = Inget projekt att lägga till i
 files-added-to-tabs = Lades till bland flikarna i { $project }
 files-already-in-tabs = Finns redan bland flikarna i { $project }
@@ -553,6 +553,7 @@ files-proposed-words = En ny referens · från { $source }, efter de sökta orde
 files-proposed-sent = Sökt efter: { $words }
 files-going-search-titles = Sök efter titel där inget nummer hittas
 files-going-searching = Söker efter titel…
+
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
 # In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.

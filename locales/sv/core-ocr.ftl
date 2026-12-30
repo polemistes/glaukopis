@@ -4,6 +4,8 @@
 ## What a file is.
 
 ocr-kind-pdf = PDF
+ocr-numbers-of-lines = Rader
+ocr-numbers-of-pages = Sidor
 ocr-no-headings = Ingen rubrik hittades: sidorna är elementen.
 ocr-kind-picture = Bild
 
@@ -30,11 +32,11 @@ ocr-child-not-started = ”{ $file }” kunde inte läsas, eftersom ingen proces
 
 ## Making a PDF searchable.
 
-ocr-searchable-locked = PDF:en är låst och kan inte göras sökbar. Dess text kan ändå hämtas in i ett projekt som en karta.
+ocr-searchable-locked = PDF:en är låst och kan inte göras sökbar. Dess text kan ändå hämtas in i ett dokument som element.
 ocr-searchable-unreadable = PDF:en kunde inte göras sökbar: { $message }
 ocr-not-whole = det som gjordes gick inte att läsa tillbaka helt, och sparades inte.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Sidan { $page } kunde inte läsas: { $message }
 ocr-remark-more-failed = { $count ->
@@ -73,5 +75,5 @@ ocr-remark-fraktur = Böcker i gotisk skrift, som många norska, danska, svenska
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = Norska och danska böcker i gotisk skrift, som många trycktes i före omkring 1900, läses med Fraktur (gotisk skrift), norska och danska, importerad från Glaukopis server och vald som första eller enda språk, vilka språk som än står bredvid: den känner till æ, ø och å, vilket den tyska inte gör.
 
-# Making a PDF of images: none of them could be laid in as a page.
-ocr-book-no-pages = Ingen av bilderna kunde bli en sida.
+# Making a PDF of a stack: none of its images or texts could be made a page.
+ocr-book-no-pages = Inget kunde bli en sida.

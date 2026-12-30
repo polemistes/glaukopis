@@ -3,7 +3,7 @@
 
 core-pictures-not-a-picture = filen är inte en bild av ett slag som kan användas: PNG, JPEG, SVG, GIF, WebP, TIFF eller BMP
 core-pictures-unreadable = bilden kunde inte läsas: { $error }
-core-pictures-not-as-asked = det som kom är inte den bild som bads om
+core-pictures-not-as-asked = det som kom är inte den bild som begärdes
 core-pictures-too-large = bilden är större än { $most } MB, vilket är det mesta en bild får vara
 core-pictures-not-whole = bilden kom inte fram hel
 # Shown after "not found: ".
@@ -19,7 +19,7 @@ core-pictures-edited = redigerad
 core-pictures-smaller = mindre
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
-core-pictures-without-details = utan uppgifter
+core-pictures-without-details = utan metadata
 core-pictures-not-editable = en ritning har inga pixlar att redigera
 core-pictures-nothing-changed = inget ändrades
 

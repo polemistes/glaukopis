@@ -20,8 +20,8 @@ editor-verse = Vers
 editor-speaker = Talare
 editor-direction = Scenanvisning
 
-## The bracket at the left of paragraphs of one kind standing together (a
-## run), named by the kind; its menu says what is said of them.
+## The name of the kind at the left of paragraphs of one kind standing together (a
+## run); its menu says what is said of them.
 editor-run-select = Markera de här styckena
 editor-run-to-text = Gör det till text
 editor-attribution = Källa
@@ -52,10 +52,8 @@ editor-paragraph-kind = Slag av stycke
 # Said of the button that shows the kind of paragraph the cursor is in.
 editor-paragraph-kind-now = Slag av stycke: { $kind }
 
-## The kind menu: the kinds written with those where the cursor is, the kinds at hand,
-## the whole catalogue under "More…", and the layout that sets them at its foot.
-## The words menu, with the kinds of words. And a kind of the writer's own, in its dialog.
-
+## The menus of the kinds of paragraph and of words: those of the document, and under them those
+## of the other document types, by type. And a kind of the writer's own, in its dialog.
 editor-kinds-mixed = Blandat
 editor-kinds-make = Skapa ett slag…
 editor-kinds-change-own = Ändra ett eget slag…
@@ -133,9 +131,9 @@ editor-citation-suppress-author = Författaren nämns i min mening: ange bara å
 editor-citation-remove-work = Ta bort det här verket
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = En källhänvisning kan inte stå där
-# The project keeps a copy of every reference it cites; this one could not be read from the library.
+# The document keeps a copy of every reference it cites; this one could not be read from the library.
 editor-reference-not-kept = Referensen kunde inte sparas med projektet
-# Stands in the text in place of a citation of a work that is in neither the library nor the project.
+# Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = [referensen hittades inte]
 # Stands in the text in place of a citation of no work.
 editor-citation-empty = (källhänvisning)
@@ -182,7 +180,7 @@ editor-enter-paragraph = Styckebrytning
 editor-enter-line = Radbrytning
 editor-image = Bild
 
-## The numbering of lines, in two windows, and the side of the annotations (stage 2 of the contributors and the lines)
+## The words beside a line, in the margin across from the numbers
 
 ## Where a line begins, and the step (stage 4 of the contributors and the lines)
 # In the right-click menu of the text, with a check while the line the cursor is in does so.
@@ -207,4 +205,3 @@ editor-highlight-colour = Överstrykningsfärg
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = Dokumentets språk
-

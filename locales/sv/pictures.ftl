@@ -1,4 +1,4 @@
-## The tools of pictures on the elements of a project (record 0147). Snippets says the same of its snippets in notebook.ftl.
+## The tools of pictures on the elements of a document (record 0147). Snippets says the same of its snippets in notebook.ftl.
 
 # Make text of it: the elements made of the words read in pictures.
 pictures-made-text = { $count ->
@@ -10,7 +10,7 @@ pictures-split-made = { $count ->
     [one] En sida har gjorts, under ett nytt element
    *[other] { $count } sidor har gjorts, under ett nytt element
 }
-# Without its details: the copy now shown.
+# Remove metadata: the copy now shown.
 pictures-without-details-done = Elementet visar { $name }
 # Make a PDF: elements that made no page.
 pictures-pdf-left-out = { $count ->

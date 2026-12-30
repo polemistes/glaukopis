@@ -22,6 +22,8 @@ core-lookup-crossref-for-book = Crossref, om boken
 
 ## A service that did not answer as it should.
 
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } och { $last }
 core-lookup-unreadable = { $service } svarade med något som inte kunde läsas
 core-lookup-not-preprints = { $service } svarade med något som inte är en lista över preprints
 core-lookup-not-articles = { $service } svarade med något som inte är en lista över artiklar
@@ -45,8 +47,8 @@ core-lookup-book-not-fetched = Det Crossref har om boken kunde inte hämtas: des
 core-lookup-chapter-author = Crossref anger ingen författare till kapitlet. Bokens författare har förts in som dess författare.
 core-lookup-chapter-not-found = Kapitlet hittades inte bland bokens delar i det som Crossref har: dess sidor och dess författare har inte hämtats därifrån.
 core-lookup-group-name = ”{ $name }” angavs som namnet på en person, ”{ $family }, { $given }”, och har tagits som namnet på en grupp.
-core-lookup-kind-none = Posten kallar slaget av publikation ingenting. Den har förts in som ”misc”: välj rätt typ.
-core-lookup-kind = Posten kallar slaget av publikation ”{ $kind }”. Den har förts in som ”misc”: välj rätt typ.
+core-lookup-kind-none = Posten anger ingen publikationstyp. Den har förts in som ”misc”: välj rätt typ.
+core-lookup-kind = Postens publikationstyp är ”{ $kind }”. Den har förts in som ”misc”: välj rätt typ.
 core-lookup-publisher-capitals = Förlaget stod med versaler, ”{ $publisher }”, och har skrivits ”{ $mended }”.
 core-lookup-no-creators = Posten anger ingen författare eller redaktör.
 core-lookup-title-capitals = Titeln stod med versaler och har satts med gemener: se till att namnen får sina stora bokstäver.

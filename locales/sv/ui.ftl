@@ -8,6 +8,10 @@ ui-working = Arbetar
 ui-dismiss = Avfärda
 ui-no-backend = Glaukopis måste köras som ett program, inte i en webbläsare.
 
+# How the interface puts together pieces of what it says: between the parts
+# of a list ("3 images, 2 files"), between the words of one phrase
+# ("indented smaller"), and at the end of a sentence made of parts. A space
+# is written {" "}, nothing {""}: Japanese has 、, nothing and 。.
 ui-list-between = ,{" "}
 ui-words-between = {" "}
 ui-sentence-end = .
@@ -24,7 +28,7 @@ ui-colour-blue = Blå
 ui-colour-purple = Lila
 ui-colour-brown = Brun
 # The last entry of a list of colours: opens the system's own window for choosing any colour.
-ui-colour-other = En annan…
+ui-colour-other = Fler färger…
 
 # Asked where a window in which something is written is closed otherwise than by its own buttons.
 ui-leave-title = Lämna utan att spara?

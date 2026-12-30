@@ -12,10 +12,10 @@ spelling-suggest-failed = Vad det kan vara kunde inte slås upp
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Inget är felstavat här.
-# $language is the name of the language of the map: Latin.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Det finns ingen ordlista för { $language }: dess stavning kontrolleras inte. Ordlistor importeras under Inställningar › Språk › Stavning.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-failed = Ordlistan för { $language } kunde inte läsas, så dess stavning kontrolleras inte.
 spelling-not-ready = Ordlistan läses in. Försök igen om en stund.
 spelling-off = Stavningen kontrolleras inte. Det slås på i inställningarna.
@@ -35,7 +35,7 @@ spelling-source-system = Från systemet
 spelling-source-own = Ditlagd av dig
 spelling-own-words-none = Du har inte lagt till några ord.
 spelling-words-language-label = Språk
-# A language among those with words added, and how many: "English (12)".
+# A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Ett ord att lägga till
 spelling-add-word-here = Lägg till

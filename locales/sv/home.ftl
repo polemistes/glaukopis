@@ -1,22 +1,22 @@
-# The projects: the list of them, and what is done with them.
+# The documents: the list of them, and what is done with them.
 
 home-join = Gå med i ett delat projekt
 home-from-document = Ett projekt av ett dokument…
 home-new = Nytt projekt
 
-## The three forms of the page: the last used projects as cards, all of them as a list, all of them as a map around the owl
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
-# Under the cards, when there are more projects than they show.
+# Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = Mer
 home-search = Hitta ett projekt
-# The field of the list searches what is written, in all projects or the last; its glass has a menu of what is searched.
+# The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = Vad det söks i
 home-search-last = Sök i det senaste projektet
 home-search-none = Inget projekt heter så.
 home-list-none = Det finns inga projekt.
 
-## Folders of projects
+## Folders of documents
 
 home-new-folder = Ny mapp
 home-folder-rename-title = Byt namn på mappen
@@ -33,15 +33,15 @@ home-moved-to = ”{ $name }” flyttades till { $folder }
 home-moved-out = ”{ $name }” ligger inte i någon mapp nu
 home-move-failed = Projektet kunde inte flyttas
 
-## The pane of projects, at the left of a project
-
+## The pane at the left, which shows one of three lists
 home-pane = Projektlistan
+# On the button that shows the pane at the left, or hides it.
 home-pane-toggle = Projektlistan
 home-pane-between = Mellan projektlistan och projektet
-# On the chevron before an element of the open project, in the pane: what is under it is shown, or hidden.
-# Why the project that is open cannot be renamed or deleted from its menu.
+# On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
+# Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = Det är öppet nu
-# On the menu of a project, or of an element of one, in the pane: shows it in a second pane, beside the project that is open.
+# On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = Öppna bredvid
 home-enter-beside = Gå in bredvid
 home-enter = Gå in
@@ -51,24 +51,25 @@ home-new-menu = Nytt projekt eller ny mapp, eller gå med i eller öppna ett pro
 home-start-recent = Senast öppnade
 home-fold = Fäll ihop
 home-unfold = Fäll ut
-# Under a project that is not open, in the pane, when what it holds could not be read.
+# Under a document that is not open, in the pane, when what it holds could not be read.
 home-tree-unreadable = Det kunde inte läsas
-# Under a project that is not open, in the pane, when it holds no elements yet.
+# Under a document that is not open, in the pane, when it holds no elements yet.
 home-tree-empty = Inget i det än
 
-## The owl map: the projects drawn around the owl, the folders as plain labels
+## The owl map: the documents drawn around the owl, the folders as plain labels
 
 # The button that shows all of the map at once.
-# On a folder of the map: its projects are hidden, or shown.
+# On a folder of the map: its documents are hidden, or shown.
 # The map itself, as a list read aloud.
-# The corner of a card that opens the project, and of a folder that shows it at the centre of the map.
+# The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
 # The corner of the folder at the centre: up to what holds it.
 # The menus of the map and of a folder on it: a new one made here, its name written in place.
 home-owl-new-project = Nytt projekt här
 home-owl-new-folder = Ny mapp här
+
 # The bar over the map, at a folder: what holds it.
 
-## A map of the projects
+## A map of the documents
 
 home-map-menu = Ett projekt av alla projekt…
 home-map-title = Ett projekt av alla projekt
@@ -91,17 +92,17 @@ home-welcome = Välkommen till Glaukopis
 home-welcome-text = Ett idéorienterat skrivprogram
 home-begin = Börja ett projekt
 
-## A project in the list
+## A document in the list
 
 # "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
-# The button that opens the menu of a project.
+# The button that opens the menu of a document.
 home-more-for = Mer för { $name }
 home-deleted-projects = { $count ->
     [one] { $count } raderat projekt
    *[other] { $count } raderade projekt
 }
 
-## The menu of a project
+## The menu of a document
 
 home-menu-rename = Byt namn…
 home-menu-duplicate = Kopiera…
@@ -109,7 +110,7 @@ home-menu-history = Tidigare versioner…
 home-menu-save-file = Exportera som en fil…
 home-menu-save-org = Exportera som Org…
 
-## Naming a project
+## Naming a document
 
 home-rename-title = Byt namn på projektet
 home-duplicate-title = Kopiera projektet
@@ -118,11 +119,11 @@ home-name-placeholder = Arbetstiteln på boken eller artikeln
 home-name-missing = Ge projektet ett namn.
 home-create = Skapa
 home-duplicate = Kopiera
-# The name a copy of a project is given, until it is given another.
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, kopia
 home-failed = Det gick inte.
 
-## Deleting a project
+## Deleting a document
 
 home-delete-title = Radera ”{ $name }”?
 home-delete-message = Projektet flyttas till Glaukopis papperskorg, varifrån det kan återställas. Dina referenser rörs inte.
@@ -145,18 +146,18 @@ home-purge-title = Ta bort ”{ $name }” för gott?
 home-purge-message = Det projektet rymmer kan inte återställas efter detta. Dina referenser rörs inte.
 home-purge-failed = Projektet kunde inte tas bort
 
-## Earlier versions of a project
+## Earlier versions of a document
 
 home-history-title = Tidigare versioner
 home-history-about = Av ”{ $name }”. En version öppnas som ett eget projekt; det här förblir som det är.
 home-history-none = Ingen har sparats än. En version sparas då och då medan du arbetar: tätt för det som är nytt, glesare för det som är gammalt.
 home-history-open = Öppna en kopia
-# The name of the project an earlier version is opened as; "day" is the day it was kept.
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }, per { $day }
 home-history-unread = De tidigare versionerna kunde inte läsas
 home-history-open-failed = Den versionen kunde inte öppnas
 
-## A project as one file
+## A document as one file
 
 home-file-open = Importera en projektfil…
 home-file-open-title = Importera en projektfil
@@ -164,7 +165,7 @@ home-file-open-title = Importera en projektfil
 home-file-filter = Glaukopis-projekt
 home-file-save-title = Exportera projektet som en fil
 home-file-saved = ”{ $name }” exporterades som en fil
-# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+# Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Exportera ”{ $name }”
 home-whence = Ta med varifrån saker kom
 home-whence-export = Exportera
@@ -179,7 +180,7 @@ home-file-problems = { $count ->
     [one] Ett verk kunde inte hämtas in i ditt bibliotek. Det hänvisas till som det var i filen.
    *[other] { $count } verk kunde inte hämtas in i ditt bibliotek. De hänvisas till som de var i filen.
 }
-# The dialog that asks what is to be done with the works a project file cites.
+# The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = Verken som projektet hänvisar till
 home-file-references-about = Innan ”{ $name }” görs: de här verken finns i ditt bibliotek, men inte som de är i filen.
 home-file-in-file = I filen
@@ -201,7 +202,7 @@ home-file-added = { $count ->
 }
 home-file-make = Gör projektet
 
-## A project as Org: its readable copy in a folder, and a new project made of an Org file
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
 home-org-open = Importera en Org-fil…
 home-org-open-title = Importera en Org-fil
@@ -251,12 +252,13 @@ home-delete-many-shared = Projekten flyttas till Glaukopis papperskorg, varifrå
 home-delete-many-confirm = Radera projekten
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
-# In the menu of all projects, under a folder with nothing in it.
+
+# In the menu of all documents, under a folder with nothing in it.
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 home-share = Dela…
 
-## Mind maps of other programs: Freeplane, FreeMind and XMind opened as projects, and projects saved as them and as OPML (agent "mindmaps")
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
 home-mindmap-open = Importera en tankekarta…
 home-mindmap-open-title = Importera en tankekarta
 home-mindmap-filter = Tankekarta (Freeplane, FreeMind, XMind)
@@ -271,7 +273,7 @@ home-mindmap-save-failed = Projektet kunde inte exporteras som en tankekarta
 home-mindmap-not-a-map = ”{ $name }” är inte en tankekarta från Freeplane, FreeMind eller XMind.
 # Said over the lines below, after a mind map was opened.
 home-mindmap-left-out = En del av det tankekartan rymmer har ingen plats i ett projekt, och utelämnades:
-# Said over the lines below, after a project was saved as a mind map.
+# Said over the lines below, after a document was saved as a mind map.
 home-mindmap-left-out-saving = En del av det projektet rymmer har ingen plats i en tankekarta, och utelämnades:
 home-mindmap-left-out-images = { $count ->
     [one] En bild
@@ -323,10 +325,10 @@ home-mindmap-left-out-references = { $count ->
    *[other] { $count } korshänvisningar till figurer eller delar, som inte pekar på något där
 }
 
-## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoriter
-# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+# How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Sortera
 home-sort-name = Efter namn
 home-sort-changed = Efter datum ändrat
@@ -341,3 +343,7 @@ home-favourite-remove = Ta bort från favoriter
 
 home-new-window = Nytt fönster
 home-open-window = Öppna i nytt fönster
+
+## A document, or elements of one, dropped on the row of another document or of one of its elements
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents

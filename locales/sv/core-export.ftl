@@ -3,24 +3,51 @@
 
 ## Making a document.
 
-core-export-element-unnamed = ett element utan namn
-core-export-picture-missing = Bilden ”{ $name }” finns inte på den här datorn och utelämnas ur dokumentet.
+core-export-picture-missing = Bilden ”{ $name }” finns inte på den här datorn och utelämnas.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
     [one] Filen till en bild kunde inte läggas där dokumentet görs, och bilden utelämnas ur det: { $error }
    *[other] Filerna till { $count } bilder kunde inte läggas där dokumentet görs, och bilderna utelämnas ur det: { $error }
 }
 core-export-cover-left-out = Omslagsbilden kunde inte läggas där boken görs, och boken får inget omslag: { $error }
+core-export-pages-uncounted = Några sidor räknas inte. Det här slaget av fil räknar varje sida, så numren efter dem är högre än på sidorna.
 core-export-astray = { $count ->
-    [one] En korshänvisning i texten pekar på något som inte finns i dokumentet. Den sätts som [?].
-   *[other] { $count } korshänvisningar i texten pekar på sådant som inte finns i dokumentet. De sätts som [?].
+    [one] En korshänvisning i texten pekar på något som inte bryts om, eller på numret till något som inte har något. Den sätts som [?].
+   *[other] { $count } korshänvisningar i texten pekar på sådant som inte bryts om, eller på numret till sådant som inte har något. De sätts som [?].
 }
+# What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
+core-export-left-numbers = { $count ->
+    [one] Ett nummer i ”{ $name }” utelämnas.
+   *[other] { $count } nummer i ”{ $name }” utelämnas.
+}
+core-export-left-annotations = { $count ->
+    [one] En anmärkning utelämnas.
+   *[other] { $count } anmärkningar utelämnas.
+}
+core-export-left-boxes = { $count ->
+    [one] Det som en ruta visar på sidorna utelämnas.
+   *[other] Det som { $count } rutor visar på sidorna utelämnas.
+}
+# Of a numbering of the lines as they fall on the pages; $name: what it is called.
+core-export-left-lines = Numren i ”{ $name }” utelämnas.
+# A numbering without a name, by what it numbers.
+core-export-numbers-passages = Passager
+core-export-numbers-paragraphs = Stycken
+core-export-numbers-lines = Rader
+core-export-numbers-page-lines = Rader på sidan
+core-export-numbers-places = Ställen i texten
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } text i dokumentet skickades inte, och finns inte kvar.
    *[other] { $count } texter i dokumentet skickades inte, och finns inte kvar.
 }
-core-export-reading-made = läsningen av dokumentet som gjordes
+core-export-reading-made = läsningen av filen som gjordes
+
+# What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
+core-export-made-kept-citations = Källhänvisningarna behålls som de skrevs, och litteraturförteckningen för { $name } överlåts åt programmet som sätter dem.
+core-export-made-biblatex-within = BibLaTeX kan inte börja om med källhänvisningarna under { $name }, som har litteraturförteckningar under sig: dess litteraturförteckning listar det som hänvisas till under det, numrerat som i hela dokumentet.
+# What stands for that name, where the element has none.
+core-export-element-unnamed = ett element utan namn
 
 ## The pattern document, from which Word and OpenDocument take their styles.
 
@@ -47,6 +74,8 @@ core-export-not-a-style = Det här är inte en stil: { $error }.
 core-export-not-a-style-begin = Det här är inte en stil: den börjar inte med <style>.
 core-export-dependent-style = Den här stilen nämner bara en annan stil, som den tar sin form från. Hämta den stilen efter dess namn i stället.
 core-export-style-unreadable = Stilen kunde inte läsas tillbaka.
+# The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
+core-export-style-held-unread = Referensstilen som sparats i dokumentet kunde inte läsas, och Harvard används i stället. { $error }
 core-export-style-needs-name = En stil behöver ett namn.
 core-export-style-own-only = Bara dina egna stilar kan raderas.
 # Shown after "not found: ".
