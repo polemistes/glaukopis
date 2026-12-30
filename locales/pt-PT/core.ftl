@@ -31,12 +31,19 @@ io-copying = ao copiar { $path }
 io-flushing = ao gravar { $path } no disco
 io-replacing = ao substituir { $path }
 io-backing-up = ao fazer uma cópia de segurança de { $path }
+io-setting-aside = ao pôr de lado { $path }
 io-storing = ao guardar { $path }
 io-no-directory = { $path } não está dentro de uma pasta
+# $most is in megabytes.
+io-too-large = { $path } tem mais de { $most } MB, o máximo que se lê
+io-not-an-archive = { $path } não é um arquivo zip: { $error }
 
 ## A file of the application's own that could not be read: it is set aside,
 ## under its name with the time added, and the application goes on without
 ## it. Shown at the foot of the window.
+
+# $path is where the file was; $aside the name it has now, in the same folder; $cause what was wrong with it.
+core-set-aside = Não foi possível ler { $path }, que foi posto de lado como { $aside } na mesma pasta; o Glaukopis continua sem o que ele continha. O que estava mal: { $cause }
 
 ## The network.
 
@@ -46,6 +53,14 @@ network-unreachable = não foi possível chegar a { $host }
 network-nothing-there = { $host } não tem nada nesse endereço
 network-wait = { $host } pede que se espere antes de perguntar de novo
 network-status = { $host } respondeu com um erro ({ $status })
+# $most is in megabytes.
+network-too-large = { $host } respondeu com mais do que o Glaukopis aceita ({ $most } MB)
+network-tls = não foi possível fazer uma ligação segura a { $host }: o seu certificado pode não ser de confiança neste dispositivo, ou algo entre os dois, como um proxy ou uma firewall, está no caminho
+network-redirects = { $host } enviou o pedido de um endereço para outro demasiadas vezes
+network-stalled = a resposta de { $host } deixou de chegar
+network-not-understood = { $host } respondeu de um modo que não se consegue entender
+# What else went wrong; what was said of it is in the log of the run.
+network-failed = não foi possível consultar { $host }; o registo da sessão diz porquê
 # A way of asking, GET or POST, that the application does not use.
 network-method = { $method } não é uma forma de pedir que aqui se use
 
@@ -56,6 +71,27 @@ core-in-use = O Glaukopis já está aberto, a trabalhar em { $path }. Só um pod
 
 ## When the application cannot start: its data cannot be made or read.
 
+core-start-failed-title = O Glaukopis não pôde iniciar-se
+# What went wrong is given after the colon, as "creating /home/…/library: Permission denied".
+core-start-failed = O Glaukopis não pôde iniciar-se. O que correu mal: { $error }
+# Said after core-start-failed, where the log of the run could be written.
+core-start-failed-log = Mais do que aconteceu está no registo da sessão, { $log }
+
 ## When something goes wrong inside Glaukopis itself.
 
+# What the program said of itself is given after the colon, in English.
+core-worker-panicked = Algo correu mal dentro do próprio Glaukopis, e o que se estava a fazer foi abandonado: { $message }. O registo da sessão tem mais.
+
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
+
+core-data-cannot-open-title = Não foi possível abrir a pasta
+core-data-cannot-open = O Glaukopis guarda tudo em { $path }, que não foi possível abrir: { $error }
+core-data-usual = Usar a pasta habitual
+core-data-quit = Sair
+core-data-move-failed = Tudo fica em { $from }: não foi possível movê-lo para { $to }. { $error }
+# A file of the data folder that is not whole where it was copied to.
+core-data-not-copied = { $path } não foi copiado por inteiro.
+core-data-inside = { $to } está dentro de { $from }, ou { $from } dentro dela.
+
+# Said in place of the window where the data folder was written by a later version than this one. Glaukopis then ends, with nothing changed.
+core-data-later = A pasta de dados foi escrita por uma versão posterior do Glaukopis. Atualize o Glaukopis para a abrir.

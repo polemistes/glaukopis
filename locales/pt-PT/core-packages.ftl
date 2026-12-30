@@ -15,3 +15,5 @@ core-packages-fetch-status = Não foi possível transferir { $url }: o servidor 
 # $server is the address of the server, or the folder.
 core-packages-index = Não é possível ler o que { $server } oferece: { $message }
 core-packages-checksum = «{ $file }» não é o que o servidor disse que seria. Nada foi importado; tente de novo mais tarde.
+# What the site says is the newest version of Glaukopis (record 0099). $server is its address.
+core-packages-version = Não é possível ler o que { $server } diz da versão mais recente: { $message }

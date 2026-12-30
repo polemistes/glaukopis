@@ -36,6 +36,7 @@ core-library-merge-itself = Uma entrada não pode ser fundida consigo mesma.
 core-library-the-reference = a referência
 core-library-the-stored-file = o ficheiro guardado { $path }
 core-library-the-file = o ficheiro { $path }
+core-library-file-is-program = «{ $name }» é um programa ou um script. O Glaukopis não inicia programas, e não o abre.
 core-library-the-collection = a coleção
 core-library-the-collection-to-put-in = a coleção onde a pôr
 core-library-the-collection-to-move-to = a coleção para onde a mover
@@ -48,13 +49,30 @@ core-library-collection-in-itself = Uma coleção não pode ser posta dentro de 
 
 ## The files of references.
 
-core-library-not-in-library = «{ $path }» não é um caminho dentro da biblioteca
+core-library-not-in-library = «{ $path }» não é um caminho entre os ficheiros
 core-library-not-a-file = { $path } não é um ficheiro
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = o ficheiro da biblioteca
+core-library-the-file-of-library = o ficheiro
 core-library-the-folder = a pasta
 core-library-needs-name = É preciso um nome.
 core-library-name-too-long = Esse nome é demasiado longo.
 core-library-folder-in-itself = Uma pasta não pode ser posta dentro de si mesma.
+# Why a file was not given to the reference chosen for it, when files are gone through.
+core-library-assign-file-gone = Um ficheiro não foi dado à sua referência: já não está entre os seus ficheiros.
+core-library-assign-reference-gone = «{ $name }» não foi dado à sua referência: já não tem a referência.
+core-library-assign-stored-gone = «{ $name }» não foi dado à sua referência: o ficheiro já não está onde estava guardado, { $path }.
+# The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
+core-library-not-utf8 = { $path } tem letras que não estão em UTF-8, como as escreve um editor que guarda noutra codificação. São lidas como �, e assim serão escritas; o ficheiro como estava fica guardado como { $aside } na mesma pasta.
+
+# One place for files (ADR 0070).
+# A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
+core-library-no-small = este tipo de ficheiro não se mostra em miniatura
+# An image of the old store of pictures whose file was not there when it was taken into the library.
+core-library-picture-missing = «{ $name }» não foi acrescentada aos ficheiros: falta o seu ficheiro.
+# An image of the old store of pictures whose file does not hold what its name says.
+core-library-picture-not-itself = «{ $name }» não foi acrescentada aos ficheiros: o seu ficheiro não é a imagem que era.
+# Bookmarks in a file (sources in tabs, 2026-10-29).
+core-library-too-many-bookmarks = Um ficheiro guarda no máximo { $most } marcadores.
+core-library-bookmark-no-place = Um marcador tem de estar numa página do ficheiro.

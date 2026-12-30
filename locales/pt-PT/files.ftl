@@ -513,9 +513,9 @@ files-remove-used-font = { $count ->
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
-    [one] É o perfil da impressão para que um documento é exportado, o que não se pode fazer sem ele.
-    [many] É o perfil da impressão para que { $count } documentos são exportados, o que não se pode fazer sem ele.
-   *[other] É o perfil da impressão para que { $count } documentos são exportados, o que não se pode fazer sem ele.
+    [one] É o perfil de impressão com que um documento é exportado, o que não se pode fazer sem ele.
+    [many] É o perfil de impressão com que { $count } documentos são exportados, o que não se pode fazer sem ele.
+   *[other] É o perfil de impressão com que { $count } documentos são exportados, o que não se pode fazer sem ele.
 }
 
 # The same three, said where several files are to be removed.
@@ -530,9 +530,9 @@ files-remove-many-used-font = { $count ->
    *[other] { $count } documentos são compostos em fontes de entre eles, e terão outro aspeto onde elas não estiverem instaladas.
 }
 files-remove-many-used-profile = { $count ->
-    [one] Entre eles está o perfil da impressão para que um documento é exportado, o que não se pode fazer sem ele.
-    [many] Entre eles estão perfis das impressões para que { $count } documentos são exportados, o que não se pode fazer sem eles.
-   *[other] Entre eles estão perfis das impressões para que { $count } documentos são exportados, o que não se pode fazer sem eles.
+    [one] Entre eles está o perfil de impressão com que um documento é exportado, o que não se pode fazer sem ele.
+    [many] Entre eles estão perfis de impressão com que { $count } documentos são exportados, o que não se pode fazer sem eles.
+   *[other] Entre eles estão perfis de impressão com que { $count } documentos são exportados, o que não se pode fazer sem eles.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.

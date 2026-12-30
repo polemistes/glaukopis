@@ -153,6 +153,8 @@ melhor «nenhum» do que «0».
 | bleed, crop marks, fold marks | sangria, marcas de corte, marcas de dobra |
 | overprint, knockout | sobreimpressão, vazado |
 | spot colour | cor direta |
+| printing press, output profile | gráfica, perfil de impressão |
+| coated paper | papel couché |
 | gradient, shading | gradiente |
 | booklet, leaflet, panel (of a leaflet) | caderno, desdobrável, painel |
 | baseline grid | grelha de base |
@@ -203,6 +205,7 @@ melhor «nenhum» do que «0».
 | reference manager | gestor de referências |
 | match | corresponder; a correspondência |
 | metadata | metadados |
+| source (where a thing came from) | origem, para não se confundir com *fonte*, que é a das letras |
 | assign / unassigned | atribuir (a uma referência) / sem referência |
 | go through (the files) | percorrer (os ficheiros) |
 
@@ -253,7 +256,9 @@ melhor «nenhum» do que «0».
 
 | inglês | português |
 | --- | --- |
-| timeline | cronologia |
+| timeline, lane, span | linha cronológica, faixa, período |
+| chronology | cronologia |
+| time stamp | datação: quando é um elemento. *Data* é a do documento. O programa só lê por agora BC e os meses e os séculos em inglês, e os `hint` dizem-no |
 | when | quando |
 | comment | comentário; comentar |
 | thread | fio |
@@ -265,6 +270,7 @@ melhor «nenhum» do que «0».
 | sharing | partilha; partilhar |
 | working together | trabalhar em conjunto |
 | join | juntar-se a (um documento partilhado) |
+| owner, members | proprietário, membros |
 | chat, reply, react | conversa, responder, reagir |
 | server | servidor |
 | synchronize | sincronizar |
@@ -278,6 +284,8 @@ melhor «nenhum» do que «0».
 | dictionary | dicionário |
 | own words | palavras próprias |
 | reading text, OCR | ler o texto; OCR |
+| Gothic type | letra gótica; Fraktur é o nome do modelo |
+| dpi, dots to the inch | ppp, pontos por polegada |
 | made searchable | tornado pesquisável |
 | language package | pacote de língua |
 | search | procurar; a procura |

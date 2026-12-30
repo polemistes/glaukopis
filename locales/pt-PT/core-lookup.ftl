@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Contém registos do catálogo das bibliotecas do Sikt,
 core-lookup-crossref-for-book = Crossref, para o livro
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } e { $last }
 core-lookup-unreadable = { $service } respondeu com algo que não se conseguiu ler
 core-lookup-not-preprints = { $service } respondeu com algo que não é uma lista de pré-publicações
 core-lookup-not-articles = { $service } respondeu com algo que não é uma lista de artigos
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Uma procura não dá os editores nem o ISBN do li
 core-lookup-book-unreadable = Não foi possível ler o que o Crossref tem sobre o livro: podem faltar os editores.
 core-lookup-book-not-fetched = Não foi possível obter o que o Crossref tem sobre o livro: podem faltar os editores.
 core-lookup-chapter-author = O Crossref não nomeia autor para o capítulo. O autor do livro foi inserido como autor dele.
+core-lookup-chapter-not-found = O capítulo não foi encontrado entre as partes do livro no que o Crossref tem: as suas páginas e os seus autores não foram tomados daí.
 core-lookup-group-name = «{ $name }» foi dado como nome de pessoa, «{ $family }, { $given }», e foi tomado como nome de um grupo.
-core-lookup-kind-none = O registo não dá nome ao tipo de publicação. Foi inserido como «misc»: escolha o tipo certo.
-core-lookup-kind = O registo chama ao tipo de publicação «{ $kind }». Foi inserido como «misc»: escolha o tipo certo.
+core-lookup-kind-none = O registo não tem tipo de publicação. Foi inserido como «misc»: escolha o tipo certo.
+core-lookup-kind = O tipo de publicação do registo é «{ $kind }». Foi inserido como «misc»: escolha o tipo certo.
 core-lookup-publisher-capitals = A editora estava em maiúsculas, «{ $publisher }», e foi escrita «{ $mended }».
 core-lookup-no-creators = O registo não nomeia autor nem editor.
 core-lookup-title-capitals = O título estava em maiúsculas e foi posto em minúsculas: veja se os nomes têm as suas maiúsculas.
