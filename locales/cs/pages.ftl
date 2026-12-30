@@ -48,9 +48,9 @@ pages-trouble = { $count ->
    *[other] { $count } připomínek
 }
 # The file of a picture is not there; its place on the page is left grey. Pressed, it goes to the page.
-pages-picture-gone = Stránka { $page }: obrázek „{ $name }“ tu není
+pages-picture-gone = Stránka { $page }: chybí obrázek „{ $name }“
 # The same, of a picture that has no name.
-pages-picture-gone-nameless = Stránka { $page }: soubor obrázku tu není
+pages-picture-gone-nameless = Stránka { $page }: chybí soubor obrázku
 # A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
 pages-too-much = Stránka { $page }: v rámečku „{ $box }“ je víc, než se do něj vejde
 # The same, of a box that has no name.
@@ -58,7 +58,7 @@ pages-too-much-nameless = Stránka { $page }: v rámečku je víc, než se do n�
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Stránka { $page }: odtud dál text nemá žádný rámeček a zbytek se netiskne
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
-pages-font-gone = Písmo „{ $font }“ tu není: místo něj se používá { $instead }
+pages-font-gone = Písmo „{ $font }“ chybí: místo něj se používá { $instead }
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = „{ $font }“ nemá { $letters }: sázejí se písmem { $others }
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
@@ -66,7 +66,7 @@ pages-font-for-script = Písmo pro: { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
 pages-font-restricted = Tvůrce písma „{ $font }“ označil, že se nesmí předávat dál. Bude-li uchováno v tomto dokumentu, dostane jeho soubor každý, kdo dostane dokument; možná k tomu máte svolení.
 # The same, where the writer said that the document is to keep it all the same.
-pages-font-restricted-kept = Tvůrce písma „{ $font }“ označil, že se nesmí předávat dál: v tomto dokumentu je uchováno, jak jste řekli
+pages-font-restricted-kept = Tvůrce písma „{ $font }“ označil, že se nesmí předávat dál: v tomto dokumentu je uchováno, jak jste určili
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
 pages-font-left-out = Písmo „{ $font }“ není v tomto dokumentu uchováno: kde není nainstalováno, použije se jiné
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
@@ -103,13 +103,13 @@ pages-tie-press = Klikněte na slovo v jiném textu
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Nepropojovat
 # In the panel of a tie: where its two words are to stand.
-pages-tie-holds = Drží
+pages-tie-holds = Držet
 pages-tie-same = Na téže stránce
 pages-tie-facing = Na protilehlých stránkách
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
-pages-tie-unheld = Nedrží
+pages-tie-unheld = Nelze dodržet
 pages-tie-unheld-box = Druhý text nemá na těchto stránkách rámeček.
-pages-tie-unheld-ties = Jiné propojení vyžaduje, co nemůže platit zároveň.
+pages-tie-unheld-ties = Jiné propojení vyžaduje něco, co nemůže platit zároveň.
 # The two pages that a tie's words stand on, in its panel.
 pages-pages-two = Stránky { $first } a { $second }
 # What can be done with a line: the page ends after this line, and the text goes on on the next.
@@ -215,7 +215,7 @@ pages-add-pages-two = Obě stránky
 # Where a page of the writer's own stands, or a box that one page alone has: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
 pages-page-is = Stránka
     .also = následovat, pevná, přesunout, zůstat, text
-pages-page-follows = Jde s textem
+pages-page-follows = Posouvá se s textem
 pages-page-stays = Vždy tato stránka
 # A switch, after the name of an element, as a chapter: the pages it stands on are its own, and not those of every element like it.
 pages-own-pages = Vlastní stránky
@@ -249,7 +249,7 @@ pages-style-of-type = Styly typu dokumentu
 # stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
 pages-style-sign = { $style }, číslo
 pages-style-bullet = { $style }, odrážka
-pages-style-after = { $style }, předchází { $after }
+pages-style-after = { $style } (za: { $after })
 pages-style-depth = { $style }, úroveň { $depth }
 pages-style-lead = První slova
 pages-style-endnote = Koncová poznámka
@@ -615,31 +615,31 @@ pages-told-leave = Zavřít
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Nadpis „{ $name }“ teď stojí sám a jeho text je až na další stránce.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Toto má stát s tím, co následuje, a teď to stojí samo a následující je až na další stránce.
+pages-told-with-next = Toto má zůstat pohromadě s tím, co následuje, ale teď to stojí samo a pokračování je až na další stránce.
 pages-told-foot = Dole na stránce stojí příliš málo řádků tohoto odstavce, zbytek je na další.
 pages-told-head = Nahoře na stránce stojí příliš málo řádků tohoto odstavce, zbytek je na předchozí.
 pages-told-divided = Tento odstavec se nemá rozdělovat, a teď je rozdělen mezi dvě stránky.
 pages-told-later = Obrázek nebo tabulka z tohoto místa se sem nevešly a stojí na pozdější stránce.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
-pages-told-end = Na této stránce, poslední před novou, stojí samotných příliš málo řádků.
+pages-told-end = Na této stránce, poslední před začátkem nové, zůstalo příliš málo řádků.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
     [table] Tato tabulka
     [picture] Tento obrázek
     [formula] Tato rovnice
    *[text] Tento text
-} se nevejde na žádnou stránku a přesahuje její spodek.
+} se nevejde na žádnou stránku a přesahuje její dolní hranu.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = Záhlaví a první řádek této tabulky otočené na bok jsou vyšší, než je stránka široká, a přesahují její stranu.
+pages-told-past-turned = Záhlaví a první řádek této tabulky otočené na bok jsou vyšší, než je stránka široká, a přesahují její boční hranu.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = Tato rovnice je širší než její rámeček a přesahuje jeho stranu.
+pages-told-past-wide = Tato rovnice je širší než její rámeček a přesahuje jeho boční hranu.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = Obrázek na stránce { $page } přesahuje přes ohyb na tento text.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Přesunout i nadpis
 pages-told-line-too = Přesunout i řádek
 pages-told-all-next = Přesunout celý na další stránku
-pages-told-picture-lower = Snížit obrázek
+pages-told-picture-lower = Snížit výšku obrázku
 pages-told-picture-smaller = Zmenšit obrázek
 
 ## Keep the pages, a switch at the end of the bar of the pages: where each page
@@ -648,7 +648,7 @@ pages-told-picture-smaller = Zmenšit obrázek
 ## worse. Where it cannot, the pages after it move. While the pages are kept, a
 ## list beside them says what was done.
 
-pages-keep = Zachovat zlomy stránek
+pages-keep = Zachovat konce stránek
 # The title of that list.
 pages-kept-since = Od zachování stránek
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.

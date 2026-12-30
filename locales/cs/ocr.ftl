@@ -5,7 +5,7 @@
 ## Reading
 
 ocr-filter = PDF a obrázky
-ocr-no-tesseract = Tesseract, který čte text v obrázcích, není nainstalován nebo nebyl nalezen. Nainstalujte ho správcem balíčků svého systému, s daty jazyků, které čtete (na Archu: tesseract a tesseract-data-eng, tesseract-data-ces a tak dále), nebo řekněte v nastavení, kde je.
+ocr-no-tesseract = Tesseract, který čte text v obrázcích, není nainstalován nebo nebyl nalezen. Nainstalujte ho správcem balíčků svého systému, s daty jazyků, které čtete (na Archu: tesseract a tesseract-data-eng, tesseract-data-ces a tak dále), nebo uveďte v nastavení, kde je.
 ocr-failed = Text nelze přečíst.
 ocr-looking = Prohlíží se { $file }…
 ocr-about-picture = Text se čte z obrázku.
@@ -87,7 +87,7 @@ ocr-searchable-poorly = { $count ->
 
 ocr-map-title = Importovat jeho text
 ocr-map-into = Do dokumentu
-ocr-map-new-project = Nový dokument, pojmenovaný po něm
+ocr-map-new-project = Nový dokument, pojmenovaný podle něj
 ocr-map-make = Importovat
 ocr-map-making = Importuje se…
 ocr-map-failed = Prvky nelze vytvořit.
@@ -104,11 +104,11 @@ ocr-picture-map = Vytvořit z něj prvek
 ## Tesseract in the settings
 
 ocr-settings-looking = Hledá se…
-ocr-settings-missing = Nenalezen. Je potřeba ke čtení textu ze skenů a obrázků. Nainstalujte tesseract správcem balíčků svého systému, s daty jazyků, které čtete (na Archu tesseract-data-eng pro angličtinu, tesseract-data-ces pro češtinu, tesseract-data-grc pro starou řečtinu, …), nebo níže řekněte, kde je.
+ocr-settings-missing = Nenalezen. Je potřeba ke čtení textu ze skenů a obrázků. Nainstalujte tesseract správcem balíčků svého systému, s daty jazyků, které čtete (na Archu tesseract-data-eng pro angličtinu, tesseract-data-ces pro češtinu, tesseract-data-grc pro starou řečtinu, …), nebo níže uveďte, kde je.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Nalezený Tesseract potřebuje macOS { $least } nebo novější. Je potřeba jen ke čtení textu ve skenech a obrázcích.
 ocr-settings-by-itself = Nalezen automaticky
-ocr-settings-where = Tesseract: umístění
+ocr-settings-where = Umístění Tesseractu
 ocr-settings-look-failed = Tesseract nelze hledat
 ocr-settings-title = Optické rozpoznávání znaků (OCR)
 ocr-settings-has-none = Nemá data žádného jazyka: importujte je níže, nebo je nainstalujte správcem balíčků svého systému, například tesseract-data-eng.
@@ -118,7 +118,7 @@ ocr-settings-languages = Jazyky OCR
 ocr-settings-languages-hint = Glaukopis používá k OCR Tesseract. Jazykové soubory, které zde importujete, se použijí místo těch, které máte případně nainstalované v systému.
 ocr-source-system = Systém
 ocr-source-imported = Importováno
-ocr-settings-not-found = Tesseract nebyl nalezen. Kde je, řekněte níže v části Programy.
+ocr-settings-not-found = Tesseract nebyl nalezen. Uveďte, kde je, níže v části Programy.
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
@@ -126,8 +126,8 @@ ocr-text-title = Text PDF
 
 ## What is found of the text a PDF has, and what can be done with it (ADR 0044).
 
-ocr-text-scheme-greek-names = Řečtina je uložena jako názvy glyfů písem { $fonts } a lze ji převést na řecká písmena.
-ocr-text-scheme-expert-names = Kapitálky a skákavé číslice písem { $fonts } jsou uloženy pod názvy a lze je převést na písmena a číslice.
+ocr-text-scheme-greek-names = Řečtina je uložena jako názvy glyfů ({ $fonts }) a lze ji převést na řecká písmena.
+ocr-text-scheme-expert-names = Kapitálky a skákavé číslice ({ $fonts }) jsou uloženy pod názvy a lze je převést na písmena a číslice.
 ocr-text-scheme-beta-code = Řečtina je zapsána v Beta Code a lze ji převést na řecká písmena.
 ocr-text-page = Stránka { $label }
 ocr-text-page-none = Na této stránce není text: čte se z jejího obrázku.
@@ -169,9 +169,9 @@ ocr-outline-all = Zobrazit všechny ({ $count })
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
 ocr-styles-title = Nalezené styly
 ocr-styles-about = { $count ->
-    [one] Vedle hlavního textu se opakuje jeden styl textu. Řekněte, co je, nebo ho ponechte jako text.
-    [few] Vedle hlavního textu se opakují { $count } styly textu. Řekněte, co je který, nebo je ponechte jako text.
-   *[other] Vedle hlavního textu se opakuje { $count } stylů textu. Řekněte, co je který, nebo je ponechte jako text.
+    [one] Vedle hlavního textu se opakuje jeden styl textu. Určete, co to je, nebo ho ponechte jako text.
+    [few] Vedle hlavního textu se opakují { $count } styly textu. U každého určete, co to je, nebo je ponechte jako text.
+   *[other] Vedle hlavního textu se opakuje { $count } stylů textu. U každého určete, co to je, nebo je ponechte jako text.
 }
 # How often a style found occurs: "12 times on 9 pages".
 ocr-styles-often = { $count ->
@@ -395,6 +395,6 @@ ocr-language-fraktur-german = Fraktur (lomené písmo), němčina
 # Glaukopis's own Fraktur model: Tesseract's, taught æ, ø and å on Norwegian books; it reads Danish as well.
 ocr-language-fraktur-norwegian = Fraktur (lomené písmo), norština a dánština
 # Under the languages of the text, where a model of Gothic type is installed and neither Norwegian nor Danish is chosen.
-ocr-languages-fraktur-hint = Knihy v lomeném písmu, jak se často tiskly norské, dánské, švédské a německé přibližně do roku 1900, se čtou modelem Fraktur (lomené písmo), němčina, zvoleným jako první nebo samostatně, ať jsou v jakémkoli jazyce. Nezná æ, ø ani å; norské a dánské knihy se čtou modelem Fraktur (lomené písmo), norština a dánština, který je zná.
+ocr-languages-fraktur-hint = Knihy v lomeném písmu, jak se často tiskly norské, dánské, švédské a německé přibližně do roku 1900, se čtou modelem „Fraktur (lomené písmo), němčina“, zvoleným jako první nebo samostatně, ať jsou v jakémkoli jazyce. Nezná æ, ø ani å; norské a dánské knihy se čtou modelem „Fraktur (lomené písmo), norština a dánština“, který je zná.
 # The same, where Norwegian or Danish is chosen.
-ocr-languages-fraktur-hint-dan = Norské a dánské knihy v lomeném písmu, jakých bylo přibližně do roku 1900 mnoho, se čtou modelem Fraktur (lomené písmo), norština a dánština, zvoleným jako první nebo samostatně, ať jsou vedle něj jakékoli jazyky: zná æ, ø a å, která německý nezná.
+ocr-languages-fraktur-hint-dan = Norské a dánské knihy v lomeném písmu, jakých bylo přibližně do roku 1900 mnoho, se čtou modelem „Fraktur (lomené písmo), norština a dánština“, zvoleným jako první nebo samostatně, ať jsou vedle něj jakékoli jazyky: zná æ, ø a å, která německý nezná.

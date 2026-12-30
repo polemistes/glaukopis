@@ -12,7 +12,7 @@ format-line-spacing = Řádkování
 ## Headings.
 
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
-format-level-size = { $size } pt
+format-level-size = { $size } b.
 
 ## About the layout: where its requirements are from.
 

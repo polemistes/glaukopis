@@ -186,9 +186,9 @@ notebook-import-done = { $count ->
 }
 notebook-import-nothing = Nebylo nalezeno nic k importu
 notebook-import-problems = { $count ->
-    [one] Jednu věc nelze přečíst: { $first }
-    [few] { $count } věci nelze přečíst: { $first }
-   *[other] { $count } věcí nelze přečíst: { $first }
+    [one] Jednu položku nelze přečíst: { $first }
+    [few] { $count } položky nelze přečíst: { $first }
+   *[other] { $count } položek nelze přečíst: { $first }
 }
 
 ## The files of what was taken in, put among the library's
@@ -356,7 +356,7 @@ notebook-converting-message = { $count ->
     [few] Co přichází zvenčí, je teď dokument ve složce Příchozí. Z { $count } výstřižků a hromádek ve Výstřižcích se tam stanou dokumenty: z výstřižku dokument, z hromádky dokument s jejími výstřižky jako prvky.
    *[other] Co přichází zvenčí, je teď dokument ve složce Příchozí. Z { $count } výstřižků a hromádek ve Výstřižcích se tam stanou dokumenty: z výstřižku dokument, z hromádky dokument s jejími výstřižky jako prvky.
 }
-notebook-converting-not-kept = Jejich štítky, texty pro začátek, spojení mezi výstřižky a místa, kde ležely na nástěnce, se neuchovají. Všechny texty, obrázky a zdroje ano.
+notebook-converting-not-kept = Jejich štítky, počáteční texty, spojení mezi výstřižky a místa, kde ležely na nástěnce, se neuchovají. Všechny texty, obrázky a zdroje ano.
 notebook-converting-looking = Čtou se Výstřižky
 notebook-converting-waiting = Čeká se na vaše ostatní počítače, aby se nic nepřevedlo dvakrát
 notebook-converting-go-on = Převést bez čekání
