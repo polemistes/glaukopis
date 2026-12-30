@@ -7,10 +7,10 @@ document-notes = Przypisy
 document-abstract = Streszczenie
 document-keywords = Słowa kluczowe
 # Before the name of whoever wrote it, on a title page, as a screenplay has it.
-document-written-by = Napisał
+document-written-by = Autor
 # Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
-document-more = CIĄG DALSZY NASTĄPI
-document-continued = CIĄG DALSZY
+document-more = CDN.
+document-continued = CD.
 document-bibliography = Bibliografia
 document-references = Literatura
 document-works-cited = Literatura cytowana
@@ -84,8 +84,8 @@ document-spread = Rozkładówka
 document-article = Artykuł
 # The sections within a section, and those within them; and the slides of a
 # presentation. What a level is called until the writer calls it otherwise.
-document-subsection = Sekcja
-document-subsubsection = Podsekcja
+document-subsection = Punkt
+document-subsubsection = Podpunkt
 document-slide = Slajd
 # What the elements in it are called that a document type brings: each has what it is called by, as a field.
 document-title = Tytuł

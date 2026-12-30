@@ -52,10 +52,10 @@ export-counted-writer = Numery wierszy Writera
 export-place-in-line = Miejsce w wierszu
 export-before = Przed
 export-after = Po
-export-set-off = Oddzielone przez
+export-set-off = Oddzielenie
 export-tab = Tabulator
 export-spaces = { $count ->
-    [one] 1 spację
+    [one] 1 spacja
     [few] { $count } spacje
     [many] { $count } spacji
    *[other] { $count } spacji
@@ -103,7 +103,7 @@ export-pdf-press = Drukarnia
 # to be kept in an archive, unchanged for years.
 export-pdf-archive = Archiwum
 # The printing press a PDF is made for: each by what it prints on, with the name of its standard after it in brackets.
-export-press = Druk
+export-press = Warunki druku
 # Offset on coated paper, the usual in Europe.
 export-press-coated = Papier powlekany
 export-press-coated-older = Papier powlekany, starszy standard
