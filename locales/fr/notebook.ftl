@@ -61,7 +61,7 @@ notebook-about = À propos
 # Of a web page: the day it was read.
 notebook-source-read = Lecture
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Par
+notebook-about-way = Via
 # Of a snippet imported from another program: the program.
 notebook-about-program = Programme
 notebook-about-device = Appareil

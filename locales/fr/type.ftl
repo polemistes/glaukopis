@@ -131,7 +131,7 @@ type-choice-spine-top = De haut en bas
 type-choice-spine-foot = De bas en haut
 # How large the picture on the front of a cover is: within the margins, or to
 # the edges and past them.
-type-choice-picture = Image de la première de couverture
+type-choice-picture = Image de couverture
 type-choice-picture-framed = Dans les marges
 type-choice-picture-whole = Jusqu’aux bords
 
