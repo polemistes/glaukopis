@@ -51,7 +51,7 @@ words-refused-file = soubor { $detail } by potom nešel přečíst
 # over the words Glaukopis came with.
 words-use = Začít používat
 words-using = Uvádí se do užívání…
-words-use-hint = Co jste změnili, začne se hned používat místo řetězců, s nimiž Glaukopis přišla, bez nové verze. Soubory Fluent se tím nezapisují.
+words-use-hint = Co jste změnili, začne se hned používat místo řetězců dodávaných s Glaukopis, bez nové verze. Soubory Fluent se tím nezapisují.
 words-use-failed = Řetězce nelze začít používat
 # $count is how many messages.
 words-used = { $count ->
@@ -63,9 +63,9 @@ words-used = { $count ->
 words-used-title = Používané řetězce
 words-used-refused = Nepoužívá se, je třeba opravit v dokumentu
 # $languages are the names of the languages: "English, Norwegian Bokmål".
-words-own-in-use = Místo řetězců, s nimiž Glaukopis přišla, se používají ty, které jste změnili, pro: { $languages }.
+words-own-in-use = Místo řetězců dodávaných s Glaukopis se používají ty, které jste změnili, pro: { $languages }.
 words-own-remove = Odebrat je
 words-own-remove-title = Odebrat řetězce, které jste změnili?
-words-own-remove-message = Řetězce, které jste začali používat pro tyto jazyky, se odeberou: { $languages }. Znovu se použijí ty, s nimiž Glaukopis přišla. Dokumenty s řetězci zůstanou.
-words-own-removed = Znovu se používají řetězce, s nimiž Glaukopis přišla.
+words-own-remove-message = Řetězce, které jste začali používat pro tyto jazyky, se odeberou: { $languages }. Znovu se použijí ty dodávané s Glaukopis. Dokumenty s řetězci zůstanou.
+words-own-removed = Znovu se používají řetězce dodávané s Glaukopis.
 words-own-remove-failed = Řetězce, které jste změnili, nelze odebrat
