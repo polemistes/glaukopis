@@ -105,7 +105,7 @@ sharing-last-here = В последний раз здесь { $ago }
 sharing-remove-member = Убрать участника { $name }
 sharing-none-joined = Пока никто не присоединился.
 sharing-remove-title = Убрать участника { $name }?
-sharing-remove-message = У { $name } документ остаётся таким, какой он сейчас, а то, что пишется после этого, туда больше не приходит.
+sharing-remove-message = { $name } сохраняет документ таким, какой он сейчас, но больше не получает того, что пишется после этого.
 sharing-remove-failed = Не удалось убрать участника { $name }
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Владелец

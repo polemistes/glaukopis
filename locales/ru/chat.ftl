@@ -8,12 +8,12 @@ chat-write = Написать сообщение
 chat-send = Отправить
 chat-someone = Кто-то
 # Under the messages, where the document is not shared now: nothing can be written.
-chat-not-shared = Сейчас документ не совместный.
+chat-not-shared = Сейчас документ никому не открыт.
 chat-message-menu = Сообщение
 chat-deleted = Сообщение удалено
 chat-delete-all = Удалить переписку
 chat-delete-all-title = Удалить переписку?
-chat-delete-all-message = Все сообщения из чата этого документа удаляются. Отменить это нельзя.
+chat-delete-all-message = Все сообщения из чата этого документа будут удалены. Отменить это нельзя.
 # A message of another that arrived: their name and its first words.
 chat-said = { $name }: { $words }
 chat-arrived = { $count ->

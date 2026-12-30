@@ -7,8 +7,8 @@ settings-error-save = Не удалось сохранить настройки
 settings-error-fonts = Не удалось перечислить шрифты этого компьютера
 settings-error-templates = Не удалось перечислить типы документов
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
-settings-set-aside = Не удалось прочитать настройки, и они отложены как { $path }; используются обычные
-settings-set-aside-person = Не удалось прочитать настройки, и они отложены как { $path }; используются обычные, а это устройство в истории документов — новый человек
+settings-set-aside = Не удалось прочитать настройки, и они отложены как { $path }; используются настройки по умолчанию
+settings-set-aside-person = Не удалось прочитать настройки, и они отложены как { $path }; используются настройки по умолчанию, а в истории документов это устройство считается новым участником
 
 ## Appearance
 
@@ -71,7 +71,7 @@ settings-orcid = ORCID
 settings-orcid-problem = ORCID iD — это четыре группы по четыре цифры: 0000-0002-1825-0097.
 settings-contact-problem = Это не похоже на адрес.
 # Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
-settings-chat-read = Показывать остальным, что я прочитал в чате
+settings-chat-read = Показывать остальным прочитанное мной в чате
 settings-chat-read-on = Вкл.
 settings-chat-read-off = Выкл.
 
@@ -121,8 +121,8 @@ settings-logs = Журнал
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = Обычный режим для новых документов
-settings-default-type = Обычный тип документа
+settings-default-view = Режим новых документов по умолчанию
+settings-default-type = Тип документа по умолчанию
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

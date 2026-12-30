@@ -251,7 +251,7 @@ pages-style-of-type = Стили типа документа
 # stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
 pages-style-sign = { $style }, номер
 pages-style-bullet = { $style }, маркер
-pages-style-after = { $style } после { $after }
+pages-style-after = { $style } (после: { $after })
 pages-style-depth = { $style }, уровень { $depth }
 pages-style-lead = Первые слова
 pages-style-endnote = Концевая сноска
@@ -368,7 +368,7 @@ pages-column-of-it = Столбец
 # What is said of the document itself.
 pages-whole-document = Весь документ
 # The button of the menu, told to those who cannot see it; $place is one of those above.
-pages-holds = Относится к: { $place }
+pages-holds = Где действует: { $place }
 
 ## Another document type is chosen, and what was adjusted for the whole
 ## document goes. The writer is asked first, and told what it was.
@@ -538,7 +538,7 @@ pages-design-new = Новый макет
 # The small pages, told to those who cannot see them.
 pages-design-all = Макеты
 # Where the design chosen holds, told to those who cannot see it.
-pages-design-holds = Относится к
+pages-design-holds = Где действует
 # Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
 pages-design-first-of-every = Все первые страницы: { $division }
 # Over the field in which the writer names a design made of the page.
@@ -596,11 +596,11 @@ pages-told-full-lines-plain = Этот блок полон. { $count ->
    *[other] { $count } строки не поместились и не печатаются.
 }
 pages-told-full-others = Этот блок полон: { $count ->
-    [1] изображению или таблице в нём не хватает места, и она не печатается.
-    [one] { $count } изображению или таблице в нём не хватает места, и они не печатаются.
-    [few] { $count } изображениям или таблицам в нём не хватает места, и они не печатаются.
-    [many] { $count } изображениям или таблицам в нём не хватает места, и они не печатаются.
-   *[other] { $count } изображения или таблицы в нём не хватает места, и они не печатаются.
+    [1] изображение или таблица в нём не помещается и не печатается.
+    [one] { $count } изображение или таблица в нём не помещаются и не печатаются.
+    [few] { $count } изображения или таблицы в нём не помещаются и не печатаются.
+    [many] { $count } изображений или таблиц в нём не помещаются и не печатаются.
+   *[other] { $count } изображения или таблицы в нём не помещаются и не печатаются.
 }
 pages-told-full-wide = Этот блок полон: слово в нём шире своей строки.
 pages-told-full = Этот блок полон.
@@ -631,7 +631,7 @@ pages-told-with-next = Это должно стоять вместе с тем, 
 pages-told-foot = Внизу страницы стоит слишком мало строк этого абзаца, остальные — на следующей.
 pages-told-head = Вверху страницы стоит слишком мало строк этого абзаца, остальные — на предыдущей.
 pages-told-divided = Этот абзац не следует разрывать, а теперь он разделён между двумя страницами.
-pages-told-later = Изображению или таблице, стоящим здесь, не хватило места: они на одной из следующих страниц.
+pages-told-later = Изображение или таблица, вставленные здесь, не поместились и стоят на одной из следующих страниц.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = На этой странице, последней перед новой, осталось слишком мало строк.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
@@ -695,7 +695,7 @@ pages-numbers-first = Первый номер
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
 pages-numbers-written = Формат
 pages-numbers-own = Свой…
-pages-numbers-holds = Относится к
+pages-numbers-holds = Где действует
 pages-numbers-hold-page = Эта страница
 pages-numbers-hold-on = Отсюда и дальше
 pages-numbers-hold-in = В «{ $name }»

@@ -5,7 +5,7 @@ diagram-idea = Название
 diagram-new-here = Новый элемент здесь
 diagram-open-as-map = Войти
 diagram-show-all = Показать всю схему
-diagram-tidy = Прибрать всю схему
+diagram-tidy = Упорядочить всю схему
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } — новый элемент после выделенного · { $alt }+{ $shift }+{ $enter } — под ним · двойной щелчок — писать
 diagram-hint-linking = Щёлкните элемент, с которым связать, или перейдите к нему стрелками и нажмите { $enter } · { $esc } — выйти
@@ -16,7 +16,7 @@ diagram-link-handle = Перетащите к другому элементу, �
 diagram-view = Масштаб
 diagram-zoom-out = Уменьшить
 diagram-zoom-in = Увеличить
-diagram-actual-size = Настоящий размер
+diagram-actual-size = Реальный размер
 # How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent } %
 

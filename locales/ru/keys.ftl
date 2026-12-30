@@ -65,7 +65,7 @@ keys-tree-new-under = Новый элемент под этим, первый; �
 keys-tree-fold = Свернуть или развернуть элемент; в тексте — когда курсор в названии
 keys-tree-fold-all = Развернуть все подэлементы элемента в центре или свернуть все на первом уровне
 keys-tree-shift = Переместить элемент выше или ниже среди соседних
-keys-tree-depth = Переместить элемент глубже или ближе: в схеме — куда указывает стрелка, в тексте стрелка вправо — глубже
+keys-tree-depth = Переместить элемент вглубь или обратно: в схеме — куда указывает стрелка, в тексте стрелка вправо — вглубь
 keys-tree-enter = Войти: выделенный элемент становится центром
 keys-tree-up = Выше, к элементу над тем, что в центре
 keys-tree-open = Открыть: текст элемента; в списке — документ
@@ -193,7 +193,7 @@ keys-pages-zoom-in = Увеличить
 keys-pages-zoom-in-equal = Увеличить
 keys-pages-zoom-out = Уменьшить
 # As they are shown before another size is chosen: smaller than on paper only where the view is narrow.
-keys-pages-zoom-fit = Настоящий размер
+keys-pages-zoom-fit = Реальный размер
 keys-pages-first = Первая страница
 keys-pages-last = Последняя страница
 keys-pages-all = Все страницы или назад к странице

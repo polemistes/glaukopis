@@ -18,7 +18,7 @@ levels-line-number = Номер
 levels-line-numbered = Номер показан
 levels-line-again = Снова с 1
 levels-line-named = Название показано
-levels-line-together = Набор вместе
+levels-line-together = Номер и название
 levels-line-after = После заголовка
 # The room before an element whose name is not printed.
 levels-line-room = Отбивка перед элементом без названия
@@ -42,13 +42,13 @@ levels-numbered-nameless = Где нет названия
 levels-numbered-never = Никогда
 levels-again-never = Никогда
 # $level is what a level over it is called: In each Part.
-levels-again-in = В каждом уровне «{ $level }»
+levels-again-in = В каждом элементе уровня «{ $level }»
 levels-together-before = Номер перед названием
 levels-together-over = Номер над названием
 levels-together-under = Номер под названием
 levels-together-apart = По отдельности
 # Told where a level is set to have its number and its name each by itself and none of its elements is on the pages yet.
-levels-apart-later = Номер уровня «{ $level }» получит свой блок там, где начнётся первый из них.
+levels-apart-later = Номер уровня «{ $level }» получит свой блок там, где начнётся первый такой элемент.
 levels-after-on = Продолжать
 levels-after-page = Новая страница
 # The buttons of Look, each opening everything about it: of an other part also its text; and of each its entry in a contents.
@@ -58,7 +58,7 @@ levels-look-after = Первый абзац
 levels-look-text = Текст
 levels-look-entry = Строка
 # Told at Text of Look where no style is chosen in the line Text.
-levels-look-text-none = Сначала выберите стиль под «Текст»
+levels-look-text-none = Сначала выберите стиль в строке «Текст»
 # Said at the right of a level whose elements have no number.
 levels-no-number = без номера
 # The button under the levels, and the menu of a level with Over this and Under this.

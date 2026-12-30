@@ -11,7 +11,7 @@ number-this = { $count ->
    *[other] Эти номера
 }
 # Ticked where a line, a paragraph or a passage is counted together with the one before it, as one.
-number-joined = Часть предыдущей
+number-joined = Часть предыдущего
 number-counted = Нумеруется
 # In the stead of that, of a number that was put at a place in the text.
 number-remove = Убрать

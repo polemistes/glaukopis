@@ -147,8 +147,8 @@ export-lack-pages = { $count ->
    *[other] Страницы { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: у изображения { $name } { $dots } точек на дюйм, а для типографии нужно { $asked }.
-export-lack-not-sharp-nameless = { $pages }: у изображения { $dots } точек на дюйм, а для типографии нужно { $asked }.
+export-lack-not-sharp = { $pages }: разрешение изображения «{ $name }» в точках на дюйм — { $dots }, а для типографии нужно { $asked }.
+export-lack-not-sharp-nameless = { $pages }: разрешение изображения в точках на дюйм — { $dots }, а для типографии нужно { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: что-то доходит до края страницы ({ $sides }), а вылета там нет.
 export-lack-edge-nowhere = { $pages }: что-то доходит до края страницы ({ $sides }), а у страниц нет вылета.

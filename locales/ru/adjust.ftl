@@ -36,7 +36,7 @@ adjust-lines-told = { $count ->
    *[other] { $count } строки
 }
 adjust-least = Наименьший
-adjust-best = Лучший
+adjust-best = Оптимальный
 adjust-most = Наибольший
 # What something is called that nothing is said of, and that follows from something else.
 adjust-as-the-rest = Как остальные
@@ -63,7 +63,7 @@ adjust-group-notes = Все сноски
 adjust-group-contents = Содержание
 adjust-group-entry = Строка содержания
 adjust-group-name = Название
-adjust-group-whole = Разделение
+adjust-group-whole = Разрыв
 adjust-group-sizes = Размер
 adjust-group-shown = Обрезка
 adjust-group-tones = Цвета
@@ -196,7 +196,7 @@ adjust-indent-end = Справа
     .also = отступ справа
 adjust-indent-hanging = Висячий отступ
     .also = выступ, обратный отступ
-adjust-indent-step = За каждый шаг вглубь
+adjust-indent-step = На каждый уровень вглубь
     .also = табуляция, уровни
 adjust-lines-apart = Каждая строка отдельно
     .also = стихи, поэзия
@@ -206,12 +206,12 @@ adjust-after = Отбивка снизу
     .also = интервал после, ниже, под
 # The space between two paragraphs of the same kind.
 adjust-between = Между двумя одинаковыми
-adjust-widows = Меньше всего строк вверху страницы
+adjust-widows = Минимум строк вверху страницы
     .also = висячая строка
-adjust-orphans = Меньше всего строк внизу страницы
+adjust-orphans = Минимум строк внизу страницы
     .also = висячая строка
 # The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
-adjust-end-lines = Меньше всего строк на последней странице
+adjust-end-lines = Минимум строк на последней странице
     .also = висячая строка, конец, последняя страница, концевая полоса
 adjust-together = Не разрывать абзац
     .also = удерживать, не делить, строки вместе
@@ -290,7 +290,7 @@ adjust-sign-before = Знак перед
 adjust-sign-after = Знак после
     .also = кавычка, кавычки, круглая скобка, квадратная скобка, окончание
 # Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
-adjust-set-together = Набор вместе
+adjust-set-together = Номер и название
     .also = номер рядом с названием, сбоку, сверху, на той же строке
 # Of a formula whose caption stands beside it.
 adjust-sign-first = Подпись слева
@@ -370,7 +370,7 @@ adjust-border-width = Толщина
 adjust-border-sides = Стороны
     .also = рамка, линейка
 adjust-border-dash = Линия
-    .also = штриховая, пунктирная
+    .also = штриховая, пунктирная, точечная
 # What stands at each end of a line.
 adjust-arrow-start = Начало
     .also = стрелка, наконечник, конец линии
@@ -431,9 +431,9 @@ adjust-enlarged = Увеличение
 adjust-tone = Печатается
     .also = оттенки серого, чёрно-белый, дуплекс, монохромный
 adjust-tone-own = В своих цветах
-adjust-tone-grey = В сером
+adjust-tone-grey = В оттенках серого
 adjust-tone-ink = В одном цвете
-adjust-ink = Этот цвет
+adjust-ink = Цвет
     .also = плашечный, дуплекс
 # A colour of an image that is seen through, from its edges inwards; the button beside it picks it in the image on the page.
 adjust-transparent = Прозрачный цвет
@@ -584,7 +584,7 @@ adjust-fit-fill = Заполняет блок
 adjust-fit-whole = Видно целиком
 adjust-stands-in-box = Выравнивание по вертикали
     .also = вертикальное выравнивание
-adjust-empty = Оставлять пустым
+adjust-empty = Оставлять, даже если пуст
 adjust-anew = Считать с 1
 # Of a box with an element, on every page that has the box: the text goes on there, or is the same on each.
 adjust-same = На следующей странице
@@ -615,7 +615,7 @@ adjust-continued-from-says = Слова
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Уменьшать до размера блока, не меньше
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
-adjust-fits = Уменьшать до места
+adjust-fits = Уменьшать, чтобы поместилось
 adjust-box-away = Расстояние
     .also = обтекание, оборка, отступ
 adjust-away-none = Поверх текста
@@ -653,8 +653,8 @@ adjust-notes-title = Заголовок концевых сносок
 adjust-notes-called-by = Обозначаются
     .also = номера строк, критический аппарат, лемма
 adjust-notes-called-numbers = Номерами сносок
-adjust-notes-together = Одна за другой
-    .also = в подбор, в строку
+adjust-notes-together = В подбор
+    .also = одна за другой, в строку
 adjust-notes-before = Отбивка над ними
 adjust-notes-line = Разделительная линия
     .also = линейка над сносками, разделитель

@@ -26,7 +26,7 @@ figures-picture-files = Изображения
 
 figures-picture-not-taken = Не удалось добавить изображение
 # It was put where none can be, as in one of two texts side by side.
-figures-cannot-stand = Изображение не может здесь стоять
+figures-cannot-stand = Изображение сюда поставить нельзя
 figures-picture-not-kept = Не удалось сохранить подпись
 
 ## Where a figure, a table or an equation stands.
@@ -72,7 +72,7 @@ figures-beside = Поставить рядом с предыдущим
 figures-formula = Формула
 figures-equation = Уравнение
 # As of an image, figures-cannot-stand.
-figures-equation-cannot-stand = Уравнение не может здесь стоять
+figures-equation-cannot-stand = Уравнение сюда поставить нельзя
 figures-formula-field = Формула (TeX)
 figures-formula-empty = Написанное показывается здесь так, как будет стоять.
 figures-formula-hint = Записывается как в TeX. Enter — готово, Esc — оставить как было.
@@ -109,7 +109,7 @@ figures-sign-arrow = Стрелка
 figures-sign-infinity = Бесконечность
 figures-sign-words = Текст
 figures-may-break = Здесь можно перенести
-figures-may-break-not-here = Формулу нельзя перенести внутри дроби, фигурных скобок или растущих скобок.
+figures-may-break-not-here = Формулу нельзя перенести внутри дроби, фигурных или больших скобок.
 
 ## Cross-references to a figure, a table, an equation, a part or words in a text.
 

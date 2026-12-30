@@ -194,7 +194,7 @@ project-pick-find = Найти элемент по названию
 project-pick-none = Элемента с таким названием нет
 # Why an element cannot be chosen, when it is hovered.
 project-pick-itself = Элемент нельзя поместить в него самого или в то, что под ним
-project-tidy-branch = Прибрать эту ветвь
+project-tidy-branch = Упорядочить эту ветвь
 project-place-automatically = Разместить автоматически
 project-itself-stays = Сам документ остаётся
 project-itself-stays-detail = Удалить документ можно из списка.

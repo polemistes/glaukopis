@@ -88,7 +88,7 @@ tables-paste-columns = { $columns ->
     [many] В тексте { $columns } столбцов.
    *[other] В тексте { $columns } столбца.
 } В таблице внутри текста их может быть не больше { $most }: это не электронная таблица. Ничего не вставлено.
-tables-cannot-stand = Таблица не может здесь стоять
+tables-cannot-stand = Таблицу сюда поставить нельзя
 tables-drop-on-text = Перетащите таблицу на текст, к которому она относится
 
 ## Shown by the stylesheet, where the page has no element for the words.

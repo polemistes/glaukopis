@@ -76,9 +76,9 @@ core-library-not-utf8 = В { $path } есть буквы не в UTF-8, каки
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = для файлов этого типа эскизов нет
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = «{ $name }» не добавлено к файлам: его файл отсутствует.
+core-library-picture-missing = Изображение «{ $name }» не добавлено к файлам: его файла нет.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = «{ $name }» не добавлено к файлам: в его файле не то изображение, что было.
+core-library-picture-not-itself = Изображение «{ $name }» не добавлено к файлам: в его файле не то изображение, что было.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = В файле может быть не больше { $most } закладок.
 core-library-bookmark-no-place = Закладка должна быть на какой-либо странице файла.

@@ -3,7 +3,7 @@
 
 core-projectfile-not-one = Это не файл документа Glaukopis.
 # $format is a number: the form of the file, which this version does not know.
-core-projectfile-later = Этот файл документа записан более поздней версией Glaukopis (форма { $format }). Обновите Glaukopis, чтобы открыть его.
+core-projectfile-later = Этот файл документа записан более поздней версией Glaukopis (формат { $format }). Обновите Glaukopis, чтобы открыть его.
 core-projectfile-no-document = В файле нет документа.
 core-projectfile-unreadable = Не удаётся прочитать файл документа: { $error }
 core-projectfile-unwritable = Не удалось записать файл документа: { $error }

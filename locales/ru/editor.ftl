@@ -50,9 +50,9 @@ editor-transition = Переход
 editor-comment = Комментарий
 editor-parallel = Два текста рядом
 # It was pasted in a cell of a table, or in one of two texts side by side. Of an image, a table or an equation it is said by name: figures-cannot-stand.
-editor-copied-cannot-stand = Скопированное не может здесь стоять
+editor-copied-cannot-stand = Скопированное сюда вставить нельзя
 # The same of what was dragged there.
-editor-dragged-cannot-stand = Перетащенное не может здесь стоять
+editor-dragged-cannot-stand = Перетащить это сюда нельзя
 editor-tab = Табуляция
 editor-page-break = Разрыв страницы
 editor-column-break = Разрыв колонки
@@ -127,9 +127,9 @@ editor-number = Номер
 # Turned on, each press in the text puts the next number there.
 editor-place-numbers = Ставить номера
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-editor-numbers-like-this = Сделать номерами все такие…
+editor-numbers-like-this = Превратить все такие в номера…
 # The window of that: which numbering they become numbers of, one that is there or a new one, and of a new one to which element it belongs.
-editor-like-title = Сделать номерами все такие
+editor-like-title = Превратить все такие в номера
 editor-like-numbering = Нумерация
 editor-like-new = Новая
 editor-like-belongs = Относится к
@@ -188,7 +188,7 @@ editor-citation-locator-kind = Место
 editor-citation-suppress-author = Без автора
 editor-citation-remove-work = Убрать эту работу
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
-editor-citation-no-place = Ссылка не может там стоять
+editor-citation-no-place = Там ссылку поставить нельзя
 # The document keeps a copy of every reference it cites; this one could not be read from the library.
 editor-reference-not-kept = Не удалось сохранить источник вместе с документом
 # Stands in the text in place of a citation of a work that is in neither the library nor the document.

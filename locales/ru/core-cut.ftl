@@ -8,15 +8,15 @@ core-cut-empty = на экране ничего не отмечено
 # The title of the small window that says the screen could not be read.
 core-cut-title = Glaukopis: снимок экрана
 # A Wayland desktop that gives no program its screen: it has no piece of the screenshot portal, and grim is not there or cannot read it. $desktop is the desktop's name as the session gives it, or none.
-core-cut-no-way = На этом рабочем столе прочитать экран нельзя{ $desktop ->
+core-cut-no-way = В этой среде рабочего стола прочитать экран нельзя{ $desktop ->
         [none] {""}
        *[other] {" "}({ $desktop })
-    }. Нужна его часть портала снимков экрана (например, xdg-desktop-portal-gnome, -kde, -wlr или -hyprland) либо программа grim — на рабочем столе, который позволяет grim читать экран.
+    }. Нужна её часть портала снимков экрана (например, xdg-desktop-portal-gnome, -kde, -wlr или -hyprland) либо программа grim — в среде, которая позволяет grim читать экран.
 # Started outside a desktop: neither Wayland nor X11 is named.
-core-cut-no-session = Прочитать экран нельзя: Glaukopis запущен не на рабочем столе.
+core-cut-no-session = Прочитать экран нельзя: Glaukopis запущен вне графической среды.
 # The system was asked for the screen and refused, or failed; $reason is what it said.
 core-cut-failed = Не удалось прочитать экран: { $reason }
 # Of macOS: screencapture gave nothing, as where Screen Recording is not allowed for Glaukopis.
 core-cut-not-allowed = Не удалось прочитать экран. В macOS для Glaukopis нужно разрешить «Запись экрана» в разделе «Конфиденциальность и безопасность» Системных настроек.
 # What the portal answered when it ended the asking otherwise than with a picture.
-core-cut-portal-ended = рабочий стол завершил запрос без изображения
+core-cut-portal-ended = среда рабочего стола завершила запрос, не дав изображения

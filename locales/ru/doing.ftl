@@ -10,7 +10,7 @@ doing-panel = Действия и настройки
 # The line between the pages and the panel, told to those who cannot see it: dragged, it makes the panel wider or narrower.
 doing-between = Между страницами и панелью
 # Before the place where what is said holds: "Applies to [Every Text paragraph]".
-doing-applies-to = Относится к
+doing-applies-to = Где действует
 # At the foot of the panel: a list of all that lies on the page, what is in front first.
 doing-layers = Слои
 # The name of what is taken where words are marked.
@@ -79,7 +79,7 @@ doing-insert-number = Вставить номер
 doing-place-numbers = Ставить номера
     .also = номер, нумерация, вставить, счёт
 # Where a number that was typed in the text is selected: finds all that are typed like it, and makes numbers of a numbering of them.
-doing-like-this = Сделать номерами все такие…
+doing-like-this = Превратить все такие в номера…
     .also = номер, нумерация, преобразовать, найти
 # Words beside the line that the cursor is on, in the margin.
 doing-annotation = Помета…

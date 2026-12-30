@@ -1,7 +1,7 @@
 # What the core says of the store of pictures, in English.
 # See locales/README.md.
 
-core-pictures-not-a-picture = файл не является изображением пригодного вида: PNG, JPEG, SVG, GIF, WebP, TIFF или BMP
+core-pictures-not-a-picture = этот файл — не изображение подходящего формата: PNG, JPEG, SVG, GIF, WebP, TIFF или BMP
 core-pictures-unreadable = не удалось прочитать изображение: { $error }
 core-pictures-not-as-asked = пришло не то изображение, которое запрашивалось
 core-pictures-too-large = изображение больше { $most } МБ — наибольшего размера, какой допускается
@@ -20,7 +20,7 @@ core-pictures-smaller = уменьшено
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
 core-pictures-without-details = без метаданных
-core-pictures-not-editable = в чертеже нет пикселей, которые можно изменить
+core-pictures-not-editable = в векторном рисунке нет пикселей, которые можно изменить
 core-pictures-nothing-changed = ничего не изменено
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).

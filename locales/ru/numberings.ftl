@@ -75,7 +75,7 @@ numberings-again-element = В каждом элементе
 # Wherever the numbering is started in the text.
 numberings-again-start = При каждом начале
 # At each number of another numbering, by its name: At each “Chapter”.
-numberings-again-at = При каждом «{ $name }»
+numberings-again-at = При каждом номере «{ $name }»
 numberings-first = Первый номер
 numberings-first-others = Как остальные
 numberings-first-always = Показан всегда

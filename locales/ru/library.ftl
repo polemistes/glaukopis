@@ -265,8 +265,8 @@ library-paste = Вставить источники…
 library-add-pdfs = Добавить файлы PDF…
 library-import-zotero = Импортировать из Zotero…
 library-find-duplicates = Найти дубликаты…
-library-map-library = Все источники элементами…
-library-map-collection = Коллекция «{ $name }» элементами…
+library-map-library = Все источники в виде элементов…
+library-map-collection = Коллекция «{ $name }» в виде элементов…
 library-export-library = Экспортировать все источники…
 library-export-collection = Экспортировать «{ $name }»…
 library-export-one = Экспортировать…
@@ -314,14 +314,14 @@ library-delete-many-title = { $count ->
    *[other] Удалить { $count } источника?
 }
 # $projects is the number of documents that cite what is deleted, which keep copies of their own.
-library-delete-one-message = Источник удаляется и пропадает из всех коллекций.{ $projects ->
+library-delete-one-message = Источник будет удалён и исчезнет из всех коллекций.{ $projects ->
         [0] {""}
         [one] {" "}На него ссылаются в { $projects } документе, который сохраняет его копию.
         [few] {" "}На него ссылаются в { $projects } документах, которые сохраняют его копию.
         [many] {" "}На него ссылаются в { $projects } документах, которые сохраняют его копию.
        *[other] {" "}На него ссылаются в { $projects } документа, которые сохраняют его копию.
     }
-library-delete-many-message = Они удаляются и пропадают из всех коллекций.{ $projects ->
+library-delete-many-message = Они будут удалены и исчезнут из всех коллекций.{ $projects ->
         [0] {""}
         [one] {" "}{ $projects } документ, который ссылается на некоторые из них, сохраняет их копии.
         [few] {" "}{ $projects } документа, которые ссылаются на некоторые из них, сохраняют их копии.
@@ -370,7 +370,7 @@ library-collection-delete-title = Удалить коллекцию «{ $name }�
 # The number is that of the collections inside the one that is deleted.
 library-collection-delete-message = { $inside ->
     [0] Сами источники остаются.
-   *[other] Коллекции внутри неё тоже удаляются. Сами источники остаются.
+   *[other] Коллекции внутри неё тоже будут удалены. Сами источники остаются.
 }
 library-collection-delete-failed = Не удалось удалить коллекцию
 library-collection-count = { $count ->
@@ -382,8 +382,8 @@ library-collection-count = { $count ->
 
 ## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = Все источники элементами
-library-map-title-collection = Коллекция элементами
+library-map-title-library = Все источники в виде элементов
+library-map-title-collection = Коллекция в виде элементов
 # The name a document made of the whole library is given.
 library-map-library-name = Источники
 library-map-name = Название
@@ -563,7 +563,7 @@ library-pane-detach-failed = Не удалось убрать файл
 library-pane-unassign = Убрать из этого источника
 library-pane-unassign-title = Убрать файл «{ $name }» из этого источника?
 library-pane-unassign-message = Он остаётся среди ваших файлов, где его можно найти и отнести к другому источнику. Удалить его можно только там.
-library-pane-leave-collection = Убрать из { $name }
+library-pane-leave-collection = Убрать из «{ $name }»
 library-pane-duplicate = Дублировать
 library-pane-edit-source = Изменить исходный текст…
 library-pane-source-subtitle = BibLaTeX

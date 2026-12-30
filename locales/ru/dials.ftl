@@ -72,9 +72,9 @@ dials-printed-usual = Как обычно
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Наложением
 # or what is under it is left unprinted where it stands.
-dials-printed-out = С выворотом
+dials-printed-out = Вывороткой
 # Told when the pointer rests on "Overprint".
-dials-printed-about = Наложением: поверх того, что под ним, так что там, где они встречаются, видно и то и другое. С выворотом: то, что под ним, в этом месте не печатается. Как обычно: чёрное печатается наложением, а всё остальное с выворотом.
+dials-printed-about = Наложением: поверх того, что под ним, так что там, где они встречаются, видно и то и другое. Вывороткой: то, что под ним, в этом месте не печатается. Как обычно: чёрное печатается наложением, а всё остальное — вывороткой.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = Один цвет
 dials-shade-linear = Линейный
@@ -144,7 +144,7 @@ dials-form-hist = Исторические буквы
 dials-form-zero = Перечёркнутый нуль
 dials-form-frac = Дроби
 # With the line between the numbers level, and not slanted.
-dials-form-afrc = Дроби с прямой чертой
+dials-form-afrc = Дроби с горизонтальной чертой
 # The raised letters of 1st and 2nd.
 dials-form-ordn = Порядковые числительные
 dials-form-sups = Надстрочные
@@ -186,7 +186,7 @@ dials-line-sides = По бокам
 # What a line looks like.
 dials-dash-whole = Сплошная
 dials-dash-dashed = Штриховая
-dials-dash-dotted = Пунктирная
+dials-dash-dotted = Точечная
 # A line with strokes and gaps of other lengths than those offered.
 dials-dash-own = Своя
 # Before a field with how long the strokes of a line are and the gaps between them, in points: "3 2".

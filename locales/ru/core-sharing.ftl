@@ -45,9 +45,9 @@ core-sharing-project-full = Для файла нет места: файлы од
 
 core-sharing-no-home = Сервер больше не хранит то, что синхронизируют эти устройства.
 # The texts of a document, the snippets or the library use something this version does not know.
-core-sharing-later = На другом устройстве что-то записано более поздней версией Glaukopis. Обновите её здесь, чтобы это синхронизировать.
+core-sharing-later = На другом устройстве что-то записано более поздней версией Glaukopis. Чтобы это синхронизировать, обновите Glaukopis на этом устройстве.
 core-sharing-home-not-admitted = Сервер больше не пускает это устройство: возможно, его убрали из синхронизируемых.
-core-sharing-home-full = Сервер синхронизирует устройства стольких пишущих, скольких ему разрешено.
+core-sharing-home-full = Сервер синхронизирует устройства стольких людей, скольких ему разрешено.
 core-sharing-many-computers = Синхронизируется уже шестнадцать устройств, а больше нельзя; сначала уберите одно.
 core-sharing-many-codes = Уже есть пять открытых кодов; отзовите один.
 core-sharing-no-computer = Такого устройства среди синхронизируемых нет.

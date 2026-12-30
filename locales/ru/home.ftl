@@ -94,7 +94,7 @@ home-map-failed = Не удалось создать документ
 ## When there are none yet
 
 home-welcome = Добро пожаловать в Glaukopis
-home-welcome-text = Программа для письма, которая идёт от мыслей
+home-welcome-text = Программа для письма, в основе которой — мысли
 home-begin = Начать документ
 
 ## A document in the list

@@ -55,7 +55,7 @@ history-number-shown = показан
 history-number-not-shown = не показан
 history-number-again = начинается заново
 history-number-not-again = продолжается
-history-number-joined = часть предыдущей
+history-number-joined = часть предыдущего
 history-number-position = { $position ->
     [left] левое поле
     [right] правое поле
@@ -88,8 +88,8 @@ history-archive-close = Закрыть
 history-keep = Вести историю
 history-room = История занимает { $size }.
 history-turn-off-title = Перестать вести историю?
-history-turn-off-message = Сохранённое удаляется. Сам документ остаётся как есть.
-history-turn-off-shared = Сохранённое удаляется — здесь и на компьютерах тех, кому открыт документ. Сам документ остаётся как есть.
+history-turn-off-message = Сохранённое будет удалено. Сам документ останется как есть.
+history-turn-off-shared = Сохранённое будет удалено — здесь и на компьютерах тех, кому открыт документ. Сам документ останется как есть.
 history-turn-off = Удалить историю
 history-finely = Старая история
 history-finely-about = Старые изменения объединяются, чтобы занимать меньше места и читаться быстрее; моменты внутри них после этого уже не различить. Названные моменты и те, с которыми сравнивают проверки изменений, сохраняются.

@@ -8,7 +8,7 @@ core-types-no-name = Типу нужно название.
 
 core-types-file-not-own = В файл можно сохранить только ваш собственный тип.
 core-types-file-not-one = Это не тип документа Glaukopis.
-core-types-file-later = Этот тип документа записан более поздней версией Glaukopis (форма { $format }). Обновите Glaukopis, чтобы импортировать его.
+core-types-file-later = Этот тип документа записан более поздней версией Glaukopis (формат { $format }). Обновите Glaukopis, чтобы импортировать его.
 core-types-file-unreadable = Не удаётся прочитать тип документа: { $error }
 core-types-file-unwritable = Не удалось записать тип документа: { $error }
 core-types-file-too-large = Часть типа документа слишком велика: { $name }

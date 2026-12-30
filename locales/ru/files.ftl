@@ -221,7 +221,7 @@ files-without-details = Копия без метаданных
 files-without-details-done = Сохранено как «{ $name }»
 files-without-details-nothing = Метаданных, которые можно убрать, нет
 files-without-details-failed = Не удалось убрать метаданные
-files-bring-in = Загрузить элементами…
+files-bring-in = Загрузить в виде элементов…
 files-rename-failed = Не удалось переименовать файл
 
 ## Removing.
@@ -420,7 +420,7 @@ files-going-done = { $count ->
     [many] Отнести { $count } файлов к их источникам
    *[other] Отнести { $count } файла к их источникам
 }
-files-going-applying = Файлы относятся к своим источникам…
+files-going-applying = Отнесение файлов к их источникам…
 files-going-source = Файлы
 files-going-assigned = { $count ->
     [0] Ни один файл не отнесён
@@ -530,7 +530,7 @@ files-open-with-title = Чем открыть файл «{ $name }»
 files-open-with-programs = Программы
 # Where a program was chosen for the type: another, or the one the system has.
 files-open-with-other = Другая программа…
-files-open-with-system = Как принято в системе
+files-open-with-system = По умолчанию в системе
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Добавить изображения…
@@ -614,10 +614,10 @@ files-remove-many-used = { $count ->
    *[other] Среди них изображения в { $count } документа; на их месте не будет ничего.
 }
 files-remove-many-used-font = { $count ->
-    [one] Шрифтами, которые среди них, набран { $count } документ; там, где шрифт не установлен, он будет выглядеть иначе.
-    [few] Шрифтами, которые среди них, набраны { $count } документа; там, где шрифты не установлены, они будут выглядеть иначе.
-    [many] Шрифтами, которые среди них, набрано { $count } документов; там, где шрифты не установлены, они будут выглядеть иначе.
-   *[other] Шрифтами, которые среди них, набраны { $count } документа; там, где шрифты не установлены, они будут выглядеть иначе.
+    [one] Среди них есть шрифты, которыми набран { $count } документ; там, где они не установлены, он будет выглядеть иначе.
+    [few] Среди них есть шрифты, которыми набраны { $count } документа; там, где они не установлены, документы будут выглядеть иначе.
+    [many] Среди них есть шрифты, которыми набрано { $count } документов; там, где они не установлены, документы будут выглядеть иначе.
+   *[other] Среди них есть шрифты, которыми набраны { $count } документа; там, где они не установлены, документы будут выглядеть иначе.
 }
 files-remove-many-used-profile = { $count ->
     [one] Среди них профили печати, для которых экспортируется { $count } документ; без них это невозможно.
@@ -692,9 +692,9 @@ files-smaller-grey = Серый
 files-smaller-black-white = Чёрно-белый
 # What it will come to, found on a few of its images: the size now, and the size after.
 files-smaller-about = Примерно { $before } → { $after }
-files-smaller-trying = Проба…
+files-smaller-trying = Проверка…
 files-smaller-no-images = В нём нет изображений.
-files-smaller-none = Ничего не стало бы меньше.
+files-smaller-none = Уменьшить ничего не получится.
 files-smaller-go = Уменьшить
 # In the line at the foot of the window, while it is made.
 files-smaller-working = Уменьшается файл «{ $name }»…
@@ -860,7 +860,7 @@ files-many-undone = { $count ->
 files-many-undo-failed = Не удалось удалить созданные файлы
 files-smaller-many-title = Уменьшить файлы PDF ({ $count })
 # While what each comes to is found, one file after another.
-files-smaller-many-trying = Проба { $done } из { $count }: { $name }
+files-smaller-many-trying = Проверка{ $done } из { $count }: { $name }
 # What one file comes to: its size now, and about what it will be.
 files-smaller-many-row = { $before } → примерно { $after }
 files-smaller-many-no-images = Без изображений
