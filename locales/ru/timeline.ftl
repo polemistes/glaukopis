@@ -6,7 +6,7 @@ timeline-settings = Шкала времени
 timeline-axis = Ось
 timeline-axis-dates = Даты
 timeline-axis-units = Свои единицы
-timeline-dates-hint = Годы, где нужно — с «до н. э.»: 431 до н. э., ок. 480 до н. э., май 1453, 1453-05-29, V век до н. э.
+timeline-dates-hint = Годы, где нужно — с BC: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC. Русские названия месяцев и «до н. э.» пока не читаются.
 timeline-unit = Название единицы
 timeline-units-hint = Времена — числа единиц: Год 12, День 3 или просто 12. Они могут быть отрицательными.
 timeline-lanes = Дорожки
@@ -69,7 +69,7 @@ when-approx = Приблизительно
 # A margin either side of a written time, drawn fading away both ways from it.
 when-margin = Плюс-минус
 when-margin-unread = Это нельзя прочитать как промежуток времени.
-when-hint-dates = Читаются годы, даты, месяцы, века и десятилетия, где нужно — с «до н. э.». Год означает весь год.
+when-hint-dates = Читаются годы, даты, месяцы, века и десятилетия, написанные по-английски, где нужно — с BC или BCE: May 1453, 5th century BC. Год означает весь год.
 when-hint-units = Времена — числа единиц шкалы, заданных под её дорожками. «Год 12» и «12» — одно и то же.
 when-bc = до н. э.
 # $month: 1 to 12; $year: as written.

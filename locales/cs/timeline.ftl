@@ -6,7 +6,7 @@ timeline-settings = Časová osa
 timeline-axis = Osa
 timeline-axis-dates = Data
 timeline-axis-units = Vlastní jednotky
-timeline-dates-hint = Roky, kde je třeba s př. n. l.: 431 př. n. l., asi 480 př. n. l., květen 1453, 1453-05-29, 5. století př. n. l.
+timeline-dates-hint = Roky, kde je třeba s BC: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC. Česká jména měsíců a „př. n. l.“ se zatím nečtou.
 timeline-unit = Název jednotky
 timeline-units-hint = Časy jsou počty jednotek: Rok 12, Den 3, nebo jen 12. Mohou být záporné.
 timeline-lanes = Pruhy
@@ -66,7 +66,7 @@ when-approx = Přibližně
 # A margin either side of a written time, drawn fading away both ways from it.
 when-margin = Plus minus
 when-margin-unread = Toto nelze přečíst jako délku času.
-when-hint-dates = Čtou se roky, data, měsíce, století a desetiletí, kde je třeba s př. n. l. Rok zastupuje celý rok.
+when-hint-dates = Čtou se roky, data, měsíce, století a desetiletí psané anglicky, kde je třeba s BC nebo BCE: May 1453, 5th century BC. Rok zastupuje celý rok.
 when-hint-units = Časy jsou počty jednotek časové osy, nastavené u jejích pruhů. „Rok 12“ a „12“ je totéž.
 when-bc = př. n. l.
 # $month: 1 to 12; $year: as written.
