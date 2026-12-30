@@ -226,7 +226,7 @@ adjust-parted-at-line = После любой строки
 adjust-parted-at-sentence = В конце предложения
 # Words that the program puts under the part of a paragraph before a page break within it, as a screenplay has (MORE).
 adjust-break-under = Перед разрывом страницы
-    .also = далее, продолжение, (ДАЛЕЕ)
+    .also = дальше, продолжение, (ДАЛЬШЕ)
 # Words that the program puts over what goes on after such a break; {character} stands for the words of the paragraph of that style before it.
 adjust-break-over = После разрыва страницы
     .also = продолжение, (ПРОД.)
