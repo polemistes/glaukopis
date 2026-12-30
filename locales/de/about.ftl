@@ -3,13 +3,19 @@
 # style, its language and the checklist of what is required of it.
 
 about-window = Dokumenteigenschaften
+# The same window, of an element in the document: a chapter, an article.
+about-window-element = Eigenschaften
 # In the menu of a document.
 about-menu = Dokumenteigenschaften…
+# In the menu of an element in it.
+about-menu-element = Eigenschaften…
 about-sections = Bereiche des Fensters
 
 ## The parts of the window, as they stand down its left.
 
 about-section-details = Angaben
+# The numberings of the text: of its lines, its paragraphs and so on.
+about-section-numbering = Nummerierung
 about-section-language = Sprache
 about-section-checklist = Checkliste
 
@@ -49,8 +55,8 @@ about-language = Sprache des Textes
 ## The checklist: what the template requires, against what the tree holds.
 
 about-checklist-clear = Nichts anzumerken.
-about-requirement-words = Wörter im Text
-about-requirement-anonymous = Zur Begutachtung: die Mitwirkenden bleiben aus dem Dokument weg.
+about-requirement-words = Zahl der Wörter
+about-requirement-anonymous = Zur Begutachtung: Die Mitwirkenden werden nicht gedruckt.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
 
@@ -70,10 +76,21 @@ about-contributor-role = Rolle von Person { $number }
 about-role-author = Autor
 about-role-editor = Herausgeber
 about-role-translator = Übersetzer
+about-role-illustrator = Illustrator
+# Any other role, which is then written in a field under it.
+about-role-other = Andere
+# Grey in that field: what the contributor did, in the writer's own words.
+about-role = Rolle
+# The same field, told to those who cannot see it.
+about-contributor-called = Rolle von Person { $number } in Ihren eigenen Worten
 about-contributor-name = Name von Person { $number }
 about-contributor-affiliation = Institution von Person { $number }
 about-contributor-email = E-Mail von Person { $number }
 about-contributor-orcid = ORCID von Person { $number }
+# Under the contributors, a box: nothing made of the document names them.
+about-anonymize = Anonymisieren
+# Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
+about-names-in-text = Die Namen der Mitwirkenden stehen im Text von:
 
 ## The tab Reference style, and what the document requires, in the tab Checklist.
 
@@ -88,8 +105,19 @@ about-words-of = { $limit ->
     [one] { $count } von { $limit } Wort
    *[other] { $count } von { $limit } Wörtern
 }
-about-limit-words = Wörter des Textes, höchstens
-about-limit-abstract-words = Wörter der Zusammenfassung, höchstens
-about-limit-keywords = Schlüsselwörter, höchstens
+# Where the notes are counted in the limit.
+about-words-of-with-notes = { $limit ->
+    [one] { $count } von { $limit } Wort, einschließlich Anmerkungen
+   *[other] { $count } von { $limit } Wörtern, einschließlich Anmerkungen
+}
+about-limit-words = Wortlimit
+# A tick under the word limit: the words of the notes are counted in it.
+about-limit-with-notes = Einschließlich Anmerkungen
+about-limit-abstract-words = Wortlimit der Zusammenfassung
+about-limit-keywords = Höchstzahl der Schlüsselwörter
+# What the limits count, and anything else that is asked for: a few lines of the writer's own.
+about-requirement-note = Notiz
 about-section-style = Zitierstil
 about-style-change = Diesen Zitierstil ändern…
+# The choice of no style of the document's own: that of its document type, by its name.
+about-style-of-type = Wie der Dokumenttyp: { $name }

@@ -1,43 +1,48 @@
 # The documents: the list of them, and what is done with them.
 
-home-join = Einem geteilten Projekt beitreten
-home-from-document = Ein Projekt aus einem Dokument…
-home-new = Neues Projekt
+home-join = Einem geteilten Dokument beitreten
+home-from-document = Dokument importieren…
+home-new = Neues Dokument
 
 ## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
 # Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = Mehr
-home-search = Projekt finden
+home-search = Dokument finden
 # The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
-home-search-what = Was durchsucht wird
-home-search-last = Das letzte Projekt durchsuchen
-home-search-none = Kein Projekt hat diesen Namen.
-home-list-none = Es gibt keine Projekte.
+home-search-what = Suchen in
+home-search-last = Das letzte Dokument durchsuchen
+home-search-none = Kein Dokument hat diesen Namen.
+home-list-none = Es gibt keine Dokumente.
 
 ## Folders of documents
 
 home-new-folder = Neuer Ordner
 home-folder-rename-title = Ordner umbenennen
-home-folder-name-placeholder = Was der Ordner enthält
+home-folder-name-placeholder = Name des Ordners
 home-folder-name-missing = Geben Sie dem Ordner einen Namen.
 home-menu-move = In Ordner verschieben
 home-menu-out = Aus den Ordnern heraus
 home-folder-open-at-start = Beim Start ausgeklappt
 home-folder-delete-title = Den Ordner „{ $name }“ löschen?
-home-folder-delete-message = Die Ordner und Projekte darin bleiben erhalten: sie rücken dorthin auf, wo der Ordner war.
+home-folder-delete-message = Die Ordner und Dokumente darin bleiben erhalten: sie rücken dorthin auf, wo der Ordner war.
 home-folder-delete-confirm = Ordner löschen
 home-folder-failed = Das ging mit dem Ordner nicht
 home-moved-to = „{ $name }“ wurde nach { $folder } verschoben
 home-moved-out = „{ $name }“ ist jetzt in keinem Ordner
-home-move-failed = Das Projekt konnte nicht verschoben werden
+home-move-failed = Das Dokument konnte nicht verschoben werden
 
 ## The pane at the left, which shows one of three lists
-home-pane = Die Liste der Projekte
+
+home-lists = Dokumente, Quellen und Dateien
+home-list-documents = Dokumente
+home-list-references = Quellen
+home-list-files = Dateien
+home-pane = Die Liste der Dokumente
 # On the button that shows the pane at the left, or hides it.
-home-pane-toggle = Die Liste der Projekte
-home-pane-between = Zwischen der Liste der Projekte und dem Projekt
+home-pane-toggle = Die Liste
+home-pane-between = Zwischen der Liste und der Ansicht
 # On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
 # Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = Es ist gerade geöffnet
@@ -47,7 +52,7 @@ home-enter-beside = Daneben hineingehen
 home-enter = Hineingehen
 home-open = Öffnen
 home-close = Schließen
-home-new-menu = Neues Projekt, neuer Ordner, einem Projekt beitreten oder eines öffnen
+home-new-menu = Neues Dokument, neuer Ordner, einem Dokument beitreten oder eines öffnen
 home-start-recent = Zuletzt geöffnet
 home-fold = Einklappen
 home-unfold = Ausklappen
@@ -64,33 +69,33 @@ home-tree-empty = Noch nichts darin
 # The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
 # The corner of the folder at the centre: up to what holds it.
 # The menus of the map and of a folder on it: a new one made here, its name written in place.
-home-owl-new-project = Neues Projekt hier
+home-owl-new-project = Neues Dokument hier
 home-owl-new-folder = Neuer Ordner hier
 
 # The bar over the map, at a folder: what holds it.
 
 ## A map of the documents
 
-home-map-menu = Ein Projekt aus allen Projekten…
-home-map-title = Ein Projekt aus allen Projekten
-home-map-about = Ein neues Projekt: die Ordner als Elemente, und unter jedem Ordner die Projekte darin.
-home-map-name-default = Projekte
-home-map-what = Was die Karte enthält
+home-map-menu = Ein Dokument aus allen Dokumenten…
+home-map-title = Ein Dokument aus allen Dokumenten
+home-map-about = Ein neues Dokument: die Ordner als Elemente, und unter jedem Ordner die Dokumente darin.
+home-map-name-default = Dokumente
+home-map-what = Was das Dokument enthält
 home-map-names = Nur die Namen
-home-map-names-hint = Ein Element für jedes Projekt, mit seiner Beschreibung als Text.
+home-map-names-hint = Ein Element für jedes Dokument, mit seiner Beschreibung als Text.
 home-map-everything = Mit allem, was darin ist
-home-map-everything-hint = Unter jedem Projekt alle seine Elemente, mit ihren Namen und Texten.
-home-map-note = Die Zitationen behalten ihre Quellen. Ein Verweis auf eine Abbildung oder einen Teil zeigt im neuen Projekt auf nichts, und Kommentare bleiben zurück.
+home-map-everything-hint = Unter jedem Dokument alle seine Elemente, mit ihren Namen und Texten.
+home-map-note = Die Zitationen behalten ihre Quellen. Ein Verweis auf ein Bild, eine Tabelle oder einen Teil zeigt im neuen Dokument auf nichts, und Kommentare bleiben zurück.
 home-map-reading = „{ $name }“ wird gelesen…
-home-map-working = Die Karte wird angelegt…
-home-map-make = Karte anlegen
-home-map-failed = Die Karte der Projekte konnte nicht angelegt werden
+home-map-working = Das Dokument wird angelegt…
+home-map-make = Dokument anlegen
+home-map-failed = Das Dokument konnte nicht angelegt werden
 
 ## When there are none yet
 
 home-welcome = Willkommen bei Glaukopis
 home-welcome-text = Ein ideenorientiertes Schreibprogramm
-home-begin = Ein Projekt beginnen
+home-begin = Ein Dokument beginnen
 
 ## A document in the list
 
@@ -98,8 +103,8 @@ home-begin = Ein Projekt beginnen
 # The button that opens the menu of a document.
 home-more-for = Mehr zu { $name }
 home-deleted-projects = { $count ->
-    [one] { $count } gelöschtes Projekt
-   *[other] { $count } gelöschte Projekte
+    [one] { $count } gelöschtes Dokument
+   *[other] { $count } gelöschte Dokumente
 }
 
 ## The menu of a document
@@ -112,11 +117,11 @@ home-menu-save-org = Als Org exportieren…
 
 ## Naming a document
 
-home-rename-title = Projekt umbenennen
-home-duplicate-title = Projekt duplizieren
+home-rename-title = Dokument umbenennen
+home-duplicate-title = Dokument duplizieren
 home-name = Name
-home-name-placeholder = Der Arbeitstitel des Buches oder Artikels
-home-name-missing = Geben Sie dem Projekt einen Namen.
+home-name-placeholder = Name
+home-name-missing = Geben Sie dem Dokument einen Namen.
 home-create = Anlegen
 home-duplicate = Duplizieren
 # The name a copy of a document is given, until it is given another.
@@ -126,30 +131,32 @@ home-failed = Das hat nicht geklappt.
 ## Deleting a document
 
 home-delete-title = „{ $name }“ löschen?
-home-delete-message = Das Projekt wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Ihre Quellen werden nicht angerührt.
-home-delete-owner = Das Projekt wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Es bleibt auf dem Server und bei denen, mit denen Sie es teilen; um es vom Server zu nehmen, öffnen Sie es und beenden Sie zuerst das Teilen.
-home-delete-member = Das Projekt wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Die anderen behalten ihres.
-home-delete-confirm = Projekt löschen
+home-delete-message = Das Dokument wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Ihre Quellen werden nicht angerührt.
+# On the phone, which keeps no trash of its own: the trash is on the computers.
+home-delete-message-phone = Das Dokument wird in den Papierkorb von Glaukopis auf Ihren Computern verschoben, aus dem es zurückgeholt werden kann.
+home-delete-owner = Das Dokument wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Es bleibt auf dem Server und bei denen, mit denen Sie es teilen; um es vom Server zu nehmen, öffnen Sie es und beenden Sie zuerst das Teilen.
+home-delete-member = Das Dokument wird in den Papierkorb von Glaukopis verschoben, aus dem es zurückgeholt werden kann. Die anderen behalten ihres.
+home-delete-confirm = Dokument löschen
 home-deleted = „{ $name }“ wurde in den Papierkorb verschoben
-home-delete-failed = Das Projekt konnte nicht gelöscht werden
+home-delete-failed = Das Dokument konnte nicht gelöscht werden
 
 ## The trash
 
-home-trash-title = Gelöschte Projekte
+home-trash-title = Gelöschte Dokumente
 home-trash-none = Es gibt keine.
 home-deleted-ago = Gelöscht { $ago }
 home-restore = Zurückholen
-home-restored = „{ $name }“ ist wieder unter den Projekten
-home-restore-failed = Das Projekt konnte nicht zurückgeholt werden
+home-restored = „{ $name }“ ist wieder unter den Dokumenten
+home-restore-failed = Das Dokument konnte nicht zurückgeholt werden
 home-purge = Endgültig entfernen
 home-purge-title = „{ $name }“ endgültig entfernen?
-home-purge-message = Was das Projekt enthält, kann danach nicht mehr zurückgeholt werden. Ihre Quellen werden nicht angerührt.
-home-purge-failed = Das Projekt konnte nicht entfernt werden
+home-purge-message = Was das Dokument enthält, kann danach nicht mehr zurückgeholt werden. Ihre Quellen werden nicht angerührt.
+home-purge-failed = Das Dokument konnte nicht entfernt werden
 
 ## Earlier versions of a document
 
 home-history-title = Frühere Fassungen
-home-history-about = Von „{ $name }“. Eine Fassung wird als eigenes Projekt geöffnet; dieses bleibt, wie es ist.
+home-history-about = Von „{ $name }“. Eine Fassung wird als eigenes Dokument geöffnet; dieses bleibt, wie es ist.
 home-history-none = Noch keine aufbewahrt. Eine Fassung wird hin und wieder aufbewahrt, während Sie arbeiten: dicht für das Jüngste, spärlicher für das Alte.
 home-history-open = Kopie öffnen
 # The name of the document an earlier version is opened as; "day" is the day it was kept.
@@ -159,48 +166,48 @@ home-history-open-failed = Diese Fassung konnte nicht geöffnet werden
 
 ## A document as one file
 
-home-file-open = Projektdatei importieren…
-home-file-open-title = Projektdatei importieren
+home-file-open = Glaukopis-Datei importieren…
+home-file-open-title = Glaukopis-Datei importieren
 # The kind of file, in the dialog that asks for one.
-home-file-filter = Glaukopis-Projekt
-home-file-save-title = Das Projekt als Datei exportieren
+home-file-filter = Glaukopis-Dokument
+home-file-save-title = Das Dokument als Datei exportieren
 home-file-saved = „{ $name }“ wurde als Datei exportiert
 # Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = „{ $name }“ exportieren
-home-whence = Die Herkunft der Dinge einschließen
+home-whence = Herkunft und Metadaten einschließen
 home-whence-export = Exportieren
-home-file-save-failed = Das Projekt konnte nicht als Datei exportiert werden
-home-file-open-failed = Die Projektdatei konnte nicht importiert werden
+home-file-save-failed = Das Dokument konnte nicht als Datei exportiert werden
+home-file-open-failed = Die Dokumentdatei konnte nicht importiert werden
 home-file-opened = „{ $name }“ wurde aus der Datei angelegt
 home-file-opened-added = „{ $name }“ wurde aus der Datei angelegt. { $count ->
     [one] Ein Werk wurde
    *[other] { $count } Werke wurden
-} Ihrer Bibliothek hinzugefügt.
+} Ihren Quellen hinzugefügt.
 home-file-problems = { $count ->
-    [one] Ein Werk konnte nicht in Ihre Bibliothek übernommen werden. Es wird zitiert, wie es in der Datei war.
-   *[other] { $count } Werke konnten nicht in Ihre Bibliothek übernommen werden. Sie werden zitiert, wie sie in der Datei waren.
+    [one] Ein Werk konnte nicht unter Ihre Quellen übernommen werden. Es wird zitiert, wie es in der Datei war.
+   *[other] { $count } Werke konnten nicht unter Ihre Quellen übernommen werden. Sie werden zitiert, wie sie in der Datei waren.
 }
 # The dialog that asks what is to be done with the works a document file cites.
-home-file-references-title = Die Werke, die das Projekt zitiert
-home-file-references-about = Bevor „{ $name }“ angelegt wird: diese Werke sind in Ihrer Bibliothek, aber nicht so, wie sie in der Datei sind.
+home-file-references-title = Zitierte Werke
+home-file-references-about = Bevor „{ $name }“ angelegt wird: Diese Werke sind unter Ihren Quellen, aber nicht so, wie sie in der Datei sind.
 home-file-in-file = In der Datei
-home-file-same-id = In Ihrer Bibliothek als derselbe Eintrag, anders geschrieben
-home-file-merged = In Ihrer Bibliothek, mit diesem Eintrag zusammengeführt
-home-file-what-to-do = Was damit geschehen soll
-home-file-keep-library = Den Eintrag Ihrer Bibliothek behalten
-home-file-take-file = Den Eintrag der Datei in Ihre Bibliothek übernehmen
+home-file-same-id = Weicht von Ihrer Quelle ab
+home-file-merged = Unter Ihren Quellen, mit dieser zusammengeführt
+home-file-what-to-do = Aktion
+home-file-keep-library = Ihre behalten
+home-file-take-file = Die der Datei übernehmen
 home-file-keep-both = Beide behalten
-home-file-cite-library = Den Eintrag Ihrer Bibliothek zitieren
+home-file-cite-library = Ihre zitieren
 home-file-add-another = Den Eintrag der Datei als weiteres Werk hinzufügen
 home-file-same = { $count ->
-    [one] Ein Werk ist in Ihrer Bibliothek so, wie es in der Datei ist.
-   *[other] { $count } Werke sind in Ihrer Bibliothek so, wie sie in der Datei sind.
+    [one] Ein Werk ist unter Ihren Quellen so, wie es in der Datei ist.
+   *[other] { $count } Werke sind unter Ihren Quellen so, wie sie in der Datei sind.
 }
 home-file-added = { $count ->
-    [one] Ein Werk ist nicht in Ihrer Bibliothek und wird ihr hinzugefügt.
-   *[other] { $count } Werke sind nicht in Ihrer Bibliothek und werden ihr hinzugefügt.
+    [one] Ein Werk ist nicht unter Ihren Quellen und wird ihnen hinzugefügt.
+   *[other] { $count } Werke sind nicht unter Ihren Quellen und werden ihnen hinzugefügt.
 }
-home-file-make = Projekt anlegen
+home-file-make = Dokument anlegen
 
 ## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
@@ -209,9 +216,18 @@ home-org-open-title = Org-Datei importieren
 # The kind of file, in the dialog that asks for one.
 home-org-filter = Org-Datei
 home-org-open-failed = Die Org-Datei konnte nicht importiert werden
-home-org-save-title = Den Ordner wählen, in den das Projekt als Org exportiert wird
+# Said after an Org file was imported that cites works by keys that none of the references has.
+home-org-loose = { $count ->
+    [one] Es hat eine lose Zitation.
+   *[other] Es hat { $count } lose Zitationen.
+}
+home-org-save-title = Den Ordner wählen, in den das Dokument als Org exportiert wird
+# Asked where the folder has files of the same names; $files: project.org, references.bib.
+home-org-replace-title = { $files } ersetzen?
+home-org-replace-message = Der Ordner hat dies schon, und es geht verloren.
+home-org-replace = Ersetzen
 home-org-saved = „{ $name }“ wurde als Org exportiert
-home-org-save-failed = Das Projekt konnte nicht als Org exportiert werden
+home-org-save-failed = Das Dokument konnte nicht als Org exportiert werden
 
 ## Changes of the home undone and done again
 home-redo = Wiederherstellen
@@ -236,20 +252,21 @@ home-deleted-many = { $count ->
     [one] { $count } Eintrag wurde gelöscht
    *[other] { $count } Einträge wurden gelöscht
 }
-home-not-in-trash = Das Projekt ist nicht mehr im Papierkorb.
+home-not-in-trash = Das Dokument ist nicht mehr im Papierkorb.
 home-folders-delete-title = { $count ->
     [one] { $count } Ordner löschen?
    *[other] { $count } Ordner löschen?
 }
-home-folders-delete-message = Die Ordner und Projekte darin bleiben erhalten: sie rücken dorthin auf, wo die Ordner waren.
+home-folders-delete-message = Die Ordner und Dokumente darin bleiben erhalten: sie rücken dorthin auf, wo die Ordner waren.
 home-folders-delete-confirm = Ordner löschen
 home-delete-many-title = { $count ->
-    [one] { $count } Projekt löschen?
-   *[other] { $count } Projekte löschen?
+    [one] { $count } Dokument löschen?
+   *[other] { $count } Dokumente löschen?
 }
-home-delete-many-message = Die Projekte werden in den Papierkorb von Glaukopis verschoben, aus dem sie zurückgeholt werden können. Ihre Quellen werden nicht angerührt.
-home-delete-many-shared = Die Projekte werden in den Papierkorb von Glaukopis verschoben, aus dem sie zurückgeholt werden können. Die geteilten bleiben auf dem Server und bei den anderen.
-home-delete-many-confirm = Projekte löschen
+home-delete-many-message = Die Dokumente werden in den Papierkorb von Glaukopis verschoben, aus dem sie zurückgeholt werden können. Ihre Quellen werden nicht angerührt.
+home-delete-many-message-phone = Die Dokumente werden in den Papierkorb von Glaukopis auf Ihren Computern verschoben, aus dem sie zurückgeholt werden können.
+home-delete-many-shared = Die Dokumente werden in den Papierkorb von Glaukopis verschoben, aus dem sie zurückgeholt werden können. Die geteilten bleiben auf dem Server und bei den anderen.
+home-delete-many-confirm = Dokumente löschen
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
 
@@ -264,17 +281,17 @@ home-mindmap-open-title = Mindmap importieren
 home-mindmap-filter = Mindmap (Freeplane, FreeMind, XMind)
 home-mindmap-open-failed = Die Mindmap konnte nicht importiert werden
 home-menu-save-mindmap = Als Mindmap exportieren…
-home-mindmap-save-title = Das Projekt als Mindmap exportieren
+home-mindmap-save-title = Das Dokument als Mindmap exportieren
 home-mindmap-filter-freeplane = Freeplane und FreeMind
 home-mindmap-filter-xmind = XMind
 home-mindmap-filter-opml = OPML
 home-mindmap-saved = „{ $name }“ wurde als Mindmap exportiert
-home-mindmap-save-failed = Das Projekt konnte nicht als Mindmap exportiert werden
+home-mindmap-save-failed = Das Dokument konnte nicht als Mindmap exportiert werden
 home-mindmap-not-a-map = „{ $name }“ ist keine Mindmap von Freeplane, FreeMind oder XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = Einiges von dem, was die Mindmap enthält, hat in einem Projekt keinen Platz und wurde weggelassen:
+home-mindmap-left-out = Einiges von dem, was die Mindmap enthält, hat in einem Dokument keinen Platz und wurde weggelassen:
 # Said over the lines below, after a document was saved as a mind map.
-home-mindmap-left-out-saving = Einiges von dem, was das Projekt enthält, hat in einer Mindmap keinen Platz und wurde weggelassen:
+home-mindmap-left-out-saving = Einiges von dem, was das Dokument enthält, hat in einer Mindmap keinen Platz und wurde weggelassen:
 home-mindmap-left-out-images = { $count ->
     [one] Ein Bild
    *[other] { $count } Bilder
@@ -309,8 +326,8 @@ home-mindmap-left-out-attributes = { $count ->
    *[other] { $count } Attribute außer „Kind“, „Time“ und „Left out“
 }
 home-mindmap-left-out-labels = { $count ->
-    [one] Ein Label nach dem ersten, das zur Art wurde
-   *[other] { $count } Labels nach dem ersten, das zur Art wurde
+    [one] Ein Label nach dem ersten, das zum Teil wurde
+   *[other] { $count } Labels nach dem ersten, das zum Teil wurde
 }
 home-mindmap-left-out-times = { $count ->
     [one] Eine Zeit, die nicht gelesen werden konnte
@@ -321,8 +338,8 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } Verbindungen zu Themen, die nicht da sind
 }
 home-mindmap-left-out-references = { $count ->
-    [one] Ein Verweis auf eine Abbildung oder einen Teil, der dort auf nichts zeigt
-   *[other] { $count } Verweise auf Abbildungen oder Teile, die dort auf nichts zeigen
+    [one] Ein Verweis auf ein Bild, eine Tabelle oder einen Teil, der dort auf nichts zeigt
+   *[other] { $count } Verweise auf Bilder, Tabellen oder Teile, die dort auf nichts zeigen
 }
 
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
@@ -346,4 +363,32 @@ home-open-window = In neuem Fenster öffnen
 
 ## A document, or elements of one, dropped on the row of another document or of one of its elements
 
+# Asked before a whole document is moved into another. $name is the document dragged, $into the document it was dropped in.
+home-into-title = „{ $name }“ in „{ $into }“ verschieben?
+home-into-message = Es wird dort ein Element, mit allem, was darunter steht, und ist kein eigenes Dokument mehr. Das Dokument geht in den Papierkorb, aus dem es zurückgeholt werden kann.
+home-into-confirm = Verschieben
+# Said where a shared document was dragged into another: it is not moved.
+home-into-shared-title = „{ $name }“ kann nicht in ein anderes Dokument verschoben werden
+home-into-shared-message = Es ist geteilt, und andere schreiben darin. Halten Sie beim Ziehen Strg gedrückt, um es zu kopieren.
+# Said after it was done, with Undo. $name is a document or an element, $into a document.
+home-moved-into = „{ $name }“ wurde in „{ $into }“ verschoben
+home-copied-into = „{ $name }“ wurde in „{ $into }“ kopiert
+home-moved-many-into = { $count } Elemente wurden in „{ $into }“ verschoben
+home-copied-many-into = { $count } Elemente wurden in „{ $into }“ kopiert
+
 ## The Inbox: the folder that is always there, in which what comes from outside is put as documents
+
+home-inbox = Eingang
+# In the menu of the Inbox and of each folder in it, ticked on the one that receives what comes from outside.
+home-receive-here = Hier empfangen
+# On the row of the folder that receives.
+home-receives = Empfängt
+# Said after elements were dropped on a folder, with Undo: each is a document of its own there.
+home-document-of = „{ $name }“ ist jetzt ein Dokument in { $folder }
+home-documents-of = { $count } Dokumente wurden in { $folder } angelegt
+# In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
+home-add-files = Dateien hinzufügen…
+# The title of the system's dialog in which the files are chosen.
+home-add-files-title = Dateien hinzufügen
+# In the menu of the Inbox: the notes of another program, each made a document.
+home-import-notes = Notizen importieren…

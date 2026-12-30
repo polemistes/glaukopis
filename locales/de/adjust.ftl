@@ -75,7 +75,7 @@ adjust-group-folds = Falze
 adjust-group-spine = Rückenbreite
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Beschriftungen
-adjust-group-choices = Wahlen
+adjust-group-choices = Wahlmöglichkeiten
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
 adjust-group-kind = Absatzart
 # All styles that the document has, each opening what can be said of it.

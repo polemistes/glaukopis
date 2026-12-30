@@ -7,11 +7,11 @@
 found-title = Lose Zitationen
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Lose Zitationen
-found-between = Zwischen der Karte und den losen Zitationen
+found-between = Größe des Bereichs ändern
 found-taken-years = Klammern mit einer Jahreszahl darin
-found-taken-named = Anmerkungen, die ein Werk der Bibliothek nennen
+found-taken-named = Anmerkungen, die eine Ihrer Quellen nennen
 found-taken-notes = Jede Anmerkung
-found-asking = Die Bibliothek wird gefragt…
+found-asking = Ihre Quellen werden durchgesehen…
 found-make-certain = { $count ->
     [one] Aus der sicheren eine Zitation machen
    *[other] Aus den { $count } sicheren Zitationen machen
@@ -21,12 +21,12 @@ found-made = { $count ->
    *[other] { $count } Zitationen wurden gemacht
 }
 found-made-undo = Strg+Z nimmt sie zurück, als einen Schritt.
-found-library-failed = Die Bibliothek konnte nicht gefragt werden.
+found-library-failed = Ihre Quellen konnten nicht durchgesehen werden.
 found-nothing = Nichts durchzugehen
 found-nothing-looked = Im angezeigten Text ist keine lose Zitation mehr, nicht einmal Text, der nur wie eine aussieht.
 found-nothing-looked-more = Im angezeigten Text ist keine lose Zitation mehr, nicht einmal Text, der nur wie eine aussieht. Oben kann mehr für Zitationen genommen werden.
 found-nothing-not-looked = Im angezeigten Text ist keine lose Zitation mehr, die ein Programm erzeugt hat, und kein Kürzel. Nach Text, der nur wie eine Zitation aussieht, wird gesucht, wenn Sie oben sagen, was dafür genommen werden soll: Klammern mit einer Jahreszahl darin oder Anmerkungen.
-found-list-label = Was durchzugehen ist
+found-list-label = Lose Zitationen
 found-untitled = Ohne Titel
 found-in-a-note = In einer Anmerkung
 # The element of the document a citation stands in.
@@ -35,8 +35,8 @@ found-in-note-of = In einer Anmerkung von „{ $element }“
 # Set small and high after the words a note stands after.
 found-note-mark = Anm.
 found-position = { $index } von { $count }
-found-previous = Die vorige
-found-next = Die nächste
+found-previous = Vorige
+found-next = Nächste
 found-list-show = Liste zeigen
 found-list-hide = Liste verbergen
 found-later = Später
@@ -45,17 +45,17 @@ found-make = Zur Zitation machen
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = Die Bibliothek hat es sicher
-found-sure-likely = Die Bibliothek hat, was es wahrscheinlich ist
-found-sure-possible = Die Bibliothek hat, was es sein könnte
-found-sure-none = Ein Werk davon hat noch keine Quelle
+found-sure-certain = Sichere Übereinstimmung
+found-sure-likely = Wahrscheinliche Übereinstimmung
+found-sure-possible = Mögliche Übereinstimmung
+found-sure-none = Keine Übereinstimmung
 
 ## By what a citation was found.
 
 found-by-zotero = Von Zotero erzeugt
-found-by-mendeley = Von Mendeley erzeugt, oder einem Programm, das schreibt wie es
-found-by-key = Ein Kürzel, das eine Quelle nennt
-found-by-form = Für eine Zitation genommen, weil es so aussieht
+found-by-mendeley = Mendeley
+found-by-key = Zitierschlüssel
+found-by-form = Sieht aus wie eine Zitation
 
 ## The citation that is to be made.
 
@@ -105,9 +105,9 @@ found-trouble-cannot = Hier kann keine Zitation daraus gemacht werden.
 found-people-two = { $first } und { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Ein Werk
-found-work-looking = { $work } wird in Ihrer Bibliothek gesucht…
-found-work-no-tag = { $work } ist ein Kürzel, das keine Quelle Ihrer Bibliothek hat.
-found-work-not-found = { $work } wurde in Ihrer Bibliothek nicht gefunden.
+found-work-looking = { $work } wird unter Ihren Quellen gesucht…
+found-work-no-tag = { $work } ist ein Kürzel, das keine Ihrer Quellen hat.
+found-work-not-found = { $work } wurde unter Ihren Quellen nicht gefunden.
 found-work-chosen = Von Ihnen gewählt
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Wie Sie für dasselbe Werk gewählt haben
@@ -116,12 +116,12 @@ found-work-likely = Wahrscheinlich
 found-work-possible = Möglich
 # What the text says the work is.
 found-work-for = für „{ $work }“
-found-work-others = Andere Quellen, die es sein könnten
+found-work-others = Andere Übereinstimmungen
 found-work-or = Oder
 found-work-may-be = Es könnte sein
 found-work-another = Eine andere…
 found-work-find = Suchen…
-found-work-add = In die Bibliothek aufnehmen
+found-work-add = Zu Ihren Quellen hinzufügen
 
 ## Fewer words, stage 2 (agent "chrome")
 

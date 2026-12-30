@@ -1,7 +1,7 @@
 # Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Kommentare
-comments-between = Zwischen Karte und Kommentaren
+comments-between = Zwischen Dokument und Kommentaren
 comments-comment-on = Kommentieren…
 comments-comment = Kommentar
 comments-write = Schreiben Sie einen Kommentar. Eingabe sendet ihn; Umschalt+Eingabe macht eine neue Zeile.
@@ -21,10 +21,10 @@ comments-all = Alle
 comments-none = Noch keine Kommentare
 comments-none-detail = Wählen Sie Text aus und drücken Sie Strg+Alt+C, oder wählen Sie Kommentieren… im Menü eines Elements. Ein Kommentar wird nie Teil des Textes.
 comments-none-of-these = Keiner von diesen.
-comments-settle = Strang erledigen
-comments-reopen = Strang wieder öffnen
-comments-edit = Ändern
-comments-edited = geändert
+comments-settle = Erledigen
+comments-reopen = Wieder öffnen
+comments-edit = Bearbeiten
+comments-edited = bearbeitet
 comments-someone = Jemand
 comments-note-deleted = Die Notiz wurde gelöscht
 comments-passage-gone = Diese Passage steht nicht mehr im Text: sie wurde gelöscht oder ausgeschnitten und anderswo eingefügt.
@@ -36,6 +36,6 @@ comments-mark = { $count ->
 }
 comments-show-cards = Jeden Kommentar unter seinem Element zeigen
 comments-mark-hint = { $count ->
-    [one] Ein offener Kommentar: klicken, um ihn unter dem Element zu zeigen oder zu verbergen
-   *[other] { $count } offene Kommentare: klicken, um sie unter dem Element zu zeigen oder zu verbergen
+    [one] Ein offener Kommentar
+   *[other] { $count } offene Kommentare
 }

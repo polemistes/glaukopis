@@ -8,12 +8,18 @@ document-abstract = Zusammenfassung
 document-keywords = Schlüsselwörter
 # Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = Geschrieben von
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = MEHR
+document-continued = FORTS.
 document-bibliography = Literaturverzeichnis
 document-references = Literatur
 document-works-cited = Zitierte Literatur
 document-references-and-notes = Literatur und Anmerkungen
 document-contents = Inhalt
 document-figure = Abbildung
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = Fortsetzung auf Seite
+document-continued-from = Fortsetzung von Seite
 document-fig = Abb.
 document-figures = Abbildungen
 document-table = Tabelle
@@ -53,6 +59,7 @@ document-sample-argues = argumentiert anders.
 document-edited-by = Herausgegeben von {"{}"}
 document-translated-by = Übersetzt von {"{}"}
 document-edited-and-translated-by = Herausgegeben und übersetzt von {"{}"}
+document-illustrated-by = Illustriert von {"{}"}
 # Between the names of the editors or the translators in the title block,
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
@@ -62,6 +69,31 @@ document-names-last = {" "}und{" "}
 document-poem = Gedicht
 document-act = Akt
 document-scene = Szene
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = Wann
+document-where = Wo
+document-details = Einzelheiten
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = Vorderseite
+document-back = Rückseite
+document-flap = Klappe
 # The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = Doppelseite
 document-article = Artikel
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = Unterabschnitt
+document-subsubsection = Unterunterabschnitt
+document-slide = Folie
+# What the elements in it are called that a document type brings: each has what it is called by, as a field.
+document-title = Titel
+document-subtitle = Untertitel
+document-author = Autor
+document-affiliation = Institution
+document-email = E-Mail
+document-sender = Absender
+document-date = Datum
+document-heading = Überschrift
+document-page-number = Seitenzahl

@@ -3,11 +3,22 @@
 ## What is said of it, and of what arrives
 
 notebook-title = Schnipsel
+# Said where what waits to be taken in could not be made documents.
+notebook-unreadable = Was hereinkam, konnte nicht gelesen werden
+# Said under notebook-unreadable of a text written in the window Quick document, by an earlier version or a later one: no document is made of it, and it is tried again at the next start.
+notebook-note-unreadable = Ein Schnelldokument enthält etwas, das diese Version von Glaukopis nicht lesen kann. Es wird aufbewahrt, und nichts darin ist geändert.
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Die Schnipsel wurden von einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um sie zu öffnen.
 notebook-redo = Wiederherstellen
 notebook-name = Name
 notebook-write = Schreiben Sie, oder fügen Sie ein, was Sie gefunden haben
+# What came from outside has arrived: from the plugin for Firefox, the window a thing is written in by itself, a cut of the screen, a phone.
+notebook-arrived = Zum Eingang hinzugefügt
+notebook-arrived-from = Zum Eingang hinzugefügt: { $title }
+notebook-arrived-many = { $count ->
+    [one] Eines zum Eingang hinzugefügt
+   *[other] { $count } zum Eingang hinzugefügt
+}
 
 ## A snippet and its text
 
@@ -17,6 +28,9 @@ notebook-file-not-here = Die Datei ist nicht auf diesem Gerät
 
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Einige Dateien konnten nicht übernommen werden
+
+# Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
+notebook-from-file-not-added = Konnte nicht zum Eingang hinzugefügt werden
 
 ## Sources
 
@@ -30,13 +44,13 @@ notebook-source-reference = Quelle
 notebook-source-url = Adresse
 notebook-source-page-title = Titel
 notebook-source-place = Stelle
-notebook-source-words = Woher es stammt
+notebook-source-words = Herkunft
 notebook-source-file-name = Name
 notebook-source-file-changed = Zuletzt geändert
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Aufgenommen
 notebook-source-file-where = Wo
-notebook-source-element-project = Projekt
+notebook-source-element-project = Dokument
 notebook-source-element = Element
 notebook-source-copied = Kopiert
 
@@ -46,7 +60,7 @@ notebook-about = Angaben
 # Of a web page: the day it was read.
 notebook-source-read = Gelesen
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Wie es kam
+notebook-about-way = Über
 # Of a snippet imported from another program: the program.
 notebook-about-program = Programm
 notebook-about-device = Gerät
@@ -70,6 +84,7 @@ notebook-way-selection = Auswahl in Firefox
 notebook-way-area = Teil einer Seite in Firefox
 notebook-way-image = Bild in Firefox
 notebook-way-page = Seite in Firefox
+notebook-way-window = Schnelldokument
 notebook-way-shared = Auf einem Telefon geteilt
 notebook-way-camera = Kamera eines Telefons
 notebook-way-screen = Vom Bildschirm ausgeschnitten
@@ -93,7 +108,7 @@ notebook-read-done = { $count ->
 }
 notebook-read-failed = Der Text von { $name } konnte nicht gelesen werden
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
-notebook-make-text = Text daraus machen
+notebook-make-text = In Text umwandeln
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (Text)
 notebook-made-text-none = In diesen Bildern wurden keine Wörter gelesen
@@ -115,9 +130,9 @@ notebook-pdf-failed = Aus { $name } konnte kein PDF erzeugt werden
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
-notebook-without-details = Ohne seine Angaben
-notebook-without-details-nothing = Die Datei sagt nichts über sich selbst, das sich entfernen ließe
-notebook-without-details-failed = Die Kopie ohne Angaben konnte nicht angelegt werden
+notebook-without-details = Metadaten entfernen
+notebook-without-details-nothing = Keine Metadaten zu entfernen
+notebook-without-details-failed = Die Metadaten konnten nicht entfernt werden
 
 ## Notes from other programs
 
@@ -149,11 +164,17 @@ notebook-import-files = { $count ->
    *[other] { $count } Bilder und Dateien
 }
 notebook-import-none = Hier wurden keine Notizen gefunden.
-notebook-import-to-know = Wissenswert
+notebook-import-to-know = Hinweise
 notebook-import-unread = Das konnte nicht als Notizen gelesen werden.
 notebook-import-do = Importieren
 notebook-import-reading = Wird gelesen… { $done } von { $count }: { $name }
+# While a document is made of each note that was read.
+notebook-import-making = Die Dokumente werden angelegt…
 notebook-import-stop = Anhalten
+notebook-import-done = { $count ->
+    [one] Ein Dokument in { $folder } importiert
+   *[other] { $count } Dokumente in { $folder } importiert
+}
 notebook-import-nothing = Es wurde nichts zum Importieren gefunden
 notebook-import-problems = { $count ->
     [one] Eine Sache konnte nicht gelesen werden: { $first }
@@ -162,10 +183,20 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-picture-not-moved = { $name } konnte nicht unter die Dateien der Bibliothek gelegt werden
+notebook-pane-picture-not-moved = { $name } konnte nicht unter die Dateien gelegt werden
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
+
+# The title of the window.
+notebook-note-window-title = Schnelldokument
+notebook-note-window-placeholder = Schreiben Sie ein Schnelldokument
+notebook-note-window-send = In den Eingang
 notebook-note-window-add-file = Eine Datei hinzufügen…
+# A button in the row of the window: takes away everything written in it, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Leeren
+notebook-note-window-not-sent = Es konnte nicht in den Eingang gelegt werden
+# Said in a window that stays when what was written in it is sent: the field is empty again.
+notebook-note-window-sent = In den Eingang gesendet
 
 ## Ways in
 
@@ -193,6 +224,12 @@ notebook-about-back = Adresse der Wörter
 notebook-about-image = Adresse des Bildes
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-inbox = Seiten in den Eingang…
+notebook-pages-title = Seiten von „{ $name }“ in den Eingang
+# Under the title of the dialog.
+notebook-pages-beside = Es wird ein Dokument angelegt, mit einem Element für jede Seite.
 notebook-pages-range = Seiten
 notebook-pages-counting = Die Seiten werden gezählt…
 # The choice of every page of the PDF, with how many it has.
@@ -203,18 +240,25 @@ notebook-pages-all = { $count ->
 # Before the first page of a range, and before the last: from 4 to 9.
 notebook-pages-from = Von
 notebook-pages-to = bis
-notebook-pages-resolution = Auflösung, in Punkten pro Zoll
+notebook-pages-resolution = Auflösung (dpi)
 # Under the resolution.
-notebook-pages-scans = Eine Seite, die ein Scan ist, behält das Bild, das sie ist.
+notebook-pages-scans = Gescannte Seiten behalten ihr ursprüngliches Bild.
+notebook-pages-go = Dokument anlegen
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Bilder der Seiten von „{ $name }“ werden erzeugt…
 notebook-pages-progress = Bilder der Seiten von „{ $name }“ werden erzeugt, Seite { $done } von { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Seite { $number }
+# The message when the document is made.
+notebook-pages-made = { $count ->
+    [one] Ein Dokument mit einer Seite ist angelegt
+   *[other] Ein Dokument mit { $count } Seiten ist angelegt
+}
 notebook-pages-left-out = { $count ->
     [one] Eine Seite konnte nicht gezeichnet werden.
    *[other] { $count } Seiten konnten nicht gezeichnet werden.
 }
+notebook-pages-failed = Aus den Seiten von „{ $name }“ konnte kein Dokument angelegt werden
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
@@ -286,3 +330,21 @@ notebook-edit-all-left = { $count ->
 }
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = Aus den Schnipseln wird der Eingang
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [one] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Das Eine in den Schnipseln wird dort zu einem Dokument.
+   *[other] Was von außen kommt, ist jetzt ein Dokument, im Ordner „Eingang“. Die { $count } Schnipsel und Stapel in den Schnipseln werden dort zu Dokumenten: ein Schnipsel zu einem Dokument, ein Stapel zu einem Dokument mit seinen Schnipseln als Elementen.
+}
+notebook-converting-not-kept = Ihre Schlagwörter, die Anfangstexte, die Verbindungen zwischen Schnipseln und wo sie auf der Fläche lagen, bleiben nicht erhalten. Jeder Text, jedes Bild und jede Herkunft bleibt.
+notebook-converting-looking = Die Schnipsel werden gelesen
+notebook-converting-waiting = Es wird auf Ihre anderen Computer gewartet, damit nichts zweimal umgewandelt wird
+notebook-converting-go-on = Umwandeln, ohne zu warten
+notebook-converting-going = Die Schnipsel werden umgewandelt: { $done } von { $count }
+# Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
+notebook-converting-failed-title = { $count ->
+    [one] Eines in den Schnipseln konnte nicht umgewandelt werden
+   *[other] { $count } in den Schnipseln konnten nicht umgewandelt werden
+}
+notebook-converting-failed-message = Die Schnipsel bleiben auf diesem Computer, wie sie waren.

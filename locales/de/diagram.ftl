@@ -1,11 +1,11 @@
 # A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Karte
+diagram-map = Diagramm
 diagram-idea = Name
 diagram-new-here = Neues Element hier
 diagram-open-as-map = Hineingehen
-diagram-show-all = Die ganze Karte zeigen
-diagram-tidy = Die ganze Karte aufräumen
+diagram-show-all = Das ganze Diagramm zeigen
+diagram-tidy = Das ganze Diagramm aufräumen
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } fügt ein Element nach dem ausgewählten hinzu · { $alt }+{ $shift }+{ $enter } eines darunter · Doppelklick zum Schreiben
 diagram-hint-linking = Klicken Sie das Element an, mit dem verbunden werden soll, oder gehen Sie mit den Pfeilen hin und drücken Sie { $enter } · { $esc } zum Verlassen
@@ -32,7 +32,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Hier einfügen
 diagram-nothing-copied = Noch nichts kopiert
-diagram-pasted-elsewhere = Das Kopierte ist aus einem anderen Projekt und kann hier nicht eingefügt werden
+diagram-pasted-elsewhere = Das Kopierte ist aus einem anderen Dokument und kann hier nicht eingefügt werden
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 
@@ -53,4 +53,4 @@ diagram-saved = Das Diagramm wurde als „{ $name }“ gespeichert
 diagram-saved-size = Das Diagramm wurde als „{ $name }“ gespeichert, { $width } × { $height } Pixel
 diagram-saved-no-fonts = Die Schriften konnten nicht in die Datei aufgenommen werden: wer die Datei öffnet, sieht das Diagramm in den eigenen Schriften.
 diagram-save-failed = Das Diagramm konnte nicht gespeichert werden
-diagram-too-large-for-image = Die Karte ist zu groß für ein Bild: speichern Sie sie als SVG.
+diagram-too-large-for-image = Das Diagramm ist zu groß für ein Bild: Speichern Sie es als SVG.

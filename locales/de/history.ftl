@@ -2,17 +2,17 @@
 # See locales/README.md.
 
 history-title = Verlauf
-history-between = Zwischen den Karten und dem Verlauf
+history-between = Zwischen dem Dokument und dem Verlauf
 history-settings = Einstellungen des Verlaufs
 history-failed = Der Verlauf konnte nicht gelesen werden.
 history-reading = Der Verlauf wird gelesen…
 
 ## When it is not kept
 
-history-off = Der Verlauf dieses Projekts wird nicht geführt.
+history-off = Der Verlauf dieses Dokuments wird nicht geführt.
 history-on-word = Jede Änderung wird aufbewahrt
 history-off-word = Nicht geführt
-history-off-about = Solange er geführt wird, wird jede Änderung aufbewahrt, mit wer sie gemacht hat und wann: das Projekt kann angesehen werden, wie es in jedem Augenblick war, und zurückgeholt werden. Das braucht Platz, und in einem geteilten Projekt zeigt es den anderen, was jeder geschrieben hat und wann.
+history-off-about = Solange er geführt wird, wird jede Änderung aufbewahrt, mit wer sie gemacht hat und wann: das Dokument kann angesehen werden, wie es in jedem Augenblick war, und zurückgeholt werden. Das braucht Platz, und in einem geteilten Dokument zeigt es den anderen, was jeder geschrieben hat und wann.
 history-turn-on = Verlauf führen
 
 ## The moments
@@ -44,16 +44,32 @@ history-removed-by = Entfernt von { $name }
 history-changed-by = Geändert von { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = Verweis
+# What was said by hand of a number along the text, after the number that was typed, if one was: 312, not shown.
+history-number-counted = nummeriert
+history-number-not-counted = nicht nummeriert
+history-number-shown = gezeigt
+history-number-not-shown = nicht gezeigt
+history-number-again = beginnt neu
+history-number-not-again = geht weiter
+history-number-joined = Teil der vorigen
+history-number-position = { $position ->
+    [left] linker Rand
+    [right] rechter Rand
+    [inner] innerer Rand
+    [outer] äußerer Rand
+    [text] im Text
+   *[above] darüber
+}
 history-name-moment = Diesen Zeitpunkt benennen
-history-name-placeholder = Wie er heißen soll
+history-name-placeholder = Name
 history-named = Der Zeitpunkt heißt „{ $name }“.
 history-bring-back-element = Dieses Element zurückholen, wie es war
 history-bring-back-map = Alles Angezeigte zurückholen, wie es war
 history-brought-back = Zurückgeholt, wie es war. Rückgängig nimmt es zurück.
 history-bring-back-failed = Es konnte nicht zurückgeholt werden.
-history-open-copy = Als eigenes Projekt öffnen
+history-open-copy = Als eigenes Dokument öffnen
 history-copy-name = { $name }, Stand { $day }
-history-copy-failed = Das Projekt konnte nicht angelegt werden.
+history-copy-failed = Das Dokument konnte nicht angelegt werden.
 
 ## Archives
 
@@ -68,8 +84,8 @@ history-archive-close = Schließen
 history-keep = Verlauf führen
 history-room = Der Verlauf braucht { $size }.
 history-turn-off-title = Den Verlauf nicht mehr führen?
-history-turn-off-message = Was aufbewahrt wurde, wird gelöscht. Das Projekt selbst bleibt, wie es ist.
-history-turn-off-shared = Was aufbewahrt wurde, wird gelöscht, hier und auf den Computern derer, mit denen das Projekt geteilt ist. Das Projekt selbst bleibt, wie es ist.
+history-turn-off-message = Was aufbewahrt wurde, wird gelöscht. Das Dokument selbst bleibt, wie es ist.
+history-turn-off-shared = Was aufbewahrt wurde, wird gelöscht, hier und auf den Computern derer, mit denen das Dokument geteilt ist. Das Dokument selbst bleibt, wie es ist.
 history-turn-off = Verlauf löschen
 history-finely = Älterer Verlauf
 history-finely-about = Ältere Änderungen werden zusammengefasst, damit sie weniger Platz brauchen und schneller gelesen sind; Zeitpunkte darin lassen sich dann nicht mehr unterscheiden. Benannte Zeitpunkte und solche, mit denen Durchsichten vergleichen, bleiben erhalten.
@@ -83,14 +99,14 @@ history-months = { $count ->
     [one] Monat
    *[other] Monaten
 }
-history-before = Was davor war
+history-before = Früherer Verlauf
 history-before-choose = Wählen Sie einen Zeitpunkt im Verlauf, um zu archivieren oder zu löschen, was davor war.
 history-before-about = Der Verlauf vor { $when } kann in einer Datei archiviert werden, um ihn später anzusehen, oder gelöscht werden.
 history-archive = Archivieren…
 history-delete = Löschen
 history-archive-title = Den Verlauf vor { $when } archivieren?
 history-delete-title = Den Verlauf vor { $when } löschen?
-history-cut-message = Was bleibt, beginnt mit dem Projekt, wie es damals war.
+history-cut-message = Was bleibt, beginnt mit dem Dokument, wie es damals war.
 history-cut-kept = { $count ->
     [one] Ein benannter oder durchgesehener Zeitpunkt liegt davor und kann hier nicht mehr angesehen werden.
    *[other] { $count } benannte oder durchgesehene Zeitpunkte liegen davor und können hier nicht mehr angesehen werden.
