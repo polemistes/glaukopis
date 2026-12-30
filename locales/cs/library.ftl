@@ -387,7 +387,7 @@ library-map-name-hint = Název nejvyššího prvku a nového dokumentu, který s
 library-map-into = Do dokumentu
 library-map-new-project = Nový dokument, pojmenovaný podle něj
 library-map-what-library = Ze sbírek se stanou prvky se stejným vnořením a z každého záznamu prvek pod jeho sbírkou, jehož textem je citace záznamu. Záznamy, které nejsou v žádné sbírce, budou na nejvyšší úrovni.
-library-map-what-collection = Sbírky uvnitř ní se stanou prvky, vnořenými, jak jsou, a každý záznam prvkem pod svou sbírkou, jehož textem je jeho citace.
+library-map-what-collection = Ze sbírek uvnitř ní se stanou prvky se stejným vnořením a z každého záznamu prvek pod jeho sbírkou, jehož textem je citace záznamu.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Sbírka

@@ -21,7 +21,7 @@ sync-start = Začít synchronizovat
 sync-starting = Spouští se…
 sync-join = Připojit se
 sync-joining = Připojuje se…
-sync-unreachable = Server není dostupný.
+sync-unreachable = Server je nedostupný.
 
 ## While it is on.
 

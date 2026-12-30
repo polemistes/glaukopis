@@ -14,8 +14,8 @@ numberings-of-type = Z typu dokumentu
 numberings-as-type = Podle typu dokumentu
 # What can be done with one of the list.
 numberings-menu = Další možnosti: { $name }
-numberings-up = Posunout nahoru
-numberings-down = Posunout dolů
+numberings-up = Posunout výš
+numberings-down = Posunout níž
 
 ## What a numbering numbers, which is also what it is called where it has no name.
 

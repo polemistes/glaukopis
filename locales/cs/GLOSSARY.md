@@ -137,6 +137,12 @@ zde je jen česká volba.
 - **header**, **footer** — záhlaví, zápatí; **running head** — živé záhlaví
 - **margin** — okraj; **spine** — hřbet; **facing pages** — protilehlé
   stránky; **spread** — dvojstránka
+- **the foot**, **the side**, **the edge** (of a page or a box) — dolní hrana,
+  boční hrana, hrana (*okraj* je margin)
+- **room inside** (a box, a paragraph) — vnitřní odsazení; *vnitřní okraj* je
+  jen okraj stránky u hřbetu (inner margin)
+- **page break** — konec stránky, ne „zlom“; **frame** (Wordu a Writeru) —
+  rámec
 - **bleed** — spadávka; **crop marks** — ořezové značky; **fold** — ohyb
 - **baseline grid** — mřížka účaří; **line spacing** — řádkování
 - **hyphenation** — dělení slov; **justified** — do bloku
@@ -211,6 +217,9 @@ zde je jen česká volba.
 - **fold**, **unfold** — sbalit, rozbalit
 - **settings** — nastavení
 - **data folder** — datová složka
+- **desktop** (v Linuxu) — pracovní prostředí; **image of the screen** —
+  snímek obrazovky
+- **say where it is** — uvést, kde je (ne „říci“: programu se nic neříká)
 - **tab** — karta; **menu** — nabídka
 - **favourites** — oblíbené
 - **trash** — koš
