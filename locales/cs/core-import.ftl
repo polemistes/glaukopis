@@ -91,7 +91,7 @@ core-import-table-rows = Tabulka má { $rows } řádků. Tabulka v textu jich m�
 core-import-table-columns = Tabulka má { $columns } sloupců. Tabulka v textu jich může mít nejvýše { $most }: není to tabulkový procesor.
 core-import-table-more-than = více než { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = Čtení bylo zastaveno.
 core-import-pdfs-stopped = Zjišťování, co soubory jsou, bylo zastaveno. Nic nebylo přidáno.
@@ -100,12 +100,12 @@ core-import-document-too-large = „{ $file }“ je větší než 50 MB, což je
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = „{ $file }“ nelze přečíst jako { $kind }. Může být poškozený, nebo jiného druhu, než říká jeho název. Pandoc, který jej čte, řekl: { $message }
 core-import-document-pandoc-unreadable = co Pandoc udělal z „{ $file }“, nelze přečíst: { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Bez názvu
 core-import-document-plain-text = prostý text
 core-import-document-notebook = sešit Jupyter
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
@@ -163,7 +163,7 @@ core-import-document-pictures-wanting = { $count ->
    *[other] { $count } obrázků, které soubor obsahuje, není v přečteném textu a je vynecháno. Mohou stát v záhlaví či zápatí stránek, nebo v kresbě.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = Obrázek „{ $name }“ je vynechán: { $why }.
 core-import-document-picture-kind = je druhu, který se nečte ({ $kind })
@@ -175,3 +175,9 @@ core-import-document-picture-outside = není v souboru, ale jinde v tomto počí
 core-import-document-picture-not-found = soubor nebyl nalezen tam, kde dokument říká, že je
 core-import-document-picture-too-large = je větší než 50 MB
 core-import-document-picture-file-unreadable = soubor nelze přečíst
+
+## What a file brought in takes in from other files (LaTeX's \input, the includes
+## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
+## $name is the file as the file brought in names it.
+
+## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.

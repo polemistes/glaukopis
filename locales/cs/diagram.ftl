@@ -1,12 +1,13 @@
-# A map as a diagram: the elements on a canvas, their branches and associations.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
-diagram-map = Mapa
+diagram-map = Diagram
 diagram-idea = Název
 diagram-new-here = Nový prvek zde
-diagram-open-as-map = Otevřít jako mapu
-diagram-show-all = Zobrazit celou mapu
-diagram-tidy = Uspořádat celou mapu
+diagram-open-as-map = Vstoupit
+diagram-show-all = Zobrazit celý diagram
+diagram-tidy = Uspořádat celý diagram
 # The keys are shown as keys, where the variables stand.
+diagram-hint-empty = { $alt }+{ $enter } přidá prvek za vybraný · { $alt }+{ $shift }+{ $enter } pod něj · dvojklikem píšete
 diagram-hint-linking = Klepněte na prvek, s nímž má být spojen, nebo k němu přejděte šipkami a stiskněte { $enter } · { $esc } to ukončí
 diagram-link-handle = Přetažením na jiný prvek je spojíte
 
@@ -16,7 +17,7 @@ diagram-view = Zobrazení
 diagram-zoom-out = Oddálit
 diagram-zoom-in = Přiblížit
 diagram-actual-size = Skutečná velikost
-# How large the map is shown, in hundredths of its size.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent } %
 
 ## Copying and pasting elements.
@@ -33,4 +34,25 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Vložit sem
 diagram-nothing-copied = Zatím není nic zkopírováno
-diagram-pasted-elsewhere = Zkopírované je z jiného projektu a sem je nelze vložit
+diagram-pasted-elsewhere = Zkopírované je z jiného dokumentu a sem je nelze vložit
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+# The tooltips of the mark that folds an element in the diagram.
+diagram-unfold-sub = Rozbalit podprvky
+diagram-fold-sub = Sbalit podprvky
+
+## The diagram as a picture (2026-10-26).
+
+diagram-save-svg = Uložit diagram jako SVG…
+diagram-save-image = Uložit diagram jako obrázek…
+diagram-save-svg-title = Uložit diagram jako SVG
+diagram-save-image-title = Uložit diagram jako obrázek
+diagram-file-svg = SVG
+diagram-file-png = Obrázek PNG
+# $name is the name of the file.
+diagram-saved = Diagram byl uložen jako „{ $name }“
+diagram-saved-size = Diagram byl uložen jako „{ $name }“, { $width } × { $height } pixelů
+diagram-saved-no-fonts = Písma nelze vložit do souboru: zobrazí se písmy toho, kdo ho otevře.
+diagram-save-failed = Diagram nelze uložit
+diagram-too-large-for-image = Diagram je na obrázek příliš velký: uložte ho jako SVG.

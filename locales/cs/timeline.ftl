@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Časová osa
 timeline-view = Časová osa
@@ -73,3 +73,5 @@ when-bc = př. n. l.
 when-month-of = { $year }, měsíc { $month }
 when-said-to = až
 when-said-approx = asi
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.

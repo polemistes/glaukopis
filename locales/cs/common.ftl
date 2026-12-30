@@ -15,6 +15,7 @@ common-open = Otevřít
 common-search = Hledat
 common-try-again = Zkusit znovu
 common-choose = Vybrat…
+common-link-open-failed = Odkaz nelze otevřít
 
 ## How long ago something was: "Changed { $ago }".
 

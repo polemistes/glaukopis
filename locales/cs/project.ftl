@@ -1,9 +1,9 @@
-# A project: its view, the tabs of its maps, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = Projekty nelze přečíst
 
-## The view of a project
+## The view of a document
 
 project-open-failed = Projekt nelze otevřít
 # Shown under the words above when nothing more is known of why.
@@ -31,7 +31,7 @@ project-unshared-kept = Ten, kdo ho sdílel, ho ze serveru odebral. Projekt si p
 project-left-out-kept = Projekt si ponecháte, jak je teď, a můžete na něm dál pracovat sami. Co ostatní napíší potom, se k vám nedostane.
 project-understood = Rozumím
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Přetáhněte obrázek na prvek, k němuž patří
 project-cited-in = { $count ->
@@ -46,9 +46,9 @@ project-cited-in-element = { $count ->
    *[other] { $count } záznamů je citováno v „prvku“
 }
 
-## The tabs of the maps
+## The bar over a document: where one is, and what is done with the element in view
 
-# The name of a map, or of an element, that has none.
+# The name of an element that has none.
 project-untitled = Bez názvu
 project-copied-to = Zkopírováno do „{ $name }“
 project-moved-to = Přesunuto do „{ $name }“
@@ -99,7 +99,6 @@ project-read-on = Dvojklikem čtěte dál
 project-left-out-of-document = Vynecháno z dokumentu
 
 ## The panels at the side: the references and the pictures
-
 project-nothing-found = Nic nenalezeno
 project-edit-reference = Upravit záznam…
 project-which-references = Které záznamy
@@ -111,7 +110,7 @@ project-no-references-hint = Co při psaní citujete, je uvedeno zde. Chcete-li 
 project-cited-in-heading = Citován v
 project-not-cited = V tomto projektu není citován.
 project-references-drag = Přetáhněte záznam do textu, abyste ho tam citovali, nebo na prvek, abyste ho citovali na konci jeho textu.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] { $count } v tomto projektu není ve vaší knihovně.
     [few] { $count } v tomto projektu nejsou ve vaší knihovně.
@@ -124,9 +123,11 @@ project-which-pictures = Které obrázky
 project-search-pictures = Hledat obrázky
 project-a-picture = Obrázek
 project-not-on-computer = Není v tomto počítači
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Zatím se o něm nic neříká
 project-no-pictures = Zatím žádné obrázky
 project-pictures-drag = Přetáhněte obrázek do textu, aby se z něj tam stalo vyobrazení, nebo na prvek, aby se vložil na konec jeho textu.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } v tomto projektu není v tomto počítači.
     [few] { $count } v tomto projektu nejsou v tomto počítači.
@@ -141,12 +142,12 @@ project-elements = { $count ->
     [few] { $count } prvky
    *[other] { $count } prvků
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } je zde
 project-link-placeholder = Jak spolu souvisejí
 project-link-label = Popisek spojení
 
-## A copy and its original, in another map.
+## A copy and its original.
 copy-title = Kopie a její originál
 copy-original-changed = Originál se od zkopírování, nebo od posledního nahlédnutí, změnil.
 copy-original-same = Originál je, jaký byl při zkopírování.
@@ -185,10 +186,20 @@ status-count-draft = { $count ->
    *[other] { $count } konceptů
 }
 status-count-done = { $count } hotovo
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } slovo napsáno
     [few] { $count } slova napsána
    *[other] { $count } slov napsáno
 }
 status-progress = Jak daleko mapa došla
+
+## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## Export and print from the bar of a side (record 0091)
+
+## Fewer words, stage 2 (agent "chrome")
+
+## A file shown in a side of the window (2026-10-26).

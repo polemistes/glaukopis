@@ -11,7 +11,8 @@ spelling-add-failed = Slovo nelze přidat
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Zde není nic napsáno chybně.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Pro jazyk { $language } není slovník: jeho pravopis se nekontroluje.
 spelling-not-ready = Slovník se čte. Zkuste to za chvíli znovu.
 spelling-off = Pravopis se nekontroluje. Zapíná se v nastavení.
@@ -31,3 +32,5 @@ spelling-own-words-none = Nepřidali jste žádná slova.
 spelling-remove-word = Odebrat „{ $word }“
 spelling-settings-failed = Slovníky nelze vypsat
 spelling-remove-failed = Slovo nelze odebrat
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.

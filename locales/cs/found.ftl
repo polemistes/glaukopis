@@ -31,7 +31,7 @@ found-nothing-not-looked = V této mapě nezbývá žádná nalezená citace. Te
 found-list-label = Co je k projití
 found-untitled = Bez názvu
 found-in-a-note = V poznámce
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = V „{ $element }“
 found-in-note-of = V poznámce k „{ $element }“
 # Set small and high after the words a note stands after.
@@ -124,3 +124,5 @@ found-work-may-be = Může to být
 found-work-another = Jiný…
 found-work-find = Najít…
 found-work-add = Přidat do knihovny
+
+## Fewer words, stage 2 (agent "chrome")

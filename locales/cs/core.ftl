@@ -34,6 +34,10 @@ io-backing-up = zálohování { $path }
 io-storing = ukládání { $path }
 io-no-directory = { $path } nemá složku
 
+## A file of the application's own that could not be read: it is set aside,
+## under its name with the time added, and the application goes on without
+## it. Shown at the foot of the window.
+
 ## The network.
 
 network-timeout = { $host } neodpověděl včas
@@ -49,3 +53,9 @@ network-method = { $method } není způsob dotazu, který se zde používá
 
 core-in-use-title = Glaukopis už běží
 core-in-use = Glaukopis už běží a pracuje v { $path }. V jednu chvíli tam může pracovat jen jeden, jinak by jeden přepisoval, co zapsal druhý. Pokračujte v tom, který už je otevřený.
+
+## When the application cannot start: its data cannot be made or read.
+
+## When something goes wrong inside Glaukopis itself.
+
+## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

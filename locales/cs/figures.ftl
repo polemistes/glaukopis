@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Šířka
 figures-width-third = Třetina
 figures-width-half = Polovina
@@ -17,7 +16,7 @@ figures-choose-picture = Obrázek
 # What the files that can be chosen there are called.
 figures-picture-files = Obrázky
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Obrázek nelze přidat
 figures-picture-not-kept = Co bylo o obrázku řečeno, nelze uchovat
@@ -27,7 +26,7 @@ figures-picture-not-kept = Co bylo o obrázku řečeno, nelze uchovat
 figures-stands = Stojí
 figures-stands-in-row = vedle jiných, v řadě
 figures-stands-alone = Opět samostatně
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Kde { $kind ->
         [figure] vyobrazení
         [table] tabulka
@@ -37,6 +36,7 @@ figures-side-left = Vlevo
 figures-side-middle = Uprostřed
 figures-side-right = Vpravo
 figures-text = Text
+# The kind as above.
 figures-flows-where = Zda text obtéká { $kind ->
         [figure] vyobrazení
         [table] tabulku
@@ -84,7 +84,7 @@ figures-sign-arrow = Šipka
 figures-sign-infinity = Nekonečno
 figures-sign-words = Slova uvnitř vzorce
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Zobrazeno jako
 figures-form-full = Slovo a číslo
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Vyobrazení, o němž není nic řečeno
 figures-targets-table-unsaid = Tabulka, o níž není nic řečeno
 figures-targets-no-match = Nic v dokumentu těmto slovům neodpovídá.
 figures-targets-none = Zatím není nač odkazovat: žádné vyobrazení, žádná tabulka, žádná číslovaná rovnice, žádná část s názvem.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

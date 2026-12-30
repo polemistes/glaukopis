@@ -9,99 +9,144 @@ zde je jen česká volba.
 - **Vykání.** Pisateli se vyká, jak je v českém softwaru zvykem: „Vyberte
   text a stiskněte Ctrl+Alt+C.“
 - **Příkazy v infinitivu.** Tlačítka, položky nabídek a názvy příkazů jsou
-  v infinitivu, jak je v českém softwaru zvykem: *Uložit*, *Zavřít*,
-  *Zrušit*, *Vložit vyobrazení*. Nikdy rozkazovací způsob.
+  v infinitivu: *Uložit*, *Zavřít*, *Zrušit*, *Vložit obrázek*. Nikdy
+  rozkazovací způsob.
 - **Pokyny v rozkazovacím způsobu množného čísla**, kde se pisateli něco
   radí: „Zvolte jiný název.“
+- **Aplikace o sobě** mluví ve třetí osobě nebo neosobně: *Glaukopis nemůže…*,
+  *Soubor nelze přečíst*; nikdy „já“.
+- **Jména, která vkládá aplikace**, stojí v prvním pádě: před nimi se řekne,
+  co to je (*dokument „{ $name }“*, *do složky „{ $name }“*), nebo za
+  dvojtečkou (*Každý nadpis: { $level }*).
 - **Uvozovky** české: „…“ a uvnitř ‚…‘. Výpustka `…`, pomlčka `–`.
 - **Klávesy**, jak je píše česká klávesnice: Ctrl, Shift, Alt, Enter, Esc,
   Tab, Backspace, Delete, mezerník, šipky.
 - **Množné číslo** podle počtu: `[one]` (1), `[few]` (2–4), `*[other]`
   (0, 5 a více); `*[other]` je vždy poslední řádek. Kde angličtina píše
-  `{ $count } pages` bez volby, čeština volí: „1 strana, 2 strany, 5 stran“.
-  Tvar `[many]` (desetinná čísla) se nepíše: počty jsou celá čísla.
+  `{ $count } pages` bez volby, čeština volí: „1 stránka, 2 stránky,
+  5 stránek“. Tvar `[many]` (desetinná čísla) se nepíše: počty jsou celá
+  čísla.
 
 ## Práce
 
-- **project** — projekt; je to jeden **strom** (*tree*) prvků
-- **map** — mapa; **open as a map** — otevřít jako mapu; **go up** —
-  nahoru, o úroveň výš: „Up to “X”“ je *Nahoru do „X“*
-- **the owl map** — soví mapa; v rozhraní se jmenuje *Mapa* (jedna ze tří
-  podob stránky projektů) a *mapa projektů*
-- **element** — prvek
+- **document** — dokument: jedna práce, kniha, článek, dopis; je to jeden
+  **strom** (*tree*) prvků. Do 2026-12 *projekt*. Nikdy o souboru.
+  **Documents** — Dokumenty
+- **mind map** — myšlenková mapa: jen soubor jiného programu (Freeplane,
+  XMind). V samotné Glaukopis žádné „mapy“ nejsou.
+- **element** — prvek; **sub-element** — podprvek
+- **Enter** (an element) — Vstoupit; **go up**, **up to “X”** — nahoru do „X“
 - **the centre** — střed
-- **the diagram** — diagram
-- **the text** — text; „text mode“ — textový režim
+- **the diagram**, **the text**, **the pages** — diagram, text, stránky
+  (tři zobrazení dokumentu); **view** — zobrazení
 - **passage** — pasáž
-- **kind** — druh (druh prvku, druh odstavce, druh slov)
+- **kind** — druh, jen druh odstavce a druh slov
+- **type** — typ (typ souboru, typ záznamu)
+- **document type** — typ dokumentu; nikdy „šablona“
+- **part** — součást: čím je prvek v dokumentu (kapitola, abstrakt, věnování,
+  příloha, obálka); jak se říká v pokynech k závěrečným pracím. **Other
+  part** — jiná součást. *Část* je jen část knihy (*Part I*) a část okna.
+- **level** — úroveň
+- **label** — štítek (vlastní jméno a barva prvku)
+- **title block** — titulní blok (ne „titulní strana“); **half title** —
+  patitul; **the cover** — obálka
 - **look** — vzhled
-- **layout** — rozvržení (rozvržení dokumentu: okraje, písma, nadpisy,
-  poznámky, vzhledy druhů; „Rukopis“ a „Kniha beletrie“ jsou rozvržení).
-  Soubory a kód mu říkají *format*; v rozhraní je to vždy *rozvržení*,
-  nikdy *formát*. *Rozvržení stránky* u rozpoznání textu (OCR) je totéž
-  slovo v obecném smyslu.
-- **format** — formát: jen formát souboru (Word, PDF, EPUB…). Zprávy jádra,
-  které anglicky dosud říkají *format* o rozvržení (`core-export-format-…`),
-  zůstávají *formát*, jak je má angličtina.
-- **template** — šablona (z čeho se dokument určitého druhu skládá: jeho
-  součásti a jejich pořadí, druhy po ruce, rozvržení a citační styl,
-  požadavky, soubory)
-- **document settings** — nastavení dokumentu (okno prvku: šablona, údaje,
-  součásti, vzhled, jazyk, kontrolní seznam)
-- **details** (dokumentu) — údaje (název, autoři, datum, klíčová slova,
-  identifikátory)
-- **part** — součást (dokumentu): abstrakt, věnování, příloha, obálka;
-  jak se říká v pokynech k závěrečným pracím („povinné součásti práce“).
-  Její místa: **front matter** — úvodní část; **back matter** — závěrečná
-  část; **the cover** — obálka. Základy: **front section** — úvodní oddíl,
-  **back section** — závěrečný oddíl, **page of its own** — samostatná
-  strana. **The body** — hlavní text.
-  *Parts of the window, of the look, of the template* (oddíly okna) jsou
-  *části*, ne součásti.
-- **contents** (šablony: pořadí dokumentu) — skladba; **table of
-  contents** — obsah
-- **in hand** (druhy, které šablona dává po ruce) — po ruce
-- **requirements** — požadavky
-- **checklist** — kontrolní seznam
-- **the Look panel** — panel Vzhled (vedle náhledu); jeho název *Look* —
-  *Vzhled*
-- **style** — styl (jen citační styl; nikdy pro vzhled); **reference
-  style** — citační styl
-- **document** — dokument
+- **style** — styl; **reference style** — citační styl; **text style** — styl
+  textu
+- **choice**, **option** — volba, možnost
+- **Document properties**, **Properties** — Vlastnosti dokumentu, Vlastnosti
+- **details** — údaje (název, autoři, datum, klíčová slova, identifikátory)
+- **contributor** — přispěvatel (autor, editor, překladatel, ilustrátor)
+- **checklist** — kontrolní seznam; **requirements** — požadavky
+- **typeset** — sázet, sazba; **Typeset from here** — Sázet odtud; **what is
+  typeset** — to, co se sází
+- **printed**, **not printed** — tiskne se, netiskne se
 - **the manuscript** — rukopis
-- **the preview** — náhled
-- **export** — export, exportovat
-- **bring in** — načíst (dokument se načte a stane se mapou); z Zotera se
-  záznamy **importují**, jak se běžně říká
+- **numbering** — číslování; **saved numberings** — uložená číslování
+- **format** — formát: jen formát souboru (Word, PDF, EPUB…)
+- **export**, **import** — exportovat, importovat (dokument Glaukopis, Org,
+  myšlenková mapa, záznamy ze Zotera)
+- **bring in** — načíst (soubor se načte a stane se dokumentem nebo prvky)
+- **text file** — textový soubor
+- **convert** — převést
 
 ## Záznamy a citace
 
-- **the library** — knihovna
 - **reference** — záznam (bibliografický záznam; „reference“ by se pletlo
-  s odkazem)
+  s odkazem); místo v horní řadě: *Záznamy*
+- **the library** — knihovna, kde ji angličtina ještě jmenuje; jinak *vaše
+  záznamy*, *vaše soubory*
 - **collection** — sbírka
 - **attachment** — příloha
-- **note** — poznámka
+- **note** — poznámka; **footnote**, **endnote** — poznámka pod čarou,
+  koncová poznámka
 - **citation** — citace
-- **locator** — lokátor (strana, kapitola, verš, řádek; „místo“ se plete
-  s druhem prvku *místo*)
+- **locator** — lokátor (strana, kapitola, verš, řádek)
 - **lookup** — dohledání, dohledat (údaje podle DOI, ISBN nebo hledáním)
-- **loose citations** — nepřiřazené citace (citace v textu odjinud, ještě
-  nepřiřazené k záznamu knihovny); **match** — přiřadit (k záznamu); *made
-  into citations* — udělat z nich citace. Ne „volné citace“: *volná citace*
-  je česky parafráze. Do 2026-10-12 *nalezené citace*.
+- **loose citations** — nepřiřazené citace; **match** — přiřadit (k záznamu);
+  *made into citations* — udělat z nich citace. Ne „volné citace“: *volná
+  citace* je česky parafráze.
 - **citation key** — citační klíč
 - **work** — dílo
+- **reference manager** — citační manažer
 
-## Soubory knihovny
+## Soubory
 
-- **the files of the library** — soubory knihovny (vlastní pohled vedle
-  záznamů, ve vlastním úložišti knihovny)
-- **assign** (soubor k záznamu) — přiřadit; **unassigned** — nepřiřazený,
-  bez záznamu; **take from** (a reference) — odebrat ze záznamu
-- **take in** (soubory do knihovny) — přidat, přidávají se
-- **remove** (soubor z knihovny) — odebrat
-- **going-through** — procházení; **go through** — projít
+- **Files** — Soubory
+- **assign** (soubor k záznamu) — přiřadit; **unassigned** — nepřiřazený;
+  **take from** (a reference) — odebrat ze záznamu
+- **take in** (soubory) — přidat, přidávají se
+- **remove** — odebrat; **delete** — smazat
+- **annotation** v PDF — anotace
+
+## Co přichází zvenčí
+
+- **Inbox** — Příchozí (s velkým písmenem: *do Příchozích*, *v Příchozích*);
+  **receive** — přijímat
+- **surface** — nástěnka; **card** — kartička (*karta* je panel v okně)
+- **Snippets**, **snippet**, **stack** — Výstřižky, výstřižek, hromádka: jen
+  o dřívějších verzích
+
+## Na stránkách
+
+- **page** — stránka, všude v rozhraní; *strana* je v citacích, ve
+  vytištěných slovech („Pokračování na straně 5“) a v údajích záznamu
+- **box** — rámeček; **text box** — textový rámeček; **image box** —
+  obrázkový rámeček; **element box** — rámeček s prvkem
+- **Only in boxes** — Jen v rámečcích
+- **running text** — průběžný text; **main text** — hlavní text
+- **Loose elements** — Volné prvky
+- **design** (of a page) — rozvržení (které rámečky stránka má, kde stojí
+  a jak vypadá)
+- **adjust**, **adjustment** — upravit, úprava; **fix**, **fixed** —
+  zafixovat, zafixováno; **reset** — vrátit původní
+- **applies to** — platnost
+- **field** — pole; **count** — pořadové číslo (pole: kolikátý se stejnými
+  slovy, *Obrázek 3*)
+- **target** — cíl (křížového odkazu)
+- **tie**, **untie** — propojit, propojení, rozpojit (dvě místa ve dvou
+  textech); **in step with** — souběžně s
+- **annotation** (slova vedle řádku) — marginálie
+- **border** — ohraničení; **line**, **rule** — čára; **line** (textu) —
+  řádek; **background** — pozadí; **opacity** — krytí
+- **header**, **footer** — záhlaví, zápatí; **running head** — živé záhlaví
+- **margin** — okraj; **spine** — hřbet; **facing pages** — protilehlé
+  stránky; **spread** — dvojstránka
+- **bleed** — spadávka; **crop marks** — ořezové značky; **fold** — ohyb
+- **baseline grid** — mřížka účaří; **line spacing** — řádkování
+- **hyphenation** — dělení slov; **justified** — do bloku
+- **indent** — odsazení; **hanging indent** — předsazení
+- **drop cap** — iniciála; **small capitals** — kapitálky
+- **kerning** — kerning; **letterspacing** — prostrkání; **ligatures** —
+  ligatury
+- **lining**, **old-style figures** — verzálkové, skákavé číslice
+- **spot colour** — přímá barva; **overprint**, **knockout** — přetisk,
+  vykrojení
+- **gradient**, **shading** — barevný přechod
+- **stanza** — sloka; **verse** — verše; **stage direction** — scénická
+  poznámka
+- **column** — sloupec; **panel** (letáku) — díl
+- **pull quote** — vytažený citát; **standfirst** — perex
 
 ## Slova a vyznačení
 
@@ -113,29 +158,31 @@ zde je jen česká volba.
 - **highlight** — zvýraznění
 - **marks** — vyznačení (kurzíva, tučně, kapitálky, podtržení, horní
   a dolní index, přeškrtnutí, kód); sloveso *vyznačit*
+- **formatting marks** — formátovací značky
 
-## Obrázky, vyobrazení, tabulky a vzorce
+## Obrázky, popisky, tabulky a vzorce
 
-- **picture** — obrázek (soubor s obrázkem, v úložišti)
-- **the store** — úložiště (obrázků); pohled na liště se jmenuje *Obrázky*
-- **figure** — vyobrazení (obrázek, jak stojí v textu, s popiskem, šířkou
-  a číslem). V dokumentu se tiskne *Obrázek 1*, jak je v českém odborném
-  tisku zvykem; v rozhraní se vyobrazení a obrázek rozlišují.
-- **caption** — popisek
-- **pointer** — odkaz (na vyobrazení, tabulku, prvek, stranu)
+- **image** — obrázek, soubor i to, co stojí v textu; **figure** — obrázek
+  s popiskem *Obrázek 1*, a *Seznam obrázků*
+- **caption** — popisek; **table caption** — popisek tabulky
+- **cross-reference**, **pointer** — křížový odkaz (na obrázek, tabulku,
+  prvek, stránku); **link** — odkaz (na web)
 - **table** — tabulka
 - **formula** — vzorec; **equation** — rovnice
-- **placing** — umístění
+- **placing**, **placement** — umístění
 
 ## Čas, komentáře, historie
 
-- **timeline** — časová osa
+- **timeline** — časová osa; **time stamp** — časový údaj
 - **when** — kdy; čas prvku
-- **comment** — komentář; **thread** — vlákno; **settled** — vyřízený
-- **history** — historie
-- **changes** — změny; **review** — revize
+- **comment** — komentář; **thread** — vlákno; **resolve**, **resolved** —
+  vyřídit, vyřízený
+- **chat** — chat
+- **history** — historie; **earlier versions** — dřívější verze
+- **changes** — změny; **review** — revize; přijmout, odmítnout
 - **sharing** — sdílení; **working together** — spolupráce; **join** —
   připojit se
+- **synchronization** — synchronizace; **device** — zařízení
 
 ## Čtení a kontrola
 
@@ -143,24 +190,24 @@ zde je jen česká volba.
   **own words** — vlastní slova
 - **reading text** / **OCR** — rozpoznání textu (OCR); PDF *made
   searchable* — prohledávatelné
-- **language package** — jazykový balíček (slovník pravopisu nebo jazyk
-  pro OCR, importovaný ze serveru)
+- **language package** — jazykový balíček
 - **search** — hledání, hledat; **replace** — nahradit; **found** —
   nalezeno, nálezy
 
 ## Rozhraní
 
-- **the rail** — lišta (vlevo: Projekty, Knihovna, Obrázky, Nastavení)
-- **the panel at the side** — postranní panel
-- **pane** — podokno
+- **the row at the top** — horní řada
+- **the panel at the side**, **the document pane** — postranní panel, panel
+  dokumentu
+- **pane**, **side** (rozděleného okna) — podokno
 - **the palette** — paleta (příkazů)
 - **the writing tools** — nástroje pro psaní
-- **fold**, **fold away** — sbalit; **unfold** — rozbalit
+- **fold**, **unfold** — sbalit, rozbalit
 - **settings** — nastavení
-- **data directory** — datová složka
-- **tab** — karta
-- **menu** — nabídka
-- **hint** — nápověda
+- **data folder** — datová složka
+- **tab** — karta; **menu** — nabídka
+- **favourites** — oblíbené
+- **trash** — koš
 - **credits** — poděkování a licence
 - **strings**, **messages** (překladu rozhraní) — řetězce
 

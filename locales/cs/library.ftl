@@ -299,7 +299,7 @@ library-not-done = To se nepodařilo
 ## Collections.
 
 library-collections = Sbírky
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Citován v
 library-not-cited = Není citován v žádném projektu.
 library-cited-reading = Čtou se projekty…
@@ -334,11 +334,11 @@ library-collection-count = { $count ->
    *[other] { $count } sbírek
 }
 
-## A map of the library, or of a collection: a new project.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Mapa knihovny
 library-map-title-collection = Mapa sbírky
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = Knihovna
 library-map-name = Název
 library-map-name-hint = Název projektu, jeho mapy a prvku ve středu mapy.
@@ -510,3 +510,11 @@ library-notes-carried = Záznam přišel s projektem a není ve vaší knihovně
 library-notes-kept = Uchováno se záznamem ve vaší knihovně. Jde s projektem, který dílo cituje.
 library-notes-unread = Vaše poznámky nelze přečíst
 library-notes-unsaved = Vaši poznámku nelze uchovat
+
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
+
+## The columns of the library, which can be dragged wider or narrower.
+
+## Fewer words, stage 2 (agent "chrome")
+
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

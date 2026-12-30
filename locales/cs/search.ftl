@@ -1,4 +1,4 @@
-# Searching: in the text of a map, in the edit box of an element, and
+# Searching: in the text of a document, in the edit box of an element, and
 # through everything. See locales/README.md and docs/adr/0017.
 
 ## The bar over a text
@@ -34,6 +34,7 @@ search-case = Velká písmena, jak jsou psána
 search-whole-words = Jen celá slova
 search-accents = Písmena s diakritikou i bez ní stejně
 search-accents-sign = é=e
+# The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = Regulární výraz
 search-selection = Jen ve vybraném textu
 search-selection-none = Nejprve vyberte text, chcete-li hledat jen v něm
@@ -61,7 +62,7 @@ search-everything-found = { $count ->
     [few] ve { $projects } projektech
    *[other] v { $projects } projektech
 }
-# An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
+# An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Spojení { $ends }
 search-where-note = Co si myslíte o { $work }
 # Said before what was found in a note.

@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Sdílet tento projekt
 sharing-lead = Ostatní pak mohou na projektu pracovat s vámi, současně, přes server. Zůstane i ve vašem počítači a lze na něm pracovat i bez serveru.
@@ -18,7 +18,7 @@ sharing-share-failed = Projekt nelze sdílet.
 ## While it is shared
 
 sharing-shared-title = Sdílený projekt
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Přes { $server }
 sharing-connected = Připojeno. Co se napíše, mají ostatní hned.
 sharing-connecting = Připojuje se…
@@ -31,7 +31,7 @@ sharing-invite = Pozvat
 sharing-code-label = Kód pozvánky
 sharing-copy = Kopírovat pozvánku
 sharing-copied-button = Zkopírováno
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Pošlete ji tomu, koho zvete; zvolí { $join } a zadá server a kód. Platí { $expires }.
 sharing-make-code = Vytvořit kód pozvánky
@@ -70,7 +70,7 @@ sharing-used = { $count ->
    *[other] použit { $count }krát
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Připojte se k „{ $project }“ v Glaukopis: zvolte „{ $join }“ a zadejte
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Kód: { $code }
@@ -80,7 +80,7 @@ sharing-invite-failed = Pozvánku nelze vytvořit
 sharing-copy-failed = Pozvánku nelze zkopírovat
 sharing-withdraw-failed = Pozvánku nelze odvolat
 
-## Who has the project
+## Who has the document
 
 sharing-who = Kdo má projekt
 sharing-list-unreachable = Seznam je na serveru, který je nedostupný.
@@ -100,7 +100,7 @@ sharing-remove-failed = { $name } nelze odebrat
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Vlastník
 sharing-name-member = Spolupracovník
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Teď zde: { $names }
 sharing-is-here = { $name } je zde
 
@@ -122,7 +122,7 @@ sharing-end-here = Ukončit zde
 sharing-keep = Dál sdílet
 sharing-end-failed = Sdílení nelze ukončit
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Připojit se ke sdílenému projektu
 sharing-join-about = Se serverem a kódem, které jste dostali

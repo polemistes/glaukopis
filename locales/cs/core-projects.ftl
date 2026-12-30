@@ -1,4 +1,4 @@
-# What the core says of projects, in English.
+# What the core says of documents, in English.
 # See locales/README.md.
 
 core-projects-bad-id = „{ $id }“ není id projektu
@@ -11,7 +11,7 @@ core-projects-no-token = Server nedal žádný token.
 core-projects-not-shared = Projekt není sdílen.
 core-projects-not-in-trash = To není projekt v koši.
 core-projects-folder-in-itself = Složku nelze vložit do ní samé.
-# The page of projects has two forms, "recent" and "list"; something else was asked for.
+# The page of documents has two forms, "recent" and "list"; something else was asked for.
 # What the interface sent is not written as it should be.
 core-projects-not-base64 = není base64: { $error }
 

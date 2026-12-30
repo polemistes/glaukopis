@@ -26,6 +26,8 @@ style-browser-import-title = Importovat citační styl
 style-browser-fetch-failed = Styl nelze stáhnout.
 style-browser-file-unread = Soubor nelze přečíst.
 
+## A new style, and a style kept in a document.
+
 ## The style editor.
 
 style-editor = Citační styl

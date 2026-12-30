@@ -21,7 +21,6 @@ core-lookup-thanks-sikt = Obsahuje záznamy z knihovního katalogu Sikt, zpřís
 core-lookup-crossref-for-book = Crossref, pro knihu
 
 ## A service that did not answer as it should.
-
 core-lookup-unreadable = služba { $service } odpověděla něčím, co nelze přečíst
 core-lookup-not-preprints = služba { $service } odpověděla něčím, co není seznam preprintů
 core-lookup-not-articles = služba { $service } odpověděla něčím, co není seznam článků

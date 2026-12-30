@@ -78,4 +78,3 @@ tables-cannot-stand = Tabulka zde stát nemůže
 tables-drop-on-text = Přetáhněte tabulku na text, k němuž patří
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

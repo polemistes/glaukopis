@@ -1,6 +1,6 @@
-# The export of a document as a file, and its printing, in cs. See locales/README.md.
+# The export of a document as a file, and its printing, in English. See locales/README.md.
 
-# The name of an exported file, where the map has none.
+# The name of an exported file, where the element has no name.
 export-file-name = dokument
 export-title = Export
 export-kind = Druh souboru
@@ -14,6 +14,9 @@ export-epub = E-kniha
 export-epub-about = EPUB, pro čtečky a aplikace, které je čtou; text sází čtečka
 export-biblatex = Ponechat citace jako příkazy BibLaTeXu
 export-biblatex-hint = Záznamy se zapíší do souboru .bib vedle dokumentu. Citační styl je pak ten styl BibLaTeXu, který je zvolenému nejblíž.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportovat jako { $kind }
 export-run = Exportovat…

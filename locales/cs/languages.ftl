@@ -1,7 +1,10 @@
-# The languages of a map and of a project: the dialog opened from the menu
-# of a map (ADR 0020).
+# The language of an element: the part of the document settings that holds
+# it, and the menu item that opens the settings there (ADR 0020, 0038).
 
-# A map that was given no language is printed in English.
-languages-map-none = Neuvedeno (angličtina)
-# Where the project chooses none, the settings' language of new texts holds; it is named.
+# A document that was given no language is printed in English.
+languages-map-none = Neuvedeno
+# Names of languages the system may have no name for, by their tags.
+language-name-hbo = biblická hebrejština
+language-name-xcl = klasická arménština
+# Where the document chooses none, the settings' language of new texts holds; it is named.
 languages-project-settings = Jako v nastavení ({ $language })
