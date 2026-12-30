@@ -360,10 +360,12 @@ ocr-summary-pages = { $pages ->
 ocr-summary-scanned = naskenováno v { $dpi } dpi
 ocr-summary-no-text = { $pages ->
     [one] bez vlastního textu
+    [few] bez vlastního textu
    *[other] bez vlastního textu
 }
 ocr-summary-text-all = { $pages ->
     [one] s vlastním textem
+    [few] všechny s vlastním textem
    *[other] všechny s vlastním textem
 }
 ocr-summary-text-some = { $with ->

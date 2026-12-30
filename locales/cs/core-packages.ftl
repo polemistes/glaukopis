@@ -15,3 +15,5 @@ core-packages-fetch-status = { $url } nelze stáhnout: server odpověděl { $sta
 # $server is the address of the server, or the folder.
 core-packages-index = Co nabízí { $server }, nelze přečíst: { $message }
 core-packages-checksum = „{ $file }“ není tím, čím podle serveru měl být. Nic nebylo importováno; zkuste to později znovu.
+# What the site says is the newest version of Glaukopis (record 0099). $server is its address.
+core-packages-version = Co { $server } říká o nejnovější verzi, nelze přečíst: { $message }

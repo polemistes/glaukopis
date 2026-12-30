@@ -1,15 +1,17 @@
 # What the core says of document files (ADR 0036), in English.
 # See locales/README.md.
 
-core-projectfile-not-one = Toto není soubor projektu Glaukopis.
+core-projectfile-not-one = Toto není soubor dokumentu Glaukopis.
 # $format is a number: the form of the file, which this version does not know.
-core-projectfile-later = Tento soubor projektu zapsala novější verze Glaukopis (podoba { $format }). Chcete-li ho otevřít, aktualizujte Glaukopis.
-core-projectfile-no-document = Soubor projektu neobsahuje žádný projekt.
-core-projectfile-unreadable = Soubor projektu nelze přečíst: { $error }
-core-projectfile-unwritable = Soubor projektu nelze zapsat: { $error }
+core-projectfile-later = Tento soubor dokumentu zapsala novější verze Glaukopis (podoba { $format }). Chcete-li ho otevřít, aktualizujte Glaukopis.
+core-projectfile-no-document = Soubor neobsahuje žádný dokument.
+core-projectfile-unreadable = Soubor dokumentu nelze přečíst: { $error }
+core-projectfile-unwritable = Soubor dokumentu nelze zapsat: { $error }
 # $name is the name of a part of the file.
-core-projectfile-too-large = Část souboru projektu je příliš velká: { $name }
+core-projectfile-too-large = Část souboru dokumentu je příliš velká: { $name }
+# What the file says of its pictures could not be read; $cause is what was wrong.
+core-projectfile-pictures-unreadable = Co soubor dokumentu říká o svých obrázcích, nelze přečíst, takže přicházejí bez názvů, popisků a popisů: { $cause }
 
 ## What was being done when the system said no, shown before what it said.
 
-core-projectfile-reading = čtení souboru projektu
+core-projectfile-reading = čtení souboru dokumentu
