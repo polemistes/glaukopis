@@ -246,20 +246,20 @@ home-renamed = « { $old } » s’appelle maintenant « { $name } »
 home-project-made = « { $name } » a été créé
 home-folder-made = Le dossier « { $name } » a été créé
 home-moved-many-to = { $count ->
-    [one] { $count } dossier ou projet a été déplacé dans { $folder }
-    [many] { $count } dossiers ou projets ont été déplacés dans { $folder }
-   *[other] { $count } dossiers ou projets ont été déplacés dans { $folder }
+    [one] { $count } dossier ou document a été déplacé dans { $folder }
+    [many] { $count } dossiers ou documents ont été déplacés dans { $folder }
+   *[other] { $count } dossiers ou documents ont été déplacés dans { $folder }
 }
 home-moved-many-out = { $count ->
-    [one] { $count } dossier ou projet n’est plus dans aucun dossier
-    [many] { $count } dossiers ou projets ne sont plus dans aucun dossier
-   *[other] { $count } dossiers ou projets ne sont plus dans aucun dossier
+    [one] { $count } dossier ou document n’est plus dans aucun dossier
+    [many] { $count } dossiers ou documents ne sont plus dans aucun dossier
+   *[other] { $count } dossiers ou documents ne sont plus dans aucun dossier
 }
 home-folder-deleted = Le dossier « { $name } » a été supprimé ; ce qu’il contenait est remonté
 home-deleted-many = { $count ->
-    [one] { $count } dossier ou projet a été supprimé
-    [many] { $count } dossiers ou projets ont été supprimés
-   *[other] { $count } dossiers ou projets ont été supprimés
+    [one] { $count } dossier ou document a été supprimé
+    [many] { $count } dossiers ou documents ont été supprimés
+   *[other] { $count } dossiers ou documents ont été supprimés
 }
 home-not-in-trash = Le document n’est plus dans la corbeille.
 home-folders-delete-title = { $count ->

@@ -101,7 +101,7 @@ sharing-not-here = Pas ici en ce moment
 # "ago" is how long ago it was: "3 hours ago", "yesterday".
 sharing-last-here = Dernière présence : { $ago }
 sharing-remove-member = Retirer { $name }
-sharing-none-joined = Personne n’a encore rejoint le projet.
+sharing-none-joined = Personne n’a encore rejoint le document.
 sharing-remove-title = Retirer { $name } ?
 sharing-remove-message = { $name } garde le document tel qu’il est maintenant, et ne reçoit plus ce qui est écrit après cela.
 sharing-remove-failed = { $name } n’a pas pu être retiré

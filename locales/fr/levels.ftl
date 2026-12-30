@@ -10,7 +10,7 @@ levels-all-names = Tous les noms
 # What every line of a level or an other part is called.
 levels-line-called = Nom
 # Of an other part: the level whose look and pages it has where it says nothing of its own.
-levels-line-like = Basé sur
+levels-line-like = Fondé sur
 levels-line-begins = Commence
 levels-line-page = Première page
 # How the number is printed, written as an example: Chapter 1, § 1.1, A.

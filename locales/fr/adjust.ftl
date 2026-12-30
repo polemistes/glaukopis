@@ -188,8 +188,8 @@ adjust-indent-start = À partir de la gauche
     .also = retrait à gauche
 adjust-indent-end = À partir de la droite
     .also = retrait à droite
-adjust-indent-hanging = Retrait négatif
-    .also = suspendu, alinéa rentrant, sommaire
+adjust-indent-hanging = Retrait suspendu
+    .also = négatif,alinéa rentrant, sommaire
 adjust-indent-step = Par cran de retrait
     .also = tabulation, niveaux
 adjust-lines-apart = Chaque ligne à part
@@ -200,12 +200,12 @@ adjust-after = Espace après
     .also = au-dessous
 # The space between two paragraphs of the same kind.
 adjust-between = Entre deux semblables
-adjust-widows = Lignes au moins en haut d’une page
+adjust-widows = Minimum de lignes en haut d’une page
     .also = veuve, orpheline
-adjust-orphans = Lignes au moins au bas d’une page
+adjust-orphans = Minimum de lignes au bas d’une page
     .also = orpheline, veuve
 # The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
-adjust-end-lines = Lignes au moins sur une dernière page
+adjust-end-lines = Minimum de lignes sur une dernière page
     .also = veuve, fin, dernière page
 adjust-together = Lignes solidaires
     .also = garder, ne pas couper, ne pas diviser
@@ -230,7 +230,7 @@ adjust-break-style = Style de ces mots
 adjust-more-lines = Lignes en plus ou en moins
     .also = une ligne de plus, une ligne de moins, resserrer, desserrer, ajuster
 # The style that a style is based on: it has all of that where it says nothing of its own.
-adjust-based = Basé sur
+adjust-based = Fondé sur
     .also = parent, hérite
 adjust-begins = Commence
     .also = saut de page, nouvelle page, saut de colonne, nouvelle colonne, recto, belle page

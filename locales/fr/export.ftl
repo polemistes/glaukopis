@@ -14,12 +14,12 @@ export-html-about = Un seul fichier, à lire dans un navigateur
 export-epub = Livre numérique
 export-epub-about = EPUB, pour les liseuses et les applications qui les lisent ; c’est le lecteur qui compose le texte
 export-biblatex = Garder les citations comme commandes BibLaTeX
-export-biblatex-hint = Les références sont écrites dans un fichier .bib à côté du document. Le style de référence est alors celui de BibLaTeX le plus proche de celui choisi.
+export-biblatex-hint = Les références sont écrites dans un fichier .bib à côté du fichier. Le style de référence est alors celui de BibLaTeX le plus proche de celui choisi.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
 export-look = Aspect
-export-as-design = Comme les pages composées
+export-as-design = Comme le document
 # Every style by its name, and nothing said of how it looks.
 export-plain = Simple
 export-page = Format de page et marges
@@ -43,7 +43,7 @@ export-boxes-near = Près du texte
 # Each as paragraphs of the text.
 export-boxes-text = Dans le texte
 export-annotations = Annotations
-export-left-out = Laissées de côté
+export-left-out = Laisser de côté
 export-in-line = Dans la ligne
 # The lines are counted by the program that opens the file.
 export-counted-word = Numéros de ligne de Word
@@ -68,8 +68,8 @@ export-set-name = Nom
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exporter en { $kind }
 export-run = Exporter…
-export-working = Production du document…
-export-failed = Le document n’a pas pu être produit.
+export-working = Production du fichier…
+export-failed = Le fichier n’a pas pu être produit.
 export-stop = Arrêter
 export-stopped = La production a été arrêtée. Aucun fichier n’a été écrit.
 # Under the name of the file that was made: another file made with it.
