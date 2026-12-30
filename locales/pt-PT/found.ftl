@@ -4,14 +4,14 @@
 
 ## The panel.
 
-found-title = Citações encontradas
+found-title = Citações soltas
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Encontradas
-found-between = Entre o mapa e as citações encontradas
+found-tab = Citações soltas
+found-between = Mudar a largura do painel
 found-taken-years = Parênteses com um ano dentro
-found-taken-named = Notas que nomeiam uma obra da biblioteca
+found-taken-named = Notas que nomeiam uma das suas referências
 found-taken-notes = Todas as notas
-found-asking = A consultar a biblioteca…
+found-asking = A percorrer as suas referências…
 found-make-certain = { $count ->
     [one] Fazer uma citação da que é certa
     [many] Fazer citações das { $count } que são certas
@@ -23,12 +23,12 @@ found-made = { $count ->
    *[other] Fizeram-se { $count } citações
 }
 found-made-undo = Ctrl+Z anula-as, de uma só vez.
-found-library-failed = Não foi possível consultar a biblioteca.
+found-library-failed = Não foi possível percorrer as suas referências.
 found-nothing = Nada por percorrer
-found-nothing-looked = Não resta neste mapa nenhuma citação encontrada, e nada nele se parece com uma.
-found-nothing-looked-more = Não resta neste mapa nenhuma citação encontrada, e nada nele se parece com uma. Pode tomar-se mais por citação, acima.
-found-nothing-not-looked = Não resta neste mapa nenhuma citação encontrada. O texto que apenas se parece com uma citação procura-se quando se diz, acima, o que se toma por citação: parênteses com um ano dentro, ou notas.
-found-list-label = O que há por percorrer
+found-nothing-looked = Não resta nenhuma citação solta no texto à vista, nem sequer texto que só se pareça com uma.
+found-nothing-looked-more = Não resta nenhuma citação solta no texto à vista, nem sequer texto que só se pareça com uma. Pode tomar-se mais por citação, acima.
+found-nothing-not-looked = Não resta no texto à vista nenhuma citação solta feita por um programa, nem nenhuma etiqueta. O texto que apenas se parece com uma citação procura-se quando se diz, acima, o que se toma por citação: parênteses com um ano dentro, ou notas.
+found-list-label = Citações soltas
 found-untitled = Sem título
 found-in-a-note = Numa nota
 # The element of the document a citation stands in.
@@ -37,8 +37,8 @@ found-in-note-of = Numa nota de «{ $element }»
 # Set small and high after the words a note stands after.
 found-note-mark = nota
 found-position = { $index } de { $count }
-found-previous = A anterior
-found-next = A seguinte
+found-previous = Anterior
+found-next = Seguinte
 found-list-show = Mostrar a lista
 found-list-hide = Ocultar a lista
 found-later = Mais tarde
@@ -47,17 +47,17 @@ found-make = Fazer dela uma citação
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = A biblioteca tem-na de certeza
-found-sure-likely = A biblioteca tem o que provavelmente é
-found-sure-possible = A biblioteca tem o que pode ser
-found-sure-none = Uma obra dela ainda não tem referência
+found-sure-certain = Correspondência certa
+found-sure-likely = Correspondência provável
+found-sure-possible = Correspondência possível
+found-sure-none = Sem correspondência
 
 ## By what a citation was found.
 
 found-by-zotero = Feita pelo Zotero
-found-by-mendeley = Feita pelo Mendeley, ou por um programa que escreve como ele
-found-by-key = Uma etiqueta que nomeia uma referência
-found-by-form = Tomada por citação pela forma que tem
+found-by-mendeley = Mendeley
+found-by-key = Chave de citação
+found-by-form = Parece uma citação
 
 ## The citation that is to be made.
 
@@ -93,7 +93,7 @@ found-note-holds = A nota contém { $what ->
         [hard_break] uma segunda linha
        *[other] algo que não é texto
     }, que as palavras antes e depois de uma obra não podem conter.
-found-note-another = A nota contém outra citação encontrada, que se perderia nas palavras depois desta.
+found-note-another = A nota contém outra citação solta, que se perderia nas palavras depois desta.
 
 ## Why what was asked could not be done.
 
@@ -107,9 +107,9 @@ found-trouble-cannot = Não se pode fazer dela uma citação aqui.
 found-people-two = { $first } e { $second }
 found-people-more = { $first } et al.
 found-work-a-work = Uma obra
-found-work-looking = Procura-se { $work } na biblioteca…
-found-work-no-tag = { $work } é uma etiqueta que nenhuma referência da biblioteca tem.
-found-work-not-found = { $work } não foi encontrada na biblioteca.
+found-work-looking = Procura-se { $work } entre as suas referências…
+found-work-no-tag = { $work } é uma etiqueta que nenhuma das suas referências tem.
+found-work-not-found = { $work } não foi encontrada entre as suas referências.
 found-work-chosen = Escolhida por si
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Como se escolheu para a mesma obra
@@ -118,11 +118,14 @@ found-work-likely = Provável
 found-work-possible = Possível
 # What the text says the work is.
 found-work-for = para «{ $work }»
-found-work-others = Outras referências que pode ser
+found-work-others = Outras correspondências
 found-work-or = Ou
 found-work-may-be = Pode ser
 found-work-another = Outra…
 found-work-find = Procurá-la…
-found-work-add = Acrescentá-la à biblioteca
+found-work-add = Acrescentá-la às suas referências
 
 ## Fewer words, stage 2 (agent "chrome")
+
+# Over the switches of what is taken for citations in plain text.
+found-plain-text = Citações em texto simples

@@ -15,6 +15,7 @@ common-open = Abrir
 common-search = Procurar
 common-try-again = Tentar de novo
 common-choose = Escolher…
+common-link-open-failed = Não foi possível abrir a ligação
 
 ## How long ago something was: "Changed { $ago }".
 

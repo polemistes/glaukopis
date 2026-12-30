@@ -50,7 +50,7 @@ settings-interface-size = Tamanho da interface
 # line of Homer's Greek follows it.
 # A sentence with every letter of the language's alphabet (a pangram), set in
 # the size and the font chosen; where no good pangram is known, the alphabet.
-settings-sample = Luís argüia à Júlia que «brações, fé, chá, óxido, pôr, zângão» eram palavras do português.
+settings-sample = Gazeta publica hoje no jornal uma breve nota de faxina na quermesse.
 # The three levels of the sample of the document structure, the sample sentence under the third.
 settings-sample-heading = Título
 settings-sample-subheading = Subtítulo
