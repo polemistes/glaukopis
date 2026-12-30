@@ -17,7 +17,7 @@ style-browser-subtitle = Mais de dez mil estilos de revistas e editoras, pelo no
 style-browser-placeholder = O nome de uma revista, de uma editora ou de um estilo
 style-browser-search = Procurar estilos
 # Beside a style that has been fetched already.
-style-browser-here = Aqui
+style-browser-here = Acrescentado
 style-browser-fetch = Obter
 style-browser-none-found = Nenhum estilo tem estas palavras no nome.
 style-browser-about = Os estilos obtêm-se do repositório do projeto Citation Style Language e guardam-se com os seus. Os que tem podem alterar-se ao gosto de uma editora no editor de estilos.
@@ -27,6 +27,16 @@ style-browser-fetch-failed = Não foi possível obter o estilo.
 style-browser-file-unread = Não foi possível ler o ficheiro.
 
 ## A new style, and a style kept in a document.
+
+style-new = Novo estilo…
+style-new-title = Novo estilo
+style-new-name = Nome
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Começar de
+style-new-create = Criar
+style-new-failed = Não foi possível fazer o estilo.
+# A reference style kept in the document and not on this computer, in the list of styles.
+style-held = { $name } (guardado no documento)
 
 ## The style editor.
 
@@ -50,7 +60,7 @@ style-read-failed = Não foi possível ler o estilo.
 style-save-failed = Não foi possível guardar o estilo.
 style-delete-failed = Não foi possível eliminar o estilo.
 style-delete-title = Eliminar o estilo «{ $name }»?
-style-delete-message = Os mapas que o usam passam a usar outro estilo.
+style-delete-message = Os documentos que o usam passam a usar outro estilo.
 style-delete-confirm = Eliminar o estilo
 
 ## Common changes: names.
@@ -114,7 +124,8 @@ style-entry-ends-with = Cada uma acaba em
 style-author-repeated = Para um autor repetido
 style-author-repeated-hint = Em vez do nome, nas entradas depois da primeira
 style-hanging-indent = Avanço pendente
-style-second-field = Os números ou rótulos ficam
+style-hanging-indent-hint = Quanto, decide o tipo de documento
+style-second-field = Posição dos números
 style-second-field-line = Na linha
 style-second-field-column = Numa coluna própria
 style-second-field-margin = Na margem
@@ -199,7 +210,7 @@ style-term-form-short = Curta: ed., p.
 style-term-form-verb = Como verbo: editado por
 style-term-form-verb-short = Como verbo, curta: ed. por
 style-term-form-symbol = Como sinal: §
-style-date-parts = A data dá-se
+style-date-parts = Data
 style-date-parts-year = Só com o ano
 style-date-parts-year-month = Com ano e mês
 style-date-parts-full = Por extenso
@@ -220,8 +231,8 @@ style-sample-another = Outra, com uma palavra antes
 style-sample-first-again = A primeira de novo, num capítulo
 style-sample-together = Duas obras juntas
 style-sample-in-sentence = Com o autor na frase
-style-sample-examples = Mostrado com exemplos: a biblioteca está vazia.
-style-sample-library = Mostrado com obras da biblioteca.
+style-sample-examples = Mostrado com exemplos: ainda não tem referências.
+style-sample-library = Mostrado com obras de entre as suas referências.
 
 ## The source of a style, where it cannot be read as one.
 
@@ -248,7 +259,7 @@ style-part-et-al = «et al.»
 # The variables are one or more of those below: "the pages".
 style-part-label = A palavra antes de { $variables } («p.», «ed.»)
 style-part-role = A palavra para o papel («ed.», «trad.»)
-style-part-substitute = Quando não há tal nome, em seu lugar
+style-part-substitute = Substituto
 # The name is day, month or year, as CSL has them, or part.
 style-part-date-part = { $name ->
     [day] O dia
@@ -464,8 +475,8 @@ style-variable-first-reference-note-number = o número da nota onde foi citada p
     .bare = número da nota onde foi citada pela primeira vez
 style-variable-DOI = o DOI
     .bare = DOI
-style-variable-URL = o endereço
-    .bare = endereço
+style-variable-URL = o URL
+    .bare = URL
 style-variable-ISBN = o ISBN
     .bare = ISBN
 style-variable-ISSN = o ISSN
