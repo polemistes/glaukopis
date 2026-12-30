@@ -46,8 +46,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikkje noko felt for det. Namnet vart utelate.
-core-import-zotero-collaborator = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikkje noko felt for det. Namnet vart ført opp mellom medarbeidarane (ein redaktør av typen «collaborator»), og rolla er ikkje teken vare på.
-core-import-zotero-collaborator-unnamed = Zotero oppgir { $name } i ei rolle utan namn, og BibLaTeX har ikkje noko felt for det. Namnet vart ført opp mellom medarbeidarane (ein redaktør av typen «collaborator»).
+core-import-zotero-collaborator = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikkje noko felt for det. Namnet vart ført opp blant medarbeidarane, og rolla er ikkje teken vare på.
+core-import-zotero-collaborator-unnamed = Zotero oppgir { $name } i ei rolle utan namn, og BibLaTeX har ikkje noko felt for det. Namnet vart ført opp blant medarbeidarane.
 core-import-zotero-left-out = Zotero-feltet «{ $field }» har ikkje noko motstykke i BibLaTeX og vart utelate: { $value }
 
 ## Zotero's database.
@@ -98,8 +98,8 @@ core-import-table-more-than = meir enn { $count }
 
 core-import-document-stopped = Lesinga vart stoppa.
 core-import-pdfs-stopped = Å finne ut kva filene er, vart stoppa. Ingenting vart lagt til.
-core-import-document-kind = «{ $file }» er ikkje av ein type som kan hentast inn som dokument. Dei som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og rein tekst.
-core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er meir enn det som kan hentast inn som dokument.
+core-import-document-kind = «{ $file }» er ikkje av ein type som kan hentast inn. Dei som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og rein tekst.
+core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er meir enn det som kan hentast inn.
 core-import-document-too-deep = «{ $file }» er nøsta for djupt til å hentast inn: delane ligg inne i kvarandre djupare enn det som kan lesast, i fleire hundre nivå. Ei side som er lagra frå ein nettstad, kan lagrast på nytt som rein HTML, eller teksten kan kopierast inn i eit nytt dokument.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = «{ $file }» kunne ikkje lesast som { $kind }. Fila kan vere skadd, eller av ein annan type enn namnet seier. Pandoc, som les den, sa: { $message }
@@ -113,13 +113,13 @@ core-import-document-notebook = Jupyter-notatbok
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Det vart funne éi kjeldetilvising som enno ikkje er knytt til ein referanse i biblioteket ditt, laga av eit referanseprogram. Den står slik den vart skriven, og kan gåast gjennom når dokumentet er henta inn, og seinare.
-       *[none] Det vart funne éi kjeldetilvising som enno ikkje er knytt til ein referanse i biblioteket ditt. Den står slik den vart skriven, og kan gåast gjennom når dokumentet er henta inn, og seinare.
+        [all] Det vart funne éi kjeldetilvising som enno ikkje er knytt til ein av referansane dine, laga av eit referanseprogram. Den står slik den vart skriven, og kan gåast gjennom når fila er henta inn, og seinare.
+       *[none] Det vart funne éi kjeldetilvising som enno ikkje er knytt til ein av referansane dine. Den står slik den vart skriven, og kan gåast gjennom når fila er henta inn, og seinare.
     }
    *[other] { $made ->
-        [all] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansar i biblioteket ditt, alle laga av eit referanseprogram. Dei står slik dei vart skrivne, og kan gåast gjennom når dokumentet er henta inn, og seinare.
-        [some] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansar i biblioteket ditt, { $some } av dei laga av eit referanseprogram. Dei står slik dei vart skrivne, og kan gåast gjennom når dokumentet er henta inn, og seinare.
-       *[none] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansar i biblioteket ditt. Dei står slik dei vart skrivne, og kan gåast gjennom når dokumentet er henta inn, og seinare.
+        [all] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansane dine, alle laga av eit referanseprogram. Dei står slik dei vart skrivne, og kan gåast gjennom når fila er henta inn, og seinare.
+        [some] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansane dine, { $some } av dei laga av eit referanseprogram. Dei står slik dei vart skrivne, og kan gåast gjennom når fila er henta inn, og seinare.
+       *[none] Det vart funne { $count } kjeldetilvisingar som enno ikkje er knytte til referansane dine. Dei står slik dei vart skrivne, og kan gåast gjennom når fila er henta inn, og seinare.
     }
 }
 core-import-document-endnote = { $count ->
@@ -127,13 +127,13 @@ core-import-document-endnote = { $count ->
    *[other] { $count } kjeldetilvisingar laga av EndNote er henta inn som teksten dei viser, og er ikkje blant dei lause kjeldetilvisingane: det EndNote seier om verka, kunne ikkje lesast.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Dokumentet har éi kjeldetilvising i eit bokmerke, og det den viser til, kunne ikkje lesast: den står som tekst. Zotero lagrar dei på ein annan måte når dokumentinnstillingane seier det.
-   *[other] Dokumentet har { $count } kjeldetilvisingar i bokmerke, og det dei viser til, kunne ikkje lesast: dei står som tekst. Zotero lagrar dei på ein annan måte når dokumentinnstillingane seier det.
+    [one] Fila har éi kjeldetilvising i eit bokmerke, og det den viser til, kunne ikkje lesast: den står som tekst. Zotero lagrar dei på ein annan måte når dokumentinnstillingane seier det.
+   *[other] Fila har { $count } kjeldetilvisingar i bokmerke, og det dei viser til, kunne ikkje lesast: dei står som tekst. Zotero lagrar dei på ein annan måte når dokumentinnstillingane seier det.
 }
-core-import-document-bibliography = Dokumentet har ei liste over det det viser til, under «{ $heading }». Den blir henta inn som tekst, som resten. Glaukopis lagar si eiga litteraturliste av det som blir vist til.
-core-import-document-bibliography-made = Dokumentet har ei liste over det det viser til, laga av programmet som held orden på referansane. Den blir henta inn som tekst, som resten. Glaukopis lagar si eiga litteraturliste av det som blir vist til.
-core-import-document-tracked = Dokumentet har spora endringar. Teksten blir henta inn slik den står når alle er godtekne.
-core-import-document-comments = Dokumentet har kommentarar i margen, og dei blir utelatne.
+core-import-document-bibliography = Fila har ei litteraturliste, under «{ $heading }». Den blir henta inn som tekst, som resten. Glaukopis lagar si eiga litteraturliste av det som er vist til.
+core-import-document-bibliography-made = Fila har ei litteraturliste, laga av eit referanseprogram. Den blir henta inn som tekst, som resten. Glaukopis lagar si eiga litteraturliste av det som er vist til.
+core-import-document-tracked = Fila har spora endringar. Teksten blir henta inn slik den står når alle er godtekne.
+core-import-document-comments = Fila har kommentarar i margen, og dei blir utelatne.
 core-import-document-heading-notes = { $count ->
     [one] Ein note til ei overskrift står i byrjinga av teksten under den: ei overskrift kan ikkje ha ein note.
    *[other] { $count } notar til overskrifter står i byrjinga av teksten under dei: ei overskrift kan ikkje ha ein note.
@@ -143,12 +143,12 @@ core-import-document-headings = { $count ->
    *[other] { $count } overskrifter i eit sitat, ei liste eller ein tabell er henta inn som avsnitt i feit skrift.
 }
 core-import-document-rules = { $count ->
-    [one] Éi linje tvers over sida er utelaten.
-   *[other] { $count } linjer tvers over sida er utelatne.
+    [one] Éi vassrett linje er utelaten.
+   *[other] { $count } vassrette linjer er utelatne.
 }
 core-import-document-raw = { $count ->
-    [one] Éin bit skriven i HTML eller TeX for berre éin type dokument er utelaten.
-   *[other] { $count } bitar skrivne i HTML eller TeX for berre éin type dokument er utelatne.
+    [one] Éin bit rå HTML eller TeX er utelaten.
+   *[other] { $count } bitar rå HTML eller TeX er utelatne.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] Eitt bilete som fila inneheld, er ikkje med i teksten som vart lesen, og er utelate. Det kan stå i toppteksten eller botnteksten på sidene, eller i ei teikning.
@@ -164,8 +164,8 @@ core-import-document-picture-unreadable = det kunne ikkje lesast
 core-import-document-picture-network = det ligg på nettet, og ingenting blir henta derifrå
 core-import-document-picture-not-taken-out = det kunne ikkje takast ut av fila
 core-import-document-picture-outside = det ligg ikkje i fila, men ein annan stad på denne datamaskina, og blir ikkje henta derifrå
-core-import-document-picture-outside-folder = det ligg utanfor mappa til dokumentet, og eit dokument som blir henta inn, tek berre med filer i si eiga mappe og under den
-core-import-document-picture-not-found = fila vart ikkje funnen der dokumentet seier den er
+core-import-document-picture-outside-folder = det ligg utanfor mappa til fila som blir henta inn, og den tek berre med filer i si eiga mappe og under den
+core-import-document-picture-not-found = det vart ikkje funne der fila som blir henta inn, seier det er
 core-import-document-picture-too-large = det er større enn 50 MB
 core-import-document-picture-file-unreadable = fila kunne ikkje lesast
 
@@ -173,13 +173,13 @@ core-import-document-picture-file-unreadable = fila kunne ikkje lesast
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = Fila «{ $name }», som dokumentet tek inn, ligg utanfor mappa til dokumentet og vart utelaten: eit dokument som blir henta inn, les berre filer i si eiga mappe og under den.
-core-import-document-include-not-found = Fila «{ $name }», som dokumentet tek inn, vart ikkje funnen i mappa til dokumentet og vart utelaten.
-core-import-document-include-network = «{ $name }», som dokumentet tek inn, ligg på nettet, og ingenting blir henta derifrå: det vart utelate.
-core-import-document-include-unreadable = Fila «{ $name }», som dokumentet tek inn, kunne ikkje lesast som tekst (UTF-8) og vart utelaten.
+core-import-document-include-outside = Fila «{ $name }», som blir teken inn, ligg utanfor mappa til fila som blir henta inn, og vart utelaten: ei fil som blir henta inn, les berre filer i si eiga mappe og under den.
+core-import-document-include-not-found = Fila «{ $name }», som blir teken inn, vart ikkje funnen i mappa til fila som blir henta inn, og vart utelaten.
+core-import-document-include-network = «{ $name }», som blir teken inn, ligg på nettet, og ingenting blir henta derifrå: den vart utelaten.
+core-import-document-include-unreadable = Fila «{ $name }», som blir teken inn, kunne ikkje lesast som tekst (UTF-8) og vart utelaten.
 core-import-document-include-circle = Fila «{ $name }» tek inn seg sjølv gjennom filene den tek inn; den vart lesen éin gong.
-core-import-document-include-too-deep = Fila «{ $name }» vart utelaten: filene dokumentet tek inn, tek inn andre meir enn { $count } ledd djupt.
-core-import-document-include-too-large = Fila «{ $name }» vart utelaten: med filene dokumentet tek inn, ville den blitt større enn 50 MB.
+core-import-document-include-too-deep = Fila «{ $name }» vart utelaten: filene som blir tekne inn, tek inn andre meir enn { $count } ledd djupt.
+core-import-document-include-too-large = Fila «{ $name }» vart utelaten: med filene som blir tekne inn, ville den blitt større enn 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
 core-import-document-include-module = Typst-fila «{ $name }» blir importert heil, under eit eige namn, og det blir ikkje lese her; den vart utelaten. Det som blir importert frå den ved namn, blir lese.
 

@@ -51,30 +51,30 @@ core-library-collection-in-itself = Ei samling kan ikkje leggjast inni seg sjøl
 
 ## The files of references.
 
-core-library-not-in-library = «{ $path }» er ikkje ein sti i biblioteket
+core-library-not-in-library = «{ $path }» er ikkje ein sti blant filene
 core-library-not-a-file = { $path } er ikkje ei fil
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = fila i biblioteket
+core-library-the-file-of-library = fila
 core-library-the-folder = mappa
 core-library-needs-name = Det trengst eit namn.
 core-library-name-too-long = Det namnet er for langt.
 core-library-folder-in-itself = Ei mappe kan ikkje leggjast i seg sjølv.
 # Why a file was not given to the reference chosen for it, when files are gone through.
-core-library-assign-file-gone = Ei fil vart ikkje gitt til referansen sin: den er ikkje lenger mellom filene i biblioteket.
-core-library-assign-reference-gone = «{ $name }» vart ikkje gitt til referansen sin: referansen er ikkje lenger i biblioteket.
-core-library-assign-stored-gone = «{ $name }» vart ikkje gitt til referansen sin: fila er ikkje lenger der biblioteket har den, { $path }.
+core-library-assign-file-gone = Ei fil vart ikkje gitt til referansen sin: den er ikkje lenger blant filene dine.
+core-library-assign-reference-gone = «{ $name }» vart ikkje gitt til referansen sin: du har ikkje lenger referansen.
+core-library-assign-stored-gone = «{ $name }» vart ikkje gitt til referansen sin: fila er ikkje lenger der den vart lagra, { $path }.
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path } har bokstavar som ikkje er i UTF-8, slik eit redigeringsprogram som lagrar i ei anna teiknkoding, skriv dei. Dei blir lesne som �, og blir skrivne slik; fila slik den var, er teken vare på som { $aside } i same mappe.
 
 # One place for files (ADR 0070).
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
-core-library-no-small = denne typen fil blir ikkje vist i liten storleik
+core-library-no-small = denne filtypen blir ikkje vist i liten storleik
 # An image of the old store of pictures whose file was not there when it was taken into the library.
-core-library-picture-missing = «{ $name }» vart ikkje teke inn i biblioteket: fila manglar.
+core-library-picture-missing = «{ $name }» vart ikkje teken inn blant filene: fila manglar.
 # An image of the old store of pictures whose file does not hold what its name says.
-core-library-picture-not-itself = «{ $name }» vart ikkje teke inn i biblioteket: fila er ikkje det biletet den var.
+core-library-picture-not-itself = «{ $name }» vart ikkje teken inn blant filene: fila er ikkje biletet den var.
 # Bookmarks in a file (sources in tabs, 2026-10-29).
 core-library-too-many-bookmarks = Ei fil kan ha høgst { $most } bokmerke.
 core-library-bookmark-no-place = Eit bokmerke må stå ved ei side i fila.

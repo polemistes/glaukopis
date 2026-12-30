@@ -24,7 +24,8 @@ core-sync-remove-self = Denne eininga blir teken ut ved å slutte å synkroniser
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» kunne ikkje synkroniserast. { $why }
-core-sync-problem-library = Biblioteket kunne ikkje synkroniserast. { $why }
+core-sync-problem-notebook = Det som er samla, kunne ikkje synkroniserast. { $why }
+core-sync-problem-library = Referansane og filene kunne ikkje synkroniserast. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» er større enn tenaren tek imot (høgst { $most } MB), og finst ikkje på dei andre einingane dine.
 # The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
@@ -32,8 +33,13 @@ core-sync-server-full = { $count ->
     [one] Tenaren er full. Éi fil finst ikkje på dei andre einingane dine.
    *[other] Tenaren er full. { $count } filer finst ikkje på dei andre einingane dine.
 }
+# The same of the files of what was collected, pictures above all, said before the others.
+core-sync-server-full-notes = { $count ->
+    [one] Tenaren er full. Éi fil av det du har samla, finst ikkje på dei andre einingane dine.
+   *[other] Tenaren er full. { $count } filer av det du har samla, finst ikkje på dei andre einingane dine.
+}
 core-sync-file-not-sent = «{ $name }» kunne ikkje sendast til tenaren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikkje hentast frå tenaren. { $why }
 core-sync-file-not-as-named = Det tenaren gav, er ikkje fila det vart spurt etter: den vart skadd undervegs eller der den blir lagra.
 # The name of a document that came from another device and says no name of its own.
-core-sync-unnamed = Utan namn
+core-sync-unnamed = Utan tittel
