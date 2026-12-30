@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FluentResource } from '@fluent/bundle';
 import {
+  amongWords,
   documentWord,
   languages,
   load,
@@ -21,12 +22,15 @@ const allFiles = import.meta.glob('/locales/*/*.ftl', {
 
 /**
  * The languages that must have every message: English, the source. The others
- * are translated at the end, and may lack messages, which are then said in
+ * are translated at the end of a round, and may lack messages until then, which are said in
  * English, but may have nothing wrong.
  */
 const COMPLETE = ['en'];
 /** The languages whose words of documents must all be there. */
-const COMPLETE_DOCUMENTS = ['en', 'nb', 'nn'];
+const COMPLETE_DOCUMENTS = [
+  ...['en', 'nb', 'nn', 'sv', 'da', 'fi', 'de', 'nl', 'fr', 'it', 'es', 'pt-PT'],
+  ...['ro', 'pl', 'cs', 'uk', 'ru', 'ja'],
+];
 
 /** The messages of a language, those of documents apart, each with the variables it uses. */
 function catalogue(tag: string, document: boolean): Map<string, Set<string>> {
@@ -134,6 +138,14 @@ describe('the language of the interface', () => {
     expect(english).toBe('Start screen');
     expect(norwegian).toBe('Startskjermen');
     expect(t('no-such-message')).toBe('no-such-message');
+  });
+
+  it('has small letters where its words stand among others, but in German, whose nouns keep their capitals', () => {
+    languages.current = 'nb';
+    expect(amongWords('Kapitél')).toBe('kapitél');
+    languages.current = 'de';
+    expect(amongWords('Kapitälchen')).toBe('Kapitälchen');
+    languages.current = 'en';
   });
 
   it('is the nearest to what the system says', () => {

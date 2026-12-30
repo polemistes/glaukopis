@@ -374,7 +374,9 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
     for (sides_of, sides) in words {
         lacks.push(Lack { page: page.number, at: at(sides_of), what: Lacking::Words { sides } });
     }
-    lacks.sort_by(|a, b| a.at[1].total_cmp(&b.at[1]).then(a.at[0].total_cmp(&b.at[0])));
+    // Nought is nought: which sign it has is another on one processor than on the next, and the order went by it.
+    let from = |lack: &Lack, side: usize| lack.at[side] + 0.0;
+    lacks.sort_by(|a, b| from(a, 1).total_cmp(&from(b, 1)).then(from(a, 0).total_cmp(&from(b, 0))));
     lacks
 }
 

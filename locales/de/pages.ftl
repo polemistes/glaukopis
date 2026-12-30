@@ -531,25 +531,25 @@ pages-design-all = Designs
 pages-design-holds = Gilt für
 # Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
 pages-design-first-of-every = Die erste Seite { $division ->
-    [kapitel] jedes Kapitels
-    [abschnitt] jedes Abschnitts
-    [unterabschnitt] jedes Unterabschnitts
-    [unterunterabschnitt] jedes Unterunterabschnitts
-    [teil] jedes Teils
-    [akt] jedes Akts
-    [szene] jeder Szene
-    [gedicht] jedes Gedichts
-    [artikel] jedes Artikels
-    [folie] jeder Folie
-    [anhang] jedes Anhangs
-    [vorwort] jedes Vorworts
-    [geleitwort] jedes Geleitworts
-    [nachwort] jedes Nachworts
-    [zusammenfassung] jeder Zusammenfassung
-    [widmung] jeder Widmung
-    [danksagung] jeder Danksagung
-    [glossar] jedes Glossars
-    [doppelseite] jeder Doppelseite
+    [Kapitel] jedes Kapitels
+    [Abschnitt] jedes Abschnitts
+    [Unterabschnitt] jedes Unterabschnitts
+    [Unterunterabschnitt] jedes Unterunterabschnitts
+    [Teil] jedes Teils
+    [Akt] jedes Akts
+    [Szene] jeder Szene
+    [Gedicht] jedes Gedichts
+    [Artikel] jedes Artikels
+    [Folie] jeder Folie
+    [Anhang] jedes Anhangs
+    [Vorwort] jedes Vorworts
+    [Geleitwort] jedes Geleitworts
+    [Nachwort] jedes Nachworts
+    [Zusammenfassung] jeder Zusammenfassung
+    [Widmung] jeder Widmung
+    [Danksagung] jeder Danksagung
+    [Glossar] jedes Glossars
+    [Doppelseite] jeder Doppelseite
    *[other] jedes Elements „{ $division }“
 }
 # Over the field in which the writer names a design made of the page.

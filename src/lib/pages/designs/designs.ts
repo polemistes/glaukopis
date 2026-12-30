@@ -20,7 +20,7 @@ import type {
   PageMap,
   PagesRequest,
 } from '$lib/api/pages';
-import { t } from '$lib/i18n';
+import { amongWords, t } from '$lib/i18n';
 import { designPath } from '../laying';
 import { designName } from '../names';
 import { everyPageTold } from '../told';
@@ -127,7 +127,7 @@ export function holdsOf(laid: PageLaid, designs: readonly DesignShown[]): [Holds
   const called = designs.find((design) => design.name === now)?.called ?? undefined;
   const every =
     laid.first && division
-      ? t('pages-design-first-of-every', { division: division.toLocaleLowerCase() })
+      ? t('pages-design-first-of-every', { division: amongWords(division) })
       : everyPageTold(now, called);
   return [
     { every: false, label: t('pages-only-this-page') },

@@ -18,7 +18,7 @@ import { asStep, fromStep } from '$lib/project/model/design-paths';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import { CAPTION_NUMBER, captionSide, isOfWords, isThere } from '$lib/project/model/families';
 import { kindName } from '$lib/editor/base/kinds';
-import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
+import { amongWords, has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
   boxesOf,
@@ -1218,8 +1218,8 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       if (!dial('weight')) return '';
       return list(
         weightName(value('weight')),
-        is('italic') && dial('italic')!.name.toLocaleLowerCase(),
-        value('caps') !== 'none' && told('caps').toLocaleLowerCase(),
+        is('italic') && amongWords(dial('italic')!.name),
+        value('caps') !== 'none' && amongWords(told('caps')),
       );
     case 'justification':
       return told('align');

@@ -84,7 +84,8 @@ const NAMES: &[(&str, &str)] = &[
 /// translated, and does not take a language away. The others stay under
 /// `locales/` while they are translated, and are added here when they are
 /// complete.
-const OFFERED: &[&str] = &["da", "de", "en", "fr", "it", "ja", "nb", "nn", "sv"];
+const OFFERED: &[&str] =
+    &["cs", "da", "de", "en", "es", "fi", "fr", "it", "ja", "nb", "nl", "nn", "pl", "pt-PT", "ro", "ru", "sv", "uk"];
 
 /// The languages the interface is in: the tag, and the name of the language
 /// in itself. Those of [`NAMES`] that are [`OFFERED`] and whose words are
@@ -803,8 +804,8 @@ mod tests {
     /// they are translated at the end. They may lack messages, which are then
     /// said in English, but may have nothing wrong.
     const COMPLETE: &[&str] = &[];
-    /// The languages whose words of documents must all be there.
-    const COMPLETE_DOCUMENTS: &[&str] = &["nb", "nn"];
+    /// The languages whose words of documents must all be there: those that the interface is offered in.
+    const COMPLETE_DOCUMENTS: &[&str] = OFFERED;
 
     #[test]
     fn the_translations_are_complete_where_they_must_be_and_nowhere_wrong() {

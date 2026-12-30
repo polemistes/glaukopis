@@ -1,6 +1,7 @@
 export {
   ENGLISH,
   TEXT_LANGUAGES,
+  amongWords,
   documentWord,
   has,
   languageName,

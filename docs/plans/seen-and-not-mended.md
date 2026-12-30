@@ -216,8 +216,6 @@ them away. These it does not name:
 
 ## The words
 
-- **In the German interface a name that the writer gave a level stands in lower case** in *The first page of every …*, since it is made so
-  before it is put in (`holdsOf` in `pages/designs/designs.ts`). The names that come with Glaukopis are right.
 - ***Restart numbering in*** has *Never* among its choices, which is no place (`adjust-notes-again`).
 - ***Add label…* and *Change label*** of a link say *label* where the field says *Words* (`text-add-label`, `text-change-label`).
 - **Two computers that both changed a caption before either was converted** have it twice afterwards. Nothing is lost, and nothing says so.

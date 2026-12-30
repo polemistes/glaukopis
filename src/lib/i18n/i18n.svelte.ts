@@ -453,6 +453,10 @@ export function sentence(text: string): string {
   return text + t('ui-sentence-end');
 }
 
+/** Words of the interface as they stand among others: in small letters, but in German, whose nouns keep their capitals. */
+export const amongWords = (words: string): string =>
+  languages.current === 'de' ? words : words.toLocaleLowerCase();
+
 /** What the interface says by a name, in its language. */
 export function t(id: string, args?: Args): string {
   const tag = languages.current;
