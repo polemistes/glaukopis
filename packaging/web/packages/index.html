@@ -425,10 +425,13 @@ Server = https://manteion.no/filoktetes/$arch</pre>
 
       <h3>Without the repository</h3>
       <p>
-        The same packages for x86_64, to install by hand. Without the repository, pacman does not
-        update them.
+        The same packages, to install by hand. Without the repository, pacman does not update them.
+        On x86_64:
       </p>
       <pre>sudo pacman -U glaukopis-0.4.0-2-x86_64.pkg.tar.zst</pre>
+      <p>On ARM, with Pandoc, which Arch Linux ARM has no package of:</p>
+      <pre>sudo pacman -U pandoc-bin-3.14-1-aarch64.pkg.tar.zst \
+  glaukopis-0.4.0-2-aarch64.pkg.tar.zst</pre>
       <ul class="files">
         <li>
           <a class="name" href="glaukopis-0.4.0-2-x86_64.pkg.tar.zst"
@@ -437,7 +440,7 @@ Server = https://manteion.no/filoktetes/$arch</pre>
           <span class="size">51 MB</span>
           <div class="what">
             <p>
-              The application. Depends on <code>pandoc-cli</code>, which pacman fetches. For reading scans and images, install
+              The application, for x86_64. Depends on <code>pandoc-cli</code>, which pacman fetches. For reading scans and images, install
               <code>tesseract</code> and <code>tesseract-data-eng</code>. The system's dictionaries
               and Tesseract's data (<code>hunspell-en_us</code>, <code>tesseract-data-nor</code>
               and the like) are found as well as those imported.
@@ -451,10 +454,43 @@ Server = https://manteion.no/filoktetes/$arch</pre>
           <span class="size">1.8 MB</span>
           <div class="what">
             <p>
-              The collaboration server, for the one computer that is to pass changes between people
-              writing in the same document at the same time. Nobody else needs it: Glaukopis works on
+              The collaboration server, for x86_64. It is for the one computer that is to pass changes
+              between people writing in the same document at the same time. Nobody else needs it: Glaukopis works on
               its own. How to run it is in <code>/usr/share/doc/glaukopis-server/server.md</code>
               once installed.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="glaukopis-0.4.0-2-aarch64.pkg.tar.zst"
+            >glaukopis-0.4.0-2-aarch64.pkg.tar.zst</a
+          >
+          <span class="size">49 MB</span>
+          <div class="what">
+            <p>
+              The application, for ARM.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="pandoc-bin-3.14-1-aarch64.pkg.tar.zst"
+            >pandoc-bin-3.14-1-aarch64.pkg.tar.zst</a
+          >
+          <span class="size">32 MB</span>
+          <div class="what">
+            <p>
+              Pandoc as its makers publish it for ARM. The application needs it.
+            </p>
+          </div>
+        </li>
+        <li>
+          <a class="name" href="glaukopis-server-0.4.0-2-aarch64.pkg.tar.zst"
+            >glaukopis-server-0.4.0-2-aarch64.pkg.tar.zst</a
+          >
+          <span class="size">1.7 MB</span>
+          <div class="what">
+            <p>
+              The collaboration server, for ARM.
             </p>
           </div>
         </li>

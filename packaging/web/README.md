@@ -48,8 +48,9 @@ Under *Arch Linux* the page tells first how the package repository is added to
 pacman, as the front page of <https://manteion.no/filoktetes/> does: the address,
 the key and its fingerprint are the same in both. After that come the packages by
 themselves. The number after the version in their names is the `pkgrel` of the
-files: 1 for a new version, whatever it was in the release before. The
-repository is published before the page is uploaded.
+files: 1 for a new version, whatever it was in the release before; and
+`pandoc-bin`, for ARM, has the version of Pandoc. The repository is published
+before the page is uploaded.
 
 Change the names and the sizes in the page, copy it, `releases.html` and
 `SHA256SUMS` back here, and upload the whole folder into `glaukopis/` of the site.
