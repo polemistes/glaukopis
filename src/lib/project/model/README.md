@@ -96,11 +96,11 @@ reads it.
 - No note stands within a note. One that came there is read, written and counted as its words in brackets, here, by the search and
   among the citations that were found (`notesInBrackets` in `text.ts`), and is in the document as it was until its text is written anew.
 - **Whether an element is printed, and where, is asked of `standing.ts`** and nowhere else: by the outline, the text and its count, the
-  diagram, the checklist, the numbers, the names of an anonymized document and what is handed over. `NodeRecord.excluded` alone is what
-  the writer said of the element itself. What boxes show is worked out from what is said of the pages (`Project.inBoxes`), and whoever
+  diagram, the checklist, the numbers, the names of an anonymized document and what is handed over. `NodeRecord.excluded`
+  (*Not printed*) and `onlyInBoxes` alone are what is said of the element itself: one of the two, or neither. What boxes show is worked out from what is said of the pages (`Project.inBoxes`), and whoever
   changes that calls `boxesChange` first.
-- What boxes on the pages show stands in the text where it was written, and the pages take it out of that. What is in no text, as in
-  *Boxes*, is handed over beside it (`boxed` in `document.ts`), and only what some box names (`changing/in-boxes.ts`).
+- What boxes on the pages show stands in the text where it was written, and the pages take it out of that. What is in no text, being
+  *Only in boxes* or under such, is handed over beside it (`boxed` in `document.ts`), and only what some box names (`changing/in-boxes.ts`).
 - An image behind a page or a box is found where it is said, and is used by the project as one in a text is
   (`changing/grounds.ts`).
 - Of what is copied, everything that is pointed to by an id has one of its own, and what points from inside the copy to
@@ -116,7 +116,7 @@ reads it.
   of the one before (`goOnInRest`), and once the parts are joined again, what of that says nothing is said no more (`settleJoined`).
   Where a text is joined to another, a numbering of the element that goes is started where that text begins and stopped after it.
   Whether a numbering is on where a text begins is told by the texts before it (`asItBegins`).
-- *Boxes* (`NodeRecord.boxes`) stands last under what is typeset: what is added at the end goes before it.
+- What is put last under an element goes before those that are *Only in boxes* and stand last there (`atEnd`).
 - Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
 
 ## Tests

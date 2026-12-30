@@ -67,7 +67,7 @@ export function orgOf(project: Project): OrgProject {
       printed: n.printed,
       as: n.as,
       excluded: n.excluded,
-      boxes: n.boxes,
+      onlyInBoxes: n.onlyInBoxes,
       given: n.given,
       newTextsIn: n.newTextsIn,
       origin: n.origin?.node ?? null,
@@ -194,7 +194,7 @@ export function intoProject(org: OrgProject, project: Project) {
       if (e.excluded) n.set('excluded', true);
       if (typeof e.printed === 'boolean') n.set('printed', e.printed);
       if (e.as) n.set('as', e.as);
-      if (e.boxes) n.set('boxes', true);
+      if (e.onlyInBoxes) n.set('onlyInBoxes', true);
       if (e.given) n.set('given', e.given);
       const newTextsIn = known(e.newTextsIn);
       if (newTextsIn) n.set('newTextsIn', newTextsIn);

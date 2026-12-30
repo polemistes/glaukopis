@@ -8,8 +8,8 @@
  * `Project`, which takes them in (see there).
  *
  * **What a box shows is out of the main text by that alone** (`standing.ts`). So an element that loses its last
- * box, whatever takes that away, is said to be *Not printed* in the same step of undo, or it would come back into the
- * text by itself; and one that is given a box is so no more. Whoever writes what boxes show calls
+ * box, whatever takes that away, is said to be *Only in boxes* in the same step of undo, or it would come back into the
+ * text by itself; and one that is given a box again stays that. Whoever writes what boxes show calls
  * `boxesChange` before it does, and `Project.transact` has the rest done when the change is over (`boxesChanged`).
  */
 
@@ -17,7 +17,7 @@ import { untrack } from 'svelte';
 import type { DesignChanges } from '$lib/api/pages';
 import { chainOf, isRecord, laidPieces, saidAt, sidesOf, TEXT, type Said } from '../page-designs';
 import type { Project } from '../project.svelte';
-import { isWithoutText, standsIn, type Standing } from '../standing';
+import { isPrinted, isWithoutText, standsIn, type Standing } from '../standing';
 import { PROJECT } from '../types';
 import { ADJUSTED, DESIGN, WITHIN } from './designs';
 import { HELD_TYPE } from './held-types';
@@ -211,7 +211,7 @@ function readInBoxes(p: Project, at: string): InBoxes {
     const way = by ? p.pathTo(by) : [];
     let is: Standing = 'text';
     for (const id of way.slice(way.indexOf(at) + 1)) is = standsIn(is, id, p.nodes.get(id), all);
-    return is !== 'out';
+    return isPrinted(is);
   };
   return new Map(
     [...found].map(([id, { goesOn, on }]) => {
@@ -315,14 +315,13 @@ export const inBoxesChanges = {
     if (!before.has(this))
       before.set(
         this,
-        untrack(() => ({ shown: this.inAnyBox(), there: new Set(this.nodes.keys()) })),
+        untrack(() => this.inAnyBox()),
       );
   },
 
   /**
-   * A change is over: an element of a text that has lost its last box is *Not printed* from now on, and one that was given
-   * a box is so no more; not one that came with the change, as a copy, which is as it says itself. Nothing where no change
-   * was made of what boxes show.
+   * A change is over: an element that has lost its last box is *Only in boxes* from now on, but where it is that or *Not
+   * printed* already, or stands in something that is. Nothing where no change was made of what boxes show.
    */
   boxesChanged(this: Project, origin: unknown) {
     const was = before.get(this);
@@ -330,23 +329,17 @@ export const inBoxesChanges = {
     before.delete(this);
     untrack(() => {
       const now = this.inAnyBox();
-      const lost = [...was.shown].filter(
+      const lost = [...was].filter(
         (id) =>
           !now.has(id) &&
           this.nodes.has(id) &&
           !this.pathTo(id).some((one) => isWithoutText(this.nodes.get(one))),
       );
-      const given = [...now].filter(
-        (id) => was.there.has(id) && !was.shown.has(id) && this.nodes.get(id)?.excluded,
-      );
-      if (!lost.length && !given.length) return;
-      this.transact(() => {
-        for (const id of lost) this.setExcluded(id, true);
-        for (const id of given) this.setExcluded(id, false);
-      }, origin);
+      if (!lost.length) return;
+      this.transact(() => lost.forEach((id) => this.setOnlyInBoxes(id, true)), origin);
     });
   },
 };
 
-/** What the boxes of a project showed before the change that goes on, and which elements there were. */
-const before = new WeakMap<Project, { shown: Set<string>; there: Set<string> }>();
+/** What the boxes of a project showed before the change that goes on. */
+const before = new WeakMap<Project, Set<string>>();

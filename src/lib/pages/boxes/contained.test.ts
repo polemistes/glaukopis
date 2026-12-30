@@ -58,7 +58,7 @@ describe('what a box can contain', () => {
   const names = (rows: readonly ElementRow[]) =>
     rows.map(({ name, free }) => (free ? name : `(${name})`));
 
-  it('is the elements of the document in the order of the tree, with what is not printed, the top not among them', () => {
+  it('is the elements of the document in the order of the tree, but for what is not printed, with all under it, and the top', () => {
     const { project, a, b, c, under, out } = document();
     const rows = elementsOf(about(project));
     expect(rows.map((row) => [row.id, row.depth])).toEqual([
@@ -68,7 +68,11 @@ describe('what a box can contain', () => {
       [c, 0],
       [out, 0],
     ]);
-    expect(names(rows)).toEqual(['The aurora', 'The bear', 'Its tracks', 'The log', 'Left out']);
+    expect(names(rows)).toEqual(['The aurora', 'The bear', 'Its tracks', 'The log', '(Left out)']);
+    project.setExcluded(b, true);
+    expect(names(elementsOf(about(project))).slice(1, 3)).toEqual(['(The bear)', '(Its tracks)']);
+    project.setOnlyInBoxes(b, true);
+    expect(names(elementsOf(about(project))).slice(1, 3)).toEqual(['The bear', 'Its tracks']);
   });
 
   it('is nothing that another box has, but what is under that, and what it stands in, can be chosen', () => {
@@ -79,8 +83,14 @@ describe('what a box can contain', () => {
       project.letAdjustmentGo(PROJECT, was);
       return rows;
     };
-    expect(with_(b)).toEqual(['The aurora', '(The bear)', 'Its tracks', 'The log', 'Left out']);
-    expect(with_(under)).toEqual(['The aurora', 'The bear', '(Its tracks)', 'The log', 'Left out']);
+    expect(with_(b)).toEqual(['The aurora', '(The bear)', 'Its tracks', 'The log', '(Left out)']);
+    expect(with_(under)).toEqual([
+      'The aurora',
+      'The bear',
+      '(Its tracks)',
+      'The log',
+      '(Left out)',
+    ]);
     // What the box itself contains can be chosen again.
     expect(with_(b, { now: b })).not.toContain('(The bear)');
     // On its own pages an element is in no box, nor what it stands in.
@@ -88,18 +98,18 @@ describe('what a box can contain', () => {
       '(The bear)',
       '(Its tracks)',
     ]);
-    project.setExcluded(b, false);
+    project.setOnlyInBoxes(b, false);
     expect(isInText(project, a, PROJECT)).toBe(true);
     expect(isInText(project, out, PROJECT)).toBe(false);
     inBox(project, b);
     expect(isInText(project, under, PROJECT)).toBe(false);
   });
 
-  it('is never Boxes, but what stands in it', () => {
+  it('is what was made for one, which new texts can go in too', () => {
     const { project } = document();
     const made = newForBox(project, PROJECT, { name: 'An owl' });
     const rows = elementsOf(about(project));
-    expect(names(rows).slice(-2)).toEqual(['(Boxes)', 'An owl']);
+    expect(names(rows).slice(-1)).toEqual(['An owl']);
     expect(rows.at(-1)?.id).toBe(made);
     // New texts can go in any element but there, which is what is said where none is chosen.
     expect(names(placesForNew(about(project))).slice(-2)).toEqual(['Left out', 'An owl']);

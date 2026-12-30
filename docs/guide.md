@@ -2388,9 +2388,10 @@ to choose:
 - **New image…** asks for an image, and makes an element with that.
 - **Page number** makes an element with the number of the page, which is then the same in the
   box on every page that has it.
-- Any **element of the document**, found by its name in the field over them. Those that are grey have a box already. One that
+- Any **element of the document**, found by its name in the field over them. Those that are grey have a box already, or are
+  **Not printed** or stand under one that is. One that
   stands under what another box contains is taken out of that, and what stands under the one you choose goes along, but for what has a box
-  of its own. One that was **Not printed** is so no more. On the pages that an element has of its own neither that nor what it stands in can be chosen.
+  of its own. On the pages that an element has of its own neither that nor what it stands in can be chosen.
 - **Main text** is the text of the document itself, which then goes on in this box.
 - **Nothing** empties the box, which stays.
 
@@ -2429,7 +2430,7 @@ box is selected: from this page alone where **Applies to** has **This page**, or
 pages like it. Several that are selected together are deleted from their pages alone. Every box can be
 deleted so, an empty one, one that the document type
 gave, and the box of the text that runs from page to page. What the box contained stays where
-it is in the document, and is **Not printed** from then on, where no other box has it; so is what gave way to something else in its box. Turn
+it is in the document, and is **Only in boxes** from then on, where no other box has it; so is what gave way to something else in its box. Turn
 that off in the menu of the element, and it is in the main text again, or choose it for another box. A box that comes on
 many pages and was deleted from one alone stands last in **Layers** on that page, grey: press
 it, and it is put back. The box of the text that runs from page to page, deleted from one page,
@@ -2948,7 +2949,7 @@ page that is selected as you read the pages; what cannot be done with it is grey
   empty, waiting for the elements you give them. **Copy** and **Paste** have copies of their texts
   come along (see *What can be done with it*).
 - **Delete** deletes the page with its boxes, never a text:
-  what the boxes contained is **Not printed** until it has a box again. Every page can be
+  what the boxes contained is **Only in boxes** from then on, and is printed when it has a box again. Every page can be
   deleted, also the last one, and with one that repeats go those that came of it. Only a
   page that a text needs is grey: one that the program added since the text goes on, one left
   empty before a chapter that begins at the other side, and the only page of a chapter with
@@ -3054,12 +3055,14 @@ own (*Typeset from here*, see *One tree, entered anywhere*), in its order: the
 name of what is typeset is the title, which a title block prints, and no heading; its
 text comes first, plain text, and each element under it
 is a part, its name the heading, with the parts under that, as deep as they
-go. One thing changes that, in
-the menu of an element: **Not printed**. The element stays in the tree, with
-what is under it, and is not printed, wherever the typesetting starts, but for what under it stands in a box on the pages. A
-thought not yet decided on is kept so; or the book is one tree under the top
-of the document, with the thoughts as trees beside it, and the book is typeset
-by itself.
+go. Two things change that, in
+the menu of an element, and an element is one of them or neither:
+
+- **Not printed.** The element stays in the tree, with what is under it, and nothing of it is printed, wherever the
+  typesetting starts, in a box neither. A thought not yet decided on is kept so; or the book is one tree under the top
+  of the document, with the thoughts as trees beside it, and the book is typeset by itself.
+- **Only in boxes.** Neither the element nor anything under it is in the running text. Each of them is printed where a box
+  on the pages shows it, and nowhere else (see *What a box contains*).
 
 An element's name is printed as its heading, unless the element says
 otherwise: **Name as a heading** in its menu, *As the document says*,

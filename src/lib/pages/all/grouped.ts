@@ -20,6 +20,7 @@
 import type { PageOf, Trouble } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { elementName } from '../told';
+import { isWithoutText } from '$lib/project/model/standing';
 
 /** What a group is of. */
 export type Of =
@@ -87,7 +88,7 @@ export function unplaced(
   const out: string[] = [];
   const walk = (id: string) => {
     for (const child of tree.children.get(id) ?? []) {
-      if (project.node(child)?.excluded || owning.has(child) || boxed[child]) continue;
+      if (isWithoutText(project.node(child)) || owning.has(child) || boxed[child]) continue;
       const held = holds(child);
       // The text of its own that one has has no box, whatever stands under it.
       if (!held || project.node(child)?.empty === false)

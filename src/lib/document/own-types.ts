@@ -45,6 +45,7 @@ import { levelsAt } from './levels';
 import { designOf } from './designs';
 import { standsText } from './stands';
 import { documents, templateUsed } from './documents.svelte';
+import { isWithoutText } from '$lib/project/model/standing';
 
 /** What of a document is saved as a type. */
 export interface OfDocument {
@@ -120,7 +121,7 @@ export function partsForType(
     // The core tells nothing of what is not printed.
     const what = is[id] ?? (node.as && has(node.as) ? node.as : undefined);
     if (what && !isLevel(what)) order.push(what);
-    else if (!node.excluded && tree.parent.get(id) === at) order.push('body');
+    else if (!isWithoutText(node) && tree.parent.get(id) === at) order.push('body');
   }
   const stands = [...new Set(order)];
   const had = stands.filter((id) => id !== 'body');
@@ -327,7 +328,7 @@ function bibliographyOf(project: Project, at: string, type: Template): string | 
   const said = type.called?.bibliography;
   // One under a chapter is the chapter's.
   const there = (project.tree(at).children.get(at) ?? []).find(
-    (id) => !project.node(id)?.excluded && partOf(project, id)?.id === 'bibliography',
+    (id) => !isWithoutText(project.node(id)) && partOf(project, id)?.id === 'bibliography',
   );
   const title = project.node(there)?.title.trim();
   if (!title || title === documentWord(language, said || BIBLIOGRAPHY)) return said;

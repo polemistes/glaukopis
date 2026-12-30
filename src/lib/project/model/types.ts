@@ -199,8 +199,10 @@ export interface NodeRecord {
    * nothing where it is as it stands, the level as deep as it is.
    */
   as: string | null;
-  /** Whether the element is left out of the document. */
+  /** *Not printed*: neither it nor anything under it is, in a box neither. */
   excluded: boolean;
+  /** *Only in boxes*: it and all under it are in no running text, and each is printed where a box shows it. An element is one of the two or neither. */
+  onlyInBoxes: boolean;
   /**
    * It is *Boxes* of what is typeset over it, whatever it is called: what boxes on the pages show stands in it, where
    * the writer does not say otherwise (`document/boxes.ts`).

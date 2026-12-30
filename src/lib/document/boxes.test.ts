@@ -82,12 +82,12 @@ const under = (p: Project, id = PROJECT): unknown[] =>
 const boxed = (p: Project, name: string, at = PROJECT) => p.givenIn(at).get(name)!;
 
 describe('what a document type brings', () => {
-  it('is made in Boxes, last and not printed, in the language of the document, and one undo takes it back', () => {
+  it('is made in Boxes, last and only in boxes, in the language of the document, and one undo takes it back', () => {
     const { p } = book('nb');
     choose(p, held('novel', [TITLE, NUMBER]));
     expect(under(p)).toEqual(['One', ['Bokser', ['Tittel', 'Sidetall']]]);
     const boxes = p.boxesOf(PROJECT)!;
-    expect(p.node(boxes)).toMatchObject({ excluded: true, boxes: true, given: null });
+    expect(p.node(boxes)).toMatchObject({ onlyInBoxes: true, boxes: true, given: null });
     expect(p.blocksOf(boxed(p, 'title'))).toMatchObject([{ content: [{ says: 'title' }] }]);
     // What is added after it, or moved there, stands before it.
     p.addChild(PROJECT, { title: 'Two' });

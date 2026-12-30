@@ -297,7 +297,9 @@ describe('the Org form of a project', () => {
     expect(text).toContain(
       ':COMPOSITION:  {"requirements":{"words":8000,"keywords":null,"anonymous":true}}\n',
     );
-    expect(text).toContain('*** Kinds\n:PROPERTIES:\n:ID:     kinds\n:KIND:   Character\n');
+    expect(text).toContain(
+      '*** Kinds\n:PROPERTIES:\n:ID:            kinds\n:KIND:          Character\n',
+    );
     expect(text).toContain('** \\TODO Buy milk :work\\:\n');
     expect(text).toContain('*** \\[#A] * star :a:b\\:\n');
     expect(text).toContain('*** \\COMMENT this\n');
@@ -1467,7 +1469,7 @@ describe('reading an Org file written by hand', () => {
       links: [{ from: 'kinds', to: 'x', label, arrow: 'to' }],
       numberingWord: (id) => id,
     }).filter((l) => l.startsWith(':LINKS:'));
-    expect(line).toBe(String.raw`:LINKS:  [[id:x][one \[two\]\nthree \\n four \\]]{to}`);
+    expect(line).toBe(String.raw`:LINKS:         [[id:x][one \[two\]\nthree \\n four \\]]{to}`);
     expect(readProperties([line]).links).toEqual([{ to: 'x', label, arrow: 'to' }]);
   });
 

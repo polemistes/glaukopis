@@ -292,9 +292,9 @@ in them.
   and the design names them so; the engine and its maps tell of each by its own id.
 - **A text stands in one place only**, and what a box shows is out of every other text by that alone (`project/model/standing.ts`): of
   the main text, and of what another box shows that it stands under. `elementsOf` in `boxes/contained.ts` says which are free for a
-  box: all but those that another box has, and but the element whose own page it is on. The list of the panel has the others grey, and
+  box: all but those that another box has, what is *Not printed* with all under it, and the element whose own page it is on. The list of the panel has the others grey, and
   what is dragged onto the pages is taken only where it is free. Nothing goes back into the text by itself: what loses its last box
-  is *Not printed*, in the same step of undo, whatever took the box away (`boxesChanged` in `project/model/changing/in-boxes.ts`).
+  is *Only in boxes*, in the same step of undo, whatever took the box away (`boxesChanged` in `project/model/changing/in-boxes.ts`).
 - **What was drawn beside a text that is given to a box stays on its page** (`boxes/staying.ts`): its letter goes with the text, and it is
   given another, or its page. `Adjusting.contain` and what is dragged onto the pages see to it, before the change.
 - **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box

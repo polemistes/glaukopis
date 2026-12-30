@@ -142,7 +142,8 @@ export function mindMapOf(name: string, middle: Middle, carried: Portable): Mind
       status: statusOf(e.facts.status),
       kind: kind ? { name: kind.name, colour: kindColour(kind.colour).ink } : null,
       when: when && typeof when === 'object' && when.start ? when : null,
-      excluded: e.facts.excluded === true,
+      // Neither is in the running text, and a mind map has one word for that.
+      excluded: e.facts.excluded === true || e.facts.onlyInBoxes === true,
       children: e.children.map(topicOf),
     };
   };

@@ -25,8 +25,8 @@
  * - What every element is set as (`as`, an id of a level or an other part) is
  *   sent with it, and nothing of the writer's labels, which print nothing.
  * - What boxes on the pages show of the text stands in it where it was written, and the pages
- *   take it out of that. What they show that is not in it, as all that stands in
- *   *Boxes*, or under something that is not printed, stands beside it (`boxed`), each as a text of its own with its
+ *   take it out of that. What they show that is not in it, as all that is *Only in
+ *   boxes* or stands under such, stands beside it (`boxed`), each as a text of its own with its
  *   name. What a document type calls an element that it gave is said of those
  *   of this document alone (`given`), as another in it may have the same type.
  */
@@ -50,7 +50,7 @@ import { kindsAt } from './document-kinds';
 import type { Project } from './project.svelte';
 import { holding, keyOf, numberingsReaching } from './numberings-reach';
 import { outlineAsked } from './outline';
-import { isLeftOut, isOfText, isWithoutText, standsIn, type Standing } from './standing';
+import { isLeftOut, isOfText, isOut, isWithoutText, standsIn, type Standing } from './standing';
 import { readTitle } from './text';
 import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
@@ -142,7 +142,7 @@ export function walkPrinted(
   walkDocument(project, id, see(false));
   const boxes = project.inBoxes(id);
   for (const of of project.elementsOnPages(id))
-    if (!there.has(of) && !isLeftOut(project.node(of)) && !boxes.get(of)?.gone)
+    if (!there.has(of) && !isOut(project, id, of) && !boxes.get(of)?.gone)
       walkBoxed(project, of, see(true));
 }
 
@@ -166,7 +166,9 @@ function walk(project: Project, id: string, visit: (placed: Placed) => void, box
       const node = project.node(nodeId);
       /** The element that a box shows, which is the top of what is walked. */
       const inBox = boxed && isRoot;
-      if (!node || (isWithoutText(node) && !inBox)) return;
+      // What is typeset can be *Only in boxes* of what it stands in itself: that is nothing to its own pages.
+      const isTop = isRoot && !isPart;
+      if (!node || (isTop ? isLeftOut(node) : isWithoutText(node))) return;
       // The name of the document itself is the title, and stands over nothing.
       const printed = (!isRoot || isPart) && node.titleHtml.length > 0;
       visit({
@@ -593,7 +595,7 @@ export function countWords(project: Project, id: string): { text: number; withNo
   const boxes = project.inBoxes(project.pagesOf(id));
   const walk = (nodeId: string, over: Standing) => {
     const node = project.node(nodeId);
-    if (!node || (nodeId === id && isWithoutText(node))) return;
+    if (!node || (nodeId === id && isLeftOut(node))) return;
     const is = nodeId === id ? over : standsIn(over, nodeId, node, boxes);
     if (isOfText(is)) {
       withNotes += node.words;

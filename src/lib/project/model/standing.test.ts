@@ -22,6 +22,8 @@ const box = (element: string, more = {}) => ({ carries: { element }, ...more });
 const draw = (p: Project, element: string) =>
   p.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said: box(element) })!;
 const at = (p: Project, id: string) => standingOf(p, PROJECT, id);
+/** Whether an element says of itself that it is *Only in boxes*. */
+const only = (p: Project, id: string) => p.node(id)!.onlyInBoxes;
 
 /** One change of the writer's. */
 function change(p: Project, does: () => void) {
@@ -42,22 +44,27 @@ describe('where an element stands', () => {
     expect([sections.length, boxed]).toEqual([4, undefined]);
   });
 
-  it('what loses its last box is not printed, and undo brings back both in one step', () => {
+  it('what loses its last box is only in boxes, and undo brings back both in one step', () => {
     const { p, talk, under } = paper();
     let id = '';
     change(p, () => (id = draw(p, talk)));
     change(p, () => p.letAdjustmentGo(PROJECT, id));
-    expect([at(p, talk), at(p, under), p.node(talk)!.excluded]).toEqual(['out', 'out', true]);
+    expect([at(p, talk), at(p, under), only(p, talk)]).toEqual(['boxes', 'boxes', true]);
+    expect([p.node(under)!.onlyInBoxes, p.node(talk)!.excluded]).toEqual([false, false]);
     p.undo();
-    expect([at(p, talk), p.node(talk)!.excluded]).toEqual(['box', false]);
+    expect([at(p, talk), only(p, talk)]).toEqual(['box', false]);
     p.undo();
     expect(at(p, talk)).toBe('text');
     p.redo();
     p.redo();
-    expect(at(p, talk)).toBe('out');
-    // Being chosen again is to be printed again.
-    change(p, () => draw(p, talk));
-    expect([at(p, talk), p.node(talk)!.excluded]).toEqual(['box', false]);
+    expect(at(p, talk)).toBe('boxes');
+    // Given a box again it stays that, and loses it again without a word.
+    change(p, () => (id = draw(p, talk)));
+    expect([at(p, talk), only(p, talk)]).toEqual(['box', true]);
+    change(p, () => p.letAdjustmentGo(PROJECT, id));
+    expect([at(p, talk), only(p, talk)]).toEqual(['boxes', true]);
+    p.setOnlyInBoxes(talk, false);
+    expect([at(p, talk), at(p, under)]).toEqual(['text', 'text']);
   });
 
   it('a box that is given another in the place of what it had, and one of two boxes', () => {
@@ -67,20 +74,44 @@ describe('where an element stands', () => {
     p.adjust(PROJECT, { on: 'box', box: 'b1', drawn: true, said: box(lead) }, id);
     expect([at(p, lead), at(p, talk)]).toEqual(['box', 'box']);
     p.letAdjustmentGo(PROJECT, other);
-    expect([at(p, lead), at(p, talk)]).toEqual(['box', 'out']);
+    expect([at(p, lead), at(p, talk)]).toEqual(['box', 'boxes']);
   });
 
-  it('what the writer says of an element itself holds before its box, and that before what it stands in', () => {
+  it('only in boxes it and all under it are in no running text, and each is printed where a box shows it', () => {
     const { p, talk, under } = paper();
-    p.setExcluded(talk, true);
+    p.setOnlyInBoxes(talk, true);
+    expect([at(p, talk), at(p, under), countWords(p, PROJECT).text]).toEqual(['boxes', 'boxes', 6]);
     draw(p, under);
-    expect([at(p, talk), at(p, under)]).toEqual(['out', 'box']);
-    expect(buildDocument(p, PROJECT).boxed?.map((one) => one.element)).toEqual([under]);
+    expect([at(p, talk), at(p, under), countWords(p, PROJECT).text]).toEqual(['boxes', 'box', 9]);
+    const { sections, boxed } = buildDocument(p, PROJECT);
+    expect([sections.length, boxed?.map((one) => one.element)]).toEqual([2, [under]]);
+  });
+
+  it('not printed nothing of it is, in a box neither, and an element is one of the two or neither', () => {
+    const { p, talk, under } = paper();
+    draw(p, under);
+    p.setOnlyInBoxes(talk, true);
+    p.setExcluded(talk, true);
+    expect([at(p, talk), at(p, under), only(p, talk)]).toEqual(['out', 'out', false]);
+    expect(buildDocument(p, PROJECT).boxed).toBeUndefined();
+    p.setOnlyInBoxes(talk, true);
+    expect([at(p, under), p.node(talk)!.excluded]).toEqual(['box', false]);
     p.setExcluded(under, true);
     expect(at(p, under)).toBe('out');
-    expect(buildDocument(p, PROJECT).boxed).toBeUndefined();
-    p.setExcluded(under, false);
-    expect(at(p, under)).toBe('box');
+    // Nothing is said of what loses its box where it is not printed already.
+    p.sayDesign(PROJECT, {});
+    p.letAdjustmentGo(PROJECT, p.adjustmentsOf(PROJECT)[0].id);
+    expect([p.node(under)!.excluded, only(p, under)]).toEqual([true, false]);
+  });
+
+  it('what is typeset by itself has its own pages though it is only in boxes of what it stands in', () => {
+    const { p, talk } = paper();
+    p.setDocument(talk, { template: 'article' });
+    p.setOnlyInBoxes(talk, true);
+    expect(countWords(p, talk).text).toBe(6);
+    expect(buildDocument(p, talk).sections).toHaveLength(2);
+    p.setExcluded(talk, true);
+    expect(countWords(p, talk).text).toBe(0);
   });
 
   it('a box that goes with something that is not printed is on no page, nor is what it shows', () => {
@@ -89,7 +120,7 @@ describe('where an element stands', () => {
     p.adjust(talk, { on: 'box', box: 'b1', drawn: true, from, said: box(lead) });
     expect([at(p, lead), at(p, talk)]).toEqual(['box', 'text']);
     p.setExcluded(talk, true);
-    expect([at(p, lead), p.node(lead)!.excluded]).toEqual(['out', false]);
+    expect([at(p, lead), only(p, lead)]).toEqual(['boxes', false]);
     const { sections, boxed } = buildDocument(p, PROJECT);
     expect([sections.map((one) => one.element), boxed]).toEqual([
       [p.tree().sequence.at(-1)],
@@ -99,7 +130,7 @@ describe('where an element stands', () => {
     p.setExcluded(talk, false);
     expect(at(p, lead)).toBe('box');
     p.remove([talk]);
-    expect([at(p, lead), p.node(lead)!.excluded]).toEqual(['out', true]);
+    expect([at(p, lead), only(p, lead)]).toEqual(['boxes', true]);
   });
 
   it('what stands in Boxes is printed where a box shows it, and a header is counted with nothing', () => {
@@ -121,7 +152,7 @@ describe('where an element stands', () => {
     expect([shown, head, left, p.boxesOf(PROJECT)!].map((id) => at(p, id))).toEqual([
       'box',
       'again',
-      'out',
+      'boxes',
       'boxes',
     ]);
     expect(countWords(p, PROJECT).text).toBe(14);
@@ -132,9 +163,9 @@ describe('where an element stands', () => {
     const seen: [string, boolean][] = [];
     walkPrinted(p, PROJECT, ({ id }, inBox) => seen.push([id, inBox]));
     expect(seen.filter(([, inBox]) => inBox).map(([id]) => id)).toEqual([shown, head]);
-    // It says nothing of itself: that it is not printed follows from where it stands.
+    // It says nothing of itself: that it is only in boxes follows from where it stands.
     p.sayDesign(PROJECT, { 'pages/text/boxes/head': null });
-    expect([at(p, head), p.node(head)!.excluded]).toEqual(['out', false]);
+    expect([at(p, head), only(p, head)]).toEqual(['boxes', false]);
   });
 });
 
@@ -171,10 +202,10 @@ describe('the designs whose boxes show something', () => {
     p.sayDesign(PROJECT, { [`uses/#${words}`]: { page: 'never' } });
     expect(at(p, talk)).toBe('box');
     p.sayDesign(PROJECT, { 'pages/first/boxes/one/carries': { element: words } });
-    expect([at(p, lead), at(p, words)]).toEqual(['out', 'box']);
+    expect([at(p, lead), at(p, words)]).toEqual(['boxes', 'box']);
     // Where the pages are gone their boxes are.
     p.sayDesign(PROJECT, { [`uses/#${words}`]: undefined });
-    expect(at(p, talk)).toBe('out');
+    expect(at(p, talk)).toBe('boxes');
   });
 
   it('hold a box for many pages where one of them comes again, or several have it', () => {

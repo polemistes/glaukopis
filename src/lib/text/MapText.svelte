@@ -1928,7 +1928,7 @@
               active={active.includes(row.id)}
               focus={focus?.id === row.id ? focus : null}
               selected={current === row.id}
-              excluded={row.is === 'out'}
+              pale={row.pale}
               drop={filesOver === row.id
                 ? 'inside'
                 : drop?.id === row.id && drag.payload

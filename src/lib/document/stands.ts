@@ -10,6 +10,7 @@
 
 import type { Project } from '$lib/project/model/project.svelte';
 import { partOf } from '$lib/project/model/parts';
+import { isWithoutText } from '$lib/project/model/standing';
 
 /**
  * What each of the elements directly under `at` is in its document, in the
@@ -21,7 +22,7 @@ export function childrenStanding(project: Project, at: string): (string | null)[
   return (project.tree(at).children.get(at) ?? []).map((child) => {
     const node = project.node(child);
     if (!node) return null;
-    return partOf(project, child)?.id ?? (node.excluded ? null : 'body');
+    return partOf(project, child)?.id ?? (isWithoutText(node) ? null : 'body');
   });
 }
 

@@ -1191,9 +1191,9 @@
     openContextMenu(event, menuFor(selected.has(id) ? selection : [id], el));
   }
 
-  /** Nothing of the writer's stands under the element in view: *Boxes* may, which a document type fills. */
+  /** Nothing of the running text stands under the element in view: what is *Only in boxes* may, which a document type brings. */
   const empty = $derived(
-    (tree.children.get(tree.root) ?? []).every((id) => project.node(id)?.boxes),
+    (tree.children.get(tree.root) ?? []).every((id) => project.node(id)?.onlyInBoxes),
   );
   /** How far the writing of the map has come, where its elements say. */
   const progress = $derived(progressOf(project, at));

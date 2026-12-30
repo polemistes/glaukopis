@@ -10,17 +10,19 @@
 
 import type { LinkRecord, NodeRecord } from '$lib/project/model/types';
 import type { InBoxes } from '$lib/project/model/changing/in-boxes';
-import { isOfText, standsIn, type Standing } from '$lib/project/model/standing';
+import { isOfText, isPale, standsIn, type Standing } from '$lib/project/model/standing';
 import type { Tree } from '$lib/project/model/tree';
 
 /** What a row needs to know of its element. */
-export type RowFacts = Pick<NodeRecord, 'excluded' | 'boxes' | 'empty' | 'words'>;
+export type RowFacts = Pick<NodeRecord, 'excluded' | 'onlyInBoxes' | 'empty' | 'words'>;
 
 export interface Row {
   id: string;
   level: number;
   /** Whether it is printed, and where. */
   is: Standing;
+  /** Whether it is shown pale, being on no page. */
+  pale: boolean;
   /** Whether it has a number in the outline: it is of the text, and so is what it stands in. */
   numbered: boolean;
   /** Whether it has text of its own or something under it, which can be folded away. */
@@ -59,6 +61,7 @@ export function textRows(
       id,
       level,
       is,
+      pale: isPale(is, node),
       numbered,
       foldable,
       hidden: hides ? { ids: [] } : null,

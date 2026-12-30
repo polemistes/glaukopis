@@ -10,12 +10,19 @@ import { namesOf } from './names';
 import { ofTypeAt, sayOfType } from './of-type';
 import type { Change } from './settings';
 
-/** The way to an element from the topmost whose numberings can reach it: one in *Boxes* is a text of its own, which nothing over that reaches. */
+/**
+ * The way to an element from the topmost whose numberings can reach it: what is *Only in boxes* is a text of its own, which
+ * nothing over that reaches. Where that has no words, and no box shows it, as the one that a document type has its elements
+ * under, each that stands in it is one.
+ */
 function wayTo(project: Project, element: string): { way: string[]; inBox: boolean } {
   const path = project.pathTo(element);
-  const boxes = path.findLastIndex((id) => !!project.node(id)?.boxes);
-  const way = path.slice(boxes + 1);
-  return boxes < 0 || !way.length ? { way: path, inBox: false } : { way, inBox: true };
+  const top = path.findLastIndex((id) => !!project.node(id)?.onlyInBoxes);
+  if (top < 0) return { way: path, inBox: false };
+  const id = path[top];
+  const isText = !project.node(id)?.empty || project.inBoxes(project.pagesOf(id)).has(id);
+  const way = path.slice(isText ? top : top + 1);
+  return way.length ? { way, inBox: true } : { way: path, inBox: false };
 }
 
 /** The element that a numbering belongs to that is to reach all of the document from here: that of the document, or the topmost of a text in a box. */

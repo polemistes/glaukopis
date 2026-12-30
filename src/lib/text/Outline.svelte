@@ -496,7 +496,7 @@
           class:chosen={item.id === current}
           class:selected={isSelected.has(item.id)}
           class:away={item.away}
-          class:excluded={item.excluded}
+          class:pale={item.pale}
           class:lifted={lifted.has(item.id)}
           class:into={(place?.parent === item.id && !!drag.payload) || filesOver === item.id}
           style:padding-left="{outlineIndent(item.level)}px"
@@ -646,7 +646,7 @@
   button.into {
     box-shadow: inset 0 0 0 1px var(--accent);
   }
-  button.excluded .name {
+  button.pale .name {
     text-decoration: line-through;
     text-decoration-color: var(--ink-4);
   }

@@ -14,7 +14,7 @@ import { t } from '$lib/i18n';
 import { kindsAt } from '$lib/project/model/document-kinds';
 import { hasSign, isDraft, isOfWords, ordinaryIn, POINT_KINDS } from '$lib/project/model/families';
 import type { Project } from '$lib/project/model/project.svelte';
-import { isWithoutText, standingOf } from '$lib/project/model/standing';
+import { isLeftOut, isWithoutText, standingOf } from '$lib/project/model/standing';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { carried, elementName, pageName, styleTold, type About } from '../told';
@@ -70,7 +70,7 @@ export interface ElementRow {
   name: string;
   /** How far under the top of the document it stands, the first level being 0. */
   depth: number;
-  /** No other box has it, so that this can contain it. */
+  /** It is printed, and no other box has it, so that this can contain it. */
   free: boolean;
 }
 
@@ -92,9 +92,10 @@ export function isInText(project: Project, id: string, at: string): boolean {
 /**
  * The elements of the document at `at`, in the order of the tree, each by its
  * name and whether a box can contain it: any but one that another box has, which is
- * the only one it stands in. Being chosen takes it out of the text it stands in, that of the document or of what is in
+ * the only one it stands in, and one that is *Not printed* or stands under such, of which a box would show
+ * nothing. Being chosen takes it out of the text it stands in, that of the document or of what is in
  * another box; what stands under it goes along, but for what has a box itself. Not
- * the top, whose name is the title, nor *Boxes*. Read from the tree alone, without the texts,
+ * the top, whose name is the title. Read from the tree alone, without the texts,
  * however many there are.
  */
 export function elementsOf(
@@ -106,20 +107,21 @@ export function elementsOf(
   const boxes = project.inBoxes(at);
   const itself = new Set(on ? project.pathTo(on) : []);
   const out: ElementRow[] = [];
-  const walk = (id: string, depth: number) => {
+  const walk = (id: string, depth: number, isUnderOut: boolean) => {
     for (const child of children.get(id) ?? []) {
       const has = boxes.get(child);
-      const isFree = (!has || has.gone) && !itself.has(child) && !project.node(child)?.boxes;
+      const isOut = isUnderOut || isLeftOut(project.node(child));
+      const isFree = (!has || has.gone) && !itself.has(child) && !isOut;
       out.push({
         id: child,
         name: elementName(about, child),
         depth,
         free: child === now || isFree,
       });
-      walk(child, depth + 1);
+      walk(child, depth + 1, isOut);
     }
   };
-  walk(at, 0);
+  walk(at, 0, false);
   return out;
 }
 

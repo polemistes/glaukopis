@@ -72,8 +72,8 @@ describe('how the pages of a document are asked for', () => {
       [part]: size({ by: 2 }),
       [tides]: size({ by: 1 }),
     });
-    // Where what it stands in is not printed it has it as what is in *Boxes* has.
-    p.setExcluded(part, true);
+    // Where what it stands in is only in boxes it has it by itself, as what is there has.
+    p.setOnlyInBoxes(part, true);
     expect(asked(p, PROJECT).within).toEqual({ [tides]: size({ by: 3 }) });
   });
 
@@ -158,7 +158,7 @@ describe('how the pages of a document are asked for', () => {
     });
     // One that only a box shows stands there without what it is in.
     p.sayDesign(PROJECT, { 'pages/text/boxes/small/carries': { element: tides } });
-    p.setExcluded(part, true);
+    p.setOnlyInBoxes(part, true);
     expect(asked(p, PROJECT).kindsWithin?.[tides]).toEqual({ kinds: [verse], said });
     // The document has a kind that it says itself.
     p.sayDesign(PROJECT, { 'kinds/verse/name': 'Verse' });

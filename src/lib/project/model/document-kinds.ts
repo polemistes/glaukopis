@@ -25,7 +25,7 @@ import { HELD_TYPE, heldTypeOf, type HeldType } from './changing/held-types';
 import { ordinaryIn, ordinaryKind, pointOf, type BasedKind } from './families';
 import { isRecord, laidPieces, type Said } from './page-designs';
 import type { Project } from './project.svelte';
-import { isLeftOut } from './standing';
+import { isWithoutText } from './standing';
 import type { Tree } from './tree';
 import { PROJECT, type DocumentSettings } from './types';
 
@@ -283,9 +283,9 @@ export function kindsOn(project: Project, at: string, element: string): readonly
   let shown: string | null = null;
   for (const id of boxes.size ? way.slice(way.indexOf(at) + 1) : []) {
     const node = project.node(id);
-    // What a box shows of something that is not printed stands by itself.
-    if (isLeftOut(node)) shown = null;
-    else if (boxes.has(id) && node?.document.template) shown = id;
+    // What a box shows of something that is in no running text stands by itself.
+    if (isWithoutText(node)) shown = null;
+    if (boxes.has(id) && node?.document.template) shown = id;
   }
   return shown
     ? kindsAt(project, shown)

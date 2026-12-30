@@ -53,9 +53,9 @@ export function keyAt(p: Project, siblings: string[], index: number): string {
   }
 }
 
-/** Where among some elements one comes that is put last: before *Boxes*, where that is the last of them (`document/boxes.ts`). */
+/** Where among some elements one comes that is put last: before those that are *Only in boxes* and stand last there. */
 export const atEnd = (p: Project, siblings: readonly string[]): number =>
-  siblings.length - (p.node(siblings.at(-1))?.boxes ? 1 : 0);
+  siblings.findLastIndex((id) => !p.node(id)?.onlyInBoxes) + 1;
 
 function order(p: Project, id: string): string {
   return str(p.yNodes.get(id)?.get('order'), 'a0');
@@ -331,8 +331,20 @@ export const elementChanges = {
     set(this, id, 'when', when, null);
   },
 
+  /** Says whether an element is *Not printed*. One that is so is not *Only in boxes*. */
   setExcluded(this: Project, id: string, excluded: boolean) {
-    set(this, id, 'excluded', excluded, false);
+    this.transact(() => {
+      set(this, id, 'excluded', excluded, false);
+      if (excluded) set(this, id, 'onlyInBoxes', false, false);
+    });
+  },
+
+  /** Says whether an element is *Only in boxes*. One that is so is not *Not printed*. */
+  setOnlyInBoxes(this: Project, id: string, only: boolean) {
+    this.transact(() => {
+      set(this, id, 'onlyInBoxes', only, false);
+      if (only) set(this, id, 'excluded', false, false);
+    });
   },
 
   /** Says in which element new texts for the boxes of one that is typeset go; with nothing, in its *Boxes*. */

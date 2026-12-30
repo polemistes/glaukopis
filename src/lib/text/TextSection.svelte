@@ -101,8 +101,8 @@
     /** Where the cursor goes when the editors appear. */
     focus: { part: Part; at: FocusAt } | null;
     selected: boolean;
-    /** Left out of the document, itself or by what it is under. */
-    excluded: boolean;
+    /** It is on no page, by what is said of itself or of what it is under. */
+    pale: boolean;
     /** Where something dragged would go, if dropped now. */
     drop: 'before' | 'after' | 'inside' | null;
     /** Whether an association is being made and this element could be its other end. */
@@ -151,7 +151,7 @@
     active,
     focus,
     selected,
-    excluded,
+    pale,
     others = [],
     foldable = false,
     folded = false,
@@ -346,7 +346,7 @@
   class="section level-{Math.min(level, 4)} depth-{depthShown}"
   style:--level={level}
   class:selected
-  class:excluded
+  class:pale
   class:linkable
   class:drop-before={drop === 'before'}
   class:drop-after={drop === 'after'}
@@ -943,10 +943,10 @@
     background: var(--kind);
   }
 
-  .excluded > .content {
+  .pale > .content {
     opacity: 0.45;
   }
-  .excluded > .content::before {
+  .pale > .content::before {
     content: '';
     position: absolute;
     left: -6px;

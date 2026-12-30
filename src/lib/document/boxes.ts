@@ -101,7 +101,7 @@ function boxesMade(project: Project, at: string): string {
   });
   const node = project.yNodes.get(id)!;
   node.set('boxes', true);
-  node.set('excluded', true);
+  node.set('onlyInBoxes', true);
   return id;
 }
 

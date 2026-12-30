@@ -1,7 +1,12 @@
 # Only in boxes
 
 A plan, settled with the owner 2026-12-29. **It is being built**, on their word of 2026-12-30, in the order of *How it is
-built*. What is done of it is said here. How it is now is said by the `README.md` of each part and by the guide.
+built*. How it is now is said by the `README.md` of each part and by the guide.
+
+**Its first step is done** (2026-12-30): *Only in boxes* is a fact of an element, which has taken the place of the mark of
+*Boxes* in all that asks what is printed and where; nothing under something that is *Not printed* is printed, in a box
+neither; and what loses its last box is *Only in boxes*. *Boxes* is still made, and is known by its mark, until the fourth
+step.
 
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,

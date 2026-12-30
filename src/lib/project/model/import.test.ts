@@ -73,10 +73,10 @@ function trees(project: Project): string[] {
 }
 
 describe('a document made into a branch', () => {
-  it('comes before Boxes, which stands last, and so does what is made of a document that is read', () => {
+  it('comes before what is only in boxes and stands last, and so does what is made of a document that is read', () => {
     const project = begun();
     const boxes = project.addChild(PROJECT, { title: 'Boxes' })!;
-    project.transact(() => project.yNodes.get(boxes)!.set('boxes', true));
+    project.setOnlyInBoxes(boxes, true);
     project.addChild(boxes, { title: 'Page number' });
     const read = imported([section(0, '', p(t('It opens.'))), section(1, 'One')]);
     const made = makeImported(project, PROJECT, read, 'Read')!;

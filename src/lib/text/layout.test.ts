@@ -57,7 +57,7 @@ function factsOf(
     tree.parent.has(id) || id === tree.root
       ? {
           excluded: false,
-          boxes: false,
+          onlyInBoxes: false,
           empty: false,
           words: 10,
           notes: 0,
@@ -148,7 +148,11 @@ describe('the numbers of the outline', () => {
   });
 
   it('counts what a box shows where it stands, and words of it but not those of a header', () => {
-    const facts = factsOf({ three: { boxes: true, excluded: true }, two: { excluded: true } });
+    const facts = factsOf({
+      three: { onlyInBoxes: true, empty: true },
+      two: { onlyInBoxes: true },
+      'one-b': { excluded: true },
+    });
     const under = buildTree([...nodes, { id: 'head', parent: 'three', order: 'a0' }], 'book');
     const boxes = new Map([
       ['one-a', { again: false, gone: false }],
@@ -156,13 +160,15 @@ describe('the numbers of the outline', () => {
       ['head', { again: true, gone: false }],
     ]);
     const rows = textRows(under, (id) => (id === 'head' ? facts('one') : facts(id)), none, boxes);
+    // What is only in boxes and has words of its own is as pale as what is not printed; what only holds others is not.
+    expect(rows.filter((r) => r.pale).map((r) => r.id)).toEqual(['one-b', 'two']);
     expect(rows.map((r) => [r.id, r.is])).toEqual([
       ['book', 'text'],
       ['one', 'text'],
       ['one-a', 'box'],
       ['one-a-i', 'box'],
-      ['one-b', 'text'],
-      ['two', 'out'],
+      ['one-b', 'out'],
+      ['two', 'boxes'],
       ['two-a', 'box'],
       ['three', 'boxes'],
       ['head', 'again'],
@@ -171,9 +177,8 @@ describe('the numbers of the outline', () => {
       one: '1',
       'one-a': '1.1',
       'one-a-i': '1.1.1',
-      'one-b': '1.2',
     });
-    expect(totalsOf(rows, facts).words).toBe(60);
+    expect(totalsOf(rows, facts).words).toBe(50);
   });
 
   it('a level skipped is counted as nought', () => {

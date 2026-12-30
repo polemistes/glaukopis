@@ -11,7 +11,7 @@
 
 import { SvelteSet } from 'svelte/reactivity';
 import type { Project } from '$lib/project/model/project.svelte';
-import { standsIn, type Standing } from '$lib/project/model/standing';
+import { isPale, standsIn, type Standing } from '$lib/project/model/standing';
 import { isAncestor } from '$lib/project/model/tree';
 import type { Folding } from '$lib/opened/folding.svelte';
 import { dropChoices, nearestChoice, type DropChoice } from './layout';
@@ -21,8 +21,8 @@ export interface OutlineItem {
   level: number;
   /** Folded away in the text, under another. */
   away: boolean;
-  /** It is printed nowhere. */
-  excluded: boolean;
+  /** It is shown pale, being on no page. */
+  pale: boolean;
   /** How many elements stand directly under it. */
   children: number;
 }
@@ -38,7 +38,7 @@ export function outlineItems(project: Project, at: string, folding: Folding): Ou
     const is = standsIn(over, id, node, boxes);
     const under = tree.children.get(id) ?? [];
     const hides = !away && folding.hides(tree, id);
-    out.push({ id, level, away, excluded: is === 'out', children: under.length });
+    out.push({ id, level, away, pale: isPale(is, node), children: under.length });
     const next = top ? 1 : level + 1;
     for (const c of under) walk(c, Math.max(1, next), is, false, away || hides);
   };

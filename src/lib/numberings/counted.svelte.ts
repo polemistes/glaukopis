@@ -127,7 +127,7 @@ const standsSame = (a: NodeRecord, b: NodeRecord | undefined): boolean =>
     a.as === b.as &&
     a.printed === b.printed &&
     a.excluded === b.excluded &&
-    a.boxes === b.boxes &&
+    a.onlyInBoxes === b.onlyInBoxes &&
     !a.titleHtml === !b.titleHtml &&
     a.numberings === b.numberings &&
     a.numberingsOff.join() === b.numberingsOff.join());

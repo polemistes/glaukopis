@@ -224,7 +224,7 @@ describe('the numbers of the texts of a document', () => {
     counted(['1', '2'], ['3'], ['4'], ['5', '6']);
     // and one that only the box shows is counted by itself.
     const over = p.addChild(PROJECT, { title: 'Not printed' })!;
-    p.setExcluded(over, true);
+    p.setOnlyInBoxes(over, true);
     p.move([chapter], over);
     p.addNumberings(chapter, [{ id: 'Q', numbers: 'paragraphs' }]);
     counted(['1', '2'], ['1'], ['2'], ['3', '4']);

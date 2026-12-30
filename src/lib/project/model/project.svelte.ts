@@ -1315,6 +1315,7 @@ export class Project {
       printed: typeof n.get('printed') === 'boolean' ? (n.get('printed') as boolean) : null,
       as: str(n.get('as')) || null,
       excluded: n.get('excluded') === true,
+      onlyInBoxes: n.get('onlyInBoxes') === true,
       boxes: n.get('boxes') === true,
       given: str(n.get('given')) || null,
       newTextsIn: str(n.get('newTextsIn')) || null,
@@ -1447,7 +1448,7 @@ export class Project {
           if (isOfNumbering(key)) ofPages = true;
           if (key === 'pos' || key === 'collapsed') arranged = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
-          if (key === 'as' || key === 'excluded') said = true;
+          if (key === 'as' || key === 'excluded' || key === 'onlyInBoxes') said = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body' && !isOfMarks(event)) {
