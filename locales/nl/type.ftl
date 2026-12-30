@@ -126,7 +126,7 @@ type-choice-ground-black = Zwart
 type-choice-ground-white = Wit
 # Which way the title and the author on the spine of a book are read: from the
 # top down, or from the foot up.
-type-choice-spine = Rug leest
+type-choice-spine = Rugtekst
 type-choice-spine-top = Van boven naar beneden
 type-choice-spine-foot = Van beneden naar boven
 # How large the picture on the front of a cover is: within the margins, or to

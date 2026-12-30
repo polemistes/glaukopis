@@ -80,7 +80,7 @@ ocr-map-title = De tekst ervan importeren
 ocr-map-into = In het document
 ocr-map-new-project = Een nieuw document, ernaar genoemd
 ocr-map-make = Importeren
-ocr-map-making = Er wordt geïmporteerd…
+ocr-map-making = Importeren…
 ocr-map-failed = De elementen konden niet worden gemaakt.
 
 ## The text of a picture of the store
@@ -106,7 +106,7 @@ ocr-settings-has-none = Het heeft van geen enkele taal gegevens: importeer er hi
 ocr-settings-first = Standaardtalen voor tekstherkenning
 ocr-settings-how = Standaardinstellingen voor tekstherkenning
 ocr-settings-languages = Talen voor tekstherkenning
-ocr-settings-languages-hint = Glaukopis gebruikt Tesseract voor de tekstherkenning. De taalbestanden die je hier importeert, worden gebruikt in plaats van die welke misschien op je systeem zijn geïnstalleerd.
+ocr-settings-languages-hint = Glaukopis gebruikt Tesseract voor de tekstherkenning. Taalbestanden die je hier importeert, worden gebruikt in plaats van de taalbestanden die misschien op je systeem zijn geïnstalleerd.
 ocr-source-system = Systeem
 ocr-source-imported = Geïmporteerd
 ocr-settings-not-found = Tesseract is niet gevonden. Zeg hieronder, onder Programma's, waar het staat.

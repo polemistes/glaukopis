@@ -16,8 +16,8 @@ notebook-write = Schrijf, of plak wat je hebt gevonden
 notebook-arrived = Toegevoegd aan de Inbox
 notebook-arrived-from = Toegevoegd aan de Inbox: { $title }
 notebook-arrived-many = { $count ->
-    [one] Eén ding toegevoegd aan de Inbox
-   *[other] { $count } dingen toegevoegd aan de Inbox
+    [one] Eén item toegevoegd aan de Inbox
+   *[other] { $count } items toegevoegd aan de Inbox
 }
 
 ## A snippet and its text
@@ -177,8 +177,8 @@ notebook-import-done = { $count ->
 }
 notebook-import-nothing = Er is niets gevonden om te importeren
 notebook-import-problems = { $count ->
-    [one] Eén ding kon niet worden gelezen: { $first }
-   *[other] { $count } dingen konden niet worden gelezen: { $first }
+    [one] Eén item kon niet worden gelezen: { $first }
+   *[other] { $count } items konden niet worden gelezen: { $first }
 }
 
 ## The files of what was taken in, put among the library's
@@ -334,7 +334,7 @@ notebook-edit-all-left = { $count ->
 notebook-converting-title = Knipsels wordt de Inbox
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
-    [one] Wat van buiten komt, is nu een document in de map Inbox. Van het ene ding in Knipsels wordt daar een document gemaakt.
+    [one] Wat van buiten komt, is nu een document in de map Inbox. Van het ene item in Knipsels wordt daar een document gemaakt.
    *[other] Wat van buiten komt, is nu een document in de map Inbox. Van de { $count } knipsels en stapels in Knipsels worden daar documenten gemaakt: van een knipsel een document, van een stapel een document met zijn knipsels als elementen.
 }
 notebook-converting-not-kept = Hun tags, de beginteksten, de verbindingen tussen knipsels en waar ze op het werkvlak lagen, blijven niet bewaard. Elke tekst, afbeelding en bron wel.
@@ -344,7 +344,7 @@ notebook-converting-go-on = Omzetten zonder te wachten
 notebook-converting-going = Knipsels wordt omgezet: { $done } van { $count }
 # Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
 notebook-converting-failed-title = { $count ->
-    [one] Eén ding in Knipsels kon niet worden omgezet
-   *[other] { $count } dingen in Knipsels konden niet worden omgezet
+    [one] Eén item in Knipsels kon niet worden omgezet
+   *[other] { $count } items in Knipsels konden niet worden omgezet
 }
 notebook-converting-failed-message = Knipsels blijft op deze computer zoals het was.

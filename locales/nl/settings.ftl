@@ -134,7 +134,7 @@ settings-data-not-empty = De map is niet leeg.
 settings-data-restart = Glaukopis sluit en start opnieuw.
 settings-data-move-button = Verplaatsen
 settings-data-use-button = Gebruiken
-settings-data-copying = Er wordt gekopieerd… { $done } van { $count } bestanden
+settings-data-copying = Kopiëren… { $done } van { $count } bestanden
 settings-data-failed = De map kon niet worden gewijzigd
 
 # The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).

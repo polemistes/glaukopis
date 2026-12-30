@@ -12,7 +12,7 @@ library-form-key-made = gemaakt uit auteur en jaar
 library-form-date-problem = Schrijf een datum als 1979, 1979-05 of 1979-05-12; een periode als 1979/1985.
 library-form-remove-field = { $field } verwijderen
 # A button at a title: it is written in small letters but for its first word.
-library-form-sentence = Zinskapitalen
+library-form-sentence = Zinshoofdletters
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -127,7 +127,7 @@ library-duplicates-keep-which = Welke te behouden
 library-duplicates-kept = Behouden
 library-duplicates-different = Geen duplicaten
 library-duplicates-merge = Samenvoegen
-library-duplicates-merging = Er wordt samengevoegd…
+library-duplicates-merging = Samenvoegen…
 library-duplicates-failed = De referenties konden niet op duplicaten worden doorzocht
 library-duplicates-merge-failed = Ze konden niet worden samengevoegd
 

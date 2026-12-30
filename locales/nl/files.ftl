@@ -229,7 +229,7 @@ files-remove-with-files = Wissen met de bestanden
 
 ## Choosing a reference.
 
-files-choose-reference = Een referentie kiezen
+files-choose-reference = Kies een referentie
 files-choose-search = Zoeken op auteur, titel of jaar
 files-choose-references = Referenties
 files-choose-none = Geen referentie heeft die woorden.
@@ -542,7 +542,7 @@ files-smaller-grey = Grijs
 files-smaller-black-white = Zwart-wit
 # What it will come to, found on a few of its images: the size now, and the size after.
 files-smaller-about = Ongeveer { $before } → { $after }
-files-smaller-trying = Er wordt geprobeerd…
+files-smaller-trying = Proberen…
 files-smaller-no-images = Het heeft geen afbeeldingen.
 files-smaller-none = Niets zou er kleiner van worden.
 files-smaller-go = Kleiner maken
@@ -583,7 +583,7 @@ files-proposed-searched = Een nieuwe referentie · van { $source }, op de titel
 files-proposed-words = Een nieuwe referentie · van { $source }, op de gezochte woorden
 files-proposed-sent = Gezocht naar: { $words }
 files-going-search-titles = Op titel zoeken waar geen nummer is gevonden
-files-going-searching = Er wordt op titel gezocht…
+files-going-searching = Op titel zoeken…
 
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
@@ -594,7 +594,7 @@ files-unclutter-many = Bestanden opruimen…
 files-without-title = Een kopie van ‘{ $name }’ zonder…
 # Under the title of the window.
 files-without-beside = Er wordt een nieuw bestand naast gemaakt.
-files-without-reading = Er wordt gelezen…
+files-without-reading = Lezen…
 files-without-nothing = Het bevat niets dat eruit kan worden gehaald.
 # The kinds of things a PDF holds besides its pages, each with a box.
 files-without-kind-comments = Opmerkingen en markeringen

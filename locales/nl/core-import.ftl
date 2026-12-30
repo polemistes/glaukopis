@@ -102,7 +102,7 @@ core-import-document-kind = ‘{ $file }’ is niet van een type dat kan worden 
 core-import-document-too-large = ‘{ $file }’ is groter dan 50 MB, en dat is meer dan kan worden binnengehaald.
 core-import-document-too-deep = ‘{ $file }’ is te diep genest om te worden binnengehaald: de delen ervan liggen dieper in elkaar dan kan worden gelezen, enkele honderden niveaus. Een pagina die van een website is opgeslagen, kan opnieuw als gewone HTML worden opgeslagen, of de tekst ervan kan naar een nieuw document worden gekopieerd.
 # The kind is the kind of file: Word (DOCX), plain text.
-core-import-document-unreadable = ‘{ $file }’ kon niet als { $kind } worden gelezen. Het is misschien beschadigd, of van een andere soort dan zijn naam zegt. Pandoc, dat het leest, zei: { $message }
+core-import-document-unreadable = ‘{ $file }’ kon niet als { $kind } worden gelezen. Het is misschien beschadigd, of van een ander type dan zijn naam zegt. Pandoc, dat het leest, zei: { $message }
 core-import-document-pandoc-unreadable = wat Pandoc van ‘{ $file }’ heeft gemaakt, kon niet worden gelezen: { $error }
 # The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Zonder titel
@@ -158,7 +158,7 @@ core-import-document-pictures-wanting = { $count ->
 ## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = De afbeelding ‘{ $name }’ is weggelaten: { $why }.
-core-import-document-picture-kind = ze is van een soort die niet wordt gelezen ({ $kind })
+core-import-document-picture-kind = ze is van een type dat niet wordt gelezen ({ $kind })
 core-import-document-picture-not-read = het is geen afbeelding van een type dat wordt gelezen
 core-import-document-picture-unreadable = ze kon niet worden gelezen
 core-import-document-picture-network = ze staat op het netwerk, en daar wordt niets opgehaald

@@ -32,7 +32,7 @@ style-new = Nieuwe stijl…
 style-new-title = Nieuwe stijl
 style-new-name = Naam
 # What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
-style-new-from = Beginnen met
+style-new-from = Beginnen vanuit
 style-new-create = Aanmaken
 style-new-failed = De stijl kon niet worden gemaakt.
 # A reference style kept in the document and not on this computer, in the list of styles.
@@ -158,7 +158,7 @@ style-parts-none = { $scope ->
     [citation] Deze stijl heeft geen verwijzing.
    *[bibliography] Deze stijl heeft geen bibliografie.
 }
-style-parts-hint = Kies links een deel om te wijzigen hoe het wordt gedrukt: wat ervoor en erna staat, zijn letter, zijn hoofdletters. Delen worden geopend om te tonen waaruit ze bestaan.
+style-parts-hint = Kies links een deel om te wijzigen hoe het wordt afgedrukt: wat ervoor en erna staat, zijn letter, zijn hoofdletters. Delen worden geopend om te tonen waaruit ze bestaan.
 style-part-unfold = Openen
 style-part-fold = Sluiten
 style-part-up = Omhoog
@@ -174,13 +174,13 @@ style-add-words-hint = Zoals ‘in’, ‘geraadpleegd’, of leestekens
 style-add-from-reference = Uit de referentie
 style-part-words = De woorden
 style-part-before = Ervoor
-style-part-before-hint = Alleen gedrukt wanneer het deel zelf wordt gedrukt
+style-part-before-hint = Alleen afgedrukt wanneer het deel zelf wordt afgedrukt
 style-part-after = Erna
 style-part-between = Tussen zijn delen
 style-slant = Stand
 style-slant-upright = Rechtop
 style-slant-italic = Cursief
-style-weight = Dikte
+style-weight = Gewicht
 style-weight-regular = Normaal
 style-weight-bold = Vet
 style-letters = Letters

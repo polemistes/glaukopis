@@ -240,17 +240,17 @@ home-renamed = ‘{ $old }’ heet nu ‘{ $name }’
 home-project-made = ‘{ $name }’ is gemaakt
 home-folder-made = De map ‘{ $name }’ is gemaakt
 home-moved-many-to = { $count ->
-    [one] { $count } ding is naar { $folder } verplaatst
-   *[other] { $count } dingen zijn naar { $folder } verplaatst
+    [one] { $count } item is naar { $folder } verplaatst
+   *[other] { $count } items zijn naar { $folder } verplaatst
 }
 home-moved-many-out = { $count ->
-    [one] { $count } ding staat nu in geen map
-   *[other] { $count } dingen staan nu in geen map
+    [one] { $count } item staat nu in geen map
+   *[other] { $count } items staan nu in geen map
 }
 home-folder-deleted = De map ‘{ $name }’ is gewist; wat erin stond, is opgeschoven
 home-deleted-many = { $count ->
-    [one] { $count } ding is gewist
-   *[other] { $count } dingen zijn gewist
+    [one] { $count } item is gewist
+   *[other] { $count } items zijn gewist
 }
 home-not-in-trash = Het document is niet meer in de prullenbak.
 home-folders-delete-title = { $count ->
@@ -265,7 +265,7 @@ home-delete-many-title = { $count ->
 }
 home-delete-many-message = De documenten worden naar de prullenbak van Glaukopis verplaatst, waaruit ze kunnen worden teruggehaald. Je referenties blijven onaangeroerd.
 home-delete-many-message-phone = De documenten worden naar de prullenbak van Glaukopis op je computers verplaatst, waaruit ze kunnen worden teruggehaald.
-home-delete-many-shared = De documenten worden naar de prullenbak van Glaukopis verplaatst, waaruit ze kunnen worden teruggehaald. Die welke je deelt, blijven op de server en bij de anderen.
+home-delete-many-shared = De documenten worden naar de prullenbak van Glaukopis verplaatst, waaruit ze kunnen worden teruggehaald. De documenten die je deelt, blijven op de server en bij de anderen.
 home-delete-many-confirm = Documenten wissen
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)

@@ -42,8 +42,8 @@ viewer-edit-keep = Als nieuw bestand bewaren
 viewer-edit-keep-in-place = Bewaren
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Bijsnijden tot { $width } × { $height } van { $fullWidth } × { $fullHeight }
-viewer-edit-leave-title = Verlaten zonder te bewaren?
-viewer-edit-leave = Verlaten
+viewer-edit-leave-title = Weggaan zonder te bewaren?
+viewer-edit-leave = Weggaan
 viewer-edit-kept = Bewaard als { $name }
 viewer-edit-not-kept = De bewerkte afbeelding kon niet worden bewaard
 viewer-edit-not-opened = De afbeelding kon niet worden geopend om te bewerken

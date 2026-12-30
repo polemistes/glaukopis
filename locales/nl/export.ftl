@@ -3,7 +3,7 @@
 # The name of an exported file, where the element has no name.
 export-file-name = document
 export-title = Exporteren
-export-kind = Soort bestand
+export-kind = Bestandstype
 export-pdf-about = Zoals het wordt afgedrukt
 export-docx-about = Wat de meeste uitgevers en tijdschriften vragen
 export-odt-about = Voor LibreOffice Writer en andere

@@ -1,13 +1,13 @@
 # Languages of spelling and of OCR that are imported (ADR 0032), in the
 # settings of spelling and of Tesseract. See locales/README.md.
 
-packages-looking = Er wordt gezocht…
+packages-looking = Zoeken…
 packages-import-spelling = Woordenboeken voor de spelling importeren
 packages-import-ocr = Taalbestanden voor tekstherkenning importeren
 # $name is the name of the language.
 packages-remove = { $name } verwijderen
 packages-import = Importeren
-packages-importing = Er wordt geïmporteerd…
+packages-importing = Importeren…
 packages-update = Bijwerken
 packages-have = Geïmporteerd
 # $size is a number of megabytes, written already.

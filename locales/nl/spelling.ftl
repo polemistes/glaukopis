@@ -23,7 +23,7 @@ spelling-off = De spelling wordt niet gecontroleerd. Dat wordt aangezet in de in
 ## The settings.
 
 spelling-settings = Spelling
-spelling-settings-about = De spelling gebruikt woordenboeken van Hunspell. Woordenboeken die je hier importeert, worden gebruikt in plaats van die welke misschien op je systeem zijn geïnstalleerd.
+spelling-settings-about = De spelling gebruikt woordenboeken van Hunspell. Woordenboeken die je hier importeert, worden gebruikt in plaats van de woordenboeken die misschien op je systeem zijn geïnstalleerd.
 spelling-check = Spelling controleren terwijl je schrijft
 spelling-on = Aan
 spelling-off-short = Uit

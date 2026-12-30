@@ -76,6 +76,7 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | bring in | **binnenhalen**: een bestand wordt binnengehaald, en wordt een document of elementen ervan |
 | text file | **tekstbestand** (het): Word, OpenDocument, Markdown, LaTeX |
 | convert | **omzetten**: wat een eerdere versie heeft geschreven |
+| contributors | **medewerkers**: auteur, redacteur, vertaler, illustrator. Wie een document deelt, is een *deelnemer* |
 
 ## Referenties en verwijzingen
 
@@ -85,6 +86,9 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | reference | **referentie** (de); een *werk* |
 | collection | **verzameling** (de) |
 | attachment | **bijlage** (de) |
+| to take in (a file) | **opnemen**: een bestand wordt opgenomen tussen de bestanden |
+| to assign, to give (a file to its reference) | **toewijzen**; *niet toegewezen* |
+| to go through | **doornemen** |
 | note | **notitie** (de) bij een referentie; **noot** (de) in een document |
 | footnote, endnote | **voetnoot**, **eindnoot** |
 | citation | **verwijzing** (de), voluit **bronverwijzing**; nooit *citaat*, want dat is een aangehaalde tekst |
@@ -106,6 +110,8 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | surface | **werkvlak** (het, de werkvlakken): daarop liggen kopieën als kaarten; nooit een document |
 | card | **kaart** (de) |
 | gather | **bundelen** |
+| Quick document | **Snel document** |
+| thing (one or several, of any sort) | **item** (het) |
 | Snippets, snippet, stack | **Knipsels**, **knipsel** (het), **stapel** (de): alleen van wat eerdere versies hadden |
 
 ## Op de pagina's
@@ -143,7 +149,8 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | booklet | **boekje** (het) |
 | page break, column break, line break | **pagina-einde**, **kolomeinde**, **regeleinde** |
 | spot colour, overprint, knockout | **steunkleur**, **overdrukken**, **uitsparen** |
-| press, printer | **drukkerij** (de); de *printer* is alleen het apparaat |
+| press; printer | **drukpers** (de), van een **drukkerij** (de); de *printer* is alleen het apparaat |
+| frame (of Word and Writer) | **frame** (het), niet te verwarren met *kader* |
 
 ## Woorden en tekenopmaak
 
