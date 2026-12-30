@@ -18,8 +18,8 @@ keys-place-diagram = ダイアグラムの中
 keys-place-list = 左の文書の一覧の中
 keys-place-text = テキスト表示の中
 keys-place-writing = 執筆中
-keys-place-library = 文献の中
-keys-place-files = ファイルの中
+keys-place-library = 文献の一覧の中
+keys-place-files = ファイルの一覧の中
 
 ## What they do
 

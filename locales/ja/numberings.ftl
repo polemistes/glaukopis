@@ -93,7 +93,7 @@ numberings-format = 見た目
 numberings-font = フォント
 numberings-size = サイズ
 # The unit of the size: a part of that of the text, or points.
-numberings-size-of-text = 本文に対する%
+numberings-size-of-text = %（本文比）
 numberings-size-points = pt
 numberings-colour = 色
 numberings-as-text = 本文と同じ

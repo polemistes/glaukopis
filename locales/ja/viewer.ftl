@@ -9,7 +9,7 @@ viewer-go-to-page = ページへ移動
 viewer-fit-width = 幅に合わせる
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = このページを描けませんでした：{ $why }
-viewer-not-found = ファイルはもう手元のファイルにありません。
+viewer-not-found = このファイルは、もう「ファイル」にありません。
 viewer-locked = ファイルはパスワードを求めるため、表示できません。
 viewer-not-shown = この種別のファイルはここでは表示できません。別のプログラムで開いてください。
 viewer-loading = ファイルを開いています…
@@ -60,7 +60,7 @@ viewer-tab-close = タブを閉じる
 viewer-tab-close-others = ほかのタブを閉じる
 viewer-tab-again = 新しいタブでもう一度開く
 viewer-tab-in-library = 「ファイル」で表示
-viewer-tab-gone = もう手元のファイルにありません
+viewer-tab-gone = もう「ファイル」にありません
 viewer-tabs-none = ファイルはまだありません
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = { $name }のタブ

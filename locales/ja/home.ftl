@@ -26,7 +26,7 @@ home-menu-move = フォルダーに移動
 home-menu-out = フォルダーから出す
 home-folder-open-at-start = 起動時に展開
 home-folder-delete-title = フォルダー「{ $name }」を削除しますか？
-home-folder-delete-message = 中のフォルダーと文書は残り、フォルダーがあった場所へ上がります。
+home-folder-delete-message = 中のフォルダーと文書は残り、フォルダーがあった場所に移ります。
 home-folder-delete-confirm = フォルダーを削除
 home-folder-failed = フォルダーでその操作ができませんでした
 home-moved-to = 「{ $name }」を「{ $folder }」に移動しました
@@ -85,7 +85,7 @@ home-map-names = 名前だけ
 home-map-names-hint = 文書ごとに要素を一つ作り、その説明をテキストにします。
 home-map-everything = 中身もすべて
 home-map-everything-hint = 各文書の下に、そのすべての要素を名前とテキストとともに置きます。
-home-map-note = 引用は文献を保ちます。画像、表、部分への相互参照は新しい文書では何も指さず、コメントは持ち込まれません。
+home-map-note = 引用と文献の結び付きは保たれます。画像、表、部分への相互参照は、新しい文書では参照先がなくなります。コメントは引き継がれません。
 home-map-reading = 「{ $name }」を読み込んでいます…
 home-map-working = 文書を作っています…
 home-map-make = 文書を作る
@@ -149,7 +149,7 @@ home-restored = 「{ $name }」を文書に戻しました
 home-restore-failed = 文書を復元できませんでした
 home-purge = 完全に削除
 home-purge-title = 「{ $name }」を完全に削除しますか？
-home-purge-message = これ以降、文書の中身は元に戻せません。文献には影響しません。
+home-purge-message = 削除すると、文書の中身は二度と復元できません。文献には影響しません。
 home-purge-failed = 文書を削除できませんでした
 
 ## Earlier versions of a document
@@ -186,7 +186,7 @@ home-file-problems = { $count ->
 }
 # The dialog that asks what is to be done with the works a document file cites.
 home-file-references-title = 引用されている文献
-home-file-references-about = 「{ $name }」を作る前に：これらの文献は手元にもありますが、ファイルにあるとおりではありません。
+home-file-references-about = 「{ $name }」を作る前に：これらの文献は手元にもありますが、ファイルのものとは内容が異なります。
 home-file-in-file = ファイルでは
 home-file-same-id = 手元の文献と異なる
 home-file-merged = 手元では、この文献に統合されている
@@ -218,7 +218,7 @@ home-org-loose = { $count ->
 home-org-save-title = 文書をOrgとして書き出すフォルダーを選択
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = { $files }を置き換えますか？
-home-org-replace-message = フォルダーにはすでにこれがあり、失われます。
+home-org-replace-message = フォルダーにすでにあり、今の内容は失われます。
 home-org-replace = 置き換える
 home-org-saved = 「{ $name }」をOrgとして書き出しました
 home-org-save-failed = 文書をOrgとして書き出せませんでした
@@ -239,7 +239,7 @@ home-folder-deleted = フォルダー「{ $name }」を削除しました。中�
 home-deleted-many = 項目{ $count }個を削除しました
 home-not-in-trash = 文書はもうごみ箱にありません。
 home-folders-delete-title = フォルダー{ $count }個を削除しますか？
-home-folders-delete-message = 中のフォルダーと文書は残り、フォルダーがあった場所へ上がります。
+home-folders-delete-message = 中のフォルダーと文書は残り、フォルダーがあった場所に移ります。
 home-folders-delete-confirm = フォルダーを削除
 home-delete-many-title = { $count ->
    *[other] 文書{ $count }件を削除しますか？

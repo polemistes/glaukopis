@@ -32,7 +32,7 @@ export-columns = 段
 export-columns-one = 1段
 export-fields = フィールド
 export-as-fields = フィールドとして
-export-as-words = 語句として
+export-as-words = 文字として
 export-notes = 余白の注
 export-as-footnotes = 脚注として
 export-in-frames = フレームに入れる
@@ -58,7 +58,7 @@ export-spaces = { $count ->
    *[other] 空白{ $count }個
 }
 # The choices saved under a name, one for each who receives files.
-export-set = 選択のセット
+export-set = 設定のセット
 export-set-none = セット
 export-set-save = 名前を付けて保存…
 export-set-name = 名前
@@ -138,10 +138,10 @@ export-lack-not-sharp-nameless = { $pages }：{ $dots } dpiの画像がありま
 export-lack-edge = { $pages }：ページの{ $sides }に届いているものがありますが、そこには裁ち落としがありません。
 export-lack-edge-nowhere = { $pages }：ページの{ $sides }に届いているものがありますが、ページに裁ち落としがありません。
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
-export-lack-words = { $pages }：語句がページの{ $sides }から{ $mm } mm以内にあり、断裁で切れるおそれがあります。
+export-lack-words = { $pages }：文字がページの{ $sides }から{ $mm } mm以内にあり、断裁で切れるおそれがあります。
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
-export-short-element = { $page }ページ：「{ $name }」のボックスに、テキストの全部は表示されません。
-export-short-element-things = { $page }ページ：「{ $name }」のボックスに、中身の全部は表示されません。
+export-short-element = { $page }ページ：「{ $name }」のボックスに、テキストが収まりきっていません。
+export-short-element-things = { $page }ページ：「{ $name }」のボックスに、中身が収まりきっていません。
 # $kind: what the box has: table, formula or picture.
 export-short-figure = { $page }ページ：「{ $name }」の{ $kind ->
     [table] 表
@@ -153,7 +153,7 @@ export-short-figure-nameless = { $page }ページ：{ $kind ->
     [formula] 数式
    *[picture] 画像
 }がボックスに収まりません。
-export-short-box = { $page }ページ：中身の全部は表示されないボックスがあります。
+export-short-box = { $page }ページ：中身をすべて表示しきれないボックスがあります。
 # Something of the running text that has no room on any page and stands past its foot, or a table turned on its side past the side of the page; $kind: table, formula, picture or text; $name: the element it is written in.
 export-short-past = { $page }ページ：「{ $name }」の{ $kind ->
     [table] 表
@@ -167,11 +167,11 @@ export-short-past-nameless = { $page }ページ：{ $kind ->
     [picture] 画像
    *[text] テキスト
 }がページの下端からはみ出しています。
-export-short-past-turned = { $page }ページ：「{ $name }」の横向きにした表が、ページの横からはみ出しています。
-export-short-past-turned-nameless = { $page }ページ：横向きにした表が、ページの横からはみ出しています。
+export-short-past-turned = { $page }ページ：「{ $name }」の横向きにした表が、ページの横にはみ出しています。
+export-short-past-turned-nameless = { $page }ページ：横向きにした表が、ページの横にはみ出しています。
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-export-short-past-wide = { $page }ページ：「{ $name }」の数式がボックスより幅が広く、横からはみ出しています。
-export-short-past-wide-nameless = { $page }ページ：数式がボックスより幅が広く、横からはみ出しています。
+export-short-past-wide = { $page }ページ：「{ $name }」の数式の幅がボックスより広く、横にはみ出しています。
+export-short-past-wide-nameless = { $page }ページ：数式の幅がボックスより広く、横にはみ出しています。
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = 印刷されない部分があります
 export-short-print = それでも印刷
@@ -180,7 +180,7 @@ export-side-foot = 下端
 export-side-left = 左端
 export-side-right = 右端
 # The edge away from the spine, of a page that faces another.
-export-side-outer = 小口側
+export-side-outer = 小口
 
 # A booklet: the pages two to a sheet on both sides, in the order in which the sheets are folded once, one inside the
 # other, and stapled through the fold. Printed on one's own printer from More of the bar of a side, and made as a PDF.

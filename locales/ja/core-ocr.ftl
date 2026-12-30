@@ -25,8 +25,8 @@ ocr-picture-unreadable = 画像を読み込めませんでした：{ $message }
 ocr-not-made = Tesseractは{ $path }を作成しませんでした。
 ocr-not-made-said = Tesseractは{ $path }を作成しませんでした。Tesseractのメッセージ：{ $message }
 ocr-drawing = 描画（SVG）には、文字を読み取れる画像が含まれていません。
-ocr-child-time = 「{ $file }」の読み取りが許される時間を超えたため、中止しました。ファイルが壊れているか、読み取れない作り方をされているのかもしれません。
-ocr-child-memory = 「{ $file }」の読み取りが許されるメモリを超えたため、中止しました。ファイルが壊れているか、読み取れない作り方をされているのかもしれません。
+ocr-child-time = 「{ $file }」の読み取りが制限時間を超えたため、中止しました。ファイルが壊れているか、読み取れない作り方をされているのかもしれません。
+ocr-child-memory = 「{ $file }」の読み取りに使うメモリが上限を超えたため、中止しました。ファイルが壊れているか、読み取れない作り方をされているのかもしれません。
 ocr-child-failed = 「{ $file }」を読み取れませんでした：{ $message }
 ocr-child-not-started = 「{ $file }」を読み取れませんでした。読み取りのためのプロセスを開始できませんでした：{ $message }
 

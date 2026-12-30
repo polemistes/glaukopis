@@ -170,8 +170,8 @@ type-choice-page-portrait = 縦向き、216 × 280 mm
 # words over it.
 type-choice-spread = 画像の置き方
 type-choice-spread-across = 見開きいっぱい
-type-choice-spread-facing = 語句と向かい合わせ
-type-choice-spread-over = 1ページずつ、語句を重ねて
+type-choice-spread-facing = 文字と向かい合わせ
+type-choice-spread-over = 1ページずつ、文字を重ねて
 # How large the words of a picture book are.
 type-choice-size = 文字サイズ
 type-choice-size-large = 大

@@ -89,7 +89,7 @@ editor-own-kind-name-taken = その名前の種類はすでにあります。
 editor-own-kind-based-on = 基にする種類
 editor-own-kind-look = 見た目
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
-editor-kind-begins = 始まりの語句
+editor-kind-begins = 先頭の語句
     .also = ラベル, 番号, 接頭辞, 通し番号
 editor-kind-key = キー
     .also = ショートカット, キーボード

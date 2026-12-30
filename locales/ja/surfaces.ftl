@@ -25,7 +25,7 @@ surfaces-trash-title = 削除したキャンバス
 surfaces-restored = 「{ $name }」をキャンバスに戻しました
 surfaces-restore-failed = キャンバスを復元できませんでした
 surfaces-not-in-trash = キャンバスはもうごみ箱にありません。
-surfaces-purge-message = これ以降、キャンバスの上にあるものは元に戻せません。
+surfaces-purge-message = 削除すると、キャンバスの上にあるものは二度と復元できません。
 surfaces-purge-failed = キャンバスを削除できませんでした
 
 ## Showing a surface

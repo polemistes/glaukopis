@@ -3,8 +3,8 @@
 # What could not be found, in error-not-found: "not found: the pages of the document".
 core-pages-the-pages = 文書のページ
 core-pages-stopped = ページの作成は中止されました。
-core-pages-time = ページの作成が許される時間を超えたため、中止しました。
-core-pages-memory = ページの作成が許されるメモリを超えたため、中止しました。
+core-pages-time = ページの作成が制限時間を超えたため、中止しました。
+core-pages-memory = ページの作成に使うメモリが上限を超えたため、中止しました。
 # $message: why, as the system or the program said it, in English.
 core-pages-ended = ページを作れませんでした：{ $message }
 # The pages are made by a process of their own, and the system would not start it.
@@ -36,12 +36,12 @@ core-pages-archive-letters = { $page ->
 core-pages-archive-licence = PDF/Aを作れません：フォント「{ $font }」のライセンスが、ファイルへの埋め込みを許可していません。
 # A shading that repeats or goes round, as a drawing may have, is not allowed in a PDF for an archive. $page as above.
 core-pages-archive-shading = { $page ->
-    [0] PDF/Aを作れません：画像に、このファイルでは使えない繰り返しまたは回転するグラデーションがあります。
-   *[other] PDF/Aを作れません：{ $page }ページの画像に、このファイルでは使えない繰り返しまたは回転するグラデーションがあります。
+    [0] PDF/Aを作れません：画像に、この形式では使えないグラデーション（繰り返すもの、または円錐形のもの）があります。
+   *[other] PDF/Aを作れません：{ $page }ページの画像に、この形式では使えないグラデーション（繰り返すもの、または円錐形のもの）があります。
 }
 # A special ink is an ink of its own, printed by its name. $name: its name.
 core-pages-archive-ink = PDF/Aを作れません：特色「{ $name }」が二通りに定義されています。
-core-pages-archive-too-large = PDF/Aを作れません：文書が、このファイルの上限を超えています。
+core-pages-archive-too-large = PDF/Aを作れません：文書が、この形式のファイルの上限を超えています。
 core-pages-archive-not-made = この文書からPDF/Aを作れませんでした。
 # A file that was to be the profile of a press is far larger than any such is.
 core-pages-press-too-large = 「{ $name }」は、出力プロファイルとしては大きすぎます。

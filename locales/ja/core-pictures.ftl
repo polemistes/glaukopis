@@ -31,7 +31,7 @@ core-pictures-split-too-narrow = 画像の幅が狭すぎて、分割できま�
 
 # Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
 core-pictures-batch-stopped = 画像の処理を中止しました。
-core-pictures-batch-time = 画像の処理が許される時間を超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
-core-pictures-batch-memory = 画像の処理が許されるメモリを超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
+core-pictures-batch-time = 画像の処理が制限時間を超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
+core-pictures-batch-memory = 画像の処理に使うメモリが上限を超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
 core-pictures-batch-failed = 画像の処理ができませんでした：{ $message }
 core-pictures-batch-not-started = 画像の処理ができませんでした。そのためのプロセスを開始できませんでした：{ $message }

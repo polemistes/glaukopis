@@ -95,7 +95,7 @@ core-import-table-more-than = { $count }超
 core-import-document-stopped = 読み込みを中止しました。
 core-import-pdfs-stopped = ファイルの判別を中止しました。何も追加していません。
 core-import-document-kind = 「{ $file }」は取り込める種別のファイルではありません。取り込めるのはWord（DOCX）、OpenDocument（ODT）、Markdown、HTML、LaTeX、RTF、EPUB、Org、reStructuredText、Typst、プレーンテキストです。
-core-import-document-too-large = 「{ $file }」は50 MBを超えていて、取り込める大きさを超えています。
+core-import-document-too-large = 「{ $file }」は50 MBを超えているため、取り込めません。
 core-import-document-too-deep = 「{ $file }」は入れ子が深すぎて取り込めません。部分が互いの中に、読み込める深さ（数百段）を超えて入り組んでいます。Webサイトから保存したページなら、プレーンなHTMLとして保存し直すか、テキストを新しい文書にコピーしてください。
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = 「{ $file }」を{ $kind }として読み込めませんでした。壊れているか、名前とは別の種類のファイルかもしれません。読み込みを担うPandocの報告：{ $message }
@@ -149,7 +149,7 @@ core-import-document-picture-unreadable = 読み込めませんでした
 core-import-document-picture-network = ネットワーク上にあり、そこからは何も取得しません
 core-import-document-picture-not-taken-out = ファイルから取り出せませんでした
 core-import-document-picture-outside = ファイル内ではなくこのコンピューターの別の場所にあり、そこからは取り込みません
-core-import-document-picture-outside-folder = 取り込むファイルのフォルダーの外にあり、取り込むのは、そのフォルダーとその下にあるファイルだけです
+core-import-document-picture-outside-folder = 取り込むファイルのフォルダーの外にあります。読み込めるのは、そのフォルダーとその下にあるファイルだけです
 core-import-document-picture-not-found = 取り込むファイルが示す場所に見つかりませんでした
 core-import-document-picture-too-large = 50 MBを超えています
 core-import-document-picture-file-unreadable = ファイルを読み込めませんでした

@@ -26,7 +26,7 @@ credits-lookup-about = DOIはdoi.org、Crossref、DataCiteで、書籍はK10plus
 ## What each is to Glaukopis
 
 credits-what-tauri = アプリケーションの枠組み。ウィンドウと、インターフェースとそれ以外の部分をつなぐ仕組み。
-credits-what-tauri-plugins = ファイルやフォルダーを選ぶウィンドウ、ファイルやアドレスをほかのプログラムで開く機能、そして Glaukopis をもう一度起動したときの新しいウィンドウ。
+credits-what-tauri-plugins = ファイルやフォルダーを選ぶウィンドウ、ファイルやアドレスをほかのプログラムで開く機能、そしてGlaukopisをもう一度起動したときの新しいウィンドウ。
 credits-what-webkitgtk = Linuxでインターフェースを表示するWebエンジン。Glaukopisではなく、システムの一部です。
 credits-what-gtk = Linuxでウィンドウとページに何が起きたかを、ログのために知らせます。
 credits-what-zbus = Linuxで、ファイルを開くプログラムを選ぶシステムのウィンドウと、デスクトップのポータルを通した画面の読み取りを担います。
@@ -69,10 +69,10 @@ credits-what-onenote-parser = OneNote独自のファイルを読み、そこか�
 credits-what-typed-path = OneNoteのファイルを読むものに、ファイルのパスを渡します。
 credits-what-encoding-rs = 古いファイルが使う文字コードのテキストを読みます。
 credits-what-spellbook = Hunspellの辞書でスペルをチェックします。
-credits-what-icu = 各文字が何であるかを知り、語を見つけるのと、行をどこで終えられるかを知るのに使います。
+credits-what-icu = 文字の種類を見分けます。語を見つけたり、行をどこで折り返せるかを調べたりするのに使います。
 credits-what-unicode-segmentation = テキストの単語を区切り、ハイフンで分割できるようにします。
-credits-what-hypher = 多くの言語で、単語をどこで分割できるかを知っています。
-credits-what-ttf-parser = フォントが自身について言っていることを読み取ります。
+credits-what-hypher = 多くの言語について、単語をどこで分割できるかを示します。
+credits-what-ttf-parser = フォントに書かれている、そのフォント自身の情報を読み取ります。
 credits-what-resvg = SVG画像を描き、その輪郭を見つけます。
 credits-what-unicode-normalization = 発音区別符号の付いた文字を一つの形にそろえ、検索や比較ができるようにします。
 credits-what-strsim = 二つの名前やタイトルがどれだけ似ているか。重複を見つけるため。

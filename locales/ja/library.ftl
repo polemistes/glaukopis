@@ -284,7 +284,7 @@ library-delete-many-message = これらは削除され、すべてのコレク�
     }
 # Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
-       *[other] 削除するものには{ $files }個のファイルが属しています。ファイルもあわせて削除しないかぎり、ファイルの中に残ります。
+       *[other] 削除するものには{ $files }個のファイルが属しています。ファイルもあわせて削除しないかぎり、「ファイル」の中に残ります。
     }ほかの文献にも属するファイルは、いずれにしても残ります。
 library-delete-keep-files = 削除してファイルは残す
 library-delete-failed = 文献を削除できませんでした
@@ -442,13 +442,13 @@ library-pane-attach = 添付
 library-pane-attach-title = ファイルを添付
 library-pane-attach-failed = ファイルを添付できませんでした
 library-pane-attach-many-title = 「{ $title }」に{ $count }個のファイルを添付しますか？
-library-pane-attach-many-message = それぞれがこの文献のファイルになります。多くのファイルをそれぞれ別の文献に割り当てるには、ファイルの中で順に確認してください。
+library-pane-attach-many-message = それぞれがこの文献のファイルになります。多くのファイルをそれぞれ別の文献に割り当てるには、「ファイル」で順に確認してください。
 library-pane-attach-many = { $count }個のファイルを添付
 library-pane-add-files = 「ファイル」から追加…
 library-pane-add-files-title = 「{ $title }」にファイルを追加
 library-pane-unassign-all = この文献から{ $count }個すべてを外す
 library-pane-unassign-all-title = 「{ $title }」から{ $count }個のファイルをすべて外しますか？
-library-pane-unassign-all-message = ファイルの中に残り、そこで探して、ほかの文献に割り当てることができます。削除はそこでしかできません。
+library-pane-unassign-all-message = 「ファイル」の中に残り、そこで探して、ほかの文献に割り当てることができます。削除はそこでしかできません。
 library-pane-unassign-all-confirm = { $count }個のファイルを外す
 # Of a file that is attached, and not where it should be.
 library-pane-missing = 見つかりません
@@ -456,7 +456,7 @@ library-pane-no-files = ファイルはありません。PDFを添付するか�
 library-pane-detach-failed = ファイルを外せませんでした
 library-pane-unassign = この文献から外す
 library-pane-unassign-title = 「{ $name }」をこの文献から外しますか？
-library-pane-unassign-message = ファイルの中に残り、そこで探して、別の文献に割り当てることができます。削除はそこでしかできません。
+library-pane-unassign-message = 「ファイル」の中に残り、そこで探して、別の文献に割り当てることができます。削除はそこでしかできません。
 library-pane-leave-collection = 「{ $name }」から外す
 library-pane-duplicate = 複製
 library-pane-edit-source = ソースを編集…

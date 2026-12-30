@@ -27,7 +27,7 @@ project-shaping-looking = 文書を確認しています
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = 文書を変換しています：{ $done } / { $count }
 # Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
-project-shaping-waiting = ほかのコンピューターから送られたものが漏れないように、それらを待っています
+project-shaping-waiting = ほかのコンピューターから送られたものが漏れないように、届くのを待っています
 # Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
 project-shaping-failed-title = { $count ->
    *[other] { $count }件の文書を変換できませんでした
@@ -125,7 +125,7 @@ project-printed-usual = 文書のとおり
 project-printed-yes = 表示する
 project-printed-no = 表示しない
 # What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
-project-set-as = 次として設定
+project-set-as = 部分として設定
 # Of the top of a project: a part is put in under it.
 project-insert-part = 部分
 project-set-as-stands = 位置のとおり
@@ -232,7 +232,7 @@ project-not-on-computer = このコンピューターにはありません
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = 説明なし
 project-no-pictures = まだ画像はありません
-project-no-pictures-hint = 文書のテキストに使われている画像がここに一覧されます。ファイルのどの画像も「すべて」で見られます。
+project-no-pictures-hint = 文書のテキストに使われている画像がここに一覧されます。「ファイル」にある画像は、どれも「すべて」で見られます。
 project-pictures-drag = 画像をテキストの中にドラッグするとそこに入り、要素の上にドラッグするとそのテキストの末尾に入ります。
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
@@ -330,7 +330,7 @@ project-show-file-named = 「{ $name }」を表示
 project-document-of-other = もう一方の側の文書
 
 # One place for files (ADR 0070): what the list of all the images says where there are none.
-project-library-no-images = ファイルに画像はありません
+project-library-no-images = 「ファイル」に画像はありません
 project-library-no-images-hint = ファイルから画像を追加するか、テキストにドロップしてください。
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

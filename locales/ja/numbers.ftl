@@ -23,7 +23,7 @@ number-position-above = 上
 # Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = ここから振り直す
 # Takes away what was changed of a number by hand.
-number-as-counted = 数えたとおり
+number-as-counted = 自動の番号に戻す
 number-settings = 設定…
 
 ## Which numberings are on for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin

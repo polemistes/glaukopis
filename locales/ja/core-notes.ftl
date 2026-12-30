@@ -32,7 +32,7 @@ core-notes-onenote-not-started = OneNoteのファイルを読み込めません�
 # $why is one of the two reasons below, or another.
 core-notes-onenote-given-up = OneNoteのファイルの読み込みを断念しました：{ $why }
 core-notes-onenote-time = 時間がかかりすぎました
-core-notes-onenote-memory = 許されるメモリを超えました
+core-notes-onenote-memory = 使うメモリが上限を超えました
 core-notes-onenote-not-stored = OneNoteがファイルに保存していませんでした
 core-notes-encrypted = { $count ->
    *[other] { $count }件のノートに、Evernoteが暗号化して保持しているテキストが含まれています。そのテキストは除外しました。

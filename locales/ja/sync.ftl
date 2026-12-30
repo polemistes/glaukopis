@@ -51,7 +51,7 @@ sync-stop-title = このデバイスでの同期をやめますか？
 sync-stop-message = このデバイスにあるものは、そのままここに残ります。ほかのデバイスで書いたものはここに届かなくなり、ここで書いたものもほかのデバイスに送られなくなります。
 sync-stop-message-alone = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-inbox = インボックスはここにそのまま残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。ほかの文書、文献、ファイルはこのデバイスにありません：サーバーに保存されているそれらは削除されます。
+sync-stop-message-alone-inbox = インボックスはここにそのまま残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。ほかの文書、文献、ファイルはこのデバイスになく、サーバーに保存されている分は削除されます。
 sync-stop-confirm = 同期をやめる
 sync-stop-failed = 同期をやめられませんでした
 

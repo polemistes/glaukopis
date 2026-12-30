@@ -62,7 +62,7 @@ documents-found-made = { $count ->
    *[other] 引用が{ $count }件見つかりました。すべて文献管理ソフトで作られたものです。
 }
 documents-found-some-made = 引用が{ $count }件見つかりました。そのうち{ $made }件は文献管理ソフトで作られたものです。
-documents-at-once = Zoteroの引用のうち、手元の文献にある作品のものを変換する
+documents-at-once = 手元の文献にある作品のZoteroの引用を変換する
 documents-go-through-element = ファイルを取り込むときに引用を順に確認する
 documents-go-through-project = 文書を作るときに引用を順に確認する
 

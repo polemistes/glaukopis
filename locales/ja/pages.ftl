@@ -62,7 +62,7 @@ pages-font-letters = 「{ $font }」に{ $letters }がありません：{ $other
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = { $script }用のフォント
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
-pages-font-restricted = 「{ $font }」の作者は、このフォントを配布不可としています。この文書に保存すると、文書を受け取る人全員にフォントのファイルが渡ります。配布の許可を得ている場合もあります。
+pages-font-restricted = 「{ $font }」の作者は、このフォントを配布不可としています。この文書に保存すると、文書を受け取る人全員にフォントのファイルが渡ります。配布の許可を得ているなら、保存してもかまいません。
 # The same, where the writer said that the document is to keep it all the same.
 pages-font-restricted-kept = 「{ $font }」の作者は、このフォントを配布不可としています：指示のとおり、この文書に保存しています
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
@@ -75,7 +75,7 @@ pages-font-server = 「{ $font }」は{ $size } MBですが、{ $host }は{ $mos
 pages-font-keep = 保存する
 pages-font-leave-out = 保存しない
 pages-works-gone = { $count ->
-   *[other] 引用されている{ $count }件の作品が、ライブラリの文献にも文書にも見つかりませんでした。
+   *[other] 引用されている作品{ $count }件が、手元の文献にも文書にも見つかりませんでした。
 }
 
 ## What is taken of a page by clicking it. The panel beside the pages has the way in
@@ -138,7 +138,7 @@ pages-made-contents = 目次の項目
 pages-made-figure = 一覧の図
 pages-made-table = 一覧の表
 # a book or an article as it stands in the bibliography;
-pages-made-work = 参考文献の作品
+pages-made-work = 参考文献の項目
 # and the lines of the title page, and what else is made of the details of the document.
 pages-made-title = タイトル
 pages-made-subtitle = サブタイトル
@@ -226,7 +226,7 @@ pages-new-texts-unsaid = 未選択
 # In the window that asks for it: an element that is made for them, whose name can be written over. The name that it has from the start is after that.
 pages-new-texts-new = 新しい要素
 pages-new-texts-name = 新しい要素の名前
-pages-loose-elements = ばらの要素
+pages-loose-elements = 本文外の要素
 # To put a box in the middle of its page.
 pages-centre = ページの中央に置く
     .also = 中央, 横, 縦, 揃え
@@ -497,7 +497,7 @@ pages-all-not-found = 見つかりません
 # Over the pages of the document that were laid out by hand, one by one.
 pages-all-laid = 手で割り付けたページ
 # Over the pages after those laid by hand, on which what has no box yet stands as ordinary text.
-pages-all-rest = まだ割り付けていないもの
+pages-all-rest = 未割り付け
 # Beside "Laid by hand": which pages they are.
 pages-all-page = { $page }ページ
 pages-all-from-to = { $first }～{ $last }ページ
@@ -591,7 +591,7 @@ pages-told-smaller-text = テキストを小さくする
 # Leaves what is told as it is: the words go, and the mark stays.
 pages-told-leave = 閉じる
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
-pages-told-heading = 見出し「{ $name }」が取り残され、そのテキストは次のページにあります。
+pages-told-heading = 見出し「{ $name }」だけがページの末尾に残り、その本文は次のページにあります。
 # The same, of a paragraph that is to stand with the next and is no heading.
 pages-told-with-next = これは次に続くものと分離しない指定ですが、続くものが次のページにあり、取り残されています。
 pages-told-foot = この段落は、ページの末尾に残る行が少なすぎます。残りは次のページにあります。
@@ -608,9 +608,9 @@ pages-told-past = { $what ->
    *[text] このテキストは
 }どのページにも収まらず、ページの下端からはみ出しています。
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = 横向きにしたこの表は、見出し行と最初の行の高さがページの幅を超え、ページの横からはみ出しています。
+pages-told-past-turned = 横向きにしたこの表は、見出し行と最初の行の高さがページの幅を超え、ページの横にはみ出しています。
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = この数式はボックスより幅が広く、横からはみ出しています。
+pages-told-past-wide = この数式はボックスより幅が広く、横にはみ出しています。
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = { $page }ページの画像が、折り目を越えてこのテキストに重なっています。
 # The ways to mend what no longer fits.

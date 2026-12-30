@@ -15,16 +15,16 @@ checklist-keywords = { $count ->
    *[other] キーワードは{ $count }個です。文書種別の上限は{ $limit }個です。
 }
 checklist-unplaced = { $count ->
-   *[other] 文書種別は表紙を作りません。表紙の部分である要素{ $count }個は印刷されません。
+   *[other] この文書種別では表紙が作られません。表紙の部分である要素{ $count }個は印刷されません。
 }
 
 ## What the type asks of the front page.
 
-checklist-anonymous = 文書種別は匿名の文書を求めています。文書のプロパティの「詳細」で「匿名にする」をオンにしてください。
+checklist-anonymous = この文書種別では、文書を匿名にする必要があります。文書のプロパティの「詳細」で「匿名にする」をオンにしてください。
 
 ## The order of the tree: what is said of the parts, and never mended.
 
 # Works are cited in the text, and no element that is the part Bibliography stands under the document.
-checklist-no-bibliography = 作品が引用されていますが、文書に参考文献がありません。「挿入」から入れてください。
+checklist-no-bibliography = 引用があるのに、文書に「参考文献」がありません。「挿入」から入れてください。
 # The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = この文書種別の部分は、次の順です：{ $parts }。

@@ -42,7 +42,7 @@ files-take-in-failed = ファイルを収められませんでした
 ## Empty, searched and filtered.
 
 files-empty = ファイルはまだありません
-files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルも保管され、フォルダーはその中のフォルダーを保ちます。
+files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルも保管できます。フォルダーは、中のフォルダーごと追加されます。
 files-folder-empty = このフォルダーには何もありません
 files-folder-empty-text = ここにファイルをドロップするか、別のフォルダーからドラッグしてください。
 files-search = ファイルを検索
@@ -235,13 +235,13 @@ files-unassigned-hide = 隠す
 files-going-title = ファイルを文献に割り当てる
 files-going-subtitle = { $count }個のファイル
 files-going-finding = { $count ->
-    [1] ファイルが何かを調べています…
-   *[other] { $count }個のファイルが何かを調べています…
+    [1] ファイルを調べています…
+   *[other] { $count }個のファイルを調べています…
 }
 files-going-progress = { $count }個中{ $done }個：{ $name }
-files-going-finding-hint = 各ファイルから識別子とタイトルを読み、名前を読み、最初のページを手元の文献と照らし合わせます。わかったことは、アプリケーションを開いているあいだ保持されます。
+files-going-finding-hint = 各ファイルの中の識別子とタイトル、それにファイルの名前を調べ、最初のページを手元の文献と照らし合わせます。わかったことは、アプリケーションを開いているあいだ保持されます。
 files-going-stop = 中止
-files-going-failed = ファイルが何かを調べられませんでした
+files-going-failed = ファイルを調べられませんでした
 files-going-all-certain = 確実に見つかったもの（{ $count }個）：
 files-going-all-probable = 推定で見つかったもの（{ $count }個）：
 files-going-all-new = サービスから得た新しいもの（{ $count }個）：
@@ -348,8 +348,8 @@ files-open-with-system = システムの既定
 files-add-images = 画像を追加…
 # After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
-    [1] 「{ $name }」をファイルに収めました
-   *[other] 画像{ $count }枚をファイルに収めました
+    [1] 「{ $name }」を「ファイル」に入れました
+   *[other] 画像{ $count }枚を「ファイル」に入れました
 }
 
 # One place for files, the view (ADR 0070).

@@ -8,7 +8,7 @@
 adjust-find-clear = クリア
 adjust-find-none = 見つかりません
 # A dot at the name of a group in which the writer has said something.
-adjust-said-here = ここで変更
+adjust-said-here = ここで変更済み
 adjust-less = 減らす
 adjust-more = 増やす
 adjust-on = オン
@@ -23,7 +23,7 @@ adjust-idle = ここでは効果なし
 adjust-dots = { $count } dpi
 # Of a group, what it is set to: how far in the first line begins; and of how many lines something
 # is.
-adjust-first-line-told = 1行目{ $length }
+adjust-first-line-told = 1行目：{ $length }
 adjust-lines-told = { $count ->
    *[other] { $count }行
 }
@@ -131,8 +131,8 @@ adjust-forms = その他の字形
     .also = デザインのセット, 異体字, スワッシュ, OpenType
 adjust-tracking = 字間
     .also = トラッキング, 字送り, レタースペーシング
-adjust-raise = 上付き
-    .also = 下付き, ベースラインシフト, 上げ, 下げ
+adjust-raise = ベースラインシフト
+    .also = 上付き, 下付き, 上げ, 下げ
 adjust-underline = 下線
     .also = アンダーライン
 adjust-strike = 取り消し線
@@ -167,7 +167,7 @@ adjust-shortest-last = 最終行の最短の長さ
     .also = 泣き別れ, ウィドウ
 adjust-hang = 約物のぶら下げ
     .also = ぶら下がり, オプティカルマージン
-adjust-hyphenate = ハイフンで分割する
+adjust-hyphenate = ハイフンで分割
     .also = ハイフネーション, 単語の分割
 adjust-hyphen-shortest = 最短の単語
 adjust-hyphen-before = ハイフンの前の文字数
@@ -223,7 +223,7 @@ adjust-break-under = 改ページの前
 adjust-break-over = 改ページの後
     .also = 続き, 前ページから, (CONT'D)
 # The style that those words are set in.
-adjust-break-style = その語句のスタイル
+adjust-break-style = その文言のスタイル
 # So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
 adjust-more-lines = 行の増減
     .also = 1行増やす, 1行減らす, 追い込み, 追い出し
@@ -399,7 +399,7 @@ adjust-hung-width = 幅
 adjust-hung-height = 高さ
     .also = 切り抜き
 # How much of the width of the text it takes.
-adjust-wide = 本文の幅に対して
+adjust-wide = 本文の幅に対する割合
     .also = 全幅
 adjust-stands = 揃え
     .also = 配置, 左, 右, 中央
@@ -441,7 +441,7 @@ adjust-caption-at = キャプション
 adjust-caption-under = 下
 adjust-caption-over = 上
 adjust-caption-beside = 横
-adjust-caption-on = 画像の上に重ねる
+adjust-caption-on = 重ねる
 adjust-caption-room = キャプションとの間隔
 # The room between several that stand beside each other.
 adjust-apart = 並んだものの間隔
@@ -511,8 +511,8 @@ adjust-single = 単ページ
     .also = 見開き, 対向ページ
 adjust-first-left = 最初のページ
     .also = 左, 右, 開始
-adjust-bound-right = 背
-    .also = 綴じ, 左綴じ, 右綴じ, 左開き, 右開き
+adjust-bound-right = 綴じ側
+    .also = 背, 綴じ方向, 左綴じ, 右綴じ, 左開き, 右開き
 # The parts of a page between its edges and where it is folded, each with its width, from the inner edge.
 adjust-panels = 面
     .also = 折り, リーフレット, 三つ折り, 観音折り, 表紙, 背
@@ -531,7 +531,7 @@ adjust-panel-is-spine = 背にする
 adjust-panel-remove = 面を外す
 adjust-panel-add = 面を追加
 # Under the panels: the page is as wide as they are together.
-adjust-panels-page-width = ページの幅{ $length }
+adjust-panels-page-width = ページの幅：{ $length }
 
 ## A box on a page, and its columns.
 
@@ -572,7 +572,7 @@ adjust-by-line = 属する行
     .also = 並行, 対訳
 adjust-fit = 収め方
     .also = 切り抜き, 塗りつぶし
-adjust-fit-fill = ボックスを満たす
+adjust-fit-fill = ボックスいっぱいに
 adjust-fit-whole = 全体を見せる
 adjust-stands-in-box = 縦方向の揃え
     .also = 垂直方向の配置, 上揃え, 下揃え
@@ -599,10 +599,10 @@ adjust-as-content = テキストの高さに合わせる
 # The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
 adjust-continued-on = 続きのページを示す
 # What that line says, in a field under the switch: words with the number of the page in them.
-adjust-continued-on-says = 語句
+adjust-continued-on-says = 文言
     .also = 続きのページ, 次ページへ
 adjust-continued-from = 前のページを示す
-adjust-continued-from-says = 語句
+adjust-continued-from-says = 文言
     .also = 前のページから, 続き
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = 縮小して収める（下限）
@@ -610,7 +610,7 @@ adjust-shrink = 縮小して収める（下限）
 adjust-fits = 縮小して収める
 adjust-box-away = 間隔
     .also = 折り返し, 回り込み, オフセット
-adjust-away-none = テキストの上に重ねる
+adjust-away-none = テキストに重ねる
 adjust-columns = 段
     .also = 段組み, 新聞
 adjust-widths = 幅
@@ -642,7 +642,7 @@ adjust-notes-title = 後注の見出し
     .also = 見出し
 # What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
 # called, in one of the numberings of the document, by the name of that.
-adjust-notes-called-by = 呼び出しに使う番号
+adjust-notes-called-by = 呼び出し番号
     .also = 行番号, 校勘注, 見出し語
 adjust-notes-called-numbers = 注番号
 adjust-notes-together = 続けて並べる
@@ -727,10 +727,10 @@ adjust-grams = { $grams } g/m²
 ## What the designs of pages are called that the picture book and the magazine bring.
 
 adjust-design-across = 見開きの画像
-adjust-design-words = 下に語句
+adjust-design-words = 下に文字
 adjust-design-picture = 画像
-adjust-design-over = 画像の上に語句
-adjust-design-spot = 画像と語句
+adjust-design-over = 画像に文字を重ねる
+adjust-design-spot = 画像と文字
 adjust-design-around = 画像のまわり
 # A page of three columns with a quotation from the text in large letters over them.
 adjust-design-quote = 抜き出し引用

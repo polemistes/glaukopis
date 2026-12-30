@@ -86,7 +86,7 @@ dials-image = 画像…
 dials-image-unnamed = 画像
 # How it fits what it is behind: it fills that and is cut, or all of it is seen.
 dials-image-fit = 収め方
-dials-image-fill = 塗りつぶす
+dials-image-fill = いっぱいに広げる
 dials-image-whole = 画像全体
 # The colours of a shading, in a row.
 dials-shade-colours = グラデーションの色
@@ -134,7 +134,7 @@ dials-form-set = デザインのセット{ $number }
 dials-form-letter = 異体字{ $number }
 dials-form-swsh = スワッシュ字形
 # Swashes where the letters beside have room for them.
-dials-form-cswh = 前後関係に応じたスワッシュ字形
+dials-form-cswh = 前後関係によるスワッシュ
 dials-form-salt = 代替の字形
 # Capitals drawn for titles in large sizes.
 dials-form-titl = タイトル用の大文字

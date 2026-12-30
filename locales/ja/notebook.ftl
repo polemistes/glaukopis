@@ -176,7 +176,7 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-picture-not-moved = { $name }をファイルに入れられませんでした
+notebook-pane-picture-not-moved = { $name }を「ファイル」に入れられませんでした
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 
@@ -322,11 +322,11 @@ notebook-edit-all-left = { $count ->
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
 
-notebook-converting-title =スニペットはインボックスになります
+notebook-converting-title = スニペットはインボックスになります
 # $count is how many snippets and stacks there are.
 notebook-converting-message = { $count ->
-    [1] 外から来るものは、これからは「インボックス」フォルダーの文書になります。スニペットにある1件を、そこに文書として作ります。
-   *[other] 外から来るものは、これからは「インボックス」フォルダーの文書になります。スニペットにある{ $count }件のスニペットとスタックを、そこに文書として作ります。スニペットは一つの文書に、スタックは中のスニペットを要素とする一つの文書になります。
+    [1] 外から来るものは、これからは「インボックス」フォルダーの文書になります。「スニペット」にある1件を、そこで文書にします。
+   *[other] 外から来るものは、これからは「インボックス」フォルダーの文書になります。「スニペット」にあるスニペットとスタック{ $count }件を、そこで文書にします。スニペットは一つの文書に、スタックは中のスニペットを要素とする一つの文書になります。
 }
 notebook-converting-not-kept = タグ、最初に入るテキスト、スニペットどうしの関連付け、キャンバス上の位置は残りません。テキスト、画像、出どころはすべて残ります。
 notebook-converting-looking = スニペットを読み込んでいます
