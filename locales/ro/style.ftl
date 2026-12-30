@@ -18,12 +18,12 @@ style-browser-placeholder = Numele unei reviste, al unei edituri sau al unui sti
 style-browser-search = Caută stiluri
 # Beside a style that has been fetched already.
 style-browser-here = Adăugat
-style-browser-fetch = Ia-l
+style-browser-fetch = Descarcă
 style-browser-none-found = Niciun stil nu are aceste cuvinte în nume.
-style-browser-about = Stilurile se iau din depozitul proiectului Citation Style Language și se păstrează alături de ale dumneavoastră. Cele pe care le aveți se pot modifica după dorințele unei edituri în editorul de stiluri.
+style-browser-about = Stilurile se descarcă din colecția proiectului Citation Style Language și se păstrează alături de ale dumneavoastră. Cele pe care le aveți se pot modifica după dorințele unei edituri în editorul de stiluri.
 style-browser-import = Importă un fișier…
 style-browser-import-title = Importă un stil de citare
-style-browser-fetch-failed = Stilul nu s-a putut lua.
+style-browser-fetch-failed = Stilul nu s-a putut descărca.
 style-browser-file-unread = Fișierul nu s-a putut citi.
 
 ## A new style, and a style kept in a document.
@@ -55,7 +55,7 @@ style-scope-bibliography = Bibliografie
 style-bundled = Stilurile care vin cu Glaukopis rămân cum sunt. Modificările dumneavoastră se salvează ca un stil propriu.
 style-delete = Șterge acest stil
 style-save-own = Salvează ca al meu
-style-saved = „{ $name }” este salvat printre stilurile dumneavoastră
+style-saved = „{ $name }” a fost salvat printre stilurile dumneavoastră
 style-read-failed = Stilul nu s-a putut citi.
 style-save-failed = Stilul nu s-a putut salva.
 style-delete-failed = Stilul nu s-a putut șterge.
@@ -261,7 +261,7 @@ style-part-name-part = { $name ->
 }
 style-part-et-al = „et al.”
 # The variables are one or more of those below: "the pages".
-style-part-label = Cuvântul dinaintea { $variables } („p.”, „ed.”)
+style-part-label = Cuvântul dinainte („p.”, „ed.”): { $variables }
 style-part-role = Cuvântul pentru rol („ed.”, „trad.”)
 style-part-substitute = Înlocuitor
 # The name is day, month or year, as CSL has them, or part.
@@ -292,8 +292,8 @@ style-or-else = { $first }, altfel { $last }
 style-if-type = lucrarea este { $types }
 style-if-has = are { $variables }
 style-if-lacks = nu are { $variables }
-style-if-numeric = { $variables } este un număr
-style-if-uncertain = { $variables } este nesigur
+style-if-numeric = este un număr: { $variables }
+style-if-uncertain = nu este sigur: { $variables }
 # The places are pages, chapters, verses and the like; see style-locator.
 style-if-locator = locul citat este { $locators }
 style-if-disambiguate = altfel s-ar confunda cu alta
@@ -487,8 +487,8 @@ style-variable-ISSN = ISSN-ul
     .bare = ISSN
 style-variable-PMID = PMID-ul
     .bare = PMID
-style-variable-genre = felul lucrării
-    .bare = felul lucrării
+style-variable-genre = genul lucrării
+    .bare = genul lucrării
 style-variable-medium = mediul
     .bare = mediu
 style-variable-note = nota

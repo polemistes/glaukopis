@@ -26,7 +26,7 @@ editor-direction = Indicație scenică
 ## run); its menu says what is said of them.
 editor-run-select = Selectează aceste paragrafe
 editor-run-to-text = Fă din ele text
-editor-attribution = Atribuire
+editor-attribution = Sursa citatului
 editor-epigraph = Motto
 editor-headword = Cuvânt-titlu
 editor-gloss = Glosă

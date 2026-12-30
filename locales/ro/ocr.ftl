@@ -7,10 +7,14 @@
 ocr-filter = PDF-uri și imagini
 ocr-no-tesseract = Tesseract, care citește textul din imagini, nu este instalat sau nu a putut fi găsit. Instalați-l cu gestionarul de pachete al sistemului, cu datele limbilor pe care le citiți (pe Arch: tesseract și tesseract-data-eng, tesseract-data-ron și așa mai departe), sau spuneți în setări unde este.
 ocr-failed = Textul nu s-a putut citi.
-ocr-looking = Se privește { $file }…
+ocr-looking = Se examinează { $file }…
 ocr-about-picture = Textul se citește din imagine.
 # Where the pages of a PDF are pictures of too few dots to the inch to be read well.
-ocr-low-resolution = Paginile sunt imagini cu { $dpi } puncte pe inch: prea puține ca literele lor să se citească bine, orice s-ar alege.
+ocr-low-resolution = Paginile sunt imagini cu { $dpi ->
+    [one] { $dpi } punct
+    [few] { $dpi } puncte
+   *[other] { $dpi } de puncte
+} pe inch: prea puține ca literele lor să se citească bine, orice s-ar alege.
 ocr-low-resolution-text = O nouă citire nu va îmbunătăți textul pe care îl are PDF-ul.
 
 ocr-trying = Se citește pagina { $page }…
@@ -142,7 +146,7 @@ ocr-searchable-readable-done = { $count ->
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Păstrează forma paginilor
-ocr-shape-hint = Titluri, rânduri păstrate ca rânduri, numere pe margine, iar colontitlurile lăsate afară. Oprit, paginile devin paragrafe simple.
+ocr-shape-hint = Titluri, rânduri păstrate ca rânduri, numere pe margine, iar colontitlurile omise. Oprit, paginile devin paragrafe simple.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Elemente
 ocr-structure-headings = După titlurile lui
@@ -183,8 +187,8 @@ ocr-styles-often = { $count ->
     [few] { $pages } pagini
    *[other] { $pages } de pagini
 }
-ocr-styles-own = Un fel propriu…
-ocr-styles-own-name = Numele felului
+ocr-styles-own = Un tip propriu…
+ocr-styles-own-name = Numele tipului
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.
 ocr-style-guess = { $kept ->
     [yes] rânduri păstrate { $look }
@@ -246,7 +250,7 @@ ocr-settings-said-no-language = Engleză (implicit)
 ocr-settings-said-contrast = Alb-negru
 # How large the picture of the page is shown: the whole page in the pane, or its own size, or twice that.
 ocr-picture-size = Mărimea imaginii
-ocr-picture-fit = Potrivită
+ocr-picture-fit = Întreagă
 ocr-picture-actual = 100 %
 ocr-picture-double = 200 %
 # The alternative text of the picture of the page in view.
@@ -273,7 +277,7 @@ ocr-tried-low-hint = Sub 80 %: încercați altă limbă, modelul Fraktur pentru 
 # The tooltip of a word Tesseract was unsure of.
 ocr-pane-unsure-word = Citit cu o siguranță de { $confidence } %
 # Said after the line over the settings, where the pages selected are read in different ways: a change holds for all of them.
-ocr-settings-scope-differ = (citite în feluri diferite)
+ocr-settings-scope-differ = (citite în moduri diferite)
 # Over the list of the page's trials, each said by the settings it was read with.
 ocr-trials = Încercată cu
 ocr-trial-confidence = { $confidence } %

@@ -9,4 +9,4 @@ closing-not-saved = Ultimele modificări nu s-au putut salva, iar fereastra a fo
 
 # Said in place of the window where the system's web view, with which the window is drawn, lacks what Glaukopis needs.
 shell-web-view-too-old-title = Acest sistem este prea vechi pentru Glaukopis
-shell-web-view-too-old = Glaukopis își desenează fereastra cu componenta web a sistemului, iar cea de aici este mai veche decât are nevoie. Pe un Mac are nevoie de Safari 16.4 sau mai nou: actualizați macOS cu Actualizare software.
+shell-web-view-too-old = Glaukopis își desenează fereastra cu componenta web a sistemului, iar cea de aici este mai veche decât îi trebuie. Pe un Mac are nevoie de Safari 16.4 sau mai nou: actualizați macOS cu Actualizare software.

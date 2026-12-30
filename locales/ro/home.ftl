@@ -23,7 +23,7 @@ home-folder-rename-title = Redenumește dosarul
 home-folder-name-placeholder = Numele dosarului
 home-folder-name-missing = Dați dosarului un nume.
 home-menu-move = Mută în dosar
-home-menu-out = Afară din dosare
+home-menu-out = Scoate din dosare
 home-folder-open-at-start = Desfăcut la pornire
 home-folder-delete-title = Ștergeți dosarul „{ $name }”?
 home-folder-delete-message = Dosarele și documentele din el se păstrează: urcă acolo unde era dosarul.
@@ -111,7 +111,7 @@ home-deleted-projects = { $count ->
 ## The menu of a document
 
 home-menu-rename = Redenumește…
-home-menu-duplicate = Dublează…
+home-menu-duplicate = Duplică…
 home-menu-history = Versiuni anterioare…
 home-menu-save-file = Exportă ca fișier…
 home-menu-save-org = Exportă ca Org…
@@ -119,12 +119,12 @@ home-menu-save-org = Exportă ca Org…
 ## Naming a document
 
 home-rename-title = Redenumește documentul
-home-duplicate-title = Dublează documentul
+home-duplicate-title = Duplică documentul
 home-name = Nume
 home-name-placeholder = Nume
 home-name-missing = Dați documentului un nume.
 home-create = Creează
-home-duplicate = Dublează
+home-duplicate = Duplică
 # The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, copie
 home-failed = Nu a mers.
@@ -149,15 +149,15 @@ home-deleted-ago = Șters { $ago }
 home-restore = Readu
 home-restored = „{ $name }” este din nou printre documente
 home-restore-failed = Documentul nu s-a putut readuce
-home-purge = Scoate pentru totdeauna
-home-purge-title = Scoateți „{ $name }” pentru totdeauna?
+home-purge = Șterge definitiv
+home-purge-title = Ștergeți definitiv „{ $name }”?
 home-purge-message = Ce cuprinde documentul nu mai poate fi readus după aceasta. Referințele dumneavoastră nu sunt atinse.
-home-purge-failed = Documentul nu s-a putut scoate
+home-purge-failed = Documentul nu s-a putut șterge definitiv
 
 ## Earlier versions of a document
 
 home-history-title = Versiuni anterioare
-home-history-about = Ale lui „{ $name }”. O versiune se deschide ca document de sine stătător; acesta rămâne cum este.
+home-history-about = Ale documentului „{ $name }”. O versiune se deschide ca document de sine stătător; acesta rămâne cum este.
 home-history-none = Nu s-a păstrat încă niciuna. O versiune se păstrează din când în când în timp ce lucrați: des pentru ce este recent, mai rar pentru ce este vechi.
 home-history-open = Deschide o copie
 # The name of the document an earlier version is opened as; "day" is the day it was kept.
@@ -230,7 +230,7 @@ home-org-loose = { $count ->
 home-org-save-title = Alegeți dosarul în care să se exporte documentul ca Org
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = Înlocuiți { $files }?
-home-org-replace-message = Dosarul are deja așa ceva, și se va pierde.
+home-org-replace-message = Există deja în dosar, iar ce este acolo se va pierde.
 home-org-replace = Înlocuiește
 home-org-saved = „{ $name }” a fost exportat ca Org
 home-org-save-failed = Documentul nu s-a putut exporta ca Org
@@ -239,7 +239,7 @@ home-org-save-failed = Documentul nu s-a putut exporta ca Org
 home-redo = Refă acțiunea
 # What was undone, as the message of the change said it.
 home-undone = Anulat: { $what }
-home-undo-failed = Asta nu s-a putut anula
+home-undo-failed = Acțiunea nu s-a putut anula
 
 ## What a change of the home says, with a way back
 home-renamed = „{ $old }” se numește acum „{ $name }”
@@ -300,9 +300,9 @@ home-mindmap-saved = „{ $name }” a fost exportat ca hartă mentală
 home-mindmap-save-failed = Documentul nu s-a putut exporta ca hartă mentală
 home-mindmap-not-a-map = „{ $name }” nu este o hartă mentală Freeplane, FreeMind sau XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = Ceva din ce cuprinde harta mentală nu are loc într-un document și a fost lăsat afară:
+home-mindmap-left-out = O parte din ce cuprinde harta mentală nu are loc într-un document și a fost omisă:
 # Said over the lines below, after a document was saved as a mind map.
-home-mindmap-left-out-saving = Ceva din ce cuprinde documentul nu are loc într-o hartă mentală și a fost lăsat afară:
+home-mindmap-left-out-saving = O parte din ce cuprinde documentul nu are loc într-o hartă mentală și a fost omisă:
 home-mindmap-left-out-images = { $count ->
     [one] O imagine
     [few] { $count } imagini

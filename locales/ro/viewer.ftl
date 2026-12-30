@@ -14,7 +14,7 @@ viewer-locked = Fișierul cere o parolă și nu se poate arăta.
 viewer-not-shown = Acest tip de fișier nu se poate arăta aici: deschideți-l în alt program.
 viewer-loading = Se deschide fișierul…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = Potrivește în vedere
+viewer-fit-image = Toată imaginea
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, în procente
 viewer-zoom-choose = Alege zoomul
@@ -122,7 +122,7 @@ viewer-edit-cut-more = Mai mult
 viewer-edit-keep-split = Păstrează ca două fișiere
 # Where the image split is the picture of an element, which the two take the place of, each an element.
 viewer-edit-keep-split-in-place = Păstrează ca două imagini
-viewer-edit-split-kept = Imaginea este împărțită în două fișiere
+viewer-edit-split-kept = Imaginea a fost împărțită în două fișiere
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
 viewer-edit-straighten = Îndreaptă

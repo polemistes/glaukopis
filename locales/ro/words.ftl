@@ -3,7 +3,7 @@
 # settings of languages, and over such a document. See locales/README.md.
 
 words-title = Fă un document de traducere cu cuvintele lui Glaukopis
-words-hint = Pentru traducătorii interfeței lui Glaukopis. Oricine poate folosi aceasta și ca să schimbe cuvintele interfeței, în limba aleasă, în propria instalare a lui Glaukopis.
+words-hint = Pentru traducătorii interfeței lui Glaukopis. Se poate folosi și ca să schimbați cuvintele interfeței, în limba pe care o alegeți, numai în propria instalare a lui Glaukopis.
 words-language = Limbă
 words-make = Fă documentul
 words-making = Se face…
@@ -43,7 +43,7 @@ words-refused-fluent = nu este Fluent bun: { $detail }
 words-refused-variables = variabilele lui nu sunt cele ale textului englezesc: { $detail }
 words-refused-reference = se referă la { $detail }, la care textul englezesc nu se referă
 words-refused-plurals = formele lui de plural nu sunt cele ale limbii: { $detail }
-words-refused-missing = engleza nu are un asemenea mesaj, sau textul mesajului nu a fost scris
+words-refused-missing = în engleză nu există un asemenea mesaj, sau textul mesajului nu a fost scris
 words-refused-file = fișierul { $detail } nu s-ar mai putea citi după aceea
 
 # Putting the changed words to use at once, without a new version of

@@ -202,7 +202,7 @@ library-import-counts = { $add } de adăugat{ $merge ->
        *[other] , { $merge } de completat
     }{ $skip ->
         [0] {""}
-       *[other] , { $skip } lăsate afară
+       *[other] , { $skip } omise
     }
 library-import-failed = Importul a eșuat.
 
@@ -382,8 +382,8 @@ library-map-name = Nume
 library-map-name-hint = Numele elementului din vârf și al unui document nou făcut pentru el.
 library-map-into = În documentul
 library-map-new-project = Un document nou, numit după el
-library-map-what-library = Colecțiile devin elemente, îmbucate cum sunt, și fiecare referință un element sub colecția ei, al cărui text este o citare a ei. Referințele din nicio colecție stau în vârf.
-library-map-what-collection = Colecțiile dinăuntrul ei devin elemente, îmbucate cum sunt, și fiecare referință un element sub colecția ei, al cărui text este o citare a ei.
+library-map-what-library = Colecțiile devin elemente, una în alta, cum sunt, și fiecare referință un element sub colecția ei, al cărui text este o citare a ei. Referințele din nicio colecție stau în vârf.
+library-map-what-collection = Colecțiile dinăuntrul ei devin elemente, una în alta, cum sunt, și fiecare referință un element sub colecția ei, al cărui text este o citare a ei.
 # What they are made of, under the number of them.
 library-map-collections = { $count ->
     [one] Colecție
@@ -552,7 +552,7 @@ library-pane-unassign = Scoate de la această referință
 library-pane-unassign-title = Scoateți „{ $name }” de la această referință?
 library-pane-unassign-message = Rămâne printre fișierele dumneavoastră, unde poate fi găsit și dat altei referințe. Se șterge numai de acolo.
 library-pane-leave-collection = Scoate din { $name }
-library-pane-duplicate = Dublează
+library-pane-duplicate = Duplică
 library-pane-edit-source = Modifică sursa…
 library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = Sursa nu s-a putut arăta
@@ -591,7 +591,7 @@ library-lookup-unknown = Nu se știe nimic despre acest { $kind ->
 library-notes = Note
 library-notes-yours = Notele dumneavoastră
 library-notes-on-work = Notele dumneavoastră despre această lucrare
-library-notes-read = Citiți notele dumneavoastră
+library-notes-read = Citește notele dumneavoastră
 library-notes-write = Scrie o notă
 library-notes-write-on-work = Scrie o notă despre această lucrare
 library-notes-not-in-library = O referință pe care nu o aveți

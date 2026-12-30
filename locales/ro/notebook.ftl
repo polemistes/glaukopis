@@ -28,7 +28,7 @@ notebook-file-open-named = Deschide { $name }
 notebook-file-not-here = Fișierul nu este pe acest dispozitiv
 
 # Files that could not be taken in as snippets, said in one message.
-notebook-files-not-taken = Unele fișiere nu s-au putut lua
+notebook-files-not-taken = Unele fișiere nu s-au putut prelua
 
 # Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
 notebook-from-file-not-added = Nu s-a putut adăuga la Primite
@@ -72,7 +72,7 @@ notebook-about-app = Aplicație
 notebook-about-window = Fereastră
 # The title of such a window, and the program it is a window of, in brackets.
 notebook-about-window-of = { $title } ({ $program })
-notebook-about-camera = Cameră
+notebook-about-camera = Aparat foto
 # Of an image: its width and height in pixels.
 notebook-about-pixels = Mărime
 # Of a photograph: which way the camera was held.
@@ -105,9 +105,9 @@ notebook-reading = { $count ->
 }
 notebook-reading-stop = Oprește
 notebook-read-done = { $count ->
-    [one] Textul imaginii este citit
-    [few] Textul a { $count } imagini este citit
-   *[other] Textul a { $count } de imagini este citit
+    [one] Textul imaginii a fost citit
+    [few] Textul din { $count } imagini a fost citit
+   *[other] Textul din { $count } de imagini a fost citit
 }
 notebook-read-failed = Textul din { $name } nu s-a putut citi
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
@@ -279,10 +279,10 @@ notebook-pages-failed = Din paginile fișierului „{ $name }” nu s-a putut fa
 # In the menu of an image snippet and above its image: opens the image in the editor of images.
 notebook-edit-image = Modifică
 # The message when the edited image has taken the place of the snippet's image, with Undo.
-notebook-image-edited = Imaginea este modificată
+notebook-image-edited = Imaginea a fost modificată
 
 # An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
-notebook-image-split = Imaginea este împărțită în două
+notebook-image-split = Imaginea a fost împărțită în două
 
 # The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
 # In the menu of a stack and of image snippets selected.
@@ -337,14 +337,14 @@ notebook-split-pages-straighten = Îndreaptă fiecare pagină
 notebook-edit-all-working = Se modifică imaginile din „{ $name }”, imaginea { $done } din { $count }
 notebook-edit-all-failed = Imaginile din „{ $name }” nu s-au putut modifica
 notebook-edit-all-done = { $count ->
-    [one] O imagine este modificată
-    [few] { $count } imagini sunt modificate
-   *[other] { $count } de imagini sunt modificate
+    [one] O imagine a fost modificată
+    [few] { $count } imagini au fost modificate
+   *[other] { $count } de imagini au fost modificate
 }
 notebook-edit-all-left = { $count ->
-    [one] O imagine nu s-a putut modifica și este cum era.
-    [few] { $count } imagini nu s-au putut modifica și sunt cum erau.
-   *[other] { $count } de imagini nu s-au putut modifica și sunt cum erau.
+    [one] O imagine nu s-a putut modifica și a rămas cum era.
+    [few] { $count } imagini nu s-au putut modifica și au rămas cum erau.
+   *[other] { $count } de imagini nu s-au putut modifica și au rămas cum erau.
 }
 
 ## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
@@ -359,7 +359,7 @@ notebook-converting-message = { $count ->
 notebook-converting-not-kept = Etichetele lor, textele de început, asocierile dintre fragmente și locul lor pe suprafață nu se păstrează. Fiecare text, imagine și sursă se păstrează.
 notebook-converting-looking = Se citesc Fragmentele
 notebook-converting-waiting = Se așteaptă celelalte calculatoare ale dumneavoastră, ca nimic să nu fie convertit de două ori
-notebook-converting-go-on = Convertește fără să aștepți
+notebook-converting-go-on = Convertește fără așteptare
 notebook-converting-going = Se convertesc Fragmentele: { $done } din { $count }
 # Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
 notebook-converting-failed-title = { $count ->

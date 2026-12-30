@@ -10,7 +10,7 @@ timeline-dates-hint = Ani, cu BC unde este nevoie, scriși așa cum îi citește
 timeline-unit = Numele unității
 timeline-units-hint = Timpurile sunt numere de unități: Anul 12, Ziua 3, sau doar 12. Pot fi negative.
 timeline-lanes = Benzi
-timeline-lanes-given = Fiecare copil al elementului afișat este o bandă, până alegeți. O bandă cuprinde ce este așezat în ramura ei; așezarea ei proprie, dacă are una, este întinderea benzii.
+timeline-lanes-given = Fiecare copil al elementului afișat este o bandă, până când alegeți altceva. O bandă cuprinde ce este așezat în ramura ei; așezarea ei proprie, dacă are una, este întinderea benzii.
 timeline-lanes-chosen = Benzile pe care le-ați ales, în ordinea textului.
 timeline-lanes-reset = Din nou fiecare copil al elementului afișat
 timeline-one-lane = O bandă
@@ -21,7 +21,7 @@ timeline-each-child = { $count ->
 }
 timeline-no-branches = Elementul afișat nu are încă nimic sub el.
 timeline-lanes-by-kind = Benzi după etichetă
-timeline-lanes-by-kind-hint = Fiecare element cu aceeași etichetă o bandă a lui: fiecare personaj, fiecare loc.
+timeline-lanes-by-kind-hint = Câte o bandă proprie pentru fiecare element cu aceeași etichetă: fiecare personaj, fiecare loc.
 timeline-each-of-kind = Fiecare o bandă
 timeline-chronology = Adaugă o cronologie la document
 timeline-chronology-title = Cronologie
@@ -75,7 +75,7 @@ when-month-of = { $year }, luna { $month }
 # $name is the name of the element it is placed by.
 when-said-after-name = după { $name }
 when-said-before-name = înainte de { $name }
-when-said-during-name = în timpul { $name }
+when-said-during-name = în timp ce are loc { $name }
 when-said-to = până la
 when-said-approx = c.
 

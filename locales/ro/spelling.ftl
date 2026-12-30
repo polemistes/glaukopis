@@ -47,7 +47,7 @@ spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Un cuvânt de adăugat
 spelling-add-word-here = Adaugă
 spelling-remove-word = Scoate „{ $word }”
-spelling-settings-failed = Dicționarele nu s-au putut înșira
+spelling-settings-failed = Lista dicționarelor nu s-a putut face
 spelling-remove-failed = Cuvântul nu s-a putut scoate
 # $language is the name of a language: German. $reason is why, as the log has it.
 spelling-dictionary-failed = Dicționarul pentru { $language } nu s-a putut citi: { $reason }

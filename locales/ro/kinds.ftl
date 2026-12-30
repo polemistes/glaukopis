@@ -27,7 +27,7 @@ kinds-colour-slate = Ardezie
 kinds-colour-plum = Prună
 kinds-template = Text de început
 kinds-template-hint = Un element fără text căruia i se dă această etichetă începe cu aceste rânduri, câte un paragraf fiecare.
-kinds-begins = Fel de paragraf
+kinds-begins = Tip de paragraf
 kinds-create = Creează
 kinds-elements = { $count ->
     [one] { $count } element

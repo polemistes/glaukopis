@@ -23,7 +23,7 @@ history-began = Istoricul începe
 # The time a session began and ended.
 history-span = { $from } – { $to }
 # Older history that was merged, so that moments within it are gone.
-history-merged = păstrat mai puțin fin
+history-merged = păstrat mai puțin amănunțit
 history-added = { $count ->
     [one] +1 caracter
     [few] +{ $count } caractere

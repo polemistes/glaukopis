@@ -58,7 +58,7 @@ keys-redo = Refă acțiunea
 keys-redo-y = Refă acțiunea
 keys-review-next = Modificarea următoare
 keys-review-previous = Modificarea precedentă
-keys-review-accept = Primește modificarea
+keys-review-accept = Acceptă modificarea
 keys-review-reject = Respinge modificarea
 keys-tree-new = Un element nou după acesta; într-un text, paragraful sau selecția devine element; în listă, un document nou
 keys-tree-new-under = Un element nou sub acesta, primul; într-un text, paragraful sau selecția devine element; în listă, un dosar nou
@@ -135,7 +135,7 @@ keys-writing-hard-space = Spațiu neseparator
 keys-writing-tab = Tabulator
 
 ## The settings in plain words, stage 4: the keys of the kinds
-keys-writing-kind = Fel de paragraf după număr
+keys-writing-kind = Tip de paragraf după număr
 
 ## A file shown in a side of the window (2026-10-26).
 

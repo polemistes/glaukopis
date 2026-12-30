@@ -51,7 +51,7 @@ core-export-reading-made = la citirea fișierului făcut
 
 # What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
 core-export-made-kept-citations = Citările se păstrează cum au fost scrise, iar bibliografia elementului { $name } este lăsată în seama programului care le așază.
-core-export-made-biblatex-within = BibLaTeX nu poate începe citările de la capăt sub { $name }, care are bibliografii sub el: bibliografia lui înșiră ce se citează sub el, numerotat ca tot documentul.
+core-export-made-biblatex-within = BibLaTeX nu poate începe citările de la capăt sub { $name }, care are bibliografii sub el: bibliografia lui cuprinde ce se citează sub el, numerotat ca în tot documentul.
 # What stands for that name, where the element has none.
 core-export-element-unnamed = un element fără nume
 

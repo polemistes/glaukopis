@@ -49,7 +49,7 @@ numberings-name = Nume
 # The element that has it: it holds for that and all that is under it.
 numberings-belongs = Aparține de
 # Which of them are counted.
-numberings-kinds = Feluri de paragraf
+numberings-kinds = Tipuri de paragraf
 # Among the kinds of paragraph: the names of elements.
 numberings-headings = Titluri
 # Among the kinds of paragraph: what stands in tables.

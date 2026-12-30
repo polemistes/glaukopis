@@ -44,7 +44,7 @@ phone-photographs-not-kept = Se păstrează numai fotografia micșorată, nu și
 phone-new-snippet = Fragment nou
 # Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Imagine sau fișier
-phone-file-not-collected = Fișierul nu a fost luat
+phone-file-not-collected = Fișierul nu a fost preluat
 # Said where a text written could not be made a document; what went wrong follows.
 phone-text-not-made = Din text nu s-a făcut un document
 # Said where what was collected could not be made a document; what went wrong follows.

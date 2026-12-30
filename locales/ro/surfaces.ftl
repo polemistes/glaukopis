@@ -28,7 +28,7 @@ surfaces-restored = „{ $name }” este din nou printre suprafețe
 surfaces-restore-failed = Suprafața nu s-a putut readuce
 surfaces-not-in-trash = Suprafața nu mai este în coș.
 surfaces-purge-message = Ce stă pe suprafață nu mai poate fi readus după aceasta.
-surfaces-purge-failed = Suprafața nu s-a putut scoate
+surfaces-purge-failed = Suprafața nu s-a putut șterge definitiv
 
 ## Showing a surface
 

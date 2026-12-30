@@ -28,7 +28,7 @@ project-shaping-looking = Se cercetează documentele
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Se convertesc documentele: { $done } din { $count }
 # Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
-project-shaping-waiting = Se așteaptă celelalte calculatoare ale dumneavoastră, ca nimic din ce au trimis să nu fie lăsat afară
+project-shaping-waiting = Se așteaptă celelalte calculatoare ale dumneavoastră, ca nimic din ce au trimis să nu fie omis
 # Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
 project-shaping-failed-title = { $count ->
     [one] Un document nu s-a putut converti
@@ -41,7 +41,7 @@ project-shaping-failed-message = { $count ->
    *[other] Se păstrează cum erau, și fiecare se încearcă din nou când este deschis.
 }
 project-shaping-go-on = Mergi mai departe
-project-fetching = Se ia documentul
+project-fetching = Se descarcă documentul
 project-fetching-on-the-way = Este pe drum de la server.
 project-not-saved = Nesalvat
 # Said where a document that is shown no longer cannot be written to the disk.
@@ -72,8 +72,8 @@ project-between-references = Între panouri și panoul documentului
 project-unshared = Documentul nu mai este partajat
 project-unshared-this = Acest document nu mai este partajat
 project-left-out = Nu mai sunteți printre colaboratori
-project-unshared-unfetched = Nu fusese luat, așa că nu este nimic din el pe acest calculator.
-project-unshared-not-removed = Documentul nu fusese luat și nu s-a putut scoate din lista documentelor
+project-unshared-unfetched = Nu fusese descărcat, așa că nu este nimic din el pe acest calculator.
+project-unshared-not-removed = Documentul nu fusese descărcat și nu s-a putut scoate din lista documentelor
 project-unshared-kept = Cel care l-a partajat l-a luat de pe server. Păstrați documentul așa cum este acum și puteți lucra mai departe la el pe cont propriu.
 project-left-out-kept = Păstrați documentul așa cum este acum și puteți lucra mai departe la el pe cont propriu. Ce scriu ceilalți de acum încolo nu ajunge la dumneavoastră.
 project-understood = Am înțeles
@@ -238,7 +238,7 @@ project-search-references = Caută referințe
 project-library-empty = Nicio referință încă
 project-library-empty-hint = Adăugați o referință, sau importați-le pe cele pe care le aveți.
 project-no-references = Nicio referință încă
-project-no-references-hint = Ce citați în timp ce scrieți se înșiră aici. Ca să citați, alegeți Citează deasupra textului sau tastați @.
+project-no-references-hint = Ce citați în timp ce scrieți apare aici. Ca să citați, alegeți Citează deasupra textului sau tastați @.
 project-cited-in-heading = Citată în
 project-not-cited = Nu este citată în acest document.
 project-references-drag = Trageți o referință într-un text ca să o citați acolo, sau pe un element ca să o citați la sfârșitul textului lui.
@@ -258,7 +258,7 @@ project-not-on-computer = Nu este pe acest calculator
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Fără descriere
 project-no-pictures = Nicio imagine încă
-project-no-pictures-hint = Imaginile din textele documentului se înșiră aici. Fiecare imagine dintre fișierele dumneavoastră este la Toate.
+project-no-pictures-hint = Imaginile din textele documentului apar aici. Fiecare imagine dintre fișierele dumneavoastră este la Toate.
 project-pictures-drag = Trageți o imagine într-un text ca să o puneți acolo, sau pe un element ca să o puneți la sfârșitul textului lui.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->

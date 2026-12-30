@@ -131,7 +131,7 @@ type-choice-spine-top = De sus în jos
 type-choice-spine-foot = De jos în sus
 # How large the picture on the front of a cover is: within the margins, or to
 # the edges and past them.
-type-choice-picture = Imaginea de pe față
+type-choice-picture = Imaginea de pe coperta I
 type-choice-picture-framed = Între margini
 type-choice-picture-whole = Până la marginea hârtiei
 

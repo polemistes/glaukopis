@@ -10,7 +10,7 @@ review-since-named = De la „{ $name }”
 review-since-when = De la { $when }
 # Mends a review that has gone wrong: what was accepted since the moment
 # reviewed from is forgotten, and those changes are shown again.
-review-forget-accepted = Uită ce ați primit
+review-forget-accepted = Uită ce ați acceptat
 review-own = Și modificările dumneavoastră
 review-show-org = Arată ca Org
 review-unit = Revizuiește pe
@@ -25,7 +25,7 @@ review-position = { $index } din { $count }
 review-working = Se socotesc modificările…
 review-failed = Modificările nu s-au putut socoti.
 review-nothing = Nu a mai rămas nimic de revizuit
-review-nothing-text = Fiecare modificare făcută de ceilalți de atunci a fost primită.
+review-nothing-text = Fiecare modificare făcută de ceilalți de atunci a fost acceptată.
 review-list = Modificările
 
 ## What a change is.
@@ -47,9 +47,9 @@ review-kind-object = { $what ->
     [place] Număr
    *[other] Ceva ce nu este text
 }
-review-kind-put-in = { $what } pusă
-review-kind-taken-out = { $what } scoasă
-review-kind-altered = { $what } modificată
+review-kind-put-in = Inserare: { $what }
+review-kind-taken-out = Ștergere: { $what }
+review-kind-altered = Modificare: { $what }
 review-element-added = Element adăugat
 review-element-removed = Element șters
 review-element-moved = Element mutat
@@ -84,7 +84,7 @@ review-was-under = Era sub „{ $element }”
 
 ## What is done with a change.
 
-review-accept = Primește
+review-accept = Acceptă
 review-reject = Respinge
 review-later = Mai târziu
 review-previous = Modificarea precedentă
@@ -99,7 +99,7 @@ review-versions-reading = Se citește istoricul ei…
 review-versions-none = Nu s-a întâmplat nimic între cele două capete.
 review-versions-failed = Istoricul ei nu s-a putut citi.
 review-version-by = { $who }, { $when }
-review-accept-up-to = Primește până aici
+review-accept-up-to = Acceptă până aici
 review-use-version = Folosește această versiune
 
 ## Without the history.

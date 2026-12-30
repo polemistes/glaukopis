@@ -60,7 +60,7 @@ pages-no-box = Pagina { $page }: de aici încolo textul nu are casetă, iar rest
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
 pages-font-gone = Fontul „{ $font }” nu este aici: în locul lui se folosește { $instead }
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
-pages-font-letters = „{ $font }” nu are { $letters }: sunt așezate în { $others }
+pages-font-letters = „{ $font }” nu are { $letters }: sunt tipărite cu { $others }
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = Font pentru { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
@@ -75,7 +75,7 @@ pages-font-large = „{ $font }” are { $size } MB: păstrat în acest document
 pages-font-server = „{ $font }” are { $size } MB, iar { $host } nu primește fișiere de peste { $most } MB: ceilalți nu îl primesc
 # Buttons: the file of the font is to be put in the document, or not.
 pages-font-keep = Păstrează-l
-pages-font-leave-out = Lasă-l afară
+pages-font-leave-out = Omite-l
 pages-works-gone = { $count ->
     [one] { $count } lucrare citată nu a fost găsită, nici printre referințele dumneavoastră, nici în document.
     [few] { $count } lucrări citate nu au fost găsite, nici printre referințele dumneavoastră, nici în document.
@@ -116,7 +116,7 @@ pages-pages-two = Paginile { $first } și { $second }
 pages-page-ends = Pagina se încheie aici
     .also = sfârșit de pagină, pagină nouă, pagina următoare
 # The first row of the panel for a paragraph: which kind it is of, as the menu over the text has them.
-pages-kind = Fel
+pages-kind = Tip
     .also = stil, citat, versuri, listă
 pages-thing-paragraph = Paragraf
 pages-thing-heading = Titlu
@@ -170,7 +170,7 @@ pages-number = Număr
 # It has no number.
 pages-number-none = Fără
 # Over the number of a name on the pages, which can be dragged off it to stand in a box by itself.
-pages-number-off = Trageți numărul de lângă nume
+pages-number-off = Trageți ca să desprindeți numărul de nume
 # What can be done with the number of an element that stands in a box by itself: it stands with its name again.
 pages-back-to-name = Înapoi lângă nume
     .also = număr, împreună
@@ -373,7 +373,7 @@ pages-holds = Unde se aplică: { $place }
 
 pages-type-title = Alegeți { $name }?
 # Before a list of what was adjusted, a line for each thing, as in pages-changed.
-pages-type-goes = Ce ați ajustat pentru tot documentul se duce odată cu tipul de document pe care îl lăsați:
+pages-type-goes = Ce ați ajustat pentru tot documentul se pierde odată cu tipul de document la care renunțați:
 # In that list, a line for each choice of the writer's own in the document (Page size, with A5 and A4).
 pages-type-goes-choice = Alegerea { $name }
 # After the list. Undo is Ctrl+Z.
@@ -615,11 +615,11 @@ pages-told-leave = Închide
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Titlul „{ $name }” stă acum singur, cu textul lui pe pagina următoare.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Acesta trebuie să stea cu ce îi urmează, iar acum stă singur, cu acela pe pagina următoare.
+pages-told-with-next = Acesta trebuie să stea împreună cu ce îi urmează, dar acum stă singur, iar ce îi urmează este pe pagina următoare.
 pages-told-foot = Prea puține rânduri din acest paragraf stau jos pe pagină, restul pe cea următoare.
 pages-told-head = Prea puține rânduri din acest paragraf stau sus pe pagină, restul pe cea dinainte.
 pages-told-divided = Acest paragraf trebuie ținut împreună, iar acum este împărțit între două pagini.
-pages-told-later = O imagine sau un tabel scris aici nu a avut loc și stă pe o pagină mai târzie.
+pages-told-later = O imagine sau un tabel scris aici nu a avut loc și stă pe o pagină ulterioară.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = Prea puține rânduri stau singure pe această pagină, ultima înaintea unei pagini noi.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
@@ -630,7 +630,7 @@ pages-told-past = { $what ->
    *[text] Acest text
 } nu are loc pe nicio pagină și trece de marginea de jos a paginii.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = Capul și primul rând ale acestui tabel, culcat, sunt mai înalte decât lățimea paginii și trec de marginea ei laterală.
+pages-told-past-turned = Capul și primul rând ale acestui tabel rotit sunt mai înalte decât este pagina de lată și trec de marginea ei laterală.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = Această ecuație este mai lată decât caseta ei și trece de marginea casetei.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.

@@ -4,8 +4,8 @@ settings-title = Setări
 settings-error-system = Ceva despre aplicație nu s-a putut citi
 settings-error-read = Setările nu s-au putut citi
 settings-error-save = Setările nu s-au putut salva
-settings-error-fonts = Fonturile acestui calculator nu s-au putut înșira
-settings-error-templates = Tipurile de document nu s-au putut înșira
+settings-error-fonts = Lista fonturilor de pe acest calculator nu s-a putut face
+settings-error-templates = Lista tipurilor de document nu s-a putut face
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = Setările nu s-au putut citi și sunt puse deoparte ca { $path }; se folosesc cele implicite
 settings-set-aside-person = Setările nu s-au putut citi și sunt puse deoparte ca { $path }; se folosesc cele implicite, iar acest dispozitiv este o persoană nouă în istoricul documentelor

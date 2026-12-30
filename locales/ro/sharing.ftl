@@ -33,9 +33,9 @@ sharing-whence = Include sursele și metadatele
 sharing-whence-on-title = Includeți sursele și metadatele?
 sharing-whence-on = Ceilalți vor vedea de unde a venit fiecare element și ce se știe despre el.
 sharing-whence-on-confirm = Include
-sharing-whence-off-title = Lăsați afară sursele și metadatele?
+sharing-whence-off-title = Omiteți sursele și metadatele?
 sharing-whence-off = Se scot din document și se păstrează pe acest calculator. Ce au primit ceilalți nu se ia înapoi.
-sharing-whence-off-confirm = Lasă afară
+sharing-whence-off-confirm = Omite
 
 ## Invitations
 

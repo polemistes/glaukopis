@@ -60,16 +60,16 @@ fișier. Înțelesul fiecărui cuvânt este în `locales/GLOSSARY.md`.
 | Pages | Pagini | a treia vedere |
 | view | vedere | *Diagramă*, *Text*, *Pagini* |
 | passage | pasaj | un paragraf sau un șir de paragrafe, ca un întreg |
-| kind | fel | numai al unui paragraf sau al unor cuvinte: *Felul paragrafului*, *Fel de cuvinte*; un înțeles, niciodată o înfățișare; niciodată al unui element sau al unui fișier |
+| kind | tip de paragraf, tip de cuvinte | un înțeles, niciodată o înfățișare; niciodată al unui element. Spus întreg unde s-ar putea confunda; „tip” singur numai lângă paragraful sau cuvintele despre care este vorba. Nu „fel”: „Un fel nou”, „Șterge felul” duc cu gândul la bucătărie |
 | type | tip | al unui fișier sau al unei referințe: *Tip de fișier* |
-| document type | tip de document | niciodată „șablon”; spus întreg unde s-ar putea confunda |
+| document type | tip de document | niciodată „șablon”; spus întreg, ca să nu se confunde cu tipul de paragraf |
 | part | parte | ce este un element în document: capitol, rezumat, copertă |
 | other part | altă parte | o parte din afara nivelurilor: *Prefață* |
 | level | nivel | |
 | label | etichetă | nume și culoare proprii pentru elemente; nu schimbă nimic din ce se tipărește |
 | title block | blocul de titlu | titlul, subtitlul, autorii, data; nu „pagina de titlu” |
 | half title | avantitlu | |
-| look | aspect | cum este așezat un fel, un nivel sau tot documentul |
+| look | aspect | cum arată pe pagini un tip de paragraf, un nivel sau tot documentul |
 | style | stil | stilul de citare; lângă pagini, și *stil de text* |
 | contributors | contributori | autori, editori, traducători, ilustratori |
 | choice, option | alegere, opțiune | ce dă de ales un tip de document, și ce poate fi |
@@ -86,6 +86,13 @@ fișier. Înțelesul fiecărui cuvânt este în `locales/GLOSSARY.md`.
 | bring back | a readuce | din coș, din istoric |
 | convert | a converti | ce a scris o versiune anterioară |
 | text file | fișier text | Word, OpenDocument, Markdown, LaTeX… |
+| leave out, left out | a omite, omis | nu „a lăsa afară” |
+| take in (files) | a prelua | fișierele puse printre *Fișiere* |
+| fetch | a descărca | de pe un server |
+| locked | blocat | un PDF cu parolă, o bază de date în folosință; nu „încuiat” |
+| duplicate | a duplica; dublură | comanda; referința care este de două ori |
+| make (a file, a copy) | a face; crearea | „Se face fișierul…”, „Crearea copiei a fost oprită”; niciodată „facerea” |
+| remove for good | a șterge definitiv | din coș |
 | trash | coș | |
 | folder | dosar | |
 | file | fișier | |
@@ -228,8 +235,8 @@ fișier. Înțelesul fiecărui cuvânt este în `locales/GLOSSARY.md`.
 | chat | discuție | |
 | history, earlier versions | istoric, versiuni anterioare | |
 | changes | modificări | |
-| review | revizuire | modificările altora, primite sau respinse una câte una |
-| accept, reject | a primi, a respinge | |
+| review | revizuire | modificările altora, acceptate sau respinse una câte una |
+| accept, reject | a accepta, a respinge | nu „a primi”, care aici se spune despre *Primite* și despre servere |
 | sharing | partajare | |
 | working together | lucrul împreună | |
 | join | a se alătura | unui document partajat |

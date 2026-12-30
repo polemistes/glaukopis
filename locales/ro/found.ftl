@@ -98,7 +98,7 @@ found-note-another = Nota cuprinde o altă citare nelegată, care s-ar pierde î
 ## Why what was asked could not be done.
 
 found-trouble-gone = Nu mai este în text.
-found-trouble-changed = Textul s-a schimbat aici de când a fost propusă și a fost privit din nou.
+found-trouble-changed = Textul s-a schimbat aici de când a fost propusă și a fost cercetat din nou.
 found-trouble-cannot = Din ea nu se poate face o citare aici.
 
 ## One work of a citation, as the text says it is.
@@ -109,7 +109,7 @@ found-people-more = { $first } et al.
 found-work-a-work = O lucrare
 found-work-looking = { $work } se caută printre referințele dumneavoastră…
 found-work-no-tag = { $work } este o etichetă pe care nu o are niciuna dintre referințele dumneavoastră.
-found-work-not-found = { $work } nu a fost găsit printre referințele dumneavoastră.
+found-work-not-found = { $work } nu s-a găsit printre referințele dumneavoastră.
 found-work-chosen = Aleasă de dumneavoastră
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Cum ați ales pentru aceeași lucrare
