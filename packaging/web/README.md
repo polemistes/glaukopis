@@ -19,8 +19,8 @@ the same folder. The page links back to the front page of the site, `/`.
 When the language packages change, change their names and sizes in the page
 as well, from `packaging/languages/out/languages.txt`.
 
-When a release is made (as 0.2.0 was): the Arch packages are built from the
-release's archive with `arch/release/PKGBUILD`; the installers, the deb and
+When a release is made (as 0.2.0 was): the Arch packages and their PKGBUILD come
+from the package repository filoktetes (`docs/releasing.md`); the installers, the deb and
 the rpm are made on GitHub by the workflow `Installers` when the tag `vX.Y.Z`
 is pushed, and fetched with `gh run download <run> -D build/run-<run>`.
 From the release after 0.2.6 the Mac comes twice, for Apple silicon and for
@@ -43,6 +43,13 @@ them: `packaging/firefox/glaukopis-notebook-<version>.xpi`, the file Mozilla
 signed (see the README beside it), is copied into the folder, named in the
 `sha256sum` above, and has a part of its own on the page, which says that
 it is added to Firefox by opening it and needs Glaukopis with the notebook.
+
+Under *Arch Linux* the page tells first how the package repository is added to
+pacman, as the front page of <https://manteion.no/filoktetes/> does: the address,
+the key and its fingerprint are the same in both. After that come the packages by
+themselves. The number after the version in their names is the `pkgrel` of the
+files: 1 for a new version, whatever it was in the release before. The
+repository is published before the page is uploaded.
 
 Change the names and the sizes in the page, copy it, `releases.html` and
 `SHA256SUMS` back here, and upload the whole folder into `glaukopis/` of the site.

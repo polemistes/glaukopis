@@ -23,7 +23,9 @@ others by codes; a writer's first computer admits the others by codes too.
 
 ## On Arch Linux
 
-Install the package `glaukopis-server` (see `packaging/arch`), then:
+Install the package `glaukopis-server`, from the package repository
+<https://manteion.no/filoktetes/>, which says how it is added to pacman, or by
+itself from a release. Then:
 
 1. Set a password in `/etc/glaukopis-server.conf`. It is asked of those who
    share documents through the server, not of those they invite, and of the

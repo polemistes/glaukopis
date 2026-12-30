@@ -129,8 +129,8 @@ the exact command.
 - Memory decides how things are built there. The release build of the
   application fits (8 GB at its most with ten compilers at once). The
   core's test program in the release profile does not: one compiler takes
-  more than 6 GB. So the packages are made with `makepkg --nocheck`, and the
-  tests are run in the development profile. A heavy command is run under a
+  more than 6 GB. So the tests are run in the development profile, and the
+  PKGBUILDs run none. A heavy command is run under a
   cap of 6 GB (`CAPPED_MEMORY=6G ./capped.sh <name> …`, which is one
   compiler; `CARGO_BUILD_JOBS=4` before it for the four that were used
   there); a cap of two thirds of the memory once ran the whole machine out
@@ -184,28 +184,39 @@ a copy of a program goes into `target/copies/`.
 
 The first computer makes the release as before: the version, the tag, the
 workflow *Installers*, the Arch packages of x86_64, the folder of the
-release, the page, the checksums, the release on GitHub.
+release, the page, the checksums, the release on GitHub. The Arch packages of
+both are built in the package repository filoktetes, which is a folder and a
+repository on GitHub of its own (`docs/releasing.md`); only the first signs them
+and uploads.
 
 Linux on ARM begins with the release after 0.3.3 (the owner, 2026-12-09):
 
-1. **The sign that the second can build** is the commit on `origin/main`
-   that gives `packaging/arch/release/PKGBUILD` the checksum of the tag's
-   archive, which the first pushes when the tag is out.
+1. **The sign that the second can build** is the commit in
+   `polemistes/filoktetes` that gives `packages/glaukopis/PKGBUILD` the new
+   version and the checksum of the tag's archive, which the first pushes when
+   the tag is out.
 2. **The Arch packages of aarch64** are built on the second computer from
    that PKGBUILD, so that they come from the same archive as those of
-   x86_64 (`PKGEXT=.pkg.tar.zst makepkg --nocheck`, capped); and
-   `pandoc-bin` with them while Arch Linux ARM has no Pandoc.
-3. **They reach the release through the release on GitHub**: the second
-   computer adds its files to it (`gh release upload vX.Y.Z …`), on the
-   owner's word, since it publishes. Nothing is carried by hand.
-4. **The first fetches them** into the folder of the release (`gh release
-   download vX.Y.Z --pattern '*aarch64*'`), checks them against the digests
-   GitHub gives, makes `SHA256SUMS` anew in its three places (the folder,
-   the release on GitHub, `packaging/web/packages/` in git), and gives the
-   page its lines for aarch64 under *Arch Linux*, with `pandoc-bin` and why
-   it is there.
-5. **The owner uploads the folder** when the files of ARM are in it; or
-   before, where a release should not wait for them, and once more after.
+   x86_64, in its clone of filoktetes, which lies beside that of Glaukopis:
+   `git pull` there, and `./build.sh pandoc-bin glaukopis`, with `JOBS=4` before
+   it if the memory is short; a session runs it under `./capped.sh` as any heavy
+   build. `pandoc-bin` goes with them while Arch Linux ARM has no
+   Pandoc, and is built only where it has a new version or is not in the
+   repository yet; the clean system there keeps what was built before.
+3. **They reach the first through a release in `polemistes/filoktetes`** that
+   is there only for that, `from-mac-glaukopis`: that repository is private,
+   so nothing is published by it. The README there has the commands. Nothing is
+   carried by hand.
+4. **The first fetches them**, compares them with the checksums that the
+   second showed, and adds them with `./add.sh`, which signs them. Then the
+   release that carried them is deleted. They go from `repo/aarch64/` into the
+   folder of the release and to the release on GitHub; `SHA256SUMS` is made
+   anew in its three places (the folder, the release on GitHub,
+   `packaging/web/packages/` in git), and the page gets its lines for aarch64
+   under *Without the repository*, with `pandoc-bin` and why it is there.
+5. **The package repository is published** by the first when the packages of
+   both are in it and the owner has said yes; **the owner uploads the folder**
+   after that.
 6. **The deb and the rpm of ARM** are made on GitHub with the others (the
    owner's word, 2026-12-09): the workflow *Installers* has a row on
    `ubuntu-24.04-arm` in each of its jobs, which makes

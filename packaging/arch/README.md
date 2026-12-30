@@ -1,6 +1,8 @@
 # The packages for Arch Linux
 
-`makepkg` in this directory builds two packages from the tree it is in:
+To use Glaukopis on Arch Linux, take it from the package repository
+<https://manteion.no/filoktetes/>. What is here is for trying the tree as it
+stands: `makepkg` in this directory builds two packages from the tree it is in:
 
 - `glaukopis`, the application;
 - `glaukopis-server`, the collaboration server, which is needed only on the
@@ -35,11 +37,10 @@ of the system, so that a document has the same lines on every computer.
 ## On ARM
 
 Arch Linux ARM has no package of Pandoc, which `glaukopis` depends on
-(`pandoc-cli`) and its tests are run with. `pandoc/PKGBUILD` makes one,
+(`pandoc-cli`). `pandoc/PKGBUILD` makes one,
 `pandoc-bin`, for aarch64: the program Pandoc itself publishes for ARM, as
-it is, under the name it has in the AUR, where the same package is. It is
-built and installed first, and offered beside the packages of Glaukopis, to
-be installed with them:
+it is, under the name it has in the AUR, where the same package is. It is in
+the package repository too, and is installed first, from there or built here:
 
 ```
 cd packaging/arch/pandoc
@@ -51,29 +52,18 @@ sudo pacman -U glaukopis-0.3.3-1-aarch64.pkg.tar.zst
 ```
 
 `makepkg` on Arch Linux ARM names its packages `.pkg.tar.xz` unless told
-otherwise; `PKGEXT=.pkg.tar.zst` names them as on x86_64, which is how the
-packages of a release are named. Whoever has `pandoc-bin` from the AUR
-already needs nothing but the package of Glaukopis.
+otherwise; `PKGEXT=.pkg.tar.zst` names them as on x86_64.
 
-In a new clone, run `pnpm install` in the tree once before `makepkg`: the
-building is done inside the tree, and the tests of the interface do not
-start there while the tree itself has no `node_modules` (record 0179).
+## The packages of a release
 
-The tests `makepkg` runs build the core once more in the release profile,
-where one compiler takes more than 6 GB of memory. On a machine that has not
-that much to spare, `makepkg --nocheck` makes the packages without them.
+Those are not built here. They are in the package repository
+<https://manteion.no/filoktetes/>, which says how it is added to pacman. The
+PKGBUILD that builds them, from the archive of the release on GitHub, lies with
+that repository and goes with each release (`docs/releasing.md`). The one here is
+kept the same but for where the source comes from: what is changed in one, of
+what the packages depend on or what they install, is changed in the other.
 
-## The PKGBUILD of a release
-
-`release/PKGBUILD` builds the packages of a release from its archive on
-GitHub instead of from the tree, as that release had them (0.1.0 still with
-the packages of dictionaries): it names the release's tag and
-the checksum of its archive. It is the PKGBUILD to publish, with a release or
-in the AUR; `makepkg -s` in `release/` builds it as any PKGBUILD. When a
-release is made, set `pkgver`, put back `pkgrel` to 1 or carry it on, and
-put in the checksum of the new archive, `sha256sum` of what
-`https://github.com/polemistes/glaukopis/archive/refs/tags/vX.Y.Z.tar.gz`
-gives.
+## Where the building is done
 
 The building is done in `src/` and the packages are put together in `pkg/`,
 both in this directory. Nothing is built in the tree itself. The first

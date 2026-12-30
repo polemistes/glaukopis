@@ -17,7 +17,6 @@ arch=(x86_64 aarch64)
 # system's packages (ADR 0032).
 license=(GPL-3.0-or-later CC-BY-SA-3.0)
 makedepends=(cargo nodejs pnpm rsync webkit2gtk-4.1 gtk3 openssl sqlite)
-checkdepends=(pandoc-cli typst tesseract tesseract-data-eng)
 # Link-time optimisation is set in Cargo.toml; that of makepkg breaks the
 # building of the C that some crates bring along.
 options=(!lto !debug)
@@ -47,19 +46,6 @@ build() {
   export CARGO_TARGET_DIR="$srcdir/target"
   pnpm build
   cargo build --release --frozen -p glaukopis --features custom-protocol
-  cargo build --release --frozen -p glaukopis-server
-}
-
-check() {
-  cd "$srcdir/$pkgbase-$pkgver"
-  export CARGO_TARGET_DIR="$srcdir/target"
-  pnpm test
-  cargo test --release --frozen -p glaukopis-base -p glaukopis-document -p glaukopis-pages \
-    -p glaukopis-core -p glaukopis-server
-  # The tests build the server once more, together with the core and with
-  # what the tests themselves depend on, and leave that program where the
-  # one built above stood. The one built above is put back, which builds
-  # nothing anew: it is the one to be packaged.
   cargo build --release --frozen -p glaukopis-server
 }
 

@@ -394,15 +394,45 @@
 
       <h2>Arch Linux</h2>
       <p>
-        Packages for <code>pacman</code>, x86_64. Here Pandoc comes from the repositories and is
-        installed with Glaukopis as its dependency; Tesseract, the dictionaries of Hunspell and the
-        rest are optional, and <code>pacman -Qi glaukopis</code> says what each is for.
+        Glaukopis is in the package repository
+        <a href="https://manteion.no/filoktetes/">filoktetes</a>, for x86_64 and for ARM (aarch64,
+        Arch Linux ARM). You add the repository once, and new versions come with your ordinary
+        system updates.
       </p>
-      <pre>sudo pacman -U glaukopis-0.4.0-1-x86_64.pkg.tar.zst</pre>
+      <ol>
+        <li>
+          Fetch the key that the packages are signed with, and trust it:
+          <pre>curl -LO https://manteion.no/filoktetes/filoktetes.asc
+sudo pacman-key --add filoktetes.asc
+sudo pacman-key --lsign-key F6938F01A4882D6DE7460E5E2E718D7CB7CE5979</pre>
+        </li>
+        <li>
+          Add these lines at the end of <code>/etc/pacman.conf</code>, as they stand here:
+          <pre>[filoktetes]
+SigLevel = Required
+Server = https://manteion.no/filoktetes/$arch</pre>
+        </li>
+        <li>
+          Install Glaukopis:
+          <pre>sudo pacman -Syu glaukopis</pre>
+        </li>
+      </ol>
+      <p>
+        Pandoc is installed with Glaukopis as its dependency; Tesseract, the dictionaries of
+        Hunspell and the rest are optional, and <code>pacman -Qi glaukopis</code> says what each is
+        for. The collaboration server is the package <code>glaukopis-server</code>.
+      </p>
+
+      <h3>Without the repository</h3>
+      <p>
+        The same packages for x86_64, to install by hand. Without the repository, pacman does not
+        update them.
+      </p>
+      <pre>sudo pacman -U glaukopis-0.4.0-2-x86_64.pkg.tar.zst</pre>
       <ul class="files">
         <li>
-          <a class="name" href="glaukopis-0.4.0-1-x86_64.pkg.tar.zst"
-            >glaukopis-0.4.0-1-x86_64.pkg.tar.zst</a
+          <a class="name" href="glaukopis-0.4.0-2-x86_64.pkg.tar.zst"
+            >glaukopis-0.4.0-2-x86_64.pkg.tar.zst</a
           >
           <span class="size">51 MB</span>
           <div class="what">
@@ -415,10 +445,10 @@
           </div>
         </li>
         <li>
-          <a class="name" href="glaukopis-server-0.4.0-1-x86_64.pkg.tar.zst"
-            >glaukopis-server-0.4.0-1-x86_64.pkg.tar.zst</a
+          <a class="name" href="glaukopis-server-0.4.0-2-x86_64.pkg.tar.zst"
+            >glaukopis-server-0.4.0-2-x86_64.pkg.tar.zst</a
           >
-          <span class="size">1.9 MB</span>
+          <span class="size">1.8 MB</span>
           <div class="what">
             <p>
               The collaboration server, for the one computer that is to pass changes between people
@@ -430,7 +460,7 @@
         </li>
         <li>
           <a class="name" href="PKGBUILD">PKGBUILD</a>
-          <span class="size">7 kB</span>
+          <span class="size">6 kB</span>
           <div class="what">
             <p>
               To build both packages yourself, from the source of this release on GitHub: put it
