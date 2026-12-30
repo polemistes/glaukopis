@@ -7,12 +7,12 @@ timeline-axis = Ось
 timeline-axis-dates = Даты
 timeline-axis-units = Свои единицы
 timeline-dates-hint = Годы, где нужно — с «до н. э.»: 431 до н. э., ок. 480 до н. э., май 1453, 1453-05-29, V век до н. э.
-timeline-unit = Как называется единица
+timeline-unit = Название единицы
 timeline-units-hint = Времена — числа единиц: Год 12, День 3 или просто 12. Они могут быть отрицательными.
 timeline-lanes = Дорожки
-timeline-lanes-given = Каждый потомок центра — дорожка, пока вы не выберете иначе. Дорожка держит то, что размещено в её ветви; её собственное время, если оно есть, — протяжённость дорожки.
+timeline-lanes-given = Каждый дочерний элемент того, что в центре, — дорожка, пока вы не выберете иначе. Дорожка держит то, что размещено в её ветви; её собственное время, если оно есть, — протяжённость дорожки.
 timeline-lanes-chosen = Выбранные вами дорожки, в порядке текста.
-timeline-lanes-reset = Снова каждый потомок центра
+timeline-lanes-reset = Снова каждый дочерний элемент того, что в центре
 timeline-one-lane = Одна дорожка
 timeline-each-child = { $count ->
     [one] { $count } потомок — дорожка
@@ -20,16 +20,16 @@ timeline-each-child = { $count ->
     [many] Каждый из { $count } потомков — дорожка
    *[other] Каждый из { $count } потомков — дорожка
 }
-timeline-no-branches = Под центром карты пока ничего нет.
-timeline-lanes-by-kind = Дорожки по виду
-timeline-lanes-by-kind-hint = Каждый элемент вида — своя дорожка: каждый персонаж, каждое место.
+timeline-no-branches = Под элементом в центре пока ничего нет.
+timeline-lanes-by-kind = Дорожки по меткам
+timeline-lanes-by-kind-hint = Каждый элемент с одной и той же меткой — своя дорожка: каждый персонаж, каждое место.
 timeline-each-of-kind = Каждый — дорожка
-timeline-chronology = Добавить в карту хронологию
+timeline-chronology = Добавить в документ хронологию
 timeline-chronology-title = Хронология
 timeline-chronology-when = Когда
 timeline-chronology-what = Что
-timeline-chronology-made = Хронология добавлена в карту
-timeline-elsewhere = В других местах карты
+timeline-chronology-made = Хронология добавлена в документ
+timeline-elsewhere = В других местах документа
 timeline-elsewhere-chosen = Дорожки выбраны: то, что не стоит ни в одной из них, стоит здесь. Нажмите, чтобы выбрать дорожки заново.
 timeline-ordered = По порядку, без дат
 timeline-unplaced = { $count ->
@@ -42,11 +42,11 @@ timeline-contradiction = не может быть там, где сказано
 # Dragging what is placed, and placing what is not.
 timeline-moving = Перемещать перетаскиванием
 timeline-without = Элементы без времени
-timeline-waiting-hint = О его времени пока ничего не сказано: нажмите, чтобы указать, когда он, или перетащите вдоль дорожки, чтобы разместить
+timeline-waiting-hint = Без отметки времени
 timeline-unknown = отсылает к неразмещённому или ко времени, которое нельзя прочитать
 
 ## Saying when an element is
-when-clear = Больше не указывать
+when-clear = Убрать отметку времени
 when-kind = В точке или на отрезке
 when-point = В точке
 when-span = На отрезке
@@ -73,7 +73,17 @@ when-hint-units = Времена — числа единиц шкалы, зад�
 when-bc = до н. э.
 # $month: 1 to 12; $year: as written.
 when-month-of = { $year }, месяц { $month }
+# How a placement is said beside the element: "after the quarrel, before the embassy";
+# $name is the name of the element it is placed by.
+when-said-after-name = после «{ $name }»
+when-said-before-name = до «{ $name }»
+when-said-during-name = во время «{ $name }»
 when-said-to = по
 when-said-approx = ок.
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+when-stamp = Отметка времени…
+# The title of the dialog that says when an element is.
+when-stamp-title = Отметка времени
+timeline-empty-stamp = Отметок времени пока ни у чего нет. Выберите «Отметка времени…» в меню элемента.

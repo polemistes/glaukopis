@@ -34,22 +34,22 @@ search-replaced = { $count ->
 
 search-case = Учитывать регистр
 search-whole-words = Только целые слова
-search-accents = Буквы с диакритикой и без — одинаково
+search-accents = Не различать диакритику
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
-search-regex = Регулярное выражение
+search-regex = Регулярное выражение: \n — разрыв строки внутри абзаца, \p — конец абзаца
 search-selection = Только в выделенном тексте
 search-selection-none = Сначала выделите текст, чтобы искать только в нём
 search-labels = И в ссылках, формулах и перекрёстных ссылках
-search-labels-outside = И в том, что стоит вне текстов
+search-labels-outside = И в ссылках, формулах и перекрёстных ссылках
 
 ## The search through everything
 
-search-everything-field = Поиск по проектам
-search-last-project = Последний проект
-search-all-projects = Все проекты
+search-everything-field = Поиск по документам
+search-last-project = Последний документ
+search-all-projects = Все документы
 search-reading = Чтение { $name }…
-search-no-projects = Нет проектов, в которых искать.
+search-no-projects = Нет документов, в которых искать.
 search-more = { $count ->
     [one] и ещё { $count }
     [few] и ещё { $count }
@@ -62,15 +62,21 @@ search-everything-found = { $count ->
     [many] Найдено { $count }
    *[other] Найдено { $count }
 } { $projects ->
-    [one] в { $projects } проекте
-    [few] в { $projects } проектах
-    [many] в { $projects } проектах
-   *[other] в { $projects } проектах
+    [one] в { $projects } документе
+    [few] в { $projects } документах
+    [many] в { $projects } документах
+   *[other] в { $projects } документа
 }
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = Связь { $ends }
-search-where-note = Что вы думаете о { $work }
+search-where-note = Заметка о работе: { $work }
 # Said before what was found in a note.
 search-in-note = сноска
 search-untitled = Без названия
 search-could-not-read = Не удалось прочитать { $name }.
+search-read-in-part = Документ «{ $name }» прочитан лишь частично, и поиск в нём идёт без { $count ->
+    [one] { $count } изменения, которое
+    [few] { $count } изменений, которые
+    [many] { $count } изменений, которые
+   *[other] { $count } изменения, которые
+} не удалось прочитать.

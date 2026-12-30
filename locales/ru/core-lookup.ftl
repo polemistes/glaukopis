@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Содержит записи из библиотеч�
 core-lookup-crossref-for-book = Crossref, о книге
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } и { $last }
 core-lookup-unreadable = { $service } ответил чем-то, что не удалось прочитать
 core-lookup-not-preprints = { $service } ответил чем-то, что не является списком препринтов
 core-lookup-not-articles = { $service } ответил чем-то, что не является списком статей
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Поиск не даёт редакторов и 
 core-lookup-book-unreadable = Не удалось прочитать то, что Crossref знает о книге: редакторы могут отсутствовать.
 core-lookup-book-not-fetched = Не удалось получить то, что Crossref знает о книге: редакторы могут отсутствовать.
 core-lookup-chapter-author = Crossref не называет автора главы. Автором главы записан автор книги.
+core-lookup-chapter-not-found = Среди частей книги в данных Crossref эта глава не найдена: её страницы и авторы оттуда не взяты.
 core-lookup-group-name = «{ $name }» было дано как имя человека, «{ $family }, { $given }», и принято за название организации.
-core-lookup-kind-none = Запись никак не называет вид публикации. Она внесена как «misc»: выберите верный тип.
-core-lookup-kind = Запись называет вид публикации «{ $kind }». Она внесена как «misc»: выберите верный тип.
+core-lookup-kind-none = В записи нет типа публикации. Она внесена как «misc»: выберите верный тип.
+core-lookup-kind = Тип публикации в записи — «{ $kind }». Она внесена как «misc»: выберите верный тип.
 core-lookup-publisher-capitals = Издательство было набрано заглавными, «{ $publisher }», и записано как «{ $mended }».
 core-lookup-no-creators = Запись не называет ни автора, ни редактора.
 core-lookup-title-capitals = Название было набрано заглавными и переведено в строчные: проверьте, что имена начинаются с заглавной.
