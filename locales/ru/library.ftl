@@ -305,7 +305,7 @@ library-copy-biblatex = Копировать как BibLaTeX
 library-copied = Скопировано
 library-copy-failed = Ничего не скопировано
 # Said under "Nothing was copied": the reference style made nothing of what was to be copied.
-library-copy-nothing-written = Стиль цитирования ничего не записал.
+library-copy-nothing-written = Стиль цитирования ничего не вывел.
 library-delete-one-title = Удалить «{ $name }»?
 library-delete-many-title = { $count ->
     [one] Удалить { $count } источник?

@@ -14,7 +14,7 @@ spelling-suggest-failed = Не удалось найти варианты
 spelling-nothing = Здесь нет ошибок.
 # $language is the name of the language of the document: Latin.
 # $language is the name of the language of the document: Latin.
-spelling-no-dictionary = Для языка «{ $language }» нет словаря: орфография не проверяется. Словари импортируются в «Настройки › Язык › Орфография».
+spelling-no-dictionary = Для языка «{ $language }» нет словаря: орфография не проверяется. Словари импортируются в разделе «Настройки › Язык › Орфография».
 # $language is the name of the language of the document: Latin.
 spelling-failed = Словарь для языка «{ $language }» не удалось прочитать, поэтому орфография не проверяется.
 spelling-not-ready = Словарь читается. Попробуйте через мгновение.

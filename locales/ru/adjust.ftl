@@ -68,7 +68,7 @@ adjust-group-sizes = Размер
 adjust-group-shown = Обрезка
 adjust-group-tones = Цвета
 adjust-group-caption = Подпись
-adjust-group-ruled = Линейки
+adjust-group-ruled = Линии
 adjust-group-cells = Ячейки
 adjust-group-point = Цифры по разрядам
 adjust-group-inside = Внутренние отступы
@@ -82,7 +82,7 @@ adjust-group-folds = Сгибы
 adjust-group-spine = Ширина корешка
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Подписи
-adjust-group-choices = Варианты
+adjust-group-choices = Выбор
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
 adjust-group-kind = Вид абзаца
 # All styles that the document has, each opening what can be said of it.
@@ -473,11 +473,11 @@ adjust-cell-sides = Отступ по бокам
     .also = поля ячейки
 adjust-cell-stands = Выравнивание по вертикали
     .also = вертикальное выравнивание
-adjust-head-ground = Фон строк заголовка
+adjust-head-ground = Фон строки заголовков
     .also = шапка, головка, фон
 adjust-other-ground = Чередование строк
     .also = полосатая, полосы, зебра
-adjust-head-again = Повторять строки заголовка
+adjust-head-again = Повторять строку заголовков
     .also = повторять шапку
 adjust-table-together = Никогда не разрывать
     .also = удерживать, разрыв страницы

@@ -860,7 +860,7 @@ files-many-undone = { $count ->
 files-many-undo-failed = Не удалось удалить созданные файлы
 files-smaller-many-title = Уменьшить файлы PDF ({ $count })
 # While what each comes to is found, one file after another.
-files-smaller-many-trying = Проверка{ $done } из { $count }: { $name }
+files-smaller-many-trying = Проверка { $done } из { $count }: { $name }
 # What one file comes to: its size now, and about what it will be.
 files-smaller-many-row = { $before } → примерно { $after }
 files-smaller-many-no-images = Без изображений

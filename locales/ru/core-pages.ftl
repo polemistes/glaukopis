@@ -10,7 +10,7 @@ core-pages-ended = Не удалось сверстать страницы: { $m
 # The pages are made by a process of their own, and the system would not start it.
 core-pages-not-started = Не удалось сверстать страницы: не запустился процесс, который их верстает.
 # The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
-core-pages-design-unread = Не удалось прочитать макет, и используется обычный: { $message }
+core-pages-design-unread = Не удалось прочитать макет, и используется макет по умолчанию: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.
 core-pages-change-unread = Не удалось прочитать изменение в оформлении документа, и оно пропущено: { $path }
 # Words of the text that point to the page something stands on: “see page 47”.

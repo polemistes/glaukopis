@@ -47,7 +47,7 @@ template-own-pages-head = Страницы
 template-own-pages = { $pages } и макеты его страниц
 template-own-name-taken = У вас уже есть тип документа с таким названием.
 template-own-replace-title = Заменить тип «{ $name }»?
-template-own-replace-message = У вас уже есть тип документа с таким названием. Документы, у которых он сейчас, сохраняют его как есть.
+template-own-replace-message = У вас уже есть тип документа с таким названием. Документы, которые уже относятся к нему, сохраняют его как есть.
 template-own-replace = Заменить
 # The button that opens the menu of a document type of your own.
 template-own-menu = Ещё
@@ -56,7 +56,7 @@ template-own-rename-title = Переименовать тип документа
 template-own-rename-failed = Не удалось переименовать тип документа.
 template-own-delete = Удалить
 template-own-delete-title = Удалить тип документа «{ $name }»?
-template-own-delete-message = Документы, у которых он сейчас, сохраняют его как есть.
+template-own-delete-message = Документы, которые относятся к этому типу, сохраняют его как есть.
 template-own-delete-failed = Не удалось удалить тип документа.
 
 ## The requirements.
