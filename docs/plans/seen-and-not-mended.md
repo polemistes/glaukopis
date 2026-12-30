@@ -5,6 +5,9 @@ the code was read for on 2026-12-29, by readers who ran nothing. **The owner dec
 before.** Where it is known, it says whether the thing was tried in the program or only read in the code. What is mended is
 taken out of this file in the same commit.
 
+**What stands here waits until 0.4.0 is out, and is not to be forgotten** (the owner, 2026-12-30): it is gone through with them
+after that release.
+
 What is not done or not certain about the pages as a whole is in `docs/plans/page-engine-doubts.md`, as before.
 
 ## The pages

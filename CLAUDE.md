@@ -28,7 +28,11 @@ program was divided into parts, is finished and is left as it was. The owner say
 before. What is not done, not right or not certain about the pages is in
 `docs/plans/page-engine-doubts.md`: the owner decides about each, and nothing of it is
 mended before. What was seen while other things were
-mended, and left as it was, is in `docs/plans/seen-and-not-mended.md`, of the pages and of all else: the same holds for it.
+mended, and left as it was, is in `docs/plans/seen-and-not-mended.md`, of the pages and of all else: the same holds for it. What stands
+there waits until 0.4.0 is out, and is not to be forgotten (the owner, 2026-12-30).
+
+**The next release is 0.4.0** (the owner, 2026-12-30), the last that converts what older versions wrote. What is done before it is in
+`docs/plans/before-0-4-0.md`, which waits for the owner's word.
 
 **What older versions wrote is converted, for a time** (the owner, 2026-12-28): at the first start, asked first, and each
 document is kept as it was among its earlier versions (`src/lib/home/shaping.ts`, `src/lib/project/model/earlier/`). Text and
@@ -105,7 +109,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the seventeen named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the eighteen named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the

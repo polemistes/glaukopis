@@ -12,6 +12,7 @@ by the owner too.
 
 A release on GitHub is a release, not a pre-release, named *Glaukopis
 x.y.z* and nothing more: never "a version to test", and no paragraph about
-testing in its notes. The only
-warning that a version is for testing is the one at the top of the page of
-packages (the owner's word, 2026-11-13, in the brief).
+testing in its notes. That much
+may not work as expected, and may break things, is said until 1.0.0 in the
+description of the program, on GitHub and at the top of the page of packages
+(the owner, 2026-12-30).
