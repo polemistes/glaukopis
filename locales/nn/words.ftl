@@ -7,7 +7,7 @@ words-hint = For dei som omset brukargrensesnittet i Glaukopis. Brukarar kan òg
 words-language = Språk
 words-make = Lag dokumentet
 words-making = Lagar det …
-words-make-failed = Dokumentet av ord kunne ikkje lagast
+words-make-failed = Omsetjingsdokumentet kunne ikkje lagast
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Ord: { $language }
 words-not-a-project = Dette dokumentet har ingen ord frå Glaukopis.
@@ -44,7 +44,7 @@ words-refused-file = fila { $detail } ville ikkje kunne lesast etterpå
 # over the words Glaukopis came with.
 words-use = Bruk dei no
 words-using = Tek dei i bruk …
-words-use-hint = Tek det du har endra i bruk med ein gong, i staden for orda Glaukopis kom med, utan ein ny versjon. Fluent-filene blir ikkje skrivne av dette.
+words-use-hint = Tek det du har endra i bruk med ein gong, i staden for orda som følgjer med Glaukopis, utan ein ny versjon. Dette skriv ikkje Fluent-filene.
 words-use-failed = Orda kunne ikkje takast i bruk
 # $count is how many messages.
 words-used = { $count ->
@@ -55,9 +55,9 @@ words-used = { $count ->
 words-used-title = Orda som vart tekne i bruk
 words-used-refused = Ikkje tekne i bruk: rett dei i dokumentet
 # $languages are the names of the languages: "English, Norwegian Bokmål".
-words-own-in-use = Ord du har endra, er i bruk i staden for dei Glaukopis kom med, for { $languages }.
+words-own-in-use = Ord du har endra, er i bruk i staden for dei som følgjer med Glaukopis, for { $languages }.
 words-own-remove = Fjern dei
 words-own-remove-title = Fjerne orda du har endra?
-words-own-remove-message = Orda du har teke i bruk for { $languages }, blir fjerna, og orda Glaukopis kom med, blir brukte igjen. Dokumenta av ord blir tekne vare på.
-words-own-removed = Orda Glaukopis kom med, blir brukte igjen.
+words-own-remove-message = Orda du har teke i bruk for { $languages }, blir fjerna, og orda som følgjer med Glaukopis, blir brukte igjen. Omsetjingsdokumenta blir tekne vare på.
+words-own-removed = Orda som følgjer med Glaukopis, blir brukte igjen.
 words-own-remove-failed = Orda du har endra, kunne ikkje fjernast

@@ -178,7 +178,8 @@ noko anna, er det det nye som held.
 - **loose citations** — **lause kjeldetilvisingar** (ei laus
   kjeldetilvising, dei lause kjeldetilvisingane): kjeldetilvisingar i ein
   tekst som er henta inn utanfrå, kjende att, men enno ikkje knytte til
-  ein referanse i biblioteket; på fana «Lause tilvisingar». Før 2026-10-18
+  ein referanse i biblioteket. Heile ordet står overalt, òg på fana og i
+  redigeringa av referansestilar, aldri berre *tilvising*. Før 2026-10-18
   heitte dei *funne kjeldetilvisingar*. Bokmål: «Løse kildehenvisninger»
 - **citation key** — nøkkel
 - **the files of the library** — **filene i biblioteket**: eit eige lager

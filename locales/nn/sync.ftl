@@ -36,7 +36,7 @@ sync-computers = Einingar
 sync-this-computer = { $name } (denne eininga)
 # $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-seen = Sist sett { $when }
-sync-computers-unread = Tenaren kunne ikkje spørjast om kva einingar det finst.
+sync-computers-unread = Det gjekk ikkje å få vite frå tenaren kva einingar som er med.
 sync-add = Legg til ei eining …
 # $join is the name of the choice the other device makes, shown in italics; $until is a time of day.
 sync-code-hint = Skriv inn koden på den andre eininga, med { $join } under Synkronisering i innstillingane der. Den kan brukast éin gong, til klokka { $until }.
@@ -49,7 +49,7 @@ sync-remove-failed = «{ $name }» kunne ikkje fjernast. { $why }
 sync-stop = Slutt å synkronisere på denne eininga
 sync-stop-title = Slutte å synkronisere på denne eininga?
 sync-stop-message = Det som er på denne eininga, blir verande her slik det er. Det som blir skrive på dei andre einingane dine, kjem ikkje lenger hit, og det som blir skrive her, går ikkje lenger til dei.
-sync-stop-message-alone = Det som er på denne eininga, blir verande her slik det er. Den er den einaste eininga som blir synkronisert, så ingenting blir att på tenaren.
+sync-stop-message-alone = Det som er på denne eininga, blir verande her slik det er. Dette er den einaste eininga som blir synkronisert, så ingenting blir att på tenaren.
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
 sync-stop-message-alone-inbox = Innboksen blir her som den er. Dette er den einaste eininga som blir synkronisert, så ingenting blir att på tenaren. Dei andre dokumenta dine, referansane og filene er ikkje på denne eininga: det tenaren har av dei, blir sletta.
 sync-stop-confirm = Slutt å synkronisere

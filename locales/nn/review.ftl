@@ -22,7 +22,7 @@ review-left = { $count ->
 }
 review-position = { $index } av { $count }
 review-working = Finn endringane …
-review-failed = Endringane kunne ikkje finnast.
+review-failed = Det gjekk ikkje å finne endringane.
 review-nothing = Ingenting att å gå gjennom
 review-nothing-text = Alle endringane dei andre har gjort sidan då, er godtekne.
 review-list = Endringane

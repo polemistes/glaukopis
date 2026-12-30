@@ -49,7 +49,7 @@ style-depth-options = Vanlege endringar
 style-depth-parts = Del for del
 style-depth-source = Kjelde
 style-scope = Kva som skal endrast
-style-scope-citations = Tilvisingar
+style-scope-citations = Kjeldetilvisingar
 style-scope-notes = Notar
 style-scope-bibliography = Litteraturliste
 style-bundled = Stilane som følgjer med Glaukopis, blir verande som dei er. Endringane dine blir lagra som ein eigen stil.
@@ -73,9 +73,9 @@ style-et-al-min = Frå kor mange forfattarar et al. blir brukt
 style-et-al-first = Kor mange forfattarar som blir nemnde før et al.
 style-et-al-empty = Står feltet tomt, blir alle nemnde
 # As the one before, for a work that has been cited before.
-style-et-al-again = Ved seinare tilvisingar, med { $min } eller fleire, nemn dei { $first } første
-style-et-al-again-min = Frå kor mange forfattarar et al. blir brukt i seinare tilvisingar
-style-et-al-again-first = Kor mange forfattarar som blir nemnde i seinare tilvisingar
+style-et-al-again = Ved seinare kjeldetilvisingar, med { $min } eller fleire, nemn dei { $first } første
+style-et-al-again-min = Frå kor mange forfattarar et al. blir brukt i seinare kjeldetilvisingar
+style-et-al-again-first = Kor mange forfattarar som blir nemnde i seinare kjeldetilvisingar
 style-et-al-again-empty = Står feltet tomt, som første gong
 style-before-last-name = Framfor det siste namnet
 # The word the style prints there, in the language of the document.
@@ -102,7 +102,7 @@ style-sort-separator-hint = Når etternamnet står først
 
 ## Common changes: the citation, or the note, and the entries of the bibliography.
 
-style-the-citation = Tilvisinga
+style-the-citation = Kjeldetilvisinga
 style-the-note = Noten
 style-begins-with = Byrjar med
 style-ends-with = Sluttar med
@@ -151,14 +151,14 @@ style-hyphen-hint = J.-P. Sartre, ikkje J.P. Sartre
 
 # The scope is citation or bibliography.
 style-parts-of = { $scope ->
-    [citation] Delane av tilvisinga
+    [citation] Delane av kjeldetilvisinga
    *[bibliography] Delane av litteraturlista
 }
 style-parts-none = { $scope ->
-    [citation] Denne stilen har inga tilvising.
+    [citation] Denne stilen har inga kjeldetilvising.
    *[bibliography] Denne stilen har inga litteraturliste.
 }
-style-parts-hint = Vel ein del til venstre for å endre korleis han blir skriven ut: det som står framfor og etter han, skrifta, dei store bokstavane. Delane kan opnast for å vise kva dei er sette saman av.
+style-parts-hint = Vel ein del til venstre for å endre korleis den blir skriven ut: det som står framfor og etter den, skrifta, dei store bokstavane. Delane kan opnast for å vise kva dei er sette saman av.
 style-part-unfold = Brett ut
 style-part-fold = Brett saman
 style-part-up = Flytt opp
@@ -220,7 +220,7 @@ style-date-parts-full = Fullt ut
 style-source = Kjelda til stilen
 style-source-try = Prøv
 style-source-unread = Kjelda kunne ikkje lesast.
-style-sample-unusable = Stilen kan ikkje brukast slik han er
+style-sample-unusable = Stilen kan ikkje brukast slik den er
 style-sample-failed = Stilen kunne ikkje prøvast.
 style-sample-in-text = I teksten
 style-sample-in-notes = I notane
@@ -237,8 +237,8 @@ style-sample-library = Vist med verk blant referansane dine.
 ## The source of a style, where it cannot be read as one.
 
 style-source-not-xml = Kjelda er ikkje velforma XML.
-style-source-not-style = Dette er ikkje ein stil: han byrjar ikkje med <style>.
-style-source-dependent = Stilen har ingen <citation>: han viser berre til ein annan stil, og kan ikkje endrast.
+style-source-not-style = Dette er ikkje ein stil: den byrjar ikkje med <style>.
+style-source-dependent = Stilen har ingen <citation>: den viser berre til ein annan stil, og kan ikkje endrast.
 
 ## The parts of a style, as the style editor tells them in words.
 
@@ -292,7 +292,7 @@ style-if-numeric = { $variables } er eit tal
 style-if-uncertain = { $variables } er usikker
 # The places are pages, chapters, verses and the like; see style-locator.
 style-if-locator = det blir vist til { $locators }
-style-if-disambiguate = han elles ville blitt forveksla med ein annan
+style-if-disambiguate = den elles ville blitt forveksla med ei anna
 style-if-always = alltid
 style-if-none-holds = ikkje noko av dette gjeld: { $conditions }
 # A kind of place that a citation points to, as CSL names it: page, chapter, verse,
@@ -318,7 +318,7 @@ style-locator = { $name ->
     [part] ein del
     [rule] ein regel
     [scene] ei scene
-    [section] ein seksjon
+    [section] ein paragraf
     [sub-verbo] eit oppslagsord
     [supplement] eit tillegg
     [table] ein tabell
@@ -333,8 +333,8 @@ style-locator = { $name ->
 
 style-position-first = verket blir vist til for første gong
 style-position-subsequent = verket er vist til før
-style-position-ibid = tilvisinga er den same som den førre
-style-position-ibid-with-locator = tilvisinga er den same som den førre, men til ein annan stad
+style-position-ibid = kjeldetilvisinga er den same som den førre
+style-position-ibid-with-locator = kjeldetilvisinga er den same som den førre, men til ein annan stad
 style-position-near-note = verket vart vist til i ein note like før
 
 ## How a part is set: "italic, in quotation marks, before “, ”".
@@ -495,10 +495,10 @@ style-variable-original-publisher-place = den opphavlege utgjevingsstaden
     .bare = opphavleg utgjevingsstad
 style-variable-locator = staden det blir vist til
     .bare = stad det blir vist til
-style-variable-citation-number = nummeret på tilvisinga
-    .bare = nummer på tilvising
-style-variable-citation-label = etiketten på tilvisinga
-    .bare = etikett på tilvising
+style-variable-citation-number = nummeret på kjeldetilvisinga
+    .bare = nummer på kjeldetilvising
+style-variable-citation-label = etiketten på kjeldetilvisinga
+    .bare = etikett på kjeldetilvising
 style-variable-year-suffix = bokstaven etter årstalet
     .bare = bokstav etter årstal
 style-variable-first-reference-note-number = nummeret på noten der verket først vart vist til

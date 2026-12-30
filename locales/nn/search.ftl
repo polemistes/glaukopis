@@ -64,7 +64,7 @@ search-where-note = Notat om { $work }
 search-in-note = note
 search-untitled = Utan namn
 search-could-not-read = { $name } kunne ikkje lesast.
-search-read-in-part = { $name } vart berre delvis lesen, og blir søkt i utan { $count ->
+search-read-in-part = { $name } vart berre delvis lese, og søket manglar { $count ->
     [one] éi endring
    *[other] { $count } endringar
 } som ikkje kunne lesast.

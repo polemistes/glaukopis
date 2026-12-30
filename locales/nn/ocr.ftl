@@ -5,7 +5,7 @@
 ## Reading
 
 ocr-filter = PDF-ar og bilete
-ocr-no-tesseract = Tesseract, som les tekst i bilete, er ikkje installert eller vart ikkje funne. Installer det med pakkehandsamaren på systemet ditt, saman med dataa for språka du les (på Arch: tesseract og tesseract-data-eng, tesseract-data-nor og så vidare), eller sei i innstillingane kvar det er.
+ocr-no-tesseract = Tesseract, som les tekst i bilete, er ikkje installert eller vart ikkje funne. Installer det med pakkehandsamaren på systemet ditt, saman med dataa for språka du les (på Arch: tesseract og tesseract-data-eng, tesseract-data-nor og så vidare), eller oppgi i innstillingane kvar det er.
 ocr-failed = Teksten kunne ikkje lesast.
 ocr-looking = Ser på { $file } …
 ocr-about-picture = Teksten blir lesen frå biletet.
@@ -46,7 +46,7 @@ ocr-how-hint = Det som kan prøvast når ei lesing går dårleg: høgare oppløy
 ## The languages of the text
 
 ocr-languages = Språk i teksten
-ocr-languages-hint = Det mest sannsynlege først. Kvart språk til gjer lesinga seinare, og ikkje alltid betre.
+ocr-languages-hint = Det mest sannsynlege først. Kvart språk til gjer lesinga tregare, og ikkje alltid betre.
 ocr-language-add = Legg til eit språk …
 ocr-language-remove = Ta bort { $language }
 # A script rather than a language: "Latin script".
@@ -95,7 +95,7 @@ ocr-picture-map = Lag eit element av den
 ## Tesseract in the settings
 
 ocr-settings-looking = Leitar …
-ocr-settings-missing = Ikkje funne. Trengst for å lese tekst frå skanna sider og bilete. Installer tesseract med pakkehandsamaren på systemet ditt, saman med dataa for språka du les (tesseract-data-eng for engelsk på Arch, tesseract-data-nor for norsk, tesseract-data-grc for gammalgresk, …), eller sei nedanfor kvar det er.
+ocr-settings-missing = Ikkje funne. Trengst for å lese tekst frå skanna sider og bilete. Installer tesseract med pakkehandsamaren på systemet ditt, saman med dataa for språka du les (tesseract-data-eng for engelsk på Arch, tesseract-data-nor for norsk, tesseract-data-grc for gammalgresk, …), eller oppgi nedanfor kvar det er.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 ocr-settings-needs-newer-system = Tesseract som vart funne, treng macOS { $least } eller nyare. Det trengst berre for å lese tekst frå skanna sider og bilete.
 ocr-settings-by-itself = Funne automatisk
@@ -109,7 +109,7 @@ ocr-settings-languages = Språk for OCR
 ocr-settings-languages-hint = Glaukopis bruker Tesseract til OCR. Språkfilene du importerer her, blir brukte i staden for dei du kan ha installert på systemet ditt.
 ocr-source-system = System
 ocr-source-imported = Importert
-ocr-settings-not-found = Tesseract vart ikkje funne. Sei kvar det er under Program, nedanfor.
+ocr-settings-not-found = Tesseract vart ikkje funne. Oppgi kvar det er, under Program nedanfor.
 
 ## What becomes of the text a PDF has (the same in every dialog that reads one).
 
@@ -123,16 +123,16 @@ ocr-text-scheme-beta-code = Gresk er skrive i Beta Code, og kan gjerast om til g
 ocr-text-page = Side { $label }
 ocr-text-page-none = Ingen tekst på denne sida: den blir lesen frå eit bilete av den.
 ocr-text-rest-failed = Sidene etter desse kunne ikkje lesast.
-ocr-searchable-make-readable = Gjer lesbar
+ocr-searchable-make-readable = Gjer leseleg
 ocr-searchable-readable-done = { $count ->
-    [one] Teksten i PDF-en er lesbar no: éi skrift fekk bokstavane sine
-   *[other] Teksten i PDF-en er lesbar no: { $count } skrifter fekk bokstavane sine
+    [one] Teksten i PDF-en er leseleg no: éi skrift fekk bokstavane sine
+   *[other] Teksten i PDF-en er leseleg no: { $count } skrifter fekk bokstavane sine
 }
 
 ## The shape of the pages, and scripts whose letters look alike (ADR 0045).
 
 ocr-shape = Hald på forma til sidene
-ocr-shape-hint = Overskrifter, linjer som blir haldne som linjer, nummer i margen, og topptekstane utelatne. Er det slått av, blir sidene vanlege avsnitt.
+ocr-shape-hint = Overskrifter, linjer som blir verande linjer, nummer i margen, og kolumnetitlane utelatne. Er det slått av, blir sidene vanlege avsnitt.
 # How a PDF read with its shape kept becomes elements: the PDF's own tree, or an element for each page.
 ocr-structure = Element
 ocr-structure-headings = Etter overskriftene
@@ -203,7 +203,7 @@ ocr-script = { $script ->
    *[Latin] latinske
 }
 # $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
-ocr-languages-scripts-alike = Det { $a } alfabetet blir lese saman med det { $b }: bokstavar som liknar kvarandre i dei to ({ $alike }), blir ofte lesne som kvarandre, og heile ord blir feil. For berre eitt alfabet, ta bort dei andre.
+ocr-languages-scripts-alike = Det { $a } alfabetet blir lese saman med det { $b }: bokstavar som liknar kvarandre i dei to ({ $alike }), blir ofte forveksla, og heile ord blir feil. Ta bort dei andre om teksten berre har eitt alfabet.
 
 ## The strip of the pages of a PDF, drawn small, to choose a page from.
 
@@ -235,7 +235,7 @@ ocr-picture-double = 200 %
 # The alternative text of the picture of the page in view.
 ocr-picture-alt = Side { $label }
 ocr-pane-translated = Dekod glyfnamn
-ocr-pane-sound = Lesbar tekst
+ocr-pane-sound = Leseleg tekst
 ocr-pane-poor = Uleseleg tekst
 ocr-pane-tesseract = OCR-tekst
 ocr-pane-try-hint = Trykk «Prøv side { $page }» for å lese denne sida med innstillingane ved sida av.
@@ -308,7 +308,7 @@ ocr-pages-pdf-hint = Desse sidene tek teksten PDF-en har. Sider utan tekst blir 
 ocr-pages-read = Les med Tesseract
 ocr-pages-read-hint = Desse sidene blir lesne på nytt frå bilete av dei, same kva tekst dei har.
 ocr-pages-decide = Avgjer etter kor god teksten er
-ocr-pages-decide-hint = Side for side: tekst som er lesbar, blir teken; tekst som ikkje er det, og sider utan tekst, blir lesne.
+ocr-pages-decide-hint = Side for side: tekst som er leseleg, blir brukt som den er; tekst som ikkje er det, og sider utan tekst, blir lesne med Tesseract.
 
 # The mark in the corner of a page in the strip, saying what it gets.
 ocr-strip-source-pdf = PDF
@@ -345,10 +345,10 @@ ocr-summary-text-some = { $with ->
    *[other] { $with } av dei med eigen tekst
 }
 ocr-summary-poor = { $poor ->
-    [one] der éi ikkje har lesbar tekst
-   *[other] der { $poor } ikkje har lesbar tekst
+    [one] der éi ikkje har leseleg tekst
+   *[other] der { $poor } ikkje har leseleg tekst
 }
-ocr-summary-poor-all = som ikkje er lesbar
+ocr-summary-poor-all = som ikkje er leseleg
 # Over the choice of what every page takes.
 ocr-summary-whole = Tekstkjelde
 ocr-summary-mixed = Valt side for side. Eit val her gjeld alle sidene igjen.

@@ -11,14 +11,14 @@ project-open-failed-detail = Dokumentet kunne ikkje opnast.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette dokumentet er skrive av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne det.
 # Said where a document has images or tables with captions as an earlier version wrote them.
-project-earlier = Dette dokumentet er slik ein tidlegare versjon av Glaukopis skreiv det, og er ikkje konvertert, så det kan ikkje opnast. Ingenting i det er endra.
+project-earlier = Dette dokumentet er skrive av ein tidlegare versjon av Glaukopis og er ikkje konvertert, så det kan ikkje opnast. Ingenting i det er endra.
 # The same on a phone, which converts nothing.
 project-earlier-phone = Dette dokumentet er skrive av ein tidlegare versjon av Glaukopis. Opne det på ei datamaskin først.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokument frå ein tidlegare versjon
 project-shaping-message = { $count ->
-    [one] Eit dokument er laga av ein tidlegare versjon av Glaukopis. Det blir konvertert til denne versjonen no, og slik det var, blir det teke vare på blant dei tidlegare versjonane sine.
-   *[other] { $count } dokument er laga av ein tidlegare versjon av Glaukopis. Dei blir konverterte til denne versjonen no, og slik dei var, blir dei tekne vare på blant dei tidlegare versjonane sine.
+    [one] Eit dokument er laga av ein tidlegare versjon av Glaukopis. Det blir no konvertert til denne versjonen, og dokumentet slik det var, blir teke vare på blant dei tidlegare versjonane av det.
+   *[other] { $count } dokument er laga av ein tidlegare versjon av Glaukopis. Dei blir no konverterte til denne versjonen, og kvart dokument slik det var, blir teke vare på blant dei tidlegare versjonane av det.
 }
 project-shaping-convert = Konverter
 project-shaping-quit = Avslutt
@@ -275,7 +275,7 @@ copy-title = Kopien og originalen
 copy-from = Kopiert frå «{ $name }»
 copy-original-changed = Originalen er endra sidan den vart kopiert, eller sidan det sist vart sett.
 copy-original-same = Originalen er som den var då den vart kopiert.
-copy-original-unknown = Om originalen er endra sidan den vart kopiert, er ikkje kjent: kopien vart laga før det vart teke vare på.
+copy-original-unknown = Det er ikkje kjent om originalen er endra sidan den vart kopiert: kopien vart laga før slikt vart teke vare på.
 copy-original-gone = Originalen finst ikkje lenger.
 copy-how-shown = Nedanfor står det berre originalen har, gjennomstreka, og det berre denne kopien har, merkt.
 copy-alike = Namna og tekstane er like. Dei kan vere ulike i det som ikkje er ord: kjeldetilvisingar, bilete, merke.

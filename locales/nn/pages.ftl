@@ -63,9 +63,9 @@ pages-font-letters = «{ $font }» har ikkje { $letters }: dei blir sette i { $o
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = Skrift for { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
-pages-font-restricted = Den som har laga «{ $font }», har merkt den slik at den ikkje skal givast vidare. Blir den lagd i dokumentet, får alle som får dokumentet, fila; du kan ha lov til det.
+pages-font-restricted = Den som har laga «{ $font }», har merkt den slik at den ikkje skal givast vidare. Blir den lagd i dokumentet, får alle som får dokumentet, òg skriftfila; det kan vere at du har lov til det.
 # The same, where the writer said that the document is to keep it all the same.
-pages-font-restricted-kept = Den som har laga «{ $font }», har merkt den slik at den ikkje skal givast vidare: den er lagd i dokumentet, slik du sa
+pages-font-restricted-kept = Den som har laga «{ $font }», har merkt den slik at den ikkje skal givast vidare: den er lagd i dokumentet, slik du har valt
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
 pages-font-left-out = «{ $font }» er ikkje lagd i dokumentet: der skrifta ikkje er installert, blir ei anna brukt
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
@@ -135,7 +135,7 @@ pages-level-entry = { $level }, oppføring i innhaldslista
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Margnotat
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
-pages-made-contents = Oppføring i innhaldet
+pages-made-contents = Oppføring i innhaldslista
 # one of the list of figures, and of that of tables;
 pages-made-figure = Figur i lista
 pages-made-table = Tabell i lista
@@ -500,7 +500,7 @@ pages-all-find = Side eller tekst
 pages-all-found = { $at } av { $count }
 pages-all-not-found = Ikkje funne
 # Over the pages of the document that were laid out by hand, one by one.
-pages-all-laid = Lagde for hand
+pages-all-laid = Sette opp for hand
 # Over the pages after those laid by hand, on which what has no box yet stands as ordinary text.
 pages-all-rest = Ikkje plassert enno
 # Beside "Laid by hand": which pages they are.
@@ -596,7 +596,7 @@ pages-told-full-others = Denne boksen er full: { $count ->
     [one] eit bilete eller ein tabell i den har ikkje plass og blir ikkje skrive ut.
    *[other] { $count } bilete eller tabellar i den har ikkje plass og blir ikkje skrivne ut.
 }
-pages-told-full-wide = Denne boksen er full: eit ord i den er breiare enn linja si.
+pages-told-full-wide = Denne boksen er full: eit ord i den er breiare enn linja.
 pages-told-full = Denne boksen er full.
 # Beside where the running text would go on, where no page from here has a box for it.
 pages-told-no-box = Teksten har ingen boks herifrå. Resten blir ikkje skriven ut.
@@ -617,10 +617,10 @@ pages-told-leave = Avvis
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Overskrifta «{ $name }» står no åleine, med teksten sin på neste side.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Dette skal stå saman med det som følgjer, og står no åleine, med det på neste side.
+pages-told-with-next = Dette skal stå saman med det som følgjer, men det som følgjer, er no på neste side.
 pages-told-foot = For få linjer av dette avsnittet står nedst på sida, resten på den neste.
 pages-told-head = For få linjer av dette avsnittet står øvst på sida, resten på sida før.
-pages-told-divided = Dette avsnittet skal haldast samla, og er no delt mellom to sider.
+pages-told-divided = Dette avsnittet skal haldast samla, men er no delt mellom to sider.
 pages-told-later = Eit bilete eller ein tabell som er skriven her, hadde ikkje plass, og står på ei seinare side.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = For få linjer står åleine på denne sida, den siste før ei ny side.
@@ -632,9 +632,9 @@ pages-told-past = { $what ->
    *[text] Denne teksten
 } har ikkje plass på noka side, og står nedanfor botnen av sida.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = Hovudet og den første rada i denne tabellen, som er snudd på sida, er høgare enn sida er brei, og står utanfor sida.
+pages-told-past-turned = Denne tabellen er lagd på tvers, og hovudet og den første rada er til saman høgare enn sida er brei. Dei går ut over kanten av sida.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
-pages-told-past-wide = Denne likninga er breiare enn boksen sin, og står utanfor kanten av den.
+pages-told-past-wide = Denne likninga er breiare enn boksen sin, og går ut over kanten av den.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
 pages-told-covered = Biletet på side { $page } går over falsen og inn på denne teksten.
 # The ways to mend what no longer fits.
@@ -652,7 +652,7 @@ pages-told-picture-smaller = Gjer biletet mindre
 
 pages-keep = Hald på sideskift
 # The title of that list.
-pages-kept-since = Sidan sidene vart haldne fast
+pages-kept-since = Etter at sideskifta vart haldne fast
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
 pages-kept-closer = Side { $page }: eit avsnitt sett ørlite tettare, éi linje mindre
 # The same, a little further apart, so that it has one line more.
