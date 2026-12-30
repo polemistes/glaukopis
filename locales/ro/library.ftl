@@ -530,8 +530,8 @@ library-pane-add-files = Adaugă din Fișiere…
 library-pane-add-files-title = Adaugă fișiere la „{ $title }”
 library-pane-unassign-all = { $count ->
     [one] Scoate { $count } de la această referință
-    [few] Scoate-le pe toate { $count } de la această referință
-   *[other] Scoate-le pe toate { $count } de la această referință
+    [few] Scoate-le pe toate cele { $count } de la această referință
+   *[other] Scoate-le pe toate cele { $count } de la această referință
 }
 library-pane-unassign-all-title = { $count ->
     [one] Scoateți { $count } fișier de la „{ $title }”?

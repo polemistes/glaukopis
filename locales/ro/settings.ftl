@@ -84,7 +84,7 @@ settings-looking = Se caută…
 settings-program-missing = Nu s-a găsit. { $need } Instalați-l cu gestionarul de pachete al sistemului, sau spuneți mai jos unde este.
 settings-program-old = Mai vechi decât are nevoie Glaukopis: { $least } sau mai nou.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
-settings-program-needs-newer-system = { $program } găsit are nevoie de macOS { $least } sau mai nou.
+settings-program-needs-newer-system = Programul { $program } găsit are nevoie de macOS { $least } sau mai nou.
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Locul lui { $program }
 settings-program-found-by-itself = Găsit automat

@@ -24,7 +24,7 @@ number-position-above = Deasupra
 # Ticked wherever the count begins again, as at a start of the numbering.
 number-begins = Reîncepe aici
 # Takes away what was changed of a number by hand.
-number-as-counted = Cum iese la numărat
+number-as-counted = Cum e numărat
 number-settings = Setări…
 
 ## Which numberings are on for some paragraphs, in the right-click menu of the text and in the menu of the name of a kind in the margin

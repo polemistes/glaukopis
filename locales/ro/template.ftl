@@ -74,7 +74,7 @@ template-no-limit = fără limită
 
 template-called-plain = Document simplu
 template-called-paper = Lucrare
-template-called-article = Articol științific
+template-called-article = Articol de revistă
 template-called-report = Raport
 template-called-book = Carte academică
 template-called-non-fiction = Nonficțiune

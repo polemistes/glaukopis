@@ -33,9 +33,9 @@ adjust-lines-told = { $count ->
     [few] { $count } rânduri
    *[other] { $count } de rânduri
 }
-adjust-least = Cel puțin
-adjust-best = Cel mai bine
-adjust-most = Cel mult
+adjust-least = Minim
+adjust-best = Optim
+adjust-most = Maxim
 # What something is called that nothing is said of, and that follows from something else.
 adjust-as-the-rest = Ca restul
 adjust-as-the-text = Ca textul
@@ -82,7 +82,7 @@ adjust-group-spine = Lățimea cotorului
 adjust-group-captions = Legende
 adjust-group-choices = Alegeri
 # Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
-adjust-group-kind = Felul paragrafului
+adjust-group-kind = Fel de paragraf
 # All styles that the document has, each opening what can be said of it.
 adjust-group-styles = Stiluri
     .also = aspecte, formate, formatare
@@ -204,12 +204,12 @@ adjust-after = Spațiu după
     .also = dedesubt, jos
 # The space between two paragraphs of the same kind.
 adjust-between = Între două la fel
-adjust-widows = Rânduri cel puțin sus pe pagină
+adjust-widows = Minimum de rânduri sus pe pagină
     .also = văduvă, orfană, widow
-adjust-orphans = Rânduri cel puțin jos pe pagină
+adjust-orphans = Minimum de rânduri jos pe pagină
     .also = orfană, văduvă, orphan
 # The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
-adjust-end-lines = Rânduri cel puțin pe ultima pagină
+adjust-end-lines = Minimum de rânduri pe ultima pagină
     .also = văduvă, sfârșit, ultima pagină
 adjust-together = Ține rândurile împreună
     .also = nu întrerupe, nu împărți
@@ -496,8 +496,8 @@ adjust-page-width = Lățime
     .also = format finit
 adjust-page-height = Înălțime
     .also = format finit
-adjust-lying = Pe lat
-    .also = peisaj, portret, orientare, culcat
+adjust-lying = Peisaj
+    .also = pe lat, portret, orientare, culcat
 adjust-inner = Marginea interioară
     .also = cotor, legare, stânga
 adjust-outer = Marginea exterioară
@@ -512,7 +512,7 @@ adjust-line-of-grid = Grila liniilor de bază
     .also = linie de bază, registru
 adjust-facing-even = Egalează paginile față în față
     .also = justificare verticală, echilibrare
-adjust-single = Pagini singure
+adjust-single = Pagini individuale
     .also = pagină dublă, pagini față în față
 adjust-first-left = Prima pagină
     .also = stânga, dreapta, început
@@ -602,13 +602,13 @@ adjust-heading = Titlu
 # A box is no higher than the text in it. A switch.
 adjust-as-content = Înaltă cât textul ei
 # The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
-adjust-continued-on = Continuă la pagina
+adjust-continued-on = Continuare la pagina
 # What that line says, in a field under the switch: words with the number of the page in them.
 adjust-continued-on-says = Cuvinte
-    .also = continuare la pagina
-adjust-continued-from = Continuare de la pagina
+    .also = continuă la pagina
+adjust-continued-from = Urmare din pagina
 adjust-continued-from-says = Cuvinte
-    .also = urmare din pagina
+    .also = continuare de la pagina
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Micșorează ca să încapă, până la
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
@@ -634,11 +634,11 @@ adjust-notes-at = Poziție
 adjust-notes-foot = La subsolul paginii
 adjust-notes-margin = Pe margine
 adjust-notes-end = La sfârșit
-adjust-notes-ends = La sfârșitul
+adjust-notes-ends = La sfârșit de
     .also = note de final
-adjust-ends-document = Documentului
-adjust-notes-again = Numerotare de la început la
-    .also = repornire, numerotare
+adjust-ends-document = Document
+adjust-notes-again = Reîncepe numerotarea la
+    .also = de la început, repornire, numerotare
 adjust-again-never = Niciodată
 adjust-again-page = Pagină
 # A level of the document by its place among them, where the document does not call it anything.
@@ -647,7 +647,7 @@ adjust-notes-title = Titlul notelor de final
     .also = titlu
 # What a note at the foot is called by, where it has no sign in the text: the number of the note, or that of the text where it is
 # called, in one of the numberings of the document, by the name of that.
-adjust-notes-called-by = Chemate prin
+adjust-notes-called-by = Indicate prin
     .also = numerele rândurilor, aparat critic, lemă
 adjust-notes-called-numbers = Numerele notelor
 adjust-notes-together = Una după alta

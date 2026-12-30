@@ -106,7 +106,7 @@ ocr-picture-map = Fă din el un element
 ocr-settings-looking = Se caută…
 ocr-settings-missing = Nu s-a găsit. Este nevoie de el ca să se citească text din scanări și imagini. Instalați tesseract cu gestionarul de pachete al sistemului, cu datele limbilor pe care le citiți (pe Arch: tesseract-data-ron pentru română, tesseract-data-eng pentru engleză, tesseract-data-grc pentru greaca veche, …), sau spuneți mai jos unde este.
 # The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
-ocr-settings-needs-newer-system = Tesseract-ul găsit are nevoie de macOS { $least } sau mai nou. Este nevoie de el numai ca să se citească text din scanări și imagini.
+ocr-settings-needs-newer-system = Programul Tesseract găsit are nevoie de macOS { $least } sau mai nou. Este nevoie de el numai ca să se citească text din scanări și imagini.
 ocr-settings-by-itself = Găsit automat
 ocr-settings-where = Locul lui Tesseract
 ocr-settings-look-failed = Tesseract nu a putut fi căutat
@@ -164,7 +164,7 @@ ocr-made-pages = { $count ->
 ocr-made-failed = Elementele nu s-au putut face din nou
 # The outline shown before a PDF read by its headings is made into elements.
 ocr-outline-title = Previzualizare
-ocr-outline-all = Arată-le pe toate { $count }
+ocr-outline-all = Arată toate cele { $count }
 
 # The styles of text that recur beside the body, shown after the reading, for the writer to say what each is.
 ocr-styles-title = Stiluri găsite

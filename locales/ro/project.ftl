@@ -350,7 +350,7 @@ project-switch-sides = Schimbă panourile între ele
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 project-bar-document = Document
-project-badge-offline = serverul nu poate fi găsit
+project-badge-offline = serverul nu poate fi contactat
 project-badge-refused = serverul nu primește ultimele modificări
 
 ## Export and print from the bar of a side (record 0091)

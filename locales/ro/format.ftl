@@ -3,7 +3,7 @@
 ## Words that stand in several parts.
 
 format-bold = Aldin
-format-line-spacing = Spațiere între rânduri
+format-line-spacing = Interliniere
 
 ## The page.
 

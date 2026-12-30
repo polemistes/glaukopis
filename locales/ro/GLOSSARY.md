@@ -21,6 +21,9 @@ fișier. Înțelesul fiecărui cuvânt este în `locales/GLOSSARY.md`.
   la sfârșit când sunt o singură propoziție, ca în engleză.
 - **`.also`** sunt cuvinte după care se găsește o setare, niciodată arătate:
   cuvintele la care s-ar gândi un român, și cele englezești pe care le știe.
+- **Ce pune programul** (un nume, un nivel, un stil) stă la nominativ: între
+  ghilimele, după două puncte sau după numele lucrului („documentului
+  { $name }”): „Peste tot: { $style }”, „La fiecare „{ $level }””.
 - **Ghilimelele**: „…” (99 jos, 99 sus) pentru citate și pentru numele puse
   între ghilimele („{ $name }”); «…» numai înăuntrul unui text deja între
   ghilimele.

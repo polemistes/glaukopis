@@ -49,7 +49,7 @@ core-set-aside = { $path } nu s-a putut citi și este pus deoparte ca { $aside }
 
 network-timeout = { $host } nu a răspuns la timp
 network-host-not-found = { $host } nu a putut fi găsit; există o legătură la rețea?
-network-unreachable = { $host } nu a putut fi atins
+network-unreachable = { $host } nu a putut fi contactat
 network-nothing-there = { $host } nu are nimic la acea adresă
 network-wait = { $host } ne cere să așteptăm înainte de a întreba din nou
 network-status = { $host } a răspuns cu o eroare ({ $status })

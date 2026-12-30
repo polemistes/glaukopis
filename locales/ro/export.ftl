@@ -3,7 +3,7 @@
 # The name of an exported file, where the element has no name.
 export-file-name = document
 export-title = Exportă
-export-kind = Fel de fișier
+export-kind = Tip de fișier
 export-pdf-about = Așa cum se tipărește
 export-docx-about = Ce cer cele mai multe edituri și reviste
 export-odt-about = Pentru LibreOffice Writer și altele
@@ -14,7 +14,7 @@ export-html-about = Un singur fișier, de citit într-un browser
 export-epub = Carte electronică
 export-epub-about = EPUB, pentru cititoarele de cărți electronice și aplicațiile care le citesc; textul îl așază cititorul
 export-biblatex = Păstrează citările drept comenzi BibLaTeX
-export-biblatex-hint = Referințele se scriu într-un fișier .bib lângă document. Stilul de citare este atunci cel din BibLaTeX cel mai apropiat de cel ales.
+export-biblatex-hint = Referințele se scriu într-un fișier .bib lângă fișier. Stilul de citare este atunci cel din BibLaTeX cel mai apropiat de cel ales.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
@@ -68,8 +68,8 @@ export-set-name = Nume
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportă ca { $kind }
 export-run = Exportă…
-export-working = Se face documentul…
-export-failed = Documentul nu s-a putut face.
+export-working = Se face fișierul…
+export-failed = Fișierul nu s-a putut face.
 export-stop = Oprește
 export-stopped = Facerea a fost oprită. Nu s-a scris niciun fișier.
 # Under the name of the file that was made: another file made with it.

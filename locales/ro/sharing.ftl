@@ -5,7 +5,7 @@
 sharing-share-title = Partajează acest document
 sharing-lead = Alții pot lucra atunci la document împreună cu dumneavoastră, în același timp, printr-un server. Rămâne și pe calculatorul dumneavoastră și se poate lucra la el fără server.
 sharing-server = Server
-sharing-unreachable = Serverul nu a putut fi atins.
+sharing-unreachable = Serverul nu a putut fi contactat.
 sharing-unencrypted = Ce se trimite la acest server nu este criptat pe drum. Folosiți-l într-o rețea în care aveți încredere.
 sharing-password = Parola serverului
 sharing-password-hint = Cerută celor care partajează documente prin el. Cei pe care îi invitați nu au nevoie de ea.
@@ -22,7 +22,7 @@ sharing-shared-title = Document partajat
 sharing-through = Prin { $server }
 sharing-connected = Conectat. Ce se scrie ajunge îndată la ceilalți.
 sharing-connecting = Se conectează…
-sharing-offline = Serverul nu poate fi atins. Ce scrieți se păstrează aici și se trimite când se va putea.
+sharing-offline = Serverul nu poate fi contactat. Ce scrieți se păstrează aici și se trimite când se va putea.
 sharing-too-large = Serverul nu primește ultimele modificări: cu ele documentul ar fi mai mare decât ține el. Se păstrează aici. Cine administrează serverul poate îngădui documente mai mari.
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = În acest document s-a scris cu o versiune mai nouă a lui Glaukopis. Actualizați Glaukopis ca să lucrați la el împreună cu ceilalți. Ce scrieți se păstrează aici și se ia cu el atunci.
@@ -79,7 +79,7 @@ sharing-used = { $count ->
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
 # of which this is the first. "join" is the name of the button that joins a shared document.
-sharing-invitation = Alăturați-vă proiectului „{ $project }” în Glaukopis: alegeți „{ $join }” și introduceți
+sharing-invitation = Alăturați-vă documentului „{ $project }” în Glaukopis: alegeți „{ $join }” și introduceți
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Cod: { $code }
 sharing-copied = Invitația a fost copiată
@@ -91,7 +91,7 @@ sharing-withdraw-failed = Invitația nu s-a putut retrage
 ## Who has the document
 
 sharing-who = Membri
-sharing-list-unreachable = Lista este la server, care nu poate fi atins.
+sharing-list-unreachable = Lista este la server, care nu poate fi contactat.
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = Proprietar
 sharing-the-owner = Proprietar

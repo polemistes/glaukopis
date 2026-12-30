@@ -45,9 +45,9 @@ core-sharing-project-full = Nu este loc pentru fișier: fișierele unui document
 
 core-sharing-no-home = Serverul nu mai păstrează ce sincronizează aceste dispozitive.
 # The texts of a document, the snippets or the library use something this version does not know.
-core-sharing-later = S-a scris ceva pe alt dispozitiv cu o versiune mai nouă a lui Glaukopis. Aduceți-o la zi pe aceasta ca să fie sincronizat.
+core-sharing-later = S-a scris ceva pe alt dispozitiv cu o versiune mai nouă a lui Glaukopis. Actualizați-o pe aceasta ca să se sincronizeze.
 core-sharing-home-not-admitted = Serverul nu mai primește acest dispozitiv: poate că a fost scos dintre cele sincronizate.
-core-sharing-home-full = Serverul sincronizează dispozitivele câtor scriitori este setat să țină.
+core-sharing-home-full = Serverul sincronizează dispozitivele a atâția scriitori câți este setat să primească.
 core-sharing-many-computers = Sunt deja sincronizate șaisprezece dispozitive, cât se poate cel mult; scoateți mai întâi unul.
 core-sharing-many-codes = Sunt deja cinci coduri deschise; retrageți unul.
 core-sharing-no-computer = Nu există un asemenea dispozitiv printre cele sincronizate.

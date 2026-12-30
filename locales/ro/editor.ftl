@@ -66,11 +66,11 @@ editor-paragraph-kind-now = Fel de paragraf: { $kind }
 # A submenu with the document types that have kinds which the document lacks, each with those.
 editor-kinds-of-types = Alte tipuri de document
 editor-kinds-mixed = Amestecate
-editor-kinds-make = Fă un tip…
-editor-kinds-change-own = Modifică un tip propriu…
+editor-kinds-make = Fă un fel…
+editor-kinds-change-own = Modifică un fel propriu…
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Aspect
-editor-words-make = Fă un tip de cuvinte…
+editor-words-make = Fă un fel de cuvinte…
 # What a kind of words is based on when it is based on no kind in particular.
 editor-plain-words = Cuvinte simple
 # The language of a passage, from a word to many paragraphs: it has no look of its own.
@@ -82,10 +82,10 @@ editor-language-tag = Codul limbii
 editor-language-no-tag = Acesta nu este un cod de limbă: un cod este de felul „grc”, „la” sau „de-CH”.
 editor-language-unnamed = O limbă pentru care sistemul nu are nume: codul se păstrează așa cum este scris.
 editor-language-suggested = Limbi citate des
-editor-own-kind-new = Un tip propriu
-editor-own-kind-change = Modifică tipul
+editor-own-kind-new = Un fel propriu
+editor-own-kind-change = Modifică felul
 editor-own-kind-name = Nume
-editor-own-kind-name-taken = Există deja un tip cu acest nume.
+editor-own-kind-name-taken = Există deja un fel cu acest nume.
 editor-own-kind-based-on = Bazat pe
 editor-own-kind-look = Aspect
 # Of a kind: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; whether it is printed, or a note to oneself; whether every space and sign of it stays as it is typed; and whether it stands in the menu Paragraph kind, and in the menu Words kind.
@@ -100,12 +100,12 @@ editor-kind-as-written = Păstrat cum e scris
 editor-kind-menu = Meniul Fel de paragraf
 editor-kind-words-menu = Meniul Fel de cuvinte
 editor-own-kind-create = Creează
-editor-own-kind-delete-title = Ștergeți tipul „{ $name }”?
+editor-own-kind-delete-title = Ștergeți felul „{ $name }”?
 editor-own-kind-delete-message = { $count ->
-    [0] Niciun text nu este de acest tip.
-    [one] Ce este de acest tip într-un element rămâne cum este și se așază ca text în documente.
-    [few] Ce este de acest tip în { $count } elemente rămâne cum este și se așază ca text în documente.
-   *[other] Ce este de acest tip în { $count } de elemente rămâne cum este și se așază ca text în documente.
+    [0] Niciun text nu este de acest fel.
+    [one] Ce este de acest fel într-un element rămâne cum este și se așază ca text în documente.
+    [few] Ce este de acest fel în { $count } elemente rămâne cum este și se așază ca text în documente.
+   *[other] Ce este de acest fel în { $count } de elemente rămâne cum este și se așază ca text în documente.
 }
 
 ## Citing, notes, and what is put into the text.
@@ -252,7 +252,7 @@ editor-annotation-left = Marginea din stânga
 editor-line-continues = Începe unde s-a încheiat rândul dinainte
 
 # In the right-click menu of the text, in a point of a numbered list, with a check where the list is counted from 1 there.
-editor-list-begin-again = Reîncepe de aici
+editor-list-begin-again = Reîncepe aici
 
 # Read aloud of what is seen in the margin where a numbering is started and stopped, with the formatting marks. { $name } is the name of the numbering.
 editor-numbering-start = Începutul numerotării { $name }

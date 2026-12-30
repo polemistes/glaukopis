@@ -18,7 +18,7 @@ diagram-zoom-out = Micșorează
 diagram-zoom-in = Mărește
 diagram-actual-size = Mărimea reală
 # How large the diagram is shown, in hundredths of its size.
-diagram-zoom = { $percent }%
+diagram-zoom = { $percent } %
 
 ## Copying and pasting elements.
 

@@ -27,7 +27,7 @@ pages-whole = Pagina întreagă
 pages-one = O pagină
 pages-two = Două pagini
 # A switch over the pages: a thin line is shown round every box on them, also round one with nothing in it. On the screen alone; nothing of it is printed.
-pages-borders = Arată marginile tuturor casetelor
+pages-borders = Arată contururile tuturor casetelor
 
 ## The pages in a window of their own, on a second screen say. It belongs to the
 ## window it was opened from, and shows the document that stands there.
@@ -103,7 +103,7 @@ pages-tie-press = Apăsați un cuvânt din alt text
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Nu lega
 # In the panel of a tie: where its two words are to stand.
-pages-tie-holds = Unde ține
+pages-tie-holds = Ține
 pages-tie-same = Pe aceeași pagină
 pages-tie-facing = Pe pagini față în față
 # Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
@@ -682,7 +682,7 @@ pages-numbers-first-page = Prima lui pagină este
 pages-numbers-first = Primul număr
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
 pages-numbers-written = Format
-pages-numbers-own = Altul…
+pages-numbers-own = Format propriu…
 pages-numbers-holds = Unde se aplică
 pages-numbers-hold-page = Această pagină
 pages-numbers-hold-on = De aici încolo

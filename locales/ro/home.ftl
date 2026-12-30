@@ -230,7 +230,7 @@ home-org-loose = { $count ->
 home-org-save-title = Alegeți dosarul în care să se exporte documentul ca Org
 # Asked where the folder has files of the same names; $files: project.org, references.bib.
 home-org-replace-title = Înlocuiți { $files }?
-home-org-replace-message = Dosarul are deja aceasta, și se va pierde.
+home-org-replace-message = Dosarul are deja așa ceva, și se va pierde.
 home-org-replace = Înlocuiește
 home-org-saved = „{ $name }” a fost exportat ca Org
 home-org-save-failed = Documentul nu s-a putut exporta ca Org
@@ -246,20 +246,20 @@ home-renamed = „{ $old }” se numește acum „{ $name }”
 home-project-made = „{ $name }” a fost făcut
 home-folder-made = Dosarul „{ $name }” a fost făcut
 home-moved-many-to = { $count ->
-    [one] { $count } a fost mutat în { $folder }
-    [few] { $count } au fost mutate în { $folder }
-   *[other] { $count } au fost mutate în { $folder }
+    [one] Un lucru a fost mutat în { $folder }
+    [few] { $count } lucruri au fost mutate în { $folder }
+   *[other] { $count } de lucruri au fost mutate în { $folder }
 }
 home-moved-many-out = { $count ->
-    [one] { $count } nu mai este în niciun dosar
-    [few] { $count } nu mai sunt în niciun dosar
-   *[other] { $count } nu mai sunt în niciun dosar
+    [one] Un lucru nu mai este în niciun dosar
+    [few] { $count } lucruri nu mai sunt în niciun dosar
+   *[other] { $count } de lucruri nu mai sunt în niciun dosar
 }
 home-folder-deleted = Dosarul „{ $name }” a fost șters; ce era în el a urcat
 home-deleted-many = { $count ->
-    [one] { $count } a fost șters
-    [few] { $count } au fost șterse
-   *[other] { $count } au fost șterse
+    [one] Un lucru a fost șters
+    [few] { $count } lucruri au fost șterse
+   *[other] { $count } de lucruri au fost șterse
 }
 home-not-in-trash = Documentul nu mai este în coș.
 home-folders-delete-title = { $count ->

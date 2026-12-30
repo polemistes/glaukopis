@@ -91,7 +91,7 @@ about-contributor-orcid = ORCID-ul contributorului { $number }
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonimizează
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
-about-names-in-text = Numele contributorilor stau în textul din:
+about-names-in-text = Numele contributorilor apar în textul din:
 
 ## The tab Reference style, and what the document requires, in the tab Checklist.
 

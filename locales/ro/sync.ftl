@@ -20,8 +20,8 @@ sync-code = Cod
 sync-start = Pornește sincronizarea
 sync-starting = Se pornește…
 sync-join = Alătură-te
-sync-joining = Se face alăturarea…
-sync-unreachable = Serverul nu a putut fi găsit.
+sync-joining = Se alătură…
+sync-unreachable = Serverul nu a putut fi contactat.
 
 ## While it is on.
 
@@ -29,7 +29,7 @@ sync-working = Se sincronizează…
 # $when is how long ago, as "just now", "3 minutes ago" or "12 March".
 sync-last = Sincronizat ultima dată { $when }
 sync-never = Nesincronizat încă
-sync-offline = Serverul nu poate fi găsit. Ce se scrie aici se păstrează și se trimite când se va putea.
+sync-offline = Serverul nu poate fi contactat. Ce se scrie aici se păstrează și se trimite când se va putea.
 sync-refused = Sincronizarea s-a oprit pe acest dispozitiv
 sync-now = Sincronizează acum
 sync-computers = Dispozitive
