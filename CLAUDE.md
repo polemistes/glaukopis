@@ -44,7 +44,8 @@ think is said at the head of the plan and in its section *Settled while it was b
 
 **The element *Boxes* is to go** (`docs/plans/only-in-boxes.md`, settled with the owner 2026-12-29): any element can be *Only in
 boxes*, a document type has its elements under one that is called as the type, and the writer says where what is new in a box
-goes. Nothing of it is built before the owner says so, and its two questions are theirs to answer.
+goes. The owner gave the word (2026-12-30), and it is being built in the order of its *How it is built*. What is done of it is
+said at its head.
 
 **The document types made for one journal, publisher or style guide are not offered for now** (the owner, 2026-12-29): they are
 left aside until they are worked on by themselves. One switch in the window (`src/lib/document/publication-types.svelte.ts`), and

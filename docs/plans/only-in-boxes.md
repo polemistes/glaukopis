@@ -1,7 +1,7 @@
 # Only in boxes
 
-A plan, settled with the owner 2026-12-29. **Nothing of it is built**: it waits for the owner's word. How it is now is said
-by the `README.md` of each part and by the guide.
+A plan, settled with the owner 2026-12-29. **It is being built**, on their word of 2026-12-30, in the order of *How it is
+built*. What is done of it is said here. How it is now is said by the `README.md` of each part and by the guide.
 
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,
@@ -19,8 +19,8 @@ hidden: there is no switch that shows or hides these elements.
   other.
 - ***Not printed* means that nothing of it is printed**: the element and all under it are on no page, in a box neither.
   Until now what stood under it was printed where a box showed it. A box that shows something which is *Not printed*, or
-  which stands under such, shows nothing meanwhile. In *Contains* those elements are grey, and dragged onto the pages they
-  are not taken.
+  which stands under such, shows nothing meanwhile. It cannot be given a box: in *Contains* those elements are grey, and
+  dragged onto the pages they are not taken.
 - **An element that loses its last box is *Only in boxes* from then on**, in the same step of undo, so that it does not
   come back into the running text by itself. Until now it was made *Not printed*, and was so no more when a box was given
   it; now one that is given a box stays as it is. Nothing is said of one that stands under something which is *Only in
@@ -53,8 +53,11 @@ hidden: there is no switch that shows or hides these elements.
 - **Where it is deleted**, the type and its pages stay, and the boxes that showed what was in it show nothing. The type
   chosen again makes it anew.
 - **Each typeset element has its own**, and one that is typeset no more keeps it.
-- **A type of the writer's own**, saved of a document, takes the elements in it that its boxes show. A box that shows
-  something which stands elsewhere waits for an element in the type, as today.
+- **A type of the writer's own**, saved of a document, takes the elements in it that its boxes show. **The window where a
+  type is saved lists the other elements that the boxes for the whole document show**, each with a tick, as it lists the
+  numberings: so a type can be made from nothing, of a document whose own type brings no elements. Those ticked are the
+  type's from then on, and are moved into its element, which is made where there is none. A box that shows one that is not
+  ticked waits for an element in the type, as today.
 
 ## Where what is new in a box goes
 
@@ -110,17 +113,7 @@ Each step is whole by itself, with its tests, and leaves the program working.
 **Checking.** The tests beside the files that are changed. Of `e2e/`, the 21 scripts that know *Boxes* today, and one new,
 for the choice, the element of a type and the question.
 
-## Questions
-
-1. **A type made from nothing.** A document whose type brings no elements has no element of a type. What the writer draws
-   and writes for all its pages then stands where new texts go, and a type saved of the document would not take it.
-   Suggested: the window where a type is saved lists the elements that the boxes for the whole document show, each with a
-   tick, as it lists the numberings. Those ticked are the type's from then on, and are moved into its element, which is
-   made where there is none.
-2. **A box given to something that is *Not printed*.** As it is written above, it cannot be given one. The other way is
-   that giving a box to an element turns its *Not printed* off, as it does today.
-
 ## Beside other work
 
-It changes `src/lib/project/model/`, `src/lib/org/` and the panel beside the pages, which the work on the kinds has
-(`word-and-writer.md`, its last section). So it begins when that work is done, or as the owner says.
+It changes `src/lib/project/model/`, `src/lib/org/` and the panel beside the pages, which the work on the kinds had. That is
+done (`kinds-with-the-document.md`).
