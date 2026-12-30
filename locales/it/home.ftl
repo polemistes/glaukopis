@@ -76,8 +76,8 @@ home-owl-new-folder = Nuova cartella qui
 
 ## A map of the documents
 
-home-map-menu = Un documento di tutti i documenti…
-home-map-title = Un documento di tutti i documenti
+home-map-menu = Un documento con tutti i documenti…
+home-map-title = Un documento con tutti i documenti
 home-map-about = Un nuovo documento: le cartelle come elementi, e sotto ogni cartella i documenti che contiene.
 home-map-name-default = Documenti
 home-map-what = Che cosa contiene il documento
@@ -179,7 +179,7 @@ home-whence = Includi le fonti e i metadati
 home-whence-export = Esporta
 home-file-save-failed = Il documento non si è potuto esportare come file
 home-file-open-failed = Il file di documento non si è potuto importare
-home-file-opened = «{ $name }» è stato fatto dal file
+home-file-opened = «{ $name }» è stato creato dal file
 home-file-opened-added = «{ $name }» è stato creato dal file. { $count ->
     [one] Un'opera è stata aggiunta
     [many] { $count } opere sono state aggiunte

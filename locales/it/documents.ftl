@@ -9,7 +9,7 @@ documents-title-into = Importa in «{ $name }»
 documents-title-element = Importa in questo elemento
 documents-title-project = Importa un documento
 documents-reading = Lettura di { $file }…
-documents-no-pandoc = I file di questo tipo sono letti da Pandoc, che non è installato o non si trova. Dove si trova si può dire nelle impostazioni.
+documents-no-pandoc = I file di questo tipo sono letti da Pandoc, che non è installato o non si trova. Nelle impostazioni si può indicare dov'è.
 documents-unread = Il file non si è potuto leggere.
 documents-title = Titolo
 # What a document made of a file is called when the file has no title.
@@ -95,14 +95,14 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = Sono state trovate { $count } citazioni, { $made } delle quali fatte da un gestore di riferimenti.
 documents-at-once = Converti le citazioni di Zotero per le opere tra i tuoi riferimenti
-documents-go-through-element = Passa in rassegna le citazioni quando il file è portato dentro
-documents-go-through-project = Passa in rassegna le citazioni quando il documento è fatto
+documents-go-through-element = Passa in rassegna le citazioni quando il file è stato portato dentro
+documents-go-through-project = Passa in rassegna le citazioni quando il documento è stato creato
 
 ## Making the elements.
 
 # Over what the one who brings the file in should know of it.
 documents-to-know = Osservazioni
-documents-making = Si porta dentro il file…
+documents-making = Importazione del file…
 documents-make-element = Importa
 documents-make-project = Crea il documento
 documents-failed = Il file non si è potuto portare dentro.

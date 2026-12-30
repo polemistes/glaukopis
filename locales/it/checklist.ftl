@@ -23,14 +23,14 @@ checklist-keywords = { $count ->
    *[other] { $count } parole chiave; il tipo di documento ne consente { $limit }.
 }
 checklist-unplaced = { $count ->
-    [one] Il tipo di documento non fa copertina: un elemento che è una parte della copertina non è stampato.
-    [many] Il tipo di documento non fa copertina: { $count } elementi che sono parti della copertina non sono stampati.
-   *[other] Il tipo di documento non fa copertina: { $count } elementi che sono parti della copertina non sono stampati.
+    [one] Il tipo di documento non prevede una copertina: un elemento che è una parte della copertina non è stampato.
+    [many] Il tipo di documento non prevede una copertina: { $count } elementi che sono parti della copertina non sono stampati.
+   *[other] Il tipo di documento non prevede una copertina: { $count } elementi che sono parti della copertina non sono stampati.
 }
 
 ## What the type asks of the front page.
 
-checklist-anonymous = Il tipo di documento chiede un documento anonimo. Accendi Rendi anonimo in Proprietà del documento, sotto Dettagli.
+checklist-anonymous = Il tipo di documento chiede un documento anonimo. Accendi «Rendi anonimo» in Proprietà del documento, sotto Dettagli.
 
 ## The order of the tree: what is said of the parts, and never mended.
 

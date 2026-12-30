@@ -103,7 +103,7 @@ dials-shade-place-none = Uniforme
 
 # A field in which a part of the name of a font is written.
 dials-font-find = Trova un font
-dials-font-not-found = Nessun font così
+dials-font-not-found = Nessun font con questo nome
 dials-font-add = Aggiungi un font
 dials-font-add-script = Aggiungi un font per un alfabeto
 dials-font-gone = Il font non è su questo computer

@@ -90,7 +90,7 @@ frontespizio come *title page* raccontano com'era.
 | choice, option | scelta, opzione | di un tipo di documento |
 | page size | formato della pagina | la parola degli editori; «formato» da solo resta dei file |
 | bleed | abbondanza | |
-| crop marks, fold marks | segni di taglio, segni di piega | |
+| crop marks, fold marks | crocini di taglio, segni di piega | «crocini» come li chiamano gli stampatori |
 | overprint, knockout | sovrastampa, foratura | |
 | spot colour | tinta piatta | |
 | printing press, output profile | macchina da stampa, profilo di stampa | |
@@ -112,7 +112,10 @@ frontespizio come *title page* raccontano com'era.
 | weight (of a font): thin … black | Sottile, Extra chiaro, Chiaro, Normale, Medio, Semigrassetto, Grassetto, Extra grassetto, Nerissimo | |
 | picture book; textbook; non-fiction | albo illustrato; libro di testo; saggistica | tipi di documento |
 | continued on page, from page | Continua a pagina, Segue da pagina | stampato in fondo e in cima a una cornice |
-| to make (a button) | creare, Crea | «Crea il documento», «Crea gli elementi»; «Fai» resta dove si trasforma qualcosa: «Fai numeri di tutti quelli così» |
+| to make (a button) | creare, Crea | «Crea il documento», «Crea gli elementi»; «Converti in numeri tutti quelli simili» dove si trasforma qualcosa |
+| the pages are made | le pagine si compongono | «Le pagine non si sono potute comporre»; mai «fare le pagine» |
+| to press (something on the pages) | fare clic su | «Fai clic su una cornice»; «premi» resta dei tasti e dei pulsanti |
+| resolve, reopen (a comment) | risolvere, riaprire | «Risolvi», «Risolti (3)»; fino alla 0.3.3 «chiudere» |
 
 ## Il lavoro
 

@@ -272,7 +272,7 @@ notebook-pages-left-out = { $count ->
     [many] { $count } pagine non si sono potute disegnare.
    *[other] { $count } pagine non si sono potute disegnare.
 }
-notebook-pages-failed = Delle pagine di «{ $name }» non si è potuto fare un documento
+notebook-pages-failed = Non si è potuto creare un documento dalle pagine di «{ $name }»
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
@@ -358,7 +358,7 @@ notebook-converting-message = { $count ->
 }
 notebook-converting-not-kept = I loro tag, i testi di partenza, le associazioni tra ritagli e il posto che avevano sul tavolo non si conservano. Ogni testo, immagine e fonte sì.
 notebook-converting-looking = Lettura di Ritagli
-notebook-converting-waiting = Si aspettano gli altri tuoi computer, perché nulla sia convertito due volte
+notebook-converting-waiting = In attesa degli altri tuoi computer, perché nulla sia convertito due volte
 notebook-converting-go-on = Converti senza aspettare
 notebook-converting-going = Conversione di Ritagli: { $done } di { $count }
 # Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.

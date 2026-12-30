@@ -33,7 +33,7 @@ export-columns-one = Una
 export-fields = Campi
 export-as-fields = Come campi
 export-as-words = Come parole
-export-notes = Note nel margine
+export-notes = Note a margine
 export-as-footnotes = Come note a piè di pagina
 export-in-frames = In cornici
 # What boxes show on the pages that the text does not hold.
@@ -69,7 +69,7 @@ export-set-name = Nome
 export-as = Esporta come { $kind }
 export-run = Esporta…
 export-working = Creazione del documento…
-export-failed = Il documento non si è potuto fare.
+export-failed = Il documento non si è potuto creare.
 export-stop = Ferma
 export-stopped = La creazione è stata fermata. Nessun file è stato scritto.
 # Under the name of the file that was made: another file made with it.
@@ -127,7 +127,7 @@ export-press-add-title = Aggiungi il profilo di una macchina da stampa
 # The kind of file in the dialog that asks for one.
 export-press-filter = Profili di colore
 export-press-add-failed = Il profilo non si è potuto aggiungere.
-export-marks-cut = Segni di taglio
+export-marks-cut = Crocini di taglio
 export-marks-folds = Segni di piega
 export-black-over = Nero in sovrastampa
 # $mm: how far, in millimetres, as the design of the pages has it.
@@ -183,7 +183,7 @@ export-short-past-turned-nameless = Pagina { $page }: una tabella ruotata sporge
 export-short-past-wide = Pagina { $page }: un'equazione in «{ $name }» è più larga della sua cornice, e ne sporge di lato.
 export-short-past-wide-nameless = Pagina { $page }: un'equazione è più larga della sua cornice, e ne sporge di lato.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
-export-short-title = Non tutto è stampato
+export-short-title = Non tutto sarà stampato
 export-short-print = Stampa comunque
 export-side-top = il bordo superiore
 export-side-foot = il bordo inferiore

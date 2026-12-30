@@ -149,7 +149,7 @@ type-choice-lies-lying = Orizzontale
 # in three as a zigzag; or once, in two.
 type-choice-folds = Piegato
 type-choice-folds-three = In tre
-type-choice-folds-zigzag = A zigzag
+type-choice-folds-zigzag = A fisarmonica
 type-choice-folds-two = In due
 # The colour a poster or a leaflet is printed in, beside black.
 type-choice-colours = Colore
@@ -171,7 +171,7 @@ type-choice-page-portrait = Verticale, 216 × 280 mm
 type-choice-spread = Ogni immagine
 type-choice-spread-across = Su entrambe le pagine
 type-choice-spread-facing = Con le parole a fronte
-type-choice-spread-over = Una pagina ciascuna, con le parole sopra
+type-choice-spread-over = Su una pagina a sé, con le parole sopra
 # How large the words of a picture book are.
 type-choice-size = Dimensione del testo
 type-choice-size-large = Grande

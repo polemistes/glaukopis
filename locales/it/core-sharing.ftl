@@ -19,7 +19,7 @@ core-sharing-not-admitted = Il server non ammette più questa copia del document
 core-sharing-not-owner = Solo il proprietario può farlo.
 core-sharing-bad-code = Il codice non è valido. Può essere stato scritto male, già usato, ritirato, oppure è scaduto.
 core-sharing-exists = Il documento è già sul server.
-core-sharing-full = Il server contiene già tanti documenti quanti è impostato a contenerne.
+core-sharing-full = Il server contiene già il numero massimo di documenti per cui è impostato.
 core-sharing-password-asked = Questo server chiede una password a chi condivide documenti attraverso di esso.
 core-sharing-password-wrong = La password non è quella che il server chiede.
 core-sharing-too-many = Da qui sono stati fatti troppi tentativi. Riprova tra dieci minuti.
@@ -47,7 +47,7 @@ core-sharing-no-home = Il server non tiene più ciò che questi dispositivi sinc
 # The texts of a document, the snippets or the library use something this version does not know.
 core-sharing-later = Qualcosa è stato scritto su un altro dispositivo con una versione più recente di Glaukopis. Aggiorna questa versione per sincronizzarlo.
 core-sharing-home-not-admitted = Il server non fa più entrare questo dispositivo: può essere stato tolto da quelli sincronizzati.
-core-sharing-home-full = Il server sincronizza già i dispositivi di tante persone quante è impostato a sincronizzarne.
+core-sharing-home-full = Il server sincronizza già i dispositivi del numero massimo di persone per cui è impostato.
 core-sharing-many-computers = Sono già sincronizzati sedici dispositivi, che è il massimo; togline prima uno.
 core-sharing-many-codes = Ci sono già cinque codici aperti; ritirane uno.
 core-sharing-no-computer = Non c'è un dispositivo così fra quelli sincronizzati.
@@ -57,7 +57,7 @@ core-sharing-bad-document = L'identificativo del documento non è uno che il ser
 core-sharing-many-documents = Il server tiene per questi dispositivi tanti documenti quanti ne può tenere.
 core-sharing-not-an-exchange = Il server non ha potuto leggere ciò che è stato mandato.
 core-sharing-unreadable-change = Una modifica mandata non si è potuta leggere.
-core-sharing-document-too-large = Un documento, i riferimenti o i file sarebbero più grandi di quanto questo server tiene.
+core-sharing-document-too-large = Un documento, i riferimenti o i file sarebbero più grandi di quanto questo server accetti.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Non c'è spazio per il file: su questo server i file sincronizzati possono pesare insieme al massimo { $most }.
 

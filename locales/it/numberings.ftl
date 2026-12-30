@@ -54,7 +54,7 @@ numberings-kinds = Tipi di paragrafo
 numberings-headings = Titoli
 # Among the kinds of paragraph: what stands in tables.
 numberings-tables = Tabelle
-numberings-notes = Note alla fine
+numberings-notes = Note finali
 numberings-kinds-none = Nessuno
 numberings-kinds-all = Tutti
 numberings-empty = Conta le righe vuote

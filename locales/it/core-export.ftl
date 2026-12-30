@@ -19,9 +19,9 @@ core-export-astray = { $count ->
 }
 # What was left out of a file for Word or Writer by what was chosen: $name is what a numbering is called.
 core-export-left-numbers = { $count ->
-    [one] Un numero di { $name } è lasciato fuori.
-    [many] { $count } numeri di { $name } sono lasciati fuori.
-   *[other] { $count } numeri di { $name } sono lasciati fuori.
+    [one] Un numero di «{ $name }» è lasciato fuori.
+    [many] { $count } numeri di «{ $name }» sono lasciati fuori.
+   *[other] { $count } numeri di «{ $name }» sono lasciati fuori.
 }
 core-export-left-annotations = { $count ->
     [one] Un'annotazione è lasciata fuori.
@@ -34,7 +34,7 @@ core-export-left-boxes = { $count ->
    *[other] Ciò che { $count } cornici mostrano sulle pagine è lasciato fuori.
 }
 # Of a numbering of the lines as they fall on the pages; $name: what it is called.
-core-export-left-lines = I numeri di { $name } sono lasciati fuori.
+core-export-left-lines = I numeri di «{ $name }» sono lasciati fuori.
 # A numbering without a name, by what it numbers.
 core-export-numbers-passages = Passi
 core-export-numbers-paragraphs = Paragrafi

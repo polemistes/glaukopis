@@ -204,7 +204,7 @@ keys-pages-delete = Elimina
 keys-pages-delete-back = Elimina
 keys-pages-take-all = Seleziona tutto
 # The arrows: they move what is selected.
-keys-pages-move = Sposta, o gira le pagine
+keys-pages-move = Sposta, o sfoglia le pagine
 keys-pages-move-far = Sposta di più
 # The page, where all pages are shown.
 keys-pages-shift = Sposta la pagina, in Tutte le pagine

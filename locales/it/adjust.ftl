@@ -5,7 +5,7 @@
 
 ## The panel itself.
 
-adjust-find-clear = Cancella
+adjust-find-clear = Azzera
 adjust-find-none = Nessun risultato
 # A dot at the name of a group in which the writer has said something.
 adjust-said-here = Modificato qui
@@ -205,7 +205,7 @@ adjust-widows = Righe minime in cima a una pagina
 adjust-orphans = Righe minime in fondo a una pagina
     .also = orfana, vedova
 # The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
-adjust-end-lines = Righe minime su un'ultima pagina
+adjust-end-lines = Righe minime nell'ultima pagina
     .also = vedova, fine, ultima pagina
 adjust-together = Tieni insieme le righe
     .also = tieni, non spezzare, non dividere
@@ -446,7 +446,7 @@ adjust-caption-beside = Accanto
 adjust-caption-on = Sovrapposta
 adjust-caption-room = Spazio fino alla didascalia
 # The room between several that stand beside each other.
-adjust-apart = Tra più d'una
+adjust-apart = Tra una e l'altra
 adjust-put-off = Flottante
     .also = mobile, pagina successiva
 adjust-sideways = Ruotata di 90°

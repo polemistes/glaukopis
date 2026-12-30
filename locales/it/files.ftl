@@ -417,8 +417,8 @@ files-export-title = { $count ->
     [many] Esporta { $count } file
    *[other] Esporta { $count } file
 }
-files-export-all-what = Ogni file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, Autore Anno - Titolo, o con il suo dove non ne ha; le tue cartelle vi diventano cartelle.
-files-export-folder-what = I file della cartella vengono scritti in quella che sceglierai dopo, con i nomi dei loro riferimenti, o con il loro dove non ne hanno; le cartelle sotto di essa vi diventano cartelle.
+files-export-all-what = Ogni file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, Autore Anno - Titolo, o con il suo dove non ne ha; le tue cartelle diventano cartelle al suo interno.
+files-export-folder-what = I file della cartella vengono scritti in quella che sceglierai dopo, con i nomi dei loro riferimenti, o con il loro dove non ne hanno; le cartelle sotto di essa diventano cartelle al suo interno.
 files-export-files-what = { $count ->
     [one] Il file viene scritto nella cartella che sceglierai dopo, con il nome del suo riferimento, o con il suo dove non ne ha.
     [many] I file vengono scritti nella cartella che sceglierai dopo, con i nomi dei loro riferimenti, o con il loro dove non ne hanno.
@@ -529,26 +529,26 @@ files-remove-used-font = { $count ->
 }
 # Said when the profile of a press is to be removed, which documents are exported for.
 files-remove-used-profile = { $count ->
-    [one] È il profilo della macchina da stampa per cui un documento è esportato, e senza di esso non si può farlo.
-    [many] È il profilo della macchina da stampa per cui { $count } documenti sono esportati, e senza di esso non si può farlo.
-   *[other] È il profilo della macchina da stampa per cui { $count } documenti sono esportati, e senza di esso non si può farlo.
+    [one] È il profilo della macchina da stampa per cui un documento è esportato: senza, non lo si può esportare.
+    [many] È il profilo della macchina da stampa per cui { $count } documenti sono esportati: senza, non li si può esportare.
+   *[other] È il profilo della macchina da stampa per cui { $count } documenti sono esportati: senza, non li si può esportare.
 }
 
 # The same three, said where several files are to be removed.
 files-remove-many-used = { $count ->
-    [one] Fra essi ci sono immagini di un documento, che al loro posto non mostrerà nulla.
-    [many] Fra essi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
-   *[other] Fra essi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
+    [one] Tra questi ci sono immagini di un documento, che al loro posto non mostrerà nulla.
+    [many] Tra questi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
+   *[other] Tra questi ci sono immagini di { $count } documenti, che al loro posto non mostreranno nulla.
 }
 files-remove-many-used-font = { $count ->
-    [one] Un documento è composto con un font che è fra essi, e avrà un altro aspetto dove il font non è installato.
-    [many] { $count } documenti sono composti con font che sono fra essi, e avranno un altro aspetto dove i font non sono installati.
-   *[other] { $count } documenti sono composti con font che sono fra essi, e avranno un altro aspetto dove i font non sono installati.
+    [one] Tra questi c'è un font con cui è composto un documento, che avrà un altro aspetto dove il font non è installato.
+    [many] Tra questi ci sono font con cui sono composti { $count } documenti, che avranno un altro aspetto dove i font non sono installati.
+   *[other] Tra questi ci sono font con cui sono composti { $count } documenti, che avranno un altro aspetto dove i font non sono installati.
 }
 files-remove-many-used-profile = { $count ->
-    [one] Fra essi c'è il profilo della macchina da stampa per cui un documento è esportato, e senza di esso non si può farlo.
-    [many] Fra essi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati, e senza di essi non si può farlo.
-   *[other] Fra essi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati, e senza di essi non si può farlo.
+    [one] Tra questi c'è il profilo della macchina da stampa per cui un documento è esportato: senza, non lo si può esportare.
+    [many] Tra questi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati: senza, non li si può esportare.
+   *[other] Tra questi ci sono i profili delle macchine da stampa per cui { $count } documenti sono esportati: senza, non li si può esportare.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
@@ -600,7 +600,7 @@ files-smaller-title = Riduci «{ $name }»
 files-smaller-beside = Viene creato un nuovo file accanto a questo.
 files-smaller-resolution = Risoluzione (dpi)
 # Of the resolution and of the colour: the images as they are.
-files-smaller-as-it-is = Invariata
+files-smaller-as-it-is = Com'è
 # How good the JPEG of each image is made.
 files-smaller-quality = Qualità
 files-smaller-high = Alta
@@ -733,7 +733,7 @@ files-without-on-pages = { $count ->
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = Un'immagine di { $width } × { $height }
 files-without-signed = Il PDF è firmato; la copia no.
-files-without-filled = I valori compilati se ne vanno con i moduli.
+files-without-filled = I valori inseriti vengono tolti insieme ai moduli.
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = Circa { $before } → { $after }
 files-without-go = Crea la copia

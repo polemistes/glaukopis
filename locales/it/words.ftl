@@ -2,7 +2,7 @@
 # mended in Glaukopis, and written back as Fluent files (ADR 0034). In the
 # settings of languages, and over such a document. See locales/README.md.
 
-words-title = Fai un documento di traduzione delle parole di Glaukopis
+words-title = Crea un documento per tradurre le parole di Glaukopis
 words-hint = Per chi traduce l'interfaccia di Glaukopis. Serve anche a chi vuole cambiare le parole dell'interfaccia nella lingua che preferisce, nella propria installazione di Glaukopis.
 words-language = Lingua
 words-make = Crea il documento
@@ -36,7 +36,7 @@ words-written = { $count ->
     }.
 }
 words-result-title = Le parole scritte
-words-conflicts = Cambiate nei file da quando il documento è stato fatto, e lasciate come le hanno i file
+words-conflicts = Cambiate nei file da quando il documento è stato creato, e lasciate come le hanno i file
 words-refused = Non scritte, da correggere nel documento
 # $detail says more: the variables it has and must have, the plural forms it lacks.
 words-refused-fluent = non è Fluent corretto: { $detail }

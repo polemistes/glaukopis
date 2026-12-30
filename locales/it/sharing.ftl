@@ -23,7 +23,7 @@ sharing-through = Attraverso { $server }
 sharing-connected = Connesso. Ciò che si scrive è subito presso gli altri.
 sharing-connecting = Connessione…
 sharing-offline = Il server non è raggiungibile. Ciò che scrivi è tenuto qui, e portato agli altri quando si potrà.
-sharing-too-large = Il server non accetta le ultime modifiche: con esse il documento sarebbe più grande di quanto ne tiene. Sono tenute qui. Chi gestisce il server può permettere documenti più grandi.
+sharing-too-large = Il server non accetta le ultime modifiche: con queste il documento supererebbe la dimensione consentita. Le modifiche sono tenute qui. Chi gestisce il server può permettere documenti più grandi.
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = Qualcuno ha scritto in questo documento con una versione di Glaukopis più recente di questa. Aggiorna Glaukopis per lavorarci insieme agli altri. Ciò che scrivi è tenuto qui, e portato agli altri dopo l'aggiornamento.
 # The title of the dialog that says sharing-later.

@@ -51,7 +51,7 @@ sync-stop-title = Smettere di sincronizzare su questo dispositivo?
 sync-stop-message = Ciò che c'è su questo dispositivo resta qui com'è. Ciò che viene scritto sui tuoi altri dispositivi non arriva più qui, e ciò che viene scritto qui non va più a loro.
 sync-stop-message-alone = Ciò che c'è su questo dispositivo resta qui com'è. È l'unico dispositivo sincronizzato, quindi sul server non resta niente.
 # Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-inbox = La cartella In arrivo resta qui com'è. È l'unico dispositivo sincronizzato, quindi sul server non resta nulla. Gli altri tuoi documenti, i tuoi riferimenti e i tuoi file non sono su questo dispositivo: ciò che il server ne tiene è eliminato.
+sync-stop-message-alone-inbox = La cartella In arrivo resta qui com'è. Questo è l'unico dispositivo sincronizzato, quindi sul server non resta nulla. Gli altri tuoi documenti, i tuoi riferimenti e i tuoi file non sono su questo dispositivo: ciò che il server ne tiene è eliminato.
 sync-stop-confirm = Smetti di sincronizzare
 sync-stop-failed = La sincronizzazione non si è potuta fermare
 
@@ -72,7 +72,7 @@ sync-shared-servers = Server dei documenti condivisi
 
 sync-apart = «{ $name }» è stato scritto su due dispositivi che non erano in contatto fra loro.
 sync-apart-show = Mostra le modifiche
-sync-apart-no-history = La sua cronologia non è conservata, quindi le modifiche non si possono mostrare. Il documento com'era prima è fra le sue versioni precedenti.
+sync-apart-no-history = La sua cronologia non è tenuta, quindi le modifiche non si possono mostrare. Il documento com'era prima è fra le sue versioni precedenti.
 sync-apart-earlier = Versioni precedenti
 # The moment the review of such a document goes from, as the review names it: Since “the devices met”.
 sync-apart-moment = quando i dispositivi si sono incontrati

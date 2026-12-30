@@ -51,7 +51,7 @@ figures-usual = Il tipo di documento mette { $kind ->
     } { $side ->
         [left] a sinistra
         [right] a destra
-       *[center] in mezzo
+       *[center] al centro
     }{ $flow ->
         [around] , con il testo che scorre loro intorno
         [apart] , separate dal testo
@@ -109,7 +109,7 @@ figures-sign-arrow = Freccia
 figures-sign-infinity = Infinito
 figures-sign-words = Testo
 figures-may-break = Può andare a capo qui
-figures-may-break-not-here = Una formula non può andare a capo dentro una frazione, delle graffe o delle parentesi che crescono.
+figures-may-break-not-here = Una formula non può andare a capo dentro una frazione, né dentro graffe o parentesi che si allungano.
 
 ## Cross-references to a figure, a table, an equation, a part or words in a text.
 

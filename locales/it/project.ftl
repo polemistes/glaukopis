@@ -17,9 +17,9 @@ project-earlier-phone = Questo documento è stato scritto da una versione preced
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Documenti di una versione precedente
 project-shaping-message = { $count ->
-    [one] Un documento è stato fatto da una versione precedente di Glaukopis. Ora viene convertito a questa versione, e com'era è conservato fra le sue versioni precedenti.
-    [many] { $count } documenti sono stati fatti da una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com'era fra le sue versioni precedenti.
-   *[other] { $count } documenti sono stati fatti da una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com'era fra le sue versioni precedenti.
+    [one] Un documento è stato creato con una versione precedente di Glaukopis. Ora viene convertito a questa versione, ed è conservato com'era fra le sue versioni precedenti.
+    [many] { $count } documenti sono stati creati con una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com'era fra le sue versioni precedenti.
+   *[other] { $count } documenti sono stati creati con una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com'era fra le sue versioni precedenti.
 }
 project-shaping-convert = Converti
 project-shaping-quit = Esci
@@ -28,7 +28,7 @@ project-shaping-looking = Esame dei documenti
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Conversione dei documenti: { $done } di { $count }
 # Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
-project-shaping-waiting = Si aspettano gli altri tuoi computer, perché nulla di ciò che hanno mandato resti fuori
+project-shaping-waiting = In attesa degli altri tuoi computer, perché nulla di ciò che hanno mandato resti fuori
 # Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
 project-shaping-failed-title = { $count ->
     [one] Un documento non si è potuto convertire
@@ -135,7 +135,7 @@ project-printed-no = Non mostrato
 project-set-as = Imposta come
 # Of the top of a project: a part is put in under it.
 project-insert-part = Parte
-project-set-as-stands = Così come sta
+project-set-as-stands = Così com'è
 project-set-as-levels = Livelli
 project-set-as-others = Altre parti
 project-set-as-more = Altro…
@@ -296,7 +296,7 @@ copy-original-same = L'originale è com'era quando è stato copiato.
 copy-original-unknown = Se l'originale sia cambiato da quando è stato copiato non si sa: la copia è stata fatta prima che questo si tenesse.
 copy-original-gone = L'originale non c'è più.
 copy-how-shown = Qui sotto, barrato, c'è ciò che ha solo l'originale, e segnato, ciò che ha solo questa copia.
-copy-alike = I loro nomi e testi sono uguali. Possono differire in ciò che non è parola: citazioni, immagini, segni.
+copy-alike = I loro nomi e testi sono uguali. Possono differire in ciò che non è testo: citazioni, immagini, segni.
 copy-only-original = Solo nell'originale
 copy-only-copy = Solo in questa copia
 copy-go = Vai all'originale

@@ -46,9 +46,9 @@ phone-new-snippet = Nuovo ritaglio
 phone-collect-files = Immagine o file
 phone-file-not-collected = Il file non è stato raccolto
 # Said where a text written could not be made a document; what went wrong follows.
-phone-text-not-made = Del testo non si è fatto un documento
+phone-text-not-made = Il testo non è diventato un documento
 # Said where what was collected could not be made a document; what went wrong follows.
-phone-not-made = Di ciò che è stato raccolto non si è fatto un documento
+phone-not-made = Ciò che è stato raccolto non è diventato un documento
 # Said in a folder of the Inbox that holds nothing.
 phone-inbox-none = Qui non c'è nulla
 # In the row at the top while folders and documents are chosen by a long press: how many are chosen.

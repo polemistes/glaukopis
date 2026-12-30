@@ -11,7 +11,7 @@ pages-page = Pagina { $number }
 pages-of = di { $count }
 # The field with the number of the page in view, in which another can be written.
 pages-go-to = Vai a una pagina
-pages-not-made = Le pagine non si sono potute fare
+pages-not-made = Le pagine non si sono potute comporre
 
 ## How the pages are shown.
 
@@ -52,9 +52,9 @@ pages-picture-gone = Pagina { $page }: l'immagine «{ $name }» non c'è
 # The same, of a picture that has no name.
 pages-picture-gone-nameless = Pagina { $page }: il file di un'immagine non c'è
 # A box on a page has more text than it has room for. The box is called by what it contains, or else by its name in the design of the page.
-pages-too-much = Pagina { $page }: più di quanto ci sia posto in «{ $box }»
+pages-too-much = Pagina { $page }: «{ $box }» ha più contenuto di quanto ne possa mostrare
 # The same, of a box that has no name.
-pages-too-much-nameless = Pagina { $page }: più di quanto ci sia posto in una cornice
+pages-too-much-nameless = Pagina { $page }: una cornice ha più contenuto di quanto ne possa mostrare
 # Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
 pages-no-box = Pagina { $page }: da qui in poi il testo non ha cornici, e il resto non è stampato
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
@@ -64,9 +64,9 @@ pages-font-letters = «{ $font }» non ha { $letters }: sono composte in { $othe
 # A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
 pages-font-for-script = Font per { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
-pages-font-restricted = Chi ha fatto «{ $font }» lo ha segnato come da non passare ad altri. Tenuto in questo documento, il suo file va a tutti quelli a cui il documento è dato; può darsi che tu ne abbia il permesso.
+pages-font-restricted = Chi ha creato «{ $font }» ha indicato che non va ceduto ad altri. Se è tenuto in questo documento, il suo file va a tutti quelli che ricevono il documento; può darsi che tu ne abbia il permesso.
 # The same, where the writer said that the document is to keep it all the same.
-pages-font-restricted-kept = Chi ha fatto «{ $font }» lo ha segnato come da non passare ad altri: è tenuto in questo documento, come hai detto tu
+pages-font-restricted-kept = Chi ha creato «{ $font }» ha indicato che non va ceduto ad altri: è tenuto in questo documento, come hai detto tu
 # The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
 pages-font-left-out = «{ $font }» non è tenuto in questo documento: dove non è installato, se ne usa un altro
 # The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
@@ -99,7 +99,7 @@ pages-box = Cornice
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Aggancio
 # Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
-pages-tie-press = Premi una parola in un altro testo
+pages-tie-press = Fai clic su una parola in un altro testo
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Non agganciare
 # In the panel of a tie: where its two words are to stand.
@@ -201,7 +201,7 @@ pages-contains-new-text = Nuovo testo
 # The same with an image, which is asked for.
 pages-contains-new-image = Nuova immagine…
 pages-contains-find = Trova un elemento
-pages-contains-none-found = Nessun elemento così
+pages-contains-none-found = Nessun elemento con questo nome
 # Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
@@ -426,9 +426,9 @@ pages-box-next = Successiva
 # A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Linea tra le cornici
 # Over the pages, after Go on in another box is pressed: the box is waited for.
-pages-go-on-press = Premi una cornice, o disegnane una nuova
+pages-go-on-press = Fai clic su una cornice, o disegnane una nuova
 # Over the pages, while the colour is waited for that is to be transparent in an image.
-pages-pick-press = Premi un colore nell'immagine
+pages-pick-press = Fai clic su un colore nell'immagine
 
 ## On which of its pages a box is that comes on many.
 
@@ -445,7 +445,7 @@ pages-put-back = Rimetti
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = Tutte le cornici di «{ $name }»
 # While the order of the boxes is said anew: what to do, pressing them one after another.
-pages-order-press = Premi le cornici in ordine
+pages-order-press = Fai clic sulle cornici in ordine
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Ordine delle pagine
 
@@ -516,7 +516,7 @@ pages-all-all = Tutte
 pages-all-adjusted = Regolate a mano
 pages-all-look = Da controllare
 pages-all-none-adjusted = Nessuna pagina è stata regolata a mano.
-pages-all-none-look = Non c'è nulla da guardare.
+pages-all-none-look = Non c'è nulla da controllare.
 # The three dots at a page, which open its menu.
 pages-all-menu = Altro
 # The page is shown with what is said of its design, and other designs for it.
@@ -615,7 +615,7 @@ pages-told-leave = Ignora
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = Il titolo «{ $name }» ora sta da solo, con il suo testo sulla pagina successiva.
 # The same, of a paragraph that is to stand with the next and is no heading.
-pages-told-with-next = Questo deve stare con ciò che lo segue, e ora sta da solo, con quello sulla pagina successiva.
+pages-told-with-next = Questo deve stare con ciò che lo segue, e ora sta da solo: il seguito è sulla pagina successiva.
 pages-told-foot = Troppo poche righe di questo paragrafo stanno in fondo alla pagina, il resto sulla successiva.
 pages-told-head = Troppo poche righe di questo paragrafo stanno in cima alla pagina, il resto sulla precedente.
 pages-told-divided = Questo paragrafo deve restare intero, e ora è diviso fra due pagine.
@@ -630,7 +630,7 @@ pages-told-past = { $what ->
    *[text] Questo testo
 } non ha posto su nessuna pagina, e sporge oltre il fondo della pagina.
 # Of a table turned on its side whose head and first row are higher than the page is wide.
-pages-told-past-turned = L'intestazione e la prima riga di questa tabella ruotata sono più alte di quanto la pagina è larga, e ne sporgono di lato.
+pages-told-past-turned = L'intestazione e la prima riga di questa tabella ruotata sono più alte della larghezza della pagina, e ne sporgono di lato.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = Questa equazione è più larga della sua cornice, e ne sporge di lato.
 # Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
@@ -650,7 +650,7 @@ pages-told-picture-smaller = Rimpicciolisci l'immagine
 
 pages-keep = Tieni le interruzioni di pagina
 # The title of that list.
-pages-kept-since = Da quando le pagine sono tenute
+pages-kept-since = Da quando si tengono le interruzioni di pagina
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
 pages-kept-closer = Pagina { $page }: un paragrafo composto appena più stretto, una riga in meno
 # The same, a little further apart, so that it has one line more.

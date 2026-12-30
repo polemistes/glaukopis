@@ -81,4 +81,4 @@ ocr-remark-fraktur = I libri in caratteri gotici, come molti libri norvegesi, da
 ocr-remark-fraktur-dan = I libri norvegesi e danesi in caratteri gotici, come molti erano prima del 1900 circa, si leggono con «Fraktur (caratteri gotici), norvegese e danese», importato dal server di Glaukopis e scelto per primo o da solo, quali che siano le lingue accanto: conosce æ, ø e å, che quello tedesco non conosce.
 
 # Making a PDF of a stack: none of its images or texts could be made a page.
-ocr-book-no-pages = Nulla si è potuto mettere come pagina.
+ocr-book-no-pages = Nulla si è potuto trasformare in una pagina.
