@@ -295,7 +295,7 @@ library-not-done = Asta nu s-a putut face
 ## Collections.
 
 library-collections = Colecții
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Citată în
 library-not-cited = Nu este citată în niciun proiect.
 library-cited-reading = Se citesc proiectele…
@@ -330,11 +330,11 @@ library-collection-count = { $count ->
    *[other] { $count } de colecții
 }
 
-## A map of the library, or of a collection: a new project.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = O hartă a bibliotecii
 library-map-title-collection = O hartă a unei colecții
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = Biblioteca
 library-map-name = Nume
 library-map-name-hint = Numele proiectului, al hărții lui și al elementului din centrul hărții.
@@ -510,3 +510,11 @@ library-notes-carried = Referința a venit cu proiectul și nu este în bibliote
 library-notes-kept = Păstrată cu referința în biblioteca dumneavoastră. Merge cu un proiect care citează lucrarea.
 library-notes-unread = Notele dumneavoastră nu s-au putut citi
 library-notes-unsaved = Nota dumneavoastră nu s-a putut păstra
+
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
+
+## The columns of the library, which can be dragged wider or narrower.
+
+## Fewer words, stage 2 (agent "chrome")
+
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

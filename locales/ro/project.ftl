@@ -1,9 +1,9 @@
-# A project: its view, the tabs of its maps, what is done to elements, and
+# A document: its view, the bar over it, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
 project-list-unreadable = Proiectele nu s-au putut citi
 
-## The view of a project
+## The view of a document
 
 project-open-failed = Proiectul nu s-a putut deschide
 # Shown under the words above when nothing more is known of why.
@@ -31,7 +31,7 @@ project-unshared-kept = Cel care l-a partajat l-a luat de pe server. Păstrați 
 project-left-out-kept = Păstrați proiectul așa cum este acum și puteți lucra mai departe la el pe cont propriu. Ce scriu ceilalți de acum încolo nu ajunge la dumneavoastră.
 project-understood = Am înțeles
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Trageți o imagine pe elementul căruia îi aparține
 project-cited-in = { $count ->
@@ -46,9 +46,9 @@ project-cited-in-element = { $count ->
    *[other] { $count } de referințe sunt citate în „element”
 }
 
-## The tabs of the maps
+## The bar over a document: where one is, and what is done with the element in view
 
-# The name of a map, or of an element, that has none.
+# The name of an element that has none.
 project-untitled = Fără titlu
 project-copied-to = Copiat în „{ $name }”
 project-moved-to = Mutat în „{ $name }”
@@ -99,7 +99,6 @@ project-read-on = Dublu clic ca să citiți mai departe
 project-left-out-of-document = Lăsat afară din document
 
 ## The panels at the side: the references and the pictures
-
 project-nothing-found = Nu s-a găsit nimic
 project-edit-reference = Modifică referința…
 project-which-references = Ce referințe
@@ -111,7 +110,7 @@ project-no-references-hint = Ce citați în timp ce scrieți se înșiră aici. 
 project-cited-in-heading = Citată în
 project-not-cited = Nu este citată în acest proiect.
 project-references-drag = Trageți o referință într-un text ca să o citați acolo, sau pe un element ca să o citați la sfârșitul textului lui.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
     [one] Una din acest proiect nu este în biblioteca dumneavoastră.
     [few] { $count } din acest proiect nu sunt în biblioteca dumneavoastră.
@@ -124,9 +123,11 @@ project-which-pictures = Ce imagini
 project-search-pictures = Caută imagini
 project-a-picture = O imagine
 project-not-on-computer = Nu este pe acest calculator
+# An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
 project-nothing-said = Nu se spune nimic despre ea încă
 project-no-pictures = Nicio imagine încă
 project-pictures-drag = Trageți o imagine într-un text ca să faceți din ea o figură acolo, sau pe un element ca să o puneți la sfârșitul textului lui.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] Una din acest proiect nu este pe acest calculator.
     [few] { $count } din acest proiect nu sunt pe acest calculator.
@@ -141,12 +142,12 @@ project-elements = { $count ->
     [few] { $count } elemente
    *[other] { $count } de elemente
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } este aici
 project-link-placeholder = Cum sunt legate
 project-link-label = Eticheta asocierii
 
-## A copy and its original, in another map.
+## A copy and its original.
 copy-title = Copia și originalul ei
 copy-original-changed = Originalul s-a schimbat de când a fost copiat, sau de când a fost văzut ultima dată.
 copy-original-same = Originalul este așa cum era când a fost copiat.
@@ -189,10 +190,20 @@ status-count-done = { $count ->
     [few] { $count } gata
    *[other] { $count } gata
 }
-# The words of the drafts and of what is done, in a map.
+# The words of the drafts and of what is done, in a document.
 status-words-written = { $count ->
     [one] { $count } cuvânt scris
     [few] { $count } cuvinte scrise
    *[other] { $count } de cuvinte scrise
 }
 status-progress = Cât de departe a ajuns harta
+
+## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
+
+## Stage 3 of the sides, the panes and the bars (agent "bars")
+
+## Export and print from the bar of a side (record 0091)
+
+## Fewer words, stage 2 (agent "chrome")
+
+## A file shown in a side of the window (2026-10-26).

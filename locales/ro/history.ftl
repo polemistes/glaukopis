@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = Istoric
@@ -35,7 +35,7 @@ history-removed = { $count ->
    *[other] −{ $count } de caractere
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Înapoi la prezent
 history-as-it-was = Așa cum era { $when }
@@ -105,3 +105,5 @@ history-cut-failed = Istoricul nu s-a putut scoate.
 history-archive-until = până la { $when }
 history-archived = Istoricul dinainte de { $when } este arhivat.
 history-deleted = Istoricul dinainte de { $when } este șters.
+
+## The text as Org: as it was and as it is, as a difference of two Org texts

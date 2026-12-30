@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Partajează acest proiect
 sharing-lead = Alții pot lucra atunci la proiect împreună cu dumneavoastră, în același timp, printr-un server. Rămâne și pe calculatorul dumneavoastră și se poate lucra la el fără server.
@@ -18,7 +18,7 @@ sharing-share-failed = Proiectul nu s-a putut partaja.
 ## While it is shared
 
 sharing-shared-title = Proiect partajat
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Prin { $server }
 sharing-connected = Conectat. Ce se scrie ajunge îndată la ceilalți.
 sharing-connecting = Se conectează…
@@ -31,7 +31,7 @@ sharing-invite = Invită
 sharing-code-label = Cod de invitație
 sharing-copy = Copiază invitația
 sharing-copied-button = Copiată
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Trimiteți-l celui pe care îl invitați, care alege { $join } și introduce serverul și codul. Este { $expires }.
 sharing-make-code = Fă un cod de invitație
@@ -66,7 +66,7 @@ sharing-used = { $count ->
    *[other] folosit de { $count } de ori
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Alăturați-vă proiectului „{ $project }” în Glaukopis: alegeți „{ $join }” și introduceți
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Cod: { $code }
@@ -76,7 +76,7 @@ sharing-invite-failed = Invitația nu s-a putut face
 sharing-copy-failed = Invitația nu s-a putut copia
 sharing-withdraw-failed = Invitația nu s-a putut retrage
 
-## Who has the project
+## Who has the document
 
 sharing-who = Cine are proiectul
 sharing-list-unreachable = Lista este la server, care nu poate fi atins.
@@ -96,7 +96,7 @@ sharing-remove-failed = { $name } nu s-a putut scoate
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Proprietarul
 sharing-name-member = Un colaborator
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Aici acum: { $names }
 sharing-is-here = { $name } este aici
 
@@ -118,7 +118,7 @@ sharing-end-here = Încheie aici
 sharing-keep = Continuă partajarea
 sharing-end-failed = Partajarea nu s-a putut încheia
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Alătură-te unui proiect partajat
 sharing-join-about = Cu serverul și codul care v-au fost trimise

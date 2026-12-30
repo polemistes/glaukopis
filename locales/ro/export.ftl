@@ -1,6 +1,6 @@
-# The export of a document as a file, and its printing, in ro. See locales/README.md.
+# The export of a document as a file, and its printing, in English. See locales/README.md.
 
-# The name of an exported file, where the map has none.
+# The name of an exported file, where the element has no name.
 export-file-name = document
 export-title = Exportă
 export-kind = Fel de fișier
@@ -14,6 +14,9 @@ export-epub = Carte electronică
 export-epub-about = EPUB, pentru cititoarele de cărți electronice și aplicațiile care le citesc; textul îl așază cititorul
 export-biblatex = Păstrează citările drept comenzi BibLaTeX
 export-biblatex-hint = Referințele se scriu într-un fișier .bib lângă document. Stilul de citare este atunci cel din BibLaTeX cel mai apropiat de cel ales.
+
+## What of the pages goes into a file for Word or Writer, a row for each thing.
+
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportă ca { $kind }
 export-run = Exportă…

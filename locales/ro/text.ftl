@@ -1,4 +1,5 @@
-# A map as text: the elements one after another, each a heading and its text.
+# An element as text: its own text first, with no name over it, the elements
+# under it one after another, each a heading and its text.
 
 text-name = Numele elementului
 text-grip = Mută sau modifică acest element
@@ -22,4 +23,5 @@ text-notes = { $count ->
     [few] { $count } note
    *[other] { $count } de note
 }
-# The keys are shown as keys, where the variables stand.
+
+## Fewer words, stage 2 (agent "chrome")

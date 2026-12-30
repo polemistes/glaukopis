@@ -10,8 +10,10 @@ core-packages-nothing = În ce s-a ales nu există niciun dicționar de ortograf
 # $name is the name a package would give its files.
 core-packages-bad-name = „{ $name }” nu poate fi numele unei limbi: un nume are litere, cifre, _ și - și începe cu o limbă, precum nb_NO sau nor.
 core-packages-empty = „{ $file }” este gol.
-# $url is the address; $message what went wrong.
+# $url is the address; $status the number the server answered with.
 core-packages-fetch-status = { $url } nu s-a putut descărca: serverul a răspuns { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Ce oferă { $server } nu se poate citi: { $message }
 core-packages-checksum = „{ $file }” nu este ce a spus serverul că va fi. Nu s-a importat nimic; încercați din nou mai târziu.
+# What the site says is the newest version of Glaukopis (record 0099). $server is its address.
+core-packages-version = Ce spune { $server } despre cea mai nouă versiune nu se poate citi: { $message }

@@ -8,7 +8,7 @@ core-found-same-key = aceeași cheie de citare
 core-found-earlier-key = o cheie de citare pe care a avut-o înainte
 core-found-same-doi = același DOI
 core-found-same-isbn = același ISBN
-core-found-alike-in-all = la fel în tot ce deosebește o lucrare de alta
+core-found-alike-in-all = date identice
 core-found-same-doi-other-title = același DOI și alt titlu
 core-found-same-isbn-other-title = același ISBN și alt titlu
 core-found-same-title-author-year = același titlu, autor și an
@@ -38,6 +38,8 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, alt an
+# The name in the citation is not an author of the work but its editor or translator, or the author of the book it is in; { $name } is that person's family name.
+core-found-behind = { $year }, iar { $name } a editat sau a tradus lucrarea de { $people }
 core-found-name-like = { $year } și un nume ca { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = lucrarea citată înainte de aceasta: { $why }

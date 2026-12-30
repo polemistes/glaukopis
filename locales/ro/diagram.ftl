@@ -1,4 +1,4 @@
-# A map as a diagram: the elements on a canvas, their branches and associations.
+# A document as a diagram: the elements on a canvas, their branches and associations.
 
 diagram-map = Hartă
 diagram-idea = Nume
@@ -6,7 +6,6 @@ diagram-new-here = Element nou aici
 diagram-open-as-map = Deschide ca hartă
 diagram-show-all = Arată toată harta
 diagram-tidy = Ordonează toată harta
-# The keys are shown as keys, where the variables stand.
 diagram-hint-linking = Faceți clic pe elementul cu care să-l asociați, sau mergeți la el cu săgețile și apăsați { $enter } · { $esc } ca să renunțați
 diagram-link-handle = Trageți spre alt element ca să le asociați
 
@@ -16,7 +15,7 @@ diagram-view = Vedere
 diagram-zoom-out = Micșorează
 diagram-zoom-in = Mărește
 diagram-actual-size = Mărimea reală
-# How large the map is shown, in hundredths of its size.
+# How large the diagram is shown, in hundredths of its size.
 diagram-zoom = { $percent }%
 
 ## Copying and pasting elements.
@@ -34,3 +33,7 @@ diagram-cut = { $count ->
 diagram-paste-here = Lipește aici
 diagram-nothing-copied = Nu este nimic copiat încă
 diagram-pasted-elsewhere = Ce s-a copiat este din alt proiect și nu se poate lipi aici
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.
+
+## The diagram as a picture (2026-10-26).

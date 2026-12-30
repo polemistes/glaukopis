@@ -78,4 +78,3 @@ tables-cannot-stand = Un tabel nu poate sta aici
 tables-drop-on-text = Trageți un tabel pe textul căruia îi aparține
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

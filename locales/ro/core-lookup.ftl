@@ -22,6 +22,8 @@ core-lookup-crossref-for-book = Crossref, pentru carte
 
 ## A service that did not answer as it should.
 
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } și { $last }
 core-lookup-unreadable = { $service } a răspuns cu ceva ce nu s-a putut citi
 core-lookup-not-preprints = { $service } a răspuns cu ceva ce nu este o listă de preprinturi
 core-lookup-not-articles = { $service } a răspuns cu ceva ce nu este o listă de articole
@@ -43,9 +45,10 @@ core-lookup-crossref-in-book = O căutare nu dă editorii și ISBN-ul cărții. 
 core-lookup-book-unreadable = Ce are Crossref despre carte nu s-a putut citi: editorii ei pot lipsi.
 core-lookup-book-not-fetched = Ce are Crossref despre carte nu s-a putut lua: editorii ei pot lipsi.
 core-lookup-chapter-author = Crossref nu numește niciun autor pentru capitol. Autorul cărții a fost introdus ca autor al lui.
+core-lookup-chapter-not-found = Capitolul nu a fost găsit printre părțile cărții în ce are Crossref: paginile și autorii lui nu au fost luați de acolo.
 core-lookup-group-name = „{ $name }” a fost dat ca numele unei persoane, „{ $family }, { $given }”, și a fost luat ca numele unui grup.
-core-lookup-kind-none = Înregistrarea nu numește în niciun fel tipul publicației. A fost introdusă ca „misc”: alegeți tipul potrivit.
-core-lookup-kind = Înregistrarea numește tipul publicației „{ $kind }”. A fost introdusă ca „misc”: alegeți tipul potrivit.
+core-lookup-kind-none = Înregistrarea nu are tip de publicație. A fost introdusă ca „misc”: alegeți tipul potrivit.
+core-lookup-kind = Tipul de publicație al înregistrării este „{ $kind }”. A fost introdusă ca „misc”: alegeți tipul potrivit.
 core-lookup-publisher-capitals = Editura era cu majuscule, „{ $publisher }”, și a fost scrisă „{ $mended }”.
 core-lookup-no-creators = Înregistrarea nu numește niciun autor sau editor.
 core-lookup-title-capitals = Titlul era cu majuscule și a fost trecut cu litere mici: vedeți ca numele să-și aibă majusculele.

@@ -15,6 +15,7 @@ common-open = Deschide
 common-search = Caută
 common-try-again = Încearcă din nou
 common-choose = Alege…
+common-link-open-failed = Linkul nu s-a putut deschide
 
 ## How long ago something was: "Changed { $ago }".
 

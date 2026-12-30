@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Lățime
 figures-width-third = O treime
 figures-width-half = Jumătate
@@ -17,7 +16,7 @@ figures-choose-picture = O imagine
 # What the files that can be chosen there are called.
 figures-picture-files = Imagini
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Imaginea nu s-a putut adăuga
 figures-picture-not-kept = Ce s-a spus despre imagine nu s-a putut păstra
@@ -27,7 +26,7 @@ figures-picture-not-kept = Ce s-a spus despre imagine nu s-a putut păstra
 figures-stands = Stă
 figures-stands-in-row = alături de altele, într-un rând
 figures-stands-alone = Din nou singură
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Unde stă { $kind ->
         [figure] figura
         [table] tabelul
@@ -37,6 +36,7 @@ figures-side-left = La stânga
 figures-side-middle = La mijloc
 figures-side-right = La dreapta
 figures-text = Text
+# The kind as above.
 figures-flows-where = Dacă textul curge în jurul { $kind ->
         [figure] figurii
         [table] tabelului
@@ -84,7 +84,7 @@ figures-sign-arrow = Săgeată
 figures-sign-infinity = Infinit
 figures-sign-words = Cuvinte într-o formulă
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Arătată ca
 figures-form-full = Cuvântul și numărul
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = O figură despre care nu se spune nimic
 figures-targets-table-unsaid = Un tabel despre care nu se spune nimic
 figures-targets-no-match = Nimic din document nu răspunde la aceste cuvinte.
 figures-targets-none = Nu este încă nimic la care să se facă trimitere: nicio figură, niciun tabel, nicio ecuație numerotată, nicio parte cu nume.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

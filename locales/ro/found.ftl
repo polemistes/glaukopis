@@ -31,7 +31,7 @@ found-nothing-not-looked = Nicio citare găsită nu a mai rămas în această ha
 found-list-label = Ce este de parcurs
 found-untitled = Fără titlu
 found-in-a-note = Într-o notă
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = În „{ $element }”
 found-in-note-of = Într-o notă din „{ $element }”
 # Set small and high after the words a note stands after.
@@ -124,3 +124,5 @@ found-work-may-be = Ar putea fi
 found-work-another = Alta…
 found-work-find = Găsește-o…
 found-work-add = Adaug-o la bibliotecă
+
+## Fewer words, stage 2 (agent "chrome")

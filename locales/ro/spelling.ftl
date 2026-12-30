@@ -11,7 +11,8 @@ spelling-add-failed = Cuvântul nu s-a putut adăuga
 ## What the menu says where there is no misspelt word (F7).
 
 spelling-nothing = Nimic nu este scris greșit aici.
-# $language is the name of the language of the map: Latin.
+# $language is the name of the language of the document: Latin.
+# $language is the name of the language of the document: Latin.
 spelling-no-dictionary = Nu există dicționar pentru { $language }: ortografia ei nu se verifică.
 spelling-not-ready = Dicționarul se citește. Încercați din nou peste o clipă.
 spelling-off = Ortografia nu se verifică. Se pornește din setări.
@@ -31,3 +32,5 @@ spelling-own-words-none = Nu ați adăugat niciun cuvânt.
 spelling-remove-word = Scoate „{ $word }”
 spelling-settings-failed = Dicționarele nu s-au putut înșira
 spelling-remove-failed = Cuvântul nu s-a putut scoate
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.
