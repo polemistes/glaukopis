@@ -33,32 +33,99 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
   `timeline-dates-hint`, `when-hint-dates`, `when-time-placeholder` e
   `when-margin-placeholder`.
 
+## Le parole della 0.4.0 (2026-12-30): valgono sopra ogni altra riga
+
+Questa sezione dice le parole di oggi. Le altre sezioni, più sotto, valgono dove
+non dicono altro; le loro righe su *project*, *map*, *template*, *layout* e sul
+frontespizio come *title page* raccontano com'era.
+
+| inglese | italiano | note |
+| --- | --- | --- |
+| document | documento | un lavoro intero, un albero di elementi: ciò che fino alla 0.3.3 era «il progetto». Mai di un file: un file si porta dentro o si esporta, ed è «un file» |
+| map | — | non c'è più: «il diagramma» per la vista, «il documento» o «gli elementi» per ciò che si fa. Resta «mappa mentale», il file di un altro programma |
+| library | — | non si nomina più: «i tuoi riferimenti», «i file»; resta «biblioteca» solo in Zotero e nei campi di un riferimento |
+| kind | tipo di paragrafo, tipo di parole | ciò che un paragrafo o delle parole *sono*. Sempre detto per intero dove potrebbe confondersi; «Tipo» da solo soltanto accanto al paragrafo di cui si parla. Non «genere», che per le parole è il genere grammaticale |
+| type | tipo di file, tipo di documento, tipo (di un riferimento) | detto per intero |
+| part | parte | ciò che un elemento è nel documento: capitolo, abstract, copertina. Non più «tipo di elemento» |
+| level, Levels, Other parts | livello, Livelli, Altre parti | Parte, Capitolo, Sezione; e le parti che non sono livelli |
+| label (of an element) | etichetta | un nome e un colore propri di chi scrive, che non cambiano nulla di ciò che si stampa; fino alla 0.3.3 «tipo» di elemento |
+| words (of an association) | parole | ciò che si dice di un'associazione; non più «etichetta» |
+| Inbox | In arrivo | la cartella che c'è sempre, con la maiuscola: «Aggiunto a In arrivo», «nella cartella In arrivo». Non «Posta in arrivo», che è della posta |
+| receive (a folder) | riceve | la cartella di In arrivo in cui arriva ciò che viene da fuori: «Ricevi qui», «Riceve» |
+| Quick document | Documento rapido | la finestra piccola in cui si scrive una cosa sola, che va in In arrivo |
+| surface, Surfaces | tavolo, Tavoli | una cosa a sé accanto ai documenti; «Togli dal tavolo» |
+| card | cartellino | ciò che sta su un tavolo |
+| gather | raggruppare, Raggruppa | sotto un nuovo elemento |
+| Snippets, snippet, stack | Ritagli, ritaglio, pila | solo nelle parole della conversione, al primo avvio |
+| convert | convertire | ciò che ha scritto una versione precedente |
+| device | dispositivo | come prima |
+| typeset, Typeset from here | impaginare, Impaginato da qui | lo stato di un elemento impaginato da solo, nel menu (con la spunta) e come segno; «ciò che è impaginato». «Composizione delle pagine…» resta ciò che si dice mentre le pagine si fanno |
+| printed, not printed | stampato, non stampato | di un elemento; del suo nome si dice «Mostrato», «Non mostrato» |
+| design (of the pages, of a page) | impaginazione | le cornici di una pagina, il loro posto e il loro aspetto; «Nuova impaginazione». La parola era del *layout*, che ora si dice «Aspetto» |
+| look | aspetto | come prima |
+| box | cornice | un posto su una pagina che mostra qualcosa, come nei programmi di impaginazione: «cornice di testo», «cornice per immagine», «cornice per elemento». Non «riquadro», che è il *pane*. Anche la *frame* di Word e di Writer è «cornice» |
+| Only in boxes | Solo nelle cornici | detto di un elemento |
+| Loose elements | Elementi sciolti | il nome proposto per l'elemento che accoglie i nuovi testi delle cornici |
+| running text; main text | testo corrente; testo principale | |
+| target (of a cross-reference) | destinazione | |
+| cross-reference | rimando | come prima |
+| field | campo | un nome o un numero che segue ciò che dice |
+| count (the field) | numero progressivo | «Figura 3»: quanti ce ne sono stati finora |
+| caption; table caption | didascalia; didascalia della tabella | anche l'interruttore di tutte e tre (immagine, tabella, equazione) |
+| image | immagine | un'immagine nel testo è «immagine», mai «figura»; «figura» solo nelle parole della didascalia e nell'indice delle figure |
+| heading | titolo | di un elemento, sulla pagina; «riga di intestazione» in una tabella |
+| run-in heading | titolo in linea | il testo comincia sulla stessa riga |
+| title block | blocco del titolo | non più «frontespizio», che resta la pagina di un libro in astratto |
+| contents, entry | indice, voce | |
+| numbering | numerazione | «Numerazioni salvate»; si accende e si spegne; un numero è «mostrato», una riga «numerata» |
+| passage | passo | anche di ciò che una numerazione numera: Passi, Paragrafi, Righe, Righe sulla pagina, Punti |
+| annotation; margin note | annotazione; nota a margine | |
+| adjust, adjusted by hand | regolare, regolato a mano | sulle pagine |
+| Applies to | Vale per | «Solo qui», «Ogni Citazione» |
+| Reset | Ripristina | |
+| tie, untie | aggancio, agganciare, sganciare | due parole di due testi che stanno sulla stessa pagina; «Tiene», «Non tiene» |
+| in step with | di pari passo con | due testi |
+| facing pages | pagine affiancate | «che si fronteggiano» dove si spiega |
+| layers | piani | ciò che sta sopra e sotto in una pagina; «livelli» sono quelli del documento |
+| choice, option | scelta, opzione | di un tipo di documento |
+| page size | formato della pagina | la parola degli editori; «formato» da solo resta dei file |
+| bleed | abbondanza | |
+| crop marks, fold marks | segni di taglio, segni di piega | |
+| overprint, knockout | sovrastampa, foratura | |
+| spot colour | tinta piatta | |
+| printing press, output profile | macchina da stampa, profilo di stampa | |
+| booklet | opuscolo | |
+| leaflet, panel, flap | pieghevole, anta, risvolto | |
+| spine | dorso | |
+| baseline grid | griglia di base | |
+| kerning, hyphenation, drop cap | crenatura, sillabazione, capolettera | |
+| ligatures, swashes | legature, svolazzi | |
+| pull quote | citazione in evidenza | |
+| running head; header, footer | testatina; intestazione, piè di pagina | |
+| remark | osservazione | ciò che le pagine hanno da dire |
+| reference manager | gestore di riferimenti | Zotero, Mendeley |
+| metadata | metadati | ciò che un file dice di sé |
+
 ## Il lavoro
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| project | progetto | un albero di elementi, il cui elemento in cima porta il nome del progetto |
-| tree | albero | l'albero degli elementi di un progetto |
-| map | mappa | |
-| open as a map | aprire come mappa | qualunque elemento: «Apri come mappa» |
+| project (nelle versioni fino alla 0.3.3) | documento | fino alla 0.3.3 «progetto»; vedi sopra |
+| tree | albero | l'albero degli elementi di un documento |
 | go up, up to | risalire, risali a | all'elemento sopra: «Risali a «{ $name }»» |
 | the element over this one | l'elemento sopra questo | |
-| the owl map | la mappa della civetta, la mappa dei progetti | tutti i progetti intorno alla civetta, le cartelle come etichette; sull'interfaccia si dice per lo più «la mappa dei progetti» |
 | the owl | la civetta | la civetta di Atena, il segno di Glaukopis; non «gufo» |
 | element | elemento | |
 | the centre | il centro | |
 | the diagram | il diagramma | la vista a scatole e linee |
 | the text | il testo | la vista a testo corrente |
 | passage | passo | «il passo selezionato», come si dice di un testo |
-| kind | tipo | di elemento, di paragrafo, di parole: un significato, mai un aspetto |
+| kind | tipo | di paragrafo, di parole: un significato, mai un aspetto; mai di un elemento, che è una *parte* |
 | look | aspetto | come un tipo è reso nel documento; gli aspetti stanno nell'impaginazione |
-| layout | impaginazione | come appare la pagina di un documento: margini, font, titoli, note, gli aspetti dei tipi. «Manoscritto» è un'impaginazione; «le tue impaginazioni». Il codice e i file la chiamano *format* |
 | format | formato | solo i formati di file: Word, PDF, LaTeX… («formato di file»). Mai più nel senso di impaginazione, anche dove l'inglese del core dice ancora *format* per un'impaginazione (`core-export.ftl`). «Formato» come nome del gruppo dei segni (`editor-format`) resta: è la formattazione delle lettere |
 | pattern document | documento campione | il documento da cui Word e OpenDocument prendono gli stili; non «documento modello», che ora si confonderebbe con il modello |
-| template | modello | ciò di cui un documento di un genere consiste: parti, tipi a portata di mano, impaginazione e stile, requisiti, file. «Articolo di rivista» è un modello; si eredita giù per l'albero |
 | document settings | impostazioni del documento | la finestra del documento di un elemento |
 | details | dettagli | titolo, autori, data, parole chiave, identificativi |
-| part | parte | un tipo di elemento che ha un posto nel documento: abstract, dedica, appendice, copertina |
 | front matter | parti iniziali | ciò che sta prima del testo |
 | back matter | parti finali | ciò che sta dopo il testo |
 | the cover | la copertina | |
@@ -76,15 +143,15 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | the manuscript | il manoscritto | come lo chiamano gli editori |
 | the preview | l'anteprima | |
 | export | esportare, esportazione | |
-| bring in | portare dentro | un documento si porta dentro e diventa una mappa; i riferimenti da Zotero si *importano* |
+| bring in | portare dentro | un file si porta dentro e diventa un documento o i suoi elementi; i riferimenti da Zotero si *importano* |
 | bring back | riportare, riportare indietro | dal cestino, dalla cronologia |
-| project file | file di progetto | un progetto salvato come un solo file |
+| document file | file di documento | un documento esportato come un solo file |
 
 ## Riferimenti e citazioni
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| the library | la biblioteca | non «libreria», che è il negozio |
+| the library | — | vedi sopra; dove serve ancora, «biblioteca», mai «libreria», che è il negozio |
 | reference | riferimento | un'opera della biblioteca |
 | work | opera | |
 | collection | raccolta | |
@@ -110,7 +177,7 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | title of a work | titolo di un'opera | |
 | term | termine | |
 | mention | menzione | la parola in quanto parola |
-| highlight | evidenziazione, evidenziato | solo sullo schermo |
+| highlight | evidenziazione, evidenziato | va in ogni documento |
 | marks | segni | corsivo, grassetto, maiuscoletto, sottolineato, apice, pedice, barrato, codice |
 | italics, bold | corsivo, grassetto | |
 | small capitals | maiuscoletto | |
@@ -126,7 +193,6 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | --- | --- | --- |
 | picture | immagine | il file |
 | the store | il deposito | dove stanno tutte le immagini; «archivio» resta per gli archivi veri |
-| figure | figura | un'immagine nel testo, con didascalia e numero |
 | caption | didascalia | |
 | pointer | rimando | «vedi figura 2» |
 | table | tabella | |
@@ -360,7 +426,7 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | box → folder (of Snippets) | cartella | dal 2026-12-03 (0.3.1) l'inglese dice *folder* dove diceva *box*, e l'italiano «cartella» dove diceva «scatola»: «Nuova cartella», «Nome della cartella», «Nessun ritaglio in questa cartella», «Nessuna pila in questa cartella». Le cartelle di Ritagli stanno nell'elenco a sinistra, come quelle dei progetti e dei file. Non più «scatola» |
 | Unsorted | Da ordinare | il nome della prima cartella |
 | tag | tag | invariabile; non «etichetta», che è già delle citazioni, delle associazioni e di XMind |
-| surface | tavolo | una cartella (o un elemento, dal 0.3.1) mostrata come un piano su cui i ritagli e le pile stanno come cartellini che si spostano; l'altro modo è «Elenco». «Non ancora collocati» è il bordo dove i cartellini aspettano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
+| surface | tavolo | un piano su cui stanno dei cartellini che si spostano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
 | taken in (words) | prese da altrove | parole venute da fuori (incollate, da una pagina web, da un file), contro «parole mie»; per i file resta «aggiungere» |
 | passage (of the notebook) | passo | un pezzo preso; «Passi presi da qui» sotto una fonte |
 | source | fonte | da dove viene: una pagina web, un riferimento della biblioteca, un file, Altro |

@@ -1,6 +1,6 @@
-# The kinds of elements that make a document, which come with the
-# application (ADR 0038): what each is called in the kind menu and on the
-# label of an element. The core has the same kinds, with their looks.
+# The parts that come with the application (ADR 0038): what each is called
+# in the menus of parts and on the label of an element. The core has the
+# same, with their looks.
 
 parts-cover = Copertina
 
@@ -23,6 +23,7 @@ parts-glossary = Glossario
 parts-about-the-author = Nota sull'autore
 parts-signature = Firma
 
+# What Glaukopis makes itself, printed where an element that is the part stands.
 parts-title-page = Frontespizio
 parts-half-title = Occhietto
 parts-keywords = Parole chiave
@@ -31,8 +32,7 @@ parts-list-of-figures = Indice delle figure
 parts-list-of-tables = Indice delle tabelle
 parts-bibliography = Bibliografia
 
-
-## Where a kind puts an element in the document, where not where it stands.
+## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Stampato solo sulla copertina
 parts-placed-none = Non stampato nel documento

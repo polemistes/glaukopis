@@ -8,6 +8,10 @@ ui-working = Al lavoro
 ui-dismiss = Chiudi
 ui-no-backend = Glaukopis va eseguito come applicazione, non in un browser.
 
+# How the interface puts together pieces of what it says: between the parts
+# of a list ("3 images, 2 files"), between the words of one phrase
+# ("indented smaller"), and at the end of a sentence made of parts. A space
+# is written {" "}, nothing {""}: Japanese has 、, nothing and 。.
 ui-list-between = ,{" "}
 ui-words-between = {" "}
 ui-sentence-end = .

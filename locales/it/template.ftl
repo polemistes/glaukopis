@@ -28,7 +28,8 @@ template-generated-body = Il testo
 template-generated-notes = Note
 template-generated-bibliography = Bibliografia
 
-## Saving and deleting a document type of the writer's own.
+## A document type of the writer's own: a document saved as one, by a name, in the tab
+## Document type of Document properties; renamed and deleted from its menu there.
 
 template-save-failed = Il tipo di documento non si è potuto salvare.
 

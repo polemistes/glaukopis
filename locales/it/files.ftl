@@ -27,7 +27,7 @@ files-selected = { $count ->
    *[other] { $count } file selezionati
 }
 
-## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
+## The types of files (a type, never a kind: kind is a paragraph's and a run of words').
 
 files-kind = Tipo di file
 files-kind-pdf = PDF
@@ -480,7 +480,7 @@ files-open-with-system = Il programma del sistema
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Aggiungi immagini…
-# After images were taken in to be figures; $name is the first of them.
+# After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
     [one] «{ $name }» è nella biblioteca
     [many] { $count } immagini sono nella biblioteca
@@ -496,7 +496,7 @@ files-size-medium = Medie
 files-size-large = Grandi
 files-include-subfolders = Includi le sottocartelle
 files-sort-kind = Per tipo
-# Where a file is used, where it belongs to no reference: as a figure.
+# Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Usato in
 files-used-figure = Una figura in { $project }
 files-used-figures = Una figura in { $count } progetti
@@ -506,9 +506,9 @@ files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.
 files-alt = Descrizione
 files-preview-none = Nessuna anteprima per questo tipo di file
-# Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
+# Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = Ricavato da
-# Said when a file that is a figure in projects is to be removed.
+# Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
     [one] È una figura in un progetto, che al suo posto non mostrerà nulla.
     [many] È una figura in { $count } progetti, che al suo posto non mostreranno nulla.
@@ -518,7 +518,7 @@ files-remove-used = { $count ->
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copie ricavate da questo file
 
-# Files by their references, named on request, and a menu of projects for the tabs.
+# Files by their references, named on request, and a menu of documents for the tabs.
 files-tabs-no-project = Nessun progetto a cui aggiungerlo
 files-added-to-tabs = Aggiunto alle schede di { $project }
 files-already-in-tabs = Già nelle schede di { $project }
@@ -618,6 +618,7 @@ files-proposed-words = Un nuovo riferimento · da { $source }, in base alle paro
 files-proposed-sent = Parole cercate: { $words }
 files-going-search-titles = Cerca per titolo dove non si trova nessun numero
 files-going-searching = Ricerca per titolo…
+
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
 # In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.

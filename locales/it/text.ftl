@@ -1,5 +1,5 @@
-# An element as text: its name the title, the elements under it one after
-# another, each a heading and its text.
+# An element as text: its own text first, with no name over it, the elements
+# under it one after another, each a heading and its text.
 
 text-name = Nome dell'elemento
 text-grip = Sposta o modifica questo elemento

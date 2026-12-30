@@ -6,6 +6,12 @@ checklist-words = { $count ->
     [many] { $count } parole; il tipo di documento ne consente { $limit }.
    *[other] { $count } parole; il tipo di documento ne consente { $limit }.
 }
+# Where the document type counts the notes in its limit.
+checklist-words-with-notes = { $count ->
+    [one] { $count } parola, note comprese; il tipo di documento ne consente { $limit }.
+    [many] { $count } parole, note comprese; il tipo di documento ne consente { $limit }.
+   *[other] { $count } parole, note comprese; il tipo di documento ne consente { $limit }.
+}
 checklist-abstract-words = { $count ->
     [one] L'abstract ha { $count } parola; il tipo di documento ne consente { $limit }.
     [many] L'abstract ha { $count } parole; il tipo di documento ne consente { $limit }.
@@ -17,12 +23,18 @@ checklist-keywords = { $count ->
    *[other] { $count } parole chiave; il tipo di documento ne consente { $limit }.
 }
 checklist-unplaced = { $count ->
-    [one] Il tipo di documento non fa copertina: un elemento di un tipo da copertina non è stampato.
-    [many] Il tipo di documento non fa copertina: { $count } elementi di un tipo da copertina non sono stampati.
-   *[other] Il tipo di documento non fa copertina: { $count } elementi di un tipo da copertina non sono stampati.
+    [one] Il tipo di documento non fa copertina: un elemento che è una parte della copertina non è stampato.
+    [many] Il tipo di documento non fa copertina: { $count } elementi che sono parti della copertina non sono stampati.
+   *[other] Il tipo di documento non fa copertina: { $count } elementi che sono parti della copertina non sono stampati.
 }
+
+## What the type asks of the front page.
+
+checklist-anonymous = Il tipo di documento chiede un documento anonimo. Accendi Rendi anonimo in Proprietà del documento, sotto Dettagli.
 
 ## The order of the tree: what is said of the parts, and never mended.
 
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+# Works are cited in the text, and no element that is the part Bibliography stands under the document.
+checklist-no-bibliography = Si citano delle opere, e il documento non ha una bibliografia. Mettine una con Inserisci.
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = Il tipo di documento ha queste parti in quest'ordine: { $parts }.

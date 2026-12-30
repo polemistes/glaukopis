@@ -10,7 +10,7 @@ core-packages-nothing = In ciò che è stato scelto non c'è un dizionario d'ort
 # $name is the name a package would give its files.
 core-packages-bad-name = «{ $name }» non può essere il nome di una lingua: un nome è fatto di lettere, cifre, _ e -, e comincia con una lingua, come it_IT o ita.
 core-packages-empty = «{ $file }» è vuoto.
-# $url is the address; $message what went wrong.
+# $url is the address; $status the number the server answered with.
 core-packages-fetch-status = { $url } non si è potuto scaricare: il server ha risposto { $status }.
 # $server is the address of the server, or the folder.
 core-packages-index = Ciò che { $server } offre non si può leggere: { $message }

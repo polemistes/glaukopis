@@ -1,4 +1,4 @@
-# What the core says of notes brought into the notebook from other programs, in English.
+# What the core says of notes brought into Snippets from other programs, in English.
 # See locales/README.md.
 
 ## Looking at what is to be read.

@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Condividi questo progetto
 sharing-lead = Altri potranno allora lavorare al progetto con te, nello stesso momento, attraverso un server. Resta anche sul tuo computer, e ci si può lavorare senza il server.
@@ -18,13 +18,13 @@ sharing-share-failed = Il progetto non si è potuto condividere.
 ## While it is shared
 
 sharing-shared-title = Progetto condiviso
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Attraverso { $server }
 sharing-connected = Connesso. Ciò che si scrive è subito presso gli altri.
 sharing-connecting = Connessione…
 sharing-offline = Il server non è raggiungibile. Ciò che scrivi è tenuto qui, e portato agli altri quando si potrà.
 sharing-too-large = Il server non accetta le ultime modifiche: con esse il progetto sarebbe più grande di quanto ne tiene. Sono tenute qui. Chi gestisce il server può permettere progetti più grandi.
-# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared project with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
+# Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared document with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
 sharing-later = Qualcuno ha scritto in questo progetto con una versione di Glaukopis più recente di questa. Aggiorna Glaukopis per lavorarci insieme agli altri. Ciò che scrivi è tenuto qui, e portato agli altri dopo l'aggiornamento.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Scritto con una versione più recente
@@ -43,7 +43,7 @@ sharing-invite = Invita
 sharing-code-label = Codice d'invito
 sharing-copy = Copia l'invito
 sharing-copied-button = Copiato
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Mandalo a chi inviti, che sceglie { $join } e inserisce il server e il codice. È { $expires }.
 sharing-make-code = Fai un codice d'invito
@@ -78,7 +78,7 @@ sharing-used = { $count ->
    *[other] usato { $count } volte
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Entra in «{ $project }» in Glaukopis: scegli «{ $join }» e inserisci
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Codice: { $code }
@@ -88,7 +88,7 @@ sharing-invite-failed = L'invito non si è potuto fare
 sharing-copy-failed = L'invito non si è potuto copiare
 sharing-withdraw-failed = L'invito non si è potuto ritirare
 
-## Who has the project
+## Who has the document
 
 sharing-who = Chi ha il progetto
 sharing-list-unreachable = L'elenco è presso il server, che non è raggiungibile.
@@ -108,7 +108,7 @@ sharing-remove-failed = { $name } non si è potuto togliere
 # What the others see you called, when you have not given a name.
 sharing-name-owner = Il proprietario
 sharing-name-member = Un collaboratore
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Qui ora: { $names }
 sharing-is-here = { $name } è qui
 
@@ -130,7 +130,7 @@ sharing-end-here = Terminala qui
 sharing-keep = Continua a condividere
 sharing-end-failed = La condivisione non si è potuta terminare
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Entra in un progetto condiviso
 sharing-join-about = Con il server e il codice che ti sono stati mandati

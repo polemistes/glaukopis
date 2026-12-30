@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = Cronologia
@@ -35,7 +35,7 @@ history-removed = { $count ->
    *[other] −{ $count } caratteri
 }
 
-## The map as it was
+## The document as it was
 
 history-back = Torna al presente
 history-as-it-was = Com'era { $when }

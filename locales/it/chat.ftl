@@ -1,19 +1,19 @@
-# The chat of a shared project (record 0092): a tab of the document pane.
+# The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Chat
-chat-between = Tra la mappa e la chat
+chat-between = Tra il documento e la chat
 chat-none = Ancora nessun messaggio
-chat-none-detail = Ciò che si scrive qui lo vedono tutti quelli che condividono il progetto, e resta con il progetto. Non fa mai parte del testo.
+chat-none-detail = Ciò che si scrive qui lo vedono tutti quelli che condividono il documento, e resta con il documento. Non fa mai parte del testo.
 chat-write = Scrivi un messaggio
 chat-send = Invia
 chat-someone = Qualcuno
-# Under the messages, where the project is not shared now: nothing can be written.
-chat-not-shared = Il progetto ora non è condiviso.
+# Under the messages, where the document is not shared now: nothing can be written.
+chat-not-shared = Il documento ora non è condiviso.
 chat-message-menu = Messaggio
 chat-deleted = Il messaggio è stato eliminato
 chat-delete-all = Elimina la conversazione
 chat-delete-all-title = Eliminare la conversazione?
-chat-delete-all-message = Tutti i messaggi della chat di questo progetto vengono eliminati. Non si potrà annullare.
+chat-delete-all-message = Tutti i messaggi della chat di questo documento vengono eliminati. Non si potrà annullare.
 # A message of another that arrived: their name and its first words.
 chat-said = { $name }: { $words }
 chat-arrived = { $count ->
@@ -33,9 +33,9 @@ chat-edit = Modifica
 chat-edited = modificato
 # Over the field, while an answer is written: $name wrote the message answered.
 chat-answering = Risposta a { $name }
-chat-editing = Modifica di un messaggio
+chat-editing = Modifica del messaggio
 # In the place of a message that was deleted, over its answers.
-chat-gone = Un messaggio che è stato eliminato
+chat-gone = Messaggio eliminato
 # $names: those who have read a message, as a list.
 chat-read-by = Letto da { $names }
 # The button over the foot of the list that leads to new messages not yet seen.

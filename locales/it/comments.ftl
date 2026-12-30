@@ -1,7 +1,7 @@
-# Comments: threads of notes on an element, or on a passage of its text, at the side of a project.
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Commenti
-comments-between = Tra la mappa e i commenti
+comments-between = Tra il documento e i commenti
 comments-comment-on = Commenta…
 comments-comment = Commenta
 comments-write = Scrivi un commento. Invio lo manda; Maiusc+Invio va a capo.
@@ -14,15 +14,15 @@ comments-open = { $count ->
    *[other] Aperti ({ $count })
 }
 comments-settled = { $count ->
-    [0] Chiusi
-   *[other] Chiusi ({ $count })
+    [0] Risolti
+   *[other] Risolti ({ $count })
 }
 comments-all = Tutti
 comments-none = Ancora nessun commento
 comments-none-detail = Seleziona del testo e premi Ctrl+Alt+C, oppure scegli Commenta… dal menu di un elemento. Un commento non fa mai parte del testo.
 comments-none-of-these = Nessuno di questi.
-comments-settle = Chiudi la discussione
-comments-reopen = Riapri la discussione
+comments-settle = Risolvi
+comments-reopen = Riapri
 comments-edit = Modifica
 comments-edited = modificato
 comments-someone = Qualcuno
@@ -37,7 +37,7 @@ comments-mark = { $count ->
 }
 comments-show-cards = Mostra ogni commento sotto il suo elemento
 comments-mark-hint = { $count ->
-    [one] Un commento aperto: premi per mostrarlo sotto l'elemento, o per nasconderlo
-    [many] { $count } commenti aperti: premi per mostrarli sotto l'elemento, o per nasconderli
-   *[other] { $count } commenti aperti: premi per mostrarli sotto l'elemento, o per nasconderli
+    [one] Un commento aperto
+    [many] { $count } commenti aperti
+   *[other] { $count } commenti aperti
 }

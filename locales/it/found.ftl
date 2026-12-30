@@ -31,7 +31,7 @@ found-nothing-not-looked = Nel testo in vista non resta nessuna citazione sciolt
 found-list-label = Ciò che c'è da passare in rassegna
 found-untitled = Senza titolo
 found-in-a-note = In una nota
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = In «{ $element }»
 found-in-note-of = In una nota di «{ $element }»
 # Set small and high after the words a note stands after.

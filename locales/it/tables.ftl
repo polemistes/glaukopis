@@ -80,4 +80,3 @@ tables-cannot-stand = Una tabella non può stare qui
 tables-drop-on-text = Lascia cadere una tabella sul testo a cui appartiene
 
 ## Shown by the stylesheet, where the page has no element for the words.
-

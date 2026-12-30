@@ -1,4 +1,4 @@
-# Searching: in the text of a map, in the edit box of an element, and
+# Searching: in the text of a document, in the edit box of an element, and
 # through everything. See locales/README.md and docs/adr/0017.
 
 ## The bar over a text
@@ -62,7 +62,7 @@ search-everything-found = { $count ->
     [many] in { $projects } progetti
    *[other] in { $projects } progetti
 }
-# An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
+# An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = L'associazione { $ends }
 search-where-note = Che cosa pensi di { $work }
 # Said before what was found in a note.

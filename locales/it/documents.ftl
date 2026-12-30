@@ -1,4 +1,4 @@
-# Documents that are brought in, each to become a tree of elements under
+# Files that are brought in, each to become a tree of elements under
 # the element in view (ADR 0012, 0037), in English. See locales/README.md.
 
 documents-choose = Un documento da portare dentro
@@ -10,10 +10,12 @@ documents-reading = Lettura di { $file }…
 documents-no-pandoc = I documenti di questo tipo sono letti da Pandoc, che non è installato o non si trova. Dove si trova si può dire nelle impostazioni.
 documents-unread = Il file non si è potuto leggere.
 documents-title = Titolo
-# What a project made of a document is called when the document has no title.
+# What a document made of a file is called when the file has no title.
 documents-untitled = Senza titolo
 
-## What the document holds, under the number of each.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
+
+## What the file holds, under the number of each.
 
 documents-parts = { $count ->
     [one] Parte
@@ -46,7 +48,7 @@ documents-equations = { $count ->
    *[other] Equazioni
 }
 
-## How often the document cites works of the library, and works the library does not have.
+## How often the file cites works of the library, and works the library does not have.
 
 documents-cited-in-library = Le opere della tua biblioteca sono citate { $cited ->
         [1] una volta
@@ -87,7 +89,7 @@ documents-go-through-project = Passa in rassegna le citazioni quando il progetto
 
 ## Making the elements.
 
-# Over what the one who brings the document in should know of it.
+# Over what the one who brings the file in should know of it.
 documents-to-know = Da sapere
 documents-making = Si porta dentro il documento…
 documents-make-element = Portalo dentro
