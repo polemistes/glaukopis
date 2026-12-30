@@ -17,9 +17,10 @@ text-selection-holds = Det merkede inneholder { $things } og ble ikke gjort til 
 text-holds-citation = en kildehenvisning
 text-holds-footnote = en note
 text-holds-math = en formel
+text-holds-number = et nummer
 text-holds-crossref = en kryssreferanse
 text-holds-field = et felt
-text-holds-linemark = et tall eller ord i margen
+text-holds-linemark = et nummer satt for hånd eller en merknad
 text-holds-other = noe et navn ikke kan romme
 text-join = Slå sammen med elementet over
 text-open-as-map = Gå inn
@@ -43,6 +44,9 @@ text-notes = { $count ->
 }
 # The keys are shown as keys, where the variables stand.
 text-keys = { $alt }+{ $enter } nytt element · { $alt }+{ $shift }+{ $enter } ett under · { $at } kildehenvisning
+# The same while the cursor is in a paragraph with words, and while words are selected: these are made the element.
+text-keys-paragraph = { $alt }+{ $enter } gjør avsnittet til et element · { $alt }+{ $shift }+{ $enter } ett under · { $at } kildehenvisning
+text-keys-selection = { $alt }+{ $enter } gjør det merkede til et element · { $alt }+{ $shift }+{ $enter } ett under · { $at } kildehenvisning
 
 ## Fewer words, stage 2 (agent "chrome")
 

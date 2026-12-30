@@ -34,7 +34,14 @@ spelling-source-imported = Importert
 spelling-source-system = System
 spelling-source-own = Din egen
 spelling-own-words-none = Du har ikke lagt til noen ord.
+spelling-words-manage = Rediger ord som er lagt til eller overses
+spelling-words-title = Ord som er lagt til eller overses
+# Over the names of the documents in which words are ignored, in the list where a language is chosen.
+spelling-ignored-in = Overses i
+spelling-ignored-none = Ingen ord overses i dokumentet.
 spelling-words-language-label = Språk
+# The same, where the documents in which words are ignored can be chosen too.
+spelling-words-choice-label = Språk eller dokument
 # A language among those with words added, or a document in which some are ignored, and how many: "English (12)".
 spelling-words-language = { $language } ({ $count })
 spelling-word-to-add = Et ord å legge til

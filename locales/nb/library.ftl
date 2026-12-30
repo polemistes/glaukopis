@@ -11,6 +11,8 @@ library-form-citation-key = Referansenøkkel
 library-form-key-made = lages av forfatter og år
 library-form-date-problem = Skriv en dato som 1979, 1979-05 eller 1979-05-12, og et tidsrom som 1979/1985.
 library-form-remove-field = Fjern { $field }
+# A button at a title: it is written in small letters but for its first word.
+library-form-sentence = Skriv som setning
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
@@ -117,7 +119,7 @@ library-duplicates-count = { $count ->
 library-duplicates-none = Ingen duplikater
     .text = Ingen referanse ser ut til å finnes mer enn én gang.
 library-duplicates-no-more = Ingen flere duplikater
-    .text = Henvisninger til referansene som ble tatt opp i andre, viser nå til dem som ble beholdt.
+    .text = Henvisninger til referansene som ble slått sammen, viser nå til dem som ble beholdt.
 library-duplicates-how = Når referanser slås sammen, får den du beholder, det den mangler fra de andre, og holder på sitt eget der de er ulike. Filene og samlingene deres føres sammen, og det som viser til dem, viser til den som beholdes.
 library-duplicates-same = Samme verk
 library-duplicates-probably-same = Trolig samme verk
@@ -244,8 +246,8 @@ library-paste = Lim inn referanser …
 library-add-pdfs = Legg til PDF-filer …
 library-import-zotero = Importer fra Zotero …
 library-find-duplicates = Finn duplikater …
-library-map-library = Et kart over alle referansene …
-library-map-collection = Et kart over «{ $name }» …
+library-map-library = Alle referansene som elementer …
+library-map-collection = «{ $name }» som elementer …
 library-export-library = Eksporter alle referansene …
 library-export-collection = Eksporter «{ $name }» …
 library-export-one = Eksporter …
@@ -344,20 +346,29 @@ library-collection-count = { $count ->
 
 ## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
-library-map-title-library = Et kart over alle referansene
-library-map-title-collection = Et kart over en samling
+library-map-title-library = Alle referansene som elementer
+library-map-title-collection = En samling som elementer
 # The name a document made of the whole library is given.
 library-map-library-name = Referanser
 library-map-name = Navn
-library-map-name-hint = Navnet på elementet øverst i kartet, og på et nytt dokument som lages for det.
+library-map-name-hint = Navnet på det øverste elementet, og på et nytt dokument som lages for det.
 library-map-into = Inn i dokumentet
 library-map-new-project = Et nytt dokument, oppkalt etter det
 library-map-what-library = Samlingene blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst. Referanser som ikke er i noen samling, står øverst.
 library-map-what-collection = Samlingene i den blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst.
-library-map-nothing = Det er ingen referanser å sette på kartet.
-library-map-make = Lag kartet
-library-map-making = Lager kartet …
-library-map-failed = Kartet kunne ikke lages.
+# What they are made of, under the number of them.
+library-map-collections = { $count ->
+    [one] Samling
+   *[other] Samlinger
+}
+library-map-references = { $count ->
+    [one] Referanse
+   *[other] Referanser
+}
+library-map-nothing = Det er ingen referanser å lage elementer av.
+library-map-make = Lag elementene
+library-map-making = Lager elementene …
+library-map-failed = Elementene kunne ikke lages.
 
 ## Bringing references in, from anywhere in the application.
 
@@ -411,6 +422,7 @@ library-zotero-title = Importer fra Zotero
 # The file is the database of Zotero, zotero.sqlite, shown as code.
 library-zotero-not-found = Fant ingen Zotero på denne datamaskinen der den vanligvis har dataene sine. Har den dem et annet sted, så vis hvor: mappen med { $file }.
 library-zotero-lead = Det som importeres, kopieres hit, med filene sine. Zotero blir bare lest, og ingenting der endres; programmet kan gjerne være i gang imens.
+library-zotero-look = Let etter Zotero på denne datamaskinen
 library-zotero-choose = Datamappen til Zotero
 library-zotero-none-there = Det er ingen Zotero der.
 library-zotero-unread = Zotero kunne ikke leses.

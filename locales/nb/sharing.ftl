@@ -123,7 +123,7 @@ sharing-leave-message = Du beholder dokumentet slik det er nå. Du får ikke len
 sharing-left = Du har forlatt dokumentet
 sharing-untold-title = Serveren kunne ikke få beskjed
 # "error" is what went wrong, as it was told.
-sharing-untold-message = { $error } Du kan likevel avslutte delingen på denne datamaskinen; dokumentet blir da liggende på serveren til den kan få beskjed.
+sharing-untold-message = Du kan likevel avslutte delingen på denne datamaskinen; dokumentet blir da liggende på serveren til den kan få beskjed. { $error }
 sharing-end-here = Avslutt her
 sharing-keep = Fortsett å dele
 sharing-end-failed = Delingen kunne ikke avsluttes

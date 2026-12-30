@@ -41,6 +41,8 @@ template-own-description = Beskrivelse
 # with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Nivåer
 template-own-parts = Deler som følger med
+# Over the elements that its boxes show and that are not the type's yet, each with a check.
+template-own-elements = Elementer i bokser
 template-own-pages-head = Sider
 template-own-pages = { $pages }, og utformingen av sidene
 template-own-name-taken = En av dine egne dokumenttyper har det navnet.
@@ -60,6 +62,8 @@ template-own-delete-failed = Dokumenttypen kunne ikke slettes.
 ## The requirements.
 
 template-requirement-words = Ordgrense
+# After the limit of words, where a journal counts the notes in it: “Word limit 12,000, notes included”.
+template-requirement-with-notes = noter medregnet
 template-requirement-abstract-words = Ordgrense for sammendrag
 template-requirement-keywords = Maks antall nøkkelord
 # Beside a number of 0, in the place of its unit.

@@ -59,7 +59,7 @@ ocr-language-vertical = { $language }, vertikal
 
 ocr-searchable-button = Gjør søkbar…
 ocr-searchable-title = Gjør PDF-en søkbar
-ocr-searchable-damaged = PDF-en kunne ikke tas fra hverandre for å endres: den kan være skadet. Teksten kan likevel tas inn i et dokument som et kart.
+ocr-searchable-damaged = PDF-en kunne ikke tas fra hverandre for å endres: den kan være skadet. Teksten kan likevel tas inn i et dokument som elementer.
 ocr-searchable-make = Gjør søkbar
 ocr-searchable-done = { $count ->
     [one] PDF-en er søkbar: én side ble lest
@@ -76,7 +76,7 @@ ocr-searchable-poorly = { $count ->
 
 ## A PDF of the library read into a document, as a tree of elements
 
-ocr-map-title = Importer teksten som et kart
+ocr-map-title = Importer teksten
 ocr-map-into = Inn i dokumentet
 ocr-map-new-project = Et nytt dokument, oppkalt etter den
 ocr-map-make = Importer
@@ -137,7 +137,7 @@ ocr-shape-hint = Overskrifter, linjer som holdes som linjer, numre i margen, og 
 ocr-structure = Elementer
 ocr-structure-headings = Etter overskriftene
 ocr-page-marks = Merk hvor hver side begynner
-ocr-page-marks-hint = Et referansemerke med sidetallet, der siden begynte.
+ocr-page-marks-hint = Sidetallet, der siden begynte.
 # What is made of a PDF that was read, asked after the reading: the same reading made anew.
 ocr-made-title = Struktur
 ocr-made-headings = { $count ->

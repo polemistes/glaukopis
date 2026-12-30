@@ -20,12 +20,15 @@ levels-line-again = Fra 1 igjen
 levels-line-named = Navn vises
 levels-line-together = Satt sammen
 levels-line-after = Etter overskriften
+# The room before an element whose name is not printed.
+levels-line-room = Luft før, uten navn
 levels-line-contents = I innholdsfortegnelsen
 # Of an other part: the style its paragraphs are set in.
 levels-line-text = Tekst
 levels-line-look = Utseende
 levels-like-none = Ikke noe nivå
 levels-begins-text = Kontinuerlig
+levels-begins-column = I en ny spalte
 levels-begins-page = På en ny side
 levels-begins-right = På en høyreside
 levels-begins-left = På en venstreside

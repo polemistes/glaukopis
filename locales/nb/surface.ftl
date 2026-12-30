@@ -16,6 +16,9 @@ surface-holds = { $count ->
 surface-gather = Samle
 # Takes the copy off the surface, with what is under it. Nothing happens to the document it was copied from.
 surface-remove = Fjern fra flaten
+# A new document is made of the thing on the surface, which stays there.
+# In the menu of a document and of an element: the surfaces by name are under it.
+surface-copy-to = Kopier til flate
 surface-save-document = Lagre som dokument
 surface-saved-document = Lagret som dokumentet «{ $name }»
 surface-not-saved = Kunne ikke lagres som dokument.

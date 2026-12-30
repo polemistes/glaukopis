@@ -80,16 +80,16 @@ home-map-menu = Et dokument av alle dokumentene …
 home-map-title = Et dokument av alle dokumentene
 home-map-about = Et nytt dokument: mappene som elementer, og under hver mappe dokumentene i den.
 home-map-name-default = Dokumenter
-home-map-what = Hva kartet rommer
+home-map-what = Hva dokumentet rommer
 home-map-names = Bare navnene
 home-map-names-hint = Ett element for hvert dokument, med beskrivelsen som tekst.
 home-map-everything = Med alt de rommer
 home-map-everything-hint = Under hvert dokument alle elementene i det, med navn og tekster.
 home-map-note = Siteringene beholder referansene sine. En kryssreferanse til et bilde, en tabell eller en del peker på ingenting i det nye dokumentet, og kommentarene blir igjen.
 home-map-reading = Leser «{ $name }» …
-home-map-working = Lager kartet …
-home-map-make = Lag kartet
-home-map-failed = Kartet over dokumentene kunne ikke lages
+home-map-working = Lager dokumentet …
+home-map-make = Lag dokumentet
+home-map-failed = Dokumentet kunne ikke lages
 
 ## When there are none yet
 
@@ -182,7 +182,7 @@ home-file-opened = «{ $name }» ble laget av filen
 home-file-opened-added = «{ $name }» ble laget av filen. { $count ->
     [one] Ett verk ble
    *[other] { $count } verk ble
-} lagt til i biblioteket ditt.
+} lagt til blant referansene dine.
 home-file-problems = { $count ->
     [one] Ett verk kunne ikke tas inn blant referansene dine. Det blir sitert slik det var i filen.
    *[other] { $count } verk kunne ikke tas inn blant referansene dine. De blir sitert slik de var i filen.
@@ -216,7 +216,16 @@ home-org-open-title = Importer en Org-fil
 # The kind of file, in the dialog that asks for one.
 home-org-filter = Org-fil
 home-org-open-failed = Org-filen kunne ikke importeres
+# Said after an Org file was imported that cites works by keys that none of the references has.
+home-org-loose = { $count ->
+    [one] Det har én løs kildehenvisning.
+   *[other] Det har { $count } løse kildehenvisninger.
+}
 home-org-save-title = Velg mappen dokumentet skal eksporteres som Org i
+# Asked where the folder has files of the same names; $files: project.org, references.bib.
+home-org-replace-title = Erstatte { $files }?
+home-org-replace-message = Mappen har dette fra før, og det går tapt.
+home-org-replace = Erstatt
 home-org-saved = «{ $name }» ble eksportert som Org
 home-org-save-failed = Dokumentet kunne ikke eksporteres som Org
 

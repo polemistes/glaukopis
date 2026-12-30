@@ -11,7 +11,9 @@ project-open-failed-detail = Dokumentet kunne ikke åpnes.
 # Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette dokumentet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
 # Said where a document has images or tables with captions as an earlier version wrote them.
-project-earlier = Dette dokumentet har bildetekster fra en tidligere versjon av Glaukopis, og kan ikke åpnes. Ingenting i det er endret.
+project-earlier = Dette dokumentet er slik en tidligere versjon av Glaukopis skrev det, og er ikke konvertert, så det kan ikke åpnes. Ingenting i det er endret.
+# The same on a phone, which converts nothing.
+project-earlier-phone = Dette dokumentet er skrevet av en tidligere versjon av Glaukopis. Åpne det på en datamaskin først.
 # Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokumenter fra en tidligere versjon
 project-shaping-message = { $count ->
@@ -24,11 +26,25 @@ project-shaping-quit = Avslutt
 project-shaping-looking = Ser gjennom dokumentene
 # Said in the otherwise empty window while the documents are converted: how many are done, of how many.
 project-shaping-converting = Konverterer dokumentene: { $done } av { $count }
+# Said in the otherwise empty window before the documents are converted, where the writer has more computers that are synchronized: what they have sent is fetched first. Beside it stands "Convert without waiting".
+project-shaping-waiting = Venter på de andre datamaskinene dine, så ikke noe av det de har sendt, blir utelatt
+# Said after the converting, over a list of the names of the documents that could not be converted. "Try again" and "Go on" are the two buttons.
+project-shaping-failed-title = { $count ->
+    [one] Et dokument kunne ikke konverteres
+   *[other] { $count } dokumenter kunne ikke konverteres
+}
+project-shaping-failed-message = { $count ->
+    [one] Det er tatt vare på slik det var, og prøves igjen når det åpnes.
+   *[other] De er tatt vare på slik de var, og hvert av dem prøves igjen når det åpnes.
+}
+project-shaping-go-on = Fortsett
 project-fetching = Henter dokumentet
 project-fetching-on-the-way = Det er på vei fra serveren.
 project-not-saved = Ikke lagret
+# Said where a document that is shown no longer cannot be written to the disk.
+project-kept-open = De siste endringene i «{ $name }» kunne ikke lagres. Det forblir åpent til de er lagret.
 project-redo = Gjør om
-project-view-this = Visning av dette kartet
+project-view-this = Visning av dette dokumentet
 project-diagram = Diagram
 project-text = Tekst
 project-one-at-a-time = Ett om gangen
@@ -44,7 +60,7 @@ project-close-side = Lukk visningen
 project-references = Referanser
 project-pictures = Bilder
 project-side-tabs = Hva dokumentpanelet viser
-project-between-maps = Mellom de to kartene
+project-between-maps = Mellom de to visningene
 project-between-pictures = Mellom sidene og bildene
 project-between-references = Mellom sidene og dokumentpanelet
 
@@ -103,11 +119,13 @@ project-send-no-element = Elementet er ikke lenger i det dokumentet.
 project-write-text = Skriv teksten
 project-associate = Knytt til …
 project-leave-out = Skrives ikke ut
+# Of an element that is in no running text, and is printed where a box on the pages shows it: in its menu, and where it stands.
+project-only-in-boxes = Bare i bokser
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Navnet som overskrift
 project-printed-usual = Slik dokumentet sier
-project-printed-yes = Skrives ut
-project-printed-no = Skrives ikke ut
+project-printed-yes = Vises
+project-printed-no = Vises ikke
 # What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
 project-set-as = Sett som
 # Of the top of a project: a part is put in under it.
@@ -216,7 +234,7 @@ project-search-pictures = Søk i bildene
 project-a-picture = Et bilde
 project-not-on-computer = Ikke på denne datamaskinen
 # An image whose file has no Description (files.ftl): its caption, which stands in the text, is another thing.
-project-nothing-said = Ingen bildetekst
+project-nothing-said = Ingen beskrivelse
 project-no-pictures = Ingen bilder ennå
 project-no-pictures-hint = Bildene i tekstene i dokumentet står her. Alle bildene blant filene dine står under Alle.
 project-pictures-drag = Dra et bilde inn i en tekst for å sette det inn der, eller til et element for å sette det inn på slutten av teksten.
@@ -232,8 +250,8 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } er her
-project-link-placeholder = Merkelapp
-project-link-label = Merkelapp på assosiasjonen
+project-link-placeholder = Ord
+project-link-label = Ordene på assosiasjonen
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Pil
 project-link-arrow-none = Ingen

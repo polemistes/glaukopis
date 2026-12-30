@@ -19,15 +19,15 @@ timeline-each-child = { $count ->
    *[other] Hvert av { $count } barn en bane
 }
 timeline-no-branches = Elementet du står i, har ingenting under seg ennå.
-timeline-lanes-by-kind = Baner etter del
-timeline-lanes-by-kind-hint = Hvert element som er den samme delen, en egen bane: hver person, hvert sted.
+timeline-lanes-by-kind = Baner etter merkelapp
+timeline-lanes-by-kind-hint = Hvert element som har den samme merkelappen, en egen bane: hver person, hvert sted.
 timeline-each-of-kind = Hver en bane
-timeline-chronology = Legg en kronologi til kartet
+timeline-chronology = Legg en kronologi til dokumentet
 timeline-chronology-title = Kronologi
 timeline-chronology-when = Når
 timeline-chronology-what = Hva
-timeline-chronology-made = En kronologi ble lagt til kartet
-timeline-elsewhere = Ellers i kartet
+timeline-chronology-made = En kronologi ble lagt til dokumentet
+timeline-elsewhere = Ellers i dokumentet
 timeline-elsewhere-chosen = Banene er valgt: det som ikke står i noen av dem, står her. Trykk for å velge banene på nytt.
 timeline-ordered = I rekkefølge, uten datoer
 timeline-unplaced = { $count ->

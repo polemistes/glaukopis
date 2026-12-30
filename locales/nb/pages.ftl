@@ -60,6 +60,8 @@ pages-no-box = Side { $page }: teksten har ingen boks herfra, og resten skrives 
 pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = «{ $font }» har ikke { $letters }: de settes i { $others }
+# A button that opens a menu of fonts: all letters of the script, “Greek”, are to be set in the one that is chosen.
+pages-font-for-script = Skrift for { $script }
 # Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
 pages-font-restricted = Den som har laget «{ $font }», har merket den slik at den ikke skal gis videre. Legges den i dokumentet, får alle som får dokumentet, filen; du kan ha lov til det.
 # The same, where the writer said that the document is to keep it all the same.
@@ -111,6 +113,9 @@ pages-pages-two = Sidene { $first } og { $second }
 # What can be done with a line: the page ends after this line, and the text goes on on the next.
 pages-page-ends = Siden slutter her
     .also = sideskift, ny side, neste side
+# The first row of the panel for a paragraph: which kind it is of, as the menu over the text has them.
+pages-kind = Avsnittstype
+    .also = stil, sitat, vers, liste
 pages-thing-paragraph = Avsnitt
 pages-thing-heading = Overskrift
 pages-thing-note = Note
@@ -218,6 +223,12 @@ pages-own-first = { $name }, første side
 # Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = Nye tekster i
     .also = sted, elementer, tre, under, bokser
+# In its place where none is chosen yet: it is asked the first time that something is made for a box.
+pages-new-texts-unsaid = Ikke valgt
+# In the window that asks for it: an element that is made for them, whose name can be written over. The name that it has from the start is after that.
+pages-new-texts-new = Nytt element
+pages-new-texts-name = Navn på det nye elementet
+pages-loose-elements = Løse elementer
 # To put a box in the middle of its page.
 pages-centre = Midtstill på siden
     .also = midten, sentrer, vannrett, loddrett, juster
@@ -227,6 +238,9 @@ pages-centre-down = Loddrett
 pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
+# Over the list of all styles: which kind of paragraph a paragraph is of where nothing else is said.
+pages-ordinary = Vanlig avsnitt
+    .also = standard, normal, brødtekst
 pages-style-new-name = Navnet på den nye stilen
 pages-style-of-type = Stiler fra dokumenttypen
 # In the list of all styles of a document: the number or the sign before something ("Note, number", "List, bullet"), a paragraph that
@@ -244,6 +258,11 @@ pages-style-running = Topp- og bunntekst
 pages-style-continued = Fortsettelse
 pages-style-note-call = Notenummer i teksten
 pages-style-todo-done = Gjøremål, ferdig
+# How the numbers of numberings look, in a margin and above, and in the text.
+pages-style-number-margin = Nummer i margen
+pages-style-number-text = Nummer i teksten
+# The authors of an element as they stand in its entry in a contents.
+pages-style-entry-authors = Forfattere i innholdsfortegnelsen
 
 # $length: a number as the language writes it.
 pages-mm = { $length } mm
@@ -309,11 +328,35 @@ pages-only-this-page = Denne siden
 pages-from-here-on = Herfra og videre
 # In an element and all that stands in it, $name: In “The tides”.
 pages-in = I «{ $name }»
+# All of the same kind in the document. $style is what the kind is called in the lists of kinds: Every Byline.
+pages-every = Alle av typen { $style }
+# The same of the kind that is called Text: all others have what they say nothing of from it.
+pages-every-text = All tekst
+# The same of a kind that is called as several already: All Foreign words.
+pages-every-several = Alle av typen { $style }
+# The same of words that are given a mark, by the name of that: All words in Italic.
+pages-every-word = Alle ord i { $style }
+# The names of all elements of a level, their numbers, and their entries in the contents: Every Chapter heading.
+pages-every-heading = { $level }, alle overskrifter
+pages-every-number = { $level }, alle numre
+pages-every-entry = { $level }, alle oppføringer i innholdsfortegnelsen
+# The same where the document has no levels: of every name, or of every one that is so deep, 1 being the first.
+pages-every-any-heading = Alle overskrifter
+pages-every-any-heading-depth = Alle overskrifter på nivå { $depth }
+pages-every-heading-number = Alle overskriftsnumre
+pages-every-heading-number-depth = Alle overskriftsnumre på nivå { $depth }
+# Of a paragraph: all of its kind that stand right after such as it stands after; $style is what those are called: After Quotation.
+pages-after = Etter { $style }
+# The same after the heading of an element: of a level, After Chapter heading, or of any.
+pages-after-heading = { $level }, etter overskriften
+pages-after-any-heading = Etter en overskrift
 # Of an image, a table and a formula: all of them in the document.
 pages-all-images = Alle bilder
 pages-all-tables = Alle tabeller
 pages-all-formulas = Alle ligninger
 pages-all-pages = Alle sider
+# Where the document has pages of several designs: all of the same design as this one, by what that is called; and where it has no name.
+pages-every-page-of = Alle sider med utformingen «{ $design }»
 pages-every-page = Alle sider som denne
 # Of a cell of a table: for its row, or its column.
 pages-row-of-it = Raden
@@ -341,6 +384,8 @@ pages-type-idle-in = { $name }: { $what }
 pages-type-idle-set-as = satt som { $part }
 pages-type-rest-stays = Resten av det du har justert i ett element eller på ett sted, blir stående.
 pages-type-choose = Velg
+# Over a list of what the writer has changed or added among what the type that is left brought, each with a tick.
+pages-type-keep = Behold
 # A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
 pages-changed = { $of }: { $what }
 # Last in such a list.
@@ -355,6 +400,8 @@ pages-add-picture = Bilde
 pages-add-line = Linje
 # A box with a ground, square at first, which can be made round or cut to another shape.
 pages-add-shape = Form
+# A shape or a curved line of the writer's own, drawn point by point.
+pages-add-freeform = Frihåndsform
 # A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
 pages-add-image-frame = Bildeboks
 pages-add-element-frame = Elementboks
@@ -378,6 +425,8 @@ pages-box-next = Neste
 pages-between = Linje mellom boksene
 # Over the pages, after Go on in another box is pressed: the box is waited for.
 pages-go-on-press = Trykk på en boks, eller tegn en ny
+# Over the pages, while the colour is waited for that is to be transparent in an image.
+pages-pick-press = Trykk på en farge i bildet
 
 ## On which of its pages a box is that comes on many.
 
@@ -402,6 +451,7 @@ pages-order-pages = Sidenes rekkefølge
 
 # Before what the text of a box is in step with: "In step with [The speech]", or None; and over the list of the texts it can be in step with.
 pages-in-step = I takt med
+    .also = parallell, side om side, motstående tekster
 # The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
 pages-in-step-with = I takt med { $name }
 # Over the ways two texts are kept in step: "The speech and The translation".
@@ -411,16 +461,16 @@ pages-in-step-back = Andre tekster
 # There is no other text in the document that this one can be kept in step with.
 pages-in-step-none = Ingen annen tekst har en boks.
 # The first way: the two texts stand on the same pages where they have the same number at a place in the text.
-pages-in-step-numbers = Der begge har samme tall i linjen
+pages-in-step-numbers = Der begge har samme nummer
 # The second way: the first paragraph of one with the first of the other, and so on.
 pages-in-step-paragraphs = Avsnitt for avsnitt
 # The third way: between the ties there are, each text comes as great a part of its way as the other.
 pages-in-step-evenly = Jevnt mellom knytningene
 # What the first way found: how many numbers both texts have.
 pages-in-step-found-numbers = { $count ->
-    [0] Ingen tall i linjen i begge
-    [one] Ett tall i linjen i begge
-   *[other] { $count } tall i linjen i begge
+    [0] Ingen numre i begge
+    [one] Ett nummer i begge
+   *[other] { $count } numre i begge
   }
 # What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
 pages-in-step-found-paragraphs = { $one ->
@@ -434,7 +484,7 @@ pages-in-step-found-by-hand = { $count ->
    *[other] { $count } knytninger gjort for hånd
   }
 # The ways in a few words, where it is told how two texts are in step: "same numbers, paragraph by paragraph".
-pages-in-step-short-numbers = samme tall i linjen
+pages-in-step-short-numbers = samme numre
 pages-in-step-short-paragraphs = avsnitt for avsnitt
 pages-in-step-short-evenly = jevnt mellom knytningene
 # Told of a page among what was adjusted: the text whose box comes first there, and the ways it is in step by.
@@ -585,6 +635,8 @@ pages-told-past = { $what ->
 pages-told-past-turned = Hodet og den første raden i denne tabellen, som er snudd på siden, er høyere enn siden er bred, og står utenfor siden.
 # Of an equation that is wider than the box it stands in, and is not to be made smaller.
 pages-told-past-wide = Denne ligningen er bredere enn boksen sin, og står utenfor siden av den.
+# Of the text of one part that an image of another part, on the page that faces it, reaches over the fold; $page is that of the image.
+pages-told-covered = Bildet på side { $page } går over falsen og inn på denne teksten.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Flytt overskriften også
 pages-told-line-too = Flytt linjen også
@@ -628,6 +680,8 @@ pages-numbers-counted = Telles
 pages-numbers-this-page = Denne siden er
 # Of an element.
 pages-numbers-first-page = Første side er
+# The number that the first page has, among what goes with a document type.
+pages-numbers-first = Første sidetall
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
 pages-numbers-written = Format
 pages-numbers-own = Eget …

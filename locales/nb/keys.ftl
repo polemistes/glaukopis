@@ -30,6 +30,9 @@ keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt
 keys-palette = Kommandoer
+# The parts of the window: the list at the left, the row at the top, the bar of a side, what it shows, the pane at the right.
+keys-next-part = Neste del av vinduet
+keys-previous-part = Forrige del av vinduet
 keys-sheet = Hurtigtaster
 keys-diagram-or-text = Diagram eller tekst
 # The view of the document as printed pages, and from there its text.
@@ -65,7 +68,7 @@ keys-tree-shift = Flytt elementet opp eller ned, blant dem ved siden av
 keys-tree-depth = Flytt elementet dypere, eller mindre dypt: i diagrammet dit pilen peker, i teksten er høyre dypere
 keys-tree-enter = Gå inn: det valgte elementet blir det som vises
 keys-tree-up = Opp til elementet over det som vises
-keys-tree-open = Åpne: teksten til elementet; i lista, dokumentet i teksten
+keys-tree-open = Åpne: teksten til elementet; i lista, dokumentet
 keys-tree-rename = Gi nytt navn; i en tekst, gå til navnet, eller til stien i teksten til elementet du ser
 keys-tree-delete = Slett
 keys-tree-go = Flytt markeringen
@@ -76,7 +79,7 @@ keys-tree-join = Slå sammen elementene som er valgt
 keys-diagram-copy = Kopier elementene som er valgt, med alt under dem
 keys-diagram-cut = Klipp ut elementene som er valgt, med alt under dem, for å lime dem inn et annet sted
 keys-diagram-paste = Lim dem inn under elementet som er valgt, eller for seg selv
-keys-diagram-whole = Vis hele kartet
+keys-diagram-whole = Vis hele diagrammet
 keys-diagram-closer = Zoom inn
 keys-diagram-farther = Zoom ut
 keys-text-outline = Disposisjonen ved siden av teksten
@@ -106,6 +109,7 @@ keys-writing-table = En tabell
 keys-writing-formula = Formel i linjen
 keys-writing-equation = En ligning
 keys-writing-crossref = En kryssreferanse
+keys-writing-number = Et nummer
 keys-writing-spelling = Neste stavefeil
 keys-writing-spelling-back = Forrige stavefeil
 keys-writing-undo = Angre
@@ -115,9 +119,11 @@ keys-library-find = Søk i referansene
 keys-library-new = En ny referanse
 keys-library-copy = Kopier referansene som er valgt
 keys-files-find = Søk i filene
+keys-files-copy = Kopier filene som er valgt
 keys-notebook-note-window-send = I vinduet Hurtigdokument: til innboksen
 keys-list-undo = Angre det som ble gjort med mapper og dokumenter
 keys-list-redo = Gjør om det som ble gjort med mapper og dokumenter
+keys-list-redo-y = Gjør om det som ble gjort med mapper og dokumenter
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Lukk fanen, eller visningen
@@ -126,6 +132,7 @@ keys-switch-sides = Bytt side
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 keys-writing-marks = Vise eller skjule tegn for mellomrom og avsnitt
 keys-writing-hard-space = Hardt mellomrom
+keys-writing-tab = Tabulator
 
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Avsnittstype etter siffer
@@ -159,9 +166,16 @@ keys-new-window = Nytt vindu
 
 keys-place-surface = På en flate
 keys-surface-expand = Utvid de valgte kortene, eller trekk dem sammen
+keys-surface-copy = Kopier kortene som er valgt, med alt under dem
 keys-surface-gather = Samle det som er valgt, under et nytt element
 keys-surface-rename = Gi nytt navn
 keys-surface-shift = Flytt et kort inni et annet opp eller ned
+keys-surface-menu = Menyen for det valgte
+keys-surface-go = Flytt markeringen
+keys-surface-all = Velg alt
+keys-surface-whole = Vis alt
+keys-surface-closer = Zoom inn
+keys-surface-farther = Zoom ut
 keys-surface-undo = Angre
 keys-surface-redo = Gjør om
 
@@ -192,3 +206,5 @@ keys-pages-take-all = Velg alt
 # The arrows: they move what is selected.
 keys-pages-move = Flytt, eller bla
 keys-pages-move-far = Flytt lenger
+# The page, where all pages are shown.
+keys-pages-shift = Flytt siden, i Alle sider

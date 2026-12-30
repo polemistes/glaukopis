@@ -5,6 +5,8 @@
 notebook-title = Snutter
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = Det som kom inn, kunne ikke leses
+# Said under notebook-unreadable of a text written in the window Quick document, by an earlier version or a later one: no document is made of it, and it is tried again at the next start.
+notebook-note-unreadable = Et hurtigdokument inneholder noe som denne versjonen av Glaukopis ikke kan lese. Det tas vare på, og ingenting i det er endret.
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne dem.
 notebook-redo = Gjør om
@@ -340,3 +342,9 @@ notebook-converting-looking = Leser Snutter
 notebook-converting-waiting = Venter på de andre datamaskinene dine, så ingenting konverteres to ganger
 notebook-converting-go-on = Konverter uten å vente
 notebook-converting-going = Konverterer Snutter: { $done } av { $count }
+# Said after the converting, over a list of the names of the snippets and stacks that could not be made documents.
+notebook-converting-failed-title = { $count ->
+    [one] Én ting i Snutter kunne ikke konverteres
+   *[other] { $count } ting i Snutter kunne ikke konverteres
+}
+notebook-converting-failed-message = Snutter blir liggende på denne datamaskinen slik det var.

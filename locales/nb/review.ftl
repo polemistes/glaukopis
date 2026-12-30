@@ -25,7 +25,7 @@ review-working = Finner endringene …
 review-failed = Endringene kunne ikke finnes.
 review-nothing = Ingenting igjen å gå gjennom
 review-nothing-text = Alle endringene de andre har gjort siden da, er godtatt.
-review-list = Endringene i dette kartet
+review-list = Endringene
 
 ## What a change is.
 
@@ -33,6 +33,8 @@ review-kind-changed = Endret
 review-kind-added = Ny tekst
 review-kind-removed = Slettet tekst
 review-kind-moved = Flyttet
+review-kind-divided = Delt
+review-kind-joined = Slått sammen
 review-kind-object = { $what ->
     [figure] Bilde
     [table] Tabell
@@ -41,6 +43,7 @@ review-kind-object = { $what ->
     [math] Formel
     [footnote] Note
     [crossref] Kryssreferanse
+    [place] Nummer
    *[other] Noe som ikke er tekst
 }
 review-kind-put-in = { $what } satt inn
@@ -54,7 +57,18 @@ review-element-no-heading = Skrives ikke lenger ut som overskrift
 review-element-printed-usual = Navnet skrives ut slik dokumentet sier
 review-element-excluded = Skrives ikke lenger ut
 review-element-included = Skrives ut igjen
+review-element-only-in-boxes = Bare i bokser fra nå av
+review-element-not-only-in-boxes = Ikke lenger bare i bokser
 review-element-other = Element endret
+# One of the numberings of an element, by its name: Numbering “Verse” added.
+review-numbering-added = Nummereringen «{ $name }» lagt til
+review-numbering-removed = Nummereringen «{ $name }» slettet
+review-numbering-changed = Nummereringen «{ $name }» endret
+# For an element and what is under it.
+review-numbering-off = Nummereringen «{ $name }» slått av
+review-numbering-on = Nummereringen «{ $name }» slått på
+review-numbering-turned = Nummereringen «{ $name }» startet eller stoppet i teksten
+review-numbering-ordered = Nummereringene i en annen rekkefølge
 # Where a change is: the name of the element.
 review-in = I «{ $element }»
 review-moved-from = Fra «{ $element }»
@@ -73,6 +87,7 @@ review-accept = Godta
 review-reject = Avvis
 review-later = Senere
 review-previous = Forrige endring
+review-rejected-elsewhere = Et element som ble slettet, hentes tilbake fra historikken, og en celle sammen med tabellen sin.
 review-versions = Historikken
 review-versions-count = { $count ->
     [one] Én versjon
