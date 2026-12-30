@@ -50,15 +50,19 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero podaje { $name } jako { $role }, na co BibLaTeX nie ma pola. Nazwisko pominięto.
+core-import-zotero-collaborator = Zotero podaje { $name } w roli „{ $role }”, na którą BibLaTeX nie ma pola. Nazwisko umieszczono wśród współpracowników, a roli nie zachowano.
+core-import-zotero-collaborator-unnamed = Zotero podaje { $name } w roli, której nie nazywa, a BibLaTeX nie ma na to pola. Nazwisko umieszczono wśród współpracowników.
 core-import-zotero-left-out = Pole Zotero „{ $field }” nie ma odpowiednika w BibLaTeX i zostało pominięte: { $value }
 
 ## Zotero's database.
 
 core-import-zotero-no-database = baza danych Zotero ({ $file }) w { $path }
 core-import-zotero-copying = kopiowanie { $path } do folderu tymczasowego
+core-import-zotero-locked = Zotero trzyma { $path } pod blokadą, gdy działa, więc nie udało się tego odczytać. Zamknij Zotero i importuj ponownie
 core-import-zotero-empty = plik jest pusty
 core-import-zotero-disturbed = Zotero zapisywało swoją bazę danych w czasie, gdy była czytana. Jeśli czegoś brakuje, zamknij Zotero i importuj ponownie.
 core-import-zotero-backup-read = Nie udało się odczytać bazy danych Zotero ({ $error }). Zamiast niej odczytano jej kopię zapasową, { $backup }: brakuje tego, co zmieniono w Zotero po zrobieniu kopii.
+core-import-zotero-backup-read-locked = Zotero trzyma swoją bazę danych pod blokadą, gdy działa, więc nie udało się jej odczytać. Zamiast niej odczytano jej kopię zapasową, { $backup }: brakuje tego, co zmieniono w Zotero od jej utworzenia. Zamknij Zotero i importuj ponownie, by odczytać samą bazę.
 core-import-zotero-not-a-database = { $path } nie jest bazą danych Zotero.
 core-import-zotero-unreadable = Baza danych Zotero ma postać, której nie da się tu odczytać: { $what }. Jeśli zapisała ją stara wersja Zotero, jednorazowe otwarcie jej w bieżącej wersji ją uaktualni.
 core-import-zotero-unreadable-version = Baza danych Zotero ma postać, której nie da się tu odczytać (wersja { $version } bazy Zotero): { $what }. Jeśli zapisała ją stara wersja Zotero, jednorazowe otwarcie jej w bieżącej wersji ją uaktualni.
@@ -77,6 +81,7 @@ core-import-zotero-no-group-names = nazwy bibliotek grupowych nie są znane
 
 core-import-pdf-empty = Plik „{ $name }” jest pusty.
 core-import-pdf-not-a-pdf = Plik „{ $name }” nie jest plikiem PDF.
+core-import-pdf-not-started = Nie udało się odczytać „{ $name }”, bo nie dało się uruchomić procesu, który by go czytał: { $message }
 core-import-pdf-unreadable = Nie udało się odczytać pliku: jest uszkodzony, chroniony hasłem albo za duży.
 core-import-pdf-scan = Plik nie ma warstwy tekstowej: to skan.
 core-import-pdf-from-file = Dane pochodzą z samego pliku, nie z katalogu, i trzeba je sprawdzić.
@@ -97,8 +102,9 @@ core-import-table-more-than = ponad { $count }
 
 core-import-document-stopped = Wczytywanie zostało przerwane.
 core-import-pdfs-stopped = Ustalanie, czym są pliki, zostało przerwane. Niczego nie dodano.
-core-import-document-kind = „{ $file }” nie jest plikiem, który można wczytać jako dokument. Wczytać można Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst i zwykły tekst.
-core-import-document-too-large = „{ $file }” ma więcej niż 50 MB, a tyle nie da się wczytać jako dokumentu.
+core-import-document-kind = „{ $file }” nie jest plikiem, który można wczytać. Wczytać można Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst i zwykły tekst.
+core-import-document-too-large = „{ $file }” ma więcej niż 50 MB, a tyle nie da się wczytać.
+core-import-document-too-deep = „{ $file }” jest zagnieżdżony zbyt głęboko, by go wczytać: jego części leżą jedna w drugiej głębiej, niż da się odczytać, na kilkuset poziomach. Stronę zapisaną z witryny można zapisać ponownie jako zwykły HTML albo skopiować jej tekst do nowego dokumentu.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = Nie udało się odczytać „{ $file }” jako { $kind }. Plik może być uszkodzony albo innego rodzaju, niż mówi jego nazwa. Pandoc, który go czyta, powiedział: { $message }
 core-import-document-pandoc-unreadable = nie udało się odczytać tego, co Pandoc zrobił z „{ $file }”: { $error }
@@ -111,23 +117,23 @@ core-import-document-notebook = notatnik Jupyter
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z pozycją z twojej biblioteki; zrobił je program zarządzający bibliografią. Stoi jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-       *[none] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z pozycją z twojej biblioteki. Stoi jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
+        [all] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji; zrobił je program zarządzający bibliografią. Stoi jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowanie, które nie jest jeszcze powiązane z żadną z twoich pozycji. Stoi jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
     [few] { $made ->
-        [all] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-        [some] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-       *[none] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z pozycjami z twojej biblioteki. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
+        [all] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowania, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
     [many] { $made ->
-        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
+        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
    *[other] { $made ->
-        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
-       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z pozycjami z twojej biblioteki. Stoją jako tekst, którym je zapisano, i można je przejrzeć, po wczytaniu dokumentu, a także później.
+        [all] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; wszystkie zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+        [some] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami; { $some } z nich zrobił program zarządzający bibliografią. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
+       *[none] Znaleziono { $count } cytowań, które nie są jeszcze powiązane z twoimi pozycjami. Stoją jako tekst, którym je zapisano, i można je przejrzeć po wczytaniu pliku, a także później.
     }
 }
 core-import-document-endnote = { $count ->
@@ -137,15 +143,15 @@ core-import-document-endnote = { $count ->
    *[other] { $count } cytowań zrobionych przez EndNote wczytano jako tekst, który pokazują, i nie ma ich wśród niepowiązanych cytowań: nie udało się odczytać tego, co EndNote mówi o dziełach.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Dokument trzyma { $count } cytowanie w zakładce, a tego, co cytuje, nie udało się odczytać: jest tekstem, jak stoi. Zotero trzyma je tak, gdy tak każą jego ustawienia dokumentu.
-    [few] Dokument trzyma { $count } cytowania w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je tak, gdy tak każą jego ustawienia dokumentu.
-    [many] Dokument trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je tak, gdy tak każą jego ustawienia dokumentu.
-   *[other] Dokument trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je tak, gdy tak każą jego ustawienia dokumentu.
+    [one] Plik trzyma { $count } cytowanie w zakładce, a tego, co cytuje, nie udało się odczytać: jest tekstem, jak stoi. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+    [few] Plik trzyma { $count } cytowania w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+    [many] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
+   *[other] Plik trzyma { $count } cytowań w zakładkach, a tego, co cytują, nie udało się odczytać: są tekstem, jak stoją. Zotero trzyma je inaczej, gdy tak każą jego ustawienia dokumentu.
 }
-core-import-document-bibliography = Dokument ma spis tego, co cytuje, pod nagłówkiem „{ $heading }”. Wczytano go jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
-core-import-document-bibliography-made = Dokument ma spis tego, co cytuje, zrobiony przez program zarządzający jego bibliografią. Wczytano go jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
-core-import-document-tracked = Dokument ma śledzone zmiany. Tekst wczytano w postaci, jaką ma po przyjęciu ich wszystkich.
-core-import-document-comments = Dokument ma komentarze na marginesie; pominięto je.
+core-import-document-bibliography = Plik ma bibliografię pod nagłówkiem „{ $heading }”. Wczytano ją jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
+core-import-document-bibliography-made = Plik ma bibliografię, którą zrobił program zarządzający bibliografią. Wczytano ją jako tekst, jak resztę. Glaukopis tworzy własną bibliografię z tego, co jest cytowane.
+core-import-document-tracked = Plik ma śledzone zmiany. Tekst wczytano w postaci, jaką ma po przyjęciu ich wszystkich.
+core-import-document-comments = Plik ma komentarze na marginesie; pominięto je.
 core-import-document-heading-notes = { $count ->
     [one] Przypis do nagłówka stoi na początku tekstu pod nim: nagłówek nie może mieć przypisu.
     [few] { $count } przypisy do nagłówków stoją na początku tekstu pod nimi: nagłówek nie może mieć przypisu.
@@ -159,16 +165,16 @@ core-import-document-headings = { $count ->
    *[other] { $count } nagłówków w cytatach, listach lub tabelach wczytano jako akapity pogrubione.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } linię w poprzek strony pominięto.
-    [few] { $count } linie w poprzek strony pominięto.
-    [many] { $count } linii w poprzek strony pominięto.
-   *[other] { $count } linii w poprzek strony pominięto.
+    [one] Pominięto { $count } linię poziomą.
+    [few] Pominięto { $count } linie poziome.
+    [many] Pominięto { $count } linii poziomych.
+   *[other] Pominięto { $count } linii poziomych.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } fragment napisany w HTML lub TeX-u tylko dla jednego rodzaju dokumentu pominięto.
-    [few] { $count } fragmenty napisane w HTML lub TeX-u tylko dla jednego rodzaju dokumentu pominięto.
-    [many] { $count } fragmentów napisanych w HTML lub TeX-u tylko dla jednego rodzaju dokumentu pominięto.
-   *[other] { $count } fragmentów napisanych w HTML lub TeX-u tylko dla jednego rodzaju dokumentu pominięto.
+    [one] Pominięto { $count } kawałek surowego HTML lub TeX-a.
+    [few] Pominięto { $count } kawałki surowego HTML lub TeX-a.
+    [many] Pominięto { $count } kawałków surowego HTML lub TeX-a.
+   *[other] Pominięto { $count } kawałków surowego HTML lub TeX-a.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } obraz z pliku nie stoi w odczytanym tekście i został pominięty. Może stać w nagłówku lub stopce stron albo w rysunku.
@@ -186,7 +192,8 @@ core-import-document-picture-unreadable = nie udało się go odczytać
 core-import-document-picture-network = jest w sieci, a stamtąd niczego się nie pobiera
 core-import-document-picture-not-taken-out = nie udało się go wydobyć z pliku
 core-import-document-picture-outside = nie jest w pliku, lecz gdzie indziej na tym komputerze, a stamtąd się go nie bierze
-core-import-document-picture-not-found = nie znaleziono pliku tam, gdzie wskazuje dokument
+core-import-document-picture-outside-folder = leży poza folderem wczytywanego pliku, a ten bierze tylko pliki ze swojego folderu i spod niego
+core-import-document-picture-not-found = nie znaleziono go tam, gdzie wskazuje wczytywany plik
 core-import-document-picture-too-large = ma więcej niż 50 MB
 core-import-document-picture-file-unreadable = nie udało się odczytać pliku
 
@@ -194,4 +201,17 @@ core-import-document-picture-file-unreadable = nie udało się odczytać pliku
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
 ## $name is the file as the file brought in names it.
 
+core-import-document-include-outside = Dołączany plik „{ $name }” leży poza folderem wczytywanego pliku i został pominięty: wczytywany plik czyta tylko pliki ze swojego folderu i spod niego.
+core-import-document-include-not-found = Dołączanego pliku „{ $name }” nie znaleziono w folderze wczytywanego pliku i został pominięty.
+core-import-document-include-network = Dołączany plik „{ $name }” jest w sieci, a stamtąd niczego się nie pobiera: został pominięty.
+core-import-document-include-unreadable = Dołączanego pliku „{ $name }” nie udało się odczytać jako tekstu (UTF-8) i został pominięty.
+core-import-document-include-circle = Plik „{ $name }” dołącza sam siebie przez pliki, które dołącza; odczytano go raz.
+core-import-document-include-too-deep = Plik „{ $name }” pominięto: dołączane pliki dołączają kolejne głębiej niż na { $count } poziomów.
+core-import-document-include-too-large = Plik „{ $name }” pominięto: razem z dołączanymi plikami miałby więcej niż 50 MB.
+# A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
+core-import-document-include-module = Plik Typst „{ $name }” jest importowany w całości, pod własną nazwą, czego tu się nie czyta; został pominięty. To, co importuje się z niego po nazwie, jest czytane.
+
 ## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.
+
+# $name is the name of the file.
+core-import-read-as-western = „{ $name }” nie jest zapisany ani w UTF-8, ani w UTF-16, więc odczytano go jako zachodnioeuropejski (Windows-1252). Litery innych alfabetów mogły wyjść źle: dla pewności zapisz plik jako UTF-8 i wczytaj go ponownie.

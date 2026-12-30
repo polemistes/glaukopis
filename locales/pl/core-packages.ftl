@@ -15,3 +15,5 @@ core-packages-fetch-status = Nie udało się pobrać { $url }: serwer odpowiedzi
 # $server is the address of the server, or the folder.
 core-packages-index = Nie da się odczytać tego, co oferuje { $server }: { $message }
 core-packages-checksum = „{ $file }” nie jest tym, czym miał być według serwera. Niczego nie zaimportowano; spróbuj ponownie później.
+# What the site says is the newest version of Glaukopis (record 0099). $server is its address.
+core-packages-version = Nie da się odczytać tego, co { $server } mówi o najnowszej wersji: { $message }

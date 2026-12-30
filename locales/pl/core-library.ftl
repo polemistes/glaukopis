@@ -42,6 +42,7 @@ core-library-merge-itself = Wpisu nie można scalić z nim samym.
 core-library-the-reference = pozycja
 core-library-the-stored-file = przechowywany plik { $path }
 core-library-the-file = plik { $path }
+core-library-file-is-program = „{ $name }” to program lub skrypt. Glaukopis nie uruchamia programów, więc go nie otwarto.
 core-library-the-collection = kolekcja
 core-library-the-collection-to-put-in = kolekcja, do której ją włożyć
 core-library-the-collection-to-move-to = kolekcja, do której ją przenieść
@@ -54,13 +55,30 @@ core-library-collection-in-itself = Kolekcji nie można włożyć do niej samej.
 
 ## The files of references.
 
-core-library-not-in-library = „{ $path }” nie jest ścieżką w obrębie biblioteki
+core-library-not-in-library = „{ $path }” nie jest ścieżką wśród plików
 core-library-not-a-file = { $path } nie jest plikiem
 
 ## The files of the library and their folders.
 
-core-library-the-file-of-library = plik biblioteki
+core-library-the-file-of-library = plik
 core-library-the-folder = folder
 core-library-needs-name = Potrzebna jest nazwa.
 core-library-name-too-long = Ta nazwa jest za długa.
 core-library-folder-in-itself = Folderu nie można włożyć do niego samego.
+# Why a file was not given to the reference chosen for it, when files are gone through.
+core-library-assign-file-gone = Pliku nie przydzielono do jego pozycji: nie ma go już wśród twoich plików.
+core-library-assign-reference-gone = Pliku „{ $name }” nie przydzielono do jego pozycji: nie masz już tej pozycji.
+core-library-assign-stored-gone = Pliku „{ $name }” nie przydzielono do jego pozycji: nie ma go już tam, gdzie był przechowywany, { $path }.
+# The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
+core-library-not-utf8 = { $path } zawiera litery, które nie są w UTF-8, tak jak zapisuje je edytor używający innego kodowania. Są odczytywane jako � i tak zostaną zapisane; plik w dawnej postaci zachowano jako { $aside } w tym samym folderze.
+
+# One place for files (ADR 0070).
+# A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
+core-library-no-small = plików tego typu nie pokazuje się w pomniejszeniu
+# An image of the old store of pictures whose file was not there when it was taken into the library.
+core-library-picture-missing = Obrazu „{ $name }” nie przyjęto do plików: brakuje jego pliku.
+# An image of the old store of pictures whose file does not hold what its name says.
+core-library-picture-not-itself = Obrazu „{ $name }” nie przyjęto do plików: jego plik nie jest tym obrazem, którym był.
+# Bookmarks in a file (sources in tabs, 2026-10-29).
+core-library-too-many-bookmarks = Plik może mieć najwyżej { $most } zakładek.
+core-library-bookmark-no-place = Zakładka musi być na którejś stronie pliku.

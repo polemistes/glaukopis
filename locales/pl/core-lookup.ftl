@@ -21,6 +21,9 @@ core-lookup-thanks-sikt = Zawiera rekordy z katalogu bibliotecznego Sikt, udost�
 core-lookup-crossref-for-book = Crossref, o książkę
 
 ## A service that did not answer as it should.
+
+# Several services that could not be reached, in what says so: “doi.org, Crossref and DataCite could not be reached.” $others is one or more, with commas between them.
+core-lookup-and = { $others } i { $last }
 core-lookup-unreadable = { $service } odpowiedział czymś, czego nie dało się odczytać
 core-lookup-not-preprints = { $service } odpowiedział czymś, co nie jest listą preprintów
 core-lookup-not-articles = { $service } odpowiedział czymś, co nie jest listą artykułów
@@ -42,9 +45,10 @@ core-lookup-crossref-in-book = Wyszukiwanie nie daje redaktorów ani ISBN ksią�
 core-lookup-book-unreadable = Nie udało się odczytać tego, co Crossref ma o książce: może brakować jej redaktorów.
 core-lookup-book-not-fetched = Nie udało się pobrać tego, co Crossref ma o książce: może brakować jej redaktorów.
 core-lookup-chapter-author = Crossref nie podaje autora rozdziału. Jako jego autora wpisano autora książki.
+core-lookup-chapter-not-found = Rozdziału nie znaleziono wśród części książki w tym, co ma Crossref: jego stron i autorów stamtąd nie wzięto.
 core-lookup-group-name = „{ $name }” podano jako nazwisko osoby, „{ $family }, { $given }”; przyjęto je jako nazwę autora zbiorowego.
-core-lookup-kind-none = Rekord nie podaje żadnego rodzaju publikacji. Wpisano „misc”: wybierz właściwy typ.
-core-lookup-kind = Rekord nazywa rodzaj publikacji „{ $kind }”. Wpisano „misc”: wybierz właściwy typ.
+core-lookup-kind-none = Rekord nie podaje żadnego typu publikacji. Wpisano „misc”: wybierz właściwy typ.
+core-lookup-kind = Rekord podaje typ publikacji „{ $kind }”. Wpisano „misc”: wybierz właściwy typ.
 core-lookup-publisher-capitals = Wydawca był zapisany wielkimi literami, „{ $publisher }”, i został zapisany jako „{ $mended }”.
 core-lookup-no-creators = Rekord nie podaje autora ani redaktora.
 core-lookup-title-capitals = Tytuł był zapisany wielkimi literami i został zamieniony na małe: sprawdź, czy nazwy własne mają wielkie litery.
