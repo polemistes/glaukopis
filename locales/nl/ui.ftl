@@ -8,6 +8,8 @@ ui-working = Bezig
 ui-dismiss = Sluiten
 ui-no-backend = Glaukopis moet als programma worden gestart, niet in een browser.
 
+## Colours, wherever one is chosen.
+
 # Asked where a window in which something is written is closed otherwise than by its own buttons.
 ui-leave-title = Weggaan zonder op te slaan?
 ui-leave-confirm = Weggaan

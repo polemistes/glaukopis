@@ -28,7 +28,7 @@ ocr-searchable-locked = De PDF is vergrendeld en kan niet doorzoekbaar worden ge
 ocr-searchable-unreadable = De PDF kon niet doorzoekbaar worden gemaakt: { $message }
 ocr-not-whole = wat is gemaakt, kwam niet heel terug bij het teruglezen, en is niet bewaard.
 
-## What the one who reads a PDF should know, before the map is made.
+## What the one who reads a PDF should know, before the elements are made.
 
 ocr-remark-failed = Pagina { $page } kon niet worden gelezen: { $message }
 ocr-remark-more-failed = { $count ->
@@ -55,3 +55,5 @@ ocr-remark-counts = { $read ->
 # Stands in the element in the place of a page that could not be read.
 ocr-page-failed-line = [Deze pagina kon niet worden gelezen: { $message }]
 ocr-why-no-tesseract = Tesseract, dat tekst in afbeeldingen leest, is niet geïnstalleerd.
+
+## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.

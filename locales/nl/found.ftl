@@ -4,14 +4,14 @@
 
 ## The panel.
 
-found-title = Gevonden verwijzingen
+found-title = Losse verwijzingen
 # On the tab of the panel, beside the other tabs: short.
-found-tab = Gevonden
-found-between = Tussen de mindmap en de gevonden verwijzingen
+found-tab = Losse verwijzingen
+found-between = Paneelgrootte wijzigen
 found-taken-years = Haakjes met een jaartal erin
-found-taken-named = Noten die een werk uit de bibliotheek noemen
+found-taken-named = Noten die een van je referenties noemen
 found-taken-notes = Elke noot
-found-asking = De bibliotheek wordt geraadpleegd…
+found-asking = Je referenties worden doorzocht…
 found-make-certain = { $count ->
     [one] Van de zekere een verwijzing maken
    *[other] Van de { $count } zekere verwijzingen maken
@@ -21,22 +21,22 @@ found-made = { $count ->
    *[other] { $count } verwijzingen zijn gemaakt
 }
 found-made-undo = Ctrl+Z neemt ze terug, als één stap.
-found-library-failed = De bibliotheek kon niet worden geraadpleegd.
+found-library-failed = Je referenties konden niet worden doorzocht.
 found-nothing = Niets om door te nemen
-found-nothing-looked = In deze mindmap is geen gevonden verwijzing meer over, en niets erin lijkt op een verwijzing.
-found-nothing-looked-more = In deze mindmap is geen gevonden verwijzing meer over, en niets erin lijkt op een verwijzing. Hierboven kan meer voor verwijzingen worden aangezien.
-found-nothing-not-looked = In deze mindmap is geen gevonden verwijzing meer over. Tekst die alleen maar op een verwijzing lijkt, wordt gezocht wanneer je hierboven zegt wat ervoor moet worden aangezien: haakjes met een jaartal erin, of noten.
-found-list-label = Wat er door te nemen is
+found-nothing-looked = In de tekst in beeld is geen losse verwijzing meer over, ook geen tekst die er alleen maar op lijkt.
+found-nothing-looked-more = In de tekst in beeld is geen losse verwijzing meer over, ook geen tekst die er alleen maar op lijkt. Hierboven kan meer voor verwijzingen worden aangezien.
+found-nothing-not-looked = In de tekst in beeld is geen losse verwijzing meer over die door een programma is gemaakt, en geen tag. Tekst die alleen maar op een verwijzing lijkt, wordt gezocht wanneer je hierboven zegt wat ervoor moet worden aangezien: haakjes met een jaartal erin, of noten.
+found-list-label = Losse verwijzingen
 found-untitled = Zonder titel
 found-in-a-note = In een noot
-# The element of the map a citation stands in.
+# The element of the document a citation stands in.
 found-in = In ‘{ $element }’
 found-in-note-of = In een noot van ‘{ $element }’
 # Set small and high after the words a note stands after.
 found-note-mark = noot
 found-position = { $index } van { $count }
-found-previous = De vorige
-found-next = De volgende
+found-previous = Vorige
+found-next = Volgende
 found-list-show = De lijst tonen
 found-list-hide = De lijst verbergen
 found-later = Later
@@ -45,17 +45,17 @@ found-make = Er een verwijzing van maken
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = De bibliotheek heeft het met zekerheid
-found-sure-likely = De bibliotheek heeft wat het waarschijnlijk is
-found-sure-possible = De bibliotheek heeft wat het kan zijn
-found-sure-none = Een werk ervan heeft nog geen referentie
+found-sure-certain = Zekere overeenkomst
+found-sure-likely = Waarschijnlijke overeenkomst
+found-sure-possible = Mogelijke overeenkomst
+found-sure-none = Geen overeenkomst
 
 ## By what a citation was found.
 
 found-by-zotero = Gemaakt door Zotero
-found-by-mendeley = Gemaakt door Mendeley, of een programma dat schrijft zoals Mendeley
-found-by-key = Een tag die een referentie noemt
-found-by-form = Voor een verwijzing aangezien om hoe ze eruitziet
+found-by-mendeley = Mendeley
+found-by-key = Citeersleutel
+found-by-form = Lijkt op een verwijzing
 
 ## The citation that is to be made.
 
@@ -91,7 +91,7 @@ found-note-holds = De noot bevat { $what ->
         [hard_break] een tweede regel
        *[other] iets dat geen tekst is
     }, wat de woorden voor en na een werk niet kunnen bevatten.
-found-note-another = De noot bevat nog een gevonden verwijzing, die verloren zou gaan in de woorden na deze.
+found-note-another = De noot bevat nog een losse verwijzing, die verloren zou gaan in de woorden na deze.
 
 ## Why what was asked could not be done.
 
@@ -105,9 +105,9 @@ found-trouble-cannot = Er kan hier geen verwijzing van worden gemaakt.
 found-people-two = { $first } en { $second }
 found-people-more = { $first } e.a.
 found-work-a-work = Een werk
-found-work-looking = { $work } wordt gezocht in je bibliotheek…
-found-work-no-tag = { $work } is een tag die geen referentie in je bibliotheek heeft.
-found-work-not-found = { $work } is niet gevonden in je bibliotheek.
+found-work-looking = { $work } wordt gezocht tussen je referenties…
+found-work-no-tag = { $work } is een tag die geen van je referenties heeft.
+found-work-not-found = { $work } is niet gevonden tussen je referenties.
 found-work-chosen = Door jou gekozen
 # The writer chose this reference for another citation of the same work, and this one followed.
 found-work-followed = Zoals je voor hetzelfde werk hebt gekozen
@@ -116,9 +116,14 @@ found-work-likely = Waarschijnlijk
 found-work-possible = Mogelijk
 # What the text says the work is.
 found-work-for = voor ‘{ $work }’
-found-work-others = Andere referenties die het kunnen zijn
+found-work-others = Andere overeenkomsten
 found-work-or = Of
 found-work-may-be = Het kan zijn
 found-work-another = Een andere…
 found-work-find = Zoek het…
-found-work-add = Aan de bibliotheek toevoegen
+found-work-add = Aan je referenties toevoegen
+
+## Fewer words, stage 2 (agent "chrome")
+
+# Over the switches of what is taken for citations in plain text.
+found-plain-text = Verwijzingen in gewone tekst

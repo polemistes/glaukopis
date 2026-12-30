@@ -272,7 +272,7 @@ library-not-done = Dat kon niet worden gedaan
 ## Collections.
 
 library-collections = Verzamelingen
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Geciteerd in
 library-not-cited = In geen enkel project geciteerd.
 library-cited-reading = De projecten worden gelezen…
@@ -305,11 +305,11 @@ library-collection-count = { $count ->
    *[other] { $count } verzamelingen
 }
 
-## A map of the library, or of a collection: a new project.
+## The library, or a collection, as elements: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = Een mindmap van de bibliotheek
 library-map-title-collection = Een mindmap van een verzameling
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = De bibliotheek
 library-map-name = Naam
 library-map-name-hint = De naam van het project, van zijn mindmap, en van het element in de kern van de mindmap.
@@ -469,3 +469,11 @@ library-notes-carried = De referentie kwam mee met het project en staat niet in 
 library-notes-kept = Bewaard bij de referentie in je bibliotheek. Het gaat mee met een project dat het werk citeert.
 library-notes-unread = Je notities konden niet worden gelezen
 library-notes-unsaved = Je notitie kon niet worden bewaard
+
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
+
+## The columns of the library, which can be dragged wider or narrower.
+
+## Fewer words, stage 2 (agent "chrome")
+
+# The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).

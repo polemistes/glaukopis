@@ -21,7 +21,6 @@ core-lookup-thanks-sikt = Bevat records uit de bibliotheekcatalogus van Sikt, be
 core-lookup-crossref-for-book = Crossref, voor het boek
 
 ## A service that did not answer as it should.
-
 core-lookup-unreadable = { $service } antwoordde met iets dat niet kon worden gelezen
 core-lookup-not-preprints = { $service } antwoordde met iets dat geen lijst van preprints is
 core-lookup-not-articles = { $service } antwoordde met iets dat geen lijst van artikelen is

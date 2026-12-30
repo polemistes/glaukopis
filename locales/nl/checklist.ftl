@@ -17,3 +17,7 @@ checklist-unplaced = { $count ->
     [one] Het sjabloon maakt geen omslag: één element van een soort voor het omslag wordt niet gedrukt.
    *[other] Het sjabloon maakt geen omslag: { $count } elementen van een soort voor het omslag worden niet gedrukt.
 }
+
+## What the type asks of the front page.
+
+## The order of the tree: what is said of the parts, and never mended.

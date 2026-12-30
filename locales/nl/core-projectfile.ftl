@@ -1,4 +1,4 @@
-# What the core says of project files (ADR 0036), in English.
+# What the core says of document files (ADR 0036), in English.
 # See locales/README.md.
 
 core-projectfile-not-one = Dit is geen projectbestand van Glaukopis.

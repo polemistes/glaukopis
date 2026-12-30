@@ -89,7 +89,7 @@ core-import-table-rows = De tabel heeft { $rows } rijen. Een tabel in een tekst 
 core-import-table-columns = De tabel heeft { $columns } kolommen. Een tabel in een tekst kan er ten hoogste { $most } hebben: het is geen rekenblad.
 core-import-table-more-than = meer dan { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become documents.
 
 core-import-document-stopped = Het lezen is gestopt.
 core-import-pdfs-stopped = Het uitzoeken wat de bestanden zijn, is gestopt. Er is niets toegevoegd.
@@ -98,12 +98,12 @@ core-import-document-too-large = ‘{ $file }’ is groter dan 50 MB, en dat is 
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = ‘{ $file }’ kon niet als { $kind } worden gelezen. Het is misschien beschadigd, of van een andere soort dan zijn naam zegt. Pandoc, dat het leest, zei: { $message }
 core-import-document-pandoc-unreadable = wat Pandoc van ‘{ $file }’ heeft gemaakt, kon niet worden gelezen: { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a document made of a file that has none, nor a name.
 core-import-document-untitled = Zonder titel
 core-import-document-plain-text = platte tekst
 core-import-document-notebook = Jupyter-notebook
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
@@ -149,7 +149,7 @@ core-import-document-pictures-wanting = { $count ->
    *[other] { $count } afbeeldingen in het bestand staan niet in de tekst die is gelezen, en zijn weggelaten. Ze kunnen in de kop- of voettekst van de pagina's staan, of in een tekening.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = De afbeelding ‘{ $name }’ is weggelaten: { $why }.
 core-import-document-picture-kind = ze is van een soort die niet wordt gelezen ({ $kind })
@@ -161,3 +161,9 @@ core-import-document-picture-outside = ze staat niet in het bestand, maar elders
 core-import-document-picture-not-found = het bestand is niet gevonden waar het document zegt dat het staat
 core-import-document-picture-too-large = ze is groter dan 50 MB
 core-import-document-picture-file-unreadable = het bestand kon niet worden gelezen
+
+## What a file brought in takes in from other files (LaTeX's \input, the includes
+## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
+## $name is the file as the file brought in names it.
+
+## A file of text that is neither UTF-8 nor UTF-16, brought in as references, a document or a table.

@@ -1,8 +1,7 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
-
+## An image in the text, and the panel of what can be said of it.
 figures-width = Breedte
 figures-width-third = Een derde
 figures-width-half = De helft
@@ -17,7 +16,7 @@ figures-choose-picture = Een afbeelding
 # What the files that can be chosen there are called.
 figures-picture-files = Afbeeldingen
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = De afbeelding kon niet worden toegevoegd
 figures-picture-not-kept = Wat over de afbeelding is gezegd, kon niet worden bewaard
@@ -27,7 +26,7 @@ figures-picture-not-kept = Wat over de afbeelding is gezegd, kon niet worden bew
 figures-stands = Staat
 figures-stands-in-row = naast andere, in een rij
 figures-stands-alone = Weer op zichzelf
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
 figures-stands-where = Waar de { $kind ->
         [figure] figuur
         [table] tabel
@@ -37,6 +36,7 @@ figures-side-left = Links
 figures-side-middle = Midden
 figures-side-right = Rechts
 figures-text = Tekst
+# The kind as above.
 figures-flows-where = Of de tekst om de { $kind ->
         [figure] figuur
         [table] tabel
@@ -84,7 +84,7 @@ figures-sign-arrow = Pijl
 figures-sign-infinity = Oneindig
 figures-sign-words = Woorden in een formule
 
-## Cross-references to a figure, a table, an equation or a part.
+## Cross-references to a figure, a table, an equation, a part or words in a text.
 
 figures-points-by = Getoond als
 figures-form-full = Het woord en het nummer
@@ -110,6 +110,10 @@ figures-targets-figure-unsaid = Een figuur waarover niets is gezegd
 figures-targets-table-unsaid = Een tabel waarover niets is gezegd
 figures-targets-no-match = Niets in het document beantwoordt aan deze woorden.
 figures-targets-none = Er is nog niets om naar te verwijzen: geen figuur, geen tabel, geen genummerde vergelijking, geen deel met een naam.
+
+## Fields: names and numbers in a text that follow what they say. These are the
+## names of what there is to choose among, and stand in the text where what a
+## field says is known only on the pages.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

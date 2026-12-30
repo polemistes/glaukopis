@@ -1,4 +1,4 @@
-# Text read from PDFs and pictures by Tesseract: in the dialog of documents
+# Text read from PDFs and pictures by Tesseract: in the dialog of files
 # brought in, in the files of a reference, in the store of pictures, and in
 # the settings. See locales/README.md.
 
@@ -9,6 +9,7 @@ ocr-no-tesseract = Tesseract, dat tekst in afbeeldingen leest, is niet geïnstal
 ocr-failed = De tekst kon niet worden gelezen.
 ocr-looking = { $file } wordt bekeken…
 ocr-about-picture = De tekst wordt uit de afbeelding gelezen.
+
 ocr-read = De tekst lezen
 ocr-read-text-pages = De pagina's met tekst overnemen
 ocr-take-text = De tekst overnemen
@@ -54,7 +55,7 @@ ocr-searchable-failed = { $count ->
    *[other] { $count } pagina's konden niet worden gelezen.
 }
 
-## A map from a PDF of the library
+## A PDF of the library read into a document, as a tree of elements
 
 ocr-map-title = Een mindmap van de tekst
 ocr-map-into = In het project
@@ -80,3 +81,21 @@ ocr-settings-look-failed = Er kon niet naar Tesseract worden gezocht
 ocr-settings-has-none = Het heeft van geen enkele taal gegevens: installeer die van een taal, zoals tesseract-data-nld.
 ocr-settings-first = Eerst lezen in
 ocr-settings-how = Hoe tekst eerst wordt gelezen
+
+## What becomes of the text a PDF has (the same in every dialog that reads one).
+
+## What is found of the text a PDF has, and what can be done with it (ADR 0044).
+
+## The shape of the pages, and scripts whose letters look alike (ADR 0045).
+
+## The strip of the pages of a PDF, drawn small, to choose a page from.
+
+# The panes of the workbench: the picture of the page in view, the text the
+# PDF has for it, what Tesseract read of it with the page's trials, and the
+# column of the reading settings beside them. The panes' titles and their
+# lines on a page without text are ocr-text-page, ocr-text-title and
+# ocr-text-page-none above; the blocks drawn on the picture, ocr-tried-blocks.
+
+# The pages of the workbench
+
+## The settings in plain words, stage 1: the Fraktur models named by the languages they were trained on.

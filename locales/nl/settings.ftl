@@ -27,6 +27,8 @@ settings-text-size = Grootte van je tekst
 settings-interface-size = Grootte van de interface
 # A line of text in the size chosen, which shows the face of the letters; a
 # line of Homer's Greek follows it.
+# A sentence with every letter of the language's alphabet (a pangram), set in
+# the size and the font chosen; where no good pangram is known, the alphabet.
 settings-sample = Bezing, godin, de wrok van Achilles, de zoon van Peleus
 
 ## New documents
@@ -64,3 +66,9 @@ settings-language = Taal
 settings-language-interface = De interface
 settings-language-system = Zoals het systeem ({ $language })
 settings-language-texts = Taal van nieuwe teksten
+
+## The log of the runs.
+
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
+
+## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

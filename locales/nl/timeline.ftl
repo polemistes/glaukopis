@@ -1,4 +1,4 @@
-# Timelines: when elements are, and a map seen along an axis of time.
+# Timelines: when elements are, and a document seen along an axis of time.
 
 timeline-title = Tijdlijn
 timeline-view = De tijdlijn
@@ -71,3 +71,5 @@ when-bc = v.Chr.
 when-month-of = { $year }, maand { $month }
 when-said-to = tot
 when-said-approx = ca.
+
+## Fewer words, stage 2 (agent "chrome"): the words of the menus.

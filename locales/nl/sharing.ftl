@@ -1,6 +1,6 @@
-# Sharing a project through a server, and joining one that is shared.
+# Sharing a document through a server, and joining one that is shared.
 
-## Before the project is shared
+## Before the document is shared
 
 sharing-share-title = Dit project delen
 sharing-lead = Anderen kunnen dan samen met jou aan het project werken, tegelijk, via een server. Het blijft ook op je computer staan, en er kan zonder de server aan worden gewerkt.
@@ -18,7 +18,7 @@ sharing-share-failed = Het project kon niet worden gedeeld.
 ## While it is shared
 
 sharing-shared-title = Gedeeld project
-# Under the title: the server the project is shared through.
+# Under the title: the server the document is shared through.
 sharing-through = Via { $server }
 sharing-connected = Verbonden. Wat wordt geschreven, is meteen bij de anderen.
 sharing-connecting = Verbinden…
@@ -31,7 +31,7 @@ sharing-invite = Uitnodigen
 sharing-code-label = Uitnodigingscode
 sharing-copy = Uitnodiging kopiëren
 sharing-copied-button = Gekopieerd
-# "join" is the name of the button that joins a shared project, in italics;
+# "join" is the name of the button that joins a shared document, in italics;
 # "expires" says for whom and how long the code is good: sharing-for-one and those below it.
 sharing-invite-hint = Stuur hem naar degene die je uitnodigt, die { $join } kiest en de server en de code invult. Hij geldt { $expires }.
 sharing-make-code = Een uitnodigingscode maken
@@ -64,7 +64,7 @@ sharing-used = { $count ->
    *[other] { $count } keer gebruikt
 }
 # The invitation that is copied, to be sent to the one invited: three lines,
-# of which this is the first. "join" is the name of the button that joins a shared project.
+# of which this is the first. "join" is the name of the button that joins a shared document.
 sharing-invitation = Neem deel aan ‘{ $project }’ in Glaukopis: kies ‘{ $join }’ en vul in
 sharing-invitation-server = Server: { $server }
 sharing-invitation-code = Code: { $code }
@@ -74,7 +74,7 @@ sharing-invite-failed = De uitnodiging kon niet worden gemaakt
 sharing-copy-failed = De uitnodiging kon niet worden gekopieerd
 sharing-withdraw-failed = De uitnodiging kon niet worden ingetrokken
 
-## Who has the project
+## Who has the document
 
 sharing-who = Wie het project heeft
 sharing-list-unreachable = De lijst staat bij de server, die niet kan worden bereikt.
@@ -94,7 +94,7 @@ sharing-remove-failed = { $name } kon niet worden verwijderd
 # What the others see you called, when you have not given a name.
 sharing-name-owner = De eigenaar
 sharing-name-member = Een medewerker
-# The others who have the project open, shown by their initials.
+# The others who have the document open, shown by their initials.
 sharing-present = Nu hier: { $names }
 sharing-is-here = { $name } is hier
 
@@ -116,7 +116,7 @@ sharing-end-here = Hier beëindigen
 sharing-keep = Blijven delen
 sharing-end-failed = Het delen kon niet worden beëindigd
 
-## Joining a shared project
+## Joining a shared document
 
 sharing-join-title = Deelnemen aan een gedeeld project
 sharing-join-about = Met de server en de code die je zijn gestuurd

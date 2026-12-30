@@ -11,54 +11,71 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
   of *jouw*, tenzij de nadruk het vraagt. Waar het kan, wordt de schrijver
   helemaal niet aangesproken: onpersoonlijk of met een infinitief.
 - **Opdrachten in de infinitief**: *Opslaan*, *Verwijzing invoegen*,
-  *Document binnenhalen*. Knoppen, menu's en tabbladen blijven ongeveer zo
+  *Afbeelding toevoegen*. Knoppen, menu's en tabbladen blijven ongeveer zo
   kort als het Engels.
 - **Aanhalingstekens**: enkele, ‘…’; binnen een aanhaling dubbele “…”.
-  Het beletselteken is `…`; het gedachtestreepje is `–` met spaties.
+  Het beletselteken is `…`; het gedachtestreepje is `–` met spaties. Het
+  procentteken staat vast aan het getal: *80%*.
 - **Toetsen** zoals een Nederlands toetsenbord ze schrijft: Ctrl, Shift,
   Alt, Enter, Esc, Tab, Backspace, Delete, Home, End, Page Up, Page Down,
   de pijltjestoetsen, de spatiebalk.
 - **Meervoudsvormen**: `one` en `other`.
 - **Samenstellingen met een naam of afkorting** krijgen een koppelteken:
-  *Word-document*, *PDF-bestand*, *Zotero-bibliotheek*, *DOI-nummer*.
+  *Word-bestand*, *PDF-bestand*, *Zotero-bibliotheek*, *DOI-nummer*.
+- **Namen die het programma invult** hebben geen bekend lidwoord: schrijf er
+  *per { $level }*, *het onderdeel ‘{ $part }’* of een dubbelepunt omheen,
+  nooit *elke { $level }* of *deze { $name }*.
 
 ## Het werk
 
 | Engels | Nederlands |
 | --- | --- |
-| project | **project** (het): één boom van elementen, waarvan het bovenste element de naam van het project draagt |
+| document | **document** (het): één werk, een boom van elementen; vroeger *project*. Nooit van een bestand gezegd |
+| Documents | **Documenten**: de lijst |
 | tree | **boom** (de, de bomen) |
-| map | **mindmap** (de); nooit *map*, want dat is in het Nederlands een folder |
-| open an element as a map | **als mindmap openen**: elk element kan als mindmap worden geopend |
-| up, up to the element over it | **omhoog**, **omhoog naar ‘…’**: terug naar het element waaronder het staat. Het element *waaronder het staat* is het hogere in de boom; *het element erboven* is in de tekst het vorige |
-| the owl map, the map of the projects | **de mindmap van de projecten**: alle projecten rond de uil, op de beginpagina; de keuze daar heet *Mindmap*. *Een mindmap van de projecten* (met *een*) is iets anders: een nieuw project dat ervan wordt gemaakt |
+| mind map | **mindmap** (de): alleen een bestand van een ander programma (Freeplane, XMind). In Glaukopis zelf heet niets meer een mindmap |
 | element | **element** (het) |
+| sub-element, child, sibling | **subelement**, **onderliggend element**, **nevenelement** |
+| up, up to the element over it | **omhoog**, **omhoog naar ‘…’** |
+| Enter (an element) | **Binnengaan**: het element de kern maken |
+| typeset | **opmaken**: de pagina's worden opgemaakt; *wat wordt opgemaakt* |
+| set (in a font, as) | **zetten**, **gezet in**; *Set as* is **Opmaken als** |
+| Typeset from here | **Vanaf hier opmaken** |
+| printed, not printed | **afgedrukt**, **niet afgedrukt** |
 | the centre | **de kern** |
 | the diagram | **het diagram** |
 | the text, text mode | **de tekst**, **de tekstweergave** |
+| Pages | **Pagina's**: de derde weergave |
+| view | **weergave** (de) |
 | passage | **passage** (de) |
-| kind | **soort** (de): een soort element, een soort alinea, een soort woorden |
-| look | **vormgeving** (de): hoe een soort in de lay-out wordt gezet; ook de vormgeving van een document als geheel |
-| the Look panel | **Vormgeving**: het paneel naast het voorbeeld waar alles wordt ingesteld wat bepaalt hoe de pagina's eruitzien; wat daar wordt gewijzigd, zijn de *wijzigingen* van het document op zijn lay-out |
-| layout | **lay-out** (de, de lay-outs): hoe de pagina van een document eruitziet: de marges, de lettertypen, de koppen, de noten, de vormgeving van de soorten. ‘Manuscript’ en ‘Een roman’ zijn lay-outs. De bestanden en de code noemen het *format*; het Nederlands zei tot 2026-10 *formaat*, wat nu niet meer voor de lay-out wordt gebruikt |
-| format (file format) | **bestandsformaat** (het) of **bestandstype** (het): Word, PDF, LaTeX. Het woord *formaat* staat alleen nog voor een bestandsformaat, nooit voor de lay-out |
-| template | **sjabloon** (het, de sjablonen): waaruit een document van een soort bestaat: welke onderdelen in welke volgorde, welke soorten elementen en passages het klaarlegt, welke lay-out en citeerstijl het meebrengt, wat het eist (woorden, trefwoorden, anonimiteit), en welke bestanden het maakt. ‘Tijdschriftartikel’ en ‘Romanmanuscript’ zijn sjablonen. Een sjabloon geldt ook voor alles onder het element |
-| in hand (the kinds a template puts in hand) | **klaarleggen**: de soorten die het sjabloon klaarlegt, worden het eerst aangeboden |
-| requirements | **eisen** (de) |
-| style | **stijl** (de), voluit **citeerstijl**: alleen de stijl van verwijzingen en bibliografie; nooit voor vormgeving |
-| document settings | **documentinstellingen**: het venster *Documentinstellingen* van een element, met zijn sjabloon, zijn gegevens (titel, auteurs, datum, trefwoorden, identificatie), zijn onderdelen, zijn lay-out en citeerstijl, zijn taal en de controlelijst |
-| details (of a document) | **gegevens** |
-| part | **onderdeel** (het, de onderdelen): een soort element met een eigen plaats in het document: de samenvatting, een opdracht, een bijlage, het omslag. De *delen* van een venster, sjabloon of paneel (de rubrieken links) heten *delen*, zodat ze niet met de onderdelen worden verward |
-| front matter | **voorwerk** (het) |
-| back matter | **nawerk** (het) |
-| the cover | **het omslag** |
-| the body | **de hoofdtekst** |
-| checklist | **controlelijst** (de): wat het sjabloon eist, tegenover wat de boom bevat |
-| document | **document** (het) |
+| numbering | **nummering** (de); ze wordt *aangezet* en *uitgezet*, een nummer wordt *getoond* of niet |
+| saved numberings | **opgeslagen nummeringen** |
+| kind | **soort** (de): alleen van een alinea of van woorden: *Soort alinea*, *Soort woorden*. Nooit van een element of een bestand |
+| type | **type** (het): van een bestand (*bestandstype*) of een referentie |
+| document type | **documenttype** (het); nooit *sjabloon* |
+| choice, option | **keuze** (de), **optie** (de) |
+| part | **onderdeel** (het): wat een element in het document is; *Deel* alleen als naam van het niveau boven het hoofdstuk |
+| other part | **ander onderdeel**: een onderdeel buiten de niveaus, zoals het voorwoord |
+| level | **niveau** (het) |
+| label | **label** (het): een naam en een kleur die de schrijver zelf aan elementen geeft |
+| title block | **titelblok** (het) |
+| half title | **Franse titel** (de) |
+| cover | **omslag** (het) |
+| front matter, back matter | **voorwerk** (het), **nawerk** (het) |
+| main text | **hoofdtekst** (de) |
+| look | **vormgeving** (de): hoe een soort, een niveau of een document eruitziet |
+| style | **stijl** (de): de **citeerstijl**, en bij de pagina's ook de **tekststijl**, een vormgeving met een naam |
+| Document properties, Properties | **Documenteigenschappen**, **Eigenschappen** |
+| details | **gegevens** |
+| checklist | **controlelijst** (de) |
+| requirement | **eis** (de) |
 | the manuscript | **het manuscript** |
-| the preview | **het voorbeeld** |
+| preview | **voorbeeld** (het) |
 | export | **exporteren** |
-| bring in | **binnenhalen**: een document wordt binnengehaald en wordt een mindmap; referenties uit Zotero worden **geïmporteerd**; waar het Engels *import* zegt (de tekst van een PDF als mindmap, taalpakketten), staat **importeren** |
+| import | **importeren**: een documentbestand, een Org-bestand, een mindmap, referenties |
+| bring in | **binnenhalen**: een bestand wordt binnengehaald, en wordt een document of elementen ervan |
+| text file | **tekstbestand** (het): Word, OpenDocument, Markdown, LaTeX |
+| convert | **omzetten**: wat een eerdere versie heeft geschreven |
 
 ## Referenties en verwijzingen
 
@@ -68,37 +85,92 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | reference | **referentie** (de); een *werk* |
 | collection | **verzameling** (de) |
 | attachment | **bijlage** (de) |
-| the files of the library | **de bestanden van de bibliotheek**: een eigen weergave naast de referenties, met eigen mappen; een bestand hoort bij geen, één of meer referenties. Bestanden worden **opgenomen** in de eigen **opslag** van de bibliotheek, worden **toegewezen** aan een referentie; *niet toegewezen* is bij geen referentie. Het *doornemen* (going-through), zoals bij de losse verwijzingen, geeft de bestanden aan hun referenties |
-| note | **notitie** (de) |
+| note | **notitie** (de) bij een referentie; **noot** (de) in een document |
+| footnote, endnote | **voetnoot**, **eindnoot** |
 | citation | **verwijzing** (de), voluit **bronverwijzing**; nooit *citaat*, want dat is een aangehaalde tekst |
+| to cite | **citeren**; *aanhalen* alleen voor het aanhalen van tekst |
 | quotation (de soort alinea) | **citaat** (het) |
+| cross-reference, pointer | **kruisverwijzing** (de) |
+| target | **doel** (het): woorden waarnaar een kruisverwijzing kan wijzen |
 | locator | **vindplaats** (de): pagina, hoofdstuk, vers, regel |
 | lookup | **opzoeken**: gegevens van een referentie op het net vinden |
-| loose citations | **losse verwijzingen**: verwijzingen in een tekst die van elders is binnengehaald, als zodanig herkend maar nog niet aan een referentie van de bibliotheek gekoppeld; ze worden **tot verwijzingen gemaakt** wanneer ze worden gekoppeld. Tot 2026-10 heetten ze *gevonden verwijzingen* |
+| loose citations | **losse verwijzingen**: in een binnengehaalde tekst herkend, maar nog niet aan een referentie gekoppeld; ze worden *tot verwijzingen gemaakt* |
+| where it came from | **herkomst** (de) van een element; de **bronnen** ervan |
+| reference manager | **referentieprogramma** (het) |
 
-## Woorden en opmaak
+## Wat van buiten komt
 
 | Engels | Nederlands |
 | --- | --- |
-| foreign words | **anderstalige woorden**; als soort: **Anderstalig** |
-| title of a work | **titel van een werk**; als soort: **Titel** |
+| Inbox | **Inbox** (de), met een hoofdletter; *in de Inbox* |
+| surface | **werkvlak** (het, de werkvlakken): daarop liggen kopieën als kaarten; nooit een document |
+| card | **kaart** (de) |
+| gather | **bundelen** |
+| Snippets, snippet, stack | **Knipsels**, **knipsel** (het), **stapel** (de): alleen van wat eerdere versies hadden |
+
+## Op de pagina's
+
+| Engels | Nederlands |
+| --- | --- |
+| box | **kader** (het): *tekstkader*, *afbeeldingskader*, *elementkader*; wat het toont, *bevat* het |
+| Only in boxes | **Alleen in kaders** |
+| running text | **lopende tekst** (de) |
+| Loose elements | **Losse elementen** |
+| adjust, adjustment | **aanpassen**, **aanpassing** (de); *met de hand aangepast* |
+| fix, fixed; reset | **vastzetten**, **vastgezet**; **terugzetten** |
+| applies to | **geldt voor**; *Alleen hier*, *Vanaf hier* |
+| design (of a page) | **ontwerp** (het) |
+| tie; in step with | **koppeling** (de), koppelen; **gelijk met**: twee teksten die gelijk oplopen |
+| remark (over the pages, of an export) | **melding** (de) |
+| margin; inner, outer | **marge** (de); *binnenmarge*, *buitenmarge* |
+| header, footer | **koptekst**, **voettekst** |
+| running head | **kopregel** (de) |
+| facing pages; spread | **tegenoverliggende pagina's**; **spread** (de) |
+| spine | **rug** (de) |
+| bleed | **afloop** (de) |
+| crop marks, fold marks | **snijtekens**, **vouwtekens** |
+| baseline grid | **basislijnraster** (het) |
+| hyphenation | **woordafbreking** (de); een woord *afbreken* |
+| kerning, ligatures | **kerning**, **ligaturen** |
+| line, word, letter spacing | **regelafstand**, **woordspatiëring**, **letterspatiëring** |
+| indent; hanging indent | **inspringing** (de); **hangende inspringing** |
+| alignment; justified | **uitlijning** (de); **uitgevuld** |
+| drop cap | **initiaal** (het) |
+| lining, old-style figures | **op kapitaalhoogte**, **mediëval** |
+| text wrap | **tekstomloop** (de) |
+| border; background | **rand** (de); **achtergrond** (de) |
+| stanza; stage direction | **strofe** (de); **regieaanwijzing** (de) |
+| booklet | **boekje** (het) |
+| page break, column break, line break | **pagina-einde**, **kolomeinde**, **regeleinde** |
+| spot colour, overprint, knockout | **steunkleur**, **overdrukken**, **uitsparen** |
+| press, printer | **drukkerij** (de); de *printer* is alleen het apparaat |
+
+## Woorden en tekenopmaak
+
+| Engels | Nederlands |
+| --- | --- |
+| foreign words | **anderstalige woorden** |
+| title of a work | **titel van een werk** |
 | term | **term** (de) |
 | mention | **vermelding** (de): een woord dat als woord wordt genoemd |
-| highlight | **markering** (de): alleen op het scherm, wordt niet gedrukt |
-| marks | **opmaak** (de): cursief, vet, klein kapitaal, onderstreept, superscript, subscript, doorgehaald, code; hoe letters eruitzien, tegenover soorten |
+| highlight | **markering** (de): een kleur achter de woorden, als van een markeerstift |
+| marks | **tekenopmaak** (de): cursief, vet, klein kapitaal, onderstreept, superscript, subscript, doorgehaald, code; tegenover soorten |
+| formatting marks | **opmaakmarkeringen**: de tekens op het scherm voor alinea-einden, spaties en dergelijke |
+| annotation | **kanttekening** (de): woorden naast een regel, in de marge. In een bibliografie, en in een PDF: **annotatie** (de) |
 
-## Afbeeldingen, figuren, tabellen en formules
+## Afbeeldingen, bijschriften, tabellen en formules
 
 | Engels | Nederlands |
 | --- | --- |
-| picture | **afbeelding** (de) |
-| the store | **de beeldbank**; de weergave in de zijbalk heet *Afbeeldingen* |
-| figure | **figuur** (de): een afbeelding zoals ze in de tekst staat, met bijschrift, breedte en nummer |
-| caption | **bijschrift** (het) |
-| pointer | **kruisverwijzing** (de): naar een figuur, tabel, element of pagina |
+| image | **afbeelding** (de), ook in een tekst; de namen van de berichten zeggen `picture` en `figure` |
+| figure | **figuur** (de): alleen een afbeelding die in haar bijschrift zo heet, *Figuur 1* |
+| caption, table caption | **bijschrift** (het), **tabelbijschrift** (het) |
+| description | **beschrijving** (de): wat de afbeelding toont, in woorden |
+| field | **veld** (het): *Paginanummer*, *Naam van het hoofdstuk* |
+| count | **volgnummer** (het): het hoeveelste met dezelfde woorden ervoor |
 | table | **tabel** (de) |
-| formula | **formule** (de) |
-| placing | **plaatsing** (de): hier, bovenaan, in de marge, zwevend |
+| formula, equation | **formule** (de), **vergelijking** (de) |
+| placing, placement | **plaatsing** (de) |
 
 ## Tijd, opmerkingen, geschiedenis
 
@@ -107,9 +179,10 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | timeline | **tijdlijn** (de) |
 | when | **wanneer** als label; in zinnen *de tijd* van een element |
 | comment | **opmerking** (de); een *draad* van opmerkingen wordt *afgehandeld* |
-| history | **geschiedenis** (de) |
+| history, earlier versions | **geschiedenis** (de), **eerdere versies** |
 | changes / review | **wijzigingen** / **nakijken** |
-| sharing, working together | **delen**, **samenwerken**; men **neemt deel** aan een gedeeld project |
+| sharing, working together | **delen**, **samenwerken**; men **neemt deel** aan een gedeeld document |
+| synchronize, device | **synchroniseren**, **apparaat** (het) |
 
 ## Lezen en controleren
 
@@ -119,7 +192,7 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 | dictionary | **woordenboek** (het) |
 | own words | **eigen woorden** |
 | reading text / OCR | **tekstherkenning**; een PDF wordt **doorzoekbaar gemaakt** |
-| language package | **taalpakket** (het, de taalpakketten): een taal voor de spelling of voor de tekstherkenning, geïmporteerd van een server |
+| language package | **taalpakket** (het, de taalpakketten): een taal voor de spelling of voor de tekstherkenning |
 | search / replace | **zoeken** / **vervangen** |
 | found | **gevonden** |
 
@@ -127,22 +200,23 @@ woord wordt in alle bestanden op dezelfde manier gebruikt.
 
 | Engels | Nederlands |
 | --- | --- |
-| the rail | **de zijbalk**: links, met Projecten, Bibliotheek, Afbeeldingen, Instellingen |
-| the panel at the side | **het zijpaneel**: naast de tekst, met referenties, afbeeldingen, opmerkingen, wijzigingen, geschiedenis |
-| pane | **deelvenster** (het): één helft van een gesplitst scherm |
+| the row at the top | **de rij bovenaan** |
+| start screen | **startscherm** (het) |
+| pane, panel | **paneel** (het): *het documentpaneel*, *het opmaakpaneel*, *het zijpaneel* |
+| side | **kant** (de): een van de twee kanten van een gesplitst venster; *Split view* is **Gesplitste weergave** |
+| beside | **ernaast** |
 | the palette | **het palet** (van opdrachten) |
 | the writing tools | **het schrijfgereedschap**: de rij boven de tekst |
-| fold, fold away / unfold | **invouwen** / **uitvouwen** |
+| fold / unfold | **invouwen** / **uitvouwen** |
 | settings | **instellingen** |
-| data directory | **gegevensmap** (de) |
-| view | **weergave** (de) |
-| thread | **draad** (de) |
-| settle (a thread) | **afhandelen** |
-| remark (of the core, under the preview) | **kanttekening** (de) |
+| data directory, data folder | **gegevensmap** (de) |
+| folder | **map** (de) |
+| trash | **prullenbak** (de); iets wordt eruit *teruggehaald* |
+| delete / remove | **wissen** / **verwijderen** |
+| thread, to settle it | **draad** (de), **afhandelen** |
 | status: idea, draft, done | **idee**, **concept**, **klaar** |
-| to cite | **citeren**; *aanhalen* alleen voor het aanhalen van tekst |
+| favourites | **favorieten** |
 | the application | **het programma**, of gewoon *Glaukopis* |
-| folder (of projects, on the computer) | **map** (de) – het Nederlandse woord voor een folder; de mindmap heet nooit zo |
 
 ## Namen die niet vertaald worden
 
