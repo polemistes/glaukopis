@@ -201,6 +201,8 @@ them away. These it does not name:
 ## The phone
 
 - **Nothing that an older version wrote is converted on the phone.**
+- **The app is 159 MB**, where that of 0.3.3 was 67: the page engine is in it, though the phone sets no pages, since the phone reads the
+  document types and the fonts of the library, which the engine reads (`crates/pages/`). It takes the engine along whole.
 - **Where the core itself makes a document of a note**, as on the phone, only the words and the files are kept: tables,
   citations and looks are lost. Its own description says that this is meant so.
 
