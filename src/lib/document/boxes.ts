@@ -302,14 +302,24 @@ function ofTypeMade(project: Project, at: string, held: HeldType): string {
   return id;
 }
 
+/** What of the writer's is kept as another type is chosen, by the ids of the elements, and where it goes, where no place for new texts is said. */
+export interface Kept {
+  elements: readonly string[];
+  place?: Place;
+}
+
 /**
- * What stands in the element that holds what the type `was` brought, and is to stay as another type is chosen: each right
- * under it that the writer has made or has changed, with all under it, and what is shown by a box that stays; and that
+ * What stands in the element that holds what the type of a document brought, and could be kept as another type is chosen: each
+ * right under it that the writer has made or has changed, with all under it, and what is shown by a box that stays; and that
  * element itself, where something is written in it.
  */
-function staysOfType(project: Project, at: string, was: HeldType): string[] {
+export function ownInType(
+  project: Project,
+  at: string,
+  was = project.node(at)?.heldType,
+): string[] {
   const holds = project.ofTypeIn(at);
-  if (!holds) return [];
+  if (!holds || !was) return [];
   const { children, sequence } = project.tree(holds);
   const shown = shownByHand(project, at, true);
   const isShown = (id: string): boolean =>
@@ -342,7 +352,7 @@ function putUnder(project: Project, ids: readonly string[], under: string) {
  * (`Project.ofTypeIn`), which is made with it.
  *
  * - Where the type is another, that element goes with all in it that is as the old type made it, and that of the new one is
- *   made. What else is in it stays (`staysOfType`), and is put where new texts go.
+ *   made. What is to be kept of what else is in it (`keep`, or all of `ownInType`) is put where new texts go.
  * - Where it is the same, with another option of a choice or taken anew, what the design names and is not there is made,
  *   and what it names no more, or has something else for, goes, but for what the writer has written in, which stays where
  *   it is.
@@ -353,13 +363,14 @@ export function takeBrought(
   at: string,
   held: HeldType,
   was?: HeldType | null,
-  origin: string = LOCAL,
+  { origin = LOCAL, keep }: { origin?: string; keep?: Kept } = {},
 ) {
   const brought = new Map(broughtBy(held.type, held.design).map((one) => [one.id, one]));
   const isAnother = !!was && was.type.id !== held.type.id;
   const holds = project.ofTypeIn(at);
   const there = project.givenIn(at);
-  const stays = isAnother ? staysOfType(project, at, was) : [];
+  const own = isAnother ? ownInType(project, at, was) : [];
+  const stays = keep ? own.filter((id) => keep.elements.includes(id)) : own;
   const go = new Set<string>();
   if (isAnother) {
     if (holds) go.add(holds);
@@ -392,7 +403,7 @@ export function takeBrought(
       const said = project.node(at)?.newTextsIn;
       if (said && project.pathTo(said).includes(holds!))
         project.yNodes.get(at)?.delete('newTextsIn');
-      putUnder(project, stays, placeForNew(project, at));
+      putUnder(project, stays, placeForNew(project, at, keep?.place));
     }
     // What went elsewhere with all under it is no more under what goes.
     const isKept = (id: string) =>

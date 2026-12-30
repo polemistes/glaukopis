@@ -11,11 +11,13 @@ neither; and what loses its last box is *Only in boxes*.
 list, the outline, the text and the diagram; what is changed in it is told in the history and can be taken back in a review.
 
 **Its third step is done** (2026-12-30): what a type brings stands under one element that is made with it. Where another type
-is chosen, all that the writer has changed or put there stays, and goes where new texts go, until the fifth step asks what of it is
-to be kept.
+is chosen, that element goes, and that of the new type is made.
 
 **Its fourth step is done** (2026-12-30): *Boxes* is made no more, and nothing knows it. The first time that something is made
 for a box it is asked where new texts go, with *Loose elements* chosen from the start.
+
+**Its fifth step is done** (2026-12-30): the window *Choose …?* lists what the writer has among what the type brought, under
+*Keep*, each with a tick, and asks there where it goes, where that is not said.
 
 *Boxes*, the element that the program makes under what is typeset, is to go. It looked like any other element and was
 printed otherwise, and the writer had not made it. Three things come in its place: a choice that any element can have,

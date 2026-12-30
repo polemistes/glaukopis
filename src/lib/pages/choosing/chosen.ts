@@ -3,11 +3,12 @@
  * it and the choosing on the pages does, which the element is then typeset
  * with: where what was adjusted for all its pages and the choices that the
  * writer made go with the type it had, or something adjusted in an element is
- * of nothing that the new one has, the writer is told what that is, and asked;
- * then the type is held, with the options of its choices that are taken, in one
+ * of nothing that the new one has, the writer is told what that is, and asked; and so where they have changed or added something
+ * among what the type that is left brought, each of which can be kept (`KeptOfType.svelte`). Then the type is held, with the options of its choices that are taken, in one
  * step of undo (`chooseType`), and the reference style follows it.
  */
 
+import { newTextsIn, ownInType } from '$lib/document/boxes';
 import { documents, templateName } from '$lib/document/documents.svelte';
 import { choiceName } from '$lib/document/choices';
 import { choicesOf } from '$lib/document/held-choices';
@@ -21,6 +22,7 @@ import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { changesTold } from '../changes-told';
 import { changesDone } from './changing.svelte';
+import KeptOfType, { type Keeping } from './KeptOfType.svelte';
 
 /** What a type is called, as this computer or the document has it. */
 const nameOf = (project: Project, id: string) =>
@@ -67,17 +69,23 @@ export async function chooseTypeTold(
       }),
     ),
   ];
-  if (goes.length || idle.length) {
+  const own = isAnother(project, at, id) ? ownInType(project, at) : [];
+  const keeping: Keeping = { elements: own, place: { name: t('pages-loose-elements') } };
+  if (goes.length || idle.length || own.length) {
+    const isTold = goes.length > 0 || idle.length > 0;
     const message = [
       ...(goes.length ? [t('pages-type-goes'), goes.join('\n')] : []),
       ...(idle.length ? [t('pages-type-idle'), idle.join('\n')] : []),
-      t(idle.length ? 'pages-type-rest-stays' : 'pages-type-stays'),
+      ...(isTold ? [t(idle.length ? 'pages-type-rest-stays' : 'pages-type-stays')] : []),
     ].join('\n\n');
     const title = t('pages-type-title', { name: nameOf(project, id) });
-    if (!(await confirm({ title, message, confirm: t('pages-type-choose') }))) return false;
+    const about = { project, at, called: {} };
+    const props = { about, own, asks: !newTextsIn(project, at), keeping };
+    const more = own.length ? { of: KeptOfType, props } : undefined;
+    if (!(await confirm({ title, message, confirm: t('pages-type-choose'), more }))) return false;
   }
   try {
-    await chooseType(project, at, id, options, captions);
+    await chooseType(project, at, id, options, captions, keeping);
   } catch (error) {
     notifyError(t('template-save-failed'), error);
     return false;

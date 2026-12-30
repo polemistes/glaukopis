@@ -199,8 +199,8 @@ describe('what a document type brings', () => {
     const type = held('novel', [TITLE]);
     p.checkpoint();
     p.holdType(PROJECT, type);
-    takeBrought(p, PROJECT, type, null, 'type-held');
-    takeBrought(p, PROJECT, type, null, 'type-held');
+    takeBrought(p, PROJECT, type, null, { origin: 'type-held' });
+    takeBrought(p, PROJECT, type, null, { origin: 'type-held' });
     expect(under(p)).toEqual(['One', ['novel', ['Title']]]);
     p.undo();
     expect(under(p)).toContainEqual(['novel', ['Title']]);

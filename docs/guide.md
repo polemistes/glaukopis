@@ -2372,8 +2372,9 @@ element of its own, which is made with the type: last in the document, called as
 Call it something else, or move it, as you like. What stands in it is the type's: another option of a choice makes there
 what it needs and takes away what it needs no more, but nothing that you have changed. Delete it, and the boxes of the type show
 nothing; choose the type again, and it is made anew. When you choose
-another document type, it goes with all in it that is as the type made it. What you have changed or put there goes where new texts go, and
-is your own from then on.
+another document type, it goes with all in it that is as the type made it. What you have changed or put there, and what a box shows that you
+drew on one page or in one element, is listed first, under **Keep**, each with a tick: what is ticked goes where new texts go, and
+is your own from then on, and the rest goes too. Where you have not said yet where new texts go, you choose it there.
 
 **Where new texts go.** What is new in a box is an element of the document: what you write in a box with nothing in it, a new
 text, image or page number that you choose for one, an image, a table or an equation that gets a box of its own, and the text of a box or a page that

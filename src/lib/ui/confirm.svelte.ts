@@ -1,5 +1,7 @@
 /** A question put to the user, answered by a promise. */
 
+import type { Component } from 'svelte';
+
 export interface Question {
   title: string;
   message?: string;
@@ -11,6 +13,9 @@ export interface Question {
   alternative?: string;
   /** A box to tick, with these words, not ticked: see `askTicked`. */
   tick?: string;
+  /** What is chosen besides, under the message: what draws it, and what that is given, where it puts what is chosen for the one who asks to read. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  more?: { of: Component<any>; props: object };
 }
 
 export type Answer = 'confirm' | 'alternative' | 'cancel';

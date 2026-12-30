@@ -384,6 +384,8 @@ pages-type-idle-in = { $name }: { $what }
 pages-type-idle-set-as = set as { $part }
 pages-type-rest-stays = The rest of what you have adjusted in one element or at one place stays.
 pages-type-choose = Choose
+# Over a list of what the writer has changed or added among what the type that is left brought, each with a tick.
+pages-type-keep = Keep
 # A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
 pages-changed = { $of }: { $what }
 # Last in such a list.

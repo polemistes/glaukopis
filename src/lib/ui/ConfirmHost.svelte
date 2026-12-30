@@ -21,6 +21,7 @@
     written={false}
   >
     {#if q.message}<p class="message selectable">{q.message}</p>{/if}
+    {#if q.more}<q.more.of {...q.more.props} />{/if}
     {#if q.tick}
       <label class="tick">
         <input type="checkbox" bind:checked={confirmations.ticked} />

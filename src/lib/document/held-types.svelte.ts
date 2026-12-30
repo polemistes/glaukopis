@@ -29,7 +29,7 @@ import { isOldDesign, type HeldType } from '$lib/project/model/changing/held-typ
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { TYPE_HELD } from '$lib/project/model/origins';
-import { takeBrought } from './boxes';
+import { takeBrought, type Kept } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { keepingOwn } from './choices';
 import { bringAlong, kindsUsed } from '$lib/project/model/changing/kinds-moved';
@@ -87,7 +87,7 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   if (holds && old) project.letOldDesignGo();
   if (holds && !has) carried(project, held, false);
   if (holds) {
-    takeBrought(project, holder, held, null, TYPE_HELD);
+    takeBrought(project, holder, held, null, { origin: TYPE_HELD });
     project.doc.transact(() => bringLooks(project, holder), TYPE_HELD);
   }
   return holds;
@@ -200,6 +200,7 @@ function holdChosen(
   chosen: string,
   held: HeldType | null,
   captions: boolean,
+  keep?: Kept,
 ) {
   const another = isAnother(project, at, chosen);
   const before = project.node(at)?.heldType;
@@ -216,7 +217,7 @@ function holdChosen(
     }
     if (!held || !project.holdType(at, held, true)) return;
     carried(project, held, true);
-    takeBrought(project, at, held, before);
+    takeBrought(project, at, held, before, { keep });
     if (used) bringAlong(project, at, used);
   });
   if (begun && held) beginCaptionsAnew(project, at, begun);
@@ -228,7 +229,8 @@ function holdChosen(
  * Chooses a type for an element, which is then typeset with it, and holds it
  * as this computer has it now, with the options of its choices that are taken
  * (`typeToHold`); the type it has already is taken anew, but for the choices
- * that the writer made or changed. With `captions`, what has none gets one. One step of undo.
+ * that the writer made or changed. With `captions`, what has none gets one; and of what the writer has made or changed among
+ * what the type that it leaves brought, `keep` stays, or all of it. One step of undo.
  */
 export async function chooseType(
   project: Project,
@@ -236,11 +238,12 @@ export async function chooseType(
   chosen: string,
   options: Record<string, string> = {},
   captions = false,
+  keep?: Kept,
 ) {
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   if (project.closed || !project.node(at)) return;
   const before = isAnother(project, at, chosen) ? undefined : project.node(at)?.heldType;
-  holdChosen(project, at, chosen, held && keepingOwn(held, before), captions);
+  holdChosen(project, at, chosen, held && keepingOwn(held, before), captions, keep);
 }
 
 /**
