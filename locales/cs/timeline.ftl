@@ -15,9 +15,9 @@ timeline-lanes-chosen = Pruhy, které jste zvolili, v pořadí textu.
 timeline-lanes-reset = Opět každý podprvek prvku v zobrazení
 timeline-one-lane = Jeden pruh
 timeline-each-child = { $count ->
-    [one] Jeho potomek jako pruh
-    [few] Každý z { $count } potomků jako pruh
-   *[other] Každý z { $count } potomků jako pruh
+    [one] Jeho podprvek jako pruh
+    [few] Každý z { $count } podprvků jako pruh
+   *[other] Každý z { $count } podprvků jako pruh
 }
 timeline-no-branches = Prvek v zobrazení pod sebou zatím nic nemá.
 timeline-lanes-by-kind = Pruhy podle štítku

@@ -29,9 +29,9 @@ documents-numbers-no-name = bez názvu
 ## What the file holds, under the number of each.
 
 documents-parts = { $count ->
-    [one] Část
-    [few] Části
-   *[other] Částí
+    [one] Součást
+    [few] Součásti
+   *[other] Součástí
 }
 documents-words = { $count ->
     [one] Slovo

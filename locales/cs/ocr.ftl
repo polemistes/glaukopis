@@ -57,7 +57,7 @@ ocr-language-add = Přidat jazyk…
 ocr-language-remove = Odebrat { $language }
 # A script rather than a language: "Latin script".
 ocr-language-script = { $script } (písmo)
-ocr-language-fraktur = { $language }, fraktura
+ocr-language-fraktur = { $language }, Fraktur
 ocr-language-old = { $language }, starší
 ocr-language-vertical = { $language }, svisle
 

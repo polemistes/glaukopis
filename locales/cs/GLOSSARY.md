@@ -57,6 +57,8 @@ zde je jen česká volba.
 - **Document properties**, **Properties** — Vlastnosti dokumentu, Vlastnosti
 - **details** — údaje (název, autoři, datum, klíčová slova, identifikátory)
 - **contributor** — přispěvatel (autor, editor, překladatel, ilustrátor)
+  Vytištěné řádky se vyhýbají rodu i počtu: *Ediční příprava*, *Překlad*,
+  *Ilustrace*.
 - **checklist** — kontrolní seznam; **requirements** — požadavky
 - **typeset** — sázet, sazba; **Typeset from here** — Sázet odtud; **what is
   typeset** — to, co se sází
@@ -78,6 +80,7 @@ zde je jen česká volba.
   záznamy*, *vaše soubory*
 - **collection** — sbírka
 - **attachment** — příloha
+- **sources** (prvku: odkud pochází) — zdroje
 - **note** — poznámka; **footnote**, **endnote** — poznámka pod čarou,
   koncová poznámka
 - **citation** — citace
@@ -114,6 +117,8 @@ zde je jen česká volba.
 - **box** — rámeček; **text box** — textový rámeček; **image box** —
   obrázkový rámeček; **element box** — rámeček s prvkem
 - **Only in boxes** — Jen v rámečcích
+- **script** (řecké písmo, latinka) — písmo; kde by se pletlo s *font*,
+  abeceda
 - **running text** — průběžný text; **main text** — hlavní text
 - **Loose elements** — Volné prvky
 - **design** (of a page) — rozvržení (které rámečky stránka má, kde stojí
@@ -188,8 +193,9 @@ zde je jen česká volba.
 
 - **spelling** — pravopis, kontrola pravopisu; **dictionary** — slovník;
   **own words** — vlastní slova
-- **reading text** / **OCR** — rozpoznání textu (OCR); PDF *made
-  searchable* — prohledávatelné
+- **read the text** — číst text (Tesseractem); **OCR** — OCR; PDF *made
+  searchable* — prohledávatelné; **Gothic type** — lomené písmo; model
+  *Fraktur* se nepřekládá
 - **language package** — jazykový balíček
 - **search** — hledání, hledat; **replace** — nahradit; **found** —
   nalezeno, nálezy

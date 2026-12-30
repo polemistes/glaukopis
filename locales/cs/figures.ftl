@@ -12,7 +12,7 @@ figures-width-whole = Celá
 figures-shows = Popis
 figures-shows-placeholder = Popište obrázek
 figures-another-picture = Jiný obrázek…
-figures-remove = Odebrat obrázek
+figures-remove = Odstranit obrázek
 # The switch that gives an image, a table or an equation a caption, and what an empty caption says.
 figures-caption = Popisek
 # What a list of figures or of tables has for a caption, instead of what that says.
@@ -142,7 +142,7 @@ figures-targets-results = Výsledky
 figures-targets-figures = Obrázky
 figures-targets-tables = Tabulky
 figures-targets-equations = Rovnice
-figures-targets-parts = Části dokumentu
+figures-targets-parts = Součásti dokumentu
 figures-targets-words = Místa v textu
 figures-targets-figure-unsaid = Obrázek bez popisku
 figures-targets-table-unsaid = Tabulka bez popisku

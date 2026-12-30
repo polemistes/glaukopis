@@ -8,7 +8,7 @@ diagram-show-all = Zobrazit celý diagram
 diagram-tidy = Uspořádat celý diagram
 # The keys are shown as keys, where the variables stand.
 diagram-hint-empty = { $alt }+{ $enter } přidá prvek za vybraný · { $alt }+{ $shift }+{ $enter } pod něj · dvojklikem píšete
-diagram-hint-linking = Klepněte na prvek, s nímž má být spojen, nebo k němu přejděte šipkami a stiskněte { $enter } · { $esc } to ukončí
+diagram-hint-linking = Klikněte na prvek, s nímž má být spojen, nebo k němu přejděte šipkami a stiskněte { $enter } · { $esc } to ukončí
 diagram-link-handle = Přetažením na jiný prvek je spojíte
 
 ## The view

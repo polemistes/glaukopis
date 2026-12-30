@@ -3,7 +3,7 @@
 # The name of an exported file, where the element has no name.
 export-file-name = dokument
 export-title = Export
-export-kind = Druh souboru
+export-kind = Typ souboru
 export-pdf-about = Jak se tiskne
 export-docx-about = Co žádá většina nakladatelů a časopisů
 export-odt-about = Pro LibreOffice Writer a jiné
@@ -14,12 +14,12 @@ export-html-about = Jeden soubor, ke čtení v prohlížeči
 export-epub = E-kniha
 export-epub-about = EPUB, pro čtečky a aplikace, které je čtou; text sází čtečka
 export-biblatex = Ponechat citace jako příkazy BibLaTeXu
-export-biblatex-hint = Záznamy se zapíší do souboru .bib vedle dokumentu. Citační styl je pak ten styl BibLaTeXu, který je zvolenému nejblíž.
+export-biblatex-hint = Záznamy se zapíší do souboru .bib vedle vytvořeného souboru. Citační styl je pak ten styl BibLaTeXu, který je zvolenému nejblíž.
 
 ## What of the pages goes into a file for Word or Writer, a row for each thing.
 
 export-look = Vzhled
-export-as-design = Podle rozvržení
+export-as-design = Podle dokumentu
 # Every style by its name, and nothing said of how it looks.
 export-plain = Prostý
 export-page = Velikost stránky a okraje
@@ -68,8 +68,8 @@ export-set-name = Název
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 export-as = Exportovat jako { $kind }
 export-run = Exportovat…
-export-working = Vytváří se dokument…
-export-failed = Dokument nelze vytvořit.
+export-working = Vytváří se soubor…
+export-failed = Soubor nelze vytvořit.
 export-stop = Zastavit
 export-stopped = Vytváření bylo zastaveno. Žádný soubor nebyl zapsán.
 # Under the name of the file that was made: another file made with it.

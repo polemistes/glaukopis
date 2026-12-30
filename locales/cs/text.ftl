@@ -34,7 +34,7 @@ text-go-to = Přejít na „{ $name }“
 text-add-label = Přidat popisek…
 text-change-label = Změnit popisek…
 text-remove-association = Odstranit spojení
-text-hint-linking = Klepněte na název prvku, s nímž má být spojen · { $esc } to ukončí
+text-hint-linking = Klikněte na název prvku, s nímž má být spojen · { $esc } to ukončí
 
 ## Under the text
 

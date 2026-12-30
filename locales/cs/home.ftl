@@ -29,7 +29,7 @@ home-folder-delete-title = Smazat složku „{ $name }“?
 home-folder-delete-message = Složky a dokumenty v ní zůstanou: přesunou se o úroveň výš, tam, kde byla složka.
 home-folder-delete-confirm = Smazat složku
 home-folder-failed = To se se složkou nepodařilo
-home-moved-to = „{ $name }“ byl přesunut do { $folder }
+home-moved-to = „{ $name }“ byl přesunut do složky „{ $folder }“
 home-moved-out = „{ $name }“ teď není v žádné složce
 home-move-failed = Dokument nelze přesunout
 
